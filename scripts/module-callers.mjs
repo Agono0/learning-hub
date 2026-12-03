@@ -99,6 +99,47 @@ const isTest = (f) =>
 const isRoute = (f) => /\/route\.ts$/.test(f)
 const isPage = (f) => /\/page\.tsx$/.test(f)
 
+// Every shipped surface seeds reachability, not only the web app's routes and pages. The headless
+// server, the worker, the CLI, the MCP server and the extension each start at an entry file that no
+// route or page imports, so a module reached only through one of them used to have no reader surface
+// and was counted unwired. Measured on the 2026-12-03 tree with this list and nothing else changed:
+// 393 -> 386, and every module that came back is live in one of those apps (five of them in the
+// headless server's own platform routes).
+const APP_ENTRIES = [
+  'apps/server/src/index.ts',
+  'apps/worker/src/index.ts',
+  'apps/cli/src/index.ts',
+  'apps/mcp/src/index.ts',
+  'apps/extension/src/service-worker.ts',
+  'apps/extension/src/popup.ts',
+  'apps/extension/src/blocked.ts',
+]
+
+// A gate that lists a path which does not exist runs less than it claims and still exits 0, so every
+// entry is asserted to be real and the missing one is named.
+const missingEntries = APP_ENTRIES.filter((entry) => !existsSync(join(ROOT, entry)))
+if (missingEntries.length) {
+  console.error(`entry points missing: ${missingEntries.join(', ')}`)
+  process.exit(1)
+}
+
+const isAppEntry = (f) => APP_ENTRIES.includes(relative(ROOT, f))
+const isSurface = (f) => isRoute(f) || isPage(f) || isAppEntry(f)
+
+// An app that ships with no entry named here would be invisible in exactly the way the headless
+// server was, so a new app under apps/ fails this until someone names its entry. `native` is the
+// tauri shell: it has no TypeScript entry of its own and runs the web app's build.
+const APPS_WITHOUT_ENTRY = { native: 'tauri shell, runs the web build' }
+const unnamedApps = readdirSync(join(ROOT, 'apps')).filter((name) => {
+  if (name === 'web' || name in APPS_WITHOUT_ENTRY) return false
+  if (!existsSync(join(ROOT, 'apps', name, 'package.json'))) return false
+  return !APP_ENTRIES.some((entry) => entry.startsWith(`apps/${name}/`))
+})
+if (unnamedApps.length) {
+  console.error(`apps with no entry point in APP_ENTRIES: ${unnamedApps.join(', ')}`)
+  process.exit(1)
+}
+
 // Re-export closure: packages/core/src/workspace.ts re-exports ./workspace/removal, so a repo
 // importing decideMemberRemoval from '@learning-hub/core/workspace' is calling removal.ts.
 const REEXPORT = /^export\s+(?:\*|\{[^}]*\})\s*(?:as\s+\w+\s*)?from\s*['"]([^'"]+)['"]/gm
@@ -252,7 +293,9 @@ function providedNames(f) {
 }
 
 // Name-level edges: U -> C when U imports a name C provides (directly or through a re-export).
-// Then reverse-reachability from every route and page marks every module a reader can reach.
+// Then reverse-reachability from every route, page and app entry marks every module a reader can
+// reach. The app entries are not a convenience: a headless surface imports its modules directly and
+// no page will ever import it, so leaving them out measured the web app and called it the repo.
 const nameEdges = new Map()
 const revName = new Map()
 for (const [f, list] of importsOf) {
@@ -277,7 +320,7 @@ if (process.env.DEBUG_CALLERS)
     files.filter((f) => isRoute(f) || isPage(f)).length,
   )
 {
-  const queue = files.filter((f) => isRoute(f) || isPage(f))
+  const queue = files.filter(isSurface)
   for (const f of queue) readerReachable.add(f)
   while (queue.length) {
     const cur = queue.pop()
@@ -327,7 +370,7 @@ function readerPath(target) {
       }
       if (!hit) continue
       const next = [...path, f]
-      if (isRoute(f) || isPage(f)) return next.map((x) => relative(ROOT, x)).reverse()
+      if (isSurface(f)) return next.map((x) => relative(ROOT, x)).reverse()
       seen.add(f)
       queue.push(next)
     }
@@ -359,7 +402,7 @@ if (ratchet) {
   const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : null
   console.log(`modules: ${targets.length}`)
   console.log(
-    `with no reader surface (no name-level path to a route or page): ${unreachable.length}`,
+    `with no reader surface (no name-level path to a route, page or app entry): ${unreachable.length}`,
   )
   if (writeBaseline) {
     writeFileSync(
