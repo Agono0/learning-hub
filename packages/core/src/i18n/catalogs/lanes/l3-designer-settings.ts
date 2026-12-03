@@ -1225,6 +1225,8 @@ export const en: Record<string, string> = {
   'pagesWs.untitledPage': 'Untitled page',
   'pagesWs.copied': 'Page link copied.',
   'pagesWs.saved': 'Page saved.',
+  'pagesWs.savedQueued':
+    'No connection. The page is kept on this device and sent when the server answers.',
   'pagesWs.moved': 'Page moved.',
   'pagesWs.restored': 'Page restored.',
   'pagesWs.restoredRoot': 'Restored at root because the old parent is unavailable.',
@@ -3137,6 +3139,7 @@ export const ar: Record<string, string> = {
   'pagesWs.untitledPage': 'صفحة بلا عنوان',
   'pagesWs.copied': 'تم نسخ رابط الصفحة.',
   'pagesWs.saved': 'تم حفظ الصفحة.',
+  'pagesWs.savedQueued': 'لا يوجد اتصال. الصفحة محفوظة على هذا الجهاز وستُرسل عند عودة الخادم.',
   'pagesWs.moved': 'تم نقل الصفحة.',
   'pagesWs.restored': 'تمت استعادة الصفحة.',
   'pagesWs.restoredRoot': 'تمت الاستعادة في الجذر لأن الصفحة الأصلية غير متاحة.',
