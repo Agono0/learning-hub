@@ -10,7 +10,14 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { ratingSpec, ratingSummary } from '@learning-hub/core/forms'
 import { apiGet, apiSend } from '@/lib/transport'
-import { displayValue, type EditorField, type SnapshotProperty } from '@/lib/form-editor'
+import {
+  displayValue,
+  linkedResponseId,
+  responseLink,
+  type EditorField,
+  type SnapshotProperty,
+} from '@/lib/form-editor'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { Badge, Button, Callout, SelectField } from '@/ui'
 
 interface Row {
@@ -26,15 +33,12 @@ export function FormResponses({
   formId,
   properties,
   initialFilter = 'all',
-  locale = 'en',
 }: {
   formId: string
   properties: SnapshotProperty[]
   initialFilter?: Filter
-  /** The reader's locale for the rating summary; English until the workspace is. */
-  locale?: string
 }) {
-  const tr = createTranslator(locale)
+  const tr = createTranslator(currentAppLocale())
   const [fields, setFields] = useState<EditorField[]>([])
   const [rows, setRows] = useState<Row[]>([])
   const [cursor, setCursor] = useState<string | null>(null)
@@ -43,6 +47,12 @@ export function FormResponses({
   const [error, setError] = useState('')
   const [loaded, setLoaded] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [copied, setCopied] = useState('')
+  // RLK-001: a link opens the response it names, whatever the filters say
+  // (rule 5), and a response that is gone reads as the ordinary empty state
+  // (rule 4), never as a marker that something used to be here.
+  const [linked, setLinked] = useState<Row | null>(null)
+  const [linkedMissing, setLinkedMissing] = useState(false)
 
   const page = useCallback(
     async (after: string | null) => {
@@ -76,6 +86,32 @@ export function FormResponses({
   useEffect(() => {
     void reload()
   }, [reload])
+
+  const openLinked = useCallback(async () => {
+    if (typeof window === 'undefined') return
+    const id = linkedResponseId(window.location.search)
+    if (!id) return
+    try {
+      const row = await apiGet<Row>(`/api/forms/${formId}/responses/${encodeURIComponent(id)}`)
+      setLinked(row)
+    } catch {
+      setLinkedMissing(true)
+    }
+  }, [formId])
+
+  useEffect(() => {
+    void openLinked()
+  }, [openLinked])
+
+  async function copyLink(id: string) {
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}${responseLink(formId, id)}`)
+      setCopied(id)
+    } catch {
+      setCopied('')
+      setError('The link could not be copied')
+    }
+  }
 
   async function more() {
     if (!cursor) return
@@ -193,12 +229,42 @@ export function FormResponses({
           <p className="text-xs text-tertiary">{tr.t('l7.forms.rating.summary.loaded')}</p>
         </section>
       ) : null}
+      {linked ? (
+        <section aria-labelledby="fr-linked" className="panel space-y-2">
+          <h3 id="fr-linked" className="font-semibold">
+            {tr.t('l7.forms.response.linked.title')}
+          </h3>
+          <p className="text-sm text-tertiary">
+            <time dateTime={linked.createdAt}>{new Date(linked.createdAt).toLocaleString()}</time>{' '}
+            <Badge tone={linked.status === 'new' ? 'accent' : 'neutral'}>{linked.status}</Badge>
+          </p>
+          <dl className="space-y-1">
+            {fields.map((f) => {
+              const text = displayValue(f, linked.values[f.id], properties)
+              return text === '' ? null : (
+                <div key={f.id}>
+                  <dt className="text-sm text-tertiary" dir="auto">
+                    {f.label}
+                  </dt>
+                  <dd dir="auto" className="break-words">
+                    {text}
+                  </dd>
+                </div>
+              )
+            })}
+          </dl>
+          <Button variant="ghost" onClick={() => setLinked(null)}>
+            {tr.t('l7.forms.response.linked.close')}
+          </Button>
+        </section>
+      ) : null}
+      {linkedMissing ? <p className="text-sm">{tr.t('l7.forms.response.linked.gone')}</p> : null}
       {loaded && rows.length === 0 ? <p>No responses here yet.</p> : null}
       <ol className="space-y-2" aria-label="Responses">
         {rows.map((r) => (
           <li key={r.id} className="panel space-y-2">
             <p className="flex flex-wrap items-center gap-2">
-              <time dateTime={r.createdAt}>{new Date(r.createdAt).toLocaleString()}</time>
+              <time dateTime={r.createdAt}>{formatMoment(r.createdAt, currentAppLocale())}</time>
               <Badge tone={r.status === 'new' ? 'accent' : 'neutral'}>{r.status}</Badge>
             </p>
             <dl className="space-y-1">
@@ -217,6 +283,11 @@ export function FormResponses({
               })}
             </dl>
             <div className="flex flex-wrap gap-2">
+              <Button variant="secondary" onClick={() => void copyLink(r.id)}>
+                {copied === r.id
+                  ? tr.t('l7.forms.response.link.copied')
+                  : tr.t('l7.forms.response.link.copy')}
+              </Button>
               {r.status !== 'read' ? (
                 <Button variant="secondary" onClick={() => triage(r.id, 'read')}>
                   Mark read

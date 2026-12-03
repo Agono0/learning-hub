@@ -21,6 +21,7 @@ import { createStoredDatabaseRow } from './database-rows'
 import {
   databases,
   formAbuseEvents,
+  formAttempts,
   formAuditLog,
   formUploadBlobs,
   formUploads,
@@ -32,6 +33,7 @@ import {
   formSubmissionTokens,
   formVersions,
   forms,
+  type FormAttemptRow,
   type FormDeletionRequestRow,
   type FormFieldRow,
   type FormRow,
@@ -74,6 +76,8 @@ export function createForm(input: CreateFormInput, db: LearningHubDB = getDb()):
     state: 'draft',
     publicId: null,
     publicIdRotatedAt: null,
+    opensAt: null,
+    opensAtTz: null,
     closesAt: null,
     maxResponses: null,
     closedReason: null,
@@ -122,8 +126,11 @@ export function updateForm(
       | 'state'
       | 'publicId'
       | 'publicIdRotatedAt'
+      | 'opensAt'
+      | 'opensAtTz'
       | 'closesAt'
       | 'maxResponses'
+      | 'timeLimitMinutes'
       | 'closedReason'
       | 'settings'
     >
@@ -336,6 +343,11 @@ export interface SubmitInput {
    * caller; stored hashed (rule 9). Undefined for draft-driven submits
    * (rule 8). */
   idempotencyKey?: string
+  /** TMF-001 rule 4: a timed attempt's start, how the response was sent, and
+   * any extension granted. Null on an untimed form, which is most of them. */
+  startedAt?: string | null
+  submittedBy?: 'person' | 'timeout' | null
+  extensionMinutes?: number | null
 }
 
 export type SubmitOutcome =
@@ -402,6 +414,9 @@ function insertSubmission(input: SubmitInput, now: string, db: LearningHubDB): F
     submitterAccountId: input.submitterAccountId ?? null,
     editedAt: null,
     editPrevious: null,
+    startedAt: input.startedAt ?? null,
+    submittedBy: input.submittedBy ?? null,
+    extensionMinutes: input.extensionMinutes ?? null,
     createdAt: now,
   }
   db.insert(formSubmissions).values(row).run()
@@ -455,6 +470,25 @@ export function editSubmission(
     .set({ values, editPrevious: current.values, editedAt: nowIso() })
     .where(eq(formSubmissions.id, id))
     .run()
+}
+
+/**
+ * One response by id (RLK-001 rule 1): the address of a single response is the
+ * response id and nothing else. A row that is gone returns null, so the caller
+ * answers with the ordinary not-found rather than a tombstone (rule 4).
+ */
+export function getSubmission(
+  formId: string,
+  id: string,
+  db: LearningHubDB = getDb(),
+): FormSubmissionRow | null {
+  return (
+    db
+      .select()
+      .from(formSubmissions)
+      .where(and(eq(formSubmissions.formId, formId), eq(formSubmissions.id, id)))
+      .get() ?? null
+  )
 }
 
 /** Inbox listing (FRS-002 rules 1, 5 and 6): cursor paginated, bounded. */
@@ -639,7 +673,7 @@ export function mirrorSubmissionToDatabase(
     const row = createStoredDatabaseRow(
       databaseId,
       stored.workspaceId,
-      { title: title || 'Form response', values: cells },
+      { title: title || 'Form response', values: cells, surface: 'commit', viaForm: formId },
       db,
     )
     return { rowId: row.id }
@@ -1025,4 +1059,71 @@ export function listNewResponsesSince(
     groups.set(r.formId, g)
   }
   return [...groups.values()]
+}
+
+// ─── Timed attempts (TMF-001, spec 14.127) ──────────────────────────────────
+
+/**
+ * Start an attempt. The clock is server state (rule 2): the start instant is
+ * recorded here, when the first interaction arrives, so a refresh, a second
+ * tab or a closed page finds the same start and buys no time. Only the hash of
+ * the attempt token is stored, so a leaked table cannot be replayed.
+ */
+export function createAttempt(
+  input: { formId: string; token: string; minutes: number; now: string },
+  db: LearningHubDB = getDb(),
+): FormAttemptRow {
+  const row: FormAttemptRow = {
+    tokenHash: hashSecret(input.token),
+    formId: input.formId,
+    startedAt: input.now,
+    minutes: input.minutes,
+    extensionMinutes: 0,
+    submittedAt: null,
+  }
+  db.insert(formAttempts).values(row).run()
+  return row
+}
+
+/** The attempt behind a token, or null when it is unknown or already spent. */
+export function getAttempt(token: string, db: LearningHubDB = getDb()): FormAttemptRow | null {
+  const row = db
+    .select()
+    .from(formAttempts)
+    .where(eq(formAttempts.tokenHash, hashSecret(token)))
+    .get()
+  if (!row || row.submittedAt !== null) return null
+  return row
+}
+
+/** Grant more minutes to one attempt (rule 5). Returns the new total. */
+export function extendAttemptRow(
+  token: string,
+  minutes: number,
+  db: LearningHubDB = getDb(),
+): FormAttemptRow | null {
+  const row = getAttempt(token, db)
+  if (!row) return null
+  const extensionMinutes = row.extensionMinutes + minutes
+  db.update(formAttempts)
+    .set({ extensionMinutes })
+    .where(eq(formAttempts.tokenHash, row.tokenHash))
+    .run()
+  return { ...row, extensionMinutes }
+}
+
+/**
+ * Spend an attempt. A submitted attempt can never be reused, which is what
+ * makes the second submit of the same token a fresh response rather than a
+ * quiet extension of the first one's clock.
+ */
+export function markAttemptSubmitted(
+  token: string,
+  now: string,
+  db: LearningHubDB = getDb(),
+): void {
+  db.update(formAttempts)
+    .set({ submittedAt: now })
+    .where(eq(formAttempts.tokenHash, hashSecret(token)))
+    .run()
 }
