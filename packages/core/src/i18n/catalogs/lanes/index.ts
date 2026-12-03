@@ -147,6 +147,7 @@ import * as l6b from './l6b-reading-panels'
 import * as t5 from './t5-platform-edges'
 import * as transportPanel from './transport-panel'
 import * as a16pvo from './a16-private-vault-offline'
+import * as fpf from './fpf-forms-prefill'
 
 export const LANE_FILES = {
   't7-ambient-resurface': t7,
@@ -292,6 +293,7 @@ export const LANE_FILES = {
   't5-platform-edges': t5,
   'transport-panel': transportPanel,
   'a16-private-vault-offline': a16pvo,
+  'fpf-forms-prefill': fpf,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(

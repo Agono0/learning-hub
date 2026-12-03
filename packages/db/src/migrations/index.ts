@@ -346,6 +346,7 @@ import { deckExportableMigration } from './518-deck-exportable'
 import { grantExpiryMigration } from './478-grant-expiry'
 import { pageUnreadMigration } from './479-page-unread'
 import { pageOwnershipMigration } from './435-page-ownership'
+import { formPrefillMigration } from './544-form-prefill'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -704,6 +705,8 @@ export const MIGRATIONS: readonly Migration[] = [
   featureFlagsMigration,
   // A certificate names its learner (22.9 REL-1003), number 536: 535 is the feature flags migration.
   sessionNotesFollowupsMigration,
+  // Form prefill marks (spec 14.15 FPF-002 rule 3), number 544 (renumbered from 530 on merge: 530 is document positions).
+  formPrefillMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
