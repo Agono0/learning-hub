@@ -223,3 +223,32 @@ describe('the four counters this lane kept fixed-form until the parity fix lande
     )
   })
 })
+
+describe('exam.review.practiceCapped renders the sentence a user sees', () => {
+  /**
+   * Two sibling plural blocks: English pluralises {limit} and keeps {count}
+   * bare, Arabic pluralises both. Placeholder parity cannot see a sentence that
+   * changed while every placeholder still matches, so the sentence itself is
+   * pinned here at limit 1, 2, 3 and 11, each with count 0 and 1.
+   */
+  const CASES: Array<{ limit: number; count: number; en: string; ar: string }> = [
+    { limit: 1, count: 0, en: 'The review queue takes 1 card at a time: this is the first 0 of 34.', ar: 'قائمة المراجعة تقبل بطاقة واحدة في المرة: هذه أول لا شيء من 34.' },
+    { limit: 1, count: 1, en: 'The review queue takes 1 card at a time: this is the first 1 of 34.', ar: 'قائمة المراجعة تقبل بطاقة واحدة في المرة: هذه أول بطاقة واحدة من 34.' },
+    { limit: 2, count: 0, en: 'The review queue takes 2 cards at a time: this is the first 0 of 34.', ar: 'قائمة المراجعة تقبل بطاقتين في المرة: هذه أول لا شيء من 34.' },
+    { limit: 2, count: 1, en: 'The review queue takes 2 cards at a time: this is the first 1 of 34.', ar: 'قائمة المراجعة تقبل بطاقتين في المرة: هذه أول بطاقة واحدة من 34.' },
+    { limit: 3, count: 0, en: 'The review queue takes 3 cards at a time: this is the first 0 of 34.', ar: 'قائمة المراجعة تقبل 3 بطاقات في المرة: هذه أول لا شيء من 34.' },
+    { limit: 3, count: 1, en: 'The review queue takes 3 cards at a time: this is the first 1 of 34.', ar: 'قائمة المراجعة تقبل 3 بطاقات في المرة: هذه أول بطاقة واحدة من 34.' },
+    { limit: 11, count: 0, en: 'The review queue takes 11 cards at a time: this is the first 0 of 34.', ar: 'قائمة المراجعة تقبل 11 بطاقة في المرة: هذه أول لا شيء من 34.' },
+    { limit: 11, count: 1, en: 'The review queue takes 11 cards at a time: this is the first 1 of 34.', ar: 'قائمة المراجعة تقبل 11 بطاقة في المرة: هذه أول بطاقة واحدة من 34.' },
+  ]
+
+  it('renders the sentence a user sees, both languages, eight combinations', () => {
+    const tEn = createTranslator('en')
+    const tAr = createTranslator('ar')
+    for (const c of CASES) {
+      const vars = { limit: c.limit, count: c.count, total: 34 }
+      expect(tEn.t('exam.review.practiceCapped', vars)).toBe(c.en)
+      expect(tAr.t('exam.review.practiceCapped', vars)).toBe(c.ar)
+    }
+  })
+})
