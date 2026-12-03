@@ -9081,9 +9081,9 @@ export const readerHighlights = table(
 )
 export type ReaderHighlightRow = typeof readerHighlights.$inferSelect
 
-/** Reading positions (migration 388, spec 18/02): where each reader stopped in a document, page plus fraction. */
+/** Reading positions (migration 530; 388 assumed a table 155 had already made differently, spec 18/02): where each reader stopped in a document, page plus fraction. */
 export const readingPositions = table(
-  'reading_positions',
+  'reading_doc_positions',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
     documentId: integer('document_id').notNull(),
@@ -9095,8 +9095,8 @@ export const readingPositions = table(
     updatedAt: text('updated_at').notNull(),
   },
   (t) => [
-    uniqueIndex('reading_positions_doc_actor_uq').on(t.documentId, t.actorId),
-    index('reading_positions_updated_idx').on(t.actorId, t.updatedAt),
+    uniqueIndex('reading_doc_positions_doc_actor_uq').on(t.documentId, t.actorId),
+    index('reading_doc_positions_actor_updated_idx').on(t.actorId, t.updatedAt),
   ],
 )
 export type ReadingPositionRow = typeof readingPositions.$inferSelect

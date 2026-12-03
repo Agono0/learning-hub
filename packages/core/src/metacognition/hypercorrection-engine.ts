@@ -283,13 +283,41 @@ export function calculateMurphyBrierDecomposition(trials: TrialMetacognitiveReco
 // ---------------------------------------------------------------------------
 
 /**
+ * Trials a calibration profile needs before any status other than `no_evidence` is honest
+ * (MTC-203). Four is the point where gamma has pairs to rank and every bin can hold a
+ * trial, so a one-trial session can no longer read as expertly calibrated.
+ */
+export const METACOGNITION_MIN_TRIALS = 4
+
+/** The empty and below-minimum profile: honest zeros, no score, no tier (MTC-203). */
+function noEvidenceProfile(sampleSize: number): MetacognitiveCalibrationProfile {
+  return {
+    sampleSize,
+    overallAccuracy: 0,
+    meanConfidence: 0,
+    brierScore: 0,
+    murphyDecomposition: { overallBrier: 0, reliability: 0, resolution: 0, uncertainty: 0 },
+    goodmanKruskalGamma: 0,
+    absoluteOverconfidenceBias: 0,
+    calibrationBins: [],
+    hypercorrectionOpportunityRate: 0,
+    hypercorrectionCount: 0,
+    // No evidence is not the best label: an unseen learner must not read as expert.
+    metacognitiveCalibrationIndex: 0,
+    status: 'no_evidence',
+    dominantCognitiveIllusion: null,
+    recommendations: ['Complete epistemic calibration trials to profile metacognitive monitoring.'],
+  }
+}
+
+/**
  * Fewest trials at which a calibration profile can be shown as a score.
  *
  * Four is the floor the status logic already uses for discrimination: gamma is
  * only meaningful from a handful of pairs, and `uncalibrated_guessing` is
- * evaluated from four trials up. The evaluator itself still scores whatever it
- * is handed, so the surfaces that display a score (web panel, MCP, CLI) hold
- * this floor instead: below it the learner sees a not-enough-data state, never
+ * evaluated from four trials up. The evaluator returns a `no_evidence` profile
+ * below the same floor, and the surfaces that display a score (web panel, MCP,
+ * CLI) hold it too: below it the learner sees a not-enough-data state, never
  * a confident-looking index (spec 46.02 MTC-203 acceptance, MTC-206).
  */
 export const MIN_CALIBRATION_TRIALS = 4
@@ -302,28 +330,9 @@ export function hasCalibrationEvidence(sampleSize: number): boolean {
 export function evaluateMetacognitiveCalibrationProfile(
   trials: TrialMetacognitiveRecord[],
 ): MetacognitiveCalibrationProfile {
-  if (trials.length === 0) {
-    return {
-      sampleSize: 0,
-      overallAccuracy: 0,
-      meanConfidence: 0,
-      brierScore: 0,
-      murphyDecomposition: { overallBrier: 0, reliability: 0, resolution: 0, uncertainty: 0 },
-      goodmanKruskalGamma: 0,
-      absoluteOverconfidenceBias: 0,
-      calibrationBins: [],
-      hypercorrectionOpportunityRate: 0,
-      hypercorrectionCount: 0,
-      // No trials is no evidence, not the best label: an unseen learner must not read as expert.
-      metacognitiveCalibrationIndex: 0,
-      status: 'no_evidence',
-      dominantCognitiveIllusion: null,
-      recommendations: [
-        'Complete epistemic calibration trials to profile metacognitive monitoring.',
-      ],
-    }
+  if (trials.length < METACOGNITION_MIN_TRIALS) {
+    return noEvidenceProfile(trials.length)
   }
-
   const N = trials.length
   const correctCount = trials.filter((t) => t.isCorrect).length
   const overallAccuracy = Number((correctCount / N).toFixed(3))

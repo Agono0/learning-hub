@@ -40,7 +40,7 @@
  * output instead of a compiler; the defaults are the real script and `npx vitest run`.
  */
 import { execFileSync, spawn } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -198,23 +198,25 @@ function loadAliases(workspaces) {
   return aliases
 }
 
-/** Every test file in a workspace, with the specifiers it imports. */
 /** The error lines of a failed partition, read from the script's own log. Null when there are none. */
-function compilerErrors(partition, exit, startedAtMs) {
-  if (!exit || exit >= 128) return null
+function compilerErrors(partition, exit, startedAtMs, runId) {
+  const name = partitionSpec(partition, runId).split('=')[0]
+  const log = `/tmp/part-${name}.log`
   try {
-    const name = partitionSpec(partition).split('=')[0]
-    const log = `/tmp/part-${name}.log`
-    // A log older than this run belongs to an earlier run of the same partition. Its errors are not
-    // this run's errors, so it is never shown.
-    if (statSync(log).mtimeMs < startedAtMs - 1000) return null
+    // Only a failed run has errors to show. A log older than this run belongs to an earlier run of
+    // the same partition and is never shown.
+    if (!exit || exit >= 128 || statSync(log).mtimeMs < startedAtMs - 1000) return null
     const lines = errorLinesFrom(readFileSync(log, 'utf8'))
     return lines.length ? lines : null
   } catch {
     return null
+  } finally {
+    // The name is unique to this run, so nothing else will read it: a pass or a kill must not leave it.
+    rmSync(log, { force: true })
   }
 }
 
+/** Every test file in a workspace, with the specifiers it imports. */
 function buildTestIndex(workspaces) {
   const index = []
   for (const workspace of workspaces) {
@@ -471,7 +473,8 @@ async function main() {
   let union = null
   for (const partition of partitions) {
     const startedAtMs = Date.now()
-    const run = await runChild('bash', [args.tscScript, partition.workspace.dir, partitionSpec(partition)], {
+    const runId = `${process.pid}-${startedAtMs}`
+    const run = await runChild('bash', [args.tscScript, partition.workspace.dir, partitionSpec(partition, runId)], {
       cwd: ROOT,
       timeoutMinutes: args.timeoutMinutes,
     })
@@ -510,7 +513,7 @@ async function main() {
           : parsed
             ? verdictNote(exit, parsed.note)
           : `the partition script did not compile anything: ${tail(run.stderr, 1)}`,
-      diagnostics: compilerErrors(partition, exit, startedAtMs) ?? parsed?.diagnostics ?? tail(run.stderr),
+      diagnostics: compilerErrors(partition, exit, startedAtMs, runId) ?? parsed?.diagnostics ?? tail(run.stderr),
     })
   }
 

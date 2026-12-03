@@ -100,9 +100,13 @@ export function partitionDirFor(file, workspace) {
  * The partition script takes `name=pattern`. The name becomes part of a file path, so it may not
  * carry a slash or a colon: `core:src/capture` made the script write to a directory that does not
  * exist, compile nothing, and print a partition line with no `exit=` in it.
+ *
+ * `runId` makes the name, and so the script's log file, unique to one run: two runs of one partition
+ * at the same time would otherwise write the same /tmp log and read each other's errors.
  */
-export function partitionSpec(partition) {
-  return `${partition.name.replace(/[^A-Za-z0-9._-]+/g, '_')}=${partition.pattern}`
+export function partitionSpec(partition, runId = '') {
+  const name = partition.name.replace(/[^A-Za-z0-9._-]+/g, '_') + (runId ? `-${runId}` : '')
+  return `${name}=${partition.pattern}`
 }
 
 /** The `include` globs a vitest config names, read as text. Empty when it names none. */
@@ -401,6 +405,13 @@ export function parseUnionLine(line) {
     const value = field(key).replace(/[^0-9]/g, '')
     return value ? Number(value) : 0
   }
+  // A value with spaces in it: `compiler=native(Version 7.0.2)`. Splitting on whitespace cut it at
+  // the space and printed "compiler native(Version", so the gate named half a compiler. Take
+  // everything up to the next `key=` field instead.
+  const text = (key) => {
+    const match = trimmed.match(new RegExp(`${key}=(.+?)(?=\\s+[a-z_]+=|$)`))
+    return match ? match[1] : ''
+  }
   return {
     partitionsSum: number('partitions_sum'),
     distinct: number('distinct'),
@@ -408,7 +419,7 @@ export function parseUnionLine(line) {
     missing: number('missing'),
     duplicates: number('duplicate_files'),
     maxPeakMb: number('max_peak'),
-    compiler: field('compiler'),
+    compiler: text('compiler'),
     heap: field('heap'),
     boxRam: field('box_ram'),
   }

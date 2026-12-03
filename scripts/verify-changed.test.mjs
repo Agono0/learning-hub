@@ -13,7 +13,7 @@
 // the point: the parser is the contract between the two.
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
@@ -207,7 +207,8 @@ test('the union line says what the run did not cover', () => {
   assert.equal(union.distinct, 1490)
   assert.equal(union.missing, 6085)
   assert.equal(union.maxPeakMb, 1689)
-  assert.equal(union.compiler, 'native(Version')
+  // The whole version, not the half before the space: the gate has to name the compiler it ran.
+  assert.equal(union.compiler, 'native(Version 7.0.2)')
   assert.equal(union.heap, 'inert')
   assert.equal(union.boxRam, '1993MB')
   assert.equal(parseUnionLine('partition=core/src files=1'), null)
@@ -500,7 +501,7 @@ test('end to end: the script gets a name=pattern argument and a missing exit is 
 
 test('end to end: the union line carries the highest peak of every partition, not the last', () => {
   const fake = fakeScript(
-    `case "$2" in\n  *capture*) peak=218 ;;\n  *) peak=14 ;;\nesac\necho 'partition=p files=1 program=9 exit=0 wall=1.0s peakRSS='$peak'MB'\necho 'union: partitions_sum=1 distinct=1 project=9 missing=8 duplicate_files=0 max_peak='$peak'MB compiler=native(Version heap=inert box_ram=1993MB'`,
+    `case "$2" in\n  *capture*) peak=218 ;;\n  *) peak=14 ;;\nesac\necho 'partition=p files=1 program=9 exit=0 wall=1.0s peakRSS='$peak'MB'\necho 'union: partitions_sum=1 distinct=1 project=9 missing=8 duplicate_files=0 max_peak='$peak'MB compiler=native(Version 7.0.2) heap=inert box_ram=1993MB'`,
   )
   const report = join(mkdtempSync(join(tmpdir(), 'verify-changed-report-')), 'report.json')
   const stdout = runCli([
@@ -539,7 +540,7 @@ test('end to end: a failed partition shows the compiler errors, not the tail of 
   rmSync('/tmp/part-core_src_observability.log', { force: true })
 })
 
-test('end to end: errors from an older run of the same partition are never shown', () => {
+test('end to end: errors from an older run of the same partition are never shown (stale log, different name)', () => {
   const log = '/tmp/part-core_src_observability.log'
   writeFileSync(log, 'src/old.ts(1,1): error TS9999: from an earlier run\n')
   const old = new Date(Date.now() - 3600_000)
@@ -554,4 +555,27 @@ test('end to end: errors from an older run of the same partition are never shown
   }
   assert.doesNotMatch(stdout, /TS9999/)
   rmSync(log, { force: true })
+})
+
+test('end to end: each run names its partition log differently, so two runs cannot share one', () => {
+  const seen = join(mkdtempSync(join(tmpdir(), 'verify-changed-names-')), 'names.txt')
+  const fake = fakeScript(`echo "$2" >> ${seen}\necho '${FITTED}'\necho '${UNION}'`)
+  const args = ['--files', 'packages/core/src/observability/spec-honesty.ts', '--tsc-script', fake.file, '--skip-tests', '--no-uncommitted']
+  runCli(args)
+  runCli(args)
+  const names = readFileSync(seen, 'utf8').trim().split('\n').map((line) => line.split('=')[0])
+  assert.equal(names.length, 2)
+  assert.notEqual(names[0], names[1])
+  assert.match(names[0], /^core_src_observability-\d+-\d+$/)
+})
+
+test('end to end: a run leaves no partition log behind, whatever its verdict', () => {
+  const seen = join(mkdtempSync(join(tmpdir(), 'verify-changed-logs-')), 'logs.txt')
+  const fake = fakeScript(
+    `name="\${2%%=*}"\necho /tmp/part-$name.log >> ${seen}\necho x > /tmp/part-$name.log\necho '${FITTED}'\necho '${UNION}'`,
+  )
+  runCli(['--files', 'packages/core/src/observability/spec-honesty.ts', '--tsc-script', fake.file, '--skip-tests', '--no-uncommitted'])
+  const logs = readFileSync(seen, 'utf8').trim().split('\n')
+  assert.equal(logs.length, 1)
+  assert.equal(existsSync(logs[0]), false, `${logs[0]} was left behind by a passing run`)
 })
