@@ -1,0 +1,147 @@
+/**
+ * The owner's review queue (spec 14.4 SIT-008): the site answer names the pages whose check is
+ * owed, oldest first, and the panel shows each one with its state and the check itself.
+ *
+ * Driven against a temp SQLite database through the real routes, so the queue under test is the
+ * one real rows produce, not a list the test wrote. A page checked and left past its interval is
+ * stale; a page never checked is unverified; a page checked just now leaves the queue.
+ */
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import React from 'react'
+import { renderToString } from 'react-dom/server'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { SiteReviewQueue } from '../src/components/sites/SiteReviewQueue'
+import type { SiteReviewRowView } from '../src/lib/sites-api'
+import { ownerActorId, ownerHeaders, seatOwnerIn } from './helpers/principal'
+
+process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-site-review-')), 'review.db')
+
+const DAY = 86_400_000
+const url = (p: string) => `http://localhost${p}`
+const owner = (p: string, init: RequestInit = {}) =>
+  new Request(url(p), {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
+const json = (body: unknown) => ({
+  headers: { 'content-type': 'application/json' },
+  body: JSON.stringify(body),
+})
+const html = (el: React.ReactElement) => renderToString(el).replace(/<!-- -->/g, '')
+const t = createTranslator('en').t
+
+type Store = typeof import('@learning-hub/db')
+type Handlers = {
+  sites: typeof import('@/server/handlers/sites/route')
+  site: typeof import('@/server/handlers/sites/[id]/route')
+  pages: typeof import('@/server/handlers/sites/[id]/pages/route')
+  verify: typeof import('@/server/handlers/sites/[id]/pages/[pageId]/verify/route')
+}
+
+let store: Store
+let H: Handlers
+let siteId = ''
+let rootId = ''
+let setupId = ''
+let billingId = ''
+
+const queue = async (): Promise<SiteReviewRowView[]> => {
+  const res = await H.site.GET(owner(`/api/sites/${siteId}`))
+  expect(res.status).toBe(200)
+  return ((await res.json()) as { review: SiteReviewRowView[] }).review
+}
+
+beforeAll(async () => {
+  store = await import('@learning-hub/db')
+  H = {
+    sites: await import('@/server/handlers/sites/route'),
+    site: await import('@/server/handlers/sites/[id]/route'),
+    pages: await import('@/server/handlers/sites/[id]/pages/route'),
+    verify: await import('@/server/handlers/sites/[id]/pages/[pageId]/verify/route'),
+  }
+  const workspace = store.createPageWorkspace('Review queue')
+  // The owner routes check the seat against the auth workspace table, which the page
+  // workspace helper does not fill.
+  await seatOwnerIn(workspace.id)
+  rootId = store.createStoredPage({
+    workspaceId: workspace.id,
+    title: 'Handbook',
+    markdown: 'Start here.',
+  }).id
+  setupId = store.createStoredPage({
+    workspaceId: workspace.id,
+    title: 'Setup',
+    markdown: 'Install it step by step.',
+    parentId: rootId,
+  }).id
+  billingId = store.createStoredPage({
+    workspaceId: workspace.id,
+    title: 'Billing',
+    markdown: 'Invoices and receipts.',
+    parentId: rootId,
+  }).id
+  const created = await H.sites.POST(
+    owner('/api/sites', {
+      method: 'POST',
+      ...json({ workspaceId: workspace.id, rootPageId: rootId, title: 'Wiki' }),
+    }),
+  )
+  siteId = ((await created.json()) as { site: { id: string } }).site.id
+  const pagesRes = await H.pages.POST(
+    owner(`/api/sites/${siteId}/pages`, {
+      method: 'POST',
+      ...json({
+        pages: [
+          { pageId: rootId, position: 0, includeChildren: false },
+          { pageId: setupId, position: 1, includeChildren: false },
+          { pageId: billingId, position: 2, includeChildren: false },
+        ],
+      }),
+    }),
+  )
+  expect(pagesRes.status).toBe(200)
+  store.sitesRepo.setSiteEditors(siteId, [ownerActorId()])
+  // Checked long enough ago that the default 180-day interval has passed: stale, not verified.
+  store.sitesRepo.verifySitePage(siteId, setupId, ownerActorId(), Date.now() - 200 * DAY)
+})
+
+describe('the review queue the site answer carries (SIT-008)', () => {
+  it('names the pages whose check is owed, oldest first, with the age of each', async () => {
+    const rows = await queue()
+    expect(rows.map((row) => row.pageId)).toEqual([setupId, rootId, billingId])
+    expect(rows[0]).toMatchObject({ title: 'Setup', state: 'stale', ageDays: 200 })
+    expect(rows[1]).toMatchObject({ title: 'Handbook', state: 'unverified', ageDays: null })
+    expect(rows[2]).toMatchObject({ title: 'Billing', state: 'unverified', ageDays: null })
+  })
+
+  it('drops a page from the queue once an editor checks it', async () => {
+    const res = await H.verify.POST(
+      owner(`/api/sites/${siteId}/pages/${billingId}/verify`, { method: 'POST' }),
+    )
+    expect(res.status).toBe(200)
+    const rows = await queue()
+    expect(rows.map((row) => row.pageId)).toEqual([setupId, rootId])
+  })
+
+  it('shows each owed page with its state, its age and the check itself', async () => {
+    const rows = await queue()
+    const page = html(React.createElement(SiteReviewQueue, { rows, t, onVerify: () => {} }))
+    expect(page).toContain('Pages needing a check')
+    expect(page).toContain('2 pages are waiting')
+    expect(page).toContain('Setup')
+    expect(page).toContain('Past its review date')
+    expect(page).toContain('checked 200 days ago')
+    expect(page).toContain('Never checked')
+    expect(page).toContain('no check yet')
+    expect(page).toContain('Mark as checked')
+  })
+
+  it('says so plainly when nothing is owed', () => {
+    const page = html(React.createElement(SiteReviewQueue, { rows: [], t, onVerify: () => {} }))
+    expect(page).toContain('Every published page has been checked')
+    expect(page).not.toContain('Mark as checked')
+  })
+})
