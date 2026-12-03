@@ -22,8 +22,6 @@
     "api/s/[publicId]/search",
     "api/s/[publicId]/sitemap.xml",
     "api/share/[token]",
-    "api/vault/log-policy",
-    "api/vault/metadata-policy",
     "api/verify/certificate"
   ],
   "undeclared": [
@@ -386,7 +384,6 @@
     "api/ingest/multimodal",
     "api/ink/[ownerType]/[ownerId]/strokes",
     "api/ink/presets",
-    "api/inquiry",
     "api/insights",
     "api/insights/untested",
     "api/interference",
@@ -735,6 +732,8 @@
     "api/vault/files/[id]",
     "api/vault/health/marks",
     "api/vault/import",
+    "api/vault/log-policy",
+    "api/vault/metadata-policy",
     "api/vault/runs",
     "api/vault/runs/[id]",
     "api/webhooks",
