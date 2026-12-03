@@ -11,7 +11,6 @@
  * never syncs, which is what the core module already assumes when it locks the profile a device
  * leaves.
  */
-import { createTranslator } from '@learning-hub/core'
 import {
   EMPTY_DEVICE,
   isLocked,
@@ -21,6 +20,7 @@ import {
 } from '@learning-hub/core/privacy/profiles'
 import { Button, Callout } from '@/ui'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** The stored list, tolerating anything a previous build or a hand edit left behind. */
 export function parseProfiles(raw: string): Profile[] {
@@ -73,7 +73,7 @@ export function activeAfterRemoval(
 }
 
 export function ProfileSwitcherPanel({ locale = 'en' }: { locale?: string }) {
-  const { t, dir } = createTranslator(locale)
+  const { t, dir } = useAppTranslator(locale)
   const profilesRaw = useStoredSetting<string>('device.profiles')
   const activeId = useStoredSetting<string>('device.active-profile')
   const profiles = parseProfiles(profilesRaw)

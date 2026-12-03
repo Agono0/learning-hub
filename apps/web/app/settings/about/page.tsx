@@ -7,14 +7,14 @@
  */
 
 import Link from 'next/link'
-import { createTranslator } from '@learning-hub/core'
 import { AboutCredits, type CreditsData } from '@/components/settings/AboutCredits'
 import { useStoredSetting } from '@/lib/settings-store'
 import credits from '../../../public/credits.json'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export default function AboutPage() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = createTranslator(locale)
+  const { t, dir } = useAppTranslator(locale)
   return (
     <div dir={dir}>
       <div className="mx-auto max-w-2xl px-4 pt-4 sm:px-6">

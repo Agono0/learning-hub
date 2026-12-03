@@ -15,7 +15,7 @@
  * changing it here changes it for the whole app rather than for this panel.
  */
 import { useState } from 'react'
-import { SETTINGS_REGISTRY, createTranslator } from '@learning-hub/core'
+import { SETTINGS_REGISTRY } from '@learning-hub/core'
 import {
   MAX_TRANSITION_MS,
   NO_PARALLAX,
@@ -40,6 +40,7 @@ import {
 } from '@learning-hub/core/transitions/sheets'
 import { SectionHeader } from '@/components/ui/section-header'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const REDUCED_ID = 'appearance.reduced-motion'
 
@@ -53,7 +54,7 @@ export function MotionSection() {
   const locale = useStoredSetting<string>('language.locale')
   const stored = useStoredSetting<string>(REDUCED_ID)
   const [pageTurn, setPageTurn] = useState<PageTurnStyle>('fade')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
 
   // `system` follows the OS, which this panel cannot read; it is treated as
   // "motion allowed" and the hint says so, rather than guessing at the setting.
@@ -126,7 +127,9 @@ export function MotionSection() {
               aria-pressed={pageTurn === style}
               onClick={() => setPageTurn(style)}
               className={`rounded-lg border px-2.5 py-1 text-xs font-medium ${
-                pageTurn === style ? 'border-hub-accent text-ac-text' : 'border-hub-border text-secondary'
+                pageTurn === style
+                  ? 'border-hub-accent text-ac-text'
+                  : 'border-hub-border text-secondary'
               }`}
             >
               {t(`settings.motion.turn.${style}`)}

@@ -6,14 +6,14 @@
  * for the rest of that week, on this device. Read only: GET /api/planner/week-suggestions. No wording about
  * streaks, ranks or other people, and nothing here changes a plan.
  */
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { CalendarRange } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button } from '@/ui'
 import { useStudyDays } from './use-study-days'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface Suggestion {
   rule: 'capacity' | 'shorter' | 'no-rest'
@@ -41,14 +41,22 @@ function read(): string[] {
 export function WeekSuggestionsCard() {
   const locale = useStoredSetting<string>('language.locale')
   const weekStartSetting = useStoredSetting<string>('calendar.week-start')
-  const { t, dir, locale: resolved } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir, locale: resolved } = useAppTranslator(locale)
   const { ledger } = useStudyDays()
   const today = ledger.data?.today
   const [dismissed, setDismissed] = useState<string[] | null>(null)
   useEffect(() => setDismissed(read()), [])
 
   const weekStart =
-    weekStartSetting === 'sat' ? 6 : weekStartSetting === 'sun' ? 0 : weekStartSetting === 'mon' ? 1 : resolved.startsWith('ar') ? 6 : 1
+    weekStartSetting === 'sat'
+      ? 6
+      : weekStartSetting === 'sun'
+        ? 0
+        : weekStartSetting === 'mon'
+          ? 1
+          : resolved.startsWith('ar')
+            ? 6
+            : 1
 
   const q = useQuery<Response>({
     queryKey: ['planner-week-suggestions', today, weekStart, dismissed],
@@ -73,7 +81,9 @@ export function WeekSuggestionsCard() {
   }
 
   const fmt = (key: string) =>
-    new Intl.DateTimeFormat(resolved, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(`${key}T00:00:00Z`))
+    new Intl.DateTimeFormat(resolved, { dateStyle: 'medium', timeZone: 'UTC' }).format(
+      new Date(`${key}T00:00:00Z`),
+    )
 
   const sentence = (s: Suggestion) =>
     s.rule === 'capacity'
@@ -110,7 +120,9 @@ export function WeekSuggestionsCard() {
           </Button>
         </div>
       )}
-      {q.data && q.data.suggestions.length === 0 && <p className="text-sm text-secondary">{t('pln.week.empty')}</p>}
+      {q.data && q.data.suggestions.length === 0 && (
+        <p className="text-sm text-secondary">{t('pln.week.empty')}</p>
+      )}
       {q.data && q.data.suggestions.length > 0 && (
         <ul className="mb-2 space-y-3">
           {q.data.suggestions.map((s) => (
@@ -121,7 +133,9 @@ export function WeekSuggestionsCard() {
                   className="text-indigo-600 underline dark:text-indigo-300"
                   href={s.action === 'open-settings' ? '/settings' : '/planner'}
                 >
-                  {s.action === 'open-settings' ? t('pln.week.actionSettings') : t('pln.week.actionPlanner')}
+                  {s.action === 'open-settings'
+                    ? t('pln.week.actionSettings')
+                    : t('pln.week.actionPlanner')}
                 </a>
                 <Button variant="ghost" onClick={() => dismiss(s.rule)}>
                   {t('pln.week.dismiss')}

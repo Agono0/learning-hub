@@ -53,12 +53,18 @@ describe('certificate learner picker', () => {
     fireEvent.change(picker, { target: { value: 'learner-b' } })
 
     await waitFor(() =>
-      expect(get.mock.calls.some(([url]) => String(url).includes('learnerId=learner-b'))).toBe(true),
+      expect(get.mock.calls.some(([url]) => String(url).includes('learnerId=learner-b'))).toBe(
+        true,
+      ),
     )
 
     fireEvent.click(screen.getByText(t.t('l9.cert.reissue')))
     await waitFor(() => expect(send).toHaveBeenCalledTimes(1))
-    expect(send.mock.calls[0]![2]).toMatchObject({ courseId: 7, action: 'reissue', learnerId: 'learner-b' })
+    expect(send.mock.calls[0]![2]).toMatchObject({
+      courseId: 7,
+      action: 'reissue',
+      learnerId: 'learner-b',
+    })
   })
 
   it('gives a learner no picker, no roster, and no way to name one', async () => {
@@ -67,7 +73,9 @@ describe('certificate learner picker', () => {
 
     await waitFor(() => expect(get).toHaveBeenCalled())
     expect(screen.queryByTestId('cert-learner')).toBeNull()
-    expect(get.mock.calls.every(([url]) => String(url).includes('certificate-lifecycle'))).toBe(true)
+    expect(get.mock.calls.every(([url]) => String(url).includes('certificate-lifecycle'))).toBe(
+      true,
+    )
     fireEvent.click(screen.getByText(t.t('l9.cert.reissue')))
     await waitFor(() => expect(send).toHaveBeenCalledTimes(1))
     expect(send.mock.calls[0]![2]).not.toHaveProperty('learnerId')

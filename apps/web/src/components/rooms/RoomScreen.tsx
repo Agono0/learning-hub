@@ -10,7 +10,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import type { RoomMessage, StudyRoomState } from '@learning-hub/core/online'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+
 import { apiGet } from '@/lib/transport'
 import {
   OnlineSocket,
@@ -25,6 +25,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, Panel, TextField } from '@/ui'
 import { RoomHostPanel, type RoomHostAction } from './RoomHostPanel'
 import { mayUseHostTools, seatCounts } from '@/lib/rooms-host-view'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface RoomInfo {
   ok: boolean
@@ -35,7 +36,7 @@ interface RoomInfo {
 
 export function RoomScreen({ code }: { code: string }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
 
   const [room, setRoom] = useState<StudyRoomState | null>(null)
   const [ownId, setOwnId] = useState<string | null>(null)
@@ -203,14 +204,19 @@ export function RoomScreen({ code }: { code: string }) {
                 waiting: waiting.waiting,
               })}
             </p>
-            <Button variant="ghost" onClick={() => socketRef.current?.send({ type: 'queue_leave' })}>
+            <Button
+              variant="ghost"
+              onClick={() => socketRef.current?.send({ type: 'queue_leave' })}
+            >
               {t('rooms.queue.leave')}
             </Button>
           </div>
         ) : null}
         {offer ? (
           <div className="space-y-2" role="status">
-            <p className="text-sm">{t('rooms.queue.offer', { seconds: Math.round(offer.expiresInMs / 1000) })}</p>
+            <p className="text-sm">
+              {t('rooms.queue.offer', { seconds: Math.round(offer.expiresInMs / 1000) })}
+            </p>
             <Button
               onClick={() =>
                 socketRef.current?.send({
@@ -249,7 +255,9 @@ export function RoomScreen({ code }: { code: string }) {
           <TextField
             label={t('rooms.chat.title')}
             value={chatInput}
-            onChange={(event: React.ChangeEvent<HTMLInputElement>) => setChatInput(event.target.value)}
+            onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
+              setChatInput(event.target.value)
+            }
             placeholder={t('rooms.chat.placeholder')}
             maxLength={500}
           />

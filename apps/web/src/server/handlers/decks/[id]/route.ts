@@ -6,7 +6,7 @@ import { z } from 'zod'
 import { fsrsWeightsSchema } from '@learning-hub/core'
 import { mergeDeckOptions, type DeckOptions } from '@learning-hub/core/deck-options/index'
 import { isDeckColor } from '@learning-hub/core/decks/color'
-import { createTranslator } from '@learning-hub/core/i18n'
+
 import {
   resolveDeckRetention,
   validateDeckRetention,
@@ -27,6 +27,7 @@ import {
 } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { createAppTranslator } from '@/lib/app-translator'
 
 const patchDeckSchema = z.object({
   name: z.string().optional(),
@@ -47,7 +48,8 @@ const patchDeckSchema = z.object({
 
 /** A settings field's own words, so the line reads as a sentence and not as a column name. */
 function translateField(field: string, locale: string): string {
-  return createTranslator(locale).t(`l11b.history.field.${field}`)
+  // Server code has no stored numerals preference, so it states 'latn' rather than guessing.
+  return createAppTranslator(locale, 'latn').t(`l11b.history.field.${field}`)
 }
 
 function parseId(id: string): number {

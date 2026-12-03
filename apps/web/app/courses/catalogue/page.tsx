@@ -11,7 +11,7 @@
 import React, { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+
 import type {
   CatalogueFilters,
   CatalogueResult,
@@ -19,6 +19,18 @@ import type {
   HoursBandId,
 } from '@learning-hub/core/course-path'
 import { apiGet } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
+
+/**
+ * The bounds a band label needs. Each band key names the bound it uses, so a band without a lower or
+ * an upper edge passes only the one it has and the numeral follows the reader's numeral setting.
+ */
+function bandParams(band: { min?: number; max?: number }): Record<string, number> {
+  const params: Record<string, number> = {}
+  if ('min' in band && typeof band.min === 'number') params.min = band.min
+  if ('max' in band && typeof band.max === 'number') params.max = band.max
+  return params
+}
 
 interface CatalogueResponse extends CatalogueResult {
   levels: readonly CourseLevel[]
@@ -30,7 +42,7 @@ function Catalogue() {
   const router = useRouter()
   const params = useSearchParams()
   const lang = params.get('lang') === 'ar' ? 'ar' : 'en'
-  const t = createTranslator(lang)
+  const t = useAppTranslator(lang)
   const filters = useMemo(
     () => ({
       level: (params.get('level') as CourseLevel | null) ?? undefined,
@@ -132,7 +144,7 @@ function Catalogue() {
             <option value="">{t.t('l9.catalogue.any')}</option>
             {(data?.bands ?? []).map((band) => (
               <option key={band.id} value={band.id}>
-                {t.t(`l9.catalogue.band.${band.id}`)}
+                {t.t(`l9.catalogue.band.${band.id}`, bandParams(band))}
               </option>
             ))}
           </select>

@@ -41,6 +41,8 @@ vi.mock('next/link', () => ({
   ),
 }))
 
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+
 import NoteGraphPage from '../../app/notes/graph/page'
 
 afterEach(() => {
@@ -62,7 +64,14 @@ describe('reaching the graph history', () => {
       ),
     )
 
-    render(<NoteGraphPage />)
+    // The page renders a panel that reads its rows through react-query; the app mounts the provider
+    // around every page, so the test mounts one too.
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    render(
+      <QueryClientProvider client={client}>
+        <NoteGraphPage />
+      </QueryClientProvider>,
+    )
     const link = await screen.findByRole('link', { name: 'History' })
     expect(link).toHaveProperty('href', 'http://localhost:3000/notes/graph/history')
     link.click()

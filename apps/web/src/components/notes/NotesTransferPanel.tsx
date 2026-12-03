@@ -33,11 +33,11 @@ import {
   Table2,
   Upload,
 } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
 import type { DryRunReport } from '@learning-hub/core/import'
 import { apiDownload, apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export type TransferFormat = 'archive' | 'markdown' | 'csv'
 export type RepeatChoice = 'skip' | 'update' | 'copy'
@@ -173,7 +173,7 @@ export function NotesTransferView({
   onUndo,
   onExport,
 }: NotesTransferViewProps) {
-  const { t, dir } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t, dir } = useAppTranslator(useStoredSetting<string>('language.locale'))
   const busy = phase === 'reading' || phase === 'importing' || phase === 'undoing'
   const canImport = phase === 'ready' && report !== null
 

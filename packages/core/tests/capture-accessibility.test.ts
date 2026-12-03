@@ -391,13 +391,13 @@ describe('CAX-008 error wording', () => {
     expect(portExplanation('abc', 47615)).toEqual({
       used: 47615,
       template: 'capture.a11y.pairing.portRange',
-      params: { value: 'abc', fallback: 47615 },
+      params: { value: 'abc', fallback: 47615, min: 1024, max: 65535 },
     })
     expect(portExplanation('70000', 47615).template).toBe('capture.a11y.pairing.portRange')
     expect(portExplanation('47615', 47615)).toEqual({
       used: 47615,
       template: '',
-      params: { value: '47615', fallback: 47615 },
+      params: { value: '47615', fallback: 47615, min: 1024, max: 65535 },
     })
   })
 

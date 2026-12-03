@@ -24,11 +24,12 @@ import { toPlainText } from '@learning-hub/core/blocks/text'
 import { BLOCK_KIND_TYPES } from '@learning-hub/core/blocks/kinds'
 import type { Block } from '@learning-hub/core/blocks/tree'
 import type { Page } from '@learning-hub/core/pages/index'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+
 import { useStoredSetting } from '@/lib/settings-store'
 import { pagesRequest, type StoredPageDetail } from '@/lib/pages-api'
 import { fetchPageBlocks, sendBlockOps, type BlockOp } from '@/lib/blocks-api'
 import { noteProperties, noteTags } from '@/lib/notes-system-api'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const btn = 'min-h-11 rounded-lg border border-neutral-300 px-3 py-2 dark:border-neutral-600'
 const field =
@@ -96,7 +97,7 @@ function blockWords(block: Block): string {
 
 export function PageCanvas() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const language: 'en' | 'ar' = locale === 'ar' ? 'ar' : 'en'
   const [workspaceId, setWorkspaceId] = useState('')
   const [pages, setPages] = useState<Page[]>([])

@@ -6,14 +6,14 @@
  * whether the plan fits. The warning never blocks anything. It has loading, error, empty and fits states, and
  * every string comes from the planning lane catalog in English and Arabic.
  */
-import React, { useMemo, useState } from 'react'
+import React, { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Gauge } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, TextField } from '@/ui'
 import { useStudyDays } from './use-study-days'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface WorkloadResponse {
   day: {
@@ -41,7 +41,7 @@ function readMinutes(): string {
 
 export function WorkloadCard() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const { ledger } = useStudyDays()
   const today = ledger.data?.today
   const [available, setAvailable] = useState<string>('180')
@@ -51,7 +51,8 @@ export function WorkloadCard() {
   const q = useQuery<WorkloadResponse>({
     queryKey: ['planner-workload', today, minutes],
     enabled: Boolean(today),
-    queryFn: () => apiGet<WorkloadResponse>('/api/planner/workload', { day: today, availableMinutes: minutes }),
+    queryFn: () =>
+      apiGet<WorkloadResponse>('/api/planner/workload', { day: today, availableMinutes: minutes }),
   })
 
   const onChange = (v: string) => {
@@ -115,10 +116,14 @@ export function WorkloadCard() {
             ))}
           </dl>
           <p className="text-sm text-secondary">
-            {d.overcommitted ? t('pln.workload.over', { min: d.overByMinutes }) : t('pln.workload.fits')}
+            {d.overcommitted
+              ? t('pln.workload.over', { min: d.overByMinutes })
+              : t('pln.workload.fits')}
           </p>
           {d.unestimatedTasks > 0 && (
-            <p className="mt-1 text-xs text-tertiary">{t('pln.workload.floor', { n: d.unestimatedTasks })}</p>
+            <p className="mt-1 text-xs text-tertiary">
+              {t('pln.workload.floor', { n: d.unestimatedTasks })}
+            </p>
           )}
         </>
       )}

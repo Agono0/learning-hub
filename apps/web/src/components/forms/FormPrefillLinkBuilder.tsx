@@ -10,7 +10,7 @@
  * (no field allows a link), error and unpublished, in both languages.
  */
 import React, { useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+
 import { personalDataWarnings } from '@learning-hub/core/forms'
 import {
   buildPrefillLink,
@@ -20,6 +20,7 @@ import {
 } from '@/lib/form-editor'
 import { publicLink } from '@/lib/form-owner'
 import { Button, Callout, SelectField, TextField, Toggle } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function FormPrefillLinkBuilder({
   fields,
@@ -38,7 +39,7 @@ export function FormPrefillLinkBuilder({
   error: boolean
   locale?: string
 }) {
-  const tr = createTranslator(locale)
+  const tr = useAppTranslator(locale)
   const choices = linkChoices(fields, properties)
   const [values, setValues] = useState<Record<string, string>>({})
   const [copied, setCopied] = useState<'idle' | 'done' | 'failed'>('idle')

@@ -9,8 +9,8 @@
  * while the page is busy, and sent when it is free. A payload that waits more than a minute is
  * dropped with a count rather than sent late into a screen that moved on.
  */
-import { useCallback, useMemo, useRef, useState, type DragEvent } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useCallback, useRef, useState, type DragEvent } from 'react'
+
 import {
   DROP_MAX_FILES,
   drainDrops,
@@ -22,6 +22,7 @@ import {
 import { apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Callout } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const REFUSAL_KEY: Record<string, string> = {
   'too-many-files': 'capture.drop.refused.too-many-files',
@@ -39,7 +40,7 @@ function payloadOf(transfer: DataTransfer): DropPayload {
 
 export function DropZonePanel({ onCaptured }: { onCaptured?: () => void }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
 
   const [over, setOver] = useState(false)
   const [queued, setQueued] = useState<DropQueueEntry[]>([])

@@ -35,10 +35,11 @@ import {
   type FocusablePlacement,
   type SurfaceDirection,
 } from '@learning-hub/core/a11y/focus-order'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAnnounce } from '@/ui/LiveAnnouncer'
 import { SkipToNavigation } from '@/components/SkipToNavigation'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /**
  * What can take a tab stop inside a widget, whether or not it carries a `tabindex` right now. The
@@ -99,7 +100,7 @@ export function FocusManager({
   testId,
 }: FocusManagerProps) {
   const storedLocale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale ?? storedLocale), [locale, storedLocale])
+  const { t } = useAppTranslator(locale ?? storedLocale)
   const announce = useAnnounce()
   const surface = useRef<HTMLDivElement | null>(null)
   const previousOrder = useRef<string[]>([])
@@ -139,10 +140,8 @@ export function FocusManager({
     const found = cells()
     const measured = placements.map((placement) => ({
       ...placement,
-      interactiveChildren: (found.get(placement.id)
-        ? focusablesIn(found.get(placement.id)!)
-        : []
-      ).length,
+      interactiveChildren: (found.get(placement.id) ? focusablesIn(found.get(placement.id)!) : [])
+        .length,
     }))
     const stops = new Map(
       tabStops(measured, { direction, columns }).map((stop) => [stop.id, stop.collapsed]),
@@ -180,7 +179,8 @@ export function FocusManager({
     const remember = (event: FocusEvent) => {
       const target = event.target
       if (!(target instanceof HTMLElement)) return
-      focused.current = target.closest<HTMLElement>('[data-focus-widget]')?.dataset.focusWidget ?? null
+      focused.current =
+        target.closest<HTMLElement>('[data-focus-widget]')?.dataset.focusWidget ?? null
     }
     root.addEventListener('focusin', remember)
     return () => root.removeEventListener('focusin', remember)

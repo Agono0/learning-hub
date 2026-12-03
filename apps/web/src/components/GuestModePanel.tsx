@@ -10,11 +10,11 @@
  * on. A workspace starts with it on so existing links keep working; the owner can turn it off.
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { createTranslator } from '@learning-hub/core'
 import { GUEST_SESSION_MS, guestBanner } from '@learning-hub/core/privacy/guest'
 import { Callout, Skeleton, Toggle } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { reportWriteFailure } from '@/lib/write-failure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface WorkspaceList {
   workspaces: { id: string; guestSessionsEnabled?: boolean }[]
@@ -25,7 +25,7 @@ export const GUEST_MODE_KEYS = {
 }
 
 export function GuestModePanel({ locale = 'en' }: { locale?: string }) {
-  const translator = createTranslator(locale)
+  const translator = useAppTranslator(locale)
   const { t, dir } = translator
   const client = useQueryClient()
   const workspaces = useQuery<WorkspaceList>({

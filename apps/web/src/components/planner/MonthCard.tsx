@@ -6,14 +6,14 @@
  * Done shows "not measured" when no session was logged in the span, never a zero that looks measured. The month
  * total is the sum of the days. Read only; there is no term view here because terms are not stored yet.
  */
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { CalendarDays } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button } from '@/ui'
 import { useStudyDays } from './use-study-days'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface Totals {
   days: number
@@ -40,7 +40,7 @@ function shift(month: string, by: number): string {
 export function MonthCard() {
   const locale = useStoredSetting<string>('language.locale')
   const weekStartSetting = useStoredSetting<string>('calendar.week-start')
-  const { t, dir, locale: resolved } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir, locale: resolved } = useAppTranslator(locale)
   const { ledger } = useStudyDays()
   const today = ledger.data?.today
   const [month, setMonth] = useState<string | null>(null)
@@ -49,7 +49,15 @@ export function MonthCard() {
   }, [today, month])
 
   const weekStart =
-    weekStartSetting === 'sat' ? 6 : weekStartSetting === 'sun' ? 0 : weekStartSetting === 'mon' ? 1 : resolved.startsWith('ar') ? 6 : 1
+    weekStartSetting === 'sat'
+      ? 6
+      : weekStartSetting === 'sun'
+        ? 0
+        : weekStartSetting === 'mon'
+          ? 1
+          : resolved.startsWith('ar')
+            ? 6
+            : 1
 
   const q = useQuery<Response>({
     queryKey: ['planner-month', month, weekStart],
@@ -58,12 +66,19 @@ export function MonthCard() {
   })
 
   const dayFmt = (key: string) =>
-    new Intl.DateTimeFormat(resolved, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${key}T00:00:00Z`))
+    new Intl.DateTimeFormat(resolved, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(
+      new Date(`${key}T00:00:00Z`),
+    )
   const monthLabel =
     month === null
       ? ''
-      : new Intl.DateTimeFormat(resolved, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${month}-01T00:00:00Z`))
-  const mins = (n: number | null) => (n === null ? t('pln.month.notMeasured') : t('pln.month.minutes', { min: n }))
+      : new Intl.DateTimeFormat(resolved, {
+          month: 'long',
+          year: 'numeric',
+          timeZone: 'UTC',
+        }).format(new Date(`${month}-01T00:00:00Z`))
+  const mins = (n: number | null) =>
+    n === null ? t('pln.month.notMeasured') : t('pln.month.minutes', { min: n })
 
   return (
     <section
@@ -76,13 +91,21 @@ export function MonthCard() {
         {t('pln.month.title')}
       </h2>
       <div className="mb-3 flex items-center gap-2">
-        <Button variant="ghost" disabled={!month} onClick={() => month && setMonth(shift(month, -1))}>
+        <Button
+          variant="ghost"
+          disabled={!month}
+          onClick={() => month && setMonth(shift(month, -1))}
+        >
           {t('pln.month.prev')}
         </Button>
         <span className="min-w-32 text-center text-sm font-medium text-strong" aria-live="polite">
           {monthLabel}
         </span>
-        <Button variant="ghost" disabled={!month} onClick={() => month && setMonth(shift(month, 1))}>
+        <Button
+          variant="ghost"
+          disabled={!month}
+          onClick={() => month && setMonth(shift(month, 1))}
+        >
           {t('pln.month.next')}
         </Button>
       </div>
@@ -119,7 +142,9 @@ export function MonthCard() {
               <tr key={w.from}>
                 <th scope="row" className="text-start font-normal text-secondary">
                   {dayFmt(w.from)} – {dayFmt(w.to)}
-                  {w.partial && <span className="ms-2 text-xs text-tertiary">{t('pln.month.partial')}</span>}
+                  {w.partial && (
+                    <span className="ms-2 text-xs text-tertiary">{t('pln.month.partial')}</span>
+                  )}
                 </th>
                 <td>{mins(w.plannedMinutes)}</td>
                 <td>{mins(w.doneMinutes)}</td>

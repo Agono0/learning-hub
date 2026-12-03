@@ -9,9 +9,10 @@
  * words it acts on in either direction, and its panel opens from that same leading edge with
  * logical `start-0`: the mirroring comes from the direction, not from a physical side.
  */
-import React, { useMemo, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import React, { useState } from 'react'
+
 import { cx } from '@/ui/cx'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export const BLOCK_HIDE_KEY = 'designer.block.hide'
 export const BLOCK_MENU_KEY = 'designer.block.menu'
@@ -35,7 +36,7 @@ export function BlockRowMenu({
   onMoveUp: () => void
   onMoveDown: () => void
 }) {
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const [open, setOpen] = useState(false)
 
   return (

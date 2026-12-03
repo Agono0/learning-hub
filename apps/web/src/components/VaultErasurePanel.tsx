@@ -8,12 +8,12 @@
  * pre-filled, and the history below is the record the entry asks for: one row per run, no content.
  */
 import { useCallback, useEffect, useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
 import { ShieldOff } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton, TextField } from '@/ui'
 import { MotionSurface } from '@/motion'
 import { vaultNameOrNull } from '@learning-hub/core/private-vault/vault-name'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface ShredEntry {
   id: number
@@ -31,7 +31,7 @@ interface ShredView {
 }
 
 export function VaultErasurePanel({ locale = 'en' }: { locale?: string }) {
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const [entries, setEntries] = useState<ShredEntry[] | null>(null)
   const [readFailed, setReadFailed] = useState(false)
   const [word, setWord] = useState('')

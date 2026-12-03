@@ -13,12 +13,12 @@
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { BellRing } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
 import type { CatchupItem, ReminderCatchupPlan } from '@learning-hub/core/reminders/catchup'
 import { Badge, Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppFormatters } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface CatchupPayload {
   ok: boolean
@@ -114,16 +114,14 @@ export function MissedRemindersList({
         </div>
       )}
 
-      {failed && (
-        <p className="break-words text-sm text-danger-text">{t('l13b.catchup.failed')}</p>
-      )}
+      {failed && <p className="break-words text-sm text-danger-text">{t('l13b.catchup.failed')}</p>}
     </Panel>
   )
 }
 
 export function MissedRemindersCard() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const f = useAppFormatters()
   const qc = useQueryClient()
 

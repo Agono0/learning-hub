@@ -670,7 +670,7 @@ export const en: Record<string, string> = {
   'l6.goal.unit.pages': 'pages',
   'l6.goal.unit.minutes': 'minutes',
   'l6.stats.title': 'Reading this week',
-  'l6.stats.weeks': 'Last 12 weeks',
+  'l6.stats.weeks': 'Last {weeks} weeks',
   'l6.stats.minutes': 'Minutes read',
   'l6.stats.pages': 'Pages read',
   'l6.stats.finished': 'Documents finished',
@@ -1130,7 +1130,8 @@ export const ar: Record<string, string> = {
   'l6.reader.annotationsHidden': 'التعليقات مخفية. لم يُحذف شيء.',
   'l6.reader.pages': 'الصفحات',
   // التراجع عن الاستيراد (المواصفة 17.70 IRS-002)
-  'l6.importUndo.last': 'آخر استيراد: {name}، {n, plural, zero {بدون بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}}.',
+  'l6.importUndo.last':
+    'آخر استيراد: {name}، {n, plural, zero {بدون بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}}.',
   'l6.importUndo.button': 'تراجع عن الاستيراد',
   'l6.importUndo.confirmTitle': 'التراجع عن هذا الاستيراد؟',
   'l6.importUndo.confirm': 'هل تحذف المجموعة {name} وبطاقاتها وعددها {n}؟',
@@ -1457,7 +1458,7 @@ export const ar: Record<string, string> = {
   'l6.goal.unit.pages': 'صفحة',
   'l6.goal.unit.minutes': 'دقيقة',
   'l6.stats.title': 'قراءة هذا الأسبوع',
-  'l6.stats.weeks': 'آخر 12 أسبوعًا',
+  'l6.stats.weeks': 'آخر {weeks} أسبوعًا',
   'l6.stats.minutes': 'دقائق القراءة',
   'l6.stats.pages': 'الصفحات المقروءة',
   'l6.stats.finished': 'مستندات أُكملت',

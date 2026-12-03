@@ -11,7 +11,7 @@ export const en: Record<string, string> = {
   'capture.settings.needs.screen': 'Allow screen capture to use this as a default.',
   'capture.settings.needs.page': 'Allow page access to use this as a default.',
   'capture.settings.rotationWarning':
-    'Your capture address changes and the old one stops working after 24 hours. Mail sent to the old address in that time is still kept.',
+    'Your capture address changes and the old one stops working after {hours} hours. Mail sent to the old address in that time is still kept.',
   'capture.settings.handwritingLowerQuality':
     'Handwriting is read less accurately than printed text. The image is always kept.',
   'capture.settings.installPack': 'Download the language pack to scan in this language.',
@@ -52,7 +52,7 @@ export const ar: Record<string, string> = {
   'capture.settings.needs.screen': 'اسمح بلقطة الشاشة لاستخدام هذا كإعداد افتراضي.',
   'capture.settings.needs.page': 'اسمح بالوصول إلى الصفحة لاستخدام هذا كإعداد افتراضي.',
   'capture.settings.rotationWarning':
-    'يتغيّر عنوان الالتقاط الخاص بك ويتوقف العنوان القديم بعد 24 ساعة. ما يُرسل إلى العنوان القديم في هذه المدة يبقى محفوظًا.',
+    'يتغيّر عنوان الالتقاط الخاص بك ويتوقف العنوان القديم بعد {hours} ساعة. ما يُرسل إلى العنوان القديم في هذه المدة يبقى محفوظًا.',
   'capture.settings.handwritingLowerQuality':
     'تُقرأ الكتابة اليدوية بدقة أقل من النص المطبوع. تُحفظ الصورة دائمًا.',
   'capture.settings.installPack': 'نزّل حزمة اللغة للمسح بهذه اللغة.',

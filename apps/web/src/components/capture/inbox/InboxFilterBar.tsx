@@ -11,7 +11,7 @@
  * for the same reason.
  */
 import { useEffect, useMemo, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+
 import {
   ignoredFilters,
   parseSearchQuery,
@@ -19,10 +19,11 @@ import {
 } from '@learning-hub/core/capture/filter-syntax'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, TextField } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function InboxFilterBar({ onParsed }: { onParsed: (parsed: ParsedQuery | null) => void }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const [query, setQuery] = useState('')
 
   const parsed = useMemo(() => (query.trim() === '' ? null : parseSearchQuery(query)), [query])

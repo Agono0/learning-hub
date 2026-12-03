@@ -10,10 +10,10 @@
  * are this panel's own keys, so an Arabic page says "متوقف" where the state is off.
  */
 import { useEffect, useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
 import { ShieldCheck } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { apiGet } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface ChecklistRow {
   item: string
@@ -50,7 +50,7 @@ const TONES: Record<ChecklistRow['state'], 'success' | 'warning' | 'neutral'> = 
 }
 
 export function ComplianceChecklistPanel({ locale = 'en' }: { locale?: string }) {
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const [body, setBody] = useState<ComplianceBody | null>(null)
   const [failed, setFailed] = useState(false)
   const [workspaceId, setWorkspaceId] = useState<string | null>(null)
@@ -122,10 +122,7 @@ export function ComplianceChecklistPanel({ locale = 'en' }: { locale?: string })
                       <span className="font-medium">{t('compliance.cost.label')}</span> {row.cost}
                     </p>
                   ) : null}
-                  <a
-                    className="mt-2 inline-block text-sm text-ac-text underline"
-                    href={row.screen}
-                  >
+                  <a className="mt-2 inline-block text-sm text-ac-text underline" href={row.screen}>
                     {t('compliance.open')}
                   </a>
                 </li>

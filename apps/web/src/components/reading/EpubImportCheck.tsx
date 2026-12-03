@@ -13,12 +13,12 @@
  * is. An accepted book shows what was found and waits for the reader to say import, so nobody
  * discovers the chapter list after the upload.
  */
-import React, { useMemo, useRef, useState } from 'react'
+import React, { useRef, useState } from 'react'
 import { FileText, Upload } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
 import { preflightEpub, type EpubPreflight } from '@learning-hub/core/reading/epub-preflight'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function EpubImportCheck({
   busy,
@@ -28,7 +28,7 @@ export function EpubImportCheck({
   onAccepted: (file: File) => void
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const [check, setCheck] = useState<EpubPreflight | null>(null)
   const [pending, setPending] = useState<File | null>(null)
   const [reason, setReason] = useState<string | null>(null)

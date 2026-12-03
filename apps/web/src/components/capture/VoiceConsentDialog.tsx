@@ -8,12 +8,12 @@
  * 43 MB. The model name and the size stay in Latin script in both locales. Answering Not now
  * downloads nothing and opens no microphone.
  */
-import React, { useMemo } from 'react'
+import React from 'react'
 import { Mic } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import { consentBodyKey, engineLabelKey, type SpeechEngine } from '@/lib/speech-engine-ui'
 import { whisperDownloadFacts } from '@/lib/stt-client'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface VoiceConsentDialogProps {
   engine: SpeechEngine
@@ -23,7 +23,7 @@ export interface VoiceConsentDialogProps {
 
 export function VoiceConsentDialog({ engine, onAnswer }: VoiceConsentDialogProps) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   // The size in the sentence is the size of what would actually be fetched, not a number typed
   // into the copy: whisperDownloadFacts() sums the model's own file listing.
   const facts = whisperDownloadFacts()
