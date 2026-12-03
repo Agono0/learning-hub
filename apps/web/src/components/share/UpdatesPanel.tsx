@@ -15,6 +15,7 @@ import { shareAction } from './api'
 import type {
   ChannelManifestView,
   SubscriptionRowView,
+  SyncPlanStepView,
   SyncPlanView,
   SyncRecordView,
 } from './types'
