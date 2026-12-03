@@ -103,7 +103,7 @@ export function HandMarksStudio({
   }
 
   return (
-    <main
+    <div
       dir={t.dir}
       lang={t.locale}
       className="mx-auto max-w-4xl space-y-6 p-4"
@@ -154,7 +154,7 @@ export function HandMarksStudio({
           saveFailed={saveFailed}
         />
       )}
-    </main>
+    </div>
   )
 }
 
@@ -607,7 +607,7 @@ function PlanSection({ t, course }: { t: Translator; course: LhcfCourse }) {
               <li key={i} className="flex flex-wrap items-center gap-2 text-sm">
                 <time dir="ltr">{b.date}</time>
                 <span>{b.lessonSlug}</span>
-                <span dir="ltr">{b.minutes} min</span>
+                <span dir="auto">{t.t('a14.hand.plan.blockMinutes', { minutes: b.minutes })}</span>
                 {b.part && <Badge>{t.t('a14.hand.plan.part', b.part)}</Badge>}
                 {b.source === 'reference' && (
                   <Badge tone="accent">{t.t('a14.hand.plan.fromContent')}</Badge>

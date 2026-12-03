@@ -370,6 +370,11 @@ export interface HostSessionOptions {
   changeSet: unknown
   /** Applies the guest's change set to this device's database. */
   executor: SessionMergeExecutor
+  /**
+   * Called with each change set the host merged, so the caller can append to the history-event
+   * stream (LSYN-030). A throw does not undo the merge; it is reported as `eventsError`.
+   */
+  onMerged?: (changeSet: unknown) => void
 }
 
 export interface HostSession {
@@ -479,6 +484,7 @@ export function createHostSession(options: HostSessionOptions): HostSession {
 
         session.beginMerge()
         const counts: SessionDoneCounts = { ...EMPTY_COUNTS }
+        let eventsError: string | undefined
         for (const record of manifest.records) {
           const slices = slicesByRecord.get(record.index)
           if (!slices) {
@@ -497,6 +503,14 @@ export function createHostSession(options: HostSessionOptions): HostSession {
             settle(stopped({ stage: applied.stage, code: applied.code, message: applied.message }))
             return json({ error: applied.code, message: applied.message }, 422)
           }
+          if (options.onMerged) {
+            try {
+              options.onMerged(changeSet)
+            } catch (err) {
+              // The rows are merged; the event is not. Say so rather than leaving a silent gap.
+              eventsError ??= err instanceof Error ? err.message : String(err)
+            }
+          }
           counts.inserted += applied.counts.inserted
           counts.updated += applied.counts.updated
           counts.tombstoned += applied.counts.tombstoned
@@ -511,6 +525,7 @@ export function createHostSession(options: HostSessionOptions): HostSession {
           bytesIn: snapshot.bytesIn,
           bytesOut: snapshot.bytesOut,
           lastAckedChunk: snapshot.lastAckedChunk,
+          eventsError,
         })
         return json(counts)
       } catch (err) {

@@ -11,7 +11,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { ownerHeaders } from './helpers/principal'
+import { ownerHeaders, ownerActorId } from './helpers/principal'
 
 const Req = (u: string | URL, init: RequestInit = {}) =>
   new Request(u, {
@@ -78,7 +78,7 @@ async function makePublished(minutes: number | null) {
       post({
         databaseId: 'db-timed',
         workspaceId: 'ws-timed',
-        ownerId: 'u-timed',
+        ownerId: ownerActorId(),
         title: 'Quiz',
         properties,
       }),
@@ -101,7 +101,7 @@ async function makePublished(minutes: number | null) {
     expect((await readJson(timed)).timeLimitMinutes).toBe(minutes)
   }
   const published = await H.publish.POST(
-    Req(url(`/api/forms/${form.id}/publish`), post({ actorId: 'u-timed' })),
+    Req(url(`/api/forms/${form.id}/publish`), post({ actorId: ownerActorId() })),
   )
   expect(published.status).toBe(200)
   return {
@@ -165,7 +165,7 @@ describe('starting an attempt (TMF-001 rules 1 and 2)', () => {
         post({
           databaseId: 'db-timed',
           workspaceId: 'ws-timed',
-          ownerId: 'u-timed',
+          ownerId: ownerActorId(),
           title: 'X',
           properties,
         }),
