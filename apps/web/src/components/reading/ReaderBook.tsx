@@ -48,6 +48,8 @@ import {
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, PageHeader } from '@/ui'
 import { ARABIC_FONTS } from '@learning-hub/core/reading/arabic-fonts'
+import { bannerKey } from '@learning-hub/core/reading/guest'
+import { currentSession } from '@/lib/reading-guest'
 import {
   INITIAL_COCKPIT,
   autoScrollLine,
@@ -239,6 +241,9 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
   const [settings, setSettings] = useState<ReaderSettings | null>(null)
   const [directionPreference, setDirectionPreference] = useState<DirectionPreference>('auto')
   const [cockpit, setCockpit] = useCockpit(sourceId)
+  // A guest session writes nothing that outlives it (RDX-008): the position, the settings and the
+  // direction are refused here, at the one place that saves them.
+  const guest = useMemo(() => currentSession().kind === 'guest', [])
   const [heldNotice, setHeldNotice] = useState<string | null>(null)
   const [scrollPercent, setScrollPercent] = useState(0)
   const [lastTouchAt, setLastTouchAt] = useState(() => Date.now())
@@ -300,16 +305,22 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
 
   const savePosition = useMutation({
     mutationFn: (stop: { ordinal: number; charOffset: number }) =>
-      apiSend(`/api/reading/${sourceId}/position`, 'PUT', {
-        ...stop,
-        device: typeof navigator === 'undefined' ? undefined : 'web',
-      }),
+      guest
+        ? Promise.resolve(null)
+        : apiSend(`/api/reading/${sourceId}/position`, 'PUT', {
+            ...stop,
+            device: typeof navigator === 'undefined' ? undefined : 'web',
+          }),
   })
 
   const saveSettings = useMutation({
     mutationFn: (change: Partial<ReaderSettings>) =>
-      apiSend<{ settings: ReaderSettings }>('/api/reading/prefs', 'PUT', change),
-    onSuccess: (data) => setSettings(data.settings),
+      guest
+        ? Promise.resolve(null)
+        : apiSend<{ settings: ReaderSettings }>('/api/reading/prefs', 'PUT', change),
+    onSuccess: (data) => {
+      if (data !== null) setSettings(data.settings)
+    },
   })
 
   const saveDirection = useMutation({
@@ -797,6 +808,12 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
         sessions={sessions}
         enabled={paceEnabled}
       />
+
+      {guest && (
+        <p className="panel text-sm" role="note" data-guest-banner>
+          {t(bannerKey())}
+        </p>
+      )}
 
       {heldNotice && (
         <p className="panel text-sm" role="status" data-held-notice>

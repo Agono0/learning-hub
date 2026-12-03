@@ -55,6 +55,9 @@ import { ClayIn, Reveal } from '@/lib/motion'
 import { ReadingLibraryPanel } from '@/components/reading/ReadingLibraryPanel'
 import { LibraryProgressPanel } from '@/components/reading/LibraryProgressPanel'
 import { ReadingPrivacyPanel } from '@/components/reading/ReadingPrivacyPanel'
+import { EpubImportCheck } from '@/components/reading/EpubImportCheck'
+import { ReadingSourceTools } from '@/components/reading/ReadingSourceTools'
+import { GuestSessionBar } from '@/components/reading/GuestSessionBar'
 import {
   libraryRequestUrl,
   mergeLibraryPages,
@@ -364,7 +367,6 @@ export default function ReadingPage() {
   const [triageQueue, setTriageQueue] = useState<Highlight[]>([])
   const [ghostResult, setGhostResult] = useState<string | null>(null)
   const [mineText, setMineText] = useState<string | null>(null)
-  const fileRef = useRef<HTMLInputElement>(null)
 
   const invalidate = () => {
     void qc.invalidateQueries({ queryKey: ['sources'] })
@@ -734,6 +736,8 @@ export default function ReadingPage() {
               )}
             </div>
           </aside>
+
+          <GuestSessionBar />
 
           <section className="space-y-3">
             {source && fragment ? (
@@ -1399,6 +1403,17 @@ export default function ReadingPage() {
                   {detail && (
                     <ManualHighlightForm sourceId={detail.source.id} onAdded={invalidate} />
                   )}
+                  {detail && (
+                    <ReadingSourceTools
+                      source={detail.source}
+                      highlights={detail.highlights}
+                      onChanged={invalidate}
+                      onDeleted={() => {
+                        invalidate()
+                        setActiveId(null)
+                      }}
+                    />
+                  )}
                 </div>
               </>
             ) : (
@@ -1486,34 +1501,10 @@ export default function ReadingPage() {
           </div>
 
           {ingestTab === 'file' && (
-            <div className="rounded-xl border-2 border-dashed border-neutral-300 p-6 text-center space-y-2 dark:border-(--hub-border)">
-              <Upload className="mx-auto h-6 w-6 text-faint" />
-              <div className="text-sm font-medium">
-                Choose a <code>.pdf</code>, <code>.epub</code>, <code>.md</code>, or{' '}
-                <code>.txt</code> file
-              </div>
-              <p className="text-xs text-tertiary">
-                Extracted locally inside Learning HUB — works offline on desktop & mobile.
-              </p>
-              <input
-                ref={fileRef}
-                type="file"
-                accept=".pdf,.epub,.md,.markdown,.txt"
-                className="hidden"
-                onChange={(e) => {
-                  const f = e.target.files?.[0]
-                  if (f) uploadFile.mutate(f)
-                  e.target.value = ''
-                }}
-              />
-              <Button
-                variant="primary"
-                disabled={uploadFile.isPending}
-                onClick={() => fileRef.current?.click()}
-              >
-                {uploadFile.isPending ? 'Extracting…' : 'Select file'}
-              </Button>
-            </div>
+            <EpubImportCheck
+              busy={uploadFile.isPending}
+              onAccepted={(file) => uploadFile.mutate(file)}
+            />
           )}
 
           {ingestTab === 'url' && (
