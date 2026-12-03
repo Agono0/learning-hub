@@ -8,7 +8,7 @@
  * in both the header comment and the filename (rule 5).
  */
 import { z } from 'zod'
-import { getForm, listFormFields, listSubmissions } from '@learning-hub/db'
+import { countSubmissions, getForm, listFormFields, listSubmissions } from '@learning-hub/db'
 import { responsesToCsv, type ExportRow } from '@learning-hub/core/forms'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -30,8 +30,12 @@ export const GET = withRoute(async (req: Request) => {
   const { status, includeVersion } = readQuery(req, querySchema)
   const rows: ExportRow[] = []
   let cursor: string | undefined
+  // EMB-004 rule 9 and FAN-003 rule 7: a single-question answer is not a row of
+  // the export, because a row here means a whole response. The count of what
+  // was left out travels in the file's own note, so the numbers add up.
+  const partialCount = countSubmissions(id, { partial: 'only' })
   while (rows.length < MAX_EXPORT_ROWS) {
-    const page = listSubmissions(id, { status, cursor, limit: 200 })
+    const page = listSubmissions(id, { status, cursor, limit: 200, partial: 'exclude' })
     for (const r of page.rows)
       rows.push({
         values: r.values,
@@ -43,8 +47,12 @@ export const GET = withRoute(async (req: Request) => {
     cursor = page.nextCursor
   }
   const fields = listFormFields(id).map((f) => ({ id: f.id, label: f.label }))
+  const notes = [
+    ...(status ? [`status=${status}`] : []),
+    ...(partialCount > 0 ? [`single-question responses excluded: ${partialCount}`] : []),
+  ]
   const body = responsesToCsv(fields, rows, {
-    filterNote: status ? `status=${status}` : undefined,
+    filterNote: notes.length > 0 ? notes.join('; ') : undefined,
     includeVersion: includeVersion === '1',
   })
   const name = `form-${id}-responses${status ? `-${status}` : ''}.csv`

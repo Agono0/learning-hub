@@ -8,7 +8,7 @@ Migration note: any new table below says "new migration, number assigned at impl
 
 ## What exists
 
-- Block links exist (05.16); passage links with text are not specified.
+- Block links exist (05.16). Passage links now have their pure half in `packages/core/src/knowledge/passage.ts`: a selection becomes a passage or a named refusal, and the passage turns into both a wiki form and a URL. Nothing is stored; the passage lives in the link.
 
 ### KNW-650 [ ] Create a passage link
 
@@ -34,7 +34,7 @@ Migration note: any new table below says "new migration, number assigned at impl
   - [ ] Link opens the right range.
 - **Test plan:** passage tests.
 - **Sources:** `../research/obsidian-inventory-04-graph.md` (behavior only); our rules.
-- **Baseline:** [ ] nothing exists for this yet.
+- **Baseline:** [x] rules 2, 3, 4, 5, 6, 7 and 8 in `packages/core/src/knowledge/passage.ts`: a passage holds the note id, the block id and the range (rule 2); `passageFromSelection` refuses text over 500 characters, an empty selection and a selection that spans blocks, each with a named reason and no truncation (rules 3, 7 and 8); `blockIdFor` makes a block id on demand from the note and the range (rule 4); `passageWikiForm` and `passageUrl` are the two forms copy gives, and `parsePassageUrl` reads the URL form back (rule 5); `passageAccess` reports read only (rule 6). Labels are in the lane A4 catalog in EN and AR. [ ] rule 1 (the selection menu itself) is not built, and no route or storage is added.
 - **Arabic and RTL:** Ranges use logical order.
 
 ### KNW-651 [ ] Opening a passage link

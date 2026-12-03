@@ -39,6 +39,13 @@ export interface Principal {
   workspaceId: string | null
   /** Capability names, or `['*']`. Narrowed by intersection, never widened. */
   capabilities: readonly string[]
+  /**
+   * True when this principal IS the install owner. Most routes have no per-workspace check of
+   * their own and were safe only because no one else could hold a session, so they keep refusing a
+   * member; the routes that do check a seat ask for one explicitly (`allowMember` in
+   * `apps/web/src/lib/auth.ts`). This field is how they can tell the difference.
+   */
+  isOwner: boolean
   via: PrincipalVia
   sessionId?: string
   keyId?: string
@@ -150,6 +157,7 @@ export function resolvePrincipal(
         actorId: owner,
         workspaceId: null,
         capabilities: [CAP_ALL],
+        isOwner: true,
         via: 'in_process',
       },
     }
@@ -171,16 +179,22 @@ export function resolvePrincipal(
         refusal: decision.reason === 'revoked' ? 'session_revoked' : 'session_expired',
       }
     }
-    if (owner === null || !constantTimeEqual(row.actorId, owner)) {
-      return { ok: false, refusal: 'actor_not_owner' }
-    }
+    if (owner === null) return { ok: false, refusal: 'actor_not_owner' }
+    // A session speaks for the actor it belongs to. Until now only the install owner could hold
+    // one, which made every other principal unreachable: a member of a page workspace could be
+    // admitted by `principalActive` and still never reach a route. Identity is settled here; what
+    // the actor may DO is not, and must not be: only the owner's own session carries every
+    // capability, and a member's come from their seat in the workspace a route names, checked
+    // route by route (PRM-002 rule 5, PRM-007). Nothing here may widen them.
+    const isOwner = constantTimeEqual(row.actorId, owner)
     lookup.touchSession(row.id, new Date(nowMs).toISOString())
     return {
       ok: true,
       principal: {
         actorId: row.actorId,
         workspaceId: row.workspaceId ?? null,
-        capabilities: [CAP_ALL],
+        capabilities: isOwner ? [CAP_ALL] : [],
+        isOwner,
         via: 'session',
         sessionId: row.id,
       },
@@ -202,6 +216,7 @@ export function resolvePrincipal(
         actorId: key.actorId,
         workspaceId: key.workspaceId,
         capabilities: intersectCapabilities(key.scopes, ownerCaps),
+        isOwner: owner !== null && constantTimeEqual(key.actorId, owner),
         via: 'api_key',
         keyId: key.keyId,
       },

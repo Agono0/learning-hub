@@ -4,9 +4,11 @@ import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import {
+  CourseNudge,
   IncomingRow,
   TutorRequestsPanel,
   askErrorKey,
+  askErrorParams,
   rangeFromInputs,
   type RequestView,
 } from '../src/components/TutorRequestsPanel'
@@ -33,7 +35,67 @@ describe('askErrorKey', () => {
     expect(askErrorKey('already_answered')).toBe('l9.ask.err.alreadyAnswered')
     expect(askErrorKey('expired')).toBe('l9.ask.err.expired')
     expect(askErrorKey('declined_twice')).toBe('l9.ask.err.declinedTwice')
+    expect(askErrorKey('paused')).toBe('l9.ask.err.paused')
+    expect(askErrorKey('ask_limit')).toBe('l9.ask.err.askLimit')
     expect(askErrorKey(undefined)).toBe('l9.ask.err.generic')
+  })
+})
+
+describe('CourseNudge', () => {
+  it('shows the one line and a way to dismiss it, in both languages', () => {
+    for (const locale of ['en', 'ar']) {
+      const translator = createTranslator(locale)
+      const view = { incoming: [], mine: [], nudge: true }
+      const markup = html(React.createElement(CourseNudge, { view, t: translator }))
+      expect(markup).toContain(translator.t('l9.ask.nudge'))
+      expect(markup).toContain(translator.t('l9.ask.nudgeDismiss'))
+      expect(markup).not.toContain('{')
+    }
+  })
+
+  it('stays away when the server did not ask for it', () => {
+    expect(html(React.createElement(CourseNudge, { view: null, t }))).toBe('')
+    expect(html(React.createElement(CourseNudge, { view: { incoming: [], mine: [] }, t }))).toBe('')
+  })
+})
+
+describe('askErrorParams', () => {
+  const until = Date.UTC(2026, 11, 16, 9, 0)
+
+  it('names the pause, the count and the date it lifts', () => {
+    const params = askErrorParams({ code: 'paused', until, count: 3 }, 'en')
+    expect(params?.count).toBe(3)
+    expect(String(params?.until)).toContain('2026')
+  })
+
+  it('names the ask limit and when it resets', () => {
+    const params = askErrorParams(
+      { code: 'ask_limit', limit: 10, resetsAt: until, count: 10 },
+      'en',
+    )
+    expect(params?.limit).toBe(10)
+    expect(String(params?.resets)).toContain('2026')
+  })
+
+  it('adds nothing to a refusal that carries no numbers', () => {
+    expect(askErrorParams({ code: 'expired' }, 'en')).toBeUndefined()
+    expect(askErrorParams({ code: 'paused' }, 'en')).toBeUndefined()
+    expect(askErrorParams(undefined, 'en')).toBeUndefined()
+  })
+
+  it('renders both limits in English and Arabic with no placeholder left', () => {
+    const cases = [
+      { code: 'paused', detail: { code: 'paused', until, count: 3 } },
+      { code: 'ask_limit', detail: { code: 'ask_limit', limit: 10, resetsAt: until } },
+    ]
+    for (const locale of ['en', 'ar']) {
+      const translator = createTranslator(locale)
+      for (const one of cases) {
+        const line = translator.t(askErrorKey(one.code), askErrorParams(one.detail, locale))
+        expect(line).not.toContain('{')
+        expect(line).not.toBe(askErrorKey(one.code))
+      }
+    }
   })
 })
 
