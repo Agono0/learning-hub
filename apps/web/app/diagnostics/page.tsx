@@ -14,8 +14,16 @@
 import React from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { createTranslator } from '@learning-hub/core'
+import { formatBytes } from '@learning-hub/core/integrity'
 import Link from 'next/link'
-import { ArrowRight, FileWarning, Gauge, Link2Off, ListChecks } from 'lucide-react'
+import {
+  ArrowRight,
+  FileWarning,
+  Gauge,
+  HardDriveDownload,
+  Link2Off,
+  ListChecks,
+} from 'lucide-react'
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { PageHeader } from '@/ui'
@@ -35,6 +43,17 @@ interface CapacitySummary {
 
 interface LinkSummary {
   summary: { cards: number; bullets: number; total: number; reachedLimit: boolean }
+}
+
+interface IntegritySummaryResponse {
+  summary: {
+    problems: number
+    repairable: number
+    reported: number
+    bytes: number
+    failing: number
+    scanIncomplete: boolean
+  }
 }
 
 type Translate = ReturnType<typeof createTranslator>['t']
@@ -65,6 +84,10 @@ export default function DiagnosticsPage() {
     queryKey: ['diagnostics', 'note-card-links'],
     queryFn: () => apiGet<LinkSummary>('/api/diagnostics/note-card-links'),
   })
+  const integrity = useQuery({
+    queryKey: ['diagnostics', 'data-integrity'],
+    queryFn: () => apiGet<IntegritySummaryResponse>('/api/diagnostics/data-integrity'),
+  })
 
   const honestyLine = honesty.data
     ? t('diagnostics.hub.summary.specHonesty', {
@@ -93,6 +116,16 @@ export default function DiagnosticsPage() {
         bullets: links.data.summary.bullets,
       })
     : links.isError
+      ? t('diagnostics.hub.unmeasured')
+      : t('diagnostics.hub.reading')
+
+  const integrityLine = integrity.data
+    ? t('diagnostics.hub.summary.integrity', {
+        problems: integrity.data.summary.problems,
+        repairable: integrity.data.summary.repairable,
+        bytes: formatBytes(integrity.data.summary.bytes),
+      })
+    : integrity.isError
       ? t('diagnostics.hub.unmeasured')
       : t('diagnostics.hub.reading')
 
@@ -131,6 +164,20 @@ export default function DiagnosticsPage() {
             </span>
             <span className="text-sm text-secondary">{t('diagnostics.hub.links.body')}</span>
             <span className="text-xs text-tertiary">{linksLine}</span>
+          </Link>
+        </li>
+        <li>
+          <Link
+            className="flex h-full flex-col gap-2 rounded-2xl border border-neutral-200 p-4 hover:border-neutral-300 dark:border-(--hub-border)"
+            href="/diagnostics/data-integrity"
+          >
+            <span className="flex items-center gap-2 text-sm font-semibold text-strong">
+              <HardDriveDownload className="h-4 w-4 text-status-warning-text" aria-hidden />
+              {t('diagnostics.hub.integrity.title')}
+              <ArrowRight className="ms-auto h-4 w-4 text-tertiary rtl:-scale-x-100" aria-hidden />
+            </span>
+            <span className="text-sm text-secondary">{t('diagnostics.hub.integrity.body')}</span>
+            <span className="text-xs text-tertiary">{integrityLine}</span>
           </Link>
         </li>
         <li>
