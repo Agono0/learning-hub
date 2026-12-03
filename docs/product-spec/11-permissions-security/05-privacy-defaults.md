@@ -16,7 +16,7 @@ These entries state what leaves the device, what leaves the workspace and what a
 - **Data:** `sync_configs` exists and is device local; no change to the schema.
 - **API and events:** no new route; the sync execution entry is `executeCloudSync` in `packages/db/src/cloud-sync.ts`.
 - **UI:** Settings, Sync: provider picker, an encrypted toggle (27), and the per-feature network list.
-- **Repo placement:** core `packages/core/src/permissions/privacy.ts` (new), settings page `apps/web/app/settings/sync/page.tsx` (extend existing settings routes), tests `packages/db/tests/backup-tables.test.ts` (new).
+- **Repo placement:** Real: the surface is `apps/web/app/settings/privacy/page.tsx` rendering `apps/web/src/components/PrivacyNetworkPanel.tsx`. Not built: `packages/core/src/permissions/privacy.ts`; `packages/core/src/permissions/` holds guard, redact, network-inventory and tokens, and nothing sets privacy defaults.
 - **Dependencies:** PRM-051, ENC-001, 12.
 - **Acceptance:**
   - [ ] No network write happens before a provider is configured.

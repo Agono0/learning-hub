@@ -79,7 +79,7 @@ export function DailyGoalRow({ deckId }: { deckId: number }): React.ReactElement
     progress.mode === 'none'
       ? null
       : progress.mode === 'cap'
-        ? t.t('l11b.goal.capLine', { done: progress.done, cap: progress.goal ?? 0 })
+        ? t.t('l11b.goal.capLine', { goal: progress.goal ?? 0, done: progress.done })
         : progress.mode === 'met'
           ? t.t('l11b.goal.metLine', { done: progress.done, goal: progress.goal ?? 0 })
           : t.t('l11b.goal.progressLine', {

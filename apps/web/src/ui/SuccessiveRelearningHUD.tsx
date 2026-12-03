@@ -77,7 +77,7 @@ export function SuccessiveRelearningHUD({
             <span className="font-bold text-strong">{sessionCriterionPercent}%</span>
           </div>
           <ProgressBar value={sessionCriterionPercent / 100} />
-          <div className="flex justify-between text-[11px] text-secondary">
+          <div className="flex justify-between text-11 text-secondary">
             <span>{activeQueueCount} in active rotation</span>
             <span className="text-status-success-text dark:text-status-success-text font-medium">
               {completedCount} to criterion
@@ -94,7 +94,7 @@ export function SuccessiveRelearningHUD({
             </span>
           </div>
           <ProgressBar value={isAcquisition ? 0.05 : ebbinghausSavingsPercent / 100} />
-          <div className="flex justify-between text-[11px] text-secondary">
+          <div className="flex justify-between text-11 text-secondary">
             <span>Trials saved vs Wave 0</span>
             <span className="text-secondary font-medium">
               {isAcquisition ? 'Setting Baseline' : 'Effort Reduced'}
@@ -111,7 +111,7 @@ export function SuccessiveRelearningHUD({
             </span>
           </div>
           <ProgressBar value={Math.max(0.1, 1 - retentionDecayLambda / 0.12)} />
-          <div className="flex justify-between text-[11px] text-secondary">
+          <div className="flex justify-between text-11 text-secondary">
             <span>Baseline: 0.1200</span>
             <span className="text-status-success-text dark:text-status-success-text font-medium">
               Decelerating Rate
@@ -128,7 +128,7 @@ export function SuccessiveRelearningHUD({
             </span>
           </div>
           <ProgressBar value={estimatedRetention} />
-          <div className="flex justify-between text-[11px] text-secondary">
+          <div className="flex justify-between text-11 text-secondary">
             <span>
               {nextSessionDueInDays !== null ? `Due in ${nextSessionDueInDays}d` : 'Mastery Locked'}
             </span>

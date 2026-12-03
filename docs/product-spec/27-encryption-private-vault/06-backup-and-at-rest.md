@@ -2,6 +2,8 @@
 
 Backup is implemented in `packages/db/src/backup.ts`: `BACKUP_VERSION = 1`, `backupFileSchema`, `DEVICE_LOCAL_TABLES`, `KNOWN_TABLES`, `foreignKeyParents`, `topologicalOrder`, `backupAll`, `restoreAll` and `normalizeBackupValue`. The entries here fix the rules that keep a restore from importing someone else's device state.
 
+**Citation check, 2026-12-02, main d1fefbaea:** 2 ticked entries in this file cite a path that does not resolve. Each is flagged in place under its Baseline line with what was checked and what the code actually does; no claim is corrected or deleted and every acceptance box is untouched.
+
 ### ENC-050 Backup file shape and version
 
 - **Parent / sub-features:** children ENC-051 (device-local tables), ENC-052 (restore order), ENC-056 (manifest)
@@ -78,6 +80,7 @@ Backup is implemented in `packages/db/src/backup.ts`: `BACKUP_VERSION = 1`, `bac
 - **Test plan:** unit (order, bad value, rollback), handler (restore an old-schema file), UI (counts), manual script (corrupt one row).
 - **Sources:** our design; `topologicalOrder`, `normalizeBackupValue` and `restoreAll` exist in `packages/db/src/backup.ts`.
 - **Baseline:** `[x]` the ordering, normalization and restore functions exist.
+- **Citation check (2026-12-02, main d1fefbaea):** `apps/web/src/components/RestoreDialog.tsx` does not resolve. The functions the entry describes (restoreAll, topologicalOrder, normalizeBackupValue) exist in `packages/db/src/backup.ts`.
 - **Arabic and RTL:** The refusal names a table and column in LTR code spans inside a translated sentence.
 
 ### ENC-053 Restoring into a database that already has data
@@ -234,4 +237,5 @@ Backup is implemented in `packages/db/src/backup.ts`: `BACKUP_VERSION = 1`, `bac
 - **Test plan:** unit (export walk), manual script (export with a PIN and a vault, inspect the JSON), UI (summary).
 - **Sources:** our design; `AI_ENDPOINT_COLUMNS`, `holdsAiSecret` and `DEVICE_LOCAL_TABLES` in `packages/db/src/backup.ts`.
 - **Baseline:** `[x]` the AI and device-local rules exist; `[~]` no walk test.
+- **Citation check (2026-12-02, main d1fefbaea):** `packages/db/tests/backup-secrets.test.ts` does not resolve. holdsAiSecret and AI_ENDPOINT_COLUMNS exist (`packages/db/src/backup.ts`), so the behaviour is built and the test named here is not in the tree.
 - **Arabic and RTL:** The summary items are translated phrases, and the raw column names appear only in an LTR code span for support.

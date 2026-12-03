@@ -25,9 +25,9 @@ export interface SaveStudyPlanInput {
 /**
  * Fetch active courses and exam deadlines shaped for the study planner.
  */
-export function getPlanCourses(opts: { db?: LearningHubDB } = {}): PlanCourse[] {
+export function getPlanCourses(opts: { learner: string; db?: LearningHubDB }): PlanCourse[] {
   const db = opts.db ?? getDb()
-  const catalog = listCourses(opts.db)
+  const catalog = listCourses(opts.learner, opts.db)
   const exams = db
     .select({ courseId: examDates.courseId, date: examDates.date })
     .from(examDates)
@@ -96,10 +96,10 @@ export function saveStudyPlan(
  */
 export function generateAndSaveStudyPlan(
   input: { weeklyMinutes: number; restDay?: number | null },
-  opts: { db?: LearningHubDB } = {},
+  opts: { learner: string; db?: LearningHubDB },
 ): { plan: WeeklyPlan; record: StudyPlanRow } {
   const db = opts.db ?? getDb()
-  const courses = getPlanCourses({ db })
+  const courses = getPlanCourses({ learner: opts.learner, db })
   const plan = buildStudyPlan(courses, input)
   const record = saveStudyPlan(
     { weeklyMinutes: input.weeklyMinutes, restDay: input.restDay, plan },
