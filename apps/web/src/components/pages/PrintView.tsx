@@ -10,6 +10,9 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import type { Page } from '@learning-hub/core/pages/index'
 import { printOrder } from '@learning-hub/core/vault/index'
+import { canSavePageFile, pageExportFile, type Block } from '@learning-hub/core/pages/index'
+import { fetchPageBlocks } from '@/lib/blocks-api'
+import { PrintBlocks } from './PrintBlocks'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { pagesRequest, type StoredPageDetail } from '@/lib/pages-api'
@@ -29,6 +32,7 @@ export function PrintView() {
   const [rootId, setRootId] = useState('')
   const [withSubpages, setWithSubpages] = useState(false)
   const [loaded, setLoaded] = useState<Loaded[]>([])
+  const [blockBodies, setBlockBodies] = useState<Record<string, Block[]>>({})
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -52,13 +56,21 @@ export function PrintView() {
     let alive = true
     setError('')
     Promise.all(
-      ids.map((id) =>
-        pagesRequest<StoredPageDetail>(`pages/${encodeURIComponent(id)}`, workspaceId).then((d) =>
-          loadedFromStored(id, d),
-        ),
-      ),
+      ids.map(async (id) => {
+        const [detail, blocks] = await Promise.all([
+          pagesRequest<StoredPageDetail>(`pages/${encodeURIComponent(id)}`, workspaceId),
+          // The sheet is built from the page's own blocks, so a page with blocks prints what the
+          // canvas shows; a page that only has Markdown keeps the read-only editor below.
+          fetchPageBlocks(id, workspaceId).catch(() => [] as Block[]),
+        ])
+        return { detail: loadedFromStored(id, detail), blocks }
+      }),
     )
-      .then((all) => alive && setLoaded(all))
+      .then((all) => {
+        if (!alive) return
+        setLoaded(all.map((entry) => entry.detail))
+        setBlockBodies(Object.fromEntries(all.map((entry) => [entry.detail.id, entry.blocks])))
+      })
       .catch((e) => alive && setError(e instanceof Error ? e.message : String(e)))
     return () => {
       alive = false
@@ -98,6 +110,28 @@ export function PrintView() {
         >
           {t('vault.print.button')}
         </button>
+        <button
+          type="button"
+          className={btn}
+          disabled={!rootId || loaded.length === 0}
+          onClick={() => {
+            const root = loaded[0]
+            if (!root) return
+            const file = pageExportFile(
+              { id: root.id, title: root.title },
+              blockBodies[root.id] ?? [],
+            )
+            if (!canSavePageFile(file)) return
+            const url = URL.createObjectURL(new Blob([file.text], { type: 'application/json' }))
+            const a = document.createElement('a')
+            a.href = url
+            a.download = file.name
+            a.click()
+            URL.revokeObjectURL(url)
+          }}
+        >
+          {t('pageCanvas.action.export')}
+        </button>
         <a className={btn} href="/p">
           {t('vault.canvas.back')}
         </a>
@@ -110,17 +144,22 @@ export function PrintView() {
       <PrintSheets
         pages={loaded}
         locale={locale}
-        renderBody={(p) => (
-          <LivePreviewEditor
-            id={`print-${p.id}`}
-            label={p.title || t('vault.untitled')}
-            renderers={editorRenderers}
-            dir="auto"
-            value={p.markdown}
-            readOnly
-            onChange={() => undefined}
-          />
-        )}
+        renderBody={(p) => {
+          const blocks = blockBodies[p.id] ?? []
+          return blocks.length > 0 ? (
+            <PrintBlocks blocks={blocks} />
+          ) : (
+            <LivePreviewEditor
+              id={`print-${p.id}`}
+              label={p.title || t('vault.untitled')}
+              renderers={editorRenderers}
+              dir="auto"
+              value={p.markdown}
+              readOnly
+              onChange={() => undefined}
+            />
+          )
+        }}
       />
     </div>
   )

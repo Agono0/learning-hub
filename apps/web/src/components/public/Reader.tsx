@@ -13,6 +13,13 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { HubApiError, apiGet, apiSend } from '@/lib/transport'
+import {
+  WIDGET_KIND,
+  messageFor,
+  publicPayloadCheck,
+  publicRender,
+  type PublicWidgetInput,
+} from '@learning-hub/core/pages/index'
 
 export interface ReaderSpan {
   t: string
@@ -135,6 +142,29 @@ function Blocks({
   return (
     <>
       {blocks.map((block) => {
+        if (block.type === 'widget') {
+          // A layout widget is drawn only when the visitor may see it: personal widgets never
+          // render for a visitor, and a shared one needs the visitor's own read grant (DSG-806).
+          const id = typeof block.props.widget === 'string' ? block.props.widget : block.id
+          const input: PublicWidgetInput = {
+            id,
+            kind: WIDGET_KIND[id],
+            readable: block.props.readable === true,
+          }
+          const view = publicRender([input], 'live')
+          if (view.visible.length === 0) return null
+          const widget = view.visible[0]!
+          return (
+            <div
+              key={block.id}
+              data-public-widget={widget.id}
+              data-widget-kind={widget.kind}
+              className="my-4 rounded-xl border border-neutral-300/70 p-3 text-sm dark:border-neutral-700/70"
+            >
+              {t('publish.reader.widget')}
+            </div>
+          )
+        }
         if (block.type === 'heading')
           return <Heading key={block.id} block={block} address={address} t={t} />
         if (block.type === 'divider')
@@ -246,7 +276,9 @@ export function PublicReader({
   locale?: string
 }) {
   const [data, setData] = useState<ReaderPayload | null>(null)
-  const [failed, setFailed] = useState(false)
+  // `refused` keeps the reason: a page the visitor may not open is not the same as a page that is
+  // gone, and the refusal names the action, the reason and the next step (PGS-325).
+  const [refused, setRefused] = useState<'denied' | 'gone' | 'leak' | null>(null)
   const [theme, setTheme] = useState<Theme>('light')
   const [reporting, setReporting] = useState(false)
   const [reason, setReason] = useState<(typeof REASONS)[number]>('spam')
@@ -281,6 +313,12 @@ export function PublicReader({
           `/api/public/pages/${encodeURIComponent(token)}`,
         )
         if (cancelled) return
+        // DSG-806.7: a payload that carries an id, a source or a count refuses to render rather
+        // than leaking what the owner keeps in their own session.
+        if (!publicPayloadCheck(payload.page as unknown as Record<string, unknown>).ok) {
+          setRefused('leak')
+          return
+        }
         setData(payload)
         // The meta tag follows the publisher's indexing choice (PGS-293 rules 1 and 7).
         let meta = document.querySelector('meta[name="robots"]')
@@ -290,8 +328,9 @@ export function PublicReader({
           document.head.appendChild(meta)
         }
         meta.setAttribute('content', payload.meta.robots)
-      } catch {
-        if (!cancelled) setFailed(true)
+      } catch (failure) {
+        if (cancelled) return
+        setRefused(failure instanceof HubApiError && failure.status === 403 ? 'denied' : 'gone')
       }
     })()
     return () => {
@@ -371,13 +410,29 @@ export function PublicReader({
     )
   }, [address, data, t])
 
-  if (failed)
+  if (refused) {
+    if (refused === 'gone')
+      return (
+        <div className="mx-auto max-w-lg px-6 py-24 text-center">
+          <h1 className="text-xl font-semibold">{t('publish.reader.gone')}</h1>
+          <p className="mt-2 text-sm opacity-70">{t('publish.reader.goneHint')}</p>
+        </div>
+      )
+    const message = messageFor({
+      id: refused === 'denied' ? 'page.denied.view' : 'page.denied.view',
+      language: locale === 'ar' ? 'ar' : 'en',
+    })
     return (
-      <div className="mx-auto max-w-lg px-6 py-24 text-center">
-        <h1 className="text-xl font-semibold">{t('publish.reader.gone')}</h1>
-        <p className="mt-2 text-sm opacity-70">{t('publish.reader.goneHint')}</p>
+      <div className="mx-auto max-w-lg px-6 py-24" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
+        <h1 className="text-xl font-semibold">{message.action}</h1>
+        <p className="mt-2 text-sm">{message.reason}</p>
+        <p className="mt-1 text-sm opacity-70">{message.nextStep}</p>
+        <p role="status" aria-live={message.announce} className="sr-only">
+          {`${message.action}. ${message.reason} ${message.nextStep}`}
+        </p>
       </div>
     )
+  }
 
   return (
     <div className={themeClass} lang={locale} data-public-reader="true">

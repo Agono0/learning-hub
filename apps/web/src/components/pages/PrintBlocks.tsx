@@ -1,0 +1,140 @@
+'use client'
+/**
+ * A page on paper, built from its blocks (DSG-9500..DSG-9504).
+ *
+ * The sheet is the same block tree the canvas shows, not a second rendering of the Markdown: a
+ * block hidden from the page is hidden from paper, a block keeps its own order and its children
+ * stay under it, and a short block is marked so a break never splits it. `print-sheet` decides all
+ * of that; this file only draws what it returns, with `print:` classes so the browser's own dialog
+ * is still the only export step.
+ */
+import React from 'react'
+import { toPlainText, type Block } from '@learning-hub/core/blocks/index'
+import { printSheetBlocks, type PrintSheetBlock } from '@learning-hub/core/pages/index'
+
+function words(block: Block): string {
+  return toPlainText(block.text)
+}
+
+function BlockBody({ block }: { block: Block }) {
+  const text = words(block)
+  const level =
+    typeof block.props.level === 'number' ? Math.min(Math.max(block.props.level, 1), 6) : 1
+  switch (block.type) {
+    case 'heading': {
+      const Tag = `h${level}` as unknown as 'h2'
+      return (
+        <Tag className="mt-4 mb-1 font-semibold" dir="auto">
+          {text}
+        </Tag>
+      )
+    }
+    case 'divider':
+      return <hr className="my-3 border-neutral-400" />
+    case 'code':
+      return (
+        <pre
+          className="my-2 overflow-x-auto whitespace-pre-wrap rounded border border-neutral-300 p-2 text-xs"
+          dir="ltr"
+        >
+          <code>{text}</code>
+        </pre>
+      )
+    case 'quote':
+      return (
+        <blockquote className="my-2 border-s-2 ps-3 italic" dir="auto">
+          {text}
+        </blockquote>
+      )
+    case 'callout':
+      return (
+        <aside className="my-2 rounded border border-neutral-400 p-2" dir="auto">
+          {text}
+        </aside>
+      )
+    case 'bulleted_list_item':
+      return (
+        <p className="my-0.5 list-item list-disc ps-6" dir="auto">
+          {text}
+        </p>
+      )
+    case 'numbered_list_item':
+      return (
+        <p className="my-0.5 list-item list-decimal ps-6" dir="auto">
+          {text}
+        </p>
+      )
+    case 'to_do':
+    case 'checklist':
+      return (
+        <p className="my-0.5 flex items-start gap-2" dir="auto">
+          <input type="checkbox" checked={block.props.checked === true} readOnly aria-hidden />
+          <span>{text}</span>
+        </p>
+      )
+    case 'image': {
+      const src = typeof block.props.src === 'string' ? block.props.src : null
+      if (!src) return null
+      const alt = typeof block.props.alt === 'string' ? block.props.alt : ''
+      return <img src={src} alt={alt} className="my-2 max-w-full" />
+    }
+    case 'table':
+      return (
+        <pre className="my-2 whitespace-pre-wrap text-xs" dir="auto">
+          {text}
+        </pre>
+      )
+    case 'toggle':
+      return (
+        <p className="my-1 font-medium" dir="auto">
+          {text}
+        </p>
+      )
+    case 'flashcard':
+      return (
+        <p className="my-1 rounded border border-dashed border-neutral-400 p-2 text-sm" dir="auto">
+          {text}
+        </p>
+      )
+    default:
+      return (
+        <p className="my-1 whitespace-pre-wrap" dir="auto">
+          {text}
+        </p>
+      )
+  }
+}
+
+function SheetBlocks({ sheet }: { sheet: readonly PrintSheetBlock[] }) {
+  return (
+    <>
+      {sheet.map((entry) => (
+        <div
+          key={entry.block.id}
+          data-print-block={entry.block.id}
+          data-print-surface={entry.surface}
+          // A block up to the short line count is kept whole across a sheet break (DSG-9501.1).
+          className={entry.short ? 'break-inside-avoid' : undefined}
+        >
+          <BlockBody block={entry.block} />
+          {entry.children.length > 0 ? (
+            <div className="ps-4">
+              <SheetBlocks sheet={entry.children} />
+            </div>
+          ) : null}
+        </div>
+      ))}
+    </>
+  )
+}
+
+/** One page's printed body: visible blocks in their own order, nothing invented. */
+export function PrintBlocks({ blocks }: { blocks: readonly Block[] }) {
+  const sheet = printSheetBlocks(blocks)
+  if (sheet.length === 0) return null
+  return (
+    <div data-testid="print-blocks">
+      <SheetBlocks sheet={sheet} />
+    </div>
+  )
+}
