@@ -1,0 +1,80 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, dirname } from 'node:path'
+import { scan } from './check-translator-construction.mjs'
+
+function tree(files) {
+  const dir = mkdtempSync(join(tmpdir(), 'translators-'))
+  for (const [rel, text] of Object.entries(files)) {
+    const p = join(dir, rel)
+    mkdirSync(dirname(p), { recursive: true })
+    writeFileSync(p, text)
+  }
+  return dir
+}
+const rules = (dir) => scan(dir).findings.map((f) => f.rule)
+
+test('a direct createTranslator call fails, a type reference and a comment do not', () => {
+  assert.deepEqual(
+    rules(tree({ 'apps/web/src/components/A.tsx': 'const t = createTranslator(locale)\n' })),
+    ['direct-construction'],
+  )
+  assert.deepEqual(
+    rules(
+      tree({
+        'apps/web/src/components/B.tsx':
+          "// createTranslator(locale) is what this used to do\ntype T = ReturnType<typeof createTranslator>\nconst s = 'createTranslator(x)'\n",
+      }),
+    ),
+    [],
+  )
+})
+
+test('the factory file itself may construct', () => {
+  assert.deepEqual(
+    rules(
+      tree({
+        'apps/web/src/lib/app-translator.ts':
+          'export const x = createTranslator(l, undefined, o)\n',
+      }),
+    ),
+    [],
+  )
+})
+
+test('a call that picks its own numbering system fails', () => {
+  assert.deepEqual(
+    rules(tree({ 'apps/web/src/lib/x.ts': "const n = localeNumberingSystem('ar-EG')\n" })),
+    ['own-numbering-system'],
+  )
+})
+
+test('server code may pass only the literal latn, and never the hook', () => {
+  const ok = tree({
+    'apps/web/src/server/handlers/a/route.ts': "const t = createAppTranslator(l, 'latn')\n",
+  })
+  assert.deepEqual(rules(ok), [])
+  const variable = tree({
+    'apps/web/src/server/handlers/a/route.ts': 'const t = createAppTranslator(l, pref)\n',
+  })
+  assert.deepEqual(rules(variable), ['server-numerals-not-latn-literal'])
+  const missing = tree({
+    'apps/web/src/server/handlers/a/route.ts': 'const t = createAppTranslator(l)\n',
+  })
+  assert.deepEqual(rules(missing), ['server-numerals-not-latn-literal'])
+  const hook = tree({
+    'apps/web/src/server/handlers/a/route.ts': 'const t = useAppTranslator(l)\n',
+  })
+  assert.deepEqual(rules(hook), ['hook-on-server'])
+})
+
+test('a component may pass a variable to createAppTranslator', () => {
+  assert.deepEqual(
+    rules(
+      tree({ 'apps/web/src/components/C.tsx': 'const t = createAppTranslator(l, numerals)\n' }),
+    ),
+    [],
+  )
+})

@@ -13,6 +13,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { FocusTrap } from '@/ui/FocusTrap'
+import { useModalOverlay } from '@/lib/modal-overlay'
 import {
   AlertCircle,
   ArrowRight,
@@ -39,6 +40,7 @@ import { playChime } from '@/lib/audio-engine'
 import { hapticMedium, hapticLight, hapticWarning } from '@/platform/haptics'
 import { Badge } from '@/ui/Feedback'
 import { IconButton } from '@/ui'
+import { MotionSurface } from '@/motion'
 
 export interface GenerationPracticeModalProps {
   isOpen: boolean
@@ -316,12 +318,16 @@ export function GenerationPracticeModal({
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [isOpen, onClose, userAttempt, isSubmitting, resetAttemptForTier])
 
+  const rootRef = useRef<HTMLDivElement | null>(null)
+  useModalOverlay(rootRef, true)
   if (!isOpen) return null
 
   const activeTierConfig = TIER_CONFIG[currentTier]
 
   return (
+    <MotionSurface id="studio.generation-practice" className="flex items-center justify-center">
     <div
+      ref={rootRef}
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-fade-in"
       role="dialog"
       aria-modal="true"
@@ -385,7 +391,7 @@ export function GenerationPracticeModal({
                   key={tierKey}
                   type="button"
                   onClick={() => resetAttemptForTier(tierKey)}
-                  className={`flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-all ${
+                  className={`flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                     isCurrent
                       ? 'bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 shadow-xs border border-neutral-200 dark:border-neutral-700'
                       : 'text-neutral-600 dark:text-faint hover:bg-white/50 dark:hover:bg-neutral-800/50'
@@ -398,7 +404,7 @@ export function GenerationPracticeModal({
                     <span className="truncate">{cfg.shortLabel}</span>
                   </span>
                   <span
-                    className={`text-[10px] font-mono px-1 py-0.5 rounded ${
+                    className={`text-10 font-mono px-1 py-0.5 rounded ${
                       isCurrent
                         ? 'bg-indigo-50 dark:bg-indigo-950/60 text-ac-text dark:text-indigo-400'
                         : 'text-faint'
@@ -524,7 +530,7 @@ export function GenerationPracticeModal({
                   disabled={isSubmitting}
                   className="w-full rounded-xl p-3.5 text-sm bg-neutral-50 dark:bg-neutral-800/80 border border-neutral-300 dark:border-neutral-700 text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition resize-none"
                 />
-                <div className="absolute right-2.5 bottom-2.5 text-[11px] text-faint font-mono flex items-center gap-1">
+                <div className="absolute end-2.5 bottom-2.5 text-11 text-faint font-mono flex items-center gap-1">
                   <Keyboard className="h-3 w-3" />
                   <span>Ctrl+Enter</span>
                 </div>
@@ -540,7 +546,7 @@ export function GenerationPracticeModal({
                   <HelpCircle className="h-3.5 w-3.5" />
                   <span>{showHint ? 'Hide Hint' : 'Desirable Difficulty Hint'}</span>
                 </button>
-                <span className="text-faint text-[11px]">
+                <span className="text-faint text-11">
                   {userAttempt.trim().split(/\s+/).filter(Boolean).length} words
                 </span>
               </div>
@@ -578,11 +584,11 @@ export function GenerationPracticeModal({
                     </div>
                   </div>
 
-                  <div className="text-right shrink-0">
+                  <div className="text-end shrink-0">
                     <div className="text-xs font-mono font-bold">
                       {Math.round(evaluation.similarityScore * 100)}% match
                     </div>
-                    <div className="text-[11px] font-mono text-status-success-text dark:text-status-success-text">
+                    <div className="text-11 font-mono text-status-success-text dark:text-status-success-text">
                       +{evaluation.retentionMultiplier.toFixed(2)}x boost
                     </div>
                   </div>
@@ -607,7 +613,7 @@ export function GenerationPracticeModal({
                     className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs flex items-center gap-1.5 transition"
                   >
                     <span>Advance to Next Tier</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
+                    <ArrowRight className="h-3.5 w-3.5 rtl:-scale-x-100" />
                   </button>
                 </div>
               </div>
@@ -674,5 +680,6 @@ export function GenerationPracticeModal({
         </div>
       </FocusTrap>
     </div>
+    </MotionSurface>
   )
 }

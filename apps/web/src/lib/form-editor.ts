@@ -4,7 +4,12 @@
  * map to inputs and back, how to reorder, and how an answer reads in the
  * inbox. No React, no fetch.
  */
-import { WRITABLE_PROPERTY_TYPES, fieldHealth } from '@learning-hub/core/forms'
+import {
+  WRITABLE_PROPERTY_TYPES,
+  canPrefill,
+  fieldHealth,
+  prefillQuery,
+} from '@learning-hub/core/forms'
 
 export interface SnapshotProperty {
   id: string
@@ -191,4 +196,59 @@ export function displayValue(
   if (field.propertyType === 'multi_select' && Array.isArray(value))
     return value.map(label).join(', ')
   return String(value)
+}
+
+/**
+ * FPF-001 rule 1: the rules a field saves with its link switch. Turning it off
+ * removes the key, so a field that is not allow-listed carries no prefill rule
+ * at all. The caller decides whether the switch may be on (a read-only or
+ * unsupported field never is).
+ */
+export function withPrefill(rules: Record<string, unknown>, on: boolean): Record<string, unknown> {
+  const next = { ...rules }
+  if (on) next.prefill = true
+  else delete next.prefill
+  return next
+}
+
+/** One field a link can fill, with the choices a link may name. */
+export interface LinkChoice {
+  fieldId: string
+  label: string
+  propertyType: string
+  /** Choice fields only: the option ids a link may name and their labels. */
+  options: { id: string; label: string }[]
+}
+
+/**
+ * The fields the link builder offers: allow-listed, of a type a link can fill
+ * and not read-only, in form order. Options come from the database property,
+ * so the builder only ever names option ids the form accepts.
+ */
+export function linkChoices(fields: EditorField[], properties: SnapshotProperty[]): LinkChoice[] {
+  return fields
+    .filter((f) => f.rules.prefill === true && canPrefill(f))
+    .map((f) => ({
+      fieldId: f.id,
+      label: f.label,
+      propertyType: f.propertyType,
+      options:
+        properties
+          .find((p) => p.id === f.propertyId)
+          ?.config?.options?.map((o) => ({
+            id: o.id,
+            label: o.label,
+          })) ?? [],
+    }))
+}
+
+/**
+ * The shareable address for a published form with its answers filled in. The
+ * base is the public link (already carries `?l=`), and each non-empty value
+ * adds one `prefill.<field id>` pair (FPF-001 rule 2). Empty values are left
+ * out, so the person sees that field empty.
+ */
+export function buildPrefillLink(base: string, values: Record<string, string>): string {
+  const query = prefillQuery(values)
+  return query === '' ? base : `${base}&${query}`
 }

@@ -105,6 +105,9 @@ export function setPassMark(
   if (!view.hasExam) return { ok: false, error: { code: 'no_exam' } }
   if (mark !== null && !validPassMark(mark)) return { ok: false, error: { code: 'bad_mark' } }
   const next = mark === null ? view.specMark : mark
+  // The pass mark is per course; the count under it is per certificate. A course holds one certificate
+  // per learner (22.9 REL-1003), so each issued row here is one learner's certificate, and the count
+  // grows with the learners of the course.
   const certs = db
     .select()
     .from(certificates)

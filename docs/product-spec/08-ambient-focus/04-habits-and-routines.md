@@ -170,7 +170,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] CSV has one row per entry.
 - **Test plan:** unit (stats fixtures), UI (cards), manual script (export and reimport).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no habit statistics.
+- **Baseline:** `[~]` `packages/core/src/habits/stats.ts` has `habitAdherence`, the 7, 30 and 90 day windows, the 7 day minimum age and the 5 point noise threshold. Corrected 2026-12-01; the stats route, the card and the CSV export were not checked.
 - **Arabic and RTL:** Percentages and counts use locale digits; the trend arrow direction follows the value, not the text direction, and is labelled.
 
 ### AMB-306 Optional practice aware profiles

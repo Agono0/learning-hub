@@ -14,7 +14,6 @@ import Link from 'next/link'
  */
 import { DeckExportToggle } from '@/components/decks/DeckExportToggle'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
 import type { DeckOptions } from '@learning-hub/core/deck-options/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { VacationSwitch } from '@/components/decks/VacationSwitch'
@@ -86,6 +85,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface DeckInfo {
   id: number
@@ -183,7 +183,7 @@ function BoxChip({ box }: { box: 1 | 2 | 3 | 4 | 5 }) {
 
 /** Translator bound to the stored locale, for the editor components below that render copy. */
 function useT() {
-  return createTranslator(useStoredSetting<string>('language.locale')).t
+  return useAppTranslator().t
 }
 
 export default function DecksPage() {
@@ -317,7 +317,7 @@ export default function DecksPage() {
   const [pauseFor, setPauseFor] = useState<{ id: number; name: string } | null>(null)
   const [pauseUntil, setPauseUntil] = useState('')
   const [pauseNote, setPauseNote] = useState<string | null>(null)
-  const optionsLabel = useMemo(() => createTranslator(locale).t('l6.deckOptions.button'), [locale])
+  const optionsLabel = useAppTranslator(locale).t('l6.deckOptions.button')
   const optionsDeck = decks.data?.decks.find((d) => d.id === optionsDeckId) ?? null
   const patchDeck = useMutation({
     mutationFn: (payload: {

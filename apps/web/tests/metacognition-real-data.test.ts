@@ -12,6 +12,8 @@ import {
   statusLabelKey,
   type MetacognitionRealData,
 } from '../src/components/MetacognitionRealDataPanel'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+const en = createTranslator('en').t
 
 function profile(
   overrides: Partial<MetacognitiveCalibrationProfile> = {},
@@ -67,7 +69,7 @@ describe('MetacognitionRealDataView', () => {
     const html = renderToString(
       React.createElement(MetacognitionRealDataView, { state: { kind: 'error' } }),
     )
-    expect(html).toContain('Could not load your calibration')
+    expect(html).toContain(en('mtc.realData.error'))
     expect(html).not.toContain('No reviews yet')
   })
 
@@ -116,7 +118,7 @@ describe('MetacognitionRealDataView', () => {
         },
       }),
     )
-    expect(html).toContain('No confident misses right now')
+    expect(html).toContain(en('mtc.realData.drills.empty'))
     expect(html).not.toContain('<ul')
   })
 

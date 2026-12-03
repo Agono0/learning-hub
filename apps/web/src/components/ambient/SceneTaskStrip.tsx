@@ -22,12 +22,12 @@ import { Check, Loader2, Plus, Target, X } from 'lucide-react'
 import {
   SCENE_TASK_LIMITS,
   buildSceneTaskStrip,
-  createTranslator,
   nextCurrentTask,
   type SceneTaskLike,
 } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** The slice of a task row this strip reads (the API returns the whole item). */
 interface TaskApiRow extends SceneTaskLike {
@@ -40,7 +40,7 @@ interface TaskListResponse {
 
 export function SceneTaskStrip({ className = '' }: { className?: string }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const [tasks, setTasks] = useState<TaskApiRow[] | null>(null)
   const [currentId, setCurrentId] = useState<number | null>(null)
   const [failed, setFailed] = useState(false)
@@ -113,7 +113,7 @@ export function SceneTaskStrip({ className = '' }: { className?: string }) {
         <h2 className="text-xs font-medium uppercase tracking-widest text-white/70">
           {t('ambient.tasks.title')}
         </h2>
-        <span className="text-[11px] text-white/50">
+        <span className="text-11 text-white/50">
           {t('ambient.tasks.progress', { done: strip.done, open: strip.open })}
         </span>
       </header>
@@ -177,7 +177,7 @@ export function SceneTaskStrip({ className = '' }: { className?: string }) {
       )}
 
       {strip.hidden > 0 ? (
-        <p className="mt-2 text-[11px] text-white/50">
+        <p className="mt-2 text-11 text-white/50">
           {t('ambient.tasks.hidden', { count: strip.hidden })}
         </p>
       ) : null}

@@ -64,10 +64,16 @@ describe('planCaptureTagRename (MSC-003)', () => {
   })
   it('allows a case-only rename and refuses a no-op', () => {
     expect(planCaptureTagRename([cap(1, ['bio'])], 'bio', 'Bio').ok).toBe(true)
-    expect(planCaptureTagRename([cap(1, ['bio'])], 'bio', 'bio')).toEqual({ ok: false, error: 'same-tag' })
+    expect(planCaptureTagRename([cap(1, ['bio'])], 'bio', 'bio')).toEqual({
+      ok: false,
+      error: 'same-tag',
+    })
   })
   it('refuses an unknown tag, a bad target and a tag overflow', () => {
-    expect(planCaptureTagRename([cap(1, ['x'])], 'y', 'z')).toEqual({ ok: false, error: 'not-found' })
+    expect(planCaptureTagRename([cap(1, ['x'])], 'y', 'z')).toEqual({
+      ok: false,
+      error: 'not-found',
+    })
     expect(planCaptureTagRename([cap(1, ['x'])], 'x', '')).toEqual({ ok: false, error: 'empty' })
     const full = Array.from({ length: MAX_TAGS_PER_CAPTURE + 1 }, (_, i) => `t${i}`)
     expect(planCaptureTagRename([cap(1, full)], 't0', 'renamed')).toEqual({

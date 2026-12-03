@@ -1,5 +1,6 @@
 'use client'
 import React, { useEffect, useState } from 'react'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import {
   syncSnapshot,
   subscribeSync,
@@ -64,7 +65,11 @@ const GLYPH: Record<SyncSnapshot['indicator'], string> = {
 
 /** A short readable time for the last save. */
 export function savedTime(at: number): string {
-  return new Date(at).toLocaleTimeString('en', { hour: '2-digit', minute: '2-digit' })
+  return (
+    formatMoment(at, currentAppLocale(), 'time', {
+      format: { hour: '2-digit', minute: '2-digit' },
+    }) ?? ''
+  )
 }
 
 export interface SyncStatusViewProps {

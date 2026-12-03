@@ -6,10 +6,10 @@
  * to leave the device.
  */
 import { useEffect, useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
 import { Radio, ShieldCheck } from 'lucide-react'
 import { Badge, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { apiGet } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface PolicyBody {
   paths: { path: string; allows: string[]; key: string }[]
@@ -18,7 +18,7 @@ interface PolicyBody {
 }
 
 export function TelemetryPolicyNote({ locale = 'en' }: { locale?: string }) {
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const [body, setBody] = useState<PolicyBody | null>(null)
   const [failed, setFailed] = useState(false)
 

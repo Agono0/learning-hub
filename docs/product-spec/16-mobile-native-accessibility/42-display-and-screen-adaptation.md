@@ -25,7 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Five devices checked.
 - **Test plan:** emulator test.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the arithmetic is now owned by `packages/core/src/display/safe-area.ts` (verified by running, 5 cases in `packages/core/tests/safe-area.test.ts`): `contentPadding` pads by the insets and drops the bar padding in full screen while keeping the sides, `BACKGROUND_EXTENDS` records that backgrounds cover the bars, `landscapeCutoutSide` finds the side a cutout is on, `avoidHinge` pushes content clear of a foldable hinge instead of padding one edge, and `showsExitAffordance` is true whenever full screen hides the bars. Still open: no screen uses the environment insets through this, and the five device screenshot check is manual.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DSP-002 Dynamic type and text scaling on native
@@ -51,7 +51,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] One column switch.
 - **Test plan:** manual.
 - **Sources:** platform text scaling (unverified, not fetched).
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the arithmetic is now owned by `packages/core/src/display/dynamic-type.ts` (verified by running, 5 cases in `packages/core/tests/dynamic-type.test.ts`): `clampTextScale` honours up to `MAX_TEXT_SCALE` (2) and never below one, `scaledPx` and `iconSize` scale to whole pixels so icons grow with the text beside them, `needsSingleColumn` switches the layout at `SINGLE_COLUMN_SCALE` (1.6) or below `SINGLE_COLUMN_WIDTH_PX` (420), and `revealsFullTextOnFocus` is true for a truncated line. Still open: the screens use their own pixel sizes, so nothing scales through this yet, and the ten screen largest size check is manual.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DSP-003 Display zoom and density
@@ -129,7 +129,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] List stated.
 - **Test plan:** manual.
 - **Sources:** e-ink behavior unverified.
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the profile is now owned by `packages/core/src/display/refresh.ts` (verified by running, 4 cases in `packages/core/tests/refresh.test.ts`): `displayProfile` draws at the display's own rate, assumes `DEFAULT_FPS` (60) when the platform will not say, and gives an e-ink panel `EINK_FPS` (1) with no animation, higher contrast and instant page turns; `forcesMode` says when the reader chose the mode rather than it being derived. Still open: no screen draws through the profile, and the support list for e-ink devices is stated in the spec as unverified.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DSP-006 Screen reader focus on custom canvases

@@ -67,6 +67,8 @@ export interface FormStrings {
   clockText: (ms: number) => string
   timedFinalMinute: string
   timedExpired: string
+  /** FPF-002: shown on a field the link filled; the person can still change it. */
+  prefilledHint: string
   timedSentByClock: string
   timedAttemptSpent: string
   timedStartFailed: string
@@ -172,6 +174,7 @@ const en: FormStrings = {
   clockText: (ms) => clockText(ms, enNum),
   timedFinalMinute: 'Less than a minute left.',
   timedExpired: 'The time is up. Send now to keep what you have written.',
+  prefilledHint: 'Filled in from your link. You can change it.',
   timedSentByClock: 'The clock reached zero, so the answers you had written were sent.',
   timedAttemptSpent: 'This attempt is closed. Open the form link again to start a new one.',
   timedStartFailed: 'The clock could not start. Check your connection and try again.',
@@ -244,6 +247,7 @@ const ar: FormStrings = {
   clockText: (ms) => clockText(ms, arNum),
   timedFinalMinute: 'بقي أقل من دقيقة.',
   timedExpired: 'انتهى الوقت. أرسل الآن لتحتفظ بما كتبته.',
+  prefilledHint: 'تمت تعبئته من رابطك. يمكنك تغييره.',
   timedSentByClock: 'وصلت الساعة إلى الصفر، لذا أُرسلت الإجابات التي كتبتها.',
   timedAttemptSpent: 'انتهت هذه المحاولة. افتح رابط النموذج من جديد لبدء محاولة أخرى.',
   timedStartFailed: 'تعذّر بدء الساعة. تحقق من الاتصال وأعد المحاولة.',

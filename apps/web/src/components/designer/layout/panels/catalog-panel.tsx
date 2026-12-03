@@ -12,7 +12,6 @@
  */
 import React, { useMemo, useState } from 'react'
 import { Plus, Search } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import {
   catalogSections,
   previewFor,
@@ -28,6 +27,7 @@ import {
   type AccountSignals,
 } from '@learning-hub/core/designer/onboarding'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function CatalogPanel({
   catalog,
@@ -47,7 +47,7 @@ export function CatalogPanel({
   onAdd: (widgetId: string) => void
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const [query, setQuery] = useState('')
 
   const registration = useMemo(() => registerWidgets(catalog), [catalog])
@@ -160,7 +160,7 @@ export function CatalogPanel({
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm text-body">{match.entry.title}</p>
                   <p className="text-xs text-secondary">{match.entry.description}</p>
-                  <p className="mt-0.5 text-[11px] text-tertiary">
+                  <p className="mt-0.5 text-11 text-tertiary">
                     {previewFor(match.entry) === 'needs_data'
                       ? t('designerPanels.catalog.needsData')
                       : t('designerPanels.catalog.sample')}

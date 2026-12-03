@@ -7,9 +7,10 @@
  * states when it stops changing. Logical CSS mirrors the panel in Arabic.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface TeacherSubmissionRow {
   id: number
@@ -97,7 +98,7 @@ export function CourseTeacherSubmissionsPanel({
   courseId: number | null
   locale?: string
 }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const [rows, setRows] = useState<TeacherSubmissionRow[]>([])
   const [policy, setPolicy] = useState<LatePolicyView | null>(null)
   const [gradedId, setGradedId] = useState<number | null>(null)

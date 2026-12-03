@@ -1,5 +1,6 @@
 'use client'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import {
   BACKUP_SPLIT_ABOVE_BYTES,
   KEEP_MAX,
@@ -82,7 +83,11 @@ const t0: Translate = (key, params) => {
 export function nextRunLabel(frequency: Frequency, now: number): string {
   const step = frequency === 'daily' ? 1 : frequency === 'weekly' ? 7 : 30
   const next = new Date(now + step * 86_400_000)
-  return next.toLocaleDateString('en', { day: 'numeric', month: 'short', year: 'numeric' })
+  return (
+    formatMoment(next, currentAppLocale(), 'date', {
+      format: { day: 'numeric', month: 'short', year: 'numeric' },
+    }) ?? ''
+  )
 }
 
 /** How many parts a backup of this size becomes, or null when it stays one file. */

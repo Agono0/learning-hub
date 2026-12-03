@@ -1,4 +1,5 @@
 export * from './session-record'
+export * from './session-integrity'
 export * from './stats-rules'
 export * from './stats'
 export * from './stats-breakdown'

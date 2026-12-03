@@ -9,9 +9,8 @@
  * whole library as APA, MLA, BibTeX or RIS, ready to copy. Reads and writes go through
  * /api/capture/sources.
  */
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { createTranslator } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
@@ -24,6 +23,7 @@ import {
   TextField,
   useToast,
 } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type SourceKind = 'web' | 'book' | 'article' | 'document'
 interface Source {
@@ -68,7 +68,7 @@ type Form = typeof emptyForm
 
 export default function SourcesPage() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const { toast } = useToast()
   const qc = useQueryClient()
 

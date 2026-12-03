@@ -273,3 +273,47 @@ describe('/api/nearby/peers', () => {
     }
   })
 })
+
+describe('PATCH /api/nearby/peers sync mode (LSYN-026)', () => {
+  it('stores the mode per pair and reports it back in the list', async () => {
+    const started = await post({ action: 'start' })
+    const session = (await started.json()) as { session: { sessionId: string; code: string } }
+    const confirmed = await post({
+      action: 'confirm',
+      sessionId: session.session.sessionId,
+      code: session.session.code,
+      peerDeviceId: 'device-mode',
+      peerName: 'Kitchen laptop',
+    })
+    expect(confirmed.status).toBe(200)
+    const pair = (await confirmed.json()) as { peer: { pairId: string } }
+
+    const patched = await H.peers.PATCH(
+      new Request(`${URL_BASE}/peers`, {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ pairId: pair.peer.pairId, syncMode: 'on_meeting' }),
+      }),
+    )
+    expect(patched.status).toBe(200)
+    const body = (await patched.json()) as { peers: { pairId: string; syncMode: string }[] }
+    expect(body.peers.find((peer) => peer.pairId === pair.peer.pairId)?.syncMode).toBe('on_meeting')
+
+    // A fresh read keeps it: the mode is stored, not a one-off echo.
+    const list = (await (await H.peers.GET(new Request(`${URL_BASE}/peers`))).json()) as {
+      peers: { pairId: string; syncMode: string }[]
+    }
+    expect(list.peers.find((peer) => peer.pairId === pair.peer.pairId)?.syncMode).toBe('on_meeting')
+  })
+
+  it('refuses a mode it does not know', async () => {
+    const res = await H.peers.PATCH(
+      new Request(`${URL_BASE}/peers`, {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ pairId: 'pair-anything', syncMode: 'whenever' }),
+      }),
+    )
+    expect(res.status).toBe(400)
+  })
+})

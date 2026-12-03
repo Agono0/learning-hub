@@ -50,7 +50,7 @@ describe('PresencePrivacySettings', () => {
   it('locks cursor and block on a read-only page and says why', () => {
     const out = html(DEFAULT_PRESENCE_SETTINGS, { role: 'read' })
     expect(out).toContain('data-testid="presence-privacy-readonly"')
-    expect(out).toContain('A read-only page never shares your cursor')
+    expect(out).toContain(en('collab.presence.privacy.readonly'))
     expect(out.match(/disabled=""/g) ?? []).toHaveLength(2)
   })
 

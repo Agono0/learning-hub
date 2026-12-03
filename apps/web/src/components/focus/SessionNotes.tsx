@@ -12,7 +12,6 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import {
-  createTranslator,
   highlightRanges,
   NOTE_MAX_CHARS,
   REFLECTION_AUTODISMISS_SECONDS,
@@ -26,6 +25,7 @@ import {
   offsetLabel,
   type Autosaver,
 } from '@/lib/session-notes-client'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type Tr = (key: string, params?: Record<string, string | number>) => string
 
@@ -44,8 +44,8 @@ function NoteCounter({ length, t }: { length: number; t: Tr }) {
         : 'text-rose-600 dark:text-rose-400'
   return (
     <span className="flex flex-col">
-      <span className={tone} dir="ltr">
-        {t('studios.notes.count', { count: length, max: NOTE_MAX_CHARS })}
+      <span className={tone}>
+        <bdi dir="ltr">{t('studios.notes.count', { count: length, max: NOTE_MAX_CHARS })}</bdi>
       </span>
       <span className={`sr-only`} role="status" aria-live="polite">
         {state === 'near'
@@ -95,7 +95,7 @@ export function SessionNotePanel({
   onSave(text: string): Promise<void>
   onClose(): void
 }) {
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const [text, setText] = useState('')
   const areaRef = useRef<HTMLTextAreaElement | null>(null)
   const saverRef = useRef<Autosaver | null>(null)
@@ -193,7 +193,7 @@ export function ReflectionPrompt({
   onSave(text: string): Promise<void>
   onDone(): void
 }) {
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const [text, setText] = useState('')
   const [errorKey, setErrorKey] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
@@ -289,7 +289,7 @@ function Highlighted({ text, query }: { text: string; query: string }) {
  * with no session link instead of vanishing.
  */
 export function SessionNotesList({ locale }: { locale: string }) {
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const [notes, setNotes] = useState<NoteRow[]>([])
   const [query, setQuery] = useState('')
   const [editing, setEditing] = useState<{ id: string; text: string } | null>(null)

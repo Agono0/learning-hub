@@ -17,6 +17,7 @@
  * the arena never invents a separate economy.
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import dynamic from 'next/dynamic'
 import { Coins, Flame, Heart, RotateCcw, Shield, Swords, Trophy } from 'lucide-react'
 import {
@@ -38,8 +39,7 @@ import {
   type GuardianArchetype,
 } from '@learning-hub/core'
 import type { CardContent, CardFormat, Grade } from '@learning-hub/core/types'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
-import { useStoredSetting } from '@/lib/settings-store'
+import { type Translator } from '@learning-hub/core/i18n/index'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import {
@@ -61,6 +61,7 @@ import { NemesisPanel } from '@/components/arena/NemesisPanel'
 import { ArenaExportButtons } from '@/components/arena/ArenaExportButtons'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import type { ArenaCanvasHandle } from '@/ui/ArenaCanvas'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const ArenaCanvas = dynamic(() => import('@/ui/ArenaCanvas').then((m) => m.ArenaCanvas), {
   ssr: false,
@@ -325,7 +326,7 @@ export default function Arena3DPage() {
   // Named `tr`, not `t`: this file already binds `t` three times (a timer handle at :367 and the
   // two trend maps at :933 and :941), and renaming those to free a two-letter name is a riskier
   // edit than picking a name the file does not use.
-  const tr = createTranslator(useStoredSetting<string>('language.locale')).t
+  const tr = useAppTranslator().t
   const reducedMotion = useReducedMotion()
   const { toast } = useToast()
   const arenaHandle = useRef<ArenaCanvasHandle>(null)
@@ -1046,7 +1047,7 @@ export default function Arena3DPage() {
                     {tr('arena.record.score', { score: run.score })}
                   </span>
                   <span className="ms-auto text-xs text-faint">
-                    {new Date(run.createdAt).toLocaleDateString()}
+                    {formatMoment(new Date(run.createdAt), currentAppLocale(), 'date') ?? ''}
                   </span>
                 </button>
                 {expandedRunId === run.id ? (

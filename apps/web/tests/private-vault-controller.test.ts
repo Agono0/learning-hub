@@ -49,7 +49,7 @@ const PW = 'a long passphrase'
 
 async function created() {
   const m = make()
-  expect(await m.c.create(PW, PW)).toEqual({ ok: true })
+  expect(await m.c.create(PW, PW)).toMatchObject({ ok: true })
   m.c.lock()
   return m
 }

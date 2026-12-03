@@ -143,7 +143,7 @@ export function AccessibleFlashcard({
               {attrs.regionLabel}
             </span>
             <span className="text-xs text-faint flex items-center gap-1">
-              <kbd className="rounded bg-neutral-100 px-1.5 py-0.5 text-[10px] font-semibold text-secondary dark:bg-(--hub-panel-2)">
+              <kbd className="rounded bg-neutral-100 px-1.5 py-0.5 text-10 font-semibold text-secondary dark:bg-(--hub-panel-2)">
                 Space
               </kbd>
               <span>to flip</span>
@@ -176,7 +176,7 @@ export function AccessibleFlashcard({
               Answer Face
             </span>
             <span className="text-xs text-faint flex items-center gap-1">
-              <kbd className="rounded bg-neutral-100 px-1.5 py-0.5 text-[10px] font-semibold text-secondary dark:bg-(--hub-panel-2)">
+              <kbd className="rounded bg-neutral-100 px-1.5 py-0.5 text-10 font-semibold text-secondary dark:bg-(--hub-panel-2)">
                 Space
               </kbd>
               <span>to flip back</span>

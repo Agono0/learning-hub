@@ -14,6 +14,7 @@ import { createTranslator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { bankErrorCode, bankErrorKey, type MyBankRow } from './CourseBankPinPanel'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface ReachLineView {
   courseId: string
@@ -113,7 +114,7 @@ export function QuestionBankEditor({
   bankId: number | null
   locale?: string
 }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const [bank, setBank] = useState<BankDetail | null>(null)
   const [load, setLoad] = useState<'loading' | 'error' | 'ok'>('loading')
   const [key, setKey] = useState<string | null>(null)

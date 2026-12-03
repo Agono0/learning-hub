@@ -26,7 +26,6 @@ import {
   SETTINGS_REGISTRY,
   chooseSessionBudgetBytes,
   checkInstanceName,
-  createTranslator,
   formatNumber,
   parseWholeNumber,
   resolveDiscoverySettings,
@@ -36,6 +35,7 @@ import {
 import { SectionHeader } from '@/components/ui/section-header'
 import { Toggle } from '@/ui'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 
@@ -203,7 +203,7 @@ function BudgetRow({ t, locale }: { t: T; locale: string }) {
 
 export function DiscoverySyncSection() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const enabled = useStoredSetting<boolean>('discovery.enabled')
   const advertise = useStoredSetting<boolean>('discovery.advertise')
   const backgroundScan = useStoredSetting<boolean>('discovery.background-scan')
