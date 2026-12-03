@@ -294,7 +294,7 @@ import { reviewApprovalsMigration } from './527-review-approvals'
 import { digestRunsMigration } from './526-digest-runs'
 import { digestDeliveriesMigration } from './529-digest-deliveries'
 import { readingBookPagesMigration } from './532-reading-book-pages'
-import { certificateLearnerKeyMigration } from './534-certificate-learner-key'
+import { certificateLearnerKeyMigration } from './535-certificate-learner-key'
 import { oneResponsePerMigration } from './493-one-response-per'
 import { sitePageLanguagesMigration } from './466-site-page-languages'
 import { formAttemptsMigration } from './494-form-attempts'
@@ -688,7 +688,7 @@ export const MIGRATIONS: readonly Migration[] = [
   deckSettingsUndosMigration,
   // A fixed-layout book's pages (18/25 EPB-004), number 532 (renumbered from 531 on merge: main took 531).
   readingBookPagesMigration,
-  // A certificate names its learner (22.9 REL-1003), number 534.
+  // A certificate names its learner (22.9 REL-1003), number 535.
   certificateLearnerKeyMigration,
 ]
 

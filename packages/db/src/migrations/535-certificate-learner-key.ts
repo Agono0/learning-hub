@@ -1,5 +1,5 @@
 /**
- * 534, a certificate names its learner (spec 22.9 REL-1003 rule 1, the set the schema could not hold).
+ * 535, a certificate names its learner (spec 22.9 REL-1003 rule 1, the set the schema could not hold).
  *
  * A certificate is per learner per course. Until now the table held one row per course and nothing
  * identified the holder, so the second learner could not exist and the uniqueness the app relies on
@@ -12,7 +12,7 @@
 import type { Migration } from './runner'
 
 export const certificateLearnerKeyMigration: Migration = {
-  id: 534,
+  id: 535,
   name: 'certificate-learner-key',
   up(ctx) {
     if (!ctx.hasTable('certificates')) return
