@@ -10,7 +10,6 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Highlighter, List, Minus, Plus, Trash2 } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
 import {
   DEFAULT_TYPOGRAPHY,
   THEME_COLORS,
@@ -30,6 +29,7 @@ import {
 import { HIGHLIGHT_COLORS, type HighlightColor } from '@learning-hub/core/annotations/layer'
 import { readStoredSetting, useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface Highlight {
   key: string
@@ -58,7 +58,7 @@ const newKey = (prefix: string) =>
 
 export function EpubReader({ documentId, title, content }: EpubReaderProps) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const chapters = useMemo(() => chaptersFromMarkdown(content), [content])
   const contents = useMemo(() => contentsOf(chapters), [chapters])
   const [at, setAt] = useState<EbookPosition>({ chapter: 0, fraction: 0 })

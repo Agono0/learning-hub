@@ -16,6 +16,7 @@ import { apiGet } from '@/lib/transport'
 import { formatAppDateTime, formatAppTime } from '@/lib/format'
 import { Skeleton } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
+import { formatAppDateTime } from '@/lib/format'
 
 interface SyncErrorEntry {
   at: string

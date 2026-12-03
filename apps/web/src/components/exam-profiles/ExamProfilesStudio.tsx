@@ -13,7 +13,7 @@
  * (they are not translations of each other), and the list shows the one that
  * matches the interface language.
  */
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import {
@@ -55,6 +55,7 @@ import {
   TextField,
   Toggle,
 } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** A profile as the list returns it: its reference counts and whether it can be deleted. */
 type ProfileRow = ExamProfile & { references: ProfileReferenceCounts; deletable: boolean }
@@ -120,7 +121,7 @@ export function ExamProfilesStudio() {
   const qc = useQueryClient()
   const router = useRouter()
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const arabicUi = locale.startsWith('ar')
 
   const [editing, setEditing] = useState<{ id: number | null; draft: ExamProfileDraft } | null>(

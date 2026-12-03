@@ -7,9 +7,10 @@
  * alone. Nothing here claims the app scans for copyrighted material. Logical CSS properties mirror.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface ReportView {
   id: string
@@ -88,7 +89,7 @@ export function CopyrightPanel({
   canModerate: boolean
   locale?: string
 }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const [itemId, setItemId] = useState('')
   const [rights, setRights] = useState(false)
   const [licence, setLicence] = useState('')

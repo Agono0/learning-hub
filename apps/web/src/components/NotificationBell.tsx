@@ -23,7 +23,6 @@ import {
   type ReminderReason,
 } from '@/lib/daily-reminder'
 import { useStoredSetting } from '@/lib/settings-store'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import type { NotificationPrefs } from '@learning-hub/core/notification-center'
 import {
   applyDismissed,
@@ -61,7 +60,7 @@ export function NotificationBell({ align = 'end' }: { align?: 'start' | 'end' } 
   const focusAfterDismiss = useRef<number | null>(null)
   const panelId = useId()
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const today = new Date().toISOString().slice(0, 10)
 
   const { data, isPending, isError, refetch } = useQuery<DashboardData>({

@@ -18,7 +18,6 @@ import {
   scamperPrompt,
 } from '@learning-hub/core/ideas'
 import type { IdeaStage } from '@learning-hub/core/types'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { TransportPanel, useAiStatus } from '@/components/TransportPanel'
 import { apiGet, apiSend } from '@/lib/transport'
@@ -30,6 +29,7 @@ import { useConfirm } from '@/components/ui/use-confirm'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { IdeaLinksPanel } from '@/components/ideas/IdeaLinksPanel'
 import { PromotedProjects, type PromotedProjectView } from '@/components/ideas/PromotedProjects'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface Idea {
   id: number
@@ -65,7 +65,7 @@ export default function IdeasPage() {
   // The board's own copy goes through the lane catalog so an Arabic interface
   // reads Arabic here too (AGD-115 pattern, spec folder 32).
   const locale = useStoredSetting<string>('language.locale')
-  const { t: tr } = createTranslator(locale)
+  const { t: tr } = useAppTranslator(locale)
   const { ask, confirmDialog } = useConfirm()
   const { data: aiStatus } = useAiStatus()
   const manual = aiStatus?.configured === false

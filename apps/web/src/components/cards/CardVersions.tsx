@@ -8,13 +8,13 @@
  * says what a restore leaves alone: the words change, the memory does not, because stability,
  * difficulty and the due date survive every content edit.
  */
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { History, RotateCcw } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { MotionSurface } from '@/motion/MotionSurface'
 import { Button } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface VersionRow {
   id: number
@@ -38,7 +38,7 @@ const preview = (content: unknown): string => {
 
 export function CardVersions({ cardId, onRestored }: { cardId: number; onRestored: () => void }) {
   const locale = useStoredSetting<string>('language.locale')
-  const t = useMemo(() => createTranslator(locale), [locale])
+  const t = useAppTranslator(locale)
   const [versions, setVersions] = useState<VersionRow[] | null>(null)
   const [cap, setCap] = useState(20)
   const [open, setOpen] = useState(false)

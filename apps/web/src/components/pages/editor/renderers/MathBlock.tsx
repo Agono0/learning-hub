@@ -9,14 +9,14 @@
  */
 import React, { useMemo } from 'react'
 import katex from 'katex'
-import { createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import { cx } from '@/ui/cx'
 import type { BlockRenderProps } from '../contract'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function MathBlock({ meta, activate }: BlockRenderProps) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const result = useMemo(() => {
     if (meta.kind !== 'math') return null
     try {

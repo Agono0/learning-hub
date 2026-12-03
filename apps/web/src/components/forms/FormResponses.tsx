@@ -12,7 +12,6 @@
  * the list says so (rule 9).
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { ratingSpec, ratingSummary } from '@learning-hub/core/forms'
 import { apiGet, apiSend } from '@/lib/transport'
 import {
@@ -24,6 +23,7 @@ import {
 } from '@/lib/form-editor'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { Badge, Button, Callout, SelectField } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface Row {
   id: string
@@ -53,7 +53,7 @@ export function FormResponses({
   properties: SnapshotProperty[]
   initialFilter?: Filter
 }) {
-  const tr = createTranslator(currentAppLocale())
+  const tr = useAppTranslator(currentAppLocale())
   const [fields, setFields] = useState<EditorField[]>([])
   const [rows, setRows] = useState<Row[]>([])
   const [cursor, setCursor] = useState<string | null>(null)

@@ -1,6 +1,4 @@
 'use client'
-
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 
 /**
@@ -80,7 +78,7 @@ export function DualCodingStudio({
   onExportCards,
 }: DualCodingStudioProps) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
 
   const [session, setSession] = useState(() => new DualCodingSession(initialSchemata))
   const [activeTab, setActiveTab] = useState<StudioTab>('schematizer')

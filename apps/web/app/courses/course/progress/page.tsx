@@ -7,11 +7,11 @@
  */
 import React, { Suspense, useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import type { CourseOutline, OutlineProgress } from '@learning-hub/core/courses'
 import { OutlineProgressView } from '@/components/OutlineProgressView'
 import { useIdParam } from '@/lib/use-id-param'
 import { apiGet } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface OutlineResponse {
   outline: CourseOutline
@@ -21,7 +21,7 @@ interface OutlineResponse {
 function CourseProgress() {
   const courseId = useIdParam()
   const lang = useSearchParams().get('lang') === 'ar' ? 'ar' : 'en'
-  const t = createTranslator(lang)
+  const t = useAppTranslator(lang)
   const [status, setStatus] = useState<'loading' | 'ready' | 'error' | 'missing'>(
     courseId === null ? 'missing' : 'loading',
   )

@@ -30,6 +30,7 @@ import {
 } from '@/lib/form-editor'
 import { FormPrefillLinkBuilder } from './FormPrefillLinkBuilder'
 import { Badge, Button, Callout, SelectField, TextArea, TextField, Toggle } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function FormFieldsEditor({
   formId,
@@ -46,7 +47,7 @@ export function FormFieldsEditor({
   /** The reader's locale for the catalog copy; English until the workspace is. */
   locale?: string
 }) {
-  const tr = createTranslator(locale)
+  const tr = useAppTranslator(locale)
   const [fields, setFields] = useState<EditorField[]>([])
   const [editing, setEditing] = useState<string | null>(null)
   const [removing, setRemoving] = useState<string | null>(null)

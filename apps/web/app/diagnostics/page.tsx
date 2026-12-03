@@ -17,7 +17,6 @@ import { createTranslator } from '@learning-hub/core'
 import Link from 'next/link'
 import { ArrowRight, Copy, FileWarning, Gauge, Link2Off, ListChecks, MonitorSmartphone, ShieldAlert } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
-import { useStoredSetting } from '@/lib/settings-store'
 import { PageHeader } from '@/ui'
 import { PlatformServerPanel } from '@/components/PlatformServerPanel'
 
@@ -53,7 +52,7 @@ function ago(iso: string, t: Translate): string {
 }
 
 export default function DiagnosticsPage() {
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t } = useAppTranslator()
   const honesty = useQuery({
     queryKey: ['diagnostics', 'spec-honesty'],
     queryFn: () => apiGet<HonestySummary>('/api/diagnostics/spec-honesty'),

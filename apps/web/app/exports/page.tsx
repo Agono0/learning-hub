@@ -7,14 +7,13 @@
  */
 import React from 'react'
 import { FileDown } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { PageHeader } from '@/ui'
 import { ClayIn } from '@/lib/motion'
-import { useStoredSetting } from '@/lib/settings-store'
 import { ExportsPanel } from '@/components/automations/ExportsPanel'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export default function ExportsPage() {
-  const { t, dir } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t, dir } = useAppTranslator()
   return (
     <ClayIn as="div" className="space-y-5 pb-8">
       <div dir={dir} className="space-y-5">

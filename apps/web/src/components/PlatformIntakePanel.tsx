@@ -18,6 +18,7 @@ import {
   readStorageHealth,
   type StorageHealth,
 } from '@/platform/storage-health'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface IntakeState {
   events: {
@@ -52,7 +53,7 @@ function formatBytes(bytes: number, locale: string): string {
 export function PlatformIntakePanel({ locale: localeProp }: { locale?: string }) {
   const stored = useStoredSetting<string>('language.locale')
   const locale = localeProp ?? stored ?? 'en'
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const [state, setState] = useState<IntakeState | null>(null)
   const [failed, setFailed] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)

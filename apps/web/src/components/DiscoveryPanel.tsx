@@ -14,7 +14,6 @@
  * the note above the list says so.
  */
 import { useCallback, useEffect, useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
 import type {
   DiscoveredPeer,
   DiscoveryController,
@@ -27,6 +26,7 @@ import { Badge, Button, Callout, EmptyState, Toggle } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { getDeviceIdentity } from '@/lib/device'
 import { openNativeDiscovery, type NativeDiscovery } from '@/lib/discovery-bridge'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /**
  * How often the controller's own schedule is advanced: it owns the timings (query backoff, probes,
@@ -88,7 +88,7 @@ export function DiscoveryPanel({
 }) {
   const stored = useStoredSetting<string>('language.locale')
   const locale = localeProp ?? stored ?? 'en'
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const [on, setOn] = useState(() => discovery?.isRunning ?? false)
   const [peers, setPeers] = useState<DiscoveredPeer[]>(() => discovery?.peers ?? [])
   const [state, setState] = useState<DiscoveryState>(() => discovery?.currentState ?? 'idle')

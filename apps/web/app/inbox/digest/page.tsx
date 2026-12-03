@@ -8,9 +8,8 @@
  * so the boundary is the user's midnight, not the server's. Reads through
  * /api/capture/organize/digest.
  */
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { createTranslator } from '@learning-hub/core'
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, EmptyState, PageHeader, TextField, useToast } from '@/ui'
@@ -52,7 +51,7 @@ const dayString = (d: Date) =>
 
 export default function InboxDigestPage() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const { toast } = useToast()
 
   const [period, setPeriod] = useState<'daily' | 'weekly'>('daily')

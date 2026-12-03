@@ -133,6 +133,9 @@ export function validateMessage(locale: string, template: string): string[] {
   return problems
 }
 
+/** Writes one number into a message. Left out, a number is written with String(), as it always was. */
+export type WriteNumber = (n: number) => string
+
 function render(
   pieces: Piece[],
   params: Record<string, string | number>,
@@ -141,6 +144,7 @@ function render(
   numerals?: NumeralPreference | string | null,
   inBlock = false,
   key?: string,
+  write?: (value: string | number) => string,
 ): string {
   let out = ''
   for (const piece of pieces) {
@@ -148,19 +152,22 @@ function render(
       out +=
         counted === undefined
           ? piece.text
-          : piece.text.replace(/#/g, formatNumber(counted, locale, undefined, numerals))
+          : piece.text.replace(
+              /#/g,
+              write ? write(counted) : formatNumber(counted, locale, undefined, numerals),
+            )
     } else if (piece.kind === 'arg') {
       const value = params[piece.name]
       if (value === undefined) out += piece.raw
       else if (inBlock && typeof value === 'number')
-        out += formatNumber(value, locale, undefined, numerals)
+        out += write ? write(value) : formatNumber(value, locale, undefined, numerals)
       else out += String(value)
     } else if (piece.block === 'select') {
       const chosen = piece.cases.get(String(params[piece.name])) ?? piece.cases.get('other')
       out +=
         chosen === undefined
           ? ''
-          : render(parse(chosen), params, locale, undefined, numerals, true, key)
+          : render(parse(chosen), params, locale, undefined, numerals, true, key, write)
     } else {
       const value = params[piece.name]
       // A plural or selectordinal argument is a number or nothing. A pre-formatted
@@ -183,7 +190,9 @@ function render(
       const chosen =
         piece.cases.get(`=${n}`) ?? piece.cases.get(category) ?? piece.cases.get('other')
       out +=
-        chosen === undefined ? '' : render(parse(chosen), params, locale, n, numerals, true, key)
+        chosen === undefined
+          ? ''
+          : render(parse(chosen), params, locale, n, numerals, true, key, write)
     }
   }
   return out
@@ -196,6 +205,7 @@ export function formatMessage(
   locale: string,
   numerals?: NumeralPreference | string | null,
   key?: string,
+  write?: (value: string | number) => string,
 ): string {
   let pieces: Piece[]
   try {
@@ -203,7 +213,7 @@ export function formatMessage(
   } catch {
     return template
   }
-  return render(pieces, params, locale, undefined, numerals, false, key)
+  return render(pieces, params, locale, undefined, numerals, false, key, write)
 }
 
 /** True when the template contains an ICU-style plural block. */

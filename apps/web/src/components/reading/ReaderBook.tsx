@@ -31,7 +31,6 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { BookOpen, List, Search, Settings2, Share2, SlidersHorizontal, X } from 'lucide-react'
 import {
   applyType,
-  createTranslator,
   imageOnlyNotice,
   pageStyle,
   renderChapter,
@@ -103,6 +102,7 @@ import {
 } from '@/components/reading/ReaderChrome'
 import { FixedLayoutSpread } from '@/components/reading/FixedLayoutSpread'
 import { ReaderSearchSheet } from '@/components/reading/ReaderSearchSheet'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface ReaderBookPayload {
   sourceId: number
@@ -160,7 +160,7 @@ function useTranslator() {
     const lang = document.documentElement.lang
     if (lang) setLocale(lang)
   }, [])
-  return useMemo(() => createTranslator(locale).t, [locale])
+  return useAppTranslator(locale).t
 }
 
 /** The stored cockpit for one book, read once on the client. */

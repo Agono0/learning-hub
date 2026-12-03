@@ -13,7 +13,7 @@
  * Ctrl/Cmd+Z undo, Ctrl/Cmd+Shift+Z redo, Delete removes the selection, Escape
  * clears it. The toolbar uses logical (start/end) spacing so it mirrors in RTL.
  */
-import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import {
   ChevronLeft,
   ChevronRight,
@@ -52,9 +52,9 @@ import {
   type InkPoint,
   type InkStroke,
 } from '@learning-hub/core/ink/index'
-import { createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import { cx } from './cx'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** The longest preset name; the input limit and the error message both read this one value. */
 const PRESET_NAME_MAX_CHARS = 40
@@ -125,7 +125,7 @@ export function VectorInkPad({
     initialInkState(s, { idPrefix: newInkIdPrefix() }),
   )
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const svgRef = useRef<SVGSVGElement | null>(null)
   /** Points of the stroke being drawn. Held in a ref plus a state copy so the live path re-renders. */
   const [live, setLive] = useState<InkPoint[] | null>(null)

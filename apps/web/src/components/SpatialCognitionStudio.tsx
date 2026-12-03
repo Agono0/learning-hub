@@ -27,7 +27,6 @@ import {
   type ShepardMetzlerTrial,
 } from '@learning-hub/core/spatial'
 import { Badge, Button, Panel, SpatialCognitionHUD, Tabs } from '@/ui'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
 import {
@@ -83,7 +82,7 @@ export function SpatialCognitionStudio() {
     }
   }, [historyRequest])
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const [logNote, setLogNote] = useState<string | null>(null)
   const [trialStartTime, setTrialStartTime] = useState<number | null>(null)
   const [lastAttempt, setLastAttempt] = useState<RotationPerformanceAttempt | null>(null)

@@ -7,11 +7,11 @@
  * right. The mediator address is the server both devices can reach, kept on this device only.
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
 import { formatPairingCode, type DevicePlatform } from '@learning-hub/core/device-discovery'
 import { Button, Callout, TextField } from '@/ui'
 import { apiSend, HubApiError } from '@/lib/transport'
 import { getDeviceIdentity } from '@/lib/device'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const MEDIATOR_KEY = 'lh-pairing-mediator'
 const POLL_MS = 2000
@@ -77,7 +77,7 @@ export function PairingFlow({
   locale?: string
   onPaired: () => void
 }) {
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const [mediator, setMediator] = useState('')
   const [code, setCode] = useState('')
   const [step, setStep] = useState<Step>({ kind: 'idle' })

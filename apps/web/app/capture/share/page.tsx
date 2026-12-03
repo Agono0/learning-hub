@@ -7,9 +7,8 @@
  * A shared item is written to the device outbox first and then sent, so going offline or a crash
  * never loses it. Scanned text is only classified here: nothing is opened, followed or looked up.
  */
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Share2 } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
 import {
   classifyScan,
   enqueueCapture,
@@ -43,7 +42,7 @@ function newClientId(): string {
 
 export default function CaptureSharePage() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
 
   const [status, setStatus] = useState<string | null>(null)
   const [outbox, setOutbox] = useState<OutboxItem[]>([])

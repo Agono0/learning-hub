@@ -20,9 +20,9 @@ import {
 } from '@learning-hub/core/forms'
 import { apiSend } from '@/lib/transport'
 import { formatBytes } from '@/lib/form-fill'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { platformMarkState } from '@learning-hub/core/forms'
 import { Button, Callout, SelectField, TextField, Toggle } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const MB = 1024 * 1024
 
@@ -48,7 +48,7 @@ export function FormSettingsPanel({
   /** The reader's locale for the timed copy; English until the workspace is. */
   locale?: string
 }) {
-  const tr = createTranslator(locale)
+  const tr = useAppTranslator(locale)
   // ORP-001: the limit the owner chose, held in the panel until saved with the
   // rest of the settings.
   const [oneResponsePer, setOneResponsePer] = useState<'off' | 'account' | 'email'>(

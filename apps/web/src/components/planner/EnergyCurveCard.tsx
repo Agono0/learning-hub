@@ -17,7 +17,6 @@ import { useQuery } from '@tanstack/react-query'
 import { Sparkles } from 'lucide-react'
 import {
   MIN_RATED_SESSIONS_FOR_FIT,
-  createTranslator,
   defaultEnergyCurve,
   fitEnergyCurve,
   type EnergyCurve,
@@ -36,6 +35,7 @@ import {
   type SessionRowForEnergy,
 } from '@/lib/planner-day'
 import { formatMinuteOfDay } from '@/lib/planner-day-blocks'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** The hour with the highest and the lowest attention, for the two summary lines. */
 function extremes(curve: EnergyCurve): { peak: number; dip: number } {
@@ -50,7 +50,7 @@ function extremes(curve: EnergyCurve): { peak: number; dip: number } {
 
 export function EnergyCurveCard() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const [enabled, setEnabled] = useState<boolean>(() => readEnergyEnabled())
   const [cleared, setCleared] = useState<boolean>(false)
 

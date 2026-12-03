@@ -14,7 +14,6 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ArrowLeft, FileText, GripVertical, Plus, Trash2, Users } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { COLLECTION_LIMITS } from '@learning-hub/core/knowledge/collections'
 import { apiGet, apiSend } from '@/lib/transport'
 import { pagesRequest } from '@/lib/pages-api'
@@ -22,6 +21,7 @@ import { pageLink } from '@/lib/page-navigation'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Callout, EmptyState, IconButton, PageHeader, Panel, Skeleton } from '@/ui'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface ItemRow {
   id: string
@@ -67,7 +67,7 @@ async function activeWorkspaceId(): Promise<string | null> {
 export function CollectionDetail({ id }: { id: string }) {
   const router = useRouter()
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
 
   const [workspaceId, setWorkspaceId] = useState<string | null>(null)
   const [data, setData] = useState<CollectionDetailResponse | null>(null)

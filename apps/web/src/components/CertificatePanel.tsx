@@ -8,9 +8,10 @@
  * that is shown to staff only) and set the validity period. Anyone signed in can check a code.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface CertificateRow {
   courseTitle: string
@@ -157,7 +158,7 @@ export function CertificatePanel({
   courseId: number
   locale?: string
 }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const [cert, setCert] = useState<CertificateRow | null>(null)
   const [staff, setStaff] = useState(false)
   const [load, setLoad] = useState<'loading' | 'error' | 'ok'>('loading')

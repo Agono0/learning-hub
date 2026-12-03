@@ -9,12 +9,12 @@
  */
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { CONFIRM_WORDS, type CardBulkAction } from '@learning-hub/core/browser/index'
 import { toggleRowSelection, selectVisibleRows, type RowSelection } from '@/lib/database-selection'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface BrowserCard {
   id: number
@@ -102,7 +102,7 @@ const PAGE_SIZE = 50
 
 export function CardBrowser() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const confirmLocale = (locale ?? 'en').startsWith('ar') ? 'ar' : 'en'
   const queryClient = useQueryClient()
 

@@ -6,7 +6,7 @@
  * question into a keyword plan (/api/search/nl). The AI never answers; it only
  * chooses what to look for, so results are always the user's own data.
  */
-import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import React, { Suspense, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
@@ -19,7 +19,12 @@ import { ChipPicker } from '@/components/ui/chip-picker'
 import { SEARCH_KIND_LABELS } from '@/lib/search-kinds'
 import { Marked, matchCountLabel, type SearchMarkRange } from '@/components/SearchMarks'
 import { SavedSearchesPanel } from '@/components/SavedSearchesPanel'
-import { SCOPE_KINDS, SEARCH_SCOPES, defaultScopeForArea, shouldOfferSeeAll } from '@learning-hub/core/capture/global-search'
+import {
+  SCOPE_KINDS,
+  SEARCH_SCOPES,
+  defaultScopeForArea,
+  shouldOfferSeeAll,
+} from '@learning-hub/core/capture/global-search'
 import {
   SCOPE_LABELS,
   beginSearch,
@@ -35,6 +40,7 @@ import { ClayIn, Stagger, StaggerItem, staggerDelay } from '@/lib/motion'
 import { createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import { JournalSearchNotice } from '@/components/JournalSearchNotice'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface SearchHit {
   kind: string
@@ -171,7 +177,7 @@ function SearchPageInner() {
   const params = useSearchParams()
   const initial = params.get('q') ?? ''
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
 
   const [query, setQuery] = useState(initial)
   const [debounced, setDebounced] = useState(initial)
@@ -400,7 +406,10 @@ function SearchPageInner() {
           <ChipPicker
             className="mt-3"
             label="Search in"
-            items={SEARCH_SCOPES.map((scope) => ({ value: scope, label: SCOPE_LABELS[scope] ?? scope }))}
+            items={SEARCH_SCOPES.map((scope) => ({
+              value: scope,
+              label: SCOPE_LABELS[scope] ?? scope,
+            }))}
             value={activeScope}
             onChange={(scope) => {
               setActiveScope(scope)
@@ -454,15 +463,17 @@ function SearchPageInner() {
                         <h3 className="text-xs font-medium uppercase tracking-wide text-faint">
                           {SCOPE_LABELS[group]} {count ? `· ${count}` : ''}
                         </h3>
-                        {count && count !== '0' && shouldOfferSeeAll(Number(count.replace('+', ''))) && (
-                          <button
-                            type="button"
-                            className="text-xs underline text-tertiary"
-                            onClick={() => setActiveScope(group)}
-                          >
-                            See all {count} in {SCOPE_LABELS[group]}
-                          </button>
-                        )}
+                        {count &&
+                          count !== '0' &&
+                          shouldOfferSeeAll(Number(count.replace('+', ''))) && (
+                            <button
+                              type="button"
+                              className="text-xs underline text-tertiary"
+                              onClick={() => setActiveScope(group)}
+                            >
+                              See all {count} in {SCOPE_LABELS[group]}
+                            </button>
+                          )}
                       </div>
                       <ResultList hits={groupHits} query={debounced} />
                     </section>
@@ -470,8 +481,13 @@ function SearchPageInner() {
                 })}
                 {shown.some((hit) => hit.kind === 'task') && (
                   <section className="space-y-2">
-                    <h3 className="text-xs font-medium uppercase tracking-wide text-faint">Tasks</h3>
-                    <ResultList hits={shown.filter((hit) => hit.kind === 'task')} query={debounced} />
+                    <h3 className="text-xs font-medium uppercase tracking-wide text-faint">
+                      Tasks
+                    </h3>
+                    <ResultList
+                      hits={shown.filter((hit) => hit.kind === 'task')}
+                      query={debounced}
+                    />
                   </section>
                 )}
               </div>

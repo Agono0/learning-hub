@@ -143,7 +143,7 @@ export function HoverLiftSection({
  */
 function CountUpValue({ value }: { value: number }) {
   const ref = useGsapCountUp(value)
-  return <span ref={ref}>{value.toLocaleString()}</span>
+  return <span ref={ref}>{formatAppNumber(value)}</span>
 }
 
 function StatsWidget({ data: d }: WidgetProps) {
@@ -921,6 +921,7 @@ function PrototypeExemplarWidget(_props: WidgetProps) {
 /* ── registry ─────────────────────────────────────────────────────────────── */
 
 import { timerWidgetDef } from './TimerWidget'
+import { formatAppNumber } from '@/lib/format'
 
 export const BUILT_IN_WIDGETS: WidgetDef[] = [
   { id: 'daily-loop', title: 'Review loop', span: 'full', component: DailyLoopWidget },

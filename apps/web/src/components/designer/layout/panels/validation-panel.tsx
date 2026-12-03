@@ -10,7 +10,6 @@
  * paste validated before it applies.
  */
 import React, { useMemo } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { lintLayout, repairAll } from '@learning-hub/core/designer/lint'
 import {
   checkLayoutLimits,
@@ -27,11 +26,16 @@ import type { SettingFieldSpec } from '@learning-hub/core/designer/forms'
 import type { SizeConstraint } from '@learning-hub/core/designer/constraints'
 import { useStoredSetting } from '@/lib/settings-store'
 import { ConfigInspector } from '../../ConfigInspector'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface PlacementLike {
   id: string
   widget: string
-  pos: { sm?: { x: number; y: number; w: number; h: number }; md?: unknown; lg?: { x: number; y: number; w: number; h: number } }
+  pos: {
+    sm?: { x: number; y: number; w: number; h: number }
+    md?: unknown
+    lg?: { x: number; y: number; w: number; h: number }
+  }
 }
 
 export function ValidationPanel({
@@ -53,11 +57,13 @@ export function ValidationPanel({
     schema: readonly SettingFieldSpec[]
     config: Record<string, unknown>
   } | null
-  onRepair: (placements: readonly { id: string; x: number; y: number; w: number; h: number }[]) => void
+  onRepair: (
+    placements: readonly { id: string; x: number; y: number; w: number; h: number }[],
+  ) => void
   onApplyConfig: (config: Record<string, unknown>) => void
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
 
   const placements = useMemo(
     () =>
@@ -103,8 +109,13 @@ export function ValidationPanel({
         ) : (
           <ul className="mt-2 flex flex-col gap-1.5">
             {lint.issues.map((issue) => (
-              <li key={`${issue.check}:${issue.placementId}:${issue.breakpoint}`} className="text-xs">
-                <span className={issue.severity === 'error' ? 'text-danger-text' : 'text-secondary'}>
+              <li
+                key={`${issue.check}:${issue.placementId}:${issue.breakpoint}`}
+                className="text-xs"
+              >
+                <span
+                  className={issue.severity === 'error' ? 'text-danger-text' : 'text-secondary'}
+                >
                   {issue.check}
                 </span>{' '}
                 <span className="text-secondary">

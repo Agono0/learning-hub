@@ -14,11 +14,11 @@
 import React, { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link2Off, RefreshCw, Wrench } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { measuredAtText } from '@/lib/measurement-time'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface LinkSummary {
   cards: number
@@ -49,7 +49,7 @@ interface RepairResult {
 
 export default function NoteCardLinksPage() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const queryClient = useQueryClient()
   const [fixed, setFixed] = useState<RepairResult | null>(null)
 

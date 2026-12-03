@@ -59,6 +59,7 @@ import { backTarget, canGoBack, isStandalone } from '@/lib/standalone'
 import { AppearanceApplier } from './AppearanceApplier'
 import { SnoozeRunner } from './NotificationSnooze'
 import { DigestRunner } from './NotificationDigest'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 // v2: the 'Practice studios' group was added to the defaults in the IA
 // restructure (docs/ux-audit.md P1-2); existing saved arrays predate it, so a
@@ -70,7 +71,7 @@ const COLLAPSED_STORAGE_KEY = 'lh-sidebar-collapsed-v2'
 /** The shell's translate function, following the saved language setting. */
 function useShellT() {
   const locale = useStoredSetting<string>('language.locale')
-  return useMemo(() => createTranslator(locale).t, [locale])
+  return useAppTranslator(locale).t
 }
 
 function Brand({ compact = false }: { compact?: boolean }) {

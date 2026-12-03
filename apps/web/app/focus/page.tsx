@@ -26,7 +26,7 @@ import {
   createFrictionGate,
   type FrictionGate,
 } from '@learning-hub/core/src/focus'
-import { createTranslator, parseHabitStartQuery } from '@learning-hub/core'
+import { parseHabitStartQuery } from '@learning-hub/core'
 import {
   QUICK_EXIT_OFF,
   quickExit,
@@ -84,6 +84,7 @@ import {
   type DeviceOwnerStatus,
   deviceOwnerProvisioningSupported,
 } from '@/platform/device-owner'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 // The 3D presentation canvas is optional during focus sessions — keep three.js
 // out of the focus route's critical path (same pattern as /world and the graph).
@@ -378,7 +379,7 @@ export default function FocusPage() {
   const sharedOn = useStoredSetting<boolean>('focus.shared.enabled') === true
   const hideTitleOn = useStoredSetting<boolean>('focus.shared.hide-title') === true
   const privacy: DisplayPrivacy = { shared: sharedOn, hideTitle: hideTitleOn }
-  const { t: tShared } = createTranslator(locale ?? 'en')
+  const { t: tShared } = useAppTranslator(locale ?? 'en')
   const [quick, setQuick] = useState<QuickExit>(QUICK_EXIT_OFF)
 
   // The quick-exit cover is a modal takeover: it exists to hide the session from whoever walks past,

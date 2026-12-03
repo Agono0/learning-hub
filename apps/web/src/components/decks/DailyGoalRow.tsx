@@ -9,13 +9,13 @@
  * the learner was never allowed to reach is not progress. A deck with no goal shows one quiet
  * "set a goal" line and no ring, and the suggestion only appears when the deck has history.
  */
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { Target } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { MotionSurface } from '@/motion/MotionSurface'
 import { Button, TextField } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface GoalResponse {
   ok: boolean
@@ -35,7 +35,7 @@ interface GoalResponse {
 
 export function DailyGoalRow({ deckId }: { deckId: number }): React.ReactElement | null {
   const locale = useStoredSetting<string>('language.locale')
-  const t = useMemo(() => createTranslator(locale), [locale])
+  const t = useAppTranslator(locale)
   const [state, setState] = useState<GoalResponse | null>(null)
   const [draft, setDraft] = useState('')
   const [busy, setBusy] = useState(false)

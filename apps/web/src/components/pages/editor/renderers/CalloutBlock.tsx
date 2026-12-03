@@ -18,11 +18,11 @@ import {
   TriangleAlert,
 } from 'lucide-react'
 import { CALLOUT_KIND_META, type CalloutKindMeta } from '@learning-hub/core/blocks/callouts'
-import { createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import { cx } from '@/ui/cx'
 import { Markdown } from '@/ui/Markdown'
 import type { BlockRenderProps } from '../contract'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const ICONS: Record<CalloutKindMeta['icon'], typeof Info> = {
   StickyNote,
@@ -58,7 +58,7 @@ const TONE_TEXT: Record<CalloutKindMeta['tone'], string> = {
 
 export function CalloutBlock({ dir, meta, activate }: BlockRenderProps) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   if (meta.kind !== 'callout') return null
   const info =
     CALLOUT_KIND_META[meta.calloutKind as keyof typeof CALLOUT_KIND_META] ?? CALLOUT_KIND_META.note

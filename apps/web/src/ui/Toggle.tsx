@@ -2,9 +2,8 @@
 
 import React, { useId } from 'react'
 import { cx } from './cx'
-import { createTranslator } from '@learning-hub/core/i18n/index'
-import { useStoredSetting } from '@/lib/settings-store'
 import { toggleStateKey, toggleThumbClass } from '@/lib/control-a11y'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /**
  * A labelled switch (ARIA `switch` role) for boolean settings — replaces the
@@ -36,7 +35,7 @@ export function Toggle({
   className?: string
 }) {
   const id = useId()
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t } = useAppTranslator()
   return (
     <div className={cx('flex items-center justify-between gap-3', className)}>
       <div className="min-w-0 flex-1">

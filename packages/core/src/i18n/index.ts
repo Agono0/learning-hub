@@ -82,6 +82,12 @@ export interface Translator {
  */
 export interface TranslatorOptions {
   numerals?: NumeralPreference | string | null
+  /**
+   * False writes numbers without a grouping separator, as String() always did. A message argument
+   * is often not a quantity (a year, an id), so the app translator keeps the digits the user chose
+   * and leaves grouping to the formatter calls that mean a quantity. Default: group.
+   */
+  grouping?: boolean
 }
 
 /**
@@ -103,20 +109,21 @@ export function createTranslator(
     return undefined
   }
   const numerals = options.numerals
+  const numberOptions = options.grouping === false ? { useGrouping: false } : undefined
   // A number goes through the app's own number formatter, so the digits are whatever the formatter
   // resolves for this locale and preference and are never decided here. A string is never touched,
   // so a name that happens to hold a digit stays exactly as written.
   const write = (value: string | number): string =>
     numerals === undefined || typeof value !== 'number'
       ? String(value)
-      : formatNumber(value, resolved, undefined, numerals)
+      : formatNumber(value, resolved, numberOptions, numerals)
   return {
     locale: resolved,
     dir: directionFor(resolved),
     t(key, params) {
       const template = lookup(key) ?? key
       if (!params) return template
-      if (hasPlural(template)) return formatMessage(template, params, resolved, numerals, key)
+      if (hasPlural(template)) return formatMessage(template, params, resolved, numerals, key, write)
       return template.replace(/\{(\w+)\}/g, (m, name: string) =>
         params[name] === undefined ? m : write(params[name]),
       )

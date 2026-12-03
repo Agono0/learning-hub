@@ -12,7 +12,6 @@ import { Inbox as InboxIcon } from 'lucide-react'
 import { matchesCaptureItem, type ParsedQuery } from '@learning-hub/core/capture/filter-syntax'
 import type { CaptureUndoAction } from '@learning-hub/core/capture/inbox-undo'
 import { apiGet, apiSend } from '@/lib/transport'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
   Button,
@@ -35,6 +34,7 @@ import { UndoBar } from '@/components/capture/inbox/UndoBar'
 import { captureMode, type CaptureEntry } from '@learning-hub/core/capture/lock-capture'
 import { inboxEmptyState, type InboxCounts } from '@learning-hub/core/capture/inbox-empty'
 import { bulkSummary } from '@learning-hub/core/capture/bulk'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type State = 'new' | 'deferred' | 'accepted' | 'discarded'
 
@@ -91,7 +91,7 @@ function CaptureRow({
   onToggle?: (id: number, next: boolean) => void
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const { toast } = useToast()
   const [mode, setMode] = useState<'none' | 'card' | 'defer'>('none')
   const [deckId, setDeckId] = useState('')
@@ -248,7 +248,7 @@ function CaptureRow({
 export default function InboxPage() {
   const qc = useQueryClient()
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const [tab, setTab] = useState<State>('new')
   // The entry point this page was opened from (QCP-007): a lock screen action or a widget opens the
   // same box, and neither may show what is already captured.

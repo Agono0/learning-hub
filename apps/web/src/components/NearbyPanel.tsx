@@ -14,16 +14,20 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   FailureStreak,
   PAIRING_FAILURE_CODES,
-  createTranslator,
   guidanceFor,
   type PairingFailureCode,
 } from '@learning-hub/core'
 import { KeyRound, Pencil, Radar, RefreshCw, Trash2 } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, PageHeader, Sheet, Skeleton, TextField } from '@/ui'
-import { announceServedPort, openNativeDiscovery, type NativeDiscovery } from '@/lib/discovery-bridge'
+import {
+  announceServedPort,
+  openNativeDiscovery,
+  type NativeDiscovery,
+} from '@/lib/discovery-bridge'
 import { getDeviceIdentity } from '@/lib/device'
 import { apiGet, apiSend, HubApiError } from '@/lib/transport'
 import { useAppFormatters } from '@/lib/format'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface PeerRow {
   pairId: string
@@ -698,7 +702,7 @@ export function PairingFailureNotice({
 export function NearbyPanel({ locale }: { locale?: string }) {
   const formatters = useAppFormatters()
   const activeLocale = locale ?? formatters.locale
-  const { t } = useMemo(() => createTranslator(activeLocale), [activeLocale])
+  const { t } = useAppTranslator(activeLocale)
 
   const [peers, setPeers] = useState<PeerRow[] | null>(null)
   const [failed, setFailed] = useState(false)
@@ -759,19 +763,21 @@ export function NearbyPanel({ locale }: { locale?: string }) {
   const [heldBusy, setHeldBusy] = useState(false)
   const loadHeld = useCallback(() => {
     setHeldBusy(true)
-    return apiGet<{ heldStream?: { gap: string | null; stillHeld: number } }>(
-      '/api/nearby/events?limit=1',
-    )
-      .then((res) => {
-        setHeldStream({
-          gap: res.heldStream?.gap ?? null,
-          stillHeld: res.heldStream?.stillHeld ?? 0,
+    return (
+      apiGet<{ heldStream?: { gap: string | null; stillHeld: number } }>(
+        '/api/nearby/events?limit=1',
+      )
+        .then((res) => {
+          setHeldStream({
+            gap: res.heldStream?.gap ?? null,
+            stillHeld: res.heldStream?.stillHeld ?? 0,
+          })
         })
-      })
-      // A failed poll keeps the last view: what was last known stays on screen rather than
-      // flickering away because one request did not land.
-      .catch(() => undefined)
-      .finally(() => setHeldBusy(false))
+        // A failed poll keeps the last view: what was last known stays on screen rather than
+        // flickering away because one request did not land.
+        .catch(() => undefined)
+        .finally(() => setHeldBusy(false))
+    )
   }, [])
   useEffect(() => {
     void loadHeld()
@@ -841,7 +847,9 @@ export function NearbyPanel({ locale }: { locale?: string }) {
 
   // Read-only discovery: which paired devices are announcing a hosted session right now. The
   // shell owns the socket; off the desktop build there is no bridge and no Join button appears.
-  const [hostedAddresses, setHostedAddresses] = useState<Record<string, { host: string; port: number }>>({})
+  const [hostedAddresses, setHostedAddresses] = useState<
+    Record<string, { host: string; port: number }>
+  >({})
   useEffect(() => {
     let opened: NativeDiscovery | null = null
     let cancelled = false

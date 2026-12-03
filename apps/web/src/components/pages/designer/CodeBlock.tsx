@@ -6,8 +6,7 @@
  * wrapped. A copy gives the whole text as plain text, cut part included, with nothing added. The
  * app never runs the text, never colours it, never guesses a language and never adds line numbers.
  */
-import React, { useMemo } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import React from 'react'
 import {
   CODE_COPY_KEY,
   CODE_LABEL_KEY,
@@ -19,6 +18,7 @@ import {
   codeView,
 } from '@learning-hub/core/blocks/code'
 import { cx } from '@/ui/cx'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function CodeBlock({
   text,
@@ -32,7 +32,7 @@ export function CodeBlock({
   editable?: boolean
   onChange?: (text: string) => void
 }) {
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const view = codeView({ text })
   const limit = codeLimitNotice(text ?? '')
 

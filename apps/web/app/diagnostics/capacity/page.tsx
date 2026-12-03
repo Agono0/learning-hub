@@ -74,7 +74,7 @@ function bytes(value: number, t: Translate): string {
 
 export default function CapacityPage() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const { data, isLoading, isError } = useQuery({
     queryKey: ['diagnostics', 'capacity'],
     queryFn: () => apiGet<Capacity>('/api/diagnostics/capacity'),
@@ -239,7 +239,7 @@ export default function CapacityPage() {
                     >
                       <td className="px-3 py-2 font-mono text-xs text-strong">{row.table}</td>
                       <td className="px-3 py-2 text-secondary">
-                        {row.rowEstimate.toLocaleString()}
+                        {formatAppNumber(row.rowEstimate)}
                       </td>
                       <td className="px-3 py-2 text-secondary">{bytes(row.sizeBytes, t)}</td>
                     </tr>

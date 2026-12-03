@@ -15,7 +15,6 @@
  */
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Building2 } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import type { Translator } from '@learning-hub/core/i18n/index'
 import type { MemberListEntry } from '@learning-hub/core/workspace'
 import { PageHeader, Button, Callout, SelectField, Skeleton, Tabs, EmptyState } from '@/ui'
@@ -31,6 +30,7 @@ import { AnnouncementsPanel } from './AnnouncementsPanel'
 import { HandoverPanel } from './HandoverPanel'
 import { ActivityNote } from './ActivityNote'
 import { DangerZonePanel } from './DangerZonePanel'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface WorkspaceRow {
   id: string
@@ -54,7 +54,7 @@ export interface PanelProps {
 
 export function WorkspaceAdminConsole() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = createTranslator(locale)
+  const { t, dir } = useAppTranslator(locale)
 
   const [workspaces, setWorkspaces] = useState<WorkspaceRow[] | null>(null)
   const [workspacesFailed, setWorkspacesFailed] = useState(false)

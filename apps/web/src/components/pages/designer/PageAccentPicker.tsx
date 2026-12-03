@@ -6,11 +6,11 @@
  * page's surface shows the app's pair instead, without a warning and without changing what the page
  * stored. The chosen step is written back as the token name, never as a colour.
  */
-import React, { useMemo } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import React from 'react'
 import { PAGE_ACCENT_STEPS, pageAccent, type AccentStep } from '@learning-hub/core/pages/accent'
 import { useStoredSetting } from '@/lib/settings-store'
 import { cx } from '@/ui/cx'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function PageAccentPicker({
   value,
@@ -22,7 +22,7 @@ export function PageAccentPicker({
   onChange: (name: string | null) => void
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const accent = pageAccent(value, surface)
   return (
     <div dir={dir} className="flex flex-wrap items-center gap-2">

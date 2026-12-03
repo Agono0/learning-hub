@@ -90,7 +90,7 @@ function asEntry(entry: string | AllowListEntry): AllowListEntry {
 }
 
 export function SecurityPolicyPanel({ locale = 'en' }: { locale?: string }) {
-  const { t, dir } = createTranslator(locale)
+  const { t, dir } = useAppTranslator(locale)
   const client = useQueryClient()
   const [refusal, setRefusal] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)

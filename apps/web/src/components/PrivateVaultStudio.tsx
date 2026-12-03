@@ -15,7 +15,6 @@ import {
   watermarkText,
   SecretClipboard,
   appendAccessRow,
-  createTranslator,
   type AccessRow,
 } from '@learning-hub/core'
 import { Copy, KeyRound, Lock, LockOpen, Plus, Settings2, ShieldAlert, Trash2 } from 'lucide-react'
@@ -80,7 +79,7 @@ function makeController(): PrivateVaultController {
 
 export function PrivateVaultStudio() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const fmt = useAppFormatters()
   const [ctl, setCtl] = useState<PrivateVaultController | null>(null)
   const [status, setStatus] = useState<VaultStatus>('none')

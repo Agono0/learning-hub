@@ -1,8 +1,7 @@
 'use client'
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { LayoutTemplate, Plus, Trash2 } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import {
   STARTERS,
   createStarter,
@@ -42,6 +41,7 @@ import {
   mergeSyncedDrafts,
   syncTemplateStoreFromServer,
 } from '@/lib/templates-api'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** Browser-only drafts, per device. Versioned envelope; see core template-editor/storage. */
 export const TEMPLATE_DRAFTS_KEY = 'learning-hub.template-drafts.v1'
@@ -81,7 +81,7 @@ export function StarterPicker({
 
 export function TemplateStudio() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const [drafts, setDrafts] = useState<StoredDraft[] | null>(null)
   const [status, setStatus] = useState<DraftsStatus>('empty')
   const [dropped, setDropped] = useState(0)

@@ -18,6 +18,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { pagesRequest } from '@/lib/pages-api'
 import { deliverLocalNotification } from '@/platform/permissions'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /**
  * The digest's "next run" label, formatted the way the rest of the app formats dates.
@@ -88,7 +89,7 @@ export function DigestPanel({
   onChange: (digest: NotificationPrefs['digest']) => void
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const qc = useQueryClient()
   const ws = useQuery({ queryKey: ['notifications', 'digest-ws'], queryFn: activeWorkspaceId })
   const statusQ = useQuery({

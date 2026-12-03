@@ -20,6 +20,7 @@ import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { useAppFormatters } from '@/lib/format'
 import { ReloadPendingBadge } from '@/components/settings/ReloadPendingBadge'
 import { AudienceNote } from '@/components/settings/AudienceNote'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface EnumRowProps {
   id: string

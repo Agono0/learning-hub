@@ -7,8 +7,7 @@
  * second try. The picture is a decoration: no text on it, nothing read out of it, no link, and it
  * never holds the page's text back.
  */
-import React, { useMemo, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import React, { useState } from 'react'
 import {
   COVER_ADD_KEY,
   COVER_REMOVE_KEY,
@@ -16,6 +15,7 @@ import {
   type CoverSurface,
 } from '@learning-hub/core/pages/cover'
 import { cx } from '@/ui/cx'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function PageCover({
   cover,
@@ -33,7 +33,7 @@ export function PageCover({
   /** Removing takes no confirmation and offers no undo (DSG-11901.3). */
   onRemove?: () => void
 }) {
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const [failed, setFailed] = useState(false)
   const view = coverView({ cover, surface, failed })
 

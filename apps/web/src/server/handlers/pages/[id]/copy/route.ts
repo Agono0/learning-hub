@@ -15,7 +15,7 @@
 import { z } from 'zod'
 import { listStoredPageHistory, pageAccessFor, pageNoCopyRepo } from '@learning-hub/db'
 import { roleRank } from '@learning-hub/core/access'
-import { createTranslator } from '@learning-hub/core/i18n'
+import { createAppTranslator } from '@/lib/app-translator'
 import { copySearchResult } from '@learning-hub/core/search/copy'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -52,7 +52,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   const workspaceId = pageScope(req)
   const principal = requirePrincipal(req)
   const body = await readJson(req, schema)
-  const t = createTranslator(localeFor(req, body.locale)).t
+  const t = createAppTranslator(localeFor(req, body.locale), 'latn').t
 
   return pageAction(() => {
     const { page, markdown } = scopedPage(pageId, workspaceId)

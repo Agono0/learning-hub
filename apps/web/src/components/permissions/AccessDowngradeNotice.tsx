@@ -20,6 +20,7 @@ import { createTranslator } from '@learning-hub/core'
 import { decideAccessChange, type AccessSnapshot } from '@learning-hub/core/permissions/downgrade'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Callout, useToast } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** Built-in role names are translated; a custom role id is shown as it is, since it has no name. */
 const ROLE_KEYS: Record<string, string> = {
@@ -79,7 +80,7 @@ export function AccessDowngradeNotice({
   onSaveBlocked,
 }: AccessDowngradeNoticeProps) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const { toast } = useToast()
 
   const change = useMemo(

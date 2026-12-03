@@ -1,10 +1,9 @@
 'use client'
 import React, { Suspense, useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { createTranslator } from '@learning-hub/core/i18n/index'
-import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet } from '@/lib/transport'
 import { ResultLinkNotice, type ResultLinkOutcomeView } from '@/components/search/ResultLinkNotice'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /**
  * /search/result — where a shared search result link lands (spec 09 COL-125).
@@ -26,7 +25,7 @@ export default function ResultLinkPage() {
 function ResultLinkPageInner() {
   const params = useSearchParams()
   const router = useRouter()
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t } = useAppTranslator()
   const [outcome, setOutcome] = useState<ResultLinkOutcomeView | null>(null)
   const [title, setTitle] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)

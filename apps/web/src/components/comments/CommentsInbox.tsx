@@ -12,13 +12,13 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { Check, MessageSquare } from 'lucide-react'
 import { INBOX_FILTERS, inboxCountBadge, type InboxFilter } from '@learning-hub/core/comments/index'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { MotionItem, MotionSurface } from '@/motion'
 import { apiGet, apiSend } from '@/lib/transport'
 import { pagesRequest } from '@/lib/pages-api'
 import { pageLink } from '@/lib/page-navigation'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, EmptyState, PageHeader, Panel, Skeleton } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface InboxRow {
   threadId: string
@@ -57,7 +57,7 @@ function inboxQuery(workspaceId: string, filter: InboxFilter, offset: number): s
 
 export function CommentsInbox() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const [workspaceId, setWorkspaceId] = useState<string | null>(null)
   const [filter, setFilter] = useState<InboxFilter>('all')
   const [rows, setRows] = useState<InboxRow[]>([])

@@ -26,7 +26,6 @@ import {
   addChannel,
   createDefaultScene,
   createMixerState,
-  createTranslator,
   enforceTonalMasterRule,
   formatNumber,
   isTonalSound,
@@ -54,6 +53,7 @@ import {
   watchOutputChanges,
 } from '@/lib/output-profile'
 import { apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const STORAGE_KEY = 'ambient.mixer.v1'
 
@@ -82,7 +82,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
   // it, so the engine's 0.8 hard cap stays the outer bound and this the
   // user's own ceiling (AMB-020 master rule + settings registry).
   const volumeCap = useStoredSetting<number>('ambient.volume-cap')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
 
   const [mixer, setMixer] = useState<MixerState>(createMixerState)
   // True once the client mount has restored localStorage; avoids persisting

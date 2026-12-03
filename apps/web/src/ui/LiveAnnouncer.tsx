@@ -15,11 +15,10 @@ import {
   takeNextAnnouncement,
   type LivePriority,
 } from './live-announcer-queue'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { clampAnnouncement } from '@learning-hub/core/announce/policy'
 import { announcementPriority } from '@learning-hub/core/platform-accessibility'
 import { createConnectivityGate } from '@learning-hub/core/announce/save'
-import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export type { LivePriority }
 
@@ -189,9 +188,9 @@ function ConnectivityAnnouncer({
 }: {
   announce: (message: string, priority?: LivePriority) => void
 }) {
-  const locale = useStoredSetting<string>('language.locale')
+  const tr = useAppTranslator()
   useEffect(() => {
-    const t = createTranslator(locale).t
+    const t = tr.t
     const gate = createConnectivityGate()
     gate.change(navigator.onLine !== false, Date.now())
     const update = () => {
@@ -205,6 +204,6 @@ function ConnectivityAnnouncer({
       window.removeEventListener('online', update)
       window.removeEventListener('offline', update)
     }
-  }, [announce, locale])
+  }, [announce, tr])
   return null
 }

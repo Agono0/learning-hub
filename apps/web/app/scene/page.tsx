@@ -10,7 +10,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
-import { createTranslator, type Scene } from '@learning-hub/core'
+import { type Scene } from '@learning-hub/core'
 import { apiGet } from '@/lib/transport'
 import { SceneScreen } from '@/components/ambient/SceneScreen'
 import { SceneSwitcher } from '@/components/ambient/SceneSwitcher'
@@ -19,6 +19,7 @@ import { BackgroundPicker } from '@/components/ambient/BackgroundPicker'
 import { AmbientFace } from '@/components/ambient/AmbientFace'
 import { RoomScenePanel } from '@/components/ambient/RoomScenePanel'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const CURRENT_SCENE_KEY = 'ambient.current-scene'
 
@@ -38,7 +39,7 @@ export default function ScenePage() {
   // Privacy gate (AMB-046): network backgrounds only load when the user
   // has explicitly enabled online scenes in settings.
   const onlineScenesEnabled = useStoredSetting<boolean>('ambient.online-scenes')
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t } = useAppTranslator()
 
   const list = useQuery({
     queryKey: ['scenes'],

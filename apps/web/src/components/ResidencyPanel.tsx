@@ -9,12 +9,12 @@
  * The rules live in `@learning-hub/core/regions`; the API answers with the region and the list.
  */
 import { useCallback, useEffect, useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
 import { Globe2, Lock } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { WorkspaceRegionDialog } from '@/components/WorkspaceRegionDialog'
 import { RESIDENCY_COVERED_IDS, RESIDENCY_EXCEPTIONS } from '@learning-hub/core/admin/residency'
 import { apiGet } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface RegionRow {
   code: string
@@ -33,7 +33,7 @@ interface RegionBody {
 }
 
 export function ResidencyPanel({ locale = 'en' }: { locale?: string }) {
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const [body, setBody] = useState<RegionBody | null>(null)
   const [failed, setFailed] = useState(false)
   const [workspaceId, setWorkspaceId] = useState<string | null>(null)

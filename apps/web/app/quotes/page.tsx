@@ -5,7 +5,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Eye, EyeOff, Pencil, Plus, Quote, Search, Star, Trash2 } from 'lucide-react'
 import {
   QUOTE_TAGS,
-  createTranslator,
   filterQuotes,
   quoteLanguageOf,
   quoteTagVocabulary,
@@ -56,7 +55,7 @@ const splitTags = (v: string) =>
 export default function QuotesPage() {
   const qc = useQueryClient()
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale || 'en'), [locale])
+  const { t, dir } = useAppTranslator(locale || 'en')
   const [tag, setTag] = useState<string | 'all'>('all')
   const [language, setLanguage] = useState<LanguageFilter>('all')
   const [search, setSearch] = useState('')

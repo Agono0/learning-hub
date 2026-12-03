@@ -7,8 +7,7 @@
  * and End, and closes on Escape leaving the block exactly as it was. A picked day shows at once and
  * carries no time of day, no repeat and no reminder.
  */
-import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import React, { useEffect, useRef, useState } from 'react'
 import {
   DATE_LABEL_KEY,
   DATE_NEXT_MONTH_KEY,
@@ -28,6 +27,7 @@ import {
   type DayParts,
 } from '@learning-hub/core/blocks/date'
 import { cx } from '@/ui/cx'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const MOVE_KEYS: DayKey[] = [
   'ArrowLeft',
@@ -58,7 +58,7 @@ export function DateBlock({
   numerals?: string | null
   onChange: (day: string) => void
 }) {
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const view = dateBlockView({ day, locale, numerals })
   const [open, setOpen] = useState(false)
   const [month, setMonth] = useState(() => monthOf(day, todayParts()))

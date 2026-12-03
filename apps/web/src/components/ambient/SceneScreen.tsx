@@ -23,7 +23,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
 import { Maximize, Minimize, Pause, Play, Volume2, VolumeX, X } from 'lucide-react'
-import { createTranslator, formatNumber, type Scene } from '@learning-hub/core'
+import { formatNumber, type Scene } from '@learning-hub/core'
 import { contentName } from '@learning-hub/core/ambient/content-names'
 import {
   APP_TAB_TITLE,
@@ -39,6 +39,7 @@ import { apiGet } from '@/lib/transport'
 import { AmbientFace } from './AmbientFace'
 import { SceneBackgroundView } from './SceneBackground'
 import { SceneOverlays } from './SceneOverlays'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** Fixed focus durations for the named timer presets. */
 const PRESET_FOCUS_MINUTES: Record<string, number | undefined> = {
@@ -112,7 +113,7 @@ export function SceneScreen({
   }, [running])
 
   // One translator per locale; the callbacks below list it, so it must be stable.
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
 
   // The note card draws from the user's own saved quotes (local, nothing is fetched from outside).
   const quotes = useQuery({

@@ -30,6 +30,7 @@ import {
   TextArea,
   TextField,
 } from '@/ui'
+import { formatAppNumber } from '@/lib/format'
 
 export type IngestMediaType = 'youtube' | 'pdf' | 'code' | 'notes'
 
@@ -336,7 +337,7 @@ export function UniversalIngestStudio() {
 
           <div className="flex items-center justify-between pt-2">
             <span className="text-xs text-tertiary">
-              {rawText.length.toLocaleString()} characters ·{' '}
+              {formatAppNumber(rawText.length)} characters ·{' '}
               {rawText.split(/\r?\n/).filter(Boolean).length} lines
             </span>
 
