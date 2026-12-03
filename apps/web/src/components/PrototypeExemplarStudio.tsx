@@ -18,6 +18,7 @@
  */
 
 import React, { useMemo, useState } from 'react'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   CANONICAL_CATEGORIZATION_SETS,
@@ -470,7 +471,7 @@ export function PrototypeExemplarStudio() {
             </div>
             <div className="flex justify-end">
               <Button variant="primary" onClick={() => setActivePhase('rate')}>
-                Next: Rate Typicality <ChevronRight className="ms-1 h-3.5 w-3.5" />
+                Next: Rate Typicality <ChevronRight className="ms-1 h-3.5 w-3.5 rtl:-scale-x-100" />
               </Button>
             </div>
           </Panel>
@@ -532,7 +533,7 @@ export function PrototypeExemplarStudio() {
           </div>
           <div className="flex justify-end">
             <Button variant="primary" onClick={() => setActivePhase('classify')}>
-              Next: Classify Items <ChevronRight className="ms-1 h-3.5 w-3.5" />
+              Next: Classify Items <ChevronRight className="ms-1 h-3.5 w-3.5 rtl:-scale-x-100" />
             </Button>
           </div>
         </Panel>
@@ -611,7 +612,7 @@ export function PrototypeExemplarStudio() {
               disabled={evaluateMutation.isPending || classifiedCount === 0}
             >
               {evaluateMutation.isPending ? 'Analyzing…' : 'Submit & Analyze'}
-              <ChevronRight className="ms-1 h-3.5 w-3.5" />
+              <ChevronRight className="ms-1 h-3.5 w-3.5 rtl:-scale-x-100" />
             </Button>
           </div>
         </Panel>
@@ -1156,12 +1157,15 @@ function PrototypeExemplarHistory({
                     session.setId}
                 </span>
                 <span className="text-tertiary">
-                  {new Date(session.createdAt).toLocaleString(undefined, {
-                    month: 'short',
-                    day: 'numeric',
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })}
+                  {formatMoment(session.createdAt, currentAppLocale(), 'date', {
+                    format: {
+                      month: 'short',
+                      day: 'numeric',
+                      hour: '2-digit',
+                      minute: '2-digit',
+                      year: undefined,
+                    },
+                  }) ?? ''}
                 </span>
               </div>
               <div className="mt-1.5 flex flex-wrap gap-1.5">

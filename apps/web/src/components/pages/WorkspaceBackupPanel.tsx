@@ -1,5 +1,6 @@
 'use client'
 import React, { useCallback, useEffect, useState } from 'react'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { apiGet, apiSend } from '@/lib/transport'
 import type { Translate } from './SuggestionPanel'
 
@@ -226,10 +227,10 @@ export function WorkspaceBackupView({
           <p className="text-xs opacity-70">
             {schedule.nextRunAt
               ? t('backup.workspace.next-run', {
-                  when: new Date(schedule.nextRunAt).toLocaleString('en', {
-                    dateStyle: 'medium',
-                    timeStyle: 'short',
-                  }),
+                  when:
+                    formatMoment(schedule.nextRunAt, currentAppLocale(), 'date', {
+                      format: { dateStyle: 'medium', timeStyle: 'short' },
+                    }) ?? '',
                 })
               : null}
           </p>

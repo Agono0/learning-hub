@@ -45,8 +45,8 @@ function NoteCounter({ length, t }: { length: number; t: Tr }) {
         : 'text-rose-600 dark:text-rose-400'
   return (
     <span className="flex flex-col">
-      <span className={tone} dir="ltr">
-        {t('studios.notes.count', { count: length, max: NOTE_MAX_CHARS })}
+      <span className={tone}>
+        <bdi dir="ltr">{t('studios.notes.count', { count: length, max: NOTE_MAX_CHARS })}</bdi>
       </span>
       <span className={`sr-only`} role="status" aria-live="polite">
         {state === 'near'

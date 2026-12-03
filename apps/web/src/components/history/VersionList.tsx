@@ -1,5 +1,6 @@
 'use client'
 import React, { useCallback, useEffect, useState } from 'react'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { useConfirm } from '@/components/ui/use-confirm'
 import {
   diffHistory,
@@ -206,7 +207,8 @@ export function VersionList({
                   )}
                 </span>
                 <span className="text-xs opacity-70">
-                  {REASON[v.reason]}, {new Date(v.createdAt).toLocaleString()}
+                  {REASON[v.reason]},{' '}
+                  {formatMoment(new Date(v.createdAt), currentAppLocale(), 'date-time') ?? ''}
                 </span>
               </button>
             </li>

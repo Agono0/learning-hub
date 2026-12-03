@@ -231,7 +231,7 @@ export function CognitiveFlexibilityHUD({
                 key={hat}
                 type="button"
                 onClick={() => onSelectHat?.(hat)}
-                className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-left transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
+                className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                   isSelected
                     ? `${config.bg} ${config.border} ring-2 ring-sky-400/50 shadow-md`
                     : 'border-slate-800 bg-slate-950/40 hover:border-slate-700'
@@ -270,7 +270,7 @@ export function CognitiveFlexibilityHUD({
                 key={lens}
                 type="button"
                 onClick={() => onSelectLens?.(lens)}
-                className={`flex flex-col gap-1 rounded-lg border p-2.5 text-left transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
+                className={`flex flex-col gap-1 rounded-lg border p-2.5 text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                   isSelected
                     ? 'border-sky-500/50 bg-sky-950/30 ring-1 ring-sky-400/40 shadow'
                     : 'border-slate-800 bg-slate-950/30 hover:border-slate-700'

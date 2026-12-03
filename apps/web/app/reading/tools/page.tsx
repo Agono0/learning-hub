@@ -150,7 +150,7 @@ export default function ReaderToolsPage() {
           <Link href="/reading">
             <Button variant="secondary">
               Back to Reading
-              <ArrowRight className="ms-2 size-4" aria-hidden />
+              <ArrowRight className="ms-2 size-4 rtl:-scale-x-100" aria-hidden />
             </Button>
           </Link>
         }
