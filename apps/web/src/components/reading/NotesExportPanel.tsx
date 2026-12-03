@@ -20,6 +20,7 @@ import {
   toMarkdown,
   type ExportItem,
 } from '@learning-hub/core/reading/notes-export'
+import { useReadingTranslator } from '@/components/reading/reading-locale'
 
 interface AnnotationRow {
   id: number
@@ -39,6 +40,7 @@ function download(name: string, body: string): void {
 }
 
 export function NotesExportPanel({ className }: { className?: string }) {
+  const { t } = useReadingTranslator()
   const [rows, setRows] = useState<AnnotationRow[] | null>(null)
   const [keptOnly, setKeptOnly] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -50,7 +52,7 @@ export function NotesExportPanel({ className }: { className?: string }) {
       setRows(body.highlights ?? [])
       setError(null)
     } catch {
-      setError('Could not load the notes.')
+      setError('l6b.notes.loadError')
     }
   }, [])
 
@@ -79,22 +81,23 @@ export function NotesExportPanel({ className }: { className?: string }) {
 
   const exportNotes = useCallback(() => {
     const body = toMarkdown(items, {
-      title: 'Reading',
-      filters: keptOnly ? ['kept highlights only'] : [],
+      title: t('l6b.notes.fileTitle'),
+      filters: keptOnly ? [t('l6b.notes.filterKept')] : [],
     })
     const date = new Date().toISOString().slice(0, 10)
     download(`reading-notes-${date}.md`, body)
-    setNotice(`Exported ${items.length} notes.`)
-  }, [items, keptOnly])
+    setNotice(t('l6b.notes.notice.exported', { n: items.length }))
+  }, [items, keptOnly, t])
 
   return (
-    <section className={className} aria-label="Export notes" data-notes-export>
+    <section className={className} aria-label={t('l6b.notes.section')} data-notes-export>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-sm font-medium">Export notes</h2>
+          <h2 className="text-sm font-medium">{t('l6b.notes.title')}</h2>
           <p className="text-xs text-tertiary">
-            A Markdown file, grouped by page, with each note under its quote.
-            {items.length > LARGE_EXPORT_ITEMS ? ' This many notes build in the background.' : ''}
+            {items.length > LARGE_EXPORT_ITEMS
+              ? t('l6b.notes.descriptionLarge')
+              : t('l6b.notes.description')}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -104,7 +107,7 @@ export function NotesExportPanel({ className }: { className?: string }) {
               checked={keptOnly}
               onChange={(event) => setKeptOnly(event.target.checked)}
             />
-            Kept only
+            {t('l6b.notes.keptOnly')}
           </label>
           <Button
             variant="secondary"
@@ -119,7 +122,7 @@ export function NotesExportPanel({ className }: { className?: string }) {
       </div>
       {error ? (
         <p className="mt-1 text-xs text-red-600" role="alert">
-          {error}
+          {t(error)}
         </p>
       ) : null}
       {notice ? (
@@ -129,7 +132,7 @@ export function NotesExportPanel({ className }: { className?: string }) {
       ) : null}
       {rows !== null && runsInBackground(items.length) ? (
         <p className="mt-1 text-xs text-tertiary" role="note">
-          {items.length} notes is past {LARGE_EXPORT_ITEMS}; the file builds in the background.
+          {t('l6b.notes.background', { n: items.length, max: LARGE_EXPORT_ITEMS })}
         </p>
       ) : null}
     </section>

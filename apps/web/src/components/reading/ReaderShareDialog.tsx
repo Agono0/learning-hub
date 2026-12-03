@@ -24,17 +24,17 @@ import {
 } from '@learning-hub/core/reading/share'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
 
-const KIND_LABELS: Record<ShareKind, string> = {
-  file: 'The book file',
-  annotations: 'Highlights and notes',
-  statistics: 'Reading statistics',
-  transcripts: 'Transcripts',
+const KIND_KEYS: Record<ShareKind, string> = {
+  file: 'l6b.share.kind.file',
+  annotations: 'l6b.share.kind.annotations',
+  statistics: 'l6b.share.kind.statistics',
+  transcripts: 'l6b.share.kind.transcripts',
 }
 
-const AUDIENCES: readonly { value: Audience; label: string }[] = [
-  { value: 'none', label: 'Nobody' },
-  { value: 'link', label: 'Anyone with the link' },
-  { value: 'people', label: 'People I choose' },
+const AUDIENCES: readonly { value: Audience; labelKey: string }[] = [
+  { value: 'none', labelKey: 'l6b.share.audience.none' },
+  { value: 'link', labelKey: 'l6b.share.audience.link' },
+  { value: 'people', labelKey: 'l6b.share.audience.people' },
 ]
 
 export interface ReaderShareDialogProps {
@@ -75,7 +75,12 @@ export function ReaderShareDialog({ open, onClose, title, storageKey }: ReaderSh
   const mark = transcriptMark(choices)
 
   return (
-    <Sheet open={open} onClose={onClose} title={`Share ${title}`} closeLabel="Close">
+    <Sheet
+      open={open}
+      onClose={onClose}
+      title={t('l6b.share.title', { title })}
+      closeLabel={t('l6b.close')}
+    >
       <div className="space-y-4 p-4">
         <p className="text-sm text-secondary">{t(summarySentence(choices))}</p>
 
@@ -86,12 +91,12 @@ export function ReaderShareDialog({ open, onClose, title, storageKey }: ReaderSh
               className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-neutral-200 p-2 dark:border-(--hub-border)"
             >
               <div>
-                <p className="text-sm">{KIND_LABELS[row.kind]}</p>
+                <p className="text-sm">{t(KIND_KEYS[row.kind])}</p>
                 {row.noteKey ? <p className="text-xs text-tertiary">{t(row.noteKey)}</p> : null}
               </div>
               <select
                 className="input"
-                aria-label={`Who can see ${KIND_LABELS[row.kind].toLowerCase()}`}
+                aria-label={t('l6b.share.who', { kind: t(KIND_KEYS[row.kind]) })}
                 value={row.audience}
                 onChange={(event) => {
                   const audience = event.target.value as Audience
@@ -104,7 +109,7 @@ export function ReaderShareDialog({ open, onClose, title, storageKey }: ReaderSh
               >
                 {AUDIENCES.map((option) => (
                   <option key={option.value} value={option.value}>
-                    {option.label}
+                    {t(option.labelKey)}
                   </option>
                 ))}
               </select>
@@ -125,15 +130,12 @@ export function ReaderShareDialog({ open, onClose, title, storageKey }: ReaderSh
             const next = revokeFile(choices, madeHere)
             persist(next)
             setMadeHere([])
-            setNotice('The file is no longer shared, and so are the shares made here.')
+            setNotice(t('l6b.share.revoked'))
           }}
         >
-          Revoke the file share
+          {t('l6b.share.revoke')}
         </button>
-        <p className="text-xs text-tertiary">
-          Revoking the file also revokes the shares made in this dialog. A share you made separately
-          for one annotation stays until you change it.
-        </p>
+        <p className="text-xs text-tertiary">{t('l6b.share.revokeNote')}</p>
         {notice ? (
           <p className="text-xs text-tertiary" role="status">
             {notice}

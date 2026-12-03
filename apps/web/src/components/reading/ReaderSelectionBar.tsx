@@ -20,6 +20,7 @@ import {
   handleSides,
   selectionSegments,
 } from '@learning-hub/core/reading/rtl-selection'
+import { useReadingTranslator } from '@/components/reading/reading-locale'
 
 export interface ReaderSelectionBarProps {
   /** The chapter text the selection is anchored to, so offsets are logical and stable. */
@@ -36,6 +37,7 @@ export function ReaderSelectionBar({
   onHighlight,
   className,
 }: ReaderSelectionBarProps) {
+  const { t } = useReadingTranslator()
   const [selected, setSelected] = useState<{ start: number; end: number; text: string } | null>(
     null,
   )
@@ -78,8 +80,8 @@ export function ReaderSelectionBar({
     if (!selected) return
     const logical = copySelection(text, selected.start, selected.end)
     void navigator.clipboard?.writeText(logical)
-    setNotice('Copied the text, not the shape of the line.')
-  }, [selected, text])
+    setNotice(t('l6b.selection.notice.copied'))
+  }, [selected, text, t])
 
   if (!selected || !geometry) return null
 
@@ -87,7 +89,7 @@ export function ReaderSelectionBar({
     <div
       className={className}
       role="toolbar"
-      aria-label="Selected text"
+      aria-label={t('l6b.selection.label')}
       data-selection-bar
       data-start-side={geometry.sides.startSide}
       data-end-side={geometry.sides.endSide}
@@ -95,25 +97,27 @@ export function ReaderSelectionBar({
     >
       <div className="flex flex-wrap items-center gap-2 rounded-xl border border-neutral-200 bg-white/90 p-2 text-xs shadow-sm dark:border-(--hub-border) dark:bg-(--hub-panel)">
         <span className="text-secondary">
-          {selected.text.length} characters
-          {geometry.segments.length > 1 ? ` · ${geometry.segments.length} pieces` : ''}
+          {t('l6b.selection.characters', { count: selected.text.length })}
+          {geometry.segments.length > 1
+            ? ` · ${t('l6b.selection.pieces', { n: geometry.segments.length })}`
+            : ''}
         </span>
         <button
           type="button"
           className="rounded-lg border border-neutral-300 px-2 py-1 dark:border-(--hub-border)"
           onClick={copy}
         >
-          Copy
+          {t('l6b.selection.copy')}
         </button>
         <button
           type="button"
           className="rounded-lg border border-neutral-300 px-2 py-1 dark:border-(--hub-border)"
           onClick={() => {
             onHighlight(selected.text)
-            setNotice('Saved as a highlight.')
+            setNotice(t('l6b.selection.notice.saved'))
           }}
         >
-          Highlight
+          {t('l6b.selection.highlight')}
         </button>
         {notice ? <span className="text-tertiary">{notice}</span> : null}
       </div>

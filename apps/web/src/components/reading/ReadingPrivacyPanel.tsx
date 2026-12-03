@@ -45,23 +45,23 @@ import { useReadingTranslator } from '@/components/reading/reading-locale'
 const STATS_KEY = 'reading.stats-privacy'
 const RETENTION_KEY = 'reading.retention'
 
-const NUMBER_LABELS: Record<SharedNumber, string> = {
-  pages: 'Pages read',
-  minutes: 'Minutes',
-  streak: 'Streak',
-  finished: 'Books finished',
+const NUMBER_KEYS: Record<SharedNumber, string> = {
+  pages: 'l6b.stats.number.pages',
+  minutes: 'l6b.stats.number.minutes',
+  streak: 'l6b.stats.number.streak',
+  finished: 'l6b.stats.number.finished',
 }
 
-const KIND_LABELS: Record<RetentionKind, string> = {
-  transcripts: 'Transcripts',
-  extractedText: 'Extracted text',
+const KIND_KEYS: Record<RetentionKind, string> = {
+  transcripts: 'l6b.retention.kind.transcripts',
+  extractedText: 'l6b.retention.kind.extractedText',
 }
 
-const DAY_LABELS: Record<string, string> = {
-  keep: 'Keep',
-  '30': '30 days',
-  '90': '90 days',
-  '365': 'A year',
+const DAY_KEYS: Record<string, string> = {
+  keep: 'l6b.retention.days.keep',
+  '30': 'l6b.retention.days.30',
+  '90': 'l6b.retention.days.90',
+  '365': 'l6b.retention.days.365',
 }
 
 interface LibrarySource {
@@ -144,22 +144,18 @@ export function ReadingPrivacyPanel({ className }: { className?: string }) {
   const shared = previewFor(stats)
 
   return (
-    <section
-      className={className}
-      aria-label="Reading statistics and retention"
-      data-reading-privacy
-    >
-      <h2 className="mb-2 text-lg font-semibold">Statistics and retention</h2>
+    <section className={className} aria-label={t('l6b.stats.section')} data-reading-privacy>
+      <h2 className="mb-2 text-lg font-semibold">{t('l6b.stats.title')}</h2>
 
       <div className="rounded-xl border border-neutral-200 p-3 dark:border-(--hub-border)">
-        <h3 className="text-sm font-medium">Reading statistics</h3>
+        <h3 className="text-sm font-medium">{t('l6b.stats.reading')}</h3>
         <label className="mt-2 flex items-center gap-2 text-sm">
           <input
             type="checkbox"
             checked={stats.syncOwnDevices}
             onChange={(event) => saveStats({ ...stats, syncOwnDevices: event.target.checked })}
           />
-          Sync between my own devices
+          {t('l6b.stats.syncDevices')}
         </label>
         <label className="mt-2 flex items-center gap-2 text-sm">
           <input
@@ -176,13 +172,11 @@ export function ReadingPrivacyPanel({ className }: { className?: string }) {
               )
             }
           />
-          Show my numbers on social surfaces
+          {t('l6b.stats.socialSurfaces')}
         </label>
 
         <fieldset className="mt-2" disabled={!stats.socialSurfaces}>
-          <legend className="text-xs text-secondary">
-            Which numbers a social surface would show
-          </legend>
+          <legend className="text-xs text-secondary">{t('l6b.stats.legend')}</legend>
           <div className="mt-1 flex flex-wrap gap-3">
             {SHARED_NUMBERS.map((number) => (
               <label key={number} className="flex items-center gap-1 text-xs">
@@ -197,7 +191,7 @@ export function ReadingPrivacyPanel({ className }: { className?: string }) {
                     saveStats(enableSocial(stats, next))
                   }}
                 />
-                {NUMBER_LABELS[number]}
+                {t(NUMBER_KEYS[number])}
               </label>
             ))}
           </div>
@@ -205,13 +199,13 @@ export function ReadingPrivacyPanel({ className }: { className?: string }) {
 
         <p className="mt-2 text-xs text-tertiary">
           {shared.length === 0
-            ? 'Nothing about your reading is visible to anyone else.'
-            : `Others would see: ${shared.map((number) => NUMBER_LABELS[number].toLowerCase()).join(', ')}.`}
+            ? t('l6b.stats.shared.none')
+            : t('l6b.stats.shared.some', {
+                list: shared.map((number) => t(NUMBER_KEYS[number])).join(', '),
+              })}
         </p>
         <p className="mt-1 text-xs text-tertiary">
-          {thirdPartyAnalytics()
-            ? 'A third party receives reading events.'
-            : 'No third party analytics receives a reading event.'}
+          {thirdPartyAnalytics() ? t('l6b.stats.thirdParty.on') : t('l6b.stats.thirdParty.off')}
         </p>
 
         <button
@@ -220,24 +214,19 @@ export function ReadingPrivacyPanel({ className }: { className?: string }) {
           onClick={() => {
             const off = turnStatsOff(stats)
             saveStats(off.settings)
-            setNotice(
-              'Statistics are off. Per page history was deleted; the totals stay in settings.',
-            )
+            setNotice(t('l6b.stats.notice.off'))
           }}
         >
-          Turn statistics off
+          {t('l6b.stats.turnOff')}
         </button>
       </div>
 
       <div className="mt-3 rounded-xl border border-neutral-200 p-3 dark:border-(--hub-border)">
-        <h3 className="text-sm font-medium">Retention</h3>
-        <p className="mt-1 text-xs text-tertiary">
-          Retention removes derived data only. The source file and your annotations are never
-          touched, and an item with a pending write is skipped.
-        </p>
+        <h3 className="text-sm font-medium">{t('l6b.retention.title')}</h3>
+        <p className="mt-1 text-xs text-tertiary">{t('l6b.retention.note')}</p>
         {(['transcripts', 'extractedText'] as RetentionKind[]).map((kind) => (
           <label key={kind} className="mt-2 flex items-center justify-between gap-2 text-sm">
-            <span>{KIND_LABELS[kind]}</span>
+            <span>{t(KIND_KEYS[kind])}</span>
             <select
               className="input"
               value={String(retention[kind])}
@@ -249,7 +238,7 @@ export function ReadingPrivacyPanel({ className }: { className?: string }) {
             >
               {RETENTION_OPTIONS.map((option) => (
                 <option key={String(option)} value={String(option)}>
-                  {DAY_LABELS[String(option)]}
+                  {t(DAY_KEYS[String(option)] ?? 'l6b.retention.days.keep')}
                 </option>
               ))}
             </select>
@@ -261,18 +250,18 @@ export function ReadingPrivacyPanel({ className }: { className?: string }) {
         </p>
         {run.counts.skipped > 0 ? (
           <p className="text-xs text-tertiary">
-            {run.counts.skipped} items were skipped because a write is still pending.
+            {t('l6b.retention.skipped', { n: run.counts.skipped })}
           </p>
         ) : null}
         <p className="mt-1 text-xs text-tertiary">
-          Turning retention off stops future runs. {t(offNoteKey())}
+          {t('l6b.retention.offLine', { note: t(offNoteKey()) })}
         </p>
         <button
           type="button"
           className="mt-2 rounded-lg border border-neutral-300 px-2 py-1 text-xs dark:border-(--hub-border)"
           onClick={() => saveRetention(turnOff(retention, 'transcripts'))}
         >
-          Turn transcript retention off
+          {t('l6b.retention.turnOff')}
         </button>
       </div>
 

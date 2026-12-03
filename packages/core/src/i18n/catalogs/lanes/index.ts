@@ -104,6 +104,7 @@ import * as l11an from './l11-access-notice'
 import * as remedial from './remedial-panel'
 import * as rfgRetrieval from './rfg-retrieval-page'
 import * as quotesLib from './quotes-library'
+import * as l6b from './l6b-reading-panels'
 
 export const LANE_FILES = {
   'l11b-share-reach': l11bsr,
@@ -205,6 +206,7 @@ export const LANE_FILES = {
   'remedial-panel': remedial,
   'rfg-retrieval-page': rfgRetrieval,
   'quotes-library': quotesLib,
+  'l6b-reading-panels': l6b,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(

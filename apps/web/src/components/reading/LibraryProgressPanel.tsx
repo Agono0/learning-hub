@@ -57,10 +57,10 @@ interface AnnotationRow {
   triaged: number
 }
 
-const SORTS: readonly { key: ProgressSort; label: string }[] = [
-  { key: 'progress', label: 'Progress' },
-  { key: 'title', label: 'Title' },
-  { key: 'lastOpened', label: 'Last opened' },
+const SORTS: readonly { key: ProgressSort; labelKey: string }[] = [
+  { key: 'progress', labelKey: 'l6b.progress.sort.progress' },
+  { key: 'title', labelKey: 'l6b.progress.sort.title' },
+  { key: 'lastOpened', labelKey: 'l6b.progress.sort.lastOpened' },
 ]
 
 function download(name: string, body: string, type: string): void {
@@ -90,7 +90,7 @@ export function LibraryProgressPanel({ className }: { className?: string }) {
       setAnnotations(highlights.highlights ?? [])
       setError(null)
     } catch {
-      setError('Could not load the library.')
+      setError('l6b.progress.loadError')
     }
   }, [])
 
@@ -102,28 +102,33 @@ export function LibraryProgressPanel({ className }: { className?: string }) {
   const ordered = useMemo(() => sortRows(rows, sort), [rows, sort])
 
   /** One action, both fields: the status and the position move together. */
-  const mark = useCallback(async (row: LibraryRow, action: 'finished' | 'unread') => {
-    const next = markRow(row, action)
-    try {
-      await apiSend(`/api/reading/${next.id}`, 'PATCH', {
-        status: next.status,
-        position: next.percent,
-      })
-    } catch {
-      setError('Could not save that.')
-      return
-    }
-    setSources((prev) =>
-      (prev ?? []).map((source) =>
-        String(source.id) === next.id
-          ? { ...source, status: next.status, position: next.percent }
-          : source,
-      ),
-    )
-    setNotice(
-      action === 'finished' ? `Marked "${row.title}" finished.` : `Marked "${row.title}" unread.`,
-    )
-  }, [])
+  const mark = useCallback(
+    async (row: LibraryRow, action: 'finished' | 'unread') => {
+      const next = markRow(row, action)
+      try {
+        await apiSend(`/api/reading/${next.id}`, 'PATCH', {
+          status: next.status,
+          position: next.percent,
+        })
+      } catch {
+        setError('l6b.progress.saveError')
+        return
+      }
+      setSources((prev) =>
+        (prev ?? []).map((source) =>
+          String(source.id) === next.id
+            ? { ...source, status: next.status, position: next.percent }
+            : source,
+        ),
+      )
+      setNotice(
+        action === 'finished'
+          ? t('l6b.progress.notice.finished', { title: row.title })
+          : t('l6b.progress.notice.unread', { title: row.title }),
+      )
+    },
+    [t],
+  )
 
   const countsFor = useCallback(
     (sourceId: string): HighlightCounts => {
@@ -153,17 +158,17 @@ export function LibraryProgressPanel({ className }: { className?: string }) {
       const name = fileName(now, format, zone)
       if (format === 'csv') download(name, toCsv(rowsOut), 'text/csv;charset=utf-8')
       else download(name, toJson(rowsOut, now), 'application/json')
-      setNotice(`Exported ${rowsOut.length} sources to ${name}.`)
+      setNotice(t('l6b.progress.notice.exported', { n: rowsOut.length, name }))
     },
-    [sources, countsFor],
+    [sources, countsFor, t],
   )
 
   if (error) {
     return (
       <section className={className} role="alert">
-        <p className="text-sm text-red-600">{error}</p>
+        <p className="text-sm text-red-600">{t(error)}</p>
         <Button variant="secondary" className="mt-2" onClick={() => void load()}>
-          Try again
+          {t('l6b.progress.retry')}
         </Button>
       </section>
     )
@@ -172,17 +177,22 @@ export function LibraryProgressPanel({ className }: { className?: string }) {
   if (sources === null) {
     return (
       <section className={className} role="status">
-        <p className="text-sm text-secondary">Loading progress…</p>
+        <p className="text-sm text-secondary">{t('l6b.progress.loading')}</p>
       </section>
     )
   }
 
   return (
-    <section className={className} aria-label="Library progress" dir={dir} data-library-progress>
+    <section
+      className={className}
+      aria-label={t('l6b.progress.section')}
+      dir={dir}
+      data-library-progress
+    >
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold">Progress</h2>
+        <h2 className="text-lg font-semibold">{t('l6b.progress.title')}</h2>
         <div className="flex flex-wrap items-center gap-2">
-          <div role="group" aria-label="Sort the library" className="flex gap-1">
+          <div role="group" aria-label={t('l6b.progress.sortLabel')} className="flex gap-1">
             {SORTS.map((option) => (
               <button
                 key={option.key}
@@ -195,7 +205,7 @@ export function LibraryProgressPanel({ className }: { className?: string }) {
                     : 'rounded-lg px-2 py-1 text-xs text-secondary'
                 }
               >
-                {option.label}
+                {t(option.labelKey)}
               </button>
             ))}
           </div>
@@ -225,10 +235,7 @@ export function LibraryProgressPanel({ className }: { className?: string }) {
       ) : null}
 
       {ordered.length === 0 ? (
-        <p className="text-sm text-tertiary">
-          Nothing in the library yet. Import a source above and it will appear here with how far you
-          got.
-        </p>
+        <p className="text-sm text-tertiary">{t('l6b.progress.empty')}</p>
       ) : (
         <ul className="space-y-2">
           {ordered.map((row) => {
@@ -255,7 +262,7 @@ export function LibraryProgressPanel({ className }: { className?: string }) {
                   aria-valuenow={view.percent}
                   aria-valuemin={0}
                   aria-valuemax={100}
-                  aria-label={`${row.title}: ${view.label}`}
+                  aria-label={t('l6b.progress.barLabel', { title: row.title, label: view.label })}
                 >
                   <div
                     className="h-full rounded bg-ac-text/70"
@@ -271,14 +278,14 @@ export function LibraryProgressPanel({ className }: { className?: string }) {
                     className="rounded-lg border border-neutral-300 px-2 py-1 text-xs dark:border-(--hub-border)"
                     onClick={() => void mark(row, 'finished')}
                   >
-                    Mark finished
+                    {t('l6b.progress.markFinished')}
                   </button>
                   <button
                     type="button"
                     className="rounded-lg border border-neutral-300 px-2 py-1 text-xs dark:border-(--hub-border)"
                     onClick={() => void mark(row, 'unread')}
                   >
-                    Mark unread
+                    {t('l6b.progress.markUnread')}
                   </button>
                 </div>
               </li>
@@ -287,10 +294,7 @@ export function LibraryProgressPanel({ className }: { className?: string }) {
         </ul>
       )}
 
-      <p className="mt-2 text-xs text-tertiary">
-        The export writes the stored percent and status for each source, and flags a status this
-        build does not know instead of changing it.
-      </p>
+      <p className="mt-2 text-xs text-tertiary">{t('l6b.progress.exportNote')}</p>
     </section>
   )
 }

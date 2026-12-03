@@ -77,13 +77,13 @@ export function ReaderToolsSheet({
   const hyphenable = hyphenationAvailable(language)
 
   return (
-    <Sheet open={open} onClose={onClose} title="Reading tools" closeLabel="Close">
+    <Sheet open={open} onClose={onClose} title={t('l6b.tools.title')} closeLabel={t('l6b.close')}>
       <div className="space-y-5 p-4">
-        <section aria-label="Layout">
-          <h3 className="text-sm font-medium">Layout</h3>
+        <section aria-label={t('l6b.tools.layout')}>
+          <h3 className="text-sm font-medium">{t('l6b.tools.layout')}</h3>
           <div className="mt-2">
-            <span className="text-xs text-secondary">Margins</span>
-            <div role="group" aria-label="Margin width" className="mt-1 flex gap-1">
+            <span className="text-xs text-secondary">{t('l6b.tools.margins')}</span>
+            <div role="group" aria-label={t('l6b.tools.marginWidth')} className="mt-1 flex gap-1">
               {MARGIN_STEPS.map((step) => (
                 <button
                   key={step}
@@ -103,7 +103,7 @@ export function ReaderToolsSheet({
           </div>
 
           <label className="mt-3 flex items-center justify-between gap-2 text-sm">
-            <span>Columns</span>
+            <span>{t('l6b.tools.columns')}</span>
             <select
               className="input"
               value={layout.columns}
@@ -111,40 +111,36 @@ export function ReaderToolsSheet({
                 onLayout({ ...layout, columns: event.target.value as LayoutPrefs['columns'] })
               }
             >
-              <option value="auto">Auto</option>
-              <option value="one">One</option>
-              <option value="two">Two</option>
+              <option value="auto">{t('l6b.tools.columns.auto')}</option>
+              <option value="one">{t('l6b.tools.columns.one')}</option>
+              <option value="two">{t('l6b.tools.columns.two')}</option>
             </select>
           </label>
           <p className="mt-1 text-xs text-tertiary">
             {resolved.columns === 2
-              ? 'Two columns, each inside the eighty character line.'
-              : 'One column. A second one appears only on a wider screen.'}
+              ? t('l6b.tools.columns.twoNote')
+              : t('l6b.tools.columns.oneNote')}
           </p>
 
           <Toggle
             className="mt-2"
-            label="Justify text"
+            label={t('l6b.tools.justify')}
             checked={layout.justify}
             onChange={(next) => onLayout({ ...layout, justify: next })}
           />
           <Toggle
             className="mt-2"
-            label="Hyphenate"
-            description={
-              hyphenable
-                ? 'Breaks words at the language’s own hyphenation points.'
-                : 'Off for this book: its language is not one the platform hyphenates, and a wrong break inside a joined word is worse than a ragged edge.'
-            }
+            label={t('l6b.tools.hyphenate')}
+            description={hyphenable ? t('l6b.tools.hyphenate.on') : t('l6b.tools.hyphenate.off')}
             disabled={!hyphenable}
             checked={hyphenable && layout.hyphenate}
             onChange={(next) => onLayout({ ...layout, hyphenate: next })}
           />
         </section>
 
-        <section aria-label="Reading mode">
-          <h3 className="text-sm font-medium">Mode</h3>
-          <div role="group" aria-label="Reading mode" className="mt-2 flex gap-2">
+        <section aria-label={t('l6b.tools.modeLabel')}>
+          <h3 className="text-sm font-medium">{t('l6b.tools.mode')}</h3>
+          <div role="group" aria-label={t('l6b.tools.modeLabel')} className="mt-2 flex gap-2">
             {READING_MODES.map((value) => (
               <button
                 key={value}
@@ -161,30 +157,28 @@ export function ReaderToolsSheet({
               </button>
             ))}
           </div>
-          <p className="mt-1 text-xs text-tertiary">
-            Switching keeps your place. Skim keeps headings and highlights and folds the body away.
-          </p>
+          <p className="mt-1 text-xs text-tertiary">{t('l6b.tools.modeNote')}</p>
           {mode.mode === 'skim' ? (
             <Toggle
               className="mt-2"
-              label="Show the body"
+              label={t('l6b.tools.showBody')}
               checked={!mode.bodyCollapsed}
               onChange={() => onMode(toggleBody(mode))}
             />
           ) : null}
         </section>
 
-        <section aria-label="Tap zones">
-          <h3 className="text-sm font-medium">Tapping and swiping</h3>
+        <section aria-label={t('l6b.tools.zonesLabel')}>
+          <h3 className="text-sm font-medium">{t('l6b.tools.zones')}</h3>
           <Toggle
             className="mt-2"
-            label="Tap the edges to turn pages"
+            label={t('l6b.tools.tapEdges')}
             checked={zones.enabled}
             onChange={(next) => onZones({ ...zones, enabled: next })}
           />
           <div className="mt-2">
-            <span className="text-xs text-secondary">Edge width</span>
-            <div role="group" aria-label="Edge zone width" className="mt-1 flex gap-1">
+            <span className="text-xs text-secondary">{t('l6b.tools.edgeWidth')}</span>
+            <div role="group" aria-label={t('l6b.tools.edgeZoneWidth')} className="mt-1 flex gap-1">
               {TAP_ZONE_STEPS.map((step) => (
                 <button
                   key={step}
@@ -205,19 +199,19 @@ export function ReaderToolsSheet({
           <p className="mt-1 text-xs text-tertiary">{t(TAP_ZONES_HINT_KEY)}</p>
         </section>
 
-        <section aria-label="Reading aids">
-          <h3 className="text-sm font-medium">Reading aids</h3>
+        <section aria-label={t('l6b.tools.aids')}>
+          <h3 className="text-sm font-medium">{t('l6b.tools.aids')}</h3>
           <Toggle
             className="mt-2"
-            label="Time left in the book"
-            description="Computed from your own pace once you have three sessions; labelled as an average until then."
+            label={t('l6b.tools.pace')}
+            description={t('l6b.tools.paceNote')}
             checked={paceEnabled}
             onChange={onPaceEnabled}
           />
           <Toggle
             className="mt-2"
-            label="Resume marker"
-            description="A bar and a word where you left off. Turning it off keeps the saved position."
+            label={t('l6b.tools.marker')}
+            description={t('l6b.tools.markerNote')}
             checked={markerEnabled}
             onChange={onMarkerEnabled}
           />

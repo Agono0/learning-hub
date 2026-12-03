@@ -125,7 +125,7 @@ export function ReaderNavigator({
         {visibleOn(compact) ? (
           <div
             role="group"
-            aria-label="Where the marks are in this document"
+            aria-label={t('l6b.nav.marksLabel')}
             className="flex w-6 flex-col-reverse gap-px rounded-lg border border-neutral-200 p-1 dark:border-(--hub-border)"
           >
             {minimap.slots.map((slot) => (
@@ -138,8 +138,12 @@ export function ReaderNavigator({
                 tabIndex={focusedSlot === slot.index ? 0 : -1}
                 aria-label={
                   slot.count === 0
-                    ? `Position ${slot.index + 1}: no marks`
-                    : `Position ${slot.index + 1}: ${slot.count} marks, mostly ${slot.dominant}`
+                    ? t('l6b.nav.slot.none', { n: slot.index + 1 })
+                    : t('l6b.nav.slot.marks', {
+                        n: slot.index + 1,
+                        count: slot.count,
+                        kind: String(slot.dominant ?? ''),
+                      })
                 }
                 onClick={() => jumpToSlot(slot.index)}
                 onKeyDown={(event) => onSlotKey(event, slot.index)}
@@ -160,7 +164,10 @@ export function ReaderNavigator({
 
         <div className="flex-1">
           <label className="block text-xs text-secondary" htmlFor="reader-scrubber">
-            {scrubLabel(scrub.page, headings[scrub.page - 1] ?? null)} of {count}
+            {t('l6b.nav.of', {
+              label: scrubLabel(scrub.page, headings[scrub.page - 1] ?? null),
+              count,
+            })}
           </label>
           <input
             id="reader-scrubber"
@@ -180,7 +187,7 @@ export function ReaderNavigator({
           />
           <div className="mt-2 flex items-center gap-2">
             <label className="text-xs text-secondary" htmlFor="reader-go-to">
-              Go to
+              {t('l6b.nav.goTo')}
             </label>
             <input
               id="reader-go-to"
@@ -197,7 +204,7 @@ export function ReaderNavigator({
               className="rounded-lg border border-neutral-300 px-2 py-1 text-xs dark:border-(--hub-border)"
               onClick={submitGoTo}
             >
-              Go
+              {t('l6b.nav.go')}
             </button>
             {problem ? (
               <span className="text-xs text-red-600" role="alert">
