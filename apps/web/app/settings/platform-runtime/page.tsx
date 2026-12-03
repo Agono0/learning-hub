@@ -1,5 +1,11 @@
+import { PlatformCapabilitiesPanel } from '@/components/PlatformCapabilitiesPanel'
 import { PlatformRuntimePanel } from '@/components/PlatformRuntimePanel'
 
 export default function PlatformRuntimeSettingsPage() {
-  return <PlatformRuntimePanel />
+  return (
+    <div className="space-y-6">
+      <PlatformRuntimePanel />
+      <PlatformCapabilitiesPanel />
+    </div>
+  )
 }
