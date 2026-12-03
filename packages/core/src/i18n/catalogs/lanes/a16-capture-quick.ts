@@ -41,6 +41,14 @@ export const en: Record<string, string> = {
   'capture.undo.mergeCopied': 'Copied into the page.',
   'capture.undo.merged': 'Copied into the page. Undo to split it back out.',
   'capture.voice.machineMade': 'Transcript made by machine. Check it before you rely on it.',
+  'capture.speech.consentDownload':
+    'Dictation on this device needs a one-time download: {model}, about {sizeMb} MB. Nothing is downloaded until you allow it.',
+  'capture.speech.engineBrowser': 'This browser\u2019s speech service',
+  'capture.speech.engineNone': 'No speech engine in this browser',
+  'capture.speech.engineNotReady': 'The on-device model did not load. Try again, or type instead.',
+  'capture.speech.engineWhisper': 'On-device model (whisper-tiny.en)',
+  'capture.speech.unsupportedLanguage':
+    'whisper-tiny.en understands English only. Dictate in English, or type in Arabic.',
 }
 
 export const ar: Record<string, string> = {
@@ -79,4 +87,13 @@ export const ar: Record<string, string> = {
   'capture.undo.mergeCopied': 'نُسخ إلى الصفحة.',
   'capture.undo.merged': 'نُسخ إلى الصفحة. تراجع لفصله من جديد.',
   'capture.voice.machineMade': 'النص منسوخ آليًا. راجعه قبل الاعتماد عليه.',
+  'capture.speech.consentDownload':
+    'الإملاء على هذا الجهاز يحتاج إلى تنزيل لمرة واحدة: {model}، بنحو {sizeMb} MB. لا يُنزَّل شيء قبل أن تسمح.',
+  'capture.speech.engineBrowser': 'خدمة التعرّف في هذا المتصفح',
+  'capture.speech.engineNone': 'لا يوجد محرّك تعرّف في هذا المتصفح',
+  'capture.speech.engineNotReady':
+    'لم يُحمَّل النموذج على هذا الجهاز. حاول مرة أخرى، أو اكتب بدلًا من ذلك.',
+  'capture.speech.engineWhisper': 'نموذج على الجهاز (whisper-tiny.en)',
+  'capture.speech.unsupportedLanguage':
+    'يفهم whisper-tiny.en الإنجليزية فقط. أملِ بالإنجليزية، أو اكتب بالعربية.',
 }
