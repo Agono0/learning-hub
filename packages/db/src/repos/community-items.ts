@@ -228,3 +228,15 @@ export function reviewsOf(itemId: string, database?: LearningHubDB) {
     .orderBy(asc(communityReviews.createdAt))
     .all()
 }
+
+/** Every item one author shared, in any state, newest first - the workspace admin list (MKT-502). */
+export function itemsByAuthor(author: string, database?: LearningHubDB): ItemView[] {
+  const db = database ?? getDb()
+  return db
+    .select()
+    .from(communityItems)
+    .where(eq(communityItems.author, author))
+    .orderBy(desc(communityItems.updatedAt))
+    .all()
+    .map(toView)
+}

@@ -182,3 +182,28 @@ export function installsByDayForAuthor(
     })
     .sort((a, b) => a.day.localeCompare(b.day))
 }
+
+/** Installs and distinct copiers per item, for the workspace usage report (MKT-504). */
+export function usageByItem(
+  database?: LearningHubDB,
+): { itemId: string; installs: number; activeUsers: number }[] {
+  const db = database ?? getDb()
+  const rows = db
+    .select({ itemId: communityCopies.itemId, copier: communityCopies.copier })
+    .from(communityCopies)
+    .all()
+  const perItem = new Map<string, { installs: number; copiers: Set<string> }>()
+  for (const row of rows) {
+    const entry = perItem.get(row.itemId) ?? { installs: 0, copiers: new Set<string>() }
+    entry.installs += 1
+    entry.copiers.add(row.copier)
+    perItem.set(row.itemId, entry)
+  }
+  return [...perItem.entries()]
+    .map(([itemId, entry]) => ({
+      itemId,
+      installs: entry.installs,
+      activeUsers: entry.copiers.size,
+    }))
+    .sort((a, b) => b.installs - a.installs)
+}
