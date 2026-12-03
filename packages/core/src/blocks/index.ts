@@ -40,6 +40,9 @@ export const defaultRegistry: BlockRegistry = buildDefaultRegistry()
 export { activeOutlineIndex, extractOutline, type OutlineItem } from './outline'
 export * from './embed-extract'
 
+export * as blocksClipboard from './clipboard'
+export * as blocksBidi from './bidi'
+export * as editorPrefs from './editor-prefs'
 export * as blocksPaste from './paste'
 export * from './table'
 export * from './flashcard'
