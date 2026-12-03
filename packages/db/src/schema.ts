@@ -10202,6 +10202,8 @@ export const siteAssetBlobs = table('site_asset_blobs', {
   createdAt: integer('created_at').notNull(),
 })
 export type SiteAssetBlobRow = typeof siteAssetBlobs.$inferSelect
+
+/**
  * Collab seed marker (migration 393, spec 09 COL-001). One row per page whose blocks were turned into
  * the first ops of its log. On the sync skip list.
  */
