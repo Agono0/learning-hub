@@ -131,6 +131,7 @@ export * from './page-suggestions'
 export * from './page-permissions'
 export * from './page-access'
 export * from './page-workspace-members'
+export * from './member-sessions'
 export * from './access-requests'
 export * from './page-guests'
 export * from './link-index'
@@ -344,6 +345,7 @@ export * from './share-links'
 // ==== lane L26 / spec 26 discovery additions (append-only region) ================
 export * as discoveredPeersRepo from './discovered-peers'
 export * as peerIdentityRepo from './peer-identity'
+export * as syncSessionsRepo from './sync-sessions'
 // ==== end lane L26 / spec 26 discovery additions ================================
 
 // ==== lane L5e / spec 11 principal additions ====================================

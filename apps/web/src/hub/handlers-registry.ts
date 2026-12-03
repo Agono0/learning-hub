@@ -87,6 +87,8 @@ import * as formsDraftToken from '../server/handlers/forms/draft/[token]/route'
 import * as formsSubmissionToken from '../server/handlers/forms/submission/[token]/route'
 import * as fPublic from '../server/handlers/f/[publicId]/route'
 import * as fPublicSubmit from '../server/handlers/f/[publicId]/submit/route'
+import * as fPublicPlain from '../server/handlers/f/[publicId]/plain/route'
+import * as fPublicSubmitPlain from '../server/handlers/f/[publicId]/submit-plain/route'
 import * as achievements from '../server/handlers/achievements/route'
 import * as aiChat from '../server/handlers/ai/chat/route'
 import * as aiChatSessions from '../server/handlers/ai/chat/sessions/route'
@@ -740,6 +742,16 @@ add('forms/draft/[token]', formsDraftToken)
 add('forms/submission/[token]', formsSubmissionToken)
 add('f/[publicId]', fPublic)
 add('f/[publicId]/submit', fPublicSubmit)
+add('f/[publicId]/plain', fPublicPlain)
+add('f/[publicId]/submit-plain', fPublicSubmitPlain)
+import * as fPublicEmbed from '../server/handlers/f/[publicId]/embed/route'
+add('f/[publicId]/embed', fPublicEmbed)
+import * as fPublicQuestion from '../server/handlers/f/[publicId]/q/[fieldId]/route'
+add('f/[publicId]/q/[fieldId]', fPublicQuestion)
+import * as embedClientJsRoute from '../server/handlers/embed/client.js/route'
+add('embed/client.js', embedClientJsRoute)
+import * as formsIdEmbed from '../server/handlers/forms/[id]/embed/route'
+add('forms/[id]/embed', formsIdEmbed)
 add('f/[publicId]/upload', fPublicUpload)
 add('achievements', achievements)
 add('ai/chat', aiChat)
@@ -1606,6 +1618,7 @@ import * as sitesIdSearchRoute from '../server/handlers/sites/[id]/search/route'
 import * as sitesIdRedirectsRoute from '../server/handlers/sites/[id]/redirects/route'
 import * as sitesIdNotFoundRoute from '../server/handlers/sites/[id]/not-found/route'
 import * as publicRobotsRoute from '../server/handlers/s/[publicId]/robots.txt/route'
+import * as sitesIdLanguagesRoute from '../server/handlers/sites/[id]/languages/route'
 import * as publicSiteRoute from '../server/handlers/s/[publicId]/route'
 import * as publicSearchRoute from '../server/handlers/s/[publicId]/search/route'
 add('sites', sitesRoute)
@@ -1621,7 +1634,12 @@ add('sites/[id]/publish', sitesIdPublishRoute)
 add('sites/[id]/unpublish', sitesIdUnpublishRoute)
 add('sites/[id]/rotate', sitesIdRotateRoute)
 add('sites/[id]/pages/[pageId]/verify', sitesPageVerifyRoute)
+add('sites/[id]/languages', sitesIdLanguagesRoute)
 add('s/[publicId]', publicSiteRoute)
+import * as publicSitePlainRoute from '../server/handlers/s/[publicId]/plain/route'
+add('s/[publicId]/plain', publicSitePlainRoute)
+import * as publicSitePlainSearchRoute from '../server/handlers/s/[publicId]/plain/search/route'
+add('s/[publicId]/plain/search', publicSitePlainSearchRoute)
 import * as publicSiteSitemapRoute from '../server/handlers/s/[publicId]/sitemap.xml/route'
 add('s/[publicId]/sitemap.xml', publicSiteSitemapRoute)
 // A4: link analytics, graph queries and mention scan (spec 05 KNW-160, 161, 310, 311, 362).

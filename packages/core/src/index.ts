@@ -220,6 +220,11 @@ export * from './access'
 export * from './auth'
 export * from './security'
 export * from './private-vault'
+// The vault's conflict module repeats names other modules already own. The existing owner keeps the
+// package-level name; the vault's versions stay reachable as '@learning-hub/core/private-vault'.
+export { type Conflict } from './planner'
+export { type ConflictLogEntry, conflictLogEntry } from './local-sync/conflicts'
+export { findPlaintextColumns } from './vault/metadata'
 export * from './regions'
 export * from './vault/logs'
 export * from './vault/metadata'
