@@ -4444,6 +4444,12 @@ export const forms = table(
     timeLimitMinutes: integer('time_limit_minutes'),
     maxResponses: integer('max_responses'),
     closedReason: text('closed_reason').$type<'switch' | 'date' | 'count'>(),
+    /** ORP-001 (spec 14.118): off, one per account, or one per verified
+     * address. A form property, so every surface is held to the same limit. */
+    oneResponsePer: text('one_response_per')
+      .$type<'off' | 'account' | 'email'>()
+      .notNull()
+      .default('off'),
     settings: text('settings', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
     createdAt: text('created_at').notNull(),
     updatedAt: text('updated_at').notNull(),
@@ -4455,6 +4461,25 @@ export const forms = table(
   ],
 )
 export type FormRow = typeof forms.$inferSelect
+
+/**
+ * Who answered, for the one-response-per-respondent limit (ORP-001). The key is
+ * a hash of the normalized identity, never the address itself: a leaked table
+ * must not be a list of who answered what (RRM's stance). No IP, no
+ * fingerprint, no user agent, because the metadata stance refuses them.
+ */
+export const formResponseIdentities = table(
+  'form_response_identities',
+  {
+    formId: text('form_id').notNull(),
+    /** sha256 of `<mode>:<normalized identity>`. */
+    identityKey: text('identity_key').notNull(),
+    responseId: text('response_id').notNull(),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [index('form_response_identities_key_idx').on(t.formId, t.identityKey)],
+)
+export type FormResponseIdentityRow = typeof formResponseIdentities.$inferSelect
 
 /**
  * Form fields (FFM-002): one per mapped property, with the form's own
@@ -9596,6 +9621,17 @@ export const sitePages = table(
     verifiedAt: integer('verified_at'),
     verifiedBy: text('verified_by'),
     reviewIntervalDays: integer('review_interval_days').notNull().default(180),
+    /** MSL-001 (spec 14.121): the page's one language. Empty until the owner
+     * declares the site's languages; a bilingual page is two pages linked as
+     * counterparts, never one half-and-half page. */
+    language: text('language').notNull().default(''),
+    /** The page in another language that answers the same question. */
+    counterpartPageId: text('counterpart_page_id'),
+    /** MSL-002: a photo page or a map needs no translation, so it leaves the
+     * owner's gap list instead of nagging there forever. */
+    noTranslationNeeded: integer('no_translation_needed', { mode: 'boolean' })
+      .notNull()
+      .default(false),
   },
   (t) => [primaryKey({ columns: [t.siteId, t.pageId] })],
 )
