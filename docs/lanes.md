@@ -42,6 +42,8 @@ A row marked **thin** is a row whose evidence is weaker than it looks: a branch 
 remote, a series with no claim behind it, or a holder recorded from an assignment rather than from a
 branch. A thin row that reads as solid is the same failure as a guessed row.
 
+**A push is not done until `rev-parse HEAD` and `ls-remote` agree.** Name the ref as `HEAD:refs/heads/<branch>`, not the branch's own name: from a worktree that is on another branch, `git push <url> fix/x:fix/x` pushes the local `fix/x` ref and can report "Everything up-to-date" while the commit you just made sits unpushed. That is the second false-green in the push path tonight, after a sha reported as pushed when it was not.
+
 ## Rows we hold
 
 | Row                      | Holder                                                    | Branch                               | File series it holds                                                                                                                                                                                                                                 | Strength                                                                                                                  |
