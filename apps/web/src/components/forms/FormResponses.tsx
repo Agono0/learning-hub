@@ -260,7 +260,9 @@ export function FormResponses({
             {tr.t('l7.forms.response.linked.title')}
           </h3>
           <p className="text-sm text-tertiary">
-            <time dateTime={linked.createdAt}>{new Date(linked.createdAt).toLocaleString()}</time>{' '}
+            <time dateTime={linked.createdAt}>
+              {formatMoment(new Date(linked.createdAt), currentAppLocale(), 'date-time') ?? ''}
+            </time>{' '}
             <Badge tone={linked.status === 'new' ? 'accent' : 'neutral'}>{linked.status}</Badge>
           </p>
           <dl className="space-y-1">

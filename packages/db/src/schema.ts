@@ -3077,6 +3077,21 @@ export const cardReports = table(
   ],
 )
 
+/** One person's digest settings (spec 09 COL-039 rule 1); migration 477 creates the table. */
+export const digestSettings = table('digest_settings', {
+  userId: text('user_id').primaryKey(),
+  /** hourly, daily, or null when this person gets no digest. */
+  frequency: text('frequency'),
+  /** The local hour a daily digest lands on. */
+  localHour: integer('local_hour').notNull().default(8),
+  emailEnabled: integer('email_enabled').notNull().default(0),
+  /** Minutes from midnight, the quiet window a digest may not land in. */
+  quietStart: integer('quiet_start'),
+  quietEnd: integer('quiet_end'),
+  updatedAt: integer('updated_at').notNull(),
+})
+export type DigestSettingsRow = typeof digestSettings.$inferSelect
+
 export const shareChannelSubscriptions = table('share_channel_subscriptions', {
   channelId: text('channel_id').primaryKey(),
   localVersion: integer('local_version').notNull().default(0),
@@ -3931,6 +3946,15 @@ export const pageWorkspaces = table('page_workspaces', {
   icon: text('icon'),
   createdAt: integer('created_at').notNull(),
   deletedAt: integer('deleted_at'),
+  /**
+   * Whether a shared page link in this workspace may open a guest session for a reader with no seat
+   * (PRO-002). It lives here because the pages and their public links live here: the admin
+   * `workspace_settings` table is keyed by the admin workspace, and a page workspace is not one.
+   * On by default, so existing links keep working; an owner turns it off.
+   */
+  guestSessionsEnabled: integer('guest_sessions_enabled', { mode: 'boolean' })
+    .notNull()
+    .default(true),
 })
 export const workspacePages = table(
   'workspace_pages',
@@ -11457,8 +11481,11 @@ export const terms = table(
     term: text('term').notNull(),
     definition: text('definition').notNull().default(''),
     tags: text('tags', { mode: 'json' }).$type<string[]>().notNull().default([]),
-    anchor: text('anchor', { mode: 'json' })
-      .$type<{ start: number; end: number; quote?: string } | null>(),
+    anchor: text('anchor', { mode: 'json' }).$type<{
+      start: number
+      end: number
+      quote?: string
+    } | null>(),
     links: text('links', { mode: 'json' }).$type<string[]>().notNull().default([]),
     createdAt: text('created_at').notNull(),
     updatedAt: text('updated_at').notNull(),

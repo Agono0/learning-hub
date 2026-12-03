@@ -10,6 +10,7 @@
  * why a saved copy still opens after the site is unpublished.
  */
 import React, { useEffect, useRef, useState } from 'react'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { useParams } from 'next/navigation'
 import { type Translator } from '@learning-hub/core/i18n/index'
 import { filterUrl } from '@learning-hub/core/sites'
@@ -88,7 +89,8 @@ export function PublicSitePage() {
     return (
       <div className="site-page mx-auto max-w-3xl space-y-6 p-6">
         <p className="site-saved-badge rounded border border-subtle p-3 text-xs text-tertiary">
-          {t('l7.sites.snapshot.badge')} — {new Date(saved.savedAt).toLocaleDateString()}.{' '}
+          {t('l7.sites.snapshot.badge')} —{' '}
+          {formatMoment(new Date(saved.savedAt), currentAppLocale(), 'date') ?? ''}.{' '}
           {t('l7.sites.snapshot.note')}
         </p>
         <article className="space-y-3" dangerouslySetInnerHTML={{ __html: saved.html }} />
@@ -212,7 +214,8 @@ export function PublicSitePage() {
       </div>
       {saved && (
         <p className="site-saved-badge text-xs text-tertiary">
-          {t('l7.sites.saved')} — {new Date(saved.savedAt).toLocaleDateString()}.{' '}
+          {t('l7.sites.saved')} —{' '}
+          {formatMoment(new Date(saved.savedAt), currentAppLocale(), 'date') ?? ''}.{' '}
           {t('l7.sites.snapshot.note')}
         </p>
       )}

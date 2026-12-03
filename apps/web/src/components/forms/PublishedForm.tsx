@@ -560,7 +560,7 @@ export function PublishedForm({
                   ))}
                 </div>
                 {shape === 'bar' && (f.rules.lowLabel || f.rules.highLabel) ? (
-                  <div dir="ltr" className="flex justify-between text-xs text-tertiary">
+                  <div className="flex justify-between text-xs text-tertiary">
                     <span dir="auto">{f.rules.lowLabel}</span>
                     <span dir="auto">{f.rules.highLabel}</span>
                   </div>
@@ -790,7 +790,6 @@ export function PublishedForm({
             target="_blank"
             rel="noopener noreferrer nofollow"
             className="underline"
-            dir="ltr"
           >
             {t.madeWithLink}
           </a>

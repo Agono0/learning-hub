@@ -19,6 +19,7 @@ import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, EmptyState, PageHeader, Panel, Skeleton } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { BillingTaxPanel } from '@/components/BillingTaxPanel'
 
 const WORKSPACE_KEY = 'pages-active-workspace'
 
@@ -38,7 +39,13 @@ interface SummaryPayload {
     | {
         ok: true
         year: number
-        subtotals: { currency: string; net: string; tax: string; gross: string; invoiceCount: number }[]
+        subtotals: {
+          currency: string
+          net: string
+          tax: string
+          gross: string
+          invoiceCount: number
+        }[]
         splitByCurrency: boolean
         emptyLine: string | null
       }
@@ -172,7 +179,7 @@ export function BillingScreen() {
     return (
       <div className="space-y-4">
         <PageHeader title={t('billing.title')} subtitle={t('billing.subtitle')} />
-        <EmptyState title={t('billing.owner-only')} description={t('billing.subtitle')} />
+        <EmptyState title={t('billing.owner-only')} />
       </div>
     )
   }
@@ -367,7 +374,7 @@ export function BillingScreen() {
         />
       ) : (
         <Panel className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full min-w-[34rem] text-sm">
             <thead>
               <tr className="text-start text-neutral-500">
                 <th scope="col" className="py-1 text-start">
@@ -389,7 +396,10 @@ export function BillingScreen() {
             </thead>
             <tbody>
               {rows.map((row) => (
-                <tr key={row.number} className="border-t border-neutral-100 dark:border-neutral-800">
+                <tr
+                  key={row.number}
+                  className="border-t border-neutral-100 dark:border-neutral-800"
+                >
                   <td className="py-1">{row.number}</td>
                   <td className="py-1">{row.issuedOn}</td>
                   <td className="py-1">
@@ -430,6 +440,8 @@ export function BillingScreen() {
           ) : null}
         </Panel>
       )}
+
+      <BillingTaxPanel />
     </div>
   )
 }

@@ -242,7 +242,7 @@ export function GenerationMatrixHUD({
                 className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-emerald-700"
               >
                 <span>Advance to Next Tier</span>
-                <ArrowRight className="h-3.5 w-3.5" />
+                <ArrowRight className="h-3.5 w-3.5 rtl:-scale-x-100" />
               </button>
             )}
           </div>

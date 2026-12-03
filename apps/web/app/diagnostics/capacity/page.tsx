@@ -9,6 +9,7 @@
  * saying so is worse than no console.
  */
 import React from 'react'
+import { formatAppNumber } from '@/lib/format'
 import { useQuery } from '@tanstack/react-query'
 import { Database, Gauge, HardDrive } from 'lucide-react'
 import { createTranslator } from '@learning-hub/core'
