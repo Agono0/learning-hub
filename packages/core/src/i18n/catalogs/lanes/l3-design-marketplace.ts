@@ -98,7 +98,8 @@ export const en: Record<string, string> = {
   'marketplace.update.shape': 'Shape, scale and motion changed: {n}',
   'marketplace.update.keeps': 'The previous version is kept so you can roll back.',
   'marketplace.update.edited':
-    'You edited your copy. The update will be saved as a new design instead of replacing yours.',
+    'You changed your copy after installing it. Nothing is applied until you choose: keep your version, or keep both by saving the update as a new design.',
+  'marketplace.update.keepMine': 'Keep my version',
   'marketplace.update.apply': 'Update',
   'marketplace.update.saveNew': 'Save as new design',
   'marketplace.update.done': 'Updated',
@@ -352,7 +353,9 @@ export const ar: Record<string, string> = {
   'marketplace.update.fonts': 'الخطوط المتغيرة: {n}',
   'marketplace.update.shape': 'الشكل والمقياس والحركة المتغيرة: {n}',
   'marketplace.update.keeps': 'تُحفظ النسخة السابقة لتتمكن من الرجوع إليها.',
-  'marketplace.update.edited': 'لقد عدّلت نسختك. سيُحفظ التحديث كتصميم جديد بدل استبدال نسختك.',
+  'marketplace.update.edited':
+    'عدّلت نسختك بعد تثبيتها. لا يُطبَّق أي شيء حتى تختار: الاحتفاظ بنسختك، أو الاحتفاظ بالاثنتين بحفظ التحديث كتصميم جديد.',
+  'marketplace.update.keepMine': 'الاحتفاظ بنسختي',
   'marketplace.update.apply': 'تحديث',
   'marketplace.update.saveNew': 'حفظ كتصميم جديد',
   'marketplace.update.done': 'تم التحديث',

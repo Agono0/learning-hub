@@ -108,6 +108,34 @@ function PreviewRoot({
   )
 }
 
+/**
+ * Rule 8 (MKT-903): the two choices the update dialog offers when the installed copy carries the
+ * person's own edits. Keeping their version applies nothing and leaves the update pending; keeping
+ * both is the existing saveAsNew path, which installs the incoming version as its own design.
+ */
+export function UpdateOverEditsActions({
+  t,
+  busy,
+  onKeepMine,
+  onKeepBoth,
+}: {
+  t: T
+  busy: boolean
+  onKeepMine: () => void
+  onKeepBoth: () => void
+}) {
+  return (
+    <>
+      <Button variant="ghost" onClick={onKeepMine}>
+        {t('marketplace.update.keepMine')}
+      </Button>
+      <Button loading={busy} onClick={onKeepBoth}>
+        {t('marketplace.update.saveNew')}
+      </Button>
+    </>
+  )
+}
+
 export function MarketplaceDetail({
   id,
   t,
@@ -549,26 +577,32 @@ export function MarketplaceDetail({
         onClose={() => setDialog(null)}
         title={t('marketplace.update.title', { from: update?.from ?? 0, to: update?.to ?? 0 })}
         footer={
-          <>
-            <Button variant="ghost" onClick={() => setDialog(null)}>
-              {t('marketplace.cancel')}
-            </Button>
-            <Button
-              loading={busy}
-              onClick={() =>
-                void act(
-                  { action: 'update', id, saveAsNew: update?.editedLocally },
-                  update?.editedLocally
-                    ? t('marketplace.update.doneNew')
-                    : t('marketplace.update.done'),
-                )
+          /* Rule 8 (MKT-903): over local edits the person chooses. Keeping their version applies
+             nothing and leaves the update pending; keeping both is the existing saveAsNew path. */
+          update?.editedLocally ? (
+            <UpdateOverEditsActions
+              t={t}
+              busy={busy}
+              onKeepMine={() => setDialog(null)}
+              onKeepBoth={() =>
+                void act({ action: 'update', id, saveAsNew: true }, t('marketplace.update.doneNew'))
               }
-            >
-              {update?.editedLocally
-                ? t('marketplace.update.saveNew')
-                : t('marketplace.update.apply')}
-            </Button>
-          </>
+            />
+          ) : (
+            <>
+              <Button variant="ghost" onClick={() => setDialog(null)}>
+                {t('marketplace.cancel')}
+              </Button>
+              <Button
+                loading={busy}
+                onClick={() =>
+                  void act({ action: 'update', id, saveAsNew: false }, t('marketplace.update.done'))
+                }
+              >
+                {t('marketplace.update.apply')}
+              </Button>
+            </>
+          )
         }
       >
         {update?.editedLocally && (
