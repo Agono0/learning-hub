@@ -74,18 +74,3 @@ export function decideSelfDemotion(input: {
     audit: { action: 'member.self_demoted', from: input.currentRole, to: input.newRole },
   }
 }
-
-/**
- * Rule 5: the confirmation states what the person loses, and that they cannot
- * undo it themselves. Returns the message keys the dialog renders.
- */
-export function selfDemotionNotice(newRole: string): {
-  irreversibilityKey: string
-  lostKeys: string[]
-} {
-  const lost = ['members.manage']
-  if (newRole !== 'admin' && newRole !== 'owner') lost.push('roles.manage')
-  if (newRole === 'viewer' || newRole === 'commenter') lost.push('content.edit')
-  if (newRole === 'viewer') lost.push('content.comment')
-  return { irreversibilityKey: 'principals.selfDemote.irreversible', lostKeys: lost }
-}
