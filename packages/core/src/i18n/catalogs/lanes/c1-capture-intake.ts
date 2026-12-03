@@ -106,6 +106,21 @@ export const en: Record<string, string> = {
   'capture.drop.sendNow': 'Send now',
 
   'capture.intake.notYet': 'This intake is being built',
+  'capture.undo.deleted': 'Capture discarded.',
+  'capture.undo.archived': 'Capture archived.',
+  'capture.undo.merged': 'Capture merged into the page.',
+  'capture.undo.mergeCopied': 'The blocks you edited stay; the capture comes back as a copy.',
+  'capture.undo.undo': 'Undo',
+  'capture.undo.inTrash': 'It waits in the trash for 30 days.',
+  'capture.undo.restore': 'Restore',
+  'capture.undo.openTrash': 'Open the trash',
+  'capture.filter.label': 'Filter captures',
+  'capture.filter.placeholder': 'tag:biology before:2026-03-01',
+  'capture.filter.hint': 'tag:, source:, before:, after: and has:link narrow this list.',
+  'capture.filter.clear': 'Clear filter',
+  'capture.filter.unknownKey': 'Unknown filter',
+  'capture.filter.badValue': 'That value is not valid',
+  'capture.filter.notApplied': 'Not applied in this list',
 }
 
 export const ar: Record<string, string> = {
@@ -202,4 +217,19 @@ export const ar: Record<string, string> = {
   'capture.drop.sendNow': 'أرسل الآن',
 
   'capture.intake.notYet': 'هذا المدخل قيد الإنشاء',
+  'capture.undo.deleted': 'تم استبعاد الالتقاط.',
+  'capture.undo.archived': 'تمت أرشفة الالتقاط.',
+  'capture.undo.merged': 'تم دمج الالتقاط في الصفحة.',
+  'capture.undo.mergeCopied': 'تبقى الكتل التي عدّلتها، ويعود الالتقاط كنسخة.',
+  'capture.undo.undo': 'تراجع',
+  'capture.undo.inTrash': 'يبقى في المهملات ثلاثين يوماً.',
+  'capture.undo.restore': 'استعادة',
+  'capture.undo.openTrash': 'افتح المهملات',
+  'capture.filter.label': 'تصفية الالتقاطات',
+  'capture.filter.placeholder': 'tag:biology before:2026-03-01',
+  'capture.filter.hint': 'tag: و source: و before: و after: و has:link تضيّق هذه القائمة.',
+  'capture.filter.clear': 'امسح التصفية',
+  'capture.filter.unknownKey': 'مرشّح غير معروف',
+  'capture.filter.badValue': 'هذه القيمة غير صالحة',
+  'capture.filter.notApplied': 'غير مطبّق في هذه القائمة',
 }

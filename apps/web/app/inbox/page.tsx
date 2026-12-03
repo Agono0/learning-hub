@@ -9,6 +9,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Inbox as InboxIcon } from 'lucide-react'
+import { matchesCaptureItem, type ParsedQuery } from '@learning-hub/core/capture/filter-syntax'
+import type { CaptureUndoAction } from '@learning-hub/core/capture/inbox-undo'
 import { apiGet, apiSend } from '@/lib/transport'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -27,6 +29,8 @@ import {
 import { ClayIn } from '@/lib/motion'
 import { InboxEmpty } from '@/components/capture/InboxEmpty'
 import { QuickCapturePanel, captureEntryFromUrl } from '@/components/capture/QuickCapturePanel'
+import { InboxFilterBar } from '@/components/capture/inbox/InboxFilterBar'
+import { UndoBar } from '@/components/capture/inbox/UndoBar'
 import { captureMode, type CaptureEntry } from '@learning-hub/core/capture/lock-capture'
 import { inboxEmptyState, type InboxCounts } from '@learning-hub/core/capture/inbox-empty'
 import { bulkSummary } from '@learning-hub/core/capture/bulk'
@@ -250,7 +254,10 @@ export default function InboxPage() {
   const [entry, setEntry] = useState<CaptureEntry>('app')
   useEffect(() => setEntry(captureEntryFromUrl(window.location.search)), [])
   const showsExisting = captureMode(entry, true).showsExistingContent
-  const [undoId, setUndoId] = useState<number | null>(null)
+  /** The destructive action waiting to be undone (QCP-012); the bar decides what undo can do. */
+  const [undoAction, setUndoAction] = useState<CaptureUndoAction | null>(null)
+  /** The parsed filter (QRY-002); null when the bar is empty. */
+  const [filter, setFilter] = useState<ParsedQuery | null>(null)
   /** Ids picked for a batch (ITG-006); cleared whenever the tab changes or a batch runs. */
   const [selected, setSelected] = useState<Set<number>>(() => new Set())
   const { toast } = useToast()
@@ -284,6 +291,13 @@ export default function InboxPage() {
     queryFn: () => apiGet<{ decks: DeckOption[] }>('/api/decks'),
   })
   const refresh = () => qc.invalidateQueries({ queryKey: ['capture-items'] })
+  // The filter narrows what the tab already holds (QRY-002); it never asks the server for less.
+  const rows = (items.data?.items ?? []).filter(
+    (item) => filter === null || matchesCaptureItem(item, filter),
+  )
+  const filterActive =
+    filter !== null &&
+    (filter.terms.length > 0 || filter.phrases.length > 0 || filter.filters.length > 0)
 
   const bulk = useMutation({
     mutationFn: (vars: { action: 'discard' | 'defer'; date?: string }) =>
@@ -313,7 +327,7 @@ export default function InboxPage() {
     mutationFn: (id: number) =>
       apiSend(`/api/capture/items/${id}/restore`, 'POST', { today: localDate() }),
     onSuccess: () => {
-      setUndoId(null)
+      setUndoAction(null)
       refresh()
     },
   })
@@ -342,14 +356,17 @@ export default function InboxPage() {
               { key: 'discarded', label: 'Discarded' },
             ]}
           />
-          {undoId !== null && (
-            <Callout tone="neutral">
-              Capture discarded.{' '}
-              <Button variant="ghost" loading={undo.isPending} onClick={() => undo.mutate(undoId)}>
-                Undo
-              </Button>
-            </Callout>
+          {undoAction !== null && (
+            <UndoBar
+              action={undoAction}
+              onUndo={(id) => undo.mutate(id)}
+              onOpenTrash={() => {
+                setSelected(new Set())
+                setTab('discarded')
+              }}
+            />
           )}
+          <InboxFilterBar onParsed={setFilter} />
           {selected.size > 0 && (
             <Callout tone="neutral">
               <div className="flex flex-wrap items-center gap-2">
@@ -383,15 +400,17 @@ export default function InboxPage() {
               what="your inbox"
               onRetry={() => void items.refetch()}
             />
-          ) : items.data && items.data.items.length > 0 ? (
+          ) : items.data && rows.length > 0 ? (
             <ul className="space-y-3">
-              {items.data.items.map((item) => (
+              {rows.map((item) => (
                 <CaptureRow
                   key={item.id}
                   item={item}
                   decks={decks.data?.decks ?? []}
                   onChanged={refresh}
-                  onDiscarded={setUndoId}
+                  onDiscarded={(id) =>
+                    setUndoAction({ kind: 'delete', itemId: String(id), at: Date.now() })
+                  }
                   selectable={tab === 'new' || tab === 'deferred'}
                   selected={selected.has(item.id)}
                   onToggle={(id, next) =>
@@ -410,9 +429,7 @@ export default function InboxPage() {
               t={t}
               state={inboxEmptyState({
                 loading: false,
-                // The inbox has no filter controls yet, so this variant is unreachable from the page and
-                // the rules module keeps it for the day the filters land.
-                filterActive: false,
+                filterActive,
                 counts: items.data?.counts ?? {
                   new: 0,
                   accepted: 0,
