@@ -11,6 +11,8 @@ import { requirePrincipal } from '@/lib/auth'
 import { serverSurface } from '@/server/platform/server-surface'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { allowMember: true })
+  // Owner-only, not member: this describes the whole process rather than one workspace,
+  // so a member session has no business reading it.
+  requirePrincipal(req)
   return Response.json({ ok: true, ...(await serverSurface(process.env)) })
 })

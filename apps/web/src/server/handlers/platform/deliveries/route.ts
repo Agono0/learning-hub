@@ -15,7 +15,9 @@ import { endpointLogPrefix } from '@learning-hub/core/platform-server/push'
 import { listPushSubscriptions } from '@learning-hub/db'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { allowMember: true })
+  // Owner-only, not member: this describes the whole process rather than one workspace,
+  // so a member session has no business reading it.
+  requirePrincipal(req)
   const records = await readLedger()
   const now = Date.now()
   let endpoints: string[] = []
