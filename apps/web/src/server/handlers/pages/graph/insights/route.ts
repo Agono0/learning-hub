@@ -14,6 +14,7 @@ import {
   type InsightCard,
 } from '@learning-hub/core/knowledge-graph/insights'
 import { withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../_collab'
 
 const BRIDGE_MIN = 3
@@ -131,6 +132,7 @@ function candidatesFor(
 }
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const workspaceId = pageScope(req)
   const computedAt = Date.now()
   const facts = graphFacts(workspaceId)

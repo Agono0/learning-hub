@@ -29,7 +29,7 @@ A link that opens a vault item raises the questions of what it contains and who 
   - [ ] The existence limit is stated.
 - **Test plan:** a content test, a lock test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has DEFAULT_PBKDF2_ITERATIONS at 210,000 and AES-256-GCM, and nothing else here exists.
+- **Baseline:** `[~]` BUILT: a link names an item and holds no secret - `DEEP_LINK_SCHEME = 'learninghub'` and `MAX_DEEP_LINK_BYTES = 8 * 1024` (`packages/core/src/platform-intake/deep-link.ts:11`, 14), `DeepLinkRejection` (21), and `DEEP_LINK_ACTIONS.notes` carrying an `id` param capped at 64 (64-68). NOT BUILT: a vault action.
 - **Arabic and RTL:** The link text is Arabic.
 
 ### ENC-1037 Who can follow a link
@@ -57,7 +57,7 @@ A link that opens a vault item raises the questions of what it contains and who 
   - [ ] The key limit is stated.
 - **Test plan:** a right test, a refusal test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` BUILT: a link can require an account and a confirmation - the `devices` and `import` actions in `DEEP_LINK_ACTIONS` (`packages/core/src/platform-intake/deep-link.ts:58`) set `confirmRequired: true` and `needsAccount: true`. NOT BUILT: a rule for a vault item.
 - **Arabic and RTL:** The refusal is Arabic.
 
 ### ENC-1038 Links inside other items
@@ -85,7 +85,7 @@ A link that opens a vault item raises the questions of what it contains and who 
   - [ ] The tell limit is stated.
 - **Test plan:** a chip test, a warning test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` NOT BUILT: no links between vault items. Nearest is the `notes` action (`packages/core/src/platform-intake/deep-link.ts:64`) and `packages/core/src/vault/paths.ts:90`.
 - **Arabic and RTL:** The chip is Arabic.
 
 ### ENC-1039 Links that outlive the item
@@ -113,7 +113,7 @@ A link that opens a vault item raises the questions of what it contains and who 
   - [ ] The learn limit is stated.
 - **Test plan:** an answer test, an id test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` BUILT: a restore plan reports the links it cannot resolve - `deadLinks` (`packages/core/src/pages/backup-plan.ts:334`, 350). NOT BUILT: a link whose vault item is gone; nearest `DeepLinkRejection` (`packages/core/src/platform-intake/deep-link.ts:21`) and the tombstones at `packages/core/src/groups/invites.ts:13`.
 - **Arabic and RTL:** The gone text is Arabic.
 
 ### ENC-1040 Sharing a link by message
@@ -141,7 +141,7 @@ A link that opens a vault item raises the questions of what it contains and who 
   - [ ] The clear limit is stated.
 - **Test plan:** a message test, a preview test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` NOT BUILT: no share-by-message path. Nearest are `isInviteTokenFormat` and `hashInviteToken` (`packages/core/src/share-channels/invites.ts:21`, 26).
 - **Arabic and RTL:** The warning is Arabic.
 
 ### ENC-1041 Link rate and guessing
@@ -169,7 +169,7 @@ A link that opens a vault item raises the questions of what it contains and who 
   - [ ] The number is marked ours.
 - **Test plan:** a guess test, a log test, a copy review.
 - **Sources:** our design, marked proposal.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` BUILT: rate limiting exists - `RATE_LIMITS` and `createRateTracker` (`packages/core/src/forms/ratelimit.ts:13`, 40). NOT BUILT: a limit on opening a link.
 - **Arabic and RTL:** The delay text is Arabic.
 
 ### ENC-1042 Links and the web client
@@ -197,7 +197,7 @@ A link that opens a vault item raises the questions of what it contains and who 
   - [ ] The extension limit is stated.
 - **Test plan:** a request test, a referrer test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` NOT BUILT: no web route for a vault item. Nearest are the 172 pages under `apps/web/app` and the `notes` action (`packages/core/src/platform-intake/deep-link.ts:64`).
 - **Arabic and RTL:** The page is Arabic.
 
 ### ENC-1043 What this cannot promise
@@ -227,5 +227,5 @@ A link that opens a vault item raises the questions of what it contains and who 
   - [ ] Arabic is reviewed.
 - **Test plan:** a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` NOT BUILT: no statement of what a link cannot promise. Nearest is `DeepLinkRejection` (`packages/core/src/platform-intake/deep-link.ts:21`).
 - **Arabic and RTL:** The limits text is Arabic.

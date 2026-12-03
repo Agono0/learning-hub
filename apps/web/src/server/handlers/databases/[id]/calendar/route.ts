@@ -2,6 +2,7 @@ import { z } from 'zod'
 import type { ViewConfig } from '@learning-hub/core/databases/index'
 import { queryStoredCalendar } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import {
   databaseAction,
   databaseScope,
@@ -22,6 +23,7 @@ const schema = z
   .strict()
 /** Read-only POST accepts device-local draft filters without saving shared settings. */
 export const POST = withRoute(async (req: Request, ctx: DatabaseContext) => {
+  requirePrincipal(req)
   const { id } = await ctx.params,
     input = await readJson(req, schema)
   return databaseAction(() =>
