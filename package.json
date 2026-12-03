@@ -62,6 +62,8 @@
     "check:client-graph:test": "node --test scripts/check-client-graph.test.mjs",
     "ci:changes": "node scripts/ci-changes.mjs",
     "ci:changes:test": "node --test scripts/ci-changes.test.mjs",
+    "verify:changed": "node scripts/verify-changed.mjs",
+    "verify:changed:test": "node --test scripts/verify-changed.test.mjs",
     "check:numbers": "node scripts/check-number-formatting.mjs",
     "check:arabic": "tsx scripts/check-arabic-quality.mjs",
     "test:ux-shots": "node --test scripts/ux-shots.test.mjs",
