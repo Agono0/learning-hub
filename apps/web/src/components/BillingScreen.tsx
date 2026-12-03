@@ -38,7 +38,13 @@ interface SummaryPayload {
     | {
         ok: true
         year: number
-        subtotals: { currency: string; net: string; tax: string; gross: string; invoiceCount: number }[]
+        subtotals: {
+          currency: string
+          net: string
+          tax: string
+          gross: string
+          invoiceCount: number
+        }[]
         splitByCurrency: boolean
         emptyLine: string | null
       }
@@ -367,46 +373,54 @@ export function BillingScreen() {
         />
       ) : (
         <Panel className="overflow-x-auto">
-          <table className="w-full min-w-[34rem] text-sm">
-            <thead>
-              <tr className="text-start text-neutral-500">
-                <th scope="col" className="py-1 text-start">
-                  {t('billing.col.number')}
-                </th>
-                <th scope="col" className="py-1 text-start">
-                  {t('billing.col.issued')}
-                </th>
-                <th scope="col" className="py-1 text-start">
-                  {t('billing.col.status')}
-                </th>
-                <th scope="col" className="py-1 text-start">
-                  {t('billing.col.due')}
-                </th>
-                <th scope="col" className="py-1 text-end">
-                  {t('billing.col.amount')}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr key={row.number} className="border-t border-neutral-100 dark:border-neutral-800">
-                  <td className="py-1">{row.number}</td>
-                  <td className="py-1">{row.issuedOn}</td>
-                  <td className="py-1">
-                    {row.paymentState
-                      ? row.paymentState.state === 'overdue'
-                        ? t('billing.payment.overdue', { days: row.paymentState.daysOverdue })
-                        : row.paymentState.state === 'paid'
-                          ? t('billing.payment.paid')
-                          : t('billing.payment.due')
-                      : t(`billing.status.${row.status}`)}
-                  </td>
-                  <td className="py-1">{row.dueOn ?? '—'}</td>
-                  <td className="py-1 text-end">{money(row.amountMinor, row.currency)}</td>
+          {/* The minimum width lives on this wrapper, not on the table: globals.css sets
+              `.panel table { min-width: 100% }` outside Tailwind's layers, so a min-w utility on the
+              table loses to it and the columns get crushed at 360px instead of scrolling. */}
+          <div className="min-w-[34rem]">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-start text-neutral-500">
+                  <th scope="col" className="py-1 text-start">
+                    {t('billing.col.number')}
+                  </th>
+                  <th scope="col" className="py-1 text-start">
+                    {t('billing.col.issued')}
+                  </th>
+                  <th scope="col" className="py-1 text-start">
+                    {t('billing.col.status')}
+                  </th>
+                  <th scope="col" className="py-1 text-start">
+                    {t('billing.col.due')}
+                  </th>
+                  <th scope="col" className="py-1 text-end">
+                    {t('billing.col.amount')}
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr
+                    key={row.number}
+                    className="border-t border-neutral-100 dark:border-neutral-800"
+                  >
+                    <td className="py-1">{row.number}</td>
+                    <td className="py-1">{row.issuedOn}</td>
+                    <td className="py-1">
+                      {row.paymentState
+                        ? row.paymentState.state === 'overdue'
+                          ? t('billing.payment.overdue', { days: row.paymentState.daysOverdue })
+                          : row.paymentState.state === 'paid'
+                            ? t('billing.payment.paid')
+                            : t('billing.payment.due')
+                        : t(`billing.status.${row.status}`)}
+                    </td>
+                    <td className="py-1">{row.dueOn ?? '—'}</td>
+                    <td className="py-1 text-end">{money(row.amountMinor, row.currency)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           {list && list.pageCount > 1 ? (
             <div className="flex items-center justify-between pt-2 text-sm">
               <Button
