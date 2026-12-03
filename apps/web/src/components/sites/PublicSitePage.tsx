@@ -327,7 +327,7 @@ function PublicDatabaseTable({
           <thead>
             <tr>
               {table.columns.map((column) => (
-                <th key={column.id} className="py-1 pr-2 text-start font-medium">
+                <th key={column.id} className="py-1 pe-2 text-start font-medium">
                   {column.name}
                 </th>
               ))}
@@ -337,7 +337,7 @@ function PublicDatabaseTable({
             {table.rows.map((row, rowIndex) => (
               <tr key={rowIndex}>
                 {row.map((cell, cellIndex) => (
-                  <td key={cellIndex} className="border-t border-subtle py-1 pr-2 align-top">
+                  <td key={cellIndex} className="border-t border-subtle py-1 pe-2 align-top">
                     {cell}
                   </td>
                 ))}

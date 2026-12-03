@@ -10,6 +10,7 @@ import React, { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import Link from 'next/link'
 import { createTranslator } from '@learning-hub/core'
+import { MAX_MISSED_PRACTICE_CARDS } from '@learning-hub/core/exam-profiles'
 import type { AttemptReview, ReviewLine } from '@learning-hub/core/exam-profiles'
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -156,6 +157,7 @@ export function ExamReviewPanel({ attemptId }: { attemptId: number }) {
               {t('exam.review.practiceCapped', {
                 count: practice.cardIds.length,
                 total: practice.total,
+                limit: MAX_MISSED_PRACTICE_CARDS,
               })}
             </p>
           )}
