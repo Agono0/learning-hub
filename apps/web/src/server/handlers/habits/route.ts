@@ -2,15 +2,17 @@ import { z } from 'zod'
 import { createHabit, listHabits } from '@learning-hub/db'
 import { validateHabit } from '@learning-hub/core'
 import { readJson, tzOffsetFromQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 /** GET /api/habits?all=1&tzOffset=N — habits with chain order, today's state, solidifying stage and 90-day log dates. */
-export async function GET(req: Request) {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const url = new URL(req.url)
   const includeArchived = url.searchParams.get('all') === '1'
   const tz = tzOffsetFromQuery(req)
   const result = listHabits({ includeArchived, tzOffset: tz })
   return Response.json(result)
-}
+})
 
 const createHabitSchema = z.object({
   name: z.string().optional(),
@@ -24,6 +26,7 @@ const createHabitSchema = z.object({
 
 /** POST /api/habits — create a habit (cue/craving/response/reward validated). */
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, createHabitSchema)
   const trimOrNull = (v?: string): string | null => {
     const t = v?.trim()

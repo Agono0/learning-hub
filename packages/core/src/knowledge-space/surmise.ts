@@ -153,6 +153,27 @@ export function detectSurmiseCycles(
 // ============================================================================
 
 /**
+ * Domains above this size are refused rather than enumerated.
+ * The state family of a flat domain reaches two to the power of the item count, the mask based
+ * search is capped at 32 bits, and the union closure rescans every pair on each round.
+ */
+export const MAX_ENUMERABLE_ITEMS = 20
+
+/**
+ * Says why a domain cannot be enumerated, or null when it can.
+ * Callers show this line instead of running out of memory on a large course path.
+ */
+export function surmiseSizeRefusal(itemCount: number): string | null {
+  if (!Number.isInteger(itemCount) || itemCount < 0) {
+    return `A domain of ${itemCount} items is not a whole count, so its states cannot be enumerated.`
+  }
+  if (itemCount > MAX_ENUMERABLE_ITEMS) {
+    return `This domain has ${itemCount} items. States are enumerated up to ${MAX_ENUMERABLE_ITEMS} items, because the count can reach two to the power of the item count. Split the domain or trim the items.`
+  }
+  return null
+}
+
+/**
  * Generates all order ideals (down-sets) of a quasi-order (Birkhoff 1937).
  * A set K is a down-set if for all q in K and p <= q, we have p in K.
  * The family of down-sets forms the unique quasi-ordinal knowledge space for (Q, <=).
@@ -160,13 +181,18 @@ export function detectSurmiseCycles(
 export function generateDownSets(
   itemIds: string[],
   closure: Map<string, Set<string>>,
+  options: { branch?: 'small' | 'large' } = {},
 ): Set<string>[] {
   const n = itemIds.length
+  const refusal = surmiseSizeRefusal(n)
+  if (refusal) throw new Error(refusal)
   const downSets: Set<string>[] = []
 
   // For domain sizes up to 16, power set search with early pruning
-  // For larger domains, iterative union closure of principal down-sets
-  if (n <= 16) {
+  // For larger domains, iterative union closure of principal down-sets.
+  // `branch` forces one side, so a test can compare them on the same domain.
+  const useSmall = options.branch ? options.branch === 'small' : n <= 16
+  if (useSmall) {
     const totalSubsets = 1 << n
     for (let mask = 0; mask < totalSubsets; mask++) {
       const candidate = new Set<string>()
@@ -241,8 +267,11 @@ export function buildQuasiOrdinalKnowledgeSpace(
   relations: SurmiseRelation[],
 ): KnowledgeStructure {
   const itemIds = items.map((i) => i.id)
+  const refusal = surmiseSizeRefusal(itemIds.length)
+  if (refusal) throw new Error(refusal)
   const closure = computeTransitiveClosure(itemIds, relations)
   const downSets = generateDownSets(itemIds, closure)
+  const cycles = detectSurmiseCycles(itemIds, relations)
 
   // Sort states by size and canonical order
   const states: KnowledgeState[] = downSets
@@ -264,7 +293,9 @@ export function buildQuasiOrdinalKnowledgeSpace(
     states,
     isKnowledgeSpace: true,
     isQuasiOrdinal: true,
-    isWellGraded: true, // Quasi-ordinal spaces with no multi-item cycles are well-graded
+    // A quasi-ordinal space is well graded only when no items have to be learned together.
+    // With a multi-item cycle the level steps skip, so the flag follows the cycle check.
+    isWellGraded: cycles.length === 0,
     learningPathsCount: 0, // Computed in well-graded module
   }
 }
@@ -279,8 +310,20 @@ export function buildQuasiOrdinalKnowledgeSpace(
 export function validateSurmiseSystem(system: SurmiseSystem): { valid: boolean; errors: string[] } {
   const errors: string[] = []
   const itemIds = new Set(system.items.map((i) => i.id))
+  const seenTargets = new Set<string>()
 
   for (const clause of system.clauses) {
+    if (seenTargets.has(clause.targetId)) {
+      errors.push(
+        `Item '${clause.targetId}' has more than one clause. The later clause replaces the earlier one, so drop one.`,
+      )
+    }
+    seenTargets.add(clause.targetId)
+    if (clause.clauses.some((path) => path.length === 0)) {
+      errors.push(
+        `A clause for '${clause.targetId}' has an empty path, which needs nothing and frees the item.`,
+      )
+    }
     if (!itemIds.has(clause.targetId)) {
       errors.push(`Clause target item '${clause.targetId}' not found in domain items.`)
     }
@@ -293,6 +336,20 @@ export function validateSurmiseSystem(system: SurmiseSystem): { valid: boolean; 
         }
       }
     }
+  }
+
+  // A single prerequisite path is a plain prerequisite link, so the clause graph
+  // carries enough to report items that have to be learned together.
+  const relations: Array<{ prerequisiteId: string; targetId: string }> = []
+  for (const clause of system.clauses) {
+    for (const path of clause.clauses) {
+      if (path.length === 1 && path[0] !== clause.targetId) {
+        relations.push({ prerequisiteId: path[0]!, targetId: clause.targetId })
+      }
+    }
+  }
+  for (const cycle of detectSurmiseCycles(Array.from(itemIds), relations)) {
+    errors.push(`Items ${cycle.join(', ')} each need the other, so they are learned together.`)
   }
 
   return {
@@ -311,6 +368,8 @@ export function generateStatesFromSurmiseClauses(
 ): KnowledgeState[] {
   const itemIds = items.map((i) => i.id)
   const n = itemIds.length
+  const refusal = surmiseSizeRefusal(n)
+  if (refusal) throw new Error(refusal)
   const clauseMap = new Map<string, string[][]>()
 
   for (const c of clauses) {

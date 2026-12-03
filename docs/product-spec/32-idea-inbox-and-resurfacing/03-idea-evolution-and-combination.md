@@ -40,7 +40,7 @@ Header: repo checked at commit 57ec4eb of `docs/product-spec-1`. Template: `../0
   6. `listIdeaLinks` caps at 400 rows; there is no link-creation control on the Ideas page, only MCP and the headless server expose it (gap, see IDE-115).
 - **Data:** `idea_links(id, from_idea_id, to_idea_id, type, context, created_at)` in `packages/db/src/schema.ts`.
 - **API and events:** MCP `idea_connect`; `POST /ideas/link`; `GET /api/ideas/[id]` returns links and incoming. No events.
-- **UI:** none dedicated; links ride the list and detail payloads for a future graph or panel.
+- **UI:** each card lists its links with direction, type and context, a remove button and an add form (EN and AR, logical spacing for RTL).
 - **Repo placement:** repository `packages/db/src/repos/ideas.ts` (createIdeaLink, listIdeaLinks, deleteIdeaLink); MCP `apps/mcp/src/tools/ideas.ts`; server `apps/server/src/routes/ideas.ts`.
 - **Dependencies:** IDE-103; DISC-394 describes the same repository.
 - **Acceptance:**
@@ -49,5 +49,5 @@ Header: repo checked at commit 57ec4eb of `docs/product-spec-1`. Template: `../0
   - [ ] A deleted idea does not reappear after a sync merge.
 - **Test plan:** repository tests in `packages/db/tests/quotes-ideas-repo.test.ts` (create, list, cascade delete); sync tombstone test.
 - **Sources:** repo verified at 57ec4eb: `packages/db/src/schema.ts`, `packages/db/src/repos/ideas.ts`, `apps/server/src/routes/ideas.ts`, `apps/mcp/src/tools/ideas.ts`.
-- **Baseline:** [~] storage, repository, MCP and server routes implemented; no web UI to create or browse links.
+- **Baseline:** [x] implemented: storage, repository, MCP and server routes, `GET/POST/DELETE /api/ideas/links` and the link panel on each board card (`apps/web/src/components/ideas/IdeaLinksPanel.tsx`). A self link and a link to a missing idea are refused, a repeat of the same pair and type returns the existing row, and migration 361 enforces it in the table.
 - **Arabic and RTL:** context is free Unicode text with no direction-specific handling.

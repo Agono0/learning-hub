@@ -12,8 +12,10 @@
 import { snapshotSeats } from '@learning-hub/db'
 import { countSeats, type SeatSubject } from '@learning-hub/core/plans'
 import { withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const subjects: SeatSubject[] = [
     {
       id: 'local-user',

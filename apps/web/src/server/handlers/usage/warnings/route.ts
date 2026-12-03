@@ -11,8 +11,10 @@ import { warningSentence, warningVisibleFor } from '@learning-hub/core/usage'
 import { listWarningDismissals, listWarningFires } from '@learning-hub/db'
 import { currentCycleByLimit } from '@/server/usage-readings'
 import { withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const now = new Date().toISOString()
   const cycles = currentCycleByLimit('UTC', now)
   const byCycle = [...new Set(Object.values(cycles))]
@@ -22,13 +24,7 @@ export const GET = withRoute(async () => {
     for (const fire of listWarningFires('local', cycle)) {
       const sentence = warningSentence(fire.limitKey, fire.usage, fire.limitValue, fire.share)
       const visible = warningVisibleFor(
-        {
-          limitKey: fire.limitKey,
-          threshold: { share: fire.share },
-          usage: fire.usage,
-          limit: fire.limitValue,
-          sentence,
-        },
+        { limitKey: fire.limitKey, threshold: fire.share },
         dismissals,
         'local',
         cycle,

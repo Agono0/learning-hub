@@ -9,7 +9,8 @@
  * Set `process.env.LEARNING_HUB_DB` to a temp file BEFORE importing handlers, as the other route
  * suites do. Never import this from application code.
  */
-import { getDb, initDb, issuePairing, redeemPairing } from '@learning-hub/db'
+import { getDb, initDb, issueDevicePairing, issuePairing, redeemPairing } from '@learning-hub/db'
+import { getOwnerActorId } from '@learning-hub/db'
 
 export interface TestOwner {
   actorId: string
@@ -24,13 +25,21 @@ export async function makeTestOwner(
   opts: { adoptActorId?: string; origin?: string } = {},
 ): Promise<TestOwner> {
   const db = await initDb({ path: process.env.LEARNING_HUB_DB })
-  const issued = issuePairing(
-    {
-      owner: opts.adoptActorId ? { mode: 'adopt', actorId: opts.adoptActorId } : { mode: 'fresh' },
-      issuedVia: 'cli',
-    },
-    { db },
-  )
+  // When the suite (or an earlier helper) already paired an owner on this install, join as a
+  // device session for that owner instead of failing the fresh pairing.
+  const existing = getOwnerActorId({ db })
+  const issued =
+    existing && !opts.adoptActorId
+      ? issueDevicePairing({ issuedVia: 'cli' }, { db })
+      : issuePairing(
+          {
+            owner: opts.adoptActorId
+              ? { mode: 'adopt', actorId: opts.adoptActorId }
+              : { mode: 'fresh' },
+            issuedVia: 'cli',
+          },
+          { db },
+        )
   const r = redeemPairing({ secret: issued.secret, kind: 'browser', deviceLabel: 'test' }, { db })
   if (!r.ok) throw new Error(`test owner pairing failed: ${r.refusal}`)
   const origin = opts.origin ?? 'http://localhost:3000'
@@ -56,7 +65,11 @@ export async function makeTestOwner(
   }
 }
 
-let cached: { dbPath: string | undefined; headers: Record<string, string> } | null = null
+let cached: {
+  dbPath: string | undefined
+  headers: Record<string, string>
+  actorId: string
+} | null = null
 
 /**
  * Synchronous owner headers for suites that build requests in a plain `req()` helper. Pairs once
@@ -67,7 +80,11 @@ export function ownerHeaders(origin = 'http://localhost'): Record<string, string
   const dbPath = process.env.LEARNING_HUB_DB
   if (cached && cached.dbPath === dbPath) return cached.headers
   const db = getDb()
-  const issued = issuePairing({ owner: { mode: 'fresh' }, issuedVia: 'cli' }, { db })
+  // A suite that already paired its own owner gets a device session for that same owner;
+  // otherwise pair a fresh owner.
+  const issued = getOwnerActorId({ db })
+    ? issueDevicePairing({ issuedVia: 'cli' }, { db })
+    : issuePairing({ owner: { mode: 'fresh' }, issuedVia: 'cli' }, { db })
   const r = redeemPairing({ secret: issued.secret, kind: 'browser', deviceLabel: 'test' }, { db })
   if (!r.ok) throw new Error(`test owner pairing failed: ${r.refusal}`)
   const headers = {
@@ -75,7 +92,7 @@ export function ownerHeaders(origin = 'http://localhost'): Record<string, string
     host: new URL(origin).host,
     'sec-fetch-site': 'same-origin',
   }
-  cached = { dbPath, headers }
+  cached = { dbPath, headers, actorId: r.actorId }
   return headers
 }
 
@@ -90,4 +107,51 @@ export class OwnerRequest extends Request {
     new Headers(init.headers).forEach((v, k) => headers.set(k, v))
     super(input, { ...init, headers })
   }
+}
+
+/**
+ * A RequestInit carrying the owner's same-origin session headers, merged under any headers the
+ * caller already sets. For suites that build `new Request(url, init)` inline: wrap the init.
+ */
+export function ownerInit(init: RequestInit = {}): RequestInit {
+  return { ...init, headers: { ...ownerHeaders(), ...(init.headers as Record<string, string>) } }
+}
+
+/**
+ * The actor id of the owner behind `ownerHeaders()`. Routes bind the acting identity to the
+ * session, so a route test names this actor instead of an invented one.
+ */
+export function ownerActorId(): string {
+  ownerHeaders()
+  const id = getOwnerActorId({ db: getDb() })
+  if (!id) throw new Error('no owner paired')
+  return id
+}
+
+/**
+ * Give the test owner a seat in a page workspace the test just created. The page routes check the
+ * seat against the auth `workspaces` table, which `POST /api/workspaces` does not fill.
+ */
+export async function seatOwnerIn(workspaceId: string): Promise<void> {
+  const { getDb, workspaces } = await import('@learning-hub/db')
+  const db = getDb()
+  const actorId = ownerActorId()
+  if (
+    db
+      .select()
+      .from(workspaces)
+      .all()
+      .some((w) => w.id === workspaceId)
+  )
+    return
+  db.insert(workspaces)
+    .values({
+      id: workspaceId,
+      name: 'test seat',
+      slug: `seat-${workspaceId.toLowerCase()}`,
+      createdBy: actorId,
+      createdWith: {},
+      createdAt: new Date().toISOString(),
+    })
+    .run()
 }
