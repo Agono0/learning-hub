@@ -137,6 +137,8 @@ interface Overview {
       issuedOn: string
       kind: string
       currency: string
+      /** Decimal places the amounts are stored in; absent until the summary carries it. */
+      currencyExponent?: number
       netMinor: number
       taxMinor: number
       grossMinor: number
@@ -383,9 +385,9 @@ export function BillingPanel({
                     ) : null}
                   </td>
                   <td className="py-1">{line.issuedOn}</td>
-                  <td className="py-1 text-end">{money(line.netMinor, line.currency, invoice.currencyExponent)}</td>
-                  <td className="py-1 text-end">{money(line.taxMinor, line.currency, invoice.currencyExponent)}</td>
-                  <td className="py-1 text-end">{money(line.grossMinor, line.currency, invoice.currencyExponent)}</td>
+                  <td className="py-1 text-end">{money(line.netMinor, line.currency, line.currencyExponent)}</td>
+                  <td className="py-1 text-end">{money(line.taxMinor, line.currency, line.currencyExponent)}</td>
+                  <td className="py-1 text-end">{money(line.grossMinor, line.currency, line.currencyExponent)}</td>
                 </tr>
               ))}
             </tbody>
