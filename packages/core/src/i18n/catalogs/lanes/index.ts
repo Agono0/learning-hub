@@ -37,6 +37,7 @@ import * as l9d from './l9d-tutor-lifecycle'
 import * as l10A from './l10a-arena-economy'
 import * as l10B from './l10b-inbox-insights'
 import * as l10C from './l10c-studios'
+import * as tutorPage from './tutor-page'
 import * as l11 from './l11-template-builder'
 import * as l12 from './l12-device-discovery'
 import * as l13 from './l13-a2-databases'
@@ -103,6 +104,7 @@ import * as l15badm from './l15b-admin-console'
 import * as l11an from './l11-access-notice'
 
 export const LANE_FILES = {
+  'tutor-page': tutorPage,
   'l11b-share-reach': l11bsr,
   'l15-security-settings': l15sec,
   'l15b-admin-console': l15badm,
