@@ -27,6 +27,8 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, EmptyState, PageHeader, Panel, Sheet, Skeleton } from '@/ui'
 import { ExamReviewPanel } from './ExamReviewPanel'
+import { MathText } from '@/ui/MathText'
+import { plainMathText } from '@learning-hub/core/notation'
 
 interface PublicQuestion {
   cardId: number
@@ -594,10 +596,16 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
           </button>
         </div>
 
-        <p className="text-base font-medium leading-relaxed text-strong">{current.prompt}</p>
+        <p className="text-base font-medium leading-relaxed text-strong">
+          <MathText text={current.prompt} />
+        </p>
 
         {current.options && current.options.length > 0 ? (
-          <div className="space-y-2 pt-1" role="radiogroup" aria-label={current.prompt}>
+          <div
+            className="space-y-2 pt-1"
+            role="radiogroup"
+            aria-label={plainMathText(current.prompt)}
+          >
             {current.options.map((option, optionIndex) => (
               <label
                 key={optionIndex}

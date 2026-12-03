@@ -16,6 +16,7 @@ import { apiGet } from '@/lib/transport'
 import { ExamAttemptInsights, type ReviewInsights } from './ExamAttemptInsights'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, EmptyState, Panel, Skeleton } from '@/ui'
+import { MathText } from '@/ui/MathText'
 
 /**
  * The practice set the server resolved from the misses: only cards the review
@@ -92,7 +93,9 @@ export function ReviewLineView({
           </span>{' '}
           {/* `<bdi>`: the question keeps its own direction, so an English
               question quoting Arabic is not reordered by the Arabic page. */}
-          <bdi>{line.prompt}</bdi>
+          <bdi>
+            <MathText text={line.prompt} />
+          </bdi>
         </p>
         <span className="shrink-0 text-xs font-semibold">{t(`exam.review.${state}`)}</span>
       </div>
