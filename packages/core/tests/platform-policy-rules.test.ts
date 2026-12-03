@@ -281,3 +281,18 @@ describe('managed update policy', () => {
     expect(policyEffectPoint()).toBe('next-update-check')
   })
 })
+
+describe('a pushed key the schema does not carry', () => {
+  it('drops sign-out.enforced as unknown, so the last good value stays', () => {
+    const lastGood: Record<string, boolean | string> = { 'local-sync.disabled': false }
+    const { values, rejected } = parsePolicyPayload({ 'sign-out.enforced': true })
+
+    expect(values).toEqual({})
+    expect(rejected).toEqual([])
+    expect({ ...lastGood, ...values }).toEqual({ 'local-sync.disabled': false })
+  })
+
+  it('still reports the apply timing the policy module keeps for that key', () => {
+    expect(policyApplyTiming('sign-out.enforced')).toBe('next-safe-boundary')
+  })
+})
