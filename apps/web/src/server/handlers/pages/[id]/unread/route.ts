@@ -12,7 +12,6 @@ import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { forYoungMember, nextUnreadBlockId } from '@learning-hub/core/pages/unread'
 import { pageAction, pageScope, routeId, scopedPage, type IdContext } from '../../_collab'
-import { LOCAL_ACTOR_ID } from '../../_collab'
 
 const querySchema = z
   .object({
@@ -25,13 +24,13 @@ const querySchema = z
   .strict()
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req, { allowMember: true })
   const pageId = await routeId(ctx)
   const workspaceId = pageScope(req)
   const query = readQuery(req, querySchema)
   return pageAction(() => {
     const detail = scopedPage(pageId, workspaceId)
-    const unread = unreadForPage({ pageId: detail.page.id, principalId: LOCAL_ACTOR_ID })
+    const unread = unreadForPage({ pageId: detail.page.id, principalId: principal.actorId })
     const view = query.young === '1' ? forYoungMember(unread) : unread
     const blocks = getPageTree(detail.page.id)
     const fromIndex = query.fromBlockId

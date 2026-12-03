@@ -7,7 +7,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { ownerHeaders } from './helpers/principal'
+import { ownerActorId, ownerHeaders } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'page-unread-')), 'db.sqlite')
 
@@ -76,9 +76,9 @@ describe('unread markers', () => {
   it('marks what another member changed and clears it when the page is seen', async () => {
     const target = seeded('mark')
     const seenAt = Date.now() - 10_000
-    store.markPageSeen({ pageId: target.id, principalId: 'local' }, { now: seenAt })
+    store.markPageSeen({ pageId: target.id, principalId: ownerActorId() }, { now: seenAt })
     store.recordBlockEdits(
-      { pageId: target.id, blockIds: [target.first.id], principalId: 'local' },
+      { pageId: target.id, blockIds: [target.first.id], principalId: ownerActorId() },
       { now: seenAt + 1000 },
     )
     store.recordBlockEdits(
@@ -105,9 +105,9 @@ describe('unread markers', () => {
   it('never marks a block the member changed themselves', async () => {
     const target = seeded('own')
     const seenAt = Date.now()
-    store.markPageSeen({ pageId: target.id, principalId: 'local' }, { now: seenAt })
+    store.markPageSeen({ pageId: target.id, principalId: ownerActorId() }, { now: seenAt })
     store.recordBlockEdits(
-      { pageId: target.id, blockIds: [target.first.id, target.second.id], principalId: 'local' },
+      { pageId: target.id, blockIds: [target.first.id, target.second.id], principalId: ownerActorId() },
       { now: seenAt + 1000 },
     )
     const view = await (
@@ -119,7 +119,7 @@ describe('unread markers', () => {
   it('shows a young member a count with no per-block markers', async () => {
     const target = seeded('young')
     const seenAt = Date.now()
-    store.markPageSeen({ pageId: target.id, principalId: 'local' }, { now: seenAt })
+    store.markPageSeen({ pageId: target.id, principalId: ownerActorId() }, { now: seenAt })
     store.recordBlockEdits(
       { pageId: target.id, blockIds: [target.first.id, target.second.id], principalId: 'nour' },
       { now: seenAt + 1000 },
@@ -135,7 +135,7 @@ describe('unread markers', () => {
   it('jumps forward from where the member is, and wraps to the first', async () => {
     const target = seeded('jump')
     const seenAt = Date.now()
-    store.markPageSeen({ pageId: target.id, principalId: 'local' }, { now: seenAt })
+    store.markPageSeen({ pageId: target.id, principalId: ownerActorId() }, { now: seenAt })
     store.recordBlockEdits(
       { pageId: target.id, blockIds: [target.first.id, target.second.id], principalId: 'nour' },
       { now: seenAt + 1000 },

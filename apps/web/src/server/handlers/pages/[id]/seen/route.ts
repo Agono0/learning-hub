@@ -8,7 +8,6 @@ import { z } from 'zod'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import {
-  LOCAL_ACTOR_ID,
   pageAction,
   pageScope,
   routeId,
@@ -19,13 +18,13 @@ import {
 const querySchema = z.object({ workspaceId: z.string().optional() }).strict()
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req, { allowMember: true })
   const pageId = await routeId(ctx)
   const workspaceId = pageScope(req)
   readQuery(req, querySchema)
   return pageAction(() => {
     const detail = scopedPage(pageId, workspaceId)
-    const state = markPageSeen({ pageId: detail.page.id, principalId: LOCAL_ACTOR_ID })
+    const state = markPageSeen({ pageId: detail.page.id, principalId: principal.actorId })
     return Response.json({ ok: true, seen: state })
   })
 })

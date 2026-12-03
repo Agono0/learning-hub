@@ -124,9 +124,9 @@ const body = z.discriminatedUnion('op', [
  * Note who edited a block, so the unread markers on a page can tell another member's change from the
  * reader's own (spec 09 COL-1150 rule 3). A failure here must never fail the edit itself.
  */
-function recordEdit(pageId: string, blockIds: string[]): void {
+function recordEdit(pageId: string, blockIds: string[], actorId: string): void {
   try {
-    recordBlockEdits({ pageId, blockIds, principalId: 'local' })
+    recordBlockEdits({ pageId, blockIds, principalId: actorId })
   } catch {
     // The edit landed; a missing edit row only makes a marker slightly conservative.
   }
@@ -226,7 +226,7 @@ export const POST = withRoute(async (req: Request, ctx: Context) => {
             const changed = updatePageBlock(pageId, input.blockId, {
               props: { locked: input.locked },
             })
-            recordEdit(pageId, [input.blockId])
+            recordEdit(pageId, [input.blockId], principal.actorId)
             return Response.json({ changed })
           }
         }
@@ -253,7 +253,7 @@ export const POST = withRoute(async (req: Request, ctx: Context) => {
           })
         case 'checklist.text': {
           const changed = updatePageBlock(pageId, input.itemId, { text: textToRuns(input.text) })
-          recordEdit(pageId, [input.itemId])
+          recordEdit(pageId, [input.itemId], principal.actorId)
           return Response.json({ changed })
         }
         case 'checklist.move':
