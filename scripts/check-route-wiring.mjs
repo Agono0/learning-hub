@@ -22,8 +22,8 @@ const defaultRoot = resolve(here, '..')
 /**
  * Who owns a finding. A finding with no owner becomes permanent, so every entry in the baseline carries one: the
  * unit whose module table names that area. The registry and the route shims are one unit's table (unit-t4); the
- * reading area is unit-c2's. A handler that a feature unit owns and that has no route is that feature unit's call,
- * because the fix may be to delete the handler rather than to route it.
+ * reading area is unit-c2's. A handler with no route is never a deletion candidate: the owner's standing instruction
+ * is that nothing is deleted, so it gets a route or a written reason why it has none.
  */
 const AREA_OWNERS = {
   reading: 'unit-c2',
@@ -256,18 +256,34 @@ export function unownedEntries(baseline) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const report = checkRouteWiring()
-  if (process.argv.includes('--write-baseline')) {
-    writeFileSync(BASELINE, `${JSON.stringify(baselineOf(report), null, 2)}\n`)
-    console.log(`wrote ${relative(defaultRoot, BASELINE)}`)
-    process.exit(0)
-  }
   const tip = tipOf()
   const baseline = baselineOf(report, tip)
-  console.log(JSON.stringify({ ...report, tip, baseline }, null, 2))
-  const failures =
+  if (process.argv.includes('--write-baseline')) {
+    writeFileSync(BASELINE, `${JSON.stringify(baseline, null, 2)}\n`)
+    console.log(`wrote ${relative(defaultRoot, BASELINE)} measured on ${tip.branch} at ${tip.sha}`)
+    process.exit(0)
+  }
+
+  const onDisk = JSON.parse(readFileSync(BASELINE, 'utf8'))
+  const { added, fixed } = newFindings(report, onDisk)
+  const unowned = unownedEntries(baseline)
+  const findings =
     report.withoutRoute.length + report.notRegistered.length + report.methodMismatches.length
+  const line = (list) => list.map((item) => `  ${item}`).join('\n')
+
+  if (process.argv.includes('--all')) console.log(JSON.stringify({ ...report, tip, baseline }, null, 2))
+
   console.log(
-    `measured on ${tip.branch} at ${tip.sha}: handlers ${report.counts.handlers}, routes ${report.counts.routes}, with a route ${report.counts.handlersWithRoute}, registered ${report.counts.handlersRegistered}, findings ${failures}, unowned ${unownedEntries(baseline).length}`,
+    `measured on ${tip.branch} at ${tip.sha}: handlers ${report.counts.handlers}, routes ${report.counts.routes}, with a route ${report.counts.handlersWithRoute}, registered ${report.counts.handlersRegistered}, findings ${findings} (baseline measured on ${onDisk.measuredOn} at ${onDisk.measuredAt})`,
   )
-  process.exitCode = failures > 0 ? 1 : 0
+  for (const key of ['withoutRoute', 'methodMismatches', 'notRegistered']) {
+    if (added[key].length > 0) console.log(`new ${key}:\n${line(added[key])}`)
+    if (fixed[key].length > 0) console.log(`fixed since the baseline (regenerate it):\n${line(fixed[key])}`)
+  }
+  if (unowned.length > 0) console.log(`baseline entries with no owner:\n${line(unowned)}`)
+
+  const failed =
+    added.withoutRoute.length + added.methodMismatches.length + added.notRegistered.length +
+    fixed.withoutRoute.length + fixed.methodMismatches.length + fixed.notRegistered.length + unowned.length
+  process.exitCode = failed > 0 ? 1 : 0
 }
