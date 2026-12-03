@@ -12,6 +12,7 @@ import { z } from 'zod'
 import { db, cards, linkNoteBulletCard, noteBullets } from '@learning-hub/db'
 import { lintCard, syncBulletCard, validateCardContent, type LintResult } from '@learning-hub/core'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const bulletCardSchema = z.object({
   noteId: z.number().int().positive('noteId required'),
@@ -22,6 +23,7 @@ const bulletCardSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, bulletCardSchema)
 
   const [bullet] = await db

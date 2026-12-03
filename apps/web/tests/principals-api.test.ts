@@ -1,0 +1,247 @@
+/**
+ * /api/me, /api/me/access and /api/workspace/principals* against an isolated
+ * temp database (spec 11 PRM-101, PRM-102, PRM-106, PRM-108). CI only.
+ *
+ * Every route here starts with `requirePrincipal`, so each one answers 401
+ * without credentials before it reads a body.
+ */
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { getDb, workspaceMembers, workspaces } from '@learning-hub/db'
+import { makeTestOwner, type TestOwner } from './helpers/principal'
+
+process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-principals-api-')), 'api.db')
+
+let owner: TestOwner
+let PATCH_ME: (req: Request) => Promise<Response>
+let GET_ACCESS: (req: Request) => Promise<Response>
+let GET_PRINCIPALS: (req: Request) => Promise<Response>
+let POST_SUSPEND: (req: Request) => Promise<Response>
+let POST_RESTORE: (req: Request) => Promise<Response>
+let POST_MERGE: (req: Request) => Promise<Response>
+
+const WS = 'w-principals'
+
+beforeAll(async () => {
+  owner = await makeTestOwner()
+  PATCH_ME = (await import('@/server/handlers/me/route')).PATCH
+  GET_ACCESS = (await import('@/server/handlers/me/access/route')).GET
+  GET_PRINCIPALS = (await import('@/server/handlers/workspace/principals/route')).GET
+  POST_SUSPEND = (await import('@/server/handlers/workspace/principals/suspend/route')).POST
+  POST_RESTORE = (await import('@/server/handlers/workspace/principals/restore/route')).POST
+  POST_MERGE = (await import('@/server/handlers/workspace/principals/merge/route')).POST
+  const db = getDb()
+  const now = new Date().toISOString()
+  db.insert(workspaces)
+    .values({
+      id: WS,
+      name: 'Studio',
+      slug: 'studio-principals',
+      planId: 'free',
+      createdBy: owner.actorId,
+      createdWith: {},
+      createdAt: now,
+    })
+    .run()
+  db.insert(workspaceMembers)
+    .values([
+      {
+        id: owner.actorId,
+        workspaceId: WS,
+        email: 'owner@studio.test',
+        displayName: 'Owner',
+        role: 'owner',
+        state: 'active',
+        joinedAt: now,
+      },
+      {
+        id: 'm-viewer',
+        workspaceId: WS,
+        email: 'viewer@studio.test',
+        displayName: 'Vera',
+        role: 'viewer',
+        state: 'active',
+        joinedAt: now,
+      },
+    ])
+    .run()
+})
+
+function json(method: string, url: string, body: unknown) {
+  return new Request(url, {
+    method,
+    headers: { 'content-type': 'application/json', origin: 'http://localhost' },
+    body: JSON.stringify(body),
+  })
+}
+
+describe('the new routes require a principal first', () => {
+  it('answers 401 without credentials on every one of them', async () => {
+    const url = `http://localhost/api/workspace/principals?workspaceId=${WS}`
+    expect(
+      (await PATCH_ME(json('PATCH', 'http://localhost/api/me', { workspaceId: WS, handle: 'x' })))
+        .status,
+    ).toBe(401)
+    expect(
+      (await GET_ACCESS(new Request(`http://localhost/api/me/access?workspaceId=${WS}`))).status,
+    ).toBe(401)
+    expect((await GET_PRINCIPALS(new Request(url))).status).toBe(401)
+    expect(
+      (
+        await POST_SUSPEND(
+          json('POST', 'http://localhost/api/workspace/principals/suspend', {
+            workspaceId: WS,
+            memberId: 'm-viewer',
+          }),
+        )
+      ).status,
+    ).toBe(401)
+    expect(
+      (
+        await POST_RESTORE(
+          json('POST', 'http://localhost/api/workspace/principals/restore', {
+            workspaceId: WS,
+            memberId: 'm-viewer',
+          }),
+        )
+      ).status,
+    ).toBe(401)
+    expect(
+      (
+        await POST_MERGE(
+          json('POST', 'http://localhost/api/workspace/principals/merge', {
+            workspaceId: WS,
+            fromId: 'a',
+            intoId: 'b',
+            listedGrantCount: 0,
+          }),
+        )
+      ).status,
+    ).toBe(401)
+  })
+})
+
+describe('PATCH /api/me', () => {
+  it('sets the caller handle and refuses a taken one with 409', async () => {
+    const first = await PATCH_ME(
+      owner.request('/api/me', {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json', origin: 'http://localhost' },
+        body: JSON.stringify({ workspaceId: WS, handle: 'Owner_One' }),
+      }),
+    )
+    expect(first.status).toBe(200)
+    expect(((await first.json()) as { handle: string }).handle).toBe('owner_one')
+
+    const taken = await PATCH_ME(
+      owner.request('/api/me', {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json', origin: 'http://localhost' },
+        body: JSON.stringify({ workspaceId: WS, memberId: 'm-viewer', handle: 'OWNER_ONE' }),
+      }),
+    )
+    expect(taken.status).toBe(409)
+    expect(((await taken.json()) as { code: string }).code).toBe('handle_taken')
+  })
+
+  it('changes the address in place and marks it unverified', async () => {
+    const res = await PATCH_ME(
+      owner.request('/api/me', {
+        method: 'PATCH',
+        headers: { 'content-type': 'application/json', origin: 'http://localhost' },
+        body: JSON.stringify({ workspaceId: WS, memberId: 'm-viewer', email: 'vera@new.test' }),
+      }),
+    )
+    expect(res.status).toBe(200)
+    const body = (await res.json()) as { memberId: string; email: string; emailVerified: boolean }
+    expect(body).toMatchObject({
+      memberId: 'm-viewer',
+      email: 'vera@new.test',
+      emailVerified: false,
+    })
+  })
+})
+
+describe('GET /api/me/access', () => {
+  it('answers the role, the revision and whether the caller may write', async () => {
+    const res = await GET_ACCESS(owner.request(`/api/me/access?workspaceId=${WS}`))
+    expect(res.status).toBe(200)
+    const body = (await res.json()) as { role: string; canWrite: boolean; revision: number }
+    expect(body.role).toBe('owner')
+    expect(body.canWrite).toBe(true)
+    expect(typeof body.revision).toBe('number')
+  })
+
+  it('names a downgrade when the client says which role it last saw', async () => {
+    const res = await GET_ACCESS(owner.request(`/api/me/access?workspaceId=${WS}&since=viewer`))
+    const body = (await res.json()) as { downgradedFrom?: string }
+    expect(body.downgradedFrom).toBe('viewer')
+  })
+})
+
+describe('GET /api/workspace/principals', () => {
+  it('lists the members with their state and hides removed rows by default', async () => {
+    const res = await GET_PRINCIPALS(owner.request(`/api/workspace/principals?workspaceId=${WS}`))
+    expect(res.status).toBe(200)
+    const body = (await res.json()) as {
+      principals: { id: string; state: string; selectable: boolean }[]
+    }
+    expect(body.principals.map((p) => p.id).sort()).toEqual([owner.actorId, 'm-viewer'].sort())
+    expect(body.principals.every((p) => p.state === 'active')).toBe(true)
+  })
+})
+
+describe('suspend and restore', () => {
+  it('suspends a principal, denies its read, then restores it', async () => {
+    const suspended = await POST_SUSPEND(
+      owner.request('/api/workspace/principals/suspend', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', origin: 'http://localhost' },
+        body: JSON.stringify({ workspaceId: WS, memberId: 'm-viewer' }),
+      }),
+    )
+    expect(suspended.status).toBe(200)
+    const listed = await GET_PRINCIPALS(
+      owner.request(`/api/workspace/principals?workspaceId=${WS}`),
+    )
+    const body = (await listed.json()) as {
+      principals: { id: string; state: string; canRead: boolean }[]
+    }
+    expect(body.principals.find((p) => p.id === 'm-viewer')).toMatchObject({
+      state: 'suspended',
+      canRead: false,
+    })
+    const restored = await POST_RESTORE(
+      owner.request('/api/workspace/principals/restore', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', origin: 'http://localhost' },
+        body: JSON.stringify({ workspaceId: WS, memberId: 'm-viewer' }),
+      }),
+    )
+    expect(restored.status).toBe(200)
+  })
+})
+
+describe('POST /api/workspace/principals/merge', () => {
+  it('refuses a stale grant list with 409', async () => {
+    const res = await POST_MERGE(
+      owner.request('/api/workspace/principals/merge', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', origin: 'http://localhost' },
+        body: JSON.stringify({
+          workspaceId: WS,
+          fromId: 'm-viewer',
+          intoId: owner.actorId,
+          listedGrantCount: 3,
+        }),
+      }),
+    )
+    const body = (await res.json()) as { code?: string; error?: string }
+    expect({ status: res.status, body }).toMatchObject({
+      status: 409,
+      body: { code: 'stale_grant_list' },
+    })
+  })
+})

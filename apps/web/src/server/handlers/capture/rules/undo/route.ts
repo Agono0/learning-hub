@@ -9,10 +9,12 @@
 import { z } from 'zod'
 import { captureRulesRepo } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const undoSchema = z.object({ ruleKey: z.string().min(1).max(64) })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, undoSchema)
   const reverted = captureRulesRepo.undoRuleRun(body.ruleKey)
   return Response.json({ ok: true, reverted })

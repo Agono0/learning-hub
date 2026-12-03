@@ -29,7 +29,7 @@ A vault holds a document, not only text. These entries say how a file is protect
   - [ ] The size visibility limit is stated.
 - **Test plan:** a storage scan test, a chunk test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` encrypts the payload and has no file path.
+- **Baseline:** `[~]` a mime and embed model exists (`packages/core/src/vault/mime.ts:42,47,52`) and the import path bounds a zip (`vault/import.ts:26,55`), but no file is sealed as a vault item: `private-vault/vault-key.ts:201,210` seals a text body.
 - **Arabic and RTL:** The file list is Arabic.
 
 ### ENC-951 A file that is too large
@@ -59,7 +59,7 @@ A vault holds a document, not only text. These entries say how a file is protect
   - [ ] The other channel limit is stated.
 - **Test plan:** a size test, a workspace limit test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` caps exist for an attachment (`mime.ts:65` twelve MiB), an import (`vault/import.ts:55`) and the reading upload route (`apps/web/src/server/handlers/reading/route.ts:14,51,62`); none applies to a file inside a vault item.
 - **Arabic and RTL:** The refusal is Arabic.
 
 ### ENC-952 A file whose type the product cannot show
@@ -89,7 +89,7 @@ A vault holds a document, not only text. These entries say how a file is protect
   - [ ] The disk limit is stated.
 - **Test plan:** a type test, a preview test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` `embedKindForName` and `isInlineSafe` (`mime.ts:47,52`) decide display, and nothing falls back for an unshowable type inside a sealed item.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-953 A file with metadata inside it
@@ -119,7 +119,7 @@ A vault holds a document, not only text. These entries say how a file is protect
   - [ ] The metadata limit is stated.
 - **Test plan:** a byte test, a copy review, a render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing strips EXIF or any embedded metadata; `mimeForName` reads the name only (`mime.ts:42`).
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-954 A file that a person replaces
@@ -149,7 +149,7 @@ A vault holds a document, not only text. These entries say how a file is protect
   - [ ] The old bytes limit is stated.
 - **Test plan:** a version test, a removal test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` an import policy of skip, overwrite or copy exists for pages (`vault/import.ts:64`); there is no replace for an attachment and no version.
 - **Arabic and RTL:** The list is Arabic.
 
 ### ENC-955 What a download leaves behind
@@ -179,7 +179,7 @@ A vault holds a document, not only text. These entries say how a file is protect
   - [ ] The out of reach limit is stated.
 - **Test plan:** a download test, an event test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; `packages/core/src/vault/export.ts` builds an archive of pages and says nothing about a copy left in a downloads folder.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-956 A file that a person shares outside the workspace
@@ -209,7 +209,7 @@ A vault holds a document, not only text. These entries say how a file is protect
   - [ ] The by hand limit is stated.
 - **Test plan:** an absent control test, a link test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; `packages/core/src/access/share-link.ts:13` grants a workspace link, not a file.
 - **Arabic and RTL:** The controls are Arabic.
 
 ### ENC-957 A file that fails its integrity check
@@ -239,7 +239,7 @@ A vault holds a document, not only text. These entries say how a file is protect
   - [ ] The repair limit is stated.
 - **Test plan:** a corruption test, a retry test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` a hash is already used to detect a changed clipboard (`private-vault/clipboard.ts:59,81`), which is the pattern this entry needs; no checksum is stored for a file.
 - **Arabic and RTL:** The report is Arabic.
 
 ### ENC-958 A file in an item that is deleted
@@ -269,7 +269,7 @@ A vault holds a document, not only text. These entries say how a file is protect
   - [ ] The backup limit is stated.
 - **Test plan:** a delete test, a restore test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` shred scopes exist (`private-vault/shred.ts:13`) and there is no item delete for a file to cascade from.
 - **Arabic and RTL:** The confirmation is Arabic.
 
 ### ENC-959 What a file in the vault cannot promise
@@ -299,5 +299,5 @@ A vault holds a document, not only text. These entries say how a file is protect
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` no limits copy for a file in the vault.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.

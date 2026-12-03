@@ -44,6 +44,7 @@ import {
 import { useQueryClient } from '@tanstack/react-query'
 import { useToast } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { settleFocusSession, type FocusSettlement } from './focus-session-settle'
 import { deliverLocalNotification } from '@/platform/permissions'
 
 const STORAGE_KEY = 'lh-focus-timer-state'
@@ -139,16 +140,23 @@ export function GlobalTimerProvider({ children }: { children: React.ReactNode })
   const handleEvents = async (from: FocusTimerState, _to: FocusTimerState, events: string[]) => {
     for (const event of events) {
       if (event === 'focus_complete') {
-        await settleSession(from, true)
+        const settlement = await settleSession(from, true)
         await notify(
           event,
           from,
           'Focus session complete',
           from.task ? `“${from.task}” — take your break.` : 'Take your break.',
         )
+        // A queued settlement is not a saved one: say which happened rather than letting
+        // the toast imply the minutes reached the server.
+        const kept = settlement === 'queued'
         toast({
-          title: 'Focus session complete',
-          description: from.task ? `“${from.task}”` : undefined,
+          title: kept ? 'Focus session saved on this device' : 'Focus session complete',
+          description: kept
+            ? 'It will sync when the connection is back.'
+            : from.task
+              ? `“${from.task}”`
+              : undefined,
           tone: 'success',
         })
         void queryClient.invalidateQueries({ queryKey: ['dashboard'] })
@@ -163,19 +171,21 @@ export function GlobalTimerProvider({ children }: { children: React.ReactNode })
     }
   }
 
-  const settleSession = async (from: FocusTimerState, completed: boolean) => {
-    const id = from.serverSessionId
-    if (!id) return
+  const settleSession = async (
+    from: FocusTimerState,
+    completed: boolean,
+  ): Promise<FocusSettlement> => {
     const actualMinutes = Math.max(
       0,
       Math.round((from.plannedMinutes * 60 - remainingSeconds(from, from.endsAt)) / 60),
     )
-    try {
-      await apiSend(`/api/focus/${id}`, 'PATCH', { actualMinutes, leaks: 0, completed })
-    } catch {
-      // Session sync is best-effort for the timer; the focus page remains the
-      // authoritative surface for graded sessions. Never block the UI on it.
-    }
+    // A settlement that cannot reach the server is queued, not dropped: these minutes are
+    // the only record of a block the person actually sat through.
+    return settleFocusSession({
+      sessionId: from.serverSessionId ?? null,
+      actualMinutes,
+      completed,
+    })
   }
 
   const notify = async (
@@ -253,15 +263,24 @@ export function GlobalTimerProvider({ children }: { children: React.ReactNode })
     const prev = stateRef.current
     const owed = cancelSettlement(prev, new Date())
     if (owed) {
-      void apiSend(`/api/focus/${owed.sessionId}`, 'PATCH', {
+      // Same rule as a completion: the minutes stopped at are kept, not thrown away
+      // because the server did not answer at that exact moment.
+      void settleFocusSession({
+        sessionId: owed.sessionId,
         actualMinutes: owed.actualMinutes,
-        leaks: 0,
         completed: false,
-      }).catch(() => {})
+      }).then((settlement) => {
+        if (settlement !== 'queued') return
+        toast({
+          title: 'Stopped time saved on this device',
+          description: 'It will sync when the connection is back.',
+          tone: 'neutral',
+        })
+      })
     }
     setState((p) => cancelTimer(p))
     void queryClient.invalidateQueries({ queryKey: ['focus'] })
-  }, [queryClient])
+  }, [queryClient, toast])
   const continueToBreak = useCallback(() => setState((prev) => startBreak(prev, new Date())), [])
 
   const remaining = remainingSeconds(state, new Date())

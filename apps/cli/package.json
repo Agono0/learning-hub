@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "description": "Learning HUB terminal client: capture, review sessions, stats, focus timers and quick quotes",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "keywords": [
     "cli",
     "learning",
@@ -28,7 +28,8 @@
   "scripts": {
     "build": "npm run build --workspace @learning-hub/core && npm run build --workspace @learning-hub/db && npm run clean && tsc -p tsconfig.build.json && node scripts/ensure-shebang.mjs",
     "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@learning-hub/core": "*",
