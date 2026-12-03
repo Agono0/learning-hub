@@ -214,7 +214,7 @@ describe('query', () => {
 })
 
 describe('export', () => {
-  it('refuses a member without audit.read and writes nothing', () => {
+  it('refuses a member without audit.read and writes no export, only the denied event (PRM-047)', () => {
     const { ws, add } = fixture()
     const ed = add('ed', 'editor')
     const before = listWorkspaceAudit(ws, { db }).length
@@ -224,7 +224,10 @@ describe('export', () => {
         { db, nowMs: NOW },
       ),
     ).toThrow(/audit\.read/)
-    expect(listWorkspaceAudit(ws, { db }).length).toBe(before)
+    const after = listWorkspaceAudit(ws, { db })
+    expect(after.length).toBe(before + 1)
+    expect(after.filter((r) => r.action === 'audit.exported')).toHaveLength(0)
+    expect(after.filter((r) => r.action === 'denied')).toHaveLength(1)
   })
   it('refuses a guest', () => {
     const { ws } = fixture()

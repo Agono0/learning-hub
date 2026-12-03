@@ -27,7 +27,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] No account id is attached.
 - **Test plan:** the one-screen test; a no-repeat-prompt test; a no-account-id test.
 - **Sources:** `apps/worker/src/telemetry.ts:11` (`crashPlatformSchema`), `:14` (`CRASH_LIMITS`).
-- **Baseline:** `[ ]` no client crash screen.
+- **Baseline:** `[x]` `crashScreenDecision` and `mayBuildReport` in `packages/core/src/crash-client`: one screen per crash, deferred during onboarding, no pre-ticked consent. `[ ]` no screen, crash detection or harness test exists.
 - **Arabic and RTL:** The screen is written in both languages and the buttons read as verbs.
 
 ### REL-2502 What the report contains, and what it does not
@@ -55,7 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The field list is shown in plain words.
 - **Test plan:** the content-absent test; a bounds test; a normalization test.
 - **Sources:** `apps/worker/src/telemetry.ts:14` (`CRASH_LIMITS`), `:186` (`normalizeMessage`).
-- **Baseline:** `[ ]` no client report builder.
+- **Baseline:** `[x]` `buildReport` (allow list, bounds, identifier stripping), `REPORT_FIELDS` and the field labels in English and Arabic; a worker test asserts the limits equal `CRASH_LIMITS`. `[ ]` no screen lists them yet.
 - **Arabic and RTL:** The field list mirrors; a Latin field name sits inside the Arabic sentence without breaking it.
 
 ### REL-2503 The size of a report and a slow connection
@@ -83,7 +83,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The metered restriction is respected with a reason.
 - **Test plan:** the timeout-and-drop test; a trim test; a metered test.
 - **Sources:** `apps/worker/src/telemetry.ts:27` (`bodyBytes`), `apps/worker/src/body.ts` (`readBytesCapped`).
-- **Baseline:** `[ ]` no client queue.
+- **Baseline:** `[x]` `buildReport` trims the stack, then breadcrumbs, to 64 KB; `decideSend` retries once, drops after the hold period and skips a metered connection. `[ ]` no sender uses it yet.
 - **Arabic and RTL:** The reason is written in both languages and mirrors.
 
 ### REL-2504 A person who never wants to send reports
@@ -111,7 +111,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] No feature is gated.
 - **Test plan:** the off-and-crash test; a smoke-path test; a setting-position test.
 - **Sources:** REL-2107 (the diagnostics screen), our design.
-- **Baseline:** `[ ]` no setting.
+- **Baseline:** `[x]` `crashScreenDecision` shows nothing when the screen is off, and `decideSend` skips. `[ ]` no diagnostics setting or smoke test exists.
 - **Arabic and RTL:** The setting mirrors and reads as one sentence.
 
 ### REL-2505 A crash on a device with no network
@@ -139,7 +139,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] A rate-limit refusal is distinguished.
 - **Test plan:** the offline-hold test; a rate-limit message test; an expiry test.
 - **Sources:** `apps/worker/src/telemetry.ts` (the per-IP limit), REL-2205.
-- **Baseline:** `[ ]` no offline path.
+- **Baseline:** `[x]` `decideSend`, `nextAfterHold` and `interpretResponse`: a held report is sent once, a rate limit is stated as not recorded with no retry. `[ ]` no offline harness test exists.
 - **Arabic and RTL:** The messages are written in both languages and state the period as a duration.
 
 ### REL-2506 What the person is told about a report they sent
@@ -167,7 +167,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The support route is one line away.
 - **Test plan:** the reference-match test; a no-ticket-line test; a cap test.
 - **Sources:** `apps/worker/src/telemetry.ts:209` (`computeCrashFingerprint`), REL-2308.
-- **Baseline:** `[ ]` no reference shown.
+- **Baseline:** `[x]` `interpretResponse` returns the worker fingerprint as the reference, and the no-ticket and support lines exist in English and Arabic. `[ ]` no local store of references exists.
 - **Arabic and RTL:** The reference stays Latin inside the sentence and the line mirrors.
 
 ### REL-2507 A crash in a language the report does not carry
@@ -195,7 +195,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] Breadcrumbs are marked as app labels.
 - **Test plan:** the Arabic-message test; a localization test; a separation test.
 - **Sources:** `apps/worker/src/telemetry.ts:186` (`normalizeMessage`), REL-2502.
-- **Baseline:** `[ ]` no client screen.
+- **Baseline:** `[x]` `buildReport` keeps an Arabic message intact, and `crashCopy` returns localised screen text with a separate error-text note. `[ ]` no screen separates the error block yet.
 - **Arabic and RTL:** The error block keeps its own direction and the screen text mirrors around it.
 
 ### REL-2508 What a crash report cannot do
@@ -223,5 +223,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The gaps are stated.
 - **Test plan:** the no-reply test; a withdrawal-statement test; a setting-off gap review.
 - **Sources:** REL-2308, REL-2506.
-- **Baseline:** `[ ]` no statement.
+- **Baseline:** `[x]` the cannot-withdraw and no-ticket lines in `CRASH_COPY`, English and Arabic. `[ ]` no screen shows them before the send action.
 - **Arabic and RTL:** The statement is written in both languages and reads as plain sentences.

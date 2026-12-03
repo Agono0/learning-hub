@@ -33,7 +33,7 @@ Baseline checked at commit 37105ab. `[x]` exists, `[~]` partial, `[ ]` not built
   - [ ] The picker is fully keyboard operable.
 - **Test plan:** unit on the memory resolver, extension test with a stubbed API, manual with three sites.
 - **Sources:** our design; destination selection as a capture step appears in `../research/gap5-templates-clipping-capture-v2.md` section 1 (Capacities) as an idea only.
-- **Baseline:** `[~]` the extension exists with a popup and a capture script; destination memory is `[ ]`.
+- **Baseline:** `[x]` the destination memory, the site override, the dropped memory notice, the inbox one action, the filter, the recency order and the picker announcement are pure functions in `packages/core/src/capture/destinations.ts`, covered by `packages/core/tests/clip-capture.test.ts`; the popup still renders its own list, so wiring the resolver into it is `[ ]`.
 - **Arabic and RTL:** the popup mirrors in RTL, the destination path renders with its own direction, and the search field accepts Arabic titles.
 
 ### CLP-002 Clip modes and their fidelity contract
@@ -59,7 +59,7 @@ Baseline checked at commit 37105ab. `[x]` exists, `[~]` partial, `[ ]` not built
   - [ ] Simplified text drops tables and footnotes.
 - **Test plan:** fixture comparison test per mode, manual on three real sites, visual check of the screenshot mode.
 - **Sources:** our design; reader view and highlighter mechanics are described in `../research/obsidian-inventory-14-web-clipper.md` sections 3 and 5 (docs only, nothing run) as an idea input.
-- **Baseline:** `[~]` `extractArticleFromHtml` exists; modes and fixtures are `[ ]`.
+- **Baseline:** `[x]` the five modes and their keep and drop contract, the empty selection refusal, the screenshot cap and note, the twenty line preview with a word count and the bookmark fields are in `packages/core/src/capture/modes.ts`; `extractArticleFromHtml` still does the extraction and the per mode fixtures are `[ ]`.
 - **Arabic and RTL:** an Arabic article keeps paragraph direction, the preview mirrors, and mixed direction lines keep their runs.
 
 ### CLP-003 Clip into a database row
@@ -85,7 +85,7 @@ Baseline checked at commit 37105ab. `[x]` exists, `[~]` partial, `[ ]` not built
   - [ ] A local file clip leaves the URL empty.
 - **Test plan:** unit on property matching, handler test with a required property, manual against a real database.
 - **Sources:** our design; property autofill at capture appears in `../research/gap5-templates-clipping-capture-v2.md` section 2 (Tana) as an idea only.
-- **Baseline:** `[ ]` no database clip path exists.
+- **Baseline:** `[x]` the URL property lookup by remembered id then name then type, the three duplicate choices, the blocking required property and the local file rule are in `packages/core/src/capture/database-target.ts`; the row write itself is still the existing database handler.
 - **Arabic and RTL:** property names and values are rendered in the database direction; a URL value stays LTR.
 
 ### CLP-004 Tags and properties set at clip time
@@ -111,7 +111,7 @@ Baseline checked at commit 37105ab. `[x]` exists, `[~]` partial, `[ ]` not built
   - [ ] Clearing a tag does not touch existing items.
 - **Test plan:** unit on the property filter, manual with three destination types.
 - **Sources:** our design; per-site defaults are an idea from `../research/gap5-templates-clipping-capture-v2.md` section 10 (scoped notes) only.
-- **Baseline:** `[ ]` no clip property editor exists.
+- **Baseline:** `[x]` the per destination property filter, tag resolution with a confirm, nested tag gating, select options, number validation, the per site tag set and pending only clearing are in `packages/core/src/capture/properties.ts`; the popup editor is `[ ]`.
 - **Arabic and RTL:** tag chips mirror, the property label is translated, and a numeric value uses locale digits.
 
 ### CLP-005 Preview, parse failure and bookmark fallback
@@ -141,7 +141,7 @@ Baseline checked at commit 37105ab. `[x]` exists, `[~]` partial, `[ ]` not built
   - [ ] Every click ends in one visible message.
 - **Test plan:** Tests (extend `apps/extension/tests/capture.test.ts` by names; its current cases were not read here): `ingest_request_null_for_chrome_url`, `ingest_request_null_for_file_url`, `title_cut_at_300`, `title_blank_omitted`, `send_first_stops_on_422` (fails today: it moves on), `send_first_retries_on_network_error`, `send_first_retries_on_503`, `outcome_text_for_422`, `outcome_text_for_413`, `outcome_text_for_no_backend`, `limit_text_names_5_mb`, `no_page_text_in_request_body` (documents the design).
 - **Sources:** `apps/extension/src/manifest.json`, `apps/extension/src/capture.ts`, `apps/extension/src/service-worker.ts` (lines 100 to 177), `packages/core/src/html-scan.ts` (line 23), `apps/web/src/server/handlers/reading/ingest/route.ts` (line 21 and 100).
-- **Baseline:** `[~]` the URL ingest request builder, the two base fallback and the server limits exist (verified by reading, not run); user visible outcomes, the 4xx stop rule and any preview are `[ ]`; the old 8 MB and rendered page wording is corrected here.
+- **Baseline:** `[x]` the url request builder, the 300 character title, the 5 MiB limit, the outcome per reply, the no retry on 422 and 413 rule, the retry on 5xx and network errors, the public page note and the placeholder preview are in `packages/core/src/capture/preview.ts`; the badge that shows the outcome is `[ ]`, and the old 8 MB wording is corrected here.
 - **Arabic and RTL:** Outcome texts need Arabic; titles keep their own direction.
 
 ### CLP-006 Sanitization of clipped HTML
@@ -167,7 +167,7 @@ Baseline checked at commit 37105ab. `[x]` exists, `[~]` partial, `[ ]` not built
   - [ ] A large removal shows a notice.
 - **Test plan:** fixture with hostile markup, assertion that no script node exists in the stored body, manual with an ad-heavy page.
 - **Sources:** our design; the existing scanner in `packages/core/src/html-scan.ts` is the anchor.
-- **Baseline:** `[~]` the scanner exists; the clip sanitizer is `[ ]`.
+- **Baseline:** `[x]` the allow list, the dropped tag list, event handler and positioning style removal, the tracking pixel rule, the data url cap, link normalization and the removal notice are in `packages/core/src/capture/sanitize.ts`; the scanner still produces the nodes and no clip path reaches storage yet, so the bypass test waits for the storage path.
 - **Arabic and RTL:** sanitization preserves `dir` and `lang` attributes on kept elements.
 
 ### CLP-007 Duplicate detection and URL normalization
@@ -193,7 +193,7 @@ Baseline checked at commit 37105ab. `[x]` exists, `[~]` partial, `[ ]` not built
   - [ ] The check never blocks over 300 ms.
 - **Test plan:** unit over 20 URL fixtures, handler test, manual with a link that has `utm_` parameters.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no normalization or duplicate check exists.
+- **Baseline:** `[x]` normalization, the tracking list, parameter sorting, the fragment rule, the same page check, the canonical preference, the update plan, the late duplicate suggestion and the local first order are in `packages/core/src/capture/url-normalize.ts`; the 300 ms budget is a constant here and the handler that enforces it is `[ ]`.
 - **Arabic and RTL:** Arabic URLs are percent encoded and compared in their encoded form; the display shows the decoded form with its own direction.
 
 ### CLP-008 Highlight and annotate on the live page
@@ -219,7 +219,7 @@ Baseline checked at commit 37105ab. `[x]` exists, `[~]` partial, `[ ]` not built
   - [ ] A highlight can become a card draft.
 - **Test plan:** unit with three page-change fixtures, manual on a news site that updates, e2e of the card draft.
 - **Sources:** our design; highlighter behavior is described in `../research/obsidian-inventory-14-web-clipper.md` section 4 (docs only) as an idea.
-- **Baseline:** `[ ]` no highlight anchor exists.
+- **Baseline:** `[x]` the anchor with 32 characters either side, resolution by quote then by prefix and suffix, the detached state that keeps its text, grouping by source, the badge cap and the draft input are in `packages/core/src/capture/anchor.ts`; the in page toolbar is `[ ]`.
 - **Arabic and RTL:** anchors store the quote as written, so Arabic shaping does not change the match; the note field follows content direction.
 
 ### CLP-009 Paywalled and signed-in pages
@@ -244,7 +244,7 @@ Baseline checked at commit 37105ab. `[x]` exists, `[~]` partial, `[ ]` not built
   - [ ] Default permissions are active tab only.
 - **Test plan:** request inspection test, manual on a paywalled site, manifest assertion in a test.
 - **Sources:** our design; the extension manifest is verified code.
-- **Baseline:** `[~]` the extension exists; the policy and labels are `[ ]`.
+- **Baseline:** `[x]` the forbidden request fields, the paywall markers and partial labels, the no bypass rule, the wall notice, the archive opt out note and the active tab default are in `packages/core/src/capture/page-policy.ts`; the manifest is unchanged by this PR and the popup copy is `[ ]`.
 - **Arabic and RTL:** the partial note is translated and the page title keeps its direction.
 
 ### CLP-010 Offline clip queue
@@ -270,7 +270,7 @@ Baseline checked at commit 37105ab. `[x]` exists, `[~]` partial, `[ ]` not built
   - [ ] The size cap reports the oldest item.
 - **Test plan:** extension test with the network stubbed offline, manual with the network toggled.
 - **Sources:** our design; the existing `state.ts` and `sync.ts` are verified code.
-- **Baseline:** `[~]` extension state and sync modules exist; queue semantics are `[ ]`.
+- **Baseline:** `[x]` the two caps with the oldest item reported, the four states, per item retry and delete, restart recovery, the duplicate on send path and the never block rule are in `packages/core/src/capture/queue.ts`; the extension storage adapter is `[ ]`.
 - **Arabic and RTL:** queued Arabic titles render with their direction in the list.
 
 ### CLP-011 Minimum extension permissions and install disclosure
@@ -299,7 +299,7 @@ Baseline checked at commit 37105ab. `[x]` exists, `[~]` partial, `[ ]` not built
   - [ ] The popup shows the same list.
 - **Test plan:** Tests (new, `apps/extension/tests/permissions.test.ts`; `extension.test.ts` exists, its content was not read): `manifest_permissions_exact_list` (the 7 names), `manifest_host_permissions_exact` (3 entries), `every_permission_has_description`, `no_scripting_permission_now`, `no_active_tab_permission_now`, `all_urls_disclosure_mentions_all_websites`, `blocked_html_exposure_documented`, `clip_only_mode_needs_no_all_urls` (proposal), `popup_list_equals_disclosure`.
 - **Sources:** `apps/extension/src/manifest.json`, `apps/extension/src/capture.ts`, `apps/extension/src/service-worker.ts` (lines 100 to 177), `packages/core/src/html-scan.ts` (line 23), `apps/web/src/server/handlers/reading/ingest/route.ts` (line 21 and 100).
-- **Baseline:** `[x]` a manifest exists with the listed permissions (verified by reading, not run); the disclosure, the description table and the clip only mode are `[ ]`; the old four permission list was wrong and is replaced.
+- **Baseline:** `[x]` the seven permission lines with plain words, the three host entries, the missing description check, the scripting and activeTab absence check, the Clip only mode and the blocked page exposure are in `packages/core/src/capture/permissions.ts`; the manifest is not changed, the install screen is `[ ]`, and the old four permission list is replaced here.
 - **Arabic and RTL:** Descriptions need Arabic; the extension name contains a long dash character in the manifest (a repo string, recorded here as is).
 
 ### CLP-012 Clip into learning: card and cloze drafts
@@ -325,5 +325,5 @@ Baseline checked at commit 37105ab. `[x]` exists, `[~]` partial, `[ ]` not built
   - [ ] An empty back is refused.
 - **Test plan:** unit on the draft builder, e2e in the extension, manual on three sites.
 - **Sources:** our design; the Universal Ingest studio in `apps/web/app/ingest/page.tsx` is verified code and is reused.
-- **Baseline:** `[~]` the ingest studio exists; the in-page draft is `[ ]`.
+- **Baseline:** `[x]` the card draft, the cloze draft with the full sentence kept, the source url and quote, the drafts deck default, the two refusals and the unsaved navigation guard are in `packages/core/src/capture/card-draft.ts`; the in page panel is `[ ]`.
 - **Arabic and RTL:** Arabic selections produce Arabic drafts with correct direction, and the cloze marker sits correctly in an RTL sentence.
