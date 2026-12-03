@@ -12,8 +12,7 @@
  */
 import { z } from 'zod'
 import { endMemberSessions } from '@learning-hub/db'
-import { readJson, readQuery, withRoute } from '@/lib/api'
-import { ApiError } from '@/lib/errors'
+import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
