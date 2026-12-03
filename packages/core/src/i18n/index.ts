@@ -61,8 +61,15 @@ export type MessageParams = Record<string, string | number>
 export interface Translator {
   locale: SupportedLocale
   dir: 'ltr' | 'rtl'
-  /** Resolves a key with params; falls back to English, then to the key. */
-  t(key: string, params?: MessageParams): string
+  /**
+   * Resolves a key with params; falls back to English, then to the key.
+   *
+   * `isolate: false` turns off the bidi isolation of interpolated values, for a
+   * call site whose result is not text on screen - a URL, a path, an attribute
+   * that code reads back, a clipboard string. The isolates are invisible, so
+   * one inside an href is a link that looks byte-identical and 404s.
+   */
+  t(key: string, params?: MessageParams, options?: { isolate?: boolean }): string
   /** True when the key exists in the active locale or English. */
   has(key: string): boolean
 }
@@ -102,13 +109,18 @@ export function createTranslator(
   return {
     locale: resolved,
     dir: directionFor(resolved),
-    t(key, params) {
+    t(key, params, options) {
       const template = lookup(key) ?? key
       if (!params) return template
+      const isolateValues = options?.isolate ?? resolved === 'ar'
       if (hasPlural(template))
-        return formatMessage(template, params, resolved, { isolate: resolved === 'ar' })
+        return formatMessage(template, params, resolved, { isolate: isolateValues })
       return template.replace(/\{(\w+)\}/g, (m, name: string) =>
-        params[name] === undefined ? m : interpolated(String(params[name]), resolved),
+        params[name] === undefined
+          ? m
+          : isolateValues
+            ? interpolated(String(params[name]), resolved)
+            : String(params[name]),
       )
     },
     has: (key) => lookup(key) !== undefined,

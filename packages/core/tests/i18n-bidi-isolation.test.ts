@@ -77,4 +77,13 @@ describe('bidi isolation of interpolated values', () => {
   it('leaves an unknown placeholder as written instead of isolating a marker', () => {
     expect(ar.t('cards.left', { count: 3 })).toBe(`بقي ${FSI}3${PDI} بطاقة في {deck}`)
   })
+
+  it('turns isolation off for a call site that is not text on screen', () => {
+    // A URL, a path or a clipboard string must stay byte-clean: the isolates are
+    // invisible, so one inside an href is a link that looks identical and 404s.
+    expect(ar.t('path.line', { path: '/courses/bio-101' }, { isolate: false })).toBe(
+      'حُفظ في /courses/bio-101',
+    )
+    expect(ar.t('plural.cards', { count: 3 }, { isolate: false })).toBe('3 بطاقات')
+  })
 })
