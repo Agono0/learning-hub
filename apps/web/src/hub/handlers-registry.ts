@@ -1663,7 +1663,6 @@ add('sites/[id]/rotate', sitesIdRotateRoute)
 add('sites/[id]/mode', sitesIdModeRoute)
 add('sites/[id]/pages/[pageId]/verify', sitesPageVerifyRoute)
 add('sites/[id]/languages', sitesIdLanguagesRoute)
-add('sites/[id]/search', sitesIdSearchRoute)
 add('s/[publicId]', publicSiteRoute)
 import * as publicSitePlainRoute from '../server/handlers/s/[publicId]/plain/route'
 add('s/[publicId]/plain', publicSitePlainRoute)
@@ -1850,4 +1849,72 @@ add('share/[token]', shareTokenRoute)
 
 // First-run lane: the welcome list's five counts (no spec entry id; see the PR body).
 import * as firstRunRoute from '../server/handlers/first-run/route'
+import * as captureItemsBulkReg from '../server/handlers/capture/items/bulk/route'
+import * as cardsIdHistoryReg from '../server/handlers/cards/[id]/history/route'
+import * as channelsIdReportsReg from '../server/handlers/channels/[id]/reports/route'
+import * as databasesIdMergeReg from '../server/handlers/databases/[id]/merge/route'
+import * as databasesIdRelationsReg from '../server/handlers/databases/[id]/relations/route'
+import * as decksIdResetSettingsReg from '../server/handlers/decks/[id]/reset-settings/route'
+import * as decksIdResetSettingsUndoReg from '../server/handlers/decks/[id]/reset-settings/undo/route'
+import * as meReg from '../server/handlers/me/route'
+import * as meHandleAvailableReg from '../server/handlers/me/handle-available/route'
+import * as nearbyConflictsReg from '../server/handlers/nearby/conflicts/route'
+import * as nearbyEventsReg from '../server/handlers/nearby/events/route'
+import * as nearbyHistoryReg from '../server/handlers/nearby/history/route'
+import * as nearbyHistorySearchReg from '../server/handlers/nearby/history/search/route'
+import * as nearbyPreviewReg from '../server/handlers/nearby/preview/route'
+import * as oneTimeReg from '../server/handlers/one-time/route'
+import * as oneTimeIdReg from '../server/handlers/one-time/[id]/route'
+import * as oneTimeIdOpenReg from '../server/handlers/one-time/[id]/open/route'
+import * as pagesIdPublishReg from '../server/handlers/pages/[id]/publish/route'
+import * as plannerBusyReg from '../server/handlers/planner/busy/route'
+import * as platformRuntimeReg from '../server/handlers/platform/runtime/route'
+import * as publicPagesTokenReg from '../server/handlers/public/pages/[token]/route'
+import * as publicPagesTokenReportReg from '../server/handlers/public/pages/[token]/report/route'
+import * as readingPrefsReg from '../server/handlers/reading/prefs/route'
+import * as reportsIdDismissReg from '../server/handlers/reports/[id]/dismiss/route'
+import * as scenesIdReg from '../server/handlers/scenes/[id]/route'
+import * as sessionsCustomReg from '../server/handlers/sessions/custom/route'
+import * as workspacePrincipalsReg from '../server/handlers/workspace/principals/route'
+import * as workspacePrincipalsMergeReg from '../server/handlers/workspace/principals/merge/route'
+import * as workspacePrincipalsRestoreReg from '../server/handlers/workspace/principals/restore/route'
+import * as workspacePrincipalsSuspendReg from '../server/handlers/workspace/principals/suspend/route'
+import * as readingIdPageOrdinalRoute from '../server/handlers/reading/page/route'
+import * as readingIdSearchRoute from '../server/handlers/reading/search/route'
 add('first-run', firstRunRoute)
+
+// T4: handlers whose app/api route already exists but which were never registered here, so the
+// hub worker answered 404 for a route Next served. Generated from the handler-registration table
+// (39 rows); the nine rows with no route today are not registry work and are listed in PR #1786.
+add('capture/items/bulk', captureItemsBulkReg)
+add('cards/[id]/history', cardsIdHistoryReg)
+add('channels/[id]/reports', channelsIdReportsReg)
+add('databases/[id]/merge', databasesIdMergeReg)
+add('databases/[id]/relations', databasesIdRelationsReg)
+add('decks/[id]/reset-settings', decksIdResetSettingsReg)
+add('decks/[id]/reset-settings/undo', decksIdResetSettingsUndoReg)
+add('me', meReg)
+add('me/handle-available', meHandleAvailableReg)
+add('nearby/conflicts', nearbyConflictsReg)
+add('nearby/events', nearbyEventsReg)
+add('nearby/history', nearbyHistoryReg)
+add('nearby/history/search', nearbyHistorySearchReg)
+add('nearby/preview', nearbyPreviewReg)
+add('one-time', oneTimeReg)
+add('one-time/[id]', oneTimeIdReg)
+add('one-time/[id]/open', oneTimeIdOpenReg)
+add('pages/[id]/publish', pagesIdPublishReg)
+add('planner/busy', plannerBusyReg)
+add('platform/runtime', platformRuntimeReg)
+add('public/pages/[token]', publicPagesTokenReg)
+add('public/pages/[token]/report', publicPagesTokenReportReg)
+add('reading/prefs', readingPrefsReg)
+add('reports/[id]/dismiss', reportsIdDismissReg)
+add('scenes/[id]', scenesIdReg)
+add('sessions/custom', sessionsCustomReg)
+add('workspace/principals', workspacePrincipalsReg)
+add('workspace/principals/merge', workspacePrincipalsMergeReg)
+add('workspace/principals/restore', workspacePrincipalsRestoreReg)
+add('workspace/principals/suspend', workspacePrincipalsSuspendReg)
+add('reading/[id]/page/[ordinal]', readingIdPageOrdinalRoute)
+add('reading/[id]/search', readingIdSearchRoute)
