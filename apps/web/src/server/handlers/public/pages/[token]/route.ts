@@ -21,6 +21,8 @@ import {
   listStoredPages,
   readPageBlocks,
 } from '@learning-hub/db'
+import { resolveWorkspaceSetting } from '@learning-hub/core/workspace/settings'
+import { getWorkspaceSettings } from '@learning-hub/db'
 import {
   isPublishedLive,
   isValidPublishToken,
@@ -140,6 +142,9 @@ export const GET = withRoute(async (req: Request, ctx: TokenContext) => {
       meta,
       children,
       searchIndex: record.searchIndex,
+      // A reader here has no principal: the address is the whole credential, so the link opens a
+      // guest session (spec 16.46 PRO-002) only when the workspace allows guests.
+      guest: { allows: allowsGuestSessions(record.workspaceId) },
     },
     {
       headers: {
@@ -155,4 +160,27 @@ export const GET = withRoute(async (req: Request, ctx: TokenContext) => {
 function coverWidth(cover: Record<string, unknown> | null): number {
   const width = cover?.width
   return typeof width === 'number' ? width : 0
+}
+
+/** The workspace setting that decides whether a shared link opens a guest session. */
+export const GUEST_SESSIONS_KEY = 'guestSessions'
+
+/**
+ * Whether this workspace allows guest sessions on a shared link, read through the settings registry
+ * every other workspace setting is read through. A key that is not declared yet, or a stored value
+ * that is not a boolean, reads as off: a privacy switch that cannot be read must never open a
+ * session, so the failure goes the safe way.
+ */
+function allowsGuestSessions(workspaceId: string): boolean {
+  try {
+    const stored = getWorkspaceSettings(workspaceId).find((row) => row.key === GUEST_SESSIONS_KEY)
+    const value = resolveWorkspaceSetting<boolean>({
+      key: GUEST_SESSIONS_KEY,
+      workspaceValue: typeof stored?.value === 'boolean' ? stored.value : undefined,
+      memberValue: undefined,
+    })
+    return value === true
+  } catch {
+    return false
+  }
 }

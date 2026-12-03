@@ -13,6 +13,8 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { HubApiError, apiGet, apiSend } from '@/lib/transport'
+import { GuestBanner, GuestEndedNotice } from './GuestBanner'
+import { GUEST_THEME_KEY, useGuestSession } from './use-guest-session'
 import { Equation } from '@/ui/Equation'
 import { counterProps, linkRowsProps, stepsProps } from '@learning-hub/core/blocks/designer-page'
 import { counterView } from '@learning-hub/core/blocks/counter'
@@ -63,10 +65,11 @@ export interface ReaderPayload {
   children: { title: string; address: string }[]
   searchIndex: boolean
   updatedAt: number
+  /** Whether this link allows a guest session; the publisher's toggle will arrive here. */
+  guest?: { allows: boolean }
 }
 
 type Theme = 'light' | 'dark'
-const THEME_KEY = 'lh-public-theme'
 
 /** A table block's cells, as stored: rows of plain strings, never a child block. */
 function cellsOf(props: Record<string, unknown>): string[][] {
@@ -492,10 +495,15 @@ export function PublicReader({
   const [reported, setReported] = useState<'sent' | 'limited' | null>(null)
   const address = `/p/${token}`
   const article = useRef<HTMLElement | null>(null)
+  // A shared link opens a guest session only when the payload says the workspace allows it. A
+  // missing field reads as "not allowed": a privacy switch that cannot be read never opens a session.
+  const guest = useGuestSession(data?.guest?.allows ?? false)
+  // A session that has run out does not leave the page readable behind it (PRO-002, rule 5).
+  const guestEnded = guest.view?.state === 'expired'
 
   useEffect(() => {
     try {
-      const stored = window.localStorage.getItem(THEME_KEY)
+      const stored = window.sessionStorage.getItem(GUEST_THEME_KEY)
       if (stored === 'light' || stored === 'dark') setTheme(stored)
       else setTheme(window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
     } catch {
@@ -505,7 +513,8 @@ export function PublicReader({
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(THEME_KEY, theme)
+      // In the tab only: a guest leaves nothing behind on a device that is not theirs (PRO-002).
+      window.sessionStorage.setItem(GUEST_THEME_KEY, theme)
     } catch {
       /* nothing to remember, and nothing breaks */
     }
@@ -641,8 +650,18 @@ export function PublicReader({
   }
 
   return (
-    <div className={themeClass} lang={locale} data-public-reader="true">
+    <div
+      className={themeClass}
+      lang={locale}
+      data-public-reader="true"
+      data-guest-session={guest.view?.state ?? 'none'}
+    >
       <div className="min-h-dvh bg-neutral-50 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
+        {guest.view ? (
+          <div className="px-4 pt-4">
+            <GuestBanner view={guest.view} t={t} onRestart={guest.restart} />
+          </div>
+        ) : null}
         <div className="flex items-center justify-end gap-2 px-4 pt-4 print:hidden">
           <button
             type="button"
@@ -667,71 +686,79 @@ export function PublicReader({
             {t('publish.reader.copyLink')}
           </button>
         </div>
-        {body}
-        <footer className="mx-auto w-full max-w-2xl px-4 pb-10 text-sm print:hidden">
-          {reported === 'sent' ? (
-            <p className="mb-2 opacity-70">{t('publish.reader.reportThanks')}</p>
-          ) : null}
-          {reported === 'limited' ? (
-            <p className="mb-2 opacity-70">{t('publish.reader.reportLimited')}</p>
-          ) : null}
-          {reporting ? (
-            <form
-              className="mt-2 space-y-2 rounded-xl border border-neutral-300/70 p-3 dark:border-neutral-700/70"
-              onSubmit={(event) => {
-                event.preventDefault()
-                void submitReport()
-              }}
-            >
-              <label className="block text-sm">
-                {t('publish.reader.reportReason')}
-                <select
-                  className="mt-1 w-full rounded-lg border border-neutral-300 px-2 py-1.5 dark:border-neutral-700 dark:bg-neutral-900"
-                  value={reason}
-                  onChange={(event) => setReason(event.target.value as (typeof REASONS)[number])}
-                >
-                  {REASONS.map((value) => (
-                    <option key={value} value={value}>
-                      {t(`publish.reader.reason.${value}`)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="block text-sm">
-                {t('publish.reader.reportDetail')}
-                <textarea
-                  className="mt-1 w-full rounded-lg border border-neutral-300 px-2 py-1.5 dark:border-neutral-700 dark:bg-neutral-900"
-                  rows={3}
-                  value={detail}
-                  onChange={(event) => setDetail(event.target.value)}
-                />
-              </label>
-              <div className="flex gap-2">
-                <button
-                  type="submit"
-                  className="min-h-9 rounded-lg bg-neutral-900 px-3 text-sm text-white dark:bg-white dark:text-neutral-900"
-                >
-                  {t('publish.reader.reportSend')}
-                </button>
-                <button
-                  type="button"
-                  className="min-h-9 rounded-lg border border-neutral-300/80 px-3 text-sm dark:border-neutral-700/80"
-                  onClick={() => setReporting(false)}
-                >
-                  {t('publish.reader.reportCancel')}
-                </button>
-              </div>
-            </form>
-          ) : (
-            <button
-              type="button"
-              className="underline underline-offset-2"
-              onClick={() => setReporting(true)}
-            >
-              {t('publish.reader.report')}
-            </button>
-          )}
-        </footer>
+        {guestEnded ? (
+          <div className="px-4 pb-10">
+            <GuestEndedNotice t={t} />
+          </div>
+        ) : (
+          body
+        )}
+        {guestEnded ? null : (
+          <footer className="mx-auto w-full max-w-2xl px-4 pb-10 text-sm print:hidden">
+            {reported === 'sent' ? (
+              <p className="mb-2 opacity-70">{t('publish.reader.reportThanks')}</p>
+            ) : null}
+            {reported === 'limited' ? (
+              <p className="mb-2 opacity-70">{t('publish.reader.reportLimited')}</p>
+            ) : null}
+            {reporting ? (
+              <form
+                className="mt-2 space-y-2 rounded-xl border border-neutral-300/70 p-3 dark:border-neutral-700/70"
+                onSubmit={(event) => {
+                  event.preventDefault()
+                  void submitReport()
+                }}
+              >
+                <label className="block text-sm">
+                  {t('publish.reader.reportReason')}
+                  <select
+                    className="mt-1 w-full rounded-lg border border-neutral-300 px-2 py-1.5 dark:border-neutral-700 dark:bg-neutral-900"
+                    value={reason}
+                    onChange={(event) => setReason(event.target.value as (typeof REASONS)[number])}
+                  >
+                    {REASONS.map((value) => (
+                      <option key={value} value={value}>
+                        {t(`publish.reader.reason.${value}`)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="block text-sm">
+                  {t('publish.reader.reportDetail')}
+                  <textarea
+                    className="mt-1 w-full rounded-lg border border-neutral-300 px-2 py-1.5 dark:border-neutral-700 dark:bg-neutral-900"
+                    rows={3}
+                    value={detail}
+                    onChange={(event) => setDetail(event.target.value)}
+                  />
+                </label>
+                <div className="flex gap-2">
+                  <button
+                    type="submit"
+                    className="min-h-9 rounded-lg bg-neutral-900 px-3 text-sm text-white dark:bg-white dark:text-neutral-900"
+                  >
+                    {t('publish.reader.reportSend')}
+                  </button>
+                  <button
+                    type="button"
+                    className="min-h-9 rounded-lg border border-neutral-300/80 px-3 text-sm dark:border-neutral-700/80"
+                    onClick={() => setReporting(false)}
+                  >
+                    {t('publish.reader.reportCancel')}
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <button
+                type="button"
+                className="underline underline-offset-2"
+                onClick={() => setReporting(true)}
+              >
+                {t('publish.reader.report')}
+              </button>
+            )}
+          </footer>
+        )}
       </div>
     </div>
   )

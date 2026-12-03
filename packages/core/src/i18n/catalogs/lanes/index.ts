@@ -5,6 +5,7 @@
  * adds up the legacy total and these. To add a lane, add a file and one line in each list below.
  */
 import * as c3pc from './c3-page-canvas'
+import * as proGuest from './pro-guest-reader'
 import * as l1 from './l1-editor-databases'
 import * as l2 from './l2-pages-graph'
 import * as l2c from './l2-pages-collab'
@@ -209,6 +210,7 @@ export const LANE_FILES = {
   'rfg-retrieval-page': rfgRetrieval,
   'quotes-library': quotesLib,
   'c3-page-canvas': c3pc,
+  'pro-guest-reader': proGuest,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(
