@@ -19,6 +19,7 @@
  * same functions, so the server never trusts a mark the page could not have
  * produced.
  */
+import type { PropertyType } from '../databases/types'
 import type { AnswerSet } from './conditions'
 import { visibleFieldIds } from './conditions'
 import type { FieldRules } from './fields'
@@ -31,7 +32,7 @@ export const PREFILL_KEY_PREFIX = 'prefill.'
  * own field shape onto this; the server maps the stored field onto it. */
 export interface PrefillTarget {
   id: string
-  propertyType: string
+  propertyType: PropertyType
   readOnly: boolean
   rules: FieldRules
   /** Choice fields only: the option ids a link may name (the label is never
