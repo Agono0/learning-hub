@@ -102,7 +102,7 @@ export function SiteBlockList() {
           {t('focus.block.title')}
         </h2>
       </header>
-      <p className="text-muted leading-relaxed">{t('focus.block.subtitle')}</p>
+      <p className="text-tertiary leading-relaxed">{t('focus.block.subtitle')}</p>
 
       <form
         className="flex flex-wrap items-end gap-2"
@@ -113,7 +113,7 @@ export function SiteBlockList() {
         }}
       >
         <label className="flex min-w-40 flex-1 flex-col gap-1">
-          <span className="text-muted">{t('focus.block.add')}</span>
+          <span className="text-tertiary">{t('focus.block.add')}</span>
           <input
             value={pattern}
             onChange={(event) => setPattern(event.target.value)}
@@ -124,7 +124,7 @@ export function SiteBlockList() {
           />
         </label>
         <label className="flex min-w-32 flex-1 flex-col gap-1">
-          <span className="text-muted">{t('focus.block.add.note')}</span>
+          <span className="text-tertiary">{t('focus.block.add.note')}</span>
           <input
             value={note}
             onChange={(event) => setNote(event.target.value)}
@@ -149,7 +149,7 @@ export function SiteBlockList() {
         </p>
       )}
       {atLimit && (
-        <p className="text-muted">
+        <p className="text-tertiary">
           {t('focus.block.limit', { count: BLOCKLIST_LIMITS.maxEntries })}
         </p>
       )}
@@ -162,7 +162,7 @@ export function SiteBlockList() {
       {entries.length === 0 ? (
         <div className="rounded-md border border-dashed border-white/10 p-3">
           <p className="font-medium text-strong">{t('focus.block.empty.title')}</p>
-          <p className="text-muted">{t('focus.block.empty.body')}</p>
+          <p className="text-tertiary">{t('focus.block.empty.body')}</p>
         </div>
       ) : (
         <ul className="divide-y divide-white/5">
@@ -172,10 +172,10 @@ export function SiteBlockList() {
               <li key={row.id} className="flex items-center justify-between gap-3 py-2">
                 <div className="min-w-0">
                   <p className="flex items-center gap-1.5 font-medium text-strong">
-                    <Globe className="h-3.5 w-3.5 shrink-0 text-muted" aria-hidden="true" />
+                    <Globe className="h-3.5 w-3.5 shrink-0 text-tertiary" aria-hidden="true" />
                     <bdi dir="ltr">{row.pattern}</bdi>
                   </p>
-                  <p className="text-muted">
+                  <p className="text-tertiary">
                     {row.scope === 'host'
                       ? t('focus.block.row.hostOnly')
                       : t('focus.block.row.subdomains')}
@@ -197,7 +197,7 @@ export function SiteBlockList() {
                   }}
                   disabled={remove.isPending}
                   aria-label={`${t('focus.block.remove')} ${row.pattern}`}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-md border border-white/10 px-2 py-1 text-muted hover:text-rose-300"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-md border border-white/10 px-2 py-1 text-tertiary hover:text-rose-300"
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   {t('focus.block.remove')}
