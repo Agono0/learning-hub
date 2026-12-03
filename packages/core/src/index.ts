@@ -287,6 +287,7 @@ export * as deletionRegistry from './deletion/registry'
 export * as deletionRequest from './deletion/request'
 export * as deletionShared from './deletion/shared'
 
+export * as a11ySettings from './a11y/settings'
 export * as reliabilityTargets from './reliability/targets'
 export * as reliabilityOutages from './reliability/outages'
 export * as reliabilityNightly from './reliability/nightly'
