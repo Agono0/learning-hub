@@ -5,6 +5,10 @@ Every handler under `apps/web/src/server/handlers` was walked and each one check
 the collaboration surface: comments, threads, permissions, grants, link access, guests, history,
 the page graph and the daily notes.
 
+If you came here about a route that calls `requirePrincipal(req, { allowMember: true })`, read the
+last section first: that call only permits a member session, the route still has to check a seat, and
+`pageScope` (`apps/web/src/server/handlers/pages/route.ts:72`) is where that check lives.
+
 - Routes walked: 647 (336 call `requirePrincipal` and are not listed here).
 - Public by design, no session expected: **15**.
 - Missing a check: **296**, grouped by area below.
