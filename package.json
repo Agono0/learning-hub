@@ -57,7 +57,7 @@
     "check:direction": "node scripts/check-logical-direction.mjs",
     "check:route-handlers": "tsx --tsconfig apps/web/tsconfig.json scripts/check-route-handlers.ts",
     "check:spec": "node scripts/check-spec-honesty.mjs",
-    "check:tooling": "node --test scripts/check-spec-honesty.test.mjs scripts/check-test-hygiene.test.mjs scripts/check-supply-chain.test.mjs scripts/check-duplicate-exports.test.mjs scripts/check-export-ambiguity.test.mjs scripts/check-barrel-imports.test.mjs scripts/i18n-placeholders.test.mjs",
+    "check:tooling": "node --test scripts/check-spec-honesty.test.mjs scripts/check-test-hygiene.test.mjs scripts/check-supply-chain.test.mjs scripts/check-duplicate-exports.test.mjs scripts/check-export-ambiguity.test.mjs scripts/check-barrel-imports.test.mjs scripts/i18n-placeholders.test.mjs scripts/route-bytes-domains.test.mjs",
     "check:tests": "node scripts/check-test-hygiene.mjs",
     "check:supply-chain": "node scripts/check-supply-chain.mjs",
     "check:motion": "node scripts/check-motion-adoption.mjs",
@@ -82,6 +82,7 @@
     "check:workflow-routing": "node scripts/check-workflow-routing.mjs",
     "check:route-bytes": "node scripts/check-route-bytes.mjs --strict",
     "test:route-bytes": "node --test scripts/check-route-bytes.test.mjs",
+    "bytes:domains": "node scripts/route-bytes-domains.mjs",
     "browser:render": "node scripts/browser-render.mjs"
   },
   "lint-staged": {

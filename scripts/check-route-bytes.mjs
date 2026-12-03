@@ -223,33 +223,25 @@ export function regressions(
   return failures
 }
 
-async function measure() {
-  const esbuild = await import('esbuild')
-  const pages = pageFiles()
-  rmSync(ENTRY_DIR, { recursive: true, force: true })
-  mkdirSync(ENTRY_DIR, { recursive: true })
-  const entryPoints = {}
-  const routeOf = {}
-  for (const page of pages) {
-    const route = routePathOf(page)
-    const name = route === '/' ? '_root' : route.slice(1).replace(/[^a-zA-Z0-9]+/g, '_')
-    const entry = join(ENTRY_DIR, `${name}.ts`)
-    writeFileSync(entry, `import * as page from ${JSON.stringify(page)}\nconsole.log(page)\n`)
-    entryPoints[name] = entry
-    routeOf[name] = route
-  }
-  const result = await esbuild.build({
+/**
+ * The esbuild configuration every route-byte instrument bundles with.
+ *
+ * Exported rather than copied: `route-bytes-domains.mjs` splits the same chunks by core domain, and
+ * a figure from one instrument is only comparable with the other if both came from this config.
+ */
+export function bundleOptions(entryPoints, outdir, web = WEB) {
+  return {
     entryPoints,
-    absWorkingDir: WEB,
+    absWorkingDir: web,
     bundle: true,
     write: false,
     splitting: true,
     minify: true,
     format: 'esm',
     target: 'es2022',
-    outdir: OUT_DIR,
+    outdir,
     chunkNames: 'chunks/[name]-[hash]',
-    tsconfig: join(WEB, 'tsconfig.json'),
+    tsconfig: join(web, 'tsconfig.json'),
     jsx: 'automatic',
     platform: 'browser',
     loader: { '.css': 'empty', '.svg': 'dataurl' },
@@ -266,7 +258,25 @@ async function measure() {
     ],
     metafile: true,
     logLevel: 'error',
-  })
+  }
+}
+
+async function measure() {
+  const esbuild = await import('esbuild')
+  const pages = pageFiles()
+  rmSync(ENTRY_DIR, { recursive: true, force: true })
+  mkdirSync(ENTRY_DIR, { recursive: true })
+  const entryPoints = {}
+  const routeOf = {}
+  for (const page of pages) {
+    const route = routePathOf(page)
+    const name = route === '/' ? '_root' : route.slice(1).replace(/[^a-zA-Z0-9]+/g, '_')
+    const entry = join(ENTRY_DIR, `${name}.ts`)
+    writeFileSync(entry, `import * as page from ${JSON.stringify(page)}\nconsole.log(page)\n`)
+    entryPoints[name] = entry
+    routeOf[name] = route
+  }
+  const result = await esbuild.build(bundleOptions(entryPoints, OUT_DIR))
   const outputs = result.metafile.outputs
   const keys = Object.keys(outputs).map((key) => resolve(WEB, key))
   const rows = []
