@@ -5,8 +5,8 @@ import { requirePrincipal } from '@/lib/auth'
 import { guard, pageIdParam, pageScope } from '../_shared'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
-  const workspaceId = pageScope(req)
+  requirePrincipal(req, { allowMember: true })
+  const workspaceId = pageScope(req, 'content.read')
   const a = pageIdParam(req, 'a')
   const b = pageIdParam(req, 'b')
   return Response.json({ common: guard(() => storedCommonNeighbours(workspaceId, a, b)) })
