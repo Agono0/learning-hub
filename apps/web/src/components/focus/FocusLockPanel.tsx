@@ -17,7 +17,7 @@
  * breaks it would be worse than one that stays quiet.
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
+import { createTranslator, formatClock } from '@learning-hub/core'
 import {
   EXIT_SHORTCUT,
   exitOutcome,
@@ -49,8 +49,6 @@ const GLASS =
 const DEVICE_KEY = 'focus.lock.device'
 /** The lock record: one per browser store, so a second device reads the same owner. */
 const OWNER_KEY = 'focus.lock.owner'
-/** The room membership the person set for this session. */
-const ROOM_KEY = 'focus.lock.room'
 
 interface DeviceRecord {
   deviceId: string
@@ -64,7 +62,7 @@ interface OwnerRecord {
   endsAtMs: number
 }
 
-interface RoomRecord {
+export interface RoomRecord {
   inRoom: boolean
   host: boolean
   ended: boolean
@@ -106,6 +104,12 @@ export interface FocusLockPanelProps {
   onEnd: (keepTime: boolean) => void
   /** The lifecycle phase the page owns. Announcements follow it, not a constant. */
   phase?: LifecyclePhase
+  /**
+   * The study-room membership this session runs under. The page sets it, because
+   * the locked screen renders five elements and nothing else: a control that
+   * changes membership would be a sixth.
+   */
+  room?: RoomRecord
 }
 
 /** The announcement one lifecycle phase change produces, or null for a silent one. */
@@ -119,17 +123,24 @@ function announcementFor(
   return null
 }
 
-export function FocusLockPanel({ session, secondsLeft, onEnd, phase }: FocusLockPanelProps) {
+export function FocusLockPanel({
+  session,
+  secondsLeft,
+  onEnd,
+  phase,
+  room = { inRoom: false, host: false, ended: false },
+}: FocusLockPanelProps) {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = createTranslator(locale)
   const [device, setDevice] = useState<DeviceRecord | null>(null)
   const [owner, setOwner] = useState<OwnerRecord | null>(null)
-  const [room, setRoom] = useState<RoomRecord>({ inRoom: false, host: false, ended: false })
   const [asking, setAsking] = useState(false)
   const [outcome, setOutcome] = useState<ReturnType<typeof exitOutcome> | null>(null)
   const [note, setNote] = useState('')
   const [announcement, setAnnouncement] = useState<SessionStateChange | null>(null)
   const previousPhase = useRef<LifecyclePhase | null>(null)
+  const dialogRef = useRef<HTMLDivElement | null>(null)
+  const wasAsking = useRef(false)
 
   const running = session !== null
   const sessionId = session?.id ?? null
@@ -139,7 +150,6 @@ export function FocusLockPanel({ session, secondsLeft, onEnd, phase }: FocusLock
   useEffect(() => {
     const me = thisDevice()
     setDevice(me)
-    setRoom(readJson<RoomRecord>(ROOM_KEY) ?? { inRoom: false, host: false, ended: false })
     if (sessionId === null) {
       setOwner(null)
       return
@@ -215,42 +225,40 @@ export function FocusLockPanel({ session, secondsLeft, onEnd, phase }: FocusLock
   const chip = roomChip(room.inRoom)
 
   // The exit control is one key, shown on screen, and it never needs a countdown,
-  // a hold or a typed phrase.
+  // a hold or a typed phrase. The same key closes the question again.
   useEffect(() => {
     if (!running || !mayExit) return
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === EXIT_SHORTCUT) setAsking(true)
+      if (event.key !== EXIT_SHORTCUT) return
+      event.preventDefault()
+      setAsking((open) => !open)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [running, mayExit])
+
+  // Focus goes into the question when it opens and back to the exit control when
+  // it closes: a keyboard user answers the question instead of pressing the same
+  // button twice.
+  useEffect(() => {
+    if (asking) {
+      const first = dialogRef.current?.querySelector<HTMLElement>('button')
+      first?.focus()
+    } else if (wasAsking.current) {
+      document.getElementById('focus-lock-exit')?.focus()
+    }
+    wasAsking.current = asking
+  }, [asking])
 
   const prompt = exitPrompt()
   const choose = (choice: ExitChoice) => {
     const kept = exitOutcome(choice, Math.max(0, session?.plannedMinutes ?? 0) * 60_000)
     // A room is left before the lock goes, and "end and keep" keeps the session.
     const plan = roomExitPlan(choice)
-    if (room.inRoom) {
-      const left: RoomRecord = { inRoom: false, host: false, ended: false }
-      setRoom(left)
-      writeJson(ROOM_KEY, left)
-    }
     setOutcome(kept)
     setAsking(false)
     setAnnouncement('end')
     onEnd(plan.sessionKept)
-  }
-
-  const leaveRoom = () => {
-    const next: RoomRecord = { inRoom: false, host: false, ended: true }
-    setRoom(next)
-    writeJson(ROOM_KEY, next)
-  }
-
-  const joinRoom = () => {
-    const next: RoomRecord = { inRoom: true, host: false, ended: false }
-    setRoom(next)
-    writeJson(ROOM_KEY, next)
   }
 
   const saveNote = () => {
@@ -317,8 +325,10 @@ export function FocusLockPanel({ session, secondsLeft, onEnd, phase }: FocusLock
       <ol className="space-y-2" aria-label={t('c4.lock.elements')}>
         <li className="flex items-baseline justify-between gap-3">
           <span className="text-base text-tertiary">{t('c4.lock.remaining')}</span>
+          {/* The same mm:ss the page's own timer shows: "0:20" would read as
+              twenty seconds on the one screen where the number is the message. */}
           <span className="font-mono text-base tabular-nums text-body">
-            {formatAppMinutes(Math.max(0, Math.ceil(remainingSeconds / 60)))}
+            {formatClock(remainingSeconds)}
           </span>
         </li>
         <li className="truncate text-base text-secondary" title={layout.taskTitle ?? undefined}>
@@ -342,7 +352,12 @@ export function FocusLockPanel({ session, secondsLeft, onEnd, phase }: FocusLock
         </li>
         <li className="flex flex-wrap items-center justify-between gap-2">
           {mayExit ? (
-            <Button variant="secondary" className="text-base" onClick={() => setAsking(true)}>
+            <Button
+              id="focus-lock-exit"
+              variant="secondary"
+              className="text-base"
+              onClick={() => setAsking(true)}
+            >
               {t('c4.lock.exit')}
             </Button>
           ) : (
@@ -359,6 +374,7 @@ export function FocusLockPanel({ session, secondsLeft, onEnd, phase }: FocusLock
 
       {asking && (
         <div
+          ref={dialogRef}
           role="dialog"
           aria-modal="false"
           aria-labelledby="focus-lock-question"
@@ -382,15 +398,6 @@ export function FocusLockPanel({ session, secondsLeft, onEnd, phase }: FocusLock
       )}
 
       <div className="flex flex-wrap items-center gap-2">
-        {room.inRoom ? (
-          <Button variant="ghost" className="text-base" onClick={leaveRoom}>
-            {t('c4.lock.leaveRoom')}
-          </Button>
-        ) : (
-          <Button variant="ghost" className="text-base" onClick={joinRoom}>
-            {t('c4.lock.joinRoom')}
-          </Button>
-        )}
         {roomModel.roomEndNoticeKey !== null && (
           <p className="text-base text-secondary">{t(roomModel.roomEndNoticeKey)}</p>
         )}

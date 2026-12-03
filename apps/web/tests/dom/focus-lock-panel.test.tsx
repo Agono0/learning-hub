@@ -178,6 +178,42 @@ describe('the locked screen', () => {
     expect(live()).toBe(t('ambient.lock.announce.end'))
   })
 
+  it('shows the time the way the page clock does, not as a bare minutes count', () => {
+    mount({ secondsLeft: 20 * 60 })
+    expect(screen.getByText('20:00')).toBeTruthy()
+  })
+
+  it('moves focus into the question and back to the exit control', () => {
+    mount()
+    const exit = screen.getByText(t('c4.lock.exit')).closest('button') as HTMLButtonElement
+
+    act(() => {
+      fireEvent.keyDown(window, { key: 'Escape' })
+    })
+    const dialog = screen.getByRole('dialog')
+    expect(dialog.contains(document.activeElement)).toBe(true)
+
+    act(() => {
+      fireEvent.keyDown(window, { key: 'Escape' })
+    })
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(document.activeElement).toBe(exit)
+  })
+
+  it('shows the room chip and the room-end notice when the membership says so', () => {
+    mount({ room: { inRoom: true, host: false, ended: true } })
+    expect(screen.getByText(t('ambient.room.chip'))).toBeTruthy()
+    expect(screen.getByText(t('ambient.room.ended-while-locked'))).toBeTruthy()
+    expect(screen.getByText(t('c4.lock.guestContinues'))).toBeTruthy()
+  })
+
+  it('renders no room control: the locked screen is five elements and nothing else', () => {
+    const { container } = mount({ room: { inRoom: false, host: false, ended: false } })
+    expect(screen.queryByText(t('c4.lock.joinRoom'))).toBeNull()
+    expect(screen.queryByText(t('c4.lock.leaveRoom'))).toBeNull()
+    expect(container.querySelectorAll('button')).toHaveLength(1)
+  })
+
   it('keeps every piece of body copy at or above the 16 px floor it prints', () => {
     const { container } = mount()
     const under = Array.from(container.querySelectorAll<HTMLElement>('*')).filter((element) =>

@@ -56,7 +56,10 @@ import { SessionReportPanel } from '@/components/focus/SessionReportPanel'
 import { IconTile } from '@/components/ui/icon-tile'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { FocusDayTotals, FocusScenePanel } from '@/components/focus/FocusScenePanel'
-import { FocusLockPanel } from '@/components/focus/FocusLockPanel'
+import { FocusLockPanel, type RoomRecord } from '@/components/focus/FocusLockPanel'
+
+/** Where the study-room membership is kept, shared with any room surface. */
+const ROOM_KEY = 'focus.lock.room'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { MixerPanel } from '@/components/ambient/MixerPanel'
@@ -382,6 +385,25 @@ export default function FocusPage() {
   const hideTitleOn = useStoredSetting<boolean>('focus.shared.hide-title') === true
   const privacy: DisplayPrivacy = { shared: sharedOn, hideTitle: hideTitleOn }
   const { t: tShared } = createTranslator(locale ?? 'en')
+  // Study-room membership (spec 08 file 13, AMB-1304). The locked screen renders
+  // five elements and nothing else, so the control that changes membership lives
+  // here on the page and the locked screen only shows the chip and the notices.
+  const [room, setRoom] = useState<RoomRecord>({ inRoom: false, host: false, ended: false })
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(ROOM_KEY)
+      if (raw !== null) setRoom(JSON.parse(raw) as RoomRecord)
+    } catch {
+      // A record that cannot be read means no membership, not a broken page.
+    }
+  }, [])
+  const toggleRoom = useCallback(() => {
+    const next: RoomRecord = room.inRoom
+      ? { inRoom: false, host: false, ended: false }
+      : { inRoom: true, host: false, ended: false }
+    setRoom(next)
+    window.localStorage.setItem(ROOM_KEY, JSON.stringify(next))
+  }, [room.inRoom])
   const [quick, setQuick] = useState<QuickExit>(QUICK_EXIT_OFF)
 
   // The quick-exit cover is a modal takeover: it exists to hide the session from whoever walks past,
@@ -799,10 +821,20 @@ export default function FocusPage() {
 
       {/* The locked screen (spec 08 file 13): five elements, one shown shortcut, and
           an exit that asks a two-answer question. */}
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={toggleRoom}
+          className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-base text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
+        >
+          {room.inRoom ? tShared('c4.lock.leaveRoom') : tShared('c4.lock.joinRoom')}
+        </button>
+      </div>
       <FocusLockPanel
         session={session}
         secondsLeft={secondsLeft}
         phase={lifecyclePhase}
+        room={room}
         onEnd={(keepTime) => void endSession(false, leaksRef.current, keepTime)}
       />
 
