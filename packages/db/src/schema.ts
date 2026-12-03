@@ -201,6 +201,8 @@ export const deckSettingsUndos = table('deck_settings_undos', {
 
 export const deckPresets = table('deck_presets', {
   id: integer('id').primaryKey({ autoIncrement: true }),
+  /** Identity a sync recognises: `default` for the seeded row, `name:<normalized>` otherwise. */
+  presetKey: text('preset_key'),
   name: text('name').notNull(),
   isDefault: integer('is_default', { mode: 'boolean' }).notNull().default(false),
   maxReviewsPerDay: integer('max_reviews_per_day'),
@@ -3892,6 +3894,10 @@ export const workspacePages = table(
     locked: integer('locked', { mode: 'boolean' }).notNull().default(false),
     /** Chosen page width in px, 480 to 1200 (DSG-13500). Null means the default width. */
     width: integer('width'),
+    /** The page's own footer line, at most 140 characters; null when none (DSG-14600). */
+    footer: text('footer'),
+    /** The day under the header line, YYYY-MM-DD; null when none (DSG-14201). */
+    headerDate: text('header_date'),
     /**
      * An owner has marked this page no-copy (spec 09 COL-431 rule 4). Whole-page copy is blocked;
      * copying a search snippet of it stays allowed, because a snippet is what the search already
@@ -10770,6 +10776,26 @@ export type PeerIdentityRow = typeof peerIdentity.$inferSelect
  * session, with the bytes each way, the last acknowledged chunk, the failure code and the merge
  * counts. Device-local: it is this device's own account of one exchange.
  */
+export const syncConflicts = table(
+  'sync_conflicts',
+  {
+    id: text('id').primaryKey(),
+    sessionId: text('session_id').notNull(),
+    peerId: text('peer_id').notNull(),
+    subjectTable: text('subject_table').notNull(),
+    subjectId: text('subject_id').notNull(),
+    field: text('field').notNull(),
+    winner: text('winner').$type<'incoming' | 'local'>().notNull(),
+    localValue: text('local_value'),
+    remoteValue: text('remote_value'),
+    createdAt: integer('created_at').notNull(),
+    resolvedAt: integer('resolved_at'),
+    resolution: text('resolution').$type<'keep_local' | 'keep_remote' | 'kept_both'>(),
+  },
+  (t) => [index('sync_conflicts_unresolved_idx').on(t.resolvedAt, t.createdAt)],
+)
+export type SyncConflictRow = typeof syncConflicts.$inferSelect
+
 export const syncSessions = table(
   'sync_sessions',
   {

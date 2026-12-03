@@ -2,15 +2,20 @@
 
 import React, { useEffect, useRef, type ReactNode } from 'react'
 import { ownFocusTrap } from '../lib/overlay-lifecycle'
-export interface FocusTrapProps {
+export interface FocusTrapProps extends React.HTMLAttributes<HTMLElement> {
   children?: ReactNode
   active?: boolean
   onEscape?: () => void
   initialFocusRef?: React.RefObject<HTMLElement | null>
   restoreFocus?: boolean
-  className?: string
-  style?: React.CSSProperties
   as?: React.ElementType
+  /**
+   * Receives the trap's own element. A dialog whose root *is* the trap passes its ref here, so the
+   * same node can carry `role="dialog"` and be handed to `useModalOverlay` for the scroll lock and
+   * the inert background, instead of wrapping the dialog in a second element that would re-indent
+   * every line of it.
+   */
+  nodeRef?: React.RefObject<HTMLElement | null>
 }
 const SELECTOR =
   'a[href], area[href], input:not([type="hidden"]), select, textarea, button, iframe, object, embed, [contenteditable="true"], [tabindex]'
@@ -35,15 +40,37 @@ export function FocusTrap({
   className,
   style,
   as: Component = 'div',
+  nodeRef,
+  ...rest
 }: FocusTrapProps) {
   const ref = useRef<HTMLElement | null>(null)
+  // The element that had focus when this trap first rendered. A dialog that mounts a field with
+  // `autoFocus` has already taken focus by the time effects run (React focuses that field during
+  // the commit), so the effect alone cannot see the trigger. Read once, on the first render, before
+  // anything in this subtree is committed.
+  const renderOpener = useRef<HTMLElement | null>(null)
+  if (typeof document !== 'undefined' && renderOpener.current === null) {
+    const el = document.activeElement
+    if (el instanceof HTMLElement) renderOpener.current = el
+  }
   const latest = useRef({ onEscape, initialFocusRef, restoreFocus })
   latest.current = { onEscape, initialFocusRef, restoreFocus }
   useEffect(() => {
     const container = ref.current
     if (!active || !container) return
     const doc = container.ownerDocument
-    const opener = doc.activeElement instanceof HTMLElement ? doc.activeElement : null
+    // The opener is whatever had focus before this dialog, but a dialog that mounts a field with
+    // `autoFocus` has already taken focus by the time effects run, and React focuses that field
+    // during the commit. Recording the dialog's own input as the opener would mean focus is never
+    // returned: on cleanup the input is inside the unmounting subtree and `isConnected` is false.
+    const activeEl = doc.activeElement
+    const fromEffect =
+      activeEl instanceof HTMLElement && !container.contains(activeEl) ? activeEl : null
+    const fromRender =
+      renderOpener.current && !container.contains(renderOpener.current)
+        ? renderOpener.current
+        : null
+    const opener = fromEffect ?? fromRender
     // Read the opener's inertness now, before the overlay marks the background. Modal's own effect
     // runs after this one (child effects run first) and marks the opener's subtree inert, so a check
     // at cleanup time would always see the overlay's own mark and never restore focus. What matters
@@ -114,8 +141,15 @@ export function FocusTrap({
         opener.focus()
     }
   }, [active])
+  // Hand the element to the caller. Child effects run before the parent's, so a parent's
+  // `useModalOverlay(nodeRef, open)` sees the node in the same commit that mounted the trap.
+  useEffect(() => {
+    if (nodeRef) nodeRef.current = ref.current
+  }, [nodeRef])
+  // The rest of the props (role, aria-modal, aria-labelledby, data-*) land on the trap element
+  // itself, so a dialog can make the trap its root. Nothing else changes for callers that pass none.
   return (
-    <Component ref={ref} className={className} style={style}>
+    <Component ref={ref} className={className} style={style} {...rest}>
       {children}
     </Component>
   )
