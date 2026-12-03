@@ -104,6 +104,8 @@ for code that cannot wait for a hook, and `MotionConfig reducedMotion="user"` st
 | `settings.form`           | settings screens                      | static        | static                         | static           |
 | `databases.table`         | database grids                        | static        | static                         | static           |
 | `exam.in-progress`        | exam/practice while a timer runs      | static        | static                         | static           |
+| `nav.sidebar`             | `components/nav/BranchedNav.tsx`      | press         | same                           | instant          |
+| `nav.sheet`               | phone "All sections" sheet            | press         | same                           | instant          |
 | `story.hero`              | hero / narrative section (future use) | scrub-story   | off below `high`               | off              |
 
 Batch 1 registers the surfaces and ships the primitives; batches 2–6 in the blueprint wire the

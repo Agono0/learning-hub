@@ -9,10 +9,17 @@
  * that do not add up, bands with gaps). A profile that fails here is never
  * saved.
  *
- * Message keys live in the L8 lane catalog (`exam.profile.error.*`); each
+ * Message keys live in the L8 lane catalog (`exam.error.*`); each
  * violation carries the key and the params it needs, so no English sentence is
  * hardcoded in core or in the UI.
  */
+import {
+  MAX_RETAKE_HOURS,
+  MAX_RETAKES_PER_DAY,
+  MIN_RETAKE_HOURS,
+  MIN_RETAKES_PER_DAY,
+  retakePolicyProblem,
+} from './retake'
 import type {
   ExamBand,
   ExamProfileConfig,
@@ -45,6 +52,8 @@ export type ExamProfileViolationCode =
   | 'band_name_missing'
   | 'band_overlap'
   | 'band_gap'
+  | 'retake_hours_invalid'
+  | 'retake_per_day_invalid'
 
 export interface ExamProfileViolation {
   /** Dotted path into the draft, e.g. `config.sections[1].count`. */
@@ -62,7 +71,7 @@ export const MAX_TOTAL_MINUTES = 600
 /** Weights must sum to 1 within this tolerance (float input from a form). */
 const WEIGHT_TOLERANCE = 0.001
 
-const key = (code: ExamProfileViolationCode) => `exam.profile.error.${code}`
+const key = (code: ExamProfileViolationCode) => `exam.error.${code}`
 
 const violation = (
   path: string,
@@ -257,6 +266,21 @@ export function validateExamProfile(draft: ExamProfileDraft): ExamProfileViolati
   }
 
   out.push(...validateScoring(draft.config))
+  if (draft.config.retake) {
+    const problem = retakePolicyProblem(draft.config.retake)
+    if (problem === 'retake_hours_invalid') {
+      out.push(
+        violation('config.retake.hours', problem, { min: MIN_RETAKE_HOURS, max: MAX_RETAKE_HOURS }),
+      )
+    } else if (problem === 'retake_per_day_invalid') {
+      out.push(
+        violation('config.retake.perDay', problem, {
+          min: MIN_RETAKES_PER_DAY,
+          max: MAX_RETAKES_PER_DAY,
+        }),
+      )
+    }
+  }
   return out
 }
 

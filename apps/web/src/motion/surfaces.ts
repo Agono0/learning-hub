@@ -65,7 +65,7 @@ export const MOTION_SURFACES = {
   'review.card-reveal': {
     archetype: 'masked-reveal',
     purpose: 'guide attention',
-    note: 'The signature Turn: the answer is uncovered along one axis in 200ms.',
+    note: 'The signature Turn: the answer is uncovered along one axis at duration.base / ease.enter; instant under reduced motion.',
   },
   'review.grade-commit': {
     archetype: 'press',
@@ -76,6 +76,61 @@ export const MOTION_SURFACES = {
     archetype: 'entrance',
     purpose: 'reward',
     note: 'The one celebration: composed once, 1.5s ceiling, never replayed on re-render.',
+  },
+  'sites.publicSearch': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A visitor search box and its results. A result list that animates reads as slow.',
+  },
+  'sites.publicNotFound': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'The site not-found page. It is a dead end, so nothing moves.',
+  },
+  'sites.nav': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'The menu, redirect and not-found editor. Editing a list should not be animated.',
+  },
+  'cards.note': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A note is text the learner is writing about a card; moving it would pull the eye off the words, so it does not move.',
+  },
+  'decks.color': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A palette row; a mark that animates draws the eye away from the deck names.',
+  },
+  'selections.saved': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A list of saved queries beside the builder; it should read as a shelf, not a feed.',
+  },
+  'cards.versions': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A record of what the card said. Reading history should not be animated.',
+  },
+  'decks.export': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A permission with consequences outside the app; it states itself plainly and does not celebrate.',
+  },
+  'cards.history': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'The reviews a card has had. A record to read, and animating it would make it look live.',
+  },
+  'decks.dailyGoal': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A number the learner sets and reads back; nothing here should move or reward.',
+  },
+  'cards.replace': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A destructive text operation shows a count and waits for a confirm; motion here would rush a decision that should be read.',
   },
   'decks.list': {
     archetype: 'list-stagger',
@@ -92,6 +147,11 @@ export const MOTION_SURFACES = {
     purpose: 'static',
     note: 'A form must not move while it is being filled.',
   },
+  'settings.shortcuts': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A key table is read row by row; a reveal would move the combo the user is comparing.',
+  },
   'databases.table': {
     archetype: 'static',
     purpose: 'static',
@@ -101,6 +161,77 @@ export const MOTION_SURFACES = {
     archetype: 'static',
     purpose: 'static',
     note: 'Assessment in progress: nothing moves while the timer runs.',
+  },
+  'platform.intake': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Intake totals and reason codes are read as a table; rows and counts must not move.',
+  },
+  'reading.reader': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Long-form reading: the text, the outline and the marks never move; only a layer toggle swaps.',
+  },
+  'ink.canvas': {
+    archetype: 'press',
+    purpose: 'confirm interaction',
+    note: 'The drawing page carries press feedback on its controls only; a stroke never moves once drawn.',
+  },
+  'invite.accept': {
+    archetype: 'entrance',
+    purpose: 'guide attention',
+    note: 'The invite state card lands once and settles; the single primary action is the focus.',
+    reduced: 'fade',
+  },
+  'inbox.automation': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Inbox automation settles once so the three sections read top to bottom; forms stay still.',
+  },
+  'nav.sidebar': {
+    archetype: 'press',
+    purpose: 'confirm interaction',
+    note: 'The desktop main menu: no entrance, no height animation on expand. Its only motion is the accent reach stroke (stroke-dashoffset) and press feedback on the row.',
+  },
+  'nav.sheet': {
+    archetype: 'press',
+    purpose: 'confirm interaction',
+    note: 'The phone "All sections" sheet list: rows are already inside a drawer transition, so the list itself stays still and only confirms a tap.',
+  },
+  'practice.session': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A retrieval attempt in progress: the card must not move, and practice is deliberately not a reward surface.',
+  },
+  'search.sessionSheet': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A short sheet of study decisions (mode, size, order); motion here would rush a choice the learner should read.',
+  },
+  'pages.share-reader': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A share link opens on a page of text a stranger is reading: nothing enters, moves or reorders. Only the sign-in control confirms a press.',
+  },
+  'import.rejections': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A list of refusals to read and act on. Animating it would dress up an error as a reveal.',
+  },
+  'import.preview': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'The import preview: a step to read before committing, so it appears with the panel and does not perform.',
+  },
+  'highlight.palette': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'The highlight legend: a thing to read and edit in place, so it appears with the panel and does not perform.',
+  },
+  'reading.resurface': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'The highlights to revisit today: a card to read and decide on, so it appears without performing.',
   },
   'story.hero': {
     archetype: 'scrub-story',
@@ -112,6 +243,262 @@ export const MOTION_SURFACES = {
     archetype: 'list-stagger',
     purpose: 'explain hierarchy',
     note: 'Inbox rows land once on first paint; a re-filter or a new reply does not replay it.',
+  },
+  'related.panel': {
+    archetype: 'entrance',
+    purpose: 'guide attention',
+    note: 'The related panel settles in once after the page body, so it never competes with the text being read.',
+    reduced: 'fade',
+  },
+  'collections.index': {
+    archetype: 'entrance',
+    purpose: 'guide attention',
+    note: 'The collection list settles in once as a block; rows are draggable, so they never animate individually.',
+  },
+  'collections.detail': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'An ordered list the user reorders by hand: it stays still so a drop target never moves under the pointer.',
+  },
+  'workflow.bar': {
+    archetype: 'entrance',
+    purpose: 'guide attention',
+    note: 'The workflow bar settles in once beside the title, so status and review state read before the body.',
+    reduced: 'fade',
+  },
+
+  // Kit surfaces. The kit manages its own choreography through the motion tokens (each
+  // entry names the file and the physics); MotionSurface wraps app surfaces, not primitives.
+  'kit.tabs': {
+    archetype: 'shared-layout',
+    purpose: 'confirm interaction',
+    note: 'Tabs.tsx: the active pill is one shared-layout element morphing on one axis, duration.micro / ease.move; instant under reduced motion.',
+  },
+  'kit.sheet': {
+    archetype: 'entrance',
+    purpose: 'guide attention',
+    note: 'Sheet.tsx: drawer slide with ease.drawer at duration.base; the CSS keyframes carry it, gated by the reduced-motion kill switch.',
+  },
+  'kit.modal': {
+    archetype: 'entrance',
+    purpose: 'guide attention',
+    note: 'Modal.tsx: centered dialog scales 0.96 to 1 and fades; the exit is faster than the entrance.',
+  },
+  'kit.dialog': {
+    archetype: 'entrance',
+    purpose: 'guide attention',
+    note: 'components/ui/dialog.tsx: overlay fades at duration.base / ease.enter, content scales 0.96 to 1 on the settle transition; exits run duration.instant / ease.exit.',
+  },
+  'kit.alert-dialog': {
+    archetype: 'entrance',
+    purpose: 'guide attention',
+    note: 'components/ui/alert-dialog.tsx: same Turn as the dialog, one step more urgent; tokens only.',
+  },
+  'kit.popover': {
+    archetype: 'entrance',
+    purpose: 'confirm interaction',
+    note: 'components/ui/popover.tsx: ephemeral panel fades in at duration.instant on the settle curve, scale 0.96 to 1.',
+  },
+  'kit.dropdown-menu': {
+    archetype: 'entrance',
+    purpose: 'confirm interaction',
+    note: 'components/ui/dropdown-menu.tsx: menu panel fades at duration.instant, scale 0.97 to 1; closes without travel.',
+  },
+  'kit.tooltip': {
+    archetype: 'entrance',
+    purpose: 'confirm interaction',
+    note: 'components/ui/tooltip.tsx: a 4px rise plus fade at duration.instant; instant under reduced motion.',
+  },
+  'kit.accordion': {
+    archetype: 'masked-reveal',
+    purpose: 'explain hierarchy',
+    note: 'components/ui/accordion.tsx: an opened item fades and settles its content at duration.base; closed items unmount.',
+  },
+  'kit.chip-picker': {
+    archetype: 'press',
+    purpose: 'confirm interaction',
+    note: 'components/ui/chip-picker.tsx: selection confirms on the chip itself; no entrance motion.',
+  },
+  'kit.toast': {
+    archetype: 'entrance',
+    purpose: 'confirm interaction',
+    note: 'Toast.tsx: fade plus 12px rise on entry, a faster collapse on exit (duration.fast / ease.exit).',
+  },
+  'kit.button': {
+    archetype: 'press',
+    purpose: 'confirm interaction',
+    note: 'Button.tsx: colour and press feedback only; no entrance motion.',
+  },
+  'kit.stat-card': {
+    archetype: 'press',
+    purpose: 'confirm interaction',
+    note: 'StatCard.tsx: the value fill transitions width at duration.slow; the card itself stays still.',
+  },
+  'copy.bar': {
+    archetype: 'entrance',
+    purpose: 'guide attention',
+    note: 'The copy bar settles in once beside the title; the duplicate panel opens in place with no extra motion.',
+    reduced: 'fade',
+  },
+  'insights.panel': {
+    archetype: 'entrance',
+    purpose: 'guide attention',
+    note: 'The counts panel settles in once beside the title; counts change in place with no animation.',
+    reduced: 'fade',
+  },
+
+  // Telemetry HUDs and readout panels: dense data surfaces stay still (blueprint §6).
+  'hud.adaptive-exam': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Adaptive Exam: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.analogical-transfer': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Analogical Transfer: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.argumentation': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Argumentation: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.cardiac-coherence': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Cardiac Coherence: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.cognitive-flexibility': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Cognitive Flexibility: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.cognitive-load': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Cognitive Load: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.concept-inspector': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Concept Inspector: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.concept-schema': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Concept Schema: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.counterfactual': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Counterfactual: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.deliberate-practice': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Deliberate Practice: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.desirable-difficulty': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Desirable Difficulty: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.dual-coding': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Dual Coding: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.dual-process': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Dual Process: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.element-interactivity': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Element Interactivity: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.epistemic-network': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Epistemic Network: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.faded-scaffolding': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Faded Scaffolding: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.feedback-studio': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Feedback Studio: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.feynman-explanation': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Feynman Explanation: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.generation-matrix': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Generation Matrix: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.leitner': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Leitner: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.reflective-equilibrium': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Reflective Equilibrium: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.representational-fluency': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Representational Fluency: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.self-regulated-learning': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Self Regulated Learning: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.spatial-locus': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Spatial Locus: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.technique-audit': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Technique Audit: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.threshold-liminal': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Threshold Liminal: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.toulmin-argument': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Toulmin Argument: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+
+  // Route-level and marketplace surfaces registered during the adoption sweep.
+  'curriculum.overview': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Course overview: its ClayIn entrance choreography is hand-rolled until batch 2 replaces the call sites; the root registers as still.',
+  },
+  'exam.sim': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Exam simulator: a multi-view assessment surface; nothing moves while a timer can run. Wraps when the view roots are rebuilt in batch 3.',
+  },
+  'marketplace.card': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Listing card: the hover lift is tactile press feedback on the control itself; no entrance motion.',
   },
 } as const satisfies Record<string, MotionSurfaceSpec>
 

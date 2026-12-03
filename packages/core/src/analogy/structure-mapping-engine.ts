@@ -117,6 +117,12 @@ export interface MappingEvaluationTelemetry {
   fsrsStabilityBonus: number // Multiplier in [1.30, 2.50]
   misalignedEntities: string[]
   missingPredicates: string[]
+  confidenceScore: number // 1 to 5, the learner's stated confidence before evaluation
+  calibrationGap: number // 0 to 1.0, distance between confidence expectation and achieved systematicity
+  timeSpentMs: number // measured attempt time, not a constant
+  decoyRejectionRationale?: string // the learner's stated reason for rejecting the surface decoy
+  passMark: number // the single suite pass mark this telemetry is judged against
+  passed: boolean
   feedbackMessage: string
   schemaSynthesisAdvice: string
 }
@@ -618,10 +624,52 @@ export const CALIBRATED_ANALOGICAL_SUITES: Record<string, AnalogicalTransferSuit
  * Analyzes entity 1-to-1 correspondence, relational predicate alignment,
  * Gentner systematicity score, and convergence schema maturity.
  */
-/** Systematicity at or above this marks a suite complete. The studio chime (75) and badge (80) keep their own marks. */
+/**
+ * The single suite pass mark (APT-306): session completion, the studio chime and the
+ * result badge all judge against this value, so no surface can disagree with another.
+ */
 export const ANALOGY_PASS_SYSTEMATICITY = 70
 /** Systematicity at or above this (with schema maturity 70) earns the strongest feedback. */
 export const ANALOGY_STRONG_SYSTEMATICITY = 80
+/** Distinct schema terms that can earn maturity credit; matching more adds nothing (APT-303). */
+export const SCHEMA_MATCH_TERM_CAP = 8
+
+/** Normalizes prose to whole lowercase words, so punctuation and substrings cannot fake a term match. */
+function tokenizeAbstractText(text: string): Set<string> {
+  return new Set(
+    text
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}]+/gu, ' ')
+      .split(' ')
+      .filter((token) => token.length > 4),
+  )
+}
+
+/** Distinct abstract terms the suite's convergence schema is looking for. */
+function abstractSchemaTerms(schema: ConvergenceSchema): string[] {
+  return [
+    ...new Set([
+      ...tokenizeAbstractText(schema.abstractSolution),
+      ...tokenizeAbstractText(schema.abstractObstacle),
+    ]),
+  ]
+}
+
+/** Shared content-word fraction between two domain texts; 1 means no lexical overlap at all. */
+function computeSurfaceFeatureDisparity(
+  base: AnalogDomainScenario,
+  target: AnalogDomainScenario,
+): number {
+  const baseText = [base.domainName, base.scenarioTitle, base.narrativeDescription].join(' ')
+  const targetText = [target.domainName, target.scenarioTitle, target.narrativeDescription].join(
+    ' ',
+  )
+  const baseTerms = tokenizeAbstractText(baseText)
+  const targetTerms = [...tokenizeAbstractText(targetText)]
+  if (targetTerms.length === 0) return 0
+  const shared = targetTerms.filter((term) => baseTerms.has(term)).length
+  return Number((1 - shared / targetTerms.length).toFixed(2))
+}
 
 export function evaluateStructureMappingAttempt(
   suite: AnalogicalTransferSuite,
@@ -679,29 +727,30 @@ export function evaluateStructureMappingAttempt(
   const systematicityScore = Math.round(entityAccuracy * 40 + predicateAccuracy * 60)
 
   // 4. Surface Disparity Calculation
-  // Measures the lexical/semantic divergence between base and target (higher disparity with correct mapping = deeper transfer)
-  const surfaceDisparity = 0.85 // Cross-domain (e.g. warfare to medicine) inherently high disparity
+  // Lexical divergence between this base analog and the target problem, measured from the
+  // suite's own text rather than reported as a fixed constant (higher disparity with a
+  // correct mapping means deeper transfer).
+  const surfaceDisparity = computeSurfaceFeatureDisparity(baseAnalog, suite.targetProblem)
 
   // 5. Schema Induction Maturity Score
-  const lowerSchema = attempt.articulatedConvergenceSchema.toLowerCase()
-  const schemaTokens = [
-    ...suite.convergenceSchema.abstractSolution.toLowerCase().split(/\s+/),
-    ...suite.convergenceSchema.abstractObstacle.toLowerCase().split(/\s+/),
-  ].filter((t) => t.length > 4)
-
+  // Whole-word matching only, capped at SCHEMA_MATCH_TERM_CAP distinct terms, and the term
+  // credit is gated by how much of the mapping is actually right: copying the revealed
+  // solution cannot earn schema credit on a zero-mapping attempt.
+  const learnerTerms = tokenizeAbstractText(attempt.articulatedConvergenceSchema)
+  const schemaTerms = abstractSchemaTerms(suite.convergenceSchema)
   let schemaTokenMatches = 0
-  for (const token of schemaTokens) {
-    if (lowerSchema.includes(token)) {
-      schemaTokenMatches++
-    }
+  for (const token of schemaTerms) {
+    if (learnerTerms.has(token)) schemaTokenMatches++
   }
+  const mappingCoverage = Math.min(1, (entityAccuracy + predicateAccuracy) / 2)
+  const schemaTermCredit =
+    (Math.min(schemaTokenMatches, SCHEMA_MATCH_TERM_CAP) / SCHEMA_MATCH_TERM_CAP) *
+    60 *
+    mappingCoverage
 
   const schemaMaturity = Math.min(
     100,
-    Math.round(
-      (schemaTokenMatches / Math.max(1, Math.min(schemaTokens.length, 8))) * 60 +
-        (systematicityScore / 100) * 40,
-    ),
+    Math.round(schemaTermCredit + (systematicityScore / 100) * 40),
   )
 
   // 6. Spontaneous Transfer Forecast (Gick & Holyoak 1983)
@@ -723,6 +772,11 @@ export function evaluateStructureMappingAttempt(
     feedbackMessage = `Surface-Level Fixation. Watch out for entity attribute mismatches. Focus on the causal relation: what role does the force play across the boundary?`
   }
 
+  const confidenceScore = Math.min(5, Math.max(1, Math.round(attempt.confidenceScore || 3)))
+  const calibrationGap = Number(
+    (Math.abs(confidenceScore * 20 - systematicityScore) / 100).toFixed(2),
+  )
+
   return {
     suiteId: suite.suiteId,
     entityAlignmentAccuracy: Number(entityAccuracy.toFixed(2)),
@@ -734,6 +788,12 @@ export function evaluateStructureMappingAttempt(
     fsrsStabilityBonus,
     misalignedEntities,
     missingPredicates,
+    confidenceScore,
+    calibrationGap,
+    timeSpentMs: Math.max(0, Math.round(attempt.timeSpentMs)),
+    decoyRejectionRationale: attempt.decoyRejectionRationale,
+    passMark: ANALOGY_PASS_SYSTEMATICITY,
+    passed: systematicityScore >= ANALOGY_PASS_SYSTEMATICITY,
     feedbackMessage,
     schemaSynthesisAdvice: suite.convergenceSchema.abstractSolution,
   }
@@ -749,6 +809,9 @@ export interface AnalogicalSessionState {
   activeEntityMappings: Record<string, string> // Base Entity ID -> Target Entity ID
   activePredicateMappings: Record<string, string> // Base Pred ID -> Target Pred ID
   articulatedSchemaText: string
+  confidenceScore: number
+  decoyRejectionRationale: string
+  attemptStartedAt: number | null
   lastTelemetry: MappingEvaluationTelemetry | null
   suiteHistory: Record<string, MappingEvaluationTelemetry>
   completedSuiteIds: string[]
@@ -768,6 +831,9 @@ export class AnalogicalTransferSession {
       activeEntityMappings: {},
       activePredicateMappings: {},
       articulatedSchemaText: '',
+      confidenceScore: 3,
+      decoyRejectionRationale: '',
+      attemptStartedAt: null,
       lastTelemetry: null,
       suiteHistory: {},
       completedSuiteIds: [],
@@ -795,6 +861,9 @@ export class AnalogicalTransferSession {
       this.state.activeEntityMappings = {}
       this.state.activePredicateMappings = {}
       this.state.articulatedSchemaText = ''
+      this.state.confidenceScore = 3
+      this.state.decoyRejectionRationale = ''
+      this.state.attemptStartedAt = null
       this.state.lastTelemetry = null
     }
   }
@@ -808,16 +877,33 @@ export class AnalogicalTransferSession {
     }
   }
 
+  /** First interaction of an attempt starts its clock, so elapsed time is measured, not assumed. */
+  private touchAttempt(): void {
+    if (this.state.attemptStartedAt === null) this.state.attemptStartedAt = Date.now()
+  }
+
   public setEntityMapping(baseEntityId: string, targetEntityId: string): void {
+    this.touchAttempt()
     this.state.activeEntityMappings[baseEntityId] = targetEntityId
   }
 
   public setPredicateMapping(basePredId: string, targetPredId: string): void {
+    this.touchAttempt()
     this.state.activePredicateMappings[basePredId] = targetPredId
   }
 
   public setSchemaText(text: string): void {
+    this.touchAttempt()
     this.state.articulatedSchemaText = text
+  }
+
+  /** Pre-evaluation confidence (1-5), used to report a calibration gap instead of assuming certainty. */
+  public setConfidence(score: number): void {
+    this.state.confidenceScore = Math.min(5, Math.max(1, Math.round(score)))
+  }
+
+  public setDecoyRejectionRationale(text: string): void {
+    this.state.decoyRejectionRationale = text
   }
 
   public evaluateCurrentMapping(): MappingEvaluationTelemetry | null {
@@ -839,18 +925,20 @@ export class AnalogicalTransferSession {
       entityMappings,
       predicateMappings,
       articulatedConvergenceSchema: this.state.articulatedSchemaText,
-      confidenceScore: 5,
-      timeSpentMs: 14000,
+      confidenceScore: this.state.confidenceScore,
+      timeSpentMs:
+        this.state.attemptStartedAt === null ? 0 : Date.now() - this.state.attemptStartedAt,
+      ...(this.state.decoyRejectionRationale.trim()
+        ? { decoyRejectionRationale: this.state.decoyRejectionRationale.trim() }
+        : {}),
     }
 
+    this.state.attemptStartedAt = null
     const telemetry = evaluateStructureMappingAttempt(suite, attempt)
     this.state.lastTelemetry = telemetry
     this.state.suiteHistory[suite.suiteId] = telemetry
 
-    if (
-      telemetry.systematicityScore >= ANALOGY_PASS_SYSTEMATICITY &&
-      !this.state.completedSuiteIds.includes(suite.suiteId)
-    ) {
+    if (telemetry.passed && !this.state.completedSuiteIds.includes(suite.suiteId)) {
       this.state.completedSuiteIds.push(suite.suiteId)
     }
 
@@ -909,7 +997,7 @@ export const structureMappingAttemptSchema = z.object({
   articulatedConvergenceSchema: z.string(),
   decoyRejectionRationale: z.string().optional(),
   confidenceScore: z.number().min(1).max(5),
-  timeSpentMs: z.number().nonnegative(),
+  timeSpentMs: z.number().nonnegative().max(86_400_000),
 })
 export type StructureMappingAttemptInput = z.infer<typeof structureMappingAttemptSchema>
 
@@ -918,3 +1006,32 @@ export const analogyEvaluateInputSchema = z.object({
   attempt: structureMappingAttemptSchema.optional(),
 })
 export type AnalogyEvaluateInput = z.infer<typeof analogyEvaluateInputSchema>
+
+/**
+ * The suite keys the calibrated bank actually has (APT-802).
+ *
+ * Both callers used to hard-code this list, so a fourth suite was listed by the
+ * server and rejected by the MCP tool's enum. Deriving the keys keeps the two
+ * surfaces in step with the bank.
+ */
+export function analogySuiteKeys(): [string, ...string[]] {
+  return Object.keys(CALIBRATED_ANALOGICAL_SUITES) as [string, ...string[]]
+}
+
+/**
+ * Why a base-analog id the suite does not have must not be scored (APT-802).
+ *
+ * The engine reads the selected base by id and falls back to base 0 when the id
+ * is unknown, so a typo or a stale id used to return a confident score for a
+ * story the learner never picked. Callers turn this message into their own
+ * error shape; the check itself lives here so the server route and the MCP tool
+ * cannot drift apart.
+ */
+export function unknownBaseAnalogError(
+  suite: AnalogicalTransferSuite,
+  selectedBaseAnalogId: string,
+): string | null {
+  if (suite.baseAnalogs.some((base) => base.id === selectedBaseAnalogId)) return null
+  const known = suite.baseAnalogs.map((base) => base.id).join(', ')
+  return `Unknown base analog "${selectedBaseAnalogId}" for suite "${suite.suiteId}" (known: ${known})`
+}

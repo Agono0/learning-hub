@@ -130,7 +130,9 @@ export function FormVersions({
                 </Button>
                 {confirm === v.id ? (
                   <>
-                    <Button variant="danger" loading={busy} onClick={() => restore(v.id)}>
+                    {/* Restoring is the safe direction: a red confirm here would teach people to
+                        fear it. The destructive control in this row is the version it replaces. */}
+                    <Button variant="primary" loading={busy} onClick={() => restore(v.id)}>
                       Confirm restore
                     </Button>
                     <Button variant="ghost" onClick={() => setConfirm(null)}>
