@@ -165,6 +165,8 @@ export function ShareWizard({ onPublished }: { onPublished?: () => void }) {
             Pick the deck to share. Subscribers get a copy they can study, and your later updates
             reach them without touching their notes, progress or schedule.
           </p>
+          {/* NDL-001.3: the sheet says what a share reaches, so nobody mistakes it for a directory. */}
+          <p className="text-xs text-tertiary">{t('l11b.share.reach')}</p>
           <DeckPicker selectedId={deck?.id ?? null} onSelect={chooseDeck} />
           <div className="flex justify-end">
             <Button disabled={!deck} onClick={() => setStep(2)}>

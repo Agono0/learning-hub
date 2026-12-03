@@ -105,6 +105,11 @@ export const DEVICE_LOCAL_TABLES: ReadonlySet<string> = new Set([
   'sync_sessions',
   // The history-event stream is this device's own log of what changed on it.
   'sync_events',
+  // A listener's cursor is its place in that stream on THIS device; carrying it to another device
+  // would make that device skip events it never saw (LSYN-030).
+  'sync_listener_cursors',
+  // Conflicts this device saw in a merge are its own account; a peer keeps its own (LSYN-033).
+  'sync_conflicts',
   'published_pages',
   'published_page_tokens',
   'page_reports',

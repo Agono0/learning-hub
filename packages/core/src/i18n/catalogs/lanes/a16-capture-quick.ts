@@ -4,6 +4,30 @@
  */
 // capture.detect.fileTooLarge is owned by a16-capture-clipper; not redefined here.
 export const en: Record<string, string> = {
+  'capture.dictation.consentAllow': 'Use the microphone',
+  'capture.dictation.consentBody':
+    'Dictation uses this browser\u2019s speech service. Your voice may be sent to it, and it may be kept there.',
+  'capture.dictation.consentDeny': 'Not now',
+  'capture.dictation.consentRequired': 'The microphone is off for dictation. Turn it on to speak.',
+  'capture.dictation.consentRevoke': 'Stop using the microphone',
+  'capture.dictation.consentTitle': 'Use the microphone for dictation?',
+  'capture.dictation.settingAllow': 'Allow the microphone',
+  'capture.dictation.settingDeny': 'Turn the microphone off',
+  'capture.dictation.settingHeading': 'Dictation microphone',
+  'capture.dictation.settingStateGranted': 'On. Dictation may open the microphone.',
+  'capture.dictation.settingStateDeclined': 'Off. Dictation will not open the microphone.',
+  'capture.dictation.settingStateUnasked': 'Not answered yet. Dictation asks before it starts.',
+  'capture.dictation.deviceUnavailable': 'No microphone was found. Type instead.',
+  'capture.dictation.leavesDevice':
+    'Browser speech may send your voice to your browser\u2019s speech service.',
+  'capture.dictation.listening': 'Listening\u2026',
+  'capture.dictation.noService': 'Speech recognition stopped. Try again, or type instead.',
+  'capture.dictation.nothingHeard': 'Nothing heard. Try again, or type instead.',
+  'capture.dictation.permissionDenied':
+    'Microphone access is off. Turn it on in your browser settings, or type instead.',
+  'capture.dictation.start': 'Dictate',
+  'capture.dictation.trimmed': 'Cut to {limitChars} characters. {removedChars} were not added.',
+  'capture.dictation.unsupported': 'Dictation is not available in this browser. Type instead.',
   'capture.digest.sentence':
     '{total} items waiting in your inbox, the oldest {oldestDays} days old.',
   'capture.draft.restored': 'Your unsent draft is back.',
@@ -20,6 +44,30 @@ export const en: Record<string, string> = {
 }
 
 export const ar: Record<string, string> = {
+  'capture.dictation.consentAllow': 'استخدام الميكروفون',
+  'capture.dictation.consentBody':
+    'الإملاء يستخدم خدمة التعرف على الكلام في هذا المتصفح. قد يُرسل صوتك إليها وقد يُحفظ عندها.',
+  'capture.dictation.consentDeny': 'ليس الآن',
+  'capture.dictation.consentRequired': 'الميكروفون مغلق للإملاء. افتحه لتتحدث.',
+  'capture.dictation.consentRevoke': 'إيقاف استخدام الميكروفون',
+  'capture.dictation.consentTitle': 'أستخدم الميكروفون للإملاء؟',
+  'capture.dictation.settingAllow': 'السماح بالميكروفون',
+  'capture.dictation.settingDeny': 'إيقاف الميكروفون',
+  'capture.dictation.settingHeading': 'ميكروفون الإملاء',
+  'capture.dictation.settingStateGranted': 'مفعّل. يمكن للإملاء أن يفتح الميكروفون.',
+  'capture.dictation.settingStateDeclined': 'مغلق. لن يفتح الإملاء الميكروفون.',
+  'capture.dictation.settingStateUnasked': 'لم يُجب بعد. يسأل الإملاء قبل أن يبدأ.',
+  'capture.dictation.deviceUnavailable': 'لم يُعثر على ميكروفون. اكتب بدلًا منه.',
+  'capture.dictation.leavesDevice':
+    'قد يرسل التعرف الصوتي في المتصفح صوتك إلى خدمة التعرف الصوتي الخاصة بالمتصفح.',
+  'capture.dictation.listening': 'يستمع…',
+  'capture.dictation.noService': 'توقف التعرف على الكلام. أعد المحاولة، أو اكتب بدلًا منه.',
+  'capture.dictation.nothingHeard': 'لم يُسمع شيء. أعد المحاولة، أو اكتب بدلًا منه.',
+  'capture.dictation.permissionDenied':
+    'إذن الميكروفون مغلق. افتحه من إعدادات المتصفح، أو اكتب بدلًا منه.',
+  'capture.dictation.start': 'إملاء',
+  'capture.dictation.trimmed': 'قُصّ إلى {limitChars} حرفًا. لم تُضف {removedChars} حرفًا.',
+  'capture.dictation.unsupported': 'الإملاء غير متاح في هذا المتصفح. اكتب بدلًا منه.',
   'capture.digest.sentence': '{total} عنصرًا في صندوقك، أقدمها عمره {oldestDays} يومًا.',
   'capture.draft.restored': 'عادت مسودتك غير المرسلة.',
   'capture.enrich.pending': 'جارٍ إحضار تفاصيل {rawValue}.',

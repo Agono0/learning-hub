@@ -17,7 +17,8 @@ import {
   type EmbedMode,
 } from '@learning-hub/core/forms'
 import { embedSnippetHtml } from '@learning-hub/core/sites'
-import { withRoute, ApiError } from '@/lib/api'
+import { z } from 'zod'
+import { withRoute, ApiError, readJson } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { formParams, notFound } from '../../guard'
 import { formHasFileUpload, plainQuestionsOf } from '../../../f/[publicId]/plain/questions'
@@ -85,16 +86,20 @@ export const GET = withRoute(async (req: Request) => {
   return Response.json({ embed: embedState(req, id, formHasFileUpload(form)) })
 })
 
+const embedPatchSchema = z
+  .object({
+    mode: z.string().optional(),
+    origins: z.unknown().optional(),
+    singleQuestionFullLink: z.unknown().optional(),
+  })
+  .passthrough()
+
 export const PATCH = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const { id } = formParams(req)
   const form = getForm(id)
   if (!form) return notFound()
-  const body = (await req.json().catch(() => ({}))) as {
-    mode?: string
-    origins?: unknown
-    singleQuestionFullLink?: unknown
-  }
+  const body = await readJson(req, embedPatchSchema)
   const mode: EmbedMode = body.mode === 'anyone' ? 'anyone' : 'restricted'
   const rawOrigins = Array.isArray(body.origins) ? body.origins.map(String) : []
   const { origins, invalid } = parseEmbedOrigins(rawOrigins)
