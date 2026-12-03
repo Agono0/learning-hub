@@ -4,6 +4,7 @@
  * core rule refusal reaches the client as a field-level error, never a 500.
  */
 import { safeMessage } from '../errors'
+import { clientAddress } from '../../public-limits'
 import { createRateTracker, FormError, hashClient } from '@learning-hub/core/forms'
 
 /** decodeURIComponent that answers the raw text for a malformed escape, so a bad id is a 404, not a 500. */
@@ -72,9 +73,23 @@ export const rateSecret = Array.from(globalThis.crypto.getRandomValues(new Uint8
 /** A salted hash of the caller's address, or null when none is usable (then
  * only the per-link limit applies, so nobody is blocked on a guess). The
  * salt rotates daily; no raw address is kept anywhere. */
+/**
+ * How many proxies in front of this server append to X-Forwarded-For. ASSUMES exactly one (the
+ * platform edge, which appends the address it saw), so the visitor is the RIGHTMOST entry: a
+ * client can prepend entries of its own, never replace the one the edge adds. If a second proxy is
+ * ever put in front, this changes to 2 (the entry the first proxy appended is then second from the
+ * right). When LH_TRUSTED_PROXIES is set, that install's own list decides instead.
+ */
+export const TRUSTED_PROXY_HOPS = 1
+
 export function clientHashOf(req: Request): string | null {
-  const forwarded = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
-  const address = forwarded || req.headers.get('x-real-ip')?.trim()
+  const configured = clientAddress(req)
+  const chain = (req.headers.get('x-forwarded-for') ?? '')
+    .split(',')
+    .map((part) => part.trim())
+    .filter((part) => part.length > 0)
+  const fromChain = chain[Math.max(0, chain.length - TRUSTED_PROXY_HOPS)]
+  const address = configured ?? fromChain ?? req.headers.get('x-real-ip')?.trim()
   if (!address) return null
   return hashClient(`${rateSecret}|${new Date().toISOString().slice(0, 10)}`, address)
 }

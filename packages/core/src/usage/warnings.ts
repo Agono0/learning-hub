@@ -33,6 +33,20 @@ export interface LimitWarning {
   actions: { label: string; target: string }[]
 }
 
+/**
+ * LMT-001 rule 5: the one sentence a warning reads as, naming the limit, the count,
+ * the limit and the share. Built here so the live read and a stored fire say the same
+ * thing.
+ */
+export function warningSentence(
+  limitKey: string,
+  count: number,
+  limit: number,
+  share: number,
+): string {
+  return `${limitKey} is at ${count} of ${limit}, which is ${Math.round(share * 100)}% of the limit.`
+}
+
 /** LMT-001 rules 1 to 6: which warnings fire now, and none of them twice. */
 export function limitWarnings(input: {
   reading: LimitReading
@@ -56,7 +70,7 @@ export function limitWarnings(input: {
     {
       limitKey,
       threshold: highest,
-      line: `${limitKey} is at ${count} of ${limit}, which is ${Math.round(share * 100)}% of the limit.`,
+      line: warningSentence(limitKey, count, limit, share),
       actions: [
         { label: 'manage the usage', target: '/settings/usage' },
         { label: 'see the plans', target: '/settings/plan' },
@@ -95,4 +109,39 @@ export function warningBanner(input: { warning: LimitWarning; viewerCanAct: bool
     actions: input.warning.actions,
     blocks: false,
   }
+}
+
+/**
+ * A stored dismissal: one member, one limit, one share, one cycle (LMT-002 rule 3).
+ * These are the rows the dismiss route writes.
+ */
+export interface WarningDismissal {
+  workspaceId: string
+  memberId: string
+  limitKey: string
+  share: number
+  cycle: string
+  dismissedAt: string
+}
+
+/**
+ * LMT-002 rules 3 and 4: whether a fired warning shows for this member. A dismissal
+ * hides exactly the share it names, for that member and cycle only, so a higher share
+ * firing later is new information and still shows. At the wall the ENT-004 at-limit
+ * state replaces the banner, so a share of 1 never renders as one here.
+ */
+export function warningVisibleFor(
+  warning: Pick<LimitWarning, 'limitKey' | 'threshold'>,
+  dismissals: readonly WarningDismissal[],
+  memberId: string,
+  cycle: string,
+): boolean {
+  if (warning.threshold >= 1) return false
+  return !dismissals.some(
+    (dismissal) =>
+      dismissal.memberId === memberId &&
+      dismissal.limitKey === warning.limitKey &&
+      dismissal.share === warning.threshold &&
+      dismissal.cycle === cycle,
+  )
 }
