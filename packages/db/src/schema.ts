@@ -37,7 +37,7 @@ import type {
   XPSource,
 } from '@learning-hub/core'
 import type { LhcfCourse, LhcfLesson } from '@learning-hub/core/curriculum'
-import type { MergeRecord } from '@learning-hub/core/capture/merge'
+import type { MergeRecord } from '@learning-hub/core/capture/organize-merge'
 import type { RememberedColumn } from '@learning-hub/core/databases/import-mapping-memory'
 import type { ExamQuestionSource } from '@learning-hub/core/exam-attribution'
 import type { ExamBlueprintProvenance } from '@learning-hub/core/exam-blueprints'

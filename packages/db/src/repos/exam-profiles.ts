@@ -15,6 +15,7 @@ import {
   buildPaper,
   canHardDelete,
   configHash,
+  deriveDrillPlan,
   draftFromAttempt,
   type ProfileReferenceCounts,
   snapshotFor,

@@ -31,7 +31,7 @@ import {
   planIntegrityRepair,
   type IntegrityCheckFinding,
   type IntegrityCheckId,
-  type IntegrityReport,
+  type DataIntegrityReport,
 } from '@learning-hub/core/integrity'
 import { getDb, type LearningHubDB } from '../index'
 import {
@@ -247,7 +247,7 @@ function readBrokenRelationCells(database: LearningHubDB): IntegrityCheckFinding
 }
 
 /** Every check, in the order the screen shows them. */
-export function findDataIntegrityProblems(database: LearningHubDB = getDb()): IntegrityReport {
+export function findDataIntegrityProblems(database: LearningHubDB = getDb()): DataIntegrityReport {
   const files = readFileBytes(database)
   return {
     checks: [
@@ -276,8 +276,8 @@ export interface IntegrityRepairOutcome {
 }
 
 export interface IntegrityRepairResult {
-  readonly before: IntegrityReport
-  readonly after: IntegrityReport
+  readonly before: DataIntegrityReport
+  readonly after: DataIntegrityReport
   readonly outcomes: readonly IntegrityRepairOutcome[]
   readonly cleared: number
   readonly bytes: number
@@ -286,7 +286,7 @@ export interface IntegrityRepairResult {
 function repairOne(
   database: LearningHubDB,
   check: IntegrityCheckId,
-  report: IntegrityReport,
+  report: DataIntegrityReport,
   limit: number,
 ): IntegrityRepairOutcome {
   const plan = planIntegrityRepair(report, check, limit)

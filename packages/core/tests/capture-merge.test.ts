@@ -11,7 +11,7 @@ import {
   captureSourceLabel,
   unionTags,
   type MergeInput,
-} from '../src/capture/merge'
+} from '../src/capture/organize-merge'
 
 const item = (id: number, over: Partial<MergeInput> = {}): MergeInput => ({
   id,
