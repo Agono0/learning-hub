@@ -46,6 +46,8 @@ function pageExists(pageId: string, workspaceId: string): boolean {
 }
 
 export const GET = withRoute(async (req: Request) => {
+  // Refuse an anonymous caller for its identity before its parameters are judged.
+  requirePrincipal(req)
   const url = new URL(req.url)
   const workspaceId = (url.searchParams.get('workspaceId') ?? '').trim()
   if (!workspaceId) throw new ApiError(400, 'A workspace is required')

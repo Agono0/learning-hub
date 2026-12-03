@@ -82,6 +82,12 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
     'PUBLIC_BY_DESIGN: a static policy constant read by the security note, no user data, and the note is readable before sign-in',
   'api/auth/setup':
     'native first-run set-up; the handler itself refuses anything but an in-process call',
+  'api/public/pages/[token]':
+    'PUBLIC_BY_DESIGN: a published page read by whoever holds its address; the address is the whole credential (random, validated, expires and can be taken down), the response is only what buildPublicView produced with no comments, history or backlinks, a wrong, expired or taken-down address answers the same neutral 404, and reads are rate limited per client',
+  'api/public/pages/[token]/report':
+    'PUBLIC_BY_DESIGN: a visitor reports a published page without an account; the body is capped at 4 KB before it is read, three per-address and per-page rate caps apply, the reporter is stored only as a non-reversible key, and an unknown, expired or revoked address answers the same 404 as the reader',
+  'api/invites/[token]':
+    'PUBLIC_BY_DESIGN: an invitee opens the invite link before they have an account or a session; the token is the credential (random, stored only as a sha256 hash), and the answer is the link state, workspace name, role, inviter name, the invited email and the expiry, never page content; accepting the invite is a separate route that does require a principal',
 }
 
 /**

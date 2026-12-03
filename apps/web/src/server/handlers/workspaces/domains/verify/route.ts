@@ -17,6 +17,8 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
+  // Refuse an anonymous caller for its identity before its parameters are judged.
+  requirePrincipal(req)
   const body = await readJson(req, bodySchema)
   // The route declares the capability register and join-switch already declare, and the repo
   // function checks it again: recording a verification is what lets a domain admit people.
