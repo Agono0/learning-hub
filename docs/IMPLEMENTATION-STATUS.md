@@ -185,3 +185,7 @@ Spec boxes are ticked in the spec branch (`docs/product-spec-1`) when an impleme
 ## Claims from implementer F (lh-impl-6), 2026-12-03
 
 - OLG-001 (folder 70, wikilink syntax as built): claimed by implementer F (lh-impl-6), in this PR. Scope: edge-case tests for rules 1 to 7 in `packages/core/tests/obsidian-link-syntax.test.ts`, plus the four acceptance boxes that pass. No change to parse or write code. The title-with-`#` escaping gap stays open as stated in the entry.
+
+## Claims from implementer J (lh-impl-10), 2026-12-03
+
+- APT-302 (folder 39, repeated entity pairs): claimed by implementer J (lh-impl-10), in this PR. Scope: the attempt schema rejects a repeated `baseEntityId` in `entityMappings` (`structureMappingAttemptSchema`), with tests in `packages/core/tests/structure-mapping-engine.test.ts`. The scorer already de-duplicates; the APT-302 block tests it. Both the server route and the MCP tool already import this schema from core, so the rule reaches both.
