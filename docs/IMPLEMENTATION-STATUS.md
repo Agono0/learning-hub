@@ -182,6 +182,10 @@ Evidence levels, kept apart:
 
 Spec boxes are ticked in the spec branch (`docs/product-spec-1`) when an implementation PR for them merges. See the 2026-11-30 snapshot above for what the counts do not measure. Counts of ticked boxes per folder are regenerated in `docs/product-spec/99-traceability.md`.
 
+## Claims from implementer K (lh-impl-11), 2026-12-03
+
+- IMI-101 and IMI-102 (folder 48, implementation intentions as built): claimed by implementer K (lh-impl-11), in the draft PR for `feat/imi-101-102-acceptance`. Scope: acceptance tests in `packages/core/tests/spec-48-ii-acceptance.test.ts` and the boxes that pass. No change to the engine. Status: `in PR` (draft, number added when opened).
+
 ## Claims from implementer F (lh-impl-6), 2026-12-03
 
 - OLG-001 (folder 70, wikilink syntax as built): claimed by implementer F (lh-impl-6), in this PR. Scope: edge-case tests for rules 1 to 7 in `packages/core/tests/obsidian-link-syntax.test.ts`, plus the four acceptance boxes that pass. No change to parse or write code. The title-with-`#` escaping gap stays open as stated in the entry.
