@@ -300,7 +300,10 @@ export const en: Record<string, string> = {
   'exam.insights.trendFirst':
     'This is the first closed sitting of this paper, so there is nothing to compare yet.',
   'exam.insights.trendDelta':
-    '{sign}{points} points since the sitting before, over {sittings} sittings.',
+    '{value} points on the whole paper since the sitting before, over {sittings} sittings.',
+  'exam.insights.trendBasis':
+    'The headline is the whole paper score in its last two sittings, not an average of the section rows: a section with more questions counts for more, and each section figure is rounded on its own.',
+  'exam.insights.deltaUnit': 'pts',
   'exam.insights.trendNoDelta': '-',
   'exam.insights.trendDrills':
     '{count} drills left out of this trend: a drill is one section, not the paper.',
@@ -605,7 +608,11 @@ export const ar: Record<string, string> = {
     'يُحفظ عدد التغييرات فقط، لا القيمة التي غيرت منها، لذلك لا يُحسب تغيير على أنه إصلاح.',
   'exam.insights.trendTitle': 'هذه الورقة مع الوقت',
   'exam.insights.trendFirst': 'هذه أول جلسة مكتملة لهذه الورقة، لذلك لا يوجد ما يُقارن بعد.',
-  'exam.insights.trendDelta': '{sign}{points} نقطة منذ الجلسة السابقة، خلال {sittings} جلسات.',
+  'exam.insights.trendDelta':
+    '{value} نقطة على الورقة كاملة منذ الجلسة السابقة، خلال {sittings} جلسات.',
+  'exam.insights.trendBasis':
+    'الرقم الرئيسي هو درجة الورقة كاملة في آخر جلستين، وليس متوسط صفوف الأقسام: القسم الأكثر أسئلة يزن أكثر، وكل رقم قسم مقرب وحده.',
+  'exam.insights.deltaUnit': 'نقطة مئوية',
   'exam.insights.trendNoDelta': '-',
   'exam.insights.trendDrills': '{count} تدريب مستبعد من هذا الاتجاه: التدريب قسم واحد وليس الورقة.',
   'exam.insights.trendTimed': '{count} جلسة فيها أوقات أسئلة.',

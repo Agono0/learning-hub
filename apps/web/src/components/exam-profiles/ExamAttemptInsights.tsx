@@ -65,9 +65,24 @@ export function formatClock(ms: number): string {
 
 const percent = (fraction: number) => `${Math.round(fraction * 100)}%`
 
+/**
+ * A change between two sittings, in percentage points. Never `%`: beside a
+ * level such as `75%` a second `%` reads as a relative change, and this number
+ * is not one.
+ */
 function signedPoints(delta: number): string {
   const points = Math.round(delta * 100)
-  return points > 0 ? `+${points}%` : `${points}%`
+  return points > 0 ? `+${points}` : `${points}`
+}
+
+/**
+ * A number that has to keep its own order inside Arabic text. In an RTL line
+ * the `+` of `+13` is a neutral character and is laid out on the far side of
+ * the digits, so the run is wrapped in a bidi isolate (U+2066 … U+2069) and
+ * read left-to-right wherever it sits.
+ */
+function isolateNumber(value: string): string {
+  return `\u2066${value}\u2069`
 }
 
 /** One section's share of the clock, with the clock it had. */
@@ -213,9 +228,17 @@ function TrendSectionRow({ section, name, t }: { section: SectionTrend; name: st
         {name}
         {section.weakest ? ` · ${t('exam.insights.weakest')}` : ''}
       </td>
-      <td className="py-1 pe-3 tabular-nums">{section.latest === null ? '-' : percent(section.latest)}</td>
+      <td className="py-1 pe-3 tabular-nums">
+        {section.latest === null ? '-' : isolateNumber(percent(section.latest))}
+      </td>
       <td className="py-1 tabular-nums">
-        {section.delta === null ? t('exam.insights.trendNoDelta') : signedPoints(section.delta)}
+        {section.delta === null ? (
+          t('exam.insights.trendNoDelta')
+        ) : (
+          <>
+            {isolateNumber(signedPoints(section.delta))} {t('exam.insights.deltaUnit')}
+          </>
+        )}
       </td>
     </tr>
   )
@@ -240,11 +263,12 @@ export function TrendPanel({
         <>
           <p className="text-sm" data-testid="exam-trend-overall">
             {t('exam.insights.trendDelta', {
-              sign: trend.overallDelta !== null && trend.overallDelta > 0 ? '+' : '',
-              points: trend.overallDelta === null ? '-' : Math.round(trend.overallDelta * 100),
+              value:
+                trend.overallDelta === null ? '-' : isolateNumber(signedPoints(trend.overallDelta)),
               sittings: trend.points.length,
             })}
           </p>
+          <p className="text-xs text-tertiary">{t('exam.insights.trendBasis')}</p>
           <table className="w-full text-sm">
             <thead>
               <tr className="text-start text-xs text-tertiary">
