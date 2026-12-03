@@ -1,0 +1,83 @@
+// Run: node --test scripts/check-plural-forms.test.mjs
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
+import { analyse, pluralisedCount, regressions, scanValue } from './plural-rules.mjs'
+
+const AR =
+  '{count, plural, zero {لا أسئلة} one {سؤال واحد} two {سؤالان} few {# أسئلة} many {# سؤالًا} other {# سؤال}}'
+
+describe('plural analysis', () => {
+  it('finds the arguments of a plain template', () => {
+    assert.deepEqual(analyse('عرض أول {count} من {total}').args.sort(), ['count', 'total'])
+  })
+
+  it('records the block kind an argument selects on', () => {
+    const { blocks } = analyse(AR)
+    assert.equal(blocks.get('count'), 'plural')
+  })
+
+  it('scans branch bodies, so a count nested in another block is still an argument', () => {
+    const { args } = analyse('{gender, select, male {{count} cards} other {{count} card}}')
+    assert.ok(args.includes('count'))
+  })
+})
+
+describe('count-not-plural', () => {
+  it('reports a count in a fixed form', () => {
+    const found = scanValue('exam.review.practice', 'تدرّب على {count} سؤالا أخطأت فيه')
+    assert.equal(found.length, 1)
+    assert.equal(found[0].why, 'count-not-plural: {count} reads as a fixed form')
+  })
+
+  it('reports n and total, not only count', () => {
+    assert.equal(scanValue('a', '{n} دقيقة').length, 1)
+    assert.equal(scanValue('b', '{total} صفوف').length, 1)
+  })
+
+  it('passes a message that selects on the count', () => {
+    assert.deepEqual(scanValue('c', AR), [])
+  })
+
+  it('ignores numbers that are not counts', () => {
+    assert.deepEqual(scanValue('d', '{minutes} دقيقة و{hidden} أخرى'), [])
+  })
+
+  it('ignores a value with no arguments at all', () => {
+    assert.deepEqual(scanValue('e', 'لا أسئلة'), [])
+  })
+})
+
+describe('ratchet', () => {
+  it('treats a new finding as a regression', () => {
+    const current = { 'k.a': 'count-not-plural: {count} reads as a fixed form' }
+    assert.equal(regressions(current, {}).length, 1)
+  })
+
+  it('accepts a finding that is baselined with the same reason', () => {
+    const current = { 'k.a': 'count-not-plural: {count} reads as a fixed form' }
+    assert.equal(regressions(current, current).length, 0)
+  })
+
+  it('treats a changed reason as a regression', () => {
+    const current = { 'k.a': 'count-not-plural: {n} reads as a fixed form' }
+    const baseline = { 'k.a': 'count-not-plural: {count} reads as a fixed form' }
+    assert.equal(regressions(current, baseline).length, 1)
+  })
+
+  it('lets an allowlisted key through', () => {
+    const current = { 'k.a': 'count-not-plural: {count} reads as a fixed form' }
+    assert.equal(regressions(current, {}, { 'k.a': 'does not inflect' }).length, 0)
+  })
+})
+
+describe('catalog', () => {
+  it('counts the Arabic messages that already select on a plural', () => {
+    assert.equal(pluralisedCount({ a: AR, b: '{count} صف' }), 1)
+  })
+
+  it('finds the fixed-form message an earlier exam PR left on main', () => {
+    // Copied from lanes/l8-platform-a11y.ts; the gate reports the live key.
+    const found = scanValue('exam.review.practice', 'تدرّب على {count} سؤالا أخطأت فيه')
+    assert.equal(found.length, 1)
+  })
+})
