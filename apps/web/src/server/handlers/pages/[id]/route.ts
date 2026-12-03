@@ -28,6 +28,14 @@ const patch = z
       .optional(),
     locked: z.boolean().optional(),
     width: z.number().int().min(480).max(1200).nullable().optional(),
+    // The footer is cut to the app's limit in the core patch; the schema only bounds what is read.
+    footer: z.string().max(2000).nullable().optional(),
+    // A header day is YYYY-MM-DD or null; the core patch refuses a day that is not a real one.
+    headerDate: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/)
+      .nullable()
+      .optional(),
     markdown: z.string().max(500000).optional(),
   })
   .strict()
