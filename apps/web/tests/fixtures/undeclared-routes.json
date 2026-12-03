@@ -290,6 +290,7 @@
     "api/databases/[id]/import/rollback",
     "api/databases/[id]/properties",
     "api/databases/[id]/query",
+    "api/databases/[id]/relations",
     "api/databases/[id]/rows",
     "api/databases/[id]/rows/[rowId]",
     "api/databases/[id]/timeline",
