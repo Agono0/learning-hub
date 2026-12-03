@@ -481,12 +481,7 @@ const ALLOW = new Map()
  * an entry here is a defect recorded rather than a false positive: it stays until its owner fixes
  * it, and it is printed on every run.
  */
-const ALLOW_UNBOUND = new Map([
-  [
-    'apps/web/src/components/forms/FormsWorkspace.tsx:150:FormPublishBar',
-    'Real: the file neither imports nor declares FormPublishBar, so that route does not compile. Not this branch and not fixed here; recorded so the check can be green while naming it.',
-  ],
-])
+const ALLOW_UNBOUND = new Map()
 
 const key = (f) => `${f.file}:${f.line}:${f.component}.${f.prop}`
 const unexpected = findings.filter((f) => !ALLOW.has(key(f)))
