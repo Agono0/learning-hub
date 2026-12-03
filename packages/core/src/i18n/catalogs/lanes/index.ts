@@ -105,6 +105,7 @@ import * as a4lgf from './a4-local-graph-filters'
 import * as a16o from './a16-offline-use'
 import * as l34 from './l34-card-browser-bulk'
 import * as l11br from './l11b-card-replace'
+import * as p2pb from './p2-page-building'
 import * as l7h from './l7h-idle'
 
 import * as a16k from './a16-keyfirst'
@@ -237,6 +238,7 @@ export const LANE_FILES = {
   'l11b-card-note': l11bn,
   'l12-asset-credits': l12ac,
   'l11b-card-replace': l11br,
+  'p2-page-building': p2pb,
   'l11b-planner-day': l11bpd,
   'axs-planner-keyboard': axsPk,
   'l11b-card-versions': l11bv,
