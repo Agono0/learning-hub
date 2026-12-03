@@ -71,6 +71,7 @@ import * as a15f from './a15-route-focus'
 import * as a4h from './a4-heading-anchors'
 import * as a4p from './a4-passage-links'
 import * as a6 from './a6-ambient-blocklist'
+import * as l12ac from './l12-asset-credits'
 import * as a6f from './a6f-focus-goal'
 import * as l11bg from './l11b-daily-goal'
 import * as l11bConsistency from './l11b-consistency'
@@ -220,6 +221,7 @@ export const LANE_FILES = {
   'a6-ambient-blocklist': a6,
   'a6f-focus-goal': a6f,
   'l11b-card-note': l11bn,
+  'l12-asset-credits': l12ac,
   'l11b-card-replace': l11br,
   'l11b-planner-day': l11bpd,
   'axs-planner-keyboard': axsPk,
