@@ -2,11 +2,9 @@ import { describe, expect, it } from 'vitest'
 import {
   DELETION_RECORD_LIMITS,
   REASON_CLASSES,
-  SIZE_BANDS,
   WORKSPACE_DELETION_SMALLEST_BAND,
   deletionAfterRecord,
   deletionAndHold,
-  deletionRecord,
   deletionRecordLimits,
   deletionRecordRetention,
   fieldDeletionRecord,
@@ -15,6 +13,7 @@ import {
   versionDeletionRecord,
   workspaceDeletionRecord,
 } from '../src/private-vault'
+import { SIZE_BANDS, deletionRecord } from '../src/private-vault/deletion-record'
 
 describe('deletion record limits', () => {
   it('states the six things a deletion record cannot promise', () => {
