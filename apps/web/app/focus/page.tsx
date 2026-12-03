@@ -44,6 +44,8 @@ import type { FrictionTrigger } from '@learning-hub/core/src/types'
 import { apiGet, apiSend } from '@/lib/transport'
 import { requestFocusPresentation, releaseFocusPresentation } from '@/platform/pwa'
 import { Button, IconButton, PageHeader, SelectField, Toggle, useToast } from '@/ui'
+import { FocusTrap } from '@/ui/FocusTrap'
+import { useModalOverlay } from '@/lib/modal-overlay'
 import { Callout, EmptyState, Skeleton } from '@/ui'
 import { motion } from 'framer-motion'
 import { ClayIn, Reveal, motionOK } from '@/lib/motion'
@@ -55,6 +57,7 @@ import { useGsapReveal } from '@/lib/useGsapReveal'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { MixerPanel } from '@/components/ambient/MixerPanel'
 import { BreathingBreak } from '@/components/focus/BreathingBreak'
+import { FocusClock } from '@/components/focus/FocusClock'
 import { FocusLifecycle, type LifecyclePhase } from '@/components/focus/FocusLifecycle'
 import { useStoredSetting } from '@/lib/settings-store'
 import { FlowStatePanel } from '@/components/FlowStatePanel'
@@ -377,6 +380,12 @@ export default function FocusPage() {
   const privacy: DisplayPrivacy = { shared: sharedOn, hideTitle: hideTitleOn }
   const { t: tShared } = createTranslator(locale ?? 'en')
   const [quick, setQuick] = useState<QuickExit>(QUICK_EXIT_OFF)
+
+  // The quick-exit cover is a modal takeover: it exists to hide the session from whoever walks past,
+  // so a screen reader must not be able to walk the page behind it either. `useModalOverlay` takes
+  // the scroll lock and the inert background, `FocusTrap` keeps the keyboard on its one control.
+  const quickExitRef = useRef<HTMLElement | null>(null)
+  useModalOverlay(quickExitRef, quick.active)
   // Quick exit key (AMB-2202): Ctrl+Shift+X works in every mode.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -723,8 +732,6 @@ export default function FocusPage() {
     ),
   )
 
-  const mm = Math.floor(secondsLeft / 60)
-  const ss = secondsLeft % 60
 
   // GSAP count-up (per-page motion mandate): the honest leak counter ticks up
   // when a tab switch is caught. The hook rewrites textContent in a client
@@ -912,8 +919,11 @@ export default function FocusPage() {
           )}
 
           {quick.active && (
-            <div
+            <FocusTrap
+              active
+              nodeRef={quickExitRef}
               role="dialog"
+              aria-modal="true"
               aria-label={tShared('focus.shared.quickExitRunning')}
               className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-neutral-100 dark:bg-neutral-900"
             >
@@ -921,7 +931,7 @@ export default function FocusPage() {
               <Button variant="ghost" onClick={() => setQuick((q) => returnFromQuickExit(q, true))}>
                 {tShared('focus.shared.quickExitBack')}
               </Button>
-            </div>
+            </FocusTrap>
           )}
 
           {running && (
@@ -971,9 +981,11 @@ export default function FocusPage() {
                   </div>
                 )}
 
-                <div className="text-6xl font-bold tabular-nums tracking-tight">
-                  {String(mm).padStart(2, '0')}:{String(ss).padStart(2, '0')}
-                </div>
+                <FocusClock
+                  secondsLeft={secondsLeft}
+                  locale={locale}
+                  className="text-6xl font-bold tracking-tight"
+                />
                 <div className="flex items-center justify-center gap-6 text-sm text-tertiary">
                   <span>
                     tab switches:{' '}

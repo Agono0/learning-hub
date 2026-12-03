@@ -322,11 +322,11 @@ export function DesirableDifficultyStudio({
                         : 'border-neutral-200/60 dark:border-(--hub-border)/60 bg-white dark:bg-(--hub-panel) bg-neutral-100/40 dark:bg-(--hub-panel-2)/40'
                     }`}
                   >
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-tertiary">
+                    <span className="text-10 font-bold uppercase tracking-wider text-tertiary">
                       Tier {meta.level}
                     </span>
                     <span className="text-xs font-semibold text-strong">{meta.label}</span>
-                    <span className="mt-0.5 text-[10px] font-mono font-bold text-ac-text">
+                    <span className="mt-0.5 text-10 font-mono font-bold text-ac-text">
                       {meta.multiplier}
                     </span>
                   </button>
@@ -358,7 +358,7 @@ export function DesirableDifficultyStudio({
               {/* Tier 1 Stem Mask View */}
               {sessionState.currentTier === 'stem_completion' && (
                 <div className="mt-4 rounded-xl border border-dashed border-(--ac-strong)/40 bg-indigo-600/5 p-4">
-                  <div className="text-[10px] font-bold uppercase text-ac-text tracking-wider mb-1">
+                  <div className="text-10 font-bold uppercase text-ac-text tracking-wider mb-1">
                     Cued Phonemic Stem Mask:
                   </div>
                   <p className="font-mono text-sm tracking-wide text-strong font-medium select-none">
@@ -382,7 +382,7 @@ export function DesirableDifficultyStudio({
                         <button
                           type="button"
                           onClick={handleResetTokens}
-                          className="flex items-center gap-1 text-[11px] text-ac-text hover:underline"
+                          className="flex items-center gap-1 text-11 text-ac-text hover:underline"
                         >
                           <RotateCcw className="h-3 w-3" /> Reset Fragments
                         </button>
@@ -415,7 +415,7 @@ export function DesirableDifficultyStudio({
               <div className="mt-5 space-y-2">
                 <label className="text-xs font-semibold text-strong flex items-center justify-between">
                   <span>Your Generative Formulation:</span>
-                  <span className="text-[10px] font-mono text-tertiary">
+                  <span className="text-10 font-mono text-tertiary">
                     {userAttempt.length} chars
                   </span>
                 </label>
@@ -492,25 +492,25 @@ export function DesirableDifficultyStudio({
                 {/* Telemetry Chips */}
                 <div className="panel-inset grid grid-cols-2 gap-2 p-3 text-xs">
                   <div>
-                    <span className="text-[10px] text-tertiary block">Storage Delta</span>
+                    <span className="text-10 text-tertiary block">Storage Delta</span>
                     <span className="font-mono font-bold text-status-success-text dark:text-status-success-text">
                       +{sessionState.lastTelemetry.storageDelta} SS
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-tertiary block">Retention Multiplier</span>
+                    <span className="text-10 text-tertiary block">Retention Multiplier</span>
                     <span className="font-mono font-bold text-ac-text">
                       {sessionState.lastTelemetry.retentionMultiplier}x
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-tertiary block">Cognitive Effort</span>
+                    <span className="text-10 text-tertiary block">Cognitive Effort</span>
                     <span className="font-mono font-semibold text-strong">
                       {sessionState.lastTelemetry.cognitiveEffortIndex} / 100
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-tertiary block">Desirable Difficulty</span>
+                    <span className="text-10 text-tertiary block">Desirable Difficulty</span>
                     <span className="font-semibold text-strong">
                       {sessionState.lastTelemetry.isDesirablyDifficult ? 'Mastered ✨' : 'Standard'}
                     </span>
@@ -519,7 +519,7 @@ export function DesirableDifficultyStudio({
 
                 {/* Reference Solution Comparison */}
                 <div className="space-y-1.5 pt-2 border-t border-neutral-200/40 dark:border-(--hub-border)/40">
-                  <span className="text-[10px] font-bold uppercase text-tertiary tracking-wider">
+                  <span className="text-10 font-bold uppercase text-tertiary tracking-wider">
                     Canonical Reference Solution:
                   </span>
                   <div className="panel-inset p-2.5 text-xs text-body">
@@ -549,13 +549,13 @@ export function DesirableDifficultyStudio({
 
             {/* Concept Overview Card */}
             <Panel className="p-4 space-y-2">
-              <span className="text-[10px] font-bold uppercase text-tertiary tracking-wider">
+              <span className="text-10 font-bold uppercase text-tertiary tracking-wider">
                 Canonical Mechanism
               </span>
               <p className="text-xs text-body leading-relaxed">
                 {currentChallenge.canonicalDefinition}
               </p>
-              <div className="pt-2 flex items-center justify-between text-[11px] text-tertiary">
+              <div className="pt-2 flex items-center justify-between text-11 text-tertiary">
                 <span>Domain Analogy:</span>
                 <span className="font-semibold text-strong">{currentChallenge.analogyDomain}</span>
               </div>
@@ -585,10 +585,10 @@ export function DesirableDifficultyStudio({
               {/* 2D Grid with all concepts plotted */}
               <div className="relative aspect-video w-full rounded-xl border border-neutral-200/80 dark:border-(--hub-border)/80 bg-white/60 dark:bg-(--hub-panel)/60 p-3 overflow-hidden shadow-inner">
                 {/* Axes */}
-                <div className="absolute top-2 left-3 text-[10px] font-bold uppercase text-faint tracking-wider">
+                <div className="absolute top-2 left-3 text-10 font-bold uppercase text-faint tracking-wider">
                   Storage Strength (SS: 0-100) ↑
                 </div>
-                <div className="absolute bottom-2 right-3 text-[10px] font-bold uppercase text-faint tracking-wider">
+                <div className="absolute bottom-2 right-3 text-10 font-bold uppercase text-faint tracking-wider">
                   Retrieval Strength (RS: 0-1.0) →
                 </div>
 
@@ -597,22 +597,22 @@ export function DesirableDifficultyStudio({
                 <div className="absolute inset-y-0 left-1/2 border-s border-dashed border-neutral-200/50 dark:border-(--hub-border)/50" />
 
                 {/* Quadrant Backdrops */}
-                <div className="absolute top-2 left-3 text-[9px] font-semibold text-status-success-text/70 dark:text-status-success-text/70">
+                <div className="absolute top-2 left-3 text-9 font-semibold text-status-success-text/70 dark:text-status-success-text/70">
                   DESIRABLE SWEET SPOT
                   <br />
                   (High SS / Low RS)
                 </div>
-                <div className="absolute top-2 right-3 text-end text-[9px] font-semibold text-status-info-text/70 dark:text-status-info-text/70">
+                <div className="absolute top-2 right-3 text-end text-9 font-semibold text-status-info-text/70 dark:text-status-info-text/70">
                   OVERLEARNED FLUENCY
                   <br />
                   (High SS / High RS)
                 </div>
-                <div className="absolute bottom-4 left-3 text-[9px] font-semibold text-faint">
+                <div className="absolute bottom-4 left-3 text-9 font-semibold text-faint">
                   EXTINCT TRACE
                   <br />
                   (Low SS / Low RS)
                 </div>
-                <div className="absolute bottom-4 right-3 text-end text-[9px] font-semibold text-status-warning-text/70 dark:text-status-warning-text/70">
+                <div className="absolute bottom-4 right-3 text-end text-9 font-semibold text-status-warning-text/70 dark:text-status-warning-text/70">
                   FLUENCY TRAP
                   <br />
                   (Low SS / High RS)
@@ -650,7 +650,7 @@ export function DesirableDifficultyStudio({
                               : 'bg-neutral-400 dark:bg-neutral-500'
                           }`}
                         />
-                        <span className="absolute bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-neutral-900 px-1.5 py-0.5 text-[9px] font-medium text-neutral-50 dark:bg-neutral-100 dark:text-neutral-900 opacity-0 shadow-sm transition-opacity group-hover:opacity-100">
+                        <span className="absolute bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-neutral-900 px-1.5 py-0.5 text-9 font-medium text-neutral-50 dark:bg-neutral-100 dark:text-neutral-900 opacity-0 shadow-sm transition-opacity group-hover:opacity-100">
                           {item.title}
                         </span>
                       </div>
@@ -678,13 +678,13 @@ export function DesirableDifficultyStudio({
                   value={simulatedElapsedHours}
                   onChange={(e) => setSimulatedElapsedHours(Number(e.target.value))}
                 />
-                <div className="flex justify-between text-[10px] text-tertiary">
+                <div className="flex justify-between text-10 text-tertiary">
                   <span>0 hrs (Immediate)</span>
                   <span>7 days (168h)</span>
                   <span>14 days (336h)</span>
                   <span>30 days (720h)</span>
                 </div>
-                <p className="text-[11px] text-tertiary mt-1">
+                <p className="text-11 text-tertiary mt-1">
                   Notice how time decays <em>Retrieval Strength</em> while <em>Storage Strength</em>{' '}
                   remains durable. This decay creates the <strong>Desirable Difficulty</strong>{' '}
                   opportunity for high-yield retrieval practice!
@@ -701,19 +701,19 @@ export function DesirableDifficultyStudio({
               </h4>
               <div className="space-y-2 text-xs text-body">
                 <div className="rounded-md border border-neutral-200/40 dark:border-(--hub-border)/40 bg-neutral-100/20 dark:bg-(--hub-panel-2)/20 p-2.5">
-                  <div className="font-mono font-semibold text-ac-text text-[11px]">
+                  <div className="font-mono font-semibold text-ac-text text-11">
                     t_halfLife = 24 × (1 + SS / 12)^1.35
                   </div>
-                  <div className="text-[10px] text-tertiary mt-1">
+                  <div className="text-10 text-tertiary mt-1">
                     Storage Strength lengthens decay half-life super-linearly from hours to years.
                   </div>
                 </div>
 
                 <div className="rounded-md border border-neutral-200/40 dark:border-(--hub-border)/40 bg-neutral-100/20 dark:bg-(--hub-panel-2)/20 p-2.5">
-                  <div className="font-mono font-semibold text-status-success-text dark:text-status-success-text text-[11px]">
+                  <div className="font-mono font-semibold text-status-success-text dark:text-status-success-text text-11">
                     ΔSS = 12 × TierMultiplier × (1.05 - RS) × Headroom
                   </div>
-                  <div className="text-[10px] text-tertiary mt-1">
+                  <div className="text-10 text-tertiary mt-1">
                     Inverse accessibility: The harder it is to retrieve (lower RS), the greater the
                     consolidation into Storage Strength.
                   </div>
@@ -857,7 +857,7 @@ export function DesirableDifficultyStudio({
                             : 0.21
                     }
                   />
-                  <p className="text-[11px] text-tertiary">
+                  <p className="text-11 text-tertiary">
                     {crucibleIntervalDays < 0.1
                       ? 'Deceptive short-term peak! High perceptual fluency creates illusion of mastery.'
                       : 'Rapid catastrophic forgetting due to lack of effortful retrieval consolidation.'}
@@ -892,7 +892,7 @@ export function DesirableDifficultyStudio({
                             : 0.49
                     }
                   />
-                  <p className="text-[11px] text-body">
+                  <p className="text-11 text-body">
                     {crucibleIntervalDays < 0.1
                       ? 'Initially feels harder, but generates durable inter-associative structural nodes.'
                       : 'Robust synaptic consolidation protects against forgetting over long delay intervals.'}
@@ -929,7 +929,7 @@ export function DesirableDifficultyStudio({
             </Panel>
 
             <Panel className="p-4 space-y-2">
-              <span className="text-[10px] font-bold uppercase text-tertiary tracking-wider">
+              <span className="text-10 font-bold uppercase text-tertiary tracking-wider">
                 Generative Ladder Friction Multipliers
               </span>
               <div className="space-y-1.5 text-xs">
@@ -1026,7 +1026,7 @@ export function DesirableDifficultyStudio({
                       </div>
 
                       <div className="space-y-1">
-                        <div className="text-[10px] font-bold uppercase text-tertiary tracking-wider">
+                        <div className="text-10 font-bold uppercase text-tertiary tracking-wider">
                           Front Prompt
                         </div>
                         <div className="text-xs text-body font-medium">
@@ -1035,7 +1035,7 @@ export function DesirableDifficultyStudio({
                       </div>
 
                       <div className="space-y-1 pt-2 border-t border-neutral-200/30 dark:border-(--hub-border)/30">
-                        <div className="text-[10px] font-bold uppercase text-tertiary tracking-wider">
+                        <div className="text-10 font-bold uppercase text-tertiary tracking-wider">
                           Back Synthesis
                         </div>
                         <div className="text-xs text-body">
@@ -1044,7 +1044,7 @@ export function DesirableDifficultyStudio({
                       </div>
                     </div>
 
-                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-neutral-200/40 dark:border-(--hub-border)/40 text-[10px] text-tertiary">
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-neutral-200/40 dark:border-(--hub-border)/40 text-10 text-tertiary">
                       <div className="flex flex-wrap gap-1">
                         {card.tags.map((t) => (
                           <span

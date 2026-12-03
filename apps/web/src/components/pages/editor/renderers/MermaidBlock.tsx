@@ -221,6 +221,7 @@ export function MermaidBlock({ meta, activate }: BlockRenderProps) {
     return (
       <div
         onClick={activate}
+        data-a11y-pointer-shortcut="the editor textarea is the keyboard path into this block"
         className="cursor-text rounded-xl border border-neutral-300 px-3 py-2 dark:border-(--hub-border)"
       >
         <p className="mb-1 text-xs text-tertiary">{t('editor.render.mermaid.unsupported')}</p>
@@ -235,6 +236,7 @@ export function MermaidBlock({ meta, activate }: BlockRenderProps) {
       role="img"
       aria-label={t('editor.render.mermaid.diagram')}
       onClick={activate}
+      data-a11y-pointer-shortcut="the editor textarea is the keyboard path into this block"
       dir="ltr"
       className="cursor-text rounded-xl border border-neutral-300 px-3 py-2 text-body dark:border-(--hub-border)"
     >

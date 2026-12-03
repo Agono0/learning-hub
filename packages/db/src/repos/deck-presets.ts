@@ -9,6 +9,10 @@ import { asc, eq } from 'drizzle-orm'
 import { DEFAULT_DECK_OPTIONS, type DeckOptions } from '@learning-hub/core/deck-options/index'
 import { getDb, type LearningHubDB } from '../index'
 import { deckPresets, decks } from '../schema'
+import type { Transaction } from '../transaction'
+
+/** Every function here accepts the shared handle or an open transaction. */
+type Db = LearningHubDB | Transaction
 
 export type DeckPresetRow = typeof deckPresets.$inferSelect
 
@@ -36,29 +40,47 @@ export function deckOwnOptions(row: typeof decks.$inferSelect): DeckOptions {
   }
 }
 
-export function listDeckPresets(db: LearningHubDB = getDb()): DeckPresetRow[] {
+export function listDeckPresets(db: Db = getDb()): DeckPresetRow[] {
   return db.select().from(deckPresets).orderBy(asc(deckPresets.id)).all()
 }
 
 /** The preset a reset points at: the one marked default, else the oldest, else null. */
-export function defaultDeckPreset(db: LearningHubDB = getDb()): DeckPresetRow | null {
+export function defaultDeckPreset(db: Db = getDb()): DeckPresetRow | null {
   const rows = listDeckPresets(db)
   return rows.find((row) => row.isDefault) ?? rows[0] ?? null
 }
 
-export function deckPresetById(id: number, db: LearningHubDB = getDb()): DeckPresetRow | null {
+export function deckPresetById(id: number, db: Db = getDb()): DeckPresetRow | null {
   return db.select().from(deckPresets).where(eq(deckPresets.id, id)).get() ?? null
+}
+
+/**
+ * The identity a sync recognises for a named preset (migration 533). The name is what the learner
+ * sees, so it is what two devices agree on; the seeded default uses the `default` sentinel instead.
+ */
+export function presetKeyFor(name: string): string {
+  return `name:${name.trim().toLowerCase()}`
 }
 
 export function createDeckPreset(
   name: string,
   options: DeckOptions,
-  db: LearningHubDB = getDb(),
+  db: Db = getDb(),
 ): DeckPresetRow {
   const now = new Date().toISOString()
+  const presetKey = presetKeyFor(name)
+  // A second preset with the same name is already a defect, and the key is unique (migration 533),
+  // so creating one returns the row that holds the name instead of throwing at the caller.
+  const existing = db
+    .select()
+    .from(deckPresets)
+    .where(eq(deckPresets.presetKey, presetKey))
+    .get()
+  if (existing) return existing
   return db
     .insert(deckPresets)
     .values({
+      presetKey,
       name,
       isDefault: false,
       maxReviewsPerDay: options.maxReviewsPerDay,
@@ -78,7 +100,7 @@ export function createDeckPreset(
 export function attachDeckToPreset(
   deckId: number,
   presetId: number | null,
-  db: LearningHubDB = getDb(),
+  db: Db = getDb(),
 ): void {
   db.update(decks).set({ presetId }).where(eq(decks.id, deckId)).run()
 }
@@ -86,7 +108,7 @@ export function attachDeckToPreset(
 /** The options a deck actually schedules by: its preset when attached, its own values otherwise. */
 export function effectiveDeckOptions(
   row: typeof decks.$inferSelect,
-  db: LearningHubDB = getDb(),
+  db: Db = getDb(),
 ): DeckOptions {
   const preset = row.presetId == null ? null : deckPresetById(row.presetId, db)
   return preset ? presetOptions(preset) : (deckOwnOptions(row) ?? DEFAULT_DECK_OPTIONS)
@@ -97,14 +119,14 @@ export function updateDeckPreset(
   id: number,
   name: string,
   options: DeckOptions,
-  db: LearningHubDB = getDb(),
+  db: Db = getDb(),
 ): DeckPresetRow | null {
   const existing = deckPresetById(id, db)
   if (!existing || existing.isDefault) return null
   return (
     db
       .update(deckPresets)
-      .set({ name, ...options, updatedAt: new Date().toISOString() })
+      .set({ name, presetKey: presetKeyFor(name), ...options, updatedAt: new Date().toISOString() })
       .where(eq(deckPresets.id, id))
       .returning()
       .all()[0] ?? null

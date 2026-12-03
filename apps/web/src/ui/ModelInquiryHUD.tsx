@@ -110,7 +110,7 @@ export function ModelInquiryHUD({
                   }`}
                 >
                   <div className="text-xs font-medium">{phase.title}</div>
-                  <div className="text-[11px] text-tertiary">{phase.shortDesc}</div>
+                  <div className="text-11 text-tertiary">{phase.shortDesc}</div>
                 </div>
               )
             })}
@@ -129,7 +129,7 @@ export function ModelInquiryHUD({
               <span className="font-bold text-strong">{evaluation.extremeCaseScore}%</span>
             </div>
             <ProgressBar value={evaluation.extremeCaseScore} />
-            <p className="text-[11px] text-tertiary">Asymptotic limit testing</p>
+            <p className="text-11 text-tertiary">Asymptotic limit testing</p>
           </div>
 
           {/* 2. Simulative Animation Fidelity */}
@@ -142,7 +142,7 @@ export function ModelInquiryHUD({
               <span className="font-bold text-strong">{evaluation.animationFidelityScore}%</span>
             </div>
             <ProgressBar value={evaluation.animationFidelityScore} />
-            <p className="text-[11px] text-tertiary">Mental kinetic animation</p>
+            <p className="text-11 text-tertiary">Mental kinetic animation</p>
           </div>
 
           {/* 3. Bridging Analogy */}
@@ -155,7 +155,7 @@ export function ModelInquiryHUD({
               <span className="font-bold text-strong">{evaluation.bridgingAnalogyScore}%</span>
             </div>
             <ProgressBar value={evaluation.bridgingAnalogyScore} />
-            <p className="text-[11px] text-tertiary">Anchor-to-target transfer</p>
+            <p className="text-11 text-tertiary">Anchor-to-target transfer</p>
           </div>
 
           {/* 4. Model Modification */}
@@ -168,7 +168,7 @@ export function ModelInquiryHUD({
               <span className="font-bold text-strong">{evaluation.modelModificationScore}%</span>
             </div>
             <ProgressBar value={evaluation.modelModificationScore} />
-            <p className="text-[11px] text-tertiary">Canonical invariant synthesis</p>
+            <p className="text-11 text-tertiary">Canonical invariant synthesis</p>
           </div>
         </div>
 

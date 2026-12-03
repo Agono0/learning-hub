@@ -167,6 +167,8 @@ const gradePostSchema = z.discriminatedUnion('action', [
     misses: z
       .array(
         z.object({
+          /** The card this miss came from, when the client knows it: it is how a deck is resolved. */
+          cardId: z.number().int().positive().optional(),
           front: z.string().min(1),
           back: z.string().min(1),
         }),
@@ -175,23 +177,125 @@ const gradePostSchema = z.discriminatedUnion('action', [
   }),
 ])
 
+/**
+ * Where the new cards from a sitting's misses go. A deck is never chosen by row
+ * order: an earlier version took the first deck in the database, so a learner's
+ * missed questions landed in a deck they never picked and nothing said so. The
+ * order here is the learner's own choice, then the deck the missed cards
+ * actually came from when they all agree, and otherwise a refusal the result
+ * screen can turn into a choice. Nothing is created as a side effect.
+ */
+type RemediationDeck =
+  | { ok: true; deckId: number; deckName: string }
+  | {
+      ok: false
+      status: number
+      error: 'deck_required' | 'deck_unknown' | 'deck_ambiguous'
+      detail: {
+        message: string
+        decks?: Array<{ id: number; name: string; count: number }>
+      }
+    }
+
+/** The deck a remediation write may use, or the refusal that says what to ask for. */
+async function resolveRemediationDeck(
+  deckId: number | undefined,
+  misses: ReadonlyArray<{ cardId?: number; front: string; back: string }>,
+): Promise<RemediationDeck> {
+  if (deckId) {
+    const [row] = await db
+      .select({ id: decks.id, name: decks.name })
+      .from(decks)
+      .where(eq(decks.id, deckId))
+      .limit(1)
+    if (!row) {
+      return {
+        ok: false,
+        status: 400,
+        error: 'deck_unknown',
+        detail: { message: 'That deck does not exist any more. Choose another one.' },
+      }
+    }
+    return { ok: true, deckId: row.id, deckName: row.name }
+  }
+
+  const missedCardIds = [
+    ...new Set(misses.map((m) => m.cardId).filter((id): id is number => typeof id === 'number')),
+  ]
+  if (missedCardIds.length === 0) {
+    return {
+      ok: false,
+      status: 400,
+      error: 'deck_required',
+      detail: {
+        message: 'Choose a deck for these cards: the misses do not say which deck they came from.',
+      },
+    }
+  }
+
+  const rows = await db
+    .select({ id: cards.id, deckId: cards.deckId })
+    .from(cards)
+    .where(inArray(cards.id, missedCardIds))
+  const perDeck = new Map<number, number>()
+  for (const row of rows) perDeck.set(row.deckId, (perDeck.get(row.deckId) ?? 0) + 1)
+
+  if (perDeck.size === 0) {
+    return {
+      ok: false,
+      status: 400,
+      error: 'deck_required',
+      detail: {
+        message: 'The missed cards are no longer in any deck. Choose a deck for the new cards.',
+      },
+    }
+  }
+
+  const deckIds = [...perDeck.keys()]
+  const deckRows = await db
+    .select({ id: decks.id, name: decks.name })
+    .from(decks)
+    .where(inArray(decks.id, deckIds))
+  const names = new Map(deckRows.map((d) => [d.id, d.name]))
+
+  if (perDeck.size === 1) {
+    const only = deckIds[0]!
+    const name = names.get(only)
+    if (name !== undefined) return { ok: true, deckId: only, deckName: name }
+    return {
+      ok: false,
+      status: 400,
+      error: 'deck_required',
+      detail: {
+        message: 'The deck these misses came from no longer exists. Choose a deck for the new cards.',
+      },
+    }
+  }
+
+  return {
+    ok: false,
+    status: 409,
+    error: 'deck_ambiguous',
+    detail: {
+      message: 'These misses come from more than one deck. Choose where the new cards go.',
+      decks: [...perDeck.entries()]
+        .map(([id, count]) => ({ id, name: names.get(id) ?? `Deck ${id}`, count }))
+        .sort((a, b) => b.count - a.count || a.id - b.id),
+    },
+  }
+}
+
 export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const body = await readJson(req, gradePostSchema)
 
   if (body.action === 'create_cards_from_misses') {
-    let targetDeckId = body.deckId
-    if (!targetDeckId) {
-      const [first] = await db.select({ id: decks.id }).from(decks).limit(1)
-      if (!first) {
-        const [created] = await db
-          .insert(decks)
-          .values({ name: 'Exam Remediation' })
-          .returning({ id: decks.id })
-        targetDeckId = created.id
-      } else {
-        targetDeckId = first.id
-      }
+    const target = await resolveRemediationDeck(body.deckId, body.misses)
+    if (!target.ok) {
+      return Response.json(
+        { error: target.error, code: target.error, detail: target.detail },
+        { status: target.status },
+      )
     }
 
     const now = new Date().toISOString()
@@ -200,7 +304,7 @@ export const POST = withRoute(async (req: Request) => {
       for (const miss of body.misses) {
         tx.insert(cards)
           .values({
-            deckId: targetDeckId!,
+            deckId: target.deckId,
             type: 'basic',
             content: { basic: { front: miss.front, back: miss.back } },
             due: now,
@@ -208,7 +312,12 @@ export const POST = withRoute(async (req: Request) => {
           .run()
       }
     })
-    return Response.json({ ok: true, createdCount: body.misses.length })
+    return Response.json({
+      ok: true,
+      createdCount: body.misses.length,
+      deckId: target.deckId,
+      deckName: target.deckName,
+    })
   }
 
   // Action: grade
@@ -256,7 +365,7 @@ export const POST = withRoute(async (req: Request) => {
     bloomLevel: 'remember' | 'understand' | 'apply'
   }> = []
 
-  const missedCards: Array<{ front: string; back: string }> = []
+  const missedCards: Array<{ cardId: number; front: string; back: string }> = []
   /** Questions this sitting refused because the card carries no key, named. */
   const refused: Array<{
     cardId: number
@@ -326,6 +435,7 @@ export const POST = withRoute(async (req: Request) => {
       bloomBreakdown[bLevel].correct += 1
     } else {
       missedCards.push({
+        cardId: sub.cardId,
         front: `[Exam Miss] ${pub.prompt}`,
         back: ans.displayAnswer || 'See textbook reference',
       })

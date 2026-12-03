@@ -15,5 +15,7 @@ export * from './history'
 export * from './review'
 export * from './resume'
 export * from './retake'
-export * from './lifecycle'
+export * from './duplicate'
 export * from './portable'
+export * from './lifecycle'
+

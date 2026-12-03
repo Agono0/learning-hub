@@ -19,7 +19,8 @@ const SAMPLE_TABLE = [
   '</table>',
 ].join('')
 
-const CODE = '<pre><code class="language-python">def f():\n    if x:\n        return 1\n    pass</code></pre>'
+const CODE =
+  '<pre><code class="language-python">def f():\n    if x:\n        return 1\n    pass</code></pre>'
 
 describe('TXD-002 tables', () => {
   it('turns a table into a real Markdown table with a header row', () => {
@@ -54,7 +55,8 @@ describe('TXD-002 tables', () => {
   })
 
   it('keeps an image-only cell as an image instead of dropping it', () => {
-    const html = '<table><tr><th>pic</th></tr><tr><td><img src="/a.png" alt="chart"></td></tr></table>'
+    const html =
+      '<table><tr><th>pic</th></tr><tr><td><img src="/a.png" alt="chart"></td></tr></table>'
     expect(tableToMarkdown(parseHtmlTable(html))).toContain('![chart](/a.png)')
   })
 

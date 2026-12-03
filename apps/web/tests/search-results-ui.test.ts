@@ -7,6 +7,8 @@ import {
   ResultSenderNotice,
   SearchResultsToolbar,
 } from '../src/components/search/SearchResultsToolbar'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+const en = createTranslator('en').t
 
 const t = (k: string, params?: Record<string, string | number>) => {
   const template = CATALOGS.en[k] ?? k
@@ -106,7 +108,7 @@ describe('SearchResultsToolbar', () => {
         t,
       }),
     )
-    expect(html).not.toContain('more rows are not in this file')
+    expect(html).not.toContain(en('collab.search.export.left-out', { count: 1 }))
   })
 })
 

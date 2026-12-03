@@ -566,13 +566,13 @@ export function DeliberatePracticeStudio() {
                                 if (matched) setActiveImpasseId(matched.id)
                                 setActiveTab('impasse')
                               }}
-                              className="underline hover:text-strong text-[11px]"
+                              className="underline hover:text-strong text-11"
                             >
                               Resolve in Impasse Crucible →
                             </button>
                           )}
                         </div>
-                        <p className="text-[11px] leading-relaxed">
+                        <p className="text-11 leading-relaxed">
                           {drill.options.find((o) => o.id === answer.optionId)?.diagnosticFeedback}
                         </p>
                       </div>
@@ -842,10 +842,10 @@ export function DeliberatePracticeStudio() {
                 </div>
 
                 <div className="pt-2 border-t border-neutral-200 dark:border-(--hub-border) space-y-1.5 text-secondary">
-                  <div className="rounded bg-rose-500/10 p-2 text-danger-text text-[11px]">
+                  <div className="rounded bg-rose-500/10 p-2 text-danger-text text-11">
                     {card.erroneousImpasse}
                   </div>
-                  <div className="rounded bg-emerald-500/10 p-2 text-status-success-text dark:text-status-success-text text-[11px]">
+                  <div className="rounded bg-emerald-500/10 p-2 text-status-success-text dark:text-status-success-text text-11">
                     <span className="font-semibold block">Repair Invariant:</span>
                     {card.schemaRepairSolution}
                   </div>

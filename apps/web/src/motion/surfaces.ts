@@ -127,6 +127,11 @@ export const MOTION_SURFACES = {
     purpose: 'static',
     note: 'Scheduling options and a reset preview must be read before a change is confirmed.',
   },
+  'decks.reset': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A destructive settings change shows the diff and waits for a confirm; motion here would rush a decision that should be read.',
+  },
   'decks.dailyGoal': {
     archetype: 'static',
     purpose: 'static',
@@ -156,6 +161,12 @@ export const MOTION_SURFACES = {
     archetype: 'static',
     purpose: 'static',
     note: 'A key table is read row by row; a reveal would move the combo the user is comparing.',
+  },
+  'settings.device': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A dense rule table a person reads row by row; motion would only delay the answer.',
+    reduced: 'instant',
   },
   'databases.table': {
     archetype: 'static',

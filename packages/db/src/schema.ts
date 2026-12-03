@@ -185,8 +185,24 @@ export const savedSelections = table(
  * A named set of deck options a deck can point at (spec 10.101 RSD-001, DKC-002). One row is the
  * default, seeded by migration 456; a deck that points at a preset follows its later edits.
  */
+/**
+ * The way back from a settings reset (spec 10.101 RSD-001.7): the option values and preset pointer a
+ * deck had before the reset, so the undo restores the prior detached state. Deletes with the deck.
+ */
+export const deckSettingsUndos = table('deck_settings_undos', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  deckId: integer('deck_id')
+    .notNull()
+    .references(() => decks.id, { onDelete: 'cascade' }),
+  previous: text('previous', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+  presetIdBefore: integer('preset_id_before'),
+  createdAt: text('created_at').notNull(),
+})
+
 export const deckPresets = table('deck_presets', {
   id: integer('id').primaryKey({ autoIncrement: true }),
+  /** Identity a sync recognises: `default` for the seeded row, `name:<normalized>` otherwise. */
+  presetKey: text('preset_key'),
   name: text('name').notNull(),
   isDefault: integer('is_default', { mode: 'boolean' }).notNull().default(false),
   maxReviewsPerDay: integer('max_reviews_per_day'),
@@ -543,6 +559,37 @@ export const readingBookChapters = table(
   },
   (t) => [uniqueIndex('reading_book_chapters_ordinal_idx').on(t.sourceId, t.ordinal)],
 )
+
+/**
+ * A fixed-layout book's pages (18/25 EPB-004): the image a person sees, one row each, in reading order.
+ *
+ * A page is stored whole rather than as a link to the file it came from, because the file is not kept: an import that
+ * only remembered the path would have nothing to serve on the next visit. The bytes are bounded before they arrive
+ * here (`planPages`: 400 pages, 8 MB each, 200 MB in total), so this table cannot be filled by a book that should have
+ * been refused, and `text_layer` keeps whatever text the page document carried so search and listening still have
+ * words. The bytes are base64 text for the reason `workspace_file_blobs` is: the schema has no blob column type, and a
+ * row that sync and backup serialise as JSON has to survive the round trip.
+ */
+export const readingBookPages = table(
+  'reading_book_pages',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    sourceId: integer('source_id')
+      .notNull()
+      .references(() => sources.id, { onDelete: 'cascade' }),
+    /** Position in reading order, from 0. A turn moves this number, never a scroll position. */
+    ordinal: integer('ordinal').notNull(),
+    /** The page's path inside the archive, kept so a re-import can match pages. */
+    href: text('href').notNull(),
+    mediaType: text('media_type').notNull(),
+    byteLength: integer('byte_length').notNull(),
+    /** The page image, exactly as the archive held it, base64. */
+    dataBase64: text('data_base64').notNull(),
+    textLayer: text('text_layer'),
+  },
+  (t) => [uniqueIndex('reading_book_pages_ordinal_idx').on(t.sourceId, t.ordinal)],
+)
+export type ReadingBookPageRow = typeof readingBookPages.$inferSelect
 
 /**
  * Where the reader left off in a *source*, one row per source (18/30 RDM-006): a spine ordinal plus a
@@ -973,11 +1020,17 @@ export const certificates = table(
     reissuedAt: text('reissued_at'),
     /** Fixed at issue from the course's validity period; null means it does not expire. */
     expiresAt: text('expires_at'),
-    /** A name the holder chose to show; null means the check hides it. */
+    /** A name the holder chose to show; null means the check hides it. Never an identity. */
     holderName: text('holder_name'),
+    /**
+     * The learner this certificate is for (22.9 REL-1003). Plain text with no foreign key, the same
+     * shape `enrollments.user_id` and `lesson_progress.user_id` use; `default` is the one learner of a
+     * single-learner database, which is also what every row that existed before this column carries.
+     */
+    userId: text('user_id').notNull().default('default'),
   },
   (t) => [
-    uniqueIndex('certificates_course_idx').on(t.courseId),
+    uniqueIndex('certificates_course_user_idx').on(t.courseId, t.userId),
     uniqueIndex('certificates_code_idx').on(t.code),
   ],
 )
@@ -3847,12 +3900,21 @@ export const workspacePages = table(
     locked: integer('locked', { mode: 'boolean' }).notNull().default(false),
     /** Chosen page width in px, 480 to 1200 (DSG-13500). Null means the default width. */
     width: integer('width'),
+    /** The page's own footer line, at most 140 characters; null when none (DSG-14600). */
+    footer: text('footer'),
+    /** The day under the header line, YYYY-MM-DD; null when none (DSG-14201). */
+    headerDate: text('header_date'),
     /**
      * An owner has marked this page no-copy (spec 09 COL-431 rule 4). Whole-page copy is blocked;
      * copying a search snippet of it stays allowed, because a snippet is what the search already
      * showed the reader.
      */
     noCopy: integer('no_copy', { mode: 'boolean' }).notNull().default(false),
+    /**
+     * PRM-103: the principal a page belongs to, so a member removal has somewhere
+     * to move it. Null means the page belongs to the workspace, not to a person.
+     */
+    ownerPrincipalId: text('owner_principal_id'),
     createdAt: integer('created_at').notNull(),
     updatedAt: integer('updated_at').notNull(),
     deletedAt: integer('deleted_at'),
@@ -3915,6 +3977,8 @@ export const workspaceBlocks = table(
     props: text('props', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
     text: text('text', { mode: 'json' }).$type<unknown[]>().notNull(),
     position: text('position').notNull(),
+    /** The block's text direction (spec 09 COL-1210); null reads as auto. */
+    dir: text('dir').$type<'auto' | 'ltr' | 'rtl' | null>(),
     createdAt: integer('created_at').notNull(),
     updatedAt: integer('updated_at').notNull(),
     deletedAt: integer('deleted_at'),
@@ -5501,6 +5565,45 @@ export const searchIndexState = table('search_index_state', {
   lastError: text('last_error'),
 })
 export type SearchIndexStateRow = typeof searchIndexState.$inferSelect
+export const pageGrantChanges = table('page_grant_changes', {
+  id: text('id').primaryKey(),
+  pageId: text('page_id').notNull(),
+  principalId: text('principal_id').notNull(),
+  actorId: text('actor_id').notNull(),
+  kind: text('kind').$type<'extended' | 'ended'>().notNull(),
+  oldEnd: integer('old_end'),
+  newEnd: integer('new_end'),
+  at: integer('at').notNull(),
+})
+
+export type PageGrantChangeRow = typeof pageGrantChanges.$inferSelect
+
+export const pageSeenState = table(
+  'page_seen_state',
+  {
+    pageId: text('page_id').notNull(),
+    principalId: text('principal_id').notNull(),
+    seenAt: integer('seen_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.pageId, t.principalId] })],
+)
+
+export type PageSeenStateRow = typeof pageSeenState.$inferSelect
+
+export const pageBlockEdits = table(
+  'page_block_edits',
+  {
+    id: text('id').primaryKey(),
+    pageId: text('page_id').notNull(),
+    blockId: text('block_id').notNull(),
+    principalId: text('principal_id').notNull(),
+    at: integer('at').notNull(),
+  },
+  (t) => [index('page_block_edits_page_idx').on(t.pageId, t.at)],
+)
+
+export type PageBlockEditRow = typeof pageBlockEdits.$inferSelect
 
 export const pageShareGrants = table(
   'page_share_grants',
@@ -5521,7 +5624,10 @@ export const pageShareGrants = table(
     effect: text('effect').$type<'allow' | 'deny'>().notNull().default('allow'),
     /** 'user' or 'group'. Only 'user' is written today; PRM-008 has no group table yet. */
     principalKind: text('principal_kind').$type<'user' | 'group'>().notNull().default('user'),
-    /** Absolute epoch ms, or null for no expiry. An expired row is ignored at read (PRM-004 rule 6). */
+    /**
+     * Absolute epoch ms, or null for a permanent grant. An expired row is ignored at read
+     * (PRM-004 rule 6); a grant that ends on its own carries the epoch ms it ends at (COL-1170).
+     */
     expiresAt: integer('expires_at'),
     createdAt: integer('created_at').notNull(),
   },
@@ -9008,9 +9114,9 @@ export const readerHighlights = table(
 )
 export type ReaderHighlightRow = typeof readerHighlights.$inferSelect
 
-/** Reading positions (migration 388, spec 18/02): where each reader stopped in a document, page plus fraction. */
+/** Reading positions (migration 530; 388 assumed a table 155 had already made differently, spec 18/02): where each reader stopped in a document, page plus fraction. */
 export const readingPositions = table(
-  'reading_positions',
+  'reading_doc_positions',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
     documentId: integer('document_id').notNull(),
@@ -9022,8 +9128,8 @@ export const readingPositions = table(
     updatedAt: text('updated_at').notNull(),
   },
   (t) => [
-    uniqueIndex('reading_positions_doc_actor_uq').on(t.documentId, t.actorId),
-    index('reading_positions_updated_idx').on(t.actorId, t.updatedAt),
+    uniqueIndex('reading_doc_positions_doc_actor_uq').on(t.documentId, t.actorId),
+    index('reading_doc_positions_actor_updated_idx').on(t.actorId, t.updatedAt),
   ],
 )
 export type ReadingPositionRow = typeof readingPositions.$inferSelect
@@ -10678,6 +10784,26 @@ export type PeerIdentityRow = typeof peerIdentity.$inferSelect
  * session, with the bytes each way, the last acknowledged chunk, the failure code and the merge
  * counts. Device-local: it is this device's own account of one exchange.
  */
+export const syncConflicts = table(
+  'sync_conflicts',
+  {
+    id: text('id').primaryKey(),
+    sessionId: text('session_id').notNull(),
+    peerId: text('peer_id').notNull(),
+    subjectTable: text('subject_table').notNull(),
+    subjectId: text('subject_id').notNull(),
+    field: text('field').notNull(),
+    winner: text('winner').$type<'incoming' | 'local'>().notNull(),
+    localValue: text('local_value'),
+    remoteValue: text('remote_value'),
+    createdAt: integer('created_at').notNull(),
+    resolvedAt: integer('resolved_at'),
+    resolution: text('resolution').$type<'keep_local' | 'keep_remote' | 'kept_both'>(),
+  },
+  (t) => [index('sync_conflicts_unresolved_idx').on(t.resolvedAt, t.createdAt)],
+)
+export type SyncConflictRow = typeof syncConflicts.$inferSelect
+
 export const syncSessions = table(
   'sync_sessions',
   {
@@ -10730,4 +10856,30 @@ export const syncEvents = table(
   ],
 )
 export type SyncEventRow = typeof syncEvents.$inferSelect
+
+/**
+ * Where each event-stream listener has read up to (migration 425, spec 26 LSYN-030): one row per
+ * listener name, so a listener that misses events can report the cursor it lost rather than
+ * silently starting again from the beginning.
+ */
+export const syncListenerCursors = table('sync_listener_cursors', {
+  listener: text('listener').primaryKey(),
+  cursor: text('cursor').notNull(),
+  updatedAt: integer('updated_at').notNull(),
+})
+export type SyncListenerCursorRow = typeof syncListenerCursors.$inferSelect
 // ==== end lane L26 / spec 26 discovery additions ===============================
+
+/**
+ * Feature flags and the surfaces they gate (spec FFL-001 / FFL-002, unit T6). The rows are the
+ * store `@learning-hub/core/flags/evaluate` reads a snapshot from; migration 535 creates the table
+ * on an existing database.
+ */
+export const featureFlags = table('feature_flags', {
+  name: text('name').primaryKey(),
+  gates: text('gates').notNull().default(''),
+  ownerId: text('owner_id').notNull(),
+  createdAt: text('created_at').notNull(),
+  surfaces: text('surfaces').notNull().default(''),
+  rolloutPercent: integer('rollout_percent').notNull().default(0),
+})

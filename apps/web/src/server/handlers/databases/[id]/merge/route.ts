@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { mergeStoredRows, undoStoredMerge } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { databaseAction, databaseScope, entityId, type DatabaseContext } from '../../route'
 const schema = z.union([
   z
@@ -17,6 +18,7 @@ const schema = z.union([
   z.object({ undoToken: entityId }).strict(),
 ])
 export const POST = withRoute(async (req: Request, ctx: DatabaseContext) => {
+  requirePrincipal(req)
   const { id } = await ctx.params,
     input = await readJson(req, schema)
   return databaseAction(() =>
