@@ -31,7 +31,7 @@ import {
 } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
-import { formatAppMoney } from '@/lib/format'
+import { formatAppDate, formatAppMoney } from '@/lib/format'
 import { BillingOwnerSections } from '@/components/billing/BillingOwnerSections'
 import { PlanChangeSection } from '@/components/billing/PlanChangeSection'
 import { useBillingWorkspace } from '@/components/billing/useBillingWorkspace'
@@ -165,8 +165,16 @@ function money(minor: number, currency: string, exponent?: number | null): strin
   return formatAppMoney(minor, currency, exponent)
 }
 
+/** A day as the machine writes it, for inputs and payloads. Never for the reader. */
 function day(iso: string): string {
   return iso.slice(0, 10)
+}
+
+/** The same day as the reader reads it. */
+function dayLabel(iso: string): string {
+  const when = new Date(iso.includes('T') ? iso : `${iso}T00:00:00`)
+  if (Number.isNaN(when.getTime())) return iso
+  return formatAppDate(when, { year: 'numeric', month: 'short', day: 'numeric' })
 }
 
 export function BillingPanel({
@@ -380,7 +388,7 @@ export function BillingPanel({
                       <Badge tone="warning">{t('billing.year.disputed')}</Badge>
                     ) : null}
                   </td>
-                  <td className="py-1 ps-1 align-top whitespace-nowrap">{line.issuedOn}</td>
+                  <td className="py-1 ps-1 align-top whitespace-nowrap">{dayLabel(line.issuedOn)}</td>
                   <td className="py-1 align-top ps-1 text-end whitespace-nowrap">{money(line.netMinor, line.currency, line.currencyExponent)}</td>
                   <td className="py-1 align-top ps-1 text-end whitespace-nowrap">{money(line.taxMinor, line.currency, line.currencyExponent)}</td>
                   <td className="py-1 align-top ps-1 text-end whitespace-nowrap">{money(line.grossMinor, line.currency, line.currencyExponent)}</td>
@@ -985,7 +993,7 @@ function InvoiceRow({
             ) : null}
           </p>
           <p className="text-xs text-tertiary">
-            {day(invoice.issuedAt)} · {invoice.lines.map((l) => l.description).join(', ')}
+            {dayLabel(invoice.issuedAt)} · {invoice.lines.map((l) => l.description).join(', ')}
           </p>
         </div>
         <div className="text-end">

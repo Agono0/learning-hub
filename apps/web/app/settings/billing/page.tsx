@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import { BillingPanel } from '@/components/BillingPanel'
-import { BillingOwnerSections } from '@/components/billing/BillingOwnerSections'
 
 export const metadata: Metadata = { title: 'Billing' }
 
@@ -9,14 +8,13 @@ export const metadata: Metadata = { title: 'Billing' }
  * currency, the invoices and their tax lines, the year's summary and the retention rule for the
  * records. The screen is linked from /settings/account.
  *
- * Below the panel sit the lane B sections: what each metered limit counts, the plan-change ask and its
- * decision, quotes, settlements by hand, tax-exemption claims and the seller block.
+ * The panel mounts the rest of the screen itself, each group behind its own error boundary: the lane B
+ * sections (what each metered limit counts, quotes, settlements by hand, tax-exemption claims, the seller
+ * block) and the plan-change ask with its decision. Mounting them here as well put every one of those
+ * sections on the page twice, with the same element ids twice.
  */
 export default function BillingSettingsPage() {
   return (
-    <>
-      <BillingPanel />
-      <BillingOwnerSections />
-    </>
+    <BillingPanel />
   )
 }

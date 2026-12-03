@@ -18,6 +18,7 @@ import { createTranslator } from '@learning-hub/core'
 import { Badge, Callout, EmptyState, Skeleton } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet } from '@/lib/transport'
+import { formatAppDateTime } from '@/lib/format'
 import { useBillingWorkspace } from './useBillingWorkspace'
 
 interface MeterRow {
@@ -121,7 +122,10 @@ export function PlanSection({ locale: fixedLocale }: { locale?: string }) {
       </div>
       <p className="text-sm text-secondary">{t('billing.c5b.plan.body')}</p>
       <p className="text-xs text-tertiary">
-        {t('billing.c5b.plan.source', { source: data.plan.source, at: data.plan.resolvedAt })}
+        {t('billing.c5b.plan.source', {
+          source: data.plan.source,
+          at: formatAppDateTime(new Date(data.plan.resolvedAt), { dateStyle: 'medium', timeStyle: 'short' }),
+        })}
       </p>
 
       {/* Four columns of prose do not fit 360: the card scrolls its table rather than squeezing it. */}
