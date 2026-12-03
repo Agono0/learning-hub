@@ -191,6 +191,10 @@ export const SKIP_TABLES = new Set([
   'published_pages',
   'published_page_tokens',
   'page_reports',
+  // Collab seed marker (migration 393): whether a page's blocks were already turned into ops on this device.
+  'collab_seeds',
+  // Live editing switch (migration 394): per device, so turning it off here always stops live sync here.
+  'collab_flags',
   'focus_bridge',
   // Device-local key pair: never merged in from another device's snapshot.
   'online_identity',

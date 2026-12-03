@@ -262,7 +262,6 @@ import * as widgetPresetsRoute from '../server/handlers/widget-presets/route'
 import * as marketplaceReportsRoute from '../server/handlers/marketplace/reports/route'
 import * as marketplaceModeratorsRoute from '../server/handlers/marketplace/moderators/route'
 import * as marketplaceModerateRoute from '../server/handlers/marketplace/moderate/route'
-import * as marketplaceModeratorsRoute from '../server/handlers/marketplace/moderators/route'
 import * as widgetPresetsArchiveRoute from '../server/handlers/widget-presets/archive/route'
 import * as savedSearchesNameRoute from '../server/handlers/saved-searches/[name]/route'
 import * as hudQuickReview from '../server/handlers/hud/quick-review/route'
@@ -655,6 +654,11 @@ import * as l7WebhooksIdDeliveryReplay from '../server/handlers/webhooks/[id]/de
 import * as l7WebhooksIdDisable from '../server/handlers/webhooks/[id]/disable/route'
 import * as l7WebhooksIdEnable from '../server/handlers/webhooks/[id]/enable/route'
 import * as l7WebhooksCatalog from '../server/handlers/webhooks/catalog/route'
+import * as l7WebhooksInbound from '../server/handlers/webhooks/inbound/route'
+import * as l7WebhooksInboundId from '../server/handlers/webhooks/inbound/[id]/route'
+import * as l7WebhooksInboundRotate from '../server/handlers/webhooks/inbound/[id]/rotate/route'
+import * as l7WebhooksInboundTest from '../server/handlers/webhooks/inbound/[id]/test/route'
+import * as l7HooksPublic from '../server/handlers/hooks/[pathToken]/route'
 import * as l7WebhooksEvents from '../server/handlers/webhooks/events/route'
 import * as l7ApiKeys from '../server/handlers/api-keys/route'
 import * as l7ApiKeysId from '../server/handlers/api-keys/[id]/route'
@@ -896,7 +900,6 @@ add('widget-presets', widgetPresetsRoute)
 add('marketplace/reports', marketplaceReportsRoute)
 add('marketplace/moderators', marketplaceModeratorsRoute)
 add('marketplace/moderate', marketplaceModerateRoute)
-add('marketplace/moderators', marketplaceModeratorsRoute)
 add('widget-presets/archive', widgetPresetsArchiveRoute)
 add('saved-searches/[name]', savedSearchesNameRoute)
 add('hud/quick-review', hudQuickReview)
@@ -988,6 +991,11 @@ add('webhooks/[id]/deliveries/[deliveryId]/replay', l7WebhooksIdDeliveryReplay)
 add('webhooks/[id]/disable', l7WebhooksIdDisable)
 add('webhooks/[id]/enable', l7WebhooksIdEnable)
 add('webhooks/catalog', l7WebhooksCatalog)
+add('webhooks/inbound', l7WebhooksInbound)
+add('webhooks/inbound/[id]', l7WebhooksInboundId)
+add('webhooks/inbound/[id]/rotate', l7WebhooksInboundRotate)
+add('webhooks/inbound/[id]/test', l7WebhooksInboundTest)
+add('hooks/[pathToken]', l7HooksPublic)
 add('webhooks/events', l7WebhooksEvents)
 add('api-keys', l7ApiKeys)
 add('api-keys/[id]', l7ApiKeysId)
@@ -1641,6 +1649,10 @@ import * as a4LinksAmbiguous from '../server/handlers/links/ambiguous/route'
 import * as a4LinksAmbiguousResolve from '../server/handlers/links/ambiguous/resolve/route'
 add('links/ambiguous', a4LinksAmbiguous)
 add('links/ambiguous/resolve', a4LinksAmbiguousResolve)
+import * as collabSeedRoute from '../server/handlers/collab/seed/route'
+add('collab/seed', collabSeedRoute)
+import * as collabLiveRoute from '../server/handlers/collab/live/route'
+add('collab/live', collabLiveRoute)
 import * as commentsInboxRoute from '../server/handlers/comments/inbox/route'
 add('comments/inbox', commentsInboxRoute)
 import * as commentsInboxReadRoute from '../server/handlers/comments/inbox/read/route'

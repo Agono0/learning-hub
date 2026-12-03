@@ -20,7 +20,7 @@ import { readingBookChapters, readingBooks, readingOffsets, readingPrefs } from 
 
 export type ReadingBookRow = typeof readingBooks.$inferSelect
 export type ReadingChapterRow = typeof readingBookChapters.$inferSelect
-export type ReadingPositionRow = typeof readingOffsets.$inferSelect
+export type ReadingOffsetRow = typeof readingOffsets.$inferSelect
 
 export interface ChapterToStore {
   /** The spine item id from the package document. */
@@ -141,7 +141,7 @@ export interface SavePositionInput {
 export function saveReadingPosition(
   input: SavePositionInput,
   opts: { db?: LearningHubDB } = {},
-): ReadingPositionRow {
+): ReadingOffsetRow {
   const db = opts.db ?? getDb()
   const at = (input.now ?? new Date()).toISOString()
   const values = {
@@ -171,7 +171,7 @@ export function saveReadingPosition(
 export function getReadingPosition(
   sourceId: number,
   opts: { db?: LearningHubDB } = {},
-): ReadingPositionRow | null {
+): ReadingOffsetRow | null {
   const db = opts.db ?? getDb()
   return (
     db.select().from(readingOffsets).where(eq(readingOffsets.sourceId, sourceId)).all()[0] ?? null

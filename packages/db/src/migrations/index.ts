@@ -209,12 +209,15 @@ import { sceneOrderMigration } from './303-scene-order'
 import { sceneSlotsMigration } from './304-scene-slots'
 import { mixerPresetsMigration } from './305-mixer-presets'
 import { focusNavigationDecisionsMigration } from './306-focus-navigation-decisions'
+import { collabSeedsMigration } from './393-collab-seeds'
+import { collabFlagsMigration } from './394-collab-flags'
 import { searchIndexMigration } from './506-search-index'
 import { searchIndexScopeMigration } from './510-search-index-scope'
 import { trustedPeersMigration } from './219-trusted-peers'
 import { tutorAttendanceMigration } from './343-tutor-attendance'
 import { tutorRequestCountersMigration } from './344-tutor-request-counters'
 import { tutorWeeklyCapsMigration } from './345-tutor-weekly-caps'
+import { inboundEndpointsMigration } from './400-inbound-endpoints'
 import { tutorLifecycleMigration } from './346-tutor-lifecycle'
 import { tutorBlocksMigration } from './347-tutor-blocks'
 import { platformIntakeLogMigration } from './409-platform-intake-log'
@@ -267,6 +270,7 @@ import { examProfileVersionCorpusMigration } from './368-exam-profile-version-co
 import { pdfOutlineMigration } from './411-pdf-outline'
 import { examPassagesMigration } from './369-exam-passages'
 import { examProfileVersionPassagesMigration } from './370-exam-profile-version-passages'
+import { publishToWebMigration } from './427-publish-to-web'
 import { calendarFeedTokensMigration } from './428-calendar-feed-tokens'
 import { deckPauseMigration } from './429-deck-pause'
 import { vacationMigration } from './430-vacation-mode'
@@ -290,6 +294,7 @@ import { highlightTrashMigration } from './512-highlight-trash'
 import { highlightShownSnoozeMigration } from './513-highlight-shown-snooze'
 import { sourcePositionWordMigration } from './514-source-position-word'
 import { revlogZoneMigration } from './486-revlog-zone'
+import { peerSyncModeMigration } from './490-peer-sync-mode'
 import { accessRevisionMigration } from './495-access-revision'
 import { cardReportsMigration } from './501-card-reports'
 import { lessonProgressLearnerMigration } from './503-lesson-progress-learner'
@@ -551,12 +556,16 @@ export const MIGRATIONS: readonly Migration[] = [
   pdfPagesMigration,
   presenceSessionsMigration,
   collabOpsMigration,
+  collabSeedsMigration,
+  collabFlagsMigration,
   commentInboxMigration,
   commentModerationMigration,
   sitesMigration,
+  inboundEndpointsMigration,
   platformIntakeLogMigration,
   importManifestsMigration,
   pdfOutlineMigration,
+  publishToWebMigration,
   calendarFeedTokensMigration,
   deckPauseMigration,
   vacationMigration,
@@ -578,6 +587,7 @@ export const MIGRATIONS: readonly Migration[] = [
   formOpeningScheduleMigration,
 
   revlogZoneMigration,
+  peerSyncModeMigration,
   accessRevisionMigration,
   // Lane 11b (spec 10.108, RCE-001/RCE-002): reports a subscriber files against a shared card.
   // Reserved number 501 (docs/migrations/reserved.md).

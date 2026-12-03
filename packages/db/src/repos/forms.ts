@@ -69,6 +69,8 @@ export function createForm(input: CreateFormInput, db: LearningHubDB = getDb()):
     state: 'draft',
     publicId: null,
     publicIdRotatedAt: null,
+    opensAt: null,
+    opensAtTz: null,
     closesAt: null,
     maxResponses: null,
     closedReason: null,

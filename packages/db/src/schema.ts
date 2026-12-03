@@ -9795,6 +9795,70 @@ export const collabOps = table(
 export type CollabOpRow = typeof collabOps.$inferSelect
 
 /**
+ * Collab seed marker (migration 393, spec 09 COL-001). One row per page whose blocks were turned into
+ * the first ops of its log. On the sync skip list.
+ */
+export const collabSeeds = table('collab_seeds', {
+  pageId: text('page_id').primaryKey(),
+  seededAt: integer('seeded_at').notNull(),
+  blockCount: integer('block_count').notNull(),
+  opCount: integer('op_count').notNull(),
+})
+export type CollabSeedRow = typeof collabSeeds.$inferSelect
+
+/** Live editing switch per page workspace (migration 394). No row means off. On the sync skip list. */
+export const collabFlags = table('collab_flags', {
+  workspaceId: text('workspace_id').primaryKey(),
+  live: integer('live', { mode: 'boolean' }).notNull().default(false),
+  updatedAt: integer('updated_at').notNull(),
+})
+export type CollabFlagRow = typeof collabFlags.$inferSelect
+
+/**
+ * An inbound webhook endpoint (migration 400, spec 14.6 WHK-007): the workspace's receiver for
+ * another service's call. The path token is stored only as its SHA-256 hash; the signature
+ * secret is sealed like an outbound secret and no read path returns it.
+ */
+export const inboundEndpoints = table(
+  'inbound_endpoints',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    label: text('label').notNull(),
+    scheme: text('scheme').notNull().default('path'),
+    pathTokenHash: text('path_token_hash').notNull(),
+    secretEnc: text('secret_enc'),
+    enabled: integer('enabled', { mode: 'boolean' }).notNull(),
+    lastCalledAt: integer('last_called_at'),
+    lastStatus: text('last_status'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('inbound_endpoints_token_idx').on(t.pathTokenHash),
+    index('inbound_endpoints_workspace_idx').on(t.workspaceId),
+  ],
+)
+export type InboundEndpointRow = typeof inboundEndpoints.$inferSelect
+
+/**
+ * One accepted inbound call per (endpoint, idempotency key) (migration 400, WHK-007 rule 6):
+ * the idempotency ledger. The row records the event the call produced, so a retry answers with
+ * the first call's result and emits nothing twice.
+ */
+export const inboundCalls = table(
+  'inbound_calls',
+  {
+    endpointId: text('endpoint_id').notNull(),
+    idemKey: text('idem_key').notNull(),
+    eventId: text('event_id').notNull(),
+    calledAt: integer('called_at').notNull(),
+    status: text('status').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.endpointId, t.idemKey] })],
+)
+export type InboundCallRow = typeof inboundCalls.$inferSelect
+
+/**
  * A pinned relation between two pages (spec 04.36 PGS-473, migration 203). One row per pair:
  * symmetric unless `oneWay`, in which case it reads from `pageId` to `otherId` only. Device-local
  * and workspace-scoped; no page text lives here.
