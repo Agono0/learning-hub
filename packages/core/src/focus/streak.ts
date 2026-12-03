@@ -1,127 +1,135 @@
 /**
- * Study streak and weekly goal (AMB-903), computed from session records so
- * a correction updates the streak automatically (rule 4).
+ * Study streak and weekly goal (AMB-903).
  *
- * Day boundaries come from each record's stored localDate, so a time zone
- * change never rewrites history (rule 5, AMB-907 rule 1).
+ * A day counts when focused minutes reach a minimum (10 by default, adjustable
+ * from 5 to 60). A rest day the user scheduled does not break the streak and is
+ * shown as a planned rest rather than a miss. A gap of more than one day resets
+ * the current streak to zero and keeps the longest. Everything is computed from
+ * the session records using the local date stored with each session, so a
+ * correction updates the streak and a time zone change never rewrites history.
  */
 
-import {
-  addDaysToKey,
-  daysBetweenKeys,
-  isoWeekday,
-  sessionDayKey,
-  weekStartFor,
-  type DateKey,
-} from './stats-rules'
+export const STREAK_MINIMUM = { default: 10, min: 5, max: 60 } as const
+export const WEEKLY_GOAL = { min: 60, max: 2_000 } as const
 
-export interface StreakInput {
-  /** Minimum focused minutes for a day to count (default 10, adjustable 5..60 - rule 1). */
-  minimumMinutes?: number
-  /**
-   * Weekdays the user schedules as rest, ISO 1 = Monday .. 7 = Sunday.
-   * A scheduled rest day never breaks the streak and is not a miss (rule 2).
-   */
-  restDays?: readonly number[]
-  /** Today as the viewer's local date key. */
-  todayKey: DateKey
+export interface SessionDay {
+  /** Local date of the session, `YYYY-MM-DD`, recorded with the session itself. */
+  localDate: string
+  focusedMinutes: number
 }
 
 export interface StreakResult {
-  /** Current consecutive counted days ending today or yesterday. */
   current: number
-  /** Longest run ever, with its date range (rule 6). */
   longest: number
-  longestFrom: DateKey | null
-  longestTo: DateKey | null
-  /** True when today itself already counts. */
-  countsToday: boolean
+  longestRange: { from: string; to: string } | null
+  /** Scheduled rest days that fell inside the streak, shown as planned rests. */
+  plannedRestDays: string[]
 }
 
-export const STREAK_MINIMUM_MINUTES_DEFAULT = 10
-export const STREAK_MINIMUM_MINUTES_RANGE = { min: 5, max: 60 } as const
-export const WEEKLY_GOAL_MINUTES_RANGE = { min: 60, max: 2000 } as const
+function toDayNumber(date: string): number {
+  return Math.floor(Date.parse(`${date}T00:00:00Z`) / 86_400_000)
+}
 
-/** Focused seconds per local day. */
-export function focusedSecondsByDay(
-  records: readonly { localDate: string; focusedSeconds: number }[],
-): Map<DateKey, number> {
-  const byDay = new Map<DateKey, number>()
-  for (const r of records) {
-    const key = sessionDayKey(r)
-    byDay.set(key, (byDay.get(key) ?? 0) + r.focusedSeconds)
+function fromDayNumber(day: number): string {
+  return new Date(day * 86_400_000).toISOString().slice(0, 10)
+}
+
+/** Totals per local day, so several sessions on one day count once. */
+export function minutesByDay(days: readonly SessionDay[]): Map<string, number> {
+  const totals = new Map<string, number>()
+  for (const day of days) {
+    totals.set(day.localDate, (totals.get(day.localDate) ?? 0) + Math.max(0, day.focusedMinutes))
   }
-  return byDay
+  return totals
 }
 
-/**
- * Computes current and longest streaks (rules 1, 2, 6, 7): a day counts
- * when its focused minutes reach the minimum; a scheduled rest day keeps
- * the run alive without counting toward it; any other gap ends the run.
- */
-export function computeStreak(
-  records: readonly { localDate: string; focusedSeconds: number }[],
-  input: StreakInput,
-): StreakResult {
-  const minimumSeconds = (input.minimumMinutes ?? STREAK_MINIMUM_MINUTES_DEFAULT) * 60
-  const restDays = new Set(input.restDays ?? [])
-  const byDay = focusedSecondsByDay(records)
+/** The streak over the recorded days, with the longest run and its range. */
+export function computeStreak(opts: {
+  days: readonly SessionDay[]
+  minimumMinutes?: number
+  restDays?: readonly string[]
+  /** The local date the streak is being read on, used for the current run only. */
+  today?: string
+}): StreakResult {
+  const minimum = Math.min(
+    STREAK_MINIMUM.max,
+    Math.max(STREAK_MINIMUM.min, opts.minimumMinutes ?? STREAK_MINIMUM.default),
+  )
+  const totals = minutesByDay(opts.days)
+  const rest = new Set(opts.restDays ?? [])
+  const counted = [...totals.entries()]
+    .filter(([date, minutes]) => minutes >= minimum && !rest.has(date))
+    .map(([date]) => date)
+    .sort()
+  const plannedRestDays = [...rest].filter((date) => totals.has(date)).sort()
 
-  const dayCounts = (key: DateKey): boolean => (byDay.get(key) ?? 0) >= minimumSeconds
-  const isRest = (key: DateKey): boolean => restDays.has(isoWeekday(key))
+  if (counted.length === 0) {
+    return { current: 0, longest: 0, longestRange: null, plannedRestDays }
+  }
 
-  // Walk every day from the first record to today, tracking runs. Rest days
-  // keep a run alive but add nothing to its length.
-  const firstKey = records.map((r) => r.localDate).sort()[0] ?? input.todayKey
-  let current = 0
-  let longest = 0
-  let longestFrom: DateKey | null = null
-  let longestTo: DateKey | null = null
-  let runFrom: DateKey | null = null
-  let runCounted = 0
+  let longest = 1
+  let longestStart = counted[0]
+  let longestEnd = counted[0]
+  let runStart = counted[0]
+  let previous = counted[0]
 
-  const days = daysBetweenKeys(firstKey, input.todayKey)
-  for (let i = 0; i <= days; i++) {
-    const key = addDaysToKey(firstKey, i)
-    if (dayCounts(key)) {
-      if (runFrom === null) runFrom = key
-      runCounted += 1
-      if (runCounted > longest) {
-        longest = runCounted
-        longestFrom = runFrom
-        longestTo = key
+  for (let i = 1; i < counted.length; i += 1) {
+    const date = counted[i]
+    const gap = toDayNumber(date) - toDayNumber(previous)
+    // A rest day bridges the gap; two or more days apart breaks the run.
+    const bridged = gap === 2 && rest.has(fromDayNumber(toDayNumber(previous) + 1))
+    if (gap === 1 || bridged) {
+      const length = toDayNumber(date) - toDayNumber(runStart) + 1
+      if (length > longest) {
+        longest = length
+        longestStart = runStart
+        longestEnd = date
       }
-    } else if (isRest(key)) {
-      // Planned rest: the run survives, unchanged (rule 2).
-      continue
     } else {
-      // Gap: any run ends (rule 7), unless the gap is today itself (today
-      // may still be in progress; yesterday's run is still "current").
-      if (key === input.todayKey) continue
-      runFrom = null
-      runCounted = 0
+      runStart = date
+    }
+    previous = date
+  }
+
+  // The current run is the one that reaches the day being read, directly or
+  // through a scheduled rest day. Anything older has already been broken.
+  let current = 0
+  if (opts.today) {
+    const today = toDayNumber(opts.today)
+    const last = toDayNumber(counted[counted.length - 1])
+    const bridgedToday = today - last === 2 && rest.has(fromDayNumber(last + 1))
+    if (last === today || last === today - 1 || bridgedToday) {
+      let start = counted[counted.length - 1]
+      for (let i = counted.length - 1; i > 0; i -= 1) {
+        const gap = toDayNumber(counted[i]) - toDayNumber(counted[i - 1])
+        const bridge = gap === 2 && rest.has(fromDayNumber(toDayNumber(counted[i - 1]) + 1))
+        if (gap === 1 || bridge) start = counted[i - 1]
+        else break
+      }
+      current = toDayNumber(counted[counted.length - 1]) - toDayNumber(start) + 1
     }
   }
-  // Current run = the run still open at the end of the walk.
-  current = runCounted
+
   return {
     current,
     longest,
-    longestFrom,
-    longestTo,
-    countsToday: dayCounts(input.todayKey),
+    longestRange: { from: longestStart, to: longestEnd },
+    plannedRestDays,
   }
 }
 
-/** Weekly goal progress (rule 3): focused minutes against the target for the current week. */
-export function weeklyGoalProgress(
-  records: readonly { localDate: string; focusedSeconds: number }[],
-  input: { todayKey: DateKey; firstDayOfWeek: number; goalMinutes: number },
-): { minutes: number; goalMinutes: number; complete: boolean } {
-  const weekStart = weekStartFor(input.todayKey, input.firstDayOfWeek)
-  const seconds = records
-    .filter((r) => weekStartFor(r.localDate, input.firstDayOfWeek) === weekStart)
-    .reduce((sum, r) => sum + r.focusedSeconds, 0)
-  const minutes = Math.round(seconds / 60)
-  return { minutes, goalMinutes: input.goalMinutes, complete: minutes >= input.goalMinutes }
+/** Minutes against the weekly target, which resets on the first day of the week. */
+export function weeklyProgress(opts: {
+  days: readonly SessionDay[]
+  weekStart: string
+  targetMinutes: number
+}): { minutes: number; target: number; remaining: number; weekStart: string } {
+  const target = Math.min(WEEKLY_GOAL.max, Math.max(WEEKLY_GOAL.min, opts.targetMinutes))
+  const start = toDayNumber(opts.weekStart)
+  let minutes = 0
+  for (const [date, total] of minutesByDay(opts.days)) {
+    const day = toDayNumber(date)
+    if (day >= start && day < start + 7) minutes += total
+  }
+  return { minutes, target, remaining: Math.max(0, target - minutes), weekStart: opts.weekStart }
 }

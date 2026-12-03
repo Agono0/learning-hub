@@ -129,7 +129,7 @@ export function MergeView({
   const impactBox =
     impact.length > 0 ? (
       <Callout tone="warning" title="This merge removes or moves lessons">
-        <ul className="list-disc pl-5" data-testid="progress-impact">
+        <ul className="list-disc ps-5" data-testid="progress-impact">
           {impact.slice(0, 8).map((x, i) => (
             <li key={i} className="break-words">
               {x}
@@ -220,7 +220,7 @@ export function MergeView({
       </div>
       {left === 0 && resolved.validation && !resolved.validation.ok && (
         <Callout tone="danger" title="The merged result is not a valid course">
-          <ul className="list-disc pl-5">
+          <ul className="list-disc ps-5">
             {resolved.validation.errors.slice(0, 5).map((e, i) => (
               <li key={i}>{`${e.path}: ${e.message}`}</li>
             ))}
@@ -336,7 +336,7 @@ export function PreviewView({
       <p className="text-sm font-medium">{describeRefactor(op)}</p>
       {!preview.ok ? (
         <Callout tone="danger" title="This cannot be applied">
-          <ul className="list-disc pl-5" data-testid="refactor-errors">
+          <ul className="list-disc ps-5" data-testid="refactor-errors">
             {preview.errors.slice(0, 6).map((e, i) => (
               <li key={i}>{e}</li>
             ))}
@@ -346,7 +346,7 @@ export function PreviewView({
         <>
           {preview.warnings.length > 0 && (
             <Callout tone="warning" title="Check before applying">
-              <ul className="list-disc pl-5" data-testid="refactor-warnings">
+              <ul className="list-disc ps-5" data-testid="refactor-warnings">
                 {preview.warnings.map((w, i) => (
                   <li key={i}>{w}</li>
                 ))}

@@ -5,6 +5,10 @@
  * of randomness, stored only as a sha256, revocable and rotatable from Settings. It reads the parts
  * of the calendar its owner ticked and nothing else.
  *
+ * Days here are UTC days: a subscribed calendar app cannot send a reader's clock, so this address
+ * has no `tzOffset` to pass and the builder's default (0) stands. The owner's own route does pass
+ * one; see `calendar-feed-events.ts`.
+ *
  * Public by design (`PUBLIC_ROUTES`): no cookie and no principal are read here, and the route never
  * consults who is asking. A malformed address, an unknown one and a revoked one answer the same
  * bytes, so the response cannot be used to learn that an address exists. Every answer is noindex

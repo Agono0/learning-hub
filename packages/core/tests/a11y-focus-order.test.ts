@@ -22,8 +22,31 @@ describe('tab order', () => {
     expect(focusOrder(dashboard)).toEqual(['a', 'b', 'c'])
   })
 
-  it('moves right to left in RTL from the same stored layout', () => {
-    expect(focusOrder(dashboard, { direction: 'rtl' })).toEqual(['b', 'a', 'c'])
+  it('reads right to left in RTL from the same stored layout', () => {
+    // DSG-300 acceptance 1: tab order equals visual reading order, and RTL reads right to left.
+    // `x` counts from the inline start edge (DSG-304 rule 3), so the widget stored at x=0 is the
+    // rightmost one on an RTL surface and it is the first stop.
+    //
+    // RED before the correction: ordering by the mirrored physical x put x=6 first, and this case
+    // failed with `expected [ 'b', 'a', 'c' ] to deeply equal [ 'a', 'b', 'c' ]` at this line.
+    // GREEN after it: the same case, same layout, same data.
+    expect(focusOrder(dashboard, { direction: 'rtl' })).toEqual(['a', 'b', 'c'])
+    expect(focusOrder(dashboard, { direction: 'rtl' })).toEqual(focusOrder(dashboard))
+  })
+
+  it('gives a full row the same order in both directions', () => {
+    // Second red case, and the pair the correction is proved by: under the old physical-x ordering
+    // this test failed with `expected [ 'end', 'middle', 'start' ] to deeply equal
+    // [ 'start', 'middle', 'end' ]`, so the defect shows on a plain three-column row and not only
+    // on the two-widget row above. The LTR assertion passes under both orderings - mirroring leaves
+    // an LTR row alone - so the LTR half is not evidence of anything and is not presented as such.
+    const row = [
+      { id: 'start', x: 0, y: 0, w: 4 },
+      { id: 'middle', x: 4, y: 0, w: 4 },
+      { id: 'end', x: 8, y: 0, w: 4 },
+    ]
+    expect(focusOrder(row)).toEqual(['start', 'middle', 'end'])
+    expect(focusOrder(row, { direction: 'rtl' })).toEqual(['start', 'middle', 'end'])
   })
 
   it('mirrors x without touching stored positions', () => {

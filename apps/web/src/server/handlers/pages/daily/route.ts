@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { listStoredPages, openDailyStoredPage } from '@learning-hub/db'
 import { dailyPagesInMonth } from '@learning-hub/core/pages/index'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../route'
 
 /**
@@ -23,14 +24,16 @@ const schema = z
   })
   .strict()
 
-export const GET = withRoute(async (req: Request) =>
-  pageAction(() => {
-    const scope = pageScope(req)
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req, { allowMember: true })
+  return pageAction(() => {
+    const scope = pageScope(req, 'content.edit')
     const month = new URL(req.url).searchParams.get('month') ?? ''
     return Response.json({ pages: dailyPagesInMonth(listStoredPages(scope), scope, month) })
-  }),
-)
+  })
+})
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req, { allowMember: true })
   const body = await readJson(req, schema)
   return pageAction(() => {
     let now = new Date()
@@ -38,7 +41,10 @@ export const POST = withRoute(async (req: Request) => {
       const [h, m] = body.localTime.split(':').map(Number)
       now = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m)
     }
-    const opened = openDailyStoredPage(pageScope(req), body.date, { now, locale: body.locale })
+    const opened = openDailyStoredPage(pageScope(req, 'content.edit'), body.date, {
+      now,
+      locale: body.locale,
+    })
     return Response.json(opened, { status: opened.created ? 201 : 200 })
   })
 })
