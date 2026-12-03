@@ -55,6 +55,7 @@ import { roomErrorKey } from '@/lib/room-error'
 import { OnlineIdentityLabel } from '@/components/OnlineIdentityLabel'
 import {
   BundleImportPanel,
+  GovernanceChecklistPanel,
   LibraryPublishPanel,
   LibraryRating,
   LibraryStatusChip,
@@ -970,6 +971,8 @@ function CommunityLibrarySection() {
       <InstalledThemesPanel />
 
       <PublisherInsightsPanel />
+
+      <GovernanceChecklistPanel />
 
       {/* Items Grid */}
       {libraryQuery.isPending ? (

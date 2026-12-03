@@ -524,3 +524,123 @@ export function BundleImportPanel() {
     </Panel>
   )
 }
+
+interface ChecklistRowView {
+  item: string
+  verified: boolean
+  satisfied: boolean
+}
+
+interface ChecklistAnswer {
+  ok: boolean
+  rows: ChecklistRowView[]
+  complete: boolean
+  remaining: string[]
+  code?: string
+  record?: { completedBy: string; completedAt: number }
+}
+
+const ROW_WORDS: Readonly<Record<string, string>> = {
+  default_design: 'A default design is set for this workspace',
+  policy_set: 'The design policy is in place',
+  member_theme_decided: 'You have decided whether members may pick their own theme',
+  contrast_minimum: 'You have chosen the contrast minimum',
+  audit_enabled: 'Audit is on, so every change is recorded',
+  exit_plan: 'You have written down how to switch shared designs off again',
+}
+
+/**
+ * The checklist before a workspace turns shared designs on: three rows the app verifies itself and
+ * three only an admin can answer. The route refuses a partial checklist, so this panel cannot
+ * pretend the rollout is ready.
+ */
+export function GovernanceChecklistPanel() {
+  const qc = useQueryClient()
+  const [answers, setAnswers] = useState({
+    memberThemeDecided: false,
+    contrastMinimumChosen: false,
+    exitPlanStated: false,
+  })
+  const [notice, setNotice] = useState<string | null>(null)
+
+  const listQuery = useQuery<ChecklistAnswer>({
+    queryKey: ['online-governance'],
+    queryFn: () => apiGet('/api/online/library/governance'),
+  })
+
+  const submit = useMutation({
+    mutationFn: () =>
+      apiSend('/api/online/library/governance', 'POST', { workspaceId: 'default', answers }),
+    onSuccess: (data) => {
+      const answer = data as ChecklistAnswer
+      setNotice(
+        answer.record
+          ? `Recorded. Shared designs may be turned on; ${answer.record.completedBy} cleared the checklist.`
+          : 'Every row is satisfied.',
+      )
+      void qc.invalidateQueries({ queryKey: ['online-governance'] })
+    },
+    onError: (error) => {
+      setNotice(
+        error instanceof Error && error.message
+          ? error.message
+          : 'Some rows are still open, so shared designs stay off.',
+      )
+    },
+  })
+
+  const rows = listQuery.data?.rows ?? []
+
+  return (
+    <Panel className="space-y-3">
+      <div>
+        <h3 className="font-bold">Before your workspace shares designs</h3>
+        <p className="text-xs text-tertiary">
+          Sharing stays off until every line is ticked. Three of these the app checks itself; the
+          other three are yours to answer.
+        </p>
+      </div>
+      <ul className="space-y-1 text-sm">
+        {rows.map((row) => (
+          <li key={row.item} className="flex items-start gap-2">
+            <span aria-hidden="true">{row.verified ? (row.satisfied ? '✓' : '•') : '?'}</span>
+            <span>
+              {ROW_WORDS[row.item] ?? row.item}
+              {row.verified ? null : <em className="text-tertiary"> (you answer this one)</em>}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <div className="space-y-1 text-sm">
+        <label className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            checked={answers.memberThemeDecided}
+            onChange={(e) => setAnswers({ ...answers, memberThemeDecided: e.target.checked })}
+          />
+          Members may choose their own theme
+        </label>
+        <label className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            checked={answers.contrastMinimumChosen}
+            onChange={(e) => setAnswers({ ...answers, contrastMinimumChosen: e.target.checked })}
+          />
+          We have chosen a contrast minimum
+        </label>
+        <label className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            checked={answers.exitPlanStated}
+            onChange={(e) => setAnswers({ ...answers, exitPlanStated: e.target.checked })}
+          />
+          We have written down how to switch sharing off
+        </label>
+      </div>
+      <Button onClick={() => submit.mutate()} disabled={submit.isPending}>
+        {submit.isPending ? 'Checking…' : 'Clear the checklist'}
+      </Button>
+      {notice === null ? null : <p className="text-sm">{notice}</p>}
+    </Panel>
+  )
+}
