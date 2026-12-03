@@ -15,6 +15,9 @@ export const MAX_BODY_BYTES = 1024 * 1024
 /** Status for a body over the limit. */
 export const PAYLOAD_TOO_LARGE_STATUS = 413
 
+/** The message a body over the limit carries, in both the declared and the streamed refusal. */
+export const PAYLOAD_TOO_LARGE_MESSAGE = 'Request body too large'
+
 export interface ErrorEnvelope {
   error: string
   detail?: unknown
@@ -44,6 +47,11 @@ export interface MappedError {
  * The error classes are matched by name rather than by import, so this module
  * stays free of the database package. The blind spot that creates is stated:
  * an error that happens to be named `CardNotFoundError` is treated as one.
+ *
+ * The API-error branch requires the name too. A bare `status` property is not
+ * enough: plenty of transport errors carry one, and treating them as API errors
+ * would put their message on the wire instead of the sanitized 500. The server
+ * checks `instanceof ApiError`, whose constructor sets this name.
  */
 export function mapError(err: unknown): MappedError {
   if (typeof err === 'object' && err !== null) {
@@ -53,7 +61,11 @@ export function mapError(err: unknown): MappedError {
       status?: unknown
       detail?: unknown
     }
-    if (typeof candidate.status === 'number' && typeof candidate.message === 'string') {
+    if (
+      candidate.name === 'ApiError' &&
+      typeof candidate.status === 'number' &&
+      typeof candidate.message === 'string'
+    ) {
       return {
         status: candidate.status,
         message: candidate.message,
@@ -88,7 +100,7 @@ export function checkBodySize(
 } {
   const declared = Number(declaredLength)
   if (Number.isFinite(declared) && declared > limit) {
-    return { ok: false, status: PAYLOAD_TOO_LARGE_STATUS, message: 'Request body too large' }
+    return { ok: false, status: PAYLOAD_TOO_LARGE_STATUS, message: PAYLOAD_TOO_LARGE_MESSAGE }
   }
   return { ok: true }
 }
@@ -105,7 +117,8 @@ export const INVALID_QUERY_MESSAGE = 'Invalid query parameters'
 
 /** Flatten a list of `{ path, message }` issues into the envelope's detail array. */
 export function issueDetail(
-  issues: readonly { path: readonly (string | number)[]; message: string }[],
+  // zod's own issue paths are PropertyKey[], so a narrower parameter would make every caller cast.
+  issues: readonly { path: readonly PropertyKey[]; message: string }[],
 ): { path: string; message: string }[] {
   return issues.map((issue) => ({ path: issue.path.map(String).join('.'), message: issue.message }))
 }

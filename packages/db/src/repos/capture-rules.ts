@@ -16,8 +16,8 @@ import {
   addRule as coreAddRule,
   applyRules,
   type CaptureRule,
-  type RuleAction,
-  type RuleCondition,
+  type CaptureRuleAction,
+  type CaptureRuleCondition,
   type RuleError,
   type RuleLogEntry,
 } from '@learning-hub/core/capture/rules'
@@ -32,8 +32,8 @@ export type RuleStoreResult = { ok: true; rule: CaptureRule } | { ok: false; err
 
 const toCore = (row: CaptureRuleRow): CaptureRule => ({
   id: row.ruleKey,
-  condition: { type: row.conditionType as RuleCondition['type'], value: row.conditionValue },
-  action: { type: row.actionType as RuleAction['type'], value: row.actionValue },
+  condition: { type: row.conditionType as CaptureRuleCondition['type'], value: row.conditionValue },
+  action: { type: row.actionType as CaptureRuleAction['type'], value: row.actionValue },
   enabled: row.enabled,
   createdAt: row.createdAt,
 })
@@ -52,7 +52,7 @@ export function listRules(opts: Opts = {}): CaptureRule[] {
 
 /** Validate and store a new rule; it runs last. */
 export function addRule(
-  input: { condition: RuleCondition; action: RuleAction },
+  input: { condition: CaptureRuleCondition; action: CaptureRuleAction },
   opts: Opts = {},
 ): RuleStoreResult {
   const db = opts.db ?? getDb()
@@ -117,7 +117,7 @@ export function listRuleLog(opts: Opts = {}): RuleLogEntry[] {
     .map((r) => ({
       captureId: r.captureId,
       ruleId: r.ruleKey,
-      action: { type: r.actionType as RuleAction['type'], value: r.actionValue },
+      action: { type: r.actionType as CaptureRuleAction['type'], value: r.actionValue },
       tagsBefore: r.tagsBefore ?? undefined,
       courseBefore: r.courseBefore,
       pinnedBefore: r.pinnedBefore ?? undefined,

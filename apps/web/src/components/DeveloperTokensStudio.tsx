@@ -336,7 +336,11 @@ export function DeveloperTokensStudio() {
                 {t('tokens.field.expiryMax', { n: TOKEN_MAX_DAYS })}
               </span>
             </label>
-            {error ? <p className="text-xs text-rose-600 dark:text-rose-400">{t(error)}</p> : null}
+            {error ? (
+              <p role="alert" className="text-xs text-rose-600 dark:text-rose-400">
+                {t(error)}
+              </p>
+            ) : null}
             <div className="flex items-center gap-2">
               <Button
                 type="submit"

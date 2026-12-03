@@ -37,6 +37,7 @@ import {
   decideMemberRemoval,
   decideOwnershipTransfer,
   decideRoleChange,
+  decideSelfDemotion,
   decideSettingWrite,
   decideSlugChange,
   decideWorkspaceDeleteConfirm,
@@ -50,6 +51,7 @@ import {
   type InviteListRow,
   type WorkspaceAuditAction,
 } from '@learning-hub/core/workspace'
+import { planReassignment, reassignmentSummary } from '@learning-hub/core/access/index'
 import { countSeats, type SeatSubject } from '@learning-hub/core/plans'
 import { limitsForPlan } from '@learning-hub/core/workspace'
 import { checkGrantCeiling } from '@learning-hub/core/access/index'
@@ -70,6 +72,7 @@ import {
   workspaceDomains,
   workspaceInvites,
   workspaceMembers,
+  workspacePages,
   workspaceRoles,
   workspaceSettings,
   workspaceSlugRedirects,
@@ -460,7 +463,14 @@ export function listMembers(workspaceId: string, opts: { db?: LearningHubDB } = 
 
 /** Change a member's role (ADX-001 rules 4 and 6): never your own, never the last owner. */
 export function changeMemberRole(
-  input: { workspaceId: string; actorId: string; memberId: string; newRole: string },
+  input: {
+    workspaceId: string
+    actorId: string
+    memberId: string
+    newRole: string
+    /** PRM-105 rule 1: an open ownership transfer freezes the owner's own role. */
+    transferPending?: boolean
+  },
   opts: { db?: LearningHubDB; now?: string } = {},
 ) {
   const db = opts.db ?? getDb()
@@ -485,6 +495,23 @@ export function changeMemberRole(
       ),
     })
     if (!decision.ok) throw new ValidationError(decision.reason)
+    // PRM-105: lowering your OWN role has two extra guards the plain role change
+    // does not carry — the last admin cannot step down, and an open ownership
+    // transfer freezes the owner's role. The audit names the self case so the
+    // log can tell "an admin demoted someone" from "an admin demoted themselves".
+    const selfDemotion =
+      input.actorId === input.memberId
+        ? decideSelfDemotion({
+            actorId: input.actorId,
+            targetId: input.memberId,
+            currentRole: target.role,
+            newRole: input.newRole,
+            adminCount: adminCount(tx as unknown as LearningHubDB, input.workspaceId),
+            ownerCount: ownerCount(tx as unknown as LearningHubDB, input.workspaceId),
+            transferPending: input.transferPending ?? false,
+          })
+        : null
+    if (selfDemotion && !selfDemotion.ok) throw new ValidationError(selfDemotion.reason)
     // PRM-107: nobody grants above their own role, and the owner role never
     // moves through a role change (it moves through a transfer).
     const ceiling = checkGrantCeiling({
@@ -542,6 +569,8 @@ export function removeMember(
     memberId: string
     branch: 'transfer' | 'archive' | 'delete' | null
     transferRecipientId?: string
+    /** PRM-103: the principal that takes over the member's content. */
+    reassignTo?: string
   },
   opts: { db?: LearningHubDB; now?: string } = {},
 ) {
@@ -562,7 +591,9 @@ export function removeMember(
       actor: { ...actor, lastActivityDate: actor.lastActivityDate, joinedAt: actor.joinedAt },
       target: { ...target, lastActivityDate: target.lastActivityDate, joinedAt: target.joinedAt },
       branch: input.branch,
-      transferRecipientId: input.transferRecipientId,
+      // PRM-103's target IS the transfer recipient: one principal takes over the
+      // member's content, and the transfer branch needs that name to be valid.
+      transferRecipientId: input.transferRecipientId ?? input.reassignTo,
       ownerCount: ownerCount(tx as unknown as LearningHubDB, input.workspaceId),
       recipientIsMember: recipient ? !recipient.removedAt : undefined,
     })
@@ -573,6 +604,38 @@ export function removeMember(
       adminCount(tx as unknown as LearningHubDB, input.workspaceId) <= 1
     ) {
       throw new ValidationError('this is the last admin; another admin must stay to restore access')
+    }
+    // PRM-103: their content moves in the SAME transaction as the removal, so a
+    // failure leaves nobody's pages owned by a principal without access. The
+    // target defaults to the transfer recipient when the branch is transfer.
+    const reassignTarget = input.reassignTo ?? input.transferRecipientId ?? null
+    const owned = tx
+      .select({ id: workspacePages.id })
+      .from(workspacePages)
+      .where(
+        and(
+          eq(workspacePages.workspaceId, input.workspaceId),
+          eq(workspacePages.ownerPrincipalId, input.memberId),
+        ),
+      )
+      .all()
+    // A member who owns nothing has nothing to move, so the target gate (rule 1)
+    // has nothing to refuse; the dialog still requires one.
+    let reassigned: Record<string, number> = { pages: 0, decks: 0, courses: 0, blocked: 0 }
+    if (owned.length > 0) {
+      const plan = planReassignment({
+        removedPrincipalId: input.memberId,
+        targetPrincipalId: reassignTarget,
+        candidates: owned.map((row) => ({ kind: 'pages' as const, id: row.id })),
+      })
+      if (!plan.ok) throw new ValidationError(plan.reason)
+      for (const move of plan.plan.moves) {
+        tx.update(workspacePages)
+          .set({ ownerPrincipalId: reassignTarget, updatedAt: Date.parse(now) })
+          .where(eq(workspacePages.id, move.id))
+          .run()
+      }
+      reassigned = reassignmentSummary(plan.plan)
     }
     tx.update(workspaceMembers)
       .set({
@@ -636,11 +699,13 @@ export function removeMember(
       action: 'member.removed',
       target: input.memberId,
       oldValue: { role: target.role, state: target.state },
-      // PRM-103 rule 5: the audit lists COUNTS per content type, not ids.
       newValue: {
         branch: input.branch,
         transferRecipientId: input.transferRecipientId ?? null,
-        reassigned: { pages: 0, decks: 0, courses: 0 },
+        // Rule 5: counts per content type, never every id.
+        reassigned,
+        reassignTo: reassignTarget,
+        blocked: reassigned.blocked,
         invitesRevoked: revokedInvites.length,
       },
       at: now,
@@ -648,6 +713,7 @@ export function removeMember(
     return {
       memberId: input.memberId,
       branch: input.branch,
+      reassigned,
       invitesRevoked: revokedInvites.length,
     }
   })

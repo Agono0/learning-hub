@@ -26,7 +26,11 @@ import {
 
 const here = dirname(fileURLToPath(import.meta.url))
 const CSS_PATH = resolve(here, '../../../apps/web/app/globals.css')
-const css = readFileSync(CSS_PATH, 'utf8')
+// globals.css @imports the generated theme-palettes.css on its first line, so the palette tokens
+// live there; reading both in import order is the cascade the app sees.
+const css =
+  readFileSync(resolve(here, '../../../apps/web/app/theme-palettes.css'), 'utf8') +
+  readFileSync(CSS_PATH, 'utf8')
 
 /** Every custom property declared anywhere in the stylesheet. */
 function cssPropertyNames(source: string): string[] {

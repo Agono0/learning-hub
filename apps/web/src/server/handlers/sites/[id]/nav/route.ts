@@ -7,7 +7,8 @@
  */
 import { siteNavRepo, sitesRepo } from '@learning-hub/db'
 import { buildNavMenu, type NavKind } from '@learning-hub/core/sites'
-import { withRoute } from '@/lib/api'
+import { z } from 'zod'
+import { withRoute, readJson } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { assertSiteWorkspace, guardSiteError, notFound, siteIdParam } from '../../guard'
 import { emitSiteEvent } from '../../events'
@@ -20,6 +21,13 @@ interface NavInput {
   label?: string
   position?: number
 }
+
+const navPatchSchema = z
+  .object({
+    language: z.string().optional(),
+    items: z.array(z.record(z.string(), z.unknown())).optional(),
+  })
+  .passthrough()
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
@@ -43,7 +51,7 @@ export const PATCH = withRoute(async (req: Request) => {
   const site = sitesRepo.getSite(id)
   if (!site) return notFound()
   assertSiteWorkspace(principal, site.workspaceId)
-  const body = (await req.json()) as { language?: string; items?: NavInput[] }
+  const body = (await readJson(req, navPatchSchema)) as { language?: string; items?: NavInput[] }
   const language = body.language ?? 'en'
   const items = body.items ?? []
   return guardSiteError(() => {

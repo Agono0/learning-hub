@@ -109,7 +109,7 @@ describe('a measured page', () => {
 
 describe('the debt list', () => {
   it('says so when nothing is loaded early', () => {
-    expect(render(model())).toContain('No heavy package reaches a route')
+    expect(render(model())).toContain(en['l8e.perf.debt.empty'])
   })
 
   it('labels a direct finding and a barrel finding differently', () => {
@@ -258,5 +258,82 @@ describe('every reason a reader can see has a translation', () => {
       // sentence does not.
       expect(/[ء-ي]/.test(value), `${key} has no Arabic in it`).toBe(true)
     }
+  })
+})
+
+describe('a count in Arabic', () => {
+  // The trap: a count pre-formatted into Arabic-Indic digits and then handed to an ICU plural
+  // turns into NaN, falls to "other" and can print the placeholder. So the raw number goes in and
+  // the catalog carries all six Arabic categories, with # rendering the digits.
+  const cases: Array<[number, string]> = [
+    [1, 'مسار واحد'],
+    [2, 'مساران'],
+    [5, 'مسارات'],
+    [40, 'مسارًا'],
+  ]
+
+  it('picks the Arabic plural category for the number', () => {
+    const t = translator('ar')
+    for (const [count, expected] of cases) {
+      expect(t('l8e.perf.debt.routes', { count }), `count ${count}`).toContain(expected)
+    }
+  })
+
+  it('leaves no unexpanded placeholder behind', () => {
+    const t = translator('ar')
+    for (const count of [0, 1, 2, 3, 5, 11, 40, 100, 167]) {
+      const routes = t('l8e.perf.debt.routes', { count })
+      const requests = t('l8e.perf.thisPage.requests', { count })
+      for (const value of [routes, requests]) {
+        expect(value).not.toMatch(/[{}]/)
+        expect(value).not.toContain('count')
+      }
+    }
+  })
+
+  it('renders the digits rather than dropping the number', () => {
+    const t = translator('ar')
+    expect(t('l8e.perf.debt.routes', { count: 5 })).toContain('5')
+    expect(t('l8e.perf.thisPage.requests', { count: 14 })).toContain('14')
+  })
+
+  // Exact output per category, because "no placeholder left" passes on a wrong branch form: the
+  // wrong form renders cleanly and reads wrong. A plural test that cannot fail on a wrong category
+  // is not testing the plural.
+  it('renders the route count exactly, category by category', () => {
+    const t = translator('ar')
+    const exact: Array<[number, string]> = [
+      [0, 'لا مسارات'],
+      [1, 'مسار واحد'],
+      [2, 'مساران'],
+      [5, '5 مسارات'],
+      [40, '40 مسارًا'],
+      [100, '100 مسار'],
+    ]
+    for (const [count, expected] of exact) {
+      expect(t('l8e.perf.debt.routes', { count }), `count ${count}`).toBe(expected)
+    }
+  })
+
+  it('renders the script-file count exactly, category by category', () => {
+    const t = translator('ar')
+    const exact: Array<[number, string]> = [
+      [0, 'لا ملفات سكربت - قياس هذا المتصفح الآن.'],
+      [1, 'ملف سكربت واحد - قياس هذا المتصفح الآن.'],
+      [2, 'ملفا سكربت - قياس هذا المتصفح الآن.'],
+      [5, '5 ملفات سكربت - قياس هذا المتصفح الآن.'],
+      [40, '40 ملف سكربت - قياس هذا المتصفح الآن.'],
+      [100, '100 ملف سكربت - قياس هذا المتصفح الآن.'],
+    ]
+    for (const [count, expected] of exact) {
+      expect(t('l8e.perf.thisPage.requests', { count }), `count ${count}`).toBe(expected)
+    }
+  })
+
+  it('still reads correctly in English', () => {
+    const t = translator('en')
+    expect(t('l8e.perf.debt.routes', { count: 1 })).toBe('1 route')
+    expect(t('l8e.perf.debt.routes', { count: 167 })).toBe('167 routes')
+    expect(t('l8e.perf.thisPage.requests', { count: 14 })).toContain('14 script files')
   })
 })

@@ -3,7 +3,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Bot, Calendar, PenLine, Sparkles } from 'lucide-react'
+import { Bot, Calendar, PenLine, Sparkles, Trash2 } from 'lucide-react'
 import { dayKey } from '@learning-hub/core/src/streaks'
 import { mondayOf } from '@learning-hub/core/src/journal/week-start'
 import { journalRollover } from '@learning-hub/core/src/journal'
@@ -16,6 +16,16 @@ import { KeyMetricRow } from '@/components/ui/key-metric-row'
 import { JournalHistoryPanel } from '@/components/journal/JournalHistoryPanel'
 import { StudyLogPanel } from '@/components/journal/StudyLogPanel'
 import { useGsapReveal } from '@/lib/useGsapReveal'
+import {
+  canDeleteDay,
+  deleteConfirmCopy,
+  deleteFailedCopy,
+  deleteOutcomeCopy,
+  journalDeletePath,
+  nextDeleteStage,
+  withoutDay,
+  type DeleteStage,
+} from '@/lib/journal-delete'
 
 interface JournalEntry {
   id: number
@@ -113,6 +123,7 @@ function JournalPageInner() {
   const [worryDump, setWorryDump] = useState('')
   const [savedMsg, setSavedMsg] = useState<string | null>(null)
   const [saveFailed, setSaveFailed] = useState(false)
+  const [deleteStage, setDeleteStage] = useState<DeleteStage>('idle')
   const [aiResult, setAiResult] = useState<{ ok: boolean; text: string } | null>(null)
   const searchParams = useSearchParams()
   const [viewMode, setViewMode] = useState<ViewMode>(() => viewFromTab(searchParams.get('tab')))
@@ -155,6 +166,11 @@ function JournalPageInner() {
     setGratitude(stored?.gratitude ?? '')
     setWorryDump(stored?.worryDump ?? '')
   }, [dirty, entryQ.data, formDate])
+
+  // A confirm belongs to the day it was asked about: moving the form leaves it behind.
+  useEffect(() => {
+    setDeleteStage('idle')
+  }, [formDate])
 
   const rollover = journalRollover({ formDate, today, dirty })
 
@@ -202,6 +218,33 @@ function JournalPageInner() {
       setSavedMsg(err instanceof Error && err.message ? err.message : 'Could not save. Try again.')
       setTimeout(() => setSavedMsg(null), 5000)
     },
+  })
+
+  const deleteDay = useMutation({
+    // The day the confirm named, not whatever the form shows when the request lands.
+    mutationFn: (date: string) =>
+      apiSend<{ deleted: boolean; date: string }>(journalDeletePath(date), 'DELETE'),
+    onSuccess: (res) => {
+      setSaveFailed(false)
+      setSavedMsg(deleteOutcomeCopy(res.date, today))
+      setTimeout(() => setSavedMsg(null), 4000)
+      clearForm()
+      // The prefill effect reads the cached list, so the removed day leaves it here first.
+      // Otherwise the deleted words come back into the form until the refetch lands, and stay
+      // there if it fails.
+      qc.setQueriesData<{ entries: JournalEntry[] }>({ queryKey: ['journal'] }, (prev) =>
+        prev && Array.isArray(prev.entries)
+          ? { ...prev, entries: withoutDay(prev.entries, res.date) }
+          : prev,
+      )
+      void qc.invalidateQueries({ queryKey: ['journal'] })
+    },
+    onError: (err) => {
+      setSaveFailed(true)
+      setSavedMsg(deleteFailedCopy(err instanceof Error ? err.message : undefined))
+      setTimeout(() => setSavedMsg(null), 5000)
+    },
+    onSettled: () => setDeleteStage((stage) => nextDeleteStage(stage, 'settled')),
   })
 
   const saveAnswer = useMutation({
@@ -458,7 +501,7 @@ function JournalPageInner() {
             }}
           />
 
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <button
               className="btn-ghost text-xs"
               onClick={() => aiCoach.mutate()}
@@ -467,10 +510,55 @@ function JournalPageInner() {
               <Bot className="h-4 w-4" />{' '}
               {manual ? 'Weekly reflection (offline)' : 'AI coach reflection'}
             </button>
-            <button className="btn" onClick={() => save.mutate(formDate)} disabled={save.isPending}>
-              Save entry
-            </button>
+            <div className="flex items-center gap-2">
+              {canDeleteDay(entryForFormDate) && deleteStage === 'idle' && (
+                <button
+                  type="button"
+                  className="btn-ghost text-xs"
+                  onClick={() => setDeleteStage((stage) => nextDeleteStage(stage, 'ask'))}
+                >
+                  <Trash2 className="h-4 w-4" /> Delete entry
+                </button>
+              )}
+              <button
+                className="btn"
+                onClick={() => save.mutate(formDate)}
+                disabled={save.isPending}
+              >
+                Save entry
+              </button>
+            </div>
           </div>
+
+          {(deleteStage === 'confirming' || deleteStage === 'deleting') && (
+            <div
+              role="alert"
+              className="space-y-2 rounded-lg border border-danger-strong/40 bg-danger-soft p-3 text-sm text-status-warning-text"
+            >
+              <p>{deleteConfirmCopy(formDate, today)}</p>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  className="btn-ghost text-xs"
+                  disabled={deleteStage === 'deleting'}
+                  onClick={() => setDeleteStage((stage) => nextDeleteStage(stage, 'cancel'))}
+                >
+                  Keep it
+                </button>
+                <button
+                  type="button"
+                  className="btn text-xs"
+                  disabled={deleteDay.isPending}
+                  onClick={() => {
+                    setDeleteStage((stage) => nextDeleteStage(stage, 'confirm'))
+                    deleteDay.mutate(formDate)
+                  }}
+                >
+                  {deleteDay.isPending ? 'Deleting…' : `Delete ${formDate}`}
+                </button>
+              </div>
+            </div>
+          )}
 
           {aiResult && (
             <div

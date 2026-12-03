@@ -47,6 +47,7 @@ const STATUS: Record<string, number> = {
   query_short: 400,
   limit: 409,
   not_editor: 403,
+  confirm_required: 409,
 }
 
 export function guardSiteError<T>(run: () => T): T {

@@ -76,7 +76,7 @@ export function ResurfaceCards({
           something; let the rest go.
         </p>
         {error ? (
-          <p className="mt-2 text-xs text-red-600" role="alert">
+          <p className="mt-2 text-xs text-danger-text" role="alert">
             {error}
           </p>
         ) : null}
