@@ -279,6 +279,7 @@ import { discoveredPeersMigration } from './421-discovered-peers'
 import { peerIdentityMigration } from './422-peer-identity'
 import { deckPauseMigration } from './429-deck-pause'
 import { vacationMigration } from './430-vacation-mode'
+import { reviewApprovalsMigration } from './527-review-approvals'
 import { digestRunsMigration } from './526-digest-runs'
 import { oneResponsePerMigration } from './493-one-response-per'
 import { sitePageLanguagesMigration } from './466-site-page-languages'
@@ -297,6 +298,7 @@ import { siteSearchNotFoundMigration } from './520-site-search-not-found'
 import { savedSelectionsMigration } from './453-saved-selections'
 import { inviteStatesAndCountersMigration } from './433-invite-states-and-counters'
 import { deckColorMigration } from './454-deck-color'
+import { deckPresetsMigration } from './456-deck-presets'
 
 import { annotationLogMigration } from './511-annotation-log'
 import { highlightTrashMigration } from './512-highlight-trash'
@@ -597,6 +599,7 @@ export const MIGRATIONS: readonly Migration[] = [
   cardContentVersionsMigration,
   savedSelectionsMigration,
   deckColorMigration,
+  deckPresetsMigration,
   formOpeningScheduleMigration,
 
   sitePageLanguagesMigration,
@@ -633,6 +636,8 @@ export const MIGRATIONS: readonly Migration[] = [
   plannerDayStoreMigration,
   // Collaboration digest runs (spec 09 COL-039), number 526.
   digestRunsMigration,
+  // Review rules and version-bound approvals (spec 09 COL-038), number 527.
+  reviewApprovalsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

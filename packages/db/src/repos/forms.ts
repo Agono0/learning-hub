@@ -8,7 +8,12 @@
  * stores outcomes and never re-implements a rule.
  */
 import { and, asc, desc, eq, gt, gte, inArray, isNull, lte, lt, notInArray, sql } from 'drizzle-orm'
-import { planRestore, selectBurst, type VersionDefinition } from '@learning-hub/core/forms'
+import {
+  planRestore,
+  readRatingAnswer,
+  selectBurst,
+  type VersionDefinition,
+} from '@learning-hub/core/forms'
 import { randomBytes, createHash } from 'node:crypto'
 import type { CellValue } from '@learning-hub/core/databases/index'
 import { getDb, type LearningHubDB } from '../index'
@@ -662,7 +667,10 @@ export function mirrorSubmissionToDatabase(
         if (!title && typeof value === 'string') title = value
         continue
       }
-      cells[field.propertyId] = value as CellValue
+      // RSF-001 rule 4: a rating answer carries its scale, but the database
+      // column holds the point itself, so the row reads as a number.
+      const rating = readRatingAnswer(value)
+      cells[field.propertyId] = (rating ? rating.rating : value) as CellValue
     }
     const row = createStoredDatabaseRow(
       databaseId,
