@@ -27,6 +27,10 @@ import * as a8 from './a8-vault-keys'
 import * as l6 from './l6-learning-capture'
 import * as l6z from './l6z-lookup'
 
+import * as l7b from './l7b-sessions'
+
+import * as l7a from './l7a-prompts'
+
 import * as l6y from './l6y-shelf'
 import * as l6u from './l6u-reading-lists'
 import * as l6c from './l6c-capture-surfaces'
@@ -60,6 +64,7 @@ import * as a15n from './a15-announce'
 import * as a17 from './a17-shell-mobile'
 import * as a4d from './a4-link-display'
 import * as a15f from './a15-route-focus'
+import * as a4h from './a4-heading-anchors'
 import * as a4p from './a4-passage-links'
 import * as a6 from './a6-ambient-blocklist'
 import * as l11bg from './l11b-daily-goal'
@@ -89,6 +94,7 @@ import * as a4lgf from './a4-local-graph-filters'
 import * as a16o from './a16-offline-use'
 import * as l34 from './l34-card-browser-bulk'
 import * as l11br from './l11b-card-replace'
+import * as a16k from './a16-keyfirst'
 import * as a16ea from './a16-exam-a11y'
 import * as a16cs from './a16-capture-settings'
 import * as cap from './cap-capture-organize'
@@ -111,14 +117,12 @@ import * as a16ib from './a16-idea-inbox'
 import * as l7d from './l7d-resurface'
 import * as l7f from './l7f-observed'
 import * as l14b from './l14b-graph-history-empty'
-
 import * as a7 from './a7-history-settings'
 import * as l11bsr from './l11b-share-reach'
 import * as l15sec from './l15-security-settings'
 import * as l15badm from './l15b-admin-console'
 import * as l11an from './l11-access-notice'
 import * as rfgRetrieval from './rfg-retrieval-page'
-
 import * as quotesLib from './quotes-library'
 import * as remedial from './remedial-panel'
 import * as rfgRetrieval from './rfg-retrieval-page'
@@ -159,6 +163,10 @@ export const LANE_FILES = {
   'l6-learning-capture': l6,
   'l6z-lookup': l6z,
 
+  'l7b-sessions': l7b,
+
+  'l7a-prompts': l7a,
+
   'l6y-shelf': l6y,
   'l6u-reading-lists': l6u,
   'l6c-capture-surfaces': l6c,
@@ -190,6 +198,7 @@ export const LANE_FILES = {
   'a15-announce': a15n,
   'a4-link-display': a4d,
   'a15-route-focus': a15f,
+  'a4-heading-anchors': a4h,
   'a4-passage-links': a4p,
   'a6-ambient-blocklist': a6,
   'l11b-card-note': l11bn,
@@ -214,6 +223,7 @@ export const LANE_FILES = {
   'a16-shared-device': a16s,
   'l7-review-flow': l7rf,
   'l11b-calendar-feed': l11b,
+  'a16-keyfirst': a16k,
   'a16-exam-a11y': a16ea,
   'a16-capture-settings': a16cs,
   'cap-capture-organize': cap,
@@ -242,7 +252,6 @@ export const LANE_FILES = {
   'l34-card-browser-bulk': l34,
   'l11-access-notice': l11an,
   'rfg-retrieval-page': rfgRetrieval,
-
   'quotes-library': quotesLib,
   'remedial-panel': remedial,
   'rfg-retrieval-page': rfgRetrieval,
