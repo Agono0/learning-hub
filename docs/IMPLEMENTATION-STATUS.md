@@ -207,6 +207,10 @@ Spec boxes are ticked in the spec branch (`docs/product-spec-1`) when an impleme
 
 - OLG-001 (folder 70, wikilink syntax as built): claimed by implementer F (lh-impl-6), in this PR. Scope: edge-case tests for rules 1 to 7 in `packages/core/tests/obsidian-link-syntax.test.ts`, plus the four acceptance boxes that pass. No change to parse or write code. The title-with-`#` escaping gap stays open as stated in the entry.
 
+## Claims from implementer J (lh-impl-10), 2026-12-03
+
+- APT-302 (folder 39, repeated entity pairs): claimed by implementer J (lh-impl-10), in this PR. Scope: the attempt schema rejects a repeated `baseEntityId` in `entityMappings` (`structureMappingAttemptSchema`), with tests in `packages/core/tests/structure-mapping-engine.test.ts`. The scorer already de-duplicates; the APT-302 block tests it. Both the server route and the MCP tool already import this schema from core, so the rule reaches both.
+
 ## Claims from implementer (lh-impl-13), 2026-12-03
 
 - JRA-302 (folder 33, which seven days make a week): claimed by implementer (lh-impl-13), in this PR. Scope: `resolveWeekStart` and `mondayOf` in `packages/core/src/journal/week-start.ts`, used by the weekly route (malformed `weekStart` returns 400, a non-Monday is snapped to its Monday and the response says so with `requestedWeekStart` and `snapped`) and the journal page. This also removes a double application of the timezone offset in both copies of `mondayOf`, which moved a west-of-UTC user's Monday back to Sunday. Spec boxes 1 and 2 are `[~]` (core rule tested, route not run); box 3 (PLN-151 setting) stays open.
