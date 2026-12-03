@@ -19,8 +19,10 @@ async function main() {
   const db = await initDb({ path: process.env.LEARNING_HUB_DB })
   let token: string
   let expiresAt: string
+  let actorId: string
   const existing = getOwnerActorId({ db })
   if (existing) {
+    actorId = existing
     const s = createVerifiedSession(
       { actorId: existing, kind: 'browser', deviceLabel: 'ui-smoke' },
       { db },
@@ -36,6 +38,7 @@ async function main() {
     if (!r.ok) throw new Error(`ui-smoke pairing failed: ${r.refusal}`)
     token = r.token
     expiresAt = r.expiresAt
+    actorId = r.actorId
   }
   const state = {
     cookies: [
@@ -53,5 +56,6 @@ async function main() {
     origins: [],
   }
   writeFileSync(out, JSON.stringify(state))
+  writeFileSync(`${out}.actor`, actorId)
 }
 void main()

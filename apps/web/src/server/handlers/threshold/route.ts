@@ -20,7 +20,8 @@ import {
   evaluateLiminalTrajectory,
   bridgeThresholdToCurriculum,
 } from '@learning-hub/core'
-import { readJson, withRoute } from '@/lib/api'
+import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const ThresholdActionSchema = z.object({
   action: z
@@ -38,13 +39,16 @@ const ThresholdActionSchema = z.object({
         notes: z.string(),
       }),
     )
+    // Bounded so one request cannot hand the oscillation pass an unbounded series (CLO-109 rule 7).
+    .max(200)
     .optional(),
   baseMastery: z.number().min(0).max(1).optional(),
   fluencyScore: z.number().min(0).max(100).optional(),
   phase: z.enum(['PRE_LIMINAL', 'LIMINAL_OSCILLATING', 'POST_LIMINAL_TRANSFORMED']).optional(),
 })
 
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const concepts = getStandardThresholdConcepts()
   const probes = getStandardMimicryProbes()
 
@@ -54,8 +58,20 @@ export const GET = withRoute(async () => {
   })
 })
 
-export const POST = withRoute(async (req) => {
+/**
+ * A concept id the catalog does not have is a client error. Falling back to the first concept
+ * answers for a concept the caller never asked about, with no signal that it did (CLO-109 rule 6).
+ */
+function requireConcept(conceptId: string) {
+  const concept = getStandardThresholdConcepts().find((c) => c.id === conceptId)
+  if (!concept) throw new ApiError(404, `Unknown threshold concept: ${conceptId}`)
+  return concept
+}
+
+export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, ThresholdActionSchema)
+  const concept = requireConcept(body.conceptId)
 
   if (body.action === 'evaluate_trajectory') {
     const diagnostic = evaluateLiminalTrajectory(body.conceptId, body.selectedOptionIds ?? {})
@@ -83,13 +99,11 @@ export const POST = withRoute(async (req) => {
   }
 
   if (body.action === 'compute_tsi') {
-    const concepts = getStandardThresholdConcepts()
-    const target = concepts.find((c) => c.id === body.conceptId) ?? concepts[0]
-    const tsi = computeThresholdSignificanceIndex(target.criteriaScores)
+    const tsi = computeThresholdSignificanceIndex(concept.criteriaScores)
     return Response.json({
       success: true,
       action: body.action,
-      conceptId: target.id,
+      conceptId: concept.id,
       tsi,
     })
   }
