@@ -29,6 +29,7 @@ import {
   localOutboxStore,
 } from '@/lib/capture-outbox-store'
 import { Badge, Button, Callout, PageHeader, Panel, TextArea, TextField } from '@/ui'
+import { DictateButton } from '@/components/capture/DictateButton'
 
 const CAPTURE_PATH = '/api/hud/capture'
 const DRAIN_MS = 30_000
@@ -170,6 +171,8 @@ export default function CaptureSharePage() {
               onChange={(e) => setText(e.target.value)}
               rows={4}
             />
+            {/* The second place capture happens, so it gets the same gate and the same refusals. */}
+            <DictateButton value={text} onChange={setText} />
             {intake.capture.sourceUrl && (
               <p className="break-all text-sm">
                 <span className="text-tertiary">{t('l6c.share.source')}: </span>
