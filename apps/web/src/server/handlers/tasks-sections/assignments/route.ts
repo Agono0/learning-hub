@@ -7,7 +7,9 @@
  */
 import { withRoute } from '@/lib/api'
 import { listTaskSectionAssignments } from '@learning-hub/db'
+import { requirePrincipal } from '@/lib/auth'
 
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   return Response.json({ assignments: listTaskSectionAssignments() })
 })

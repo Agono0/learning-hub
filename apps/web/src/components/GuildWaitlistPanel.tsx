@@ -71,9 +71,7 @@ export function GuildWaitlistPanel({
   const load = useCallback(async () => {
     if (guildId === null) return
     try {
-      const res = await apiGet<WaitlistView>(
-        `/api/social/guild-waitlist?guildId=${guildId}&alias=${encodeURIComponent(alias)}`,
-      )
+      const res = await apiGet<WaitlistView>(`/api/social/guild-waitlist?guildId=${guildId}`)
       setView(res)
       setLimit(res.limit === null ? '' : String(res.limit))
       setState('ok')
@@ -100,7 +98,6 @@ export function GuildWaitlistPanel({
       const res = await apiSend<{ admitted: string[] }>('/api/social/guild-waitlist', 'POST', {
         action: 'limit',
         guildId,
-        alias,
         limit: value,
       })
       setNote(
@@ -120,7 +117,7 @@ export function GuildWaitlistPanel({
     if (guildId === null) return
     setBusy(true)
     try {
-      await apiSend('/api/social/guild-waitlist', 'POST', { action: 'accept', guildId, alias })
+      await apiSend('/api/social/guild-waitlist', 'POST', { action: 'accept', guildId })
       setNote(t.t('l9.waitlist.joined'))
       await load()
     } catch (err) {
@@ -134,7 +131,7 @@ export function GuildWaitlistPanel({
     if (guildId === null) return
     setBusy(true)
     try {
-      await apiSend('/api/social/guild-waitlist', 'POST', { action: 'leave', guildId, alias })
+      await apiSend('/api/social/guild-waitlist', 'POST', { action: 'leave', guildId })
       setNote(t.t('l9.waitlist.left'))
       await load()
     } catch (err) {

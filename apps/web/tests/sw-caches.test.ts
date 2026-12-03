@@ -47,7 +47,16 @@ function harness(fetchImpl: (req: Request) => Promise<Response>) {
     clients: { claim: async () => {} },
   }
   const code = readFileSync(join(__dirname, '../public/sw.js'), 'utf8')
-  vm.runInNewContext(code, { self, caches, fetch: fetchImpl, URL, Response, Request, Promise })
+  vm.runInNewContext(code, {
+    self,
+    caches,
+    fetch: fetchImpl,
+    URL,
+    Response,
+    Request,
+    Headers,
+    Promise,
+  })
 
   /** Fires a fetch event; returns the response, or null when the worker did not handle it. */
   async function fire(url: string, init?: { method?: string; mode?: string }) {
@@ -105,20 +114,20 @@ describe('service worker caching (SWK-001)', () => {
     expect(h.store.get('lh-sw-v2-api')).toBeUndefined()
   })
 
-  it('caps the API cache at 100 entries, oldest first', async () => {
+  it('caps the API cache at 200 entries, oldest first', async () => {
     const h = harness(ok)
-    for (let i = 0; i < 101; i += 1) await h.fire(`https://app.test/api/item/${i}`)
+    for (let i = 0; i < 201; i += 1) await h.fire(`https://app.test/api/item/${i}`)
     const cache = h.store.get('lh-sw-v2-api') as FakeCache
-    expect(cache.entries.size).toBe(100)
+    expect(cache.entries.size).toBe(200)
     expect(cache.entries.has('https://app.test/api/item/0')).toBe(false)
-    expect(cache.entries.has('https://app.test/api/item/100')).toBe(true)
+    expect(cache.entries.has('https://app.test/api/item/200')).toBe(true)
   })
 
-  it('caps the page cache at 50 entries, oldest first', async () => {
+  it('caps the page cache at 40 entries, oldest first', async () => {
     const h = harness(ok)
-    for (let i = 0; i < 51; i += 1) await h.fire(`https://app.test/page/${i}`, { mode: 'navigate' })
+    for (let i = 0; i < 41; i += 1) await h.fire(`https://app.test/page/${i}`, { mode: 'navigate' })
     const cache = h.store.get('lh-sw-v2-pages') as FakeCache
-    expect(cache.entries.size).toBe(50)
+    expect(cache.entries.size).toBe(40)
     expect(cache.entries.has('https://app.test/page/0')).toBe(false)
   })
 

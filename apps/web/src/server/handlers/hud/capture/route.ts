@@ -11,6 +11,7 @@ import {
   markQuickCaptureProcessed,
 } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const captureSchema = z.object({
   text: z.string().min(1),
@@ -27,6 +28,7 @@ const updateCaptureSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const url = new URL(req.url)
   const limit = queryLimit(url.searchParams, 50, 100)
   const includeProcessed = url.searchParams.get('includeProcessed') === 'true'
@@ -39,6 +41,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, captureSchema)
   const clientId = body.clientId ?? req.headers.get('x-client-id')?.slice(0, 80) ?? null
   const { capture, duplicate } = createQuickCaptureOnce({
@@ -65,6 +68,7 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const PATCH = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, updateCaptureSchema)
   const success = markQuickCaptureProcessed(body.id, body.processed)
 
@@ -74,6 +78,7 @@ export const PATCH = withRoute(async (req: Request) => {
 })
 
 export const DELETE = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const url = new URL(req.url)
   const id = queryId(url.searchParams, 'id')
   if (id === null) {

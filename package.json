@@ -2,7 +2,7 @@
   "name": "learning-hub",
   "version": "0.1.0",
   "private": true,
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "description": "The research-backed self-learning system: FSRS spaced repetition, curriculum, motivation, addiction defense, ideas — all AI-agent accessible via MCP",
   "workspaces": [
     "packages/*",
@@ -20,7 +20,7 @@
     "test:e2e": "vitest run --config vitest.e2e.config.mjs",
     "test:ui": "npm run test:ui --workspace @learning-hub/web",
     "coverage": "npm run coverage --workspaces --if-present",
-    "check": "npm run typecheck && npm run lint && npm run check:scripts && npm run check:api && npm run check:i18n && npm run test",
+    "check": "npm run typecheck && npm run lint && npm run check:scripts && npm run check:api && npm run check:i18n && npm run check:scope-order && npm run check:numbers && npm run check:arabic && npm run check:client-graph && npm run test",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -42,9 +42,21 @@
     "check:scripts": "node scripts/check-package-scripts.mjs",
     "check:api": "node scripts/check-api-flows.mjs",
     "check:i18n": "tsx scripts/check-i18n-parity.mjs",
+    "check:scope-order": "node scripts/check-scope-order.mjs",
     "check:direction": "node scripts/check-logical-direction.mjs",
+    "check:motion": "node scripts/check-motion-adoption.mjs",
+    "check:perf": "node scripts/check-perf-budget.mjs --strict",
+    "perf:record": "tsx scripts/perf-record.ts",
+    "check:client-graph": "node scripts/check-client-graph.mjs",
+    "check:client-graph:test": "node --test scripts/check-client-graph.test.mjs",
     "ci:changes": "node scripts/ci-changes.mjs",
-    "ci:changes:test": "node --test scripts/ci-changes.test.mjs"
+    "ci:changes:test": "node --test scripts/ci-changes.test.mjs",
+    "check:numbers": "node scripts/check-number-formatting.mjs",
+    "check:arabic": "tsx scripts/check-arabic-quality.mjs",
+
+    "test:ux-shots": "node --test scripts/ux-shots.test.mjs",
+    "test:vendor-sqlite-wasm": "node --test scripts/vendor-sqlite-wasm.test.mjs",
+    "test:update-manifest": "node --test scripts/update-manifest.test.mjs"
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx,mjs,cjs}": [

@@ -1,0 +1,169 @@
+/**
+ * Course exam attempts (spec LMS-224 to LMS-226): the retake rules, the attempts list with its best
+ * and latest labels, the decision whether a retake is allowed now, and the per-question review.
+ * Attempts are only ever read here; `recordExamAttempt` in the learning repo appends them.
+ */
+import { asc, eq } from 'drizzle-orm'
+import {
+  REVIEW_DAYS,
+  attemptLimitNotice,
+  bestAndLatest,
+  canRetake,
+  reviewAttempt,
+  type RetakeDecision,
+  type RetakePolicy,
+  type ReviewLine,
+  type StoredAttempt,
+} from '@learning-hub/core/courses'
+import type { LhcfCourse } from '@learning-hub/core/curriculum'
+import { getDb, type LearningHubDB } from '../index'
+import { effectivePassMark } from './pass-marks'
+import { courseExamAttempts, courseExamSettings, courses } from '../schema'
+
+const MIN = 60_000
+const DAY = 86_400_000
+
+export type ExamSettingsFailure =
+  { code: 'unknown_course' } | { code: 'bad_setting'; field: 'cooldownMinutes' | 'maxAttempts' }
+
+export function getRetakePolicy(courseId: number, db: LearningHubDB = getDb()): RetakePolicy {
+  const row = db
+    .select()
+    .from(courseExamSettings)
+    .where(eq(courseExamSettings.courseId, courseId))
+    .all()[0]
+  return {
+    cooldownMs: row?.cooldownMinutes != null ? row.cooldownMinutes * MIN : null,
+    maxAttempts: row?.maxAttempts ?? null,
+  }
+}
+
+/** Both settings are optional. A cooldown is up to 30 days; a limit is 1 to 100. */
+export function setRetakeRules(
+  courseId: number,
+  input: { cooldownMinutes: number | null; maxAttempts: number | null },
+  actorId: string,
+  now: number = Date.now(),
+  db: LearningHubDB = getDb(),
+): { ok: true } | { ok: false; error: ExamSettingsFailure } {
+  if (!db.select({ id: courses.id }).from(courses).where(eq(courses.id, courseId)).all()[0]) {
+    return { ok: false, error: { code: 'unknown_course' } }
+  }
+  const { cooldownMinutes, maxAttempts } = input
+  if (
+    cooldownMinutes !== null &&
+    (!Number.isInteger(cooldownMinutes) || cooldownMinutes < 1 || cooldownMinutes > 43_200)
+  ) {
+    return { ok: false, error: { code: 'bad_setting', field: 'cooldownMinutes' } }
+  }
+  if (
+    maxAttempts !== null &&
+    (!Number.isInteger(maxAttempts) || maxAttempts < 1 || maxAttempts > 100)
+  ) {
+    return { ok: false, error: { code: 'bad_setting', field: 'maxAttempts' } }
+  }
+  const values = { cooldownMinutes, maxAttempts, updatedAt: now, updatedBy: actorId }
+  db.insert(courseExamSettings)
+    .values({ courseId, ...values })
+    .onConflictDoUpdate({ target: courseExamSettings.courseId, set: values })
+    .run()
+  return { ok: true }
+}
+
+function storedAttempts(courseId: number, db: LearningHubDB) {
+  return db
+    .select()
+    .from(courseExamAttempts)
+    .where(eq(courseExamAttempts.courseId, courseId))
+    .orderBy(asc(courseExamAttempts.takenAt), asc(courseExamAttempts.id))
+    .all()
+}
+
+export interface AttemptSummary {
+  id: number
+  score: number
+  passed: boolean
+  takenAt: string
+  label: 'best' | 'latest' | 'best_and_latest' | null
+  reviewAvailable: boolean
+}
+
+export interface ExamAttemptsView {
+  hasExam: boolean
+  passMark: number | null
+  policy: { cooldownMinutes: number | null; maxAttempts: number | null }
+  limitNotice: string
+  retake: RetakeDecision
+  attempts: AttemptSummary[]
+}
+
+export function getExamAttempts(
+  courseId: number,
+  now: number = Date.now(),
+  db: LearningHubDB = getDb(),
+): ExamAttemptsView | null {
+  const course = db.select().from(courses).where(eq(courses.id, courseId)).all()[0]
+  if (!course) return null
+  const exam = (course.spec as LhcfCourse | null)?.finalExam ?? null
+  const rows = storedAttempts(courseId, db)
+  const stored: StoredAttempt[] = rows.map((r) => ({
+    id: String(r.id),
+    score: r.score,
+    passed: r.passed,
+    takenAt: r.takenAt,
+  }))
+  const { best, latest } = bestAndLatest(stored)
+  const policy = getRetakePolicy(courseId, db)
+  return {
+    hasExam: exam !== null,
+    passMark: exam ? effectivePassMark(courseId, exam.passScore, db) : null,
+    policy: {
+      cooldownMinutes: policy.cooldownMs === null ? null : policy.cooldownMs / MIN,
+      maxAttempts: policy.maxAttempts,
+    },
+    limitNotice: attemptLimitNotice(policy),
+    retake: canRetake(stored, policy, now),
+    // Newest first, so the learner sees the latest attempt at the top.
+    attempts: rows
+      .map((r) => {
+        const isBest = best?.id === String(r.id)
+        const isLatest = latest?.id === String(r.id)
+        return {
+          id: r.id,
+          score: r.score,
+          passed: r.passed,
+          takenAt: r.takenAt,
+          label:
+            isBest && isLatest ? 'best_and_latest' : isBest ? 'best' : isLatest ? 'latest' : null,
+          reviewAvailable: now - Date.parse(r.takenAt) <= REVIEW_DAYS * DAY,
+        } satisfies AttemptSummary
+      })
+      .reverse(),
+  }
+}
+
+/**
+ * One attempt reviewed question by question. A question that is no longer in the exam is shown as
+ * removed rather than hidden. The table holds scores only, so the learner's answers are not shown.
+ */
+export function reviewExamAttempt(
+  courseId: number,
+  attemptId: number,
+  now: number = Date.now(),
+  db: LearningHubDB = getDb(),
+): { ok: true; lines: ReviewLine[] } | { ok: false; error: 'not_found' | 'review_expired' } {
+  const row = storedAttempts(courseId, db).find((r) => r.id === attemptId)
+  if (!row) return { ok: false, error: 'not_found' }
+  if (now - Date.parse(row.takenAt) > REVIEW_DAYS * DAY)
+    return { ok: false, error: 'review_expired' }
+  const course = db.select().from(courses).where(eq(courses.id, courseId)).all()[0]
+  const current = (course?.spec as LhcfCourse | null)?.finalExam?.exercises.length ?? 0
+  const ids = row.results.map((_, i) => (i < current ? `q${i + 1}` : null))
+  const lines = reviewAttempt(
+    row.results,
+    ids,
+    () => null,
+    (q) => ids.includes(q),
+  )
+  return { ok: true, lines }
+}

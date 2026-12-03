@@ -94,6 +94,9 @@ const APPEND_ONLY_TABLES = new Set([
 ])
 
 export const SKIP_TABLES = new Set([
+  // Annotation history and the highlight trash (lane L6, migrations 511 and 512): per device, and a note's old text must not travel.
+  'annotation_log',
+  'highlight_trash',
   // Design marketplace (lane L11b, migration 205): device-local catalog, install records and rollback history.
   'marketplace_listings',
   'marketplace_installs',
@@ -131,9 +134,18 @@ export const SKIP_TABLES = new Set([
   'history_purges',
   // Template version history (lane A3, migration 283): composite key, per device like the bodies.
   'page_template_versions',
+  // Favorites (lane A3, migration 284): composite key, personal to the actor and device.
+  'nav_pins',
   'note_tag_index',
+  'page_relations',
+  'related_hidden',
   'note_property_defs',
   'note_system_settings',
+  'workspace_statuses',
+  'page_status',
+  'page_approval_requests',
+  'review_votes',
+  'page_freshness',
   'agenda_skips',
   'quote_of_day',
   'databases',
@@ -141,10 +153,13 @@ export const SKIP_TABLES = new Set([
   'db_rows',
   'db_values',
   'db_views',
+  'db_auto_counters',
   'schema_migrations',
   'sync_configs',
   // Paired devices (migration 241): a trust decision about one peer made on THIS device. Never merged in.
   'paired_devices',
+  // Journal privacy (migration 332): a privacy choice made on THIS device. Never merged in.
+  'journal_privacy',
   // Practice studio sessions and attempts (migrations 337, 338): a sitting belongs to the device it was done on.
   'practice_studio_sessions',
   'practice_studio_attempts',
@@ -174,6 +189,10 @@ export const SKIP_TABLES = new Set([
   'published_pages',
   'published_page_tokens',
   'page_reports',
+  // Collab seed marker (migration 393): whether a page's blocks were already turned into ops on this device.
+  'collab_seeds',
+  // Live editing switch (migration 394): per device, so turning it off here always stops live sync here.
+  'collab_flags',
   'focus_bridge',
   // Device-local key pair: never merged in from another device's snapshot.
   'online_identity',
@@ -234,6 +253,7 @@ export const SKIP_TABLES = new Set([
   'workspace_members',
   'workspace_roles',
   'workspace_invites',
+  'invite_rate_counters',
   'workspace_settings',
   'workspace_domains',
   'workspace_deletions',
@@ -394,7 +414,7 @@ export function computeRecordNaturalKey(
     case 'idea_links':
       return `from:${str(row['from_idea_id'])}:to:${str(row['to_idea_id'])}:type:${str(row['type'])}`
     case 'goals':
-      return `title:${str(row['title'])}:created:${str(row['created_at'])}`
+      return `wish:${str(row['wish'])}:created:${str(row['created_at'])}`
     case 'projects':
       return `title:${str(row['title'])}:created:${str(row['created_at'])}`
     case 'goals_quotes':
@@ -408,7 +428,7 @@ export function computeRecordNaturalKey(
     case 'ifthen_plans':
       return `cond:${str(row['condition'])}:act:${str(row['action'])}`
     case 'commitments':
-      return `pledge:${str(row['pledge'])}:created:${str(row['created_at'])}`
+      return `title:${str(row['title'])}:created:${str(row['started_at'])}`
     case 'exam_dates':
       return `title:${str(row['title'])}:date:${str(row['exam_date'])}`
     case 'canvases':
@@ -529,6 +549,25 @@ export function computeRecordNaturalKey(
       return `name:${str(row['name_key'])}`
     case 'capture_rules':
       return `rule:${str(row['rule_key'])}`
+    // Lane L6d: ink pages by owner and page number, strokes by client id, presets by user and key.
+    case 'ink_pages':
+      return `page:${str(row['page_key'])}`
+    case 'ink_strokes':
+      return `page:${str(row['page_key'])}:stroke:${str(row['stroke_key'])}`
+    case 'reader_highlights':
+      return `hl:${str(row['highlight_key'])}`
+    case 'reading_bookmarks':
+      return `bm:${str(row['bookmark_key'])}`
+    case 'reading_positions':
+      return `rp:${str(row['document_id'])}:${str(row['actor_id'])}`
+    case 'pdf_pages':
+      return `pp:${str(row['document_id'])}:${str(row['page'])}`
+    case 'pdf_outline':
+      return `po:${str(row['document_id'])}`
+    case 'ink_presets':
+      return `user:${str(row['user_id'])}:preset:${str(row['preset_key'])}`
+    case 'capture_auto_tag_patterns':
+      return `pat:${str(row['pattern_key'])}`
     case 'concept_dependencies':
       return `src:${str(row['source_concept'])}:tgt:${str(row['target_concept'])}`
     case 'seasonal_progress':
@@ -860,7 +899,7 @@ export async function mergeBackup(
             for (const lr of locRows) {
               const nk = computeRecordNaturalKey(table, lr)
               if (!nk) continue
-              const deletedAt = tombstoneMap.get(`${table}::${nk}`)
+              const deletedAt = tombstoneDeletedAt(tombstoneMap, table, lr, nk)
               if (deletedAt && deletedAt > (rowTimestamp(lr) || '0')) {
                 delStmt.run(Number(lr['id']))
                 bump('tombstoned')
@@ -1074,7 +1113,7 @@ export async function mergeBackup(
         for (const lr of localRows) {
           const nk = computeRecordNaturalKey(table, lr)
           if (!nk || ambiguousLocal.has(nk)) continue
-          const deletedAt = tombstoneMap.get(`${table}::${nk}`)
+          const deletedAt = tombstoneDeletedAt(tombstoneMap, table, lr, nk)
           if (deletedAt && deletedAt > (rowTimestamp(lr) || '0')) {
             delStmt.run(Number(lr['id']))
             localById.delete(Number(lr['id']))
@@ -1149,7 +1188,7 @@ export async function mergeBackup(
 
         // 2. Skip incoming mutable rows tombstoned more recently
         if (!APPEND_ONLY_TABLES.has(table) && nk) {
-          const deletedAt = tombstoneMap.get(`${table}::${nk}`)
+          const deletedAt = tombstoneDeletedAt(tombstoneMap, table, remapped, nk)
           if (deletedAt && deletedAt >= (rowTimestamp(remapped) || '0')) {
             bump('tombstoned')
             continue
@@ -1611,6 +1650,40 @@ export {
  * timestamp is older than the tombstone (see rowTimestamp), so the newer edit survives and the group
  * ends with both rows. A duplicate is recoverable; a silent delete is not.
  */
+/**
+ * Keys this table used before goals and commitments were keyed on columns they actually have
+ * (goals on `wish`, commitments on `title` and `started_at`). Natural keys are derived locally
+ * from row content and never travel on the wire, so changing the formula cannot duplicate rows.
+ * Tombstones do travel, and they store the key string: a tombstone written by a device still on
+ * the old formula has to keep matching, or a deleted goal comes back on the next session.
+ *
+ * Only keys that can name one row are listed. The old commitments key was the same literal
+ * (`pledge::created:`) for every commitment, so it names nothing and is deliberately absent:
+ * applying it would delete every commitment at once.
+ */
+export function legacyRecordNaturalKeys(table: string, row: Record<string, unknown>): string[] {
+  if (table === 'goals') {
+    const createdAt = str(row['created_at'])
+    return createdAt ? [`title::created:${createdAt}`] : []
+  }
+  return []
+}
+
+/** Newest deletion tombstone for a row, under its current key and any legacy key shape. */
+function tombstoneDeletedAt(
+  tombstoneMap: Map<string, string>,
+  table: string,
+  row: Record<string, unknown>,
+  key: string | null,
+): string | undefined {
+  let deletedAt = key ? tombstoneMap.get(`${table}::${key}`) : undefined
+  for (const legacy of legacyRecordNaturalKeys(table, row)) {
+    const legacyDeletedAt = tombstoneMap.get(`${table}::${legacy}`)
+    if (legacyDeletedAt && (!deletedAt || legacyDeletedAt > deletedAt)) deletedAt = legacyDeletedAt
+  }
+  return deletedAt
+}
+
 export function pendingKeyChangeTombstone(
   table: string,
   id: number,
@@ -1631,7 +1704,10 @@ export function pendingKeyChangeTombstone(
   if (!before) return () => {}
   const oldKey = before
   return (updated) => {
-    const after = keyOf(updated) ?? keyOf(read())
+    // The database row is authoritative: a repo's returned object is a mapped shape (camelCase
+    // fields), so a key read from it can differ from the stored one and write a tombstone for a
+    // key the row never had - which would delete the row on every peer.
+    const after = keyOf(read()) ?? keyOf(updated)
     if (after === null || after === oldKey) return
     try {
       recordDeletionTombstone(table, oldKey, raw)

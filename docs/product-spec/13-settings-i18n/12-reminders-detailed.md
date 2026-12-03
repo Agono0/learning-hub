@@ -22,7 +22,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] A deleted target clears the reminder (handler test).
 - **Test plan:** Unit zone math; handler.
 - **Sources:** Repo code (verified shapes).
-- **Baseline:** [~] candidates carry actionUrl; target model and zone modes are new.
+- **Baseline:** `[~]` `packages/core/src/reminders/schedule.ts` has `fireInstant` for both zone modes and `targetOutcome`, tested across Cairo and New York; the target model, creation-time zone choice and handlers are not built.
 - **Arabic and RTL:** Zone names from CLDR via Intl; editor strings are catalog entries.
 
 ### RMD-002 Recurrence rules
@@ -45,7 +45,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] The preview matches the evaluator (test).
 - **Test plan:** Unit table; UI.
 - **Sources:** Our design.
-- **Baseline:** [ ] no recurrence evaluator verified.
+- **Baseline:** `[~]` `fireDays`, `previewFires` and `validateRule` cover daily, weekly, monthly by date and by weekday, every-N, and the three end conditions in a 26-case file; no editor, storage or scheduler uses them.
 - **Arabic and RTL:** Recurrence descriptions are catalog strings with plural forms (I18N-005).
 
 ### RMD-003 Date-relative reminders
@@ -66,7 +66,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] Moving a date by 2 days moves the reminder by 2 days (handler test).
 - **Test plan:** Handler; unit.
 - **Sources:** Repo code (modules verified).
-- **Baseline:** [~] task reminders exist; relative offsets not verified.
+- **Baseline:** `[~]` `offsetMinutes`, `relativeFireInstant` and `onAnchorChange` are tested; no date property or handler calls them.
 - **Arabic and RTL:** Offset descriptions are plural-sensitive catalog strings.
 
 ### RMD-004 Reminders for other people
@@ -108,7 +108,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] Three missed reminders yield one group (unit test).
 - **Test plan:** Unit; manual with device clock tricks.
 - **Sources:** Our design.
-- **Baseline:** [ ] not built.
+- **Baseline:** `[~]` `planMissed` and `acknowledgeGroup` group by the 24 hour window and the time-critical flag, tested; the in-app item and the class list are not built.
 - **Arabic and RTL:** Group strings are plural-sensitive (I18N-005).
 
 ### RMD-006 Exact alarms and platform fallbacks

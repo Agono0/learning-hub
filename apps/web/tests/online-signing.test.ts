@@ -6,6 +6,7 @@ import {
   requestSigningPayload,
   verifyIdentityPayload,
 } from '@learning-hub/core/identity-crypto'
+import { OwnerRequest as Request } from './helpers/principal'
 
 // Synthetic key pair only. No real identity or key store is read.
 let identity: { mode: string; pubKey?: string; privKey?: string; alias: string; userId: string }
