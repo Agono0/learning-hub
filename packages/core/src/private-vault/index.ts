@@ -178,3 +178,10 @@ export { OFFLINE_LIMITS } from './offline'
 export { WAITING_LIST_CAP, type CachedKeyState, type CeremonyMarker, OFFLINE_BACKOFF_AFTER_MS, HEALTH_CACHE_MS, SPINNER_MAX_MS, firstUnlockNeedsService, remoteOnlyRow, shortCode } from './outage'
 export { type NextStep } from './limits'
 export { type SupportBundle } from './chain'
+
+// Four names exist in two modules each: space.ts had them first, and the
+// storage-floor and usage-view modules added their own copies later. The barrel
+// keeps space.ts's version so a barrel consumer never gets an ambiguity; the
+// later modules stay importable by their own path.
+export { SPACE_LIMITS, USAGE_CATEGORIES, usageView, type UsageRow } from './space'
+
