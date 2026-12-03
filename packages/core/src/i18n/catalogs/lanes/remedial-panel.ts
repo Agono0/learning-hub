@@ -36,11 +36,11 @@ export const en: Record<string, string> = {
 export const ar: Record<string, string> = {
   'curriculum.remedial.title': 'فحص المتطلبات السابقة',
   'curriculum.remedial.intro':
-    'يستطيع مخطط المعرفة أن يوقف مفهومًا مؤقتًا إذا كانت متطلباته السابقة ما زالت ضعيفة. ثلاثة أيام لترسيخ الأساس خير من ثلاثة أسابيع لإعادة بناء ما انهار.',
+    'يمكن للرسم البياني للمعرفة إيقاف مفهوم مؤقتًا إذا كانت متطلباته السابقة ما زالت ضعيفة. ثلاثة أيام لترسيخ الأساس خير من ثلاثة أسابيع لإعادة بناء ما انهار.',
   'curriculum.remedial.conceptLabel': 'المفهوم المراد فحصه',
   'curriculum.remedial.choose': 'اختر مفهومًا…',
   'curriculum.remedial.empty':
-    'استورد منهجًا لتفعيل فحص المتطلبات السابقة، فالمخطط يُبنى من وحدات المقررات.',
+    'استورد منهجًا لتفعيل فحص المتطلبات السابقة، فالرسم البياني يُبنى من وحدات المقررات.',
   'curriculum.remedial.failed': 'تعذّر الفحص.',
   'curriculum.remedial.retry': 'أعد المحاولة',
   'curriculum.remedial.continue': 'تابع على أي حال',
@@ -48,7 +48,7 @@ export const ar: Record<string, string> = {
   'curriculum.remedial.weak': 'متطلب سابق ضعيف: {name} ({mastery}).',
   'curriculum.remedial.undo': 'تراجع',
   'curriculum.remedial.announce':
-    'تمت المتابعة على أي حال. أُخفي التوقف المؤقت لهذا المفهوم لمدة {hours, plural, zero {# ساعة} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}.',
+    'تمت المتابعة على أي حال. تم إخفاء التوقف المؤقت لهذا المفهوم لمدة {hours, plural, zero {# ساعة} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}.',
   'curriculum.remedial.noData': 'لا بيانات',
   'curriculum.remedial.pause': 'يُنصح بالتوقف مؤقتًا',
   'curriculum.remedial.clear': 'يمكنك المتابعة',
