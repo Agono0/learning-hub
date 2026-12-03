@@ -37,12 +37,27 @@ vi.mock('next/link', () => ({
     React.createElement('a', { href: props.href }, props.children),
 }))
 vi.mock('@tanstack/react-query', () => ({
-  useQuery: () => ({ data: HISTORY, isLoading: false, error: null }),
+  // One `useQuery` answering every call is what made this file red: the screen asks for the
+  // history and, separately, for the attempt at `/api/exam-attempts?id=`, so a single payload
+  // landed in the attempt query's `data` and the render read `.attempt` off the history object.
+  // Each key is answered explicitly and an unknown one throws, so the next query someone adds to
+  // the component fails here with its own name instead of quietly receiving the history.
+  useQuery: (options: { queryKey?: unknown[] }) => {
+    const key = JSON.stringify(options?.queryKey ?? [])
+    if (key.startsWith('["exam-attempt"')) return { data: null, isLoading: false, error: null }
+    if (key.startsWith('["exam-recent-sittings"'))
+      return { data: HISTORY, isLoading: false, error: null }
+    throw new Error(`unmocked query key: ${key}`)
+  },
   useQueryClient: () => ({ invalidateQueries: () => {} }),
   useMutation: () => ({ mutate: () => {}, isPending: false }),
 }))
 vi.mock('@/lib/transport', () => ({ apiGet: async () => ({}), apiSend: async () => ({}) }))
-vi.mock('@/lib/settings-store', () => ({ useStoredSetting: () => ['en', () => {}] }))
+// useStoredSetting returns the value itself, not a [value, setter] pair: the
+// component passes it straight into createTranslator, so a tuple here hands the
+// translator an array and the render dies in localeChain with
+// "tag.split is not a function" - a red that looks like a component defect.
+vi.mock('@/lib/settings-store', () => ({ useStoredSetting: () => 'en' }))
 
 import {
   ExamSittingStudio,

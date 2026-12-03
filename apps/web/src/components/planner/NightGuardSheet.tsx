@@ -11,7 +11,7 @@
  * The preferences live in localStorage through `planner-day.ts` for now; a server row is the
  * follow-up the PR names.
  */
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { MoonStar } from 'lucide-react'
 import {
   afterAccept,
@@ -24,7 +24,7 @@ import {
 } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button } from '@/ui'
-import { readGuardPrefs, writeGuardPrefs } from '@/lib/planner-day'
+import { hydratePlannerDay, readGuardPrefs, writeGuardPrefs } from '@/lib/planner-day'
 
 export function NightGuardSheet({
   today,
@@ -44,6 +44,16 @@ export function NightGuardSheet({
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useMemo(() => createTranslator(locale), [locale])
   const [prefs, setPrefs] = useState<NightGuardPrefs>(() => readGuardPrefs())
+  // A guard time set on another device arrives through the server row, not localStorage.
+  useEffect(() => {
+    let alive = true
+    void hydratePlannerDay().then(() => {
+      if (alive) setPrefs(readGuardPrefs())
+    })
+    return () => {
+      alive = false
+    }
+  }, [])
   const [askedTonight, setAskedTonight] = useState(false)
   const [moved, setMoved] = useState<string | null>(null)
 
