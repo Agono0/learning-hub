@@ -12,6 +12,7 @@
  * Storage (hash of the token, sealed secret) lives in the db repo; this module is pure.
  */
 import { sha256Hex, toBase64Url } from '../crypto-sync'
+import { INVALID_JSON_MESSAGE } from '../platform-server/http'
 import { verifyDelivery, WEBHOOK_HEADERS } from './sign'
 
 export class InboundWebhookError extends Error {
@@ -118,7 +119,7 @@ export function parseInboundBody(text: string): unknown {
   try {
     return JSON.parse(text) as unknown
   } catch {
-    throw new InboundWebhookError('bad_json', 'Request body must be valid JSON')
+    throw new InboundWebhookError('bad_json', INVALID_JSON_MESSAGE)
   }
 }
 

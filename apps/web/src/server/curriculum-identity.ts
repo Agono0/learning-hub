@@ -14,6 +14,7 @@ import type { Principal } from '@learning-hub/core/auth/index'
 import type { z } from 'zod'
 import { ApiError, readJson } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { INVALID_JSON_MESSAGE } from '@learning-hub/core/platform-server/http'
 
 export const COURSE_STAFF_CAPABILITY = 'courses.staff'
 
@@ -79,7 +80,7 @@ export async function readCourseJson<T>(req: Request, schema: z.ZodType<T>): Pro
   try {
     raw = JSON.parse(text)
   } catch {
-    throw new ApiError(400, 'Request body must be valid JSON')
+    throw new ApiError(400, INVALID_JSON_MESSAGE)
   }
   if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
     const rec = raw as Record<string, unknown>
