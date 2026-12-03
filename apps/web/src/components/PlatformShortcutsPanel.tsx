@@ -21,12 +21,7 @@ import {
 } from '@learning-hub/core/platform-shortcuts'
 import { MotionSurface } from '@/motion'
 import { Badge, Callout, PageHeader, Toggle } from '@/ui'
-import {
-  readStoredSetting,
-  useSettingStorageFailure,
-  useStoredSetting,
-  writeStoredSetting,
-} from '@/lib/settings-store'
+import { readStoredSetting, useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 
 const GROUPS: ShortcutGroup[] = ['navigation', 'editing', 'capture']
 const GLOBAL_CAPTURE_SETTING = 'platform.shortcuts.global-capture'
@@ -46,9 +41,6 @@ export function PlatformShortcutsPanel({ locale: localeProp }: { locale?: string
 
   const [platform, setPlatform] = useState<ShellPlatform>('web')
   const [enabled, setEnabled] = useState(false)
-  // A device that cannot read or write its own storage says so here instead of showing a
-  // switch position that is only true for this visit.
-  const storageFailure = useSettingStorageFailure(GLOBAL_CAPTURE_SETTING)
 
   useEffect(() => {
     setPlatform(shellPlatformOf(typeof navigator === 'undefined' ? null : navigator.userAgent))
@@ -95,19 +87,6 @@ export function PlatformShortcutsPanel({ locale: localeProp }: { locale?: string
         ))}
 
         <section className="rounded-2xl border border-neutral-200 bg-surface p-5 dark:border-(--hub-border)">
-          {storageFailure ? (
-            <div className="mb-3">
-              <Callout tone="warning" title={t('platform.shortcuts.storage.title')}>
-                <p className="text-sm">
-                  {t(
-                    storageFailure.kind === 'read'
-                      ? 'platform.shortcuts.storage.unread'
-                      : 'platform.shortcuts.storage.unsaved',
-                  )}
-                </p>
-              </Callout>
-            </div>
-          ) : null}
           <Toggle
             checked={enabled}
             onChange={(next) => {

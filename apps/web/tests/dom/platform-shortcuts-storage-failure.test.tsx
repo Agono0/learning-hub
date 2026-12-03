@@ -1,11 +1,14 @@
 /**
- * A device whose storage is full or blocked, on `/settings/shortcuts` (spec 25, T4).
+ * A device whose storage is full or blocked, on a settings screen (spec 25, T4).
  *
- * The T4 done row says a storage or network failure states its error instead of a blank. This
- * screen reads and writes the global quick-capture setting through `settings-store`, which called
- * `localStorage` outside any try/catch: a blocked read threw `SecurityError` out of render, so the
- * page showed nothing at all, and a full write threw `QuotaExceededError`, losing the choice with
- * no word to the person.
+ * The T4 done row says a storage or network failure states its error instead of a blank. Before the
+ * store fix, `readStoredSetting` called `localStorage.getItem` outside any try/catch, so a blocked
+ * device threw `SecurityError` out of the mount effect and `/settings/shortcuts` rendered nothing at
+ * all; `writeStoredSetting` called `setItem` outside any try/catch, so a full device threw
+ * `QuotaExceededError` on the toggle and the choice was lost with no word.
+ *
+ * The disclosure lives once, in the settings layout, not in each surface. These cases render the
+ * real layout around the real panel, so a notice that only exists in the component would fail here.
  *
  * The storage stub replaces `window.localStorage` whole rather than patching `Storage.prototype`,
  * because the happy-dom instance keeps its own reference to the prototype method and would carry a
@@ -14,6 +17,7 @@
 import React from 'react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import SettingsLayout from '../../app/settings/layout'
 import { PlatformShortcutsPanel } from '../../src/components/PlatformShortcutsPanel'
 import { clearSettingStorageFailures } from '../../src/lib/settings-store'
 
@@ -49,6 +53,14 @@ function pageText(): string {
   return (document.body.textContent ?? '').replace(/\s+/g, ' ')
 }
 
+function renderSettings() {
+  return render(
+    <SettingsLayout>
+      <PlatformShortcutsPanel />
+    </SettingsLayout>,
+  )
+}
+
 beforeEach(() => {
   // The failure recorder is module state: one case must not see the previous case's failure.
   clearSettingStorageFailures()
@@ -59,35 +71,35 @@ afterEach(() => {
   Object.defineProperty(window, 'localStorage', { configurable: true, value: realLocalStorage })
 })
 
-describe('/settings/shortcuts when this device cannot store the setting', () => {
-  it('still renders, and says the switch is showing the default rather than a saved choice', () => {
+describe('a settings screen when this device cannot store the setting', () => {
+  it('still renders, and says the screens are showing defaults rather than saved values', () => {
     stubStorage({ read: true, write: true })
 
-    expect(() => render(<PlatformShortcutsPanel />)).not.toThrow()
+    expect(() => renderSettings()).not.toThrow()
 
     expect(pageText()).toContain('Keyboard shortcuts')
-    expect(pageText()).toMatch(/cannot store the setting/i)
-    expect(pageText()).toMatch(/shows the default rather than your saved choice/i)
+    expect(pageText()).toContain('This device cannot store your settings')
+    expect(pageText()).toMatch(/show their defaults rather than the values you saved/i)
   })
 
   it('keeps the choice for the visit and says it will not survive a reload', () => {
     stubStorage({ write: true })
 
-    render(<PlatformShortcutsPanel />)
+    renderSettings()
     const toggle = screen.getByRole('switch')
     expect(toggle.getAttribute('aria-checked')).toBe('false')
 
     fireEvent.click(toggle)
 
     expect(screen.getByRole('switch').getAttribute('aria-checked')).toBe('true')
-    expect(pageText()).toMatch(/applies to this visit only and will not survive a reload/i)
+    expect(pageText()).toMatch(/apply to this visit only and will not survive a reload/i)
   })
 
   it('says nothing about storage when the device stores the setting normally', () => {
-    render(<PlatformShortcutsPanel />)
+    renderSettings()
     fireEvent.click(screen.getByRole('switch'))
 
     expect(screen.getByRole('switch').getAttribute('aria-checked')).toBe('true')
-    expect(pageText()).not.toMatch(/cannot store the setting/i)
+    expect(pageText()).not.toContain('This device cannot store your settings')
   })
 })

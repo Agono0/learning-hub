@@ -74,11 +74,11 @@ export const en: Record<string, string> = {
   'platform.shortcuts.conflicts.none': 'No two actions share a combo.',
   'platform.shortcuts.conflicts.row': '{combo} is used by {first} and {second}.',
   'platform.shortcuts.keyLanguage': 'Key names stay in English in every language.',
-  'platform.shortcuts.storage.title': 'This device cannot store the setting',
-  'platform.shortcuts.storage.unread':
-    'Storage is blocked, so the switch shows the default rather than your saved choice.',
-  'platform.shortcuts.storage.unsaved':
-    'Storage is full or blocked, so this choice applies to this visit only and will not survive a reload.',
+  'settings.storage.title': 'This device cannot store your settings',
+  'settings.storage.unread':
+    'Storage is blocked, so these screens show their defaults rather than the values you saved.',
+  'settings.storage.unsaved':
+    'Storage is full or blocked, so changes you make here apply to this visit only and will not survive a reload.',
   'route.title.settings.shortcuts': 'Shortcuts',
   'platform.storage.title': 'Storage on this device',
   'platform.storage.usage': '{used} of about {quota} used',
@@ -191,11 +191,11 @@ export const ar: Record<string, string> = {
   'platform.shortcuts.conflicts.none': 'لا يوجد اختصاران يستخدمان المفاتيح نفسها.',
   'platform.shortcuts.conflicts.row': '{combo} يستخدمه {first} و{second}.',
   'platform.shortcuts.keyLanguage': 'تبقى أسماء المفاتيح بالإنجليزية في كل اللغات.',
-  'platform.shortcuts.storage.title': 'تعذّر تخزين الإعداد على هذا الجهاز',
-  'platform.shortcuts.storage.unread':
-    'مساحة التخزين محجوبة، لذا يعرض المفتاح القيمة الافتراضية بدلًا من اختيارك المحفوظ.',
-  'platform.shortcuts.storage.unsaved':
-    'المساحة ممتلئة أو محجوبة، لذا يسري هذا الاختيار في هذه الزيارة فقط ولن يبقى بعد إعادة التحميل.',
+  'settings.storage.title': 'تعذّر تخزين إعداداتك على هذا الجهاز',
+  'settings.storage.unread':
+    'مساحة التخزين محجوبة، لذا تعرض هذه الشاشات القيم الافتراضية بدلًا من القيم التي حفظتها.',
+  'settings.storage.unsaved':
+    'المساحة ممتلئة أو محجوبة، لذا تسري التغييرات التي تجريها هنا في هذه الزيارة فقط ولن تبقى بعد إعادة التحميل.',
   'route.title.settings.shortcuts': 'الاختصارات',
   'platform.storage.title': 'التخزين على هذا الجهاز',
   'platform.storage.usage': 'استُخدم {used} من نحو {quota}',
