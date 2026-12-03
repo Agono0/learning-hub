@@ -198,24 +198,25 @@ function loadAliases(workspaces) {
   return aliases
 }
 
-/** Every test file in a workspace, with the specifiers it imports. */
 /** The error lines of a failed partition, read from the script's own log. Null when there are none. */
 function compilerErrors(partition, exit, startedAtMs, runId) {
-  if (!exit || exit >= 128) return null
+  const name = partitionSpec(partition, runId).split('=')[0]
+  const log = `/tmp/part-${name}.log`
   try {
-    const name = partitionSpec(partition, runId).split('=')[0]
-    const log = `/tmp/part-${name}.log`
-    // A log older than this run belongs to an earlier run of the same partition. Its errors are not
-    // this run's errors, so it is never shown.
-    if (statSync(log).mtimeMs < startedAtMs - 1000) return null
+    // Only a failed run has errors to show. A log older than this run belongs to an earlier run of
+    // the same partition and is never shown.
+    if (!exit || exit >= 128 || statSync(log).mtimeMs < startedAtMs - 1000) return null
     const lines = errorLinesFrom(readFileSync(log, 'utf8'))
-    rmSync(log, { force: true })
     return lines.length ? lines : null
   } catch {
     return null
+  } finally {
+    // The name is unique to this run, so nothing else will read it: a pass or a kill must not leave it.
+    rmSync(log, { force: true })
   }
 }
 
+/** Every test file in a workspace, with the specifiers it imports. */
 function buildTestIndex(workspaces) {
   const index = []
   for (const workspace of workspaces) {
