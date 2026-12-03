@@ -15,6 +15,7 @@ import {
 } from '../src/components/PrototypeExemplarStudio'
 import { buildCategorizationDiagnostics } from '@learning-hub/core'
 import { POST } from '../src/server/handlers/prototype-exemplar/route'
+import { OwnerRequest as Request } from './helpers/principal'
 
 const set = CANONICAL_CATEGORIZATION_SETS[0]!
 

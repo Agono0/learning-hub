@@ -228,15 +228,50 @@ describe('snapshot merge & prefs parsing hardening', () => {
     expect(parsePermissionPrefs({ decisions: { weird_id: 'never' } }).decisions).toEqual({})
   })
 
-  it('withDecision records lastAskedAt only for ask_now', () => {
+  it('withDecision dates an ask and a "later", and leaves "never" undated', () => {
     const now = new Date('2026-01-10T12:00:00Z')
-    expect(withDecision(FRESH, 'notifications', 'later', now).lastAskedAt).toEqual({})
+    // "later" carries its own date: without one the three days it promises could never start.
+    expect(withDecision(FRESH, 'notifications', 'later', now).lastAskedAt).toEqual({
+      notifications: now.toISOString(),
+    })
     const asked = withDecision(FRESH, 'notifications', 'ask_now', now)
     expect(asked.decisions.notifications).toBe('ask_now')
     expect(asked.lastAskedAt.notifications).toBe(now.toISOString())
-    // later/never decisions do not overwrite an existing ask stamp
+    // never does not overwrite an existing ask stamp
     const then = withDecision(asked, 'notifications', 'never', new Date('2026-01-11T00:00:00Z'))
     expect(then.lastAskedAt.notifications).toBe(now.toISOString())
+  })
+
+  it('"later" comes back after three days and not before', () => {
+    const now = new Date('2026-01-10T12:00:00Z')
+    const later = withDecision(FRESH, 'notifications', 'later', now)
+    expect(shouldOfferPrompt('notifications', 'undetermined', later, now)).toBe(false)
+    const twoDays = new Date('2026-01-12T12:00:00Z')
+    expect(shouldOfferPrompt('notifications', 'undetermined', later, twoDays)).toBe(false)
+    const threeDays = new Date('2026-01-13T12:00:01Z')
+    expect(shouldOfferPrompt('notifications', 'undetermined', later, threeDays)).toBe(true)
+  })
+
+  it('a second "later" after the wait becomes "never"', () => {
+    const now = new Date('2026-01-10T12:00:00Z')
+    const first = withDecision(FRESH, 'notifications', 'later', now)
+    const again = withDecision(first, 'notifications', 'later', new Date('2026-01-14T12:00:00Z'))
+    expect(again.decisions.notifications).toBe('never')
+    const muchLater = new Date('2026-06-01T00:00:00Z')
+    expect(shouldOfferPrompt('notifications', 'undetermined', again, muchLater)).toBe(false)
+  })
+
+  it('a second "later" before the wait is still just "later"', () => {
+    const now = new Date('2026-01-10T12:00:00Z')
+    const first = withDecision(FRESH, 'notifications', 'later', now)
+    const again = withDecision(first, 'notifications', 'later', new Date('2026-01-11T12:00:00Z'))
+    expect(again.decisions.notifications).toBe('later')
+    expect(again.lastAskedAt.notifications).toBe('2026-01-11T12:00:00.000Z')
+  })
+
+  it('a "later" with no date on it is offered once more instead of hiding forever', () => {
+    const legacy = { decisions: { notifications: 'later' as const }, lastAskedAt: {} }
+    expect(shouldOfferPrompt('notifications', 'undetermined', legacy, new Date())).toBe(true)
   })
 })
 

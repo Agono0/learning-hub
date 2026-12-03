@@ -464,6 +464,23 @@ export function detectEpistemicGaps(
 }
 
 /**
+ * Code ids applied to utterances that are not in the supplied code list. The accumulator drops
+ * such codes without a trace (RSN-111 rule 4), so the caller can use this to report them.
+ * Returns each unknown id once, sorted.
+ */
+export function findUnknownAppliedCodes(
+  utterances: readonly Pick<DiscourseUtterance, 'appliedCodes'>[],
+  codes: readonly Pick<EpistemicCode, 'id'>[],
+): string[] {
+  const known = new Set(codes.map((c) => c.id))
+  const unknown = new Set<string>()
+  for (const utt of utterances) {
+    for (const id of utt.appliedCodes) if (!known.has(id)) unknown.add(id)
+  }
+  return [...unknown].sort()
+}
+
+/**
  * Builds a complete Epistemic Discourse Model from an utterance stream.
  */
 export function buildEpistemicDiscourseModel(

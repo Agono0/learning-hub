@@ -26,7 +26,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] A failed reading changes nothing.
 - **Test plan:** unit on the fallback, manual on a platform without thermal API, check of the network payloads.
 - **Sources:** `research/android-platform-07.md` (verified, provisional).
-- **Baseline:** `[ ]` no device state is read.
+- **Baseline:** `[~]` the reading rules are now owned by `apps/web/src/platform/device-state.ts` (verified by running, 5 cases in `apps/web/tests/device-state.test.ts`): `UNKNOWN_DEVICE_STATE` is a value of its own rather than zero, `shouldReadDeviceState` reads on foreground and at most once a minute otherwise, `DEVICE_STATE_PERSISTED` and `DEVICE_STATE_SENT` are both false so the values are held in memory only, `mergeReading` leaves the previous state in place when a reading fails, and `showsDeviceLine` is true only when a rule is acting. Still open: no native plugin reads the values and no surface calls this yet.
 - **Arabic and RTL:** the active rule line follows interface direction.
 
 ### BTH-002 Low battery behaviour
@@ -53,7 +53,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Queued writes are never dropped.
 - **Test plan:** unit on the rule, manual with a simulated low battery, plug and unplug check.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no battery rule exists.
+- **Baseline:** `[~]` the rule is now owned by `packages/core/src/device/battery.ts` (verified by running, 7 cases in `packages/core/tests/battery-rule.test.ts`): `batteryRule` reduces background work at `LOW_BATTERY_THRESHOLD` (15) and only when unplugged, does nothing while charging and nothing when the platform will not say, `clampThreshold` keeps a chosen threshold between 10 and 30, `PAUSED_ON_LOW_BATTERY` names the work that pauses, `ALWAYS_WORKS` names reading, ink, capture, review and offline as never pausing, and the reduction is always resumable. Still open: the settings line and the resume action are not built, and nothing calls the rule yet.
 - **Arabic and RTL:** the line follows interface language.
 
 ### BTH-003 Thermal pressure
@@ -80,7 +80,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] A page never renders blank under pressure.
 - **Test plan:** unit on the reduction table, manual test under sustained load, visual check of the simplified render.
 - **Sources:** `research/android-platform-07.md` (verified, provisional), `research/gap7-platform-accessibility-performance.md` (verified).
-- **Baseline:** `[ ]` no thermal handling exists.
+- **Baseline:** `[~]` the rule is now owned by `packages/core/src/device/thermal.ts` (verified by running, 5 cases in `packages/core/tests/thermal-rule.test.ts`): `thermalRule` draws the full path for `unknown` and `nominal`, starts the simplified path at `fair`, pauses `PAUSED_UNDER_PRESSURE` and says so at `serious`, and does not get worse at `critical`; `needsSimplifiedRender` is the one question a drawing surface asks. Still open: `apps/web/src/ui/InkPad.tsx` does not use the simplified path yet, and nothing reads a thermal state.
 - **Arabic and RTL:** the reduction line follows interface language; rendering simplification is direction neutral.
 
 ### BTH-004 Background execution and the honest pause

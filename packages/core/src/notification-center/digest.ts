@@ -182,3 +182,99 @@ export function digestEnabled(input: {
   // Someone with email off still gets the in-app digest entry.
   return { send: true, inApp: true, email: input.emailEnabled }
 }
+
+/** The reader's digest choice as stored in the notification prefs. */
+export interface DigestPrefs {
+  frequency: 'off' | DigestFrequency
+  hour: number
+}
+
+/** The stored choice as the engine's frequency: `off` becomes null. */
+export function digestFrequency(prefs: DigestPrefs): DigestFrequency | null {
+  return prefs.frequency === 'off' ? null : prefs.frequency
+}
+
+/**
+ * Whether a digest is due now. A person who never had one is due as soon as the
+ * schedule allows (a daily digest still waits for its local hour). Quiet hours and
+ * Do-Not-Disturb hold a due digest back; it goes out when they end, never dropped.
+ */
+export function digestDue(input: {
+  prefs: DigestPrefs
+  now: number
+  lastRunAt: number | null
+  held: boolean
+}): { due: boolean; nextAt: number | null } {
+  const frequency = digestFrequency(input.prefs)
+  if (!frequency) return { due: false, nextAt: null }
+  const step = frequency === 'hourly' ? 60 * 60 * 1000 : 24 * 60 * 60 * 1000
+  const nextAt = nextDigestAt({
+    frequency,
+    localHour: input.prefs.hour,
+    now: input.now,
+    lastRunAt: input.lastRunAt ?? input.now - step,
+  })
+  return { due: !input.held && input.now >= nextAt, nextAt }
+}
+
+/** One comment-inbox entry, reduced to what the digest needs. */
+export interface DigestInboxEntry {
+  threadId: string
+  pageId: string
+  pageTitle: string
+  commentCount: number
+  resolved: boolean
+  unread: boolean
+  lastActivityAt: number
+  memberships: readonly string[]
+  preview: string
+}
+
+/**
+ * Turn the reader's comment inbox into digest events. Only threads the reader has
+ * not read count. A resolved thread is a settled resolution, a mention is a
+ * mention, and any other thread the reader is in is a reply.
+ */
+export function inboxToDigestEvents(entries: readonly DigestInboxEntry[]): DigestEvent[] {
+  const events: DigestEvent[] = []
+  for (const entry of entries) {
+    if (!entry.unread) continue
+    const id = `${entry.threadId}:${entry.lastActivityAt}`
+    const base = { id, pageId: entry.pageId, at: entry.lastActivityAt }
+    if (entry.resolved) {
+      events.push({
+        ...base,
+        section: 'resolutions',
+        summary: `Resolved on ${entry.pageTitle}`,
+        settled: true,
+      })
+    } else if (entry.memberships.includes('mentions')) {
+      events.push({
+        ...base,
+        section: 'mentions',
+        summary: `You were mentioned on ${entry.pageTitle}`,
+        preview: entry.preview,
+      })
+    } else if (entry.memberships.includes('replies')) {
+      events.push({
+        ...base,
+        section: 'replies',
+        summary: `New reply on ${entry.pageTitle}`,
+        preview: entry.preview,
+      })
+    }
+  }
+  return events
+}
+
+/** The notice a delivered digest shows: a count line and the first lines of the digest. */
+export function digestNotice(view: DigestView): { title: string; body: string } {
+  const total = view.sections.reduce((sum, s) => sum + s.total + (s.settledLine ? 1 : 0), 0)
+  return {
+    title: 'Your collaboration digest',
+    body: `${total} update${total === 1 ? '' : 's'}. ${view.lines.slice(1, 3).join(' ')}`.slice(
+      0,
+      200,
+    ),
+  }
+}

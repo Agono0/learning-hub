@@ -22,7 +22,8 @@ async function goalId(params: Params['params']): Promise<number> {
 }
 
 /** GET /api/goals/[id]/quotes lists the quotes pinned to a goal (QTS-401). */
-export const GET = withRoute(async (_req: Request, { params }: Params) => {
+export const GET = withRoute(async (req: Request, { params }: Params) => {
+  requirePrincipal(req)
   const id = await goalId(params)
   return Response.json({ quotes: listQuotesForGoal(id) })
 })

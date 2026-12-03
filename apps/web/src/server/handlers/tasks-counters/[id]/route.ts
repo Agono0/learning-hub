@@ -10,10 +10,12 @@ import { calendarDay } from '@/lib/query-params'
 import { z } from 'zod'
 import { deleteCounterRow, listCounterLogs, listCounters, updateCounterRow } from '@learning-hub/db'
 import { readJson, readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { routeId, taskErrorResponse, type IdContext } from '../../tasks/_shared'
 
 /** GET /api/tasks-counters/[id] — counter + daily logs. */
-export async function GET(req: Request, ctx: IdContext) {
+export const GET = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const counter = listCounters({ includeArchived: true }).find((c) => c.id === id)
@@ -29,7 +31,7 @@ export async function GET(req: Request, ctx: IdContext) {
     counter,
     logs: listCounterLogs({ counterId: id, from: q.from, to: q.to }),
   })
-}
+})
 
 const patchSchema = z.object({
   label: z.string().trim().min(1).max(200).optional(),
@@ -39,6 +41,7 @@ const patchSchema = z.object({
 
 /** PATCH /api/tasks-counters/[id]. */
 export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   try {
@@ -52,10 +55,11 @@ export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
 })
 
 /** DELETE /api/tasks-counters/[id]. */
-export async function DELETE(_req: Request, ctx: IdContext) {
+export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const deleted = deleteCounterRow(id)
   if (!deleted) return Response.json({ error: 'Counter not found' }, { status: 404 })
   return Response.json({ deleted: true })
-}
+})

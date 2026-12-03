@@ -1,4 +1,4 @@
-/** Migration 475 and the digest runs repo (spec 09 COL-039). */
+/** Migration 526 and the digest runs repo (spec 09 COL-039). */
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -20,10 +20,10 @@ beforeEach(async () => {
   setDb(db)
 })
 
-describe('475 digest runs', () => {
+describe('526 digest runs', () => {
   it('is registered once and in numeric order', () => {
     expect(() => assertMigrationOrder(MIGRATIONS)).not.toThrow()
-    expect(MIGRATIONS.filter((m) => m.id === 475)).toHaveLength(1)
+    expect(MIGRATIONS.filter((m) => m.id === 526)).toHaveLength(1)
   })
 
   it('never records an empty digest', () => {
