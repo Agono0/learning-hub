@@ -593,7 +593,10 @@ function PhoneChrome({ pathname }: { pathname: string | null }) {
 
   return (
     <>
-      <header className="sticky top-0 z-30 flex print:hidden items-center gap-2.5 border-b border-neutral-200 bg-white/85 px-4 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] backdrop-blur md:hidden dark:border-(--hub-border) dark:bg-(--hub-sunken)/85">
+      {/* Padding is max(design, inset) on every edge: in landscape the notch sits
+          on the left or right edge, so the bar's controls need the side insets
+          too, not only the top one. */}
+      <header className="sticky top-0 z-30 flex print:hidden items-center gap-2.5 border-b border-neutral-200 bg-white/85 pb-2 ps-[max(1rem,env(safe-area-inset-left))] pe-[max(1rem,env(safe-area-inset-right))] pt-[max(0.5rem,env(safe-area-inset-top))] backdrop-blur md:hidden dark:border-(--hub-border) dark:bg-(--hub-sunken)/85">
         {back && (
           <IconButton
             label={t('shell.back')}
@@ -636,7 +639,7 @@ function PhoneChrome({ pathname }: { pathname: string | null }) {
 
       <nav
         aria-label={t('shell.aria.primary')}
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 print:hidden border-t border-neutral-200 bg-white/90 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden dark:border-(--hub-border) dark:bg-(--hub-sunken)/92"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 print:hidden border-t border-neutral-200 bg-white/90 pb-[env(safe-area-inset-bottom)] ps-[env(safe-area-inset-left)] pe-[env(safe-area-inset-right)] backdrop-blur md:hidden dark:border-(--hub-border) dark:bg-(--hub-sunken)/92"
       >
         {PRIMARY_NAV_ITEMS.map((item) => {
           const active = isActive(pathname, item.href)
@@ -750,7 +753,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           tabIndex={-1}
           className="min-w-0 flex-1 pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0 md:ps-16 lg:ps-60 print:p-0"
         >
-          <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-6">
+          <div className="mx-auto max-w-6xl py-4 ps-[max(1rem,env(safe-area-inset-left))] pe-[max(1rem,env(safe-area-inset-right))] sm:py-6 sm:ps-[max(1.5rem,env(safe-area-inset-left))] sm:pe-[max(1.5rem,env(safe-area-inset-right))]">
             <OfflineBanner />
             <UpdateController />
             <StorageWarning />

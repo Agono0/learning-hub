@@ -576,23 +576,45 @@ export function ConstellationStudio({
     playCelestialTone(660)
   }
 
+  // The browser's own fullscreen can be left with Esc or the system gesture, so
+  // the button's state follows it instead of drifting out of sync.
+  useEffect(() => {
+    const onFullscreenChange = () =>
+      setIsFullscreen(document.fullscreenElement === containerRef.current)
+    document.addEventListener('fullscreenchange', onFullscreenChange)
+    return () => document.removeEventListener('fullscreenchange', onFullscreenChange)
+  }, [])
+
   const toggleFullscreen = () => {
-    if (!containerRef.current) return
-    if (!document.fullscreenElement) {
-      containerRef.current.requestFullscreen().catch(() => {})
-      setIsFullscreen(true)
-    } else {
-      document.exitFullscreen().catch(() => {})
+    const el = containerRef.current
+    if (!el) return
+    if (isFullscreen) {
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
       setIsFullscreen(false)
+      return
     }
+    setIsFullscreen(true)
+    // iPhone Safari has no element fullscreen at all and a desktop browser can
+    // refuse it. The overlay classes carry the layout either way, so a refusal
+    // is not an error: the studio still fills the screen it can see.
+    if (typeof el.requestFullscreen === 'function') el.requestFullscreen().catch(() => {})
   }
 
   return (
     <div
       ref={containerRef}
       className={cx(
-        'relative flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-slate-950 shadow-2xl transition-all',
-        isFullscreen ? 'h-screen w-screen rounded-none' : 'min-h-[640px] w-full',
+        // No `relative` here: it and `fixed` both set position, and which one wins
+        // is the order in the stylesheet, not the order in this list. The
+        // fullscreen branch is the one that has to win.
+        'flex flex-col overflow-hidden rounded-3xl border border-white/10 shadow-2xl transition-all',
+        // `fixed inset-0` + dvh: in the browser's own fullscreen the element
+        // already covers the screen, and without it (iOS) the studio becomes a
+        // real overlay instead of a page-tall box that scrolls under the
+        // address bar. w-full, not w-screen: 100vw counts the scrollbar.
+        isFullscreen
+          ? 'fixed inset-0 z-50 h-[100dvh] w-full rounded-none bg-[#0a0a0b]'
+          : 'relative min-h-[640px] w-full bg-slate-950',
         className,
       )}
     >
