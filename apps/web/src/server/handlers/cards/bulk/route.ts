@@ -25,6 +25,7 @@ import {
   pageCandidates,
   parseBrowserFilter,
   planBulk,
+  previewFingerprint,
   previewOf,
   requestProblem,
   withMissing,
@@ -125,6 +126,8 @@ const bodySchema = z.discriminatedUnion('mode', [
       /** The typed delete word, in the reader's language (rule 4). */
       confirm: z.string().max(40).optional(),
       locale: z.enum(['en', 'ar']).optional(),
+      /** The fingerprint the preview returned. A mismatch means the rows moved since the count. */
+      expect: z.string().max(64).optional(),
     })
     .strict(),
   z.object({ mode: z.literal('undo'), undo: undoRecordSchema }).strict(),
@@ -234,6 +237,7 @@ export const POST = withRoute(async (req: Request) => {
     return Response.json({
       ok: true,
       preview: previewOf(plan, { total: resolved.ids.length, totalIsFloor: resolved.totalIsFloor }),
+      fingerprint: previewFingerprint(plan, resolved.query),
       samples: plan.changed.slice(0, 10).map((change) => ({
         id: change.id,
         before: change.before,
@@ -243,6 +247,27 @@ export const POST = withRoute(async (req: Request) => {
       missing: plan.missing,
       query: resolved.query,
     })
+  }
+
+  // A stale preview is refused, not applied: the confirmation named a count, and if the rows have
+  // moved since, writing now would change a number the learner never saw.
+  if (body.expect) {
+    const rows = browserRowsByIds(resolved.ids)
+    const plan = withMissing(
+      planBulk(body.action as CardBulkRequest, rows as BulkCardRow[]),
+      resolved.ids,
+    )
+    if (previewFingerprint(plan, resolved.query) !== body.expect)
+      return Response.json(
+        {
+          ok: false,
+          refused: 'stale-preview',
+          willChange: plan.changed.length,
+          unchanged: plan.unchanged.length,
+          fingerprint: previewFingerprint(plan, resolved.query),
+        },
+        { status: 409 },
+      )
   }
 
   if (needsTypedConfirm(body.action.action)) {

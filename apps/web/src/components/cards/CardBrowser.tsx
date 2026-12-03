@@ -59,6 +59,7 @@ interface BulkUndo {
 }
 
 interface PreviewResponse {
+  fingerprint: string
   preview: {
     action: CardBulkAction
     total: number
@@ -113,6 +114,7 @@ export function CardBrowser() {
   const [selection, setSelection] = useState<RowSelection>({ ids: [], anchor: null })
   const [draft, setDraft] = useState<ActionDraft | null>(null)
   const [typed, setTyped] = useState('')
+  const [fingerprint, setFingerprint] = useState<string | null>(null)
   const [undo, setUndo] = useState<BulkUndo | null>(null)
   const [notice, setNotice] = useState<{ tone: 'ok' | 'warn'; text: string } | null>(null)
 
@@ -182,6 +184,7 @@ export function CardBrowser() {
         action: requestOf(action),
         confirm: typed,
         locale: confirmLocale,
+        expect: fingerprint ?? undefined,
       }),
     onSuccess: (result) => {
       setDraft(null)
@@ -227,13 +230,16 @@ export function CardBrowser() {
   }
 
   function choose(action: ActionDraft) {
+    setFingerprint(null)
     if (action.action === 'bury' && !action.until) return
     if (action.action === 'move-deck' && !action.deckId) return
     if ((action.action === 'add-tags' || action.action === 'remove-tags') && !action.tag.trim())
       return
     setDraft(action)
     setTyped('')
-    preview.mutate(action)
+    preview.mutate(action, {
+      onSuccess: (data) => setFingerprint(data.fingerprint),
+    })
   }
 
   return (

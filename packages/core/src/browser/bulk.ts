@@ -343,6 +343,37 @@ export function previewOf(
   }
 }
 
+function stateKey(state: BulkCardState): string {
+  return `${state.deckId}/${state.suspended ? 1 : 0}/${state.buryUntil ?? ''}/${state.tags.join(',')}`
+}
+
+/** FNV-1a over the preview's own text, so a fingerprint is short enough to travel in a request. */
+function shortHash(input: string): string {
+  let hash = 0x811c9dc5
+  for (let i = 0; i < input.length; i++) {
+    hash ^= input.charCodeAt(i)
+    hash = Math.imul(hash, 0x01000193)
+  }
+  return (hash >>> 0).toString(16).padStart(8, '0')
+}
+
+/**
+ * What the preview promised, in one short string: the action, the query, and the before state of
+ * every row it would touch.
+ *
+ * An apply carries this back. If it no longer matches, the rows changed between the count the
+ * learner read and the write they confirmed, so the action is refused and re-previewed instead of
+ * quietly changing a different number of cards than the confirmation said (CBR-003 rule 2).
+ */
+export function previewFingerprint(plan: BulkPlan, query: string): string {
+  const parts = [plan.action, query]
+  for (const change of [...plan.changed].sort((a, b) => a.id - b.id))
+    parts.push(`${change.id}:${stateKey(change.before)}`)
+  parts.push(`unchanged:${[...plan.unchanged].sort((a, b) => a - b).join(',')}`)
+  parts.push(`missing:${[...plan.missing].sort((a, b) => a - b).join(',')}`)
+  return shortHash(parts.join('|'))
+}
+
 /** The record an applied action returns, and the only thing an undo needs. */
 export function undoRecordOf(plan: BulkPlan, at: Date): BulkUndoRecord {
   return { action: plan.action, at: at.toISOString(), cards: plan.changed }

@@ -6,6 +6,7 @@ import {
   isUndoable,
   planBulk,
   planUndo,
+  previewFingerprint,
   previewOf,
   requestProblem,
   undoRecordOf,
@@ -199,6 +200,21 @@ describe('undo is offered only where it can be honest (CBR-003 rules 6 and 7)', 
       NOW,
     )
     expect(planUndo(record, [card(1, { suspended: true })]).refused).toBe('nothing-to-undo')
+  })
+})
+
+describe('a preview can prove the rows have not moved since it counted them', () => {
+  it('is stable for the same plan and changes when a row does', () => {
+    const plan = planBulk({ action: 'suspend' }, [card(1), card(2)], NOW)
+    const same = planBulk({ action: 'suspend' }, [card(2), card(1)], NOW)
+    expect(previewFingerprint(plan, 'deck=1')).toBe(previewFingerprint(same, 'deck=1'))
+    const moved = planBulk({ action: 'suspend' }, [card(1, { suspended: true }), card(2)], NOW)
+    expect(previewFingerprint(moved, 'deck=1')).not.toBe(previewFingerprint(plan, 'deck=1'))
+  })
+
+  it('changes with the query, so a different filter is a different promise', () => {
+    const plan = planBulk({ action: 'suspend' }, [card(1)], NOW)
+    expect(previewFingerprint(plan, 'deck=1')).not.toBe(previewFingerprint(plan, 'deck=2'))
   })
 })
 
