@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect, useMemo, useState } from 'react'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import type { Issue } from '@learning-hub/core/curriculum'
 import type {
   LessonFrontier,
@@ -49,7 +50,7 @@ const STAGE_LABEL: Record<LessonFrontier['stage'], string> = {
 export function ParseIssues({ errors }: { errors: Issue[] }) {
   return (
     <Callout tone="danger" title="This course could not be read">
-      <ul className="list-disc pl-5" data-testid="course-issues">
+      <ul className="list-disc ps-5" data-testid="course-issues">
         {errors.slice(0, 8).map((e, i) => (
           <li key={i}>
             {e.path ? `${e.path}: ` : ''}
@@ -75,7 +76,7 @@ export function LevelsNote() {
 
 export function UnlockerList({ unlockers }: { unlockers: Unlocker[] }) {
   return (
-    <ol className="list-decimal space-y-1 pl-5 text-sm" data-testid="unlockers">
+    <ol className="list-decimal space-y-1 ps-5 text-sm" data-testid="unlockers">
       {unlockers.map((u) => (
         <li key={u.skill}>
           {u.minutesToTrain > 0
@@ -158,12 +159,16 @@ export function PlanView({
   const lt = (slug: string) => lessonTitles[slug] ?? slug
   const sn = (slug: string) => skillNames[slug] ?? slug
   if (!plan) return <EmptyState title="No plan yet">{note ?? ''}</EmptyState>
-  const day = new Intl.DateTimeFormat('en', {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-    timeZone: 'UTC',
-  })
+  const day = (iso: string) =>
+    formatMoment(`${iso}T00:00:00Z`, currentAppLocale(), 'date', {
+      format: {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        timeZone: 'UTC',
+        year: undefined,
+      },
+    }) ?? ''
   return (
     <div className="space-y-3" data-testid="plan">
       {plan.status === 'fits' && (
@@ -186,7 +191,7 @@ export function PlanView({
       )}
       {!plan.prerequisiteSafe && (
         <Callout tone="warning" title="Some prerequisites are not covered by this course">
-          <ul className="list-disc pl-5" data-testid="plan-unmet">
+          <ul className="list-disc ps-5" data-testid="plan-unmet">
             {plan.unmetPrerequisites.slice(0, UNMET_SHOWN).map((u, i) => (
               <li
                 key={i}
@@ -220,7 +225,7 @@ export function PlanView({
           .map((d) => (
             <li key={d.date} className="rounded-lg border p-2 text-sm" data-testid="plan-day">
               <div className="flex justify-between font-medium">
-                <span>{day.format(new Date(`${d.date}T00:00:00Z`))}</span>
+                <span>{day(d.date)}</span>
                 <span className="opacity-70">{`${d.minutes} min`}</span>
               </div>
               <ul className="mt-1 space-y-0.5">

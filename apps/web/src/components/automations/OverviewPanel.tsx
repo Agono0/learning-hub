@@ -6,6 +6,7 @@
  * written in one place (AIX-001 rule 4). Flags are advice and never pause anything.
  */
 import React, { useCallback, useEffect, useState } from 'react'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import type { Translator } from '@learning-hub/core/i18n/index'
 import { Badge, Button, Callout, EmptyState } from '@/ui'
 import { l7, type IndexRuleView, type MessageView, type NoticeView } from '@/lib/l7-api'
@@ -23,22 +24,33 @@ function lookup(t: Translator['t'], key: string, fallback: string): string {
   return text === key ? fallback : text
 }
 
-export function OverviewPanel({ t, onOpenRules }: { t: Translator['t']; onOpenRules: () => void }) {
+export function OverviewPanel({
+  t,
+  workspaceId,
+  onOpenRules,
+}: {
+  t: Translator['t']
+  /** The workspace whose automation health, notices and messages this panel shows. */
+  workspaceId: string
+  onOpenRules: () => void
+}) {
   const [rules, setRules] = useState<IndexRuleView[] | null>(null)
   const [notices, setNotices] = useState<NoticeView[]>([])
   const [messages, setMessages] = useState<MessageView[]>([])
   const [error, setError] = useState(false)
 
   const load = useCallback(() => {
-    l7.automationIndex().then(setRules, () => setError(true))
-    l7.notices().then(setNotices, () => setNotices([]))
-    l7.messages().then(setMessages, () => setMessages([]))
+    l7.automationIndex(workspaceId).then(setRules, () => setError(true))
+    l7.notices(workspaceId).then(setNotices, () => setNotices([]))
+    l7.messages(workspaceId).then(setMessages, () => setMessages([]))
   }, [])
   useEffect(load, [load])
 
   const name = (id: string) => rules?.find((r) => r.id === id)?.name ?? ''
   const when = (ms: number | null) =>
-    ms === null ? t('l7.ov.never') : new Date(ms).toLocaleString()
+    ms === null
+      ? t('l7.ov.never')
+      : (formatMoment(new Date(ms), currentAppLocale(), 'date-time') ?? '')
 
   if (error) return <Callout tone="danger">{t('l7.common.error')}</Callout>
   if (rules === null) return <p className="text-sm text-tertiary">{t('l7.common.loading')}</p>
@@ -68,7 +80,7 @@ export function OverviewPanel({ t, onOpenRules }: { t: Translator['t']; onOpenRu
             </span>
             <Button
               variant="ghost"
-              onClick={() => void l7.dismissNotice(n.id).then(load, () => setError(true))}
+              onClick={() => void l7.dismissNotice(workspaceId, n.id).then(load, () => setError(true))}
             >
               {t('l7.ov.notice.dismiss')}
             </Button>
@@ -96,12 +108,14 @@ export function OverviewPanel({ t, onOpenRules }: { t: Translator['t']; onOpenRu
                   <p className="mt-1 text-xs text-tertiary">
                     {t('l7.msg.from', { name: name(m.ruleId) || t('l7.msg.unknownRule') })}
                     {' · '}
-                    <span dir="ltr">{new Date(m.createdAt).toLocaleString()}</span>
+                    <span dir="ltr">
+                      {formatMoment(new Date(m.createdAt), currentAppLocale(), 'date-time') ?? ''}
+                    </span>
                   </p>
                 </div>
                 <Button
                   variant="ghost"
-                  onClick={() => void l7.dismissMessage(m.id).then(load, () => setError(true))}
+                  onClick={() => void l7.dismissMessage(workspaceId, m.id).then(load, () => setError(true))}
                 >
                   {t('l7.msg.dismiss')}
                 </Button>
@@ -159,7 +173,7 @@ export function OverviewPanel({ t, onOpenRules }: { t: Translator['t']; onOpenRu
                 <Button
                   variant="secondary"
                   onClick={() =>
-                    void l7.setRuleEnabled(r.id, true).then(load, () => setError(true))
+                    void l7.setRuleEnabled(workspaceId, r.id, true).then(load, () => setError(true))
                   }
                 >
                   {t('l7.ov.reenable')}

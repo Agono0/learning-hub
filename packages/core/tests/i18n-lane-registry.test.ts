@@ -16,11 +16,11 @@ import { describe, expect, it } from 'vitest'
  * to a list here.
  */
 /**
- * Registered but empty today: `l10a-arena-economy` is a placeholder that another lane registered
- * before writing its copy. It is listed here rather than excluded from the check, so the gap is
- * visible and this list may only shrink.
+ * Registered catalogs still waiting for copy. It is empty: `l10a-arena-economy`, the last entry,
+ * now carries its arena, dialectic and economy keys in both locales. A file registered with no copy
+ * has to be listed here, so the gap stays visible; this list may only shrink.
  */
-const KNOWN_EMPTY = ['l10a-arena-economy']
+const KNOWN_EMPTY: string[] = []
 
 const LANES = join(dirname(fileURLToPath(import.meta.url)), '../src/i18n/catalogs/lanes')
 const modules = import.meta.glob<{ en?: Record<string, string>; ar?: Record<string, string> }>(

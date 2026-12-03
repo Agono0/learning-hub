@@ -1,9 +1,9 @@
 'use client'
 
-import React, { useMemo, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import React, { useState } from 'react'
 import { copyPageChoices, type CopyPageChoice } from '@learning-hub/core/blocks/copy'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** The caller supplies only pages from the active workspace, with editability resolved. */
 export function CopyBlockPagePicker({
@@ -20,7 +20,7 @@ export function CopyBlockPagePicker({
   onCreatePage?: () => void
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const [query, setQuery] = useState('')
   const [pending, setPending] = useState(false)
   const [error, setError] = useState(false)

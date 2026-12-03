@@ -63,15 +63,16 @@ Header: read at `origin/main` `26a792f0`. Files: `packages/core/src/share-channe
 - **Parent / sub-features:** LSA. Intent in folder 26.
 - **What it does:** Names each missing piece, its owner and where it would go.
 - **Rules and edge cases:**
-  1. The LAN session server that accepts a manifest and chunks (LSYN-017, LSYN-019): lane 8. Nothing listens for `x-lh-local-session` today.
-  2. Peer discovery and the `discovered_peers` and `peer_identity` tables: lane 8.
-  3. Platform key storage for the pair secret: the pairing route stores only an opaque `key_ref`, so no session can authenticate with a real key yet.
+  1. BUILT since this header: the LAN session server and host (`packages/core/src/local-sync/lan-server.ts`, `lan-session-host.ts`, #1534) and the web driver (`apps/web/src/server/nearby/lan-bridge.ts`, `session-runner.ts`, #1539).
+  2. BUILT since this header: peer discovery in core (`packages/core/src/discovery/`, #1534) and the `discovered_peers` and `peer_identity` tables (migrations 421 and 422). Nothing on the web server writes `discovered_peers` yet: the discovery controller lives behind the platform bridge.
+  3. Platform key storage for the pair secret. PARTLY BUILT: the pairing route now keeps the pair passphrase in a process-memory map (`apps/web/src/server/nearby/pair-keys.ts`, #1543) and a session proof is derived from it (`packages/core/src/local-sync/session-proof.ts`), so no token travels in a request. A restart forgets the keys and the device must pair again (answer `pair_key_unavailable`). Durable platform key storage is still not built.
   4. The `sync_sessions` (migration 220) and `local_sync_log` (221) tables and the recorder that would write `SyncSessionRecord`: granted to lane L4, gated behind the lead's device-local batch.
-  5. `/api/nearby/session` and the panel's session UI: in #489, not on `origin/main` at the commit above (no such route under `apps/web/app/api/nearby`).
+  5. BUILT since this header: `/api/nearby/session` (admission through `start`, execution through `run` and `serve`, #1539 and #1543) and the panel's start, cancel and queue UI. NOT BUILT: panel controls for `run` and `serve`.
   6. A timer that calls `SessionRegistry.sweepStale`.
   7. A decompression-size cap (LSA-302 rule 6).
   8. Excluding `trusted_peers` from sync and backup (LSA-104 rule 8).
   9. A BLE transport and its MTU negotiation.
+  10. Advertising the port a hosted session binds. `POST /api/nearby/session { action: 'serve' }` binds a listener and returns the port, but it does not publish it: the discovery service owns advertising, it sits behind the platform bridge, and main's server has no hook to it yet. A peer cannot find a served session until that hook exists, so a caller must hand the port to the peer another way. Owner: discovery. Where it goes: a call from `serve` to the platform bridge's announce, after the bind and before the response (bind first, advertise second, DISC-009 rule 5).
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.
@@ -81,5 +82,5 @@ Header: read at `origin/main` `26a792f0`. Files: `packages/core/src/share-channe
   - [ ] When any item above merges, this entry loses that line in the same PR.
 - **Test plan:** `git ls-tree origin/main` and `git grep` for each named file or table; each line must stay true until its PR merges.
 - **Sources:** repo tree at the commit in the header; folder 26.
-- **Baseline:** [ ] none of the nine items exists.
+- **Baseline:** [~] items 1, 2 and 5 are built, 3 partly; items 4, 6 to 10 are not.
 - **Arabic and RTL:** not applicable.

@@ -1,119 +1,220 @@
+/** Calendar conflicts for the plan (AMB-505). */
 import { describe, expect, it } from 'vitest'
-
 import {
-  CONFLICT_AUTO_RESOLVE_MS,
-  autoResolveExpired,
-  diffFields,
-  resolveConflict,
-  saveBlock,
-  type VersionedBlock,
+  MIN_CONFLICT_MINUTES,
+  busyForDay,
+  busyFromAcademicPeriods,
+  degradedPlan,
+  detectPlanConflicts,
+  nextFreeSlot,
+  resolveConflicts,
+  planWeekdayOf,
+  type CalendarEvent,
+  type PlannerBlock,
 } from '../src/planner/conflicts'
 
-const base: VersionedBlock = {
-  id: 'b1',
-  version: 3,
-  fields: { title: 'Cells', minutes: 30, day: 'Mon' },
-  updatedAt: 100,
-  deviceLabel: 'Phone',
+const at = (hhmm: string) => {
+  const [h, m] = hhmm.split(':').map(Number)
+  return h * 60 + m
 }
 
-function conflict() {
-  const r = saveBlock(base, 'b1', { baseVersion: 2, fields: { title: 'Cells', minutes: 45, day: 'Tue' }, deviceLabel: 'Laptop', now: 500 })
-  if (r.ok || !r.conflict) throw new Error('expected conflict')
-  return r
-}
+// 2026-12-02 is a Wednesday (weekday 3).
+const WEDNESDAY = '2026-12-02'
 
-describe('PLN-213 versioned saves', () => {
-  it('the common path: a save on the current version is accepted with version + 1 and no conflict', () => {
-    const r = saveBlock(base, 'b1', { baseVersion: 3, fields: { title: 'Cells', minutes: 40, day: 'Mon' }, deviceLabel: 'Phone', now: 200 })
-    expect(r.ok).toBe(true)
-    if (!r.ok) return
-    expect(r.conflict).toBe(false)
-    expect(r.block.version).toBe(4)
-    expect(r.block.fields.minutes).toBe(40)
+describe('busy periods for a day', () => {
+  it('reads a weekly event as the occurrence that falls on this weekday', () => {
+    const event: CalendarEvent = {
+      id: 'e1',
+      calendarId: 'work',
+      startMinute: at('10:00'),
+      endMinute: at('11:00'),
+      weekdays: [3],
+      title: 'Standup',
+    }
+    expect(planWeekdayOf(WEDNESDAY)).toBe(3)
+    expect(busyForDay([event], WEDNESDAY, ['work'])).toEqual([
+      { calendarId: 'work', startMinute: 600, endMinute: 660, title: 'Standup', allDay: false },
+    ])
+    expect(busyForDay([event], '2026-12-03', ['work'])).toEqual([])
   })
-  it('two clients: the second save on an old version is refused with the current version', () => {
-    const first = saveBlock(base, 'b1', { baseVersion: 3, fields: { title: 'Cells', minutes: 40, day: 'Mon' }, deviceLabel: 'Phone', now: 200 })
-    if (!first.ok) throw new Error('x')
-    const second = saveBlock(first.block, 'b1', { baseVersion: 3, fields: { title: 'Cells', minutes: 45, day: 'Mon' }, deviceLabel: 'Laptop', now: 210 })
-    expect(second.ok).toBe(false)
-    if (second.ok || !second.conflict) throw new Error('x')
-    expect(second.current.version).toBe(4)
-    expect(second.current.fields.minutes).toBe(40)
-    expect(second.conflictRecord.serverVersion).toBe(4)
-    expect(second.conflictRecord.mineBaseVersion).toBe(3)
+
+  it('drops the title of a calendar the learner hid but keeps the busy time', () => {
+    const event: CalendarEvent = {
+      id: 'e2',
+      calendarId: 'private',
+      startMinute: at('09:00'),
+      endMinute: at('10:00'),
+      date: WEDNESDAY,
+      title: 'Dentist',
+    }
+    const [period] = busyForDay([event], WEDNESDAY, [])
+    expect(period.title).toBeNull()
+    expect(period.startMinute).toBe(540)
   })
-  it('a refused save writes nothing: the current block is returned as it was', () => {
-    const r = conflict()
-    expect(r.current).toBe(base)
-    expect(base.version).toBe(3)
-  })
-  it('a base ahead of the server and a wrong block id are refused without a conflict', () => {
-    expect(saveBlock(base, 'b1', { baseVersion: 9, fields: {}, deviceLabel: 'x', now: 1 })).toEqual({ ok: false, conflict: false, refusal: 'base-ahead' })
-    expect(saveBlock(base, 'zz', { baseVersion: 3, fields: {}, deviceLabel: 'x', now: 1 })).toEqual({ ok: false, conflict: false, refusal: 'wrong-block' })
+
+  it('blocks the whole day only for an all-day event that is busy', () => {
+    const allDay: CalendarEvent = {
+      id: 'e3',
+      calendarId: 'work',
+      startMinute: 0,
+      endMinute: 0,
+      date: WEDNESDAY,
+      allDay: true,
+    }
+    expect(busyForDay([allDay], WEDNESDAY)[0].endMinute).toBe(1440)
+    const free: CalendarEvent = { ...allDay, id: 'e4', busy: false }
+    expect(busyForDay([free], WEDNESDAY)).toEqual([])
   })
 })
 
-describe('PLN-213 the field diff', () => {
-  it('lists only the fields that differ, with device labels and times on the conflict', () => {
-    const c = conflict().conflictRecord
-    expect(c.diffs.map((d) => d.field)).toEqual(['day', 'minutes'])
-    expect(c.diffs.find((d) => d.field === 'minutes')).toEqual({ field: 'minutes', server: 30, mine: 45 })
-    expect(c.serverDeviceLabel).toBe('Phone')
-    expect(c.mineDeviceLabel).toBe('Laptop')
-    expect(c.serverUpdatedAt).toBe(100)
-    expect(c.mineAttemptedAt).toBe(500)
+describe('conflict detection', () => {
+  const busy = [
+    {
+      calendarId: 'work',
+      startMinute: at('10:00'),
+      endMinute: at('11:00'),
+      title: null,
+      allDay: false,
+    },
+  ]
+
+  it('ignores an overlap of five minutes and counts one of six', () => {
+    expect(MIN_CONFLICT_MINUTES).toBe(5)
+    const touching: PlannerBlock[] = [
+      { id: 'b1', startMinute: at('10:55'), endMinute: at('11:30') },
+    ]
+    expect(detectPlanConflicts(touching, busy)).toEqual([])
+    const overlapping: PlannerBlock[] = [
+      { id: 'b2', startMinute: at('10:54'), endMinute: at('11:30') },
+    ]
+    expect(detectPlanConflicts(overlapping, busy)).toHaveLength(1)
   })
-  it('treats a missing field as null and reports identical sets as no diff', () => {
-    expect(diffFields({ a: 1 }, { a: 1 })).toEqual([])
-    expect(diffFields({ a: 1 }, { a: 1, b: null })).toEqual([])
-    expect(diffFields({ a: 1 }, { a: 1, b: 2 })).toEqual([{ field: 'b', server: null, mine: 2 }])
+
+  it('reports each block once, with its worst overlap', () => {
+    const twoMeetings = [
+      {
+        calendarId: 'a',
+        startMinute: at('10:00'),
+        endMinute: at('10:30'),
+        title: null,
+        allDay: false,
+      },
+      {
+        calendarId: 'b',
+        startMinute: at('10:30'),
+        endMinute: at('11:00'),
+        title: null,
+        allDay: false,
+      },
+    ]
+    const conflicts = detectPlanConflicts(
+      [{ id: 'block', startMinute: at('10:00'), endMinute: at('11:00') }],
+      twoMeetings,
+    )
+    expect(conflicts).toHaveLength(1)
+    expect(conflicts[0].overlapMinutes).toBe(30)
   })
 })
 
-describe('PLN-213 resolving', () => {
-  it('picking the server or mine yields a new version and never removes the block', () => {
-    const c = conflict().conflictRecord
-    const s = resolveConflict(base, c, { kind: 'server' }, 'Laptop', 600)
-    const m = resolveConflict(base, c, { kind: 'mine' }, 'Laptop', 600)
-    if (!s.ok || !m.ok) throw new Error('x')
-    expect(s.block.version).toBe(4)
-    expect(s.block.fields).toEqual(base.fields)
-    expect(m.block.version).toBe(4)
-    expect(m.block.fields).toEqual({ title: 'Cells', minutes: 45, day: 'Tue' })
-    expect(s.block.id).toBe('b1')
+describe('moving a conflicting block', () => {
+  const busy = [
+    {
+      calendarId: 'work',
+      startMinute: at('10:00'),
+      endMinute: at('11:00'),
+      title: null,
+      allDay: false,
+    },
+  ]
+
+  it('finds the next free slot after the busy time', () => {
+    const slot = nextFreeSlot({ id: 'b', startMinute: at('10:15'), endMinute: at('10:45') }, busy, {
+      dayStartMinute: at('08:00'),
+      dayEndMinute: at('18:00'),
+    })
+    expect(slot).toEqual({ startMinute: at('11:00'), endMinute: at('11:30') })
   })
-  it('a per-field pick mixes the two and the record holds counts only', () => {
-    const c = conflict().conflictRecord
-    const r = resolveConflict(base, c, { kind: 'per-field', picks: { day: 'mine', minutes: 'server' } }, 'Laptop', 600)
-    if (!r.ok) throw new Error('x')
-    expect(r.block.fields).toEqual({ title: 'Cells', minutes: 30, day: 'Tue' })
-    expect(r.record).toEqual({ blockId: 'b1', aVersion: 2, bVersion: 3, resolution: 'mixed', fieldsFromServer: 1, fieldsFromMine: 1, resolvedAt: 600 })
-    const text = JSON.stringify(r.record)
-    expect(text).not.toContain('Cells')
-    expect(text).not.toContain('Tue')
+
+  it('returns null when the rest of the day cannot hold the block', () => {
+    const slot = nextFreeSlot({ id: 'b', startMinute: at('10:15'), endMinute: at('10:45') }, busy, {
+      dayStartMinute: at('08:00'),
+      dayEndMinute: at('10:30'),
+    })
+    expect(slot).toBeNull()
   })
-  it('refuses a pick that misses a differing field or names one that does not differ', () => {
-    const c = conflict().conflictRecord
-    expect(resolveConflict(base, c, { kind: 'per-field', picks: { day: 'mine' } }, 'L', 1)).toEqual({ ok: false, refusal: 'missing-pick' })
-    expect(resolveConflict(base, c, { kind: 'per-field', picks: { day: 'mine', minutes: 'mine', title: 'mine' } }, 'L', 1)).toEqual({ ok: false, refusal: 'unknown-field' })
+
+  it('moves only the conflicting blocks and names each move', () => {
+    const blocks: PlannerBlock[] = [
+      { id: 'free', startMinute: at('08:00'), endMinute: at('08:30') },
+      { id: 'clash', startMinute: at('10:15'), endMinute: at('10:45') },
+    ]
+    const result = resolveConflicts(blocks, busy, {
+      dayStartMinute: at('08:00'),
+      dayEndMinute: at('18:00'),
+    })
+    expect(result.placements.find((p) => p.id === 'free')).toEqual(blocks[0])
+    expect(result.placements.find((p) => p.id === 'clash')).toEqual({
+      id: 'clash',
+      startMinute: at('11:00'),
+      endMinute: at('11:30'),
+    })
+    expect(result.moved).toEqual([
+      { id: 'clash', fromStartMinute: at('10:15'), toStartMinute: at('11:00'), overlapMinutes: 30 },
+    ])
+    expect(result.unresolved).toEqual([])
   })
-  it('a conflict opened against an older server version is stale and must reopen', () => {
-    const c = conflict().conflictRecord
-    expect(resolveConflict({ ...base, version: 4 }, c, { kind: 'mine' }, 'L', 1)).toEqual({ ok: false, refusal: 'stale-conflict' })
+
+  it('keeps a block it cannot move and names it instead of dropping it', () => {
+    const blocks: PlannerBlock[] = [
+      { id: 'clash', startMinute: at('10:15'), endMinute: at('10:45') },
+    ]
+    const result = resolveConflicts(blocks, busy, {
+      dayStartMinute: at('08:00'),
+      dayEndMinute: at('10:30'),
+    })
+    expect(result.unresolved).toEqual(['clash'])
+    expect(result.placements).toEqual(blocks)
   })
 })
 
-describe('PLN-213 seven day auto-resolve, on a fake clock', () => {
-  it('waits until seven days, then keeps the server version with a notice', () => {
-    const c = conflict().conflictRecord
-    expect(autoResolveExpired(base, c, c.openedAt + CONFLICT_AUTO_RESOLVE_MS - 1)).toEqual({ resolved: false })
-    const r = autoResolveExpired(base, c, c.openedAt + CONFLICT_AUTO_RESOLVE_MS)
-    if (!r.resolved) throw new Error('x')
-    expect(r.notice).toBe('auto-resolved')
-    expect(r.block).toBe(base)
-    expect(r.record.resolution).toBe('auto-server')
-    expect(r.record.fieldsFromServer).toBe(2)
-    expect(r.record.fieldsFromMine).toBe(0)
+describe('a failed calendar read', () => {
+  it('leaves the plan as it was and asks for a banner', () => {
+    const blocks: PlannerBlock[] = [{ id: 'a', startMinute: 540, endMinute: 600 }]
+    expect(degradedPlan(blocks)).toEqual({ placements: blocks, banner: 'calendar-unavailable' })
+  })
+})
+
+describe('busy time from the academic calendar', () => {
+  const periods = [
+    { calendarId: 7, name: 'Midterms', startDate: '2026-12-01', endDate: '2026-12-03' },
+    { calendarId: 7, name: 'Winter break', startDate: '2026-12-20', endDate: '2027-01-05' },
+  ]
+
+  it('turns each day of a period inside the range into an all-day busy day, keeping its name', () => {
+    const busy = busyFromAcademicPeriods(periods, '2026-12-01', '2026-12-05')
+    expect(busy.map((b) => b.date)).toEqual(['2026-12-01', '2026-12-02', '2026-12-03'])
+    expect(busy[0]).toEqual({
+      calendarId: 'academic:7',
+      startMinute: 0,
+      endMinute: 1440,
+      title: 'Midterms',
+      allDay: true,
+      date: '2026-12-01',
+    })
+  })
+
+  it('clamps a period that starts before the range to the first asked day', () => {
+    const busy = busyFromAcademicPeriods(periods, '2026-12-28', '2026-12-30')
+    expect(busy.map((b) => b.date)).toEqual(['2026-12-28', '2026-12-29', '2026-12-30'])
+  })
+
+  it('ignores a period that does not touch the range', () => {
+    expect(busyFromAcademicPeriods(periods, '2026-11-01', '2026-11-30')).toEqual([])
+  })
+
+  it('is deterministic for the same input', () => {
+    expect(busyFromAcademicPeriods(periods, '2026-12-01', '2026-12-05')).toEqual(
+      busyFromAcademicPeriods(periods, '2026-12-01', '2026-12-05'),
+    )
   })
 })

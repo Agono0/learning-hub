@@ -737,7 +737,7 @@ export function TemplateEditor({
                   <span className="text-xs text-tertiary">{t('template.nav.locked')}</span>
                 )}
                 {r.kind === 'part' && (
-                  <Badge tone="cyan" className="!px-1.5 !py-0 !text-[10px]">
+                  <Badge tone="cyan" className="!px-1.5 !py-0 !text-10">
                     {t('template.part.badge')}
                   </Badge>
                 )}

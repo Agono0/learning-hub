@@ -77,6 +77,29 @@ export function notificationChannelFor(id: string): NotificationChannelId | null
   return null
 }
 
+/** Bidi isolates: a title is shown inside a sentence whose direction it does not control. */
+const FSI = '\u2068'
+const PDI = '\u2069'
+
+/** Arabic, Hebrew and the other right-to-left scripts, including their presentation forms. */
+const RTL_CHARS =
+  /[\u0590-\u05FF\u0600-\u06FF\u0700-\u074F\u0750-\u077F\u08A0-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/
+
+const ALREADY_WRAPPED = /^\u2068[\s\S]*\u2069$/
+
+/**
+ * Wrap user text that carries right-to-left characters in a first-strong isolate, so an Arabic exam
+ * title inside an English sentence cannot reorder the punctuation around it (NTI-162 rule 4).
+ *
+ * Deliberately narrow: a string with no RTL character is returned byte-identical, so the English
+ * output is unchanged for every learner whose titles are Latin, and the call is idempotent, so a
+ * title that arrives already isolated is not wrapped twice.
+ */
+export function isolateBidi(text: string): string {
+  if (!text || !RTL_CHARS.test(text) || ALREADY_WRAPPED.test(text)) return text
+  return `${FSI}${text}${PDI}`
+}
+
 const DAY_MS = 86_400_000
 
 /** Whole days between an ISO instant's day and a YYYY-MM-DD day key, or null. */
@@ -111,7 +134,8 @@ export function buildNotifications(input: NotificationsInput): NotificationItem[
     out.push({
       id: uniqueId(exam.id === undefined ? `exam:${exam.title}` : `exam:${exam.id}`),
       tone: exam.daysLeft <= 3 ? 'danger' : 'warning',
-      title: exam.title,
+      // The id below keeps the raw title, so isolating the display never changes a dismissal id.
+      title: isolateBidi(exam.title),
       detail: exam.daysLeft === 0 ? 'exam is today' : `in ${exam.daysLeft} day(s)`,
       ...(exam.daysLeft === 0
         ? { detailKey: 'notifications.exam.today' }
@@ -167,12 +191,12 @@ export function buildNotifications(input: NotificationsInput): NotificationItem[
     out.push({
       id: uniqueId(`lesson:${lesson.lessonId}`),
       tone: 'info',
-      title: `Unfinished: ${lesson.title}`,
+      title: `Unfinished: ${isolateBidi(lesson.title)}`,
       detail: stale
         ? `paused for ${ageDays} day${ageDays === 1 ? '' : 's'}`
         : 'pick up where you left off',
       titleKey: 'notifications.lesson.title',
-      titleParams: { title: lesson.title },
+      titleParams: { title: isolateBidi(lesson.title) },
       ...(stale
         ? { detailKey: 'notifications.lesson.age', detailParams: { days: ageDays } }
         : { detailKey: 'notifications.lesson.detail' }),

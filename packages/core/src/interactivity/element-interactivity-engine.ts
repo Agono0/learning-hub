@@ -229,8 +229,9 @@ export function analyzeElementInteractivity(
   const rawIndex = couplingDensity * 40 + avgComplexity * 10 + maxDepth * 6 + n * 2
   const interactivityIndex = Math.min(100, Math.max(10, Math.round(rawIndex)))
 
-  // Estimate novice cognitive load (each element and interaction must be maintained concurrently)
-  // L_int(novice) = sum(c_i) * 0.35 + sum(w_ij) * 0.65, the shipped weighting (CLO-110 rule 5).
+  // Estimate novice cognitive load: a novice holds every element's complexity and every
+  // coupling weight at once, so the shipped estimate weights them 35/65.
+  // L_int(novice) = 0.35 * sum(c_i) + 0.65 * sum(w_ij)
   const sumComplexity = suite.elements.reduce((acc, el) => acc + el.intrinsicComplexity, 0)
   const totalCouplingWeight = suite.edges.reduce((acc, e) => acc + e.couplingStrength, 0)
   const noviceIntrinsic = Math.round((sumComplexity * 0.35 + totalCouplingWeight * 0.65) * 10) / 10

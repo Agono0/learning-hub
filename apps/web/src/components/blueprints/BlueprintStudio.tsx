@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect, useMemo, useState } from 'react'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { BookOpenCheck, Download, Play, Trash2 } from 'lucide-react'
 import {
   SAMPLE_BLUEPRINTS,
@@ -50,7 +51,7 @@ export const BLUEPRINT_STORAGE_KEY_V2 = 'learning-hub.blueprints.v2'
 function IssueList({ issues }: { issues: BlueprintIssue[] }) {
   return (
     <Callout tone="danger" title="This blueprint has problems">
-      <ul className="list-disc pl-5" data-testid="blueprint-issues">
+      <ul className="list-disc ps-5" data-testid="blueprint-issues">
         {issues.map((i, n) => (
           <li key={n}>{explainIssue(i)}</li>
         ))}
@@ -167,7 +168,7 @@ function SessionRunner({
             not counted.
           </p>
         )}
-        <ol className="list-decimal space-y-1 pl-5 text-sm">
+        <ol className="list-decimal space-y-1 ps-5 text-sm">
           {session.history.map((h, i) => {
             const phase = blueprint.phases.find((p) => p.id === h.phaseId)
             const total = roundsFor(blueprint, session, h.phaseId)
@@ -359,13 +360,13 @@ export function HistoryPanel({
             <details>
               <summary className="cursor-pointer">
                 <strong>{h.blueprintName}</strong> v{h.blueprintVersion} ·{' '}
-                {new Date(h.endedAt).toLocaleString()} ·{' '}
+                {formatMoment(new Date(h.endedAt), currentAppLocale(), 'date-time') ?? ''} ·{' '}
                 {h.status === 'aborted' ? 'stopped early' : 'finished'}
                 {h.scoreAverage !== null
                   ? ` · average ${h.scoreAverage}% of ${h.scoreCount} self-reported`
                   : ''}
               </summary>
-              <ol className="mt-2 list-decimal space-y-1 pl-5">
+              <ol className="mt-2 list-decimal space-y-1 ps-5">
                 {h.steps.map((st, i) => (
                   <li key={i}>
                     {st.title}
@@ -600,7 +601,7 @@ export function BlueprintStudio() {
           {active && (
             <div className="space-y-3" data-testid="active-blueprint">
               <p className="text-sm">{active.summary}</p>
-              <ol className="list-decimal space-y-1 pl-5 text-sm">
+              <ol className="list-decimal space-y-1 ps-5 text-sm">
                 {active.phases.map((p) => (
                   <li key={p.id}>
                     <strong>{p.title}</strong> <span className="opacity-60">({p.kind})</span>

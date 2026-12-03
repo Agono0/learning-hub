@@ -5,14 +5,14 @@ import React from 'react'
 /** Question banks an author shares between courses (LMS-210). Only the caller's own banks. */
 import Link from 'next/link'
 import { Library } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { QuestionBankListPanel } from '@/components/QuestionBankListPanel'
 import { useStoredSetting } from '@/lib/settings-store'
 import { PageHeader } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export default function BanksPage() {
   const locale = useStoredSetting<string>('language.locale')
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <Link href="/courses" className="text-sm text-tertiary hover:underline">

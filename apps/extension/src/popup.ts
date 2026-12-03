@@ -5,6 +5,7 @@ import {
   normalizePort,
   parseStoredState,
 } from './state'
+import { formatEnd, pickLocale } from './blocked-view'
 import { checkConnection } from './sync'
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -32,7 +33,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       frictionBadge.style.color = '#34d399'
     }
     activeInfo.style.display = 'block'
-    endsAtSpan.textContent = new Date(lock.endsAt!).toLocaleTimeString()
+    endsAtSpan.textContent = formatEnd(lock.endsAt!, Date.now(), pickLocale(navigator.language))
   } else {
     statusBadge.textContent = 'Idle'
     statusBadge.className = 'status-badge status-idle'

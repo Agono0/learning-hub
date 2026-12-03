@@ -12,18 +12,21 @@
  *
  * All three render from src/components/nav.ts.
  */
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createSyncBatcher, type SyncBatcher } from '@/lib/sync-batcher'
 import Link from 'next/link'
+import { RouteFocus } from './RouteFocus'
+import { SkipToNavigation } from './SkipToNavigation'
 import { usePathname, useRouter } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { motion } from 'framer-motion'
-import { Cloud, Home, Menu, RefreshCw, Search, Settings, X } from 'lucide-react'
+import { ArrowLeft, Cloud, Home, Menu, RefreshCw, Search, Settings, X } from 'lucide-react'
 import { createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
   DEFAULT_COLLAPSED_GROUPS,
   NAV,
+  expandActiveGroup,
   PRIMARY_NAV_ITEMS,
   isActive,
   navGroupLabel,
@@ -34,18 +37,29 @@ import { BranchedNav } from './nav/BranchedNav'
 import { PermissionNudge } from './PermissionNudge'
 import { TimerChip } from './TimerChip'
 import { NotificationBell } from './NotificationBell'
-import { CommandPalette, openCommandPalette } from './CommandPalette'
+import { OnDemandDialogs } from './OnDemandDialogs'
+import { openCommandPalette } from '@/lib/on-demand-dialogs'
 import { NotesCommandHost } from './notes/NotesCommandHost'
 import { QuickHudModal } from './QuickHudModal'
+import { NavTracker } from './NavTracker'
+import { NavHistoryBar } from './NavHistoryBar'
 import { OnboardingWizard } from './OnboardingWizard'
 import { UpdateController } from './UpdateController'
 import { apiGet, apiSend, hubStoragePersistent, onHubStoragePersistence } from '@/lib/transport'
 import { initReminderScheduler } from '@/platform/reminders'
-import { IconButton, LiveAnnouncerProvider, OfflineBanner, useToast } from '@/ui'
+import { FocusTrap } from '@/ui/FocusTrap'
+import { IconButton } from '@/ui/IconButton'
+import { LiveAnnouncerProvider } from '@/ui/LiveAnnouncer'
+import { useModalOverlay } from '@/lib/modal-overlay'
+import { OfflineBanner } from '@/ui/OfflineBanner'
+import { useToast } from '@/ui/Toast'
 import { queryKeys } from '@/lib/query-keys'
 import { claySpring } from '@/lib/motion'
+import { backTarget, canGoBack, isStandalone } from '@/lib/standalone'
 import { AppearanceApplier } from './AppearanceApplier'
 import { SnoozeRunner } from './NotificationSnooze'
+import { DigestRunner } from './NotificationDigest'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 // v2: the 'Practice studios' group was added to the defaults in the IA
 // restructure (docs/ux-audit.md P1-2); existing saved arrays predate it, so a
@@ -57,7 +71,7 @@ const COLLAPSED_STORAGE_KEY = 'lh-sidebar-collapsed-v2'
 /** The shell's translate function, following the saved language setting. */
 function useShellT() {
   const locale = useStoredSetting<string>('language.locale')
-  return useMemo(() => createTranslator(locale).t, [locale])
+  return useAppTranslator(locale).t
 }
 
 function Brand({ compact = false }: { compact?: boolean }) {
@@ -70,7 +84,7 @@ function Brand({ compact = false }: { compact?: boolean }) {
       {!compact && (
         <div>
           <div className="text-sm font-bold leading-tight">Learning HUB</div>
-          <div className="text-[10px] text-tertiary">{t('shell.brand.tagline')}</div>
+          <div className="text-10 text-tertiary">{t('shell.brand.tagline')}</div>
         </div>
       )}
     </div>
@@ -207,6 +221,14 @@ function Sidebar({ pathname }: { pathname: string | null }) {
     }
   }, [settingsData?.settings?.sidebarCollapsedGroups])
 
+  // A collapsed group that holds the active route expands. Without this a screen can be reachable
+  // in the nav and still invisible, which is how the admin console sat inside "Create & Analyze"
+  // unseen. It only runs when the route changes, so a group a person collapses by hand stays
+  // collapsed until they navigate.
+  useEffect(() => {
+    setCollapsed((cur) => expandActiveGroup(cur, pathname))
+  }, [pathname])
+
   const toggleGroup = (group: string) => {
     setCollapsed((prev) => {
       const next = prev.includes(group) ? prev.filter((g) => g !== group) : [...prev, group]
@@ -223,7 +245,7 @@ function Sidebar({ pathname }: { pathname: string | null }) {
   }
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-20 hidden w-60 print:hidden flex-col border-r border-neutral-200 bg-white backdrop-blur lg:flex dark:border-(--hub-border) dark:bg-(--hub-sunken)">
+    <aside className="fixed inset-y-0 start-0 z-20 hidden w-60 print:hidden flex-col border-e border-neutral-200 bg-white backdrop-blur lg:flex dark:border-(--hub-border) dark:bg-(--hub-sunken)">
       <div className="flex items-center justify-between px-4 pt-4 pb-2">
         <Brand />
         <span className="flex items-center gap-1">
@@ -243,7 +265,7 @@ function Sidebar({ pathname }: { pathname: string | null }) {
             <Search className="h-3.5 w-3.5" />
             {t('shell.search.placeholder')}
           </span>
-          <kbd className="rounded bg-neutral-200/80 px-1.5 py-0.5 text-[10px] font-medium text-neutral-600 dark:bg-(--hub-border) dark:text-faint">
+          <kbd className="rounded bg-neutral-200/80 px-1.5 py-0.5 text-10 font-medium text-neutral-600 dark:bg-(--hub-border) dark:text-faint">
             ⌘K
           </kbd>
         </button>
@@ -273,7 +295,7 @@ function Sidebar({ pathname }: { pathname: string | null }) {
             <span className="relative">
               <Cloud className="h-3.5 w-3.5 shrink-0" />
               {sync.configured && (
-                <span className="absolute -top-0.5 -right-0.5 h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                <span className="absolute -top-0.5 -end-0.5 h-1.5 w-1.5 rounded-full bg-emerald-500" />
               )}
             </span>
           )}
@@ -336,6 +358,14 @@ function Rail({ pathname }: { pathname: string | null }) {
     }
   }, [])
 
+  // A collapsed group that holds the active route expands. Without this a screen can be reachable
+  // in the nav and still invisible, which is how the admin console sat inside "Create & Analyze"
+  // unseen. It only runs when the route changes, so a group a person collapses by hand stays
+  // collapsed until they navigate.
+  useEffect(() => {
+    setCollapsed((cur) => expandActiveGroup(cur, pathname))
+  }, [pathname])
+
   const toggleGroup = (group: string) => {
     setCollapsed((prev) => {
       const next = prev.includes(group) ? prev.filter((g) => g !== group) : [...prev, group]
@@ -349,7 +379,7 @@ function Rail({ pathname }: { pathname: string | null }) {
   }
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-20 hidden w-16 print:hidden flex-col items-center border-r border-neutral-200 bg-white pt-[max(1rem,env(safe-area-inset-top))] backdrop-blur md:flex lg:hidden dark:border-(--hub-border) dark:bg-(--hub-sunken)">
+    <aside className="fixed inset-y-0 start-0 z-20 hidden w-16 print:hidden flex-col items-center border-e border-neutral-200 bg-white pt-[max(1rem,env(safe-area-inset-top))] backdrop-blur md:flex lg:hidden dark:border-(--hub-border) dark:bg-(--hub-sunken)">
       <Brand compact />
       <div className="mt-2 flex flex-col items-center gap-1">
         <IconButton
@@ -373,7 +403,7 @@ function Rail({ pathname }: { pathname: string | null }) {
         >
           <Cloud className="h-5 w-5" />
           {sync.configured && (
-            <span className="absolute top-2 right-2 h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            <span className="absolute top-2 end-2 h-1.5 w-1.5 rounded-full bg-emerald-500" />
           )}
         </IconButton>
         <NotificationBell align="start" />
@@ -430,43 +460,72 @@ function Rail({ pathname }: { pathname: string | null }) {
   )
 }
 
-/** Phone: everything, grouped, in a bottom sheet. */
-function MoreSheet({ pathname, onClose }: { pathname: string | null; onClose: () => void }) {
+/**
+ * Phone: everything, grouped, in a bottom sheet.
+ *
+ * This is a real modal dialog, not a panel that looks like one: `<FocusTrap>` keeps Tab and
+ * Shift+Tab inside it and returns focus to the "More" tab on close, `lockOverlayScroll` takes
+ * body scroll through the shared reference-counted lock (so closing this cannot unlock a dialog
+ * it was opened over), and `inertBackground` keeps a screen reader's virtual cursor out of the
+ * page behind it - the same three things `<Modal>` does, which the phone sheet used to skip.
+ * The backdrop is `aria-hidden` decoration rather than a full-screen `<button>`: as a button it
+ * was the first tab stop of the dialog and read as an unlabeled "Close" target covering the page.
+ */
+export function MoreSheet({
+  id,
+  pathname,
+  onClose,
+}: {
+  /** DOM id the "More" tab names in `aria-controls`. */
+  id: string
+  pathname: string | null
+  onClose: () => void
+}) {
   const t = useShellT()
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    document.addEventListener('keydown', onKey)
-    const prevOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = prevOverflow
-    }
-  }, [onClose])
+  const titleId = useId()
+  const rootRef = useRef<HTMLDivElement | null>(null)
+
+  // Scroll lock plus background inertness, through the shared modal primitive. This component only
+  // renders while the sheet is open, so the overlay is active for its whole life.
+  useModalOverlay(rootRef, true)
 
   return (
     <div
+      ref={rootRef}
+      id={id}
       className="fixed inset-0 z-50 md:hidden"
       role="dialog"
       aria-modal="true"
-      aria-label={t('shell.aria.allSections')}
+      aria-labelledby={titleId}
     >
-      <button
-        aria-label={t('shell.close')}
+      <div
+        aria-hidden="true"
         className="sheet-backdrop absolute inset-0 bg-black/50"
         onClick={onClose}
       />
-      <div className="sheet-panel absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-2xl border-t border-neutral-200 bg-white pb-[max(1rem,env(safe-area-inset-bottom))] dark:border-(--hub-border) dark:bg-(--hub-sunken)">
-        <div className="sticky top-0 flex items-center justify-between bg-inherit px-4 pb-2 pt-3">
+      <FocusTrap
+        active
+        onEscape={onClose}
+        className="sheet-panel absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-2xl border-t border-neutral-200 bg-white pb-[max(1rem,env(safe-area-inset-bottom))] dark:border-(--hub-border) dark:bg-(--hub-sunken)"
+      >
+        {/* The visible header is a drag handle, so the dialog's name is its visually hidden
+            heading: one name for the dialog and the navigation landmark inside it. */}
+        <h2 id={titleId} className="sr-only">
+          {t('shell.aria.allSections')}
+        </h2>
+        {/* Three columns so the close button keeps its own space: absolutely positioning it
+            over the header made it overlap the search field below on a 390px screen. */}
+        <div className="sticky top-0 grid grid-cols-[1fr_auto_1fr] items-center bg-inherit px-4 pb-2 pt-3">
+          <span aria-hidden />
           <div
-            className="mx-auto h-1 w-10 rounded-full bg-neutral-300 dark:bg-neutral-700"
+            className="h-1 w-10 justify-self-center rounded-full bg-neutral-300 dark:bg-neutral-700"
             aria-hidden
           />
           <IconButton
             label={t('shell.close')}
             size="lg"
             onClick={onClose}
-            className="absolute right-2 top-2 rounded-full"
+            className="justify-self-end rounded-full"
           >
             <X className="h-5 w-5" />
           </IconButton>
@@ -493,7 +552,7 @@ function MoreSheet({ pathname, onClose }: { pathname: string | null; onClose: ()
             className="space-y-1"
           />
         </nav>
-      </div>
+      </FocusTrap>
     </div>
   )
 }
@@ -528,19 +587,46 @@ function TabPill() {
 /** Phone top bar + bottom tab bar (< md). */
 function PhoneChrome({ pathname }: { pathname: string | null }) {
   const t = useShellT()
+  const router = useRouter()
   const [moreOpen, setMoreOpen] = useState(false)
+  // Names the sheet for `aria-controls` on the trigger. The sheet only exists while it is open, so
+  // the attribute is emitted with it (an `aria-controls` pointing at nothing is invalid).
+  const moreSheetId = useId()
   const sync = useQuickCloudSync()
   const onPrimary = PRIMARY_NAV_ITEMS.some((i) => isActive(pathname, i.href))
+
+  // An installed app has no browser back button and iOS has no system one, so
+  // the bar carries its own. Re-checked on every navigation: whether there is
+  // somewhere to go back to changes with the route.
+  const [standalone, setStandalone] = useState(false)
+  const [hasHistory, setHasHistory] = useState(false)
+  useEffect(() => {
+    setStandalone(isStandalone(window))
+    setHasHistory(canGoBack(window))
+  }, [pathname])
+  const back = backTarget({ pathname, standalone, canGoBack: hasHistory })
 
   // Close the sheet whenever navigation happens (back button included).
   useEffect(() => setMoreOpen(false), [pathname])
 
   return (
     <>
-      <header className="sticky top-0 z-30 flex print:hidden items-center gap-2.5 border-b border-neutral-200 bg-white/85 px-4 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] backdrop-blur md:hidden dark:border-(--hub-border) dark:bg-(--hub-sunken)/85">
+      {/* Padding is max(design, inset) on every edge: in landscape the notch sits
+          on the left or right edge, so the bar's controls need the side insets
+          too, not only the top one. */}
+      <header className="sticky top-0 z-30 flex print:hidden items-center gap-2.5 border-b border-neutral-200 bg-white/85 pb-2 ps-[max(1rem,env(safe-area-inset-left))] pe-[max(1rem,env(safe-area-inset-right))] pt-[max(0.5rem,env(safe-area-inset-top))] backdrop-blur md:hidden dark:border-(--hub-border) dark:bg-(--hub-sunken)/85">
+        {back && (
+          <IconButton
+            label={t('shell.back')}
+            onClick={() => (back === 'history' ? router.back() : router.push('/'))}
+            className="-ms-1 rounded-lg"
+          >
+            <ArrowLeft className="h-4 w-4" />
+          </IconButton>
+        )}
         <Brand compact />
         <span className="text-sm font-semibold tracking-tight">Learning HUB</span>
-        <span className="ml-auto flex items-center gap-1">
+        <span className="ms-auto flex items-center gap-1">
           <IconButton
             label={t('shell.search.label')}
             onClick={openCommandPalette}
@@ -561,7 +647,7 @@ function PhoneChrome({ pathname }: { pathname: string | null }) {
           >
             <Cloud className="h-4 w-4" />
             {sync.configured && (
-              <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              <span className="absolute top-1.5 end-1.5 h-1.5 w-1.5 rounded-full bg-emerald-500" />
             )}
           </IconButton>
           <TimerChip />
@@ -571,7 +657,7 @@ function PhoneChrome({ pathname }: { pathname: string | null }) {
 
       <nav
         aria-label={t('shell.aria.primary')}
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 print:hidden border-t border-neutral-200 bg-white/90 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden dark:border-(--hub-border) dark:bg-(--hub-sunken)/92"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 print:hidden border-t border-neutral-200 bg-white/90 pb-[env(safe-area-inset-bottom)] ps-[env(safe-area-inset-left)] pe-[env(safe-area-inset-right)] backdrop-blur md:hidden dark:border-(--hub-border) dark:bg-(--hub-sunken)/92"
       >
         {PRIMARY_NAV_ITEMS.map((item) => {
           const active = isActive(pathname, item.href)
@@ -581,7 +667,7 @@ function PhoneChrome({ pathname }: { pathname: string | null }) {
               key={item.href}
               href={item.href}
               aria-current={active ? 'page' : undefined}
-              className={`relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] transition-colors ${
+              className={`relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-11 transition-colors ${
                 active ? 'font-medium text-ac-text dark:text-indigo-300' : 'text-tertiary'
               }`}
             >
@@ -596,7 +682,8 @@ function PhoneChrome({ pathname }: { pathname: string | null }) {
           onClick={() => setMoreOpen(true)}
           aria-haspopup="dialog"
           aria-expanded={moreOpen}
-          className={`relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] transition-colors ${
+          aria-controls={moreOpen ? moreSheetId : undefined}
+          className={`relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-11 transition-colors ${
             !onPrimary ? 'font-medium text-ac-text dark:text-indigo-300' : 'text-tertiary'
           }`}
         >
@@ -606,7 +693,9 @@ function PhoneChrome({ pathname }: { pathname: string | null }) {
         </button>
       </nav>
 
-      {moreOpen && <MoreSheet pathname={pathname} onClose={() => setMoreOpen(false)} />}
+      {moreOpen && (
+        <MoreSheet id={moreSheetId} pathname={pathname} onClose={() => setMoreOpen(false)} />
+      )}
     </>
   )
 }
@@ -658,29 +747,36 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             navigation chrome to the page content (docs/accessibility.md). */}
         <a
           href="#main-content"
-          className="sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:left-4 focus-visible:top-4 focus-visible:z-50 focus-visible:rounded-lg focus-visible:bg-indigo-600 focus-visible:px-3 focus-visible:py-2.5 focus-visible:text-sm focus-visible:font-medium focus-visible:text-white focus-visible:shadow-lg focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
+          className="sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:start-4 focus-visible:top-4 focus-visible:z-50 focus-visible:rounded-lg focus-visible:bg-indigo-600 focus-visible:px-3 focus-visible:py-2.5 focus-visible:text-sm focus-visible:font-medium focus-visible:text-white focus-visible:shadow-lg focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
         >
           {t('shell.skip')}
         </a>
+        <SkipToNavigation label={t('shell.skipNav')} />
+        <RouteFocus />
         <Sidebar pathname={pathname} />
         <Rail pathname={pathname} />
         <PhoneChrome pathname={pathname} />
-        <CommandPalette />
+        <OnDemandDialogs />
         <NotesCommandHost />
         <AppearanceApplier />
         <SnoozeRunner />
+        <DigestRunner />
         <QuickHudModal />
         <OnboardingWizard />
+        <Suspense fallback={null}>
+          <NavTracker />
+        </Suspense>
         <main
           id="main-content"
           tabIndex={-1}
-          className="min-w-0 flex-1 pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0 md:pl-16 lg:pl-60 print:p-0"
+          className="min-w-0 flex-1 pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0 md:ps-16 lg:ps-60 print:p-0"
         >
-          <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-6">
+          <div className="mx-auto max-w-6xl py-4 ps-[max(1rem,env(safe-area-inset-left))] pe-[max(1rem,env(safe-area-inset-right))] sm:py-6 sm:ps-[max(1.5rem,env(safe-area-inset-left))] sm:pe-[max(1.5rem,env(safe-area-inset-right))]">
             <OfflineBanner />
             <UpdateController />
             <StorageWarning />
             <PermissionNudge />
+            <NavHistoryBar />
             {children}
           </div>
         </main>

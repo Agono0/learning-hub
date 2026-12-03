@@ -16,12 +16,12 @@ import {
   weekdayDisplayOrder,
   type DeckOptions,
 } from '@learning-hub/core/deck-options/index'
-import { createTranslator } from '@learning-hub/core'
 import { apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, SelectField, Sheet, TextField, Toggle } from '@/ui'
 import { cx } from '@/ui/cx'
 import { DailyGoalRow } from '@/components/decks/DailyGoalRow'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface DeckOptionsSheetProps {
   open: boolean
@@ -46,7 +46,7 @@ export function DeckOptionsSheet({
   onSaved,
 }: DeckOptionsSheetProps) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir, locale: resolved } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir, locale: resolved } = useAppTranslator(locale)
   const base: DeckOptions = useMemo(
     () => ({ ...DEFAULT_DECK_OPTIONS, ...stripNulls(options) }),
     [options],

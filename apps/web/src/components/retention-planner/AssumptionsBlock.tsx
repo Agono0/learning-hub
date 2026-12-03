@@ -1,11 +1,14 @@
 import type { PlannerResult } from '@learning-hub/core'
+import { formatAppNumber } from '@/lib/format'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { pct } from './types'
+import { formatAppNumber } from '@/lib/format'
 
 export function AssumptionsBlock({ r, truncated }: { r: PlannerResult; truncated: boolean }) {
   const c = r.coverage
   const t = r.timing
   const cal = r.calibration
-  const when = new Date(r.asOf).toLocaleString()
+  const when = formatMoment(new Date(r.asOf), currentAppLocale(), 'date-time') ?? ''
   return (
     <section
       aria-labelledby="rp-assumptions"
@@ -15,7 +18,7 @@ export function AssumptionsBlock({ r, truncated }: { r: PlannerResult; truncated
       <h2 id="rp-assumptions" className="text-base font-semibold">
         Assumptions
       </h2>
-      <ul className="list-disc space-y-1.5 pl-5">
+      <ul className="list-disc space-y-1.5 ps-5">
         <li>
           <strong>Baseline</strong> as of {when}: retention in force is {pct(r.currentRetention)} (
           {r.currentSource} setting), weights are{' '}
@@ -28,15 +31,15 @@ export function AssumptionsBlock({ r, truncated }: { r: PlannerResult; truncated
           recall probability, not from your past grades. One scenario, no confidence interval.
         </li>
         <li>
-          <strong>Cards</strong>: simulated {c.simulated.toLocaleString()} of{' '}
-          {c.eligible.toLocaleString()} eligible Review-state cards (
+          <strong>Cards</strong>: simulated {formatAppNumber(c.simulated)} of{' '}
+          {formatAppNumber(c.eligible)} eligible Review-state cards (
           {c.selection === 'all-eligible'
             ? 'all of them'
             : `one in every ${c.stride} by id, scaled up x${c.scaleUp.toFixed(2)}`}
-          ). Not included: {c.excludedNew.toLocaleString()} new,{' '}
-          {c.excludedLearning.toLocaleString()} learning, {c.excludedRelearning.toLocaleString()}{' '}
-          relearning, {c.excludedSuspended.toLocaleString()} suspended, and{' '}
-          {c.excludedOwnSettings.toLocaleString()} in decks with their own retention or weights (the
+          ). Not included: {formatAppNumber(c.excludedNew)} new,{' '}
+          {formatAppNumber(c.excludedLearning)} learning, {formatAppNumber(c.excludedRelearning)}{' '}
+          relearning, {formatAppNumber(c.excludedSuspended)} suspended, and{' '}
+          {formatAppNumber(c.excludedOwnSettings)} in decks with their own retention or weights (the
           global setting does not govern them).
           {truncated
             ? ' The collection is larger than the read limit: only the first 50,000 cards by id were read.'
@@ -80,8 +83,8 @@ export function AssumptionsBlock({ r, truncated }: { r: PlannerResult; truncated
           ) : null}
         </li>
         <li>
-          <strong>Scheduler calls</strong>: {r.schedulerCalls.toLocaleString()} made, limit{' '}
-          {r.maxCalls.toLocaleString()}.
+          <strong>Scheduler calls</strong>: {formatAppNumber(r.schedulerCalls)} made, limit{' '}
+          {formatAppNumber(r.maxCalls)}.
         </li>
       </ul>
     </section>

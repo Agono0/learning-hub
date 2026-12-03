@@ -29,8 +29,14 @@ import { applyThemePreference, normalizeThemePreference, type ThemePreference } 
 import { SpFirstRunStep } from './onboarding/SpFirstRunStep'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Button, Sheet, useToast } from '@/ui'
-import { summarizeImport } from '@/lib/import-summary'
+import { summarizeImport, summarizePreview } from '@/lib/import-summary'
+import { ImportPreview } from '@/components/ImportPreview'
+import {
+  ImportDependencyReport,
+  type ImportDependenciesView,
+} from '@/components/ImportDependencyReport'
 import { queryKeys } from '@/lib/query-keys'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const DISMISSED_KEY = 'lh-onboarding-dismissed'
 
@@ -161,26 +167,68 @@ export function OnboardingWizard() {
   // "Bring your own content" — existing users can move in during first-run.
   const ankiFileRef = useRef<HTMLInputElement | null>(null)
   const courseFileRef = useRef<HTMLInputElement | null>(null)
+  /** LMS-213: what the last imported course needed and this app did not have. */
+  const [importDeps, setImportDeps] = useState<ImportDependenciesView | null>(null)
+  const depsT = useAppTranslator('en')
 
-  const importAnkiMutation = useMutation({
+  /** The picked deck file waits for a preview; onboarding does not import a file nobody has seen (IRS-003). */
+  const [pendingAnki, setPendingAnki] = useState<{
+    kind: 'apkg' | 'txt'
+    payload: string
+    fileName: string
+  } | null>(null)
+  const [ankiPreview, setAnkiPreview] = useState<{
+    deckName: string
+    wouldImport: number
+    wouldReject: number
+    rejections?: { index: number; reason: string }[]
+    rejectionsTruncated?: boolean
+    duplicateCards?: number
+    samples: { type: string; front: string }[]
+    skippedModels: string[]
+  } | null>(null)
+
+  const previewAnkiMutation = useMutation({
     mutationFn: async (file: File) => {
-      const kind = file.name.toLowerCase().endsWith('.apkg') ? 'apkg' : 'txt'
+      const kind: 'apkg' | 'txt' = file.name.toLowerCase().endsWith('.apkg') ? 'apkg' : 'txt'
       const payload = kind === 'apkg' ? await fileToBase64(file) : await file.text()
       const res = await apiSend<{
+        deckName: string
+        wouldImport: number
+        wouldReject: number
+        rejections?: { index: number; reason: string }[]
+        rejectionsTruncated?: boolean
+        duplicateCards?: number
+        samples: { type: string; front: string }[]
+        skippedModels: string[]
+      }>('/api/import', 'POST', {
+        kind,
+        payload,
+        deckName: file.name.replace(/\.(apkg|txt)$/i, ''),
+        dryRun: true,
+      })
+      return { res, kind, payload, fileName: file.name }
+    },
+    onSuccess: ({ res, kind, payload, fileName }) => {
+      setPendingAnki({ kind, payload, fileName })
+      setAnkiPreview(res)
+    },
+    onError: (e: Error) => toast({ title: e.message, tone: 'danger' }),
+  })
+
+  const importAnkiMutation = useMutation({
+    mutationFn: async (vars: { kind: 'apkg' | 'txt'; payload: string; deckName: string }) =>
+      apiSend<{
         deckId?: number
         deckName?: string
         imported?: number
         rejectedCards?: number
         skippedModels?: string[]
-      }>('/api/import', 'POST', {
-        kind,
-        payload,
-        deckName: file.name.replace(/\.(apkg|txt)$/i, ''),
-      })
-      return res
-    },
+      }>('/api/import', 'POST', vars),
     onSuccess: (res) => {
       void qc.invalidateQueries({ queryKey: queryKeys.decks })
+      setPendingAnki(null)
+      setAnkiPreview(null)
       const summary = summarizeImport(res)
       toast({
         title: summary.headline,
@@ -193,17 +241,30 @@ export function OnboardingWizard() {
     onError: (e: Error) => toast({ title: e.message, tone: 'danger' }),
   })
 
+  const ankiPreviewSummary = ankiPreview
+    ? summarizePreview({
+        imported: ankiPreview.wouldImport,
+        rejectedCards: ankiPreview.wouldReject,
+        rejections: ankiPreview.rejections,
+        rejectionsTruncated: ankiPreview.rejectionsTruncated,
+        duplicateCards: ankiPreview.duplicateCards,
+        skippedModels: ankiPreview.skippedModels,
+      })
+    : null
+
   const importCourseMutation = useMutation({
     mutationFn: async (file: File) => {
       const text = await file.text()
-      return apiSend<{ ok?: boolean; courseId?: number; title?: string }>(
-        '/api/curriculum/import',
-        'POST',
-        { text, filename: file.name },
-      )
+      return apiSend<{
+        ok?: boolean
+        courseId?: number
+        title?: string
+        dependencies?: ImportDependenciesView
+      }>('/api/curriculum/import', 'POST', { text, filename: file.name })
     },
     onSuccess: (res) => {
       void qc.invalidateQueries({ queryKey: ['courses'] })
+      setImportDeps(res.dependencies ?? null)
       toast({
         title: `Imported “${res.title ?? 'course'}”`,
         description: 'Find it under Courses — progress is kept on re-import.',
@@ -369,7 +430,7 @@ export function OnboardingWizard() {
               }`}
             />
           ))}
-          <span className="ml-2 tabular-nums">Step {step}/5</span>
+          <span className="ms-2 tabular-nums">Step {step}/5</span>
         </div>
 
         {step === 1 && (
@@ -429,14 +490,14 @@ export function OnboardingWizard() {
                       key={opt.min}
                       type="button"
                       onClick={() => setSessionMinutes(opt.min)}
-                      className={`rounded-xl border p-3 text-left transition-colors [@media(pointer:coarse)]:min-h-11 ${
+                      className={`rounded-xl border p-3 text-start transition-colors [@media(pointer:coarse)]:min-h-11 ${
                         active
                           ? 'border-indigo-500 bg-indigo-600/10 text-ac-text dark:text-indigo-300'
                           : 'border-neutral-200 hover:bg-neutral-50 dark:border-(--hub-border) dark:hover:bg-(--hub-panel-2)'
                       }`}
                     >
                       <div className="text-sm font-semibold">{opt.label}</div>
-                      <div className="text-[11px] text-tertiary">{opt.hint}</div>
+                      <div className="text-11 text-tertiary">{opt.hint}</div>
                     </button>
                   )
                 })}
@@ -490,7 +551,7 @@ export function OnboardingWizard() {
                       type="button"
                       onClick={() => setPresetId(preset.id)}
                       aria-pressed={active}
-                      className={`min-h-[44px] rounded-xl border p-3 text-left transition-colors ${
+                      className={`min-h-[44px] rounded-xl border p-3 text-start transition-colors ${
                         active
                           ? 'border-indigo-500 bg-indigo-600/10'
                           : 'border-neutral-200 hover:bg-neutral-50 dark:border-(--hub-border) dark:hover:bg-(--hub-panel-2)'
@@ -541,7 +602,7 @@ export function OnboardingWizard() {
                           type="button"
                           onClick={() => setAnswers((prev) => ({ ...prev, [question.id]: opt.id }))}
                           aria-pressed={active}
-                          className={`flex min-h-[44px] w-full items-center rounded-xl border p-3 text-left text-sm transition-colors ${
+                          className={`flex min-h-[44px] w-full items-center rounded-xl border p-3 text-start text-sm transition-colors ${
                             active
                               ? 'border-indigo-500 bg-indigo-600/10 text-ac-text dark:text-indigo-300'
                               : 'border-neutral-200 hover:bg-neutral-50 dark:border-(--hub-border) dark:hover:bg-(--hub-panel-2)'
@@ -606,7 +667,7 @@ export function OnboardingWizard() {
                     key={course.slug}
                     type="button"
                     onClick={() => toggleSlug(course.slug)}
-                    className={`flex w-full items-start gap-3 rounded-xl border p-3 text-left transition-colors [@media(pointer:coarse)]:min-h-11 ${
+                    className={`flex w-full items-start gap-3 rounded-xl border p-3 text-start transition-colors [@media(pointer:coarse)]:min-h-11 ${
                       checked
                         ? 'border-indigo-500 bg-indigo-600/10'
                         : 'border-neutral-200 hover:bg-neutral-50 dark:border-(--hub-border) dark:hover:bg-(--hub-panel-2)'
@@ -624,7 +685,7 @@ export function OnboardingWizard() {
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center justify-between gap-1">
                         <span className="text-sm font-medium">{course.title}</span>
-                        <span className="text-[11px] text-tertiary">{course.lessons}</span>
+                        <span className="text-11 text-tertiary">{course.lessons}</span>
                       </div>
                       <p className="mt-0.5 text-xs text-tertiary">{course.tagline}</p>
                     </div>
@@ -655,10 +716,14 @@ export function OnboardingWizard() {
                 <button
                   type="button"
                   className="btn-ghost justify-center text-xs"
-                  disabled={importAnkiMutation.isPending}
+                  disabled={previewAnkiMutation.isPending || importAnkiMutation.isPending}
                   onClick={() => ankiFileRef.current?.click()}
                 >
-                  {importAnkiMutation.isPending ? 'Importing…' : 'Anki deck (.apkg/.txt)'}
+                  {previewAnkiMutation.isPending
+                    ? 'Reading the file…'
+                    : importAnkiMutation.isPending
+                      ? 'Importing…'
+                      : 'Anki deck (.apkg/.txt)'}
                 </button>
                 <button
                   type="button"
@@ -676,10 +741,38 @@ export function OnboardingWizard() {
                 className="hidden"
                 onChange={(e) => {
                   const file = e.target.files?.[0]
-                  if (file) importAnkiMutation.mutate(file)
+                  if (file) previewAnkiMutation.mutate(file)
                   e.target.value = ''
                 }}
               />
+              {pendingAnki && (
+                <div className="mt-2">
+                  <ImportPreview
+                    fileName={pendingAnki.fileName}
+                    deckName={ankiPreview?.deckName ?? 'a new deck'}
+                    headline={ankiPreviewSummary?.headline ?? 'Reading the file…'}
+                    warning={ankiPreviewSummary?.warning ?? null}
+                    samples={ankiPreview?.samples ?? []}
+                    rejections={ankiPreview?.rejections}
+                    confirmLabel="import"
+                    cancelLabel="cancel"
+                    busy={!ankiPreview || importAnkiMutation.isPending}
+                    importing={importAnkiMutation.isPending}
+                    onConfirm={() =>
+                      importAnkiMutation.mutate({
+                        kind: pendingAnki.kind,
+                        payload: pendingAnki.payload,
+                        deckName: pendingAnki.fileName.replace(/\.(apkg|txt)$/i, ''),
+                      })
+                    }
+                    onCancel={() => {
+                      setPendingAnki(null)
+                      setAnkiPreview(null)
+                      previewAnkiMutation.reset()
+                    }}
+                  />
+                </div>
+              )}
               <input
                 ref={courseFileRef}
                 type="file"
@@ -692,6 +785,7 @@ export function OnboardingWizard() {
                 }}
               />
             </div>
+            {importDeps ? <ImportDependencyReport deps={importDeps} t={depsT} /> : null}
           </div>
         )}
 
@@ -741,7 +835,7 @@ export function OnboardingWizard() {
                 <div className="flex items-center gap-2 text-sm font-medium">
                   <BookOpen className="h-4 w-4 text-ac-text" />
                   Tip: Press{' '}
-                  <kbd className="rounded bg-neutral-200 px-1.5 py-0.5 text-[11px] dark:bg-(--hub-border)">
+                  <kbd className="rounded bg-neutral-200 px-1.5 py-0.5 text-11 dark:bg-(--hub-border)">
                     ⌘K
                   </kbd>{' '}
                   anytime

@@ -7,14 +7,15 @@
  * render) and sent to the server, so the count never depends on the server's UTC day. Loading, error and
  * "no exam" states all say what to do next.
  */
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { CalendarClock } from 'lucide-react'
-import { createTranslator, detectDeviceZone } from '@learning-hub/core'
-import { dayKeyInZone, dayLengthHours, isValidZone } from '@learning-hub/core/planning-zones/index'
+import { dayKeyInZone, dayLengthHours } from '@learning-hub/core/planning-zones/index'
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
-import { Button, Skeleton, TextField } from '@/ui'
+import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
+import { Button, LoadingStatus, Skeleton, TextField } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type Pace =
   | { kind: 'review-only' }
@@ -41,18 +42,18 @@ interface PaceResponse {
 
 export function CoveragePaceCard({ courseId }: { courseId: number }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   // Read in an effect so server and first client render match (no hydration mismatch).
-  const savedZone = useStoredSetting<string>('calendar.timezone')
+  // The resolver owns the zone and its device fallback.
+  const { zone: savedZone } = useCalendarPrefs()
   const [today, setToday] = useState<string | null>(null)
   const [zone, setZone] = useState<string | null>(null)
   const [capacity, setCapacity] = useState('60')
   // The planning day is the learner's calendar day in their planning zone (the saved zone, or this device's
   // when none is saved), so a trip or a late night never moves the exam countdown by a day.
   useEffect(() => {
-    const z = savedZone && isValidZone(savedZone) ? savedZone : detectDeviceZone()
-    setZone(z)
-    setToday(dayKeyInZone(new Date(), z))
+    setZone(savedZone)
+    setToday(dayKeyInZone(new Date(), savedZone))
   }, [savedZone])
   const dayHours = today && zone ? dayLengthHours(today, zone) : 24
 
@@ -145,7 +146,10 @@ export function CoveragePaceCard({ courseId }: { courseId: number }) {
       ) : q.data ? (
         body(q.data)
       ) : (
-        <Skeleton className="h-12 w-full rounded-xl" />
+        <div>
+          <LoadingStatus label="Loading your pace…" />
+          <Skeleton className="h-12 w-full rounded-xl" />
+        </div>
       )}
     </section>
   )

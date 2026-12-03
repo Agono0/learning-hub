@@ -5,10 +5,10 @@
  * marker the panel shows while the draft differs from what is stored. Reset asks once and is a
  * single step, so the footer also offers taking that reset back.
  */
-import React, { useMemo, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import React, { useState } from 'react'
 import { useStoredSetting } from '@/lib/settings-store'
 import { cx } from '@/ui/cx'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function SettingsPanelFooter({
   dirty,
@@ -28,7 +28,7 @@ export function SettingsPanelFooter({
   onUndo?: () => void
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const [asking, setAsking] = useState(false)
   const blocked = blockedCount > 0
 

@@ -23,7 +23,10 @@ import {
   getNotificationPrefs,
   updateNotificationPrefs,
 } from '@learning-hub/db'
+import { z } from 'zod'
 import { readJson, withRoute, tzOffsetFromQuery } from '@/lib/api'
+import { digestStatus, runDigest } from '@/server/digest-run'
+import { pageScope } from '../../pages/_collab'
 import { requirePrincipal } from '@/lib/auth'
 
 /** Every reason code with its words, in one language. `delivery-error` has no row yet and is included. */
@@ -33,8 +36,13 @@ function reasonMap(language: 'en' | 'ar'): Record<DeliveryReason, string> {
   return map
 }
 
+/** The digest needs a workspace; a caller that sends none (the policy editor) gets no digest status. */
+const hasScope = (req: Request) => new URL(req.url).searchParams.has('workspaceId')
+
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  // LH-AUTH: the digest status is the caller's own. `LOCAL_ACTOR_ID` no longer exists, so the
+  // reader is the principal instead of a constant that made every caller the same person.
+  const principal = requirePrincipal(req)
   const prefs = getNotificationPrefs()
   // The daily-cap counter uses the CLIENT's calendar day (its tz offset), so
   // "8 notifications today" always matches what the user experiences.
@@ -50,6 +58,8 @@ export const GET = withRoute(async (req: Request) => {
     decisionReasons: reasonMap('en'),
     decisionReasonsAr: reasonMap('ar'),
     deliveredToday,
+    // The collaboration digest: schedule, holds and what the next one would carry (COL-039).
+    digest: hasScope(req) ? digestStatus(pageScope(req), principal.actorId) : null,
   })
 })
 
@@ -58,4 +68,27 @@ export const PUT = withRoute(async (req: Request) => {
   const body = await readJson(req, notificationPrefsSchema)
   const prefs = updateNotificationPrefs(body)
   return Response.json({ ok: true, prefs })
+})
+
+const digestActionSchema = z.object({ action: z.enum(['run-if-due', 'send-now']) }).strict()
+
+/**
+ * POST /api/notifications/prefs { action } — the collaboration digest (COL-039).
+ * `run-if-due` is what the scheduler calls; `send-now` is the button in the center.
+ * Both answer with the notice to show, or `delivered: false` when nothing was due,
+ * nothing was waiting, or quiet hours or Do-Not-Disturb are holding it back.
+ */
+export const POST = withRoute(async (req: Request) => {
+  // LH-AUTH: the digest runs for the caller, so one member's send-now cannot deliver another
+  // member's waiting comments.
+  const principal = requirePrincipal(req)
+  const body = await readJson(req, digestActionSchema)
+  const result = runDigest(pageScope(req), principal.actorId, { force: body.action === 'send-now' })
+  return Response.json({
+    ok: true,
+    delivered: result !== null,
+    notice: result?.notice ?? null,
+    eventCount: result?.eventCount ?? 0,
+    digest: digestStatus(pageScope(req), principal.actorId),
+  })
 })

@@ -39,13 +39,13 @@ import { PassMarkPanel } from '@/components/PassMarkPanel'
 import { CertificatePanel } from '@/components/CertificatePanel'
 import { RecertificationPanel } from '@/components/RecertificationPanel'
 import { CompletionAuditPanel } from '@/components/CompletionAuditPanel'
+import { CourseOutlinePanel } from '@/components/CourseOutlinePanel'
 import { LearnerExportPanel } from '@/components/LearnerExportPanel'
 import { LearnerRecordPanel } from '@/components/LearnerRecordPanel'
 import { CourseEnrolmentPanel } from '@/components/CourseEnrolmentPanel'
 import { CourseLifecyclePanel } from '@/components/CourseLifecyclePanel'
 import { AuthoringLogSection } from '@/components/AuthoringLogPanel'
 import { useStoredSetting } from '@/lib/settings-store'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { languageState } from '@learning-hub/core/courses'
 import { CoveragePaceCard } from '@/components/CoveragePaceCard'
 import { apiDownload, apiGet } from '@/lib/transport'
@@ -65,6 +65,7 @@ import {
 } from '@/ui'
 import { ClayIn, Reveal, staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type Lesson = CourseOverview['modules'][number]['lessons'][number]
 
@@ -80,6 +81,8 @@ function LessonRow({ lesson }: { lesson: Lesson }) {
   return (
     <li>
       <Link
+        // A lesson row in a list of lessons: the next one is a click away, not a guess.
+        prefetch={false}
         href={`/courses/lesson?id=${lesson.id}`}
         className="flex items-center gap-3 rounded-xl px-2 py-2.5 hover:bg-neutral-50 dark:hover:bg-(--hub-panel-2)"
       >
@@ -96,7 +99,7 @@ function LessonRow({ lesson }: { lesson: Lesson }) {
           </span>
         </span>
         <span className="sr-only">{lesson.status.replace('_', ' ')}</span>
-        <ChevronRight className="h-4 w-4 text-faint" aria-hidden />
+        <ChevronRight className="h-4 w-4 text-faint rtl:-scale-x-100" aria-hidden />
       </Link>
     </li>
   )
@@ -175,7 +178,7 @@ function ImproveSheet({
 function Course() {
   const id = useIdParam()
   const locale = useStoredSetting<string>('language.locale')
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const qc = useQueryClient()
   const [improveOpen, setImproveOpen] = useState(false)
   const { data, isLoading, error } = useQuery({
@@ -316,7 +319,7 @@ function Course() {
             )}
             {course.prerequisites.length > 0 && (
               <Panel title="Before you start">
-                <ul className="list-disc space-y-1 pl-5 text-sm">
+                <ul className="list-disc space-y-1 ps-5 text-sm">
                   {course.prerequisites.map((p, i) => (
                     <li key={i}>{p}</li>
                   ))}
@@ -465,7 +468,7 @@ function Course() {
                 Claim your certificate
               </Link>
             ) : (
-              <ul className="list-disc space-y-1 pl-5 text-sm text-tertiary">
+              <ul className="list-disc space-y-1 ps-5 text-sm text-tertiary">
                 {certificate.missing.map((m, i) => (
                   <li key={i}>{m}</li>
                 ))}
@@ -551,6 +554,7 @@ function Course() {
 
       <CourseAnnouncementsPanel courseId={course.id} locale={locale} />
       <ExamAttemptsPanel courseId={course.id} locale={locale} />
+      <CourseOutlinePanel courseId={course.id} locale={locale} />
       <CourseBankPinPanel courseId={course.id} locale={locale} />
       <PassMarkPanel courseId={course.id} locale={locale} />
       <CompletionAuditPanel courseId={course.id} locale={locale} />
@@ -591,7 +595,7 @@ function GlossaryPanel({ courseId }: { courseId: number }) {
             <div key={`${e.term}-${e.lessonId}`} className="text-sm">
               <dt className="font-medium">
                 {e.term}
-                <span className="ml-2 text-xs font-normal text-tertiary">
+                <span className="ms-2 text-xs font-normal text-tertiary">
                   <Link href={`/courses/lesson?id=${e.lessonId}`} className="hover:underline">
                     {e.lessonTitle}
                   </Link>

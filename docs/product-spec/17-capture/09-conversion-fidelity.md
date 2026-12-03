@@ -26,7 +26,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] An unparseable region never fails the capture.
 - **Test plan:** unit on the loss list per construct, handler test on the degraded path, visual check of the badge at 320 px and 1280 px, manual capture of a news page and a table heavy page.
 - **Sources:** `packages/core/src/ingest.ts` (verified), `research/gap5-templates-clipping-capture-v2.md` (verified).
-- **Baseline:** `[~]` conversion exists but returns text only, no loss information.
+- **Baseline:** `[~]` the stored converter (`htmlFragmentToMarkdown`) still returns text only; the fidelity converter that returns text, a per kind loss list and a state is `packages/core/src/convert/fidelity.ts` with tests in `packages/core/tests/convert-fidelity.test.ts`; persisting the three columns and the badge is `[ ]`.
 - **Arabic and RTL:** the loss list and the badge text follow the interface direction; counts use Western digits in both locales per the numeral rule in ARS-003.
 
 ### CNV-002 Links keep their target
@@ -55,7 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The image sample becomes `x![A chart](a.png)y` with a resolved address and spaces.
 - **Test plan:** Tests (core, `ingest.test.ts` additions; the first one documents today's output): `link_target_dropped_today` (expects `See the docs now.`), `link_becomes_markdown_link` (fails today), `relative_link_resolved_against_base` (fails today), `javascript_link_text_only`, `mailto_link_text_only`, `empty_anchor_uses_address`, `fragment_link_kept_when_target_exists`, `image_alt_kept` (fails today), `image_neighbors_not_fused` (fails today), `link_loss_counted`, `utm_removed_only_when_setting_on`.
 - **Sources:** `packages/core/src/ingest.ts` (lines 59 to 125 and 275 to 342: `htmlFragmentToMarkdown`, `extractArticleFromHtml`) and `packages/core/tests/ingest.test.ts` (lines 58 to 86); the outputs quoted below were produced by running a copy of `htmlFragmentToMarkdown` here (Node 22 with type stripping, no repo test runner), so they are observed results on the stated inputs.
-- **Baseline:** `[ ]` link and image conversion do not exist (observed by running the function); the article extraction and its test exist (`[x]`, verified by reading).
+- **Baseline:** `[~]` the stored converter still drops link targets (observed by running it); `packages/core/src/convert/links.ts` resolves and writes them and is tested in `packages/core/tests/convert-fidelity.test.ts`; pointing `htmlFragmentToMarkdown` at it is `[ ]`.
 - **Arabic and RTL:** Link text may be Arabic and the address is left to right; the stored markdown keeps the address in its own isolate when shown.
 
 ### CNV-003 Images and figures
@@ -82,7 +82,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Alt text survives when the image does not.
 - **Test plan:** unit with a fixture page of four image kinds, handler test with a failing fetch, manual capture of a photo essay page.
 - **Sources:** `packages/core/src/ingest.ts` (verified), `research/obsidian-inventory-14-web-clipper.md` (verified).
-- **Baseline:** `[ ]` images are stripped with all other tags today.
+- **Baseline:** `[~]` the stored converter still strips images; the fidelity converter keeps the alt text and the resolved address as markdown and counts a dropped image; storing attachments and fetching them is `[ ]`.
 - **Arabic and RTL:** an image never flips; its caption paragraph follows the text direction.
 
 ### CNV-004 Tables
@@ -112,7 +112,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] No cells are fused.
 - **Test plan:** Tests (core): `table_cells_fused_today` (expects `NameAge`), `table_header_separator_rows` (fails today), `table_cell_pipe_escaped`, `table_cell_newline_to_space`, `table_no_header_first_row_guess_counts_loss`, `table_colspan_repeats_text_counts_loss`, `table_rowspan_repeats_text`, `table_300_rows_text_fallback`, `table_13_columns_text_fallback`, `layout_table_flattened_no_loss`, `nested_table_flattened_loss`.
 - **Sources:** `packages/core/src/ingest.ts` (lines 59 to 125 and 275 to 342: `htmlFragmentToMarkdown`, `extractArticleFromHtml`) and `packages/core/tests/ingest.test.ts` (lines 58 to 86); the outputs quoted below were produced by running a copy of `htmlFragmentToMarkdown` here (Node 22 with type stripping, no repo test runner), so they are observed results on the stated inputs.
-- **Baseline:** `[ ]` table conversion does not exist (observed by running); the reader can render Markdown tables (`[x]`, verified by reading).
+- **Baseline:** `[~]` the stored converter still fuses table cells; `packages/core/src/convert/table.ts` writes the header, the separator and the rows, guesses a header with a loss, repeats spans, falls back to text lines for a large table and flattens a layout table; the reader is unchanged and `[x]` as before.
 - **Arabic and RTL:** Cell text direction is automatic per cell in the reader; column order in a right to left table is the source order and is not reversed by the converter.
 
 ### CNV-005 Ordered and nested lists
@@ -142,7 +142,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] A checkbox item becomes a task list item.
 - **Test plan:** Tests (core): `ol_numbers_lost_today` (expects `- One`), `ol_numbered_1_2` (fails today), `ol_start_5`, `ol_reversed_counts_down`, `ol_type_letters_counted_loss`, `nested_child_fused_today` (expects `- TopChild`), `nested_child_indented_line` (fails today), `nested_depth_7_flattened_loss`, `item_with_two_paragraphs_continuation`, `task_item_checked`, `definition_list_bold_terms`, `existing_flat_ul_test_still_passes`.
 - **Sources:** `packages/core/src/ingest.ts` (lines 59 to 125 and 275 to 342: `htmlFragmentToMarkdown`, `extractArticleFromHtml`) and `packages/core/tests/ingest.test.ts` (lines 58 to 86); the outputs quoted below were produced by running a copy of `htmlFragmentToMarkdown` here (Node 22 with type stripping, no repo test runner), so they are observed results on the stated inputs.
-- **Baseline:** `[~]` flat unordered lists convert and are tested (verified by reading and by running); numbers, nesting, task items and definition lists are `[ ]` (observed defects).
+- **Baseline:** `[~]` flat unordered lists convert and are tested (verified by reading and by running); `packages/core/src/convert/list.ts` adds numbers with `start` and `reversed`, indentation per level, the depth cap, task items and definition lists, tested in `packages/core/tests/convert-fidelity.test.ts`; the stored converter is unchanged.
 - **Arabic and RTL:** List numbers are written in ASCII digits in storage; the reader shows them with the chosen digit set (see the digit rules in area 16).
 
 ### CNV-006 Code blocks, inline code and language hints
@@ -173,7 +173,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Inline code with a backtick inside is a valid code span.
 - **Test plan:** Tests (core): `pre_code_stray_backticks_today` (documents the observed output), `pre_code_clean_fence` (fails today), `pre_indentation_kept` (fails today), `pre_tabs_kept`, `pre_language_from_class_language_python`, `pre_language_from_data_lang`, `pre_unknown_no_hint`, `fence_inside_code_longer_outer_fence`, `inline_code_entities_decoded` (passes today), `inline_code_with_backtick_delimiter`, `whitespace_collapse_outside_fence_only`, `highlight_spans_flattened`, `large_code_flagged`.
 - **Sources:** `packages/core/src/ingest.ts` (lines 59 to 125 and 275 to 342: `htmlFragmentToMarkdown`, `extractArticleFromHtml`) and `packages/core/tests/ingest.test.ts` (lines 58 to 86); the outputs quoted below were produced by running a copy of `htmlFragmentToMarkdown` here (Node 22 with type stripping, no repo test runner), so they are observed results on the stated inputs.
-- **Baseline:** `[~]` inline code and basic fences work (observed by running); correct fences, indentation, language hints and the outside-only whitespace rule are `[ ]` (observed defects).
+- **Baseline:** `[~]` inline code and basic fences work (observed by running); `packages/core/src/convert/code.ts` keeps the block text with its spaces and tabs, reads the language hint, lengthens the fence and collapses whitespace outside fences only, tested in `packages/core/tests/convert-fidelity.test.ts`; the stored converter is unchanged.
 - **Arabic and RTL:** Code stays left to right; the reader shows a code block with `dir=ltr` (to be verified in the markdown styles; blocks other than pre get `dir=auto`, verified by reading).
 
 ### CNV-007 Conversion report on the item
@@ -199,7 +199,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Dismissing does not delete the stored data.
 - **Test plan:** UI test with three item states, visual check of the expanded and collapsed report.
 - **Sources:** our design; wording follows the plain language rule in `../00-entry-template.md`.
-- **Baseline:** `[ ]` no report exists.
+- **Baseline:** `[~]` no report is rendered; `packages/core/src/convert/report.ts` builds the shape (non zero kinds most lost first, the single clean line, the source action, dismissal that keeps the data) with tests in `packages/core/tests/convert-fidelity.test.ts`; the detail component and the route are `[ ]`.
 - **Arabic and RTL:** the report follows interface direction; the numbers are formatted per locale with the numeral rule in ARS-003.
 
 ### CNV-008 Source snapshot and re-conversion
@@ -227,5 +227,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Re-conversion keeps the old text as a revision.
 - **Test plan:** unit on the expiry and the edit guard, worker test on deletion, manual re-conversion of a table heavy page.
 - **Sources:** `packages/core/src/html-scan.ts` (verified cap), our design.
-- **Baseline:** `[ ]` no snapshot is stored today.
+- **Baseline:** `[~]` no snapshot is stored; `packages/core/src/convert/snapshot.ts` decides when to keep one, the 8 MB cap, the 30 day expiry, the re-conversion guard for an edited item and the revision, with tests in `packages/core/tests/convert-fidelity.test.ts`; the column, the worker deletion and the route are `[ ]`.
 - **Arabic and RTL:** the snapshot keeps the source markup untouched, including its own lang and dir attributes.

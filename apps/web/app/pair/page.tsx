@@ -6,12 +6,11 @@
  * time) or `auth pair-device` / the owner's signed-in session (more devices).
  */
 import React, { useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
-import { useStoredSetting } from '@/lib/settings-store'
 import { HubApiError, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export default function PairPage() {
-  const { t, dir } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t, dir } = useAppTranslator()
   const [secret, setSecret] = useState('')
   const [device, setDevice] = useState('')
   const [busy, setBusy] = useState(false)
@@ -46,7 +45,7 @@ export default function PairPage() {
   }
 
   return (
-    <main dir={dir} className="mx-auto max-w-md space-y-5 p-6">
+    <div dir={dir} className="mx-auto max-w-md space-y-5 p-6">
       <h1 className="text-xl font-semibold">{t('l5auth.title')}</h1>
       <p className="text-sm opacity-80">{t('l5auth.subtitle')}</p>
       <p className="text-sm">{t('l5auth.reassure')}</p>
@@ -89,6 +88,6 @@ export default function PairPage() {
       </form>
       <p className="text-xs opacity-70">{t('l5auth.help.first')}</p>
       <p className="text-xs opacity-70">{t('l5auth.help.more')}</p>
-    </main>
+    </div>
   )
 }

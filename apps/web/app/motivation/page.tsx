@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { formatAppNumber } from '@/lib/format'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   Award,
@@ -15,7 +16,7 @@ import {
 } from 'lucide-react'
 import { isFreshStartMoment } from '@learning-hub/core/src/motivation'
 import { apiGet, apiSend } from '@/lib/transport'
-import { Callout, PageHeader } from '@/ui'
+import { Callout, LoadFailure, PageHeader } from '@/ui'
 import { ClayIn } from '@/lib/motion'
 import { queryKeys } from '@/lib/query-keys'
 import { SectionHeader } from '@/components/ui/section-header'
@@ -32,6 +33,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
+import { formatAppNumber } from '@/lib/format'
 
 interface StreakResponse {
   streak: {
@@ -73,6 +75,12 @@ interface AchievementRow {
   description: string
   unlocked: boolean
   unlockedAt: string | null
+  /** the counter the badge measures and the value that unlocks it (ECO-809) */
+  metric: string
+  target: number
+  /** the counter's value now, so a locked badge can show distance, not a bare lock */
+  current: number
+  ratio: number
 }
 
 interface Commitment {
@@ -216,56 +224,66 @@ export default function MotivationPage() {
 
       {fresh.fresh && (
         <div className="celebrate rounded-xl border border-indigo-500/40 bg-indigo-500/10 px-4 py-3 text-sm text-ac-text">
-          <Sparkles className="mr-2 inline h-4 w-4" />
+          <Sparkles className="me-2 inline h-4 w-4" />
           {freshStartCopy[fresh.reason ?? 'new-week']}
         </div>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        {/* XP / level card */}
-        <div className="panel space-y-2">
-          <p className="label">Level</p>
-          <div className="flex items-end justify-between">
-            <p className="text-4xl font-bold tracking-tight">
-              <span ref={levelCountRef}>{status.data?.xp.level ?? 1}</span>
-            </p>
-            <p className="text-sm text-tertiary">{status.data?.xp.total ?? 0} XP total</p>
-          </div>
-          <div className="h-2 overflow-hidden rounded-full bg-neutral-200 dark:bg-(--hub-border)">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-indigo-500"
-              style={{ width: `${Math.round((status.data?.xp.progress ?? 0) * 100)}%` }}
-            />
-          </div>
-          <p className="text-xs text-tertiary">
-            {Math.round((status.data?.xp.progress ?? 0) * 100)}% to level{' '}
-            {(status.data?.xp.level ?? 1) + 1} ({status.data?.xp.xpForNextLevel ?? 0} XP)
-          </p>
-        </div>
+      {status.isError && (
+        <LoadFailure
+          error={status.error}
+          what="your level and streak"
+          onRetry={() => void status.refetch()}
+        />
+      )}
 
-        {/* streak card */}
-        <div className="panel space-y-2">
-          <p className="label">Streak</p>
-          <div className="flex items-end gap-4">
-            <p className="text-4xl font-bold tracking-tight text-status-warning-text">
-              <span ref={streakCountRef}>{status.data?.streak.current ?? 0}</span>
+      {!status.isError && (
+        <div className="grid gap-4 sm:grid-cols-2">
+          {/* XP / level card */}
+          <div className="panel space-y-2">
+            <p className="label">Level</p>
+            <div className="flex items-end justify-between">
+              <p className="text-4xl font-bold tracking-tight">
+                <span ref={levelCountRef}>{status.data?.xp.level ?? 1}</span>
+              </p>
+              <p className="text-sm text-tertiary">{status.data?.xp.total ?? 0} XP total</p>
+            </div>
+            <div className="h-2 overflow-hidden rounded-full bg-neutral-200 dark:bg-(--hub-border)">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-indigo-500"
+                style={{ width: `${Math.round((status.data?.xp.progress ?? 0) * 100)}%` }}
+              />
+            </div>
+            <p className="text-xs text-tertiary">
+              {Math.round((status.data?.xp.progress ?? 0) * 100)}% to level{' '}
+              {(status.data?.xp.level ?? 1) + 1} ({status.data?.xp.xpForNextLevel ?? 0} XP)
             </p>
-            <p className="text-sm text-tertiary">best {status.data?.streak.best ?? 0}</p>
           </div>
-          <p className="text-xs text-tertiary">
-            freezes: {status.data?.streak.freezes ?? 0} · weekend amulet:{' '}
-            {status.data?.streak.weekendAmulet ? 'active' : '—'}
-          </p>
-          <button
-            className="btn"
-            onClick={() => logActivity.mutate()}
-            disabled={status.data?.todayDone === true}
-          >
-            <CheckCircle2 className="h-4 w-4" />{' '}
-            {status.data?.todayDone ? 'Today is logged' : "Log today's activity"}
-          </button>
+
+          {/* streak card */}
+          <div className="panel space-y-2">
+            <p className="label">Streak</p>
+            <div className="flex items-end gap-4">
+              <p className="text-4xl font-bold tracking-tight text-status-warning-text">
+                <span ref={streakCountRef}>{status.data?.streak.current ?? 0}</span>
+              </p>
+              <p className="text-sm text-tertiary">best {status.data?.streak.best ?? 0}</p>
+            </div>
+            <p className="text-xs text-tertiary">
+              freezes: {status.data?.streak.freezes ?? 0} · weekend amulet:{' '}
+              {status.data?.streak.weekendAmulet ? 'active' : '—'}
+            </p>
+            <button
+              className="btn"
+              onClick={() => logActivity.mutate()}
+              disabled={status.data?.todayDone === true}
+            >
+              <CheckCircle2 className="h-4 w-4" />{' '}
+              {status.data?.todayDone ? 'Today is logged' : "Log today's activity"}
+            </button>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* quests */}
       <div className="panel space-y-3">
@@ -440,13 +458,13 @@ export default function MotivationPage() {
                 {/* Transform-only motion law: progress scales along X instead
                     of animating layout width. */}
                 <div
-                  className="h-full w-full origin-left rounded-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-transform"
+                  className="h-full w-full origin-left rtl:origin-right rounded-full bg-gradient-to-r rtl:bg-gradient-to-l from-indigo-500 to-emerald-500 transition-transform"
                   style={{
                     transform: `scaleX(${Math.min(100, Math.max(0, g.progressPct)) / 100})`,
                   }}
                 />
               </div>
-              <p className="mt-1 text-right text-xs text-tertiary">
+              <p className="mt-1 text-end text-xs text-tertiary">
                 {g.progressPct}% {g.dueDate ? `· due ${g.dueDate}` : ''}
               </p>
               <GoalQuotePins goalId={g.id} />
@@ -482,6 +500,19 @@ export default function MotivationPage() {
                 {a.title}
               </p>
               <p className="mt-1 text-xs text-tertiary">{a.description}</p>
+              {!a.unlocked && (
+                <div className="mt-2">
+                  <div className="h-1.5 overflow-hidden rounded-full bg-neutral-200 dark:bg-(--hub-border)">
+                    <div
+                      className="h-full rounded-full bg-indigo-500"
+                      style={{ width: `${Math.min(100, Math.round(a.ratio * 100))}%` }}
+                    />
+                  </div>
+                  <p className="mt-1 text-end text-xs tabular-nums text-faint">
+                    {Math.min(a.current, a.target)} / {a.target}
+                  </p>
+                </div>
+              )}
             </div>
           ))}
         </div>
@@ -655,9 +686,9 @@ function SeasonalStudyPassSection() {
           </div>
         </div>
 
-        <div className="text-right">
+        <div className="text-end">
           <div className="text-sm font-bold text-status-warning-text">
-            {seasonXp.toLocaleString()} Season XP
+            {formatAppNumber(seasonXp)} Season XP
           </div>
           <div className="text-xs text-tertiary">
             {percentToNext}% toward Tier {currentTier + 1}
@@ -669,7 +700,7 @@ function SeasonalStudyPassSection() {
       <div className="h-2 w-full rounded-full bg-(--hub-border) overflow-hidden">
         {/* Transform-only motion law: the tier bar scales along X. */}
         <div
-          className="h-full w-full origin-left bg-gradient-to-r from-amber-500 to-indigo-500 transition-transform duration-500"
+          className="h-full w-full origin-left rtl:origin-right bg-gradient-to-r rtl:bg-gradient-to-l from-amber-500 to-indigo-500 transition-transform duration-500"
           style={{ transform: `scaleX(${Math.min(100, Math.max(0, percentToNext)) / 100})` }}
         />
       </div>

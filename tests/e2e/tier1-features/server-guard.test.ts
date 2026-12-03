@@ -151,19 +151,23 @@ describe('server guard: pure decisions', () => {
     expect(checkRequest(req(), { ...base, exposed: false }).ok).toBe(true)
   })
 
-  it('GET /healthz is the one route open without a token; /health and other methods are not', () => {
+  it('GET /healthz and GET /readyz are the only routes open without a token; /health, /ready and other methods are not', () => {
     const exposed = { ...base, exposed: true }
     const tokened = { ...base, exposed: true, token: 'tok-123' }
     for (const cfg of [exposed, tokened, { ...base, token: 'tok-123' }]) {
       expect(checkRequest(req({ method: 'GET', url: '/healthz' }), cfg).ok).toBe(true)
       expect(checkRequest(req({ method: 'GET', url: '/healthz?x=1' }), cfg).ok).toBe(true)
+      expect(checkRequest(req({ method: 'GET', url: '/readyz' }), cfg).ok).toBe(true)
       expect(checkRequest(req({ method: 'GET', url: '/health' }), cfg).ok).toBe(false)
+      expect(checkRequest(req({ method: 'GET', url: '/ready' }), cfg).ok).toBe(false)
+      expect(checkRequest(req({ method: 'GET', url: '/readyz/' }), cfg).ok).toBe(false)
       expect(checkRequest(req({ method: 'GET', url: '/healthz/' }), cfg).ok).toBe(false)
       expect(checkRequest(req({ method: 'GET', url: '/healthzz' }), cfg).ok).toBe(false)
       expect(checkRequest(req({ method: 'GET', url: '/x/healthz' }), cfg).ok).toBe(false)
       expect(checkRequest(req({ method: 'GET', url: '/' }), cfg).ok).toBe(false)
       for (const method of ['HEAD', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'get']) {
         expect(checkRequest(req({ method, url: '/healthz' }), cfg).ok, method).toBe(false)
+        expect(checkRequest(req({ method, url: '/readyz' }), cfg).ok, method).toBe(false)
       }
     }
     // the Host check still applies, so a rebinding hostname gets nothing, not even liveness
@@ -300,6 +304,21 @@ describe('server guard: over a real socket', () => {
     expect((await send('GET', '/health', h)).status).toBe(200)
     const native = { ...h, Origin: 'tauri://localhost', 'Content-Type': 'application/json' }
     expect((await send('POST', '/ideas', native, idea)).status).toBeLessThan(300)
+  })
+
+  it('answers health without naming where the data lives', async () => {
+    const h = { Host: `127.0.0.1:${port}` }
+    const res = await send('GET', '/health', h)
+    expect(res.status).toBe(200)
+    const body = JSON.parse(res.body) as Record<string, unknown>
+    expect(body['ok']).toBe(true)
+    expect(Object.keys(body)).not.toContain('db')
+    // No value in the body may look like a path, an account name or a file the reader could open.
+    for (const value of Object.values(body)) {
+      expect(typeof value === 'string' ? value : '').not.toMatch(
+        /(?:^\/|[A-Za-z]:\\|\.sqlite|\.db\b)/,
+      )
+    }
   })
 
   it('exposed with no token: /healthz answers only {"ok":true}, everything else is 401', async () => {

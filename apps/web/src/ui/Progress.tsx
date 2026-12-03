@@ -110,7 +110,7 @@ export function ProgressRing({
       </svg>
       <span
         aria-hidden="true"
-        className="absolute text-[11px] font-semibold tabular-nums"
+        className="absolute text-11 font-semibold tabular-nums"
       >{`${pct}%`}</span>
     </div>
   )

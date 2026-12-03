@@ -101,6 +101,7 @@ export function InterleavingStudio({
 
   // Deck list for persisting the FSRS deck through the canonical bulk card path.
   const [decks, setDecks] = useState<Array<{ id: number; name: string }>>([])
+  const [decksFailed, setDecksFailed] = useState(false)
   const [selectedDeckId, setSelectedDeckId] = useState<number | ''>('')
   const [isSaving, setIsSaving] = useState(false)
   const [savedCardIds, setSavedCardIds] = useState<Set<string>>(new Set())
@@ -112,7 +113,9 @@ export function InterleavingStudio({
         if (!cancelled) setDecks(data.decks ?? [])
       })
       .catch(() => {
-        // offline fallback: copy-to-clipboard export still works
+        // offline fallback: copy-to-clipboard export still works, but saving must not
+        // guess a deck id, so the save path is disabled until the list loads.
+        if (!cancelled) setDecksFailed(true)
       })
     return () => {
       cancelled = true
@@ -210,7 +213,7 @@ export function InterleavingStudio({
   /** Persists the identify-the-invariant deck through `PUT /api/cards?bulk=1`. */
   const handleSaveDeck = async () => {
     const pending = deckCards.filter((c) => !savedCardIds.has(c.id))
-    if (pending.length === 0 || isSaving) return
+    if (pending.length === 0 || isSaving || decksFailed) return
     setIsSaving(true)
     hapticLight()
 
@@ -243,7 +246,7 @@ export function InterleavingStudio({
       key: 'drill' as const,
       label: (
         <>
-          <Shuffle className="mr-1.5 h-4 w-4 text-ac-text" /> Discrimination Drill
+          <Shuffle className="me-1.5 h-4 w-4 text-ac-text" /> Discrimination Drill
         </>
       ),
     },
@@ -251,7 +254,7 @@ export function InterleavingStudio({
       key: 'contrast' as const,
       label: (
         <>
-          <Grid3X3 className="mr-1.5 h-4 w-4 text-status-info-text" /> Contrast Matrix
+          <Grid3X3 className="me-1.5 h-4 w-4 text-status-info-text" /> Contrast Matrix
         </>
       ),
     },
@@ -259,7 +262,7 @@ export function InterleavingStudio({
       key: 'deck' as const,
       label: (
         <>
-          <Download className="mr-1.5 h-4 w-4 text-ac-text" /> FSRS Deck ({deckCards.length})
+          <Download className="me-1.5 h-4 w-4 text-ac-text" /> FSRS Deck ({deckCards.length})
         </>
       ),
     },
@@ -335,7 +338,7 @@ export function InterleavingStudio({
             <Panel>
               <div className="flex flex-col gap-4">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-tertiary">
+                  <span className="text-10 font-semibold uppercase tracking-wider text-tertiary">
                     Problem {state.cursor + 1} of {state.schedule.length} · identify the deep
                     structure
                   </span>
@@ -361,7 +364,7 @@ export function InterleavingStudio({
                         type="button"
                         disabled={feedback !== null}
                         onClick={() => handleAnswer(cat.id)}
-                        className={`flex min-h-11 flex-col items-start gap-0.5 rounded-xl border p-3 text-left transition-colors ${
+                        className={`flex min-h-11 flex-col items-start gap-0.5 rounded-xl border p-3 text-start transition-colors ${
                           feedback
                             ? isTrue
                               ? 'border-emerald-500/60 bg-emerald-500/10'
@@ -380,7 +383,7 @@ export function InterleavingStudio({
                           )}
                           {cat.label}
                         </span>
-                        <span className="text-[11px] leading-snug text-tertiary line-clamp-2">
+                        <span className="text-11 leading-snug text-tertiary line-clamp-2">
                           {cat.discriminationHint}
                         </span>
                       </button>
@@ -434,7 +437,10 @@ export function InterleavingStudio({
                       </p>
                     </div>
                     <div className="mt-3">
-                      <Button icon={<ArrowRight className="h-4 w-4" />} onClick={handleNext}>
+                      <Button
+                        icon={<ArrowRight className="h-4 w-4 rtl:-scale-x-100" />}
+                        onClick={handleNext}
+                      >
                         {session.isComplete() ? 'See session summary' : 'Next problem'}
                       </Button>
                     </div>
@@ -505,9 +511,9 @@ export function InterleavingStudio({
               differently: exactly the pairs shuffled practice must force together.
             </p>
             <div className="overflow-x-auto scroll-x">
-              <table className="min-w-full text-left text-xs">
+              <table className="min-w-full text-start text-xs">
                 <thead>
-                  <tr className="text-[10px] uppercase tracking-wide text-tertiary">
+                  <tr className="text-10 uppercase tracking-wide text-tertiary">
                     <th className="px-2 py-1.5">Pair</th>
                     <th className="px-2 py-1.5">Surface</th>
                     <th className="px-2 py-1.5">Structure</th>
@@ -580,6 +586,7 @@ export function InterleavingStudio({
                   icon={<Save className="h-4 w-4" />}
                   onClick={() => void handleSaveDeck()}
                   loading={isSaving}
+                  disabled={decksFailed}
                 >
                   {savedCardIds.size >= deckCards.length
                     ? 'Saved ✓'
@@ -612,7 +619,7 @@ export function InterleavingStudio({
                 <div key={card.id} className="panel-inset p-3">
                   <div className="mb-1.5 flex items-center justify-between gap-2">
                     <Badge tone="cyan">{card.metadata.categoryId}</Badge>
-                    <span className="text-[10px] text-tertiary tabular-nums">
+                    <span className="text-10 text-tertiary tabular-nums">
                       S₀ {card.suggestedInitialStability} · D₀ {card.suggestedInitialDifficulty}
                     </span>
                   </div>
@@ -620,7 +627,7 @@ export function InterleavingStudio({
                     {card.front.split('\n\n').slice(1).join('\n\n')}
                   </Markdown>
                   <details className="mt-2">
-                    <summary className="cursor-pointer text-[11px] font-semibold text-ac-text">
+                    <summary className="cursor-pointer text-11 font-semibold text-ac-text">
                       Show invariant
                     </summary>
                     <Markdown className="mt-1.5 text-xs">{card.back}</Markdown>
@@ -629,7 +636,7 @@ export function InterleavingStudio({
               ))}
             </div>
             {deckCards.length > 6 && (
-              <p className="text-[11px] text-tertiary">
+              <p className="text-11 text-tertiary">
                 …and {deckCards.length - 6} more in the exported deck.
               </p>
             )}

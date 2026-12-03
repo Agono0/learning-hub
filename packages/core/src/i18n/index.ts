@@ -14,9 +14,15 @@
  */
 import { ar } from './catalogs/ar'
 import { en } from './catalogs/en'
-import { withNumberingSystem, type NumeralPreference } from './format-options'
+import {
+  formatNumber,
+  INVALID_NUMBER_DASH,
+  withNumberingSystem,
+  type NumeralPreference,
+} from './format-options'
 import { formatMessage, hasPlural } from './plural'
 import { localeChain } from './fallback'
+import { isolate } from './isolate'
 
 export * from './format-options'
 export * from './plural'
@@ -24,7 +30,9 @@ export * from './compact'
 export * from './fallback'
 export * from './collation'
 export * from './isolate'
+export * from './transliterate'
 export * from './pseudo'
+export * from './dates'
 
 /** Locales with shipped catalogs. */
 export const SUPPORTED_LOCALES = ['en', 'ar'] as const
@@ -60,10 +68,34 @@ export type MessageParams = Record<string, string | number>
 export interface Translator {
   locale: SupportedLocale
   dir: 'ltr' | 'rtl'
-  /** Resolves a key with params; falls back to English, then to the key. */
-  t(key: string, params?: MessageParams): string
+  /**
+   * Resolves a key with params; falls back to English, then to the key.
+   *
+   * `isolate: false` turns off the bidi isolation of interpolated values, for a
+   * call site whose result is not text on screen - a URL, a path, an attribute
+   * that code reads back, a clipboard string. The isolates are invisible, so
+   * one inside an href is a link that looks byte-identical and 404s.
+   */
+  t(key: string, params?: MessageParams, options?: { isolate?: boolean }): string
   /** True when the key exists in the active locale or English. */
   has(key: string): boolean
+}
+
+/**
+ * What a surface can tell the translator about its words. Only a printed sheet sets it today: the
+ * digits a sheet's numbers are written in belong to the app's number formatter, so the sheet passes
+ * the reader's numeral preference and the formatter resolves it (DSG-2803 rule 4). The convention
+ * itself is undecided; this follows it rather than choosing one. Left out, every number is written
+ * the way it always was, so no screen changes its digits by accident (spec 13.11).
+ */
+export interface TranslatorOptions {
+  numerals?: NumeralPreference | string | null
+  /**
+   * False writes numbers without a grouping separator, as String() always did. A message argument
+   * is often not a quantity (a year, an id), so the app translator keeps the digits the user chose
+   * and leaves grouping to the formatter calls that mean a quantity. Default: group.
+   */
+  grouping?: boolean
 }
 
 /**
@@ -73,6 +105,7 @@ export interface Translator {
 export function createTranslator(
   locale: string,
   catalogs: Record<string, Record<string, string>> = CATALOGS,
+  options: TranslatorOptions = {},
 ): Translator {
   const chain = localeChain(locale)
   const resolved: SupportedLocale = chain.find(isSupportedLocale) ?? DEFAULT_LOCALE
@@ -83,42 +116,49 @@ export function createTranslator(
     }
     return undefined
   }
+  const numerals = options.numerals
+  const numberOptions = options.grouping === false ? { useGrouping: false } : undefined
+  // A number goes through the app's own number formatter, so the digits are whatever the formatter
+  // resolves for this locale and preference and are never decided here. A string is never touched,
+  // so a name that happens to hold a digit stays exactly as written.
+  const write = (value: string | number): string =>
+    numerals === undefined || typeof value !== 'number'
+      ? String(value)
+      : formatNumber(value, resolved, numberOptions, numerals)
   return {
     locale: resolved,
     dir: directionFor(resolved),
-    t(key, params) {
+    t(key, params, options) {
       const template = lookup(key) ?? key
       if (!params) return template
-      if (hasPlural(template)) return formatMessage(template, params, resolved)
-      return template.replace(/\{(\w+)\}/g, (m, name: string) =>
-        params[name] === undefined ? m : String(params[name]),
-      )
+      // Bidi isolation of the values is on by default in an RTL locale: in Arabic a Latin name,
+      // a `50%` or a `3` is a run of the opposite direction and the bidi algorithm may move it
+      // across the surrounding words. A call site whose result is not text on screen (a URL, a
+      // path, an attribute code reads back) passes isolate: false.
+      const isolateValues = options?.isolate ?? directionFor(resolved) === 'rtl'
+      if (hasPlural(template))
+        return formatMessage(template, params, resolved, numerals, key, write, isolateValues)
+      return template.replace(/\{(\w+)\}/g, (m, name: string) => {
+        if (params[name] === undefined) return m
+        const written = write(params[name])
+        return isolateValues ? isolate(written) : written
+      })
     },
     has: (key) => lookup(key) !== undefined,
   }
 }
 
 /**
- * Formats a number in the locale using Latin digits. Spec 13.11: digits in
- * UI chrome stay Latin for consistency with timers and stats; Arabic content
- * text keeps its own digits. `numberingSystem: 'latn'` makes that explicit
- * and deterministic across platforms.
+ * Formats a duration in minutes as "h:mm" using locale digits rules. A
+ * non-finite duration returns the dash alone rather than "—:0—", so a missing
+ * value reads as one placeholder (FMT-001 rule 4).
  */
-export function formatNumber(
-  value: number,
-  locale: string,
-  options?: Intl.NumberFormatOptions,
-  numerals?: NumeralPreference | string | null,
-): string {
-  return new Intl.NumberFormat(withNumberingSystem(locale, numerals), options).format(value)
-}
-
-/** Formats a duration in minutes as "h:mm" using locale digits rules. */
 export function formatMinutes(
   totalMinutes: number,
   locale: string,
   numerals?: NumeralPreference | string | null,
 ): string {
+  if (!Number.isFinite(totalMinutes)) return INVALID_NUMBER_DASH
   const minutes = Math.max(0, Math.round(totalMinutes))
   const h = Math.floor(minutes / 60)
   const m = minutes % 60
@@ -162,4 +202,51 @@ export function formatTime(
     ...base,
     ...options,
   }).format(date)
+}
+
+/**
+ * Formats a fraction as a percentage with a fixed rounding rule (TZN-005 rule 2).
+ *
+ * The default is a whole number, because a progress figure of 62.4 percent invites a precision the
+ * reader does not need and cannot act on. A caller that genuinely has a fraction to show asks for its
+ * digits explicitly, so rounding is a decision at the call site rather than a surprise from the default.
+ */
+export function formatPercent(
+  fraction: number,
+  locale: string,
+  options?: { fractionDigits?: number },
+  numerals?: NumeralPreference | string | null,
+): string {
+  const digits = Math.max(0, Math.round(options?.fractionDigits ?? 0))
+  return formatNumber(
+    Number.isFinite(fraction) ? fraction : 0,
+    locale,
+    {
+      style: 'percent',
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    },
+    numerals,
+  )
+}
+
+/**
+ * Formats a byte count as a size in megabytes with one decimal (TZN-005 rule 3).
+ *
+ * Megabytes are the unit the spec fixes, so a file of a few kilobytes reads as 0.0 MB rather than
+ * switching units under the reader and making two files in one list incomparable. `MB` itself is an
+ * abbreviation rather than a word, so it is not translated.
+ */
+export function formatFileSize(
+  bytes: number,
+  locale: string,
+  numerals?: NumeralPreference | string | null,
+): string {
+  const megabytes = (Number.isFinite(bytes) ? Math.max(0, bytes) : 0) / (1024 * 1024)
+  return `${formatNumber(
+    megabytes,
+    locale,
+    { minimumFractionDigits: 1, maximumFractionDigits: 1 },
+    numerals,
+  )} MB`
 }
