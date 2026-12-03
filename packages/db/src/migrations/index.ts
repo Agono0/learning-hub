@@ -277,6 +277,7 @@ import { publishToWebMigration } from './427-publish-to-web'
 import { calendarFeedTokensMigration } from './428-calendar-feed-tokens'
 import { deckPauseMigration } from './429-deck-pause'
 import { vacationMigration } from './430-vacation-mode'
+import { sitePageLanguagesMigration } from './466-site-page-languages'
 import { formAttemptsMigration } from './494-form-attempts'
 import { workspaceMemberActorMigration } from './431-workspace-member-actor'
 import { coursePassMarksMigration } from './441-course-pass-marks'
@@ -592,6 +593,7 @@ export const MIGRATIONS: readonly Migration[] = [
   deckColorMigration,
   formOpeningScheduleMigration,
 
+  sitePageLanguagesMigration,
   revlogZoneMigration,
   peerSyncModeMigration,
   formAttemptsMigration,

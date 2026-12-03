@@ -9581,6 +9581,17 @@ export const sitePages = table(
     verifiedAt: integer('verified_at'),
     verifiedBy: text('verified_by'),
     reviewIntervalDays: integer('review_interval_days').notNull().default(180),
+    /** MSL-001 (spec 14.121): the page's one language. Empty until the owner
+     * declares the site's languages; a bilingual page is two pages linked as
+     * counterparts, never one half-and-half page. */
+    language: text('language').notNull().default(''),
+    /** The page in another language that answers the same question. */
+    counterpartPageId: text('counterpart_page_id'),
+    /** MSL-002: a photo page or a map needs no translation, so it leaves the
+     * owner's gap list instead of nagging there forever. */
+    noTranslationNeeded: integer('no_translation_needed', { mode: 'boolean' })
+      .notNull()
+      .default(false),
   },
   (t) => [primaryKey({ columns: [t.siteId, t.pageId] })],
 )
