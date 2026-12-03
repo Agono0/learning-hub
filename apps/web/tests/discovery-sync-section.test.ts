@@ -19,6 +19,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { LOCAL_SYNC_SETTING_DEFS, SETTINGS_REGISTRY, createTranslator } from '@learning-hub/core'
 import { DiscoverySyncSection } from '../app/settings/sections/DiscoverySyncSection'
+const en = createTranslator('en').t
 
 const html = renderToStaticMarkup(React.createElement(DiscoverySyncSection))
 
@@ -37,12 +38,12 @@ describe('discovery and sync settings section', () => {
     // Defaults: scanning on, advertising off.
     expect(html).toContain('Scanning for nearby devices now.')
     expect(html).toContain('Hidden: no other device can find this one right now.')
-    expect(html).not.toContain('Stealth mode is on, so advertising stays off')
+    expect(html).not.toContain(en('settings.discovery.effective.stealthNote'))
   })
 
   it('shows the budget it will use, and the device scope note', () => {
     expect(html).toContain('About 2 GB')
-    expect(html).toContain('These are device settings')
+    expect(html).toContain(en('settings.discoverySync.deviceNote'))
   })
 
   it('is mounted by the settings page, and reachable from the jump index', () => {

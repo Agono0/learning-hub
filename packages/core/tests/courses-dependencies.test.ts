@@ -4,6 +4,12 @@ import {
   canEditSharedDeck,
   cardRemovalOutcome,
   deckReach,
+  IMPORT_NEVER_CREATES_PLACEHOLDER,
+  importDependencyRefs,
+  importDependencyReport,
+  importDraftState,
+  unresolvedDependencies,
+  unresolvedReferenceCopy,
   learnerTrackOrder,
   separatePrerequisiteLists,
   trackOrderMismatches,
@@ -269,5 +275,79 @@ describe('LMS-212 a track that orders courses with dependencies', () => {
     const lists = separatePrerequisiteLists('track-9', all)
     expect(lists.track.map((p) => p.requiresCourseId)).toEqual(['intro'])
     expect(lists.courses.map((p) => p.requiresCourseId)).toEqual(['basic'])
+  })
+})
+
+describe('LMS-213 importing a course whose dependencies are missing', () => {
+  const refs = importDependencyRefs({
+    requiresCourses: ['intro-stats', 'algebra'],
+    questionBankRef: 'Midterm bank',
+  })
+
+  it('lists every dependency the document names, courses first', () => {
+    expect(refs).toEqual([
+      { kind: 'course', name: 'intro-stats' },
+      { kind: 'course', name: 'algebra' },
+      { kind: 'bank', name: 'Midterm bank' },
+    ])
+    expect(importDependencyRefs({})).toEqual([])
+  })
+
+  it('names each unresolved dependency by kind and name', () => {
+    const unresolved = unresolvedDependencies(refs, {
+      courses: ['algebra'],
+      banks: [],
+    })
+    expect(unresolved.map((u) => [u.kind, u.name])).toEqual([
+      ['course', 'intro-stats'],
+      ['bank', 'Midterm bank'],
+    ])
+    expect(unresolved[0]!.message).toContain('"intro-stats"')
+    expect(unresolved[1]!.message).toContain('copied instead')
+  })
+
+  it('keeps the course a draft and refuses publishing while a prerequisite is missing', () => {
+    const unresolved = unresolvedDependencies(refs, { courses: ['algebra'], banks: [] })
+    const state = importDraftState(unresolved)
+    expect(state.draft).toBe(true)
+    expect(state.publishRefusal).toContain('"intro-stats"')
+  })
+
+  it('does not block publishing when only a bank is missing, and clears once linked', () => {
+    expect(
+      importDraftState(
+        unresolvedDependencies(refs, { courses: ['intro-stats', 'algebra'], banks: [] }),
+      ),
+    ).toEqual({
+      draft: false,
+      publishRefusal: null,
+    })
+    expect(importDraftState([])).toEqual({ draft: false, publishRefusal: null })
+  })
+
+  it('copies an unresolved reference instead of leaving it dangling', () => {
+    expect(unresolvedReferenceCopy('bank')).toBe('copy_items')
+    expect(unresolvedReferenceCopy('deck')).toBe('new_deck')
+    expect(IMPORT_NEVER_CREATES_PLACEHOLDER.createsPlaceholderCourse).toBe(false)
+  })
+})
+
+describe('LMS-213 the import report in one call', () => {
+  it('reports unresolved prerequisites and the draft state together', () => {
+    const report = importDependencyReport(
+      { requiresCourses: ['intro-stats'], questionBankRef: 'Midterm bank' },
+      { courses: [], banks: [] },
+    )
+    expect(report.draft).toBe(true)
+    expect(report.publishRefusal).toContain('"intro-stats"')
+    expect(report.unresolved).toHaveLength(2)
+  })
+
+  it('is clear when every dependency resolves', () => {
+    const report = importDependencyReport(
+      { requiresCourses: ['intro-stats'], questionBankRef: 'Midterm bank' },
+      { courses: ['intro-stats'], banks: ['Midterm bank'] },
+    )
+    expect(report).toEqual({ unresolved: [], draft: false, publishRefusal: null })
   })
 })

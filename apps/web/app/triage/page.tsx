@@ -109,7 +109,7 @@ export default function HighlightTriagePage() {
   const item = currentItem(queue, index)
 
   return (
-    <main className="mx-auto max-w-2xl px-4 pt-8 pb-28 sm:px-6">
+    <div className="mx-auto max-w-2xl px-4 pt-8 pb-28 sm:px-6">
       <p className="mb-2 text-sm">
         <Link href="/reading/highlights" className="underline">
           Highlights
@@ -181,6 +181,6 @@ export default function HighlightTriagePage() {
           </p>
         </div>
       )}
-    </main>
+    </div>
   )
 }

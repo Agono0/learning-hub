@@ -5,6 +5,7 @@ import {
   DB_SEARCH_DEPTH,
   HEALTHZ_PATH,
   PLUGINS_PATH,
+  READY_PATH,
   SYSTEM_ROUTES,
   declaresWorkspaces,
   isSystemRoute,
@@ -12,23 +13,35 @@ import {
   resolveDbPathDecision,
   workspaceDbPath,
 } from '../src/platform-server/system'
+import { READINESS_PATH } from '../src/platform-server/guard'
 
 describe('the system surface (PLAT-1779)', () => {
-  it('is exactly the three recorded routes, in registration order', () => {
+  it('is exactly the five served routes, in registration order', () => {
     expect(SYSTEM_ROUTES.map((route) => `${route.method} ${route.path}`)).toEqual([
       `GET ${HEALTH_PATH}`,
+      `GET ${READY_PATH}`,
+      `GET ${READINESS_PATH}`,
       `GET ${HEALTHZ_PATH}`,
       `GET ${PLUGINS_PATH}`,
     ])
   })
 
-  it('lets only the probe through without a token', () => {
-    expect(publicSystemRoutes().map((route) => route.path)).toEqual([HEALTHZ_PATH])
+  it('lets only the two probes through without a token', () => {
+    expect(publicSystemRoutes().map((route) => route.path)).toEqual([READINESS_PATH, HEALTHZ_PATH])
   })
 
   it('keeps /health guarded, because it names the database file', () => {
     const health = SYSTEM_ROUTES.find((route) => route.path === HEALTH_PATH)
     expect(health?.auth).toBe('guarded')
+  })
+
+  it('keeps /ready guarded, because it names each check and its timing', () => {
+    const ready = SYSTEM_ROUTES.find((route) => route.path === READY_PATH)
+    expect(ready?.auth).toBe('guarded')
+  })
+
+  it('gives every route a summary, because the served table is built from these rows', () => {
+    for (const route of SYSTEM_ROUTES) expect(route.summary.length).toBeGreaterThan(0)
   })
 
   it('recognises a system route and rejects a domain route', () => {

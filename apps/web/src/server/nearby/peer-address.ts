@@ -15,6 +15,8 @@ import { discoveredPeersRepo } from '@learning-hub/db'
 export interface PeerAddress {
   host: string
   port: number
+  /** The protocol version the peer advertised in its sighting, when it carried one (DISC-054). */
+  version?: number
 }
 
 function deviceIdFrom(txt: string): string | null {
@@ -27,6 +29,16 @@ function deviceIdFrom(txt: string): string | null {
   }
 }
 
+/** The version a stored sighting carried, when it carried one. */
+function versionFrom(txt: string): number | undefined {
+  try {
+    const parsed = JSON.parse(txt) as { version?: unknown }
+    return typeof parsed.version === 'number' ? parsed.version : undefined
+  } catch {
+    return undefined
+  }
+}
+
 /** The stored address for one paired device (newest sighting first), or null when none is known. */
 export function lastAddressForDevice(deviceId: string): PeerAddress | null {
   const wanted = deviceId.trim()
@@ -36,5 +48,6 @@ export function lastAddressForDevice(deviceId: string): PeerAddress | null {
     .find((r) => deviceIdFrom(r.txt) === wanted && r.host && r.port)
   if (!row?.host || !row.port) return null
   const host = row.host.endsWith('.') ? row.host.slice(0, -1) : row.host
-  return { host, port: row.port }
+  const version = versionFrom(row.txt)
+  return version === undefined ? { host, port: row.port } : { host, port: row.port, version }
 }

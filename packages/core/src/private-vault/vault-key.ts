@@ -18,6 +18,7 @@
  * store, and it cannot protect a weak passphrase from an offline guess.
  */
 import { DEFAULT_PBKDF2_ITERATIONS } from '../sync-crypto'
+import { formatRecoveryKey, generateRecoveryKey, parseRecoveryKey } from './recovery-key'
 import { LENGTH_PREFIX_BYTES, MAX_ITEM_BYTES, padPlaintext, unpadPlaintext } from '../vault/padding'
 
 export const VAULT_KEY_BYTES = 32
@@ -34,6 +35,11 @@ export const MAX_ITERATIONS = 2_000_000
 
 export interface WrappedVaultKey {
   v: 1
+  /**
+   * Which secret opens this wrap. Absent means `passphrase`: every row written before the
+   * recovery slot existed has no method, and it must keep opening with the passphrase.
+   */
+  method?: 'passphrase' | 'recovery'
   kdf: 'PBKDF2-SHA256'
   iterations: number
   cipher: 'AES-256-GCM'
@@ -125,6 +131,14 @@ function wrapAad(vaultId: string): Bytes {
 }
 
 /**
+ * A recovery wrap carries its own associated data, so a recovery slot can never be read as a
+ * passphrase slot or the other way round, even if a stored record is edited to swap them.
+ */
+function recoveryAad(vaultId: string): Bytes {
+  return enc.encode(`lh-vault-key-recovery/v1|${vaultId}`) as Bytes
+}
+
+/**
  * The version is part of the associated data, which is why an edited `v` cannot be used to
  * re-read a row under the other format: the tag fails first. Version 1 keeps the exact string
  * it always used, so every row sealed before padding was wired still authenticates.
@@ -135,6 +149,13 @@ function itemAad(vaultId: string, itemId: string, version: 1 | 2 = 1): Bytes {
 
 export interface CreatedVault {
   wrapped: WrappedVaultKey
+  /**
+   * The same data key, wrapped by a fresh recovery key (ENC-060). A person who forgets the
+   * passphrase opens the vault with this instead of losing it.
+   */
+  recoveryWrapped: WrappedVaultKey
+  /** The grouped recovery key for the one-shot display. Callers must not persist it. */
+  recoveryDisplay: string
   /** The raw key is returned once so the caller can keep it in memory; it is never serialized. */
   key: CryptoKey
 }
@@ -152,28 +173,58 @@ export async function createVaultKey(
   const salt = random(SALT_BYTES)
   const iv = random(NONCE_BYTES)
   const raw = random(VAULT_KEY_BYTES)
-  const kek = await kekFromPassphrase(passphrase, salt, iterations)
-  const wrapped = new Uint8Array(
-    await crypto.subtle.encrypt(
-      { name: 'AES-GCM', iv, additionalData: wrapAad(vaultId) },
-      kek,
-      raw,
-    ),
-  )
-  const key = await importItemKey(raw)
-  raw.fill(0)
-  return {
-    key,
-    wrapped: {
-      v: 1,
-      kdf: 'PBKDF2-SHA256',
-      iterations,
-      cipher: 'AES-256-GCM',
-      salt: toB64(salt),
-      iv: toB64(iv),
-      wrapped: toB64(wrapped),
-      vaultId,
-    },
+  const recovery = generateRecoveryKey()
+  try {
+    const kek = await kekFromPassphrase(passphrase, salt, iterations)
+    const wrapped = new Uint8Array(
+      await crypto.subtle.encrypt(
+        { name: 'AES-GCM', iv, additionalData: wrapAad(vaultId) },
+        kek,
+        raw,
+      ),
+    )
+    // The recovery slot wraps the same 32 bytes, with its own salt and nonce, derived from the
+    // recovery key itself. Two wraps, one data key: that is what makes recovery a way back in
+    // rather than a second vault.
+    const recoverySalt = random(SALT_BYTES)
+    const recoveryIv = random(NONCE_BYTES)
+    const recoveryKek = await kekFromPassphrase(recovery.display, recoverySalt, iterations)
+    const recoveryWrapped = new Uint8Array(
+      await crypto.subtle.encrypt(
+        { name: 'AES-GCM', iv: recoveryIv, additionalData: recoveryAad(vaultId) },
+        recoveryKek,
+        raw,
+      ),
+    )
+    const key = await importItemKey(raw)
+    return {
+      key,
+      recoveryDisplay: recovery.display,
+      wrapped: {
+        v: 1,
+        kdf: 'PBKDF2-SHA256',
+        iterations,
+        cipher: 'AES-256-GCM',
+        salt: toB64(salt),
+        iv: toB64(iv),
+        wrapped: toB64(wrapped),
+        vaultId,
+      },
+      recoveryWrapped: {
+        v: 1,
+        method: 'recovery',
+        kdf: 'PBKDF2-SHA256',
+        iterations,
+        cipher: 'AES-256-GCM',
+        salt: toB64(recoverySalt),
+        iv: toB64(recoveryIv),
+        wrapped: toB64(recoveryWrapped),
+        vaultId,
+      },
+    }
+  } finally {
+    raw.fill(0)
+    recovery.raw.fill(0)
   }
 }
 
@@ -189,6 +240,54 @@ async function unwrapRaw(wrapped: WrappedVaultKey, passphrase: string): Promise<
   } catch {
     // The tag failed: a wrong passphrase and a tampered wrap look the same on purpose.
     throw new VaultCryptoError('wrong_passphrase')
+  }
+}
+
+/**
+ * Open the vault with the recovery key instead of the passphrase (ENC-060).
+ *
+ * The typed key is parsed and re-formatted first, so spacing, case and dashes do not matter and a
+ * typo fails on the check suffix before any key derivation. A slot that is not a recovery wrap is
+ * refused rather than attempted, so a passphrase row cannot be probed with a recovery key.
+ */
+export async function unlockVaultKeyWithRecovery(
+  recoveryWrapped: WrappedVaultKey,
+  recoveryInput: string,
+): Promise<CryptoKey> {
+  if (recoveryWrapped.method !== 'recovery') throw new VaultCryptoError('bad_params')
+  const parsed = parseRecoveryKey(recoveryInput)
+  let canonical: string
+  try {
+    canonical = formatRecoveryKey(parsed)
+  } finally {
+    parsed.fill(0)
+  }
+  const kek = await kekFromPassphrase(
+    canonical,
+    fromB64(recoveryWrapped.salt),
+    recoveryWrapped.iterations,
+  )
+  let opened: Bytes
+  try {
+    opened = new Uint8Array(
+      await crypto.subtle.decrypt(
+        {
+          name: 'AES-GCM',
+          iv: fromB64(recoveryWrapped.iv),
+          additionalData: recoveryAad(recoveryWrapped.vaultId),
+        },
+        kek,
+        fromB64(recoveryWrapped.wrapped),
+      ),
+    )
+  } catch {
+    // A wrong recovery key and a tampered wrap look the same on purpose.
+    throw new VaultCryptoError('wrong_passphrase')
+  }
+  try {
+    return await importItemKey(opened)
+  } finally {
+    opened.fill(0)
   }
 }
 

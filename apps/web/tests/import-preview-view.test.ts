@@ -9,6 +9,8 @@ import { describe, it, expect } from 'vitest'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { ImportPreview } from '../src/components/ImportPreview'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+const en = createTranslator('en').t
 
 const base = {
   fileName: 'biology.apkg',
@@ -33,7 +35,8 @@ describe('ImportPreview', () => {
   it('says what will happen, in the future tense, and names the new deck', () => {
     const out = html()
     expect(out).toContain('Will import 118 cards')
-    expect(out).toContain('A new deck will be created')
+    const newDeck = en('l6.importPreview.newDeck', { name: 'Biology (import 2)' })
+    expect(out).toContain(newDeck.split('Biology (import 2)')[0].trim())
     expect(out).toContain('Biology (import 2)')
     expect(out).not.toContain('Imported 118')
   })

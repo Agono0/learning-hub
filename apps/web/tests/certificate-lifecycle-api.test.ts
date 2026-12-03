@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { CHECK_DISCLAIMER } from '@learning-hub/core/courses'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-cert-api-')), 'r.db')
 
@@ -108,7 +109,7 @@ describe('certificate lifecycle API', () => {
   it('checks a code: title and state only, partial codes are not found', async () => {
     const found = await check(code)
     expect(found.check).toMatchObject({ found: true, state: 'issued', courseTitle: 'Drawing' })
-    expect(found.disclaimer).toContain('not proof of identity')
+    expect(found.disclaimer).toContain(CHECK_DISCLAIMER)
     expect((await check(code.slice(0, 7))).check).toEqual({ found: false })
   })
 

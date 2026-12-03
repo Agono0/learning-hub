@@ -35,6 +35,9 @@ import {
 
 const NOW = Date.UTC(2026, 2, 1, 12, 0, 0)
 
+// Every block here shares the position 'a0' on purpose: two devices can pick the same key for the
+// same slot (BLK-004), so a duplicated position is a real page state and the order it resolves to
+// is part of what these tests see. The tie-break is the block id, the same one the editor uses.
 function block(over: Partial<PublicBlockSource> & { id: string }): PublicBlockSource {
   return {
     parentId: null,
@@ -294,8 +297,9 @@ describe('what a visitor sees', () => {
         block({ id: 'after' }),
       ],
     })
+    // All four share 'a0', so the order is the id tie-break: 'after' before 'keep'.
     const ids = view.blocks.map((b) => b.id)
-    expect(ids).toEqual(['keep', 'after'])
+    expect(ids).toEqual(['after', 'keep'])
     expect(view.privateBlockCount).toBe(1)
     expect(JSON.stringify(view)).not.toContain('secret-child')
   })
@@ -355,8 +359,11 @@ describe('what a visitor sees', () => {
         block({ id: 'attachment', props: { url: 'file:///home/user/secret.pdf' } }),
       ],
     })
-    expect(view.blocks[0]!.props.src).toBe('/api/public/pages/ABCDEFGHJKMN/files/file-1')
-    expect(view.blocks[1]!.props.src).toBeUndefined()
+    // Read by id, not by index: every block here shares 'a0', so the index says nothing about
+    // which block this test is about.
+    const byId = new Map(view.blocks.map((b) => [b.id, b]))
+    expect(byId.get('image')!.props.src).toBe('/api/public/pages/ABCDEFGHJKMN/files/file-1')
+    expect(byId.get('other')!.props.src).toBeUndefined()
     expect(JSON.stringify(view)).not.toContain('/api/images/')
     expect(JSON.stringify(view)).not.toContain('file:///')
   })
@@ -397,6 +404,27 @@ describe('what a visitor sees', () => {
       blocks: [block({ id: 'secret', props: { private: true } })],
     })
     expect(view.empty).toBe(true)
+  })
+
+  it('draws the blocks in page order, where a key past Z comes after I', () => {
+    // Positions are base-62 strings compared as plain strings: 'I' (73) is before 'a01' (97).
+    // A collator puts 'a01' first, which draws the public page in an order the editor never shows.
+    const view = buildPublicView({
+      ...base,
+      blocks: [block({ id: 'late', position: 'a01' }), block({ id: 'early', position: 'I' })],
+    })
+    expect(view.blocks.map((b) => b.id)).toEqual(['early', 'late'])
+  })
+
+  it('resolves two blocks that share a position by block id, not by the order they arrived', () => {
+    const view = buildPublicView({
+      ...base,
+      blocks: [
+        block({ id: 'b-second', text: [{ t: 'second' }] }),
+        block({ id: 'a-first', text: [{ t: 'first' }] }),
+      ],
+    })
+    expect(view.blocks.map((b) => b.id)).toEqual(['a-first', 'b-second'])
   })
 })
 

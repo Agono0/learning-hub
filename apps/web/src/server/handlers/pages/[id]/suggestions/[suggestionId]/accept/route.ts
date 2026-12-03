@@ -15,23 +15,16 @@ import { acceptSuggestion, type Suggestion } from '@learning-hub/core/comments/s
 import { applyProposal } from '@learning-hub/core/collaboration/suggesting'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import {
-  LOCAL_ACTOR_ID,
-  conflict,
-  notFound,
-  pageAction,
-  pageScope,
-  scopedPage,
-} from '../../../../_collab'
+import { conflict, notFound, pageAction, pageScope, scopedPage } from '../../../../_collab'
 
 type Context = { params: Promise<{ id: string; suggestionId: string }> }
 
 const bodySchema = z.object({ blockText: z.string().max(200000).optional() }).strict()
 
 export const POST = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req, { allowMember: true })
   const { id: pageId, suggestionId } = await ctx.params
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.edit')
   const input = await readJson(req, bodySchema)
   return pageAction(() => {
     const record = listPageSuggestions(pageId).find((row) => row.id === suggestionId)
@@ -74,9 +67,9 @@ export const POST = withRoute(async (req: Request, ctx: Context) => {
     const accepted = acceptSuggestion({
       suggestion: checked,
       blockText,
-      actorId: LOCAL_ACTOR_ID,
+      actorId: principal.actorId,
       at: Date.now(),
-      pageOwnerId: LOCAL_ACTOR_ID,
+      pageOwnerId: principal.actorId,
       allowOwnerSelfAccept: true,
     })
     if (!accepted.ok) conflict(accepted.key)
@@ -96,7 +89,7 @@ export const POST = withRoute(async (req: Request, ctx: Context) => {
     }
     const saved = decidePageSuggestion({
       id: suggestionId,
-      actorId: LOCAL_ACTOR_ID,
+      actorId: principal.actorId,
       action: 'accept',
     })
     if (!saved) conflict('suggestions.decided')
