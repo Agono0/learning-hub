@@ -22,7 +22,7 @@ const putSchema = z.object({
   mode: z.enum(['scroll', 'paged', 'split']).optional(),
 })
 
-type Ctx = { params: Promise<{ documentId: string }> }
+type Ctx = { params: Promise<{ id: string }> }
 
 function documentIdOf(raw: string): number {
   const id = Number(raw)
@@ -33,14 +33,14 @@ function documentIdOf(raw: string): number {
 
 export const GET = withRoute(async (req: Request, ctx: Ctx) => {
   const principal = requirePrincipal(req, { capability: 'reading.read' })
-  const { documentId } = await ctx.params
+  const { id: documentId } = await ctx.params
   const position = readingStateRepo.getPosition(documentIdOf(documentId), principal.actorId)
   return Response.json({ position }, { headers: noStore })
 })
 
 export const PUT = withRoute(async (req: Request, ctx: Ctx) => {
   const principal = requirePrincipal(req, { capability: 'reading.write' })
-  const { documentId } = await ctx.params
+  const { id: documentId } = await ctx.params
   const body = await readJson(req, putSchema)
   const position = readingStateRepo.savePosition({
     documentId: documentIdOf(documentId),
