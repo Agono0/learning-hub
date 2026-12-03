@@ -150,3 +150,35 @@ export function deleteCopiesFor(copier: string, database?: LearningHubDB): numbe
   db.delete(communityCopies).where(eq(communityCopies.copier, copier)).run()
   return rows.length
 }
+
+/**
+ * Copies of one author's items, counted per item per day (MKT-800).
+ *
+ * A copy row is the install record this device keeps: `created_at` is when it arrived, and a copy
+ * that is still present is an install that is still there. The publisher view reads this, so the
+ * numbers are the rows themselves and not a separate counter that could drift from them.
+ */
+export function installsByDayForAuthor(
+  author: string,
+  database?: LearningHubDB,
+): { itemId: string; day: string; count: number }[] {
+  const db = database ?? getDb()
+  const rows = db
+    .select({ itemId: communityCopies.itemId, createdAt: communityCopies.createdAt })
+    .from(communityCopies)
+    .innerJoin(communityItems, eq(communityCopies.itemId, communityItems.id))
+    .where(eq(communityItems.author, author))
+    .all()
+  const counts = new Map<string, number>()
+  for (const row of rows) {
+    const day = new Date(row.createdAt).toISOString().slice(0, 10)
+    const key = `${row.itemId}\u0000${day}`
+    counts.set(key, (counts.get(key) ?? 0) + 1)
+  }
+  return [...counts.entries()]
+    .map(([key, count]) => {
+      const [itemId, day] = key.split('\u0000')
+      return { itemId, day, count }
+    })
+    .sort((a, b) => a.day.localeCompare(b.day))
+}
