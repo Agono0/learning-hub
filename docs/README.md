@@ -49,7 +49,7 @@ they go stale.
 
 ## Mega-run (delta OTA · Max Focus · Super Productivity)
 
-Landed on `feature/mega-run`; the run's working docs and the per-task
+Landed on `main` (built on `feature/mega-run`, which no longer exists); the run's working docs and the per-task
 handoffs (`handoffs/` — one per task) live here too.
 
 | Doc                                                                          | What it is                                                                                                                                  |

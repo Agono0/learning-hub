@@ -5,11 +5,16 @@ practical companion to [`AGENTS.md`](../AGENTS.md) (the rules) and
 [`CONTRIBUTING.md`](../CONTRIBUTING.md) (the setup and the standards). Read those first; this
 page exists because three things about this repo are not obvious from them:
 
-1. **A branch gets no CI.** `.github/workflows/ci.yml` triggers on a push to `main` and on manual
-   dispatch, and has no `pull_request` trigger (see the `on:` block, and the
-   `2026-12-02 - CI runs on main only` entry in [`decisions/DECISIONS.md`](decisions/DECISIONS.md)).
-   `native-check.yml` is also main-push only. So nothing verifies a PR head but the person who
-   opened it, and what a PR body says it ran is the only evidence of what was checked.
+> **There is no CI on a pull request in this repository.** `ci.yml` and `native-check.yml` both
+> trigger on a push to `main` only, so "a green CI run" is not a gate that exists for any branch.
+> Waiting for checks that are never going to start is the most expensive mistake a lane makes
+> here. What to run instead, and what to say in the PR body, is [section 2](#2-what-verifies-your-work-now).
+
+1. **A branch gets no CI, by decision, not by accident.** The `on:` block of
+   `.github/workflows/ci.yml` has `push: branches: [main]` and `workflow_dispatch`, and no
+   `pull_request` trigger (`DECISIONS.md`, `2026-12-02 - CI runs on main only`). So nothing
+   verifies a PR head but the person who opened it, and what a PR body says it ran is the only
+   evidence of what was checked.
 2. **The typecheck is the part that does not fit on a small box.** A whole-project run dies at
    around 1.7 GB on a 2 GB machine, and a killed compiler is not a red branch. There is a
    measured way to run a scoped one, below.
@@ -221,11 +226,14 @@ change before the merge. Skipping it is what `guards-not-in-the-merge-path.md` r
 Listed so the next lane does not re-derive them. Four were corrected in the same change that
 added this page; two are left for the owner's side because they are written as owner rules.
 
-| Doc                          | Claim                                                                               | Reality                                                                                                                                                                                                             |
-| ---------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `AGENTS.md` rule 17          | "ALL tests and builds run in CI/CD on GitHub… a green CI run is the only test gate" | CI has no `pull_request` trigger, so a branch is gated by nothing. The PR template already says "There is no branch CI here". Not edited here: it is written as an owner rule, and changing it is the owner's call. |
-| `AGENTS.md` rule 15          | "Before merging any pull request, wait for all GitHub Actions CI checks to finish"  | A PR gets no CI checks to wait for; `main`'s run after the merge is the first one.                                                                                                                                  |
-| `CONTRIBUTING.md`            | "the CI runs exactly these" on every PR; "MIT License"                              | Corrected: CI is main-only, and the repository is proprietary, all rights reserved (see `LICENSE` and the `2026-12-02 - Proprietary licence` decision).                                                             |
-| `docs/ci.md`                 | "reads the files a push or pull request changed"                                    | Corrected: `ci.yml` has no pull-request trigger.                                                                                                                                                                    |
-| `docs/TEST_INFRA.md`         | the Playwright suite is wired into a `ui-smoke` job                                 | Corrected: the jobs are `ui` (4 shards), `ui-dev-a11y` and `ui-dev-share`, and they run on `main` only.                                                                                                             |
-| `docs/known-red-baseline.md` | implies a standing "no new failures" gate                                           | It is a snapshot of one full run; nothing refreshes it on a branch.                                                                                                                                                 |
+| Doc                                    | Claim                                                                                   | Reality                                                                                                                                                                                                                           |
+| -------------------------------------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AGENTS.md` rule 17                    | "ALL tests and builds run in CI/CD on GitHub… a green CI run is the only test gate"     | CI has no `pull_request` trigger, so a branch is gated by nothing. The PR template already says "There is no branch CI here". Not edited here: it is written as an owner rule, and changing it is the owner's call.               |
+| `AGENTS.md` rule 15                    | "Before merging any pull request, wait for all GitHub Actions CI checks to finish"      | A PR gets no CI checks to wait for; `main`'s run after the merge is the first one.                                                                                                                                                |
+| `CONTRIBUTING.md`                      | "the CI runs exactly these" on every PR; "MIT License"                                  | Corrected: CI is main-only, and the repository is proprietary, all rights reserved (see `LICENSE` and the `2026-12-02 - Proprietary licence` decision).                                                                           |
+| `docs/ci.md`                           | "reads the files a push or pull request changed"                                        | Corrected: `ci.yml` has no pull-request trigger.                                                                                                                                                                                  |
+| `docs/TEST_INFRA.md`                   | the Playwright suite is wired into a `ui-smoke` job                                     | Corrected: the jobs are `ui` (4 shards), `ui-dev-a11y` and `ui-dev-share`, and they run on `main` only.                                                                                                                           |
+| `docs/known-red-baseline.md`           | implies a standing "no new failures" gate                                               | It is a snapshot of one full run; nothing refreshes it on a branch.                                                                                                                                                               |
+| `README.md`                            | "94 tables, 29 idempotent migrations"                                                   | `packages/db/src/schema.ts` declares 490 tables, and the migration directory holds 306 numbered files with the counter at 529. Both numbers are years of changes old.                                                             |
+| `docs/README.md`                       | the mega-run docs "landed on `feature/mega-run`"                                        | Corrected: they are on `main`, and that branch no longer exists on `origin`.                                                                                                                                                      |
+| `docs/guards-not-in-the-merge-path.md` | "whether the fix is the PR template, a checklist, or a check in the merge gate is open" | Half answered since: the PR template now carries the hub-registry check and the render check, but it still names neither the route baseline fixture nor the design-law token test, so those two still ride on a lane remembering. |
