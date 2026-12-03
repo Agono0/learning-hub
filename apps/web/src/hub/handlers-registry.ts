@@ -2034,3 +2034,40 @@ add('backup/legacy-scan', backupLegacyScanRoute)
 add('backup/safety', backupSafetyRoute)
 add('decks/[id]/weekly-pattern', decksWeeklyPatternRoute)
 add('decks/[id]/weekly-pattern/preview', decksWeeklyPatternPreviewRoute)
+// The theme handlers had a route shim and no registry entry (check:route-wiring, notRegistered after
+// #1438 landed), so the native webview worker never saw the collections list/create or the harness run.
+import * as themesCollectionsRoute from '../server/handlers/themes/collections/route'
+import * as themesCollectionsInstallRoute from '../server/handlers/themes/collections/[id]/install/route'
+import * as themesHarnessRunRoute from '../server/handlers/themes/harness/run/route'
+add('themes/collections', themesCollectionsRoute)
+add('themes/collections/[id]/install', themesCollectionsInstallRoute)
+add('themes/harness/run', themesHarnessRunRoute)
+// #1438's handler modules had a route shim and no registry entry (check:route-wiring,
+// notRegistered after the merge), so the native webview worker never saw the raids, the shared
+// course links, the catalogue, the course preview or the exam drill.
+import * as coursesSlugPreviewRoute from '../server/handlers/courses/[slug]/preview/route'
+import * as coursesSharedTokenEnrolRoute from '../server/handlers/courses/shared/[token]/enrol/route'
+import * as coursesSharedTokenRoute from '../server/handlers/courses/shared/[token]/route'
+import * as coursesSharedTokenWithdrawRoute from '../server/handlers/courses/shared/[token]/withdraw/route'
+import * as curriculumCoursesIdSlugRoute from '../server/handlers/curriculum/courses/[id]/slug/route'
+import * as curriculumCoursesCatalogueRoute from '../server/handlers/curriculum/courses/catalogue/route'
+import * as examAttemptsDrillRoute from '../server/handlers/exam-attempts/drill/route'
+import * as raidsIdEndRoute from '../server/handlers/raids/[id]/end/route'
+import * as raidsIdJoinRoute from '../server/handlers/raids/[id]/join/route'
+import * as raidsIdLeaveRoute from '../server/handlers/raids/[id]/leave/route'
+import * as raidsIdResultRoute from '../server/handlers/raids/[id]/result/route'
+import * as raidsIdRoute from '../server/handlers/raids/[id]/route'
+import * as raidsRoute from '../server/handlers/raids/route'
+add('courses/[slug]/preview', coursesSlugPreviewRoute)
+add('courses/shared/[token]/enrol', coursesSharedTokenEnrolRoute)
+add('courses/shared/[token]', coursesSharedTokenRoute)
+add('courses/shared/[token]/withdraw', coursesSharedTokenWithdrawRoute)
+add('curriculum/courses/[id]/slug', curriculumCoursesIdSlugRoute)
+add('curriculum/courses/catalogue', curriculumCoursesCatalogueRoute)
+add('exam-attempts/drill', examAttemptsDrillRoute)
+add('raids/[id]/end', raidsIdEndRoute)
+add('raids/[id]/join', raidsIdJoinRoute)
+add('raids/[id]/leave', raidsIdLeaveRoute)
+add('raids/[id]/result', raidsIdResultRoute)
+add('raids/[id]', raidsIdRoute)
+add('raids', raidsRoute)
