@@ -1,6 +1,6 @@
 # 19.63 Difficulty audit plan and report
 
-Header: repo checked at commit 547fd378. Template: `../00-entry-template.md`. Grounded in `packages/core/src/difficulty-audit/index.ts` lines 555 to 775 (substitution plan, composite report, next action, data sources, prompt catalog). With 19.61 and 19.62 the file is now read in full. Tests, the route and the page were not read in this entry and nothing was run. Findings: the substitution target is always practice testing; plan minutes say week while the window can be 28 days; the composite is capped at 80 without telemetry; the header comment says product while the code adds; the next action order hides spacing and interleaving advice.
+Header: repo checked at commit 547fd378. Template: `../00-entry-template.md`. Grounded in `packages/core/src/difficulty-audit/index.ts` lines 555 to 775 (substitution plan, composite report, next action, data sources, prompt catalog). With 19.61 and 19.62 the file is now read in full. Tests, the route and the page were not read in this entry and nothing was run. Findings: the substitution target was always practice testing and the plan said week while the window can be 28 days, both fixed; the composite is capped at 80 without telemetry; the header comment says product while the code adds; the next action order hides spacing and interleaving advice.
 
 ### PLN-558 Substitution plan
 
@@ -21,11 +21,11 @@ Header: repo checked at commit 547fd378. Template: `../00-entry-template.md`. Gr
 - **Repo placement:** `packages/core/src/difficulty-audit/index.ts`:`:555` to `:606`
 - **Dependencies:** PLN-502
 - **Acceptance:**
-  - [ ] The rule is exact.
-  - [ ] The edge cases are tested.
+  - [x] The rule is exact.
+  - [x] The edge cases are tested.
 - **Test plan:** a unit test per rule; an edge test; a repeat test.
 - **Sources:** `packages/core/src/difficulty-audit/index.ts`:`:555` to `:606`
-- **Baseline:** `[x]` exists, target choice `[ ]`, week wording `[ ]`.
+- **Baseline:** `[x]` exists, target choice `[x]`: practice testing first until it holds half the minutes, then the high tier technique with the most headroom; week wording `[x]`: every line names the audit window, not a week.
 - **Arabic and RTL:** Plan and prompt text is English; the Arabic text is a proposal, and the layout mirrors for RTL.
 
 ### PLN-559 Composite index

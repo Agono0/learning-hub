@@ -268,6 +268,8 @@ export function evaluateReflectiveEquilibrium(
   suite: ReflectiveEquilibriumSuite,
   sessionState: EquilibriumSessionState,
 ): ReflectiveEquilibriumEvaluation {
+  // Only keys that name a triad in this suite count as resolutions. A stale or invented key used
+  // to shrink the unresolved count below the truth and could even drive it negative (RSN-122).
   const totalTriads = suite.dissonantTriads.length
 
   // Only strategies that resolve a triad this suite actually contains count as
@@ -441,7 +443,22 @@ export function exportEquilibriumToFSRSCards(
     const principleNode = suite.nodes.find((n) => n.id === triad.principleNodeId)
     const theoryNode = suite.nodes.find((n) => n.id === triad.theoryNodeId)
 
-    const bestResolution = triad.availableResolutions[0]
+    // The exported card carries the resolution that gains the most coherence, not whichever one
+    // happens to sit first in the triad (RSN-123).
+    const bestResolution = triad.availableResolutions.reduce<
+      (typeof triad.availableResolutions)[number] | undefined
+    >(
+      (best, candidate) =>
+        best === undefined || candidate.resultingCoherenceGain > best.resultingCoherenceGain
+          ? candidate
+          : best,
+      undefined,
+    )
+    if (!bestResolution) {
+      throw new Error(
+        `Triad ${triad.id} has no available resolutions, so there is nothing to export as a card`,
+      )
+    }
 
     cards.push({
       id: `wre_${suite.id}_${triad.id}`,

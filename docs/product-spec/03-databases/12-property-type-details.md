@@ -267,7 +267,8 @@ These entries deepen the short entries DBS-010 to DBS-024 with per-type configur
 - **Data:** config JSON; execution records in history storage.
 - **API and events:** button run route; events db.button.run with result.
 - **UI:** cell button with label, confirm dialog, run feedback (success or error toast).
-- **Repo placement:** core `packages/core/src/databases/props/button.ts` (new), route under database handlers (new), tests `packages/core/tests/props-button.test.ts` (new).
+- **Repo placement:** core `packages/core/src/databases/button.ts` (new; the `props/` folder in this line never existed, the databases modules are flat), route under database handlers (not built, see the divergences), tests `packages/core/tests/database-button.test.ts` (new, matching the flat test naming). Landed: the type in `PROPERTY_TYPES`, its config fields on `PropertyConfig`, config validation in `properties.ts`, `interpolateUrlTemplate`, `resolveButtonRun` and `buttonBlocked`.
+- **Divergences, recorded rather than half-built:** rule 5's execution record needs history storage, which is a new table, and this push carries no new migrations; the entry already hands retention to the HIS area, so a run is not recorded yet. The run route is not built either: there is no cell button to call it, and a route with no caller is dead surface that would need its own auth review. The cell button has since landed in the grid, in `DatabaseTable.tsx`: it resolves the address at render time and shows a disabled button when the template is unsafe or the action needs an automation or a row template, rather than a control that fails on click. The run route is still the remaining half, and it belongs with the automation and template actions so it lands with something that can actually run.
 - **Dependencies:** DBS-001, DBS-023, DBS-071, DBS-073, DBS-185, HIS entries.
 - **Acceptance:**
   - [ ] Interpolation with missing values tested.

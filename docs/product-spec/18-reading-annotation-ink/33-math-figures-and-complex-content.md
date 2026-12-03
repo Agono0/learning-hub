@@ -83,7 +83,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** No new column; table view state is component state.
 - **API and events:** Markdown table rendering (exists); copy handlers (client).
 - **UI:** Table with sticky header, row mode toggle, copy menu (text, CSV), large table note.
-- **Repo placement:** `packages/core/src/reading/tables.ts` (new), tests `packages/core/tests/tables.test.ts` (new)
+- **Repo placement:** Real: `htmlFragmentToMarkdown` in `packages/core/src/ingest.ts` is the import path. Not built: the document table rule and the cell-level rules; `packages/core/src/reading/` has no tables module. Those belong in `tableModel` in `packages/core/src/reading/tables.ts` (new).
 - **Dependencies:** TXD-002
 - **Acceptance:**
   - [ ] A 100 row table keeps its header visible while the body scrolls.
