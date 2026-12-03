@@ -95,7 +95,7 @@ export function MaxFocusReportCard() {
     <section
       role="status"
       aria-label="Max Focus session ended"
-      className="panel relative p-4 pr-10"
+      className="panel relative p-4 pe-10"
     >
       <div className="flex items-start gap-3">
         {byBattery ? (
