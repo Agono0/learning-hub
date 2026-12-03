@@ -34,6 +34,7 @@ import {
   XCircle,
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
+import { MathText } from '@/ui/MathText'
 
 type StudioTab =
   'adaptive_assessment' | 'prerequisite_graph' | 'state_lattice' | 'fsrs_deck' | 'curriculum_audit'

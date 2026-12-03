@@ -28,6 +28,7 @@ import { apiSend } from '@/lib/transport'
 import { ArgumentationHUD, Badge, Button, Panel, Tabs } from '@/ui'
 import { FileCheck, Flame, Layers, RotateCcw, Scale, Sparkles, Swords, Target } from 'lucide-react'
 import { MotionSurface } from '@/motion'
+import { MathText } from '@/ui/MathText'
 
 /**
  * Every case opens the same way (DIA-920): its first claim selected with the
