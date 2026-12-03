@@ -14,7 +14,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { sql } from 'drizzle-orm'
 import { describe, expect, it } from 'vitest'
-import { certificateLearnerKeyMigration } from '../src/migrations/535-certificate-learner-key'
+import { certificateLearnerKeyMigration } from '../src/migrations/542-certificate-learner-key'
 import { ensureSchemaIndexes, ensureSchemaTables } from '../src/schema-ddl'
 import { createMigrationContext } from '../src/migrations/runner'
 
@@ -155,7 +155,7 @@ describe('a certificate names its learner', () => {
   })
 })
 
-describe('migration 535', () => {
+describe('migration 542', () => {
   it('brings an existing table to the new shape, keeps its rows, and is idempotent', () => {
     const raw = new Database(':memory:')
     const ctx = createMigrationContext(
@@ -177,7 +177,7 @@ describe('migration 535', () => {
       )
       .run()
 
-    expect(certificateLearnerKeyMigration.id).toBe(535)
+    expect(certificateLearnerKeyMigration.id).toBe(542)
     certificateLearnerKeyMigration.up(ctx)
     certificateLearnerKeyMigration.up(ctx)
 

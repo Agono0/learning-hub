@@ -1,5 +1,5 @@
 /**
- * 535, a certificate names its learner (spec 22.9 REL-1003 rule 1, the set the schema could not hold).
+ * 542, a certificate names its learner (spec 22.9 REL-1003 rule 1, the set the schema could not hold).
  *
  * A certificate is per learner per course. This adds the learner, gives every existing row an owner,
  * and moves the uniqueness from the course alone to the course and the learner, so one course can
@@ -107,7 +107,7 @@ export function resolveCertificateRows(ctx: MigrationContext): number {
 }
 
 export const certificateLearnerKeyMigration = {
-  id: 535,
+  id: 542,
   name: 'certificate-learner-key',
   up(ctx: MigrationContext): number {
     if (!ctx.hasTable('certificates')) return 0
