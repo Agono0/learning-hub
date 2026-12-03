@@ -84,10 +84,44 @@ export interface TriggerHandlers {
   onTriggerKey?: (kind: TriggerKind, key: string, event: TriggerEvent) => boolean
 }
 
+/**
+ * One local edit step the editor recorded, for a host that mirrors local edits as co-editing
+ * operations (COL-010 rule 4). The editor reports only steps a person made in this editor:
+ * a value that arrives through `value` from outside, an undo or redo replay, and every edit on
+ * a read-only page stay silent, which is what keeps remote work out of the local undo stack.
+ */
+export interface LocalUndoStep {
+  /**
+   * Names this step for `undoTo`. A burst of typing that folds into one undo step keeps the same
+   * id and reports a longer `after` each time, so a host treats a repeated id as an update to the
+   * step it already has, not as a new step.
+   */
+  id: string
+  /**
+   * The block the caret is in after the step: its own `^ID` token when the block carries one,
+   * otherwise `block-<n>` for its position in the document at this step. A positional label is
+   * only meaningful for that document state; add a `^ID` token when a stable id is needed.
+   */
+  blockId: string
+  /** Raw Markdown of the block before the step: the block the caret was in when it began. */
+  before: string
+  /** Raw Markdown of that block after the step. */
+  after: string
+  /** Document offset of the caret after the step, in UTF-16 code units, as elsewhere in this file. */
+  at: number
+}
+
 /** Imperative handle for hosts (outline jump). */
 export interface LivePreviewEditorHandle {
   /** Move the caret to [from, to) of the document, make that block active and scroll it into view. */
   scrollToOffset: (from: number, to?: number) => void
+  /**
+   * Put the document back to the state it had before the local step with this id, undoing that
+   * step and every later local step, and leave the redo tail there. Returns false for an id this
+   * editor does not hold (older than the 200 steps it keeps, or from another editor) and for a
+   * read-only page. Replaying a step this way reports no new step.
+   */
+  undoTo?: (entryId: string) => boolean
 }
 
 /**
@@ -125,4 +159,10 @@ export interface LivePreviewEditorProps extends TriggerHandlers {
   editorRef?: Ref<LivePreviewEditorHandle>
   /** Accessible name for the editing surface. */
   label: string
+  /**
+   * Reports each local edit step so a host can mirror it as a co-editing operation. Optional:
+   * omit it and the editor behaves exactly as before. See `LocalUndoStep` for what is reported
+   * and what is deliberately never reported.
+   */
+  onLocalUndoStep?: (step: LocalUndoStep) => void
 }

@@ -130,7 +130,7 @@ describe('the only teacher leaves', () => {
     const listed = E.listEnrolableCourses(db).find((c) => c.courseId === courseId)!
     expect(listed.unstaffed).toBe(true)
     expect(listed.availability).toEqual({ kind: 'closed', reason: 'unstaffed' })
-    expect(L.listCourses(db).find((c) => c.id === courseId)!.unstaffed).toBe(true)
+    expect(L.listCourses('me', db).find((c) => c.id === courseId)!.unstaffed).toBe(true)
 
     // The learner still reads their own record, with the mark unchanged and its author named.
     const after = R.getCourseRecord(courseId, 'learner', NOW, undefined, db)!

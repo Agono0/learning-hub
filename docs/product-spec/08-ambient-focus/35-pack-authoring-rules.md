@@ -26,7 +26,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Missing field named at rejection.
 - **Test plan:** unit (schema validation), integration (submit an incomplete pack).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no pack manifest.
+- **Baseline:** `[x]` `packages/core/src/audio/pack-rules/manifest-rules.ts` holds the fields each kind must declare, the missing field named in a refusal, the declared dependencies, the manifest shown in the details panel and the single schema file; `audio/packs.ts` already validated an installed manifest and still does.
 - **Arabic and RTL:** Manifest values are language neutral; labels in the details panel are translated.
 
 ### AMB-3301 Audio rules for a sound pack
@@ -38,7 +38,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - 2. Loop points must produce no click and no gap, verified by an automated render of 30 seconds across the loop.
   - 3. Measured loudness per layer is supplied and must fall within the pack reference range, or the pack is rescaled at build.
   - 4. No layer may contain a sudden transient louder than the rest by more than 6 dB, which would trip the limiter audibly.
-  - 5. A pack's total download size is capped at 25 MB, and a pack over the cap is refused with the size stated.
+  - 5. A pack's total download size is capped at 8 MB, the same cap the import path enforces (`PACK_MAX_BYTES`, AMB-1904 rule 1), and a pack over the cap is refused with the size stated; a cap set above the import gate would bind nothing, so the review cap is the gate's number. The 25 MB this rule carried until 2026-12-02 opened a band: a pack between 8 and 25 MB passed review here and was then refused at both import points, so an author who followed the rules shipped a pack nobody could install. Naming the band is what keeps 25 from coming back.
   - 6. Files are delivered without embedded metadata, cover art or trailing silence, and the build strips any it finds.
   - 7. A pack that fails any of these is refused at review with the failing check named, not silently fixed.
 - **Data:** per layer loudness and loop points.
@@ -50,10 +50,10 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Stated sample rate, no clipping.
   - [ ] Automated loop render check.
   - [ ] Loudness within reference range.
-  - [ ] 25 MB cap with the size stated.
+  - [ ] 8 MB cap with the size stated.
 - **Test plan:** audio (loop render and transient check), unit (size cap).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no pack audio rules.
+- **Baseline:** `[x]` `packages/core/src/audio/pack-rules/audio-rules.ts` holds the two sample rates, the clipping, loop click, loop gap, loudness, transient and metadata checks each named, the 8 MB cap with the size stated, and the refusal that fixes nothing silently. `PACK_MAX_BYTES` in `packages/core/src/audio/packs.ts` cites AMB-1904 rule 1 in its own comment, so the constant documented its rule while this entry drifted to 25: where a document and an enforced constant disagree, the constant is the fact until someone shows the constant is wrong.
 - **Arabic and RTL:** Not applicable; audio is language neutral.
 
 ### AMB-3302 Motion rules for a scene pack
@@ -80,7 +80,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] 8 MB cap and frame budget measured.
 - **Test plan:** performance measurement on the reference device, contrast measurement, unit (size cap).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no scene motion rules.
+- **Baseline:** `[x]` `packages/core/src/audio/pack-rules/scene-rules.ts` holds the three moving layer ceiling, the 30 fps cap, the refusal of flash and strobe, the chosen still frame, the clock contrast at both ends, the refusal of activity-bound motion, the 8 MB cap and the two missed budgets in review. This 8 MB is a review rule and not a runtime cap: no scene-pack type, store or import path exists anywhere in the tree, so unlike the sound pack's cap there is nothing enforcing it yet, and the two 8 MBs must not be read as two enforced kinds.
 - **Arabic and RTL:** Scenes must state whether they mirror in RTL; a scene that cannot mirror must say so in its manifest.
 
 ### AMB-3303 Content rules for pack names and text
@@ -107,7 +107,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Undeclared text refused.
 - **Test plan:** review (name and text check), unit (declared text validation), copy review of the Arabic terms.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no pack naming rules.
+- **Baseline:** `[x]` `packages/core/src/audio/pack-rules/naming-rules.ts` holds the prohibited name terms, the refusal that names a conflict or the terms found, the declared scene text with its language, the rule that scene text never carries session state and the shared prohibited terms list.
 - **Arabic and RTL:** Names may be in any language; declared scene text is checked in its own language and direction.
 
 ### AMB-3304 Packs and privacy
@@ -134,7 +134,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Loader exposes no interface.
 - **Test plan:** unit (loader interface test), review (asset reference scan).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no pack privacy rules.
+- **Baseline:** `[x]` `packages/core/src/audio/pack-rules/privacy-rules.ts` holds the refusal of executable files, the refusal of remote references, no data interface, no permission list, local serving and the loader that exposes no data or network interface, with the refusal naming what was attempted.
 - **Arabic and RTL:** The line is translated; pack assets keep their own direction where they carry text.
 
 ### AMB-3305 Testing a pack before submission
@@ -161,7 +161,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Review still runs its own pass.
 - **Test plan:** unit (threshold parity), manual script (run the harness on a failing pack).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no harness.
+- **Baseline:** `[x]` `packages/core/src/audio/pack-rules/harness.ts` holds the five checks, the shared threshold file, a pass or fail per check with asset and both numbers, the offline run with no account, no upload, review not trusting the attachment and a pass promising nothing.
 - **Arabic and RTL:** Harness output is English only and that is stated in its help.
 
 ### AMB-3306 What the rules do not promise
@@ -188,5 +188,5 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] No quality field in the template.
 - **Test plan:** copy review, unit (template test).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no statement.
+- **Baseline:** `[x]` `packages/core/src/audio/pack-rules/outcome.ts` holds the outcome template with no quality field, the prohibited listing claims, the reference device phrase, the benefit claim check, the form-checks wording in the publisher help and no quality field in the template.
 - **Arabic and RTL:** The wording is translated with the same limits; no quality claim is added in translation.

@@ -8,7 +8,7 @@
  * permanent for the life of the workspace, and sends the choice with the name so the route records
  * it. The rules come from `@learning-hub/core/regions`, not from a copy here.
  */
-import { useState } from 'react'
+import React, { useRef, useState } from 'react'
 import { createTranslator } from '@learning-hub/core'
 import {
   choosableRegions,
@@ -17,6 +17,8 @@ import {
   REGIONS,
 } from '@learning-hub/core/regions/index'
 import { Button, Callout } from '@/ui'
+import { FocusTrap } from '@/ui/FocusTrap'
+import { useModalOverlay } from '@/lib/modal-overlay'
 import { apiSend } from '@/lib/transport'
 
 interface Props {
@@ -33,6 +35,8 @@ export function WorkspaceRegionDialog({ locale = 'en', onCreated, onClose }: Pro
   const [error, setError] = useState<string | null>(null)
   const rows = choosableRegions(null)
   const showPicker = pickerVisible()
+  const rootRef = useRef<HTMLDivElement | null>(null)
+  useModalOverlay(rootRef, true)
 
   const submit = async () => {
     if (!name.trim()) {
@@ -56,7 +60,13 @@ export function WorkspaceRegionDialog({ locale = 'en', onCreated, onClose }: Pro
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
+    <FocusTrap
+      nodeRef={rootRef}
+      // Escape keeps the dialog open while a create is in flight: the Cancel button is disabled
+      // then too, and closing mid-request would leave the person without the answer.
+      onEscape={busy ? undefined : onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
+    >
       <div
         role="dialog"
         aria-modal="true"
@@ -134,6 +144,6 @@ export function WorkspaceRegionDialog({ locale = 'en', onCreated, onClose }: Pro
           </Button>
         </div>
       </div>
-    </div>
+    </FocusTrap>
   )
 }

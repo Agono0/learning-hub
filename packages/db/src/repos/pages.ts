@@ -36,6 +36,7 @@ import { rebuildWorkspacePageLinks, storedPageBacklinks } from './page-links'
 import { renameLinksInWorkspace } from './page-graph'
 import { reindexPageTags } from './note-tag-index'
 import { getPageTree, invalidatePageBlocks, readPageBlocks, reuseBlockIds } from './blocks'
+import { orphanCommentThreadsForMissingBlocks } from './comments'
 import {
   readHistoryVersion,
   recordPageBodySnapshot,
@@ -66,6 +67,16 @@ function save(db: LearningHubDB, change: PageChange) {
       .values(page)
       .onConflictDoUpdate({ target: workspacePages.id, set: page })
       .run()
+}
+/**
+ * The owner is written after the row exists: the core page model has no owner field, and a page
+ * created without one stays NULL, which means workspace-owned rather than unknown.
+ */
+function setPageOwner(db: LearningHubDB, pageId: string, ownerPrincipalId: string | null) {
+  db.update(workspacePages)
+    .set({ ownerPrincipalId })
+    .where(eq(workspacePages.id, pageId))
+    .run()
 }
 export function listStoredPages(
   workspaceId: string,
@@ -99,7 +110,18 @@ export function pageExists(pageId: string, db: LearningHubDB = getDb()): boolean
   return row !== undefined
 }
 
-export function getStoredPage(id: string, workspaceId: string, db: LearningHubDB = getDb()) {
+/**
+ * One page with its body and its backlinks. `opts.readerId` is the person the answer is for: the
+ * backlink list is filtered to the source pages they may open, so a shared workspace never names a
+ * page the reader cannot see (PRM-037 rule 1). With no reader the list is EMPTY. A caller that answers
+ * nobody and needs the raw rows (an export, a test) passes `unfilteredBacklinks: true`.
+ */
+export function getStoredPage(
+  id: string,
+  workspaceId: string,
+  db: LearningHubDB = getDb(),
+  opts: { readerId?: string; nowMs?: number; unfilteredBacklinks?: true } = {},
+) {
   const pages = pageMap(db, workspaceId)
   let resolved = id
   if (!pages.has(resolved)) {
@@ -148,7 +170,13 @@ export function getStoredPage(id: string, workspaceId: string, db: LearningHubDB
     bodyError,
     legacyContent: row?.legacyContent ?? null,
     legacyNoteId: alias?.legacyNoteId ?? null,
-    backlinks: storedPageBacklinks(page.id, workspaceId, db),
+    // Fail closed: with no named reader the list is empty. Only a caller that answers nobody and
+    // says so (`unfilteredBacklinks`, an export or a test) gets the raw rows, so a new caller
+    // cannot leak a source page's title by forgetting the reader.
+    backlinks:
+      opts.readerId !== undefined || opts.unfilteredBacklinks
+        ? storedPageBacklinks(page.id, workspaceId, db, opts)
+        : [],
   }
 }
 /** Headings and text blocks a link to this page can point at (read only). */
@@ -166,6 +194,7 @@ export function createStoredPage(
     markdown?: string
     kind?: PageKind
     properties?: Record<string, unknown>
+    ownerPrincipalId?: string | null
   },
   db: LearningHubDB = getDb(),
 ) {
@@ -174,6 +203,7 @@ export function createStoredPage(
     const change = createPage(pageMap(handle, input.workspaceId), input)
     save(handle, change)
     const page = change.changed[0]
+    if (input.ownerPrincipalId) setPageOwner(handle, page.id, input.ownerPrincipalId)
     const blocks = importMarkdown(defaultRegistry, input.markdown ?? '', {
       pageId: page.id,
       newId: newBlockId,
@@ -202,6 +232,7 @@ export function createStoredPageFromLink(
     index: number
     match: string
     parentId?: string | null
+    ownerPrincipalId?: string | null
   },
   db: LearningHubDB = getDb(),
 ): { page: Page; sourcePageId: string } {
@@ -250,6 +281,7 @@ export function createStoredPageFromLink(
     })
     save(handle, change)
     const page = change.changed[0]
+    if (input.ownerPrincipalId) setPageOwner(handle, page.id, input.ownerPrincipalId)
     handle
       .insert(workspacePageBodies)
       .values({ pageId: page.id, blocks: [], updatedAt: page.updatedAt })
@@ -437,6 +469,13 @@ export function restoreStoredPageVersion(
       })
       .run()
     invalidatePageBlocks(handle, id)
+    // A restore replaces the body, so the block a comment was anchored to can be gone. Keep the
+    // thread and mark it as orphaned rather than leave it pointing at a block id that no longer
+    // exists; a reanchor clears the mark when the thread finds a new home.
+    orphanCommentThreadsForMissingBlocks(
+      { pageId: id, liveBlockIds: restored.map((b) => b.id) },
+      { db: handle, now },
+    )
     rebuildWorkspacePageLinks(handle, workspaceId)
     reindexPageTags(handle, workspaceId, id)
     const newVersion = recordPageRestore(handle, {

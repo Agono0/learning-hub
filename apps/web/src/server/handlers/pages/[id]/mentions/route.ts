@@ -31,5 +31,7 @@ export const POST = withRoute(async (req: Request, ctx: Context) => {
       })
       .strict(),
   )
-  return pageAction(() => Response.json(linkStoredMention(pageScope(req), id, body)))
+  return pageAction(() =>
+    Response.json(linkStoredMention(pageScope(req, 'content.edit'), id, body)),
+  )
 })

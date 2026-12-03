@@ -5,14 +5,14 @@ Someone with the workspace key loses access. These entries say when the key is r
 ### ENC-530 Leaving does not rotate anything by itself
 
 - **Parent / sub-features:** children ENC-531 (new epoch), ENC-534 (cost), ENC-539 (limits)
-- **What it does:** A departure removes the person's device key and share rows, and a rotation is a separate decision with its own reasons.
+- **What it does:** A departure must revoke the person's device key and share rows; that revocation is not built today (see the owed work line below), and a rotation is a separate decision with its own reasons.
 - **Rules and edge cases:**
-  - 1. A departure revokes the person's device keys for the workspace and removes their shares, and that is the default response.
+  - 1. A departure must revoke the person's device keys for the workspace and remove their shares, and that is the default response. This is not built: see the owed work line below.
   - 2. A rotation is triggered by one of three stated reasons: the person held the workspace key, the workspace policy requires rotation on departure, or an owner asks for it.
   - 3. The departure event records whether a rotation was triggered and which reason applied.
   - 4. A person who never held the workspace key, such as a guest with item level access, triggers no rotation and the record says so.
   - 5. A rotation triggered by policy runs without an approval; a rotation triggered by an owner request needs a second approver (ENC-513).
-  - 6. The revocation of device keys happens immediately, before any rotation, so the departed person's next request fails.
+  - 6. The revocation of device keys must happen immediately, before any rotation, so the departed person's next request fails.
   - 7. A test asserts that a departure without a reason leaves the epoch unchanged.
 - **Data:** the departure record with the rotation reason.
 - **API and events:** the departure and revocation events.
@@ -29,7 +29,8 @@ Someone with the workspace key loses access. These entries say when the key is r
   - [ ] The epoch unchanged test exists.
 - **Test plan:** a departure test per reason, a guest departure test, an ordering test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no rotation logic exists.
+- **Owed work:** revocation on removal is not built and is owed as a defect, not by this head. `removeMember` (`packages/db/src/repos/workspace-admin.ts:417`) marks the member row removed and writes a `member.removed` audit row (line 456) but deletes no device key and no share rows, so removal is a label rather than a revocation and a removed person may still decrypt. The gap is access control, not rotation.
+- **Baseline:** `[ ]` no rotation logic exists, and the departure half is not built either: `packages/core/src/vault/key-rotation.ts` is absent, and `removeMember` (`packages/db/src/repos/workspace-admin.ts:417`) only sets `removedAt` and `removalBranch` on the member row and writes a `member.removed` audit row (line 456). It deletes no device key and no share row.
 - **Arabic and RTL:** The rotation line is one Arabic sentence.
 
 ### ENC-531 A new epoch for content written after the change
@@ -59,7 +60,7 @@ Someone with the workspace key loses access. These entries say when the key is r
   - [ ] The two key reader test exists.
 - **Test plan:** an epoch fixture test, a reuse test, a fetch on demand test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: there is no epoch in the vault. `epoch` appears in the tree only as time values, for example `packages/core/src/focus-lock/session.ts:64`.
 - **Arabic and RTL:** The epoch number stays in Latin digits.
 
 ### ENC-532 What rotation does not unread
@@ -89,7 +90,7 @@ Someone with the workspace key loses access. These entries say when the key is r
   - [ ] The limits repeat the point.
 - **Test plan:** an old key decrypt test, a summary count test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no rotation, so nothing states what it does not unread.
 - **Arabic and RTL:** The one sentence is a single Arabic sentence.
 
 ### ENC-533 Re-encrypting old content under the new epoch
@@ -119,7 +120,7 @@ Someone with the workspace key loses access. These entries say when the key is r
   - [ ] Cancel leaves a valid state.
 - **Test plan:** a resume test, a history reference test, an audit row test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no re-encryption job, and `packages/core/src/vault/` holds no batch job of any kind.
 - **Arabic and RTL:** The progress line is Arabic with counts in Arabic digits.
 
 ### ENC-534 What a rotation costs
@@ -149,7 +150,7 @@ Someone with the workspace key loses access. These entries say when the key is r
   - [ ] The no decrypt test exists.
 - **Test plan:** a cost estimate test, a threshold warning test, a no decrypt test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: `apps/web/src/components/vault/` is not a directory.
 - **Arabic and RTL:** The two cost lines are Arabic with counts in Arabic digits.
 
 ### ENC-535 A rotation while a device is stale
@@ -179,7 +180,7 @@ Someone with the workspace key loses access. These entries say when the key is r
   - [ ] The no drop test exists.
 - **Test plan:** a stale write test, a job pickup test, a notice test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no epoch, so no stale-device write to repair.
 - **Arabic and RTL:** The notice is one Arabic sentence.
 
 ### ENC-536 A rotation that fails halfway
@@ -239,7 +240,7 @@ Someone with the workspace key loses access. These entries say when the key is r
   - [ ] Rows are append only.
 - **Test plan:** an audit trail test across a rotation, an epoch filter test, an export test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no rotation audit class exists.
+- **Baseline:** `[ ]` no rotation audit class exists: `packages/core/src/permissions/audit-events.ts` is absent and no `AuditEvent` type exists in apps/web/src, packages/core/src or packages/db/src. Audit rows are literal actions passed to `writeAudit`, for example `member.removed` at `packages/db/src/repos/workspace-admin.ts:456`.
 - **Arabic and RTL:** The audit labels are Arabic and epoch numbers stay in Latin digits.
 
 ### ENC-538 Rotation for a workspace with several owners
@@ -269,7 +270,7 @@ Someone with the workspace key loses access. These entries say when the key is r
   - [ ] An invalidated device must re-enrol first.
 - **Test plan:** an owner matrix test, a missing recovery route test, an invalidated device test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no rotation and no multi-owner key distribution.
 - **Arabic and RTL:** Owner names keep their own script and the device count uses Arabic digits.
 
 ### ENC-539 What a rotation cannot promise
