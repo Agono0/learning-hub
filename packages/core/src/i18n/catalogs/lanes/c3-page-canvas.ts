@@ -5,6 +5,7 @@
  */
 export const en: Record<string, string> = {
   'pageCanvas.title': 'Page canvas',
+  'pageCanvas.printLink': 'Print view',
   'pageCanvas.pages': 'Page',
   'pageCanvas.pickPage': 'Choose a page',
   'pageCanvas.switch': 'Jump to',
@@ -39,7 +40,7 @@ export const en: Record<string, string> = {
   'pageCanvas.blockType': 'Block type',
   'pageCanvas.add': 'Add',
   'pageCanvas.template': 'Text with tokens',
-  'pageCanvas.templatePlaceholder': 'Today is {{date:long}}',
+  'pageCanvas.templatePlaceholder': 'Example: the date token',
   'pageCanvas.templateInsert': 'Insert with tokens',
   'pageCanvas.templateWarnings': 'Left as written: {tokens}',
   'pageCanvas.outline': 'Headings',
@@ -86,6 +87,7 @@ export const en: Record<string, string> = {
 
 export const ar: Record<string, string> = {
   'pageCanvas.title': 'لوحة الصفحة',
+  'pageCanvas.printLink': 'عرض الطباعة',
   'pageCanvas.pages': 'الصفحة',
   'pageCanvas.pickPage': 'اختر صفحة',
   'pageCanvas.switch': 'انتقل إلى',
@@ -120,7 +122,7 @@ export const ar: Record<string, string> = {
   'pageCanvas.blockType': 'نوع الكتلة',
   'pageCanvas.add': 'أضف',
   'pageCanvas.template': 'نص بالرموز',
-  'pageCanvas.templatePlaceholder': 'اليوم هو {{date:long}}',
+  'pageCanvas.templatePlaceholder': 'مثال: رمز التاريخ',
   'pageCanvas.templateInsert': 'أدرج مع الرموز',
   'pageCanvas.templateWarnings': 'بقيت كما هي: {tokens}',
   'pageCanvas.outline': 'العناوين',
