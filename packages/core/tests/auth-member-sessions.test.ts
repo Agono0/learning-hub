@@ -1,3 +1,13 @@
+/**
+ * Member sessions (DVC-001 to DVC-003, spec 15.26), on the module the routes actually reach.
+ *
+ * These cases used to import from `auth/sessions`, a second implementation of the same rules
+ * on a different row (`SessionRow` with `memberId` and `endedAt`). The rules now live in
+ * `auth/session` on `AuthSession` (`actorId` and `revokedAt`), so the fixture is that row.
+ * Three cases whose subject was the duplicate now assert the live function that carries the
+ * same rule: `listSessions` for the list, `sessionUsable`/`sessionState` for "an ended row is
+ * not usable", `canEndSession` for "not someone else's session".
+ */
 import { describe, expect, it } from 'vitest'
 import {
   PLACE_DERIVATION,
@@ -5,46 +15,47 @@ import {
   adminActionsCompared,
   adminEndMemberSessions,
   adminSessionSummary,
+  canEndSession,
   endAllChoices,
   endAllConfirmation,
   endAllSessions,
-  endSession,
-  listOwnSessions,
+  listSessions,
+  sessionState,
   sessionUsable,
-  type SessionRow,
-} from '../src/auth/sessions'
+  type AuthSession,
+} from '../src/auth/session'
 
-function session(over: Partial<SessionRow> = {}): SessionRow {
-  return {
-    id: 's1',
-    memberId: 'm1',
-    deviceDesc: 'Firefox on Linux',
-    approxPlace: 'Cairo, EG',
-    signedInAt: '2026-06-01T08:00:00Z',
-    lastActiveAt: '2026-06-01T09:00:00Z',
-    endedAt: null,
-    ...over,
-  }
-}
+const NOW = Date.parse('2026-06-01T12:00:00Z')
+
+const session = (over: Partial<AuthSession> = {}): AuthSession => ({
+  id: 's1',
+  actorId: 'm1',
+  kind: 'browser',
+  deviceLabel: 'Firefox on Linux',
+  region: 'Cairo, EG',
+  createdAt: '2026-06-01T08:00:00Z',
+  lastSeenAt: '2026-06-01T09:00:00Z',
+  absoluteExpiresAt: '2026-07-01T08:00:00Z',
+  revokedAt: null,
+  revokedReason: null,
+  persistent: false,
+  ...over,
+})
 
 describe('member sessions (DVC-001 to DVC-003)', () => {
-  it('lists both sessions of a member with the current one marked, and nothing of anyone else', () => {
-    const view = listOwnSessions({
-      memberId: 'm1',
-      currentSessionId: 's1',
-      sessions: [
-        session(),
-        session({ id: 's2', deviceDesc: 'Safari on iPhone' }),
-        session({ id: 's3', memberId: 'm2' }),
-      ],
-    })
-    expect(view.rows.map((r) => r.id)).toEqual(['s1', 's2'])
-    expect(view.currentMarked).toBe(true)
-    expect(view.rows.filter((r) => r.current).map((r) => r.id)).toEqual(['s1'])
-    expect(view.rows[0].deviceDesc).toBe('Firefox on Linux')
-    expect(view.rows[0].signedInAt).toBe('2026-06-01T08:00:00Z')
-    expect(view.rows[0].lastActiveAt).toBe('2026-06-01T09:00:00Z')
-    expect(view.placeNote).toBe(PLACE_DERIVATION)
+  it('lists the sessions it is given, newest first, with the current one marked by id', () => {
+    const list = listSessions(
+      [session(), session({ id: 's2', lastSeenAt: '2026-06-01T10:00:00Z' })],
+      's1',
+      NOW,
+    )
+    expect(list.rows.map((r) => r.id)).toEqual(['s2', 's1'])
+    expect(list.currentId).toBe('s1')
+    expect(list.rows.filter((r) => r.current).map((r) => r.id)).toEqual(['s1'])
+    expect(list.rows[0].deviceLabel).toBe('Firefox on Linux')
+    expect(list.rows[0].createdAt).toBe('2026-06-01T08:00:00Z')
+    expect(list.rows[0].lastSeenAt).toBe('2026-06-01T10:00:00Z')
+    expect(list.capped).toBe(false)
   })
 
   it('states how the place is derived and how wrong it can be', () => {
@@ -52,42 +63,34 @@ describe('member sessions (DVC-001 to DVC-003)', () => {
     expect(PLACE_DERIVATION).toContain('wrong by a city or more')
   })
 
-  it('drops a session that ended elsewhere on the next load, and refuses it afterwards', () => {
-    const ended = session({ id: 's2', endedAt: '2026-06-01T10:00:00Z' })
-    const view = listOwnSessions({
-      memberId: 'm1',
-      currentSessionId: 's1',
-      sessions: [session(), ended],
-    })
-    expect(view.rows.map((r) => r.id)).toEqual(['s1'])
+  it('refuses a session that ended elsewhere, and keeps it in the list as revoked', () => {
+    const ended = session({ id: 's2', revokedAt: '2026-06-01T10:00:00Z' })
     expect(sessionUsable(ended).usable).toBe(false)
     expect(sessionUsable(ended).reason).toContain('Sign in again')
+    expect(sessionState(ended, NOW)).toBe('revoked')
+    const list = listSessions([session(), ended], 's1', NOW)
+    expect(list.rows.find((r) => r.id === 's2')?.state).toBe('revoked')
   })
 
-  it('links sign-out and the password change on an unfamiliar row', () => {
-    const view = listOwnSessions({ memberId: 'm1', currentSessionId: 's1', sessions: [session()] })
-    expect(view.rows[0].actions.map((a) => a.action)).toEqual(
-      UNFAMILIAR_SESSION_ACTIONS.map((a) => a.action),
-    )
-    expect(view.rows[0].actions.find((a) => a.action === 'change your password')?.why).toContain(
+  it('carries sign-out and the password change as the remedy for an unfamiliar row', () => {
+    expect(UNFAMILIAR_SESSION_ACTIONS.map((a) => a.action)).toEqual([
+      'sign out this session',
+      'change your password',
+    ])
+    expect(UNFAMILIAR_SESSION_ACTIONS.find((a) => a.action === 'change your password')?.why).toContain(
       'does not change a password',
     )
   })
 
   it('refuses to end a session that belongs to another member', () => {
-    const refused = endSession({
-      memberId: 'm1',
-      session: session({ memberId: 'm2' }),
-      at: '2026-06-01T10:00:00Z',
-    })
-    expect(refused.ok).toBe(false)
-    expect(refused.reason).toContain('does not belong to you')
+    expect(canEndSession(session({ actorId: 'm2' }), 'm1')).toBe(false)
+    expect(canEndSession(session(), 'm1')).toBe(true)
   })
 
   it('ends all sessions and keeps the current one only when asked', () => {
     const sessions = [session(), session({ id: 's2' }), session({ id: 's3' })]
     const kept = endAllSessions({
-      memberId: 'm1',
+      actorId: 'm1',
       currentSessionId: 's1',
       keepCurrent: true,
       at: '2026-06-01T10:00:00Z',
@@ -96,7 +99,7 @@ describe('member sessions (DVC-001 to DVC-003)', () => {
     expect(kept.endedIds).toEqual(['s2', 's3'])
     expect(kept.keptId).toBe('s1')
     const all = endAllSessions({
-      memberId: 'm1',
+      actorId: 'm1',
       currentSessionId: 's1',
       keepCurrent: false,
       at: '2026-06-01T10:00:00Z',
@@ -120,8 +123,8 @@ describe('member sessions (DVC-001 to DVC-003)', () => {
 
   it('gives an admin counts and times, never places or devices', () => {
     const summary = adminSessionSummary({
-      memberId: 'm1',
-      sessions: [session(), session({ id: 's2', lastActiveAt: '2026-06-01T11:00:00Z' })],
+      actorId: 'm1',
+      sessions: [session(), session({ id: 's2', lastSeenAt: '2026-06-01T11:00:00Z' })],
     })
     expect(summary.activeCount).toBe(2)
     expect(summary.lastActiveAt).toBe('2026-06-01T11:00:00Z')

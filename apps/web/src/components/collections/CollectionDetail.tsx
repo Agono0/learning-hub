@@ -251,7 +251,7 @@ export function CollectionDetail({ id }: { id: string }) {
             ))}
           </ul>
         ) : null}
-        {noteError ? <p className="mt-2 text-sm text-red-600">{noteError}</p> : null}
+        {noteError ? <p className="mt-2 text-sm text-danger-text">{noteError}</p> : null}
       </Panel>
 
       {data.items.length === 0 ? (
@@ -388,7 +388,7 @@ export function CollectionDetail({ id }: { id: string }) {
                       'DELETE',
                     )
                   }
-                  className="text-xs font-medium text-red-600"
+                  className="text-xs font-medium text-danger-text"
                 >
                   {t('collections.share.revoke')}
                 </button>
@@ -405,7 +405,7 @@ export function CollectionDetail({ id }: { id: string }) {
             await send(`/api/collections/${encodeURIComponent(id)}`, 'DELETE')
             router.push('/collections')
           }}
-          className="text-sm font-medium text-red-600"
+          className="text-sm font-medium text-danger-text"
         >
           {t('collections.delete')}
         </button>
