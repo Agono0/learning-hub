@@ -85,4 +85,15 @@ describe('latestActiveRevlogByCard', () => {
     expect(map.size).toBe(620)
     expect(map.get(620)!.rating).toBe(3)
   })
+
+  it('reads a queue of exactly the chunk size in one pass and keeps every card', async () => {
+    const db = await setup()
+    const { latestActiveRevlogByCard } = await import('../src/repos/review-recent')
+    const ids = Array.from({ length: 500 }, (_, i) => i + 1)
+    for (const id of ids) seed(db, id, 3, '2026-11-01T10:00:00.000Z')
+    const map = latestActiveRevlogByCard(ids, { db })
+    expect(map.size).toBe(500)
+    expect(map.get(1)!.rating).toBe(3)
+    expect(map.get(500)!.rating).toBe(3)
+  })
 })
