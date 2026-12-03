@@ -53,7 +53,7 @@ describe('the orphaned-thread review list', () => {
   it('lists an orphan with its page title and quote, and nothing else', () => {
     thread('t-live')
     thread('t-orphan', 'the spindle checkpoint')
-    markCommentThreadOrphan('t-orphan', { db, now: 5_000 })
+    markCommentThreadOrphan({ id: 't-orphan', workspaceId }, { db, now: 5_000 })
 
     const orphans = listOrphanedThreads({ workspaceId }, { db })
     expect(orphans).toHaveLength(1)
@@ -68,7 +68,7 @@ describe('the orphaned-thread review list', () => {
 
   it('keeps the thread after a reanchor clears the mark, and drops it from the list', () => {
     thread('t-orphan')
-    markCommentThreadOrphan('t-orphan', { db, now: 5_000 })
+    markCommentThreadOrphan({ id: 't-orphan', workspaceId }, { db, now: 5_000 })
     expect(listOrphanedThreads({ workspaceId }, { db })).toHaveLength(1)
 
     const moved = reanchorCommentThread(
@@ -88,7 +88,7 @@ describe('the orphaned-thread review list', () => {
 
   it('does not list another workspace\u2019s orphans', () => {
     thread('t-orphan')
-    markCommentThreadOrphan('t-orphan', { db, now: 5_000 })
+    markCommentThreadOrphan({ id: 't-orphan', workspaceId }, { db, now: 5_000 })
     const other = createPageWorkspace('Elsewhere', db).id
     expect(listOrphanedThreads({ workspaceId: other }, { db })).toHaveLength(0)
     expect(listOrphanedThreads({ workspaceId }, { db })).toHaveLength(1)
@@ -96,7 +96,7 @@ describe('the orphaned-thread review list', () => {
 
   it('refuses to reanchor a thread through another workspace', () => {
     thread('t-orphan')
-    markCommentThreadOrphan('t-orphan', { db, now: 5_000 })
+    markCommentThreadOrphan({ id: 't-orphan', workspaceId }, { db, now: 5_000 })
     const other = createPageWorkspace('Elsewhere', db).id
     const moved = reanchorCommentThread(
       { id: 't-orphan', workspaceId: other, blockId: 'b9', startOffset: 12, endOffset: 19 },
@@ -110,9 +110,19 @@ describe('the orphaned-thread review list', () => {
 
   it('marks an orphan only once, so a second edit does not move its timestamp', () => {
     thread('t-orphan')
-    expect(markCommentThreadOrphan('t-orphan', { db, now: 5_000 })).toBe(true)
-    expect(markCommentThreadOrphan('t-orphan', { db, now: 9_000 })).toBe(false)
+    expect(markCommentThreadOrphan({ id: 't-orphan', workspaceId }, { db, now: 5_000 })).toBe(true)
+    expect(markCommentThreadOrphan({ id: 't-orphan', workspaceId }, { db, now: 9_000 })).toBe(false)
     const [orphan] = listOrphanedThreads({ workspaceId }, { db })
     expect(orphan?.orphanedAt).toBe(5_000)
+  })
+
+  it('refuses to mark a thread orphaned through another workspace', () => {
+    thread('t-orphan')
+    const other = createPageWorkspace('Elsewhere', db).id
+    expect(markCommentThreadOrphan({ id: 't-orphan', workspaceId: other }, { db, now: 5_000 })).toBe(
+      false,
+    )
+    expect(getCommentThread({ id: 't-orphan', workspaceId }, { db })?.orphanedAt).toBeNull()
+    expect(markCommentThreadOrphan({ id: 't-orphan', workspaceId }, { db, now: 5_000 })).toBe(true)
   })
 })

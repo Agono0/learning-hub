@@ -198,14 +198,28 @@ export function reopenCommentThread(
 }
 
 export function markCommentThreadOrphan(
-  id: string,
+  input: {
+    id: string
+    /** The workspace the caller acts in. The thread must belong to it, or nothing is marked. */
+    workspaceId: string
+  },
   opts: { db?: LearningHubDB; now?: number } = {},
 ): boolean {
   const db = opts.db ?? getDb()
   const result = db
     .update(commentThreads)
     .set({ orphanedAt: opts.now ?? Date.now() })
-    .where(and(eq(commentThreads.id, id), isNull(commentThreads.orphanedAt)))
+    // Exported with no production caller today: the orphaning a restore does goes through
+    // orphanCommentThreadsForMissingBlocks below, whose ids come from the page's own threads. The
+    // workspace is required anyway, so the first route that wires this one in cannot wire in the
+    // cross-workspace write that the id-only version would have given it.
+    .where(
+      and(
+        eq(commentThreads.id, input.id),
+        eq(commentThreads.workspaceId, input.workspaceId),
+        isNull(commentThreads.orphanedAt),
+      ),
+    )
     .run()
   return result.changes > 0
 }

@@ -82,7 +82,10 @@ function seedOrphan(): { threadId: string; pageId: string } {
     },
     { db: dbm.getDb(), now: 1_000 },
   )
-  dbm.markCommentThreadOrphan(thread.id, { db: dbm.getDb(), now: 2_000 })
+  dbm.markCommentThreadOrphan(
+    { id: thread.id, workspaceId: thread.workspaceId },
+    { db: dbm.getDb(), now: 2_000 },
+  )
   return { threadId: thread.id, pageId: page.id }
 }
 
@@ -162,7 +165,10 @@ describe('reanchor candidates', () => {
       },
       { db: dbm.getDb(), now: 1_000 },
     )
-    dbm.markCommentThreadOrphan(thread.id, { db: dbm.getDb(), now: 2_000 })
+    dbm.markCommentThreadOrphan(
+    { id: thread.id, workspaceId: thread.workspaceId },
+    { db: dbm.getDb(), now: 2_000 },
+  )
     return thread.id
   }
 
