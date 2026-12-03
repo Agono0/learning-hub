@@ -977,8 +977,12 @@ function InvoiceRow({
           <p className="flex flex-wrap items-center gap-2 font-medium text-strong">
             <Receipt className="h-4 w-4" aria-hidden />
             {invoice.number}
-            {invoice.status === 'void' ? <Badge tone="neutral">VOID</Badge> : null}
-            {invoice.dispute ? <Badge tone="warning">{invoice.dispute.state}</Badge> : null}
+            {invoice.status === 'void' ? (
+              <Badge tone="neutral">{t('billing.invoices.voidBadge')}</Badge>
+            ) : null}
+            {invoice.dispute ? (
+              <Badge tone="warning">{t(`billing.dispute.state.${invoice.dispute.state}`)}</Badge>
+            ) : null}
           </p>
           <p className="text-xs text-tertiary">
             {day(invoice.issuedAt)} · {invoice.lines.map((l) => l.description).join(', ')}

@@ -20,6 +20,7 @@
 import React from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 const calls: { url: string; options: unknown }[] = []
 
@@ -173,7 +174,12 @@ beforeEach(() => {
 })
 
 function mount() {
-  return render(<BillingOwnerSections locale="en" />)
+  // The sections read the workspace through the app's query cache, so a mount needs the provider.
+  return render(
+    <QueryClientProvider client={new QueryClient()}>
+      <BillingOwnerSections locale="en" />
+    </QueryClientProvider>,
+  )
 }
 
 describe('the sections mounted as the page mounts them', () => {
