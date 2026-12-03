@@ -238,5 +238,5 @@ The runner's own header states the rule this area rests on: `schema.ts` is the s
   - [ ] The suite runs in under the stated time on CI.
 - **Test plan:** the suite itself, plus a deliberately broken migration to prove each assertion fires.
 - **Sources:** none external.
-- **Baseline:** [ ] No fixture directory and no chain test exist. Migration tests are per step where they exist at all.
+- **Baseline:** [~] A chain test exists. `packages/db/tests/l9-migration-upgrade.test.ts` runs a fresh database through the whole chain in order, a database already at a later id through exactly the missing ids and nothing else, and an already-migrated database through nothing twice; 22 tests in `packages/db/tests` call `runMigrations`. [ ] Missing: a shared fixture directory of older database files, which is the other half of this entry.
 - **Arabic and RTL:** Fixtures include Arabic text with bidi controls and Arabic-Indic digits so a migration that normalizes or truncates text is caught.

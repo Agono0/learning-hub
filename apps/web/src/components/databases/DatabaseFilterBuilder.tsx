@@ -1,15 +1,24 @@
 'use client'
 import React, { useState } from 'react'
 import {
-  propertySpec,
-  validateCell,
-  type CellValue,
+  canonicalOperator,
+  computedResultTypes,
+  operatorSpec,
+  operatorsFor,
+  validateClause,
+  type DatabaseProperty,
+  type OperandKind,
   type DatabaseState,
   type FilterGroup,
   type FilterCondition,
   type FilterOperator,
 } from '@learning-hub/core/databases/index'
-import { filterCount, newCondition, replaceFilter } from '@/lib/database-view-drafts'
+import {
+  chooseOperatorDraft,
+  filterCount,
+  newCondition,
+  replaceFilter,
+} from '@/lib/database-view-drafts'
 type Translate = (key: string, vars?: Record<string, string | number>) => string
 const control =
   'min-h-11 min-w-0 rounded border border-neutral-300 bg-transparent px-2 py-2 text-sm dark:border-neutral-600'
@@ -29,6 +38,14 @@ function Clause({
   label: string
 }) {
   const p = state.properties.find((p) => p.id === clause.propertyId && p.deletedAt === null)!
+  const resultType = computedResultTypes(state)[p.id]
+  // An operator that needs an operand cannot be stored until the operand validates (DBS-415 rule
+  // 5), so a chosen operator waits here while the editor shows its field. Without this, choosing
+  // "contains" on a fresh clause had nowhere to live: the config was refused, the select snapped
+  // back to the old operator, and the operand field never rendered at all.
+  const [pendingOperator, setPendingOperator] = useState<FilterOperator | null>(null)
+  const operator = pendingOperator ?? canonicalOperator(p.type, clause.operator)
+  const spec = operatorSpec(operator)
   const [raw, setRaw] = useState(
     clause.value === undefined || clause.value === null
       ? ''
@@ -36,15 +53,38 @@ function Clause({
         ? JSON.stringify(clause.value)
         : String(clause.value),
   )
-  const [error, setError] = useState(''),
-    [note, setNote] = useState('')
-  const noOperand = clause.operator === 'empty' || clause.operator === 'not_empty'
-  const computed = ['created_time', 'edited_time'].includes(p.type)
-  function apply(value: CellValue) {
+  const [error, setError] = useState('')
+  const [note, setNote] = useState('')
+  function defaults(property: DatabaseProperty, kind: OperandKind): Partial<FilterCondition> {
+    const options = property.config.options ?? []
+    switch (kind) {
+      case 'none':
+        return {}
+      case 'range':
+        return { min: 0, max: 0 }
+      case 'window':
+        return { days: 7 }
+      case 'boolean':
+        return { value: false }
+      case 'day':
+        return { value: new Date().toISOString().slice(0, 10) }
+      case 'option':
+        return { value: options[0]?.id ?? null }
+      case 'options':
+        return { value: [] }
+      case 'number':
+        return { value: 0 }
+      case 'row':
+        return { value: null }
+      default:
+        return { value: '' }
+    }
+  }
+  function commit(next: FilterCondition) {
     try {
-      validateCell(p, value)
-      onChange({ ...clause, value })
+      onChange(validateClause(p, next, resultType))
       setError('')
+      setPendingOperator(null)
     } catch {
       setError(t('database.views.invalid'))
     }
@@ -53,44 +93,27 @@ function Clause({
     setRaw('')
     setError('')
     setNote(t('database.views.resetNote'))
-    onChange({ propertyId: id, operator: 'not_empty' })
+    const next = state.properties.find((x) => x.id === id && x.deletedAt === null)!
+    const first = operatorsFor(next.type, computedResultTypes(state)[id])[0] ?? 'text.is_empty'
+    onChange({
+      propertyId: id,
+      operator: first,
+      ...defaults(next, operatorSpec(first).operand),
+    })
   }
-  function chooseOperator(operator: FilterOperator) {
+  function chooseOperator(id: FilterOperator) {
     setError('')
     setNote('')
-    if (['empty', 'not_empty'].includes(operator)) {
-      onChange({ propertyId: p.id, operator })
-      return
-    }
-    let value: CellValue =
-      p.type === 'checkbox'
-        ? true
-        : p.type === 'number' || computed
-          ? 0
-          : p.type === 'date'
-            ? { start: new Date().toISOString().slice(0, 10), hasTime: false }
-            : p.type === 'multi_select'
-              ? []
-              : p.type === 'select'
-                ? (p.config.options?.[0]?.id ?? null)
-                : ''
-    if (clause.value !== undefined) {
-      try {
-        validateCell(p, clause.value)
-        value = clause.value
-      } catch {
-        /* Start a valid operand for the new operator. */
-      }
-    }
-    onChange({ propertyId: p.id, operator, value })
-    setRaw(
-      typeof value === 'object' && value !== null
-        ? JSON.stringify(value)
-        : value === null
-          ? ''
-          : String(value),
-    )
+    // The select can carry a legacy short id, so canonicalize before the registry is asked for a
+    // spec: operatorSpec throws on an id it does not know (DBS-415 rule 4, DBS-101).
+    const { operator: next, commit: ready } = chooseOperatorDraft(p, clause, id, resultType)
+    setPendingOperator(ready ? null : next)
+    // Keep the operand when it still parses for the new operator; otherwise the clause stays as it
+    // was until the operand for the new operator validates (DBS-415 rules 4 and 5).
+    if (ready) onChange(ready)
+    else setRaw('')
   }
+  const options = p.config.options ?? []
   return (
     <fieldset className="min-w-0 space-y-2 rounded-lg border border-neutral-300 p-3 dark:border-neutral-600">
       <legend className="px-1 text-xs opacity-70">{label}</legend>
@@ -104,7 +127,7 @@ function Clause({
             onChange={(e) => chooseProperty(e.target.value)}
           >
             {state.properties
-              .filter((p) => p.deletedAt === null && p.type !== 'formula')
+              .filter((p) => p.deletedAt === null)
               .map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}
@@ -117,10 +140,10 @@ function Clause({
           <select
             className={control}
             aria-label={`${label} ${t('database.views.operator')}`}
-            value={clause.operator}
+            value={operator}
             onChange={(e) => chooseOperator(e.target.value as FilterOperator)}
           >
-            {propertySpec(p.type).operators.map((op) => (
+            {operatorsFor(p.type, resultType).map((op) => (
               <option key={op} value={op}>
                 {t(`database.views.op.${op}`)}
               </option>
@@ -128,86 +151,165 @@ function Clause({
           </select>
         </label>
       </div>
-      {!noOperand &&
-        (p.type === 'checkbox' ? (
-          <select
+      {spec.operand === 'range' && (
+        <div className="flex min-w-0 flex-wrap gap-2">
+          <label className="grid min-w-0 flex-1 gap-1">
+            {t('database.views.rangeFrom')}
+            <input
+              type="number"
+              className={`${control} w-full`}
+              aria-label={`${label} ${t('database.views.rangeFrom')}`}
+              value={clause.min ?? ''}
+              onChange={(e) =>
+                commit({
+                  ...clause,
+                  operator,
+                  min: e.target.value === '' ? undefined : Number(e.target.value),
+                })
+              }
+            />
+          </label>
+          <label className="grid min-w-0 flex-1 gap-1">
+            {t('database.views.rangeTo')}
+            <input
+              type="number"
+              className={`${control} w-full`}
+              aria-label={`${label} ${t('database.views.rangeTo')}`}
+              value={clause.max ?? ''}
+              onChange={(e) =>
+                commit({
+                  ...clause,
+                  operator,
+                  max: e.target.value === '' ? undefined : Number(e.target.value),
+                })
+              }
+            />
+          </label>
+        </div>
+      )}
+      {spec.operand === 'window' && (
+        <label className="grid min-w-0 gap-1">
+          {t('database.views.days')}
+          <input
+            type="number"
+            min={1}
             className={`${control} w-full`}
-            aria-label={`${label} ${t('database.views.value')}`}
-            value={String(clause.value === true)}
-            onChange={(e) => apply(e.target.value === 'true')}
-          >
-            <option value="true">✓</option>
-            <option value="false">✕</option>
-          </select>
-        ) : p.type === 'select' || p.type === 'multi_select' ? (
-          <select
-            className={`${control} w-full`}
-            multiple={p.type === 'multi_select'}
-            aria-label={`${label} ${t('database.views.value')}`}
-            value={
-              p.type === 'multi_select'
-                ? Array.isArray(clause.value)
-                  ? clause.value
-                  : []
-                : typeof clause.value === 'string'
-                  ? clause.value
-                  : ''
-            }
-            onChange={(e) =>
-              apply(
-                p.type === 'multi_select'
+            aria-label={`${label} ${t('database.views.days')}`}
+            value={clause.days ?? 7}
+            onChange={(e) => commit({ ...clause, operator, days: Number(e.target.value) })}
+          />
+        </label>
+      )}
+      {spec.operand === 'boolean' && (
+        <select
+          className={`${control} w-full`}
+          aria-label={`${label} ${t('database.views.value')}`}
+          value={clause.value === true ? 'true' : clause.value === false ? 'false' : 'either'}
+          onChange={(e) => {
+            // Tri-state (DBS-419 rule 1): "either" is the absence of a constraint, so it removes
+            // the clause rather than saving a filter that matches every row.
+            if (e.target.value === 'either') return onRemove()
+            commit({ ...clause, operator, value: e.target.value === 'true' })
+          }}
+        >
+          <option value="true">✓</option>
+          <option value="false">✕</option>
+          <option value="either">{t('database.filters.either')}</option>
+        </select>
+      )}
+      {(spec.operand === 'option' || spec.operand === 'options') && (
+        <select
+          className={`${control} w-full`}
+          multiple={spec.operand === 'options'}
+          aria-label={`${label} ${t('database.views.value')}`}
+          value={
+            spec.operand === 'options'
+              ? Array.isArray(clause.value)
+                ? clause.value
+                : []
+              : typeof clause.value === 'string'
+                ? clause.value
+                : ''
+          }
+          onChange={(e) =>
+            commit({
+              ...clause,
+              operator,
+              value:
+                spec.operand === 'options'
                   ? Array.from(e.currentTarget.selectedOptions).map((o) => o.value)
                   : e.target.value || null,
-              )
+            })
+          }
+        >
+          {spec.operand === 'option' && <option value="">{t('database.views.none')}</option>}
+          {options.map((o) => (
+            <option key={o.id} value={o.id}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+      )}
+      {spec.operand === 'day' && (
+        <input
+          type="date"
+          className={`${control} w-full`}
+          aria-label={`${label} ${t('database.views.value')}`}
+          value={typeof clause.value === 'string' ? clause.value : ''}
+          onChange={(e) => commit({ ...clause, operator, value: e.target.value })}
+        />
+      )}
+      {(spec.operand === 'text' || spec.operand === 'number' || spec.operand === 'row') && (
+        <div className="flex flex-wrap gap-2">
+          <label className="grid min-w-0 flex-1 gap-1">
+            {t('database.views.value')}
+            <input
+              className={`${control} w-full`}
+              dir="auto"
+              aria-label={`${label} ${t('database.views.value')}`}
+              aria-invalid={!!error}
+              value={raw}
+              onChange={(e) => {
+                setRaw(e.target.value)
+                setError('')
+              }}
+            />
+          </label>
+          <button
+            type="button"
+            className={`${control} self-end`}
+            onClick={() =>
+              commit({
+                ...clause,
+                operator,
+                value: spec.operand === 'number' ? (raw.trim() === '' ? null : Number(raw)) : raw,
+              })
             }
           >
-            {p.type === 'select' && <option value="">{t('database.views.none')}</option>}
-            {p.config.options?.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.label}
-              </option>
-            ))}
-          </select>
-        ) : (
-          <div className="flex flex-wrap gap-2">
-            <label className="grid min-w-0 flex-1 gap-1">
-              {t('database.views.value')}
-              <input
-                className={`${control} w-full`}
-                dir="auto"
-                aria-label={`${label} ${t('database.views.value')}`}
-                aria-invalid={!!error}
-                value={raw}
-                onChange={(e) => {
-                  setRaw(e.target.value)
-                  setError('')
-                }}
-                placeholder={p.type === 'date' ? '{"start":"2026-01-01","hasTime":false}' : ''}
-              />
-            </label>
-            <button
-              type="button"
-              className={`${control} self-end`}
-              onClick={() => {
-                try {
-                  const value: CellValue =
-                    p.type === 'date'
-                      ? JSON.parse(raw)
-                      : p.type === 'number' || computed
-                        ? raw.trim() === ''
-                          ? null
-                          : Number(raw)
-                        : raw
-                  apply(value)
-                } catch {
-                  setError(t('database.views.invalid'))
-                }
-              }}
-            >
-              {t('database.views.apply')}
-            </button>
-          </div>
-        ))}
+            {t('database.views.apply')}
+          </button>
+        </div>
+      )}
+      {spec.operand === 'text' && (
+        <div className="flex flex-wrap gap-3 text-xs">
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={clause.caseSensitive === true}
+              onChange={(e) => commit({ ...clause, operator, caseSensitive: e.target.checked })}
+            />
+            {t('database.views.caseSensitive')}
+          </label>
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={clause.arabicLoose === true}
+              onChange={(e) => commit({ ...clause, operator, arabicLoose: e.target.checked })}
+            />
+            {t('database.views.arabicLoose')}
+          </label>
+        </div>
+      )}
       {error && (
         <p role="alert" className="text-sm text-rose-700 dark:text-rose-300">
           {error}

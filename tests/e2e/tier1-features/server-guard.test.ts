@@ -302,6 +302,21 @@ describe('server guard: over a real socket', () => {
     expect((await send('POST', '/ideas', native, idea)).status).toBeLessThan(300)
   })
 
+  it('answers health without naming where the data lives', async () => {
+    const h = { Host: `127.0.0.1:${port}` }
+    const res = await send('GET', '/health', h)
+    expect(res.status).toBe(200)
+    const body = JSON.parse(res.body) as Record<string, unknown>
+    expect(body['ok']).toBe(true)
+    expect(Object.keys(body)).not.toContain('db')
+    // No value in the body may look like a path, an account name or a file the reader could open.
+    for (const value of Object.values(body)) {
+      expect(typeof value === 'string' ? value : '').not.toMatch(
+        /(?:^\/|[A-Za-z]:\\|\.sqlite|\.db\b)/,
+      )
+    }
+  })
+
   it('exposed with no token: /healthz answers only {"ok":true}, everything else is 401', async () => {
     const saved = { ...cfg }
     Object.assign(cfg, { exposed: true, token: undefined, allowUnauthenticated: false })

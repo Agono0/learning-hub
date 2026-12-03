@@ -14,6 +14,7 @@ const schema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   const principal = requirePrincipal(req)
+  requirePrincipal(req)
   const { id } = await ctx.params
   const { workspaceId } = await readJson(req, schema)
   const out = webhooksRepo.rotateEndpointSecretAudited(id, workspaceId, {

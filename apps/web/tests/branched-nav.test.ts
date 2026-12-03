@@ -88,6 +88,16 @@ describe('branched navigation', () => {
     expect(offsets.filter((o) => Number(o) === 0).length).toBe(1)
   })
 
+  it('renders through the registered motion surface for each variant', () => {
+    // The registration rule: a new UI surface renders through <MotionSurface id>, and the id
+    // is a typed key of the registry. Asserted in the SSR HTML so a refactor cannot silently
+    // drop the registration.
+    expect(render('/')).toContain('data-motion="nav.sidebar"')
+    expect(
+      renderToString(React.createElement(BranchedNav, { pathname: '/', variant: 'sheet', t })),
+    ).toContain('data-motion="nav.sheet"')
+  })
+
   it('renders the phone variant with every destination of every group', () => {
     const html = renderToString(
       React.createElement(BranchedNav, { pathname: '/review', variant: 'sheet', t }),
