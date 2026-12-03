@@ -55,6 +55,16 @@ export const en: Record<string, string> = {
   'capacity.featureFlags.storeUnreachable':
     'The flag store could not be read, so this is not a list of flags that are off - it is a list nobody could read. Nothing has been decided from it.',
 
+  'outbound.title': 'Outbound requests',
+  'outbound.intro':
+    'What every request leaving the app is checked against before it leaves: which addresses are refused, which URLs are never followed, and why.',
+  'outbound.rules': 'Rules',
+  'outbound.addresses': 'Addresses, classified',
+  'outbound.urls': 'URLs, classified',
+  'outbound.public': 'public',
+  'outbound.allowed': 'allowed',
+  'outbound.unavailable': 'Not read: the outbound policy could not be loaded.',
+
   'nav.diagnostics': 'Diagnostics',
   'nav.diagnostics.short': 'Diag',
   'nav.ideas': 'Ideas',
@@ -141,6 +151,16 @@ export const ar: Record<string, string> = {
   'capacity.featureFlags.unavailable': 'لم يُقرأ: تعذّر تحميل حالة المفاتيح.',
   'capacity.featureFlags.storeUnreachable':
     'تعذّرت قراءة مخزن المفاتيح، فهذه ليست قائمة مفاتيح متوقفة - بل قائمة لم يستطع أحد قراءتها. ولم يُحكم بشيء منها.',
+
+  'outbound.title': 'الطلبات الصادرة',
+  'outbound.intro':
+    'ما يُفحص عنده كل طلب يخرج من التطبيق قبل أن يخرج: أي العناوين يُرفض، وأي الروابط لا يُتبع، ولماذا.',
+  'outbound.rules': 'القواعد',
+  'outbound.addresses': 'عناوين مصنّفة',
+  'outbound.urls': 'روابط مصنّفة',
+  'outbound.public': 'عام',
+  'outbound.allowed': 'مسموح',
+  'outbound.unavailable': 'لم يُقرأ: تعذّر تحميل سياسة الطلبات الصادرة.',
 
   'nav.diagnostics': 'التشخيص',
   'nav.diagnostics.short': 'تشخيص',

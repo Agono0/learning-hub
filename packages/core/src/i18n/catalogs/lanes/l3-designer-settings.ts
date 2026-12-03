@@ -382,6 +382,9 @@ export const en: Record<string, string> = {
   'diagnostics.hub.duplicates.title': 'Duplicate rows',
   'diagnostics.hub.duplicates.body':
     'Rows that break a uniqueness rule, and whether the index behind it is still there.',
+  'diagnostics.hub.outbound.title': 'Outbound requests',
+  'diagnostics.hub.outbound.body':
+    'The checks a request leaving the app passes first: refused addresses, unfollowed redirects, no fallback.',
   'shell.navShort.diagnostics': 'Diag',
   'shell.nav.vault-health': 'Secrets health',
   'shell.nav.private-vault': 'Private vault',
@@ -2320,6 +2323,9 @@ export const ar: Record<string, string> = {
   'diagnostics.duplicates.recheck': 'افحص مرة أخرى',
   'diagnostics.hub.duplicates.title': 'صفوف مكررة',
   'diagnostics.hub.duplicates.body': 'صفوف تخالف قاعدة تفرد، وهل الفهرس الذي يفرضها ما زال موجودا.',
+  'diagnostics.hub.outbound.title': 'الطلبات الصادرة',
+  'diagnostics.hub.outbound.body':
+    'الفحوص التي يجتازها أي طلب يخرج من التطبيق: عناوين مرفوضة، وإعادة توجيه لا تُتبع، ولا رجوع إلى مسار بديل.',
   'shell.navShort.diagnostics': 'تشخيص',
   'shell.nav.vault-health': 'سلامة الأسرار',
   'shell.nav.private-vault': 'الخزنة الخاصة',
