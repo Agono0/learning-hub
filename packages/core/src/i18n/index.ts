@@ -178,3 +178,50 @@ export function formatTime(
     ...options,
   }).format(date)
 }
+
+/**
+ * Formats a fraction as a percentage with a fixed rounding rule (TZN-005 rule 2).
+ *
+ * The default is a whole number, because a progress figure of 62.4 percent invites a precision the
+ * reader does not need and cannot act on. A caller that genuinely has a fraction to show asks for its
+ * digits explicitly, so rounding is a decision at the call site rather than a surprise from the default.
+ */
+export function formatPercent(
+  fraction: number,
+  locale: string,
+  options?: { fractionDigits?: number },
+  numerals?: NumeralPreference | string | null,
+): string {
+  const digits = Math.max(0, Math.round(options?.fractionDigits ?? 0))
+  return formatNumber(
+    Number.isFinite(fraction) ? fraction : 0,
+    locale,
+    {
+      style: 'percent',
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    },
+    numerals,
+  )
+}
+
+/**
+ * Formats a byte count as a size in megabytes with one decimal (TZN-005 rule 3).
+ *
+ * Megabytes are the unit the spec fixes, so a file of a few kilobytes reads as 0.0 MB rather than
+ * switching units under the reader and making two files in one list incomparable. `MB` itself is an
+ * abbreviation rather than a word, so it is not translated.
+ */
+export function formatFileSize(
+  bytes: number,
+  locale: string,
+  numerals?: NumeralPreference | string | null,
+): string {
+  const megabytes = (Number.isFinite(bytes) ? Math.max(0, bytes) : 0) / (1024 * 1024)
+  return `${formatNumber(
+    megabytes,
+    locale,
+    { minimumFractionDigits: 1, maximumFractionDigits: 1 },
+    numerals,
+  )} MB`
+}
