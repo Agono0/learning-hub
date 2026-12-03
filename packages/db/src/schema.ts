@@ -567,8 +567,6 @@ export const readingOffsets = table(
   (t) => [index('reading_positions_source_updated_idx').on(t.updatedAt)],
 )
 
-
-
 /**
  * The reader's own settings (18/30 RDM-005): font, size level, line height and direction preference, as one JSON
  * column so an older build can ignore fields it does not know instead of failing to read the row.
@@ -10570,6 +10568,9 @@ export type SyncSessionRow = typeof syncSessions.$inferSelect
  * opened, when it closed and why. `presence_sessions` holds one row per tab and says who is here now;
  * this table says the session itself happened, which is what makes "ended" a fact with a reason rather
  * than a set of rows that stopped beating.
+ *
+ * Nothing in this tree writes it yet. The writer is the collaboration session route, which lands on its
+ * own; until then the table is defined and migrated but empty, and no rule here reads it.
  */
 export const collabSessions = table(
   'collab_sessions',

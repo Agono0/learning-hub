@@ -7,7 +7,8 @@
  *   collab_sessions     a session row per page session, with when it opened, when it closed and why.
  *                       `presence_sessions` is one row per tab and answers "who is here now"; nothing in
  *                       the tree answered "did this session happen, and why did it end", which is what
- *                       COL-1284 asks for.
+ *                       COL-1284 asks for. The table is created here and written by the collaboration
+ *                       session route, which lands on its own; nothing in this tree writes it yet.
  *   notification_routes one override per person per piece of content, so turning one deck down means
  *                       that deck and not the class (COL-455).
  *   notification_log    four nullable columns: the closed event class, the target, and the reason a
@@ -59,7 +60,10 @@ export const collabSessionsAndRoutingMigration: Migration = {
       ['owner_id', 'content_kind', 'content_key'],
       { unique: true },
     )
-    ctx.createIndex('notification_routes_owner_idx', 'notification_routes', ['owner_id', 'updated_at'])
+    ctx.createIndex('notification_routes_owner_idx', 'notification_routes', [
+      'owner_id',
+      'updated_at',
+    ])
 
     ctx.addColumn('notification_log', 'event_class', 'TEXT')
     ctx.addColumn('notification_log', 'target_kind', 'TEXT')

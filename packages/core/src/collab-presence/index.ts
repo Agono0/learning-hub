@@ -7,5 +7,3 @@
 export * from './state'
 export * from './cursor'
 export * from './palette'
-
-export * from './session'
