@@ -11,12 +11,29 @@
  *   node scripts/check-route-wiring.mjs
  * The test at apps/web/tests/route-wiring.test.ts imports the same function and asserts it finds nothing.
  */
+import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const defaultRoot = resolve(here, '..')
+
+/**
+ * Who owns a finding. A finding with no owner becomes permanent, so every entry in the baseline carries one: the
+ * unit whose module table names that area. The registry and the route shims are one unit's table (unit-t4); the
+ * reading area is unit-c2's. A handler that a feature unit owns and that has no route is that feature unit's call,
+ * because the fix may be to delete the handler rather than to route it.
+ */
+const AREA_OWNERS = {
+  reading: 'unit-c2',
+}
+const WIRING_OWNER = 'unit-t4'
+const ownerOf = (path) => {
+  const match = /server\/handlers\/([^/]+)\//.exec(path)
+  const area = match?.[1]
+  return (area && AREA_OWNERS[area]) || WIRING_OWNER
+}
 
 export const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS']
 
@@ -168,33 +185,73 @@ export function checkRouteWiring(options = {}) {
 
 const BASELINE = join(defaultRoot, 'apps/web/tests/fixtures/route-wiring-baseline.json')
 
-/** The findings that were already there when the check was written, so it guards against new ones without going red on old ones. */
-export function baselineOf(report) {
-  return {
-    withoutRoute: [...report.withoutRoute].sort(),
-    notRegistered: [...report.notRegistered].sort(),
-    methodMismatches: report.methodMismatches
-      .map((item) => `${item.shim} dropped ${item.dropped.join(',')} invented ${item.invented.join(',')}`)
-      .sort(),
+/** Which commit and branch the counts belong to. A count is only true of the tip it was measured on. */
+export function tipOf(root = defaultRoot) {
+  try {
+    const run = (args) =>
+      execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
+    return { sha: run(['rev-parse', 'HEAD']), branch: run(['rev-parse', '--abbrev-ref', 'HEAD']) }
+  } catch {
+    return { sha: 'unknown', branch: 'unknown' }
   }
 }
 
-export function newFindings(report, baseline) {
-  const current = baselineOf(report)
-  const added = (key) => current[key].filter((item) => !baseline[key].includes(item))
-  const fixed = (key) => baseline[key].filter((item) => !current[key].includes(item))
+/** The findings that were already there when the check was written, so it guards against new ones without going red on old ones. */
+export function baselineOf(report, tip = tipOf()) {
   return {
-    added: {
-      withoutRoute: added('withoutRoute'),
-      notRegistered: added('notRegistered'),
-      methodMismatches: added('methodMismatches'),
-    },
-    fixed: {
-      withoutRoute: fixed('withoutRoute'),
-      notRegistered: fixed('notRegistered'),
-      methodMismatches: fixed('methodMismatches'),
+    measuredAt: tip.sha,
+    measuredOn: tip.branch,
+    entries: {
+      withoutRoute: [...report.withoutRoute].sort().map((path) => ({ path, owner: ownerOf(path) })),
+      notRegistered: [...report.notRegistered].sort().map((path) => ({ path, owner: ownerOf(path) })),
+      methodMismatches: report.methodMismatches
+        .map((item) => ({
+          shim: item.shim,
+          handler: item.handler,
+          dropped: item.dropped,
+          invented: item.invented,
+          owner: ownerOf(item.handler),
+        }))
+        .sort((a, b) => a.shim.localeCompare(b.shim)),
     },
   }
+}
+
+const keyOf = (entry) =>
+  'path' in entry
+    ? entry.path
+    : `${entry.shim} dropped ${entry.dropped.join(',')} invented ${entry.invented.join(',')}`
+
+export function newFindings(report, baseline) {
+  const current = baselineOf(report, { sha: baseline.measuredAt, branch: baseline.measuredOn })
+  const compare = (key) => {
+    const now = current.entries[key].map(keyOf)
+    const then = baseline.entries[key].map(keyOf)
+    return { added: now.filter((item) => !then.includes(item)), fixed: then.filter((item) => !now.includes(item)) }
+  }
+  const withoutRoute = compare('withoutRoute')
+  const notRegistered = compare('notRegistered')
+  const methodMismatches = compare('methodMismatches')
+  return {
+    added: {
+      withoutRoute: withoutRoute.added,
+      notRegistered: notRegistered.added,
+      methodMismatches: methodMismatches.added,
+    },
+    fixed: {
+      withoutRoute: withoutRoute.fixed,
+      notRegistered: notRegistered.fixed,
+      methodMismatches: methodMismatches.fixed,
+    },
+  }
+}
+
+/** Entries with no owner would become permanent, so they are counted and reported rather than silently kept. */
+export function unownedEntries(baseline) {
+  return Object.values(baseline.entries)
+    .flat()
+    .filter((entry) => !entry.owner || entry.owner === 'unassigned')
+    .map(keyOf)
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -204,11 +261,13 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.log(`wrote ${relative(defaultRoot, BASELINE)}`)
     process.exit(0)
   }
-  console.log(JSON.stringify(report, null, 2))
+  const tip = tipOf()
+  const baseline = baselineOf(report, tip)
+  console.log(JSON.stringify({ ...report, tip, baseline }, null, 2))
   const failures =
     report.withoutRoute.length + report.notRegistered.length + report.methodMismatches.length
   console.log(
-    `handlers ${report.counts.handlers}, routes ${report.counts.routes}, with a route ${report.counts.handlersWithRoute}, registered ${report.counts.handlersRegistered}, findings ${failures}`,
+    `measured on ${tip.branch} at ${tip.sha}: handlers ${report.counts.handlers}, routes ${report.counts.routes}, with a route ${report.counts.handlersWithRoute}, registered ${report.counts.handlersRegistered}, findings ${failures}, unowned ${unownedEntries(baseline).length}`,
   )
   process.exitCode = failures > 0 ? 1 : 0
 }

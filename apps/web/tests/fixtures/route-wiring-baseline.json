@@ -1,46 +1,189 @@
 {
-  "withoutRoute": [
-    "apps/web/src/server/handlers/planner/day-store/route.ts"
-  ],
-  "notRegistered": [
-    "apps/web/src/server/handlers/capture/items/bulk/route.ts",
-    "apps/web/src/server/handlers/cards/[id]/history/route.ts",
-    "apps/web/src/server/handlers/channels/[id]/reports/route.ts",
-    "apps/web/src/server/handlers/databases/[id]/merge/route.ts",
-    "apps/web/src/server/handlers/databases/[id]/relations/route.ts",
-    "apps/web/src/server/handlers/decks/[id]/reset-settings/route.ts",
-    "apps/web/src/server/handlers/decks/[id]/reset-settings/undo/route.ts",
-    "apps/web/src/server/handlers/me/handle-available/route.ts",
-    "apps/web/src/server/handlers/me/route.ts",
-    "apps/web/src/server/handlers/nearby/conflicts/route.ts",
-    "apps/web/src/server/handlers/nearby/events/route.ts",
-    "apps/web/src/server/handlers/nearby/history/route.ts",
-    "apps/web/src/server/handlers/nearby/history/search/route.ts",
-    "apps/web/src/server/handlers/nearby/preview/route.ts",
-    "apps/web/src/server/handlers/one-time/[id]/open/route.ts",
-    "apps/web/src/server/handlers/one-time/[id]/route.ts",
-    "apps/web/src/server/handlers/one-time/route.ts",
-    "apps/web/src/server/handlers/pages/[id]/publish/route.ts",
-    "apps/web/src/server/handlers/planner/busy/route.ts",
-    "apps/web/src/server/handlers/planner/day-store/route.ts",
-    "apps/web/src/server/handlers/platform/runtime/route.ts",
-    "apps/web/src/server/handlers/public/pages/[token]/report/route.ts",
-    "apps/web/src/server/handlers/public/pages/[token]/route.ts",
-    "apps/web/src/server/handlers/reading/page/route.ts",
-    "apps/web/src/server/handlers/reading/search/route.ts",
-    "apps/web/src/server/handlers/reports/[id]/dismiss/route.ts",
-    "apps/web/src/server/handlers/scenes/[id]/route.ts",
-    "apps/web/src/server/handlers/sessions/custom/route.ts",
-    "apps/web/src/server/handlers/workspace/principals/merge/route.ts",
-    "apps/web/src/server/handlers/workspace/principals/restore/route.ts",
-    "apps/web/src/server/handlers/workspace/principals/route.ts",
-    "apps/web/src/server/handlers/workspace/principals/suspend/route.ts"
-  ],
-  "methodMismatches": [
-    "apps/web/app/api/admin/workspace/delete/route.ts dropped GET invented ",
-    "apps/web/app/api/forms/[id]/responses/[rowId]/route.ts dropped GET invented ",
-    "apps/web/app/api/nearby/preview/route.ts dropped POST invented ",
-    "apps/web/app/api/workspaces/domains/route.ts dropped GET invented ",
-    "apps/web/app/api/workspaces/invites/route.ts dropped GET invented "
-  ]
+  "measuredAt": "cd5cd6d78ae9e7f96b84ba40902c9e8ef55ced3c",
+  "measuredOn": "feat/unit-c2",
+  "entries": {
+    "withoutRoute": [
+      {
+        "path": "apps/web/src/server/handlers/planner/day-store/route.ts",
+        "owner": "unit-t4"
+      }
+    ],
+    "notRegistered": [
+      {
+        "path": "apps/web/src/server/handlers/capture/items/bulk/route.ts",
+        "owner": "unit-t4"
+      },
+      {
+        "path": "apps/web/src/server/handlers/cards/[id]/history/route.ts",
+        "owner": "unit-t4"
+      },
+      {
+        "path": "apps/web/src/server/handlers/channels/[id]/reports/route.ts",
+        "owner": "unit-t4"
+      },
+      {
+        "path": "apps/web/src/server/handlers/databases/[id]/merge/route.ts",
+        "owner": "unit-t4"
+      },
+      {
+        "path": "apps/web/src/server/handlers/databases/[id]/relations/route.ts",
+        "owner": "unit-t4"
+      },
+      {
+        "path": "apps/web/src/server/handlers/decks/[id]/reset-settings/route.ts",
+        "owner": "unit-t4"
+      },
+      {
+        "path": "apps/web/src/server/handlers/decks/[id]/reset-settings/undo/route.ts",
+        "owner": "unit-t4"
+      },
+      {
+        "path": "apps/web/src/server/handlers/me/handle-available/route.ts",
+        "owner": "unit-t4"
+      },
+      {
+        "path": "apps/web/src/server/handlers/me/route.ts",
+        "owner": "unit-t4"
+      },
+      {
+        "path": "apps/web/src/server/handlers/nearby/conflicts/route.ts",
+        "owner": "unit-t4"
+      },
+      {
+        "path": "apps/web/src/server/handlers/nearby/events/route.ts",
+        "owner": "unit-t4"
+      },
+      {
+        "path": "apps/web/src/server/handlers/nearby/history/route.ts",
+        "owner": "unit-t4"
+      },
+      {
+        "path": "apps/web/src/server/handlers/nearby/history/search/route.ts",
+        "owner": "unit-t4"
+      },
+      {
+        "path": "apps/web/src/server/handlers/nearby/preview/route.ts",
+        "owner": "unit-t4"
+      },
+      {
+        "path": "apps/web/src/server/handlers/one-time/[id]/open/route.ts",
+        "owner": "unit-t4"
+      },
+      {
+        "path": "apps/web/src/server/handlers/one-time/[id]/route.ts",
+        "owner": "unit-t4"
+      },
+      {
+        "path": "apps/web/src/server/handlers/one-time/route.ts",
+        "owner": "unit-t4"
+      },
+      {
+        "path": "apps/web/src/server/handlers/pages/[id]/publish/route.ts",
+        "owner": "unit-t4"
+      },
+      {
+        "path": "apps/web/src/server/handlers/planner/busy/route.ts",
+        "owner": "unit-t4"
+      },
+      {
+        "path": "apps/web/src/server/handlers/planner/day-store/route.ts",
+        "owner": "unit-t4"
+      },
+      {
+        "path": "apps/web/src/server/handlers/platform/runtime/route.ts",
+        "owner": "unit-t4"
+      },
+      {
+        "path": "apps/web/src/server/handlers/public/pages/[token]/report/route.ts",
+        "owner": "unit-t4"
+      },
+      {
+        "path": "apps/web/src/server/handlers/public/pages/[token]/route.ts",
+        "owner": "unit-t4"
+      },
+      {
+        "path": "apps/web/src/server/handlers/reading/page/route.ts",
+        "owner": "unit-c2"
+      },
+      {
+        "path": "apps/web/src/server/handlers/reading/search/route.ts",
+        "owner": "unit-c2"
+      },
+      {
+        "path": "apps/web/src/server/handlers/reports/[id]/dismiss/route.ts",
+        "owner": "unit-t4"
+      },
+      {
+        "path": "apps/web/src/server/handlers/scenes/[id]/route.ts",
+        "owner": "unit-t4"
+      },
+      {
+        "path": "apps/web/src/server/handlers/sessions/custom/route.ts",
+        "owner": "unit-t4"
+      },
+      {
+        "path": "apps/web/src/server/handlers/workspace/principals/merge/route.ts",
+        "owner": "unit-t4"
+      },
+      {
+        "path": "apps/web/src/server/handlers/workspace/principals/restore/route.ts",
+        "owner": "unit-t4"
+      },
+      {
+        "path": "apps/web/src/server/handlers/workspace/principals/route.ts",
+        "owner": "unit-t4"
+      },
+      {
+        "path": "apps/web/src/server/handlers/workspace/principals/suspend/route.ts",
+        "owner": "unit-t4"
+      }
+    ],
+    "methodMismatches": [
+      {
+        "shim": "apps/web/app/api/admin/workspace/delete/route.ts",
+        "handler": "apps/web/src/server/handlers/admin/workspace/delete/route.ts",
+        "dropped": [
+          "GET"
+        ],
+        "invented": [],
+        "owner": "unit-t4"
+      },
+      {
+        "shim": "apps/web/app/api/forms/[id]/responses/[rowId]/route.ts",
+        "handler": "apps/web/src/server/handlers/forms/[id]/responses/[rowId]/route.ts",
+        "dropped": [
+          "GET"
+        ],
+        "invented": [],
+        "owner": "unit-t4"
+      },
+      {
+        "shim": "apps/web/app/api/nearby/preview/route.ts",
+        "handler": "apps/web/src/server/handlers/nearby/preview/route.ts",
+        "dropped": [
+          "POST"
+        ],
+        "invented": [],
+        "owner": "unit-t4"
+      },
+      {
+        "shim": "apps/web/app/api/workspaces/domains/route.ts",
+        "handler": "apps/web/src/server/handlers/workspaces/domains/route.ts",
+        "dropped": [
+          "GET"
+        ],
+        "invented": [],
+        "owner": "unit-t4"
+      },
+      {
+        "shim": "apps/web/app/api/workspaces/invites/route.ts",
+        "handler": "apps/web/src/server/handlers/workspaces/invites/route.ts",
+        "dropped": [
+          "GET"
+        ],
+        "invented": [],
+        "owner": "unit-t4"
+      }
+    ]
+  }
 }
