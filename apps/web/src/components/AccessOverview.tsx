@@ -33,7 +33,9 @@ export function AccessOverview() {
       if (forMember) query.set('forMember', forMember)
       if (manageOnly) query.set('manageOnly', '1')
       const suffix = query.toString()
-      apiGet<OverviewPayload>(`/api/access/overview${suffix ? `?${suffix}` : ''}`)
+      // The path literal ends at the '?', which is what the transport scan resolves against the
+      // registered routes; the query is built separately and may be empty.
+      apiGet<OverviewPayload>(`/api/access/overview?${suffix}`)
         .then((body) => {
           setData(body)
           setFailed(false)
