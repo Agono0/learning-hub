@@ -101,6 +101,8 @@ export function compareCells(
   switch (type) {
     case 'title':
     case 'text':
+    case 'url':
+    case 'email':
       return collator(sortLocale ?? ctx.locale).compare(String(left ?? ''), String(right ?? ''))
     case 'number':
       return Number(left) - Number(right)
