@@ -49,6 +49,7 @@ function priceFacts(workspaceId: string, planTo: string): PriceFacts {
   const currentAmount = current === 'paid' ? paidAmount : 0
   return {
     currency: profile.currency,
+    currencyExponent: profile.currencyExponent,
     priceDifferenceMinor: targetAmount - currentAmount,
     prorationMinor: null,
     nextInvoiceDate: null,
