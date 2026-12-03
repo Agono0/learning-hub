@@ -16,6 +16,12 @@
  * route or a page is baselined in scripts/module-callers-baseline.json. `--strict` fails when a
  * module is unreachable that the baseline does not list, so the count can only go down.
  *
+ * Silence is not a pass. This script has an existing `json` mode (line ~471), so a second flag that
+ * shadows that name will compile to nothing useful and the gate will print no lines at all - which
+ * reads as clean to anyone watching CI. Any change here that adds output must be paired with a test
+ * that asserts the script still prints something, and the flag should reuse or sit beside `json`
+ * rather than introduce a second identifier.
+ *
  * What it cannot see, so a pass is not read as more than it is:
  *   - the chain is name-level, not dataflow. A route that imports a name leading to the module
  *     counts, whether or not the route exercises the rule, so a pass proves a path and not a use;
