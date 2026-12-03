@@ -765,6 +765,7 @@ export const LEGACY_EN: Record<string, string> = {
   'database.presentation.empty': 'No matching rows.',
   'database.presentation.untitled': 'Untitled',
   'database.presentation.noValue': 'No value',
+  'database.relation.noTargets': 'No rows in that database yet',
   'database.presentation.editRow': 'Edit row',
   'database.presentation.confirmTrash': 'Move this row page to trash?',
   'database.presentation.trash': 'Trash row',

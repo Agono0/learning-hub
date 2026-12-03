@@ -739,6 +739,7 @@ export const ar: Record<string, string> = {
   'database.presentation.empty': 'لا توجد صفوف مطابقة.',
   'database.presentation.untitled': 'بدون عنوان',
   'database.presentation.noValue': 'بلا قيمة',
+  'database.relation.noTargets': 'لا توجد صفوف في تلك القاعدة بعد',
   'database.presentation.editRow': 'تعديل الصف',
   'database.presentation.confirmTrash': 'نقل صفحة هذا الصف إلى المهملات؟',
   'database.presentation.trash': 'حذف الصف',
