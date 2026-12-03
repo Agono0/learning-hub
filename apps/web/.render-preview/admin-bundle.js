@@ -141833,7 +141833,7 @@ ${stack}`;
           { count: details.members.invited }
         )}` : t("admin.health.unavailable.line") })
       ] }),
-      moment ? /* @__PURE__ */ (0, import_jsx_runtime98.jsxs)("p", { className: "text-xs text-neutral-500 text-start dark:text-neutral-400", children: [
+      moment ? /* @__PURE__ */ (0, import_jsx_runtime98.jsxs)("p", { className: "text-xs text-tertiary text-start", children: [
         t("admin.health.computedAt"),
         " ",
         moment
@@ -141967,7 +141967,7 @@ ${stack}`;
       /* @__PURE__ */ (0, import_jsx_runtime98.jsx)("h2", { className: "text-lg font-semibold text-start", children: t("admin.import.title") }),
       /* @__PURE__ */ (0, import_jsx_runtime98.jsx)("p", { className: "text-sm text-neutral-600 text-start dark:text-neutral-300", children: t("admin.import.body") }),
       /* @__PURE__ */ (0, import_jsx_runtime98.jsx)(Callout, { tone: "info", children: t("admin.import.noEmail") }),
-      /* @__PURE__ */ (0, import_jsx_runtime98.jsxs)("p", { className: "text-xs text-neutral-500 text-start dark:text-neutral-400", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime98.jsxs)("p", { className: "text-xs text-tertiary text-start", children: [
         t("admin.import.example"),
         " ",
         /* @__PURE__ */ (0, import_jsx_runtime98.jsx)("code", { children: "address,role" })
@@ -142010,7 +142010,7 @@ ${stack}`;
           count
         ] }, rowClass)) }),
         /* @__PURE__ */ (0, import_jsx_runtime98.jsx)("p", { className: "text-sm text-start", children: dryRun.seatNote }),
-        /* @__PURE__ */ (0, import_jsx_runtime98.jsx)("p", { className: "text-xs text-neutral-500 text-start dark:text-neutral-400", children: t("admin.import.createsNothing") }),
+        /* @__PURE__ */ (0, import_jsx_runtime98.jsx)("p", { className: "text-xs text-tertiary text-start", children: t("admin.import.createsNothing") }),
         /* @__PURE__ */ (0, import_jsx_runtime98.jsxs)("table", { className: "w-full text-sm", children: [
           /* @__PURE__ */ (0, import_jsx_runtime98.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime98.jsxs)("tr", { children: [
             /* @__PURE__ */ (0, import_jsx_runtime98.jsx)("th", { className: "px-2 py-1 text-start", children: t("admin.import.line") }),

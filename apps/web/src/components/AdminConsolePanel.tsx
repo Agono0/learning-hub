@@ -144,7 +144,7 @@ export function AdminHealthPanel({ locale = 'en' }: { locale?: string }) {
           </p>
         </div>
         {moment ? (
-          <p className="text-xs text-neutral-500 text-start dark:text-neutral-400">
+          <p className="text-xs text-tertiary text-start">
             {t('admin.health.computedAt')} {moment}
           </p>
         ) : null}
@@ -371,7 +371,7 @@ export function AdminMemberImportPanel({ locale = 'en' }: { locale?: string }) {
           {t('admin.import.body')}
         </p>
         <Callout tone="info">{t('admin.import.noEmail')}</Callout>
-        <p className="text-xs text-neutral-500 text-start dark:text-neutral-400">
+        <p className="text-xs text-tertiary text-start">
           {t('admin.import.example')} <code>address,role</code>
         </p>
         <TextArea
@@ -417,7 +417,7 @@ export function AdminMemberImportPanel({ locale = 'en' }: { locale?: string }) {
               ))}
             </ul>
             <p className="text-sm text-start">{dryRun.seatNote}</p>
-            <p className="text-xs text-neutral-500 text-start dark:text-neutral-400">
+            <p className="text-xs text-tertiary text-start">
               {t('admin.import.createsNothing')}
             </p>
             <table className="w-full text-sm">
