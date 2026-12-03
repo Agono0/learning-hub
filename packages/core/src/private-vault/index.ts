@@ -185,3 +185,5 @@ export { type SupportBundle } from './chain'
 // later modules stay importable by their own path.
 export { SPACE_LIMITS, USAGE_CATEGORIES, usageView, type UsageRow } from './space'
 
+// secretField is declared by both phone-keyboard and secret-field; secret-field had it first.
+export { secretField } from './secret-field'
