@@ -6,6 +6,14 @@
  * `apps/web/app/api`. Template segments (`${id}`) match dynamic folders
  * (`[id]`, `[...slug]`). Exits non-zero and lists each dangling call.
  *
+ * What it cannot read: a call assembled by concatenation. The extractor takes one quoted string
+ * literal, so `'/api/share/' + encodeURIComponent(token)` is recorded as `/api/share/`, which has no
+ * segment to match against the `[token]` folder and is reported as dangling although the route
+ * exists and answers. That case is in apps/web/src/components/pages/ShareReader.tsx. Write such a
+ * call as a template literal (`\`/api/share/${encodeURIComponent(token)}\``) and it reads it; a
+ * scanner that parses concatenation is a larger job than this check is worth tonight, so the
+ * limitation is stated here instead of being left to look like a finding.
+ *
  * Usage: node scripts/check-api-flows.mjs [--root <repo root>]
  */
 import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs'

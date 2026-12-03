@@ -5,15 +5,29 @@
  * configured. Schedule it with cron/Task Scheduler:
  *
  *   node --import tsx apps/server/src/digest.ts
+ *
+ * What the run decides - the window, the summary's shape, the push wording, the log lines - is
+ * `@learning-hub/core/platform-server/digest`. This file is the part that touches a database and a
+ * network.
  */
 import { sql } from 'drizzle-orm'
+import {
+  buildDigestSummary,
+  digestPushBody,
+  digestNoticeLines,
+  digestPushLogLine,
+  digestWindow,
+  planDigest,
+  type WeeklyNumbers,
+} from '@learning-hub/core/platform-server/digest'
 import { getDb } from '@learning-hub/db'
 import { sendPushToAll } from './push'
 import { parseWebhookSpec, postDigestSummary } from './webhooks'
 
 async function main(): Promise<void> {
   const db = getDb()
-  const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString()
+  const now = new Date()
+  const { since } = digestWindow(now)
 
   const reviews =
     db.all<{ c: number }>(sql`SELECT count(*) AS c FROM revlog WHERE reviewed_at >= ${since}`)[0]
@@ -33,27 +47,25 @@ async function main(): Promise<void> {
   const trueRetention =
     db.all<{ r: number | null }>(sql`SELECT retention_pct AS r FROM v_true_retention`)[0]?.r ?? null
 
-  const summary = {
-    kind: 'weekly-digest',
-    generatedAt: new Date().toISOString(),
-    week: { reviews, xp, focusMinutes, trees, trueRetention },
-  }
+  const week: WeeklyNumbers = { reviews, xp, focusMinutes, trees, trueRetention }
+  const summary = buildDigestSummary(now, week)
 
   const targets = parseWebhookSpec(process.env.LEARNING_HUB_WEBHOOKS)
+  const plan = planDigest({
+    webhookTargets: targets.length,
+    pushConfigured: Boolean(process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY),
+  })
   await postDigestSummary(targets, summary)
-  if (targets.length === 0) {
-    console.log('[digest] no LEARNING_HUB_WEBHOOKS targets configured — nothing sent')
-  }
+  for (const line of digestNoticeLines(plan)) console.log(line)
 
-  const pushConfigured = Boolean(process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY)
-  if (pushConfigured) {
+  if (plan.push) {
     const result = await sendPushToAll({
       title: 'Learning HUB — weekly digest',
-      body: `${reviews} reviews · ${xp} XP · ${Math.round(focusMinutes)} focus minutes this week. Open Weekly Review for the full picture.`,
+      body: digestPushBody(week),
       url: '/weekly',
       tag: 'lh-digest',
     })
-    console.log(`[digest] push sent to ${result.sent} device(s)`)
+    console.log(digestPushLogLine(result.sent))
   }
 
   process.exit(0)
