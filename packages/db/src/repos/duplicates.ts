@@ -74,6 +74,22 @@ const GROUP_QUERIES: Record<string, (db: LearningHubDB, limit: number) => GroupR
       LIMIT ${limit}
     `),
 
+  // One certificate per code: the code is what a third party checks, so two rows sharing it is the
+  // same claim problem as two certificates for one course (added to REL-1003 rule 1's list).
+  'certificate-per-code': (db, limit) =>
+    db.all<GroupRow>(sql`
+      SELECT 'certificate-per-code' AS key,
+             code AS "group",
+             COUNT(*) AS rows,
+             MIN(issued_at) AS earliest,
+             MAX(issued_at) AS latest
+      FROM certificates
+      GROUP BY code
+      HAVING COUNT(*) > 1
+      ORDER BY COUNT(*) DESC, code ASC
+      LIMIT ${limit}
+    `),
+
   'active-enrolment-per-learner-course': (db, limit) =>
     db.all<GroupRow>(sql`
       SELECT 'active-enrolment-per-learner-course' AS key,
@@ -140,6 +156,7 @@ export function uniqueIndexNames(db: LearningHubDB = getDb()): string[] {
 export function liveConstraints(db: LearningHubDB = getDb()): { key: string; index: string }[] {
   return [
     { key: 'certificate-per-learner-course', index: 'certificates_course_idx' },
+    { key: 'certificate-per-code', index: 'certificates_code_idx' },
     { key: 'active-enrolment-per-learner-course', index: 'enrollments_course_user_idx' },
   ].filter((entry) => uniqueIndexNames(db).includes(entry.index))
 }
@@ -155,6 +172,20 @@ export interface DuplicateScan {
   /** True when a set's read hit the limit, so its count is a floor rather than a total. */
   readonly reachedLimit: boolean
 }
+
+/**
+ * The spec's sets plus the one this schema adds: a certificate code is unique, and the spec's list
+ * did not name it. REL-1003 rule 1 now lists it; this is the code side of that line.
+ */
+const CHECKED_SETS: readonly integrityDuplicates.DuplicateSet[] = [
+  ...integrityDuplicates.DUPLICATE_SETS,
+  {
+    key: 'certificate-per-code',
+    columns: ['code'],
+    constraint: 'certificates_code_idx',
+    alwaysS2: true,
+  },
+]
 
 /** Sets the spec names that this schema cannot express, stated so nobody looks for a query. */
 const UNCHECKED_SETS = [
@@ -182,10 +213,19 @@ export function findDuplicates(db: LearningHubDB = getDb()): DuplicateScan {
     }
   }
 
+  const live = liveConstraints(db)
+  const findings = integrityDuplicates
+    .duplicateFindings(groups, { sets: CHECKED_SETS, constraintsPresent: constraintsPresent(db) })
+    // The spec's constraint names are not this schema's names, so presence is read from the index
+    // that really enforces the set. Reporting `false` beside a present, differently named index
+    // would read as "nothing prevents this", which is the opposite of the truth.
+    .map((finding) => ({
+      ...finding,
+      constraintPresent: live.some((entry) => entry.key === finding.key),
+    }))
+
   return {
-    findings: integrityDuplicates.duplicateFindings(groups, {
-      constraintsPresent: constraintsPresent(db),
-    }),
+    findings,
     unchecked: UNCHECKED_SETS,
     // The gap check compares against the indexes this schema really has, not the spec's names, so it
     // names a real gap rather than restating that two vocabularies differ.

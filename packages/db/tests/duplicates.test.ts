@@ -45,7 +45,7 @@ function seedGuild(db: Db): number {
 }
 
 describe('duplicate rows', () => {
-  it('reports nothing on a healthy database, and names the one real gap in the checked tables', async () => {
+  it('reports nothing on a healthy database, and names the index behind every checked set', async () => {
     const { db, findDuplicates } = await setup()
     const scan = findDuplicates(db)
 
@@ -53,10 +53,11 @@ describe('duplicate rows', () => {
     expect(scan.reachedLimit).toBe(false)
     expect(scan.liveConstraints).toEqual([
       { key: 'certificate-per-learner-course', index: 'certificates_course_idx' },
+      { key: 'certificate-per-code', index: 'certificates_code_idx' },
       { key: 'active-enrolment-per-learner-course', index: 'enrollments_course_user_idx' },
     ])
-    // One certificate per code has no check in the spec's set list, and the report says so.
-    expect(scan.uncheckedIndexes).toEqual(['certificates_code_idx'])
+    // Every unique index on a checked table has a set behind it, so the gap list is empty.
+    expect(scan.uncheckedIndexes).toEqual([])
   })
 
   it('reports a second certificate for one course as an S2, with the constraint named as missing', async () => {
@@ -82,7 +83,8 @@ describe('duplicate rows', () => {
     expect(finding.count).toBe(2)
     expect(finding.earliestAt).toBe('2026-01-01T00:00:00.000Z')
     expect(finding.latestAt).toBe('2026-02-01T00:00:00.000Z')
-    // The spec's constraint name is not one this schema carries, so the report says it is absent.
+    // The index that enforced it was dropped, so presence follows the live database, not the spec's
+    // name for it.
     expect(finding.constraintPresent).toBe(false)
     expect(scan.liveConstraints.map((entry) => entry.index)).not.toContain('certificates_course_idx')
   })
