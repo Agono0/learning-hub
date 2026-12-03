@@ -38,9 +38,11 @@ describe('pickEngine', () => {
     expect(pickEngine({ whisperReady: true, browserSpeechAvailable: false })).toBe('whisper')
   })
 
-  it('falls back to the browser recogniser, then to nothing', () => {
+  it('falls back to the browser recogniser, then to the only path left', () => {
     expect(pickEngine({ whisperReady: false, browserSpeechAvailable: true })).toBe('webspeech')
-    expect(pickEngine({ whisperReady: false, browserSpeechAvailable: false })).toBe('none')
+    // No browser recogniser and no model yet: the on-device download is the only engine that
+    // could work, so that is the engine whose question the learner is asked.
+    expect(pickEngine({ whisperReady: false, browserSpeechAvailable: false })).toBe('whisper')
   })
 })
 

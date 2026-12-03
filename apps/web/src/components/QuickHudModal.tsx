@@ -20,6 +20,7 @@ import { getEmbeddingEngine } from '@/lib/embeddings-client'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { DICTATION_MAX_CHARS, dictationLang } from '@learning-hub/core/capture/dictation'
 import { createDictation, type DictationSession } from '@/lib/dictation'
+import { VoiceConsentDialog } from './capture/VoiceConsentDialog'
 import { readStoredSetting, useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { IconButton } from '@/ui'
 
@@ -457,28 +458,10 @@ export function QuickHudModal() {
           {activeTab === 'capture' && (
             <form onSubmit={handleCaptureSubmit} className="space-y-3">
               {consentOpen && !consentGranted && (
-                <div className="space-y-2 rounded-lg border border-neutral-300 bg-neutral-50 p-3 dark:border-(--hub-border) dark:bg-(--hub-panel-2)/50">
-                  <p className="text-xs font-medium text-strong">
-                    {t('capture.dictation.consentTitle')}
-                  </p>
-                  <p className="text-[11px] text-secondary">{t('capture.dictation.consentBody')}</p>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => answerConsent(true)}
-                      className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-500"
-                    >
-                      {t('capture.dictation.consentAllow')}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => answerConsent(false)}
-                      className="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs font-medium text-secondary hover:text-strong dark:border-(--hub-border)"
-                    >
-                      {t('capture.dictation.consentDeny')}
-                    </button>
-                  </div>
-                </div>
+                <VoiceConsentDialog
+                  engine="webspeech"
+                  onAnswer={(reply) => answerConsent(reply === 'granted')}
+                />
               )}
 
               <div className="space-y-1">
