@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { test } from 'node:test'
-import { workspaceTargets, workspaceScriptErrors, orphanScriptWarnings, countDriftErrors } from './check-package-scripts.mjs'
+import { workspaceTargets, workspaceScriptErrors, orphanScriptWarnings, countDriftErrors, absolutePathConfigErrorsIn } from './check-package-scripts.mjs'
 
 function fixture(t) {
   const root = mkdtempSync(join(tmpdir(), 'package-script-check-'))
@@ -82,4 +82,17 @@ test('doc-count checks catch stale table and MCP counts', async (t) => {
   assert.deepEqual(await countDriftErrors(root), ['docs/ENGINE-REFERENCE.md table count is stale (1 claimed; 2 found)'])
   write('README.md', '1 MCP tool.')
   assert.ok((await countDriftErrors(root)).some((error) => error.startsWith('README.md MCP tool count is stale')))
+})
+
+test('flags a tracked JSON that hardcodes an absolute path, and only that', (t) => {
+  const { root, write } = fixture(t)
+  write('config/clean.json', JSON.stringify({ dir: './src' }))
+  write('config/scratch.json', JSON.stringify({ paths: { '@/*': ['/tmp/lh/apps/web/src/*'] } }))
+  write('config/home.json', JSON.stringify({ paths: { '@/*': ['/home/someone/checkout/src/*'] } }))
+  assert.deepEqual(absolutePathConfigErrorsIn(root, ['config/clean.json']), [])
+  assert.deepEqual(absolutePathConfigErrorsIn(root, ['config/missing.json']), [])
+  const errors = absolutePathConfigErrorsIn(root, ['config/clean.json', 'config/scratch.json', 'config/home.json'])
+  assert.equal(errors.length, 2)
+  assert.match(errors[0], /config\/scratch\.json hardcodes an absolute path \(\/tmp\/\)/)
+  assert.match(errors[1], /config\/home\.json hardcodes an absolute path \(\/home\/\)/)
 })

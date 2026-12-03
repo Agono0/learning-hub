@@ -2,8 +2,16 @@
  * Script-drift and documentation-count guard (F-02, MASTER-FIX-PLAN §10.4).
  * Run via `npm run check:scripts`.
  *
+ * It also fails on a tracked JSON file that hardcodes an absolute path such as
+ * `/tmp/...`: a config that only resolves on the machine that wrote it is a
+ * note to self that got committed, not a config. Two of those reached main in
+ * one week (`apps/web/tsconfig.gate-routes-1796266868.json` and
+ * `apps/web/tsconfig.decks-check.json`), each pointing at a `/tmp` stub no
+ * checkout has, and nothing referenced either one.
+ *
  * Companion tests: `scripts/check-package-scripts.test.mjs`.
  */
+import { execFileSync } from 'node:child_process'
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs'
 import { join, dirname, relative } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -128,6 +136,35 @@ export function orphanScriptWarnings(root, pkg) {
   }).map((file) => `scripts/${file} is referenced by no npm script and no sibling script (archive it under scripts/archive/ — F-25)`)
 }
 
+/**
+ * Tracked JSON that hardcodes a path only one machine has. Reads the file list
+ * from git, so an untracked scratch file is not a finding: committing it is.
+ */
+export function absolutePathConfigErrors(root) {
+  let listed
+  try {
+    listed = execFileSync('git', ['ls-files', '-z', '*.json'], { cwd: root, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 })
+  } catch {
+    return [] // not a git checkout: there is no tracked set to check
+  }
+  return absolutePathConfigErrorsIn(root, listed.split('\0').filter(Boolean))
+}
+
+const ABSOLUTE_PATH_RE = /\/(?:tmp|home|Users)\//
+
+/** The same rule over an explicit file list, so a test can drive it. */
+export function absolutePathConfigErrorsIn(root, files) {
+  const errors = []
+  for (const path of files) {
+    const full = join(root, path)
+    if (!existsSync(full)) continue
+    const text = readFileSync(full, 'utf8')
+    const hit = text.match(ABSOLUTE_PATH_RE)
+    if (hit) errors.push(`${path} hardcodes an absolute path (${hit[0]}): a tracked config must resolve in any checkout`)
+  }
+  return errors
+}
+
 export async function countDriftErrors(root) {
   const errors = []
   const ts = await import('typescript')
@@ -189,7 +226,7 @@ async function main() {
   const root = dirname(dirname(fileURLToPath(import.meta.url)))
   const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
   const warnings = orphanScriptWarnings(root, pkg)
-  const errors = [...workspaceScriptErrors(root, pkg), ...await countDriftErrors(root)]
+  const errors = [...workspaceScriptErrors(root, pkg), ...absolutePathConfigErrors(root), ...await countDriftErrors(root)]
   for (const warning of warnings) console.warn(`WARN: ${warning}`)
   for (const error of errors) console.error(`ERROR: ${error}`)
   if (errors.length) {
