@@ -3,7 +3,7 @@
  * one turn in per assignment, late marking against a due date, the hard close, the group list,
  * withdraw, reopen, the hand split and sharing an example.
  */
-import { ownerHeaders } from './helpers/principal'
+import { ownerActorId, ownerHeaders } from './helpers/principal'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -121,7 +121,7 @@ it('freezes the page and hands it in once', async () => {
   expect(body.submission.frozen.markdown).toContain('The argument.')
   expect(body.submission.state).toBe('turned_in')
   expect(body.submission.late).toBe(false)
-  expect(body.submission.memberIds).toContain('local')
+  expect(body.submission.memberIds).toContain(ownerActorId())
 
   const second = await turnIn(id, scope)
   expect(second.status).toBe(409)
@@ -219,11 +219,11 @@ it('splits the credit by hand and shares an example only with consent', async ()
   const split = await act(scope, {
     action: 'split',
     submissionId: first.submission.id,
-    weights: { local: 1, ann: 3 },
+    weights: { [ownerActorId()]: 1, ann: 3 },
   })
   expect(split.status).toBe(200)
   expect((await split.json()).submission.credit).toEqual([
-    { memberId: 'local', share: 0.25 },
+    { memberId: ownerActorId(), share: 0.25 },
     { memberId: 'ann', share: 0.75 },
   ])
 

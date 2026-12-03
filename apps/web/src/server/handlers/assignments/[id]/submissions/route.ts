@@ -39,7 +39,6 @@ import {
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import {
-  LOCAL_ACTOR_ID,
   pageAction,
   pageScope,
   routeId,
@@ -84,7 +83,7 @@ const turnInId = (assignmentId: string, pageId: string, nowMs: number) =>
   `turn-in-${assignmentId}-${pageId}-${nowMs}`
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const assignmentId = await routeId(ctx)
   const workspaceId = pageScope(req)
   const query = readQuery(req, querySchema)
@@ -92,11 +91,11 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   return pageAction(() => {
     const rows = listTurnIns(assignmentId).filter((row) => row.workspaceId === workspaceId)
     const readable = rows.filter((row) => {
-      if (canReadSubmission({ actorId: LOCAL_ACTOR_ID, audience: row })) return true
-      return asTeacher && row.teacherIds.includes(LOCAL_ACTOR_ID)
+      if (canReadSubmission({ actorId: principal.actorId, audience: row })) return true
+      return asTeacher && row.teacherIds.includes(principal.actorId)
     })
     const visible = readable.filter((row) =>
-      asTeacher && !row.memberIds.includes(LOCAL_ACTOR_ID)
+      asTeacher && !row.memberIds.includes(principal.actorId)
         ? visibleToTeacher({
             state: row.state,
             openedAtMs: row.openedAt,
@@ -115,7 +114,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
 })
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const assignmentId = await routeId(ctx)
   const workspaceId = pageScope(req)
   const input = await readJson(req, bodySchema)
@@ -134,7 +133,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
         if (state === 'closed')
           throw new ApiError(409, 'The assignment is closed', undefined, CLOSED_CODE)
         const members = groupMembersAtTurnIn(
-          [LOCAL_ACTOR_ID, ...listPageGrants(page.id).map((grant) => grant.principalId)],
+          [principal.actorId, ...listPageGrants(page.id).map((grant) => grant.principalId)],
           now,
         )
         const previous = listTurnIns(assignmentId).find(
@@ -151,7 +150,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
           assignmentId,
           pageId: page.id,
           workspaceId,
-          submittedBy: LOCAL_ACTOR_ID,
+          submittedBy: principal.actorId,
           memberIds: members.memberIds,
           teacherIds: input.teacherIds,
           frozen: freezeCopy({

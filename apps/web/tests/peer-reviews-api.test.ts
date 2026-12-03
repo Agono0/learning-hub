@@ -2,7 +2,7 @@
  * Peer review of a shared page over HTTP (spec 09 COL-1070 to COL-1075): the route guards, the
  * request, the rubric, a reviewer's draft and submission, withdrawal, and a teacher's removal.
  */
-import { ownerHeaders } from './helpers/principal'
+import { ownerActorId, ownerHeaders } from './helpers/principal'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -13,7 +13,7 @@ process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'reviews-')), 'db.
 let H: {
   workspaces: typeof import('@/server/handlers/workspaces/route')
   pages: typeof import('@/server/handlers/pages/route')
-  reviews: typeof import('@/server/handlers/pages/[id]/reviews/route')
+  reviews: typeof import('@/server/handlers/pages/[id]/peer-reviews/route')
 }
 
 const req = (path: string, method = 'GET', body?: unknown) =>
@@ -37,7 +37,7 @@ beforeAll(async () => {
   H = {
     workspaces: await import('@/server/handlers/workspaces/route'),
     pages: await import('@/server/handlers/pages/route'),
-    reviews: await import('@/server/handlers/pages/[id]/reviews/route'),
+    reviews: await import('@/server/handlers/pages/[id]/peer-reviews/route'),
   }
 })
 
@@ -52,7 +52,7 @@ async function page(name = 'Reviewed') {
 }
 
 const post = (id: string, scope: string, body: unknown) =>
-  H.reviews.POST(req(`pages/${id}/reviews?${scope}`, 'POST', body), ctx(id))
+  H.reviews.POST(req(`pages/${id}/peer-reviews?${scope}`, 'POST', body), ctx(id))
 
 const rubric = [{ name: 'Clarity' }, { name: 'Evidence' }]
 
@@ -103,7 +103,7 @@ it('asks classmates to review, with comment access only', async () => {
 it('refuses a request that names the author or nobody', async () => {
   const { scope, id } = await page()
   expect((await post(id, scope, { action: 'request', reviewerIds: [], rubric })).status).toBe(400)
-  const self = await post(id, scope, { action: 'request', reviewerIds: ['local'], rubric })
+  const self = await post(id, scope, { action: 'request', reviewerIds: [ownerActorId()], rubric })
   expect(self.status).toBe(422)
   expect((await self.json()).code).toBe('reviews.self')
 })
@@ -159,7 +159,7 @@ it('lets a reviewer withdraw before the author opens it, and not after', async (
     ],
   })
   await post(id, scope, { action: 'submit', requestId })
-  const opened = await post(id, scope, { action: 'open', requestId, reviewerId: 'local' })
+  const opened = await post(id, scope, { action: 'open', requestId, reviewerId: ownerActorId() })
   expect(opened.status).toBe(200)
   const withdrawn = await post(id, scope, { action: 'withdraw', requestId })
   expect(withdrawn.status).toBe(409)

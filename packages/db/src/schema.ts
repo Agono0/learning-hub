@@ -5587,93 +5587,17 @@ export type PagePermissionSettingsRow = typeof pagePermissionSettings.$inferSele
  * lists and an approved access request writes. Inherited rows are not stored here; they are read
  * from the parent chain, so a break copies nothing and a restore deletes nothing.
  */
-export const pageReviewRequests = table(
-  'page_review_requests',
-  {
-    id: text('id').primaryKey(),
-    pageId: text('page_id').notNull(),
-    workspaceId: text('workspace_id').notNull(),
-    authorId: text('author_id').notNull(),
-    mode: text('mode').$type<'named' | 'anonymous'>().notNull().default('named'),
-    dueAt: integer('due_at'),
-    /** The rubric as JSON, fixed once the first review lands (spec 09 COL-1071). */
-    rubric: text('rubric', { mode: 'json' })
-      .$type<{ name: string; comment?: string }[]>()
-      .notNull(),
-    cancelledAt: integer('cancelled_at'),
-    createdAt: integer('created_at').notNull(),
-  },
-  (t) => [index('page_review_requests_page_idx').on(t.pageId, t.createdAt)],
-)
-export type PageReviewRequestRow = typeof pageReviewRequests.$inferSelect
-export const pageReviews = table(
-  'page_reviews',
-    requestId: text('request_id').notNull(),
-    reviewerId: text('reviewer_id').notNull(),
-    status: text('status').$type<'draft' | 'submitted' | 'withdrawn'>().notNull().default('draft'),
-    scores: text('scores', { mode: 'json' })
-      .$type<{ index: number; score: number; comment?: string }[]>()
-    versionId: text('version_id'),
-    submittedAt: integer('submitted_at'),
-    openedAt: integer('opened_at'),
-    withdrawnAt: integer('withdrawn_at'),
-    updatedAt: integer('updated_at').notNull(),
-  (t) => [index('page_reviews_request_idx').on(t.requestId, t.status)],
-export type PageReviewRow = typeof pageReviews.$inferSelect
-/** A turn in of a shared page (spec 09 COL-1080 to COL-1085): the frozen copy plus its history. */
-export const pageTurnIns = table('page_turn_ins', {
-  id: text('id').primaryKey(),
-  assignmentId: text('assignment_id').notNull(),
-  pageId: text('page_id').notNull(),
-  workspaceId: text('workspace_id').notNull(),
-  submittedBy: text('submitted_by').notNull(),
-  /** The members the turn in counts for: everyone on the page at that moment. */
-  memberIds: text('member_ids', { mode: 'json' }).$type<string[]>().notNull().default([]),
-  /** The class's teachers, who read the frozen copy and may split the credit. */
-  teacherIds: text('teacher_ids', { mode: 'json' }).$type<string[]>().notNull().default([]),
-  /** The page as it read at turn in; the teacher reads this, never the live page. */
-  frozen: text('frozen', { mode: 'json' })
-    .$type<{
-      pageId: string
-      versionId: string
-      title: string
-      markdown: string
-      frozenAtMs: number
-    }>()
-    .notNull(),
-  versionId: text('version_id').notNull(),
-  state: text('state').$type<'turned_in' | 'withdrawn'>().notNull().default('turned_in'),
-  attemptNo: integer('attempt_no').notNull().default(1),
-  dueAt: integer('due_at'),
-  closesAt: integer('closes_at'),
-  zone: text('zone'),
-  late: integer('late', { mode: 'boolean' }).notNull().default(false),
-  /** A teacher's hand split of the credit, when they made one. */
-  credit: text('credit', { mode: 'json' }).$type<{ memberId: string; share: number }[] | null>(),
-  submittedAt: integer('submitted_at').notNull(),
-  openedAt: integer('opened_at'),
-  withdrawnAt: integer('withdrawn_at'),
-  reopenedAt: integer('reopened_at'),
-})
-export type PageTurnInRow = typeof pageTurnIns.$inferSelect
-/** A member's name and color in one page workspace (spec 09 COL-1110 to COL-1115). */
-export const pageWorkspacePresence = table(
-  'page_workspace_presence',
-    memberId: text('member_id').notNull(),
-    displayName: text('display_name'),
-    colorIndex: integer('color_index'),
-    young: integer('young', { mode: 'boolean' }).notNull().default(false),
-    joinedAt: integer('joined_at').notNull(),
-    removedAt: integer('removed_at'),
-  (t) => [primaryKey({ columns: [t.workspaceId, t.memberId] })],
-export type PageWorkspacePresenceRow = typeof pageWorkspacePresence.$inferSelect
 /** The search index over shared content (spec 09 COL-122). Derived, per device, never synced. */
 export const pageSearchIndex = table(
   'page_search_index',
+  {
+    pageId: text('page_id').notNull(),
     blockId: text('block_id').notNull(),
+    workspaceId: text('workspace_id').notNull(),
     /** What the row came from: a block, a comment, or an attachment's extracted text. */
     kind: text('kind').$type<'block' | 'comment' | 'attachment'>().notNull(),
     text: text('text').notNull(),
+    updatedAt: integer('updated_at').notNull(),
     /** Whether the row is the learner's own content or shared content (COL-120). */
     visibilityScope: text('visibility_scope')
       .$type<'shared' | 'mine'>()
@@ -5681,37 +5605,62 @@ export const pageSearchIndex = table(
       .default('shared'),
     /** Set when the row is in the trash: searched only when the toggle includes it. */
     trashed: integer('trashed', { mode: 'boolean' }).notNull().default(false),
+  },
   (t) => [
     primaryKey({ columns: [t.pageId, t.blockId, t.kind] }),
     index('page_search_index_workspace_idx').on(t.workspaceId, t.pageId),
     index('page_search_index_scope_idx').on(t.workspaceId, t.visibilityScope, t.trashed),
   ],
+)
 export type PageSearchIndexRow = typeof pageSearchIndex.$inferSelect
+
 /** When the index was last written, when the content last changed, and which shape it used. */
 export const searchIndexState = table('search_index_state', {
+  id: text('id').primaryKey(),
   indexVersion: integer('index_version').notNull().default(1),
   lastIndexedAt: integer('last_indexed_at'),
   lastContentChangeAt: integer('last_content_change_at'),
   lastError: text('last_error'),
+})
 export type SearchIndexStateRow = typeof searchIndexState.$inferSelect
 export const pageGrantChanges = table('page_grant_changes', {
+  id: text('id').primaryKey(),
+  pageId: text('page_id').notNull(),
   principalId: text('principal_id').notNull(),
   actorId: text('actor_id').notNull(),
   kind: text('kind').$type<'extended' | 'ended'>().notNull(),
   oldEnd: integer('old_end'),
   newEnd: integer('new_end'),
   at: integer('at').notNull(),
+})
+
 export type PageGrantChangeRow = typeof pageGrantChanges.$inferSelect
+
 export const pageSeenState = table(
   'page_seen_state',
+  {
+    pageId: text('page_id').notNull(),
     principalId: text('principal_id').notNull(),
     seenAt: integer('seen_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
   (t) => [primaryKey({ columns: [t.pageId, t.principalId] })],
+)
+
 export type PageSeenStateRow = typeof pageSeenState.$inferSelect
+
 export const pageBlockEdits = table(
   'page_block_edits',
+  {
+    id: text('id').primaryKey(),
+    pageId: text('page_id').notNull(),
+    blockId: text('block_id').notNull(),
+    principalId: text('principal_id').notNull(),
     at: integer('at').notNull(),
+  },
   (t) => [index('page_block_edits_page_idx').on(t.pageId, t.at)],
+)
+
 export type PageBlockEditRow = typeof pageBlockEdits.$inferSelect
 
 export const pageShareGrants = table(
@@ -11373,4 +11322,115 @@ export const shareChannelHostSubscribers = table(
     lastSeenAt: text('last_seen_at').notNull(),
   },
   (t) => [primaryKey({ columns: [t.channelId, t.subscriberId] })],
+)
+
+/**
+ * A peer review round on a shared page (spec 09 COL-1070 to COL-1075): one author, one to five
+ * reviewers, one rubric. The assignment rows themselves are main's `review_requests` (one per
+ * reviewer, state machine and inbox included); this table holds only what that model has no place
+ * for - the rubric, the named/anonymous mode, the due date and the round's own cancellation.
+ */
+export const peerReviewRounds = table(
+  'peer_review_rounds',
+  {
+    id: text('id').primaryKey(),
+    pageId: text('page_id').notNull(),
+    workspaceId: text('workspace_id').notNull(),
+    authorId: text('author_id').notNull(),
+    mode: text('mode').$type<'named' | 'anonymous'>().notNull().default('named'),
+    dueAt: integer('due_at'),
+    /** The rubric as JSON, fixed once the first review lands (spec 09 COL-1071). */
+    rubric: text('rubric', { mode: 'json' })
+      .$type<{ name: string; comment?: string }[]>()
+      .notNull(),
+    /**
+     * The reviewers, each with the `review_requests` row that carries them into main's review
+     * inbox. The round owns the rubric; the request owns the assignment, its state and its due date.
+     */
+    reviewers: text('reviewers', { mode: 'json' })
+      .$type<{ reviewerId: string; requestId: string }[]>()
+      .notNull()
+      .default([]),
+    cancelledAt: integer('cancelled_at'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [index('peer_review_rounds_page_idx').on(t.pageId, t.createdAt)],
+)
+export type PeerReviewRoundRow = typeof peerReviewRounds.$inferSelect
+
+/**
+ * One reviewer's answer to a round: a draft until submitted, editable for fifteen minutes after,
+ * hidden from the author until the author opens it (COL-1072 to COL-1075).
+ */
+export const peerReviewScores = table(
+  'peer_review_scores',
+  {
+    id: text('id').primaryKey(),
+    roundId: text('round_id').notNull(),
+    reviewerId: text('reviewer_id').notNull(),
+    status: text('status').$type<'draft' | 'submitted' | 'withdrawn'>().notNull().default('draft'),
+    scores: text('scores', { mode: 'json' })
+      .$type<{ index: number; score: number; comment?: string }[]>()
+      .notNull(),
+    versionId: text('version_id'),
+    submittedAt: integer('submitted_at'),
+    openedAt: integer('opened_at'),
+    withdrawnAt: integer('withdrawn_at'),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [index('peer_review_scores_round_idx').on(t.roundId, t.status)],
+)
+export type PeerReviewScoreRow = typeof peerReviewScores.$inferSelect
+
+/** A turn in of a shared page (spec 09 COL-1080 to COL-1085): the frozen copy plus its history. */
+export const pageTurnIns = table('page_turn_ins', {
+  id: text('id').primaryKey(),
+  assignmentId: text('assignment_id').notNull(),
+  pageId: text('page_id').notNull(),
+  workspaceId: text('workspace_id').notNull(),
+  submittedBy: text('submitted_by').notNull(),
+  /** The members the turn in counts for: everyone on the page at that moment. */
+  memberIds: text('member_ids', { mode: 'json' }).$type<string[]>().notNull().default([]),
+  /** The class's teachers, who read the frozen copy and may split the credit. */
+  teacherIds: text('teacher_ids', { mode: 'json' }).$type<string[]>().notNull().default([]),
+  /** The page as it read at turn in; the teacher reads this, never the live page. */
+  frozen: text('frozen', { mode: 'json' })
+    .$type<{
+      pageId: string
+      versionId: string
+      title: string
+      markdown: string
+      frozenAtMs: number
+    }>()
+    .notNull(),
+  versionId: text('version_id').notNull(),
+  state: text('state').$type<'turned_in' | 'withdrawn'>().notNull().default('turned_in'),
+  attemptNo: integer('attempt_no').notNull().default(1),
+  dueAt: integer('due_at'),
+  closesAt: integer('closes_at'),
+  zone: text('zone'),
+  late: integer('late', { mode: 'boolean' }).notNull().default(false),
+  /** A teacher's hand split of the credit, when they made one. */
+  credit: text('credit', { mode: 'json' }).$type<{ memberId: string; share: number }[] | null>(),
+  submittedAt: integer('submitted_at').notNull(),
+  openedAt: integer('opened_at'),
+  withdrawnAt: integer('withdrawn_at'),
+  reopenedAt: integer('reopened_at'),
+})
+export type PageTurnInRow = typeof pageTurnIns.$inferSelect
+
+/** A member's name and color in one page workspace (spec 09 COL-1110 to COL-1115). */
+export const pageWorkspacePresence = table(
+  'page_workspace_presence',
+  {
+    workspaceId: text('workspace_id').notNull(),
+    memberId: text('member_id').notNull(),
+    displayName: text('display_name'),
+    colorIndex: integer('color_index'),
+    young: integer('young', { mode: 'boolean' }).notNull().default(false),
+    joinedAt: integer('joined_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+    removedAt: integer('removed_at'),
+  },
+  (t) => [primaryKey({ columns: [t.workspaceId, t.memberId] })],
 )

@@ -17,17 +17,17 @@
  */
 import { z } from 'zod'
 import {
-  cancelReviewRequest,
-  createReviewRequest,
-  getReviewRequest,
-  listReviewRequests,
-  listReviews,
-  markReviewOpened,
-  removeReview,
-  saveReviewDraft,
-  setReviewRubric,
-  submitReview,
-  withdrawReview,
+  cancelPeerReviewRound,
+  createPeerReviewRound,
+  getPeerReviewRound,
+  listPeerReviewRounds,
+  listPeerReviews,
+  markPeerReviewOpened,
+  removePeerReview,
+  savePeerReviewDraft,
+  setPeerReviewRubric,
+  submitPeerReview,
+  withdrawPeerReview,
 } from '@learning-hub/db'
 import {
   MAX_CRITERIA,
@@ -50,7 +50,6 @@ import {
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import {
-  LOCAL_ACTOR_ID,
   pageAction,
   pageScope,
   routeId,
@@ -131,9 +130,9 @@ const bodySchema = z.discriminatedUnion('action', [
 
 /** A request with its reviews, as the author reads it. */
 function requestView(requestId: string, currentVersionId: string | null, now: number) {
-  const request = getReviewRequest(requestId)
+  const request = getPeerReviewRound(requestId)
   if (!request) return null
-  const reviews = listReviews(requestId).map((review, index) => ({
+  const reviews = listPeerReviews(requestId).map((review, index) => ({
     id: review.id,
     status: review.status,
     phase: reviewPhase(
@@ -172,7 +171,7 @@ function requestView(requestId: string, currentVersionId: string | null, now: nu
 }
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const pageId = await routeId(ctx)
   const workspaceId = pageScope(req)
   readQuery(req, querySchema)
@@ -180,7 +179,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
     const detail = scopedPage(pageId, workspaceId)
     const now = Date.now()
     const currentVersionId = `v-${detail.page.updatedAt}`
-    const requests = listReviewRequests(detail.page.id).map((request) => {
+    const requests = listPeerReviewRounds(detail.page.id).map((request) => {
       const view = requestView(request.id, currentVersionId, now)
       return view ?? { request, reviews: [] }
     })
@@ -189,7 +188,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
 })
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const pageId = await routeId(ctx)
   const workspaceId = pageScope(req)
   const input = await readJson(req, bodySchema)
@@ -202,7 +201,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
     switch (input.action) {
       case 'request': {
         const problem = reviewRequestProblem({
-          authorId: LOCAL_ACTOR_ID,
+          authorId: principal.actorId,
           reviewerIds: input.reviewerIds,
           nowMs: now,
           dueAtMs: input.dueAt ?? null,
@@ -211,14 +210,15 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
         const rubricProblemFound = rubricProblem(input.rubric)
         if (rubricProblemFound)
           throw new ApiError(422, 'Rubric refused', undefined, rubricProblemFound)
-        const request = createReviewRequest({
+        const request = createPeerReviewRound({
           id: `review-request-${page.id}-${now}`,
           pageId: page.id,
           workspaceId,
-          authorId: LOCAL_ACTOR_ID,
+          authorId: principal.actorId,
           mode: input.mode,
           dueAt: input.dueAt ?? null,
           rubric: input.rubric as RubricCriterion[],
+          reviewerIds: input.reviewerIds,
         })
         return Response.json(
           {
@@ -231,19 +231,19 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
         )
       }
       case 'rubric': {
-        const request = getReviewRequest(input.requestId)
+        const request = getPeerReviewRound(input.requestId)
         if (!request || request.pageId !== page.id)
           throw new ApiError(404, 'Review request not found')
-        const submitted = listReviews(request.id).some((review) => review.status === 'submitted')
+        const submitted = listPeerReviews(request.id).some((review) => review.status === 'submitted')
         if (!rubricEditable(submitted ? 1 : null))
           throw new ApiError(409, 'The rubric is fixed', undefined, 'rubric.fixed')
         const problem = rubricProblem(input.rubric)
         if (problem) throw new ApiError(422, 'Rubric refused', undefined, problem)
-        setReviewRubric({ id: request.id, rubric: input.rubric as RubricCriterion[] })
+        setPeerReviewRubric({ id: request.id, rubric: input.rubric as RubricCriterion[] })
         return Response.json({ view: requestView(request.id, currentVersionId, now) })
       }
       case 'draft': {
-        const request = getReviewRequest(input.requestId)
+        const request = getPeerReviewRound(input.requestId)
         if (!request || request.pageId !== page.id)
           throw new ApiError(404, 'Review request not found')
         if (request.cancelledAt !== null)
@@ -255,27 +255,27 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
           sameClassGroup: true,
         })
         if (safety) throw new ApiError(422, 'Review refused', undefined, safety)
-        const review = saveReviewDraft({
-          id: `review-${request.id}-${LOCAL_ACTOR_ID}`,
-          requestId: request.id,
-          reviewerId: LOCAL_ACTOR_ID,
+        const review = savePeerReviewDraft({
+          id: `review-${request.id}-${principal.actorId}`,
+          roundId: request.id,
+          reviewerId: principal.actorId,
           scores: input.scores as RubricScore[],
           versionId: input.versionId ?? null,
         })
         return Response.json({ review, view: requestView(request.id, currentVersionId, now) })
       }
       case 'submit': {
-        const request = getReviewRequest(input.requestId)
+        const request = getPeerReviewRound(input.requestId)
         if (!request || request.pageId !== page.id)
           throw new ApiError(404, 'Review request not found')
-        const draft = listReviews(request.id).find((review) => review.reviewerId === LOCAL_ACTOR_ID)
+        const draft = listPeerReviews(request.id).find((review) => review.reviewerId === principal.actorId)
         if (!draft) throw new ApiError(404, 'Review not found')
         if (!rubricComplete(request.rubric, draft.scores))
           throw new ApiError(422, 'Score every criterion', undefined, 'rubric.incomplete')
-        const review = submitReview(
+        const review = submitPeerReview(
           {
-            requestId: request.id,
-            reviewerId: LOCAL_ACTOR_ID,
+            roundId: request.id,
+            reviewerId: principal.actorId,
             versionId: input.versionId ?? currentVersionId,
           },
           { now },
@@ -283,11 +283,11 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
         return Response.json({ review, view: requestView(request.id, currentVersionId, now) })
       }
       case 'withdraw': {
-        const request = getReviewRequest(input.requestId)
+        const request = getPeerReviewRound(input.requestId)
         if (!request || request.pageId !== page.id)
           throw new ApiError(404, 'Review request not found')
-        const existing = listReviews(request.id).find(
-          (review) => review.reviewerId === LOCAL_ACTOR_ID,
+        const existing = listPeerReviews(request.id).find(
+          (review) => review.reviewerId === principal.actorId,
         )
         if (!existing) throw new ApiError(404, 'Review not found')
         if (
@@ -298,27 +298,27 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
           })
         )
           throw new ApiError(409, 'The author has opened this review', undefined, 'review.opened')
-        withdrawReview({ requestId: request.id, reviewerId: LOCAL_ACTOR_ID }, { now })
+        withdrawPeerReview({ roundId: request.id, reviewerId: principal.actorId }, { now })
         return Response.json({ view: requestView(request.id, currentVersionId, now) })
       }
       case 'open': {
-        const request = getReviewRequest(input.requestId)
+        const request = getPeerReviewRound(input.requestId)
         if (!request || request.pageId !== page.id)
           throw new ApiError(404, 'Review request not found')
-        markReviewOpened({ requestId: request.id, reviewerId: input.reviewerId }, { now })
+        markPeerReviewOpened({ roundId: request.id, reviewerId: input.reviewerId }, { now })
         return Response.json({ view: requestView(request.id, currentVersionId, now) })
       }
       case 'cancel': {
-        const request = getReviewRequest(input.requestId)
+        const request = getPeerReviewRound(input.requestId)
         if (!request || request.pageId !== page.id)
           throw new ApiError(404, 'Review request not found')
-        const cancelled = cancelReviewRequest({ id: request.id, nowMs: now })
+        const cancelled = cancelPeerReviewRound({ id: request.id, nowMs: now })
         return Response.json({ request: cancelled, accessEnded: true })
       }
       case 'remove': {
         if (!input.asTeacher)
           throw new ApiError(403, 'Only a teacher may remove a review', undefined, 'review.teacher')
-        const removed = removeReview(input.reviewId)
+        const removed = removePeerReview(input.reviewId)
         if (!removed) throw new ApiError(404, 'Review not found')
         return Response.json({ removed: true, logged: { kind: 'review.removed', atMs: now } })
       }

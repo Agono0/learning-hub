@@ -9,7 +9,6 @@ import { canWithdraw, withdrawLog } from '@learning-hub/core/assignments/index'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import {
-  LOCAL_ACTOR_ID,
   pageAction,
   pageScope,
   routeId,
@@ -19,7 +18,7 @@ import {
 const bodySchema = z.object({ workspaceId: z.string().optional() }).strict()
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const submissionId = await routeId(ctx)
   const workspaceId = pageScope(req)
   readJson(req, bodySchema)
@@ -39,7 +38,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
     const withdrawn = withdrawTurnIn({ id: row.id, nowMs: now })
     return Response.json({
       submission: withdrawn,
-      logged: withdrawLog({ actorId: LOCAL_ACTOR_ID, nowMs: now }),
+      logged: withdrawLog({ actorId: principal.actorId, nowMs: now }),
     })
   })
 })

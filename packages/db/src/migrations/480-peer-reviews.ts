@@ -1,15 +1,17 @@
 import type { Migration } from './runner'
 
 /**
- * Peer review of shared pages (spec 09 COL-1070 to COL-1075): the request an author makes, the
- * rubric it carries, and one row per reviewer. Additive and idempotent.
+ * Peer review of shared pages (spec 09 COL-1070 to COL-1075): the round an author opens, the
+ * rubric it carries, and one row per reviewer. The assignment itself stays in main's
+ * review_requests (one row per reviewer); these two tables hold only what that model cannot: the
+ * rubric and the reviewer's scores. Additive and idempotent.
  */
 export const peerReviewsMigration: Migration = {
   id: 480,
   name: 'peer-reviews',
   up(ctx) {
     ctx.raw.exec(`
-      CREATE TABLE IF NOT EXISTS page_review_requests (
+      CREATE TABLE IF NOT EXISTS peer_review_rounds (
         id TEXT PRIMARY KEY NOT NULL,
         page_id TEXT NOT NULL,
         workspace_id TEXT NOT NULL,
@@ -17,15 +19,16 @@ export const peerReviewsMigration: Migration = {
         mode TEXT NOT NULL DEFAULT 'named',
         due_at INTEGER,
         rubric TEXT NOT NULL,
+        reviewers TEXT NOT NULL DEFAULT '[]',
         cancelled_at INTEGER,
         created_at INTEGER NOT NULL
       );
-      CREATE INDEX IF NOT EXISTS page_review_requests_page_idx
-        ON page_review_requests (page_id, created_at);
+      CREATE INDEX IF NOT EXISTS peer_review_rounds_page_idx
+        ON peer_review_rounds (page_id, created_at);
 
-      CREATE TABLE IF NOT EXISTS page_reviews (
+      CREATE TABLE IF NOT EXISTS peer_review_scores (
         id TEXT PRIMARY KEY NOT NULL,
-        request_id TEXT NOT NULL,
+        round_id TEXT NOT NULL,
         reviewer_id TEXT NOT NULL,
         status TEXT NOT NULL DEFAULT 'draft',
         scores TEXT NOT NULL,
@@ -34,9 +37,9 @@ export const peerReviewsMigration: Migration = {
         opened_at INTEGER,
         withdrawn_at INTEGER,
         updated_at INTEGER NOT NULL,
-        UNIQUE (request_id, reviewer_id)
+        UNIQUE (round_id, reviewer_id)
       );
-      CREATE INDEX IF NOT EXISTS page_reviews_request_idx ON page_reviews (request_id, status);
+      CREATE INDEX IF NOT EXISTS peer_review_scores_round_idx ON peer_review_scores (round_id, status);
     `)
   },
 }
