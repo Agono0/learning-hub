@@ -83,12 +83,14 @@ import * as a16m from './a16-maint'
 import * as a16o from './a16-offline-use'
 import * as l34 from './l34-card-browser-bulk'
 import * as l11br from './l11b-card-replace'
+import * as a16cs from './a16-capture-settings'
 import * as cap from './cap-capture-organize'
 import * as l7cn from './l7c-site-nav'
 import * as l11cap from './l11c-ambient-presets'
 import * as l11sr from './l11-share-reader'
 import * as l4d from './l4d-p10-collab'
 import * as l11bpd from './l11b-planner-day'
+import * as axsPk from './axs-planner-keyboard'
 import * as a4 from './a4-links-mentions'
 import * as a16captureclipper from './a16-capture-clipper'
 import * as a16captureocr from './a16-capture-ocr'
@@ -111,7 +113,6 @@ import * as l11an from './l11-access-notice'
 import * as quotesLib from './quotes-library'
 import * as remedial from './remedial-panel'
 import * as rfgRetrieval from './rfg-retrieval-page'
-import * as quotesLib from './quotes-library'
 import * as c6 from './c6-platform-server'
 import * as c1 from './c1-capture-intake'
 import * as l6b from './l6b-reading-panels'
@@ -180,6 +181,7 @@ export const LANE_FILES = {
   'l11b-card-note': l11bn,
   'l11b-card-replace': l11br,
   'l11b-planner-day': l11bpd,
+  'axs-planner-keyboard': axsPk,
   'l11b-card-versions': l11bv,
   'l11b-deck-color': l11bdc,
   'l11b-deck-presets': l11bdp,
@@ -198,6 +200,7 @@ export const LANE_FILES = {
   'a16-shared-device': a16s,
   'l7-review-flow': l7rf,
   'l11b-calendar-feed': l11b,
+  'a16-capture-settings': a16cs,
   'cap-capture-organize': cap,
   'l7c-site-nav': l7cn,
   'a11-weakness-history': a11w,
@@ -225,7 +228,6 @@ export const LANE_FILES = {
   'quotes-library': quotesLib,
   'remedial-panel': remedial,
   'rfg-retrieval-page': rfgRetrieval,
-  'quotes-library': quotesLib,
   'c6-platform-server': c6,
   'c1-capture-intake': c1,
   'l6b-reading-panels': l6b,
