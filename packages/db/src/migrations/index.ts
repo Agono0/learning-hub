@@ -268,6 +268,7 @@ import { examProfileVersionCorpusMigration } from './368-exam-profile-version-co
 import { pdfOutlineMigration } from './411-pdf-outline'
 import { examPassagesMigration } from './369-exam-passages'
 import { examProfileVersionPassagesMigration } from './370-exam-profile-version-passages'
+import { publishToWebMigration } from './427-publish-to-web'
 import { calendarFeedTokensMigration } from './428-calendar-feed-tokens'
 import { deckPauseMigration } from './429-deck-pause'
 import { vacationMigration } from './430-vacation-mode'
@@ -291,6 +292,7 @@ import { highlightTrashMigration } from './512-highlight-trash'
 import { highlightShownSnoozeMigration } from './513-highlight-shown-snooze'
 import { sourcePositionWordMigration } from './514-source-position-word'
 import { revlogZoneMigration } from './486-revlog-zone'
+import { peerSyncModeMigration } from './490-peer-sync-mode'
 import { accessRevisionMigration } from './495-access-revision'
 import { cardReportsMigration } from './501-card-reports'
 import { lessonProgressLearnerMigration } from './503-lesson-progress-learner'
@@ -558,6 +560,7 @@ export const MIGRATIONS: readonly Migration[] = [
   platformIntakeLogMigration,
   importManifestsMigration,
   pdfOutlineMigration,
+  publishToWebMigration,
   calendarFeedTokensMigration,
   deckPauseMigration,
   vacationMigration,
@@ -579,6 +582,7 @@ export const MIGRATIONS: readonly Migration[] = [
   formOpeningScheduleMigration,
 
   revlogZoneMigration,
+  peerSyncModeMigration,
   accessRevisionMigration,
   // Lane 11b (spec 10.108, RCE-001/RCE-002): reports a subscriber files against a shared card.
   // Reserved number 501 (docs/migrations/reserved.md).
