@@ -15,6 +15,7 @@ import {
 import { CHALLENGE_MINUTES, REGION_KEEP_DAYS } from '@learning-hub/core/auth/index'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireSessionOwner } from '@/server/session-claim'
 
 const querySchema = z.object({ sessionId: z.string().trim().min(1).max(200) })
 
@@ -28,8 +29,9 @@ const bodySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const { sessionId } = readQuery(req, querySchema)
+  requireSessionOwner(principal, sessionId)
   return Response.json({
     region: getSessionRegion(sessionId),
     open: openRegionChallenge(sessionId),
@@ -40,7 +42,10 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const body = await readJson(req, bodySchema)
+  // The region history is what the unfamiliar-location challenge is decided on, so a caller writes
+  // it only for a session it holds.
+  requireSessionOwner(principal, body.sessionId)
   return Response.json(noteSessionRegion(body))
 })

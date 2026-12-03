@@ -152,10 +152,12 @@ import { linkEventsMigration } from './194-link-events'
 import { canvasViewsMigration } from './195-canvas-views'
 import { tagsRegistryMigration } from './196-tags-registry'
 import { bookmarksMigration } from './197-bookmarks'
+import { collectionsMigration } from './198-collections'
 import { examProfilesMigration } from './199-exam-profiles'
 import { examDatesMigration } from './200-exam-dates'
 import { academicCalendarsMigration } from './201-academic-calendars'
 import { examPacksMigration } from './202-exam-packs'
+import { pageRelationsMigration } from './203-page-relations'
 import { pageWorkflowMigration } from './204-page-workflow'
 import { designMarketplaceMigration } from './205-design-marketplace'
 import { pageDesignerLayoutMigration } from './207-page-designer-layout'
@@ -172,6 +174,7 @@ import { automationRunKindMigration } from './224-automation-run-kind'
 import { savedSearchesMigration } from './229-saved-searches'
 import { captureRulesMigration } from './230-capture-rules'
 import { pairedDevicesMigration } from './241-paired-devices'
+import { formOpeningScheduleMigration } from './465-form-opening-schedule'
 import { pageTemplateVersionsMigration } from './283-page-template-versions'
 import { navPinsMigration } from './284-nav-pins'
 import { pageTemplateApplicationsMigration } from './285-page-template-applications'
@@ -182,15 +185,23 @@ import { vaultShredLogMigration } from './315-vault-shred-log'
 import { planChangeRequestsMigration } from './319-plan-change-requests'
 import { captureAutoTagPatternsMigration } from './327-capture-auto-tag-patterns'
 import { quickCapturesAutoTagsMigration } from './328-quick-captures-auto-tags'
+import { oneTimeSecretsMigration } from './329-one-time-secrets'
 import { sceneSlotBoundariesMigration } from './330-scene-slot-boundaries'
 import { journalPrivacyMigration } from './332-journal-privacy'
 import { practiceStudioSessionsMigration } from './337-practice-studio-sessions'
 import { practiceStudioAttemptsMigration } from './338-practice-studio-attempts'
+import { inkPagesMigration } from './385-ink-pages'
+import { inkPresetsMigration } from './386-ink-presets'
+import { readerHighlightsMigration } from './387-reader-highlights'
+import { readingPositionsMigration } from './388-reading-positions'
+import { readingBookmarksMigration } from './389-reading-bookmarks'
+import { pdfPagesMigration } from './390-pdf-pages'
 import { sitesMigration } from './397-sites'
 import { mentionIgnoresMigration } from './289-mention-ignores'
 import { linkStatsCacheMigration } from './290-link-stats-cache'
 import { presenceSessionsMigration } from './391-presence-sessions'
 import { collabOpsMigration } from './392-collab-ops'
+import { commentInboxMigration } from './395-comment-inbox'
 import { commentModerationMigration } from './396-comment-moderation'
 import { focusBlocklistMigration } from './301-focus-blocklist'
 import { focusBlocklistHitsMigration } from './302-focus-blocklist-hits'
@@ -247,9 +258,13 @@ import { courseImportsMigration } from './349-course-imports'
 import { plannedBlocksMigration } from './350-planned-blocks'
 import { examPlanAcceptsMigration } from './351-exam-plan-accepts'
 import { savedExamPlansMigration } from './352-saved-exam-plans'
+import { studyCapacityMigration } from './353-study-capacity'
+import { prepPlanVersionsMigration } from './354-prep-plan-versions'
+
 import { scenePrefsMigration } from './355-scene-prefs'
 import { examCorpusMigration } from './367-exam-corpus'
 import { examProfileVersionCorpusMigration } from './368-exam-profile-version-corpus'
+import { pdfOutlineMigration } from './411-pdf-outline'
 import { examPassagesMigration } from './369-exam-passages'
 import { examProfileVersionPassagesMigration } from './370-exam-profile-version-passages'
 import { calendarFeedTokensMigration } from './428-calendar-feed-tokens'
@@ -269,6 +284,7 @@ import { siteSearchNotFoundMigration } from './520-site-search-not-found'
 import { savedSelectionsMigration } from './453-saved-selections'
 import { inviteStatesAndCountersMigration } from './433-invite-states-and-counters'
 import { deckColorMigration } from './454-deck-color'
+
 import { annotationLogMigration } from './511-annotation-log'
 import { highlightTrashMigration } from './512-highlight-trash'
 import { highlightShownSnoozeMigration } from './513-highlight-shown-snooze'
@@ -446,10 +462,12 @@ export const MIGRATIONS: readonly Migration[] = [
   canvasViewsMigration,
   tagsRegistryMigration,
   bookmarksMigration,
+  collectionsMigration,
   examProfilesMigration,
   examDatesMigration,
   academicCalendarsMigration,
   examPacksMigration,
+  pageRelationsMigration,
   pageWorkflowMigration,
   designMarketplaceMigration,
   pageDesignerLayoutMigration,
@@ -495,6 +513,7 @@ export const MIGRATIONS: readonly Migration[] = [
   planChangeRequestsMigration,
   captureAutoTagPatternsMigration,
   quickCapturesAutoTagsMigration,
+  oneTimeSecretsMigration,
   sceneSlotBoundariesMigration,
   journalPrivacyMigration,
   tutorPracticeSessionsMigration,
@@ -510,6 +529,9 @@ export const MIGRATIONS: readonly Migration[] = [
   plannedBlocksMigration,
   examPlanAcceptsMigration,
   savedExamPlansMigration,
+  studyCapacityMigration,
+  prepPlanVersionsMigration,
+
   scenePrefsMigration,
   ideaLinkIntegrityMigration,
   ideasProjectIndexMigration,
@@ -520,12 +542,20 @@ export const MIGRATIONS: readonly Migration[] = [
   examProfileVersionCorpusMigration,
   examPassagesMigration,
   examProfileVersionPassagesMigration,
+  inkPagesMigration,
+  inkPresetsMigration,
+  readerHighlightsMigration,
+  readingPositionsMigration,
+  readingBookmarksMigration,
+  pdfPagesMigration,
   presenceSessionsMigration,
   collabOpsMigration,
+  commentInboxMigration,
   commentModerationMigration,
   sitesMigration,
   platformIntakeLogMigration,
   importManifestsMigration,
+  pdfOutlineMigration,
   calendarFeedTokensMigration,
   deckPauseMigration,
   vacationMigration,
@@ -544,6 +574,8 @@ export const MIGRATIONS: readonly Migration[] = [
   cardContentVersionsMigration,
   savedSelectionsMigration,
   deckColorMigration,
+  formOpeningScheduleMigration,
+
   revlogZoneMigration,
   accessRevisionMigration,
   // Lane 11b (spec 10.108, RCE-001/RCE-002): reports a subscriber files against a shared card.
