@@ -137,6 +137,11 @@ export const MOTION_SURFACES = {
     purpose: 'static',
     note: 'A destructive settings change shows the diff and waits for a confirm; motion here would rush a decision that should be read.',
   },
+  'decks.notifyRoute': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A three-way choice for how this deck notifies; the answer is stored on press and nothing should move or reward it.',
+  },
   'decks.dailyGoal': {
     archetype: 'static',
     purpose: 'static',

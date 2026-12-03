@@ -15,6 +15,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { createTranslator } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
+import { MotionSurface } from '@/motion/MotionSurface'
 
 type Choice = 'default' | 'in_app' | 'push' | 'none'
 /** What the three buttons say. 'off' is the label; the stored channel for it is 'none'. */
@@ -93,41 +94,47 @@ export function DeckNotificationRoute({ deckId }: { deckId: number }) {
   ]
 
   return (
-    <div className="space-y-2" dir={translator.dir}>
-      <span className="text-sm font-medium text-strong">{t('collab.notify.deck.title')}</span>
-      <p className="text-xs text-secondary">{t('collab.notify.deck.hint')}</p>
-      <div role="group" aria-label={t('collab.notify.deck.title')} className="flex flex-wrap gap-2">
-        {choices.map((item) => {
-          const value: Choice = item.value === 'off' ? 'none' : item.value
-          const active = choice === value
-          return (
-            <button
-              key={item.value}
-              type="button"
-              aria-pressed={active}
-              disabled={saving || choice === null}
-              onClick={() => void choose(value)}
-              className={`rounded-lg border px-3 py-1 text-xs ${
-                active
-                  ? 'border-(--ac-strong) text-strong'
-                  : 'border-(--glass-border) text-tertiary'
-              }`}
-            >
-              {item.label}
-            </button>
-          )
-        })}
-      </div>
-      {saved ? (
-        <p role="status" className="text-xs text-status-success-text">
-          {t('collab.notify.deck.saved')}
-        </p>
-      ) : null}
-      {error ? (
-        <p role="alert" className="text-xs text-status-danger-text">
-          {error}
-        </p>
-      ) : null}
+    <div dir={translator.dir}>
+      <MotionSurface id="decks.notifyRoute" className="space-y-2">
+        <span className="text-sm font-medium text-strong">{t('collab.notify.deck.title')}</span>
+        <p className="text-xs text-secondary">{t('collab.notify.deck.hint')}</p>
+        <div
+          role="group"
+          aria-label={t('collab.notify.deck.title')}
+          className="flex flex-wrap gap-2"
+        >
+          {choices.map((item) => {
+            const value: Choice = item.value === 'off' ? 'none' : item.value
+            const active = choice === value
+            return (
+              <button
+                key={item.value}
+                type="button"
+                aria-pressed={active}
+                disabled={saving || choice === null}
+                onClick={() => void choose(value)}
+                className={`rounded-lg border px-3 py-1 text-xs ${
+                  active
+                    ? 'border-(--ac-strong) text-strong'
+                    : 'border-(--glass-border) text-tertiary'
+                }`}
+              >
+                {item.label}
+              </button>
+            )
+          })}
+        </div>
+        {saved ? (
+          <p role="status" className="text-xs text-status-success-text">
+            {t('collab.notify.deck.saved')}
+          </p>
+        ) : null}
+        {error ? (
+          <p role="alert" className="text-xs text-status-danger-text">
+            {error}
+          </p>
+        ) : null}
+      </MotionSurface>
     </div>
   )
 }
