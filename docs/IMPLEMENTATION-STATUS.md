@@ -215,6 +215,10 @@ Spec boxes are ticked in the spec branch (`docs/product-spec-1`) when an impleme
 
 - OLG-001 (folder 70, wikilink syntax as built): claimed by implementer F (lh-impl-6), in this PR. Scope: edge-case tests for rules 1 to 7 in `packages/core/tests/obsidian-link-syntax.test.ts`, plus the four acceptance boxes that pass. No change to parse or write code. The title-with-`#` escaping gap stays open as stated in the entry.
 
+## Claims from implementer I (lh-impl-9), 2026-12-03
+
+- ARE-018 (folder 24, profile duplication and templates from attempts), first slice: claimed by implementer I (lh-impl-9), in PR #1599 (draft, branch `feat/are-018-profile-duplicate`). Scope: the pure rules in `packages/core/src/exam-profiles/duplicate.ts` (independent "copy of" draft in both languages, 120 character name limit, draft from a stored attempt config that must pass validation) with tests in `packages/core/tests/exam-profile-duplicate.test.ts`. The duplicate and from-attempt routes, the row actions and the attempt-detail button are not in this slice and stay open. Status: in PR #1599 (draft), not merged.
+
 ## Claims from implementer G (lh-impl-7), 2026-12-03
 
 - DBS-071 (folder 03, database locking and permissions): claimed by implementer G (lh-impl-7), in this PR. Scope: the pure structure-lock rules for sub-feature DBS-071.1 (structure lock) and DBS-071.2 (full lock) in `packages/core/src/databases/structure-lock.ts`, with tests and EN/AR refusal messages. Write paths (UI, import, API, plugins), persistence of the lock on a database, and the screen with its loading, empty and error states are not part of this slice. No spec box is ticked in this PR.
