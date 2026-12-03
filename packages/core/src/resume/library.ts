@@ -3,8 +3,21 @@
  * left, what is finished, and the reading history. A composition of the resume rules over one
  * plain state value that the panel keeps in storage.
  */
-import { resumePoint, type ResumePoint } from './basic'
-import { mergePositions, newestQueued, type DevicePosition, type MergeResult } from './conflict'
+import {
+  farAheadPrompt,
+  resumePoint,
+  shouldSavePosition,
+  startWordFor,
+  type ResumePoint,
+} from './basic'
+import {
+  mergePositions,
+  newestQueued,
+  rememberChoice,
+  rememberedChoice,
+  type DevicePosition,
+  type MergeResult,
+} from './conflict'
 import { markFinished, reopen, showsInContinue } from './finish'
 import {
   clearHistory,
@@ -27,6 +40,8 @@ export interface ResumeShelf {
   /** Positions saved offline per document, newest last. */
   queued: Record<string, DevicePosition[]>
   ink: Partial<InkResume> | null
+  /** The device a reader chose per document, so the same question is not asked on every open. */
+  choices: Record<string, string>
 }
 
 export const EMPTY_SHELF: ResumeShelf = {
@@ -37,6 +52,7 @@ export const EMPTY_SHELF: ResumeShelf = {
   historyOn: true,
   queued: {},
   ink: null,
+  choices: {},
 }
 
 /** Parses what storage returned, refusing anything that is not a shelf. */
@@ -51,6 +67,7 @@ export function readShelf(raw: unknown): ResumeShelf {
     historyOn: historyEnabled(r.historyOn),
     queued: typeof r.queued === 'object' && r.queued !== null ? r.queued : {},
     ink: r.ink ?? null,
+    choices: typeof r.choices === 'object' && r.choices !== null ? r.choices : {},
   }
 }
 
@@ -166,4 +183,40 @@ export function openingFor(
 
 export function inkOpening(shelf: ResumeShelf): InkResume {
   return inkResumeFor(shelf.ink)
+}
+
+/** The reader's answer to the two-places question, remembered for that document. */
+export function chooseDevice(shelf: ResumeShelf, id: string, deviceId: string): ResumeShelf {
+  return { ...shelf, choices: rememberChoice(shelf.choices, id, deviceId) }
+}
+
+export function chosenDevice(shelf: ResumeShelf, id: string): string | null {
+  return rememberedChoice(shelf.choices, id)
+}
+
+/** Whether the panel should write a moved position now: only when the reader has stopped. */
+export function savePositionNow(idleMs: number, scrolling: boolean): boolean {
+  return shouldSavePosition(idleMs, scrolling)
+}
+
+/** Whether another device is far enough ahead to ask rather than jump. */
+export function otherFarAhead(localPercent: number, otherPercent: number): boolean {
+  return farAheadPrompt(localPercent, otherPercent)
+}
+
+/** The word a percentage opens at in a text of this many words. */
+export function openingWord(percent: number, totalWords: number): number {
+  return startWordFor(percent, totalWords)
+}
+
+/** Records where a document now stands. */
+export function setPercent(shelf: ResumeShelf, id: string, percent: number): ResumeShelf {
+  return {
+    ...shelf,
+    recent: shelf.recent.map((d) => (d.id === id ? { ...d, percent } : d)),
+  }
+}
+
+export function setInk(shelf: ResumeShelf, ink: Partial<InkResume>): ResumeShelf {
+  return { ...shelf, ink }
 }

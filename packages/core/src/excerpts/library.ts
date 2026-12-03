@@ -220,3 +220,17 @@ export function exportAs(
     text: exportCollection(collection, items, options),
   }
 }
+
+/** The citation line for a stored excerpt, from its source and its own page label. */
+export function citationOf(lib: ExcerptLibrary, stored: StoredExcerpt): CitationLine {
+  const source = lib.sources.find((s) => s.id === stored.excerpt.docId)
+  return citationLine({
+    ...(source?.meta ?? {}),
+    pageLabel: stored.excerpt.pageLabel ?? source?.meta.pageLabel ?? null,
+  })
+}
+
+/** The fair-use note for a stored excerpt (shown when it is long, unless the reader hid it). */
+export function lengthOf(stored: StoredExcerpt, hidden: boolean): LengthNote {
+  return lengthNote(stored.excerpt.text, { hidden })
+}

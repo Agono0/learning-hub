@@ -16,6 +16,8 @@ import { SceneScreen } from '@/components/ambient/SceneScreen'
 import { SceneSwitcher } from '@/components/ambient/SceneSwitcher'
 import { SceneShareSheet } from '@/components/ambient/SceneShareSheet'
 import { BackgroundPicker } from '@/components/ambient/BackgroundPicker'
+import { AmbientFace } from '@/components/ambient/AmbientFace'
+import { RoomScenePanel } from '@/components/ambient/RoomScenePanel'
 import { useStoredSetting } from '@/lib/settings-store'
 
 const CURRENT_SCENE_KEY = 'ambient.current-scene'
@@ -61,8 +63,12 @@ export default function ScenePage() {
   if (!current) {
     return (
       <div className="mx-auto max-w-2xl p-6">
+        <div className="relative mb-6 h-56 overflow-hidden rounded-2xl">
+          <AmbientFace timerText={null} sessionRunning={false} notes={[]} empty />
+        </div>
         <h1 className="mb-4 text-lg font-semibold">Choose a scene</h1>
         <SceneSwitcher onSelect={select} />
+        <RoomScenePanel scenes={scenes.map((row) => ({ id: row.id, name: row.name }))} />
       </div>
     )
   }
@@ -102,6 +108,7 @@ export default function ScenePage() {
         onClose={() => setPickingBackground(false)}
         onSaved={setCurrent}
       />
+      <RoomScenePanel scenes={scenes.map((row) => ({ id: row.id, name: row.name }))} floating />
       <SceneShareSheet scene={current} open={sharing} onClose={() => setSharing(false)} />
       {switching && (
         <div className="fixed inset-x-4 top-16 z-[60] mx-auto max-w-2xl rounded-2xl bg-white/90 p-4 shadow-xl backdrop-blur dark:bg-neutral-900/90">
