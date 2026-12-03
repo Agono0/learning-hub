@@ -101,7 +101,8 @@
     "check:touch-targets": "tsx scripts/check-touch-targets.mjs",
     "check:platform-mobile": "node scripts/check-platform-mobile.mjs",
     "bytes:domains": "node scripts/route-bytes-domains.mjs",
-    "check:merge-reverts": "node scripts/check-merge-reverts.mjs"
+    "check:merge-reverts": "node scripts/check-merge-reverts.mjs",
+    "check:merge-reverts:test": "node --test scripts/check-merge-reverts.test.mjs"
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx,mjs,cjs}": [
