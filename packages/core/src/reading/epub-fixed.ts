@@ -17,10 +17,19 @@ export const MAX_TOTAL_BYTES = 200 * 1024 * 1024
 export function detectLayout(meta: {
   renditionLayout?: string | null
   viewport?: string | null
+  /** True when every spine item is an image, which is how a scan or a comic declares itself without saying so. */
+  spineIsImages?: boolean
 }): Layout {
   if ((meta.renditionLayout ?? '').toLowerCase() === 'pre-paginated') return 'fixed'
   if ((meta.viewport ?? '').trim() !== '') return 'fixed'
+  if (meta.spineIsImages === true) return 'fixed'
   return 'reflow'
+}
+
+/** `page-progression-direction` from the spine: only `rtl` and `ltr` mean anything; `default` and junk are no answer. */
+export function parseProgression(value: string | null | undefined): 'rtl' | 'ltr' | null {
+  const v = (value ?? '').trim().toLowerCase()
+  return v === 'rtl' || v === 'ltr' ? v : null
 }
 
 /** A percent that is not a valid escape is kept as written; `decodeURIComponent` throws on it. */

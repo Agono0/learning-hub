@@ -127,6 +127,11 @@ export const MOTION_SURFACES = {
     purpose: 'static',
     note: 'Scheduling options and a reset preview must be read before a change is confirmed.',
   },
+  'decks.reset': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A destructive settings change shows the diff and waits for a confirm; motion here would rush a decision that should be read.',
+  },
   'decks.dailyGoal': {
     archetype: 'static',
     purpose: 'static',
@@ -580,6 +585,11 @@ export const MOTION_SURFACES = {
     archetype: 'static',
     purpose: 'static',
     note: 'Listing card: the hover lift is tactile press feedback on the control itself; no entrance motion.',
+  },
+  'approvals.bar': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'The review bar on a page: approve, reject and the comment box. A decision control, so nothing moves.',
   },
 } as const satisfies Record<string, MotionSurfaceSpec>
 

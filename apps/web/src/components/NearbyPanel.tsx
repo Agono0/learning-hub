@@ -194,6 +194,267 @@ export function RecentSyncsList({
  * The trusted device list, presentational so a render test can cover the states without a
  * network: an active pair with a last sync, one never synced, and a revoked pair.
  */
+/**
+ * What the sync history costs on this device, and the two things a person can do about it
+ * (LSYN-030 retention, folder 41 storage pressure rule 3).
+ *
+ * It also surfaces a listener that lost its place: trimming can move the stream past a stored
+ * cursor, and that is a fact about this device's history the person should see rather than discover
+ * at the next sync.
+ *
+ * Clearing is destructive and looks like a storage setting, so it asks first and says what it will
+ * forget: the counts are on screen before anything is deleted, and the confirm is a second,
+ * deliberate press.
+ */
+export function SyncHistorySection({ t }: { t: Translate }) {
+  const [storage, setStorage] = useState<{
+    events: { count: number }
+    sessions: { count: number }
+  } | null>(null)
+  const [gaps, setGaps] = useState<{ listener: string }[]>([])
+  const [attention, setAttention] = useState(0)
+  const [preview, setPreview] = useState<{ tables: number; rows: number } | null>(null)
+  const [recent, setRecent] = useState(0)
+  const [busy, setBusy] = useState(false)
+  const [confirming, setConfirming] = useState(false)
+  const [query, setQuery] = useState('')
+  const [found, setFound] = useState<number | null>(null)
+
+  const search = useCallback(async (text: string) => {
+    const trimmed = text.trim()
+    if (trimmed.length === 0) {
+      setFound(null)
+      return
+    }
+    try {
+      const res = await apiGet<{ matches: unknown[] }>(
+        `/api/nearby/history/search?q=${encodeURIComponent(trimmed)}`,
+      )
+      setFound(res.matches.length)
+    } catch {
+      setFound(null)
+    }
+  }, [])
+
+  const load = useCallback(async () => {
+    try {
+      const res = await apiGet<{
+        storage: { events: { count: number }; sessions: { count: number } }
+        gaps?: { listener: string }[]
+        peerHealth?: { attention: string }[]
+        activity?: { events: number; sessions: number }[]
+      }>('/api/nearby/history')
+      setStorage(res.storage ?? null)
+      setGaps(res.gaps ?? [])
+      setAttention((res.peerHealth ?? []).filter((peer) => peer.attention !== 'none').length)
+      setRecent((res.activity ?? []).reduce((sum, day) => sum + day.events + day.sessions, 0))
+    } catch {
+      setStorage(null)
+    }
+    try {
+      const res = await apiGet<{ local: { totals: { tables: number; rows: number } } }>(
+        '/api/nearby/preview',
+      )
+      setPreview(res.local.totals)
+    } catch {
+      setPreview(null)
+    }
+  }, [])
+
+  useEffect(() => {
+    void load()
+  }, [load])
+
+  const clear = useCallback(async () => {
+    setBusy(true)
+    try {
+      await apiSend('/api/nearby/history', 'POST', { action: 'clear' })
+      await load()
+    } catch {
+      // The section is informational: a failed clear leaves the numbers as they were.
+    } finally {
+      setBusy(false)
+      setConfirming(false)
+    }
+  }, [load])
+
+  if (!storage) return null
+
+  return (
+    <section className="flex flex-col gap-2" aria-label={t('nearby.historyStorage.title')}>
+      <h2 className="text-sm font-medium text-white">{t('nearby.historyStorage.title')}</h2>
+      <p className="text-xs text-white/60">
+        {t('nearby.historyStorage.line', {
+          events: String(storage.events.count),
+          sessions: String(storage.sessions.count),
+        })}
+      </p>
+      <p className="text-xs text-white/50">
+        {t('nearby.historyStorage.recent', { count: String(recent), days: '14' })}
+      </p>
+      {preview ? (
+        <p className="text-xs text-white/50">
+          {t('nearby.preview.line', {
+            rows: String(preview.rows),
+            tables: String(preview.tables),
+          })}
+        </p>
+      ) : null}
+      {attention > 0 ? (
+        <p className="text-xs text-white/60">
+          {t('nearby.historyStorage.attention', { count: String(attention) })}
+        </p>
+      ) : null}
+      {gaps.length > 0 ? <Callout tone="warning">{t('nearby.historyStorage.gap')}</Callout> : null}
+      <div className="flex flex-wrap items-end gap-2">
+        <TextField
+          label={t('nearby.historyStorage.search.label')}
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') void search(query)
+          }}
+        />
+        <Button variant="ghost" onClick={() => void search(query)}>
+          {t('nearby.historyStorage.search.action')}
+        </Button>
+      </div>
+      {found !== null ? (
+        <p className="text-xs text-white/60">
+          {t('nearby.historyStorage.search.found', { count: String(found) })}
+        </p>
+      ) : null}
+      {confirming ? (
+        <div className="flex flex-col gap-2 rounded-2xl border border-amber-400/30 bg-amber-400/5 p-3">
+          <p className="text-sm font-medium text-white">{t('nearby.historyStorage.clear.title')}</p>
+          <p className="text-xs text-white/70">
+            {t('nearby.historyStorage.clear.body', {
+              events: String(storage.events.count),
+              sessions: String(storage.sessions.count),
+            })}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="danger" onClick={() => void clear()} disabled={busy}>
+              {t('nearby.historyStorage.clear.confirm')}
+            </Button>
+            <Button variant="ghost" onClick={() => setConfirming(false)} disabled={busy}>
+              {t('nearby.historyStorage.clear.cancel')}
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-wrap gap-2">
+          <Button variant="ghost" onClick={() => setConfirming(true)} disabled={busy}>
+            {t('nearby.historyStorage.clear')}
+          </Button>
+        </div>
+      )}
+    </section>
+  )
+}
+
+/**
+ * Conflicts a merge surfaced, and how to settle one (LSYN-033).
+ *
+ * The record is the point: a toast told whoever happened to be looking, and the losing value was
+ * gone with it. Here the person can see which table and fields disagreed, which side the merge took,
+ * and choose which side to keep.
+ */
+export function ConflictsSection({
+  t,
+  formatTime,
+}: {
+  t: Translate
+  formatTime: (at: number) => string
+}) {
+  const [conflicts, setConflicts] = useState<
+    {
+      id: string
+      subjectTable: string
+      field: string
+      winner: string
+      createdAt: number
+      peerId: string
+    }[]
+  >([])
+  const [busy, setBusy] = useState<string | null>(null)
+
+  const load = useCallback(async () => {
+    try {
+      const res = await apiGet<{ conflicts: typeof conflicts }>('/api/nearby/conflicts')
+      setConflicts(res.conflicts ?? [])
+    } catch {
+      setConflicts([])
+    }
+  }, [])
+
+  useEffect(() => {
+    void load()
+  }, [load])
+
+  const resolve = useCallback(
+    async (id: string, resolution: 'keep_local' | 'keep_remote' | 'kept_both') => {
+      setBusy(id)
+      try {
+        await apiSend('/api/nearby/conflicts', 'POST', { id, resolution })
+        await load()
+      } catch {
+        // Leaving the row in place is the honest outcome: it is still unsettled.
+      } finally {
+        setBusy(null)
+      }
+    },
+    [load],
+  )
+
+  if (conflicts.length === 0) return null
+
+  return (
+    <section className="flex flex-col gap-2" aria-label={t('nearby.conflicts.title')}>
+      <h2 className="text-sm font-medium text-white">{t('nearby.conflicts.title')}</h2>
+      <ul className="flex flex-col gap-2">
+        {conflicts.slice(0, 5).map((conflict) => (
+          <li
+            key={conflict.id}
+            className="rounded-2xl border border-white/10 bg-white/5 p-3 text-xs text-white/70"
+          >
+            <p>
+              {t('nearby.conflicts.line', {
+                table: conflict.subjectTable,
+                field: conflict.field,
+                time: formatTime(conflict.createdAt),
+              })}
+            </p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <Button
+                variant="ghost"
+                disabled={busy === conflict.id}
+                onClick={() => void resolve(conflict.id, 'keep_local')}
+              >
+                {t('nearby.conflicts.keepLocal')}
+              </Button>
+              <Button
+                variant="ghost"
+                disabled={busy === conflict.id}
+                onClick={() => void resolve(conflict.id, 'keep_remote')}
+              >
+                {t('nearby.conflicts.keepRemote')}
+              </Button>
+              <Button
+                variant="ghost"
+                disabled={busy === conflict.id}
+                onClick={() => void resolve(conflict.id, 'kept_both')}
+              >
+                {t('nearby.conflicts.keepBoth')}
+              </Button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 export function TrustedDevicesList({
   peers,
   t,
@@ -457,6 +718,39 @@ export function NearbyPanel({ locale }: { locale?: string }) {
   useEffect(() => {
     loadPeers()
   }, [loadPeers])
+
+  // A device that fell behind the nearby stream has missed changes from another device, and
+  // nothing else on this screen would say so. The route reports the gap; the panel says it in the
+  // reader's language rather than naming cursors.
+  //
+  // The same answer says how much history is still waiting: a listener that is behind but not lost
+  // has nothing to warn about, and it must not look like a listener with nothing to do either.
+  const [heldStream, setHeldStream] = useState<{
+    gap: string | null
+    stillHeld: number
+  } | null>(null)
+  const [heldBusy, setHeldBusy] = useState(false)
+  const loadHeld = useCallback(() => {
+    setHeldBusy(true)
+    return apiGet<{ heldStream?: { gap: string | null; stillHeld: number } }>(
+      '/api/nearby/events?limit=1',
+    )
+      .then((res) => {
+        setHeldStream({
+          gap: res.heldStream?.gap ?? null,
+          stillHeld: res.heldStream?.stillHeld ?? 0,
+        })
+      })
+      // A failed poll keeps the last view: what was last known stays on screen rather than
+      // flickering away because one request did not land.
+      .catch(() => undefined)
+      .finally(() => setHeldBusy(false))
+  }, [])
+  useEffect(() => {
+    void loadHeld()
+    const timer = setInterval(() => void loadHeld(), 2000)
+    return () => clearInterval(timer)
+  }, [loadHeld])
 
   const loadSessions = useCallback(() => {
     apiGet<{
@@ -852,7 +1146,7 @@ export function NearbyPanel({ locale }: { locale?: string }) {
   const expired = session !== null && secondsLeft === 0
 
   return (
-    <main
+    <div
       className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6"
       dir={activeLocale === 'ar' ? 'rtl' : 'ltr'}
     >
@@ -870,6 +1164,31 @@ export function NearbyPanel({ locale }: { locale?: string }) {
 
       {pairNotice ? <Callout tone="success">{pairNotice}</Callout> : null}
       {sessionNotice ? <Callout tone={sessionNotice.tone}>{sessionNotice.text}</Callout> : null}
+      {heldStream ? (
+        <section className="flex flex-col gap-2" aria-label={t('nearby.held.title')}>
+          <h2 className="text-sm font-medium text-white">{t('nearby.held.title')}</h2>
+          {heldStream.gap ? (
+            <Callout tone="warning">
+              <span>{t('nearby.held.gap')}</span>{' '}
+              <span className="text-xs text-white/70">
+                {t('nearby.held.reason', { reason: heldStream.gap })}
+              </span>
+            </Callout>
+          ) : null}
+          {heldStream.stillHeld > 0 ? (
+            <p className="text-xs text-white/60">
+              {t('nearby.held.waiting', { count: String(heldStream.stillHeld) })}
+            </p>
+          ) : heldStream.gap ? null : (
+            <p className="text-xs text-white/50">{t('nearby.held.none')}</p>
+          )}
+          <div className="flex flex-wrap gap-2">
+            <Button variant="ghost" onClick={() => void loadHeld()} disabled={heldBusy}>
+              {t('nearby.held.check')}
+            </Button>
+          </div>
+        </section>
+      ) : null}
 
       <HostingList
         hosting={hosting}
@@ -932,6 +1251,10 @@ export function NearbyPanel({ locale }: { locale?: string }) {
       </section>
 
       <RecentSyncsList records={records} t={t} formatTime={(at) => formatters.time(new Date(at))} />
+
+      <SyncHistorySection t={t} />
+
+      <ConflictsSection t={t} formatTime={(at) => formatters.time(new Date(at))} />
 
       <Sheet
         open={sheet !== 'closed'}
@@ -1062,6 +1385,6 @@ export function NearbyPanel({ locale }: { locale?: string }) {
       >
         <p className="text-sm text-white/70">{t('nearby.devices.revoke.body')}</p>
       </Sheet>
-    </main>
+    </div>
   )
 }

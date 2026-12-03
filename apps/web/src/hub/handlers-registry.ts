@@ -111,6 +111,8 @@ import * as audioGrade from '../server/handlers/audio/grade/route'
 import * as backup from '../server/handlers/backup/route'
 import * as canvasId from '../server/handlers/canvas/[id]/route'
 import * as canvas from '../server/handlers/canvas/route'
+import * as cardsBrowser from '../server/handlers/cards/browser/route'
+import * as cardsBulk from '../server/handlers/cards/bulk/route'
 import * as cardsBullet from '../server/handlers/cards/bullet/route'
 import * as cardsFromText from '../server/handlers/cards/from-text/route'
 import * as cardsId from '../server/handlers/cards/[id]/route'
@@ -333,10 +335,14 @@ import * as threadsIdResolve from '../server/handlers/threads/[id]/resolve/route
 import * as threadsIdReopen from '../server/handlers/threads/[id]/reopen/route'
 import * as pagesIdPermissions from '../server/handlers/pages/[id]/permissions/route'
 import * as pagesIdGrants from '../server/handlers/pages/[id]/grants/route'
+import * as pagesIdUnread from '../server/handlers/pages/[id]/unread/route'
+import * as pagesIdSeen from '../server/handlers/pages/[id]/seen/route'
 import * as linkIndexDiagnostics from '../server/handlers/link-index/diagnostics/route'
 // L8c: diagnostics screens read a written measurement (22.10, 22.22).
 import * as diagnosticsSpecHonesty from '../server/handlers/diagnostics/spec-honesty/route'
 import * as diagnosticsCapacity from '../server/handlers/diagnostics/capacity/route'
+import * as diagnosticsVerify from '../server/handlers/diagnostics/verify/route'
+import * as diagnosticsNoteCardLinks from '../server/handlers/diagnostics/note-card-links/route'
 // L2: saved page templates (spec 04 PGS-006, PGS-123).
 import * as pagesNewSettings from '../server/handlers/pages/new-settings/route'
 import * as pagesGraphPath from '../server/handlers/pages/graph/shortest-path/route'
@@ -611,6 +617,10 @@ import * as workspacesDomainsJoinSwitchRoute from '../server/handlers/workspaces
 import * as workspacesDomainsJoinRoute from '../server/handlers/workspaces/domains/join/route'
 import * as invitesAcceptRoute from '../server/handlers/invites/accept/route'
 import * as adminMembersRoute from '../server/handlers/admin/members/route'
+import * as adminConsoleHealthRoute from '../server/handlers/admin/health/route'
+import * as adminConsoleAgreementsRoute from '../server/handlers/admin/agreements/route'
+import * as adminConsoleImportRoute from '../server/handlers/admin/members/import/route'
+import * as adminConsoleImportCommitRoute from '../server/handlers/admin/members/import/commit/route'
 import * as adminMembersRoleRoute from '../server/handlers/admin/members/role/route'
 import * as adminMembersRemoveRoute from '../server/handlers/admin/members/remove/route'
 import * as meAccessRoute from '../server/handlers/me/access/route'
@@ -778,6 +788,8 @@ add('canvas/[id]', canvasId)
 add('cards', cards)
 add('cards/[id]', cardsId)
 add('cards/[id]/explanation', cardsIdExplanation)
+add('cards/browser', cardsBrowser)
+add('cards/bulk', cardsBulk)
 add('cards/bullet', cardsBullet)
 add('cards/from-text', cardsFromText)
 add('cards/occlusion', cardsOcclusion)
@@ -1287,6 +1299,10 @@ add('invites/accept', invitesAcceptRoute)
 add('admin/members', adminMembersRoute)
 add('admin/members/role', adminMembersRoleRoute)
 add('admin/members/remove', adminMembersRemoveRoute)
+add('admin/health', adminConsoleHealthRoute)
+add('admin/agreements', adminConsoleAgreementsRoute)
+add('admin/members/import', adminConsoleImportRoute)
+add('admin/members/import/commit', adminConsoleImportCommitRoute)
 add('me/access', meAccessRoute)
 add('admin/roles', adminRolesRoute)
 add('admin/ownership/transfer', adminOwnershipTransferRoute)
@@ -1392,9 +1408,13 @@ add('pages/[id]/suggestions', pagesIdSuggestions)
 add('pages/[id]/suggestions/[suggestionId]/accept', pagesIdSuggestionAccept)
 add('pages/[id]/suggestions/[suggestionId]/reject', pagesIdSuggestionReject)
 add('pages/[id]/grants', pagesIdGrants)
+add('pages/[id]/unread', pagesIdUnread)
+add('pages/[id]/seen', pagesIdSeen)
 add('link-index/diagnostics', linkIndexDiagnostics)
 add('diagnostics/spec-honesty', diagnosticsSpecHonesty)
 add('diagnostics/capacity', diagnosticsCapacity)
+add('diagnostics/verify', diagnosticsVerify)
+add('diagnostics/note-card-links', diagnosticsNoteCardLinks)
 add('pages/new-settings', pagesNewSettings)
 add('pages/graph/path', pagesGraphPath)
 add('pages/graph/common', pagesGraphCommon)
@@ -1553,9 +1573,11 @@ add('devices/pairing/relay', devicesPairingRelay)
 // L4: nearby pairing and trusted devices (spec 26-local-sync DISC-031..035, LSYN-002).
 import * as nearbyPairingRoute from '../server/handlers/nearby/pairing/route'
 import * as nearbyPeersRoute from '../server/handlers/nearby/peers/route'
+import * as nearbyDiscoveryRoute from '../server/handlers/nearby/discovery/route'
 import * as nearbySessionRoute from '../server/handlers/nearby/session/route'
 add('nearby/pairing', nearbyPairingRoute)
 add('nearby/peers', nearbyPeersRoute)
+add('nearby/discovery', nearbyDiscoveryRoute)
 // L5c: audit trail integrity, retention, saved filters, self views (spec 11 PRM-039, 043, 045, 046, 047).
 import * as l5cAuditVerify from '../server/handlers/admin/audit/verify/route'
 import * as l5cAuditRetention from '../server/handlers/admin/audit/retention/route'
@@ -1570,9 +1592,7 @@ add('admin/audit/summary', l5cAuditSummary)
 add('me/audit', l5cMeAudit)
 add('me/reads', l5cMeReads)
 // L5c: page grants and share links (spec 11 PRM-004 to PRM-011, PRM-107).
-import * as l5cAccessGrants from '../server/handlers/access/grants/route'
 import * as l5cAccessLinks from '../server/handlers/access/links/route'
-add('access/grants', l5cAccessGrants)
 add('access/links', l5cAccessLinks)
 add('nearby/session', nearbySessionRoute)
 
@@ -1612,6 +1632,7 @@ import * as sitesIdPagesRoute from '../server/handlers/sites/[id]/pages/route'
 import * as sitesIdPublishRoute from '../server/handlers/sites/[id]/publish/route'
 import * as sitesIdUnpublishRoute from '../server/handlers/sites/[id]/unpublish/route'
 import * as sitesIdRotateRoute from '../server/handlers/sites/[id]/rotate/route'
+import * as sitesIdModeRoute from '../server/handlers/sites/[id]/mode/route'
 import * as sitesPageVerifyRoute from '../server/handlers/sites/[id]/pages/[pageId]/verify/route'
 import * as sitesIdNavRoute from '../server/handlers/sites/[id]/nav/route'
 import * as sitesIdSearchRoute from '../server/handlers/sites/[id]/search/route'
@@ -1633,8 +1654,10 @@ add('s/[publicId]/search', publicSearchRoute)
 add('sites/[id]/publish', sitesIdPublishRoute)
 add('sites/[id]/unpublish', sitesIdUnpublishRoute)
 add('sites/[id]/rotate', sitesIdRotateRoute)
+add('sites/[id]/mode', sitesIdModeRoute)
 add('sites/[id]/pages/[pageId]/verify', sitesPageVerifyRoute)
 add('sites/[id]/languages', sitesIdLanguagesRoute)
+add('sites/[id]/search', sitesIdSearchRoute)
 add('s/[publicId]', publicSiteRoute)
 import * as publicSitePlainRoute from '../server/handlers/s/[publicId]/plain/route'
 add('s/[publicId]/plain', publicSitePlainRoute)

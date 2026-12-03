@@ -56,8 +56,13 @@ function linkRows(db: LearningHubDB, pages: readonly Page[]): PageLink[] {
 }
 
 /** The whole page link graph of a workspace (nodes, collapsed edges). */
-export function storedLinkGraph(workspaceId: string, db: LearningHubDB = getDb()) {
-  const pages = livePages(db, workspaceId)
+export function storedLinkGraph(
+  workspaceId: string,
+  db: LearningHubDB = getDb(),
+  /** When given, only these pages are nodes and only links between them are edges. */
+  only?: ReadonlySet<string>,
+) {
+  const pages = livePages(db, workspaceId).filter((p) => only === undefined || only.has(p.id))
   return buildLinkGraph(pages, linkRows(db, pages), workspaceId)
 }
 

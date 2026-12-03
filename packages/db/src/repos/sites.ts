@@ -28,6 +28,7 @@ import {
   translationGaps,
   type SwitcherState,
   type IncludedPage,
+  type SearchDoc,
   type PublishedTable,
   type SiteDatabaseConfig,
   type SiteDatabaseWarning,
@@ -47,6 +48,7 @@ import {
   siteDatabases,
   siteEditors,
   sitePages,
+  siteSearchDocs,
   sites,
   type SiteAssetRow,
   type SiteDatabaseRow,
@@ -418,6 +420,54 @@ export function updateSite(
   return liveSite(id, db)
 }
 
+/**
+ * Change a site's one access mode (SIT-002). The write and its audit row share one transaction, so
+ * a failed audit leaves the mode as it was instead of a change nobody can account for. A switch to
+ * the mode the site already has writes nothing and says so (`changed: false`).
+ */
+export function setSiteMode(
+  id: string,
+  mode: SiteMode,
+  actorId: string,
+  db: LearningHubDB = getDb(),
+): { site: SiteRow; previous: SiteMode; changed: boolean } {
+  return withTransaction((tx) => {
+    const handle = tx as unknown as LearningHubDB
+    const site = liveSite(id, handle)
+    const previous = site.mode
+    if (previous === mode) return { site, previous, changed: false }
+    handle.update(sites).set({ mode, updatedAt: Date.now() }).where(eq(sites.id, id)).run()
+    audit(
+      {
+        workspaceId: site.workspaceId,
+        siteId: id,
+        action: 'site.mode.changed',
+        actorId,
+        detail: `${previous}->${mode}`,
+      },
+      handle,
+    )
+    return { site: liveSite(id, handle), previous, changed: true }
+  }, db)
+}
+
+/**
+ * The slugs whose index row carries an access rule. No page-level rule exists in the first
+ * release (SIT-002 rule 4), so this is empty today. It is the one place the public page read asks,
+ * so a rule written by a later feature hides the page from every public surface at once.
+ */
+export function restrictedSlugs(siteId: string, db: LearningHubDB = getDb()): Set<string> {
+  return new Set(
+    db
+      .select({ slug: siteSearchDocs.slug, accessRule: siteSearchDocs.accessRule })
+      .from(siteSearchDocs)
+      .where(eq(siteSearchDocs.siteId, siteId))
+      .all()
+      .filter((row) => row.accessRule !== null)
+      .map((row) => row.slug),
+  )
+}
+
 export function deleteSite(id: string, db: LearningHubDB = getDb()): void {
   const site = liveSite(id, db)
   db.update(sites)
@@ -634,13 +684,19 @@ export function readPublicSite(
     .all()
   if (rows.length === 0) return null
   const titles = new Map(listStoredPages(site.workspaceId, true, db).map((p) => [p.id, p.title]))
-  const included: IncludedPage[] = rows.map((r, position) => ({
-    pageId: r.pageId,
-    parentId: null,
-    title: titles.get(r.pageId) ?? '',
-    slug: siteSlug(titles.get(r.pageId) ?? '', r.pageId),
-    depth: position === 0 ? 0 : 1,
-  }))
+  // An anonymous visitor satisfies no access rule, so a page whose index row carries one is not
+  // served, listed in the menu or reachable as the home page (SIT-002 rule 4: none exist yet).
+  const restricted = restrictedSlugs(site.id, db)
+  const included: IncludedPage[] = rows
+    .map((r, position) => ({
+      pageId: r.pageId,
+      parentId: null as string | null,
+      title: titles.get(r.pageId) ?? '',
+      slug: siteSlug(titles.get(r.pageId) ?? '', r.pageId),
+      depth: position === 0 ? 0 : 1,
+    }))
+    .filter((page) => !restricted.has(page.slug))
+  if (included.length === 0) return null
   // Navigation nesting comes from the page tree, not from the stored position.
   const byId = new Map(listStoredPages(site.workspaceId, true, db).map((p) => [p.id, p]))
   for (const page of included) page.parentId = byId.get(page.pageId)?.parentId ?? null
@@ -708,6 +764,42 @@ export function readPublicSite(
     blockedEmbeds: images.blocked,
     database: table,
   }
+}
+
+/**
+ * The pages a search index is built from (spec 14.11 NAV-002 rule 1): the include list, each with
+ * the title and the body a reader would get. `published` is true by construction, because the
+ * include list IS the published set: a page removed from it is absent here, which is how an
+ * unpublished page disappears from results at publish time rather than at a later sweep.
+ *
+ * No page-level access rule exists yet (spec 14.4 PUB-022), so every page carries 'public'. The
+ * field is filled rather than omitted so the search rule filters on it the day one exists.
+ */
+export function siteIndexPages(siteId: string, db: LearningHubDB = getDb()): SearchDoc[] {
+  const site = liveSite(siteId, db)
+  const rows = db
+    .select()
+    .from(sitePages)
+    .where(eq(sitePages.siteId, siteId))
+    .orderBy(asc(sitePages.position))
+    .all()
+  const titles = new Map(listStoredPages(site.workspaceId, true, db).map((p) => [p.id, p.title]))
+  return rows.map((row) => {
+    const title = titles.get(row.pageId) ?? ''
+    let markdown = ''
+    try {
+      const stored = getStoredPage(row.pageId, site.workspaceId, db)
+      markdown = stored.bodyError === null ? stored.markdown : brokenBodyPlaceholder(title)
+    } catch {
+      markdown = brokenBodyPlaceholder(title)
+    }
+    return {
+      slug: siteSlug(title, row.pageId),
+      title,
+      body: markdown,
+      accessRule: null,
+    }
+  })
 }
 
 /** Every public address of a site, for the sitemap and for a cache purge. */

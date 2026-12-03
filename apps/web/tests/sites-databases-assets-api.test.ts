@@ -187,6 +187,37 @@ describe('SIT-003 publish a database', () => {
   })
 })
 
+describe('a closed site serves nothing', () => {
+  it('answers assets and databases like a site that never existed once it is unpublished', async () => {
+    const never = 's_ffffffffffffffffffff'
+    const assetPath = 'a-0000000000000000.png'
+    const before = {
+      asset: await H.publicAsset.GET(new Request(url(`/api/s/${never}/assets/${assetPath}`))),
+      table: await H.publicDatabase.GET(
+        new Request(url(`/api/s/${never}/databases/${databaseId}`)),
+      ),
+    }
+    expect(before.asset.status).toBe(404)
+    expect(before.table.status).toBe(404)
+    const live = await H.publicDatabase.GET(
+      new Request(url(`/api/s/${publicId}/databases/${databaseId}`)),
+    )
+    expect(live.status).toBe(200)
+    store.sitesRepo.unpublishSite(siteId)
+    const asset = await H.publicAsset.GET(
+      new Request(url(`/api/s/${publicId}/assets/${assetPath}`)),
+    )
+    const table = await H.publicDatabase.GET(
+      new Request(url(`/api/s/${publicId}/databases/${databaseId}`)),
+    )
+    expect(asset.status).toBe(before.asset.status)
+    expect(table.status).toBe(before.table.status)
+    expect(await table.text()).toBe(await before.table.text())
+    // Put it back live under a fresh id for the asset tests that follow.
+    publicId = store.sitesRepo.publishSite(siteId, 's_0123456789abcdef0124').publicId!
+  })
+})
+
 describe('SIT-004 site assets', () => {
   const png = Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex')
 
