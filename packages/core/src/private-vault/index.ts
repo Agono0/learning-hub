@@ -129,12 +129,10 @@ export * from './transfer'
 export * from './backup-code'
 // The destruction, export and transfer modules repeat a few names the barrel already exposes. The
 // names that were here first keep their meaning (Tombstone from the conflicts module, the export
-// record names from the form response, resumeFrom from the offline queue, destroyVersion from the
 // secret field); this lane's versions stay reachable from './key-destroy' and './data-export'.
 export { type Tombstone } from './conflicts'
 export { EXPORT_BATCH_SIZE, type ExportRecord, exportRecord } from './form-response'
 export { resumeFrom } from './offline'
-export { destroyVersion } from './secret-field'
 
 // Names that more than one module here exports. Each is named explicitly from the module this barrel
 // already resolved it to, so the star exports above cannot settle it between themselves and nothing
@@ -185,3 +183,6 @@ export { type SupportBundle } from './chain'
 // later modules stay importable by their own path.
 export { SPACE_LIMITS, USAGE_CATEGORIES, usageView, type UsageRow } from './space'
 
+// secretField is declared by both phone-keyboard and secret-field; secret-field had it first.
+export { secretField } from './secret-field'
+export * from './item-links'
