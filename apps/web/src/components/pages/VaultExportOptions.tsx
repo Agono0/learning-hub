@@ -3,13 +3,15 @@
  * Export controls for the vault panel: the layout (folders or flat) and whether to export
  * everything or one page with its descendants. The download itself goes through the same
  * route as before; these two choices only add query parameters.
+ *
+ * The archive is plain Markdown with no encryption (spec 27.04 ENC-036), so the panel says
+ * so above the button: the warning is the feature, not a footnote under it.
  */
 import React, { useState } from 'react'
 import type { Page } from '@learning-hub/core/pages/index'
-import { createTranslator } from '@learning-hub/core/i18n/index'
-import { useStoredSetting } from '@/lib/settings-store'
 import { downloadVault } from '@/lib/vault-api'
 import { Button, SelectField } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function VaultExportOptions({
   workspaceId,
@@ -23,7 +25,7 @@ export function VaultExportOptions({
   /** Runs an async action inside the panel's busy and error handling. */
   run: (fn: () => Promise<void>) => Promise<void>
 }) {
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t } = useAppTranslator()
   const [layout, setLayout] = useState<'folders' | 'flat'>('folders')
   const [links, setLinks] = useState<'wikilink' | 'markdown'>('wikilink')
   const [root, setRoot] = useState('')
@@ -76,6 +78,15 @@ export function VaultExportOptions({
           {t('vault.export.withDescendants')}
         </label>
       )}
+      {/* ENC-036: the archive is plain Markdown, so the warning is part of the action, not a
+          footnote. It sits above the button, so it is read before anything is written. */}
+      <p
+        role="note"
+        className="break-words rounded-lg border border-amber-400 p-2"
+        data-testid="vault-export-warning"
+      >
+        {t('vault.export.plaintextWarning')}
+      </p>
       <Button
         variant="secondary"
         className="min-h-11 w-full justify-center"

@@ -10,12 +10,12 @@
  */
 import React, { useCallback, useEffect, useState } from 'react'
 import { CalendarPlus, Check, Copy, RefreshCw, Trash2 } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { FEED_SCOPES, type FeedScope } from '@learning-hub/core/calendar-feed'
 import { Badge, Button, EmptyState, TextField } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** One address as the owner's list reads it: never the address itself, only its state. */
 export interface FeedRow {
@@ -47,7 +47,7 @@ const SCOPE_KEY: Record<FeedScope, string> = {
 
 export function CalendarFeedPanel({ locale }: { locale?: string }): React.ReactElement {
   const stored = useStoredSetting<string>('language.locale')
-  const t = createTranslator(locale ?? stored ?? 'en')
+  const t = useAppTranslator(locale ?? stored ?? 'en')
   const [feeds, setFeeds] = useState<FeedRow[]>([])
   const [state, setState] = useState<'loading' | 'ok' | 'error'>('loading')
   const [label, setLabel] = useState('')

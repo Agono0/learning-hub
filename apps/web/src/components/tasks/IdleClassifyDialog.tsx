@@ -11,11 +11,12 @@
  * Max Focus suppresses the gate (S3-34): the caller passes the core
  * classification, so a suppressed verdict simply never opens this.
  */
-import React, { useMemo } from 'react'
+import React from 'react'
 import { Coffee, LogOut, Undo2 } from 'lucide-react'
 import { Button, Sheet } from '@/ui'
-import { createTranslator, type IdleClassification } from '@learning-hub/core'
+import { type IdleClassification } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** One of the three S3-78 actions. */
 export type IdleAction = 'assign' | 'break' | 'discard'
@@ -49,7 +50,7 @@ export function IdleClassifyDialog({
   onResolve,
 }: IdleClassifyDialogProps) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const minutes = gapMinutes(classification.idleMs)
   const intro = t('idle.intro', { task: '\u0000' }).split('\u0000')
   const discardable = classification.verdict === 'suggest-discard' && classification.subtractMs > 0

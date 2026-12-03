@@ -7,6 +7,7 @@ import { join } from 'node:path'
 let V: typeof import('../src/repos/tutor-availability')
 let Q: typeof import('../src/repos/tutor-requests')
 let L: typeof import('../src/repos/tutor-lifecycle')
+let S: typeof import('../src/repos/tutor-sessions')
 let db: import('../src/index').LearningHubDB
 let schema: typeof import('../src/schema')
 
@@ -20,15 +21,18 @@ beforeEach(async () => {
   for (const t of [
     schema.tutorBlocks,
     schema.tutorStops,
+    schema.tutorStopNotices,
     schema.tutorWindows,
     schema.tutorProfiles,
     schema.tutorRequests,
+    schema.tutorSessions,
   ]) {
     db.delete(t).run()
   }
   V = await import('../src/repos/tutor-availability')
   Q = await import('../src/repos/tutor-requests')
   L = await import('../src/repos/tutor-lifecycle')
+  S = await import('../src/repos/tutor-sessions')
 })
 
 const withProfile = (alias = 'tom', paused = false) =>
@@ -62,7 +66,7 @@ describe('stopTutoring', () => {
     ask('r1', 'ann')
     ask('r2', 'bob')
     const res = L.stopTutoring({ tutor: 'tom', now: NOW }, db)
-    expect(res).toEqual({ ok: true, declinedCount: 2, stoppedAt: NOW })
+    expect(res).toEqual({ ok: true, declinedCount: 2, stoppedAt: NOW, notifiedCount: 0 })
     const rows = db.select().from(schema.tutorRequests).all()
     expect(rows).toHaveLength(2)
     expect(rows.every((r) => r.state === 'declined')).toBe(true)
@@ -149,5 +153,68 @@ describe('blocking a learner', () => {
       ok: true,
       removed: false,
     })
+  })
+})
+
+describe('a stop cancels the sessions inside the lead and tells each learner once', () => {
+  const session = (id: string, startsAt: number, learner = 'lee') => {
+    db.insert(schema.tutorSessions)
+      .values({
+        id,
+        tutor: 'tom',
+        learner,
+        course: 'Math',
+        startsAt,
+        endsAt: startsAt + 3_600_000,
+        createdAt: NOW,
+      })
+      .run()
+  }
+
+  it('marks the future session cancelled and writes one notice', () => {
+    withProfile()
+    session('s_soon', NOW + 2 * 86_400_000)
+    session('s_far', NOW + 30 * 86_400_000)
+    const res = L.stopTutoring({ tutor: 'tom', now: NOW })
+    expect(res.ok).toBe(true)
+    if (!res.ok) return
+    expect(res.notifiedCount).toBe(1)
+
+    const rows = db.select().from(schema.tutorSessions).all()
+    const soon = rows.find((row) => row.id === 's_soon')
+    const far = rows.find((row) => row.id === 's_far')
+    expect(soon?.cancelledBy).toBe('tutor')
+    expect(soon?.cancelledAt).toBe(NOW)
+    expect(far?.cancelledBy).toBeNull()
+
+    const listed = S.listSessionsFor('lee', NOW, db)
+    expect(listed.find((row) => row.id === 's_soon')).toMatchObject({
+      state: 'cancelled',
+      cancelledBy: 'tutor',
+    })
+    expect(listed.find((row) => row.id === 's_far')).toMatchObject({
+      state: 'scheduled',
+      cancelledBy: null,
+    })
+
+    const notices = db.select().from(schema.tutorStopNotices).all()
+    expect(notices).toHaveLength(1)
+    expect(notices[0]!.learner).toBe('lee')
+    expect(notices[0]!.sessionId).toBe('s_soon')
+    expect(notices[0]!.sentAt).toBe(NOW)
+  })
+
+  it('does not tell the same learner again after a resume and a second stop', () => {
+    withProfile()
+    session('s_soon', NOW + 2 * 86_400_000)
+    L.stopTutoring({ tutor: 'tom', now: NOW })
+    const later = NOW + 3_600_000
+    db.insert(schema.tutorWindows)
+      .values({ id: 'w1', alias: 'tom', weekday: 1, startMin: 540, endMin: 600 })
+      .run()
+    L.resumeTutoring({ tutor: 'tom', now: later })
+    const second = L.stopTutoring({ tutor: 'tom', now: later })
+    expect(second.ok).toBe(true)
+    expect(db.select().from(schema.tutorStopNotices).all()).toHaveLength(1)
   })
 })

@@ -52,12 +52,12 @@ export function ArenaExportButtons({ disabled }: { disabled?: boolean }): React.
             disabled={disabled || busy !== null}
             onClick={() => void run(format)}
           >
-            <Download className="mr-2 h-3.5 w-3.5" aria-hidden="true" />
+            <Download className="me-2 h-3.5 w-3.5" aria-hidden="true" />
             {busy === format ? 'Exporting…' : `Export ${format.toUpperCase()}`}
           </Button>
         ))}
       </div>
-      <p className="text-[11px] text-faint">
+      <p className="text-11 text-faint">
         A personal practice log of self-reported grades, not a verified record.
       </p>
     </div>

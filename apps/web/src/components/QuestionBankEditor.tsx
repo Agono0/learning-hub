@@ -14,6 +14,7 @@ import { createTranslator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { bankErrorCode, bankErrorKey, type MyBankRow } from './CourseBankPinPanel'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface ReachLineView {
   courseId: string
@@ -113,7 +114,7 @@ export function QuestionBankEditor({
   bankId: number | null
   locale?: string
 }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const [bank, setBank] = useState<BankDetail | null>(null)
   const [load, setLoad] = useState<'loading' | 'error' | 'ok'>('loading')
   const [key, setKey] = useState<string | null>(null)
@@ -262,11 +263,12 @@ export function QuestionBankEditor({
                   className="flex flex-wrap items-center justify-between gap-2 py-2"
                 >
                   <div>
-                    <p className="text-sm font-medium">
+                    <p className="text-sm font-medium" dir="auto">
                       {item.key} · {String(item.exercise.prompt ?? '')}
                     </p>
                     <p className="text-xs text-faint">
-                      {t.t('l9.bank.version')} {item.version} · {String(item.exercise.type ?? '')}
+                      {t.t('l9.bank.version')} {item.version}
+                      {item.exercise.type ? ` · ${String(item.exercise.type)}` : ''}
                     </p>
                   </div>
                   <Button variant="ghost" onClick={() => pickItem(item)}>

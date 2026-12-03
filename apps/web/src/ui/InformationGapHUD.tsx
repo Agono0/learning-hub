@@ -112,7 +112,7 @@ export function InformationGapHUD({
             </span>
           </div>
           <ProgressBar value={tensionPercent} />
-          <p className="text-[11px] text-tertiary">
+          <p className="text-11 text-tertiary">
             Loewenstein Inverted-U peak at ~50% perceived knowledge.
           </p>
         </div>
@@ -129,7 +129,7 @@ export function InformationGapHUD({
             </span>
           </div>
           <ProgressBar value={multiplierPercent} />
-          <p className="text-[11px] text-tertiary">
+          <p className="text-11 text-tertiary">
             Kang et al. (2009 Neuron) striatal dopamine recall boost.
           </p>
         </div>
@@ -146,7 +146,7 @@ export function InformationGapHUD({
             </span>
           </div>
           <ProgressBar value={metrics.gapSalienceIndex} />
-          <p className="text-[11px] text-tertiary">
+          <p className="text-11 text-tertiary">
             Progressive evidence focusing attention on the unknown.
           </p>
         </div>
@@ -163,7 +163,7 @@ export function InformationGapHUD({
             </span>
           </div>
           <ProgressBar value={metrics.priorKnowledgeLevel} />
-          <p className="text-[11px] text-tertiary">
+          <p className="text-11 text-tertiary">
             Curiosity is lowest when k=0% or k=100%; highest in between.
           </p>
         </div>
@@ -179,7 +179,7 @@ export function InformationGapHUD({
         </div>
 
         {onKnowledgeAdjust && (
-          <div className="flex items-center gap-2 text-[11px] shrink-0">
+          <div className="flex items-center gap-2 text-11 shrink-0">
             <span className="text-tertiary">Simulate knowledge:</span>
             <button
               type="button"

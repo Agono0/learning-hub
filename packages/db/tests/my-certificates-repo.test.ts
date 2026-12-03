@@ -40,6 +40,7 @@ describe('listMyCertificates', () => {
       db.insert(S.certificates)
         .values({
           courseId: c,
+          userId: c === theirs ? 'other' : 'me',
           code,
           issuedAt: '2026-05-01T00:00:00.000Z',
           snapshot: {},
@@ -63,6 +64,7 @@ describe('listMyCertificates', () => {
     db.insert(S.certificates)
       .values({
         courseId: c,
+        userId: 'me2',
         code: 'REVO000001',
         issuedAt: '2026-05-01T00:00:00.000Z',
         snapshot: {},

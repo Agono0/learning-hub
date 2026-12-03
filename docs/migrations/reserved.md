@@ -4,7 +4,11 @@ Read this before you choose a number. Take one above the ceiling in the table, o
 
 Read it from `origin/main` (`git show origin/main:docs/migrations/reserved.md`), not from your own branch. A branch cut before the last change to this file carries the table as it was then: one lane read "the next number is 508" from its own tree after this file on main already said 511, which is the same stale-row failure this file exists to stop, one level down.
 
-Lanes read this file and never write it. It has one writer, the lane that keeps the shared-file resolution map, and it changes in a map pass or in a fix PR. A file that fifteen branches edit at once is a conflict generator, and this one has to be right.
+Numbers are allocated, not chosen, and the allocation and the row are one commit.
+
+Ask the integration lead for a number and get it in writing. Then write your own row here and your migration under that number in the same commit, and nothing else in this file. Nobody picks a number themselves, and nobody writes another lane's row.
+
+This replaces the single-writer rule that used to stand here ("lanes read this file and never write it"). That rule made the file correct and the process wrong: one writer for a file every lane needs becomes a queue, and a queue nobody honours at 04:00 produces exactly what it produced tonight, five numbers taken twice in one evening and two lanes reading a stale row from their own branch. Central allocation keeps the number unique without the queue, because the only thing that has to be serial is the allocation, not the row. The row is written by the lane that owns it, in the same commit as the migration, so a number cannot be claimed without a file and a file cannot land without a row.
 
 | number | owner                                         | state                                                 |
 | ------ | --------------------------------------------- | ----------------------------------------------------- |
@@ -30,15 +34,28 @@ Lanes read this file and never write it. It has one writer, the lane that keeps 
 | 514    | #1072 `feat/l6-learning-capture-12`           | `source-position-word`                                |
 | 515    | #1400 `batch/l5-permissions`                  | `page-grants-and-members`                             |
 | 516    | #1426 `batch/rel-diagnostics-privacy` (draft) | `planned-block-zone`                                  |
-| 518    | `batch/community-catalogue`                   | `party-raids`, SOC-1404                               |
-| 519    | `batch/community-catalogue`                   | `event-results`, SOC-1406                             |
-| 520    | `batch/community-catalogue`                   | `group-link-previews`, SOC-1707                       |
-| 521    | `batch/community-catalogue`                   | `course-share-links`, LMS-147                         |
-| 522    | `batch/community-catalogue`                   | `theme-collections`, MKT-1400                         |
+| 525    | #1465 `feat/planner-day-fit`                  | `planner-day-store`, claimed in #1456                 |
+| 528    | #1466 `feat/exam-recovery-history`             | `exam-attempt-diacritics-policy`, renumbered 526 -> 528 at merge: 526 is digest runs |
+| 517    | #1058 `feat/L5g`                              | anonymous share-link reads, allocated 03 Dec          |
+| 518    | #1238 `feat/rebuild-deck-export-policy`       | deck export permission, allocated 03 Dec              |
+| 519    | #1197 `feat/l7c-site-nav-embeds`              | `site-nav-redirects`, allocated 03 Dec (renumbered off 458) |
+| 520    | #1197 `feat/l7c-site-nav-embeds`              | `site-search-notfound`, allocated 03 Dec (renumbered off 459) |
 
-The next number to hand out is 523. 508 is #1378's `pages-no-copy`. 509 was taken twice in one pass, by #1387's `509-vault-shred-log-vault` and #1393's `509-search-index-scope`, before either was in this table. It is resolved: #1387 keeps 509 and #1393 renamed to `510-search-index-scope.ts` with `id: 510` at `a35b665b8`, so 510 is theirs and nothing else takes it. Six numbers above the old ceiling were already on heads when these rows were written: 511 to 514 are one lane's four migrations on #1072, 515 is #1400, 516 is a draft. Each has a single owner and none collides with another head, so they are recorded rather than renumbered. Rows 503 and 506 are main's own, merged as #1360 and #1194. Two lanes picked a number off this file's stale row tonight: 504 before it was allocated, and 507 by slice 4 after, which is why this table is on main rather than only on a resolution map.
+| 543    | #1352 `feat/l9d-tutor-notes`                  | `session-notes-followups`, renumbered off 456 at merge: 456 is deck-presets; 543 allocated 03 Dec |
 
-518 to 522 are `batch/community-catalogue`'s: party raids, event results, group link previews, course share links and theme collections. They were written from the table as it stood on that branch, which still said the next number was 511, so they sit above the 511 to 516 rows this file gained afterwards; nothing collides and none of the five was taken. 517 stays free and unclaimed.
+| 544    | #1651 `feat/fpf-forms-prefill`                | `form-prefill`, renumbered off 530 at merge: 530 is document positions; 544 allocated 03 Dec |
+
+| 545    | #1767 `a4/c8-workspace-admin`                | `member-end-date`, renumbered off 536 at merge: 536 is certificate-learner-key; 545 allocated 03 Dec |
+| 547    | #1646 `feat/lwd-001-weekly-pattern`            | `deck-weekly-pattern`, renumbered off 530 (main took 530), from the 547-560 block |
+| 561    | #1438 `batch/community-catalogue`             | `party-raids`, SOC-1404, renumbered 518 -> 561 at merge: 518 is deck export |
+| 562    | #1438 `batch/community-catalogue`             | `event-results`, SOC-1406, renumbered 519 -> 562 |
+| 563    | #1438 `batch/community-catalogue`             | `group-link-previews`, SOC-1707, renumbered 520 -> 563 |
+| 564    | #1438 `batch/community-catalogue`             | `course-share-links`, LMS-147, renumbered 521 -> 564 |
+| 565    | #1438 `batch/community-catalogue`             | `theme-collections`, MKT-1400, renumbered 522 -> 565 |
+
+517 and 518 were allocated on 03 Dec to #1058 and #1238. 519 to 522 were allocated to #1318 the same night and released again before it merged: #1318 turned out to duplicate #1072's four tables, so #1072 keeps 511 to 514 and #1318 rebases with no migrations of its own, and 460 to 463 retire with the move it no longer needs. #1438 had claimed 518 to 522 on its head; 518 is #1238's, 519 and 520 are #1197's and the ceiling is 547, so its five took 561 to 565 from the 561-575 block and it renumbered before merging. The ceiling on main is 506, the allocated ceiling is 518, and the next number to hand out is 519. 508 is #1378's `pages-no-copy`. 509 was taken twice in one pass, by #1387's `509-vault-shred-log-vault` and #1393's `509-search-index-scope`, before either was in this table. It is resolved: #1387 keeps 509 and #1393 renamed to `510-search-index-scope.ts` with `id: 510` at `a35b665b8`, so 510 is theirs and nothing else takes it. Six numbers above the old ceiling were already on heads when these rows were written: 511 to 514 are one lane's four migrations on #1072, 515 is #1400, 516 is a draft. Each has a single owner and none collides with another head, so they are recorded rather than renumbered. Rows 503 and 506 are main's own, merged as #1360 and #1194. Two lanes picked a number off this file's stale row tonight: 504 before it was allocated, and 507 by slice 4 after, which is why this table is on main rather than only on a resolution map.
+
+Verified against the tree on 03 Dec: 504 on disk is `504-marketplace-moderators.ts` (#1384, merged `53627dc71`), so the `share-channel-invite-expiry` reservation on 504 is withdrawn and that work needs a number above the ceiling; 505 has no file on main, and both chain B's `505-subscription-end.ts` and #1400's `505-page-grants-and-members.ts` are pushed, so 505 is a live collision.
 
 ## 498, and why this file exists
 

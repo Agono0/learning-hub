@@ -12,7 +12,7 @@
  * When the line does not have focus it draws through LinkWords, which is also how a reader sees it.
  * The placeholder for an empty block lives in the field itself, so it is never saved as content.
  */
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import {
   MAX_LINKS_PER_BLOCK,
   pasteIntoRuns,
@@ -21,10 +21,10 @@ import {
   type Run,
   type Runs,
 } from '@learning-hub/core/blocks'
-import { createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import { cx } from '@/ui/cx'
 import { LinkWords } from './LinkWords'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface BlockTextLineProps {
   runs: readonly Run[]
@@ -46,7 +46,7 @@ export function BlockTextLine({
   onChange,
 }: BlockTextLineProps) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const input = useRef<HTMLInputElement | null>(null)
   const caret = useRef<number | null>(null)
   const [active, setActive] = useState(false)

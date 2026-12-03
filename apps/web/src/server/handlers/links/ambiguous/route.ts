@@ -8,8 +8,8 @@ import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../../pages/_collab'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
-  const workspaceId = pageScope(req)
+  requirePrincipal(req, { allowMember: true })
+  const workspaceId = pageScope(req, 'content.read')
   const pageId = new URL(req.url).searchParams.get('pageId') ?? undefined
   return pageAction(() => Response.json({ links: storedAmbiguousLinks(workspaceId, { pageId }) }))
 })

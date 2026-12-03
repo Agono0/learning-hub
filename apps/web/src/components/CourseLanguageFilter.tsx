@@ -7,7 +7,7 @@
  */
 import React from 'react'
 import { COURSE_LANGUAGE_TAGS } from '@learning-hub/core/courses'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function CourseLanguageFilter({
   value,
@@ -20,7 +20,7 @@ export function CourseLanguageFilter({
   excluded: number
   locale?: string
 }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   return (
     <div className="flex flex-wrap items-center gap-2 text-xs" dir={t.dir}>
       <label className="space-y-1 text-faint">

@@ -6,7 +6,13 @@
  */
 import { LANE_EN } from './lanes'
 
-export const en: Record<string, string> = {
+/**
+ * The legacy catalog: every key written before the per-lane split. It stays a plain literal and is
+ * exported on its own, because the count test needs the legacy key set itself and not just the
+ * merged catalog. A merged catalog cannot tell you whether a lane key shadowed a legacy one: the
+ * spread hides the collision, which is exactly the defect the test exists to catch.
+ */
+export const LEGACY_EN: Record<string, string> = {
   'database.timeline.title': 'Timeline',
   'database.timeline.property': 'Timeline date property',
   'database.timeline.choose': 'Choose',
@@ -229,6 +235,8 @@ export const en: Record<string, string> = {
   'settings.language.direction.ltr': 'Left to right',
   'settings.language.direction.rtl': 'Right to left',
   'settings.language.preview': 'Preview',
+  'settings.language.preview.count':
+    '{count, plural, =0 {no cards in this deck} one {# card in this deck} other {# cards in this deck}}',
   'settings.section.audio': 'Audio and playback',
   'settings.audio.playbackSpeed.label': 'Playback speed',
   'settings.audio.playbackSpeed.description': 'Default speed for card audio and speech, 1x to 2x.',
@@ -759,6 +767,13 @@ export const en: Record<string, string> = {
   'database.presentation.empty': 'No matching rows.',
   'database.presentation.untitled': 'Untitled',
   'database.presentation.noValue': 'No value',
+  'database.relation.noTargets': 'No rows in that database yet',
+  'database.relation.sources': 'Linked from',
+  'database.relation.repair': 'Repair',
+  'database.relation.replacement': 'Replace with',
+  'database.relation.drop': 'Remove the reference',
+  'database.relation.repairFailed': 'That repair did not save',
+  'database.relation.noSources': 'Nothing links here yet',
   'database.presentation.editRow': 'Edit row',
   'database.presentation.confirmTrash': 'Move this row page to trash?',
   'database.presentation.trash': 'Trash row',
@@ -919,6 +934,20 @@ export const en: Record<string, string> = {
   'settings.notice.sessionEnd.label': 'Session end notice',
   'settings.notice.sessionEnd.description':
     'One line when you come back to a session that ended while you were away.',
+  'sessions.ended.reason': 'This session was signed out. Sign in again to continue.',
+  'sessions.endAll.keep.choice': 'Keep this device signed in',
+  'sessions.endAll.keep.consequence':
+    'Every other device is signed out now; this one keeps working.',
+  'sessions.endAll.everywhere.choice': 'Sign out everywhere, including this device',
+  'sessions.endAll.everywhere.consequence':
+    'Every device is signed out now, and you will sign in again here.',
+  'sessions.endAll.confirm.keptCurrent':
+    'Signed out on every other device. This device is still signed in.',
+  'sessions.endAll.confirm.all': 'Signed out on every device, including this one.',
+  'sessions.endAll.passwordNote':
+    'Signing out does not change your password. If someone else has it, change it too.',
+  'sessions.place.note':
+    'The place is a rough guess from the network address a session signed in from. It can be wrong by a city or more, and it is never exact.',
   'settings.notice.syncFailure.label': 'Sync problem notice',
   'settings.notice.syncFailure.description': 'At most once a day, only when sync needs you.',
   'settings.notice.quietEnabled.label': 'Quiet hours',
@@ -1345,6 +1374,7 @@ export const en: Record<string, string> = {
   'notes.props.chipAdd': 'Add item',
   'notes.props.chipRemove': 'Remove item',
   'notes.props.today': 'Today',
-  // Per-lane keys (catalogs/lanes): new work adds keys there, not above.
-  ...LANE_EN,
 }
+
+/** The catalog the app reads: the legacy keys, then every lane key on top. */
+export const en: Record<string, string> = { ...LEGACY_EN, ...LANE_EN }

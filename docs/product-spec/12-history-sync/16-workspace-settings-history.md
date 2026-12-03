@@ -1,6 +1,6 @@
 # 12.16 History of workspace settings
 
-Repo facts checked at commit 37105ab against `packages/db/src/schema.ts` (`user_settings` single row; no workspace tables), HIS-042 (settings merge per key), COL-135 (workspace setting changes and sync) and HIS-152 (membership entries). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
+Repo facts checked at commit 2a364163 against `packages/db/src/schema.ts` (`workspace_settings` at :3987, `workspace_audit_log` at :4048), the settings write path in `packages/db/src/repos/workspace-admin.ts` (:644-664) and the audit read rules in `packages/core/src/access/audit-view.ts`, plus HIS-042 (settings merge per key), COL-135 (workspace setting changes and sync) and HIS-152 (membership entries). An earlier pass at 37105ab recorded no workspace tables; that is corrected below. Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 A workspace setting change can move a due date, expose content to a new audience or switch AI on for everyone. These entries state what is recorded about such a change, who can see the record, and how a wrong change is put back.
 
@@ -31,7 +31,7 @@ A workspace setting change can move a due date, expose content to a new audience
   - [ ] The previous value survives later changes.
 - **Test plan:** unit tests over the write path; a secret redaction test.
 - **Sources:** none external.
-- **Baseline:** [ ] No workspace settings exist, so no change history exists.
+- **Baseline:** [~] Workspace settings exist (`workspace_settings`, one row per workspace and key, json value, with `updatedAt` and `updatedBy`) and every write records an entry in `workspace_audit_log` (`workspace-admin.ts:657-664`: action `workspace.settings.changed`, target is the key, `oldValue` the current value, `newValue` the written one). [ ] Missing: a value-type column, secret redaction (old and new values are written verbatim), a `dropped` kind for an offline change, and a no-op check, since the upsert and its entry are written unconditionally.
 - **Arabic and RTL:** Values that are labels are localized; keys are never shown to learners, and the entry sentence reads naturally in Arabic.
 
 ### HIS-221 Who can see the settings record
@@ -61,7 +61,7 @@ A workspace setting change can move a due date, expose content to a new audience
   - [ ] Owner CSV export states the keys it covers.
 - **Test plan:** route tests per role; a projection assertion.
 - **Sources:** none external.
-- **Baseline:** [ ] No settings record exists.
+- **Baseline:** [ ] No settings change is visible to a member who can see the value. The record itself exists: `workspace_settings` (`packages/db/src/schema.ts:3987`, one row per workspace and key) and `workspace_audit_log` (`:4048`, append-only), and every settings write records an entry with the actor, the key and both values (`packages/db/src/repos/workspace-admin.ts:657-664`). What does not exist is the visibility this entry asks for: `visibleRows` (`packages/core/src/access/audit-view.ts:134`) gives a member only rows where they are the actor or the target, so a value they can see can change under them with nothing shown. Ruled 2026-12-02: the spec is the intent and the code follows it. The behaviour change is a separate PR on `visibleRows`, and this entry stays unticked until it lands.
 - **Arabic and RTL:** The actor column is a name with `dir="auto"`; the table mirrors as a list in narrow widths instead of reversing columns.
 
 ### HIS-222 Putting a setting back
@@ -91,7 +91,7 @@ A workspace setting change can move a due date, expose content to a new audience
   - [ ] Reverting retention does not restore expired entries.
 - **Test plan:** route tests per key kind; an effects table coverage test.
 - **Sources:** none external. The 30 day revert window is a proposal.
-- **Baseline:** [ ] No settings history exists.
+- **Baseline:** [~] The entries a revert would read exist, with the previous value stored as a value. [ ] No revert action or route exists, so nothing writes the new entry this entry describes.
 - **Arabic and RTL:** The effects list is plain sentences, each localized; the revert action sits at the inline-end of the entry row.
 
 ### HIS-223 Settings history and the sync log
@@ -121,7 +121,7 @@ A workspace setting change can move a due date, expose content to a new audience
   - [ ] Pruning follows the stated windows independently.
 - **Test plan:** unit tests over both writers; a cross-reference test.
 - **Sources:** none external.
-- **Baseline:** [~] A sync record exists for channels (HIS-125). [ ] No settings record, no cross-reference.
+- **Baseline:** [~] A sync record exists for channels (HIS-125), and a settings change is recorded separately in the audit log. [ ] Nothing ties an audit entry to the sync event that carried the change, and nothing separates a value moved by sync from a value set by a person.
 - **Arabic and RTL:** Times use localized formats; key names are never rendered, only their localized labels.
 
 ### HIS-224 Settings history for a template or deck
@@ -181,5 +181,5 @@ A workspace setting change can move a due date, expose content to a new audience
   - [ ] No row contains comment text.
 - **Test plan:** route tests with a fixture month; a role test; a body assertion.
 - **Sources:** none external. The 30 day default and 2 000 row cap are proposals.
-- **Baseline:** [ ] No audit view exists.
+- **Baseline:** [~] An audit view exists: `packages/core/src/access/audit-view.ts` (filtering, ordering, keyset paging, retention 30-730 days defaulting to 90, CSV and JSON export capped at 100 000 rows) behind `apps/web/src/components/pages/AuditLogPanel.tsx` and `apps/web/src/server/handlers/audit/`, and it already spans areas: `workspace.created`, `workspace.slug.changed`, `member.role.changed`, `member.removed`, `workspace.owner.changed`, `role.created`, `workspace.settings.changed`, `invite.created`, `invite.resent`, `invite.revoked`, `invite.accepted`, `member.joined`, `domain.registered`, `domain.verified`, `workspace.delete.scheduled`, `workspace.delete.canceled`, `workspace.delete.completed` and `workspace.deleted` are all written by `packages/db/src/repos/workspace-admin.ts`. [ ] Missing: a settings-only preset, a `surface` column and hash chaining, as `audit-view.ts` states in its own header.
 - **Arabic and RTL:** Kind labels are localized; the list is a single column with the date at the inline-start and the summary following in reading order.

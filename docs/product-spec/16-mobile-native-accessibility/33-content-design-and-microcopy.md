@@ -16,16 +16,16 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** strings.
 - **API and events:** none.
 - **UI:** none.
-- **Repo placement:** `packages/core/src/content/rules.ts` (new), tests `packages/core/tests/rules.test.ts` (new)
+- **Repo placement:** `packages/core/src/content/rules.ts` (built), tests `packages/core/tests/rules.test.ts` (built)
 - **Dependencies:** HFB-005, TZN-006
 - **Acceptance:**
-  - [ ] Rules written.
+  - [x] Rules written (`COPY_RULES`, one sentence each).
   - [ ] Glossary exists.
   - [ ] Notes for ambiguous.
-  - [ ] Lint checks length.
+  - [x] Lint checks length (twenty words per sentence, with a caller override).
 - **Test plan:** lint.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the rules and the length check are built in `packages/core/src/content/rules.ts` with `packages/core/tests/rules.test.ts` (21 cases, verified by running). `COPY_RULES` states each rule in one sentence, and `lintCopy` reports a sentence over twenty words, a blaming word (invalid, forbidden, you must), an emdash, slang, a button label whose first word is not a known verb, and a button label that ends like a sentence. Blame and slang findings are warnings a writer weighs; the length, emdash and button punctuation findings block. Wording only: template syntax and plural categories stay with the existing owner `packages/core/src/i18n/message-lint.ts`, and a caller that wants both runs both. Still open: the glossary (LBL-002), translator notes for ambiguous strings, and a gate that runs the check over the shipped catalogs, which would fail today on the emdashes already in them.
 - **Arabic and RTL:** Arabic copy follows its own rules written by a native reviewer.
 
 ### LBL-002 Product glossary
