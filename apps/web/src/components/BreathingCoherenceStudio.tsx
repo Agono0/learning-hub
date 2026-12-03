@@ -209,18 +209,29 @@ export function BreathingCoherenceStudio({
     previousPhaseRef.current = null
   }
 
+  // Leaving the browser's own fullscreen with Esc or the system gesture has to
+  // take the overlay with it.
+  useEffect(() => {
+    const onFullscreenChange = () =>
+      setIsFullScreen(document.fullscreenElement === containerRef.current)
+    document.addEventListener('fullscreenchange', onFullscreenChange)
+    return () => document.removeEventListener('fullscreenchange', onFullscreenChange)
+  }, [])
+
   const toggleFullScreen = () => {
-    if (!containerRef.current) return
-    if (!document.fullscreenElement) {
-      void containerRef.current
-        .requestFullscreen()
-        .then(() => setIsFullScreen(true))
-        .catch(() => undefined)
-    } else {
-      void document
-        .exitFullscreen()
-        .then(() => setIsFullScreen(false))
-        .catch(() => undefined)
+    const el = containerRef.current
+    if (!el) return
+    if (isFullScreen) {
+      if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined)
+      setIsFullScreen(false)
+      return
+    }
+    // The overlay classes are what fill the screen; the browser's fullscreen is
+    // the bonus where it exists. iPhone Safari has none, and the old code only
+    // flipped the state on success, so the button did nothing there at all.
+    setIsFullScreen(true)
+    if (typeof el.requestFullscreen === 'function') {
+      void el.requestFullscreen().catch(() => undefined)
     }
   }
 
@@ -263,8 +274,13 @@ export function BreathingCoherenceStudio({
     <div
       ref={containerRef}
       className={cx(
-        'relative flex flex-col justify-between overflow-hidden rounded-3xl border border-white/10 bg-slate-950 p-6 text-white shadow-2xl backdrop-blur-2xl transition-all',
-        isFullScreen ? 'h-screen w-screen rounded-none p-10' : 'min-h-[640px]',
+        // `relative` lives in the branch, not here: it and `fixed` both set
+        // position and the stylesheet order decides, so the overlay has to be the
+        // only one of the two in the class list.
+        'flex flex-col justify-between overflow-hidden rounded-3xl border border-white/10 p-6 text-white shadow-2xl backdrop-blur-2xl transition-all',
+        isFullScreen
+          ? 'fixed inset-0 z-50 h-[100dvh] w-full rounded-none bg-[#0a0a0b] p-10 pt-[max(2.5rem,env(safe-area-inset-top))] pb-[max(2.5rem,env(safe-area-inset-bottom))]'
+          : 'relative min-h-[640px] bg-slate-950',
         className,
       )}
     >

@@ -1,6 +1,7 @@
 'use client'
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { placeMenu, type MenuPlacement } from '@learning-hub/core/blocks/slash'
+import { readVisibleViewport, toVisibleAnchor, type VisibleViewport } from './visible-viewport'
 
 export interface MenuRow {
   id: string
@@ -16,6 +17,11 @@ export interface MenuRow {
  * drives the highlighted row through `aria-activedescendant` on its own
  * surface (the editor reads `listId` and `activeId`), so typing never leaves
  * the text.
+ *
+ * Placement is measured against the visual viewport, not the layout one: with
+ * the on-screen keyboard open the two differ, and measuring against the layout
+ * viewport puts the menu behind the keyboard on a phone (see
+ * `visible-viewport.ts`).
  */
 export function EditorMenuPopup({
   listId,
@@ -41,19 +47,37 @@ export function EditorMenuPopup({
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const [place, setPlace] = useState<MenuPlacement | null>(null)
+  const [viewport, setViewport] = useState<VisibleViewport | null>(null)
+
+  // Track the visible box: the keyboard opening or closing, and a pinch-zoom
+  // pan, both change it without changing the caret.
+  useLayoutEffect(() => {
+    const sync = () => setViewport(readVisibleViewport(window))
+    sync()
+    const vv = window.visualViewport
+    window.addEventListener('resize', sync)
+    vv?.addEventListener('resize', sync)
+    vv?.addEventListener('scroll', sync)
+    return () => {
+      window.removeEventListener('resize', sync)
+      vv?.removeEventListener('resize', sync)
+      vv?.removeEventListener('scroll', sync)
+    }
+  }, [])
 
   useLayoutEffect(() => {
     const el = ref.current
     if (!el) return
+    const box = viewport ?? readVisibleViewport(window)
     setPlace(
       placeMenu({
-        anchor,
-        viewport: { width: window.innerWidth, height: window.innerHeight },
+        anchor: toVisibleAnchor(anchor, box),
+        viewport: { width: box.width, height: box.height },
         size: { width: 288, height: Math.min(el.scrollHeight, 288) },
         dir,
       }),
     )
-  }, [anchor.left, anchor.top, anchor.bottom, dir, rows.length, status])
+  }, [anchor.left, anchor.top, anchor.bottom, dir, rows.length, status, viewport])
 
   useLayoutEffect(() => {
     ref.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' })

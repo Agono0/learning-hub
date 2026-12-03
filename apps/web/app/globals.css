@@ -634,6 +634,21 @@ html.theme-e-ink .panel-solid {
   select.input {
     font-size: 16px;
   }
+  /* iOS Safari zooms the whole page when a text control under 16px takes
+     focus, and it does not zoom back out: the editor textarea, the notes
+     fields and the compact search boxes are all text-sm (14px), so tapping
+     one on a phone leaves the page zoomed in and the layout cropped. Fields
+     that carry a font-size utility cannot be raised by a plain element
+     selector (a class beats an element), so the floor has to win outright
+     wherever the primary pointer is a finger. Checkboxes, radios, ranges and
+     colour wells are not text entry and keep their own sizing. */
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not(
+      [type='file']
+    ),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
 }
 
 /* Pastel clay tints — the playful rotation for metric tiles / widget headers
@@ -1786,8 +1801,9 @@ html[data-lh-contrast='more'] :focus-visible {
      per-device font choice (THM-004): Plex Sans Arabic, Noto Naskh Arabic, or
      system-ui for the device stack. The fallback keeps Arabic in a bundled face
      even before the applier runs (server render, first paint). */
-  font-family: var(--lh-arabic-face, var(--font-arabic)), var(--font-body), ui-sans-serif,
-    system-ui, sans-serif;
+  font-family:
+    var(--lh-arabic-face, var(--font-arabic)), var(--font-body), ui-sans-serif, system-ui,
+    sans-serif;
 }
 
 /* Tracking is a Latin habit. In an RTL document every element gets none. */
