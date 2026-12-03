@@ -67,7 +67,7 @@ const percent = (fraction: number) => `${Math.round(fraction * 100)}%`
 
 function signedPoints(delta: number): string {
   const points = Math.round(delta * 100)
-  return points > 0 ? `+${points}` : String(points)
+  return points > 0 ? `+${points}%` : `${points}%`
 }
 
 /** One section's share of the clock, with the clock it had. */
