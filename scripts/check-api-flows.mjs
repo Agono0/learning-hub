@@ -95,21 +95,57 @@ export function collectCalls(webDir) {
   return calls
 }
 
+// Constructions the call matcher above cannot read, so they are never checked against a route:
+//   concatenated: a literal '/api/...' continued with `+` (the share reader did this and showed up
+//                 as dangling only by accident, because the trailing slash left the segment off)
+//   dynamic:      an api helper called with something that is not a string or template literal
+const CONCAT_RE = /(['"])(\/api\/[^'"]*)\1\s*\+/g
+const DYNAMIC_RE =
+  /\bapi(?:Get|Send|Post|Put|Patch|Delete)\s*(?:<[^>(]*>)?\s*\(\s*(?!['"`])[A-Za-z_$(]/g
+
+export function collectUnreadable(webDir) {
+  const found = []
+  for (const sub of ['app', 'src']) {
+    const base = join(webDir, sub)
+    if (!existsSync(base)) continue
+    walk(base, (file) => {
+      if (!SOURCE_EXT.test(file) || /[\\/]app[\\/]api[\\/]/.test(file)) return
+      const text = readFileSync(file, 'utf8')
+      for (const [kind, re] of [
+        ['concatenated', CONCAT_RE],
+        ['dynamic', DYNAMIC_RE],
+      ]) {
+        for (const m of text.matchAll(re)) {
+          const line = text.slice(0, m.index).split('\n').length
+          found.push({ kind, file: relative(webDir, file), line })
+        }
+      }
+    })
+  }
+  return found
+}
+
 export function findDangling(root) {
   const webDir = join(root, 'apps', 'web')
   const routes = collectRoutes(join(webDir, 'app', 'api'))
   const calls = collectCalls(webDir)
   const dangling = calls.filter((c) => !routeResolves(routes, toSegments(c.path)))
-  return { routes: routes.length, calls: calls.length, dangling }
+  const unreadable = collectUnreadable(webDir)
+  return { routes: routes.length, calls: calls.length, dangling, unreadable }
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const i = process.argv.indexOf('--root')
   const root = i > -1 ? process.argv[i + 1] : join(fileURLToPath(import.meta.url), '..', '..')
-  const { routes, calls, dangling } = findDangling(root)
+  const { routes, calls, dangling, unreadable } = findDangling(root)
+  const by = (k) => unreadable.filter((u) => u.kind === k).length
   console.log(
-    `api flow check: ${calls} calls, ${routes} route folders, ${dangling.length} dangling`,
+    `api flow check: ${calls} calls, ${routes} route folders, ${dangling.length} dangling; ` +
+      `${unreadable.length} URL constructions not readable by this check and so NOT verified ` +
+      `(${by('concatenated')} concatenated, ${by('dynamic')} dynamic argument)`,
   )
+  if (process.argv.includes('--list-unreadable'))
+    for (const u of unreadable) console.log(`UNREAD ${u.kind} ${u.file}:${u.line}`)
   for (const d of dangling) console.error(`DANGLING ${d.path}  (${d.file}:${d.line})`)
   process.exit(dangling.length === 0 ? 0 : 1)
 }
