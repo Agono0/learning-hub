@@ -11,6 +11,13 @@
  * the capture lands on the word IF, and the report is a table called "IF" plus six tables declared
  * missing that are in fact the six the migration creates. The first run of this test said exactly
  * that, about the migration it was written to guard.
+ *
+ * Where the tables come from is a property of the branch, not of the function. `ensureSchemaTables`
+ * derives its DDL from `schema.ts`, so on the lane that owns a table it creates that table before any
+ * migration runs, and on a branch carrying the migration but not the table definitions it creates
+ * none of them: measured on feat/unit-t2, 506 statements and no billing table, while feat/unit-c5
+ * emits 512 with all six. This test asks for the tables after the runner has run, so it holds on both
+ * - and it is the migration that has to carry them wherever `schema.ts` does not.
  */
 import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
