@@ -37,6 +37,7 @@ import {
   recoveryNote,
 } from '@learning-hub/core/link-index/recovery'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../pages/_collab'
 
 /** The rows as the corruption check reads them: the occurrence key is what a duplicate breaks. */
@@ -148,6 +149,11 @@ const bodySchema = z
   .strict()
 
 export const POST = withRoute(async (req: Request) => {
+  // Prune, rebuild and repair change the index, so they need the manage capability, named like
+  // `embeddings.manage` on the other index route. A session of the owner holds every capability; a
+  // key holds only its scopes, so a read-scoped key can read the numbers and not change them.
+  // requirePrincipal THROWS (it is synchronous and returns the principal); do not add an await.
+  requirePrincipal(req, { capability: 'link-index.manage' })
   const workspaceId = pageScope(req)
   const input = await readJson(req, bodySchema)
   if (input.action === 'repair-corruption') {

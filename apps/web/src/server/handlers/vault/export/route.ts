@@ -5,13 +5,14 @@
  * attachments go to `attachments/`, canvases to `canvases/`. The file opens in Obsidian
  * as is, and importing it again (POST /api/vault/import) restores the same tree.
  */
-import { exportStoredVault } from '@learning-hub/db'
+import { exportStoredVault, listStoredPages } from '@learning-hub/db'
 import { contentDisposition } from '@learning-hub/core/export'
 import { ApiError, withRoute } from '@/lib/api'
-import { pageAction, pageScope } from '../../pages/route'
+import { pageAction, pageScope, readableForCaller, requireWorkspaceOwner } from '../../pages/route'
 
 export const GET = withRoute(async (req: Request) => {
   const workspaceId = pageScope(req)
+  requireWorkspaceOwner(req, workspaceId)
   return pageAction(() => {
     const params = new URL(req.url).searchParams
     const layout = params.get('layout')
@@ -26,7 +27,13 @@ export const GET = withRoute(async (req: Request) => {
     const descendants = params.get('descendants')
     if (descendants !== null && descendants !== '0' && descendants !== '1')
       throw new ApiError(400, 'descendants must be 0 or 1')
+    const readable = readableForCaller(
+      req,
+      workspaceId,
+      listStoredPages(workspaceId).map((p) => p.id),
+    )
     const out = exportStoredVault(workspaceId, undefined, {
+      readablePageIds: readable,
       layout: layout === 'flat' ? 'flat' : 'folders',
       linkStyle: links === 'markdown' ? 'markdown' : 'wikilink',
       rootPageId,

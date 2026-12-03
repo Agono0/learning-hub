@@ -10,14 +10,15 @@ import { readJson, tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 /** GET /api/commitments?tzOffset=N — contracts + this week's honest report. */
-export async function GET(req: Request) {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const tz = tzOffsetFromQuery(req)
   // A read never writes: the adjudication is computed for display and left
   // unpersisted. POST /api/commitments/adjudicate is the only writer.
   const adjudications = previewCommitmentAdjudications({ tzOffset: tz })
   const result = listCommitments({ tzOffset: tz })
   return Response.json({ ...result, adjudications })
-}
+})
 
 const createCommitmentSchema = z.object({
   title: z
@@ -79,10 +80,11 @@ export const PATCH = withRoute(async (req: Request) => {
 })
 
 /** DELETE /api/commitments?id=N */
-export async function DELETE(req: Request) {
+export const DELETE = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const id = Number.parseInt(new URL(req.url).searchParams.get('id') ?? '', 10)
   if (!Number.isInteger(id))
     return Response.json({ error: 'id query param required' }, { status: 400 })
   deleteCommitment(id)
   return Response.json({ ok: true })
-}
+})

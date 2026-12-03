@@ -112,7 +112,7 @@ export function MaxFocusDisclosures({
           Open accessibility settings
         </Button>
         <span className="text-xs text-tertiary">
-          <ShieldQuestion className="mr-1 inline h-3.5 w-3.5" aria-hidden />
+          <ShieldQuestion className="me-1 inline h-3.5 w-3.5" aria-hidden />
           You grant this in system settings — the app never asks silently.
         </span>
       </div>

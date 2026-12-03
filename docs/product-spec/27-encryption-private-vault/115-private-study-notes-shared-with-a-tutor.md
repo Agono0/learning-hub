@@ -29,7 +29,7 @@ A learner may keep private notes and show some to a tutor. These entries say how
   - [ ] The keep limit is stated.
 - **Test plan:** a wrap test, a list test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has DEFAULT_PBKDF2_ITERATIONS at 210,000 and AES-256-GCM, and nothing else here exists.
+- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` defines `DEFAULT_PBKDF2_ITERATIONS = 210_000` (line 19) and AES-256-GCM (lines 13, 27, 40), and nothing else here exists. No key-wrapping helper exists by name (a grep for wrapKey, wrappedKey and keyWrap returns nothing); the only wrapped-key type in the tree is `WrappedSlot` at `packages/core/src/private-vault/key-ring.ts:24`.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1117 Sharing part of a note
@@ -57,7 +57,7 @@ A learner may keep private notes and show some to a tutor. These entries say how
   - [ ] The missed mark limit is stated.
 - **Test plan:** a part test, a move test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no section-level key.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1118 A tutor who leaves
@@ -85,7 +85,7 @@ A learner may keep private notes and show some to a tutor. These entries say how
   - [ ] The offline limit is stated.
 - **Test plan:** a removal test, an offline test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no wrap removal when a tutor leaves.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1119 Comments by the tutor
@@ -113,7 +113,7 @@ A learner may keep private notes and show some to a tutor. These entries say how
   - [ ] The copy limit is stated.
 - **Test plan:** a signature test, a refusal test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no encrypted comments.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1120 A group of tutors
@@ -141,7 +141,7 @@ A learner may keep private notes and show some to a tutor. These entries say how
   - [ ] The notice limit is stated.
 - **Test plan:** an approval test, a size test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no group wrap.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1121 Exporting notes for a teacher
@@ -169,7 +169,7 @@ A learner may keep private notes and show some to a tutor. These entries say how
   - [ ] The control limit is stated.
 - **Test plan:** an export test, a log test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` note export exists (`packages/core/src/vault/export.ts`, `buildVaultArchive` line 130); an export chosen for a teacher does not.
 - **Arabic and RTL:** The file supports Arabic text and right to left layout.
 
 ### ENC-1122 Study notes and the assistant
@@ -197,7 +197,7 @@ A learner may keep private notes and show some to a tutor. These entries say how
   - [ ] The leave limit is stated.
 - **Test plan:** a pick test, a tutor test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no assistant path into vault content.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1123 What this cannot promise

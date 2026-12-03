@@ -22,7 +22,7 @@ export function AssumptionsBlock({
       )}
       <details className="text-xs opacity-80" open>
         <summary className="cursor-pointer font-medium">How to read these numbers</summary>
-        <ul className="mt-1 list-disc space-y-1 pl-4">
+        <ul className="mt-1 list-disc space-y-1 ps-4">
           {items.map((a) => (
             <li key={a}>{a}</li>
           ))}

@@ -1,6 +1,6 @@
 # 12.58 History of study defaults and hard card counts
 
-Repo facts checked at commit 37105ab against `packages/db/src/sync.ts`. Marks: `[x]` exists, `[~]` partial, `[ ]` not built. States what is recorded and how COL-810 defaults and COL-820 aggregates sync.
+Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against `decks` (`packages/db/src/schema.ts:112`, with `desiredRetention` at `:120` and `maxReviewsPerDay` at `:132`), the global default on `user_settings` (`:1515`), the settings surface `StudyDefaultsSection` (`apps/web/app/settings/sections/StudyDefaultsSection.tsx:92`), the derived hard-card count in `packages/core/src/doctor.ts` (`LEECH_LAPSE_THRESHOLD` at `:85`, health score at `:110`-`:125`), the absence of any aggregate table in `schema.ts`, and the sync lists (`packages/db/src/sync.ts:81`-`:82`, `:99`-`:127`). Marks: `[x]` exists, `[~]` partial, `[ ]` not built. States what is recorded and how COL-810 defaults and COL-820 aggregates sync.
 
 ### HIS-640 Defaults record
 
@@ -23,7 +23,7 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts`. Marks: `
   - [ ] Choices private.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No defaults record exists.
+- **Baseline:** [ ] Defaults exist as columns and no change to them is recorded. A deck carries `desiredRetention` (`packages/db/src/schema.ts:120`), `maxReviewsPerDay` (`:132`), `fsrsWeights` and `pausedUntil`; a member's global fallback is `user_settings.desiredRetention` (`:1515`); the settings surface is `StudyDefaultsSection` (`apps/web/app/settings/sections/StudyDefaultsSection.tsx:92`). A change overwrites the column, so the old value, the actor and the time are gone, and rules 1, 2 and 3 have nothing to read. Rule 4's "member choices are not in the record" is trivially true because no choice is recorded at all.
 - **Arabic and RTL:** Numbers use Western digits.
 
 ### HIS-641 Syncing defaults
@@ -47,7 +47,7 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts`. Marks: `
   - [ ] Resolution at read.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No defaults sync exists.
+- **Baseline:** [~] Defaults do sync, as columns of rows that sync, and they resolve per row rather than per field. `decks` and `user_settings` are in neither the append-only list nor the skip list (`packages/db/src/sync.ts:81`-`:82`, `:99`-`:127`), so merge reconciles them by row timestamp (`:1613` `rowTimestamp`), which means two devices editing different defaults on the same deck resolve by whichever row is newer, not field by field as rule 1 asks. Rules 2, 3 and 4 have no mechanism: there is no per-device split and no suggestion row to age or drop.
 - **Arabic and RTL:** The note is Arabic-ready.
 
 ### HIS-642 Aggregates are derived
@@ -71,7 +71,7 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts`. Marks: `
   - [ ] No per-member rows.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No aggregate handling exists.
+- **Baseline:** [~] Aggregates are derived and never stored, which satisfies rule 1 by construction and makes rules 4 and 5 vacuous. No aggregate table exists in `packages/db/src/schema.ts`; the hard-card count is computed from review history in `packages/core/src/doctor.ts`, with `LEECH_LAPSE_THRESHOLD = 8` at `:85` and the deck health score at `:110`-`:125`. Because nothing is stored there is nothing to merge, nothing to back up and nothing to recompute on restore, and rule 3's "a client never receives per-member rows" is a property of what is never built.
 - **Arabic and RTL:** None.
 
 ### HIS-643 Aggregate history
@@ -95,7 +95,7 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts`. Marks: `
   - [ ] No member ids.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No aggregate history exists.
+- **Baseline:** [ ] No aggregate history exists: with no aggregate table there are no daily totals, no shares and no trend to keep for 90 days, and nothing to delete when a deck is deleted. The derived count in `packages/core/src/doctor.ts` is recomputed from `revlog` each time it is asked for.
 - **Arabic and RTL:** The trend runs from the start side.
 
 ### HIS-644 Opt-out and history
@@ -119,7 +119,7 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts`. Marks: `
   - [ ] Floor at compute time.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No exclusion history exists.
+- **Baseline:** [ ] No exclusion history exists, because there is no aggregate to opt out of and no opt-out record: nothing stores a member's exclusion, so rule 1's "applies from the next computation" has no computation to attach to, and rules 2 and 3 have no stored aggregates to leave alone.
 - **Arabic and RTL:** None.
 
 ### HIS-645 Export and audit
@@ -143,5 +143,5 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts`. Marks: `
   - [ ] No names in audit.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No such export exists.
+- **Baseline:** [ ] Nothing to export or audit: there is no defaults record and no aggregate table, so a deck export has no field history to carry, a member export has no aggregates to leave out, and an audit has no count of decks with defaults. What an export does carry is the current column values on `decks` and `user_settings`.
 - **Arabic and RTL:** The note is Arabic-ready.
