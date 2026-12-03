@@ -1,14 +1,13 @@
 import { describe, expect, it } from 'vitest'
+import { entryShape, reminder } from '../src/private-vault/journal'
 import {
   JOURNAL_LIMITS,
   JOURNAL_MOODS,
   counsellorShare,
-  entryShape,
   journalLimits,
   leaving,
   moodMark,
   prompt,
-  reminder,
   safety,
 } from '../src/private-vault'
 
