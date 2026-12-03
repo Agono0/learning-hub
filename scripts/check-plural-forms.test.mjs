@@ -1,7 +1,13 @@
 // Run: node --test scripts/check-plural-forms.test.mjs
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { analyse, pluralisedCount, regressions, scanValue } from './plural-rules.mjs'
+import {
+  analyse,
+  pluralisedCount,
+  pluralisedCounts,
+  regressions,
+  scanValue,
+} from './plural-rules.mjs'
 
 const AR =
   '{count, plural, zero {لا أسئلة} one {سؤال واحد} two {سؤالان} few {# أسئلة} many {# سؤالًا} other {# سؤال}}'
@@ -73,6 +79,13 @@ describe('ratchet', () => {
 describe('catalog', () => {
   it('counts the Arabic messages that already select on a plural', () => {
     assert.equal(pluralisedCount({ a: AR, b: '{count} صف' }), 1)
+  })
+
+  it('reports keys and blocks separately, so one key with two blocks counts twice as blocks', () => {
+    assert.deepEqual(pluralisedCounts({ a: AR, b: '{count} صف' }), { keys: 1, blocks: 1 })
+    const two = AR.replace('{count', '{n').concat(' ' + AR)
+    assert.deepEqual(pluralisedCounts({ a: two }), { keys: 1, blocks: 2 })
+    assert.deepEqual(pluralisedCounts({}), { keys: 0, blocks: 0 })
   })
 
   it('finds the fixed-form message an earlier exam PR left on main', () => {
