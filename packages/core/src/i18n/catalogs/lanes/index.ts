@@ -95,6 +95,7 @@ import * as l7f from './l7f-observed'
 
 import * as a7 from './a7-history-settings'
 import * as l15sec from './l15-security-settings'
+import * as l11an from './l11-access-notice'
 
 export const LANE_FILES = {
   'l15-security-settings': l15sec,
@@ -187,6 +188,7 @@ export const LANE_FILES = {
   'a16-maint': a16m,
   'a7-history-settings': a7,
   'a16-offline-use': a16o,
+  'l11-access-notice': l11an,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(
