@@ -98,7 +98,7 @@ export function DateBlock({
     if (!cursor) return
     if (MOVE_KEYS.includes(event.key as DayKey)) {
       event.preventDefault()
-      move(moveDay(cursor, event.key as DayKey, weekStart))
+      move(moveDay(cursor, event.key as DayKey, weekStart, view.dir))
       return
     }
     if (event.key === 'Enter' || event.key === ' ') {
