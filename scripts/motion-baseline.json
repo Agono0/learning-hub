@@ -1,7 +1,10 @@
 {
   "generatedAt": "2026-12-02",
   "files": [
+    "apps/web/app/api/vault/shred/route.ts",
     "apps/web/app/focus/page.tsx",
+    "apps/web/app/settings/billing-tax/page.tsx",
+    "apps/web/app/settings/vault-erasure/page.tsx",
     "apps/web/src/components/AppShell.tsx",
     "apps/web/src/components/MetacognitionStudio.tsx",
     "apps/web/src/components/SelfRegulatedLearningStudio.tsx",
@@ -9,6 +12,9 @@
     "apps/web/src/components/dashboard/DailyLoopWidget.tsx",
     "apps/web/src/components/dashboard/TimerWidget.tsx",
     "apps/web/src/components/dashboard/widgets.tsx",
+    "apps/web/src/lib/private-vault-instance.ts",
+    "apps/web/src/lib/vault-workspaces.ts",
+    "apps/web/src/server/handlers/vault/shred/route.ts",
     "apps/web/src/ui/CognitiveApprenticeshipHUD.tsx"
   ]
 }

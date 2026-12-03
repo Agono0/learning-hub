@@ -24,6 +24,7 @@ import {
   type TaxIssue,
 } from '@learning-hub/core/billing/tax'
 import { Badge, Button, Callout, PageHeader, TextField } from '@/ui'
+import { MotionSurface } from '@/motion'
 import { getVaultController } from '@/lib/private-vault-instance'
 import type { VaultStatus } from '@/lib/private-vault-controller'
 
@@ -142,93 +143,99 @@ export function BillingTaxPanel({ locale = 'en' }: { locale?: string }) {
 
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6">
-      <PageHeader title={t('tax.title')} subtitle={t('tax.subtitle')} />
+      <MotionSurface id="settings.form" className="flex flex-col gap-6">
+        <PageHeader title={t('tax.title')} subtitle={t('tax.subtitle')} />
 
-      <Callout tone="neutral" title={t('tax.where.title')}>
-        {t('tax.where.body')}
-      </Callout>
+        <Callout tone="neutral" title={t('tax.where.title')}>
+          {t('tax.where.body')}
+        </Callout>
 
-      {locked ? (
-        <section className="rounded-2xl border border-neutral-200 bg-neutral-50/60 p-5 dark:border-(--hub-border) dark:bg-(--hub-panel)/40">
-          <p className="text-sm text-secondary">{t('tax.locked.body')}</p>
-          <div className="mt-3">
-            <a
-              className="text-sm font-medium text-accent underline-offset-2 hover:underline"
-              href="/private-vault"
-            >
-              {t('tax.locked.action')}
-            </a>
-          </div>
-        </section>
-      ) : (
-        <section className="rounded-2xl border border-neutral-200 bg-neutral-50/60 p-5 dark:border-(--hub-border) dark:bg-(--hub-panel)/40">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <label className="flex flex-col gap-1 text-sm">
-              <span className="font-medium text-secondary">{t('tax.field.country')}</span>
-              <select
-                className="rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm dark:border-(--hub-border) dark:bg-(--hub-panel)"
-                value={form.country}
-                onChange={(e) => {
-                  setForm((cur) => ({ ...cur, country: e.target.value }))
-                  setIssue(null)
-                  setSaved(false)
-                }}
+        {locked ? (
+          <section className="rounded-2xl border border-neutral-200 bg-neutral-50/60 p-5 dark:border-(--hub-border) dark:bg-(--hub-panel)/40">
+            <p className="text-sm text-secondary">{t('tax.locked.body')}</p>
+            <div className="mt-3">
+              <a
+                className="text-sm font-medium text-accent underline-offset-2 hover:underline"
+                href="/private-vault"
               >
-                {COUNTRIES.map((code) => (
-                  <option key={code} value={code}>
-                    {code}
-                  </option>
-                ))}
-                <option value="ZZ">{t('tax.country.other')}</option>
-              </select>
-            </label>
-            <TextField
-              label={t('tax.field.taxId')}
-              value={form.taxId}
-              dir="ltr"
-              autoComplete="off"
-              onChange={set('taxId')}
-            />
-            <TextField
-              label={t('tax.field.legalName')}
-              value={form.legalName}
-              onChange={set('legalName')}
-            />
-            <TextField label={t('tax.field.line1')} value={form.line1} onChange={set('line1')} />
-            <TextField label={t('tax.field.line2')} value={form.line2} onChange={set('line2')} />
-            <TextField label={t('tax.field.city')} value={form.city} onChange={set('city')} />
-            <TextField label={t('tax.field.region')} value={form.region} onChange={set('region')} />
-            <TextField
-              label={t('tax.field.postalCode')}
-              value={form.postalCode}
-              dir="ltr"
-              autoComplete="off"
-              onChange={set('postalCode')}
-            />
-          </div>
+                {t('tax.locked.action')}
+              </a>
+            </div>
+          </section>
+        ) : (
+          <section className="rounded-2xl border border-neutral-200 bg-neutral-50/60 p-5 dark:border-(--hub-border) dark:bg-(--hub-panel)/40">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <label className="flex flex-col gap-1 text-sm">
+                <span className="font-medium text-secondary">{t('tax.field.country')}</span>
+                <select
+                  className="rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm dark:border-(--hub-border) dark:bg-(--hub-panel)"
+                  value={form.country}
+                  onChange={(e) => {
+                    setForm((cur) => ({ ...cur, country: e.target.value }))
+                    setIssue(null)
+                    setSaved(false)
+                  }}
+                >
+                  {COUNTRIES.map((code) => (
+                    <option key={code} value={code}>
+                      {code}
+                    </option>
+                  ))}
+                  <option value="ZZ">{t('tax.country.other')}</option>
+                </select>
+              </label>
+              <TextField
+                label={t('tax.field.taxId')}
+                value={form.taxId}
+                dir="ltr"
+                autoComplete="off"
+                onChange={set('taxId')}
+              />
+              <TextField
+                label={t('tax.field.legalName')}
+                value={form.legalName}
+                onChange={set('legalName')}
+              />
+              <TextField label={t('tax.field.line1')} value={form.line1} onChange={set('line1')} />
+              <TextField label={t('tax.field.line2')} value={form.line2} onChange={set('line2')} />
+              <TextField label={t('tax.field.city')} value={form.city} onChange={set('city')} />
+              <TextField
+                label={t('tax.field.region')}
+                value={form.region}
+                onChange={set('region')}
+              />
+              <TextField
+                label={t('tax.field.postalCode')}
+                value={form.postalCode}
+                dir="ltr"
+                autoComplete="off"
+                onChange={set('postalCode')}
+              />
+            </div>
 
-          {issue ? (
-            <p className="mt-4 text-sm text-danger-text" role="alert">
-              {t('tax.refused', { expected: issue.expected })}
-            </p>
-          ) : null}
+            {issue ? (
+              <p className="mt-4 text-sm text-danger-text" role="alert">
+                {t('tax.refused', { expected: issue.expected })}
+              </p>
+            ) : null}
 
-          <div className="mt-4 flex flex-wrap items-center gap-3">
-            <Button onClick={() => void save()}>{t('tax.action')}</Button>
-            {form.taxId ? (
-              <span className="font-mono text-sm text-tertiary" dir="ltr">
-                {maskTaxId(form.taxId)}
-              </span>
-            ) : null}
-            {checked !== null ? (
-              <Badge tone={checked ? 'neutral' : 'warning'}>
-                {checked ? t('tax.checked') : t('tax.unchecked')}
-              </Badge>
-            ) : null}
-            {saved ? <span className="text-sm text-tertiary">{t('tax.saved')}</span> : null}
-          </div>
-        </section>
-      )}
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <Button onClick={() => void save()}>{t('tax.action')}</Button>
+              {form.taxId ? (
+                <span className="font-mono text-sm text-tertiary" dir="ltr">
+                  {maskTaxId(form.taxId)}
+                </span>
+              ) : null}
+              {checked !== null ? (
+                <Badge tone={checked ? 'neutral' : 'warning'}>
+                  {checked ? t('tax.checked') : t('tax.unchecked')}
+                </Badge>
+              ) : null}
+              {saved ? <span className="text-sm text-tertiary">{t('tax.saved')}</span> : null}
+            </div>
+          </section>
+        )}
+      </MotionSurface>
     </main>
   )
 }

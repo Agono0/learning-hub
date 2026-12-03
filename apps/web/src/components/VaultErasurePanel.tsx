@@ -11,6 +11,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { createTranslator } from '@learning-hub/core'
 import { ShieldOff } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton, TextField } from '@/ui'
+import { MotionSurface } from '@/motion'
 import { vaultNameOrNull } from '@learning-hub/core/private-vault/vault-name'
 import { apiGet, apiSend } from '@/lib/transport'
 
@@ -67,80 +68,82 @@ export function VaultErasurePanel({ locale = 'en' }: { locale?: string }) {
 
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6">
-      <PageHeader
-        title={t('vault.erase.title')}
-        subtitle={t('vault.erase.subtitle')}
-        icon={<ShieldOff className="h-5 w-5" />}
-      />
+      <MotionSurface id="settings.form" className="flex flex-col gap-6">
+        <PageHeader
+          title={t('vault.erase.title')}
+          subtitle={t('vault.erase.subtitle')}
+          icon={<ShieldOff className="h-5 w-5" />}
+        />
 
-      <section className="rounded-2xl border border-neutral-200 bg-neutral-50/60 p-5 backdrop-blur dark:border-(--hub-border) dark:bg-(--hub-panel)/40">
-        <p className="text-sm leading-relaxed text-secondary">{t('vault.erase.body')}</p>
-        <div className="mt-4">
-          <Callout tone="warning" title={t('vault.erase.limit.title')}>
-            {t('vault.erase.limit')}
-          </Callout>
-        </div>
-        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
-          <TextField
-            label={t('vault.erase.field', { word: CONFIRM_WORD })}
-            value={word}
-            dir="ltr"
-            autoComplete="off"
-            onChange={(e) => setWord(e.target.value)}
-          />
-          <Button variant="secondary" disabled={!ready} onClick={() => void erase()}>
-            {t('vault.erase.action')}
-          </Button>
-        </div>
-        {removed !== null ? (
-          <p className="mt-3 text-sm text-tertiary">{t('vault.erase.done', { n: removed })}</p>
-        ) : null}
-        {eraseFailed ? (
-          <p className="mt-3 text-sm text-danger-text">{t('vault.erase.failed')}</p>
-        ) : null}
-      </section>
+        <section className="rounded-2xl border border-neutral-200 bg-neutral-50/60 p-5 backdrop-blur dark:border-(--hub-border) dark:bg-(--hub-panel)/40">
+          <p className="text-sm leading-relaxed text-secondary">{t('vault.erase.body')}</p>
+          <div className="mt-4">
+            <Callout tone="warning" title={t('vault.erase.limit.title')}>
+              {t('vault.erase.limit')}
+            </Callout>
+          </div>
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
+            <TextField
+              label={t('vault.erase.field', { word: CONFIRM_WORD })}
+              value={word}
+              dir="ltr"
+              autoComplete="off"
+              onChange={(e) => setWord(e.target.value)}
+            />
+            <Button variant="secondary" disabled={!ready} onClick={() => void erase()}>
+              {t('vault.erase.action')}
+            </Button>
+          </div>
+          {removed !== null ? (
+            <p className="mt-3 text-sm text-tertiary">{t('vault.erase.done', { n: removed })}</p>
+          ) : null}
+          {eraseFailed ? (
+            <p className="mt-3 text-sm text-danger-text">{t('vault.erase.failed')}</p>
+          ) : null}
+        </section>
 
-      <section className="rounded-2xl border border-neutral-200 bg-neutral-50/60 p-5 backdrop-blur dark:border-(--hub-border) dark:bg-(--hub-panel)/40">
-        <h2 className="text-sm font-medium text-neutral-900 dark:text-neutral-100">
-          {t('vault.erase.log.title')}
-        </h2>
-        {readFailed ? (
-          <EmptyState title={t('vault.erase.error.title')}>
-            {t('vault.erase.error.body')}
-          </EmptyState>
-        ) : !entries ? (
-          <Skeleton className="mt-3 h-16 w-full rounded-xl" />
-        ) : entries.length === 0 ? (
-          <p className="mt-2 text-sm text-tertiary">{t('vault.erase.log.empty')}</p>
-        ) : (
-          <ul className="mt-3 flex flex-col gap-2">
-            {entries.map((entry) => (
-              <li
-                key={entry.id}
-                className="flex flex-col gap-1 rounded-xl border border-neutral-200 px-3 py-2 text-sm sm:grid sm:grid-cols-[9rem_6rem_minmax(0,1fr)] sm:items-baseline sm:gap-x-3 dark:border-(--hub-border)"
-              >
-                <span className="text-secondary break-words">
-                  {vaultNameOrNull(entry.vaultName) ?? t('vault.erase.log.unnamed')}
-                </span>
-                <Badge
-                  className="self-start sm:justify-self-start"
-                  tone={entry.result === 'done' ? 'neutral' : 'warning'}
+        <section className="rounded-2xl border border-neutral-200 bg-neutral-50/60 p-5 backdrop-blur dark:border-(--hub-border) dark:bg-(--hub-panel)/40">
+          <h2 className="text-sm font-medium text-neutral-900 dark:text-neutral-100">
+            {t('vault.erase.log.title')}
+          </h2>
+          {readFailed ? (
+            <EmptyState title={t('vault.erase.error.title')}>
+              {t('vault.erase.error.body')}
+            </EmptyState>
+          ) : !entries ? (
+            <Skeleton className="mt-3 h-16 w-full rounded-xl" />
+          ) : entries.length === 0 ? (
+            <p className="mt-2 text-sm text-tertiary">{t('vault.erase.log.empty')}</p>
+          ) : (
+            <ul className="mt-3 flex flex-col gap-2">
+              {entries.map((entry) => (
+                <li
+                  key={entry.id}
+                  className="flex flex-col gap-1 rounded-xl border border-neutral-200 px-3 py-2 text-sm sm:grid sm:grid-cols-[9rem_6rem_minmax(0,1fr)] sm:items-baseline sm:gap-x-3 dark:border-(--hub-border)"
                 >
-                  {entry.result === 'done'
-                    ? t('vault.erase.log.done')
-                    : t('vault.erase.log.failed')}
-                </Badge>
-                <span className="text-tertiary">
-                  {entry.at}
-                  {entry.result === 'failed' && entry.failedStep
-                    ? ` · ${t('vault.erase.log.step', { step: entry.failedStep })}`
-                    : null}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+                  <span className="text-secondary break-words">
+                    {vaultNameOrNull(entry.vaultName) ?? t('vault.erase.log.unnamed')}
+                  </span>
+                  <Badge
+                    className="self-start sm:justify-self-start"
+                    tone={entry.result === 'done' ? 'neutral' : 'warning'}
+                  >
+                    {entry.result === 'done'
+                      ? t('vault.erase.log.done')
+                      : t('vault.erase.log.failed')}
+                  </Badge>
+                  <span className="text-tertiary">
+                    {entry.at}
+                    {entry.result === 'failed' && entry.failedStep
+                      ? ` · ${t('vault.erase.log.step', { step: entry.failedStep })}`
+                      : null}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </MotionSurface>
     </main>
   )
 }

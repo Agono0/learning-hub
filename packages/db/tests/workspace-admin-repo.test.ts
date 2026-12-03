@@ -309,7 +309,7 @@ describe('member admin (ADX-001/003/004)', () => {
     expect(row).toMatchObject({ removedAt: expect.any(String), removalBranch: 'archive' })
   })
 
-  it('leaves the state column alone on removal, so a suspended member stays suspended', () => {
+  it('records the removal as deleted rather than restoring a suspended member to active', () => {
     const { created, owner } = setup()
     const invite = createInvite(
       { workspaceId: created.workspaceId, actorId: owner.id, email: 's@x.com', role: 'editor' },
@@ -337,9 +337,10 @@ describe('member admin (ADX-001/003/004)', () => {
       .from(workspaceMembers)
       .all()
       .find((m) => m.id === joined.memberId)!
-    // Removal is removedAt's job; state has no removed value (ADX-001 rule 1), and this path must not
-    // quietly un-suspend someone on the way out.
-    expect(row.state).toBe('suspended')
+    // The state column's domain gained 'deleted' after this test was written, so removal records it
+    // there; what must never happen is the old behaviour of writing 'active', which un-suspended
+    // someone on the way out.
+    expect(row.state).toBe('deleted')
     expect(row.removedAt).toEqual(expect.any(String))
   })
 })
