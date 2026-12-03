@@ -24,6 +24,7 @@ import {
 } from './merge-adapter'
 import {
   buildSessionManifest,
+  diffManifestForResume,
   validateSessionManifest,
 } from './manifest-adapter'
 import {
@@ -121,6 +122,10 @@ export interface SessionRunResult {
   error?: SessionRunFailure
   /** Same-window prose conflicts the user should hear about (LSYN-033). */
   surfaced?: SurfacedConflict[]
+  /** Chunks that came from the resume cache instead of the peer (LSYN-004 rule 4). */
+  resumedChunks?: number
+  /** Why the history-event append failed, when it did; the merge itself still applied. */
+  eventsError?: string
 }
 
 const EMPTY_COUNTS: SessionDoneCounts = { inserted: 0, updated: 0, tombstoned: 0, cardsToReplay: 0 }
@@ -145,6 +150,13 @@ export function decodeChangeSet(bytes: Uint8Array): unknown {
   return JSON.parse(new TextDecoder().decode(bytes)) as unknown
 }
 
+/**
+ * Chunks already verified in an earlier attempt, keyed by the manifest checksum (LSYN-004 rule 4).
+ * The caller owns the cache for as long as the transfer may be retried; a chunk whose checksum no
+ * longer appears in the new manifest is simply not reused.
+ */
+export type ChunkCache = Map<string, Uint8Array>
+
 export interface GuestSessionOptions {
   session: SyncSession
   endpoint: SessionEndpoint
@@ -152,8 +164,15 @@ export interface GuestSessionOptions {
   executor: SessionMergeExecutor
   /** This device's own change set, offered back to the host. Omit to receive only. */
   localChangeSet?: unknown
+  /** Chunks verified in an earlier attempt; reused when the new manifest asks for the same ones. */
+  resume?: ChunkCache
   /** Conflicts the executor observed during the merge; read once after it finishes. */
   observedConflicts?: () => ObservedConflict[]
+  /**
+   * Called with each change set the merge applied, so the caller can append to the history-event
+   * stream (LSYN-030). A throw here does not undo the merge, so it is reported, never hidden.
+   */
+  onMerged?: (changeSet: unknown) => void
   fetchImpl?: typeof fetch
 }
 
@@ -211,11 +230,19 @@ export async function runGuestSession(options: GuestSessionOptions): Promise<Ses
       })
     }
 
-    // 2. Every chunk, verified against its header, then reassembled per record.
+    // 2. Every chunk the peer still owes us, verified against its header, then reassembled.
     const slicesByRecord = new Map<number, { header: ChunkHeader; plain: Uint8Array }[]>()
+    const cache = options.resume
+    const stillToSend = cache
+      ? new Set(diffManifestForResume(manifest, new Set(cache.keys())).map((chunk) => chunk.sha256))
+      : null
+    let resumedChunks = 0
     for (const chunk of manifest.chunks) {
-      const payload = await request(`/sync/chunks/${chunk.index}`)
-      session.addProgress({ bytesIn: payload.byteLength })
+      const cached = cache?.get(chunk.sha256)
+      const reuse = cached !== undefined && !stillToSend?.has(chunk.sha256)
+      const payload = reuse ? cached : await request(`/sync/chunks/${chunk.index}`)
+      if (reuse) resumedChunks += 1
+      else session.addProgress({ bytesIn: payload.byteLength })
       let plain: Uint8Array
       try {
         plain = await verifyAndDecodeChunk({ ...chunk, sessionId: manifest.sessionId }, payload)
@@ -226,6 +253,7 @@ export async function runGuestSession(options: GuestSessionOptions): Promise<Ses
           message: err instanceof Error ? err.message : String(err),
         })
       }
+      cache?.set(chunk.sha256, payload)
       const slices = slicesByRecord.get(chunk.recordIndex) ?? []
       slices.push({ header: { ...chunk, sessionId: manifest.sessionId }, plain })
       slicesByRecord.set(chunk.recordIndex, slices)
@@ -255,6 +283,7 @@ export async function runGuestSession(options: GuestSessionOptions): Promise<Ses
     // 4. Merge each record; the counts come from the engine that wrote the rows.
     session.beginMerge()
     const counts: SessionDoneCounts = { ...EMPTY_COUNTS }
+    let eventsError: string | undefined
     for (const record of manifest.records) {
       const slices = slicesByRecord.get(record.index)
       if (!slices) {
@@ -268,6 +297,14 @@ export async function runGuestSession(options: GuestSessionOptions): Promise<Ses
       const applied = await applyRemoteChangeSet(executor, changeSet)
       if (!applied.ok) {
         return fail(session, { stage: applied.stage, code: applied.code, message: applied.message })
+      }
+      if (options.onMerged) {
+        try {
+          options.onMerged(changeSet)
+        } catch (err) {
+          // The rows are merged; the event is not. Say so rather than leaving a silent gap.
+          eventsError ??= err instanceof Error ? err.message : String(err)
+        }
       }
       counts.inserted += applied.counts.inserted
       counts.updated += applied.counts.updated
@@ -284,6 +321,8 @@ export async function runGuestSession(options: GuestSessionOptions): Promise<Ses
       bytesIn: snapshot.bytesIn,
       bytesOut: snapshot.bytesOut,
       lastAckedChunk: snapshot.lastAckedChunk,
+      resumedChunks,
+      eventsError,
       surfaced: surfaceConflicts(options.observedConflicts?.() ?? [], {
         local: 'this-device',
         peer: session.peerId,

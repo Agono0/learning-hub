@@ -207,6 +207,24 @@ describe('GET /api/nearby/session', () => {
       const body = (await res.json()) as { ok: boolean; session: { state: string } }
       expect(body.ok).toBe(true)
       expect(body.session.state).toBe('done')
+
+      // The record outlives the process: it is a row now, not a ring entry (LSYN-002 rule 2).
+      const listed = await H.GET(new Request(URL_BASE))
+      const records = (await listed.json()) as {
+        records: { id: string; state: string; summary?: { inserted: number } }[]
+      }
+      const record = records.records.find((entry) => entry.id === guest.id)
+      expect(record?.state).toBe('done')
+      expect(record?.summary).toBeDefined()
+
+      // The device list can say what the last exchange did, from the same records.
+      const peersRoute = await import('@/server/handlers/nearby/peers/route')
+      const peerList = await peersRoute.GET(new Request('http://localhost/api/nearby/peers'))
+      const peersBody = (await peerList.json()) as {
+        peers: { pairId: string; lastSession: { state: string } | null }[]
+      }
+      const peer = peersBody.peers.find((entry) => entry.pairId === 'pair-dev-run')
+      expect(peer?.lastSession?.state).toBe('done')
     } finally {
       held.server.stop()
       await bridge.close()
@@ -220,6 +238,56 @@ describe('GET /api/nearby/session', () => {
     const { session } = (await res.json()) as { session: { id: string } }
     const run = await post({ action: 'run', sessionId: session.id, host: '8.8.8.8', port: 4000 })
     expect(run.status).toBe(422)
+  })
+
+  it('hosts a session on the port the OS granted and lists it as hosting (serve action)', async () => {
+    const { storePairKey } = await import('@/server/nearby/pair-keys')
+    pairDevice('dev-serve', 'Host phone')
+    storePairKey('key-dev-serve', 'pair-passphrase-for-the-host')
+    const started = await post({ action: 'start', pairId: 'pair-dev-serve', role: 'host' })
+    const { session } = (await started.json()) as { session: { id: string } }
+    const res = await post({ action: 'serve', sessionId: session.id })
+    expect(res.status).toBe(200)
+    const body = (await res.json()) as { port: number; session: { id: string; role: string } }
+    expect(body.port).toBeGreaterThan(1024)
+    expect(body.session.role).toBe('host')
+
+    // The sheet can see what this device is serving and on what port.
+    const listed = await H.GET(new Request(URL_BASE))
+    const state = (await listed.json()) as {
+      hosting: { sessionId: string; peerLabel: string; port: number }[]
+    }
+    const entry = state.hosting.find((item) => item.sessionId === body.session.id)
+    expect(entry?.port).toBe(body.port)
+    expect(entry?.peerLabel).toBe('Host phone')
+    const stop = await post({ action: 'cancel', sessionId: body.session.id })
+    expect(stop.status).toBe(200)
+  })
+
+  it('refuses a session with a peer whose advertised version cannot be met (DISC-054)', async () => {
+    const { storePairKey } = await import('@/server/nearby/pair-keys')
+    const { discoveredPeersRepo } = await import('@learning-hub/db')
+    const { SERVICE_TYPE } = await import('@learning-hub/core')
+    pairDevice('dev-old', 'Old phone')
+    storePairKey('key-dev-old', 'pair-passphrase-for-the-old-one')
+    discoveredPeersRepo.upsertDiscoveredPeer({
+      instanceName: 'old-phone',
+      serviceType: SERVICE_TYPE,
+      transport: 'lan',
+      host: '127.0.0.1',
+      port: 4598,
+      txt: JSON.stringify({ did: 'dev-old', version: 0 }),
+      firstSeen: Date.now() - 60_000,
+      lastSeen: Date.now() - 30_000,
+      state: 'resolved',
+    })
+    const started = await post({ action: 'start', pairId: 'pair-dev-old', role: 'guest' })
+    const { session } = (await started.json()) as { session: { id: string } }
+    const res = await post({ action: 'run', sessionId: session.id })
+    expect(res.status).toBe(409)
+    const body = (await res.json()) as { code?: string; detail?: { behind?: string } }
+    expect(body.code).toBe('version_mismatch')
+    expect(body.detail?.behind).toBe('remote')
   })
 
   it('answers pair_key_unavailable when this process does not hold the pair key', async () => {

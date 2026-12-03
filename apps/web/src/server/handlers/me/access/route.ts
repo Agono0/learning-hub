@@ -46,6 +46,11 @@ import {
 import { effectiveLevelForPerson } from '@learning-hub/core/pages/link-access'
 import { levelForRole, widerLevel, type ShareLevel } from '@learning-hub/core/pages/share-levels'
 import { BUILTIN_ROLES, type BuiltinRole } from '@learning-hub/core/workspace/capabilities'
+import {
+  BUILTIN_ROLE_CAPABILITIES,
+  principalStateAccess,
+  type PrincipalState,
+} from '@learning-hub/core/workspace'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
@@ -57,6 +62,8 @@ const accessCache = new Map<string, AccessCacheEntry>()
 
 const querySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
+  /** The role the client last saw, so a downgrade can be named. */
+  since: z.string().trim().max(50).optional(),
   pageId: z.string().trim().min(1).max(200).optional(),
 })
 
@@ -79,6 +86,38 @@ export interface AccessAnswer {
   source: 'cache' | 'read'
   /** When the remembered answer stops being usable, or null for a fresh read. */
   cachedUntil: number | null
+  /** The principal's state (PRM-108): a suspended principal keeps its role and loses read and write. */
+  state: PrincipalState
+  canRead: boolean
+  canWrite: boolean
+  /** True when the local draft must be kept but no longer saved (PRM-102 rule 5). */
+  readOnly: boolean
+  /** Set when the role differs from the one the client says it last saw. */
+  downgradedFrom?: string
+}
+
+/**
+ * What the principal's state and role let them do (PRM-102 rule 5, PRM-108): read and write for the
+ * client, and the previous role when this answer is a downgrade. The state is read from the member row
+ * on every request; it is never part of the cached answer.
+ */
+function stateAccess(
+  workspaceId: string,
+  role: string,
+  state: PrincipalState,
+  previousRole?: string,
+) {
+  const access = principalStateAccess(state)
+  const capabilities: readonly string[] =
+    BUILTIN_ROLE_CAPABILITIES[baseRoleOf(workspaceId, role) as never] ?? []
+  const canWrite = access.canRead && capabilities.includes('content.edit')
+  return {
+    state,
+    canRead: access.canRead,
+    canWrite,
+    readOnly: access.canRead && !canWrite,
+    ...(previousRole && previousRole !== role ? { downgradedFrom: previousRole } : {}),
+  }
 }
 
 export const GET = withRoute(async (req: Request) => {
@@ -174,6 +213,12 @@ export const GET = withRoute(async (req: Request) => {
     revision,
     source,
     cachedUntil,
+    ...stateAccess(
+      workspaceId,
+      role,
+      member ? (member.state as PrincipalState) : 'active',
+      query.since,
+    ),
   }
   return Response.json(body)
 })

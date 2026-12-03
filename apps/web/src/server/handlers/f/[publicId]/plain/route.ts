@@ -15,10 +15,10 @@
  */
 import { getFormByPublicId } from '@learning-hub/db'
 import { createTranslator } from '@learning-hub/core/i18n/index'
-import { plainFormHtml } from '@learning-hub/core/forms'
+import { escapeHtml, plainFormHtml } from '@learning-hub/core/forms'
 import { withRoute } from '@/lib/api'
 import { publicIdParam } from '../../../forms/guard'
-import { plainQuestionsOf } from './questions'
+import { plainQuestionsOf, publicPhaseOf } from './questions'
 
 /** The plain pages are documents, not data, and they are never cached. */
 const pageHeaders = {
@@ -35,7 +35,7 @@ const pageHeaders = {
 /** A document with no script in it, in the form's own language and direction. */
 function documentHtml(input: { title: string; language: 'en' | 'ar'; body: string }): string {
   const dir = input.language === 'ar' ? 'rtl' : 'ltr'
-  return `<!doctype html><html lang="${input.language}" dir="${dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${input.title}</title></head><body>${input.body}</body></html>`
+  return `<!doctype html><html lang="${input.language}" dir="${dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(input.title)}</title></head><body>${input.body}</body></html>`
 }
 
 export const GET = withRoute(async (req: Request) => {
@@ -44,7 +44,7 @@ export const GET = withRoute(async (req: Request) => {
   const formLanguage = (form?.settings as { language?: string } | undefined)?.language
   const language: 'en' | 'ar' = formLanguage === 'ar' ? 'ar' : 'en'
   const { t } = createTranslator(language)
-  if (!form || form.state === 'draft' || form.state === 'broken')
+  if (!form || form.state === 'draft' || form.state === 'broken' || publicPhaseOf(form) === 'scheduled')
     return new Response(
       documentHtml({
         title: t('l7.noscript.missing'),
@@ -53,12 +53,12 @@ export const GET = withRoute(async (req: Request) => {
       }),
       { status: 404, headers: pageHeaders },
     )
-  if (form.state === 'closed')
+  if (form.state === 'closed' || publicPhaseOf(form) === 'closed')
     return new Response(
       documentHtml({
         title: form.title,
         language,
-        body: `<h1>${form.title}</h1><p>${t('l7.noscript.closed')}</p>`,
+        body: `<h1>${escapeHtml(form.title)}</h1><p>${t('l7.noscript.closed')}</p>`,
       }),
       { status: 410, headers: pageHeaders },
     )
@@ -69,7 +69,7 @@ export const GET = withRoute(async (req: Request) => {
     title: form.title,
     description: form.description ?? '',
     questions,
-    action: `/api/f/${publicId}/submit-plain`,
+    action: `/api/f/${encodeURIComponent(publicId)}/submit-plain`,
     // A server-minted key makes a double click one answer, the same promise the
     // scripted page keeps with its own key (FRS-004).
     idempotencyKey: globalThis.crypto.randomUUID(),
