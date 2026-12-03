@@ -5,7 +5,7 @@
  * and the panel always name the same workspace (unit C5).
  */
 import { useEffect, useState } from 'react'
-import { apiGet } from '@/lib/transport'
+import { readBillingWorkspace } from '@/lib/billing-workspace-read'
 
 export interface BillingWorkspace {
   workspaceId: string
@@ -17,13 +17,12 @@ export function useBillingWorkspace(): BillingWorkspace {
   const [error, setError] = useState<string | null>(null)
   useEffect(() => {
     let alive = true
-    apiGet<{ workspaces?: { id: string }[] }>('/api/admin/workspaces')
-      .then((body) => {
-        if (alive) setWorkspaceId(body.workspaces?.[0]?.id ?? '')
-      })
-      .catch((err: Error) => {
-        if (alive) setError(err.message)
-      })
+    // One shared read for the whole page: fourteen sections asking the same question is fourteen GETs.
+    readBillingWorkspace().then((read) => {
+      if (!alive) return
+      setWorkspaceId(read.workspaceId)
+      setError(read.error)
+    })
     return () => {
       alive = false
     }

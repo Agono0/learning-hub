@@ -34,6 +34,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { formatAppMoney } from '@/lib/format'
 import { BillingOwnerSections } from '@/components/billing/BillingOwnerSections'
 import { PlanChangeSection } from '@/components/billing/PlanChangeSection'
+import { SectionBoundary } from '@/components/SectionBoundary'
 
 interface InvoiceLineView {
   description: string
@@ -445,10 +446,14 @@ export function BillingPanel({
 
       {/* Lane B's five sections: the plan and what each limit counts, quotes, settlements by hand,
           exemption claims and the seller block. The plan-change ask and decide live there, once. */}
-      <BillingOwnerSections {...(locale === undefined ? {} : { locale })} />
+      <SectionBoundary name="The plan, quotes and settlement sections">
+        <BillingOwnerSections {...(locale === undefined ? {} : { locale })} />
+      </SectionBoundary>
       {/* The plan-change ask and its decision, once: the section that shows the price difference before
           anyone commits. Mounted here, in lane A's own file, so lane B's components stay untouched. */}
-      <PlanChangeSection {...(locale === undefined ? {} : { locale })} />
+      <SectionBoundary name="The plan-change section">
+        <PlanChangeSection {...(locale === undefined ? {} : { locale })} />
+      </SectionBoundary>
     </div>
   )
 }
