@@ -27,6 +27,8 @@ const MAX_BYTES_EXCEPTIONS = [
   'vault/files/route.ts', // one attachment as base64, capped at 12 MiB of file bytes
   'vault/canvases/import/route.ts', // one JSON Canvas file, capped at 8 MiB of text
   'templates/pack/import/route.ts', // a template pack as base64, capped at 70 MiB of JSON for a 50 MiB pack
+  'public/pages/[token]/report/route.ts', // a report is a sentence, capped at 4 KiB (below the default)
+  'search/export/route.ts', // a result set at the 10,000-row cap, capped at 8 MiB so the cap answer carries its count
   'databases/[id]/import/markdown/route.ts', // Markdown files for a database, capped at 4M characters of text
 ]
 

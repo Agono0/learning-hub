@@ -3,6 +3,7 @@
  * the sentence that admits what remains visible.
  */
 import { beforeAll, describe, expect, it } from 'vitest'
+import { OwnerRequest as Request } from './helpers/principal'
 
 type Handlers = { policy: typeof import('@/server/handlers/vault/metadata-policy/route') }
 let H: Handlers

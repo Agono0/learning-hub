@@ -39,7 +39,8 @@ export const PATCH = withRoute(async (req: Request, ctx: Ctx) => {
   return Response.json({ ok: true, search: result.search })
 })
 
-export const DELETE = withRoute(async (_req: Request, ctx: Ctx) => {
+export const DELETE = withRoute(async (req: Request, ctx: Ctx) => {
+  requirePrincipal(req)
   const current = decodeURIComponent((await ctx.params).name)
   savedSearchesRepo.removeSavedSearch(current)
   return Response.json({ ok: true })

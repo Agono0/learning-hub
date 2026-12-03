@@ -4,6 +4,10 @@ All notable changes to Learning HUB are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Fixes
+
+- **Calendar feed days follow the reader's day.** `/api/calendar.ics` and the subscribed token address dated reviews, study-plan blocks and exam filtering by UTC, so a review due just after local midnight appeared on the previous day's event, a plan block could land on the wrong weekday on a server that is not UTC, and an exam already past for the reader still showed as upcoming. The owner's route now passes the same `tzOffset` the rest of the app uses; a subscribed calendar app has no reader clock to send, so its days stay UTC and the code says so.
+
 ### Security hardening
 
 - **Push notifications are now per device.** Web Push subscriptions (`push_subscriptions`) are no longer included in backups or sync, and a restore or sync merge never imports them. After restoring a backup or setting up a new device, re-enable reminders notifications on that device. Subscriptions already merged from another device by an earlier build cannot be told apart from this device's own, so they are not removed automatically.

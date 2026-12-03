@@ -21,6 +21,19 @@ describe('exam-prep CLI argument parsing', () => {
     expect(q.restWeekdays).toEqual([0, 6])
     expect(q.deckIds).toEqual([1, 2])
   })
+  it('asks for cram mode only when --cram is given', () => {
+    expect(parseExamPrepArgs(['--date', '2026-12-01']).mode).toBe('normal')
+    const cram = parseExamPrepArgs(['--date', '2026-12-01', '--cram'])
+    expect(cram.mode).toBe('cram')
+    expect(cram.cramWindowDays).toBe(3)
+    expect(
+      parseExamPrepArgs(['--date', '2026-12-01', '--cram', '--cram-window', '7']).cramWindowDays,
+    ).toBe(7)
+    expect(() =>
+      parseExamPrepArgs(['--date', '2026-12-01', '--cram', '--cram-window', '15']),
+    ).toThrow(/--cram-window/)
+  })
+
   it('rejects bad input', () => {
     expect(() => parseExamPrepArgs([])).toThrow(/--exam/)
     expect(() => parseExamPrepArgs(['--date', 'x', '--per-day', '101'])).toThrow(/--per-day/)

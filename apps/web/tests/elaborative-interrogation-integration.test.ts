@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest'
 import ElaborativeInterrogationPage from '../app/elaborative-interrogation/page'
 import { ALL_NAV_ITEMS } from '../src/components/nav'
 import { GET, POST } from '../src/server/handlers/elaborative-interrogation/route'
+import { OwnerRequest as Request } from './helpers/principal'
 
 const post = (body: unknown) =>
   POST(

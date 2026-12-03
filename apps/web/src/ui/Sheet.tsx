@@ -1,11 +1,11 @@
 'use client'
 
-import React, { useEffect, useId } from 'react'
+import React, { useId, useRef } from 'react'
 import type { ReactNode } from 'react'
 import { X } from 'lucide-react'
 import { IconButton } from './IconButton'
 import { FocusTrap } from './FocusTrap'
-import { lockOverlayScroll } from '../lib/overlay-lifecycle'
+import { useModalOverlay } from '../lib/modal-overlay'
 
 export interface SheetProps {
   open: boolean
@@ -20,8 +20,12 @@ export interface SheetProps {
 
 /**
  * Responsive dialog: a bottom sheet on phones, a centered modal from `md` up.
- * Escape and backdrop close it; body scroll is locked; focus moves into the
- * dialog on open and returns to the opener on close.
+ * Escape and backdrop close it; body scroll is locked through the shared
+ * reference-counted lock; focus moves into the dialog on open and returns to the
+ * opener on close; and the page behind it is inert while it is open, so a screen
+ * reader's virtual cursor stays inside the dialog instead of walking the page
+ * underneath (`FocusTrap` alone keeps the Tab key in but leaves the background
+ * readable, which is what `<Modal>` already fixed for modals).
  */
 export function Sheet({
   open,
@@ -33,13 +37,16 @@ export function Sheet({
   dir,
 }: SheetProps) {
   const titleId = useId()
-  useEffect(() => {
-    if (open) return lockOverlayScroll(document)
-  }, [open])
+  const rootRef = useRef<HTMLDivElement | null>(null)
+  // Scroll lock plus background inertness (spec 16.76 UIC-001 gap 4), through the same hook every
+  // converted dialog uses: the trap keeps the Tab key inside, this keeps a screen reader's virtual
+  // cursor inside and stops the page scrolling behind the sheet.
+  useModalOverlay(rootRef, open)
 
   if (!open) return null
   return (
     <div
+      ref={rootRef}
       className="fixed inset-0 z-50 flex items-end justify-center md:items-center"
       role="dialog"
       aria-modal="true"
