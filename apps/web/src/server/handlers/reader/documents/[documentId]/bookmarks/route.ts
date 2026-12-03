@@ -1,0 +1,69 @@
+/**
+ * /api/reader/documents/:documentId/bookmarks (spec 18/02 PDF-004; migration 389).
+ *
+ * GET -> { bookmarks }: the reader's own marks in reading order.
+ * POST { key, page, fraction?, label? } -> { ok, bookmark, created }: the same key twice changes nothing,
+ *      so a retried save never doubles a mark. 201 the first time, 200 after.
+ * DELETE { key } -> { ok }: 404 when it was already gone.
+ *
+ * Owner-only (requirePrincipal first). The author is the verified actor.
+ */
+import { z } from 'zod'
+import { readingStateRepo } from '@learning-hub/db'
+import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
+
+const noStore = { 'cache-control': 'no-store' }
+const keySchema = z.string().min(1).max(64)
+const postSchema = z.object({
+  key: keySchema,
+  page: z.number().int().min(1).max(1000000),
+  fraction: z.number().min(0).max(1).optional(),
+  label: z.string().max(200).nullable().optional(),
+})
+const deleteSchema = z.object({ key: keySchema })
+
+type Ctx = { params: Promise<{ documentId: string }> }
+
+function documentIdOf(raw: string): number {
+  const id = Number(raw)
+  if (!Number.isInteger(id) || id <= 0)
+    throw new ApiError(400, 'Invalid documentId', undefined, 'bad_document')
+  return id
+}
+
+export const GET = withRoute(async (req: Request, ctx: Ctx) => {
+  requirePrincipal(req, { capability: 'reading.read' })
+  const { documentId } = await ctx.params
+  return Response.json(
+    { bookmarks: readingStateRepo.listBookmarks(documentIdOf(documentId)) },
+    { headers: noStore },
+  )
+})
+
+export const POST = withRoute(async (req: Request, ctx: Ctx) => {
+  const principal = requirePrincipal(req, { capability: 'reading.write' })
+  const { documentId } = await ctx.params
+  const body = await readJson(req, postSchema)
+  const { bookmark, created } = readingStateRepo.addBookmark({
+    key: body.key,
+    documentId: documentIdOf(documentId),
+    page: body.page,
+    fraction: body.fraction ?? 0,
+    label: body.label ?? null,
+    authorId: principal.actorId,
+  })
+  return Response.json(
+    { ok: true, bookmark, created },
+    { status: created ? 201 : 200, headers: noStore },
+  )
+})
+
+export const DELETE = withRoute(async (req: Request, ctx: Ctx) => {
+  requirePrincipal(req, { capability: 'reading.write' })
+  await ctx.params
+  const body = await readJson(req, deleteSchema)
+  if (!readingStateRepo.removeBookmark(body.key))
+    return Response.json({ error: 'not-found', code: 'not-found' }, { status: 404 })
+  return Response.json({ ok: true }, { headers: noStore })
+})

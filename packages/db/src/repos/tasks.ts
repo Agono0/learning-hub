@@ -696,7 +696,7 @@ export function deleteTaskItem(id: number, database?: DbOrTx): boolean {
       .map((r) => r.id)
     const doomed = [id, ...subIds]
     const commits = doomed.map((taskId) =>
-      pendingTombstone('task_items', taskId, Boolean(database)),
+      pendingTombstone('task_items', taskId, database),
     )
     for (const taskId of doomed) {
       conn.delete(taskItemTags).where(eq(taskItemTags.itemId, taskId)).run()
@@ -829,7 +829,7 @@ export function deleteTaskTag(id: number, database?: DbOrTx): boolean {
   return txRun((conn) => {
     const existing = conn.select().from(taskTags).where(eq(taskTags.id, id)).get()
     if (!existing) return false
-    const commit = pendingTombstone('task_tags', id, Boolean(database))
+    const commit = pendingTombstone('task_tags', id, database)
     conn.delete(taskItemTags).where(eq(taskItemTags.tagId, id)).run()
     conn.delete(taskTags).where(eq(taskTags.id, id)).run()
     commit()
@@ -962,7 +962,7 @@ export function deleteTaskProjectRow(id: number, database?: DbOrTx): boolean {
     const existing = conn.select().from(taskProjects).where(eq(taskProjects.id, id)).get()
     if (!existing) return false
     const now = new Date().toISOString()
-    const commit = pendingTombstone('task_projects', id, Boolean(database))
+    const commit = pendingTombstone('task_projects', id, database)
     conn
       .update(taskItems)
       .set({ projectId: null, updatedAt: now })
@@ -1467,7 +1467,7 @@ export function deleteSection(id: number, database?: DbOrTx): boolean {
   return txRun((conn) => {
     const existing = conn.select().from(taskSections).where(eq(taskSections.id, id)).get()
     if (!existing) return false
-    const commit = pendingTombstone('task_sections', id, Boolean(database))
+    const commit = pendingTombstone('task_sections', id, database)
     conn.update(taskItems).set({ sectionId: null }).where(eq(taskItems.sectionId, id)).run()
     conn.delete(taskSections).where(eq(taskSections.id, id)).run()
     commit()
@@ -1590,6 +1590,42 @@ export function getArchiveTier(taskId: number, database?: DbOrTx): ArchiveTierRo
       conn.select().from(taskArchiveTiers).where(eq(taskArchiveTiers.taskId, taskId)).get() ?? null,
     database,
   )
+}
+
+/**
+ * One archived task and the tier row that holds it. The tier row alone says a task is archived and
+ * nothing about which task it was, so a browse needs both halves joined.
+ */
+export interface ArchivedTask {
+  task: TaskItem
+  tier: ArchiveTier
+  archivedAt: string
+}
+
+/**
+ * The archive browse read (S3-11): archived tasks with their content, newest first, optionally
+ * narrowed to one tier. `listArchiveTiers` returns the tier rows without content and serves the
+ * finish-day pass; this is the read a person's screen needs.
+ */
+export function listArchivedTasks(
+  opts: { tier?: ArchiveTier; limit?: number } = {},
+  database?: DbOrTx,
+): ArchivedTask[] {
+  return run((conn) => {
+    const rows = conn
+      .select({ tier: taskArchiveTiers, item: taskItems })
+      .from(taskArchiveTiers)
+      .innerJoin(taskItems, eq(taskItems.id, taskArchiveTiers.taskId))
+      .where(opts.tier === undefined ? undefined : eq(taskArchiveTiers.tier, opts.tier))
+      .orderBy(desc(taskArchiveTiers.archivedAt), desc(taskArchiveTiers.id))
+      .limit(rowLimit(opts.limit ?? 500))
+      .all()
+    return rows.map((row) => ({
+      task: taskFromRow(conn, row.item),
+      tier: row.tier.tier as ArchiveTier,
+      archivedAt: row.tier.archivedAt,
+    }))
+  }, database)
 }
 
 /** Archive a task into a tier (upsert — re-archiving moves the tier). */
@@ -1767,7 +1803,7 @@ export function deleteTaskViewRow(id: number, database?: DbOrTx): boolean {
   return txRun((conn) => {
     const existing = conn.select().from(taskViews).where(eq(taskViews.id, id)).get()
     if (!existing) return false
-    const commit = pendingTombstone('task_views', id, Boolean(database))
+    const commit = pendingTombstone('task_views', id, database)
     conn.delete(taskViews).where(eq(taskViews.id, id)).run()
     commit()
     return true
@@ -1831,7 +1867,7 @@ export function deleteCounterRow(id: number, database?: DbOrTx): boolean {
   return txRun((conn) => {
     const existing = conn.select().from(simpleCounters).where(eq(simpleCounters.id, id)).get()
     if (!existing) return false
-    const commit = pendingTombstone('simple_counters', id, Boolean(database))
+    const commit = pendingTombstone('simple_counters', id, database)
     conn.delete(simpleCounterLogs).where(eq(simpleCounterLogs.counterId, id)).run()
     conn.delete(simpleCounters).where(eq(simpleCounters.id, id)).run()
     commit()
@@ -2002,13 +2038,82 @@ export function buildTrashEntry(
   via: TrashEntry['deletedVia'],
   database?: DbOrTx,
 ): TrashEntry | null {
-  const snap = snapshotTaskItem(id, database)
+  const conn = database ?? getDb()
+  const snap = snapshotTaskItem(id, conn)
   if (!snap) return null
+  // The rows exactly as the tables hold them. A restore from the domain snapshot has to map every
+  // field by hand and quietly loses whatever the mapping forgets; these do not.
+  const rawTask = conn.select().from(taskItems).where(eq(taskItems.id, id)).get()
+  const rawSubtasks = conn.select().from(taskItems).where(eq(taskItems.parentId, id)).all()
+  const rawAttachments = conn
+    .select()
+    .from(taskAttachments)
+    .where(eq(taskAttachments.taskId, id))
+    .all()
+  const tagIds = conn
+    .select({ tagId: taskItemTags.tagId })
+    .from(taskItemTags)
+    .where(eq(taskItemTags.itemId, id))
+    .all()
+    .map((row) => row.tagId)
   return {
     taskId: id,
     snapshot: { ...snap.task, subtasks: snap.subtasks, attachments: snap.attachments },
     title: snap.task.title,
     deletedAt: new Date().toISOString(),
     deletedVia: via,
+    raw: {
+      task: (rawTask ?? {}) as Record<string, unknown>,
+      subtasks: rawSubtasks as Record<string, unknown>[],
+      attachments: rawAttachments as Record<string, unknown>[],
+      tagIds,
+    },
   }
+}
+
+/**
+ * Puts a deleted task back from a trash entry (S3-12 restore). One transaction: the task row, its
+ * subtasks, its attachments and its tag links. Refuses when the id is taken, because restoring over
+ * a live task would replace something the person did not delete; returns false instead of throwing.
+ */
+export function restoreTrashedTask(entry: TrashEntry, database?: DbOrTx): boolean {
+  const raw = entry.raw
+  if (!raw) return false
+  return txRun((conn) => {
+    const taken = conn
+      .select({ id: taskItems.id })
+      .from(taskItems)
+      .where(eq(taskItems.id, entry.taskId))
+      .get()
+    if (taken) return false
+    conn
+      .insert(taskItems)
+      .values(raw.task as never)
+      .run()
+    for (const subtask of raw.subtasks) {
+      const subId = subtask.id
+      const clash =
+        typeof subId === 'number'
+          ? conn.select({ id: taskItems.id }).from(taskItems).where(eq(taskItems.id, subId)).get()
+          : null
+      if (clash) continue
+      conn
+        .insert(taskItems)
+        .values(subtask as never)
+        .run()
+    }
+    for (const attachment of raw.attachments)
+      conn
+        .insert(taskAttachments)
+        .values(attachment as never)
+        .run()
+    for (const tagId of raw.tagIds) {
+      conn
+        .insert(taskItemTags)
+        .values({ itemId: entry.taskId, tagId })
+        .onConflictDoNothing()
+        .run()
+    }
+    return true
+  }, database)
 }

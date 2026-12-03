@@ -14,9 +14,29 @@ import {
 } from '@/lib/history-api'
 import type { Translate } from '@/components/pages/SuggestionPanel'
 import { CompareView } from './CompareView'
+import { PreviewBanner } from './PreviewBanner'
 
 const button =
   'min-h-11 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 dark:border-neutral-600'
+/** The reason line the restore button points at when restore is off. */
+export const RESTORE_OFF_REASON_ID = 'history-restore-off'
+
+/**
+ * The restore control's disabled state. It is `aria-disabled` rather than a native `disabled`
+ * attribute so the reason stays reachable: a natively disabled button is skipped by some
+ * screen readers and its description is never announced. The click is kept inert by the handler.
+ */
+export function restoreControl(
+  restoreBlocked: boolean,
+  busy: boolean,
+): { 'aria-disabled': boolean; 'aria-describedby': string | undefined } {
+  const off = restoreBlocked || busy
+  return {
+    'aria-disabled': off,
+    'aria-describedby': restoreBlocked ? RESTORE_OFF_REASON_ID : undefined,
+  }
+}
+
 const REASON: Record<HistoryVersion['reason'], string> = {
   save: 'Saved',
   restore: 'Restored',
@@ -195,6 +215,14 @@ export function VersionList({
       )}
       {selected !== null && preview && (
         <div className="mt-4">
+          <PreviewBanner
+            version={selected}
+            onExit={() => {
+              setSelected(null)
+              setPreview(null)
+              setCompare(null)
+            }}
+          />
           <div className="flex flex-wrap items-center gap-2">
             <label htmlFor="history-against" className="text-sm">
               Compare version {selected} with
@@ -242,8 +270,11 @@ export function VersionList({
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <button
               className={button}
-              disabled={busy || restoreBlocked || !previewRestorable}
-              onClick={() => void restore(selected)}
+              {...restoreControl(restoreBlocked, busy || !previewRestorable)}
+              onClick={() => {
+                if (busy || restoreBlocked || !previewRestorable) return
+                void restore(selected)
+              }}
             >
               Restore this version
             </button>
@@ -293,7 +324,7 @@ export function VersionList({
             )}
           </div>
           {restoreBlocked && (
-            <p className="mt-2 text-xs opacity-70">
+            <p id={RESTORE_OFF_REASON_ID} className="mt-2 text-xs opacity-70">
               Restore is off while the page is locked or read-only.
             </p>
           )}

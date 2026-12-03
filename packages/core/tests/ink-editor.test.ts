@@ -4,6 +4,7 @@ import {
   canRedo,
   canUndo,
   initialInkState,
+  newInkIdPrefix,
   inkReducer,
   type InkAction,
   type InkEditorState,
@@ -195,5 +196,22 @@ describe('selection', () => {
     expect(
       inkReducer(dup, { type: 'undo' }).selection.every((id) => ['s0', 's1'].includes(id)),
     ).toBe(true)
+  })
+})
+
+describe('stroke ids across devices', () => {
+  it('two pads get different prefixes and never produce the same first id', () => {
+    let n = 0
+    const a = newInkIdPrefix(() => (n++ % 7) / 7)
+    const b = newInkIdPrefix(() => 0.99)
+    expect(a).not.toBe(b)
+    const first = (prefix: string) =>
+      draw(initialInkState([], { idPrefix: prefix }), 0, 10).strokes[0]!.id
+    expect(first(a)).not.toBe(first(b))
+    expect(first(a)).toMatch(/^s-[a-z0-9]{10}-0$/)
+  })
+  it('a prefixed id is not mistaken for a legacy s<n> id when counting', () => {
+    const loaded = draw(initialInkState([], { idPrefix: 's-abc1234567-' }), 0, 10).strokes
+    expect(draw(initialInkState(loaded), 0, 10, 5).strokes.at(-1)!.id).toBe('s0')
   })
 })
