@@ -270,7 +270,6 @@ import * as widgetPresetsRoute from '../server/handlers/widget-presets/route'
 import * as marketplaceReportsRoute from '../server/handlers/marketplace/reports/route'
 import * as marketplaceModeratorsRoute from '../server/handlers/marketplace/moderators/route'
 import * as marketplaceModerateRoute from '../server/handlers/marketplace/moderate/route'
-import * as marketplaceModeratorsRoute from '../server/handlers/marketplace/moderators/route'
 import * as widgetPresetsArchiveRoute from '../server/handlers/widget-presets/archive/route'
 import * as savedSearchesNameRoute from '../server/handlers/saved-searches/[name]/route'
 import * as hudQuickReview from '../server/handlers/hud/quick-review/route'
@@ -938,7 +937,6 @@ add('widget-presets', widgetPresetsRoute)
 add('marketplace/reports', marketplaceReportsRoute)
 add('marketplace/moderators', marketplaceModeratorsRoute)
 add('marketplace/moderate', marketplaceModerateRoute)
-add('marketplace/moderators', marketplaceModeratorsRoute)
 add('widget-presets/archive', widgetPresetsArchiveRoute)
 add('saved-searches/[name]', savedSearchesNameRoute)
 add('hud/quick-review', hudQuickReview)
@@ -1957,8 +1955,10 @@ import * as platformRuntimeRoute from '../server/handlers/platform/runtime/route
 add('platform/runtime', platformRuntimeRoute)
 import * as scenesIdRoute from '../server/handlers/scenes/[id]/route'
 add('scenes/[id]', scenesIdRoute)
+import * as decksIdHistoryReg from '../server/handlers/decks/[id]/history/route'
 import * as cardsIdHistoryRoute from '../server/handlers/cards/[id]/history/route'
 add('cards/[id]/history', cardsIdHistoryRoute)
+add('decks/[id]/history', decksIdHistoryReg)
 import * as decksIdResetSettingsRoute from '../server/handlers/decks/[id]/reset-settings/route'
 add('decks/[id]/reset-settings', decksIdResetSettingsRoute)
 import * as decksIdResetSettingsUndoRoute from '../server/handlers/decks/[id]/reset-settings/undo/route'

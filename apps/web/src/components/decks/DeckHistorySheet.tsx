@@ -115,8 +115,10 @@ export function DeckHistorySheet({ open, deckId, deckName, onClose }: DeckHistor
       setLoading(true)
       setError(null)
       try {
-        const query = `?locale=${encodeURIComponent(resolved)}${next ? `&cursor=${encodeURIComponent(next)}` : ''}`
-        const page = await apiGet<HistoryPage>(`/api/decks/${deckId}/history${query}`)
+        const query = `locale=${encodeURIComponent(resolved)}${next ? `&cursor=${encodeURIComponent(next)}` : ''}`
+        // The base is a literal so the transport scan can resolve it; only the query is built.
+        const path = `/api/decks/${deckId}/history?${query}`
+        const page = await apiGet<HistoryPage>(path)
         setLines((current) => (next ? [...current, ...page.lines] : page.lines))
         setCursor(page.nextCursor)
         setFooter(page.footer)
