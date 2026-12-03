@@ -1,1 +1,3 @@
-{}
+{
+  "planner/day-store": "Staged server storage with no client yet: apps/web/src/lib/planner-day.ts keeps the energy fit, night guard and exam windows in localStorage 'for now' and says the move to a server row is one file plus a route. The handler, plannerDayStoreRepo and migration 525 exist; its only consumer today is tests/planner-day-store-route.test.ts. Remove this exemption when the client moves, by adding the app/api route in the same change."
+}
