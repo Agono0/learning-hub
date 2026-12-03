@@ -19,6 +19,7 @@ import {
 } from '@learning-hub/db'
 import { computeDailyTarget, toICS, dayKey, type WeeklyPlan } from '@learning-hub/core'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const WEEKS_TO_EXPORT = 8
 
@@ -28,7 +29,8 @@ const buildSchema = z.object({
 })
 
 /** GET /api/study-plan[?format=ics] */
-export async function GET(req: Request) {
+export const GET = withRoute(async (req: Request) => {
+  const { actorId } = requirePrincipal(req)
   const url = new URL(req.url)
   const saved = getSavedStudyPlan()
 
@@ -64,7 +66,7 @@ export async function GET(req: Request) {
     })
   }
 
-  const courses = getPlanCourses()
+  const courses = getPlanCourses({ learner: actorId })
   const liveWeeklyMinutes = saved?.weeklyMinutes ?? 180
   // PLN-121: pace per course against its nearest exam. `tz` is the client's getTimezoneOffset().
   const tz = Number(url.searchParams.get('tz'))
@@ -93,13 +95,14 @@ export async function GET(req: Request) {
     savedWeeklyMinutes: liveWeeklyMinutes,
     savedRestDay: saved?.restDay ?? null,
   })
-}
+})
 
 /**
  * POST /api/study-plan { weeklyMinutes, restDay? }
  * Rebuilds the weekly template from current course progress + exam dates.
  */
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, buildSchema)
   const { plan } = generateAndSaveStudyPlan({
     weeklyMinutes: body.weeklyMinutes,
@@ -109,7 +112,8 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 /** DELETE /api/study-plan — remove the saved plan. */
-export const DELETE = withRoute(async () => {
+export const DELETE = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   deleteStudyPlan()
   return Response.json({ ok: true })
 })

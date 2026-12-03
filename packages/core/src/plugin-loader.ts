@@ -8,9 +8,10 @@
  *    deep), so both `loadPlugins(['plugins/example-echo'])` and
  *    `loadPlugins(['plugins'])` work. Relative paths resolve against
  *    `process.cwd()`. The filesystem walk lives behind
- *    {@link PluginSourceStorage}: the Node default (fs/path/url) is created
- *    lazily INSIDE the scan, so this module itself loads in browsers — hosts
- *    on other runtimes inject their own storage.
+ *    {@link PluginSourceStorage}, registered by the Node host (the Node
+ *    implementation is `@learning-hub/core/node/plugin-source`); this module
+ *    itself imports no `node:` builtin and loads in browsers — hosts on other
+ *    runtimes inject their own storage.
  * 2. `registerBundledPlugin(plugin)` — programmatic registration of an
  *    already-imported plugin (mobile path: bundled imports). Synchronous.
  * 3. `registerPlugin(moduleOrObject)` — awaitable programmatic/npm path:
@@ -41,7 +42,6 @@ import { eventBus } from './events'
 export type LearningHubPlugin = PluginDefinition
 
 /** Entry file names a plugin directory may provide, in probe order. */
-const PLUGIN_ENTRY_FILES = ['index.ts', 'index.js', 'index.mjs'] as const
 
 /** A plugin that is registered and has finished (or is finishing) setup. */
 export interface RegisteredPlugin {
@@ -210,11 +210,11 @@ export interface PluginSource {
 
 /**
  * Runtime-agnostic backend for {@link loadPlugins}: lists plugin sources and
- * reads (loads) their modules. The Node default walks the filesystem with
- * node:fs/node:path/node:url — imported LAZILY so this module loads in
- * browsers and webview workers. Hosts on other runtimes pass their own
- * storage: `read` resolves with a module namespace (its `.default` is used) or
- * directly with the plugin candidate object.
+ * reads (loads) their modules. The Node implementation walks the filesystem and
+ * lives in the Node entry (`@learning-hub/core/node/plugin-source`); a Node host
+ * registers it with setPluginSourceStorage(). Hosts on other runtimes pass their
+ * own storage: `read` resolves with a module namespace (its `.default` is used)
+ * or directly with the plugin candidate object.
  */
 export interface PluginSourceStorage {
   /**
@@ -228,85 +228,23 @@ export interface PluginSourceStorage {
   read(source: PluginSource): Promise<unknown>
 }
 
-/** Lazily-created Node filesystem storage (single promise; deterministic errors). */
-let nodeStoragePromise: Promise<PluginSourceStorage> | null = null
-
 /**
- * The Node default {@link PluginSourceStorage}. Every `node:` import lives
- * here, guarded and lazy — calling it on a non-Node runtime throws a clear
- * error instead of breaking module load.
+ * The registered default {@link PluginSourceStorage}, if a Node host registered one. The Node
+ * implementation lives in the Node entry (`@learning-hub/core/node/plugin-source`): this module used
+ * to reach `node:fs`/`node:path`/`node:url` with lazy `import()`, and a dynamic import is not a
+ * boundary — both bundlers resolve it at bundle time, so every client module that reached the core
+ * barrel pulled three Node builtins into the browser graph.
  */
-function getNodeSourceStorage(): Promise<PluginSourceStorage> {
-  if (!nodeStoragePromise) {
-    nodeStoragePromise = createNodeSourceStorage()
-  }
-  return nodeStoragePromise
+let registeredStorage: PluginSourceStorage | null = null
+
+/** Register the default storage a Node host scans with. A browser graph never calls this. */
+export function setPluginSourceStorage(storage: PluginSourceStorage | null): void {
+  registeredStorage = storage
 }
 
-async function createNodeSourceStorage(): Promise<PluginSourceStorage> {
-  let fs: typeof import('node:fs')
-  let path: typeof import('node:path')
-  let url: typeof import('node:url')
-  try {
-    ;[fs, path, url] = await Promise.all([
-      import('node:fs'),
-      import('node:path'),
-      import('node:url'),
-    ])
-  } catch (err) {
-    throw new Error(
-      '[plugins] directory scanning requires a Node runtime (node:fs is unavailable here) — ' +
-        'use registerBundledPlugin() or pass { storage } to loadPlugins()',
-      { cause: err },
-    )
-  }
-
-  /** First existing entry file of a plugin directory, or null when none. */
-  function findEntryFile(dir: string): string | null {
-    for (const file of PLUGIN_ENTRY_FILES) {
-      const candidate = path.resolve(dir, file)
-      if (fs.existsSync(candidate)) return candidate
-    }
-    return null
-  }
-
-  return {
-    list(dirs: string[]): PluginSource[] {
-      const sources: PluginSource[] = []
-      for (const rawDir of dirs) {
-        const dir = path.resolve(process.cwd(), rawDir)
-        if (!fs.existsSync(dir)) {
-          console.warn(
-            `[plugins] directory "${rawDir}" (resolved ${dir}) does not exist — no plugins loaded from it`,
-          )
-          continue
-        }
-
-        // The directory itself may be a single plugin…
-        const entry = findEntryFile(dir)
-        if (entry) sources.push({ id: entry })
-
-        // …and/or a group directory of plugin subdirectories (one level deep).
-        const children = fs.readdirSync(dir, { withFileTypes: true })
-        for (const child of children) {
-          if (!child.isDirectory()) continue
-          const subEntry = findEntryFile(path.resolve(dir, child.name))
-          if (subEntry) sources.push({ id: subEntry })
-        }
-      }
-      return sources
-    },
-
-    async read(source: PluginSource): Promise<unknown> {
-      // Fully dynamic specifier (file URL) — never statically analyzable, so
-      // no bundler can rewrite it; the host runtime (tsx/Node) executes it natively.
-      return import(
-        /* @vite-ignore */ /* turbopackIgnore: true */ /* webpackIgnore: true */ url.pathToFileURL(
-          source.id,
-        ).href
-      )
-    },
-  }
+/** Whether a host registered a default storage. */
+export function hasPluginSourceStorage(): boolean {
+  return registeredStorage !== null
 }
 
 /**
@@ -320,7 +258,14 @@ export async function loadPlugins(
   dirs: string[],
   options?: { storage?: PluginSourceStorage },
 ): Promise<RegisteredPlugin[]> {
-  const storage = options?.storage ?? (await getNodeSourceStorage())
+  const storage = options?.storage ?? registeredStorage
+  if (!storage) {
+    throw new Error(
+      '[plugins] directory scanning needs a source storage: register one with ' +
+        'setPluginSourceStorage(createNodeSourceStorage()) from @learning-hub/core/node/plugin-source, ' +
+        'or pass { storage } to loadPlugins(). Use registerBundledPlugin() in a browser.',
+    )
+  }
   const sources = await storage.list(dirs)
 
   for (const source of sources) {

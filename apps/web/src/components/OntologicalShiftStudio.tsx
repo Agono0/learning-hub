@@ -454,7 +454,7 @@ export function OntologicalShiftStudio() {
         <button
           type="button"
           onClick={() => setTab('attribute_crucible')}
-          className={`p-3 rounded-xl text-left border transition-all ${
+          className={`p-3 rounded-xl text-start border transition-all ${
             tab === 'attribute_crucible'
               ? 'border-violet-500 bg-violet-50 dark:bg-violet-950/30 text-violet-900 dark:text-violet-200 shadow-xs'
               : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) text-secondary hover:text-strong'
@@ -470,7 +470,7 @@ export function OntologicalShiftStudio() {
         <button
           type="button"
           onClick={() => setTab('tree_remapping')}
-          className={`p-3 rounded-xl text-left border transition-all ${
+          className={`p-3 rounded-xl text-start border transition-all ${
             tab === 'tree_remapping'
               ? 'border-violet-500 bg-violet-50 dark:bg-violet-950/30 text-violet-900 dark:text-violet-200 shadow-xs'
               : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) text-secondary hover:text-strong'
@@ -486,7 +486,7 @@ export function OntologicalShiftStudio() {
         <button
           type="button"
           onClick={() => setTab('posner_refutation')}
-          className={`p-3 rounded-xl text-left border transition-all ${
+          className={`p-3 rounded-xl text-start border transition-all ${
             tab === 'posner_refutation'
               ? 'border-violet-500 bg-violet-50 dark:bg-violet-950/30 text-violet-900 dark:text-violet-200 shadow-xs'
               : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) text-secondary hover:text-strong'
@@ -502,7 +502,7 @@ export function OntologicalShiftStudio() {
         <button
           type="button"
           onClick={() => setTab('fsrs_deck')}
-          className={`p-3 rounded-xl text-left border transition-all ${
+          className={`p-3 rounded-xl text-start border transition-all ${
             tab === 'fsrs_deck'
               ? 'border-violet-500 bg-violet-50 dark:bg-violet-950/30 text-violet-900 dark:text-violet-200 shadow-xs'
               : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) text-secondary hover:text-strong'
@@ -533,7 +533,7 @@ export function OntologicalShiftStudio() {
 
             <Button variant="primary" onClick={() => setTab('tree_remapping')}>
               Continue to Tree Re-Mapping
-              <ChevronRight className="w-4 h-4 ml-1 inline" />
+              <ChevronRight className="w-4 h-4 ms-1 inline" />
             </Button>
           </div>
 
@@ -595,7 +595,7 @@ export function OntologicalShiftStudio() {
                         onClick={() =>
                           handleSelectAttribute(contrast.dimension, contrast.directAttribute)
                         }
-                        className={`p-3 rounded-lg text-left transition-all border ${
+                        className={`p-3 rounded-lg text-start transition-all border ${
                           currentSelected === contrast.directAttribute
                             ? 'border-rose-500 bg-rose-50/80 dark:bg-rose-950/30 shadow-xs'
                             : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) hover:border-neutral-300'
@@ -618,7 +618,7 @@ export function OntologicalShiftStudio() {
                         onClick={() =>
                           handleSelectAttribute(contrast.dimension, contrast.emergentAttribute)
                         }
-                        className={`p-3 rounded-lg text-left transition-all border ${
+                        className={`p-3 rounded-lg text-start transition-all border ${
                           currentSelected === contrast.emergentAttribute
                             ? 'border-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/30 shadow-xs'
                             : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) hover:border-neutral-300'
@@ -672,7 +672,7 @@ export function OntologicalShiftStudio() {
               </Button>
               <Button variant="primary" onClick={() => setTab('posner_refutation')}>
                 Inspect Posner Refutations
-                <ChevronRight className="w-4 h-4 ml-1 inline" />
+                <ChevronRight className="w-4 h-4 ms-1 inline" />
               </Button>
             </div>
           </div>
@@ -849,7 +849,7 @@ export function OntologicalShiftStudio() {
                 />
               </svg>
 
-              <div className="absolute bottom-2 left-3 text-[10px] text-tertiary">
+              <div className="absolute bottom-2 start-3 text-[10px] text-tertiary">
                 Micro: Stochastic independent components · Macro: Statistical steady-state pattern
               </div>
             </div>
@@ -888,7 +888,7 @@ export function OntologicalShiftStudio() {
               </Button>
               <Button variant="primary" onClick={() => setTab('fsrs_deck')}>
                 View FSRS Shift Deck
-                <ChevronRight className="w-4 h-4 ml-1 inline" />
+                <ChevronRight className="w-4 h-4 ms-1 inline" />
               </Button>
             </div>
           </div>
@@ -990,7 +990,7 @@ export function OntologicalShiftStudio() {
 
             <div className="flex flex-wrap items-center gap-2 max-w-full">
               <Button variant="secondary" onClick={handleCopyDeck}>
-                <Copy className="w-3.5 h-3.5 mr-1.5 inline" />
+                <Copy className="w-3.5 h-3.5 me-1.5 inline" />
                 {isDeckCopied ? 'Deck Copied!' : 'Copy Cards'}
               </Button>
               <Button
@@ -1005,7 +1005,7 @@ export function OntologicalShiftStudio() {
                 }}
               >
                 Next Misconception Scenario
-                <ArrowRight className="w-4 h-4 ml-1 inline" />
+                <ArrowRight className="w-4 h-4 ms-1 inline" />
               </Button>
             </div>
           </div>

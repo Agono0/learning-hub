@@ -1,0 +1,247 @@
+/**
+ * Arabic catalog quality ratchet (spec 13.11 FMT-007, ARB-001) - run via
+ * `npm run check:arabic`.
+ *
+ * Key parity is already enforced by scripts/check-i18n-parity.mjs, which today
+ * reports 7976 keys in both catalogs. This checks the quality of what sits
+ * behind those keys. Two rules, and a baseline, so the findings that predate
+ * the rule cannot red main:
+ *
+ *  - untranslated: the Arabic value has no Arabic letters and carries a Latin
+ *    word that is not a product name, an acronym or a unit. A placeholder-only
+ *    value ({count} / {max}) is not untranslated and is never reported.
+ *  - literal-digit: a number is written into the Arabic sentence instead of
+ *    arriving as a placeholder, so it cannot follow the reader's numeral
+ *    setting and a translator cannot change it. Each finding says why:
+ *      placeholder-missing - the English value has a placeholder the Arabic lacks
+ *      hardcoded-quantity  - digits in prose with no placeholder on either side
+ *    Digits that belong to an identifier or a formula (FSRS-6, SO3, 1.2.3) are
+ *    skipped, and say so in the code rather than the report.
+ */
+import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+
+const root = dirname(dirname(fileURLToPath(import.meta.url)))
+const BASELINE = join(root, 'scripts', 'arabic-quality-baseline.json')
+const LANES = join(root, 'packages', 'core', 'src', 'i18n', 'catalogs', 'lanes')
+
+const ARABIC = /[\u0600-\u06FF]/
+const LATIN_WORD = /[A-Za-z][A-Za-z0-9.+'-]{2,}/g
+const PLACEHOLDER = /\{\s*([A-Za-z_][\w]*)\s*(?:,[^}]*)?\}/g
+
+/**
+ * Latin tokens that are names, not untranslated prose. A product name stays in
+ * Latin inside an Arabic sentence; without this list every "Anki" reads as a
+ * translation gap.
+ */
+export const PROPER_NOUNS = new Set([
+  'macos',
+  'ios',
+  'ipados',
+  'android',
+  'windows',
+  'linux',
+  'json',
+  'markdown',
+  'html',
+  'csv',
+  'pdf',
+  'png',
+  'svg',
+  'mp3',
+  'mp4',
+  'url',
+  'api',
+  'http',
+  'https',
+  'fsrs',
+  'anki',
+  'ankiconnect',
+  'openai',
+  'anthropic',
+  'gemini',
+  'deepseek',
+  'google',
+  'three.js',
+  'threejs',
+  'e-ink',
+  'spotlight',
+  'palette',
+  'zen',
+  'chat',
+  'pro',
+  'plus',
+  'max',
+  'cc',
+  'by',
+  'ai',
+  'gpt',
+  'claude',
+  'srs',
+  'e',
+  'ink',
+  'low',
+  'poly',
+  'low-poly',
+  'example.com',
+  'e',
+  'g',
+  // Standard names, written the same in every language (a rule gap, not a translation gap).
+  'doi',
+  'isbn',
+])
+
+const PLACEHOLDER_ANY = /\{[^{}]*\}/g
+
+function placeholdersOf(text) {
+  return [...text.matchAll(PLACEHOLDER)].map((m) => m[1].toLowerCase())
+}
+
+/** True when the digits at `index` belong to an identifier or a formula. */
+export function isIdentifierDigit(text, index, length) {
+  const before = text.slice(Math.max(0, index - 6), index)
+  const after = text.slice(index + length, index + length + 4)
+  // FSRS-6, SO3, macOS 14, v6, c1::answer: a digit glued to a Latin word.
+  if (/[A-Za-z]$/.test(before) || /[A-Za-z][-_.]$/.test(before)) return true
+  // 0.1, 12,5, 1.2.3: a decimal or a version, not a count.
+  if (/\d[.,]$/.test(before)) return true
+  if (/^[.,]\d/.test(after)) return true
+  return false
+}
+
+/**
+ * Digits that a translator would want as a placeholder: a quantity standing in
+ * Arabic prose. Years in a citation, a numbered-list label, and digits next to
+ * an operator or an identifier are all literal on purpose.
+ */
+export function quantityDigits(ar) {
+  const out = []
+  for (const m of ar.matchAll(/\d+/g)) {
+    const i = m.index ?? 0
+    const len = m[0].length
+    if (isIdentifierDigit(ar, i, len)) continue
+    const before = ar.slice(0, i)
+    const after = ar.slice(i + len)
+    // (1971), (d = 0.47): a citation or an aside, not a quantity.
+    if (before.lastIndexOf('(') > before.lastIndexOf(')') && after.includes(')')) continue
+    // "1. " opening a numbered list.
+    // Also on a later line: a sample outline or list shown as input syntax.
+    if (/^\s*\d+\.\s/m.test(ar)) continue
+    // 404: the HTTP status code the page answers with, a name and not a count.
+    if (m[0] === '404') continue
+    // NEXT_PUBLIC_BLOCKS_EDITOR=1, prop("Amount") * 2: code, not prose.
+    if (/[=<>*/+%]/.test(before.slice(-10) + after.slice(0, 10))) continue
+    // {hour}:00 and the 1-4 key range: a format suffix and a shortcut hint.
+    if (before.endsWith(':')) continue
+    if (/\d-$/.test(before) || /^-\d/.test(after)) continue
+    out.push(m[0])
+  }
+  return out
+}
+
+/** Findings for one key, before the baseline is applied. */
+export function scanValue(key, en, ar) {
+  const found = []
+  if (typeof en !== 'string' || typeof ar !== 'string') return found
+  // Keys ending `.en` hold a deliberately English string kept next to its `.ar` twin (the form
+  // time estimates a respondent sees in the form's own language), so they are not Arabic prose.
+  if (/\.en$/.test(key)) return found
+
+  if (!ARABIC.test(ar)) {
+    // Placeholders are not prose: {title} must not read as the English word "title".
+    const bare = ar.replace(PLACEHOLDER_ANY, ' ')
+    const prose = (bare.match(LATIN_WORD) ?? []).filter((w) => !PROPER_NOUNS.has(w.toLowerCase()))
+    if (prose.length > 0) {
+      found.push({ rule: 'untranslated', key, why: `no Arabic letters; carries "${prose[0]}"` })
+    }
+  }
+
+  const arSlots = placeholdersOf(ar)
+  const missing = placeholdersOf(en).filter((s) => !arSlots.includes(s))
+  if (missing.length > 0) {
+    found.push({
+      rule: 'literal-digit',
+      key,
+      why: `placeholder-missing: en has {${missing[0]}}, ar does not`,
+    })
+    return found
+  }
+
+  const prose = quantityDigits(ar)
+  if (prose.length > 0) {
+    found.push({
+      rule: 'literal-digit',
+      key,
+      why: `hardcoded-quantity: "${prose[0]}" written into the sentence`,
+    })
+  }
+  return found
+}
+
+/** Every lane catalog with its two locale maps, read from the source modules. */
+export async function loadLanes(dir = LANES) {
+  const out = []
+  for (const f of readdirSync(dir)) {
+    if (!f.endsWith('.ts') || f === 'index.ts') continue
+    const mod = await import(pathToFileURL(join(dir, f)).href)
+    out.push({
+      file: `packages/core/src/i18n/catalogs/lanes/${f}`,
+      en: mod.en ?? {},
+      ar: mod.ar ?? {},
+    })
+  }
+  return out
+}
+
+/** All findings, keyed `file:key`, value is the reason. */
+export async function collectFindings(lanes) {
+  const rows = lanes ?? (await loadLanes())
+  const out = {}
+  for (const lane of rows) {
+    for (const [key, ar] of Object.entries(lane.ar)) {
+      for (const f of scanValue(key, lane.en[key], ar)) out[`${lane.file}:${key}`] = f.why
+    }
+  }
+  return out
+}
+
+/** New findings, or ones whose reason changed: those are regressions. */
+export function regressions(current, baseline) {
+  return Object.entries(current)
+    .filter(([id, why]) => baseline[id] !== why)
+    .map(([id, why]) => ({ id, why, was: baseline[id] }))
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const current = await collectFindings()
+  const ids = Object.keys(current)
+  if (process.argv.includes('--update')) {
+    const sorted = Object.fromEntries(
+      Object.entries(current).sort(([a], [b]) => a.localeCompare(b)),
+    )
+    writeFileSync(BASELINE, JSON.stringify(sorted, null, 2) + '\n')
+    const byRule = { untranslated: 0, 'literal-digit': 0 }
+    for (const why of Object.values(sorted)) {
+      if (why.startsWith('no Arabic')) byRule.untranslated += 1
+      else byRule['literal-digit'] += 1
+    }
+    console.log(
+      `arabic baseline written: ${ids.length} findings (${byRule.untranslated} untranslated, ${byRule['literal-digit']} literal-digit)`,
+    )
+  } else {
+    const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : {}
+    const bad = regressions(current, baseline)
+    if (bad.length) {
+      for (const b of bad) {
+        console.error(`arabic: ${b.id}`)
+        console.error(`  ${b.why}${b.was ? ` (baselined as: ${b.was})` : ' (not in the baseline)'}`)
+      }
+      console.error('Pass the number as a placeholder, or translate the value.')
+      process.exit(1)
+    }
+    console.log(
+      `arabic: ok (${Object.keys(baseline).length} baselined findings, none new or changed)`,
+    )
+  }
+}

@@ -18,9 +18,15 @@ export interface RootLike {
   style: { setProperty(name: string, value: string): void; removeProperty(name: string): unknown }
 }
 
-/** Raw stored values for the five appearance settings. */
+/** Raw stored values for the appearance settings the applier writes. */
 export interface StoredAppearance {
   fontScale: unknown
+  /**
+   * Arabic face choice (THM-004); device-scoped and never synced. Optional so a
+   * caller that only deals in the five SET-021 settings still type-checks; the
+   * applier always passes it, and a missing value resolves to the default.
+   */
+  arabicFace?: unknown
   editorWidth: unknown
   reducedMotion: unknown
   reducedTransparency: unknown

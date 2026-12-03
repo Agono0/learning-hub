@@ -4,8 +4,8 @@
  * instead of reading as a refusal, and there is no price, rating or score anywhere.
  */
 import { z } from 'zod'
-import { answerRequest, askForTutor, requestsFor } from '@learning-hub/db'
-import { DECLINE_REASONS } from '@learning-hub/core/tutoring'
+import { answerRequest, askForTutor, learnerDeclineTimes, requestsFor } from '@learning-hub/db'
+import { DECLINE_REASONS, suggestsCourseMaterial } from '@learning-hub/core/tutoring'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { bindCaller, withSessionAlias, callerAlias } from '@/server/social/identity'
 import { limitRefusal } from '@/server/social/write-guard'
@@ -52,10 +52,26 @@ function newId(): string {
   return `tr_${Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('')}`
 }
 
+/**
+ * The suggestion never breaks the list. A failure in the count downgrades to absent rather than
+ * propagating, because the learner came for the requests, not for the nudge (SOC-1107 rule 4).
+ */
+export function nudgeFor(compute: () => boolean): boolean {
+  try {
+    return compute() === true
+  } catch {
+    return false
+  }
+}
+
 export const GET = withRoute(async (req: Request) => {
   const who = await callerAlias(req)
   const now = Date.now()
-  return Response.json({ ok: true, ...requestsFor(who, now) })
+  return Response.json({
+    ok: true,
+    ...requestsFor(who, now),
+    nudge: nudgeFor(() => suggestsCourseMaterial(learnerDeclineTimes(who), now)),
+  })
 })
 
 export const POST = withRoute(async (req: Request) => {

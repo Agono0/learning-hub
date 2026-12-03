@@ -1,6 +1,6 @@
 # 12.23 A member's own contributions
 
-Repo facts checked at commit 37105ab against `packages/db/src/schema.ts` (notes, noteBullets, comments, decks, taskAttachments with author or owner columns), HIS-029 (activity log), HIS-023 (version authors and attribution), HIS-203 (retention and export), COL-210 (owner, editor and contributor), COL-214 (ownership when a member is removed). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
+Repo facts checked at commit 37105ab against `packages/db/src/schema.ts`, where author columns exist in four places and not in the ones this file first assumed: `comment_comments.author_id` (not null), `page_snapshots.author_id` (not null, default `'local'`), `course_announcements.author_id` and `course_imports.author_id`. `workspace_pages`, `notes`, `decks`, `task_attachments` and `workspace_files` carry no author or uploader column at all. `workspace_members` stores `display_name`, `removed_at`, `removal_branch` (`'transfer' | 'archive' | 'delete'`, ADX-003), `state` (`'active' | 'invited' | 'suspended'`) and a nullable `actor_id`, HIS-029 (activity log), HIS-023 (version authors and attribution), HIS-203 (retention and export), COL-210 (owner, editor and contributor), COL-214 (ownership when a member is removed). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 A member writes pages, comments and decks in workspaces other people own, then leaves. Nothing lists what they wrote, and nothing lets them take a copy before access ends. These entries give a member an index of their own contributions and a way to export it, without exposing anything about anyone else.
 
@@ -29,7 +29,7 @@ A member writes pages, comments and decks in workspaces other people own, then l
   - [ ] The total is exact when the list is capped.
 - **Test plan:** authorization tests across two members; a permission-loss test; a paging test.
 - **Sources:** none external.
-- **Baseline:** [ ] No per-member contribution list exists; the activity log is per workspace.
+- **Baseline:** [~] Authorship is recorded and readable, but not as this entry's list. `page_audit_log` carries the actor on every page action and is read back per page by `listPageAudit` (`packages/db/src/repos/page-audit.ts:66`) through `GET /api/pages/[id]/audit`, and `getActivityTimeline` behind `GET /api/timeline` gives one learner's own activity stream from the append-only ledgers (reviews, XP, focus, planted trees, coins, friction). [ ] Missing: a per-member contribution list across object types, and the authorship rule this entry asks for. The four kinds are also not equal: comments carry an author column, page authorship lives per snapshot (`page_snapshots.author_id`, default `'local'`), and pages, decks and attachments carry none, so three of the four kinds need an author column before this list can be built. That is a schema change, and it is blocked while migrations above 432 are frozen: the block is named here rather than resolved, and the requirement is not reduced to the two kinds that would work today.
 - **Arabic and RTL:** Object names keep their own direction; times use the learner's calendar setting and counts use Western digits.
 
 ### HIS-291 What counts as a contribution
@@ -57,7 +57,7 @@ A member writes pages, comments and decks in workspaces other people own, then l
   - [ ] Imported content is marked.
 - **Test plan:** unit tests per case; a provenance marker test; a copy test.
 - **Sources:** none external.
-- **Baseline:** [ ] Authorship exists per table but no rule states these cases.
+- **Baseline:** [~] Authorship exists in one of the four object tables and defaults to `'local'` where it does: `comment_comments.author_id` is the only object-level author column, `page_snapshots.author_id` records who wrote each version and defaults to `'local'` for a single-user write, and `workspace_pages`, `decks` and the attachment tables have no author column at all. No rule states the cases this entry fixes, and rule 1 has nothing to read for three of the four kinds.
 - **Arabic and RTL:** Marker words are Arabic-ready; object names keep their own direction.
 
 ### HIS-292 Exporting your own contributions
@@ -84,7 +84,7 @@ A member writes pages, comments and decks in workspaces other people own, then l
   - [ ] The download link expires after 24 hours.
 - **Test plan:** an export content test; a split test with a stubbed page count; a link-expiry test.
 - **Sources:** none external; the 500-page split and 24-hour link are our proposals.
-- **Baseline:** [ ] No per-member export exists; the only export is per workspace or per page.
+- **Baseline:** [ ] No per-member export exists, and there is no workspace export either: the exports in the tree are per object type (the deck export at `apps/web/src/server/handlers/export/route.ts`, plus notes, highlights, courses, databases, vault canvases, the page graph and template packs) and per admin (members export, audit export, export bundles under `apps/web/src/server/handlers/admin/`). None of them selects by author.
 - **Arabic and RTL:** Exported page text keeps its own direction; the manifest is English keys with the content untouched.
 
 ### HIS-293 Contributions you can no longer read
@@ -111,7 +111,7 @@ A member writes pages, comments and decks in workspaces other people own, then l
   - [ ] Restored access brings content back.
 - **Test plan:** access-state tests across removal and restore; an export test; an indirect-read test.
 - **Sources:** none external.
-- **Baseline:** [ ] No contribution list exists, so no access rule is stated.
+- **Baseline:** [ ] No contribution list exists, so no access rule is stated. The access state itself is readable at read time: `workspace_members` carries `state` (`'active' | 'invited' | 'suspended'`), `removed_at` and `removal_branch`, so "can this member still read this workspace" is a column read rather than a new concept.
 - **Arabic and RTL:** The access-ended sentence is one translatable string; names keep their own direction.
 
 ### HIS-294 Attribution after you leave
@@ -138,7 +138,7 @@ A member writes pages, comments and decks in workspaces other people own, then l
   - [ ] The profile link is gone.
 - **Test plan:** unit tests over the departure write; an owner-rewrite test; an export attribution test.
 - **Sources:** none external.
-- **Baseline:** [ ] Attribution reads the live profile, so a departed member's name can change or disappear.
+- **Baseline:** [~] A stored name per membership already exists: `workspace_members` carries `display_name` alongside `removed_at`, `removal_branch` (`'transfer' | 'archive' | 'delete'`) and `state`, so a departure can keep the name on the membership row instead of looking it up live. What is missing is the content side: the author columns that exist store an id whose resolution to that stored name is defined nowhere, nothing marks a former member on a page, comment or version, and nothing forbids an owner rewriting the name.
 - **Arabic and RTL:** The former-member marker is one translatable phrase; stored names keep their own direction.
 
 ### HIS-295 Keeping the contribution index honest
@@ -165,5 +165,5 @@ A member writes pages, comments and decks in workspaces other people own, then l
   - [ ] No stored index exists.
 - **Test plan:** unit tests per transition; a count test asserting one count query; a paging test.
 - **Sources:** none external; the 30-day removed count is our proposal.
-- **Baseline:** [ ] No index exists, and no rule states these transitions.
+- **Baseline:** [ ] No index exists, and no rule states these transitions, though the transitions are representable: `workspace_pages` carries `deleted_at` and `deleted_root_id`, so a delete is a stamp on the row rather than a row loss and a restore can keep the original `created_at`.
 - **Arabic and RTL:** The removed-items sentence is Arabic-ready with Western digits.
