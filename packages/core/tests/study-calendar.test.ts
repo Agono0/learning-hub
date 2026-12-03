@@ -16,6 +16,7 @@ import {
   sessionFromTask,
   sessionState,
   sessionsFromTasks,
+  moveSessionToNextDay,
   taskDayKey,
   daysLate,
   type DueTaskLike,
@@ -295,5 +296,55 @@ describe('the day a task sits on', () => {
 
   it('refuses a timed due it cannot read', () => {
     expect(taskDayKey(task({ due: 'tomorrow' }), CAIRO)).toBeNull()
+  })
+})
+
+describe('moving a session out of an overlap', () => {
+  const session = (over: Partial<TimedSession> = {}): TimedSession => ({
+    id: 'task-2',
+    taskId: 2,
+    title: 'Task 2',
+    day: '2026-12-03',
+    startMinute: 600,
+    endMinute: 660,
+    minutes: 60,
+    trackedMinutes: 0,
+    ...over,
+  })
+
+  it('keeps the wall time and takes the next day', () => {
+    expect(moveSessionToNextDay(session(), CAIRO)).toEqual({
+      due: '2026-12-04T08:00:00.000Z',
+      day: '2026-12-04',
+      time: '10:00',
+    })
+  })
+
+  it('reads the wall time from the day-start hour', () => {
+    // Minute 1320 of the 2nd with a 04:00 boundary is 02:00 on the 3rd.
+    expect(moveSessionToNextDay(session({ day: '2026-12-02', startMinute: 1320 }), CAIRO, 4)).toEqual({
+      due: '2026-12-03T00:00:00.000Z',
+      day: '2026-12-03',
+      time: '02:00',
+    })
+  })
+
+  it('keeps 10:00 across a daylight change instead of keeping the offset', () => {
+    // US daylight time starts on 2026-03-08: 10:00 local is 15:00Z before and 14:00Z after.
+    const moved = moveSessionToNextDay(
+      session({ day: '2026-03-07', startMinute: 600 }),
+      'America/New_York',
+    )
+    expect(moved.day).toBe('2026-03-08')
+    expect(moved.time).toBe('10:00')
+    expect(moved.due).toBe('2026-03-08T14:00:00.000Z')
+  })
+
+  it('crosses a year boundary', () => {
+    expect(moveSessionToNextDay(session({ day: '2026-12-31' }), CAIRO).day).toBe('2027-01-01')
+  })
+
+  it('refuses a session whose day cannot be read', () => {
+    expect(() => moveSessionToNextDay(session({ day: '2026-02-30' }), CAIRO)).toThrow(RangeError)
   })
 })

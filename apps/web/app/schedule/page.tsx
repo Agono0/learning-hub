@@ -25,7 +25,12 @@ import { CalendarDays, ChevronDown, ChevronRight, Clock } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { loadFeedCache, loadSubscriptions, type CalendarFeedCache } from '@/lib/calendar-feeds'
 import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
-import { hhmmOfStudyMinute, sessionStateLabel, type SessionState } from '@learning-hub/core/study-calendar/index'
+import {
+  hhmmOfStudyMinute,
+  moveSessionToNextDay,
+  sessionStateLabel,
+  type SessionState,
+} from '@learning-hub/core/study-calendar/index'
 import { Badge, EmptyState, LoadFailure, PageHeader, Skeleton } from '@/ui'
 import { cx } from '@/ui/cx'
 
@@ -152,7 +157,9 @@ export default function SchedulePage() {
     queryKey: ['tasks-schedule', prefs.zone, prefs.dayStartHour],
     queryFn: () =>
       apiGet<ScheduleResponse>(
-        `/api/tasks-schedule?days=30&zone=${encodeURIComponent(prefs.zone)}&dayStartHour=${prefs.dayStartHour}`,
+        // 31 rows: yesterday, then the 30 days ahead. Yesterday is where missed
+        // work is visible on the day it was missed, not only in the overdue strip.
+        `/api/tasks-schedule?days=31&lookback=1&zone=${encodeURIComponent(prefs.zone)}&dayStartHour=${prefs.dayStartHour}`,
       ),
   })
   const tasksQ = useQuery({
@@ -168,6 +175,14 @@ export default function SchedulePage() {
   const scheduleM = useMutation({
     mutationFn: (args: { id: number; due: string }) =>
       apiSend(`/api/tasks/${args.id}`, 'PATCH', { due: args.due, dueWithTime: false }),
+    onSuccess: invalidate,
+  })
+
+  // The repair for an overlap: the later of the two sessions goes to the next day
+  // at its own wall time, so a 10:00 session stays a 10:00 session.
+  const moveSessionM = useMutation({
+    mutationFn: (args: { id: number; due: string }) =>
+      apiSend(`/api/tasks/${args.id}`, 'PATCH', { due: args.due, dueWithTime: true }),
     onSuccess: invalidate,
   })
 
@@ -208,7 +223,7 @@ export default function SchedulePage() {
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 pb-24 pt-4">
-      <PageHeader title="Schedule" subtitle="The next 30 days, sized by estimate" />
+      <PageHeader title="Schedule" subtitle="Yesterday and the next 30 days, sized by estimate" />
       {/* The day the rows are built on, so a wrong zone is visible instead of
           silently shifting every row. */}
       <p className="mb-3 text-xs text-tertiary">
@@ -405,6 +420,39 @@ export default function SchedulePage() {
                           </span>
                         </li>
                       ))}
+                    </ul>
+                  )}
+                  {d.overlaps.length > 0 && (
+                    // Two sessions promised at one time. The badge above names the
+                    // count; this names the pair and offers the smallest move that
+                    // separates them.
+                    <ul className="mt-1.5 flex flex-col gap-1 rounded-lg bg-amber-500/10 px-2 py-1.5">
+                      {d.overlaps.map((o) => {
+                        const later = d.sessions.find((s) => s.id === o.b)
+                        if (!later) return null
+                        return (
+                          <li
+                            key={`${o.a}-${o.b}`}
+                            className="flex items-center gap-1.5 text-xs text-status-warning-text"
+                          >
+                            <span className="min-w-0 flex-1 truncate">
+                              {o.minutes}m overlap · {later.title} sits on another session
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                moveSessionM.mutate({
+                                  id: later.taskId,
+                                  due: moveSessionToNextDay(later, prefs.zone, dayStartHour).due,
+                                })
+                              }
+                              className="shrink-0 rounded-full bg-amber-500/20 px-2 py-0.5 font-medium"
+                            >
+                              Move to tomorrow
+                            </button>
+                          </li>
+                        )
+                      })}
                     </ul>
                   )}
                   {dayEvents.length > 0 && (

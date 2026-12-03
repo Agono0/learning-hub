@@ -15,8 +15,9 @@
  * own day first instead of yesterday, and a learner west of UTC does not find
  * today's work already overdue.
  *
- * `from` lets a surface open on a day before today, so work missed yesterday is
- * shown on the day it was missed rather than only in a separate list.
+ * `from` (or `lookback`, its relative form) lets a surface open on a day before
+ * today, so work missed yesterday is shown on the day it was missed rather than
+ * only in a separate list.
  */
 import { cards, listTaskItems, sumTimeLogs } from '@learning-hub/db'
 import {
@@ -43,11 +44,13 @@ const querySchema = z.object({
   zone: z.string().min(1).max(64).optional(),
   /** Hour a study day starts, 0 to 6 (the settings' own range). */
   dayStartHour: z.coerce.number().int().min(0).max(6).optional(),
-  /** First day of the range; defaults to the learner's today. */
+  /** First day of the range; defaults to `lookback` days before the learner's today. */
   from: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/)
     .optional(),
+  /** Days of the past to show before today, 0 to 7. A surface that shows yesterday sends 1. */
+  lookback: z.coerce.number().int().min(0).max(7).default(0),
 })
 
 /** One open task row, as the repo returns it. */
@@ -65,7 +68,7 @@ export const GET = withRoute(async (req: Request) => {
   const dayStartHour = clampDayStartHour(q.dayStartHour ?? 0)
   const now = new Date()
   const today = studyDayKey(now, zone, dayStartHour)
-  const from = q.from ?? today
+  const from = q.from ?? addDaysToDayKey(today, -q.lookback)
   const keys = studyDayKeys(from, q.days)
 
   const open = listTaskItems({ projectId: 'any', parentId: 'any' })
