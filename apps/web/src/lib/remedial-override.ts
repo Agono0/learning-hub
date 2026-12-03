@@ -7,6 +7,8 @@
  * what was known when the learner chose to go on.
  */
 
+import type { Translate } from './remedial-verdict'
+
 /** How long a "continue anyway" choice hides the pause for that concept. */
 export const OVERRIDE_TTL_MS = 24 * 60 * 60 * 1000
 
@@ -84,10 +86,9 @@ export function clearOverride(map: OverrideMap, concept: string): OverrideMap {
 }
 
 /** "Hidden for another 5 hours." / "Hidden for another hour." — never a raw timestamp. */
-export function overrideRemainingText(until: number, now: number): string {
-  const hours = Math.ceil(Math.max(0, until - now) / (60 * 60 * 1000))
-  if (hours <= 1) return 'Hidden for another hour.'
-  return `Hidden for another ${hours} hours.`
+export function overrideRemainingText(until: number, now: number, t: Translate): string {
+  const hours = Math.max(1, Math.ceil(Math.max(0, until - now) / (60 * 60 * 1000)))
+  return t('curriculum.remedial.hidden', { hours })
 }
 
 /** Parse the stored map defensively: a corrupt or foreign value yields an empty map. */
