@@ -17,6 +17,13 @@ import {
   receipt,
   refusalMessage,
 } from '@learning-hub/core/online/publish'
+import {
+  DESCRIPTION_MAX,
+  NAME_MAX,
+  completeness,
+  publishTextCheck,
+  type LocalizedText,
+} from '@learning-hub/core/online/localize'
 import { digestHex } from '@learning-hub/core/identity-crypto'
 import { getDefaultOnlineServer, getOnlineIdentity } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
@@ -43,6 +50,13 @@ const publishSchema = z.object({
   /** Rule 1 (MKT-206): every item declares a licence from the fixed list. */
   license: z.enum(LICENSES),
   derivedFrom: originSchema.optional(),
+  /** The same text in more than one language (MKT-403). The plain title is always required. */
+  localized: z
+    .object({
+      name: z.record(z.string(), z.string().max(NAME_MAX)).optional(),
+      description: z.record(z.string(), z.string().max(DESCRIPTION_MAX)).optional(),
+    })
+    .optional(),
   /** Rule 1 (MKT-200): the moment the publish was signed, and a single-use nonce. */
   timestamp: z.number().int(),
   nonce: z.string().min(8).max(80),
@@ -163,7 +177,31 @@ export function publishRefusalMessage(status: number): string {
 export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const body = await readJson(req, publishSchema)
-  const { license, derivedFrom, timestamp, nonce, ...item } = body
+  const { license, derivedFrom, timestamp, nonce, localized, ...item } = body
+
+  // MKT-403: at least one language for the name and the description, each field inside its own
+  // limit. The plain title above is what a reader sees when the item carries no translation.
+  if (localized) {
+    const issues = publishTextCheck({
+      name: (localized.name ?? {}) as LocalizedText,
+      description: (localized.description ?? {}) as LocalizedText,
+    })
+    if (issues.length > 0) {
+      return Response.json(
+        {
+          ok: false,
+          code: 'text_refused',
+          issues,
+          error: 'One of the texts is missing or too long for its field.',
+        },
+        { status: 422 },
+      )
+    }
+  }
+  const languages = completeness([
+    (localized?.name ?? {}) as LocalizedText,
+    (localized?.description ?? {}) as LocalizedText,
+  ])
 
   // MKT-200 rule 1: refuse a stale or repeated publish with the one generic message, so a client
   // cannot tell which check failed. The cause is deliberately not echoed back.
@@ -216,6 +254,7 @@ export const POST = withRoute(async (req: Request) => {
     license,
     derivedFrom,
     creditLine: credit,
+    localized,
   }
 
   // MKT-206 rule 3: an all-rights item is never uploaded. The honest alternative is a local
@@ -235,6 +274,7 @@ export const POST = withRoute(async (req: Request) => {
       localDuplicate: true,
       license,
       creditLine: credit,
+      languages,
       receipt: receipt(local.id, 1, bodyHash),
     })
   }
@@ -261,6 +301,7 @@ export const POST = withRoute(async (req: Request) => {
         ...data,
         license,
         creditLine: credit,
+        languages,
         receipt: itemId ? receipt(itemId, version, bodyHash) : null,
       })
     }
@@ -296,6 +337,7 @@ export const POST = withRoute(async (req: Request) => {
     localOnly: true,
     license,
     creditLine: credit,
+    languages,
     receipt: receipt(simulated.id, 1, bodyHash),
   })
 })
