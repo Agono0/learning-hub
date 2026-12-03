@@ -29,7 +29,7 @@ Some secrets belong to automation. These entries say how the vault holds them wi
   - [ ] The person in the loop limit is stated.
 - **Test plan:** an action scan test, a note test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has no script path.
+- **Baseline:** `[~]` a secret store model exists (`packages/core/src/platform-security/secrets.ts:10` keychain, keystore, credential-store, memory-only; `:12` `secretStoreFor`), and a vault item is a sealed text body (`vault-key.ts:201,210`), not a machine-readable secret.
 - **Arabic and RTL:** The note is Arabic.
 
 ### ENC-991 A script secret that several jobs share
@@ -59,7 +59,7 @@ Some secrets belong to automation. These entries say how the vault holds them wi
   - [ ] The blast radius limit is stated.
 - **Test plan:** a consumer test, a rotation test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; `access/ceiling.ts` caps a share for people, not for jobs.
 - **Arabic and RTL:** The list is Arabic.
 
 ### ENC-992 A script secret that a person pastes into a config file
@@ -89,7 +89,7 @@ Some secrets belong to automation. These entries say how the vault holds them wi
   - [ ] The environment limit is stated.
 - **Test plan:** a help test, a copy review, an action scan test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` secret-shaped text can be detected and redacted (`platform-security/secrets.ts:48` `looksSecretShaped`, `:52` `redactSecrets`), which is the opposite direction to this entry.
 - **Arabic and RTL:** The section is Arabic.
 
 ### ENC-993 A script secret whose rotation fails
@@ -119,7 +119,7 @@ Some secrets belong to automation. These entries say how the vault holds them wi
   - [ ] The cannot verify limit is stated.
 - **Test plan:** a failure test, a mark test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` rotation exists for the person's own key (`key-ring.ts:270`, `:334`) and nothing rotates a script secret.
 - **Arabic and RTL:** The mark is Arabic.
 
 ### ENC-994 A script secret that a person shares with a contractor
@@ -149,7 +149,7 @@ Some secrets belong to automation. These entries say how the vault holds them wi
   - [ ] The unlearn limit is stated.
 - **Test plan:** a rotation test, a due line test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; `access/share-link.ts:13` is a link grant for a person.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-995 A script secret that the product can check
@@ -179,7 +179,7 @@ Some secrets belong to automation. These entries say how the vault holds them wi
   - [ ] The right shape limit is stated.
 - **Test plan:** a check test, a copy review, an action scan test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` `looksSecretShaped` (`:48`) is the only check and it judges text, not a live credential.
 - **Arabic and RTL:** The field is Arabic.
 
 ### ENC-996 A script secret in a workspace that a person leaves
@@ -209,7 +209,7 @@ Some secrets belong to automation. These entries say how the vault holds them wi
   - [ ] The copied value limit is stated.
 - **Test plan:** a leaver test, a due test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` `access/effective-role.ts` resolves a role on leaving and no secret is revoked with it.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-997 A script secret that a person cannot open
@@ -239,7 +239,7 @@ Some secrets belong to automation. These entries say how the vault holds them wi
   - [ ] The metadata limit is stated.
 - **Test plan:** a note test, a list test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` unlock is a passphrase or a recovery key (`key-ring.ts:243,254`) and there is no machine credential.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-998 A script secret that a person exports
@@ -269,7 +269,7 @@ Some secrets belong to automation. These entries say how the vault holds them wi
   - [ ] The different tool limit is stated.
 - **Test plan:** an action scan test, a help test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` `vault/export.ts` exports pages and excludes nothing by kind.
 - **Arabic and RTL:** The section is Arabic.
 
 ### ENC-999 What a script secret cannot promise
@@ -299,5 +299,5 @@ Some secrets belong to automation. These entries say how the vault holds them wi
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` no limits copy for a script secret.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.
