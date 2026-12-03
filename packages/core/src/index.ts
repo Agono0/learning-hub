@@ -195,13 +195,14 @@ export * from './planner'
 // exports below settle each clash: the existing owner keeps the package-level name (nothing imports
 // the planner's version from here), and PlanBlock is the planner's because every consumer of the
 // package-level PlanBlock uses the id/startMinute/endMinute shape. The planner's own versions stay
-// reachable as '@learning-hub/core/planner'.
+// reachable as '@learning-hub/core/planner'. The planner renamed its block type to PlannerBlock so
+// the two modules stop colliding; the package-level name stays PlanBlock for the consumers above.
 export { addDays } from './boards'
 export { formatClock } from './focus-timer'
 export { weekdayOf, type Adherence } from './habits/index'
 export { type MergeResult } from './share-channels'
 export { detectConflicts } from './tasks'
-export { type PlanBlock } from './planner'
+export { type PlannerBlock as PlanBlock } from './planner'
 
 // The private-vault lane wrote its own copies of names other modules already own (its inbox and form
 // response carry the same vocabulary as the retention, league, task and knowledge-graph modules). The

@@ -19,7 +19,7 @@ import {
   busyForDay,
   resolveConflicts,
   type CalendarEvent,
-  type PlanBlock,
+  type PlannerBlock,
 } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
@@ -30,7 +30,7 @@ import {
 } from '@/lib/planner-day-blocks'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
-export interface DayBlock extends PlanBlock {
+export interface DayBlock extends PlannerBlock {
   /** What the block is for: a task label, a course name, or nothing. */
   label?: string | null
 }

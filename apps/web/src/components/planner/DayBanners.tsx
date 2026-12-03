@@ -21,7 +21,7 @@ import {
   windowFor,
   windowWarning,
   type CalendarEvent,
-  type PlanBlock,
+  type PlannerBlock,
   type PlanWindow,
   type WindowItem,
 } from '@learning-hub/core'
@@ -39,7 +39,7 @@ export function ConflictBanner({
   dayStartMinute = 0,
   dayEndMinute = 24 * 60,
 }: {
-  blocks: PlanBlock[]
+  blocks: PlannerBlock[]
   events: CalendarEvent[]
   visibleCalendars: string[]
   today: string
