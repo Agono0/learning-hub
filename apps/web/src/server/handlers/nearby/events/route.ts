@@ -9,6 +9,8 @@
  */
 import { syncEventsRepo } from '@learning-hub/db'
 import { ApiError, withRoute } from '@/lib/api'
+import { pollHeldEvents } from '@/server/nearby/held-event-listener'
+import { heldEventQueue } from '@/server/nearby/held-event-singleton'
 import { requirePrincipal } from '../access'
 
 export const GET = withRoute(async (req: Request) => {
@@ -19,6 +21,29 @@ export const GET = withRoute(async (req: Request) => {
   const limit = rawLimit === null ? undefined : Number(rawLimit)
   if (limit !== undefined && (!Number.isFinite(limit) || limit < 1)) {
     throw new ApiError(422, 'limit must be a positive number')
+  }
+  // The held-event listener reads the same stream under its own cursor. A gap means this device
+  // missed changes from another device; it is reported to the caller rather than swallowed, and the
+  // listener restarts where replaying is safe. See held-event-listener.ts for why each case is
+  // handled the way it is.
+  let heldStream: { gap: string | null; stillHeld: number; released: number } = {
+    gap: null,
+    stillHeld: 0,
+    released: 0,
+  }
+  try {
+    const held = pollHeldEvents({ queue: heldEventQueue, limit: 20 })
+    // `cursor-missing` is a first run, not a loss: the listener reads from the start and replays,
+    // which skips nothing, so the panel is not told anything is missing. Every other reason means
+    // the listener and the stream disagreed, and changes may not have arrived.
+    const lost = held.gap !== null && held.gap.reason !== 'cursor-missing'
+    heldStream = {
+      gap: lost && held.gap !== null ? held.gap.reason : null,
+      stillHeld: held.stillHeld,
+      released: held.released.length,
+    }
+  } catch {
+    heldStream = { gap: 'read-failed', stillHeld: 0, released: 0 }
   }
   try {
     const page = syncEventsRepo.readSyncEvents({ cursor, limit })
@@ -37,6 +62,7 @@ export const GET = withRoute(async (req: Request) => {
       })),
       nextCursor: page.nextCursor,
       hasMore: page.hasMore,
+      heldStream,
     })
   } catch (err) {
     // A malformed or past-the-end cursor is a disagreement between listener and stream; say it.

@@ -191,31 +191,31 @@ export function CollectionDetail({ id }: { id: string }) {
 
   if (error) {
     return (
-      <main className="mx-auto w-full max-w-3xl px-4 py-6">
+      <div className="mx-auto w-full max-w-3xl px-4 py-6">
         <Callout tone="danger">
           {t('collections.error')}
           <button type="button" onClick={refresh} className="ms-2 font-medium underline">
             {t('collections.retry')}
           </button>
         </Callout>
-      </main>
+      </div>
     )
   }
 
   if (!data) {
     return (
-      <main className="mx-auto w-full max-w-3xl px-4 py-6">
+      <div className="mx-auto w-full max-w-3xl px-4 py-6">
         <Skeleton className="h-8 w-56" />
         <div className="mt-4 space-y-2">
           <Skeleton className="h-12 w-full" />
           <Skeleton className="h-12 w-full" />
         </div>
-      </main>
+      </div>
     )
   }
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-6">
+    <div className="mx-auto w-full max-w-3xl px-4 py-6">
       <Link href="/collections" className="inline-flex items-center gap-1 text-sm text-tertiary">
         <ArrowLeft className="h-4 w-4 rtl:-scale-x-100" />
         {t('collections.title')}
@@ -410,6 +410,6 @@ export function CollectionDetail({ id }: { id: string }) {
           {t('collections.delete')}
         </button>
       </div>
-    </main>
+    </div>
   )
 }

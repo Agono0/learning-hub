@@ -3898,6 +3898,11 @@ export const workspacePages = table(
      * showed the reader.
      */
     noCopy: integer('no_copy', { mode: 'boolean' }).notNull().default(false),
+    /**
+     * PRM-103: the principal a page belongs to, so a member removal has somewhere
+     * to move it. Null means the page belongs to the workspace, not to a person.
+     */
+    ownerPrincipalId: text('owner_principal_id'),
     createdAt: integer('created_at').notNull(),
     updatedAt: integer('updated_at').notNull(),
     deletedAt: integer('deleted_at'),
@@ -10817,4 +10822,16 @@ export const syncEvents = table(
   ],
 )
 export type SyncEventRow = typeof syncEvents.$inferSelect
+
+/**
+ * Where each event-stream listener has read up to (migration 425, spec 26 LSYN-030): one row per
+ * listener name, so a listener that misses events can report the cursor it lost rather than
+ * silently starting again from the beginning.
+ */
+export const syncListenerCursors = table('sync_listener_cursors', {
+  listener: text('listener').primaryKey(),
+  cursor: text('cursor').notNull(),
+  updatedAt: integer('updated_at').notNull(),
+})
+export type SyncListenerCursorRow = typeof syncListenerCursors.$inferSelect
 // ==== end lane L26 / spec 26 discovery additions ===============================

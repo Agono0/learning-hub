@@ -116,7 +116,7 @@ export function CollectionsIndex() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-6">
+    <div className="mx-auto w-full max-w-3xl px-4 py-6">
       <PageHeader title={t('collections.title')} subtitle={t('collections.subtitle')} />
       {error ? (
         <div className="mt-4">
@@ -305,6 +305,6 @@ export function CollectionsIndex() {
           )}
         </>
       )}
-    </main>
+    </div>
   )
 }

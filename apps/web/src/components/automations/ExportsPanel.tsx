@@ -200,7 +200,7 @@ function AuditCard({
     setBusy(true)
     setError(null)
     setDone(null)
-    l7.downloadAudit({ workspaceId, actorId, from, to, utcOffsetMinutes, password })
+    l7.downloadAudit(workspaceId, { workspaceId, actorId, from, to, utcOffsetMinutes, password })
       .then((rows) => {
         setDone(rows)
         loadHistory()

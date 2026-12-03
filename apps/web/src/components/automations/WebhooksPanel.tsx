@@ -12,7 +12,14 @@ import { useConfirm } from '@/components/ui/use-confirm'
 import { l7, type DeliveryView, type EndpointView } from '@/lib/l7-api'
 import { SecretOnce } from './SecretOnce'
 
-export function WebhooksPanel({ t }: { t: Translator['t'] }) {
+export function WebhooksPanel({
+  t,
+  workspaceId,
+}: {
+  t: Translator['t']
+  /** The workspace whose rules, endpoints or keys this panel shows. */
+  workspaceId: string
+}) {
   const [list, setList] = useState<EndpointView[] | null>(null)
   const [error, setError] = useState(false)
   const [creating, setCreating] = useState(false)
@@ -21,7 +28,7 @@ export function WebhooksPanel({ t }: { t: Translator['t'] }) {
   const { ask, confirmDialog } = useConfirm()
 
   const load = useCallback(() => {
-    l7.endpoints().then(setList, () => setError(true))
+    l7.endpoints(workspaceId).then(setList, () => setError(true))
   }, [])
   useEffect(load, [load])
 
@@ -41,7 +48,7 @@ export function WebhooksPanel({ t }: { t: Translator['t'] }) {
       }))
     )
       return
-    await l7.deleteEndpoint(e.id).catch(() => setError(true))
+    await l7.deleteEndpoint(workspaceId, e.id).catch(() => setError(true))
     load()
   }
 
@@ -99,7 +106,7 @@ export function WebhooksPanel({ t }: { t: Translator['t'] }) {
               <Button
                 variant="ghost"
                 onClick={() =>
-                  void l7.rotateEndpoint(e.id).then(
+                  void l7.rotateEndpoint(workspaceId, e.id).then(
                     (r) => {
                       setSecret(r.secret)
                       load()
@@ -113,7 +120,7 @@ export function WebhooksPanel({ t }: { t: Translator['t'] }) {
               <Button
                 variant="ghost"
                 onClick={() =>
-                  void l7.deliveries(e.id).then(
+                  void l7.deliveries(workspaceId, e.id).then(
                     (d) => setDeliveries((m) => ({ ...m, [e.id]: d })),
                     () => setError(true),
                   )
@@ -195,12 +202,12 @@ function EndpointSheet({
   const [picked, setPicked] = useState<string[]>([])
   const [error, setError] = useState<string | null>(null)
   useEffect(() => {
-    l7.catalog().then(setAll, () => setError(t('l7.common.error')))
+    l7.catalog(workspaceId).then(setAll, () => setError(t('l7.common.error')))
   }, [t])
   const save = async () => {
     setError(null)
     try {
-      const r = await l7.createEndpoint(url, picked)
+      const r = await l7.createEndpoint(workspaceId, url, picked)
       onCreated(r.secret)
     } catch (err) {
       setError(err instanceof Error && err.message ? err.message : t('l7.common.error'))

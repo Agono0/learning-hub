@@ -284,6 +284,7 @@ import { discoveredPeersMigration } from './421-discovered-peers'
 import { peerIdentityMigration } from './422-peer-identity'
 import { syncSessionsMigration } from './423-sync-sessions'
 import { syncEventsMigration } from './424-sync-events'
+import { syncListenerCursorsMigration } from './425-sync-listener-cursors'
 import { deckPauseMigration } from './429-deck-pause'
 import { vacationMigration } from './430-vacation-mode'
 import { siteLanguagesMigration } from './467-site-languages'
@@ -336,6 +337,7 @@ import { shareLinksMigration } from './517-share-links'
 import { deckExportableMigration } from './518-deck-exportable'
 import { grantExpiryMigration } from './478-grant-expiry'
 import { pageUnreadMigration } from './479-page-unread'
+import { pageOwnershipMigration } from './435-page-ownership'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -603,6 +605,7 @@ export const MIGRATIONS: readonly Migration[] = [
   peerIdentityMigration,
   syncSessionsMigration,
   syncEventsMigration,
+  syncListenerCursorsMigration,
   publishToWebMigration,
   calendarFeedTokensMigration,
   deckPauseMigration,
@@ -610,6 +613,7 @@ export const MIGRATIONS: readonly Migration[] = [
   workspaceMemberActorMigration,
   inviteStatesAndCountersMigration,
   principalStatesAndLimitsMigration,
+  pageOwnershipMigration,
   // Lane L12 (spec 20 courses, LMS-205). Reserved block 441-448; 441 is the pass mark and
   // 442 the teaching roster.
   coursePassMarksMigration,
