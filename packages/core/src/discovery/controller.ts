@@ -97,6 +97,14 @@ export class DiscoveryController {
     return this.running
   }
 
+  /**
+   * The rows a UI can list. A peer here is a candidate seen on this network and nothing more: it
+   * never proves identity and never authorizes a session (DISC-001 rule 5, DISC-073 rule 3).
+   */
+  get peers(): DiscoveredPeer[] {
+    return this.registry.list()
+  }
+
   onEvent(listener: (event: DiscoveryEvent) => void): () => void {
     this.listeners.push(listener)
     return () => {
