@@ -68,6 +68,11 @@ async function clearOwnedCaches() {
 
 self.addEventListener('message', (event) => {
   const type = event.data && event.data.type
+  // The update banner posts this once the reader chooses to reload, and never
+  // before: it is the only way a waiting worker takes over (PWS-003).
+  if (type === 'SKIP_WAITING') {
+    event.waitUntil(self.skipWaiting())
+  }
   if (type === 'lh-clear-caches') {
     event.waitUntil(
       clearOwnedCaches().then(() => {
@@ -78,12 +83,10 @@ self.addEventListener('message', (event) => {
 })
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches
-      .open(PAGE_CACHE)
-      .then((cache) => cache.add(OFFLINE_URL))
-      .then(() => self.skipWaiting()),
-  )
+  // No skipWaiting() here on purpose (PWS-003). A worker that activates while
+  // tabs are open hands them a bundle they did not load, mid-capture. It waits,
+  // the page announces it, and it activates only when the reader asks.
+  event.waitUntil(caches.open(PAGE_CACHE).then((cache) => cache.add(OFFLINE_URL)))
 })
 
 self.addEventListener('activate', (event) => {
