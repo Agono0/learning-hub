@@ -31,9 +31,9 @@ npm run test:e2e           # opaque-box E2E suite — see docs/TEST_INFRA.md
 npm run build              # production build
 ```
 
-`npm run check` chains the whole static set (typecheck, lint, duplicate keys, package scripts,
-API flows, i18n parity, scope order, number formatting, Arabic quality, client graph, workflow
-routing, module callers, spec honesty, test hygiene, supply chain) and then the unit tests.
+`npm run check` chains the whole static set — typecheck, lint, the repo's guard scripts, spec and
+test hygiene, supply chain — and then the unit tests. Read the `check` script in `package.json`
+for the current list rather than a copy of it here; it grows.
 
 A whole-tree typecheck does not fit on a 2 GB machine; `bash scripts/project-partition-tsc.sh`
 runs a measured scoped one, and a compiler killed at exit 137 is `did-not-fit`, never green. The
