@@ -255,7 +255,7 @@ export function ElementInteractivityStudio() {
     <div className="space-y-6">
       {/* Toast Alert */}
       {toastMessage && (
-        <div className="fixed bottom-5 right-5 z-50 rounded-lg bg-neutral-900 px-4 py-2.5 text-xs text-neutral-50 shadow-lg dark:bg-neutral-100 dark:text-neutral-900">
+        <div className="fixed bottom-5 end-5 z-50 rounded-lg bg-neutral-900 px-4 py-2.5 text-xs text-neutral-50 shadow-lg dark:bg-neutral-100 dark:text-neutral-900">
           {toastMessage}
         </div>
       )}
@@ -669,7 +669,7 @@ export function ElementInteractivityStudio() {
                               onClick={() =>
                                 handleIsolatedAnswer(el.id, opt === el.correctSolution)
                               }
-                              className={`w-full text-left rounded-md px-3 py-2 text-xs transition-colors border ${
+                              className={`w-full text-start rounded-md px-3 py-2 text-xs transition-colors border ${
                                 isAnswered && opt === el.correctSolution
                                   ? 'bg-emerald-500/15 border-emerald-500/40 text-status-success-text dark:text-status-success-text font-medium'
                                   : 'bg-neutral-100/40 dark:bg-(--hub-panel-2)/40 border-neutral-200/60 dark:border-(--hub-border)/60 text-tertiary hover:text-strong bg-neutral-100/80 dark:bg-(--hub-panel-2)/80'
@@ -724,7 +724,7 @@ export function ElementInteractivityStudio() {
                               onClick={() =>
                                 handlePairwiseAnswer(key, opt === edge.correctCouplingAnswer)
                               }
-                              className={`w-full text-left rounded-md px-3 py-2 text-xs transition-colors border ${
+                              className={`w-full text-start rounded-md px-3 py-2 text-xs transition-colors border ${
                                 isAnswered && opt === edge.correctCouplingAnswer
                                   ? 'bg-emerald-500/15 border-emerald-500/40 text-status-success-text dark:text-status-success-text font-medium'
                                   : 'bg-neutral-100/40 dark:bg-(--hub-panel-2)/40 border-neutral-200/60 dark:border-(--hub-border)/60 text-tertiary hover:text-strong bg-neutral-100/80 dark:bg-(--hub-panel-2)/80'
@@ -784,7 +784,7 @@ export function ElementInteractivityStudio() {
                               key={oIdx}
                               type="button"
                               onClick={() => handleSystemicAnswer(scen.id, opt.isCorrect)}
-                              className={`w-full text-left rounded-md px-3.5 py-2.5 text-xs transition-colors border ${
+                              className={`w-full text-start rounded-md px-3.5 py-2.5 text-xs transition-colors border ${
                                 isAnswered && opt.isCorrect
                                   ? 'bg-emerald-500/15 border-emerald-500/40 text-status-success-text dark:text-status-success-text font-medium'
                                   : 'bg-neutral-100/40 dark:bg-(--hub-panel-2)/40 border-neutral-200/60 dark:border-(--hub-border)/60 text-tertiary hover:text-strong bg-neutral-100/80 dark:bg-(--hub-panel-2)/80'
@@ -972,7 +972,7 @@ export function ElementInteractivityStudio() {
 
             <div className="flex items-center gap-2">
               <Button variant="ghost" onClick={handleCopyDeck}>
-                <Copy className="h-4 w-4 mr-1.5" />
+                <Copy className="h-4 w-4 me-1.5" />
                 Copy Deck JSON
               </Button>
             </div>

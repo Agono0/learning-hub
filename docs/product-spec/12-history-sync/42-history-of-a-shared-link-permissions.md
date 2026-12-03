@@ -1,6 +1,6 @@
 # 12.42 History of a shared link's permissions
 
-Repo facts checked at commit 37105ab against `packages/db/src/schema.ts` (shareChannel tables), `packages/core/src/share-channels/{engine,collections}.ts` (per-version `checksum`, cumulative caps), HIS-320 to HIS-325 (link history), COL-220 to COL-225 (sharing outside the workspace), COL-034 (invite link security). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
+Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against `pagePermissionSettings` (`packages/db/src/schema.ts:4681`: `inheritPermissions`, `linkState`, `linkLevel`, `linkAddress`, `updatedAt`), `pageShareGrants` (`:4706`: pageId, principalId, level, createdAt, primary key over page and principal), `pageAuditLog` (`:5446`) and the `AuditAction` union with `auditActionFor` (`packages/core/src/pages/audit.ts:6` and :20), the grants route (`apps/web/src/server/handlers/pages/[id]/grants/route.ts`, which calls `setPageGrant` and `removePageGrant` and writes no audit row) and the only writer of the `share` action (`apps/web/src/server/handlers/graph/presets/[id]/scope/route.ts:29`, about graph presets), `packages/core/src/share-channels/{engine,collections}.ts`, HIS-320 to HIS-325 (link history), COL-220 to COL-225 (sharing outside the workspace), COL-034 (invite link security). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 A shared link carries a permission: what a reader may do and for how long. Changing that permission changes who could see what, and nothing records it. These entries state the permission history for links.
 
@@ -27,7 +27,7 @@ A shared link carries a permission: what a reader may do and for how long. Chang
   - [ ] A no-op save writes nothing.
 - **Test plan:** unit tests per rule; a no-op test.
 - **Sources:** none external.
-- **Baseline:** [ ] Link permissions are current values with no history.
+- **Baseline:** [ ] Link permissions are current values with no history, and the write path records nothing at all. `pagePermissionSettings` (`packages/db/src/schema.ts:4681`) holds `linkState`, `linkLevel`, `linkAddress` and `updatedAt`, one row per page. `pageShareGrants` (`:4706`) holds one row per person with `level` and `createdAt`. The grants route (`apps/web/src/server/handlers/pages/[id]/grants/route.ts`) calls `setPageGrant` and `removePageGrant` and writes no audit row, and the `share` action in `AuditAction` (`packages/core/src/pages/audit.ts:6`) is produced by exactly one route, `apps/web/src/server/handlers/graph/presets/[id]/scope/route.ts:29`, which is about graph presets. So a link permission change leaves no record anywhere.
 - **Arabic and RTL:** Permission names are Arabic-ready.
 
 ### HIS-481 What the record says about readers
@@ -53,7 +53,7 @@ A shared link carries a permission: what a reader may do and for how long. Chang
   - [ ] A removed recipient's name stays as text.
 - **Test plan:** unit tests per rule; an open-link identity test.
 - **Sources:** none external.
-- **Baseline:** [ ] No reader record exists for links.
+- **Baseline:** [ ] No reader record exists for links. There is no table for a visit, a viewer or a link open: a grep for `LinkVisit|PageView|Viewer|LinkAccess` table declarations over `packages/db/src/schema.ts` returns nothing (control: the same grep shape finds `pageShareGrants` at :4706). `pageShareGrants` records who was granted what, and `accessRequests` records who asked, not who read.
 - **Arabic and RTL:** Names keep their own direction; counts use Western digits.
 
 ### HIS-482 Widening a link that was already opened
@@ -79,7 +79,7 @@ A shared link carries a permission: what a reader may do and for how long. Chang
   - [ ] A revoked link is not restored.
 - **Test plan:** unit tests per rule; a revoked test.
 - **Sources:** none external.
-- **Baseline:** [ ] No rule exists for widening after access.
+- **Baseline:** [ ] No rule exists for widening after access, and nothing could apply one: with no reader record (see the previous entry) there is no way to know a link was opened before its permission widened.
 - **Arabic and RTL:** The record time uses Western digits.
 
 ### HIS-483 A link's expiry history
@@ -105,7 +105,7 @@ A shared link carries a permission: what a reader may do and for how long. Chang
   - [ ] Extension within 30 days restores access.
 - **Test plan:** unit tests per rule; an extension test.
 - **Sources:** none external; the 30-day window is our proposal.
-- **Baseline:** [ ] Expiry is a current value with no history.
+- **Baseline:** [ ] Expiry has no history because it has no column. Neither `pagePermissionSettings` (`packages/db/src/schema.ts:4681`) nor `pageShareGrants` (`:4706`) carries an expiry field; the only time value on a link permission is `updatedAt` on the settings row and `createdAt` on a grant.
 - **Arabic and RTL:** Dates use Western digits.
 
 ### HIS-484 A link permission changed by someone who left
@@ -131,7 +131,7 @@ A shared link carries a permission: what a reader may do and for how long. Chang
   - [ ] Guest changes carry a guest label.
 - **Test plan:** unit tests per rule; a deleted-actor test.
 - **Sources:** none external.
-- **Baseline:** [ ] The record does not exist, so no actor rule exists.
+- **Baseline:** [~] An actor is recorded for the audit rows that exist and no row exists for a link permission change. `pageAuditLog` (`packages/db/src/schema.ts:5446`) carries `actorId`, defaulted to `local`, so the shape is there; the grants route writes none of these rows, so there is no actor rule to state for link permissions.
 - **Arabic and RTL:** The guest label is Arabic-ready.
 
 ### HIS-485 The permission record in export and in audit
@@ -157,5 +157,5 @@ A shared link carries a permission: what a reader may do and for how long. Chang
   - [ ] Rows last 2 years after revocation.
 - **Test plan:** unit tests per rule; a retention test.
 - **Sources:** none external; the 2-year retention is our proposal.
-- **Baseline:** [ ] No link permission record exists, so nothing can travel with an export.
+- **Baseline:** [ ] No link permission record exists, so nothing can travel with an export. The permission lives as current values in `pagePermissionSettings` (`packages/db/src/schema.ts:4681`) and `pageShareGrants` (`:4706`), and an export would carry the present state, not its changes.
 - **Arabic and RTL:** Exported rows keep names in their own direction.
