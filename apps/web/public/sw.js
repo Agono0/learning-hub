@@ -16,7 +16,7 @@ const VERSION = 'lh-sw-v2'
 const STATIC_CACHE = `${VERSION}-static`
 const PAGE_CACHE = `${VERSION}-pages`
 const API_CACHE = `${VERSION}-api`
-const OFFLINE_URL = '/offline.html'
+const OFFLINE_URL = '/offline'
 // Entry caps. `caches.keys()` returns keys in insertion order, so dropping from
 // the front is oldest-written-first. It is not true LRU (a cache hit does not
 // move an entry), which is fine here: what it prevents is a phone accumulating
