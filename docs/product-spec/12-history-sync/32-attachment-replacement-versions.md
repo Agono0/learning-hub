@@ -1,6 +1,6 @@
 # 12.32 Versions of a replaced file
 
-Repo facts checked at commit 37105ab against `packages/db/src/schema.ts` (`task_attachments` with `type`, `value`, `title`, `created_at`; no replacement record), COL-114 (replacing a file), COL-115 (deleting an attachment), HIS-240 (attachment metadata), HIS-241 (content hash identity), HIS-021 (view, compare and restore a version). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
+Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against the file store: `workspace_files` (id, workspaceId, name, mime, bytes, hash, createdAt, deletedAt) and `workspace_file_blobs` (hash primary key, bytes, dataBase64, createdAt) in `packages/db/src/schema.ts` (:4403), and the repo functions in `packages/db/src/repos/vault.ts` (`storeWorkspaceFile` at :138, `readWorkspaceFile` at :163, `deleteWorkspaceFile` at :191, `renameWorkspaceFile` at :216, `listFileUsage` at :250, `exportStoredVault` at :425), COL-114 (replacing a file), COL-115 (deleting an attachment), HIS-240 (attachment metadata), HIS-241 (content hash identity), HIS-021 (view, compare and restore a version). Correction to the earlier header: `task_attachments` (`packages/db/src/schema.ts:2596`) is the SP task attachment table, files, URLs and shell commands on a task, and is not the file store this file is about. No `attachment_versions` table and no replacement record exist anywhere in `packages` or `apps`. Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 Replacing a file today overwrites the pointer. The earlier file is gone with no record, so a member who replaced a syllabus by mistake has nothing to go back to. These entries keep replaced files as versions with a stated cost and a stated lifetime.
 
@@ -15,7 +15,7 @@ Replacing a file today overwrites the pointer. The earlier file is gone with no 
   4. A replacement with identical bytes writes no version and says the file is unchanged.
   5. A replacement keeps the attachment id, so links and references keep working.
   6. A test asserts one version row per real change and none for identical bytes.
-- **Data:** `attachment_versions` (id, attachment_id, sha256, byte_size, name, actor, at); migration: new migration, number assigned at implementation.
+- **Data:** `attachment_versions` (id, attachment_id, sha256, byte_size, name, actor, at); migration: `attachment_versions` created; number assigned at merge as main max+1; file name, object id and array position set then; no number stated here.
 - **API and events:** `POST /api/attachments/:id/versions`; event `attachment.replaced`.
 - **UI:** a replace action and a version count on the attachment chip.
 - **Repo placement:** `packages/core/src/attachments/versions.ts` (new); `packages/db/src/schema.ts`.
@@ -27,7 +27,7 @@ Replacing a file today overwrites the pointer. The earlier file is gone with no 
   - [ ] The attachment id is unchanged.
 - **Test plan:** unit tests over the write; an identical-bytes test; an id test.
 - **Sources:** none external.
-- **Baseline:** [ ] Replacement overwrites the value and keeps no earlier file.
+- **Baseline:** [ ] No replacement path exists. `storeWorkspaceFile` (`packages/db/src/repos/vault.ts:138`) inserts a file row, `deleteWorkspaceFile` (`:191`) marks it deleted, `renameWorkspaceFile` (`:216`) changes the name and the mime type only, and nothing anywhere updates `hash`, so replacing a file is a delete and a new upload. The earlier row is gone from the live list and no version row records what it pointed at.
 - **Arabic and RTL:** File names keep their own direction; the version count uses Western digits.
 
 ### HIS-381 Which version a reader sees
@@ -53,7 +53,7 @@ Replacing a file today overwrites the pointer. The earlier file is gone with no 
   - [ ] The list follows open permission.
 - **Test plan:** unit tests over the default; a read-only test; a cache test.
 - **Sources:** none external.
-- **Baseline:** [ ] Only one file per attachment exists, so there is no version list.
+- **Baseline:** [ ] A file has one hash and no versions: `readWorkspaceFile` (`packages/db/src/repos/vault.ts:163`) resolves the row's `hash` to its blob in `workspace_file_blobs`, so there is no version to list and no earlier version to open.
 - **Arabic and RTL:** Dates follow the learner's calendar setting; names keep their own direction.
 
 ### HIS-382 Restoring an earlier file version
@@ -79,7 +79,7 @@ Replacing a file today overwrites the pointer. The earlier file is gone with no 
   - [ ] A shared link follows the newest version.
 - **Test plan:** unit tests over the restore; a missing-object test; a link test.
 - **Sources:** none external.
-- **Baseline:** [ ] No restore path exists for a file.
+- **Baseline:** [ ] No restore path exists for a file. The three mutations are `storeWorkspaceFile` (`packages/db/src/repos/vault.ts:138`), `deleteWorkspaceFile` (`:191`) and `renameWorkspaceFile` (`:216`), and none of them changes which blob a file points at.
 - **Arabic and RTL:** The confirmation sentence is Arabic-ready.
 
 ### HIS-383 What kept versions cost
@@ -105,7 +105,7 @@ Replacing a file today overwrites the pointer. The earlier file is gone with no 
   - [ ] The limit is stated in the panel.
 - **Test plan:** unit tests over the limit; a reference test; a storage test.
 - **Sources:** none external; the 10-version limit is our proposal.
-- **Baseline:** [ ] No kept versions exist, so nothing counts against storage for replacements.
+- **Baseline:** [ ] No kept versions exist, so nothing counts against storage for replacements, and no object is ever dropped either: blobs live in `workspace_file_blobs` (`packages/db/src/schema.ts:4403`) keyed by hash, and `deleteWorkspaceFile` (`packages/db/src/repos/vault.ts:191`) marks the file deleted without touching its blob. `listFileUsage` (`:250`) can find a file no page or canvas uses, and nothing deletes one.
 - **Arabic and RTL:** Counts use Western digits with Arabic plural forms.
 
 ### HIS-384 Replacement and shared links
@@ -131,7 +131,7 @@ Replacing a file today overwrites the pointer. The earlier file is gone with no 
   - [ ] Expiry survives a replacement.
 - **Test plan:** unit tests over resolution; a deletion test; an expiry test.
 - **Sources:** none external.
-- **Baseline:** [ ] Links resolve a single stored value with no version concept.
+- **Baseline:** [ ] Nothing resolves a shared link to a file version, because there are no versions: the only reader is `readWorkspaceFile` (`packages/db/src/repos/vault.ts:163`), which reads the row's current hash.
 - **Arabic and RTL:** The link page inherits the file name's direction.
 
 ### HIS-385 Replacement history in export and backup
@@ -157,5 +157,5 @@ Replacing a file today overwrites the pointer. The earlier file is gone with no 
   - [ ] A restore changes no current version.
 - **Test plan:** unit tests over backup and restore; an export test; a count test.
 - **Sources:** none external.
-- **Baseline:** [ ] Replacements leave no record, so backups and exports carry none.
+- **Baseline:** [ ] Replacements leave no record, so backups and exports carry none: `exportStoredVault` (`packages/db/src/repos/vault.ts:425`) exports the vault as it stands, with one hash per file and no version rows to carry.
 - **Arabic and RTL:** Section headings are Arabic-ready; names keep their own direction.
