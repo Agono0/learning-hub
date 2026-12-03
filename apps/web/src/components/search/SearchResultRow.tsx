@@ -33,6 +33,12 @@ export function SearchResultRow(props: {
   t: RowTranslate
   onCopy?: (result: SearchResultView) => void
   onShare?: (result: SearchResultView) => void
+  /**
+   * Runs before the row opens, and the caller owns the decision: it may await an unsaved-changes
+   * confirmation and simply not navigate. Passing it is what makes such a guard real - without it
+   * the title is a plain link and nothing intercepts the click.
+   */
+  onOpen?: (result: SearchResultView) => void | Promise<void>
 }) {
   const { result, query, t } = props
   const open = buildResultLink({
@@ -48,7 +54,18 @@ export function SearchResultRow(props: {
 
   return (
     <li className="search-result-row flex flex-col gap-1 py-2">
-      <a href={open} dir="auto" className="min-h-11 font-medium underline">
+      <a
+        href={open}
+        dir="auto"
+        className="min-h-11 font-medium underline"
+        onClick={(event) => {
+          if (!props.onOpen) return
+          // The caller decides whether this opens, so the browser must not follow the link first:
+          // preventing the default is what turns its guard from advice into a rule.
+          event.preventDefault()
+          void props.onOpen(result)
+        }}
+      >
         {result.title || result.pageId}
       </a>
       <span dir="auto" className="text-sm opacity-70">
