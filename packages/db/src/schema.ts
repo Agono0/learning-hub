@@ -201,6 +201,8 @@ export const deckSettingsUndos = table('deck_settings_undos', {
 
 export const deckPresets = table('deck_presets', {
   id: integer('id').primaryKey({ autoIncrement: true }),
+  /** Identity a sync recognises: `default` for the seeded row, `name:<normalized>` otherwise. */
+  presetKey: text('preset_key'),
   name: text('name').notNull(),
   isDefault: integer('is_default', { mode: 'boolean' }).notNull().default(false),
   maxReviewsPerDay: integer('max_reviews_per_day'),

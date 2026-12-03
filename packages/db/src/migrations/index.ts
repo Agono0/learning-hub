@@ -314,6 +314,7 @@ import { inviteStatesAndCountersMigration } from './433-invite-states-and-counte
 import { principalStatesAndLimitsMigration } from './434-principal-states-and-limits'
 import { deckColorMigration } from './454-deck-color'
 import { deckPresetsMigration } from './456-deck-presets'
+import { deckPresetIdentityMigration } from './533-deck-preset-identity'
 
 import { annotationLogMigration } from './511-annotation-log'
 import { highlightTrashMigration } from './512-highlight-trash'
@@ -689,6 +690,8 @@ export const MIGRATIONS: readonly Migration[] = [
   deckSettingsUndosMigration,
   // A fixed-layout book's pages (18/25 EPB-004), number 532 (renumbered from 531 on merge: main took 531).
   readingBookPagesMigration,
+  // Deck presets get an identity a sync recognises, number 533.
+  deckPresetIdentityMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
