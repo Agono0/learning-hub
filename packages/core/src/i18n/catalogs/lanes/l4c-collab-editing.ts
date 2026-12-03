@@ -28,12 +28,12 @@ export const en: Record<string, string> = {
 export const ar: Record<string, string> = {
   'collab.hint.one': '{name} يحرر الآن',
   'collab.hint.plural':
-    '{count, plural, one {شخص واحد يحرر} two {شخصان يحرران} few {# أشخاص يحررون} many {# شخصًا يحرر} other {# شخص يحرر}}',
+    '{count, plural, zero {لا أحد يحرر} one {شخص واحد يحرر} two {شخصان يحرران} few {# أشخاص يحررون} many {# شخصًا يحرر} other {# شخص يحرر}}',
   'collab.hint.overlap-one': 'أنت و{name}',
   'collab.hint.overlap-plural':
-    '{count, plural, one {أنت وشخص واحد} two {أنت وشخصان} few {أنت و# أشخاص} many {أنت و# شخصًا} other {أنت و# شخص}}',
+    '{count, plural, zero {أنت وحدك} one {أنت وشخص واحد} two {أنت وشخصان} few {أنت و# أشخاص} many {أنت و# شخصًا} other {أنت و# شخص}}',
   'collab.hint.dot-label':
-    '{count, plural, one {شخص واحد يحرر} two {شخصان يحرران} few {# أشخاص يحررون} many {# شخصًا يحرر} other {# شخص يحرر}}',
+    '{count, plural, zero {لا أحد يحرر} one {شخص واحد يحرر} two {شخصان يحرران} few {# أشخاص يحررون} many {# شخصًا يحرر} other {# شخص يحرر}}',
   'collab.conflict.title': 'التعارضات',
   'collab.conflict.empty': 'لا تعارضات في هذه الصفحة.',
   'collab.conflict.row-field': '{row} · {field}',
@@ -45,7 +45,7 @@ export const ar: Record<string, string> = {
   'collab.undo.title': 'التراجع حسب الفقرة',
   'collab.undo.empty': 'لا شيء للتراجع عنه بعد.',
   'collab.undo.group':
-    '{count, plural, one {تعديل واحد} two {تعديلان} few {# تعديلات} many {# تعديلًا} other {# تعديل}}',
+    '{count, plural, zero {لا تعديلات} one {تعديل واحد} two {تعديلان} few {# تعديلات} many {# تعديلًا} other {# تعديل}}',
   'collab.undo.latest': 'الأحدث: {text}',
   'collab.undo.undo': 'تراجع',
   'collab.review.title': 'مراجعة التحرير المشترك',

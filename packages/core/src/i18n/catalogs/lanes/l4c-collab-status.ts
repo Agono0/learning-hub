@@ -22,9 +22,9 @@ export const en: Record<string, string> = {
 
 export const ar: Record<string, string> = {
   'collab.status.merge.info':
-    '{count, plural, one {دُمج تغيير واحد من جهاز آخر} two {دُمج تغييران من جهاز آخر} few {دُمجت # تغييرات من جهاز آخر} many {دُمج # تغييرًا من جهاز آخر} other {دُمج # تغيير من جهاز آخر}}',
+    '{count, plural, zero {لم يُدمج أي تغيير من جهاز آخر} one {دُمج تغيير واحد من جهاز آخر} two {دُمج تغييران من جهاز آخر} few {دُمجت # تغييرات من جهاز آخر} many {دُمج # تغييرًا من جهاز آخر} other {دُمج # تغيير من جهاز آخر}}',
   'collab.status.merge.warning':
-    '{count, plural, one {دُمج تغيير واحد} two {دُمج تغييران} few {دُمجت # تغييرات} many {دُمج # تغييرًا} other {دُمج # تغيير}}، و{conflicts, plural, one {تعارض واحد يحتاج مراجعة} two {تعارضان يحتاجان مراجعة} few {# تعارضات تحتاج مراجعة} many {# تعارضًا يحتاج مراجعة} other {# تعارض يحتاج مراجعة}}',
+    '{count, plural, zero {لم يُدمج أي تغيير} one {دُمج تغيير واحد} two {دُمج تغييران} few {دُمجت # تغييرات} many {دُمج # تغييرًا} other {دُمج # تغيير}}، و{conflicts, plural, zero {ولا تعارض يحتاج مراجعة} one {تعارض واحد يحتاج مراجعة} two {تعارضان يحتاجان مراجعة} few {# تعارضات تحتاج مراجعة} many {# تعارضًا يحتاج مراجعة} other {# تعارض يحتاج مراجعة}}',
   'collab.status.merge.queued': 'ستُدمج تغييراتك عند انتهاء وضع التركيز.',
   'collab.status.dismiss': 'إغلاق',
   'collab.status.action.retry': 'حاول مرة أخرى',
