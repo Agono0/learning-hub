@@ -34,6 +34,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { formatAppMoney } from '@/lib/format'
 import { BillingOwnerSections } from '@/components/billing/BillingOwnerSections'
 import { PlanChangeSection } from '@/components/billing/PlanChangeSection'
+import { useBillingWorkspace } from '@/components/billing/useBillingWorkspace'
 import { SectionBoundary } from '@/components/SectionBoundary'
 
 interface InvoiceLineView {
@@ -180,24 +181,18 @@ export function BillingPanel({
   const locale = fixedLocale ?? stored
   const { t } = createTranslator(locale)
 
-  const [workspaceId, setWorkspaceId] = useState('')
   const [data, setData] = useState<Overview | null>(initial ?? null)
   const [failed, setFailed] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
 
+  // The same read the sections make, through the same cache: the panel used to fetch this itself,
+  // and because the effect depended on the translator object it re-ran on every render.
+  const { workspaceId, error: workspaceError } = useBillingWorkspace()
   useEffect(() => {
-    let alive = true
-    apiGet<{ workspaces?: { id: string }[] }>('/api/admin/workspaces')
-      .then((body) => {
-        if (alive) setWorkspaceId(body.workspaces?.[0]?.id ?? '')
-      })
-      .catch(() => alive && setFailed(t('billing.error.workspaces')))
-    return () => {
-      alive = false
-    }
-  }, [t])
+    if (workspaceError !== null) setFailed(t('billing.error.workspaces'))
+  }, [workspaceError, t])
 
   const load = useCallback(() => {
     if (initial || !workspaceId) return
