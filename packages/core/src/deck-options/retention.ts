@@ -15,6 +15,9 @@
  * 3. Anything that is not a finite number is rejected as `not-a-number`.
  * 4. A value at either end of the range is accepted and carries a workload
  *    warning, so the learner sees the change in daily load before it applies.
+ * 5. A stored deck value that fails validation is not used. The deck falls back
+ *    to the global value or the default, and the result says so with
+ *    `invalidDeckValue`, so the fallback is never silent.
  */
 
 export const DECK_RETENTION_MIN = 0.7
@@ -57,18 +60,33 @@ export function validateDeckRetention(input: unknown): DeckRetentionResult {
 
 export type DeckRetentionSource = 'deck' | 'global' | 'default'
 
+export type DeckRetentionResolution = {
+  value: number
+  source: DeckRetentionSource
+  /**
+   * True when a deck value is stored but fails validation. The value above
+   * still comes from the global setting or the default, so scheduling goes on,
+   * but the caller can show the learner that the deck's own value is ignored
+   * and needs fixing. Never silent.
+   */
+  invalidDeckValue: boolean
+}
+
 /**
  * The retention a deck is scheduled with. A stored deck value wins; a null
  * deck value inherits the learner's global setting; with neither, the default.
- * An invalid stored value is ignored rather than trusted.
+ * An invalid stored deck value is not trusted: the result falls back to the
+ * global value or the default, and `invalidDeckValue` is set so the fallback
+ * is visible rather than silent.
  */
 export function resolveDeckRetention(
   deckValue: number | null | undefined,
   globalValue: number | null | undefined,
-): { value: number; source: DeckRetentionSource } {
+): DeckRetentionResolution {
   const deck = deckValue == null ? null : validateDeckRetention(deckValue)
-  if (deck && deck.ok) return { value: deck.value, source: 'deck' }
+  if (deck && deck.ok) return { value: deck.value, source: 'deck', invalidDeckValue: false }
+  const invalidDeckValue = deck !== null && !deck.ok
   const global = globalValue == null ? null : validateDeckRetention(globalValue)
-  if (global && global.ok) return { value: global.value, source: 'global' }
-  return { value: DECK_RETENTION_DEFAULT, source: 'default' }
+  if (global && global.ok) return { value: global.value, source: 'global', invalidDeckValue }
+  return { value: DECK_RETENTION_DEFAULT, source: 'default', invalidDeckValue }
 }
