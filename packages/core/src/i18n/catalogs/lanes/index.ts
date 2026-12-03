@@ -36,6 +36,7 @@ import * as l9c from './l9c-tutor-counter'
 import * as l9d from './l9d-tutor-lifecycle'
 import * as l10A from './l10a-arena-economy'
 import * as l10B from './l10b-inbox-insights'
+import * as insightsMethod from './insights-method'
 import * as l10C from './l10c-studios'
 import * as t7 from './t7-ambient-resurface'
 import * as tutorPage from './tutor-page'
@@ -154,6 +155,7 @@ export const LANE_FILES = {
   'l9d-tutor-lifecycle': l9d,
   'l10a-arena-economy': l10A,
   'l10b-inbox-insights': l10B,
+  'insights-method': insightsMethod,
   'l10c-studios': l10C,
   'l11-template-builder': l11,
   'l12-device-discovery': l12,
