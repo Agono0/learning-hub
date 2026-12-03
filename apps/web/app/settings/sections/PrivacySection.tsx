@@ -47,7 +47,7 @@ function MicrophoneRow({ t }: { t: T }) {
         : t('capture.dictation.settingStateUnasked')
   return (
     <div className="space-y-2" data-testid="settings-microphone-consent">
-      <p className="text-sm font-medium text-primary">{t(def.labelKey)}</p>
+      <p className="text-sm font-medium text-strong">{t(def.labelKey)}</p>
       <p className="text-sm text-tertiary">{state}</p>
       <div className="flex flex-wrap gap-2">
         <button

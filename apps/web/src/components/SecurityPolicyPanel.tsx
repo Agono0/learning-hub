@@ -136,14 +136,14 @@ export function SecurityPolicyPanel({ locale = 'en' }: { locale?: string }) {
   const section = (title: string, body: string, children: React.ReactNode) => (
     <section className="space-y-3 rounded-lg border border-[var(--border)] p-4">
       <h2 className="text-base font-semibold">{title}</h2>
-      <p className="text-sm text-[var(--text-muted)]">{body}</p>
+      <p className="text-sm text-tertiary">{body}</p>
       {children}
     </section>
   )
 
   return (
     <div className="space-y-4" dir={dir}>
-      <p className="text-sm text-[var(--text-muted)]">{t('security.intro')}</p>
+      <p className="text-sm text-secondary">{t('security.intro')}</p>
       {refusal ? <Callout tone="warning">{refusal}</Callout> : null}
       {saved && !refusal ? <Callout tone="success">{t('security.saved')}</Callout> : null}
 
