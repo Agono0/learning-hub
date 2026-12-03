@@ -112,7 +112,7 @@ export const ar: Record<string, string> = {
   'admin.health.title': 'حالة مساحة العمل',
   'admin.health.refused': 'هذا الملخص لمشرفي مساحة العمل. استهلاكك الخاص في شاشة الاستهلاك.',
   'admin.health.computedAt': 'حُسبت في',
-  'admin.health.unread': 'لم تقرأها هذه الشاشة بعد، فتعرض كل منها تعذّرت القراءة بدل أن تعرض سليمة:',
+  'admin.health.unread': 'لم تقرأها هذه الشاشة بعد، فتعرض كل منها «تعذّرت القراءة» بدل «سليمة»:',
   'admin.health.state.healthy': 'لا مشكلة',
   'admin.health.state.attention': 'بحاجة إلى انتباه',
   'admin.health.state.unavailable': 'تعذّرت القراءة',
