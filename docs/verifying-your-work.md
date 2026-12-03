@@ -30,37 +30,28 @@ npm run test --workspace @learning-hub/web -- tests/inbox-empty-view.test.ts
 what puts `apps/web` in the working directory, where its config is found. Two siblings for the other
 suites: `test:dom` (`vitest run --config vitest.dom.config.ts`) and `test:ui` (`playwright test`).
 
-## 2. Typechecking: the whole-repo run first, then a partition
+## 2. Typechecking: what the command is, and what is possible here
 
-**The whole-repo run is the standard, and it has a standard invocation.** `npm run typecheck` runs
-every workspace's own `tsc -p tsconfig.json --noEmit` and then `tests/e2e`. To be comparable with CI,
-run it the way CI does:
+`npm run typecheck` is not one compiler run. It is a workspaces loop over nine package `tsconfig`s,
+each `tsc -p tsconfig.json --noEmit`, and then `tsc -p tests/e2e/tsconfig.json`. So "the whole-repo
+run" is the loop finishing, and reporting that it did not complete means the loop had not finished
+when the window closed - not that one compiler hit a ceiling. Say it that way.
 
-```bash
-NODE_OPTIONS=--max-old-space-size=6144 node_modules/.bin/tsc -v
-timeout 600 env NODE_OPTIONS=--max-old-space-size=6144 npm run typecheck
-```
+On this box, package- or partition-scoped is the ceiling of what fits: 1993 MB of RAM and one core.
+A body should say that plainly, with the numbers it measured, and should not imply a wider run was
+tried and failed for some other reason. Where nothing typechecked a file, say so before the merge
+decision rather than in a footnote.
 
-Quote the compiler version with the result. A run without the heap setting is measuring a different
-machine, and a run you cut off at 100 or 115 seconds reached no verdict at all - that is a third
-outcome, not a pass. That is the evidence a body should quote: "typecheck, whole repo,
-`NODE_OPTIONS=--max-old-space-size=6144`, tsc 7.0.2, exit 0". A package-scoped run cannot see a
-cross-package type error, so a clean package run is not the same claim and must never be reported as
-one.
+A run has to finish inside one bash call: a detached child is killed when the call returns, and the
+per-call cap is 120 seconds. A long typecheck cannot be backgrounded and checked later.
 
-If the whole-repo run dies at 6 GB, do not raise the heap again. Check whether your run covers the
-same project set CI covers, or a larger one, and report that difference instead.
+The compiler is the native one - `bin/tsc` is a small launcher that replaces the process image with
+a Go binary (7.0.2) - so what bounds a run is the box's memory, not a flag. The one exception is the
+tail of `npm run typecheck`, `tsc -p tests/e2e/tsconfig.json`, which runs the JavaScript compiler and
+does read `NODE_OPTIONS`.
 
-When the whole-repo run dies, the fallback is a partition, and the body says both things - which run
-produced the clean result, and the numbers for the death of the bigger one: command, heap size, peak
-RSS, exit code. For example "typecheck, `packages/db` only, exit 0; whole-repo run killed, exit 137,
-peak 1692 MB".
-
-The compiler here is the native binary: `typescript` is aliased to `npm:@typescript/typescript6`,
-and `scripts/project-partition-tsc.sh` runs `node_modules/@typescript/typescript-linux-x64/lib/tsc`
-(7.0.2) directly. A whole-package run does not fit in the box's 1993 MiB, so the repo's shape for a
-scoped run is a partition: name the project and a pattern, and the script narrows what the compiler
-has to read.
+For a scoped run, use the repo's own partition script: name the project and a pattern, and it
+narrows what the compiler has to read.
 
 ```bash
 bash scripts/project-partition-tsc.sh apps/web 'hud=src/components/QuickHudModal\.tsx$'
@@ -70,10 +61,10 @@ The arguments are `<project-dir> <name=pattern> [<name=pattern> ...] [--heap=153
 run prints `files=` (what the config listed), `program=` (what the compiler actually read once
 imports were followed), `exit=` and `peakRSS=`.
 
-Three outcomes, never two. A killed run exits 137 and prints no typecheck result: that is
-**unmeasured**, not a pass and not a failure, and it is reported as did-not-fit with the box's RAM,
-the run's peak RSS and the program count. A run stopped by your own timeout reached no verdict
-either. Only an exit 0 with the invocation above is "clean".
+Three outcomes, never two. An exit 0 is clean, and the body quotes the invocation with it. A killed
+run exits 137 and prints no typecheck result: that is **unmeasured**, not a pass and not a failure,
+and it is reported as did-not-fit with the box's RAM, the run's peak RSS and the program count. A run
+stopped by your own timeout reached no verdict either.
 
 If a run reaches an error in a file that is byte-identical to `origin/main`, name it as `main`'s
 state rather than counting it against your branch, and say which files they were.
@@ -85,14 +76,14 @@ about 1600 MB. `packages/core` is tighter still - a 1489-file `src/` partition i
 because `types: ["vitest/globals"]` pulls the vitest type graph into every partition, so there a
 partition has to be one component rather than a whole directory.
 
-## 3. The heap flag matches CI; it does not raise the ceiling
+## 3. The heap flag does not raise the ceiling
 
-Set `NODE_OPTIONS=--max-old-space-size=6144` so your run matches CI, but do not expect it to buy
-headroom. `--heap` on the partition script sets the same variable, and the native compiler is an ELF
-binary, not a node process, so it never reads it: the same program at heap 1536, 2048 and 3072 was
-killed at the same point, peaking at 1799, 1807 and 1802 MB. What bounds these runs is the memory the box has. The
-lever is a smaller program - a narrower pattern - not a larger ceiling. Report the peak, not the
-flag.
+`--heap` on the partition script sets `NODE_OPTIONS=--max-old-space-size`, and the native compiler is
+an ELF binary that replaces the process image, not a node process, so the variable never reaches it:
+the same program at heap 1536, 2048 and 3072 was killed at the same point, peaking at 1799, 1807 and
+1802 MB. What bounds these runs is the memory the box has. The lever is a smaller program - a
+narrower pattern - not a larger ceiling. Report the peak, not the flag. The exception above stands:
+the JavaScript compiler at the tail of `npm run typecheck` does read the variable.
 
 ## 4. Wall clock on this box is a shape, not a budget
 
