@@ -15,5 +15,7 @@
   "discovery.stealth": "The setting is the intent and the consumer is missing: the discovery panel drives the controller it is handed and never reads this stored value, so the value is written and nothing acts on it. Stays until the shell hands the controller in and reads the stored state to start it.",
   "discovery.instance-name": "The setting is the intent and the consumer is missing: the advertised name comes from the service the shell builds, not from this stored value. Stays until the shell reads it to name the service.",
   "sync.session-budget-bytes": "The setting is the intent and the consumer is missing: no session reads the budget yet, so the value is stored and unused. Stays until the session applies it.",
-  "sync.attachments-on-demand": "The setting is the intent and the consumer is missing: the session does not decide attachment transfer from it yet. Stays until it does."
+  "sync.attachments-on-demand": "The setting is the intent and the consumer is missing: the session does not decide attachment transfer from it yet. Stays until it does.",
+  "study.review-cap": "The setting is the intent and the consumer is missing: nothing in the queue path reads the stored value, so it is written and unused. Stays until the queue reads it. It was already on main, reached through a row that took its id as a variable, so the scan did not see it; the panel split passes the key as a literal, which makes it visible.",
+  "sync.backup-interval-days": "The setting is the intent and the consumer is missing: nothing schedules a backup reminder from the stored interval yet. Stays until something does (same as sync.backup-reminder). Already on main, reached through a row that took its id as a variable, so the scan did not see it."
 }
