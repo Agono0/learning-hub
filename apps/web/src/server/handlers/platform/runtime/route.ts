@@ -20,6 +20,7 @@ import {
   buildRuntimeReport,
   type RuntimeReportInput,
 } from '@learning-hub/core/platform-runtime'
+import { z } from 'zod'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -133,15 +134,10 @@ function queueFrom(value: unknown): Parameters<typeof buildOutboxView>[0] {
 
 export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req)
-  let body: unknown
-  try {
-    body = await readJson(req)
-  } catch {
-    return Response.json(
-      { ok: false, error: 'a JSON object body is required' },
-      { status: 400, headers: noStore },
-    )
-  }
+  // `readJson` takes a schema: zod at the boundary, as every other route does. The body is checked
+  // field by field below, so the schema is `z.unknown()`; the size cap is the route's own, because
+  // a queue dump is legitimately larger than the default body limit.
+  const body = await readJson(req, z.unknown(), { maxBytes: MAX_BODY_BYTES })
   if (!body || typeof body !== 'object') {
     return Response.json(
       { ok: false, error: 'a JSON object body is required' },
