@@ -235,3 +235,25 @@ describe('the read-time guards', () => {
     ).toMatchObject({ role: null, source: 'none' })
   })
 })
+
+describe('a grant that carries an end time', () => {
+  it('grants until its end and stops granting at it', () => {
+    const endsAt = 5_000
+    setPageGrant(
+      { pageId: CHILD, principalId: 'actor-temporary', level: 'edit', expiresAt: endsAt },
+      { db, now: 1 },
+    )
+    expect(
+      pageAccessFor(
+        { pageId: CHILD, workspaceId: WS, principalId: 'actor-temporary', nowMs: endsAt - 1 },
+        { db },
+      ),
+    ).toMatchObject({ role: 'editor', source: 'page' })
+    expect(
+      pageAccessFor(
+        { pageId: CHILD, workspaceId: WS, principalId: 'actor-temporary', nowMs: endsAt },
+        { db },
+      ),
+    ).toMatchObject({ role: null })
+  })
+})
