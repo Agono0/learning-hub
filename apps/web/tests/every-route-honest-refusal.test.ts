@@ -34,16 +34,8 @@ const ROUTES = routeFiles()
   .map((f) => relative(resolve(here, '../app'), f).split('\\').join('/').replace(/\/route\.ts$/, ''))
   .sort()
 
-/**
- * GET /api/reader/documents/[documentId]/position (and PUT) 500 on every install: migration 155
- * (reading-book) created `reading_positions` source-shaped with no `id` column, migration 388 only
- * `CREATE TABLE IF NOT EXISTS` plus ADD COLUMN, which cannot add a primary key, so the repo's
- * `select()` of the schema's `id` fails. Fixing it needs a decision (rebuild or rename a table two
- * lanes both use), so it is listed rather than patched here.
- */
-const KNOWN_FAULTS: Record<string, string> = {
-  'GET api/reader/documents/[documentId]/position -> 500': 'reading_positions has no id column (155 vs 388)',
-}
+/** Known faults, written down so the list can only shrink (empty: migration 530 fixed the last one). */
+const KNOWN_FAULTS: Record<string, string> = {}
 
 describe('every route answers honestly for a thing that does not exist', () => {
   let owner: Awaited<ReturnType<typeof import('./helpers/principal').makeTestOwner>>

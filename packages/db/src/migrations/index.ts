@@ -197,6 +197,7 @@ import { inkPagesMigration } from './385-ink-pages'
 import { inkPresetsMigration } from './386-ink-presets'
 import { readerHighlightsMigration } from './387-reader-highlights'
 import { readingPositionsMigration } from './388-reading-positions'
+import { readingDocPositionsMigration } from './530-reading-doc-positions'
 import { readingBookmarksMigration } from './389-reading-bookmarks'
 import { pdfPagesMigration } from './390-pdf-pages'
 import { sitesMigration } from './397-sites'
@@ -674,6 +675,7 @@ export const MIGRATIONS: readonly Migration[] = [
   examAttemptDiacriticsPolicyMigration,
   // Digest deliveries (spec 09 COL-039 rule 5), number 529.
   digestDeliveriesMigration,
+  readingDocPositionsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
