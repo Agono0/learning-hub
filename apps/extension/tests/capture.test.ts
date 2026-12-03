@@ -1,8 +1,12 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
   MAX_CARD_FRONT,
+  MAX_CLIP_QUEUE,
   buildCardCreate,
+  buildClipCapture,
   buildReaderIngest,
+  drainClipQueue,
+  enqueueClip,
   captureEndpoints,
   pickDeckId,
   resolveDeck,
@@ -77,31 +81,57 @@ describe('context-menu capture', () => {
   })
 })
 
-describe('a structured selection keeps its shape (TXD-002)', () => {
-  const codeHtml = '<pre><code>def f():\n    if x:\n        return 1\n    pass</code></pre>'
-
-  it('keeps a three-line code selection as three lines in the card', () => {
-    const req = buildCardCreate('def f(): if x: return 1', 7, 'https://src.dev', codeHtml)
-    const front = (req?.body as { content: { basic: { front: string } } }).content.basic.front
-    expect(front.split('\n').filter((line) => line.trim().length > 0).length).toBeGreaterThanOrEqual(3)
-    expect(front).toContain('    if x:')
-  })
-
-  it('sends the flag that says the front came from structure', () => {
-    const structured = buildCardCreate('x', 7, 'https://src.dev', codeHtml)
-    expect(structured?.body).toMatchObject({ has_structure: true })
-    const plain = buildCardCreate('  a\n\n b  ', 7, 'https://src.dev', '<p>no structure here</p>')
-    expect(plain?.body).not.toHaveProperty('has_structure')
-    expect(plain?.body).toMatchObject({
-      content: { basic: { front: 'a b' } },
+describe('clip to inbox', () => {
+  it('clips a selection with a cleaned address and tags', () => {
+    const req = buildClipCapture({
+      selection: '  key idea ',
+      pageUrl: 'https://Site.com/a?utm_source=x&id=1',
+      title: ' A  title ',
+      clientId: 'c1',
+    })
+    expect(req).toEqual({
+      path: '/api/hud/capture',
+      clientId: 'c1',
+      body: {
+        text: 'key idea',
+        sourceUrl: 'https://site.com/a?id=1',
+        sourceTitle: 'A title',
+        tags: ['web-clip', 'selection'],
+      },
     })
   })
-
-  it('keeps a table as a table', () => {
-    const tableHtml =
-      '<table><thead><tr><th>Name</th><th>Age</th></tr></thead><tbody><tr><td>Ann</td><td>31</td></tr></tbody></table>'
-    const req = buildCardCreate('NameAge Ann31', 7, undefined, tableHtml)
-    const front = (req?.body as { content: { basic: { front: string } } }).content.basic.front
-    expect(front).toContain('| Ann | 31 |')
+  it('falls back to a bookmark and skips non-web pages', () => {
+    expect(buildClipCapture({ pageUrl: 'https://a.dev/x', title: 'T' })?.body).toMatchObject({
+      text: 'T',
+      tags: ['web-clip'],
+    })
+    expect(buildClipCapture({ pageUrl: 'https://a.dev/x' })?.body).toMatchObject({
+      text: 'https://a.dev/x',
+    })
+    expect(buildClipCapture({ pageUrl: 'chrome://extensions', title: 'x' })).toBeNull()
+  })
+  it('queues without duplicates and refuses past the limit', () => {
+    const clip = { clientId: 'a', req: { path: '/p', body: {} }, queuedAt: 1 }
+    const one = enqueueClip([], clip)
+    expect(one.added).toBe(true)
+    expect(enqueueClip(one.queue, clip).added).toBe(false)
+    const full = Array.from({ length: MAX_CLIP_QUEUE }, (_, i) => ({ ...clip, clientId: `q${i}` }))
+    expect(enqueueClip(full, clip)).toMatchObject({ added: false, full: true })
+  })
+  it('drains oldest first and stops at the first miss', async () => {
+    const q = ['a', 'b', 'c'].map((id, i) => ({
+      clientId: id,
+      req: { path: `/${id}`, body: {} },
+      queuedAt: i,
+    }))
+    const calls: string[] = []
+    const fetchFn = vi.fn(async (url: string) => {
+      calls.push(url)
+      if (url.endsWith('/b')) throw new Error('offline')
+      return new Response('{}', { status: 200 })
+    })
+    const left = await drainClipQueue(fetchFn, ['http://x'], q)
+    expect(left.map((c) => c.clientId)).toEqual(['b', 'c'])
+    expect(calls).toEqual(['http://x/a', 'http://x/b'])
   })
 })

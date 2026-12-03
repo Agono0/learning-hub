@@ -34,6 +34,7 @@ import {
 import { ClayIn, Stagger, StaggerItem, staggerDelay } from '@/lib/motion'
 import { createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
+import { JournalSearchNotice } from '@/components/JournalSearchNotice'
 
 interface SearchHit {
   kind: string
@@ -106,7 +107,7 @@ function SearchTipsStrip() {
         Search tips — {m.title}
       </summary>
       <p className="mt-1.5 text-tertiary">{m.summary}</p>
-      <ol className="mt-1.5 list-decimal space-y-1 pl-5 text-tertiary">
+      <ol className="mt-1.5 list-decimal space-y-1 ps-5 text-tertiary">
         {m.steps.map((s, i) => (
           <li key={i}>{s}</li>
         ))}
@@ -230,10 +231,12 @@ function SearchPageInner() {
         />
       </ClayIn>
 
+      <JournalSearchNotice locale={locale} />
+
       <ClayIn delayS={staggerDelay(1)}>
         <Panel>
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" />
+            <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" />
             <input
               className="input input-icon-start"
               placeholder="Search your entire library…"
@@ -258,7 +261,7 @@ function SearchPageInner() {
                   nlRequest.current++
                   setNlLoading(false)
                 }}
-                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md"
+                className="absolute end-2 top-1/2 -translate-y-1/2 rounded-md"
               >
                 <X className="h-4 w-4" />
               </IconButton>
@@ -473,7 +476,35 @@ function SearchPageInner() {
                 )}
               </div>
             )}
-            {activeScope !== 'all' && <ResultList hits={shown} query={debounced} />}
+            <Stagger key={`${debounced}|${activeKind}`} className="space-y-2">
+              {shown.map((hit, i) => (
+                <StaggerItem key={`${hit.kind}:${hit.id}`} index={i}>
+                  <Link
+                    // Every result is a route: a page of results would prefetch the lot.
+                    prefetch={false}
+                    href={hit.href}
+                    className="panel block w-full text-start transition-colors hover:border-indigo-400/60"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-medium text-sm">
+                        <Highlight text={hit.title || '(untitled)'} terms={terms} />
+                        {hit.kind === 'task' && hit.done ? (
+                          <Badge tone="neutral" className="ms-2 align-middle">
+                            done
+                          </Badge>
+                        ) : null}
+                      </span>
+                      <span className="shrink-0 rounded-full bg-neutral-100 px-2 py-0.5 text-xs text-tertiary dark:bg-(--hub-panel-2)">
+                        {KIND_LABELS[hit.kind] ?? hit.kind}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-sm text-tertiary leading-relaxed">
+                      <Highlight text={hit.snippet} terms={terms} />
+                    </p>
+                  </Link>
+                </StaggerItem>
+              ))}
+            </Stagger>
             {!search.more && shown.length >= 5000 && (
               <Callout tone="neutral">
                 You reached the browsing limit. Narrow the query to find more specific records.

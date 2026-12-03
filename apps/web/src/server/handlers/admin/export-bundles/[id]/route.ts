@@ -10,6 +10,7 @@ const idPart = z.string().trim().min(1).max(200)
 const patchSchema = z.object({ workspaceId: idPart, actorId: idPart, pinned: z.boolean() })
 
 export const PATCH = withRoute(async (req: Request, ctx: Ctx) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const b = await readJson(req, patchSchema)
   // Identity comes from the verified session, never the payload: the client-sent actorId is only a

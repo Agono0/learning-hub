@@ -6,6 +6,7 @@
  */
 import { z } from 'zod'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import {
   RifLimitError,
   dismissRifCard,
@@ -24,6 +25,7 @@ const querySchema = z.object({
 
 /** GET /api/retrieval-forgetting?deckId&windowDays: audit, rescue queue, report, history. */
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const q = readQuery(req, querySchema)
   const run = runRifAudit({ deckId: q.deckId, windowDays: q.windowDays })
   return Response.json({
@@ -69,6 +71,7 @@ function guardLimit<T>(fn: () => T): T {
 
 /** POST /api/retrieval-forgetting { action: save | dismiss | restore | plan }. */
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, bodySchema)
   switch (body.action) {
     case 'save': {

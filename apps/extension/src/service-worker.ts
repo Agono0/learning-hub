@@ -7,6 +7,10 @@
 import { buildDnrRules } from '@learning-hub/core/focus-lock'
 import {
   buildCardCreate,
+  buildClipCapture,
+  drainClipQueue,
+  enqueueClip,
+  type QueuedClip,
   buildReaderIngest,
   captureEndpoints,
   resolveDeck,
@@ -93,6 +97,11 @@ function setupContextMenus(): void {
         contexts: ['page', 'link'],
       })
       chrome.contextMenus.create({
+        id: 'lh-clip-inbox',
+        title: 'Clip to Learning HUB Inbox',
+        contexts: ['page', 'selection'],
+      })
+      chrome.contextMenus.create({
         id: 'lh-create-card',
         title: 'Create Flashcard from "%s"',
         contexts: ['selection'],
@@ -101,6 +110,17 @@ function setupContextMenus(): void {
   } catch {
     // Context menus not supported in this runtime
   }
+}
+
+/** Sends clips that were saved while no backend was reachable. */
+async function flushClipQueue(): Promise<void> {
+  const stored = await chrome.storage.local.get(['clipQueue'])
+  const queue = Array.isArray(stored.clipQueue) ? (stored.clipQueue as QueuedClip[]) : []
+  if (queue.length === 0) return
+  const state = await getState()
+  const bases = captureEndpoints(state.loopbackPort || DEFAULT_PORT, appOriginOf(state))
+  const left = await drainClipQueue(fetch, bases, queue)
+  if (left.length !== queue.length) await chrome.storage.local.set({ clipQueue: left })
 }
 
 chrome.runtime.onInstalled.addListener(() => {
@@ -169,6 +189,26 @@ chrome.contextMenus?.onClicked.addListener(async (info, tab) => {
     return
   }
 
+  if (info.menuItemId === 'lh-clip-inbox') {
+    const clientId = `clip-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
+    const req = buildClipCapture({
+      selection: info.selectionText,
+      pageUrl: info.pageUrl || tab?.url,
+      title: tab?.title,
+      clientId,
+    })
+    if (!req) return
+    const sent = await sendToFirst(fetch, bases, req)
+    if (!sent) {
+      // Offline clip queue: keep it and retry on the next alarm (spec 17.1 CLP-010).
+      const stored = await chrome.storage.local.get(['clipQueue'])
+      const queue = Array.isArray(stored.clipQueue) ? (stored.clipQueue as QueuedClip[]) : []
+      const next = enqueueClip(queue, { clientId, req, queuedAt: Date.now() })
+      if (next.added) await chrome.storage.local.set({ clipQueue: next.queue })
+    }
+    return
+  }
+
   if (info.menuItemId === 'lh-create-card') {
     const target = await resolveDeck(fetch, bases)
     if (!target) return // no backend reachable, or no deck to put the card in
@@ -196,6 +236,7 @@ chrome.storage.onChanged?.addListener((changes, area) => {
 chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === ALARM_NAME) {
     void syncLockStatus()
+    void flushClipQueue()
   }
 })
 

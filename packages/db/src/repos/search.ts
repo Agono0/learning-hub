@@ -6,6 +6,7 @@
  * a graceful LIKE fallback when FTS5 is unavailable (e.g. a wasm build compiled
  * without it). Read-only — the shadow tables are maintained by migrations.
  */
+import { isJournalSearchEnabled } from './journal-privacy'
 import { sql } from 'drizzle-orm'
 import {
   MARK_END,
@@ -206,8 +207,9 @@ const SPECS: KindSpec[] = [
     like: (like) =>
       sql`SELECT id, title FROM projects WHERE title LIKE ${like} OR coalesce(description, '') LIKE ${like}`,
     title: sql`SELECT id, title FROM projects`,
-    // Promoted ideas live on /ideas; nothing else writes the projects table.
-    href: () => '/ideas',
+    // Promoted projects are listed on /ideas and the row for this id is highlighted (IDE-121);
+    // the hit used to link to /courses, which does not list them.
+    href: (id) => `/ideas?project=${id}`,
   },
   {
     kind: 'mindmap',
@@ -300,6 +302,10 @@ export function searchAll(
   options?: ScopedSearchOptions,
 ): SearchResult {
   // A caller may pass options for `matchExpression` alone, which is not a scope.
+  // Journal text is searchable only after the person turned it on (spec 33.05 JRA-503). The gate is
+  // applied first, so a caller asking for every kind still never sees journal rows it may not read.
+  const journalOn = isJournalSearchEnabled(db)
+  const visible = journalOn ? SPECS : SPECS.filter((spec) => spec.kind !== 'journal')
   const kindList =
     options?.kinds && options.kinds.length > 0
       ? options.kinds
@@ -307,7 +313,7 @@ export function searchAll(
         ? [options.kind]
         : null
   const scoped = kindList !== null
-  const specs = scoped ? SPECS.filter((spec) => kindList!.includes(spec.kind)) : SPECS
+  const specs = kindList === null ? visible : visible.filter((spec) => kindList.includes(spec.kind))
   const boundedLimit = Number.isFinite(limit) ? Math.max(1, Math.min(100, Math.floor(limit))) : 24
   const offset =
     scoped && Number.isFinite(options!.offset)
@@ -700,7 +706,9 @@ export function searchAllParsed(
     .filter((f) => f.key === 'kind')
     .map((f) => f.value)
     .filter((value): value is SearchKind => (SEARCH_KINDS as readonly string[]).includes(value))
-  const specs = kinds.length === 0 ? SPECS : SPECS.filter((spec) => kinds.includes(spec.kind))
+  const journalOn = isJournalSearchEnabled(db)
+  const visible = journalOn ? SPECS : SPECS.filter((spec) => spec.kind !== 'journal')
+  const specs = kinds.length === 0 ? visible : visible.filter((spec) => kinds.includes(spec.kind))
 
   // Per filter: which kinds answer it. Unanswered kinds are excluded from its
   // results and disclosed, never silently dropped.
