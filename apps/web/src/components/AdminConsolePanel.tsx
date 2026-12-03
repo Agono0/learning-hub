@@ -503,12 +503,78 @@ export function AdminMemberImportPanel({ locale = 'en' }: { locale?: string }) {
   )
 }
 
+
+interface SessionSummaryRow {
+  memberId: string
+  displayName: string
+  role: string
+  activeCount: number
+  lastActiveAt: string | null
+}
+
+interface SessionSummaryPayload {
+  members: SessionSummaryRow[]
+}
+
+/**
+ * Member sessions (DVC-003 rule 2). Counts and times only: the route never sends an actor id, a
+ * place or a device, so this panel cannot show one even by accident.
+ */
+function AdminSessionSummaryPanel({ locale }: { locale: string }) {
+  const { t, dir } = createTranslator(locale)
+  const { query: workspace, workspaceId } = useConsoleWorkspace()
+  const sessions = useQuery<SessionSummaryPayload>({
+    queryKey: ['admin-console', 'session-summary', workspaceId],
+    enabled: workspaceId !== null,
+    queryFn: () =>
+      apiGet<SessionSummaryPayload>(
+        `/api/workspaces/session-summary?workspaceId=${encodeURIComponent(workspaceId!)}`,
+      ),
+  })
+
+  if (workspace.isPending || sessions.isPending) return <Pending dir={dir} />
+  if (workspace.isError || sessions.isError || !sessions.data)
+    return (
+      <div dir={dir}>
+        <Callout tone="warning">{t('admin.sessions.refused')}</Callout>
+      </div>
+    )
+
+  const rows = sessions.data.members
+  return (
+    <Panel>
+      <div className="space-y-3" dir={dir}>
+        <h2 className="text-lg font-semibold text-start">{t('admin.sessions.title')}</h2>
+        <p className="text-sm text-neutral-600 text-start dark:text-neutral-300">
+          {t('admin.sessions.body')}
+        </p>
+        {rows.length === 0 ? (
+          <Callout>{t('admin.sessions.none')}</Callout>
+        ) : (
+          <ul className="space-y-2">
+            {rows.map((row) => (
+              <li key={row.memberId} className="flex items-center justify-between gap-3 text-sm">
+                <span className="text-start">{row.displayName}</span>
+                <span className="text-neutral-600 dark:text-neutral-300">
+                  {t('admin.sessions.active')}: {row.activeCount} · {t('admin.sessions.lastActive')}:{' '}
+                  {row.lastActiveAt ?? '—'}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </Panel>
+  )
+}
+
 /** The console: health, residency, agreement, member import, then the five security policies. */
 export function AdminConsolePanel({ locale = 'en' }: { locale?: string }) {
   const { t, dir } = createTranslator(locale)
   return (
     <div className="space-y-6" dir={dir}>
       <AdminHealthPanel locale={locale} />
+      <AdminSessionSummaryPanel locale={locale} />
       <AdminResidencyPanel locale={locale} />
       <AdminAgreementsPanel locale={locale} />
       <AdminMemberImportPanel locale={locale} />

@@ -20,6 +20,13 @@ export const en: Record<string, string> = {
 
   'admin.residency.title': 'Where your content lives',
   'admin.residency.refused': 'The region could not be read for this workspace.',
+  'admin.sessions.title': 'Member sessions',
+  'admin.sessions.body':
+    'How many sessions each member has open, and when they were last active. Places and devices are never shown here.',
+  'admin.sessions.refused': 'The session counts could not be read for this workspace.',
+  'admin.sessions.active': 'Active sessions',
+  'admin.sessions.lastActive': 'Last active',
+  'admin.sessions.none': 'No active sessions',
   'admin.residency.current': 'Content region:',
   'admin.residency.assigned': 'assigned before regions were chosen at creation',
   'admin.residency.status': 'status',
@@ -130,6 +137,12 @@ export const ar: Record<string, string> = {
 
   'admin.residency.title': 'أين يعيش محتواك',
   'admin.residency.refused': 'تعذّرت قراءة المنطقة لهذه المساحة.',
+  'admin.sessions.title': 'جلسات الأعضاء',
+  'admin.sessions.body': 'كم جلسة مفتوحة لكل عضو، ومتى كان آخر نشاط. لا تُعرض الأماكن ولا الأجهزة هنا.',
+  'admin.sessions.refused': 'تعذّرت قراءة عدد الجلسات لهذه المساحة.',
+  'admin.sessions.active': 'الجلسات النشطة',
+  'admin.sessions.lastActive': 'آخر نشاط',
+  'admin.sessions.none': 'لا جلسات نشطة',
   'admin.residency.current': 'منطقة المحتوى:',
   'admin.residency.assigned': 'حُدِّدت قبل أن تصبح المناطق اختيارًا عند الإنشاء',
   'admin.residency.status': 'الحالة',

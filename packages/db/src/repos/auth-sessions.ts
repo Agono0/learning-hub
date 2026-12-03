@@ -9,6 +9,7 @@
 import { and, desc, eq, isNull } from 'drizzle-orm'
 import {
   SESSION_ABSOLUTE_DAYS,
+  adminSessionSummary,
   canEndSession,
   membershipEffect,
   sessionsEndedByRemoval,
@@ -19,7 +20,7 @@ import {
 } from '@learning-hub/core/auth/index'
 import { getDb, type LearningHubDB } from '../index'
 import { ValidationError } from '../review-service'
-import { userSessions, workspaces } from '../schema'
+import { userSessions, workspaceMembers, workspaces } from '../schema'
 
 const DAY_MS = 86_400_000
 
@@ -214,4 +215,58 @@ export function workspaceLabel(
   const db = opts.db ?? getDb()
   const row = db.select().from(workspaces).where(eq(workspaces.id, workspaceId)).all()[0]
   return row?.name ?? null
+}
+
+export interface MemberSessionSummary {
+  memberId: string
+  displayName: string
+  role: string
+  activeCount: number
+  lastActiveAt: string | null
+}
+
+/**
+ * Admin console: every live member of ONE workspace, with their active session count and last
+ * activity (DVC-003 rule 2).
+ *
+ * The workspace predicate is in the query and the workspace id is a required argument, so a
+ * caller that forgets its own seat check cannot read another workspace's counts by passing an
+ * id: the rows simply are not selected. The route still does its own check; this function does
+ * not depend on it.
+ *
+ * Counts and times only. The member's actor id is read to find the sessions and is never
+ * returned, and neither is a place or a device - the same rule the console shows under.
+ */
+export function memberSessionSummaries(
+  workspaceId: string,
+  opts: { db?: LearningHubDB } = {},
+): MemberSessionSummary[] {
+  const db = opts.db ?? getDb()
+  const members = db
+    .select({
+      memberId: workspaceMembers.id,
+      displayName: workspaceMembers.displayName,
+      role: workspaceMembers.role,
+      actorId: workspaceMembers.actorId,
+    })
+    .from(workspaceMembers)
+    .where(and(eq(workspaceMembers.workspaceId, workspaceId), isNull(workspaceMembers.removedAt)))
+    .all()
+  return members.map((m) => {
+    const sessions = m.actorId
+      ? (db
+          .select()
+          .from(userSessions)
+          .where(eq(userSessions.actorId, m.actorId))
+          .all() as AuthSession[])
+      : []
+    const summary = adminSessionSummary({ actorId: m.actorId ?? '', sessions })
+    return {
+      memberId: m.memberId,
+      displayName: m.displayName,
+      role: m.role,
+      activeCount: summary.activeCount,
+      lastActiveAt: summary.lastActiveAt,
+    }
+  })
 }
