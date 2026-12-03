@@ -365,7 +365,6 @@ export const en: Record<string, string> = {
   'l6.outline.progress': '{p}% read',
   'l6.outline.hideProgress': 'Hide reading progress',
   'l6.outline.resetProgress': 'Reset reading progress',
-}
   'l6.search.matched.title': 'matched in the title',
   'l6.search.matched.author': 'matched in the author',
   'l6.search.matched.body': 'matched in the text',
