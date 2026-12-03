@@ -205,3 +205,10 @@ Spec boxes are ticked in the spec branch (`docs/product-spec-1`) when an impleme
 - SCH-003 Desired retention setting per deck (spec 10, file 02-scheduling-comparison): claimed by implementer D (lh-impl-4), PR #1492, branch feat/sch-003-deck-retention-setting. Status `[~]`: the range, default and validation rules are pure and tested, and an invalid stored deck value is reported (`invalidDeckValue`) instead of silently falling back; the deck route, settings form and EN/AR screen are not done. SCH-003.2 (workload preview) and SCH-003.3 (planner) are untouched.
 
 - KNW-122 (folder 05, embed cycles and depth, core slice): claimed by implementer M (lh-impl-M), in this PR. Scope: `packages/core/src/embeds/cycle.ts` (per-path cycle detection by page and anchor, depth cap of 3, 50 render budget, diagnostics) and `packages/core/tests/embeds-cycle.test.ts`. The cycle and depth notice blocks in the UI stay open; the entry is `[~]` until a renderer uses this.
+
+## Claim: H16 Android and iOS platform (hyv worker, msg 642), 2026-12-03
+
+- Feature: H16 (PLAT topics 01, 02, 09, 13, 17, 18). Claimed on issue #1721 by hyv.
+- Slice in this PR: `scripts/check-platform-mobile.mjs` (npm run check:platform-mobile), wired into `npm run check`. Covers PLAT-230 signing hygiene and the manifest permission review, with PLAT-144..148 gaps reported.
+- Spec entries touched: PLAT-230 (one acceptance box ticked), PLAT-230 baseline.
+- Status: open, in this draft PR. Native Android signing, iOS, widgets, share intents, background limits and device permission walkthroughs need a device or CI secrets.
