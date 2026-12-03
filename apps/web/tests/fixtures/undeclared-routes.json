@@ -585,7 +585,6 @@
     "api/physio",
     "api/planner/blocks",
     "api/planner/busy",
-    "api/planner/day-store",
     "api/plans/current",
     "api/plans/downgrade-preview",
     "api/plans/limits",
