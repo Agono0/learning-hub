@@ -25,6 +25,10 @@
  *     not carry behaviour and do not carry reachability either;
  *   - a test file is never a caller.
  *
+ * Vocabulary: "dead" here means "no caller in this tree today". It is not a category of code to
+ * remove - a module with no caller is a feature that has not been wired yet, and the answer is a
+ * surface, never a deletion.
+
  * What it does NOT answer, and must not be read as answering:
  *   - a live export is an import, not a call. A file that imports `checkPassword` and never calls
  *     it still counts as live here; dataflow is out of scope;
