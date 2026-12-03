@@ -14,6 +14,11 @@ Rules for every implementation PR:
 
 Status values: `open`, `claimed by <who>`, `in PR #N`, `merged <sha>`.
 
+## Claims from implementer G (lh-impl-7), 2026-12-03, formula result types
+
+- DBS-063.1 claimed by implementer G (lh-impl-7): type to display config mapping and number format rules, core rules only (`packages/core/src/databases/formula/result-display.ts`). Status: in PR (draft). UI, formula editor wiring and cell rendering not in scope.
+- DBS-063.2 claimed by implementer G (lh-impl-7): mixed-type warning across if and ifs branches, core rules only. Status: in PR (draft).
+
 ## Bundles
 
 Each bundle is roughly a tenth of the spec by feature count and groups folders that share code. Folder `23-brainstorm-original-ideas` is ideas only and is never implemented as written. Folders 28 to 30 (bro's lane, in review) join bundle 10 when merged into the spec.
