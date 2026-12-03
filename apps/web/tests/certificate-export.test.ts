@@ -19,6 +19,7 @@ import {
   certificatePrintPairs,
   planCertificateExport,
   printCertificateSheet,
+  utcDay,
 } from '@/lib/certificate-export'
 
 /** A theme that prints body text too light to read on paper. */
@@ -64,6 +65,20 @@ describe('certificatePrintPairs', () => {
 })
 
 describe('planCertificateExport', () => {
+  it('takes exactly what the page hands it: a title, a date and the acknowledgement', () => {
+    // The page calls planCertificateExport({ title, issuedAt, acknowledged }) and passes
+    // nothing else, so no print set and no ink ratio reach the check today. This case is
+    // the page's own call, and it is the one that says what a learner actually gets: the
+    // neutral set, which passes. The low-contrast and dark cases below prove the rule
+    // bites when a set is supplied - they are not the page's behaviour until a theme
+    // supplies a print set, which nothing does yet.
+    const plan = planCertificateExport({ title: TITLE, issuedAt: ISSUED, acknowledged: false })
+    expect(plan.print).toEqual(NEUTRAL_PRINT_SET)
+    expect(plan.status).toBe('ok')
+    expect(plan.canPrint).toBe(true)
+    expect(plan.fellBack).toBe(false)
+  })
+
   it('lets the neutral set print, with no issues and no fallback', () => {
     const plan = planCertificateExport({ title: TITLE, issuedAt: ISSUED })
     expect(plan.status).toBe('ok')
@@ -134,6 +149,27 @@ describe('planCertificateExport', () => {
     const plan = planCertificateExport({ title: TITLE, issuedAt: ISSUED })
     expect(plan.fileName).toBe('Advanced-Type-Systems--2026-03-04.pdf')
     expect(plan.documentTitle).toBe('Advanced-Type-Systems--2026-03-04')
+  })
+
+  it('names the file for the day the sheet prints, not the day the issuer wrote', () => {
+    // 00:30 on the 5th at +02:00 is 22:30 on the 4th in UTC, and the sheet prints its
+    // date in UTC. A name sliced from the string would say the 5th for a certificate
+    // that reads the 4th.
+    const plan = planCertificateExport({
+      title: TITLE,
+      issuedAt: '2026-03-05T00:30:00+02:00',
+    })
+    expect(plan.fileName).toBe('Advanced-Type-Systems--2026-03-04.pdf')
+    expect(utcDay('2026-03-05T00:30:00+02:00')).toBe('2026-03-04')
+    // A UTC timestamp is unchanged by the rule.
+    expect(utcDay(ISSUED)).toBe('2026-03-04')
+  })
+
+  it('keeps the name usable when the date is not a date', () => {
+    expect(utcDay('not-a-date')).toBe('not-a-date')
+    expect(planCertificateExport({ title: TITLE, issuedAt: 'not-a-date' }).fileName).toBe(
+      'Advanced-Type-Systems--not-a-date.pdf',
+    )
   })
 
   it('strips the characters a file system refuses, and never returns an empty name', () => {

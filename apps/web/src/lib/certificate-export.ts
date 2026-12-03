@@ -39,6 +39,12 @@ export function certificatePrintPairs(print: PrintSet): PrintCheckPair[] {
   ]
 }
 
+/** The UTC day the sheet will print, as `YYYY-MM-DD`; the raw string when it is not a date. */
+export function utcDay(issuedAt: string): string {
+  const at = new Date(issuedAt)
+  return Number.isNaN(at.getTime()) ? issuedAt : at.toISOString().slice(0, 10)
+}
+
 export interface CertificateExportInput {
   /** The title the sheet carries, which is also the file's name. */
   title: string
@@ -106,7 +112,12 @@ export function planCertificateExport(input: CertificateExportInput): Certificat
   // theme, the check itself for a dark surface it only warns about. Both count here.
   const fellBack = layout.fellBack || layout.print['print.surface'] !== print['print.surface']
 
-  const fileName = exportFileName(input.title, input.issuedAt)
+  // The sheet prints its date in UTC (`CertificateSheet` formats with timeZone: 'UTC'),
+  // so the file name has to take its day from the same instant. `exportFileName` slices a
+  // string's first ten characters, which is the local day the issuer wrote: on an offset
+  // date near midnight the two disagree and the saved file is named for a day the
+  // certificate does not show.
+  const fileName = exportFileName(input.title, utcDay(input.issuedAt))
 
   return {
     print: layout.print,

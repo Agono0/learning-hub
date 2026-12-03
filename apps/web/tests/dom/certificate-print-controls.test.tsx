@@ -143,6 +143,19 @@ describe('CertificatePrintControls', () => {
   })
 })
 
+describe('the sheet and the file name agree on the day', () => {
+  it('prints the UTC day the file is named for, on an offset timestamp near midnight', () => {
+    // 00:30 on the 5th at +02:00 is 22:30 on the 4th UTC. The sheet prints in UTC, and
+    // the plan names the file for the same instant, so a certificate saved at 00:30 local
+    // is not named for a day it does not show.
+    const offset: SheetFacts = { ...FACTS, issuedAt: '2026-03-05T00:30:00+02:00' }
+    render(<CertificateSheet facts={offset} t={t} locale="en" />)
+    expect(screen.getByTestId('sheet-date').textContent).toBe('March 4, 2026')
+    const p = planCertificateExport({ title: offset.title, issuedAt: offset.issuedAt })
+    expect(p.fileName).toBe('Advanced-Type-Systems--2026-03-04.pdf')
+  })
+})
+
 describe('the sheet the controls print', () => {
   it('renders the title, the date and the code from the stored snapshot', () => {
     render(<CertificateSheet facts={FACTS} t={t} locale="en" />)
