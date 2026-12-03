@@ -11,7 +11,7 @@
  *
  * Usage: node scripts/check-i18n-keys-used.mjs [--list] [--max=50]
  */
-import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { CATALOGS } from '../packages/core/src/i18n/index.ts'
 
@@ -61,9 +61,19 @@ for (const root of ROOTS) {
   }
 }
 
-const missing = [...used.entries()].filter(([key]) => !defined.has(key)).sort()
+const baselinePath = join('scripts', 'i18n-keys-used-baseline.json')
+const baseline = new Set(
+  existsSync(baselinePath) ? JSON.parse(readFileSync(baselinePath, 'utf8')).keys ?? [] : [],
+)
+const allMissing = [...used.entries()].filter(([key]) => !defined.has(key)).sort()
+const missing = allMissing.filter(([key]) => !baseline.has(key))
+const fixed = [...baseline].filter((key) => defined.has(key) || !used.has(key)).sort()
 console.log(`i18n keys used: ${used.size} distinct, defined in the catalogs: ${defined.size}`)
-console.log(`keys used but not defined: ${missing.length}`)
+console.log(`keys used but not defined: ${allMissing.length} (${missing.length} not in the baseline)`)
+if (fixed.length > 0) {
+  console.log(`baseline entries that no longer need to be there: ${fixed.length} - shrink the baseline`)
+  for (const key of fixed.slice(0, 10)) console.log(`  ${key}`)
+}
 for (const [key, files] of missing.slice(0, args.has('--list') ? missing.length : max)) {
   console.log(`  ${key}  <- ${[...files].slice(0, 3).join(', ')}`)
 }

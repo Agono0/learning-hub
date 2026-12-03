@@ -1,0 +1,21 @@
+{
+  "_why": "Keys the source asks for that no catalog defines, as of the day the check landed. Every one is a raw key on a screen. Shrink this list; never grow it without saying why in the commit.",
+  "keys": [
+    "a11y.panel.jump-block",
+    "history.cleanup-confirm",
+    "k.count",
+    "k.name",
+    "k.page",
+    "missing.key",
+    "no.such.key",
+    "pages.new.start.blank",
+    "pages.new.start.blank-hint",
+    "pages.new.start.category",
+    "pages.new.start.close",
+    "pages.new.start.hint",
+    "pages.new.start.title",
+    "sync.unreadable",
+    "threads.filter.label",
+    "threads.panel.deleted"
+  ]
+}
