@@ -216,6 +216,13 @@ jobs:
         if: needs.changes.outputs.code == 'true'
         run: npm run check:direction
 
+      # A name imported from a workspace barrel that the barrel does not export is a compile error
+      # nothing here could see: no compiler finishes apps/web on these boxes. This reads the barrel
+      # and the import, so it runs in seconds and needs no build.
+      - name: Barrel imports (every named import from a workspace barrel resolves)
+        if: needs.changes.outputs.code == 'true'
+        run: npm run check:barrel-imports
+
       # Only the squash subject (the PR title) reaches main, so the title is the
       # required gate. Per-commit headers are linted by the non-blocking
       # commitlint-range job below. The title goes through env, never the shell line.

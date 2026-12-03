@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react'
+import Link from 'next/link'
 
 /**
  * Decks & Cards: deck management, card browser with filters, a
@@ -449,6 +450,13 @@ export default function DecksPage() {
           title={t('l7.decks.title')}
           actions={
             <div className="flex flex-wrap items-center gap-2">
+              {/* The card browser (spec 10.17) is reached from here, not from the nav. */}
+              <Link
+                className="btn-ghost border border-neutral-700 px-3 py-2 text-sm rounded-lg"
+                href="/cards"
+              >
+                {t('cards.browser.title')}
+              </Link>
               <Button
                 variant="primary"
                 onClick={() => setEditing('new')}

@@ -103,6 +103,7 @@ import { exportBundlesMigration } from './106-export-bundles'
 import { exportSchedulesMigration } from './107-export-schedules'
 import { exportScheduleRunsMigration } from './108-export-schedule-runs'
 import { pageWidthMigration } from './109-page-width'
+import { pageFooterHeaderDateMigration } from './534-page-footer-header-date'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
 import { focusPinAttemptsMigration } from './124-focus-pin-attempts'
@@ -284,6 +285,8 @@ import { discoveredPeersMigration } from './421-discovered-peers'
 import { peerIdentityMigration } from './422-peer-identity'
 import { syncSessionsMigration } from './423-sync-sessions'
 import { syncEventsMigration } from './424-sync-events'
+import { syncListenerCursorsMigration } from './425-sync-listener-cursors'
+import { syncConflictsMigration } from './426-sync-conflicts'
 import { deckPauseMigration } from './429-deck-pause'
 import { vacationMigration } from './430-vacation-mode'
 import { siteLanguagesMigration } from './467-site-languages'
@@ -312,6 +315,7 @@ import { inviteStatesAndCountersMigration } from './433-invite-states-and-counte
 import { principalStatesAndLimitsMigration } from './434-principal-states-and-limits'
 import { deckColorMigration } from './454-deck-color'
 import { deckPresetsMigration } from './456-deck-presets'
+import { deckPresetIdentityMigration } from './533-deck-preset-identity'
 
 import { annotationLogMigration } from './511-annotation-log'
 import { highlightTrashMigration } from './512-highlight-trash'
@@ -604,6 +608,8 @@ export const MIGRATIONS: readonly Migration[] = [
   peerIdentityMigration,
   syncSessionsMigration,
   syncEventsMigration,
+  syncListenerCursorsMigration,
+  syncConflictsMigration,
   publishToWebMigration,
   calendarFeedTokensMigration,
   deckPauseMigration,
@@ -685,6 +691,10 @@ export const MIGRATIONS: readonly Migration[] = [
   deckSettingsUndosMigration,
   // A fixed-layout book's pages (18/25 EPB-004), number 532 (renumbered from 531 on merge: main took 531).
   readingBookPagesMigration,
+  // Deck presets get an identity a sync recognises, number 533.
+  deckPresetIdentityMigration,
+  // A page's own footer line and header date (spec 06 DSG-14600, DSG-14201), number 534 (renumbered from 533 on merge: main took 533).
+  pageFooterHeaderDateMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

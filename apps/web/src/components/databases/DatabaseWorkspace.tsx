@@ -2,7 +2,6 @@
 import { useConfirm } from '@/components/ui/use-confirm'
 import React, { useEffect, useRef, useState } from 'react'
 import {
-  PROPERTY_TYPES,
   findDuplicates,
   loadViewConfig,
   supportsUnique,
@@ -16,6 +15,7 @@ import {
 } from '@learning-hub/core/databases/index'
 import { apiGet, apiSend } from '@/lib/transport'
 import { createTranslator } from '@learning-hub/core/i18n/index'
+import { PropertyTypeOptions } from './PropertyTypeOptions'
 import { useAppFormatters } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
@@ -974,11 +974,7 @@ export function DatabaseWorkspace() {
                   value={propertyType}
                   onChange={(e) => setPropertyType(e.target.value as PropertyType)}
                 >
-                  {PROPERTY_TYPES.filter((t) => t !== 'title').map((t) => (
-                    <option key={t} value={t}>
-                      {t}
-                    </option>
-                  ))}
+                  <PropertyTypeOptions t={t} />
                 </select>
               </label>
               <button className={`${control} self-end`} disabled={busy}>

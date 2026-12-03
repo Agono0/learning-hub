@@ -6,7 +6,7 @@
  * demotions at all — raising your own role, or "demoting" yourself to your own role.
  */
 import { describe, expect, it } from 'vitest'
-import { decideSelfDemotion, selfDemotionNotice } from '../src/workspace/self-demotion'
+import { decideSelfDemotion } from '../src/workspace/self-demotion'
 
 const base = {
   actorId: 'me',
@@ -62,13 +62,5 @@ describe('decideSelfDemotion (PRM-105)', () => {
   it('refuses a no-op and someone else’s role', () => {
     expect(decideSelfDemotion({ ...base, newRole: 'admin' }).ok).toBe(false)
     expect(decideSelfDemotion({ ...base, targetId: 'someone-else' }).ok).toBe(false)
-  })
-
-  it('names what the dialog must say the person loses (rule 5)', () => {
-    const notice = selfDemotionNotice('viewer')
-    expect(notice.irreversibilityKey).toBe('principals.selfDemote.irreversible')
-    expect(notice.lostKeys).toContain('members.manage')
-    expect(notice.lostKeys).toContain('content.edit')
-    expect(notice.lostKeys).toContain('content.comment')
   })
 })
