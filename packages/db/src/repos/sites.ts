@@ -5,22 +5,32 @@
  * `@learning-hub/core/sites`; this file applies it and never invents a second copy. The public
  * read is the only place that touches page bodies, and it reads exactly one body per request.
  */
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { and, asc, eq, isNull } from 'drizzle-orm'
 import {
+  assertPublishableAsset,
+  assertPublishableDatabase,
   buildIncludeList,
+  buildPublishedTable,
   brokenBodyPlaceholder,
   maskExcludedLinks,
   newPagesSincePublish,
   gapsAreClear,
   resolvePageForLanguage,
+  rewriteSiteImages,
+  siteAssetPath,
+  siteDatabaseWarnings,
   siteNavigation,
   siteSlug,
   siteTree,
   switcherFor,
+  thirdPartyRequests,
   translationGaps,
   type SwitcherState,
   type IncludedPage,
+  type PublishedTable,
+  type SiteDatabaseConfig,
+  type SiteDatabaseWarning,
   type SiteMode,
   type SiteNavItem,
   type SitePageLike,
@@ -30,14 +40,21 @@ import {
 } from '@learning-hub/core/sites'
 import { getDb, type LearningHubDB } from '../index'
 import {
+  databases,
   pageAuditLog,
+  siteAssetBlobs,
+  siteAssets,
+  siteDatabases,
   siteEditors,
   sitePages,
   sites,
+  type SiteAssetRow,
+  type SiteDatabaseRow,
   type SitePageRow,
   type SiteRow,
 } from '../schema'
 import { withTransaction } from '../transaction'
+import { getStoredDatabase } from './databases'
 import { getStoredPage, listStoredPages } from './pages'
 
 export interface SiteSummary {
@@ -65,6 +82,25 @@ export interface SiteDetail extends SiteSummary {
   /** Pages added to the tree after the last publish that are not ticked yet (SIT-001 rule 6). */
   newPages: number
   editors: string[]
+  /** Third-party origins the owner opted into (SIT-004 rule 5). */
+  embedDomains: string[]
+  /** Every third-party domain the included pages would contact, with its opt-in state (rule 5). */
+  thirdParty: { domain: string; allowed: boolean }[]
+  /** One sheet entry per included database page (SIT-003). */
+  databases: SiteDatabaseSheet[]
+  /** The site's own assets (SIT-004). */
+  assets: SiteAssetRow[]
+}
+
+/** The publish sheet's view of one database page: the views to pick, the columns to tick. */
+export interface SiteDatabaseSheet {
+  databaseId: string
+  pageId: string
+  title: string
+  views: { id: string; name: string }[]
+  columns: { id: string; name: string; type: string }[]
+  published: { viewId: string; columns: string[]; maxRows: number } | null
+  warnings: SiteDatabaseWarning[]
 }
 
 export interface PublicSitePage {
@@ -87,6 +123,12 @@ export interface PublicSite {
   page: PublicSitePage
   /** Internal links that pointed at an unpublished page: the owner sees these in the sheet. */
   maskedTitles: string[]
+  /** Owner-opted-in third-party origins; the route puts them in the CSP (SIT-004 rule 5). */
+  embedDomains: string[]
+  /** External images the page dropped because their domain was not opted in (rule 5). */
+  blockedEmbeds: string[]
+  /** The published table when the page is a database published through SIT-003, else null. */
+  database: { databaseId: string; table: PublishedTable } | null
 }
 
 const liveSite = (id: string, db: LearningHubDB): SiteRow => {
@@ -163,6 +205,7 @@ export function createSite(
     indexable: false,
     wiki: input.wiki === true,
     theme: null,
+    embedDomains: null,
     publicId: null,
     // MSL-001: a new site declares no languages yet and has no primary one;
     // the language screen sets them, and an empty list reads as "not declared"
@@ -289,6 +332,24 @@ export function getSiteDetail(id: string, db: LearningHubDB = getDb()): SiteDeta
     includedPageIds: rows.map((r) => r.pageId),
     publishedAt: site.publishedAt,
   })
+  // The SIT-004 line of the sheet: every domain a published page would contact. The owner ticks
+  // the ones a page may load; everything else publishes as text.
+  const embedDomains = site.embedDomains ?? []
+  const domains = new Map<string, { domain: string; allowed: boolean }>()
+  for (const page of pages) {
+    try {
+      const stored = getStoredPage(page.pageId, site.workspaceId, db)
+      if (stored.bodyError !== null) continue
+      for (const req of thirdPartyRequests(stored.markdown))
+        if (!domains.has(req.domain))
+          domains.set(req.domain, {
+            domain: req.domain,
+            allowed: embedDomains.some((d) => d.toLowerCase() === req.domain.toLowerCase()),
+          })
+    } catch {
+      // An unreadable page is already listed as broken; it contributes no domains.
+    }
+  }
   return {
     id: site.id,
     workspaceId: site.workspaceId,
@@ -309,6 +370,10 @@ export function getSiteDetail(id: string, db: LearningHubDB = getDb()): SiteDeta
     broken,
     newPages,
     editors: listEditors(id, db),
+    embedDomains,
+    thirdParty: [...domains.values()].sort((a, b) => a.domain.localeCompare(b.domain)),
+    databases: siteDatabaseSheets(site, db),
+    assets: listSiteAssets(id, db),
   }
 }
 
@@ -322,6 +387,7 @@ export function updateSite(
     indexable?: boolean
     wiki?: boolean
     theme?: Record<string, unknown> | null
+    embedDomains?: string[] | null
   },
   db: LearningHubDB = getDb(),
 ): SiteRow {
@@ -336,6 +402,7 @@ export function updateSite(
   if (patch.mode !== undefined) set.mode = patch.mode
   if (patch.indexable !== undefined) set.indexable = patch.indexable
   if (patch.wiki !== undefined) set.wiki = patch.wiki
+  if (patch.embedDomains !== undefined) set.embedDomains = patch.embedDomains ?? null
   if (patch.theme !== undefined) set.theme = patch.theme
   db.update(sites).set(set).where(eq(sites.id, id)).run()
   audit(
@@ -594,6 +661,27 @@ export function readPublicSite(
     included: slugMap,
     basePath: `/s/${publicId}`,
   })
+  // SIT-004: workspace images the owner added to the site serve from the site's own address;
+  // external images load only when their domain was opted in, everything else becomes its alt
+  // text in place of the picture (rules 1, 5 and 7).
+  const embedDomains = site.embedDomains ?? []
+  const assetSources = new Map(
+    db
+      .select()
+      .from(siteAssets)
+      .where(eq(siteAssets.siteId, site.id))
+      .all()
+      .flatMap((a) =>
+        a.source !== null && a.source.startsWith('/api/') ? [[a.source, a.path] as const] : [],
+      ),
+  )
+  const images = rewriteSiteImages(masked.markdown, {
+    assets: assetSources,
+    basePath: `/s/${publicId}`,
+    allowedDomains: embedDomains,
+  })
+  // SIT-003: a database page publishes its table through the site, or nothing of it at all.
+  const table = readPublicTableForPage(site, target.pageId, { now }, db)
   const theme = (site.theme ?? {}) as { language?: unknown }
   return {
     publicId,
@@ -607,7 +695,7 @@ export function readPublicSite(
     page: {
       slug: target.slug,
       title: target.title,
-      markdown: masked.markdown,
+      markdown: images.markdown,
       depth: target.depth,
       review: {
         state: row.reviewState,
@@ -616,6 +704,9 @@ export function readPublicSite(
       },
     },
     maskedTitles: masked.maskedTitles,
+    embedDomains,
+    blockedEmbeds: images.blocked,
+    database: table,
   }
 }
 
@@ -630,6 +721,329 @@ export function publicSlugs(siteId: string, db: LearningHubDB = getDb()): string
     .orderBy(asc(sitePages.position))
     .all()
     .map((r) => siteSlug(titles.get(r.pageId) ?? '', r.pageId))
+}
+
+// ─── Published databases (SIT-003) ──────────────────────────────────────────
+
+/** The publish sheet's database section: one entry per included database page. */
+function siteDatabaseSheets(site: SiteRow, db: LearningHubDB): SiteDatabaseSheet[] {
+  const out: SiteDatabaseSheet[] = []
+  const included = db
+    .select()
+    .from(sitePages)
+    .where(eq(sitePages.siteId, site.id))
+    .orderBy(asc(sitePages.position))
+    .all()
+  const kinds = new Map(listStoredPages(site.workspaceId, true, db).map((p) => [p.id, p]))
+  for (const row of included) {
+    if (kinds.get(row.pageId)?.kind !== 'database') continue
+    const stored = db.select().from(databases).where(eq(databases.pageId, row.pageId)).get()
+    if (!stored) continue
+    const publishedRow = db
+      .select()
+      .from(siteDatabases)
+      .where(and(eq(siteDatabases.siteId, site.id), eq(siteDatabases.databaseId, stored.id)))
+      .get()
+    let views: SiteDatabaseSheet['views'] = []
+    let columns: SiteDatabaseSheet['columns'] = []
+    let warnings: SiteDatabaseWarning[] = []
+    try {
+      const state = getStoredDatabase(stored.id, site.workspaceId, db)
+      views = state.views.map((v) => ({ id: v.id, name: v.name }))
+      columns = state.properties
+        .filter((p) => p.deletedAt === null)
+        .sort((a, b) => (a.position < b.position ? -1 : a.position > b.position ? 1 : 0))
+        .map((p) => ({ id: p.id, name: p.name, type: p.type }))
+      if (publishedRow)
+        warnings = siteDatabaseWarnings(state, {
+          databaseId: stored.id,
+          viewId: publishedRow.viewId,
+          columns: publishedRow.columns,
+          maxRows: publishedRow.maxRows,
+        })
+    } catch {
+      warnings = [{ code: 'view_missing' }]
+    }
+    out.push({
+      databaseId: stored.id,
+      pageId: row.pageId,
+      title: kinds.get(row.pageId)?.title ?? '',
+      views,
+      columns,
+      published: publishedRow
+        ? {
+            viewId: publishedRow.viewId,
+            columns: publishedRow.columns,
+            maxRows: publishedRow.maxRows,
+          }
+        : null,
+      warnings,
+    })
+  }
+  return out
+}
+
+export function listSiteDatabases(siteId: string, db: LearningHubDB = getDb()): SiteDatabaseRow[] {
+  return db.select().from(siteDatabases).where(eq(siteDatabases.siteId, siteId)).all()
+}
+
+/**
+ * Publish one database through a site (SIT-003): the view, the ticked columns, the row cap. The
+ * database's page must be in the include list, because a database not linked into a published
+ * page publishes nothing (SIT-001 rule 3). Replaces any previous choice for the same database.
+ */
+export function setSiteDatabase(
+  siteId: string,
+  config: SiteDatabaseConfig,
+  db: LearningHubDB = getDb(),
+): SiteDatabaseRow {
+  const site = liveSite(siteId, db)
+  const stored = db.select().from(databases).where(eq(databases.id, config.databaseId)).get()
+  if (!stored || stored.workspaceId !== site.workspaceId)
+    throw new SiteError('not_found', 'Database not found')
+  const linked = db
+    .select()
+    .from(sitePages)
+    .where(and(eq(sitePages.siteId, siteId), eq(sitePages.pageId, stored.pageId)))
+    .get()
+  if (!linked) throw new SiteError('page_missing', 'That database is not part of this site')
+  const state = getStoredDatabase(config.databaseId, site.workspaceId, db)
+  assertPublishableDatabase(state, config)
+  const now = Date.now()
+  db.insert(siteDatabases)
+    .values({
+      siteId,
+      databaseId: config.databaseId,
+      viewId: config.viewId,
+      columns: [...config.columns],
+      maxRows: config.maxRows ?? 5000,
+      createdAt: now,
+      updatedAt: now,
+    })
+    .onConflictDoUpdate({
+      target: [siteDatabases.siteId, siteDatabases.databaseId],
+      set: {
+        viewId: config.viewId,
+        columns: [...config.columns],
+        maxRows: config.maxRows ?? 5000,
+        updatedAt: now,
+      },
+    })
+    .run()
+  audit(
+    { workspaceId: site.workspaceId, siteId, action: 'site.database.published', actorId: 'local' },
+    db,
+  )
+  return db
+    .select()
+    .from(siteDatabases)
+    .where(and(eq(siteDatabases.siteId, siteId), eq(siteDatabases.databaseId, config.databaseId)))
+    .get()!
+}
+
+/** Take one database off a site. The page stays; only the table stops publishing. */
+export function removeSiteDatabase(
+  siteId: string,
+  databaseId: string,
+  db: LearningHubDB = getDb(),
+): void {
+  const site = liveSite(siteId, db)
+  const row = db
+    .select()
+    .from(siteDatabases)
+    .where(and(eq(siteDatabases.siteId, siteId), eq(siteDatabases.databaseId, databaseId)))
+    .get()
+  if (!row) throw new SiteError('not_found', 'That database is not published on this site')
+  db.delete(siteDatabases)
+    .where(and(eq(siteDatabases.siteId, siteId), eq(siteDatabases.databaseId, databaseId)))
+    .run()
+  audit(
+    {
+      workspaceId: site.workspaceId,
+      siteId,
+      action: 'site.database.unpublished',
+      actorId: 'local',
+    },
+    db,
+  )
+}
+
+/**
+ * The published table for one database page, for the public read. A database page the owner
+ * never configured, or whose choice no longer validates, publishes no table at all (rule 3);
+ * the page itself still renders.
+ */
+function readPublicTableForPage(
+  site: SiteRow,
+  pageId: string,
+  opts: { now: number },
+  db: LearningHubDB,
+): { databaseId: string; table: PublishedTable } | null {
+  const stored = db.select().from(databases).where(eq(databases.pageId, pageId)).get()
+  if (!stored) return null
+  const row = db
+    .select()
+    .from(siteDatabases)
+    .where(and(eq(siteDatabases.siteId, site.id), eq(siteDatabases.databaseId, stored.id)))
+    .get()
+  if (!row) return null
+  try {
+    const state = getStoredDatabase(stored.id, site.workspaceId, db)
+    return {
+      databaseId: stored.id,
+      table: buildPublishedTable(
+        state,
+        { databaseId: stored.id, viewId: row.viewId, columns: row.columns, maxRows: row.maxRows },
+        { offset: 0, now: opts.now },
+      ),
+    }
+  } catch {
+    return null
+  }
+}
+
+/**
+ * One page of a published table, for the public pagination and search route. The address is the
+ * capability, as with pages; the route decides whether search is allowed in the site's mode.
+ */
+export function readPublicDatabase(
+  publicId: string,
+  databaseId: string,
+  opts: { offset?: number; search?: string; locale?: string },
+  db: LearningHubDB = getDb(),
+): PublishedTable | null {
+  const site = siteByPublicId(publicId, db)
+  if (!site) return null
+  const row = db
+    .select()
+    .from(siteDatabases)
+    .where(and(eq(siteDatabases.siteId, site.id), eq(siteDatabases.databaseId, databaseId)))
+    .get()
+  if (!row) return null
+  const stored = db.select().from(databases).where(eq(databases.id, databaseId)).get()
+  if (!stored || stored.workspaceId !== site.workspaceId) return null
+  const state = getStoredDatabase(databaseId, site.workspaceId, db)
+  return buildPublishedTable(
+    state,
+    { databaseId, viewId: row.viewId, columns: row.columns, maxRows: row.maxRows },
+    opts,
+  )
+}
+
+// ─── Site assets (SIT-004) ──────────────────────────────────────────────────
+
+export function listSiteAssets(siteId: string, db: LearningHubDB = getDb()): SiteAssetRow[] {
+  return db.select().from(siteAssets).where(eq(siteAssets.siteId, siteId)).all()
+}
+
+/**
+ * Add one asset to a site. The core rules run first (type, size cap naming the file, font
+ * licence), so a refusal leaves nothing stored. The bytes go in by content hash, once across
+ * every site (rule 9).
+ */
+export function addSiteAsset(
+  siteId: string,
+  input: {
+    filename: string
+    mime: string
+    base64: string
+    licence?: string | null
+    /** Where the bytes came from, for the settings list: an upload, or `/api/images/:id`. */
+    source?: string | null
+  },
+  db: LearningHubDB = getDb(),
+): SiteAssetRow {
+  const site = liveSite(siteId, db)
+  const bytes = Buffer.from(input.base64, 'base64')
+  const kind = assertPublishableAsset({
+    filename: input.filename,
+    mime: input.mime,
+    bytes: bytes.length,
+    licence: input.licence ?? null,
+  })
+  const hash = createHash('sha256').update(bytes).digest('hex')
+  const now = Date.now()
+  const row: SiteAssetRow = {
+    siteId,
+    assetId: `sa_${randomUUID().replace(/-/g, '').slice(0, 16)}`,
+    kind,
+    path: siteAssetPath(hash, input.filename),
+    filename: input.filename.slice(0, 120),
+    mime: input.mime,
+    bytes: bytes.length,
+    hash,
+    licence: input.licence ?? null,
+    source: input.source ?? null,
+    createdAt: now,
+  }
+  withTransaction((tx) => {
+    const seen = tx.select().from(siteAssetBlobs).where(eq(siteAssetBlobs.hash, hash)).get()
+    if (!seen)
+      tx.insert(siteAssetBlobs)
+        .values({
+          hash,
+          mime: input.mime,
+          bytes: bytes.length,
+          dataBase64: input.base64,
+          createdAt: now,
+        })
+        .run()
+    tx.insert(siteAssets).values(row).run()
+  }, db)
+  audit(
+    { workspaceId: site.workspaceId, siteId, action: 'site.asset.published', actorId: 'local' },
+    db,
+  )
+  return row
+}
+
+/**
+ * Remove one asset. While the site is live the removal is refused and the refusal names the
+ * site (rule 10): a published page must never lose a file it references.
+ */
+export function removeSiteAsset(
+  siteId: string,
+  assetId: string,
+  db: LearningHubDB = getDb(),
+): void {
+  const site = liveSite(siteId, db)
+  const row = db
+    .select()
+    .from(siteAssets)
+    .where(and(eq(siteAssets.siteId, siteId), eq(siteAssets.assetId, assetId)))
+    .get()
+  if (!row) throw new SiteError('not_found', 'That asset is not part of this site')
+  if (site.publicId !== null && site.unpublishedAt === null)
+    throw new SiteError(
+      'conflict',
+      `"${row.filename}" is served by the published site "${site.title}". Unpublish the site first.`,
+    )
+  db.delete(siteAssets)
+    .where(and(eq(siteAssets.siteId, siteId), eq(siteAssets.assetId, assetId)))
+    .run()
+  audit(
+    { workspaceId: site.workspaceId, siteId, action: 'site.asset.removed', actorId: 'local' },
+    db,
+  )
+}
+
+/** The bytes behind one public asset address, or null when the site or the path is gone. */
+export function readSiteAssetByPath(
+  publicId: string,
+  path: string,
+  db: LearningHubDB = getDb(),
+): { asset: SiteAssetRow; base64: string } | null {
+  const site = siteByPublicId(publicId, db)
+  if (!site) return null
+  const asset = db
+    .select()
+    .from(siteAssets)
+    .where(and(eq(siteAssets.siteId, site.id), eq(siteAssets.path, path)))
+    .get()
+  if (!asset) return null
+  const blob = db.select().from(siteAssetBlobs).where(eq(siteAssetBlobs.hash, asset.hash)).get()
+  if (!blob) return null
+  return { asset, base64: blob.dataBase64 }
 }
 
 // ─── A site in more than one language (MSL-001/002, spec 14.121) ──────

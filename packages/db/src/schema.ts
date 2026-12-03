@@ -9903,6 +9903,8 @@ export const sites = table(
     /** Review markers on the pages, which is what makes a site a wiki (SIT-008). */
     wiki: integer('wiki', { mode: 'boolean' }).notNull().default(false),
     theme: text('theme', { mode: 'json' }).$type<Record<string, unknown> | null>(),
+    /** Third-party origins the owner opted into, as JSON string[] (SIT-004 rule 5, migration 398). */
+    embedDomains: text('embed_domains', { mode: 'json' }).$type<string[] | null>(),
     /** MSL-001 (spec 14.121): the languages this site publishes in, primary
      * first. Empty means the owner never declared any, and the site reads as
      * its single theme language. */
@@ -10200,6 +10202,69 @@ export const collabOps = table(
   ],
 )
 export type CollabOpRow = typeof collabOps.$inferSelect
+
+/**
+ * One published database on a site (migration 398, spec 14.4 SIT-003): the view the owner named
+ * (one per database, rule 1), the ticked column ids as JSON, and the row cap. The public read
+ * applies the view's filter and sort before any column leaves the server, and an unticked column
+ * is never sent (rule 3).
+ */
+export const siteDatabases = table(
+  'site_databases',
+  {
+    siteId: text('site_id')
+      .notNull()
+      .references(() => sites.id),
+    databaseId: text('database_id').notNull(),
+    viewId: text('view_id').notNull(),
+    columns: text('columns', { mode: 'json' }).$type<string[]>().notNull(),
+    maxRows: integer('max_rows').notNull().default(5000),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.siteId, t.databaseId] })],
+)
+export type SiteDatabaseRow = typeof siteDatabases.$inferSelect
+
+/**
+ * One file a site serves from its own address (migration 399, spec 14.4 SIT-004). `path` carries
+ * the content hash, so the cache header can allow a year (rule 1); `licence` is the line a font
+ * must carry (rule 3); `source` records where the bytes came from (an upload or a workspace
+ * image id), for the asset list in the settings.
+ */
+export const siteAssets = table(
+  'site_assets',
+  {
+    siteId: text('site_id')
+      .notNull()
+      .references(() => sites.id),
+    assetId: text('asset_id').notNull(),
+    kind: text('kind').$type<'image' | 'font' | 'media'>().notNull(),
+    path: text('path').notNull(),
+    filename: text('filename').notNull(),
+    mime: text('mime').notNull(),
+    bytes: integer('bytes').notNull(),
+    hash: text('hash').notNull(),
+    licence: text('licence'),
+    source: text('source'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.siteId, t.assetId] }),
+    uniqueIndex('site_assets_path_uq').on(t.siteId, t.path),
+  ],
+)
+export type SiteAssetRow = typeof siteAssets.$inferSelect
+
+/** Asset bytes by content hash: an asset used by two sites is stored once (rule 9). */
+export const siteAssetBlobs = table('site_asset_blobs', {
+  hash: text('hash').primaryKey(),
+  mime: text('mime').notNull(),
+  bytes: integer('bytes').notNull(),
+  dataBase64: text('data_base64').notNull(),
+  createdAt: integer('created_at').notNull(),
+})
+export type SiteAssetBlobRow = typeof siteAssetBlobs.$inferSelect
 
 /**
  * Collab seed marker (migration 393, spec 09 COL-001). One row per page whose blocks were turned into
