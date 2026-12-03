@@ -154,7 +154,7 @@ export function updateGoal(
  * Delete a goal and any quote bindings atomically.
  */
 export function deleteGoal(id: number, opts: { db?: LearningHubDB } = {}): boolean {
-  const commit = pendingTombstone('goals', id, Boolean(opts.db))
+  const commit = pendingTombstone('goals', id, opts.db)
   const ok = withTransaction((tx) => {
     tx.delete(goalsQuotes).where(eq(goalsQuotes.goalId, id)).run()
     const res = tx.delete(goals).where(eq(goals.id, id)).run()
