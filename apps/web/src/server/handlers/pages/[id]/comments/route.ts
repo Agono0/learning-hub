@@ -24,7 +24,6 @@ import {
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import {
-  LOCAL_ACTOR_ID,
   newId,
   notFound,
   pageAction,

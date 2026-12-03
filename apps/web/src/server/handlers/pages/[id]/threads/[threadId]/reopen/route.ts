@@ -10,10 +10,10 @@ import { notFound, pageScope } from '../../../../_collab'
 type Context = { params: Promise<{ id: string; threadId: string }> }
 
 export const POST = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req, { allowMember: true })
   const { id: pageId, threadId } = await ctx.params
   if (!pageId || !threadId) notFound('Thread')
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.comment')
   const known = listCommentThreads({ pageId, scope: 'inline' }).some(
     (thread) => thread.id === threadId,
   )

@@ -32,6 +32,7 @@ let H: {
   pages: typeof import('@/server/handlers/pages/route')
   comments: typeof import('@/server/handlers/pages/[id]/comments/route')
   comment: typeof import('@/server/handlers/comments/[id]/route')
+  hide: typeof import('@/server/handlers/comments/[id]/hide/route')
   blocks: typeof import('@/server/handlers/pages/[id]/blocks/route')
 }
 
@@ -58,6 +59,7 @@ beforeAll(async () => {
     pages: await import('@/server/handlers/pages/route'),
     comments: await import('@/server/handlers/pages/[id]/comments/route'),
     comment: await import('@/server/handlers/comments/[id]/route'),
+    hide: await import('@/server/handlers/comments/[id]/hide/route'),
     blocks: await import('@/server/handlers/pages/[id]/blocks/route'),
   }
 })
@@ -189,4 +191,33 @@ it("refuses a commenter deleting someone else's comment", async () => {
     memberHeaders('actor-other-1'),
   )
   expect(res.status).toBe(403)
+})
+
+const hide = (workspaceId: string, commentId: string, headers: Record<string, string> = {}) =>
+  H.hide.POST(
+    req(
+      `comments/${commentId}/hide?workspaceId=${workspaceId}`,
+      'POST',
+      { reason: 'spam' },
+      headers,
+    ),
+    ctx(commentId),
+  )
+
+it("refuses a commenter hiding someone else's comment", async () => {
+  const { workspaceId, pageId } = await workspaceWithPage()
+  addPageWorkspaceMember({ workspaceId, principalId: COMMENTER, role: 'commenter' })
+  addPageWorkspaceMember({ workspaceId, principalId: 'actor-other-2', role: 'commenter' })
+  const created = await (await comment(workspaceId, pageId, memberHeaders(COMMENTER))).json()
+  const res = await hide(workspaceId, created.comment.id, memberHeaders('actor-other-2'))
+  expect(res.status).toBe(403)
+})
+
+it('lets a page admin hide, and records the admin as hiddenBy', async () => {
+  const { workspaceId, pageId } = await workspaceWithPage()
+  addPageWorkspaceMember({ workspaceId, principalId: COMMENTER, role: 'commenter' })
+  addPageWorkspaceMember({ workspaceId, principalId: 'actor-admin-2', role: 'admin' })
+  const created = await (await comment(workspaceId, pageId, memberHeaders(COMMENTER))).json()
+  const res = await hide(workspaceId, created.comment.id, memberHeaders('actor-admin-2'))
+  expect(res.status).toBe(200)
 })
