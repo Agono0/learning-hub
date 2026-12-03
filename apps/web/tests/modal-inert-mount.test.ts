@@ -20,7 +20,6 @@ import { Modal } from '@/ui/Modal'
 import { Sheet } from '@/ui/Sheet'
 
 declare global {
-  // eslint-disable-next-line no-var
   var IS_REACT_ACT_ENVIRONMENT: boolean
 }
 

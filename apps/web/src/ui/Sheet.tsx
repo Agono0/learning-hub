@@ -1,12 +1,11 @@
 'use client'
 
-import React, { useEffect, useId, useRef } from 'react'
+import React, { useId, useRef } from 'react'
 import type { ReactNode } from 'react'
 import { X } from 'lucide-react'
 import { IconButton } from './IconButton'
 import { FocusTrap } from './FocusTrap'
-import { lockOverlayScroll } from '../lib/overlay-lifecycle'
-import { inertBackground, type InertTarget } from '../lib/overlay-inert'
+import { useModalOverlay } from '../lib/modal-overlay'
 
 export interface SheetProps {
   open: boolean
@@ -39,20 +38,10 @@ export function Sheet({
 }: SheetProps) {
   const titleId = useId()
   const rootRef = useRef<HTMLDivElement | null>(null)
-  useEffect(() => {
-    if (open) return lockOverlayScroll(document)
-  }, [open])
-
-  // Background inertness (spec 16.76 UIC-001 gap 4): the focus trap keeps the Tab key inside, this
-  // keeps a screen reader's virtual cursor inside too. The sheet is not portaled, so the background
-  // is the siblings along its ancestor chain - see src/lib/overlay-inert.ts.
-  useEffect(() => {
-    if (!open) return
-    const node = rootRef.current
-    if (!node) return
-    const body = node.ownerDocument.body as unknown as InertTarget
-    return inertBackground(node as unknown as InertTarget, body)
-  }, [open])
+  // Scroll lock plus background inertness (spec 16.76 UIC-001 gap 4), through the same hook every
+  // converted dialog uses: the trap keeps the Tab key inside, this keeps a screen reader's virtual
+  // cursor inside and stops the page scrolling behind the sheet.
+  useModalOverlay(rootRef, open)
 
   if (!open) return null
   return (

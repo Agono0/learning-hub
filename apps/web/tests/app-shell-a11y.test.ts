@@ -219,10 +219,12 @@ describe('shell wiring (source contract)', () => {
 
   it('the phone sheet uses the shared focus trap, scroll lock and background inertness', () => {
     expect(shell).toContain("import { FocusTrap } from '@/ui/FocusTrap'")
-    expect(shell).toContain("import { lockOverlayScroll } from '@/lib/overlay-lifecycle'")
-    expect(shell).toContain("import { inertBackground } from '@/lib/overlay-inert'")
-    expect(shell).toContain('lockOverlayScroll(document)')
-    expect(shell).toContain('inertBackground(')
+    // Scroll lock and background inertness come from the same hook every converted dialog uses,
+    // so the shell cannot drift from the rest of the app onto a hand-rolled pair of effects.
+    expect(shell).toContain("import { useModalOverlay } from '@/lib/modal-overlay'")
+    expect(shell).toContain('useModalOverlay(rootRef, true)')
+    expect(shell).not.toContain('lockOverlayScroll(document)')
+    expect(shell).not.toContain('inertBackground(')
     expect(shell).toContain('<FocusTrap')
     expect(shell).toContain('onEscape={onClose}')
   })

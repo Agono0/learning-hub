@@ -47,8 +47,7 @@ import { initReminderScheduler } from '@/platform/reminders'
 import { FocusTrap } from '@/ui/FocusTrap'
 import { IconButton } from '@/ui/IconButton'
 import { LiveAnnouncerProvider } from '@/ui/LiveAnnouncer'
-import { lockOverlayScroll } from '@/lib/overlay-lifecycle'
-import { inertBackground } from '@/lib/overlay-inert'
+import { useModalOverlay } from '@/lib/modal-overlay'
 import { OfflineBanner } from '@/ui/OfflineBanner'
 import { useToast } from '@/ui/Toast'
 import { queryKeys } from '@/lib/query-keys'
@@ -465,17 +464,9 @@ export function MoreSheet({
   const titleId = useId()
   const rootRef = useRef<HTMLDivElement | null>(null)
 
-  useEffect(() => lockOverlayScroll(document), [])
-
-  // Background inertness: the focus trap keeps the Tab key inside; this keeps a screen reader's
-  // virtual cursor inside too (the dialog is not portaled, so `inertBackground` marks the siblings
-  // along its ancestor chain - see src/lib/overlay-inert.ts).
-  useEffect(() => {
-    const node = rootRef.current
-    if (!node) return
-    const body = node.ownerDocument.body as unknown as Parameters<typeof inertBackground>[1]
-    return inertBackground(node as unknown as Parameters<typeof inertBackground>[0], body)
-  }, [])
+  // Scroll lock plus background inertness, through the shared modal primitive. This component only
+  // renders while the sheet is open, so the overlay is active for its whole life.
+  useModalOverlay(rootRef, true)
 
   return (
     <div
