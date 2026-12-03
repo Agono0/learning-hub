@@ -36,6 +36,7 @@ import {
   designerRows,
   hiddenSummary,
   linkRowsProps,
+  pageFootnotes,
   pinnedRow,
   selectionFor,
   stepsProps,
@@ -202,6 +203,7 @@ export function PageDesigner() {
   const hidden = useMemo(() => hiddenSummary(blocks), [blocks])
   const pinned = useMemo(() => pinnedRow(blocks), [blocks])
   const topLevel = useMemo(() => topLevelBlocks(blocks), [blocks])
+  const footnotes = useMemo(() => pageFootnotes(blocks), [blocks])
   const siblings = useMemo(
     () => topLevel.map((block) => ({ id: block.id, position: block.position })),
     [topLevel],
@@ -649,6 +651,19 @@ export function PageDesigner() {
           />
         )}
       </div>
+
+      {footnotes.length > 0 ? (
+        <section aria-label={t('designer.footnotes.title')} className="mt-4 border-t pt-2">
+          <h2 className="text-sm font-medium">{t('designer.footnotes.title')}</h2>
+          <ol className="mt-1 space-y-1 text-sm">
+            {footnotes.map((entry) => (
+              <li key={entry.label} data-footnote={entry.label}>
+                <span className="tabular-nums opacity-70">{entry.n}.</span> {entry.body ?? ''}
+              </li>
+            ))}
+          </ol>
+        </section>
+      ) : null}
 
       {arrows.announcement !== null ? (
         <span role="status" className="sr-only">

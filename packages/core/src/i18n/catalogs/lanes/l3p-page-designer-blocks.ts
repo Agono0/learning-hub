@@ -34,6 +34,7 @@ export const en: Record<string, string> = {
   'designer.selection.delete': 'Delete selected',
   'designer.selection.count': '{count} selected',
   'designer.outline.title': 'Outline',
+  'designer.footnotes.title': 'Footnotes',
   'vault.pickWorkspace': 'Pick a workspace first',
 }
 
@@ -67,5 +68,6 @@ export const ar: Record<string, string> = {
   'designer.selection.delete': 'حذف المحدد',
   'designer.selection.count': '{count} محدد',
   'designer.outline.title': 'المخطط',
+  'designer.footnotes.title': 'الحواشي',
   'vault.pickWorkspace': 'اختر مساحة عمل أولًا',
 }
