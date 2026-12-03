@@ -87,6 +87,7 @@ Read in the tree before writing:
   - 8. The row limit for a published view is stated (`proposal`: 5000 rows) and a larger view is paginated on the public page.
   - 9. Search on a published database searches only published columns.
   - 10. A published database never allows a visitor to see the count of hidden rows.
+  - 11. The published table is live, not a snapshot: it is read from the database's current rows each time, through the named view and the ticked columns, so an edit shows on the site at once. This matches a published page, which is live too. The publish sheet says so. Unpublishing the site clears its public id, so the table, like the pages and assets, then answers the same not-found as a site that never existed.
 - **Data:** `site_databases(site_id, database_id, view_id, columns JSON, max_rows)` (`new`).
 - **API and events:** the site publish path; `PATCH /api/sites/:id/databases/:databaseId` (`new`). Events `site.database.published`, `site.database.unpublished`.
 - **UI:** a database section in the publish sheet with a view picker and a column checklist, and a preview of the public table.
