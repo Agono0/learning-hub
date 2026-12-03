@@ -373,17 +373,17 @@ export function BillingPanel({
             <tbody>
               {yearLines.map((line) => (
                 <tr key={`${line.number}-${line.kind}`}>
-                  <td className="py-1">
+                  <td className="py-1 pe-1 align-top">
                     {line.number}
                     {line.kind !== 'invoice' ? <Badge tone="neutral">{line.kind}</Badge> : null}
                     {line.disputed ? (
                       <Badge tone="warning">{t('billing.year.disputed')}</Badge>
                     ) : null}
                   </td>
-                  <td className="py-1 whitespace-nowrap">{line.issuedOn}</td>
-                  <td className="py-1 ps-2 text-end whitespace-nowrap">{money(line.netMinor, line.currency, line.currencyExponent)}</td>
-                  <td className="py-1 ps-2 text-end whitespace-nowrap">{money(line.taxMinor, line.currency, line.currencyExponent)}</td>
-                  <td className="py-1 ps-2 text-end whitespace-nowrap">{money(line.grossMinor, line.currency, line.currencyExponent)}</td>
+                  <td className="py-1 ps-1 align-top whitespace-nowrap">{line.issuedOn}</td>
+                  <td className="py-1 align-top ps-1 text-end whitespace-nowrap">{money(line.netMinor, line.currency, line.currencyExponent)}</td>
+                  <td className="py-1 align-top ps-1 text-end whitespace-nowrap">{money(line.taxMinor, line.currency, line.currencyExponent)}</td>
+                  <td className="py-1 align-top ps-1 text-end whitespace-nowrap">{money(line.grossMinor, line.currency, line.currencyExponent)}</td>
                 </tr>
               ))}
             </tbody>
