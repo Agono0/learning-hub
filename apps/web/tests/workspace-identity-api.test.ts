@@ -1,96 +1,123 @@
-/**
- * The tenant workspace's name (WIC-001, spec 15.56).
- *
- * The rule this file pins is the one the route holds by what it does not write: a rename changes
- * the name and leaves the slug alone, and a caller that sends a slug is refused rather than
- * ignored. The audit entry carries the name before and after, because a rename entry with only the
- * new value cannot answer the question the log exists for.
- */
-import { beforeAll, expect, it } from 'vitest'
+/** /api/workspaces/identity against an isolated temp database. CI only. */
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createWorkspace, getDb, listWorkspaceAudit, workspaces } from '@learning-hub/db'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { getDb, workspaceAuditLog, workspaceMembers, workspaces } from '@learning-hub/db'
 import { eq } from 'drizzle-orm'
-import { OwnerRequest as Request, makeTestOwner, ownerHeaders } from './helpers/principal'
+import { makeTestOwner, type TestOwner } from './helpers/principal'
 
-process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-ws-identity-')), 'identity.db')
+process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-ident-')), 'api.db')
 
-const url = (p: string) => `http://localhost${p}`
-
-let identity: typeof import('@/server/handlers/admin/workspace/identity/route')
-
-const patch = (workspaceId: string, body: unknown) =>
-  new Request(url(`/api/admin/workspace/identity?workspaceId=${encodeURIComponent(workspaceId)}`), {
-    method: 'PATCH',
-    headers: { 'content-type': 'application/json', ...ownerHeaders() },
-    body: JSON.stringify(body),
-  })
+let owner: TestOwner
+let route: typeof import('@/server/handlers/workspaces/identity/route')
 
 beforeAll(async () => {
-  await makeTestOwner()
-  identity = await import('@/server/handlers/admin/workspace/identity/route')
+  owner = await makeTestOwner()
+  route = await import('@/server/handlers/workspaces/identity/route')
+  const db = getDb()
+  const now = new Date().toISOString()
+  db.insert(workspaces)
+    .values({
+      id: 'w1',
+      name: 'Trial Month',
+      slug: 'trial-month',
+      planId: 'free',
+      createdBy: owner.actorId,
+      createdWith: {},
+      createdAt: now,
+    })
+    .run()
+  db.insert(workspaceMembers)
+    .values({
+      id: owner.actorId,
+      workspaceId: 'w1',
+      email: 'o@x.test',
+      displayName: 'O',
+      role: 'owner',
+      state: 'active',
+      joinedAt: now,
+    })
+    .run()
 })
 
-it('renames the workspace, keeps the address, and answers what a rename reaches', async () => {
-  createWorkspace({
-    name: 'Night school',
-    slug: 'night-school',
-    creatorId: 'owner-1',
-    creatorEmail: 'owner@example.com',
-    creatorLanguage: 'en',
+const patch = (name: string, extra: Record<string, unknown> = {}) =>
+  owner.request('/api/workspaces/identity', {
+    method: 'PATCH',
+    json: { workspaceId: 'w1', name, ...extra },
   })
-  const workspace = getDb()
-    .select()
-    .from(workspaces)
-    .where(eq(workspaces.slug, 'night-school'))
-    .get()!
 
-  const renamed = await identity.PATCH(patch(workspace.id, { name: 'Night classes' }))
-  expect(renamed.status).toBe(200)
-  const body = await renamed.json()
-
-  // The name changed and the address did not: that is WIC-001 rule 2, held by what was not written.
-  expect(body.workspace.name).toBe('Night classes')
-  expect(body.workspace.slug).toBe('night-school')
-  expect(body.identity.slug).toBe('night-school')
-  // WIC-001 rule 4: no icon shows a mark made from the name.
-  expect(body.identity.mark).toBe('NC')
-  // WIC-001 rule 2, said where the field is.
-  expect(body.identity.nameVersusSlugNote).toContain('slug')
-  // WIC-003: live surfaces follow the name; issued documents are not rewritten.
-  expect(body.identity.reach.liveSurfaces).toContain('workspace picker')
-  expect(body.identity.reach.documentsRewritten).toBe(false)
-  // WIC-002 rule 5: never on respondent-facing pages.
-  expect(body.identity.showsOnRespondentPages).toBe(false)
-
-  // The audit carries the name before and after, not just the new one.
-  const entry = listWorkspaceAudit(workspace.id).find(
-    (row) => row.action === 'workspace.settings.changed',
-  )
-  expect(entry).toBeTruthy()
-  expect(JSON.stringify(entry?.oldValue)).toContain('Night school')
-  expect(JSON.stringify(entry?.newValue)).toContain('Night classes')
-})
-
-it('refuses a slug in the body and a blank name, and never writes the slug', async () => {
-  createWorkspace({
-    name: 'Evening',
-    slug: 'evening',
-    creatorId: 'owner-1',
-    creatorEmail: 'owner@example.com',
-    creatorLanguage: 'en',
+describe('/api/workspaces/identity', () => {
+  it('answers 401 without credentials on both verbs', async () => {
+    expect(
+      (await route.GET(new Request('http://localhost/api/workspaces/identity?workspaceId=w1')))
+        .status,
+    ).toBe(401)
+    expect(
+      (
+        await route.PATCH(
+          new Request('http://localhost/api/workspaces/identity', {
+            method: 'PATCH',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ workspaceId: 'w1', name: 'X' }),
+          }),
+        )
+      ).status,
+    ).toBe(401)
   })
-  const workspace = getDb().select().from(workspaces).where(eq(workspaces.slug, 'evening')).get()!
 
-  // A field that would be ignored elsewhere is a refusal here, so nobody learns it worked.
-  expect((await identity.PATCH(patch(workspace.id, { name: 'Later', slug: 'later' }))).status).toBe(
-    400,
-  )
-  expect((await identity.PATCH(patch(workspace.id, { name: '   ' }))).status).toBe(400)
-  expect((await identity.PATCH(patch(workspace.id, { name: 'x'.repeat(81) }))).status).toBe(400)
-  expect((await identity.PATCH(patch(workspace.id, { name: 'Later' }))).status).toBe(200)
+  it('shows the name, the slug and the generated mark', async () => {
+    const res = await route.GET(owner.request('/api/workspaces/identity?workspaceId=w1'))
+    const json = (await res.json()) as {
+      identity: { displayName: string; slug: string; iconId: null; mark: { text: string } }
+    }
+    expect(json.identity).toMatchObject({
+      displayName: 'Trial Month',
+      slug: 'trial-month',
+      iconId: null,
+      mark: { text: 'TM' },
+    })
+  })
 
-  const after = await (await identity.PATCH(patch(workspace.id, { name: 'Later still' }))).json()
-  expect(after.workspace.slug).toBe('evening')
+  it('renames as the session member, leaves the slug alone and audits once', async () => {
+    const res = await route.PATCH(patch('Acme Lab', { actorId: 'someone-else' }))
+    expect(res.status).toBe(200)
+    const json = (await res.json()) as { changed: boolean; identity: { slug: string } }
+    expect(json.changed).toBe(true)
+    expect(json.identity.slug).toBe('trial-month')
+    const db = getDb()
+    expect(db.select().from(workspaces).where(eq(workspaces.id, 'w1')).get()?.slug).toBe(
+      'trial-month',
+    )
+    const audit = db
+      .select()
+      .from(workspaceAuditLog)
+      .where(eq(workspaceAuditLog.action, 'workspace.identity.changed'))
+      .all()
+    expect(audit).toHaveLength(1)
+    expect(audit[0]).toMatchObject({
+      actor: owner.actorId,
+      oldValue: { displayName: 'Trial Month' },
+      newValue: { displayName: 'Acme Lab' },
+    })
+  })
+
+  it('writes nothing for the same name and refuses a bad name', async () => {
+    const same = (await (await route.PATCH(patch('Acme Lab'))).json()) as { changed: boolean }
+    expect(same.changed).toBe(false)
+    expect((await route.PATCH(patch('   '))).status).toBe(400)
+    expect((await route.PATCH(patch('a\u202Eb'))).status).toBe(400)
+    const n = getDb()
+      .select()
+      .from(workspaceAuditLog)
+      .where(eq(workspaceAuditLog.action, 'workspace.identity.changed'))
+      .all().length
+    expect(n).toBe(1)
+  })
+
+  it('refuses a workspace the session is not a member of', async () => {
+    expect(
+      (await route.GET(owner.request('/api/workspaces/identity?workspaceId=other'))).status,
+    ).toBe(400)
+  })
 })

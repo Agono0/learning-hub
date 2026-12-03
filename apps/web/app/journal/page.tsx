@@ -533,7 +533,7 @@ function JournalPageInner() {
           {(deleteStage === 'confirming' || deleteStage === 'deleting') && (
             <div
               role="alert"
-              className="space-y-2 rounded-lg border border-red-500/40 bg-red-500/5 p-3 text-sm text-status-warning-text"
+              className="space-y-2 rounded-lg border border-danger-strong/40 bg-danger-soft p-3 text-sm text-status-warning-text"
             >
               <p>{deleteConfirmCopy(formDate, today)}</p>
               <div className="flex flex-wrap gap-2">

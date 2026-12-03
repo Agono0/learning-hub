@@ -11,6 +11,15 @@ export const en: Record<string, string> = {
   'privatevault.create.heading': 'Make your vault',
   'privatevault.create.intro':
     'Pick a passphrase. It never leaves this device, and nobody can reset it for you.',
+  'privatevault.recovery.limit':
+    'This key gets you back into this vault if you forget your passphrase. It does not bring the vault back if the device is lost, the browser storage is cleared, or you move to a new phone: the vault lives on this device only.',
+  'privatevault.recovery.use': 'Use a recovery key instead',
+  'privatevault.recovery.back': 'Use the passphrase instead',
+  'privatevault.recovery.field': 'Recovery key',
+  'privatevault.recovery.fieldHint': 'Five groups of characters. Spaces and dashes are ignored.',
+  'privatevault.recovery.action': 'Unlock with this key',
+  'privatevault.recovery.wrong': 'That recovery key does not open this vault.',
+  'privatevault.recovery.noSlot': 'This vault has no recovery key.',
   'privatevault.field.passphrase': 'Passphrase',
   'privatevault.field.confirm': 'Type it again',
   'privatevault.field.passphraseHint': 'At least {n} characters. A few words in a row works well.',
@@ -687,6 +696,15 @@ export const ar: Record<string, string> = {
   'privatevault.create.heading': 'أنشئ خزنتك',
   'privatevault.create.intro':
     'اختر عبارة مرور. لا تغادر هذا الجهاز، ولا يستطيع أحد إعادة ضبطها لك.',
+  'privatevault.recovery.limit':
+    'هذا المفتاح يعيدك إلى هذا الخزنة إذا نسيت عبارة المرور. لكنه لا يعيد الخزنة إذا فُقد الجهاز أو مُسح تخزين المتصفح أو انتقلت إلى هاتف جديد: الخزنة موجودة على هذا الجهاز فقط.',
+  'privatevault.recovery.use': 'استخدم مفتاح الاستعادة بدلًا من ذلك',
+  'privatevault.recovery.back': 'استخدم عبارة المرور بدلًا من ذلك',
+  'privatevault.recovery.field': 'مفتاح الاستعادة',
+  'privatevault.recovery.fieldHint': 'خمس مجموعات من الأحرف. المسافات والشرطات لا تؤثر.',
+  'privatevault.recovery.action': 'افتح بهذا المفتاح',
+  'privatevault.recovery.wrong': 'مفتاح الاستعادة هذا لا يفتح هذه الخزنة.',
+  'privatevault.recovery.noSlot': 'هذه الخزنة ليس لها مفتاح استعادة.',
   'privatevault.field.passphrase': 'عبارة المرور',
   'privatevault.field.confirm': 'اكتبها مرة أخرى',
   'privatevault.field.passphraseHint': '{n} أحرف على الأقل. عدة كلمات متتالية خيار جيد.',

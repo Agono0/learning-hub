@@ -34,6 +34,7 @@ import {
 } from './backup'
 import { getRawDb, type LearningHubDB, type RawSqliteHandle } from './index'
 import { ValidationError } from './review-service'
+import type { Transaction } from './transaction'
 import { recordDeletionTombstone } from './repos/sync-meta'
 
 /**
@@ -1655,11 +1656,17 @@ export async function mergeBackup(
 export function pendingTombstone(
   table: string,
   id: number,
-  db?: LearningHubDB,
+  /**
+   * The handle the write belongs to: a database or a transaction on one. A transaction is the same
+   * connection as the database it runs on, so when it carries no `$client` of its own the raw handle
+   * is still the right one. Narrowing this to `LearningHubDB` was the signature being smaller than
+   * its callers, and the six sites in `tasks.ts` that pass a transaction were the evidence.
+   */
+  db?: LearningHubDB | Transaction,
 ): () => void {
   let raw: RawSqliteHandle
   try {
-    raw = db ? (db.$client as unknown as RawSqliteHandle) : getRawDb()
+    raw = db && '$client' in db ? (db.$client as unknown as RawSqliteHandle) : getRawDb()
   } catch {
     return () => {}
   }

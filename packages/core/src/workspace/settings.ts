@@ -121,6 +121,16 @@ export const WORKSPACE_SETTINGS: readonly WorkspaceSettingDef[] = [
     minPlan: null,
   },
   {
+    // The seam a published page reads: whether it may be opened in guest mode, which is a
+    // two-hour session that saves nothing on the device and cannot capture (privacy/guest.ts).
+    key: 'guestSessions',
+    type: 'boolean',
+    default: false,
+    effect:
+      'Whether a published page may be opened in guest mode: a two-hour session that saves nothing on the device and cannot capture. Off when the key is missing, so a workspace whose settings cannot be read refuses guests rather than admitting them.',
+    minPlan: null,
+  },
+  {
     key: 'weekStart',
     type: 'weekday',
     default: 'monday',

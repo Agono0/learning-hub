@@ -688,7 +688,6 @@ export const en: Record<string, string> = {
   'l7.admin.members.remove.restore':
     'This cannot be undone here. Support can restore a removed member within {days} days.',
   'shell.nav.workspace-members': 'Members',
-  'shell.nav.workspace-admin': 'Workspace admin',
   'shell.nav.settings-admin': 'Admin settings',
   'l7.admin.members.endDate.label': 'Access ends',
   'l7.admin.members.endDate.apply': 'Set end date',
@@ -1536,7 +1535,6 @@ export const ar: Record<string, string> = {
   // The Arabic for the three nav entries is unsigned: written here so the screen is not English
   // in an Arabic shell, and to be read and corrected by the owner before it is relied on.
   'shell.nav.workspace-members': 'الأعضاء',
-  'shell.nav.workspace-admin': 'إدارة مساحة العمل',
   'shell.nav.settings-admin': 'إعدادات الإدارة',
   'l7.admin.members.endDate.label': 'ينتهي الوصول',
   'l7.admin.members.endDate.apply': 'تحديد تاريخ الانتهاء',

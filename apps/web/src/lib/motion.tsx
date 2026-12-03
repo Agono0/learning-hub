@@ -35,6 +35,7 @@ import { motion, useAnimationControls, useInView } from 'framer-motion'
 // must import React or it throws "ReferenceError: React is not defined" in CI.
 import React, { useEffect, useLayoutEffect, useRef, type ReactElement, type ReactNode } from 'react'
 import type { TargetAndTransition, Transition, Variants } from 'framer-motion'
+import { reducedMotionFallback } from '@learning-hub/core/platform-accessibility'
 
 /**
  * Isomorphic layout effect: `useLayoutEffect` on the client, `useEffect` on the server.
@@ -93,6 +94,19 @@ export function staggerDelay(index: number): number {
  * styles. Deliberately synchronous (not the async `useReducedMotion` hook) so it can be
  * called inside layout effects without a first-frame race.
  */
+/**
+ * How a JS animation should run (PLAT-490): `full` when motion is allowed, otherwise the platform
+ * rule's fallback for the kind of motion asked for - `fade` for motion that carries the meaning of
+ * the change, `none` for decoration. `motionOK` answers whether motion may run at all; this
+ * answers what runs instead, and the answer comes from the rule rather than a second opinion here.
+ *
+ * Every entrance in this file is decorative, so the fallback is `none` and the visible behaviour
+ * is what it was. The `fade` branch is for motion a change depends on.
+ */
+export function motionMode(essential: boolean): 'full' | 'fade' | 'none' {
+  return motionOK() ? 'full' : reducedMotionFallback(essential)
+}
+
 export function motionOK(): boolean {
   if (typeof window === 'undefined' || !window.matchMedia) return false
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
@@ -176,7 +190,7 @@ export function ClayIn({
   const MotionTag = as === 'section' ? motion.section : motion.div
 
   useIsoLayoutEffect(() => {
-    if (!motionOK()) return
+    if (motionMode(false) !== 'full') return
     controls.set({ opacity: 0, y })
     controls.start({ opacity: 1, y: 0, transition: { ...claySpring, delay: delayS } })
   }, [controls, delayS, y])

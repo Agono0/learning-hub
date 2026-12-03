@@ -9,6 +9,10 @@
  * counted back to the reader.
  */
 export const en: Record<string, string> = {
+  'c8.tab.list': 'Console sections',
+  'c8.tab.overview': 'Overview',
+  'c8.tab.workspace': 'Workspace',
+  'c8.tab.noWorkspace': 'You are not a member of a workspace yet, so there is nothing to manage here.',
   'c8.saved': 'Saved.',
   'c8.refused': 'Refused',
 
@@ -119,6 +123,10 @@ export const en: Record<string, string> = {
 }
 
 export const ar: Record<string, string> = {
+  'c8.tab.list': 'أقسام لوحة الإدارة',
+  'c8.tab.overview': 'نظرة عامة',
+  'c8.tab.workspace': 'مساحة العمل',
+  'c8.tab.noWorkspace': 'لست عضوًا في مساحة عمل بعد، لذا لا يوجد ما يُدار هنا.',
   'c8.saved': 'تم الحفظ.',
   'c8.refused': 'مرفوض',
 

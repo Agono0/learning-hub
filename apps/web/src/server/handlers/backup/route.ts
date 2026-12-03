@@ -5,6 +5,7 @@
  *        logs + FSRS history replay); default `?mode=replace` runs `restoreKeepingAuth()`.
  *        Accepts both plain `BackupFile` JSON and `EncryptedSyncEnvelope` (with
  *        `{ envelope, passphrase }` or stored sync passphrase).
+ *        A replace first writes a pre-restore copy (see ./safety-store.ts, GET/POST /api/backup/safety).
  */
 import { decryptSyncPayload, isEncryptedSyncEnvelope } from '@learning-hub/core'
 import {
@@ -17,6 +18,7 @@ import { requirePrincipal } from '@/lib/auth'
 import { readBoundedJson } from './bounded-json'
 import { exportableBackup } from './export-filter'
 import { restoreKeepingAuth } from './keep-auth'
+import { SafetyRefusal, takeSafety } from './safety-store'
 
 /** Restore body cap — a full backup envelope for this app stays well below this. */
 const MAX_BACKUP_BODY_BYTES = 64 * 1024 * 1024
@@ -89,8 +91,16 @@ export function createBackupPost(maxBytes: number) {
     }
 
     // Default mode='replace' preserves backwards compatibility: zod-validates & replaces inside one tx.
+    // A Full Replace deletes everything first: keep a copy the learner can put back.
+    let safety
+    try {
+      safety = takeSafety('replace')
+    } catch (err) {
+      if (err instanceof SafetyRefusal) throw new ApiError(409, `${err.message}; nothing was changed`)
+      throw err
+    }
     const result = restoreKeepingAuth(payload)
-    return Response.json({ ok: true, mode: 'replace', ...result })
+    return Response.json({ ok: true, mode: 'replace', safetyCopy: safety.id, ...result })
   })
   return async (req: Request, context?: unknown) => {
     const response = await handler(req, context)

@@ -134,6 +134,13 @@ export const NAV: NavGroup[] = [
       },
       { href: '/reading', label: 'Reading', icon: BookOpen },
       {
+        href: '/notes/transfer',
+        label: 'Notes transfer',
+        icon: Import,
+        shortLabel: 'Transfer',
+      },
+
+      {
         href: '/decks',
         label: 'Decks & Cards',
         icon: Layers,
@@ -481,6 +488,9 @@ export const NAV: NavGroup[] = [
         icon: Shapes,
         shortLabel: 'Exemplar',
       },
+      // Filed with the discovery screens rather than the create/analyze tools. Both groups collapse,
+      // so this is about where a maintainer looks for it, not about reaching it in one click.
+      { href: '/diagnostics', label: 'Diagnostics', icon: FileWarning, shortLabel: 'Diag' },
     ],
   },
   {
@@ -489,6 +499,7 @@ export const NAV: NavGroup[] = [
     defaultCollapsed: true,
     items: [
       { href: '/focus', label: 'Focus', icon: Timer, primary: true },
+      { href: '/focus/goals', label: 'Focus goal', icon: Target },
       { href: '/tasks', label: 'Tasks', icon: ListTodo, shortLabel: 'Tasks' },
       { href: '/schedule', label: 'Schedule', icon: CalendarRange, shortLabel: 'Schedule' },
       { href: '/tasks/projects', label: 'Projects', icon: FolderKanban, shortLabel: 'Projects' },
@@ -533,17 +544,12 @@ export const NAV: NavGroup[] = [
       { href: '/notifications', label: 'Notifications', icon: BellRing },
       { href: '/permissions', label: 'Permissions', icon: LockKeyhole },
       { href: '/session-regions', label: 'Session regions', icon: MapPin },
-      // One entry point for the diagnostics screens, so a maintainer does not have to know URLs.
-      { href: '/diagnostics', label: 'Diagnostics', icon: FileWarning, shortLabel: 'Diag' },
       { href: '/vault-health', label: 'Secrets health', icon: HeartPulse },
       { href: '/private-vault', label: 'Private vault', icon: KeyRound },
       { href: '/workspace-audit', label: 'Audit log', icon: ScrollText },
-      // MXP-001 and 15.09: the members screen and the settings admin console were reachable only
-      // by typing the path. Both are entries now, and AppShell expands the group that holds the
-      // active route, so neither is behind a collapsed group when a person is on it.
-      { href: '/workspace-members', label: 'Members', icon: Users },
       { href: '/workspace-roles', label: 'Roles', icon: UserCog },
       { href: '/workspace-admin', label: 'Workspace admin', icon: Building2 },
+      { href: '/access', label: 'What I can reach', icon: ShieldCheck },
       { href: '/settings/admin', label: 'Admin settings', icon: ShieldCheck },
       { href: '/sessions', label: 'Sessions', icon: MonitorSmartphone },
       { href: '/step-up', label: 'Proof of identity', icon: KeyRound },
@@ -551,7 +557,11 @@ export const NAV: NavGroup[] = [
       { href: '/settings', label: 'Settings', icon: Settings },
       { href: '/settings/developer', label: 'API tokens', icon: KeyRound },
       { href: '/settings/platform-runtime', label: 'Platform runtime', icon: ServerCog },
+      { href: '/settings/device', label: 'This device', icon: MonitorSmartphone },
       { href: '/settings/residency', label: 'Data residency', icon: Globe2 },
+      // The sub-processor list is public to every member, and until this entry existed nothing
+      // in the app linked to it, so the page was unreachable however finished it was.
+      { href: '/settings/sub-processors', label: 'Sub-processors', icon: ServerCog },
       { href: '/settings/log-redaction', label: 'Log contents', icon: ScrollText },
       { href: '/settings/vault-metadata', label: 'Vault metadata', icon: Eye },
       { href: '/settings/telemetry', label: 'Telemetry', icon: Radio },
@@ -569,25 +579,6 @@ export const NAV: NavGroup[] = [
 export const DEFAULT_COLLAPSED_GROUPS: string[] = NAV.filter((g) => g.defaultCollapsed).map(
   (g) => g.group,
 )
-
-/** The group whose item is the route a person is on, if any. */
-export function activeNavGroup(pathname: string | null): NavGroup | undefined {
-  return NAV.find((group) => group.items.some((item) => isActive(pathname, item.href)))
-}
-
-/**
- * `collapsed` with the active route's group taken out of it.
- *
- * A group can be collapsed by default and still hold the screen a person is looking at - the
- * workspace admin console sat inside "Create & Analyze" that way. The nav should never hide the
- * page it is showing, so the group that holds the active route is expanded on arrival. Pure, so
- * the rule can be tested without a DOM; `AppShell` calls it for the sidebar and the rail.
- */
-export function expandActiveGroup(collapsed: string[], pathname: string | null): string[] {
-  const active = activeNavGroup(pathname)
-  if (!active || !collapsed.includes(active.group)) return collapsed
-  return collapsed.filter((group) => group !== active.group)
-}
 
 export const ALL_NAV_ITEMS: NavItem[] = NAV.flatMap((g) => g.items)
 export const PRIMARY_NAV_ITEMS: NavItem[] = ALL_NAV_ITEMS.filter((i) => i.primary)

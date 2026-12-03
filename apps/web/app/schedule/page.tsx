@@ -412,7 +412,7 @@ export default function SchedulePage() {
                           <span className="shrink-0 text-tertiary">{s.minutes}m</span>
                           <span
                             className={cx(
-                              'shrink-0 text-[10px] font-semibold uppercase tracking-wide',
+                              'shrink-0 text-10 font-semibold uppercase tracking-wide',
                               STATE_CLASS[d.states[s.id] ?? 'upcoming'],
                             )}
                           >
