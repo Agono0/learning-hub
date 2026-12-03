@@ -12,7 +12,7 @@
  * top of that, not a substitute for it.
  */
 import { z } from 'zod'
-import { memberSessionSummaries } from '@learning-hub/db'
+import { memberSessionSummaries, workspaceRoleOf } from '@learning-hub/db'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -22,9 +22,15 @@ const querySchema = z.object({
 
 export const GET = withRoute(async (req: Request) => {
   const q = readQuery(req, querySchema)
-  requirePrincipal(req, { workspaceId: q.workspaceId })
+  const principal = requirePrincipal(req, { workspaceId: q.workspaceId })
+  // Whether the viewer may end sessions is decided here, from their own seat, and sent with the
+  // counts so the console can show the control with its refusal next to it rather than hide it.
+  // It is not the gate: the POST route decides again for itself before anything is ended.
+  const role = workspaceRoleOf(q.workspaceId, principal.actorId)
+  const canEndSessions =
+    principal.isOwner || role === 'owner' || role === 'admin'
   return Response.json(
-    { members: memberSessionSummaries(q.workspaceId) },
+    { members: memberSessionSummaries(q.workspaceId), viewer: { canEndSessions } },
     { headers: { 'cache-control': 'no-store' } },
   )
 })

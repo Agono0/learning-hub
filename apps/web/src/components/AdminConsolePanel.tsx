@@ -514,6 +514,102 @@ interface SessionSummaryRow {
 
 interface SessionSummaryPayload {
   members: SessionSummaryRow[]
+  viewer: { canEndSessions: boolean }
+}
+
+/**
+ * Ending one member's sessions (DVC-003 rules 1, 3, 4 and 5).
+ *
+ * The control is shown to everyone and refused in words next to it when the viewer is neither an
+ * owner nor an admin: a control that vanishes teaches a person nothing, and the gate is the route
+ * either way. The confirmation names the member, because ending the wrong person's sessions looks
+ * exactly like ending the right one until somebody complains, and the result says how many
+ * sessions ended and for whom so the actor is not left guessing whether it landed.
+ */
+function EndSessionsControl({
+  locale,
+  workspaceId,
+  member,
+  canEnd,
+}: {
+  locale: string
+  workspaceId: string
+  member: SessionSummaryRow
+  canEnd: boolean
+}) {
+  const { t, dir } = createTranslator(locale)
+  const client = useQueryClient()
+  const [confirming, setConfirming] = useState(false)
+  const [reason, setReason] = useState('')
+  const [done, setDone] = useState<string | null>(null)
+  const [refusal, setRefusal] = useState<string | null>(null)
+  const end = useMutation({
+    mutationFn: () =>
+      apiSend<{ endedCount: number; displayName: string }>(
+        `/api/workspaces/session-summary/end?workspaceId=${encodeURIComponent(workspaceId)}`,
+        'POST',
+        { memberId: member.memberId, reason },
+      ),
+    onSuccess: (payload) => {
+      setRefusal(null)
+      setConfirming(false)
+      setReason('')
+      setDone(t('admin.sessions.ended', { count: payload.endedCount, name: payload.displayName }))
+      void client.invalidateQueries({ queryKey: ['admin-console', 'session-summary'] })
+    },
+    onError: (error: unknown) => {
+      setRefusal(error instanceof Error ? error.message : String(error))
+    },
+  })
+  return (
+    <div className="space-y-2" dir={dir}>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          variant="secondary"
+          disabled={!canEnd || end.isPending}
+          onClick={() => {
+            setConfirming(true)
+            setDone(null)
+          }}
+        >
+          {t('admin.sessions.end')}
+        </Button>
+        {!canEnd && (
+          <span className="text-xs text-neutral-600 dark:text-neutral-300">
+            {t('admin.sessions.endNotAllowed')}
+          </span>
+        )}
+        {done && (
+          <span className="text-xs text-neutral-600 dark:text-neutral-300">{done}</span>
+        )}
+      </div>
+      {confirming && canEnd && (
+        <div className="space-y-2 rounded border border-amber-500/60 p-2">
+          <p className="text-xs text-start">
+            {t('admin.sessions.endConfirm', { name: member.displayName })}
+          </p>
+          <TextArea
+            rows={2}
+            value={reason}
+            placeholder={t('admin.sessions.endReason')}
+            onChange={(event) => setReason(event.target.value)}
+          />
+          <div className="flex flex-wrap gap-2">
+            <Button
+              disabled={end.isPending || reason.trim() === ''}
+              onClick={() => end.mutate()}
+            >
+              {t('admin.sessions.endGo', { name: member.displayName })}
+            </Button>
+            <Button variant="ghost" onClick={() => setConfirming(false)}>
+              {t('admin.sessions.endCancel')}
+            </Button>
+          </div>
+        </div>
+      )}
+      {refusal && <Callout tone="warning">{refusal}</Callout>}
+    </div>
+  )
 }
 
 /**
@@ -553,12 +649,23 @@ function AdminSessionSummaryPanel({ locale }: { locale: string }) {
         ) : (
           <ul className="space-y-2">
             {rows.map((row) => (
-              <li key={row.memberId} className="flex items-center justify-between gap-3 text-sm">
-                <span className="text-start">{row.displayName}</span>
-                <span className="text-neutral-600 dark:text-neutral-300">
-                  {t('admin.sessions.active')}: {row.activeCount} · {t('admin.sessions.lastActive')}:{' '}
-                  {row.lastActiveAt ?? '—'}
-                </span>
+              <li
+                key={row.memberId}
+                className="space-y-2 border-t border-neutral-200 pt-2 first:border-t-0 first:pt-0 dark:border-(--hub-border)"
+              >
+                <div className="flex items-center justify-between gap-3 text-sm">
+                  <span className="text-start">{row.displayName}</span>
+                  <span className="text-neutral-600 dark:text-neutral-300">
+                    {t('admin.sessions.active')}: {row.activeCount} ·{' '}
+                    {t('admin.sessions.lastActive')}: {row.lastActiveAt ?? '—'}
+                  </span>
+                </div>
+                <EndSessionsControl
+                  locale={locale}
+                  workspaceId={workspaceId!}
+                  member={row}
+                  canEnd={sessions.data.viewer?.canEndSessions === true}
+                />
               </li>
             ))}
           </ul>

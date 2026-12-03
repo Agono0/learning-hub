@@ -270,3 +270,110 @@ export function memberSessionSummaries(
     }
   })
 }
+
+/**
+ * The caller's role in one workspace, or null when they hold no seat there.
+ *
+ * The workspace predicate is in the query, not in the caller: a route that asks about another
+ * workspace gets null rather than an answer about someone else's members.
+ */
+export function workspaceRoleOf(
+  workspaceId: string,
+  actorId: string,
+  opts: { db?: LearningHubDB } = {},
+): string | null {
+  const db = opts.db ?? getDb()
+  const row = db
+    .select({ role: workspaceMembers.role })
+    .from(workspaceMembers)
+    .where(
+      and(
+        eq(workspaceMembers.workspaceId, workspaceId),
+        eq(workspaceMembers.actorId, actorId),
+        isNull(workspaceMembers.removedAt),
+      ),
+    )
+    .all()[0]
+  return row?.role ?? null
+}
+
+export type EndMemberSessionsOutcome =
+  | { ok: true; endedCount: number; displayName: string }
+  | { ok: false; refusal: 'not_admin' | 'unknown_member' | 'reason_required' | 'last_owner'; displayName: string | null; message: string }
+
+/**
+ * End every active session a member holds, from the admin console (DVC-003 rules 1, 3, 4 and 5).
+ *
+ * Owner and admin only, decided here from the caller's own member row in this workspace, so the
+ * rule holds even for a caller that reached this without a route gate. The rules themselves -
+ * reason required, never the last owner, the audit record and the member's email line - stay in
+ * `adminEndMemberSessions` in core; this function only supplies the rows and does the write.
+ *
+ * The workspace is a required argument and the member lookup is scoped to it, so a member id from
+ * another workspace reads as unknown rather than being ended from here.
+ */
+export function endMemberSessions(input: {
+  workspaceId: string
+  adminActorId: string
+  memberId: string
+  reason: string
+  at?: string
+  db?: LearningHubDB
+}): EndMemberSessionsOutcome {
+  const db = input.db ?? getDb()
+  const at = input.at ?? new Date().toISOString()
+  const members = db
+    .select()
+    .from(workspaceMembers)
+    .where(and(eq(workspaceMembers.workspaceId, input.workspaceId), isNull(workspaceMembers.removedAt)))
+    .all()
+  const admin = members.find((m) => m.actorId === input.adminActorId)
+  const target = members.find((m) => m.id === input.memberId)
+  if (!admin || (admin.role !== 'owner' && admin.role !== 'admin')) {
+    return {
+      ok: false,
+      refusal: 'not_admin',
+      displayName: target?.displayName ?? null,
+      message: 'Only an owner or an admin can end a member\'s sessions.',
+    }
+  }
+  if (!target) {
+    return {
+      ok: false,
+      refusal: 'unknown_member',
+      displayName: null,
+      message: 'That member is not in this workspace.',
+    }
+  }
+  const workspace = db
+    .select({ name: workspaces.name })
+    .from(workspaces)
+    .where(eq(workspaces.id, input.workspaceId))
+    .all()[0]
+  const ownerCount = members.filter((m) => m.role === 'owner').length
+  const sessions = target.actorId
+    ? (db.select().from(userSessions).where(eq(userSessions.actorId, target.actorId)).all() as AuthSession[])
+    : []
+  const outcome = adminEndMemberSessions({
+    workspaceName: workspace?.name ?? 'this workspace',
+    adminId: input.adminActorId,
+    targetMemberId: target.actorId ?? '',
+    targetIsLastOwner: target.role === 'owner' && ownerCount === 1,
+    reason: input.reason,
+    at,
+    sessions,
+  })
+  if (!outcome.ok) {
+    return {
+      ok: false,
+      refusal: input.reason.trim() === '' ? 'reason_required' : 'last_owner',
+      displayName: target.displayName,
+      message: outcome.reason,
+    }
+  }
+  db.update(userSessions)
+    .set({ revokedAt: at, revokedReason: 'admin_ended' })
+    .where(and(eq(userSessions.actorId, target.actorId ?? ''), isNull(userSessions.revokedAt)))
+    .run()
+  return { ok: true, endedCount: outcome.endedCount, displayName: target.displayName }
+}
