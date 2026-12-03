@@ -1,0 +1,56 @@
+/**
+ * Message keys owned by lane A16: idea inbox links and promoted projects (spec 32), quotes (spec 34)
+ * and the daily briefing (spec 35). Add this lane's keys here, in both locales, and nowhere else.
+ * Keys must be unique across the whole catalog (tests/i18n-lanes.test.ts).
+ */
+export const en: Record<string, string> = {
+  'ideas.links.title': 'Links',
+  'ideas.links.none': 'No links yet',
+  'ideas.links.add': 'Link',
+  'ideas.links.target': 'Link to idea',
+  'ideas.links.type': 'How they relate',
+  'ideas.links.context': 'Why (optional)',
+  'ideas.links.save': 'Save link',
+  'ideas.links.cancel': 'Cancel',
+  'ideas.links.remove': 'Remove link',
+  'ideas.links.out': 'to {title}',
+  'ideas.links.in': 'from {title}',
+  'ideas.links.error': 'Could not save the link.',
+  'ideas.links.type.related': 'related',
+  'ideas.links.type.supports': 'supports',
+  'ideas.links.type.contradicts': 'contradicts',
+  'ideas.links.type.refines': 'refines',
+  'ideas.links.type.parent-of': 'parent of',
+  'ideas.projects.title': 'Projects from ideas',
+  'ideas.projects.empty': 'Promote an idea and its project shows up here.',
+  'ideas.projects.from': 'from "{title}"',
+  'ideas.projects.fromDeleted': 'its idea was deleted',
+  'ideas.projects.status': 'Status: {status}',
+  'ideas.projects.error': 'Could not load the projects.',
+}
+
+export const ar: Record<string, string> = {
+  'ideas.links.title': 'الروابط',
+  'ideas.links.none': 'لا توجد روابط بعد',
+  'ideas.links.add': 'اربط',
+  'ideas.links.target': 'اربط بفكرة',
+  'ideas.links.type': 'كيف ترتبطان',
+  'ideas.links.context': 'السبب (اختياري)',
+  'ideas.links.save': 'احفظ الرابط',
+  'ideas.links.cancel': 'إلغاء',
+  'ideas.links.remove': 'احذف الرابط',
+  'ideas.links.out': 'إلى {title}',
+  'ideas.links.in': 'من {title}',
+  'ideas.links.error': 'تعذّر حفظ الرابط.',
+  'ideas.links.type.related': 'مرتبطة',
+  'ideas.links.type.supports': 'تدعم',
+  'ideas.links.type.contradicts': 'تناقض',
+  'ideas.links.type.refines': 'تحسّن',
+  'ideas.links.type.parent-of': 'أصل',
+  'ideas.projects.title': 'مشاريع من الأفكار',
+  'ideas.projects.empty': 'حوّل فكرة إلى مشروع وسيظهر هنا.',
+  'ideas.projects.from': 'من "{title}"',
+  'ideas.projects.fromDeleted': 'حُذفت فكرته',
+  'ideas.projects.status': 'الحالة: {status}',
+  'ideas.projects.error': 'تعذّر تحميل المشاريع.',
+}

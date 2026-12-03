@@ -40,6 +40,8 @@ import { ensurePluginsLoaded } from '@/lib/plugins'
 import { setNetworkFetch } from '@learning-hub/ai-adapters'
 import { setRemoteFetch } from '../server/net'
 import { createBridgedFetch, type NetBridge } from './net-bridge'
+import { createLanRelay, type LanRelay } from './lan-relay'
+import { setLanBridgeFactory } from '../server/nearby/lan-bridge-factory'
 import { markInProcess } from '../lib/in-process-mark'
 
 /** DedicatedWorkerGlobalScope with the protocol's typed postMessage. */
@@ -52,6 +54,9 @@ let ready = false
 
 /** Outbound network bridge — installed on init when the host runs native HTTP. */
 let netBridge: NetBridge | null = null
+
+/** Native LAN listener relay: installed when the shell owns the sockets (same flag as net). */
+let lanRelay: LanRelay | null = null
 
 /** Raw capi surface of the wasm module the worker needs (pool install). */
 interface WasmModuleWithPool {
@@ -81,6 +86,10 @@ async function boot(msg: HubInitMessage): Promise<{ persistent: boolean }> {
     // bridge — otherwise they'd run as webview fetch and depend on remote
     // servers sending CORS headers (F-07).
     setRemoteFetch(netBridge.fetch)
+    // The shell also owns the LAN listener; hosted sessions listen through the relay.
+    const relay = createLanRelay((message, transfer) => ctx.postMessage(message, transfer))
+    lanRelay = relay
+    setLanBridgeFactory((handle) => relay.createBridge(handle))
   }
   const vfs = msg.vfs || 'opfs-sahpool'
 
@@ -274,6 +283,10 @@ ctx.addEventListener('message', (event) => {
     msg?.type === 'net-error'
   ) {
     netBridge?.handle(msg)
+    return
+  }
+  if (msg?.type === 'lan-open' || msg?.type === 'lan-result') {
+    lanRelay?.handle(msg)
     return
   }
   if (msg?.type === 'dispose') {

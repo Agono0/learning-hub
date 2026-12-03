@@ -12,6 +12,7 @@ import { z } from 'zod'
 import { clozeCandidates, type ClozeDraft } from '@learning-hub/core'
 import { requireAI, AIUnavailableError, type AIClient } from '@/lib/ai'
 import { aiErrorResponse, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const fromTextSchema = z.object({
   text: z.string().min(1).max(50_000),
@@ -28,6 +29,7 @@ const aiDraftsSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, fromTextSchema)
 
   if (body.mode === 'ai') {

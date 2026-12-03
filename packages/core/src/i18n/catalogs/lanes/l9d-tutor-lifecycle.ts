@@ -60,7 +60,10 @@ export const en: Record<string, string> = {
   'l9.ratings.summary': '{average} out of 5, from {count} ratings. No one rating is shown.',
   'l9.sessions.cancelledByTutor':
     'Your tutor stopped tutoring, so this session was cancelled. Nothing is held against you.',
-}
+  'l9.ask.nudge':
+    'Five tutors declined in the last seven days. The course material and the discussion search may answer faster than another ask.',
+  'l9.ask.nudgeDismiss': 'Dismiss',
+  'l9.tutor.find.window': '{mine} your time, {theirs} tutor time ({zone}).',}
 
 export const ar: Record<string, string> = {
   'l9.lifecycle.title': 'توفّر التدريس',
@@ -116,4 +119,7 @@ export const ar: Record<string, string> = {
   'l9.notes.err.notParty': 'فقط طرفا الجلسة يستطيعان ذلك.',
   'l9.notes.err.generic': 'لم ينجح ذلك. حاول مرة أخرى.',
   'l9.ratings.summary': '{average} من 5، من {count} تقييمًا. لا يُعرض تقييم واحد.',
-}
+  'l9.ask.nudge':
+    'رفض خمسة معلمين خلال آخر سبعة أيام. قد تجيبك مادة الدورة والبحث في النقاشات أسرع من طلب آخر.',
+  'l9.ask.nudgeDismiss': 'تجاهل',
+  'l9.tutor.find.window': '{mine} بتوقيتك، {theirs} بتوقيت المدرّس ({zone}).',}

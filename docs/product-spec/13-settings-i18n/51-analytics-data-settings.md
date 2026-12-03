@@ -38,7 +38,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Anc
 - **Repo placement:** Settings; privacy.
 - **Dependencies:** ANL-001.
 - **Acceptance:**
-  - [ ] Rollup preserves monthly totals exactly (unit test).
+  - [x] Rollup preserves monthly totals exactly (unit test).
 - **Test plan:** Unit.
 - **Sources:** Our design.
 - **Baseline:** [ ] not built.

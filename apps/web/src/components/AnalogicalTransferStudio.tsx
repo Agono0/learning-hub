@@ -13,7 +13,9 @@
 
 import React, { useEffect, useMemo, useState } from 'react'
 import { loadAnalogyProgress, saveAnalogyProgress } from '@/lib/analogy-progress-api'
+import { playStudioTone } from '@/lib/studio-tone'
 import {
+  ANALOGY_PASS_SYSTEMATICITY,
   AnalogicalTransferSession,
   AnalogicalTransferSuite,
   CALIBRATED_ANALOGICAL_SUITES,
@@ -21,7 +23,6 @@ import {
   FSRSAnalogicalCard,
 } from '@learning-hub/core/analogy/structure-mapping-engine'
 import { AnalogicalTransferHUD, Badge, Button, Markdown, Panel } from '@/ui'
-import { getSharedAudioContext } from '@/lib/audio-graph'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
 import {
   AlertTriangle,
@@ -35,6 +36,7 @@ import {
   RotateCcw,
   Sparkles,
 } from 'lucide-react'
+import { MotionSurface } from '@/motion'
 
 export interface AnalogicalTransferStudioProps {
   initialSuites?: Record<string, AnalogicalTransferSuite>
@@ -45,29 +47,9 @@ type StudioTab =
   'isomorphic_mapping' | 'convergence_schema' | 'false_analogy_crucible' | 'fsrs_deck'
 
 function playStudioAudio(freq: number, duration = 0.15, type: OscillatorType = 'sine') {
-  void getSharedAudioContext()
-    .then((ctx) => {
-      if (!ctx) return
-      const now = ctx.currentTime
-      const osc = ctx.createOscillator()
-      const gain = ctx.createGain()
-      osc.type = type
-      osc.frequency.setValueAtTime(freq, now)
-      gain.gain.setValueAtTime(0.08, now)
-      gain.gain.exponentialRampToValueAtTime(0.001, now + duration)
-      osc.connect(gain)
-      gain.connect(ctx.destination)
-      osc.start(now)
-      osc.stop(now + duration)
-    })
-    .catch(() => {
-      // Audio fallback
-    })
+  // Through the shared output chain, so the ceiling, the limiter and stopAllAudio apply (APT-809).
+  void playStudioTone({ frequency: freq, gain: 0.08, durationSeconds: duration, type })
 }
-
-/** Studio feedback marks, kept as they shipped; the suite pass mark is separate (ANALOGY_PASS_SYSTEMATICITY in core). */
-const STUDIO_CHIME_SYSTEMATICITY = 75
-const STUDIO_BADGE_SUCCESS_SYSTEMATICITY = 80
 
 export function AnalogicalTransferStudio({
   initialSuites = CALIBRATED_ANALOGICAL_SUITES,
@@ -172,7 +154,7 @@ export function AnalogicalTransferStudio({
     session.setSchemaText(schemaText)
     const telemetry = session.evaluateCurrentMapping()
 
-    if (telemetry && telemetry.systematicityScore >= STUDIO_CHIME_SYSTEMATICITY) {
+    if (telemetry && telemetry.systematicityScore >= ANALOGY_PASS_SYSTEMATICITY) {
       hapticMedium()
       playStudioAudio(659.25, 0.25, 'sine') // E5 chime
     } else {
@@ -208,7 +190,7 @@ export function AnalogicalTransferStudio({
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <MotionSurface id="studio.analogical-transfer" className="flex flex-col gap-6">
       {/* Real-time Telemetry HUD */}
       {currentSuite && currentBase && (
         <AnalogicalTransferHUD
@@ -238,6 +220,19 @@ export function AnalogicalTransferStudio({
               </option>
             ))}
           </select>
+          {/* APT-306: which suites the learner has actually passed, judged by the one pass mark. */}
+          <span className="text-xs font-semibold text-faint">
+            Passed {sessionState.completedSuiteIds.length}/{Object.keys(initialSuites).length}
+          </span>
+          {sessionState.completedSuiteIds.map((id) => (
+            <span
+              key={id}
+              className="inline-flex items-center gap-1 rounded-lg border border-emerald-700/60 bg-emerald-900/30 px-2 py-0.5 text-11 font-semibold text-emerald-300"
+            >
+              <CheckCircle2 className="h-3 w-3" />
+              {initialSuites[id]?.title ?? id}
+            </span>
+          ))}
         </div>
 
         {/* Workspace Navigation Tabs */}
@@ -248,7 +243,7 @@ export function AnalogicalTransferStudio({
               hapticLight()
               setActiveTab('isomorphic_mapping')
             }}
-            className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+            className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
               activeTab === 'isomorphic_mapping'
                 ? 'bg-slate-800 text-white shadow-sm'
                 : 'text-faint hover:text-slate-200'
@@ -263,7 +258,7 @@ export function AnalogicalTransferStudio({
               hapticLight()
               setActiveTab('convergence_schema')
             }}
-            className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+            className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
               activeTab === 'convergence_schema'
                 ? 'bg-slate-800 text-white shadow-sm'
                 : 'text-faint hover:text-slate-200'
@@ -278,7 +273,7 @@ export function AnalogicalTransferStudio({
               hapticLight()
               setActiveTab('false_analogy_crucible')
             }}
-            className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+            className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
               activeTab === 'false_analogy_crucible'
                 ? 'bg-slate-800 text-white shadow-sm'
                 : 'text-faint hover:text-slate-200'
@@ -293,7 +288,7 @@ export function AnalogicalTransferStudio({
               hapticLight()
               setActiveTab('fsrs_deck')
             }}
-            className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+            className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
               activeTab === 'fsrs_deck'
                 ? 'bg-slate-800 text-white shadow-sm'
                 : 'text-faint hover:text-slate-200'
@@ -318,7 +313,7 @@ export function AnalogicalTransferStudio({
                     key={base.id}
                     type="button"
                     onClick={() => handleSelectBaseAnalog(idx)}
-                    className={`rounded-lg px-3 py-1 text-xs font-bold transition-all ${
+                    className={`rounded-lg px-3 py-1 text-xs font-bold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       sessionState.selectedBaseAnalogIndex === idx
                         ? 'bg-sky-600 text-white'
                         : 'bg-slate-800 text-tertiary hover:bg-slate-700'
@@ -345,7 +340,7 @@ export function AnalogicalTransferStudio({
             <Panel className="p-6 border-sky-900/40">
               <div className="flex items-center justify-between border-b border-slate-800 pb-3">
                 <div>
-                  <Badge tone="cyan" className="text-[10px]">
+                  <Badge tone="cyan" className="text-10">
                     Source Base: {currentBase.domainName}
                   </Badge>
                   <h3 className="mt-1 text-base font-bold text-slate-100">
@@ -380,17 +375,17 @@ export function AnalogicalTransferStudio({
                     return (
                       <div
                         key={baseEnt.id}
-                        className={`rounded-xl border p-3.5 transition-all ${cardBorder}`}
+                        className={`rounded-xl border p-3.5 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${cardBorder}`}
                       >
                         <div className="flex items-center justify-between">
                           <div>
                             <span className="text-xs font-bold text-slate-100">{baseEnt.name}</span>
-                            <span className="ml-2 text-[10px] text-status-info-text">
+                            <span className="ml-2 text-10 text-status-info-text">
                               ({baseEnt.role})
                             </span>
                           </div>
                           {isEvaluated && (
-                            <Badge tone={isMatch ? 'success' : 'danger'} className="text-[10px]">
+                            <Badge tone={isMatch ? 'success' : 'danger'} className="text-10">
                               {isMatch ? 'Aligned' : 'Misaligned'}
                             </Badge>
                           )}
@@ -401,7 +396,7 @@ export function AnalogicalTransferStudio({
                           {baseEnt.surfaceAttributes.map((attr) => (
                             <span
                               key={attr}
-                              className="rounded bg-slate-800/60 px-1.5 py-0.5 text-[10px] text-tertiary"
+                              className="rounded bg-slate-800/60 px-1.5 py-0.5 text-10 text-tertiary"
                             >
                               {attr}
                             </span>
@@ -442,7 +437,7 @@ export function AnalogicalTransferStudio({
             <Panel className="p-6 border-indigo-900/40">
               <div className="flex items-center justify-between border-b border-slate-800 pb-3">
                 <div>
-                  <Badge tone="violet" className="text-[10px]">
+                  <Badge tone="violet" className="text-10">
                     Target Goal: {currentSuite.targetProblem.domainName}
                   </Badge>
                   <h3 className="mt-1 text-base font-bold text-slate-100">
@@ -468,13 +463,13 @@ export function AnalogicalTransferStudio({
                     >
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-bold text-slate-100">{targetEnt.name}</span>
-                        <span className="text-[10px] text-indigo-400">({targetEnt.role})</span>
+                        <span className="text-10 text-indigo-400">({targetEnt.role})</span>
                       </div>
                       <div className="mt-1 flex flex-wrap gap-1">
                         {targetEnt.surfaceAttributes.map((attr) => (
                           <span
                             key={attr}
-                            className="rounded bg-slate-800/60 px-1.5 py-0.5 text-[10px] text-tertiary"
+                            className="rounded bg-slate-800/60 px-1.5 py-0.5 text-10 text-tertiary"
                           >
                             {attr}
                           </span>
@@ -513,7 +508,7 @@ export function AnalogicalTransferStudio({
                   >
                     <div>
                       <div className="flex items-center justify-between">
-                        <Badge tone="cyan" className="text-[10px]">
+                        <Badge tone="cyan" className="text-10">
                           {basePred.predicateType}
                         </Badge>
                         <span className="text-xs font-mono font-bold text-secondary">
@@ -567,6 +562,35 @@ export function AnalogicalTransferStudio({
               />
             </div>
 
+            {/* Pre-evaluation confidence: asked before the score is revealed (APT-304). */}
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <span className="text-xs font-semibold text-secondary">
+                How confident are you in this mapping?
+              </span>
+              {[1, 2, 3, 4, 5].map((level) => (
+                <button
+                  key={level}
+                  type="button"
+                  onClick={() => {
+                    hapticLight()
+                    session.setConfidence(level)
+                    setSession(
+                      Object.assign(Object.create(Object.getPrototypeOf(session)), session),
+                    )
+                  }}
+                  disabled={!!currentTelemetry}
+                  aria-pressed={sessionState.confidenceScore === level}
+                  className={`h-7 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-7 rounded-lg border text-xs font-bold ${
+                    sessionState.confidenceScore === level
+                      ? 'border-sky-500 bg-sky-600 text-white'
+                      : 'border-slate-700 bg-slate-800/90 text-slate-300 hover:border-slate-500'
+                  }`}
+                >
+                  {level}
+                </button>
+              ))}
+            </div>
+
             {/* Action Button */}
             <div className="mt-5 flex justify-end">
               <Button
@@ -587,18 +611,17 @@ export function AnalogicalTransferStudio({
               <div className="mt-5 rounded-xl border border-slate-800 bg-slate-950/80 p-4 animate-fade-in">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-slate-200">Gentner Evaluation:</span>
-                  <Badge
-                    tone={
-                      currentTelemetry.systematicityScore >= STUDIO_BADGE_SUCCESS_SYSTEMATICITY
-                        ? 'success'
-                        : 'warning'
-                    }
-                  >
+                  <Badge tone={currentTelemetry.passed ? 'success' : 'warning'}>
                     Systematicity: {currentTelemetry.systematicityScore}/100
                   </Badge>
                 </div>
                 <p className="mt-2 text-xs text-secondary leading-relaxed">
                   {currentTelemetry.feedbackMessage}
+                </p>
+                <p className="mt-2 text-xs text-faint">
+                  Confidence {currentTelemetry.confidenceScore}/5 · calibration gap{' '}
+                  {currentTelemetry.calibrationGap.toFixed(2)} ·{' '}
+                  {Math.round(currentTelemetry.timeSpentMs / 1000)}s spent
                 </p>
                 <div className="mt-3 pt-2.5 border-t border-slate-800 text-xs text-faint">
                   <strong className="text-status-info-text">Canonical Solution:</strong>{' '}
@@ -629,7 +652,7 @@ export function AnalogicalTransferStudio({
           <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
             {/* Base 1 */}
             <div className="flex flex-col rounded-xl border border-slate-800 bg-slate-950/50 p-4">
-              <Badge tone="cyan" className="self-start text-[10px]">
+              <Badge tone="cyan" className="self-start text-10">
                 Base 1: {currentSuite.baseAnalogs[0]?.domainName}
               </Badge>
               <h4 className="mt-2 text-sm font-bold text-slate-100">
@@ -638,14 +661,14 @@ export function AnalogicalTransferStudio({
               <p className="mt-2 flex-1 text-xs text-faint leading-relaxed">
                 {currentSuite.baseAnalogs[0]?.narrativeDescription}
               </p>
-              <div className="mt-3 pt-2 border-t border-slate-800/80 text-[11px] font-semibold text-status-info-text">
+              <div className="mt-3 pt-2 border-t border-slate-800/80 text-11 font-semibold text-status-info-text">
                 Procedure: {currentSuite.baseAnalogs[0]?.solutionProcedure}
               </div>
             </div>
 
             {/* Base 2 */}
             <div className="flex flex-col rounded-xl border border-slate-800 bg-slate-950/50 p-4">
-              <Badge tone="violet" className="self-start text-[10px]">
+              <Badge tone="violet" className="self-start text-10">
                 Base 2: {currentSuite.baseAnalogs[1]?.domainName ?? 'Disaster Control'}
               </Badge>
               <h4 className="mt-2 text-sm font-bold text-slate-100">
@@ -655,7 +678,7 @@ export function AnalogicalTransferStudio({
                 {currentSuite.baseAnalogs[1]?.narrativeDescription ??
                   'Small water hoses deployed in a radial circle prevent soil collapse while delivering adequate extinguishing water.'}
               </p>
-              <div className="mt-3 pt-2 border-t border-slate-800/80 text-[11px] font-semibold text-indigo-300">
+              <div className="mt-3 pt-2 border-t border-slate-800/80 text-11 font-semibold text-indigo-300">
                 Procedure:{' '}
                 {currentSuite.baseAnalogs[1]?.solutionProcedure ?? 'Converge radial streams.'}
               </div>
@@ -663,7 +686,7 @@ export function AnalogicalTransferStudio({
 
             {/* Target */}
             <div className="flex flex-col rounded-xl border border-emerald-500/30 bg-emerald-950/10 p-4">
-              <Badge tone="success" className="self-start text-[10px]">
+              <Badge tone="success" className="self-start text-10">
                 Target: {currentSuite.targetProblem.domainName}
               </Badge>
               <h4 className="mt-2 text-sm font-bold text-slate-100">
@@ -672,7 +695,7 @@ export function AnalogicalTransferStudio({
               <p className="mt-2 flex-1 text-xs text-faint leading-relaxed">
                 {currentSuite.targetProblem.narrativeDescription}
               </p>
-              <div className="mt-3 pt-2 border-t border-emerald-900/40 text-[11px] font-semibold text-status-success-text">
+              <div className="mt-3 pt-2 border-t border-emerald-900/40 text-11 font-semibold text-status-success-text">
                 Procedure: {currentSuite.targetProblem.solutionProcedure}
               </div>
             </div>
@@ -734,7 +757,7 @@ export function AnalogicalTransferStudio({
           <div className="mt-6 flex flex-col rounded-xl border border-rose-900/40 bg-rose-950/10 p-5">
             <div className="flex items-center justify-between border-b border-rose-900/30 pb-3">
               <div>
-                <Badge tone="danger" className="text-[10px]">
+                <Badge tone="danger" className="text-10">
                   Negative Transfer Trap: {currentSuite.falseAnalogyDecoy.decoyDomain}
                 </Badge>
                 <h4 className="mt-1 text-base font-bold text-slate-100">
@@ -837,12 +860,10 @@ export function AnalogicalTransferStudio({
                   className="flex flex-col rounded-xl border border-slate-800 bg-slate-950/50 p-4"
                 >
                   <div className="flex items-center justify-between border-b border-slate-800/60 pb-2.5">
-                    <Badge tone="cyan" className="text-[10px]">
+                    <Badge tone="cyan" className="text-10">
                       Stability: {card.suggestedStabilityDays} days
                     </Badge>
-                    <span className="text-[10px] text-tertiary font-mono">
-                      {card.schemaCategory}
-                    </span>
+                    <span className="text-10 text-tertiary font-mono">{card.schemaCategory}</span>
                   </div>
 
                   <div className="mt-3 flex-1 text-xs">
@@ -862,6 +883,6 @@ export function AnalogicalTransferStudio({
           )}
         </Panel>
       )}
-    </div>
+    </MotionSurface>
   )
 }

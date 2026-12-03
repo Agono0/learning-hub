@@ -359,12 +359,12 @@ export function DatabaseChart({
                                     y1={py}
                                     x2={x}
                                     y2={y}
-                                    stroke="var(--ac-strong)"
+                                    stroke="var(--ac-text)"
                                     strokeWidth="2"
                                   />
                                 )}
                               {group.value !== null && (
-                                <circle cx={x} cy={y} r="4" fill="var(--ac-strong)" />
+                                <circle cx={x} cy={y} r="4" fill="var(--ac-text)" />
                               )}
                               <text
                                 x={x}
@@ -394,7 +394,7 @@ export function DatabaseChart({
                           cy="120"
                           r="80"
                           fill="none"
-                          stroke="var(--n-200)"
+                          stroke="var(--heat-0)"
                           strokeWidth="28"
                         />
                         {(() => {

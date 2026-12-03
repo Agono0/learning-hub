@@ -17,6 +17,12 @@ import {
   stopTutoring,
   unblockLearner,
 } from '@learning-hub/db'
+import {
+  AVAILABILITY_LINES,
+  occurrences,
+  viewerOccurrences,
+  windowStatement,
+} from '@learning-hub/core/tutoring'
 import { readJson, withRoute } from '@/lib/api'
 import { bindCaller, withSessionAlias, callerAlias } from '@/server/social/identity'
 
@@ -59,9 +65,39 @@ function newId(): string {
   return `tw_${Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('')}`
 }
 
+/**
+ * The caller's own profile, or one tutor's times read in the caller's zone (SOC-1101 rule 2). The
+ * learner's clock comes first and the tutor's zone is named beside it, the same shape the course
+ * due date uses. An unknown viewer zone falls back to the tutor's, so a bad header is not an error.
+ */
 export const GET = withRoute(async (req: Request) => {
   const who = await callerAlias(req)
-  return Response.json({ ok: true, profile: getTutorProfile(who) })
+  const url = new URL(req.url)
+  const tutor = url.searchParams.get('tutor')
+  if (!tutor) return Response.json({ ok: true, profile: getTutorProfile(who) })
+
+  const profile = getTutorProfile(tutor)
+  if (!profile) return Response.json({ ok: false, error: 'not_found' }, { status: 404 })
+
+  const now = Date.now()
+  const list = occurrences(profile.windows, profile.zone, now, now + 7 * 86_400_000, profile.paused)
+  return Response.json({
+    ok: true,
+    tutor: {
+      alias: profile.alias,
+      zone: profile.zone,
+      label: profile.label,
+      line: AVAILABILITY_LINES[profile.label],
+      windows: viewerOccurrences(list, url.searchParams.get('zone') ?? '').map((o) => ({
+        windowId: o.windowId,
+        startsAt: o.startsAt,
+        endsAt: o.endsAt,
+        tutorZone: o.tutorZone,
+        viewerZone: o.viewerZone,
+        statement: windowStatement(o),
+      })),
+    },
+  })
 })
 
 export const POST = withRoute(async (req: Request) => {
@@ -149,5 +185,23 @@ export const POST = withRoute(async (req: Request) => {
     },
     now,
   )
-  return Response.json({ ok: true, shown: match.shown, others: match.others })
+  // A learner reads each candidate's next times in their own zone, with the tutor's zone named
+  // (SOC-1101 rule 2). The instants travel; the panel words and localises them.
+  const shown = match.shown.map((c) => {
+    const profile = getTutorProfile(c.tutorId)
+    if (!profile) return c
+    const next = occurrences(
+      profile.windows,
+      profile.zone,
+      now,
+      now + 7 * 86_400_000,
+      profile.paused,
+    )
+    return {
+      ...c,
+      tutorZone: profile.zone,
+      windows: next.slice(0, 3).map((o) => ({ startsAt: o.startsAt, endsAt: o.endsAt })),
+    }
+  })
+  return Response.json({ ok: true, shown, others: match.others })
 })

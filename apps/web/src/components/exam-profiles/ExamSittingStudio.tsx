@@ -26,6 +26,7 @@ import type { ExamAnswerRecord, PaperScore } from '@learning-hub/core/exam-profi
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, EmptyState, PageHeader, Panel, Sheet, Skeleton } from '@/ui'
+import { ExamReviewPanel } from './ExamReviewPanel'
 
 interface PublicQuestion {
   cardId: number
@@ -378,6 +379,8 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
             </ul>
           </Panel>
         )}
+
+        {attemptId !== null && <ExamReviewPanel attemptId={attemptId} />}
 
         <div className="flex flex-wrap items-center gap-3">
           <Link href="/exam-sim/profiles">

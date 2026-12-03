@@ -11,6 +11,7 @@ import {
   sessionErrorKey,
   type SessionView,
 } from '../src/components/TutorSessionsPanel'
+const en = createTranslator('en').t
 
 const html = (el: React.ReactElement) => renderToString(el).replace(/<!-- -->/g, '')
 const t = createTranslator('en')
@@ -108,7 +109,7 @@ describe('SessionRow', () => {
 describe('TutorSessionsPanel', () => {
   it('shows its intro and a real loading state', () => {
     const out = html(React.createElement(TutorSessionsPanel, { alias: 'bob' }))
-    expect(out).toContain('Confirm a session, keep a note, or end it')
+    expect(out).toContain(en('l9.sessions.intro'))
     expect(out).toContain('Loading your sessions')
   })
 

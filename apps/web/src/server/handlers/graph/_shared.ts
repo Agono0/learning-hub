@@ -6,12 +6,11 @@
  * local actor constant, never from the request body.
  */
 import { ApiError } from '@/lib/api'
-import { LOCAL_ACTOR_ID, pageScope } from '../pages/_collab'
+import { pageScope } from '../pages/_collab'
 
 export { pageScope }
 
 /** The actor every graph preset row belongs to in this local-first build. */
-export const GRAPH_ACTOR_ID = LOCAL_ACTOR_ID
 
 export interface ProblemError {
   problem?: string

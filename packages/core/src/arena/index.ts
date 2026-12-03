@@ -83,8 +83,12 @@ export type GuardianArchetype = z.infer<typeof guardianArchetypeSchema>
 export interface GuardianProfile {
   archetype: GuardianArchetype
   name: string
+  /** Message key for `name`. */
+  nameKey: string
   /** Flavor line for the setup screen / HUD. */
   tagline: string
+  /** Message key for `tagline`. */
+  taglineKey: string
   /** Config adjustments layered over the run's config. */
   tune: Partial<ArenaConfig>
 }
@@ -93,21 +97,27 @@ export const GUARDIANS: Record<GuardianArchetype, GuardianProfile> = {
   warden: {
     archetype: 'warden',
     name: 'The Warden',
+    nameKey: 'arena.guardian.warden.name',
     tagline: 'A measured duel. The baseline guardian.',
+    taglineKey: 'arena.guardian.warden.tagline',
     tune: {},
   },
   colossus: {
     archetype: 'colossus',
     name: 'The Colossus',
+    nameKey: 'arena.guardian.colossus.name',
     tagline:
       'Plated: blocks 3 damage from every strike — combos pierce armor best. Harsher misses, a tighter crit window.',
+    taglineKey: 'arena.guardian.colossus.tagline',
     tune: { againCounter: 16, hardCounter: 6, critTimeMs: 3_000, strikeArmor: 3 },
   },
   shade: {
     archetype: 'shade',
     name: 'The Shade',
+    nameKey: 'arena.guardian.shade.name',
     tagline:
       'Flicker: every third round its form slips and your strike lands half. Chips you even on Hard, forgives slower crits.',
+    taglineKey: 'arena.guardian.shade.tagline',
     tune: { againCounter: 9, hardCounter: 8, critTimeMs: 6_000, dodgeEvery: 3 },
   },
 }
@@ -143,19 +153,28 @@ export const BOSS_ENRAGE_COUNTER_PERCENT = 50
  */
 export type BossPhase = 1 | 2 | 3
 
-export const BOSS_PHASE_INFO: Record<BossPhase, { name: string; description: string }> = {
+export const BOSS_PHASE_INFO: Record<
+  BossPhase,
+  { name: string; description: string; nameKey: string; descriptionKey: string }
+> = {
   1: {
     name: 'Full Guard',
     description: 'The boss fights by the book.',
+    nameKey: 'arena.boss.fullGuard',
+    descriptionKey: 'arena.boss.fullGuardHelp',
   },
   2: {
     name: 'Pressured',
     description: 'Below two-thirds HP the boss tightens up: the crit window shrinks by a quarter.',
+    nameKey: 'arena.boss.pressured',
+    descriptionKey: 'arena.boss.pressuredHelp',
   },
   3: {
     name: 'Last Stand',
     description:
       'Below one-third HP the boss fights desperate: crit window halved and shields repair later.',
+    nameKey: 'arena.boss.lastStand',
+    descriptionKey: 'arena.boss.lastStandHelp',
   },
 }
 
@@ -201,22 +220,33 @@ export const arenaModifierSchema = z.enum([
 ])
 export type ArenaModifier = z.infer<typeof arenaModifierSchema>
 
-export const ARENA_MODIFIER_INFO: Record<ArenaModifier, { name: string; description: string }> = {
+export const ARENA_MODIFIER_INFO: Record<
+  ArenaModifier,
+  { name: string; nameKey: string; description: string; descriptionKey: string }
+> = {
   swift_strikes: {
     name: 'Swift Strikes',
+    nameKey: 'arena.modifier.swiftStrikes.name',
     description: 'A wider crit window today: fast, sure answers land criticals more easily.',
+    descriptionKey: 'arena.modifier.swiftStrikes.description',
   },
   brittle_guard: {
     name: 'Brittle Guard',
+    nameKey: 'arena.modifier.brittleGuard.name',
     description: 'One less shield charge, and combos repair shields later than usual.',
+    descriptionKey: 'arena.modifier.brittleGuard.description',
   },
   heavy_air: {
     name: 'Heavy Air',
+    nameKey: 'arena.modifier.heavyAir.name',
     description: 'Counters hit 25% harder, and every strike starts one point weaker.',
+    descriptionKey: 'arena.modifier.heavyAir.description',
   },
   focus_flow: {
     name: 'Focus Flow',
+    nameKey: 'arena.modifier.focusFlow.name',
     description: 'Combos grow 5% faster, but the crit window tightens slightly.',
+    descriptionKey: 'arena.modifier.focusFlow.description',
   },
 }
 
@@ -377,18 +407,27 @@ export interface Strike {
  */
 export type ArenaStrikeFlavor = 'typein_power' | 'cloze_precision' | 'occlusion_graze' | null
 
-export const ARENA_FORMAT_INFO: Record<string, { flavor: string; description: string }> = {
+export const ARENA_FORMAT_INFO: Record<
+  string,
+  { flavor: string; description: string; flavorKey: string; descriptionKey: string }
+> = {
   typein: {
     flavor: 'Recall power',
     description: 'Typed-from-memory answers strike 1 point harder when confident.',
+    flavorKey: 'arena.format.typein',
+    descriptionKey: 'arena.format.typeinHelp',
   },
   cloze: {
     flavor: 'Precision',
     description: 'Cloze criticals land 2 extra damage — the gap snaps shut.',
+    flavorKey: 'arena.format.cloze',
+    descriptionKey: 'arena.format.clozeHelp',
   },
   occlusion: {
     flavor: 'Graze',
     description: 'Hard occlusion answers counter 1 point softer — you saw the shape.',
+    flavorKey: 'arena.format.occlusion',
+    descriptionKey: 'arena.format.occlusionHelp',
   },
 }
 
@@ -712,3 +751,30 @@ export * from './export'
 export * from './progression'
 export * from './card-timeline'
 export * from './share'
+
+/**
+ * Message keys for the achievement badges the arena results panel renders.
+ *
+ * The ids are owned by the achievement catalog in motivation.ts, not by this
+ * surface; this map is keyed by those ids and a test fails if an arena
+ * achievement appears there without a label here. An id the map does not know,
+ * such as one a newer server issues, falls back to a generic label at the read
+ * site - never to a transform of the id itself.
+ */
+export const ARENA_ACHIEVEMENT_LABEL_KEYS: Record<string, string> = {
+  arena_first: 'arena.achievement.first',
+  arena_10_wins: 'arena.achievement.regular',
+  arena_combo_10: 'arena.achievement.combo10',
+  arena_boss_slayer: 'arena.achievement.bossSlayer',
+  arena_veteran: 'arena.achievement.veteran',
+  arena_champion: 'arena.achievement.champion',
+  arena_combo_20: 'arena.achievement.combo20',
+  arena_boss_veteran: 'arena.achievement.bossVeteran',
+  arena_flawless: 'arena.achievement.flawless',
+  arena_crit_50: 'arena.achievement.crit50',
+}
+
+/** The label key for an achievement id, or null when this build has none. */
+export function arenaAchievementLabelKey(id: string): string | null {
+  return ARENA_ACHIEVEMENT_LABEL_KEYS[id] ?? null
+}
