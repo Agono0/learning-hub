@@ -16,6 +16,7 @@ import {
   undoBulkTriage,
 } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const ids = z.array(z.number().int().positive()).min(1).max(MAX_BULK_IDS)
 const schema = z.discriminatedUnion('action', [
@@ -37,6 +38,7 @@ const schema = z.discriminatedUnion('action', [
 ])
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, schema)
   if (body.action === 'undo') {
     return Response.json({ ok: true, restored: undoBulkTriage(body.changed, body.undoOf) })

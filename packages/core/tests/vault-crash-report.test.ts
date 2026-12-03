@@ -6,18 +6,27 @@ import {
   truncateFromMiddle,
 } from '../src/vault/crash-report'
 
-describe('ENC-464 logs and the app own crash reports', () => {
-  it('rules 1, 2 and 7: no snapshot, no workspace id, and the stack is filtered', () => {
+describe('ENC-464 the app own crash reports', () => {
+  it('rules 1, 2 and 7: no snapshot, no workspace id, and the stack goes through the crash-text rules', () => {
     const report = crashReport({
       version: '1.4.0',
       platform: 'ios',
       events: ['app.start', 'unlock.outcome'],
-      stack: ['at open (vault.ts:41)', 'at send someone@example.test'],
+      stack: [
+        'at open (vault.ts:41)',
+        'at decode ' + 'Q'.repeat(48),
+        'at render item-abc123',
+        'at note the quarterly plan',
+      ],
+      known: { itemIds: ['item-abc123'], titles: ['the quarterly plan'] },
     })
     expect(report.carriesASnapshot).toBe(false)
     expect(report.carriesTheWorkspaceId).toBe(false)
     expect(report.events).toEqual(['app.start', 'unlock.outcome'])
-    expect(report.stack.join(' ')).not.toContain('someone@example.test')
+    expect(report.stack[0]).toBe('at open (vault.ts:41)')
+    expect(report.stack[1]).toBe('at decode [redacted:base64]')
+    expect(report.stack[2]).toBe('at render [redacted:id]')
+    expect(report.stack[3]).toBe('at note [redacted:title]')
   })
 
   it('rule 6: the cap is 256 KB and truncation drops from the middle, keeping the last events', () => {

@@ -46,6 +46,17 @@ export interface PrepPlanDto {
   }
   expired: boolean
   assumptions: string[]
+  /** 'cram' when the plan was built in cram mode (PLN-124); absent on a normal plan. */
+  mode?: 'normal' | 'cram'
+  cram?: {
+    windowDays: number
+    daysToExam: number | null
+    rankedBy: 'gain-per-minute'
+    estimatedCards: number
+    fallbackSeconds: number
+    perDay: number
+    honestLine: string
+  }
 }
 
 export interface ExamPrepResponse {

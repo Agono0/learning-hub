@@ -1,15 +1,16 @@
 /**
- * Logs and the app's own crash reports (spec 27.47, ENC-464).
+ * The app's own crash reports (spec 27.47, ENC-464).
  *
  * A crash report carries the app version, the platform, the event codes that led to the crash and a
- * symbol-only stack trace, filtered with the same redaction rules (rules 1 and 5). It never carries a
- * memory snapshot, a heap dump or a thread dump, because those can hold keys and content (rule 2), and
- * it never carries the workspace id, not even hashed, because a report can be sent before a person has
- * decided about the workspace (rule 7). The report is capped at 256 KB and truncated from the middle,
- * keeping the last events (rule 6).
+ * stack trace filtered by the same crash-text rules as every other crash path
+ * (`logging/scrub.ts`: a long base64 run, a known item id and a known title become a placeholder,
+ * rules 1 and 5). It never carries a memory snapshot, a heap dump or a thread dump, because those
+ * can hold keys and content (rule 2), and it never carries the workspace id, not even hashed,
+ * because a report can be sent before a person has decided about the workspace (rule 7). The report
+ * is capped at 256 KB and truncated from the middle, keeping the last events (rule 6).
  */
 
-import { redactLine } from './log-redact'
+import { redactCrashText } from '../logging/scrub'
 
 export const CRASH_REPORT_MAX_BYTES = 256 * 1024
 
@@ -22,18 +23,20 @@ export interface CrashReport {
   carriesTheWorkspaceId: boolean
 }
 
-/** Rules 1, 2 and 7: what a report holds, and the three things it never holds. */
+/** Rules 1, 2 and 7: what a report holds, and the two things it never holds. */
 export function crashReport(input: {
   version: string
   platform: string
   events: readonly string[]
   stack: readonly string[]
+  /** The item ids and titles the reporter already knows, so the stack cannot echo one back. */
+  known?: { itemIds?: readonly string[]; titles?: readonly string[] }
 }): CrashReport {
   return {
     version: input.version,
     platform: input.platform,
     events: input.events,
-    stack: input.stack.map((frame) => redactLine(frame).line ?? '[dropped]'),
+    stack: input.stack.map((frame) => redactCrashText(frame, input.known)),
     carriesASnapshot: false,
     carriesTheWorkspaceId: false,
   }
