@@ -119,10 +119,14 @@ function alertConfirmOffenders(line: string): string[] {
  * stops matching anything, so an exemption cannot rot into a silent hole.
  */
 // Empty on purpose, and it should stay that way. src/ui/ConfirmDialog.tsx is the app's one
-// confirmation surface now, and a new window.confirm() should fail this gate rather than earn a
-// row here. The debt it replaced is still real and is not what this list tracks: of the 19 files
-// that hand-roll their own aria-modal dialog, three (SiteBlockList, the inbox discard flow,
-// DeletePageDialog) have moved onto ConfirmDialog and sixteen still carry their own copy.
+// confirmation surface now - use-confirm.tsx renders it, so the imperative callers are the same
+// component - and a new window.confirm() should fail this gate rather than earn a row here.
+//
+// The debt that row described is real and is not what this list tracks. Measured at this commit:
+// 18 files under apps/web/src and apps/web/app still carry their own aria-modal dialog. It was 19
+// at 13a7b0d84. Two moved onto ConfirmDialog directly (SiteBlockList's remove, DeletePageDialog),
+// and the unsaved-changes discard in PageWorkspace moved with them because it calls useConfirm.
+// Count them rather than trusting this sentence: `rg -l aria-modal apps/web/src apps/web/app`.
 const CONFIRM_EXEMPTIONS: {
   file: string
   call: string
