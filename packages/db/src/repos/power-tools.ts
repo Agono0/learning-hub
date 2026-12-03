@@ -3,11 +3,12 @@
  * - Quick Captures (inbox thoughts, external references)
  * - Card Vector Embeddings & Similarity Search
  */
+import { isJournalSearchEnabled } from './journal-privacy'
 import { rowLimit } from '../limits'
 import { and, desc, eq, not, sql } from 'drizzle-orm'
 import { cosineSimilarity } from '@learning-hub/core/embeddings'
 import { pendingTombstone } from '../sync'
-import { getDb } from '../index'
+import { getDb, type LearningHubDB } from '../index'
 import { cardEmbeddings, cards, quickCaptures, embeddings } from '../schema'
 
 export interface QuickCaptureRow {
@@ -18,6 +19,44 @@ export interface QuickCaptureRow {
   tags: string[] | null
   processed: boolean
   createdAt: string
+  clientId?: string | null
+}
+
+/**
+ * Stores one quick capture. With a `clientId` (offline outbox retry, spec 17.65 SWK-002) a capture
+ * already stored under that id is returned as is and nothing new is written, so a retry after a
+ * crash mid send never creates a second capture. `duplicate` says which happened.
+ */
+export function createQuickCaptureOnce(data: {
+  text: string
+  sourceUrl?: string | null
+  sourceTitle?: string | null
+  tags?: string[]
+  clientId?: string | null
+}): { capture: QuickCaptureRow; duplicate: boolean } {
+  const db = getDb()
+  if (data.clientId) {
+    const existing = db
+      .select()
+      .from(quickCaptures)
+      .where(eq(quickCaptures.clientId, data.clientId))
+      .limit(1)
+      .all()
+    if (existing[0]) return { capture: existing[0] as QuickCaptureRow, duplicate: true }
+  }
+  const [created] = db
+    .insert(quickCaptures)
+    .values({
+      text: data.text,
+      sourceUrl: data.sourceUrl ?? null,
+      sourceTitle: data.sourceTitle ?? null,
+      tags: data.tags ?? [],
+      processed: false,
+      clientId: data.clientId ?? null,
+    })
+    .returning()
+    .all()
+  return { capture: created as QuickCaptureRow, duplicate: false }
 }
 
 export function createQuickCapture(data: {
@@ -240,6 +279,9 @@ function tableFor(kind: EmbeddingKind): string {
   if (kind === 'capture') return 'quick_captures'
   if (kind === 'goal') return 'goals'
   if (kind === 'journal') return 'journal_entries'
+  // The canvas kind is the one kind whose derived name is not a store, so its pending-embedding
+  // query threw and canvas content was never indexed (22.9 REL-1001).
+  if (kind === 'canvas') return 'canvases'
   return `${kind}s`
 }
 
@@ -305,11 +347,14 @@ export function upsertEmbeddings(items: UpsertEmbeddingItem[], model = 'all-Mini
 export function getPendingEmbeddingTexts(
   kinds: EmbeddingKind[],
   limit = 120,
+  db: LearningHubDB = getDb(),
 ): Array<{ kind: EmbeddingKind; refId: number; text: string }> {
-  const db = getDb()
   const out: Array<{ kind: EmbeddingKind; refId: number; text: string }> = []
+  // Journal text is not embedded until journal search is turned on (spec 33.05 JRA-503).
+  const journalOn = isJournalSearchEnabled(db)
   for (const kind of kinds) {
     if (!KIND_META_SQL[kind]) continue
+    if (kind === 'journal' && !journalOn) continue
     const rows = db.all<{ id: number; text: string }>(
       sql.raw(
         // Blank bodies are excluded in SQL (before LIMIT) so they can't crowd out real rows.
@@ -330,12 +375,11 @@ export interface EmbeddingStatus {
 }
 
 /** Index coverage per kind (indexed vs total rows). */
-export function getEmbeddingStatus(): {
+export function getEmbeddingStatus(db: LearningHubDB = getDb()): {
   model: string
   dims: number | null
   kinds: EmbeddingStatus[]
 } {
-  const db = getDb()
   const first = db
     .select({ dim: embeddings.dim, model: embeddings.model })
     .from(embeddings)
@@ -383,6 +427,9 @@ export function findRelatedEmbeddings(
     .where(sql`${embeddings.kind} = ${kind} AND ${embeddings.refId} = ${refId}`)
     .get()
   if (!target) return { found: false, hits: [] }
+  const journalOn = isJournalSearchEnabled(db)
+  // Vectors made while journal search was on stay stored; they are not read while it is off.
+  if (kind === 'journal' && !journalOn) return { found: false, hits: [] }
 
   // Drizzle select (not raw SQL) so the JSON `vector` column is decoded to number[].
   const rows = db
@@ -395,6 +442,7 @@ export function findRelatedEmbeddings(
   for (const row of rows) {
     const k = row.kind as EmbeddingKind
     if (!KIND_META_SQL[k]) continue
+    if (k === 'journal' && !journalOn) continue
     if (!Array.isArray(row.vector) || row.vector.length !== target.dim) continue
     const score = cosineSimilarity(target.vector, row.vector)
     if (score >= minScore) scored.push({ kind: k, refId: row.refId, score })

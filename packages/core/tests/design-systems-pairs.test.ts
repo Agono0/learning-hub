@@ -26,7 +26,11 @@ import { BUILTIN_DESIGNS } from '../src/design-systems'
 import { deriveTokens } from '../src/design-systems'
 
 const here = dirname(fileURLToPath(import.meta.url))
-const css = readFileSync(resolve(here, '../../../apps/web/app/globals.css'), 'utf8')
+// globals.css @imports the generated theme-palettes.css on its first line, so the palette tokens
+// live there; reading both in import order is the cascade the app sees.
+const css =
+  readFileSync(resolve(here, '../../../apps/web/app/theme-palettes.css'), 'utf8') +
+  readFileSync(resolve(here, '../../../apps/web/app/globals.css'), 'utf8')
 const blocks = parseCssCustomProperties(css)
 const PALETTES = ['atelier', 'calm', 'forest', 'ocean', 'sunset', 'blossom', 'midnight'] as const
 

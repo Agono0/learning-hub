@@ -11,6 +11,7 @@ import {
   type AnnotationState,
 } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
+import { formatNoteDate, isMonthEnd, type CalendarChoice } from '@learning-hub/core/reading/hijri'
 
 /** Rows above this count are windowed: only the visible slice is in the DOM (ANN-005 rule 5). */
 export const VIRTUALIZE_ABOVE = 200
@@ -48,6 +49,15 @@ export function filterQuery(f: {
   return p.toString()
 }
 
+/** The calendar a note's date is written in, remembered on this device (VRT-007). */
+const CALENDAR_KEY = 'reading.calendar'
+
+function readCalendar(): CalendarChoice {
+  if (typeof window === 'undefined') return 'gregorian'
+  const stored = window.localStorage.getItem(CALENDAR_KEY)
+  return stored === 'hijri' || stored === 'both' ? stored : 'gregorian'
+}
+
 /** Highlight list with filters, selection, bulk actions, export and search (bundle 8c). */
 export function HighlightList() {
   const [states, setStates] = useState<AnnotationState[]>([])
@@ -56,6 +66,17 @@ export function HighlightList() {
   const [to, setTo] = useState('')
   const [data, setData] = useState<ListResponse | null>(null)
   const [selected, setSelected] = useState<Set<number>>(new Set())
+  const [calendar, setCalendar] = useState<CalendarChoice>(readCalendar)
+  const timeZone = useMemo(() => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC', [])
+
+  /** A note's day in the reader's calendar: the instant is stored, the calendar is a display choice,
+   *  and toggling it re-labels the date without rewriting the note. */
+  const noteDate = (iso: string): string => {
+    const at = new Date(iso)
+    if (Number.isNaN(at.getTime())) return ''
+    const label = formatNoteDate(at, { calendar, timeZone })
+    return isMonthEnd(at, timeZone) ? `${label} (last day of the month)` : label
+  }
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [undo, setUndo] = useState<{
@@ -323,6 +344,26 @@ export function HighlightList() {
             </button>
             <span className="self-center text-tertiary">{selected.size} selected</span>
           </div>
+          <div className="mb-2 flex flex-wrap items-center gap-2 text-sm">
+            <span className="text-tertiary">Dates</span>
+            {(['gregorian', 'hijri', 'both'] as const).map((choice) => (
+              <button
+                key={choice}
+                className={field}
+                aria-pressed={calendar === choice}
+                onClick={() => {
+                  setCalendar(choice)
+                  try {
+                    window.localStorage.setItem(CALENDAR_KEY, choice)
+                  } catch {
+                    // A reader with storage off still gets the choice for this page.
+                  }
+                }}
+              >
+                {choice}
+              </button>
+            ))}
+          </div>
           <div className="mb-2 flex flex-wrap gap-3 text-sm">
             Export{selected.size ? ' selected' : ' filtered'}:
             <a className="underline" href={exportHref('markdown')} download>
@@ -376,6 +417,7 @@ export function HighlightList() {
                     </p>
                     <p className="text-xs text-tertiary">
                       {h.sourceTitle} · {annotationState(h.triaged)}
+                      {h.createdAt ? ` · ${noteDate(h.createdAt)}` : ''}
                       {h.cardId !== null ? ` · card ${h.cardId}` : ''}
                     </p>
                   </div>

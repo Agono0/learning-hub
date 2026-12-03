@@ -98,7 +98,7 @@ export function DateBlock({
     if (!cursor) return
     if (MOVE_KEYS.includes(event.key as DayKey)) {
       event.preventDefault()
-      move(moveDay(cursor, event.key as DayKey, weekStart))
+      move(moveDay(cursor, event.key as DayKey, weekStart, view.dir))
       return
     }
     if (event.key === 'Enter' || event.key === ' ') {
@@ -173,7 +173,7 @@ export function DateBlock({
               <span
                 key={`${label}-${index}`}
                 aria-hidden
-                className="whitespace-nowrap py-1 text-center text-[9px] text-tertiary"
+                className="whitespace-nowrap py-1 text-center text-9 text-tertiary"
               >
                 {label}
               </span>
@@ -199,7 +199,7 @@ export function DateBlock({
                   onClick={() => pick(value)}
                   data-date-day={value}
                   className={cx(
-                    'h-8 rounded-lg text-xs transition-colors focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none',
+                    'h-8 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 rounded-lg text-xs transition-colors focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none',
                     chosen
                       ? 'bg-neutral-900/10 font-medium text-body dark:bg-white/15'
                       : 'text-secondary hover:bg-neutral-900/5 dark:hover:bg-white/5',
