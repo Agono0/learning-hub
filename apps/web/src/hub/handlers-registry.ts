@@ -1845,3 +1845,27 @@ add('share/[token]', shareTokenRoute)
 // First-run lane: the welcome list's five counts (no spec entry id; see the PR body).
 import * as firstRunRoute from '../server/handlers/first-run/route'
 add('first-run', firstRunRoute)
+
+// Lane AHMED-L44: unit C5 billing. The three billing handlers that were already on the unit branch
+// answered in the web runtime and 404'd in the hub, because a handler module with a Next shim and no
+// registration is invisible to the Tauri worker. Billing is one unit, so all of its rows are here.
+import * as billingOverviewRoute from '../server/handlers/billing/overview/route'
+import * as billingInvoicesRoute from '../server/handlers/billing/invoices/route'
+import * as billingInvoiceRoute from '../server/handlers/billing/invoices/[id]/route'
+import * as billingProfileRoute from '../server/handlers/billing/profile/route'
+// Lane AHMED-L44: unit C5, lane B — the plan section, quotes, settlements by hand, exemption claims
+// and the seller block (PLC-001..003, QTE-001..003, MKP-001..003, TXE-001..003, SEL-001..003).
+import * as billingPlansRoute from '../server/handlers/billing/plans/route'
+import * as billingQuotesRoute from '../server/handlers/billing/quotes/route'
+import * as billingSettlementsRoute from '../server/handlers/billing/settlements/route'
+import * as billingExemptionsRoute from '../server/handlers/billing/exemptions/route'
+import * as billingSellerRoute from '../server/handlers/billing/seller/route'
+add('billing/overview', billingOverviewRoute)
+add('billing/invoices', billingInvoicesRoute)
+add('billing/invoices/[id]', billingInvoiceRoute)
+add('billing/profile', billingProfileRoute)
+add('billing/plans', billingPlansRoute)
+add('billing/quotes', billingQuotesRoute)
+add('billing/settlements', billingSettlementsRoute)
+add('billing/exemptions', billingExemptionsRoute)
+add('billing/seller', billingSellerRoute)

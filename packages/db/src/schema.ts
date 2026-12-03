@@ -10947,3 +10947,92 @@ export const billingNumberGaps = table(
   (t) => [uniqueIndex('billing_number_gaps_uq').on(t.workspaceId, t.sequence)],
 )
 export type BillingNumberGapRow = typeof billingNumberGaps.$inferSelect
+
+/**
+ * A written quote issued before anyone subscribes (QTE-001 to QTE-003, spec 15.65).
+ *
+ * A quote is not an invoice: it charges nothing, starts no subscription and no trial, and it
+ * expires. The lines and the total are frozen at issue time together with the day the prices were
+ * read, so a quote always says which day its numbers came from (rule 2), and the expiry is stored on
+ * the document rather than recomputed from today (rule 3).
+ */
+export const billingQuotes = table(
+  'billing_quotes',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    number: text('number').notNull(),
+    plan: text('plan').notNull(),
+    seats: integer('seats').notNull(),
+    period: text('period').$type<'monthly' | 'annual'>().notNull(),
+    currency: text('currency').notNull(),
+    lines: text('lines', { mode: 'json' }).$type<unknown>().notNull(),
+    totalMinor: integer('total_minor').notNull(),
+    /** The day the prices were read from the billing system (rule 2). */
+    pricedOn: text('priced_on').notNull(),
+    issuedOn: text('issued_on').notNull(),
+    expiresOn: text('expires_on').notNull(),
+    state: text('state').$type<'open' | 'expired' | 'accepted'>().notNull().default('open'),
+    acceptedOn: text('accepted_on'),
+    issuedBy: text('issued_by').notNull(),
+  },
+  (t) => [
+    uniqueIndex('billing_quotes_number_uq').on(t.workspaceId, t.number),
+    index('billing_quotes_ws_idx').on(t.workspaceId, t.issuedOn),
+  ],
+)
+export type BillingQuoteRow = typeof billingQuotes.$inferSelect
+
+/**
+ * An invoice marked settled outside the provider (MKP-001 to MKP-003, spec 15.64).
+ *
+ * The mark rides the invoice, never the document and never the provider: `state = 'marked'` ends
+ * overdue counting at `settled_on` (MKP-002 rule 1). Removing the mark never deletes the row; it
+ * appends a reversing row of its own kind, so both events stay on the record (rule 3).
+ */
+export const billingSettlements = table(
+  'billing_settlements',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    invoiceId: text('invoice_id').notNull(),
+    kind: text('kind').$type<'settlement' | 'settlement-reversal'>().notNull(),
+    method: text('method').$type<'bank-transfer' | 'cash' | 'cheque' | 'other'>().notNull(),
+    /** Calendar date (YYYY-MM-DD) the money was received. */
+    settledOn: text('settled_on').notNull(),
+    referenceNote: text('reference_note'),
+    actorId: text('actor_id').notNull(),
+    recordedAt: text('recorded_at').notNull(),
+  },
+  (t) => [
+    index('billing_settlements_invoice_idx').on(t.workspaceId, t.invoiceId),
+    index('billing_settlements_ws_idx').on(t.workspaceId, t.recordedAt),
+  ],
+)
+export type BillingSettlementRow = typeof billingSettlements.$inferSelect
+
+/**
+ * A tax-exemption claim and its verification outcome (TXE-001 to TXE-003, spec 15.45).
+ *
+ * The row stores the claim and the outcome, never the reasoning behind it (rule 2): the app is the
+ * record, not the tax authority. A claim starts `pending`, which changes nothing about what invoices
+ * charge (rule 3); a verified claim applies from the next invoice and never retroactively (rule 4).
+ */
+export const billingExemptions = table(
+  'billing_exemptions',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    kind: text('kind').notNull(),
+    authorityId: text('authority_id').notNull(),
+    evidenceRef: text('evidence_ref').notNull(),
+    state: text('state').$type<'pending' | 'verified' | 'rejected'>().notNull().default('pending'),
+    claimedBy: text('claimed_by').notNull(),
+    claimedOn: text('claimed_on').notNull(),
+    decidedOn: text('decided_on'),
+    /** 'provider' or 'manual-review': the path the outcome came through, not the argument for it. */
+    decidedVia: text('decided_via').$type<'provider' | 'manual-review'>(),
+  },
+  (t) => [index('billing_exemptions_ws_idx').on(t.workspaceId, t.claimedOn)],
+)
+export type BillingExemptionRow = typeof billingExemptions.$inferSelect
