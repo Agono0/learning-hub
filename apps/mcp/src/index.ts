@@ -24,8 +24,9 @@
  * (never bare `npx` on Windows — spawn ENOENT)
  */
 import { getIdeaDetail, getNoteDetail, graphOverview } from '@learning-hub/db'
-import { getPluginContributions, loadPlugins, setAISettingsStore } from '@learning-hub/core'
+import { getPluginContributions, loadPlugins, setAISettingsStore, setPluginSourceStorage } from '@learning-hub/core'
 import { createDbAISettingsStore } from '@learning-hub/core/node/ai-settings'
+import { createNodeSourceStorage } from '@learning-hub/core/node/plugin-source'
 import { cardTools } from './tools/cards'
 import { cognitiveTools } from './tools/cognitive'
 import { focusTools } from './tools/focus'
@@ -63,6 +64,8 @@ import { interferenceTools } from './tools/interference'
 
 // The db-backed AI settings reader is registered by the Node host, not imported by core's barrel.
 setAISettingsStore(createDbAISettingsStore())
+// The filesystem plugin scan is a Node capability: register it here, where the host is Node.
+setPluginSourceStorage(createNodeSourceStorage())
 
 // ─── Server ─────────────────────────────────────────────────────────────────
 

@@ -17,7 +17,11 @@
  */
 import { FlagError } from './flags'
 import { exit } from 'node:process'
-import { getPluginContributions, loadPlugins } from '@learning-hub/core'
+import { getPluginContributions, loadPlugins, setPluginSourceStorage } from '@learning-hub/core'
+import { createNodeSourceStorage } from '@learning-hub/core/node/plugin-source'
+
+// The filesystem plugin scan is a Node capability: register it here, where the host is Node.
+setPluginSourceStorage(createNodeSourceStorage())
 import { helpLine, type RegisteredCommand } from './commands/registry'
 import { panel } from './commands/ui'
 import { captureCommands } from './commands/capture'
