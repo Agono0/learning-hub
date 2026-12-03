@@ -661,6 +661,23 @@ export const en: Record<string, string> = {
     'You can keep at most {limit} workspaces. Delete one you no longer use, or restore a deleted one instead of creating a new one.',
   'residency.create.cancel': 'Cancel',
   'residency.create.submit': 'Create',
+  'compliance.title': 'Compliance',
+  'compliance.subtitle':
+    'The controls this workspace has, read from the screens that own them every time this page loads.',
+  'compliance.statement.title': 'What this page is',
+  'compliance.state.on': 'On',
+  'compliance.state.off': 'Off',
+  'compliance.state.partial': 'Partly on',
+  'compliance.state.unknown': 'Unknown',
+  'compliance.state.unavailable': 'Not in this plan',
+  'compliance.cost.label': 'What being off costs:',
+  'compliance.open': 'Open the screen that sets it',
+  'compliance.export.action': 'Download the summary',
+  'compliance.export.hint':
+    'A dated summary of what this page shows, for filing with your own records. It is not an attestation or a certificate.',
+  'compliance.readAt': 'Read at {at}.',
+  'compliance.error.title': 'The controls could not be read',
+  'compliance.error.body': 'Try again in a moment. Nothing in the workspace changed.'
 }
 
 export const ar: Record<string, string> = {
@@ -1292,4 +1309,21 @@ export const ar: Record<string, string> = {
     'يمكنك الاحتفاظ بـ {limit} مساحة كحد أقصى. احذف مساحة لم تعد تستخدمها، أو استعد مساحة محذوفة بدل إنشاء واحدة جديدة.',
   'residency.create.cancel': 'إلغاء',
   'residency.create.submit': 'إنشاء',
+  'compliance.title': 'الامتثال',
+  'compliance.subtitle':
+    'الضوابط التي تملكها هذه المساحة، تُقرأ من الشاشات التي تملكها في كل مرة تُفتح فيها الصفحة.',
+  'compliance.statement.title': 'ما هذه الصفحة',
+  'compliance.state.on': 'مفعّل',
+  'compliance.state.off': 'متوقف',
+  'compliance.state.partial': 'مفعّل جزئياً',
+  'compliance.state.unknown': 'غير معروف',
+  'compliance.state.unavailable': 'غير مشمول في الخطة',
+  'compliance.cost.label': 'تكلفة توقّفه:',
+  'compliance.open': 'افتح الشاشة التي تضبطه',
+  'compliance.export.action': 'نزّل الملخص',
+  'compliance.export.hint':
+    'ملخص بتاريخ اليوم لما تعرضه هذه الصفحة، لحفظه مع سجلاتك. وهو ليس شهادة امتثال ولا اعتماداً.',
+  'compliance.readAt': 'قُرئ في {at}.',
+  'compliance.error.title': 'تعذّرت قراءة الضوابط',
+  'compliance.error.body': 'أعد المحاولة بعد قليل. لم يتغير شيء في المساحة.'
 }

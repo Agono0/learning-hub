@@ -45,6 +45,7 @@
     "api/admin/audit/retention",
     "api/admin/audit/summary",
     "api/admin/audit/verify",
+    "api/admin/compliance",
     "api/admin/export-bundles",
     "api/admin/export-bundles/[id]",
     "api/admin/export-bundles/[id]/download",
