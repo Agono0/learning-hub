@@ -109,6 +109,7 @@ import * as a16k from './a16-keyfirst'
 import * as a16ea from './a16-exam-a11y'
 import * as a16cs from './a16-capture-settings'
 import * as cap from './cap-capture-organize'
+import * as l6cs from './l6c-card-schedule'
 import * as l7cn from './l7c-site-nav'
 import * as l11cap from './l11c-ambient-presets'
 import * as l11sr from './l11-share-reader'
@@ -180,6 +181,7 @@ export const LANE_FILES = {
   'l6y-shelf': l6y,
   'l6u-reading-lists': l6u,
   'l6c-capture-surfaces': l6c,
+  'l6c-card-schedule': l6cs,
   'l6x-excerpts': l6x,
   'l6x-review-ahead': l6xAhead,
   'l7-forms-export': l7,

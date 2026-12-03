@@ -1834,6 +1834,13 @@ import * as l11bBulkReplace from '../server/handlers/cards/bulk-replace/route'
 import * as l11bBulkReplaceUndo from '../server/handlers/cards/bulk-replace/undo/route'
 add('cards/bulk-replace', l11bBulkReplace)
 add('cards/bulk-replace/undo', l11bBulkReplaceUndo)
+// Flashcards lane: forget a card and set a due date by hand (spec 10.68 FGT-001/003, 10.51 RSC-001).
+import * as fcCardsIdForget from '../server/handlers/cards/[id]/forget/route'
+import * as fcCardsIdSetDue from '../server/handlers/cards/[id]/set-due/route'
+import * as fcCardsIdScheduleUndo from '../server/handlers/cards/[id]/schedule-undo/route'
+add('cards/[id]/forget', fcCardsIdForget)
+add('cards/[id]/set-due', fcCardsIdSetDue)
+add('cards/[id]/schedule-undo', fcCardsIdScheduleUndo)
 
 // A14 follow-up: study capacity settings and the plan drift/regenerate routes
 // (spec 19.03 PLN-125/PLN-126).

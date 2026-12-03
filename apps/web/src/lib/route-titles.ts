@@ -218,6 +218,7 @@ export const OWN_METADATA_ROUTES: readonly string[] = [
   '/review-ahead',
   '/anchored',
   '/argumentation',
+  '/card-schedule',
   '/inquiry',
   '/reciprocal-teaching',
 ]
