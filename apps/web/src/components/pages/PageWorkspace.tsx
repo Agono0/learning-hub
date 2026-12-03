@@ -506,7 +506,7 @@ export function PageWorkspace() {
   const blocksOn = blocksEditorEnabled() && !readOnly
   bodyRef.current = { markdown, caret, readOnly }
   return (
-    <main
+    <div
       dir={translator.dir}
       className="mx-auto max-w-7xl px-4 pt-8 pb-28 text-neutral-900 sm:px-6 dark:text-neutral-100"
     >
@@ -1369,6 +1369,6 @@ export function PageWorkspace() {
         </section>
       </div>
       {confirmDialog}
-    </main>
+    </div>
   )
 }

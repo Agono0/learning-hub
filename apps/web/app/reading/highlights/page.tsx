@@ -18,7 +18,7 @@ const SLOT_NAMES = {
 export default function HighlightsPage() {
   const { colors, setMeaning } = useHighlightPalette()
   return (
-    <main className="mx-auto max-w-4xl px-4 pt-8 pb-28 sm:px-6">
+    <div className="mx-auto max-w-4xl px-4 pt-8 pb-28 sm:px-6">
       <p className="mb-2 text-sm">
         <Link href="/reading" className="underline">
           Reading
@@ -33,6 +33,6 @@ export default function HighlightsPage() {
       />
       <ResurfacePanel className="mb-4" />
       <HighlightList />
-    </main>
+    </div>
   )
 }

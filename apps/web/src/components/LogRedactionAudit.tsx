@@ -38,7 +38,7 @@ export function LogRedactionAudit({ locale = 'en' }: { locale?: string }) {
   }, [])
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6">
       <PageHeader
         title={t('logs.title')}
         subtitle={t('logs.subtitle')}
@@ -107,6 +107,6 @@ export function LogRedactionAudit({ locale = 'en' }: { locale?: string }) {
           </Callout>
         </>
       )}
-    </main>
+    </div>
   )
 }
