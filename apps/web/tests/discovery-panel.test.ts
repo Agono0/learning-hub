@@ -23,6 +23,7 @@ import {
 } from '@learning-hub/core'
 import type { AdvertisedService } from '@learning-hub/core'
 import { DiscoveryPanel } from '../src/components/DiscoveryPanel'
+import { openNativeDiscovery } from '../src/lib/discovery-bridge'
 
 const NOW_MS = 1_700_000_000_000
 const DEVICE_ID = 'a1b2c3d4e5f60718'
@@ -101,20 +102,18 @@ describe('nearby discovery panel', () => {
     fireEvent.click(toggle)
 
     expect(toggle.getAttribute('aria-checked')).toBe('true')
-    expect(discovery.isAdvertising).toBe(true)
     expect(discovery.isRunning).toBe(true)
     expect(screen.getByRole('status').textContent).toContain('Scanning this network.')
 
     fireEvent.click(toggle)
 
     expect(toggle.getAttribute('aria-checked')).toBe('false')
-    expect(discovery.isAdvertising).toBe(false)
     expect(discovery.isRunning).toBe(false)
   })
 
-  it('renders a controller that was already advertising as on', () => {
+  it('renders a controller that is already scanning as on', () => {
     const discovery = makeDiscovery()
-    discovery.setAdvertising(true)
+    discovery.start('continuous')
     render(React.createElement(DiscoveryPanel, { discovery, locale: 'en' }))
 
     expect(screen.getByRole('switch').getAttribute('aria-checked')).toBe('true')
@@ -146,6 +145,11 @@ describe('nearby discovery panel', () => {
 
     expect(screen.queryByText('Kitchen.local:41237')).toBeNull()
     expect(host.session).toBeNull()
+  })
+
+  it('has no native bridge to open outside the desktop shell', async () => {
+    const bridge = await openNativeDiscovery(ownService, DEVICE_ID)
+    expect(bridge).toBeNull()
   })
 
   it('says why there are no controls when this build has no packet bridge', () => {
