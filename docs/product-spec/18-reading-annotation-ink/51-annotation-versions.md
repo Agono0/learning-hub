@@ -106,7 +106,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Repo placement:** `packages/core/src/history/conflict.ts` (new), tests `packages/core/tests/conflict.test.ts` (new)
 - **Dependencies:** VRS-001
 - **Acceptance:**
-  - [ ] Both sides kept.
+  - [~] Both sides kept. Rule layer only: `packages/core/src/history/conflict.ts` keeps both sides for 14 days, lists kept conflicts newest first, restores either side, counts them and splits off the purged ones (`conflict.test.ts`). Not wired: writing the conflict when a sync resolves it, the purge job, the notice on conflict (rule 4), and the screen or setting.
 - **Test plan:** Unit.
 - **Sources:** our design
 - **Baseline:** `[ ]` nothing exists for this yet.
