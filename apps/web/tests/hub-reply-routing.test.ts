@@ -67,7 +67,12 @@ describe('the hub reply branch tells a reply from a lan-write frame', () => {
   it('answers a request with the protocol bare reply', async () => {
     const t = await loadTransport()
     const { promise, worker, request } = await startRequest(t)
-    worker.deliver({ id: request.id, status: 200, headers: {}, body: { kind: 'json', text: '{"ok":true}' } })
+    worker.deliver({
+      id: request.id,
+      status: 200,
+      headers: {},
+      body: { kind: 'json', text: '{"ok":true}' },
+    })
     await expect(promise).resolves.toEqual({ ok: true })
   })
 
