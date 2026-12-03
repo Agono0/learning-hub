@@ -59,6 +59,9 @@ describe('a quote row', () => {
     }
   })
 
+  // Accept path, with the expiry written straight into the row. The other half of this invariant is
+  // billing-unit-c5-repo.test.ts, which reaches the expiry by moving the clock past a TTL-derived
+  // date: two proofs of one rule from two directions, not two copies of one proof.
   it('refuses an acceptance when expires_on is already in the past, and records the expiry', () => {
     const quote = issue('USD')
     expect(quote.state).toBe('open')
