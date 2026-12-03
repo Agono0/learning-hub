@@ -138,6 +138,11 @@ this change; the table here is the index.
 | `scripts/route-bytes-baseline.json` | `feat/unit-c3` | `AHMED-L43` |
 | `apps/web/public/sw.js` | `feat/unit-t4` | `T4` B |
 
-Five of the sixteen carry more than one commit on their branch. On none of them do all of those
-commits carry a lane tag, so this file does not state that two lanes edited the path in different
-commits; the commits are named in the shared-path list so the other half can settle it.
+Eight of the sixteen carry more than one commit on their branch:
+`apps/web/src/lib/marketplace-update-queue.ts`,
+`packages/core/src/i18n/catalogs/lanes/l3-design-marketplace.ts`, `apps/web/src/lib/device-storage.ts`,
+`apps/web/src/lib/pack-store.ts`, `docs/working-on-this-repo.md`,
+`apps/web/src/server/handlers/s/[publicId]/search/route.ts`, `scripts/route-bytes-baseline.json` and
+`apps/web/public/sw.js`. On none of them do all of those commits carry a lane tag, so this file does
+not state that two lanes edited the path in different commits; the commits are named in the
+shared-path list so the other half can settle it.
