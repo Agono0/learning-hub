@@ -1533,12 +1533,18 @@ import * as examProfile from '../server/handlers/exam-profiles/[id]/route'
 import * as examProfileAttempts from '../server/handlers/exam-profiles/[id]/attempts/route'
 import * as examProfileExport from '../server/handlers/exam-profiles/[id]/export/route'
 import * as examProfileImport from '../server/handlers/exam-profiles/import/route'
+import * as examProfileRestore from '../server/handlers/exam-profiles/[id]/restore/route'
+import * as examProfileDelete from '../server/handlers/exam-profiles/[id]/delete/route'
+import * as examProfileFromAttempt from '../server/handlers/exam-profiles/from-attempt/route'
 import * as examAttempts from '../server/handlers/exam-attempts/route'
 add('exam-profiles', examProfiles)
 add('exam-profiles/[id]', examProfile)
 add('exam-profiles/[id]/attempts', examProfileAttempts)
 add('exam-profiles/[id]/export', examProfileExport)
 add('exam-profiles/import', examProfileImport)
+add('exam-profiles/[id]/restore', examProfileRestore)
+add('exam-profiles/[id]/delete', examProfileDelete)
+add('exam-profiles/from-attempt', examProfileFromAttempt)
 add('exam-attempts', examAttempts)
 import * as examDates from '../server/handlers/exam-dates/route'
 import * as examDate from '../server/handlers/exam-dates/[id]/route'
