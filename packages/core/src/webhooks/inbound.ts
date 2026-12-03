@@ -147,8 +147,7 @@ export function createInboundRateTracker(
 ) {
   const perToken = new Map<string, number[]>()
   let overall: number[] = []
-  const recent = (times: number[], nowMs: number) =>
-    times.filter((t) => nowMs - t < RATE_WINDOW_MS)
+  const recent = (times: number[], nowMs: number) => times.filter((t) => nowMs - t < RATE_WINDOW_MS)
   return {
     /**
      * Decide and record one call. A refused call is not recorded, so a flood cannot keep the

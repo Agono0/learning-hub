@@ -94,10 +94,12 @@ import * as l7d from './l7d-resurface'
 import * as l7f from './l7f-observed'
 
 import * as a7 from './a7-history-settings'
+import * as l11bsr from './l11b-share-reach'
 import * as l15sec from './l15-security-settings'
 import * as l11an from './l11-access-notice'
 
 export const LANE_FILES = {
+  'l11b-share-reach': l11bsr,
   'l15-security-settings': l15sec,
   'l1-editor-databases': l1,
   'l2-pages-graph': l2,
