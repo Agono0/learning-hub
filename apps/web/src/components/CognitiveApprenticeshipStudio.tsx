@@ -31,7 +31,7 @@ import {
 } from '@learning-hub/core/apprenticeship'
 import { Badge, Button, CognitiveApprenticeshipHUD, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
-import { getSharedAudioContext } from '@/lib/audio-graph'
+import { playStudioTone } from '@/lib/studio-tone'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
 import {
   AlertTriangle,
@@ -112,40 +112,24 @@ export function CognitiveApprenticeshipStudio() {
 
   // Audio tone feedback
   const playTone = (type: 'success' | 'alert' | 'unlock') => {
-    void getSharedAudioContext()
-      .then((ctx) => {
-        if (!ctx) return
-        const osc = ctx.createOscillator()
-        const gain = ctx.createGain()
-        osc.connect(gain)
-        gain.connect(ctx.destination)
-
-        const now = ctx.currentTime
-        if (type === 'success') {
-          osc.frequency.setValueAtTime(523.25, now) // C5
-          osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.15) // G5
-          gain.gain.setValueAtTime(0.12, now)
-          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3)
-          osc.start(now)
-          osc.stop(now + 0.3)
-        } else if (type === 'alert') {
-          osc.frequency.setValueAtTime(329.63, now) // E4
-          osc.frequency.setValueAtTime(293.66, now + 0.1) // D4
-          gain.gain.setValueAtTime(0.12, now)
-          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25)
-          osc.start(now)
-          osc.stop(now + 0.25)
-        } else {
-          // Unlock chord
-          osc.frequency.setValueAtTime(440.0, now) // A4
-          osc.frequency.exponentialRampToValueAtTime(880.0, now + 0.18) // A5
-          gain.gain.setValueAtTime(0.15, now)
-          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35)
-          osc.start(now)
-          osc.stop(now + 0.35)
-        }
+    // Through the shared output chain, so the ceiling, the limiter and stopAllAudio apply (APT-809).
+    if (type === 'success') {
+      void playStudioTone({
+        frequency: 523.25, // C5
+        sweepToFrequency: 783.99, // G5
+        gain: 0.12,
+        durationSeconds: 0.3,
       })
-      .catch(() => {})
+    } else if (type === 'alert') {
+      void playStudioTone({ frequency: 329.63, gain: 0.12, durationSeconds: 0.25 }) // E4, held
+    } else {
+      void playStudioTone({
+        frequency: 440.0, // A4
+        sweepToFrequency: 880.0, // A5
+        gain: 0.15,
+        durationSeconds: 0.35,
+      })
+    }
   }
 
   const triggerToast = (msg: string) => {
@@ -474,7 +458,7 @@ export function CognitiveApprenticeshipStudio() {
     <div className="space-y-6">
       {/* Toast alert */}
       {toastMessage && (
-        <div className="fixed bottom-5 right-5 z-50 rounded-lg bg-neutral-900 dark:bg-neutral-100 text-white dark:text-neutral-900 px-4 py-2.5 text-xs shadow-lg transition-all">
+        <div className="fixed bottom-5 end-5 z-50 rounded-lg bg-neutral-900 dark:bg-neutral-100 text-white dark:text-neutral-900 px-4 py-2.5 text-xs shadow-lg transition-all">
           {toastMessage}
         </div>
       )}
@@ -555,7 +539,7 @@ export function CognitiveApprenticeshipStudio() {
         >
           <Eye className="h-4 w-4" />
           1. Expert Think-Aloud Traces
-          <Badge className="ml-1 text-[10px] bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary">
+          <Badge className="ms-1 text-[10px] bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary">
             {suite.traces.length}
           </Badge>
         </button>
@@ -571,7 +555,7 @@ export function CognitiveApprenticeshipStudio() {
         >
           <Brain className="h-4 w-4" />
           2. Articulation Crucible
-          <Badge className="ml-1 text-[10px] bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary">
+          <Badge className="ms-1 text-[10px] bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary">
             {Object.keys(articulationAnswers).length}/{suite.prompts.length}
           </Badge>
         </button>
@@ -587,7 +571,7 @@ export function CognitiveApprenticeshipStudio() {
         >
           <Compass className="h-4 w-4" />
           3. Comparative Reflection
-          <Badge className="ml-1 text-[10px] bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary">
+          <Badge className="ms-1 text-[10px] bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary">
             {completedReflectionIds.size}/{suite.reflectionContrasts.length}
           </Badge>
         </button>
@@ -603,7 +587,7 @@ export function CognitiveApprenticeshipStudio() {
         >
           <Layers className="h-4 w-4" />
           4. FSRS Tacit Deck &amp; Ledger
-          <Badge className="ml-1 text-[10px] bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary">
+          <Badge className="ms-1 text-[10px] bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary">
             {unlockedPrincipleIds.size} Maxims
           </Badge>
         </button>
@@ -670,7 +654,7 @@ export function CognitiveApprenticeshipStudio() {
                   onClick={() => handleObserveTrace(currentTrace.id)}
                   className="px-2.5 py-1 text-xs"
                 >
-                  <Eye className="mr-1.5 h-3.5 w-3.5" />
+                  <Eye className="me-1.5 h-3.5 w-3.5" />
                   Mark as Observed
                 </Button>
               )}
@@ -812,7 +796,7 @@ export function CognitiveApprenticeshipStudio() {
                           key={opt.id}
                           type="button"
                           onClick={() => handleSelectArticulation(p.id, opt.id)}
-                          className={`w-full text-left rounded-lg p-3 border transition-all text-xs ${
+                          className={`w-full text-start rounded-lg p-3 border transition-all text-xs ${
                             isSelected
                               ? opt.tacitAlignmentScore >= 0.8
                                 ? 'border-emerald-500 bg-emerald-500/10 ring-1 ring-emerald-500/40 text-strong'
@@ -1014,7 +998,7 @@ export function CognitiveApprenticeshipStudio() {
             </div>
 
             <Button variant="secondary" onClick={handleCopyDeck} className="px-2.5 py-1 text-xs">
-              <Copy className="mr-1.5 h-3.5 w-3.5" />
+              <Copy className="me-1.5 h-3.5 w-3.5" />
               Copy Deck JSON
             </Button>
           </div>

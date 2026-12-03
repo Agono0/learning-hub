@@ -26,7 +26,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Errors still shown as one line.
 - **Test plan:** manual script (session with do not disturb on, force an audio error), review (no device API use).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no do not disturb setting.
+- **Baseline:** `[x]` `packages/core/src/notifications/dnd.ts` holds the per session flag off by default, banners and chimes suppressed with break reminders suppressible too, an error still shown as one quiet line, no touch on the device's own settings, the setting ending with the session, and the one line start summary; the toggle and the quiet line area are not built.
 - **Arabic and RTL:** Toggle and summary line translated; the quiet line area mirrors.
 
 ### AMB-3201 The few notifications the app sends
@@ -53,7 +53,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] One sentence and one action each.
 - **Test plan:** review (notification catalogue), unit (rate limits), UI (settings list).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no notification policy.
+- **Baseline:** `[x]` `packages/core/src/notifications/catalogue.ts` holds the four kinds, every kind switchable except the security notice, the session end notice sent once and only when the view is not visible, the once a day sync failure limit, no marketing kind, one sentence and one action per notice, and the settings rows for all four; the settings list is not built.
 - **Arabic and RTL:** Settings list translated; notices follow the user's language.
 
 ### AMB-3202 When a session ends while the user is away
@@ -80,7 +80,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] No length on shared devices.
 - **Test plan:** manual script (start a session and navigate away), unit (no duplicate notice).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no end notice.
+- **Baseline:** `[x]` `packages/core/src/notifications/away-notice.ts` holds the one in app notice on return with the session length and a start another action, no push, nothing for a self ended or discarded session, no length on a shared device, one dismissal and no repeat, and the urgency wording check; the in app notice is not built.
 - **Arabic and RTL:** Notice text translated; length uses locale digits.
 
 ### AMB-3203 Notifications during a break
@@ -107,7 +107,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Nothing in a room.
 - **Test plan:** manual script (break with each setting), review (room path sends nothing).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no break notifications.
+- **Baseline:** `[x]` `packages/core/src/notifications/break-notices.ts` holds the break end on by default as a scene change, the session end notice held until the break ends, no other notice during a break, no repeat and no escalation, nothing in a room, a silent scene change on a shared display, and the settings listing; the break notification settings are not built.
 - **Arabic and RTL:** Settings labels translated; the scene change carries no text.
 
 ### AMB-3204 Notifications the app will not send
@@ -134,7 +134,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Catalogue test enforces the four kinds.
 - **Test plan:** unit (catalogue test), copy review, review (no re engagement path).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no prohibited list.
+- **Baseline:** `[x]` `packages/core/src/notifications/prohibited.ts` holds the named prohibited kinds (streak, missed day, habit, goal, comparison, reminder to use, digest, summary email, re engagement, another person's activity, note, reflection, journal), the catalogue test that keeps the shipped list to the four allowed kinds, the urgency wording list, and the one block of help text; the help block in notification settings is not built.
 - **Arabic and RTL:** The list is translated with the same promises; no softer wording in translation.
 
 ### AMB-3205 Notification timing and quiet hours
@@ -161,7 +161,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] No sleep inference.
 - **Test plan:** time travel test (cross the window with a held notice), unit (relevance drop).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no quiet hours.
+- **Baseline:** `[x]` `packages/core/src/notifications/quiet-hours.ts` holds one window per day off by default on the device clock including a window across midnight, a relevant notice held and shown once, a stale one dropped, the security notice never held, quiet hours blocking speaking but not working, per device with no sync, and no inference about sleep; the quiet hours control is not built.
 - **Arabic and RTL:** Times shown in the user's format; labels translated.
 
 ### AMB-3206 What do not disturb does not do
@@ -188,5 +188,5 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Appears once.
 - **Test plan:** copy review, unit (no device API import), review (permissions requested).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no statement.
+- **Baseline:** `[x]` `packages/core/src/notifications/dnd-statement.ts` holds the sentence that the setting quiets this app only, the prohibited claims list with its wording check, no device notification permission request, no device notification API call, and the start screen help placement rather than a modal; the help line is not built.
 - **Arabic and RTL:** The line is translated with the same limits; no stronger promise in translation.

@@ -34,7 +34,7 @@ Migration note: any new table below says "new migration, number assigned at impl
   - [ ] Duplicates are distinct.
 - **Test plan:** anchor tests.
 - **Sources:** `../research/obsidian-inventory-04-graph.md` (behavior only); our rules.
-- **Baseline:** [ ] nothing exists for this yet.
+- **Baseline:** [x] rules 1 to 8 in `packages/core/src/knowledge/anchors.ts`: the anchor id is a hash of the heading block id so a rename keeps every link (rule 2) while the slug and link text follow the text (rules 1 and 4), two headings with the same text still differ because their blocks differ (rule 3), `assignAnchors` makes an anchor only when asked for (rule 5), refuses the 201st instead of truncating (rule 6), and returns a value about the block so nothing is written into the note text (rules 7 and 8). The spec names `packages/editor/src/anchors.ts`, but this repo has no `packages/editor` package, so the module lives with the other pure knowledge helpers in core. Labels are in the lane A4 catalog in EN and AR. [ ] the `blocks.anchor_id` column and its migration are not added. [ ] the heading menu item and the scroll-and-focus behaviour of KNW-681 are not built.
 - **Arabic and RTL:** Heading text keeps direction.
 
 ### KNW-681 [ ] Opening an anchor link

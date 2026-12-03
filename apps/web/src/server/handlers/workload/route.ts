@@ -16,6 +16,7 @@ import {
   type WorkloadCardItem,
 } from '@learning-hub/core'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const getQuerySchema = z.object({
   deckId: z.coerce.number().int().positive().optional(),
@@ -50,7 +51,8 @@ async function fetchCandidateCards(deckId?: number): Promise<WorkloadCardItem[]>
   }))
 }
 
-export async function GET(req: Request) {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const url = new URL(req.url)
   const parsed = getQuerySchema.safeParse({
     deckId: url.searchParams.get('deckId') || undefined,
@@ -77,9 +79,10 @@ export async function GET(req: Request) {
     overdueCount,
     forecast,
   })
-}
+})
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, workloadBalanceSchema)
   const cardItems = await fetchCandidateCards(body.deckId)
   const now = new Date()

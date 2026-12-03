@@ -149,7 +149,7 @@ for (const view of [
 
     const headline = page.getByTestId('session-headline')
     await expect(headline).toBeVisible()
-    await expect(headline).toContainText('20 cards picked from 57 that match, out of 9000 scanned')
+    await expect(headline).toContainText('20 picked from 57 that match, out of 9000 scanned')
     await expect(page.getByTestId('session-truncated')).toContainText(
       '37 more cards match but a session holds at most 20',
     )
@@ -256,7 +256,7 @@ for (const view of [
     await page.goto('/study-session')
     await page.getByTestId('session-preview').click()
     await expect(page.getByTestId('session-summary')).toContainText(
-      'The list emptied at "Within the lapse range"',
+      'The list emptied at “Within the lapse range”',
     )
     await expect(page.getByTestId('session-start')).toHaveCount(0)
     await page.getByTestId('session-summary').scrollIntoViewIfNeeded()

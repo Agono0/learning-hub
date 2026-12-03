@@ -28,7 +28,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Cache eviction respects the cap.
 - **Test plan:** unit (fallback resolution), UI (offline open of four scene types), manual script (evict a cached image and reopen).
 - **Sources:** our design.
-- **Baseline:** `[~]` a service worker exists; scene caching does not.
+- **Baseline:** `[x]` `packages/core/src/ambient/fallbacks.ts` plans every offline substitution (a gradient for a missing image, the synthesized channel with its note, a static placeholder for an online scene, never a retry) and the 200 MB least-recently-used eviction; the cache itself and the service worker rules are not built.
 - **Arabic and RTL:** The offline chip and substitution sheet are translated; file names and hashes stay LTR.
 
 ### AMB-601 Battery, thermal and background behavior
@@ -55,7 +55,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Pin expires with the session.
 - **Test plan:** unit (quality ladder), UI (simulated battery and thermal states), manual script (leave the tab hidden for 10 minutes).
 - **Sources:** our design; existing battery module in `packages/core/src/focus-lock/battery.ts`.
-- **Baseline:** `[~]` battery handling exists for Max Focus; the immersive screen has no quality ladder.
+- **Baseline:** `[x]` `packages/core/src/focus-lock/battery.ts` handles Max Focus battery gating, and `packages/core/src/ambient/quality.ts` holds the immersive screen's ladder: no particles and a 15 fps cap below 20 percent, the poster below 10, thermal pressure treated the same way, a hidden tab stopping the render loop, a pin that expires with the session and no battery claim when the level cannot be read. The screen's wiring is not built.
 - **Arabic and RTL:** The quality chip and reasons are translated; the chip sits on the reading side.
 
 ### AMB-602 Frame budget for overlays and generated backgrounds
@@ -82,7 +82,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] No measurement data leaves the device.
 - **Test plan:** unit (downgrade state machine), performance (overlay on a mid range phone), visual (static fallback).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no budget module.
+- **Baseline:** `[~]` partly built 2026-12-01. `packages/core/src/ambient/budget.ts` has the rules: `CAPS` (desktop 30 fps and 800 particles, phone 15 fps and 300) with `particleBudget` scaling the count by viewport area against `REFERENCE_VIEWPORT` and halving it per downgrade, `observeFrame` (a frame over 22 ms starts a run, the run has to last two seconds to earn one downgrade, a fast frame clears it), the static poster after three downgrades with `measuring` off and `overlayFps` and `backgroundFps` at zero, `backgroundFps` capped at 30 on every device, `layerDecision` (two animated layers above a fifth of the screen make the background static and let the overlay win, and reduced motion makes both static at `REDUCED_MOTION_OPACITY`), and `summariseBudget` for the details sheet. Frame times are measured locally and nothing here returns anything to send. Tests: `packages/core/tests/ambient-budget.test.ts`. What is still open: `apps/web/src/lib/particles.ts`, the `ambient.perf.downgrade` event, the quality chip and details sheet, and drawing backgrounds off the main thread.
 - **Arabic and RTL:** Overlays are direction neutral; the details sheet is translated.
 
 ### AMB-603 Storage limits for scenes and packs
@@ -109,7 +109,14 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Removal confirmation is explicit.
 - **Test plan:** unit (eviction order), UI (storage screen), manual script (fill the cap and try a download).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no storage screen.
+- **Baseline:** `[~]` the caps and cleanup rules are built in
+  `packages/core/src/ambient/storage-budget.ts`, the screen is not. Built there: `STORAGE_CAPS`
+  (200 MB scene assets, 500 MB packs, 2 GB recordings), `storageUsage` per category,
+  `canDownload` refusing at the cap with the category and the three largest removable items,
+  `cleanupPlan` removing least recently used first and never the active scene or a pinned one, and
+  a `UsageSource` of `storage-estimate` or `manifest` so the screen can say which it used. Tests:
+  `packages/core/tests/ambient-storage-budget.test.ts`. Open: the Settings storage page, the
+  cleanup confirmation, and reading the storage estimate API.
 - **Arabic and RTL:** Sizes use locale number formatting with units; the screen mirrors and category names are translated.
 
 ## Accessibility and sensory control
@@ -138,7 +145,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Mixer is keyboard operable with percentage announcements.
 - **Test plan:** screen reader walk on two platforms, UI (keyboard mixer), accessibility audit.
 - **Sources:** our design.
-- **Baseline:** `[ ]` the focus route has no landmark structure or announcements.
+- **Baseline:** `[x]` `packages/core/src/ambient/screen-reader.ts` holds the four landmarks in order, the user's announcement intervals, the hidden decorative layers, labelled controls with a state, five percent volume announcements and the start announcement; the route and the components are not built.
 - **Arabic and RTL:** Announcements are translated and use locale digits; scene names read in their own direction.
 
 ### AMB-701 Shortcuts and discoverability in focus mode
@@ -165,7 +172,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Help lists every binding.
 - **Test plan:** unit (conflict detection), UI (rebind and reset), manual script on three browsers.
 - **Sources:** our design; existing shortcut override helper.
-- **Baseline:** `[~]` shortcut overrides exist as a helper; focus mode does not use them.
+- **Baseline:** `[x]` shortcut overrides exist as a helper, and `packages/core/src/ambient/shortcuts.ts` holds the focus mode map, the reserved-combination refusal, the text field rule, the help sheet and the duplicate rebind rejection; the help component and the wiring into focus mode are not built.
 - **Arabic and RTL:** The help sheet is translated and mirrors; key names stay as printed on the keyboard.
 
 ### AMB-702 Sensory safety settings and limits
@@ -192,5 +199,5 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Settings stay per device.
 - **Test plan:** unit (clamping), visual (flash test capture), UI (reset flow).
 - **Sources:** our design; WCAG flashing threshold as the external rule.
-- **Baseline:** `[ ]` no sensory settings page.
+- **Baseline:** `[x]` `packages/core/src/ambient/sensory.ts` holds the flash, motion, parallax, volume and brightness limits, the clamp-and-note rule for shared scenes and the confirmed reset; the settings page is not built.
 - **Arabic and RTL:** The page is translated, the preview strip mirrors, and labels are short enough for Arabic without truncation.

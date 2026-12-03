@@ -13,6 +13,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createWorkspace } from '@learning-hub/db'
 import { makeTestOwner } from './helpers/principal'
+import { eq } from 'drizzle-orm'
+import { OwnerRequest as Request } from './helpers/principal'
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-ws-admin-api-')), 'ws.db')
 process.env.LEARNING_HUB_DB = tempDbFile
@@ -78,6 +80,15 @@ async function makeWorkspace() {
     creatorEmail: 'owner@team.com',
     creatorLanguage: 'en',
   })
+  // The creating actor differs per workspace (creation is rate limited per actor), so link the
+  // owner row to the session's actor the way the real owner would be linked.
+  const dbm = await import('@learning-hub/db')
+  dbm
+    .getDb()
+    .update(dbm.workspaceMembers)
+    .set({ actorId: asOwner.actorId })
+    .where(eq(dbm.workspaceMembers.workspaceId, created.workspaceId))
+    .run()
   const res = Response.json(created, { status: 201 })
   expect(res.status).toBe(201)
   const body = await readJson(res)

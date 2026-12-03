@@ -12,11 +12,12 @@ import React, { useEffect, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { RotateCcw, Trash2 } from 'lucide-react'
 import type { TrashEntry } from '@learning-hub/core'
+import { apiSend } from '@/lib/transport'
 import {
   expiredTrashIds,
   listTrashEntries,
   purgeExpiredEntries,
-  restoreFromTrash,
+  removeTrashEntry,
 } from '@/lib/task-trash'
 import { Badge, Button, EmptyState, IconButton } from '@/ui'
 
@@ -46,15 +47,20 @@ export function TrashView({ today, onRestored }: TrashViewProps) {
     setLoaded(true)
   }, [today])
 
+  /**
+   * Restore posts the snapshot back, because the deleted row is gone: there is nothing left on the
+   * server to flip a flag on. The store drops the entry only after the server says it restored.
+   */
   const restore = useMutation({
-    mutationFn: (taskId: number) => {
+    mutationFn: async (entry: TrashEntry) => {
       if (today === null) throw new Error('Clock not ready — try again.')
-      return restoreFromTrash(taskId)
+      await apiSend('/api/tasks/trash/restore', 'POST', { entry })
+      return removeTrashEntry(entry.taskId)
     },
-    onSuccess: (next, taskId) => {
+    onSuccess: (next, entry) => {
       setEntries(next)
       setError(null)
-      onRestored?.(taskId)
+      onRestored?.(entry.taskId)
     },
     onError: (e) => setError(e instanceof Error ? e.message : 'Could not restore — try again.'),
   })
@@ -125,7 +131,7 @@ export function TrashView({ today, onRestored }: TrashViewProps) {
                     size="sm"
                     className="text-status-success-text"
                     disabled={restore.isPending}
-                    onClick={() => restore.mutate(e.taskId)}
+                    onClick={() => restore.mutate(e)}
                   >
                     <RotateCcw className="size-4" aria-hidden />
                   </IconButton>
