@@ -154,6 +154,7 @@ import * as focusMaxExit from '../server/handlers/focus/max/exit/route'
 import * as focusMaxHistory from '../server/handlers/focus/max/history/route'
 import * as focusMax from '../server/handlers/focus/max/route'
 import * as focus from '../server/handlers/focus/route'
+import * as focusGoal from '../server/handlers/focus/goal/route'
 import * as friction from '../server/handlers/friction/route'
 import * as fsrsOptimize from '../server/handlers/fsrs/optimize/route'
 import * as gamesBoss from '../server/handlers/games/boss/route'
@@ -827,6 +828,7 @@ add('focus/[id]', focusId)
 add('focus/allowlists', focusAllowlists)
 add('focus/allowlists/[id]', focusAllowlistsId)
 add('focus/bridge', focusBridge)
+add('focus/goal', focusGoal)
 add('focus/max', focusMax)
 add('focus/max/exit', focusMaxExit)
 add('focus/max/extend', focusMaxExtend)
