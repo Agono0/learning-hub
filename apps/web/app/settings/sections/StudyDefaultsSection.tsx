@@ -35,12 +35,6 @@ export function StudyDefaultsSection() {
       {newCards === 0 ? (
         <p className="text-sm text-secondary">{t('settings.study.zeroNew')}</p>
       ) : null}
-      <WholeNumberRow
-        id="study.review-cap"
-        t={t}
-        locale={locale}
-        onWrite={(n) => writeStoredSetting('study.review-cap', n)}
-      />
     </section>
   )
 }

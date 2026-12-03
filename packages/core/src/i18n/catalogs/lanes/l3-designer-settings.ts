@@ -1252,9 +1252,6 @@ export const en: Record<string, string> = {
   'settings.study.newCards.label': 'New cards per day',
   'settings.study.newCards.description':
     'The most new cards introduced each day. A deck can set its own number, and the deck number wins.',
-  'settings.study.reviewCap.label': 'Reviews per day',
-  'settings.study.reviewCap.description':
-    'The most due reviews served each day. Cram and exam-prep sessions you start yourself ignore it.',
   'settings.study.retention.label': 'Desired retention',
   'settings.study.retention.description':
     'The share of cards you want to still remember when they come back.',
@@ -1275,8 +1272,6 @@ export const en: Record<string, string> = {
   'settings.backup.reminder.label': 'Backup reminders',
   'settings.backup.reminder.description':
     'A quiet notification when you have not exported a backup for a while.',
-  'settings.backup.interval.label': 'Remind me every (days)',
-  'settings.backup.interval.description': 'From 7 to 180 days.',
   'settings.calendar.feeds.error.too-large': 'The feed is larger than the 5 MB limit.',
   'settings.calendar.feeds.error.unavailable':
     'Feeds cannot be refreshed in this build on this device, because it cannot check the address it connects to.',
@@ -3023,9 +3018,6 @@ export const ar: Record<string, string> = {
   'settings.study.newCards.label': 'البطاقات الجديدة يوميًا',
   'settings.study.newCards.description':
     'أقصى عدد من البطاقات الجديدة كل يوم. يمكن لكل مجموعة تحديد رقمها، ورقم المجموعة هو الذي يسري.',
-  'settings.study.reviewCap.label': 'المراجعات يوميًا',
-  'settings.study.reviewCap.description':
-    'أقصى عدد من المراجعات المستحقة كل يوم. جلسات الحفظ المكثف والتحضير للاختبار التي تبدؤها بنفسك لا تتقيد به.',
   'settings.study.retention.label': 'نسبة الاستبقاء المطلوبة',
   'settings.study.retention.description': 'نسبة البطاقات التي تريد أن تظل تتذكرها عند عودتها.',
   'settings.study.retention.tradeoff': 'كلما زادت النسبة زادت المراجعات.',
@@ -3043,8 +3035,6 @@ export const ar: Record<string, string> = {
     'ما يُحصى: الميزات المستخدمة ومدة الإجراءات. لا محتوى بطاقات ولا ملاحظات ولا أسماء ولا أي شيء تكتبه.',
   'settings.backup.reminder.label': 'تذكير بالنسخ الاحتياطي',
   'settings.backup.reminder.description': 'إشعار هادئ عندما لا تصدّر نسخة احتياطية منذ فترة.',
-  'settings.backup.interval.label': 'ذكّرني كل (يوم)',
-  'settings.backup.interval.description': 'من 7 إلى 180 يومًا.',
   'settings.calendar.feeds.error.too-large': 'الخلاصة أكبر من الحد المسموح (5 ميغابايت).',
   'settings.calendar.feeds.error.unavailable':
     'لا يمكن تحديث الخلاصات في هذا الإصدار على هذا الجهاز لأنه لا يستطيع التحقق من العنوان المتصل به.',
