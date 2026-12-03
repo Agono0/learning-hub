@@ -4,6 +4,13 @@
  */
 // capture.detect.fileTooLarge is owned by a16-capture-clipper; not redefined here.
 export const en: Record<string, string> = {
+  'capture.dictation.consentAllow': 'Use the microphone',
+  'capture.dictation.consentBody':
+    'Dictation uses this browser\u2019s speech service. Your voice may be sent to it, and it may be kept there.',
+  'capture.dictation.consentDeny': 'Not now',
+  'capture.dictation.consentRequired': 'The microphone is off for dictation. Turn it on to speak.',
+  'capture.dictation.consentRevoke': 'Stop using the microphone',
+  'capture.dictation.consentTitle': 'Use the microphone for dictation?',
   'capture.dictation.deviceUnavailable': 'No microphone was found. Type instead.',
   'capture.dictation.leavesDevice':
     'Browser speech may send your voice to your browser\u2019s speech service.',
@@ -31,6 +38,13 @@ export const en: Record<string, string> = {
 }
 
 export const ar: Record<string, string> = {
+  'capture.dictation.consentAllow': 'استخدام الميكروفون',
+  'capture.dictation.consentBody':
+    'الإملاء يستخدم خدمة التعرف على الكلام في هذا المتصفح. قد يُرسل صوتك إليها وقد يُحفظ عندها.',
+  'capture.dictation.consentDeny': 'ليس الآن',
+  'capture.dictation.consentRequired': 'الميكروفون مغلق للإملاء. افتحه لتتحدث.',
+  'capture.dictation.consentRevoke': 'إيقاف استخدام الميكروفون',
+  'capture.dictation.consentTitle': 'أستخدم الميكروفون للإملاء؟',
   'capture.dictation.deviceUnavailable': 'لم يُعثر على ميكروفون. اكتب بدلًا منه.',
   'capture.dictation.leavesDevice':
     'قد يرسل التعرف الصوتي في المتصفح صوتك إلى خدمة التعرف الصوتي الخاصة بالمتصفح.',

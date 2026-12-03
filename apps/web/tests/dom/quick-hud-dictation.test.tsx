@@ -75,7 +75,14 @@ function openCaptureTab() {
   return screen.getByPlaceholderText(/capture quick thought/i) as HTMLTextAreaElement
 }
 
+/** The learner grants the microphone once, the way the dialog asks. */
+function grantMicrophone() {
+  fireEvent.click(screen.getByRole('button', { name: 'Dictate' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Use the microphone' }))
+}
+
 beforeEach(() => {
+  window.localStorage.clear()
   FakeRecognition.last = null
   apiSend.mockClear()
   apiGet.mockClear()
@@ -91,7 +98,7 @@ describe('quick capture dictation', () => {
     installRecognition()
     const field = openCaptureTab()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Dictate' }))
+    grantMicrophone()
     expect(FakeRecognition.last?.lang).toMatch(/^en/)
     expect(screen.getByRole('button', { name: 'Listening…' })).toBeTruthy()
 
@@ -113,7 +120,7 @@ describe('quick capture dictation', () => {
     const field = openCaptureTab()
 
     fireEvent.change(field, { target: { value: 'read chapter' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Dictate' }))
+    grantMicrophone()
     act(() => {
       FakeRecognition.last!.say('three twice')
       FakeRecognition.last!.end()
@@ -127,7 +134,7 @@ describe('quick capture dictation', () => {
     const field = openCaptureTab()
 
     fireEvent.change(field, { target: { value: 'my own note' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Dictate' }))
+    grantMicrophone()
 
     await waitFor(() =>
       expect(
@@ -143,7 +150,7 @@ describe('quick capture dictation', () => {
     const field = openCaptureTab()
 
     fireEvent.change(field, { target: { value: 'my own note' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Dictate' }))
+    grantMicrophone()
     act(() => {
       FakeRecognition.last!.end()
     })
@@ -155,11 +162,44 @@ describe('quick capture dictation', () => {
     expect(apiSend).not.toHaveBeenCalled()
   })
 
-  it('stops the microphone when the HUD closes, so the browser indicator goes off', async () => {
+  it('asks before it touches the microphone and opens no recogniser until answered', () => {
     installRecognition()
     openCaptureTab()
 
     fireEvent.click(screen.getByRole('button', { name: 'Dictate' }))
+
+    expect(screen.getByText('Use the microphone for dictation?')).toBeTruthy()
+    expect(screen.getByText(/may be sent to it/)).toBeTruthy()
+    expect(FakeRecognition.last).toBeNull()
+  })
+
+  it('remembers the answer and does not ask again', async () => {
+    installRecognition()
+    const field = openCaptureTab()
+
+    grantMicrophone()
+    expect(window.localStorage.getItem('voice.speech-consent')).toBe('"granted"')
+    act(() => {
+      FakeRecognition.last!.say('remembered')
+      FakeRecognition.last!.end()
+    })
+    await waitFor(() => expect(field.value).toBe('remembered'))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Stop using the microphone' }))
+    expect(window.localStorage.getItem('voice.speech-consent')).toBe('"declined"')
+
+    const before = FakeRecognition.last
+    fireEvent.click(screen.getByRole('button', { name: 'Dictate' }))
+    expect(screen.getByText('Use the microphone for dictation?')).toBeTruthy()
+    // Revoking stops the next start: the same recogniser is still the last one opened.
+    expect(FakeRecognition.last).toBe(before)
+  })
+
+  it('stops the microphone when the HUD closes, so the browser indicator goes off', async () => {
+    installRecognition()
+    openCaptureTab()
+
+    grantMicrophone()
     const recognition = FakeRecognition.last!
     fireEvent.keyDown(window, { key: 'Escape' })
 
