@@ -10,11 +10,13 @@ export * from './template-packs'
 export * from './curriculum'
 export * from './cognitive-trials'
 export * from './cards'
+export * from './card-browser'
 export * from './workload'
 export * from './stats'
 export * from './delayed-feedback'
 export * from './focus-lock'
 export * from './fsrs'
+export * from './review-recent'
 export * from './learning'
 export * from './reminders'
 export * from './search'
@@ -103,6 +105,7 @@ export * from './scenes'
 
 export * from './databases'
 export * from './database-rows'
+export * from './database-relations'
 export * from './database-views'
 export * from './forms'
 
@@ -314,9 +317,6 @@ export * from './page-duplicate'
 // ==== lane 11b / spec 10.47: a personal note on a card (append-only region) ==================
 export * from './card-note'
 // ==== end lane 11b / spec 10.47 additions ===================================================
-export * from './comment-moderation'
-export * from './page-workflow'
-export * from './page-duplicate'
 
 // ==== lane 11b / spec 10.99: find and replace across cards (append-only region) ==============
 export * from './card-replace'
@@ -342,6 +342,7 @@ export * as pageNoCopyRepo from './page-no-copy'
 export * from './card-history'
 // ==== end L6 lane / spec 10.14 additions ===================================================
 export * from './share-links'
+export * from './page-unread'
 
 // ==== lane L26 / spec 26 discovery additions (append-only region) ================
 export * as discoveredPeersRepo from './discovered-peers'
@@ -353,3 +354,6 @@ export * as syncEventsRepo from './sync-events'
 // ==== lane L5e / spec 11 principal additions ====================================
 export * from './principals'
 // ==== end lane L5e / spec 11 principal additions ================================
+
+// ==== AHMED-L36: note <-> card links that outlived the deleted side (22.9 REL-1001) ====
+export * from './note-card-links'

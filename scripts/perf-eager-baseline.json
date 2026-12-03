@@ -1,30 +1,30 @@
 {
-  "generatedAt": "2026-12-02T22:24:00.000Z",
-  "note": "Findings accepted on the day the eager-reach check landed, each with the reason it is accepted and what would remove it. The check fails on anything that is not listed here, so this file can only shrink without a decision. Regenerate with --write-baseline after a fix, and write the reason by hand: a row that still says 'accepted on the day the check landed' is a row nobody has thought about. The dnd-kit row is gone: the matching board now lives in src/components/games/MatchingBoard.tsx and /games loads it through next/dynamic, so dnd-kit arrives with the board and not with the page.",
+  "generatedAt": "2026-12-03T01:47:40.559Z",
+  "note": "Findings accepted on the day the eager-reach check landed, each with the reason it is accepted and what would remove it. The check fails on anything that is not listed here, so this file can only shrink without a decision. Regenerate with --write-baseline after a fix, and write the reason by hand: a row that still says 'accepted on the day the check landed' is a row nobody has thought about. The dnd-kit row is gone: the matching board now lives in src/components/games/MatchingBoard.tsx and /games loads it through next/dynamic, so dnd-kit arrives with the board and not with the page. 2026-12-03: all four rows below changed from `indirect` to `direct` because the check now reads each barrel's package.json `sideEffects` declaration instead of assuming a bundler tree-shakes a re-export. apps/web declares none, so the `@/ui` and editor-renderer barrels are not droppable and these bytes are really shipped: the old `indirect` label under-reported them. The packages and the plans are unchanged; only the honesty of the label is.",
   "accepted": [
     {
       "pkg": "katex",
-      "kind": "indirect",
+      "kind": "direct",
       "importedBy": "apps/web/src/components/pages/editor/renderers/MathBlock.tsx",
-      "why": "Reached through the editor's renderer registry barrel from two editor routes. Indirect: the bundler drops a re-export nobody uses, and the editor does use it on those routes. Not made dynamic because the registry is rendered synchronously by renderToStaticMarkup in apps/web/tests/editor-renderers.test.ts, so a lazy math renderer needs a loading placeholder in the editor and a test change, which belongs with the editor lane rather than with a budget PR."
+      "why": "Reached through the editor's renderer registry barrel (apps/web/src/components/pages/editor/renderers/index.ts) on two editor routes. Direct, not indirect: apps/web/package.json declares no sideEffects, so the bundler keeps the re-export and the bytes ship. Not made dynamic because the registry is rendered synchronously by renderToStaticMarkup in apps/web/tests/editor-renderers.test.ts, so a lazy math renderer needs a loading placeholder in the editor and a test change, which belongs with the editor lane rather than with a budget PR."
     },
     {
       "pkg": "react-markdown",
-      "kind": "indirect",
+      "kind": "direct",
       "importedBy": "apps/web/src/ui/Markdown.tsx",
-      "why": "167 pages import the `@/ui` barrel, and the barrel re-exports Markdown, which is where react-markdown is named. Indirect by definition: a bundler tree-shakes an unused re-export, so this is a reachability risk rather than a measured byte. Gating it would mean rewriting 167 imports to skip the barrel, which is a convention change for the UI lane. It is recorded so that a NEW eager import of react-markdown (kind direct) fails the check, which is the case that would actually ship bytes."
+      "why": "194 routes import the `@/ui` barrel (or a component that does), and the barrel re-exports Markdown, which is where react-markdown is named. Direct: apps/web declares no sideEffects, so the re-export cannot be dropped and these bytes are in every route's first load. The fix is either the UI-kit barrel or a lazy math split in src/ui/Markdown.tsx, both of which are the UI lane's call; recorded here so that a NEW eager import of react-markdown fails the check."
     },
     {
       "pkg": "rehype-katex",
-      "kind": "indirect",
+      "kind": "direct",
       "importedBy": "apps/web/src/ui/Markdown.tsx",
-      "why": "Same barrel path as react-markdown: it is part of the markdown pipeline in src/ui/Markdown.tsx, reached through `@/ui`. Indirect, recorded for the same reason."
+      "why": "Same chain as react-markdown: part of the markdown pipeline in src/ui/Markdown.tsx, reached through `@/ui`, kept because apps/web declares no sideEffects. Direct, and it is the 262 KB of katex that lands on all 211 routes (esbuild static upper bound, katex 0.19.1, 2026-12-03)."
     },
     {
       "pkg": "remark-math",
-      "kind": "indirect",
+      "kind": "direct",
       "importedBy": "apps/web/src/ui/Markdown.tsx",
-      "why": "Same barrel path as react-markdown: the math remark plugin in the markdown pipeline, reached through `@/ui`. Indirect, recorded for the same reason."
+      "why": "Same chain as react-markdown: the math remark plugin in the markdown pipeline, reached through `@/ui`, kept because apps/web declares no sideEffects. Direct, recorded for the same reason."
     }
   ]
 }

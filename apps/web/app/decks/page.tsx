@@ -20,6 +20,7 @@ import { VacationSwitch } from '@/components/decks/VacationSwitch'
 import { CardNoteEditor, CardNoteMark } from '@/components/cards/CardNote'
 import { BulkReplaceDialog } from '@/components/cards/BulkReplaceDialog'
 import { CardVersions } from '@/components/cards/CardVersions'
+import { DeckResetSettings } from '@/components/decks/DeckResetSettings'
 import { CardDraftBar } from '@/components/cards/CardDraftBar'
 import { CardHistory } from '@/components/cards/CardHistory'
 import { DeckColorPicker } from '@/components/decks/DeckColorPicker'
@@ -691,6 +692,7 @@ export default function DecksPage() {
               presetId={selectedDeckObj.presetId ?? null}
               onChanged={invalidate}
             />
+            <DeckResetSettings deckId={selectedDeckObj.id} onChanged={() => void decks.refetch()} />
             <Button variant="secondary" onClick={() => setOptionsDeckId(selectedDeckObj.id)}>
               <SlidersHorizontal className="h-4 w-4" aria-hidden /> {optionsLabel}
             </Button>

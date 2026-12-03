@@ -98,6 +98,6 @@ function siteMiss(req: Request, publicId: string, path: string | null): Response
   if (menu.length === 0 && text === null) return notFound()
   return Response.json(
     { notFound: { text: text ?? 'This page is not here.', menu } },
-    { status: 404, headers: publicHeaders(row.indexable) },
+    { status: 404, headers: publicHeaders(row.indexable, row.embedDomains ?? []) },
   )
 }

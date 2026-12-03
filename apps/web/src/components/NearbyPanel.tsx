@@ -852,7 +852,7 @@ export function NearbyPanel({ locale }: { locale?: string }) {
   const expired = session !== null && secondsLeft === 0
 
   return (
-    <main
+    <div
       className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6"
       dir={activeLocale === 'ar' ? 'rtl' : 'ltr'}
     >
@@ -1062,6 +1062,6 @@ export function NearbyPanel({ locale }: { locale?: string }) {
       >
         <p className="text-sm text-white/70">{t('nearby.devices.revoke.body')}</p>
       </Sheet>
-    </main>
+    </div>
   )
 }
