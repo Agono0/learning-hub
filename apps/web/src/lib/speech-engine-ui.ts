@@ -33,8 +33,10 @@ export function parseConsent(
 }
 
 /**
- * The order the clients document: a model that is already loaded first, then the browser's own
- * recogniser, then nothing. A model that is not downloaded never wins over a recogniser that works.
+ * A loaded model first, then the browser's own recogniser. With neither, the on-device model is
+ * the only path there is - so the engine is `whisper` and its consent question is the download,
+ * rather than a dead end that never offers the one thing that could work. A model that is not
+ * downloaded never wins over a recogniser that does.
  */
 export function pickEngine(input: {
   whisperReady: boolean
@@ -42,7 +44,7 @@ export function pickEngine(input: {
 }): SpeechEngine {
   if (input.whisperReady) return 'whisper'
   if (input.browserSpeechAvailable) return 'webspeech'
-  return 'none'
+  return 'whisper'
 }
 
 export function engineLabelKey(engine: SpeechEngine): string {

@@ -7,12 +7,27 @@
  * answer is read at each press, the question is shown before any recogniser exists, and every
  * refusal becomes a sentence with something to do next. The transcript lands in the caller's
  * text and is never submitted by this component.
+ *
+ * Two engines, two real paths: the browser's own recogniser when it exists, and the on-device
+ * model when it does not - downloaded only after the learner allowed it, recorded through the
+ * consent-gated recorder, and transcribed with the language named so an English-only model
+ * refuses Arabic instead of guessing.
  */
 import React, { useCallback, useMemo, useRef, useState } from 'react'
 import { Mic, Square } from 'lucide-react'
 import { createTranslator } from '@learning-hub/core'
-import { DICTATION_MAX_CHARS, dictationLang } from '@learning-hub/core/capture/dictation'
+import {
+  applyTranscript,
+  DICTATION_MAX_CHARS,
+  dictationLang,
+} from '@learning-hub/core/capture/dictation'
 import { createDictation, type DictationSession } from '@/lib/dictation'
+import {
+  getWhisperEngine,
+  recordMicAudio,
+  type MicRecording,
+  type SttEngine,
+} from '@/lib/stt-client'
 import { readStoredSetting, useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import {
   consentBodyKey,
@@ -26,10 +41,27 @@ import {
 import { VoiceConsentDialog } from './VoiceConsentDialog'
 
 const CONSENT_SETTING = 'voice.speech-consent'
+/** A dictated capture is a thought, not a lecture; the model gets half a minute at most. */
+const WHISPER_MAX_MS = 30_000
 
 function browserSpeechAvailable(): boolean {
   if (typeof window === 'undefined') return false
-  return 'SpeechRecognition' in window || 'webkitSpeechRecognition' in window
+  const w = window as unknown as {
+    SpeechRecognition?: unknown
+    webkitSpeechRecognition?: unknown
+  }
+  // `typeof … === 'function'`, not `in`: a test or a polyfill can leave the key defined and empty.
+  return (
+    typeof w.SpeechRecognition === 'function' || typeof w.webkitSpeechRecognition === 'function'
+  )
+}
+
+function micRefusal(error: unknown): SpeechRefusal {
+  const reason = (error as { reason?: string })?.reason
+  if (reason === 'consent-required') return 'consent-required'
+  if (reason === 'permission-denied') return 'permission-denied'
+  if (reason === 'unsupported') return 'no-microphone'
+  return 'nothing-heard'
 }
 
 export interface DictateButtonProps {
@@ -43,8 +75,11 @@ export function DictateButton({ value, onChange }: DictateButtonProps) {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useMemo(() => createTranslator(locale), [locale])
   const storedConsent = useStoredSetting<string>(CONSENT_SETTING)
+
+  const [whisperReady, setWhisperReady] = useState(false)
+  const [downloading, setDownloading] = useState<number | null>(null)
   const engine = pickEngine({
-    whisperReady: false,
+    whisperReady,
     browserSpeechAvailable: browserSpeechAvailable(),
   })
 
@@ -52,10 +87,25 @@ export function DictateButton({ value, onChange }: DictateButtonProps) {
   const [asking, setAsking] = useState(false)
   const [refusal, setRefusal] = useState<SpeechRefusal | null>(null)
   const sessionRef = useRef<DictationSession | null>(null)
+  const recordingRef = useRef<MicRecording | null>(null)
+  const engineRef = useRef<SttEngine | null>(null)
   const valueRef = useRef(value)
   valueRef.current = value
 
-  const start = useCallback(() => {
+  const append = useCallback(
+    (transcript: string) => {
+      const applied = applyTranscript(valueRef.current, transcript, DICTATION_MAX_CHARS)
+      if (applied.nothingHeard) {
+        setRefusal('nothing-heard')
+        return
+      }
+      valueRef.current = applied.text
+      onChange(applied.text)
+    },
+    [onChange],
+  )
+
+  const startBrowser = useCallback(() => {
     const session = createDictation({
       lang: dictationLang(locale, typeof navigator === 'undefined' ? 'en' : navigator.language),
       // Read at every start, so a revoke anywhere stops the very next press.
@@ -79,18 +129,70 @@ export function DictateButton({ value, onChange }: DictateButtonProps) {
     session.start()
   }, [locale, onChange])
 
+  /** Download (once, with consent), record, transcribe. Nothing is fetched before the yes. */
+  const startWhisper = useCallback(async () => {
+    const consent = () => readStoredSetting<string>(CONSENT_SETTING) === 'granted'
+    setRefusal(null)
+
+    if (!engineRef.current?.ready) {
+      let loaded: SttEngine
+      try {
+        loaded = await getWhisperEngine({
+          consent: consent(),
+          onProgress: (info) => setDownloading(info.progress ?? null),
+        })
+      } catch {
+        setDownloading(null)
+        setRefusal('engine-not-ready')
+        return
+      }
+      setDownloading(null)
+      if (!loaded.ready) {
+        setRefusal(
+          loaded.unavailableReason === 'consent-required' ? 'consent-required' : 'engine-not-ready',
+        )
+        return
+      }
+      engineRef.current = loaded
+      setWhisperReady(true)
+    }
+
+    const recording = recordMicAudio(WHISPER_MAX_MS, undefined, consent)
+    recordingRef.current = recording
+    setListening(true)
+
+    let audio: Float32Array
+    try {
+      audio = await recording.result
+    } catch (error) {
+      setListening(false)
+      setRefusal(micRefusal(error))
+      return
+    }
+    setListening(false)
+
+    const result = await engineRef.current!.transcribe(audio, { lang: locale })
+    if (!result.ok) {
+      setRefusal(result.reason)
+      return
+    }
+    append(result.text)
+  }, [append, locale])
+
   const press = useCallback(() => {
     if (listening) {
       sessionRef.current?.stop()
-      setListening(false)
+      recordingRef.current?.stop()
       return
     }
     if (parseConsent(readStoredSetting<string>(CONSENT_SETTING)) !== 'granted') {
       setAsking(true)
       return
     }
-    start()
-  }, [listening, start])
+    if (engine === 'whisper') void startWhisper()
+    else if (engine === 'webspeech') startBrowser()
+    else setRefusal('unsupported')
+  }, [engine, listening, startBrowser, startWhisper])
 
   const answer = useCallback(
     (reply: 'granted' | 'declined') => {
@@ -101,11 +203,11 @@ export function DictateButton({ value, onChange }: DictateButtonProps) {
         setRefusal('consent-required')
         return
       }
-      // The dialog's yes is written before the start, because the start reads the store.
       writeStoredSetting(CONSENT_SETTING, 'granted')
-      start()
+      if (engine === 'whisper') void startWhisper()
+      else if (engine === 'webspeech') startBrowser()
     },
-    [start],
+    [engine, startBrowser, startWhisper],
   )
 
   return (
@@ -123,6 +225,11 @@ export function DictateButton({ value, onChange }: DictateButtonProps) {
         <span className="text-xs text-tertiary">{t(engineLabelKey(engine))}</span>
       </div>
       {asking && <VoiceConsentDialog engine={engine} onAnswer={answer} />}
+      {downloading !== null && (
+        <p className="text-xs text-tertiary">
+          {t('capture.speech.downloading', { percent: Math.round(downloading * 100) })}
+        </p>
+      )}
       {!asking && parseConsent(storedConsent) === 'declined' && (
         <p className="text-xs text-tertiary">{t(consentBodyKey(engine))}</p>
       )}

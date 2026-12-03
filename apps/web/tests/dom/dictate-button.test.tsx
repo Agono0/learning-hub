@@ -136,16 +136,12 @@ describe('DictateButton', () => {
     expect(FakeRecognition.last).toBeNull()
   })
 
-  it('names a browser with no recogniser as a refusal, not a silent failure', () => {
+  it('offers the on-device engine when the browser has no recogniser', () => {
     removeRecognition()
-    window.localStorage.setItem('voice.speech-consent', JSON.stringify('granted'))
     render(<Harness />)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Dictate' }))
-
-    expect(
-      screen.getByText('Dictation is not available in this browser. Type instead.'),
-    ).toBeTruthy()
+    // The engine label says what would run, and it is the model, not a dead end.
+    expect(screen.getByText('On-device model (whisper-tiny.en)')).toBeTruthy()
   })
 
   it('shows which engine is in play', () => {

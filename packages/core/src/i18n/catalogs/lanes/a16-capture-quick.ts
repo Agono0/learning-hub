@@ -43,6 +43,7 @@ export const en: Record<string, string> = {
   'capture.voice.machineMade': 'Transcript made by machine. Check it before you rely on it.',
   'capture.speech.consentDownload':
     'Dictation on this device needs a one-time download: {model}, about {sizeMb} MB. Nothing is downloaded until you allow it.',
+  'capture.speech.downloading': 'Downloading the model: {percent}%.',
   'capture.speech.engineBrowser': 'This browser\u2019s speech service',
   'capture.speech.engineNone': 'No speech engine in this browser',
   'capture.speech.engineNotReady': 'The on-device model did not load. Try again, or type instead.',
@@ -89,6 +90,7 @@ export const ar: Record<string, string> = {
   'capture.voice.machineMade': 'النص منسوخ آليًا. راجعه قبل الاعتماد عليه.',
   'capture.speech.consentDownload':
     'الإملاء على هذا الجهاز يحتاج إلى تنزيل لمرة واحدة: {model}، بنحو {sizeMb} MB. لا يُنزَّل شيء قبل أن تسمح.',
+  'capture.speech.downloading': 'جارٍ تنزيل النموذج: {percent}%.',
   'capture.speech.engineBrowser': 'خدمة التعرّف في هذا المتصفح',
   'capture.speech.engineNone': 'لا يوجد محرّك تعرّف في هذا المتصفح',
   'capture.speech.engineNotReady':
