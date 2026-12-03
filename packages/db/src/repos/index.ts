@@ -372,6 +372,11 @@ export * from './principals'
 // ==== AHMED-L36: note <-> card links that outlived the deleted side (22.9 REL-1001) ====
 export * from './note-card-links'
 
+// ==== AHMED-L36: attachment bytes nothing points at (22.9 REL-1001) ====
+export * from './orphan-blobs'
+
+// ==== AHMED-L36: data integrity checks and repairs (22.9 REL-1001) ====
+export * from './data-integrity'
 // ==== AHMED-L36: duplicate rows that should not exist (22.9 REL-1003) ====
 export * from './duplicates'
 export * as accessOverviewRepo from './access-overview'

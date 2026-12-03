@@ -346,6 +346,7 @@ import * as diagnosticsSpecHonesty from '../server/handlers/diagnostics/spec-hon
 import * as diagnosticsCapacity from '../server/handlers/diagnostics/capacity/route'
 import * as diagnosticsVerify from '../server/handlers/diagnostics/verify/route'
 import * as diagnosticsNoteCardLinks from '../server/handlers/diagnostics/note-card-links/route'
+import * as diagnosticsDataIntegrity from '../server/handlers/diagnostics/data-integrity/route'
 import * as diagnosticsDuplicates from '../server/handlers/diagnostics/duplicates/route'
 // L2: saved page templates (spec 04 PGS-006, PGS-123).
 import * as pagesNewSettings from '../server/handlers/pages/new-settings/route'
@@ -1430,6 +1431,7 @@ add('diagnostics/spec-honesty', diagnosticsSpecHonesty)
 add('diagnostics/capacity', diagnosticsCapacity)
 add('diagnostics/verify', diagnosticsVerify)
 add('diagnostics/note-card-links', diagnosticsNoteCardLinks)
+add('diagnostics/data-integrity', diagnosticsDataIntegrity)
 add('diagnostics/duplicates', diagnosticsDuplicates)
 add('pages/new-settings', pagesNewSettings)
 add('pages/graph/path', pagesGraphPath)
