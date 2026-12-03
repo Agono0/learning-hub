@@ -43,7 +43,6 @@ import {
 } from '@learning-hub/core/workspace/two-factor-requirement'
 import { Badge, Button, Callout, SelectField, Skeleton, TextField, Toggle } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
-import { useAppTranslator } from '@/lib/use-app-translator'
 import { useConsoleWorkspace } from '@/lib/console-workspace'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
