@@ -18,8 +18,8 @@ import { mapProblem, pageScope } from '../_shared'
 import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
-  const workspaceId = pageScope(req)
+  requirePrincipal(req, { allowMember: true })
+  const workspaceId = pageScope(req, 'content.read')
   const url = new URL(req.url)
   const noteId = url.searchParams.get('noteId') ?? url.searchParams.get('page') ?? ''
   if (!noteId) return Response.json({ error: 'noteId is required' }, { status: 400 })
