@@ -547,9 +547,9 @@ export const MIGRATIONS: readonly Migration[] = [
   quoteOfDayMigration,
   examCorpusMigration,
   examProfileVersionCorpusMigration,
-  captureClientIdMigration,
   examPassagesMigration,
   examProfileVersionPassagesMigration,
+  captureClientIdMigration,
   inkPagesMigration,
   inkPresetsMigration,
   readerHighlightsMigration,
@@ -571,7 +571,6 @@ export const MIGRATIONS: readonly Migration[] = [
   calendarFeedTokensMigration,
   deckPauseMigration,
   vacationMigration,
-  formAttemptsMigration,
   workspaceMemberActorMigration,
   inviteStatesAndCountersMigration,
   // Lane L12 (spec 20 courses, LMS-205). Reserved block 441-448; 441 is the pass mark and
@@ -591,6 +590,7 @@ export const MIGRATIONS: readonly Migration[] = [
 
   revlogZoneMigration,
   peerSyncModeMigration,
+  formAttemptsMigration,
   accessRevisionMigration,
   // Lane 11b (spec 10.108, RCE-001/RCE-002): reports a subscriber files against a shared card.
   // Reserved number 501 (docs/migrations/reserved.md).
