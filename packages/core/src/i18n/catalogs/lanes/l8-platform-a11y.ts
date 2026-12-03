@@ -383,7 +383,7 @@ export const en: Record<string, string> = {
   'note-graph.alt.reason.unreachable': 'No route joins these two notes.',
   'note-graph.alt.reason.depth': 'A route exists, but it runs further than eight hops.',
   'note-graph.alt.reason.limit':
-    'The search stopped after 5000 notes before it could answer. Try two notes that are closer together.',
+    'The search stopped after {count} notes before it could answer. Try two notes that are closer together.',
   'note-graph.alt.reason.no-disjoint':
     'Every other route reuses a note from a route above, so there is no separate way through.',
   'route.title.notes.paths': 'Note paths',
@@ -795,7 +795,7 @@ export const ar: Record<string, string> = {
   'note-graph.alt.reason.unreachable': 'لا يوجد مسار يصل بين هاتين الملاحظتين.',
   'note-graph.alt.reason.depth': 'المسار موجود لكنه يتجاوز ثماني خطوات.',
   'note-graph.alt.reason.limit':
-    'توقف البحث بعد 5000 ملاحظة قبل أن يجيب. جرّب ملاحظتين أقرب إلى بعضهما.',
+    'توقف البحث بعد {count} ملاحظة قبل أن يجيب. جرّب ملاحظتين أقرب إلى بعضهما.',
   'note-graph.alt.reason.no-disjoint':
     'كل مسار آخر يعيد استخدام ملاحظة من مسار أعلاه، فلا يوجد طريق منفصل.',
   'route.title.notes.paths': 'مسارات الملاحظات',

@@ -19,6 +19,7 @@ import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { createTranslator } from '@learning-hub/core'
 import {
+  ALT_PATH_VISITED_CAP,
   MAX_ALTERNATES,
   alternatePaths,
   type AlternateReason,
@@ -150,7 +151,12 @@ export function AlternateRoutesPanel({
       </div>
 
       <p className="text-sm" data-testid="alt-reason">
-        {t(`note-graph.alt.reason.${summary.reason}`)}
+        {t(
+          `note-graph.alt.reason.${summary.reason}`,
+          // The visited cap is the value the sentence reports, so it travels as a
+          // parameter rather than being written into the copy.
+          summary.reason === 'limit' ? { count: ALT_PATH_VISITED_CAP } : undefined,
+        )}
       </p>
 
       {summary.routes.length > 0 && (
