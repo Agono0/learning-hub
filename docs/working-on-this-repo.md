@@ -107,9 +107,15 @@ The rules that follow, and they are the house standard (both recorded in `DECISI
   compiler actually read once imports were followed. Two lanes quoting different ones look like
   a contradiction and are not.
 - **The heap flag is inert on the native compiler.** `--max-old-space-size` is never read by an
-  ELF binary. If you want the flag to do anything, use the JS compiler:
+  ELF binary. The JavaScript compiler does read it, and the owner's line for that is
   `NODE_OPTIONS=--max-old-space-size=1600 node node_modules/typescript/lib/tsc.js -p <project> --noEmit`,
-  which completes the db projects in 48-60 s at 1.54 GB peak on a 2 GB box.
+  recorded here as completing the db projects in 48-60 s at 1.54 GB peak on a 2 GB box. That line
+  was tested verbatim at `main` `13a7b0d8` on this box on 2026-12-03 and did not complete:
+  `packages/db` exited -9 (SIGKILL) at 55.05 s with a 1676 MB peak and zero diagnostics, which is
+  no verdict. So treat the setting as a way to move where a run aborts, not as a way to get one.
+  Two caveats, in the other direction: this box runs node v22.23.5 against `engines: >=24`, so a
+  newer runtime may behave differently, and the run used a throwaway clone installed with
+  `npm ci --ignore-scripts` rather than the shared tree.
 - **A green run has to prove it measured your worktree.** Print
   `require.resolve('@learning-hub/core/package.json')` from inside the worktree under test, and
   plant a deliberate type error in one of its files and see the compiler name it. A worktree
