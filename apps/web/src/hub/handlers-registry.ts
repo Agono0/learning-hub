@@ -361,7 +361,7 @@ import * as diagnosticsDataIntegrity from '../server/handlers/diagnostics/data-i
 import * as diagnosticsDuplicates from '../server/handlers/diagnostics/duplicates/route'
 // L2: saved page templates (spec 04 PGS-006, PGS-123).
 import * as pagesNewSettings from '../server/handlers/pages/new-settings/route'
-import * as pagesGraphPath from '../server/handlers/pages/graph/shortest-path/route'
+import * as pagesGraphPath from '../server/handlers/pages/graph/path/route'
 import * as pagesGraphCommon from '../server/handlers/pages/graph/common/route'
 import * as pagesGraphSyntheses from '../server/handlers/pages/graph/syntheses/route'
 import * as templatesRoute from '../server/handlers/templates/route'
@@ -599,7 +599,6 @@ import * as skills from '../server/handlers/skills/route'
 import * as practiceSuccessiveRelearning from '../server/handlers/practice/successive-relearning/route'
 import * as epistemic from '../server/handlers/epistemic/route'
 import * as causal from '../server/handlers/causal/route'
-import * as threshold from '../server/handlers/threshold/route'
 import * as zpd from '../server/handlers/zpd/route'
 import * as productiveFailure from '../server/handlers/productive-failure/route'
 import * as peerInstruction from '../server/handlers/peer-instruction/route'
@@ -1270,7 +1269,6 @@ add('skills', skills)
 add('practice/successive-relearning', practiceSuccessiveRelearning)
 add('epistemic', epistemic)
 add('causal', causal)
-add('threshold', threshold)
 add('zpd', zpd)
 add('productive-failure', productiveFailure)
 add('peer-instruction', peerInstruction)
@@ -1860,11 +1858,6 @@ add('reader/documents/[id]/pages', readerPagesRoute)
 // L6d: the file's own outline, copied in at ingest (spec 18/02 PDF-004; migration 411).
 import * as readerOutlineRoute from '../server/handlers/reader/documents/[id]/outline/route'
 add('reader/documents/[id]/outline', readerOutlineRoute)
-// Studio routes the auth batch 4 kept handlers for: reachable again, both require a principal.
-import * as feedbackStudioRoute from '../server/handlers/feedback-studio/route'
-import * as inquiryRoute from '../server/handlers/inquiry/route'
-add('feedback-studio', feedbackStudioRoute)
-add('inquiry', inquiryRoute)
 // L5d: invite expiry extension and the public invite-link state view (spec 11 PRM-021, 024).
 import * as l5dInvitesExtend from '../server/handlers/workspaces/invites/extend/route'
 import * as l5dInviteLink from '../server/handlers/invites/[token]/route'

@@ -46,6 +46,9 @@ import {
   getCanonicalInquiryLabs,
   getInquiryLabById,
   runInquiryTrial,
+  InquiryTrialResultSchema,
+  findInquirySettingViolations,
+  describeInquirySettingViolation,
   calculateInquiryMetrics,
   generateInquiryFSRSCards,
   CANONICAL_TEXT_PASSAGES,
@@ -61,7 +64,7 @@ import {
   CERArgumentSubmission,
   CERArgumentSubmissionSchema,
 } from '@learning-hub/core'
-import { sendJson, readJson, readQuery } from '../http'
+import { ApiError, sendJson, readJson, readQuery } from '../http'
 import type { Route } from './shared'
 
 const skillsCatalogQuerySchema = z.object({
@@ -167,6 +170,9 @@ const inquiryTrialBodySchema = z.object({
 
 const inquiryEvaluateBodySchema = z.object({
   labId: z.string().default('lab-pendulum-period'),
+  /** The learner's real trial list. When present, rigor is scored over it instead of the two trials
+   *  this route synthesizes from votatCompliantFraction (spec 44-07). */
+  trials: z.array(InquiryTrialResultSchema).optional(),
   votatCompliantFraction: z.number().min(0).max(1).default(1.0),
   anomalousReaction: z
     .enum([
@@ -781,6 +787,10 @@ async function getInquiryLabs(_req: IncomingMessage, res: ServerResponse): Promi
 async function postInquiryTrial(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, inquiryTrialBodySchema)
   const lab = getInquiryLabById(body.labId) ?? getCanonicalInquiryLabs()[0]!
+  const outOfRange = describeInquirySettingViolation(
+    findInquirySettingViolations(lab, body.previousSettings, body.variableSettings),
+  )
+  if (outOfRange) throw new ApiError(400, outOfRange)
   const trial = runInquiryTrial(lab, body.trialIndex, body.variableSettings, body.previousSettings)
   sendJson(res, 200, {
     ok: true,
@@ -802,10 +812,13 @@ async function postInquiryEvaluate(req: IncomingMessage, res: ServerResponse): P
       ? { length: 1.5, mass: 0.2, angle: 15, gravity: 9.81 }
       : { length: 1.5, mass: 0.8, angle: 45, gravity: 9.81 }
   const t2 = runInquiryTrial(lab, 1, t2Settings, t1.variableSettings)
+  // Real trials when the caller sends them: the synthesized pair is a fallback, and scoring rigor
+  // over it invents a two-trial history the learner may not have run (spec 44-07).
+  const trials = body.trials && body.trials.length > 0 ? body.trials : [t1, t2]
 
   const metrics = calculateInquiryMetrics({
     lab,
-    trials: [t1, t2],
+    trials,
     anomalousSubmissions: [
       {
         anomalyId: lab.anomalousScenarios[0]?.id ?? 'a1',

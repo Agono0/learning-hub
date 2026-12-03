@@ -19,6 +19,7 @@ import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, EmptyState, PageHeader, Panel, Skeleton } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { BillingTaxPanel } from '@/components/BillingTaxPanel'
 
 const WORKSPACE_KEY = 'pages-active-workspace'
 
@@ -444,6 +445,8 @@ export function BillingScreen() {
           ) : null}
         </Panel>
       )}
+
+      <BillingTaxPanel />
     </div>
   )
 }

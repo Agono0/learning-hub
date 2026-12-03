@@ -1,5 +1,6 @@
 'use client'
 import React, { useCallback, useEffect, useState } from 'react'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { apiGet, apiSend } from '@/lib/transport'
 import { groupByDay } from '@learning-hub/core/history/index'
 import type { Translate } from './SuggestionPanel'
@@ -80,20 +81,25 @@ export interface HistoryDiffCounts {
 /** A short readable date for a version row. */
 /** A day header: the date alone, so two versions on one day share one header (PGS-330 rule 2). */
 export function versionDay(createdAt: number): string {
-  return new Date(createdAt).toLocaleDateString('en', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  })
+  return (
+    formatMoment(createdAt, currentAppLocale(), 'date', {
+      format: { day: 'numeric', month: 'short', year: 'numeric' },
+    }) ?? ''
+  )
 }
 
 export function versionDate(createdAt: number): string {
-  return new Date(createdAt).toLocaleString('en', {
-    day: 'numeric',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
+  return (
+    formatMoment(createdAt, currentAppLocale(), 'date', {
+      format: {
+        day: 'numeric',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+        year: undefined,
+      },
+    }) ?? ''
+  )
 }
 
 /** Which stored versions the retention rules would delete, as the route returns it. */

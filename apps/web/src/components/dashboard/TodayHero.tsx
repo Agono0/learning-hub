@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react'
+import { formatAppNumber } from '@/lib/format'
 import Link from 'next/link'
 import { ArrowRight, Flame, Repeat2, Sparkles, Timer } from 'lucide-react'
 import { FOCUS_TARGET_MINUTES } from '@learning-hub/core/agenda'
@@ -121,7 +122,7 @@ export function TodayHeroTile({ data: d }: { data: DashboardData }) {
           {a.kind === 'review' ? (
             <Repeat2 className="h-5 w-5" aria-hidden="true" />
           ) : (
-            <ArrowRight className="h-5 w-5" aria-hidden="true" />
+            <ArrowRight className="h-5 w-5 rtl:-scale-x-100" aria-hidden="true" />
           )}
           {a.cta}
         </Link>

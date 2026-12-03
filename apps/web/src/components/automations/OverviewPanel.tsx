@@ -6,6 +6,7 @@
  * written in one place (AIX-001 rule 4). Flags are advice and never pause anything.
  */
 import React, { useCallback, useEffect, useState } from 'react'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import type { Translator } from '@learning-hub/core/i18n/index'
 import { Badge, Button, Callout, EmptyState } from '@/ui'
 import { l7, type IndexRuleView, type MessageView, type NoticeView } from '@/lib/l7-api'
@@ -47,7 +48,9 @@ export function OverviewPanel({
 
   const name = (id: string) => rules?.find((r) => r.id === id)?.name ?? ''
   const when = (ms: number | null) =>
-    ms === null ? t('l7.ov.never') : new Date(ms).toLocaleString()
+    ms === null
+      ? t('l7.ov.never')
+      : (formatMoment(new Date(ms), currentAppLocale(), 'date-time') ?? '')
 
   if (error) return <Callout tone="danger">{t('l7.common.error')}</Callout>
   if (rules === null) return <p className="text-sm text-tertiary">{t('l7.common.loading')}</p>
@@ -105,7 +108,9 @@ export function OverviewPanel({
                   <p className="mt-1 text-xs text-tertiary">
                     {t('l7.msg.from', { name: name(m.ruleId) || t('l7.msg.unknownRule') })}
                     {' · '}
-                    <span dir="ltr">{new Date(m.createdAt).toLocaleString()}</span>
+                    <span dir="ltr">
+                      {formatMoment(new Date(m.createdAt), currentAppLocale(), 'date-time') ?? ''}
+                    </span>
                   </p>
                 </div>
                 <Button

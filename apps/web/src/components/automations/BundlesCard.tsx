@@ -9,6 +9,7 @@
  * why exports stopped. The hour is a starting hint in the stated zone, never a promise.
  */
 import React, { useCallback, useEffect, useState } from 'react'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import type { Translator } from '@learning-hub/core/i18n/index'
 import { Badge, Button, Callout, SelectField, TextField } from '@/ui'
 import {
@@ -20,7 +21,7 @@ import {
 } from '@/lib/l7-api'
 
 /** A short, local date and time for a stored timestamp. */
-const when = (ms: number) => new Date(ms).toLocaleString()
+const when = (ms: number) => formatMoment(new Date(ms), currentAppLocale(), 'date-time') ?? ''
 
 /** Plain-language message for a failed call, from the server's stable code. */
 function failure(t: Translator['t'], err: unknown): string {
@@ -34,10 +35,9 @@ function failure(t: Translator['t'], err: unknown): string {
 
 /** A known Sunday, so weekday names come from the viewer's own locale. */
 const weekdayName = (d: number) =>
-  new Date(Date.UTC(2023, 0, 1 + d)).toLocaleDateString(undefined, {
-    weekday: 'long',
-    timeZone: 'UTC',
-  })
+  formatMoment(new Date(Date.UTC(2023, 0, 1 + d)), currentAppLocale(), 'date', {
+    format: { weekday: 'long', timeZone: 'UTC', year: undefined, month: undefined, day: undefined },
+  }) ?? ''
 
 export function BundlesCard({
   t,

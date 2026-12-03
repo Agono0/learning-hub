@@ -5,6 +5,7 @@
  * manage attachments. Canvases have their own page, linked from here.
  */
 import React, { useCallback, useEffect, useState } from 'react'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import type { Page } from '@learning-hub/core/pages/index'
 import { useConfirm } from '@/components/ui/use-confirm'
 import { FileField } from '@/components/ui/file-field'
@@ -158,11 +159,14 @@ export function VaultPanel({
           <div className="flex flex-wrap gap-2">
             <a
               className={linkBtn}
-              href={`/p/canvas?workspaceId=${encodeURIComponent(workspaceId)}`}
+              href={`/pages/canvas?workspaceId=${encodeURIComponent(workspaceId)}`}
             >
               {t('vault.canvases.link')}
             </a>
-            <a className={linkBtn} href={`/p/print?workspaceId=${encodeURIComponent(workspaceId)}`}>
+            <a
+              className={linkBtn}
+              href={`/pages/print?workspaceId=${encodeURIComponent(workspaceId)}`}
+            >
               {t('vault.print.link')}
             </a>
           </div>
@@ -251,7 +255,7 @@ export function VaultPanel({
             {runs.map((r) => (
               <li key={r.id} className="flex flex-wrap items-center justify-between gap-2">
                 <span className="min-w-0 break-words">
-                  {new Date(r.createdAt).toLocaleString()}:{' '}
+                  {formatMoment(new Date(r.createdAt), currentAppLocale(), 'date-time') ?? ''}:{' '}
                   {t('vault.history.row', { pages: r.pages, files: r.files })}
                   {r.undone ? ` ${t('vault.history.undone')}` : ''}
                 </span>

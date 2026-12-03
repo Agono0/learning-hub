@@ -47,6 +47,17 @@ export * from './clipboard'
 export * from './counts'
 export * from './health'
 export * from './unread'
+export * from './delete-page'
+export * from './designer-menu'
+export * from './direction'
+export * from './export'
+export * from './hub'
+export * from './hub-starters'
+export * from './outline-panel'
+export * from './page-width'
+export * from './permission-messages'
+export * from './public-view'
+export * from './switch-rank'
 
 // `BlockEdit` exists in both `unread` (spec 09 COL-112, the unread marker's edit record) and
 // `change-count` (spec 04.39, the change-count edit record). The barrel names the one it had first;

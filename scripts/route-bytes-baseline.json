@@ -1,6 +1,12 @@
 {
   "generatedAt": "2026-12-03T02:51:13.895Z",
   "note": "Per-route bytes from scripts/check-route-bytes.mjs: esbuild static eager-reach, an upper bound on first-load JS, not a browser measurement. Regenerate with --write-baseline when a change legitimately moves a route, and say why in the PR. An entry under \"accepted\" is a stated debt, not a re-baseline: it carries a number and a reason, it prints on every run, and it still fails if the route grows past its own accepted bytes.",
+  "measurement": {
+    "command": "node scripts/check-route-bytes.mjs --write-baseline",
+    "read": "node scripts/check-route-bytes.mjs --strict --json",
+    "unit": "bytes: the sum of esbuild bytesInOutput over the route's static eager import graph, an upper bound on first-load JS. Reports print KB as bytes/1024.",
+    "setOn": "c32c12b4f refactor(web): the internal page screens move to /pages, so a page can be called Canvas"
+  },
   "esbuild": "0.28.2",
   "routes": {
     "/scene": 7075089,
@@ -196,12 +202,12 @@
     "/invite/[token]": 6043865,
     "/settings/admin": 5809701,
     "/cards": 5807408,
-    "/p/print": 5800835,
+    "/pages/print": 5800835,
     "/diagnostics/verify": 5799584,
     "/diagnostics/note-card-links": 5797355,
     "/databases": 5468226,
     "/reading/[id]": 5206759,
-    "/p/canvas": 5193738,
+    "/pages/canvas": 5193738,
     "/reading/highlights": 5070352,
     "/settings/storage": 5039238,
     "/notes/graph": 4941020,

@@ -371,7 +371,8 @@ export function CollaborativeScriptsStudio() {
 
             <div className="flex justify-end pt-2">
               <Button onClick={() => setActiveTab('dialogue')} variant="primary">
-                Next: Enter Transactive Dialogue <ChevronRight className="h-3.5 w-3.5 ml-1" />
+                Next: Enter Transactive Dialogue{' '}
+                <ChevronRight className="h-3.5 w-3.5 ms-1 rtl:-scale-x-100" />
               </Button>
             </div>
           </Panel>
@@ -478,7 +479,7 @@ export function CollaborativeScriptsStudio() {
                   className="flex-1 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface px-3 py-2 text-xs text-strong focus:outline-hidden focus:ring-1 focus:ring-indigo-500"
                 />
                 <Button onClick={handleSendTurn} variant="primary">
-                  <Send className="h-3.5 w-3.5 mr-1" /> Send
+                  <Send className="h-3.5 w-3.5 me-1" /> Send
                 </Button>
               </div>
             </div>
@@ -489,7 +490,8 @@ export function CollaborativeScriptsStudio() {
               </Button>
 
               <Button onClick={() => setActiveTab('synthesis')} variant="primary">
-                Next: Joint Invariant Synthesis <ChevronRight className="h-3.5 w-3.5 ml-1" />
+                Next: Joint Invariant Synthesis{' '}
+                <ChevronRight className="h-3.5 w-3.5 ms-1 rtl:-scale-x-100" />
               </Button>
             </div>
           </Panel>
@@ -541,7 +543,8 @@ export function CollaborativeScriptsStudio() {
               </Button>
 
               <Button onClick={() => setActiveTab('transfer')} variant="primary">
-                Proceed to Far Transfer <ChevronRight className="h-3.5 w-3.5 ml-1" />
+                Proceed to Far Transfer{' '}
+                <ChevronRight className="h-3.5 w-3.5 ms-1 rtl:-scale-x-100" />
               </Button>
             </div>
           </Panel>
