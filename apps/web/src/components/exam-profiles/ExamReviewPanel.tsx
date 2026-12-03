@@ -13,6 +13,7 @@ import { createTranslator } from '@learning-hub/core'
 import { MAX_MISSED_PRACTICE_CARDS } from '@learning-hub/core/exam-profiles'
 import type { AttemptReview, ReviewLine } from '@learning-hub/core/exam-profiles'
 import { apiGet } from '@/lib/transport'
+import { ExamAttemptInsights, type ReviewInsights } from './ExamAttemptInsights'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, EmptyState, Panel, Skeleton } from '@/ui'
 
@@ -100,9 +101,14 @@ export function ExamReviewPanel({ attemptId }: { attemptId: number }) {
   const q = useQuery({
     queryKey: ['exam-attempt-review', attemptId],
     queryFn: () =>
-      apiGet<{ review: AttemptReview; practice: ReviewPractice }>(
-        `/api/exam-attempts?id=${attemptId}&review=1`,
-      ),
+      apiGet<{
+        review: AttemptReview
+        practice: ReviewPractice
+        timeUse: ReviewInsights['timeUse']
+        changes: ReviewInsights['changes']
+        trend: ReviewInsights['trend']
+        drill: ReviewInsights['drill']
+      }>(`/api/exam-attempts?id=${attemptId}&review=1`),
     refetchOnWindowFocus: false,
   })
 
@@ -110,7 +116,7 @@ export function ExamReviewPanel({ attemptId }: { attemptId: number }) {
   if (q.isError || !q.data) {
     return <Callout tone="warning">{t('exam.review.failed')}</Callout>
   }
-  const { review, practice } = q.data
+  const { review, practice, timeUse, changes, trend, drill } = q.data
   if (review.total === 0) return <EmptyState title={t('exam.review.empty')} />
   let n = 0
   // The breakdown, said in words: a wrong answer and an unanswered question are
@@ -163,6 +169,11 @@ export function ExamReviewPanel({ attemptId }: { attemptId: number }) {
           )}
         </div>
       )}
+
+      <ExamAttemptInsights
+        attemptId={attemptId}
+        insights={{ timeUse, changes, trend, drill }}
+      />
 
       {review.sections.map((section) => (
         <section key={section.id} className="space-y-2">

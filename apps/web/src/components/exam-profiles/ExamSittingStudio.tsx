@@ -122,6 +122,15 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
 
   const answersRef = useRef(answers)
   answersRef.current = answers
+  // When each question first appeared on screen, on this device's clock, and the
+  // value the server last had for each answer. A question's time is the gap
+  // between the two, so clock skew cancels; a question never opened keeps no
+  // time at all rather than a zero (ARE-407). A change is counted once per save
+  // when the saved value differs from what the server had, so typing a word does
+  // not read as twenty changed answers (ARE-409).
+  const firstSeen = useRef<Map<number, number>>(new Map())
+  const savedValues = useRef<Map<number, string | number | null>>(new Map())
+  const changeCounts = useRef<Map<number, number>>(new Map())
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const submittedRef = useRef(false)
 
@@ -134,7 +143,14 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
     if (restored.current || !sitting) return
     restored.current = true
     const stored: Record<number, ExamAnswerRecord> = {}
-    for (const record of sitting.attempt.answers ?? []) stored[record.cardId] = record
+    for (const record of sitting.attempt.answers ?? []) {
+      stored[record.cardId] = record
+      savedValues.current.set(record.cardId, record.value)
+      changeCounts.current.set(record.cardId, record.changes ?? 0)
+      if (typeof record.firstSeenAtMs === 'number') {
+        firstSeen.current.set(record.cardId, record.firstSeenAtMs)
+      }
+    }
     if (Object.keys(stored).length > 0) setAnswers(stored)
   }, [sitting])
 
@@ -153,7 +169,15 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
         answers: records,
       }),
     onMutate: () => setSaveState('saving'),
-    onSuccess: () => setSaveState('saved'),
+    onSuccess: (_res, records) => {
+      // What the server now holds: the next save compares against this, not
+      // against the value the previous save replaced.
+      for (const record of records) {
+        savedValues.current.set(record.cardId, record.value)
+        changeCounts.current.set(record.cardId, record.changes ?? 0)
+      }
+      setSaveState('saved')
+    },
     onError: () => setSaveState('failed'),
   })
   const saveRef = useRef(save.mutate)
@@ -162,7 +186,7 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
   const submit = useMutation({
     mutationFn: () =>
       apiSend<SubmitResponse>(`/api/exam-attempts?id=${attemptId}`, 'POST', {
-        answers: Object.values(answersRef.current),
+        answers: decorate(Object.values(answersRef.current)),
         // Arabic papers grade with diacritics and hamza folded (ARE-041); the
         // server records the policy that decided each typed answer.
         diacriticsPolicy:
@@ -182,11 +206,28 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
   const submitRef = useRef(submit.mutate)
   submitRef.current = submit.mutate
 
+  /** Stamp the timing fields on the way out: they are recorded, never invented later. */
+  const decorate = useCallback((records: ExamAnswerRecord[]): ExamAnswerRecord[] => {
+    return records.map((record) => {
+      const last = savedValues.current.get(record.cardId)
+      const changed =
+        last !== undefined && last !== null && record.value !== null && last !== record.value
+      const changes =
+        (changeCounts.current.get(record.cardId) ?? record.changes ?? 0) + (changed ? 1 : 0)
+      const seenAt = record.firstSeenAtMs ?? firstSeen.current.get(record.cardId)
+      return {
+        ...record,
+        changes,
+        ...(typeof seenAt === 'number' ? { firstSeenAtMs: seenAt } : {}),
+      }
+    })
+  }, [])
+
   const scheduleSave = useCallback(() => {
     if (saveTimer.current) clearTimeout(saveTimer.current)
     saveTimer.current = setTimeout(() => {
       saveTimer.current = null
-      saveRef.current(Object.values(answersRef.current))
+      saveRef.current(decorate(Object.values(answersRef.current)))
     }, 1200)
   }, [])
 
@@ -198,7 +239,12 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
   )
 
   const setAnswer = (cardId: number, value: string | number | null) => {
-    setAnswers((prev) => ({ ...prev, [cardId]: { cardId, value, savedAtMs: Date.now() } }))
+    const now = Date.now()
+    const seenAt = firstSeen.current.get(cardId) ?? now
+    setAnswers((prev) => ({
+      ...prev,
+      [cardId]: { cardId, value, savedAtMs: now, firstSeenAtMs: seenAt },
+    }))
     setSaveState('idle')
     scheduleSave()
   }
@@ -243,6 +289,13 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
 
   const current = questions[index]
   const currentSection = current?.sectionId ?? null
+
+  // The question on screen now is the one whose clock starts.
+  const currentCardId = current?.cardId ?? null
+  useEffect(() => {
+    if (currentCardId === null) return
+    if (!firstSeen.current.has(currentCardId)) firstSeen.current.set(currentCardId, Date.now())
+  }, [currentCardId])
 
   const goTo = (next: number) => {
     if (!current) return
