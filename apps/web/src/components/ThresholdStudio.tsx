@@ -23,6 +23,7 @@ import {
   type ThresholdDiagnosticResult,
   type ThresholdCurriculumBridge,
 } from '@learning-hub/core'
+import { MotionSurface } from '@/motion'
 
 /** One attempt as the oscillation tracker reads it: confidence against performance, 0 to 100 each. */
 type LiminalEvaluation = {
@@ -135,7 +136,7 @@ export function ThresholdStudio() {
   const fluencyScore = diagnosticResult.overallFluencyScore
 
   return (
-    <div className="space-y-6">
+    <MotionSurface id="studio.threshold" className="space-y-6">
       {/* Liminal Navigation HUD */}
       <ThresholdLiminalHUD
         phase={phase}
@@ -252,7 +253,7 @@ export function ThresholdStudio() {
                   <div className="font-semibold text-strong">5 Threshold Defining Criteria:</div>
                   <div className="space-y-1.5">
                     <div>
-                      <div className="flex justify-between text-[11px] mb-0.5 text-secondary">
+                      <div className="flex justify-between text-11 mb-0.5 text-secondary">
                         <span>Transformative (Ontological Shift)</span>
                         <span className="font-semibold">
                           {`${Math.round(currentConcept.criteriaScores.transformativeScore * 100)}%`}
@@ -269,7 +270,7 @@ export function ThresholdStudio() {
                     </div>
 
                     <div>
-                      <div className="flex justify-between text-[11px] mb-0.5 text-secondary">
+                      <div className="flex justify-between text-11 mb-0.5 text-secondary">
                         <span>Irreversible (Cannot be Unlearned)</span>
                         <span className="font-semibold">
                           {`${Math.round(currentConcept.criteriaScores.irreversibleScore * 100)}%`}
@@ -286,7 +287,7 @@ export function ThresholdStudio() {
                     </div>
 
                     <div>
-                      <div className="flex justify-between text-[11px] mb-0.5 text-secondary">
+                      <div className="flex justify-between text-11 mb-0.5 text-secondary">
                         <span>Integrative (Exposes Hidden Cohesion)</span>
                         <span className="font-semibold">
                           {`${Math.round(currentConcept.criteriaScores.integrativeScore * 100)}%`}
@@ -373,17 +374,17 @@ export function ThresholdStudio() {
                       {/* Comparison: Standard vs Perturbed */}
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="panel-inset p-3 space-y-1.5">
-                          <div className="text-[11px] font-bold uppercase tracking-wider text-secondary">
+                          <div className="text-11 font-bold uppercase tracking-wider text-secondary">
                             Standard Textbook Framing (Mimicry Safe):
                           </div>
                           <p className="text-xs text-strong">{probe.standardProblem}</p>
-                          <div className="text-[11px] text-secondary font-mono bg-neutral-50 dark:bg-(--hub-sunken) p-1.5 rounded">
+                          <div className="text-11 text-secondary font-mono bg-neutral-50 dark:bg-(--hub-sunken) p-1.5 rounded">
                             {probe.standardAnswer}
                           </div>
                         </div>
 
                         <div className="p-3 rounded-lg bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 space-y-1.5">
-                          <div className="text-[11px] font-bold uppercase tracking-wider text-status-warning-text dark:text-status-warning-text">
+                          <div className="text-11 font-bold uppercase tracking-wider text-status-warning-text dark:text-status-warning-text">
                             Perturbed Boundary Problem (Stress Test):
                           </div>
                           <p className="text-xs text-strong">{probe.perturbedProblem}</p>
@@ -401,7 +402,7 @@ export function ThresholdStudio() {
                             <div
                               key={opt.id}
                               onClick={() => handleSelectOption(probe.id, opt.id)}
-                              className={`p-3 rounded-lg border text-xs cursor-pointer transition-all ${
+                              className={`p-3 rounded-lg border text-xs cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                                 isSelected
                                   ? opt.isGenuineIntegration
                                     ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 text-emerald-950 dark:text-emerald-200 font-medium'
@@ -418,7 +419,7 @@ export function ThresholdStudio() {
                                 )}
                               </div>
                               {isSelected && (
-                                <p className="text-[11px] text-secondary pt-1 border-t border-neutral-200 dark:border-(--hub-border)">
+                                <p className="text-11 text-secondary pt-1 border-t border-neutral-200 dark:border-(--hub-border)">
                                   {opt.explanation}
                                 </p>
                               )}
@@ -596,6 +597,6 @@ export function ThresholdStudio() {
           </Panel>
         </div>
       )}
-    </div>
+    </MotionSurface>
   )
 }

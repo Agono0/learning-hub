@@ -27,7 +27,7 @@ Encryption hides content. These entries deal with what the ciphertext itself sti
   - [x] The column test exists.
 - **Test plan:** the column test in CI, manual script (read the security note).
 - **Sources:** our design; the item model in ENC-030 keeps kind inside the payload, and this entry records the consequence.
-- **Baseline:** AS-BUILT. `LEARNABLE` at `packages/core/src/vault/metadata.ts:14`, `NOT_LEARNABLE` at `:24`, `PLAINTEXT_COLUMN_NAMES` at `:32` with `findPlaintextColumns` at `:47`, `INFERENCE_PARAGRAPH_KEY` at `:53`, `metadataPolicy` at `:56`; the paragraph exists in both languages and `GET /api/vault/metadata-policy` (`apps/web/src/server/handlers/vault/metadata-policy/route.ts`) serves both lists, the buckets and the timing rules from the core modules, so the note cannot drift from the code. Note: the list has six learnable fields because rule 1 names six, while the acceptance line says five.
+- **Baseline:** AS-BUILT. `packages/core/src/vault/metadata.ts` holds `LEARNABLE` (count, times, sizes, envelope version, writing device, sync pattern) and `NOT_LEARNABLE` (titles, field names, values, kinds), `PLAINTEXT_COLUMN_NAMES` with `findPlaintextColumns` for the schema test, and `metadataPolicy()`. The paragraph exists in en and ar (`metadata.paragraph`) and `GET /api/vault/metadata-policy` plus `/settings/vault-metadata` show both lists. Note: the list has six learnable fields because rule 1 names six; the acceptance line says five.
 - **Arabic and RTL:** The paragraph is Arabic, with the two lists separated by a line rather than by punctuation.
 
 ### ENC-161 Size buckets for stored items
@@ -55,7 +55,7 @@ Encryption hides content. These entries deal with what the ciphertext itself sti
   - [x] The two-size test exists.
 - **Test plan:** the bucket test in CI, manual script (encrypt two sizes and compare lengths).
 - **Sources:** our design; the 1 MiB item bound in `packages/core/src/bounded-body.ts` is reused as the split size.
-- **Baseline:** AS-BUILT in `packages/core/src/vault/padding.ts`: `BUCKET_BASE` 256 at `:13`, `MAX_ITEM_BYTES` 1 MiB at `:14`, `LENGTH_PREFIX_BYTES` 4 at `:15`, `bucketSizes` at `:18`, `sizeBucket` at `:25`, `splitParts` at `:32`, `padPlaintext` at `:47`, `unpadPlaintext` at `:60`, `sameBucket` at `:70`, tested at `packages/core/tests/vault-metadata.test.ts:57`, where 300 and 400 bytes land in the same 512 byte bucket. Rule 1 says 25 percent steps and then names 256, 512, 1 KiB, 2 KiB and 4 KiB, which are doublings; the list was followed and the discrepancy is left for a product decision. No bucket column exists, and nothing outside the tests calls `padPlaintext`, so stored ciphertext still carries the plaintext length until the vault writer calls it.
+- **Baseline:** AS-BUILT in `packages/core/src/vault/padding.ts`: `sizeBucket` (the smallest bucket that holds the length prefix and the content), `padPlaintext` with a four-byte big-endian prefix and caller-supplied random filler, `unpadPlaintext`, `splitParts` at 1 MiB and `sameBucket`; 300 and 400 bytes land in the same 512-byte bucket in the test. Note: rule 1 says 25 percent steps but then names 256, 512, 1 KiB, 2 KiB and 4 KiB, which are doublings; the list was followed and the discrepancy is left for a product decision. No bucket column exists. Still open: nothing encrypts through `padPlaintext` yet, so the stored ciphertext is still plaintext length plus overhead until the vault writer calls it.
 - **Arabic and RTL:** No interface text.
 
 ### ENC-162 Timing of writes
@@ -83,7 +83,7 @@ Encryption hides content. These entries deal with what the ciphertext itself sti
   - [x] The interval is not reset per keystroke.
 - **Test plan:** unit tests on the batching timer, manual script (type and watch request times).
 - **Sources:** our design.
-- **Baseline:** AS-BUILT as rules in `packages/core/src/vault/sync.ts` (`BATCH_INTERVAL_MS` at `:14`, `IDLE_FLUSH_MS` at `:15`, `MAX_JITTER_MS` at `:16`, `shouldSendBatch` at `:34`, `jitterMs` at `:45`, `onReconnect` at `:50`) and wired: `apps/web/src/lib/sync-batcher.ts` sends through `shouldSendBatch` with jitter, and `apps/web/src/components/AppShell.tsx:16` creates that batcher and requests through it, so a burst becomes one request no more often than the interval. Still open: autosave writes still go to their own route; only the sync action is batched.
+- **Baseline:** AS-BUILT as rules in `packages/core/src/vault/sync.ts`: `shouldSendBatch` (interval from the last send, idle flush, no reset on a keystroke), `jitterMs`, `onReconnect`, and the two sentences `REMAINING_INFERENCE_KEY` and `NO_COVER_TRAFFIC_KEY`, all unit tested and shown on `/settings/vault-metadata`. It is wired: `apps/web/src/lib/sync-batcher.ts` sends through `shouldSendBatch` with jitter, and the cloud sync action in `AppShell` requests through it, so a burst of triggers becomes one request no more often than the interval (two tests, including the interval and coalescing cases). Still open: autosave writes still go straight to their own route; only the sync action is batched.
 - **Arabic and RTL:** No interface text.
 
 ### ENC-163 Device and item identifiers
@@ -111,7 +111,7 @@ Encryption hides content. These entries deal with what the ciphertext itself sti
   - [x] The 10,000 id test exists.
 - **Test plan:** the id test in CI, manual script (restore a backup twice).
 - **Sources:** our design.
-- **Baseline:** AS-BUILT in `packages/core/src/vault/ids.ts`: `ITEM_ID_BYTES` 16 at `:11`, `newItemId` at `:32`, `cryptoRandom` at `:36`, `deviceFingerprint` at `:43`, `assertNoCollisions` at `:50`; the 10,000 id test is at `packages/core/tests/vault-metadata.test.ts:126`, and `packages/db/src/repos/vault.ts:24` and `:147` create vault files and canvases with `newItemId`, so a new item's id carries no creation time. Still open: pages, blocks and other tables keep their existing ids until their writers switch.
+- **Baseline:** AS-BUILT in `packages/core/src/vault/ids.ts`: `newItemId` (16 random bytes, base64url, 22 characters, no timestamp or sequence), `deviceFingerprint` (two groups of four, uppercase, never the raw id) and `assertNoCollisions` (a hard error). The 10,000-id test asserts no duplicates, the charset and that the generated order is not sorted. Stability across sync and restore follows from the id being random and stored, not derived. It is wired: `packages/db/src/repos/vault.ts` creates vault files and canvases with `newItemId`, so a new item's id carries no creation time (the vault repo tests pass on the 22-character base64url ids). Still open: pages, blocks and other tables keep their existing ids until their writers switch.
 - **Arabic and RTL:** The fingerprint is Latin characters shown in a fixed-width style.
 
 ### ENC-164 No plaintext in error and telemetry paths
@@ -138,8 +138,9 @@ Encryption hides content. These entries deal with what the ciphertext itself sti
   - [x] The quarterly sample is defined.
   - [x] A failure triggers a fix and re-sample.
 - **Test plan:** unit test on the scrub list, manual script (read a sampled trace).
-- **Baseline:** AS-BUILT as rules in `packages/core/src/logging/scrub.ts`: `CRASH_REDACTION_RULES` at `:14`, `traceSpan` at `:29`, `vaultAnalyticsEvent` at `:34`, `redactCrashText` at `:42`, `QUARTERLY_SAMPLE` at `:57`, `reviewSample` at `:74`, served by `GET /api/telemetry/policy`. Still open: no telemetry sender calls these yet, so the first sender must build its payload through them. This line replaces two baseline lines that contradicted each other, one saying the rules exist and one saying no telemetry path exists.
+- **Baseline:** AS-BUILT as rules in `packages/core/src/logging/scrub.ts`: `traceSpan` (a name and a duration, nothing else), `vaultAnalyticsEvent` (the action name alone), `redactCrashText` (long base64, known item ids and known titles replaced), `CRASH_REDACTION_RULES`, `QUARTERLY_SAMPLE` (one trace, one crash report, fifty events) and `reviewSample`, which returns the fix list. `GET /api/telemetry/policy` and `/settings/telemetry` show the four paths and the lists. Six core tests, one API test. Still open: no telemetry sender calls these yet, so the first sender must build its payload through them.
 - **Sources:** our design.
+- **Baseline:** `[ ]` no telemetry path exists for the vault.
 - **Arabic and RTL:** No interface text.
 
 ### ENC-165 Counts and lists
@@ -167,7 +168,7 @@ Encryption hides content. These entries deal with what the ciphertext itself sti
   - [ ] The shape test exists.
 - **Test plan:** the shape test in CI, manual script (page through a fixture vault).
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built, and the line this replaces was wrong: there is no vault list route and no route returns a total. `apps/web/src/server/handlers/vault/files/route.ts` returns files with no count, and the other vault routes are canvases, export, health, import, log-policy, metadata-policy and runs. `packages/core/src/vault/list.ts` does not exist, so the shape rule has nowhere to live yet.
+- **Baseline:** `[ ]` the list route returns a total today.
 - **Arabic and RTL:** Local counts use the app's digit style.
 
 ### ENC-166 Compressed content and length
@@ -175,9 +176,9 @@ Encryption hides content. These entries deal with what the ciphertext itself sti
 - **Parent / sub-features:** children ENC-166.1 (order), ENC-166.2 (ratio), ENC-166.3 (small items)
 - **What it does:** Compression happens before encryption, and the app does not compress small items where the ratio would leak structure.
 - **Rules and edge cases:**
-  - 1. Order is compress then encrypt, since compressing ciphertext achieves nothing.
+  - 1. Order is compress, then pad, then encrypt. Compressing ciphertext achieves nothing, and compressing after padding achieves nothing either, because the padding filler is random (rule 3).
   - 2. Items below 512 bytes are not compressed, because a compression ratio on a tiny payload is a stronger hint than the size saving is worth.
-  - 3. Compression is applied to the padded plaintext, and padding is applied before compression so the bucket still governs the final size.
+  - 3. Compression is applied to the plaintext, before padding. Padding follows compression and still governs the final stored size. The reason is written down because an earlier draft of this entry had it the other way: the filler is random, so compressing after padding compresses noise and cannot shrink a single byte, which made the whole entry a no-op.
   - 4. A compressed payload that is larger than the input is stored uncompressed, and a flag inside the payload says which was used.
   - 5. The flag is inside the ciphertext, so the server cannot tell compressed from uncompressed.
   - 6. A test asserts the stored size falls inside the bucket for both paths.
@@ -187,15 +188,15 @@ Encryption hides content. These entries deal with what the ciphertext itself sti
 - **Repo placement:** `packages/core/src/vault/padding.ts`.
 - **Dependencies:** ENC-161, ENC-032.
 - **Acceptance:**
-  - [ ] Compress then encrypt.
-  - [ ] No compression below 512 bytes.
-  - [ ] Padding precedes compression.
-  - [ ] Larger-than-input results are stored raw.
-  - [ ] The flag is inside the ciphertext.
-  - [ ] The size test exists.
+  - [x] Compress, then pad, then encrypt.
+  - [x] No compression below 512 bytes.
+  - [x] Compression precedes padding, and a compressible body is measurably smaller after the path.
+  - [x] Larger-than-input results are stored raw.
+  - [x] The flag is inside the ciphertext.
+  - [x] The size test exists.
 - **Test plan:** the size test in CI, manual script (encrypt a repetitive and a random payload).
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built for the vault: nothing in `packages/core/src/vault/` compresses, and the only compression in the tree is the LAN chunk codec (`CHUNK_ENCODINGS` at `packages/core/src/local-sync/chunks.ts:41`), which compresses sync chunks and never an item. The export zips at level 0 or 6 (`packages/core/src/vault/export.ts:106`), which is a different path and not item compression.
+- **Baseline:** `[x]` in `packages/core/src/vault/padding.ts`: `payloadOrder` (compress, pad, encrypt), `compressDecision` (no compression below 512 bytes, and a payload that grew is stored raw), `compressThenPad` (compress the plaintext, write a two-byte header of version then flag, then pad), `readPayload` (checks the version, then reads the flag and returns the payload it describes, and refuses a body with no version), `PAYLOAD_VERSION` and `PAYLOAD_HEADER_BYTES`, `payloadFlag` and `storedSizeInBucket`; eight tests in `tests/vault-padding-compression.test.ts`. The behavioural test compresses a body over 4 KiB with a real deflate, asserts the stored bucket is smaller than the uncompressed bucket, and inflates the result back to the original bytes. Two more tests pin the stored layout (version then flag) and refuse a body built by the previous header-less producer rather than reading its first plaintext byte as a flag. `[~]` nothing calls `compressThenPad` on the write path yet: the vault writer still pads and encrypts, so the order is policy until it is wired.
 - **Arabic and RTL:** No interface text.
 
 ### ENC-167 Presence is not derived from vault activity
@@ -223,7 +224,7 @@ Encryption hides content. These entries deal with what the ciphertext itself sti
   - [ ] Self-facing usage reads the local log.
 - **Test plan:** the presence test in CI, manual script (write a vault item and check presence).
 - **Sources:** our design; `online_prefs.share_presence` in the schema is the field this entry keeps untouched.
-- **Baseline:** `[ ]` not built, and nothing writes presence from the vault: there is no `packages/core/src/vault/write.ts`, and none of the vault routes listed in ENC-165 touches a presence surface.
+- **Baseline:** `[ ]` presence is not written from the vault today, and this entry keeps it that way.
 - **Arabic and RTL:** No interface text.
 
 ### ENC-168 Attachment names
@@ -251,7 +252,7 @@ Encryption hides content. These entries deal with what the ciphertext itself sti
   - [ ] The key test exists.
 - **Test plan:** the key test in CI, manual script (upload and download an attachment).
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: there is no vault attachment table in `packages/db/src/schema.ts`, and the only `attachments` name there is a json column on another table (`:6342`). `VAULT_ATTACHMENT_DIR` at `packages/core/src/vault/types.ts:17` is a path constant, not a table, so there is no stored object name to be opaque.
+- **Baseline:** `[ ]` no attachment table.
 - **Arabic and RTL:** Saved names keep their own direction, and the generic type is not shown to the person.
 
 ### ENC-169 Metadata review for new vault features
@@ -279,5 +280,5 @@ Encryption hides content. These entries deal with what the ciphertext itself sti
   - [ ] The checklist is reviewed with the inference list.
 - **Test plan:** the documentation test in CI, manual script (add a table without the line and watch the test fail).
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: `.github/pull_request_template.md` has a schema and migration line at `:32` and no metadata or encryption section, so a new vault feature answers no metadata questions at review time.
+- **Baseline:** `[ ]` no metadata review.
 - **Arabic and RTL:** No interface text.

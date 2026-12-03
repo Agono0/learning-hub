@@ -26,6 +26,9 @@ import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { CATALOGS } from '../packages/core/src/i18n/index.ts'
 import { validateMessage } from '../packages/core/src/i18n/plural.ts'
+// Placeholder extraction and the set comparison live in ./i18n-placeholders.mjs so the
+// parity rule has a test that can reach it.
+import { placeholderDiff } from './i18n-placeholders.mjs'
 
 const started = Date.now()
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
@@ -38,57 +41,6 @@ const ar = CATALOGS.ar
 for (const key of Object.keys(en)) if (!(key in ar)) errors.push(`missing in ar: ${key}`)
 for (const key of Object.keys(ar)) if (!(key in en)) errors.push(`missing in en: ${key}`)
 
-// ICU-aware placeholder extraction. A naive /\{(\w+)/ match also captures the
-// first ASCII word inside a plural branch message ("one {in # day}" -> "in"),
-// which then differs from locales whose branch text is non-ASCII. Parse blocks
-// with brace nesting instead: record the argument name of every {name} or
-// {name, plural|select, ...} block, and recurse only into plural/select branch
-// bodies so placeholders nested inside branches are still seen.
-const placeholders = (value) => {
-  const out = []
-  const balancedEnd = (s, open) => {
-    let depth = 0
-    for (let i = open; i < s.length; i++) {
-      if (s[i] === '{') depth++
-      else if (s[i] === '}') {
-        depth--
-        if (depth === 0) return i
-      }
-    }
-    return s.length
-  }
-  const scan = (s) => {
-    let i = 0
-    while (i < s.length) {
-      const open = s.indexOf('{', i)
-      if (open === -1) return
-      const close = balancedEnd(s, open)
-      const inner = s.slice(open + 1, close)
-      const m = /^(\w+)\s*(?:,\s*(plural|select)\s*,)?/.exec(inner)
-      if (!m) {
-        i = close + 1
-        continue
-      }
-      out.push(m[1])
-      if (m[2]) {
-        // Branch messages: each selector is followed by a balanced {...} body.
-        const body = inner.slice(m[0].length)
-        let k = 0
-        while (k < body.length) {
-          const b = body.indexOf('{', k)
-          if (b === -1) break
-          const e = balancedEnd(body, b)
-          scan(body.slice(b + 1, e))
-          k = e + 1
-        }
-      }
-      i = close + 1
-    }
-  }
-  scan(value)
-  return out.sort().join(',')
-}
-
 for (const [locale, catalog] of [
   ['en', en],
   ['ar', ar],
@@ -98,9 +50,22 @@ for (const [locale, catalog] of [
     for (const problem of validateMessage(locale, value)) errors.push(`${locale}:${key} ${problem}`)
   }
 }
+// Sets, not occurrence lists: a counted message repeats its second argument in
+// every plural branch, and ar has six branches where en has two, so comparing
+// the sorted occurrences made every plural message with a further argument fail
+// no matter how the Arabic read. What the guard is about is which arguments a
+// message takes, so that is what is compared, and the error names the argument.
 for (const [key, value] of Object.entries(en)) {
-  if (key in ar && placeholders(value) !== placeholders(ar[key])) {
-    errors.push(`placeholders differ between en and ar: ${key}`)
+  if (!(key in ar)) continue
+  const diff = placeholderDiff(value, ar[key])
+  if (diff.missingInRight.length > 0 || diff.onlyInRight.length > 0) {
+    const detail = [
+      diff.missingInRight.length > 0 ? `missing in ar: ${diff.missingInRight.join(', ')}` : '',
+      diff.onlyInRight.length > 0 ? `only in ar: ${diff.onlyInRight.join(', ')}` : '',
+    ]
+      .filter(Boolean)
+      .join('; ')
+    errors.push(`placeholders differ between en and ar: ${key} (${detail})`)
   }
 }
 

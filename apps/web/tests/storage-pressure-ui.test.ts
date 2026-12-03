@@ -7,6 +7,8 @@ import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { StoragePressureView, formatBytes } from '../src/components/pages/StoragePressurePanel'
 import type { StorageEntry } from '@learning-hub/core/pages/storage-pressure'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+const en = createTranslator('en').t
 
 const MB = 1024 * 1024
 const render = (
@@ -28,7 +30,7 @@ describe('storage panel', () => {
 
   it('names the pressure level at each step', () => {
     expect(render(10 * MB, 100 * MB)).toContain('There is room to keep working.')
-    expect(render(85 * MB, 100 * MB)).toContain('Storage is nearly full.')
+    expect(render(85 * MB, 100 * MB)).toContain(en('storage.warning'))
     expect(render(99 * MB, 100 * MB)).toContain('Storage is full.')
   })
 

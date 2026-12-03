@@ -20,7 +20,6 @@ import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useQuery } from '@tanstack/react-query'
 import { Check, ChevronRight, X } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import type {
   FirstRunPlan,
   FirstRunStep,
@@ -29,6 +28,7 @@ import type {
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { IconButton, Panel } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** Per-device dismissal, the same pattern as the wizard's own flag. */
 export const FIRST_RUN_DISMISSED_KEY = 'lh-first-run-dismissed'
@@ -52,7 +52,7 @@ export function StartHerePanel({
   locale?: string | null
   onHide?: () => void
 }) {
-  const { t, dir } = createTranslator(locale ?? 'en')
+  const { t, dir } = useAppTranslator(locale ?? 'en')
   if (!plan.show || plan.steps.length === 0) return null
 
   return (
@@ -94,7 +94,7 @@ function StepRow({
   locale?: string | null
   isNext: boolean
 }) {
-  const { t } = createTranslator(locale ?? 'en')
+  const { t } = useAppTranslator(locale ?? 'en')
   const title = t(`firstRun.step.${step.id}.title`, { target: step.target })
   const body = t(`firstRun.step.${step.id}.body`, { have: step.have, target: step.target })
 
@@ -107,8 +107,8 @@ function StepRow({
       aria-hidden
       className={
         isNext
-          ? 'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-hub-accent text-[11px] font-semibold text-hub-accent'
-          : 'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-neutral-500/40 text-[11px] text-tertiary'
+          ? 'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-hub-accent text-11 font-semibold text-hub-accent'
+          : 'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-neutral-500/40 text-11 text-tertiary'
       }
     >
       {stepNumber(step.id)}
@@ -122,13 +122,11 @@ function StepRow({
           {title}
         </span>
         {isNext ? (
-          <span className="rounded-full bg-hub-accent/10 px-2 py-0.5 text-[11px] font-medium text-hub-accent">
+          <span className="rounded-full bg-hub-accent/10 px-2 py-0.5 text-11 font-medium text-hub-accent">
             {t('firstRun.next')}
           </span>
         ) : null}
-        {step.done ? (
-          <span className="text-[11px] text-tertiary">{t('firstRun.stepDone')}</span>
-        ) : null}
+        {step.done ? <span className="text-11 text-tertiary">{t('firstRun.stepDone')}</span> : null}
       </span>
       <span className="block text-xs text-secondary break-words">{body}</span>
     </span>

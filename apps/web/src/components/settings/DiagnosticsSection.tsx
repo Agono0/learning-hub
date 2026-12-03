@@ -17,9 +17,8 @@ import {
 } from '@learning-hub/core'
 import { appLog, type DiagnosticsLog, type LogEntry } from '@/lib/log'
 import { APP_VERSION } from '@/lib/updates'
-import { useStoredSetting } from '@/lib/settings-store'
-import { createTranslator } from '@learning-hub/core'
 import { Badge, Button, EmptyState } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface DiagnosticsSectionProps {
   /** Counts the app can supply (tables, cards, decks); missing ones export as zero. */
@@ -54,7 +53,7 @@ function formatSize(
 }
 
 export function DiagnosticsSection({ counts = {}, log = appLog }: DiagnosticsSectionProps) {
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t } = useAppTranslator()
   const [entries, setEntries] = useState<LogEntry[]>(() => log.entries())
   const [exported, setExported] = useState(false)
 

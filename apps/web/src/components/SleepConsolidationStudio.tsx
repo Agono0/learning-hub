@@ -13,6 +13,7 @@ import {
 import { getSharedAudioContext } from '../lib/audio-graph'
 import { hapticLight } from '../platform/haptics'
 import { cx } from '../ui/cx'
+import { MotionSurface } from '@/motion'
 
 export interface SleepCueQueueItem {
   cardId: number
@@ -212,15 +213,16 @@ export function SleepConsolidationStudio({
   }, [stopAcousticNoise])
 
   return (
-    <div
-      className={cx(
-        'relative flex flex-col justify-between overflow-hidden rounded-3xl border transition-all duration-700',
+    <MotionSurface
+      id="studio.sleep-consolidation"
+      className="cx(
+        'relative flex flex-col justify-between overflow-hidden rounded-3xl border transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-700',
         isNightActive
           ? 'bg-black text-amber-100 border-amber-950 p-6 shadow-2xl min-h-[620px]'
           : 'bg-slate-950 text-white border-white/10 p-6 shadow-2xl min-h-[620px]',
         redShiftMode && isNightActive && 'text-status-warning-text',
         className,
-      )}
+      )"
     >
       {/* Top Header / Mode Bar */}
       <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
@@ -238,7 +240,7 @@ export function SleepConsolidationStudio({
           <div>
             <h2 className="text-base font-bold tracking-tight flex items-center gap-2">
               Targeted Memory Reactivation (TMR) Night Lab
-              <span className="rounded-full bg-indigo-500/10 border border-indigo-500/30 px-2 py-0.5 text-[10px] font-semibold text-indigo-400">
+              <span className="rounded-full bg-indigo-500/10 border border-indigo-500/30 px-2 py-0.5 text-10 font-semibold text-indigo-400">
                 SWS Slow-Wave Replay
               </span>
             </h2>
@@ -258,7 +260,7 @@ export function SleepConsolidationStudio({
               redShiftMode ? 'Disable Red-Shift (Blue Light Filter)' : 'Enable Melatonin Protection'
             }
             className={cx(
-              'flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all',
+              'flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
               redShiftMode
                 ? 'bg-amber-500/20 border-amber-500/50 text-status-warning-text'
                 : 'bg-white/5 border-white/10 text-faint hover:text-white',
@@ -277,7 +279,7 @@ export function SleepConsolidationStudio({
             <Bed className="h-4 w-4 text-indigo-400" /> SWS Replay Windows ({sleepHours}h Sleep
             Target)
           </span>
-          <span className="text-status-success-text font-medium text-[11px]">
+          <span className="text-status-success-text font-medium text-11">
             +22.4% Predicted Synaptic Gain
           </span>
         </div>
@@ -294,7 +296,7 @@ export function SleepConsolidationStudio({
             <path
               d="M 0,20 Q 20,20 35,70 Q 55,95 85,90 Q 115,80 135,35 Q 155,30 170,85 Q 200,90 220,40 Q 250,30 280,75 Q 310,80 340,35 Q 380,25 420,50 Q 460,30 500,20"
               fill="none"
-              stroke="#6366f1"
+              stroke="var(--ac-text)"
               strokeWidth="2.5"
               strokeLinecap="round"
             />
@@ -312,7 +314,7 @@ export function SleepConsolidationStudio({
           </svg>
         </div>
 
-        <div className="flex justify-between items-center text-[10px] text-faint mt-2 px-1">
+        <div className="flex justify-between items-center text-10 text-faint mt-2 px-1">
           <span>0h (Sleep Onset)</span>
           <span className="text-indigo-400 font-semibold">Cycle 1 (Peak SWS)</span>
           <span>Cycle 2</span>
@@ -327,7 +329,7 @@ export function SleepConsolidationStudio({
           <span className="font-semibold opacity-75">
             Queued Earcons for Replay ({cues.length} Cards)
           </span>
-          <span className="text-[11px] text-faint">Click to preview soft partials</span>
+          <span className="text-11 text-faint">Click to preview soft partials</span>
         </div>
 
         <div className="max-h-48 space-y-2 overflow-y-auto pe-1">
@@ -369,14 +371,14 @@ export function SleepConsolidationStudio({
                       <p className="font-medium line-clamp-1">
                         {cue.frontText || `Card #${cue.cardId}`}
                       </p>
-                      <p className="text-[10px] text-faint">
+                      <p className="text-10 text-faint">
                         {cue.earcon.baseFrequency} Hz • {cue.earcon.harmonicType.replace('_', ' ')}
                       </p>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <span className="rounded-md bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 text-[10px] font-semibold text-status-success-text">
+                    <span className="rounded-md bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 text-10 font-semibold text-status-success-text">
                       +{audit.predictedRetentionBoostPct}% Recall
                     </span>
                   </div>
@@ -390,7 +392,7 @@ export function SleepConsolidationStudio({
       {/* Acoustic Settings & Safety Whisper Limiter */}
       <div className="panel relative z-10 grid gap-3 p-4 sm:grid-cols-3">
         <div className="space-y-1">
-          <label className="text-[11px] font-semibold opacity-75 flex items-center gap-1.5">
+          <label className="text-11 font-semibold opacity-75 flex items-center gap-1.5">
             <Sliders className="h-3.5 w-3.5 text-indigo-400" /> Ambient Noise
           </label>
           <select
@@ -409,7 +411,7 @@ export function SleepConsolidationStudio({
         </div>
 
         <div className="space-y-1 sm:col-span-2">
-          <div className="flex justify-between text-[11px] font-semibold opacity-75">
+          <div className="flex justify-between text-11 font-semibold opacity-75">
             <span className="flex items-center gap-1.5">
               <ShieldCheck className="h-3.5 w-3.5 text-status-success-text" /> Whisper Volume
               Ceiling
@@ -425,7 +427,7 @@ export function SleepConsolidationStudio({
             onChange={(e) => setVolumeDba(Number(e.target.value))}
             className="w-full accent-indigo-500"
           />
-          <p className="text-[10px] text-faint">
+          <p className="text-10 text-faint">
             Capped under 42 dBA to ensure no micro-arousals disrupt deep restorative sleep.
           </p>
         </div>
@@ -448,7 +450,7 @@ export function SleepConsolidationStudio({
           type="button"
           onClick={toggleNightSession}
           className={cx(
-            'flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-xs font-bold transition-all active:scale-95 shadow-lg',
+            'flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-xs font-bold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] active:scale-95 shadow-lg',
             isNightActive
               ? 'bg-amber-600 text-white shadow-amber-600/30 hover:bg-amber-500'
               : 'bg-indigo-600 text-white shadow-indigo-600/30 hover:bg-indigo-500',
@@ -467,6 +469,6 @@ export function SleepConsolidationStudio({
           )}
         </button>
       </div>
-    </div>
+    </MotionSurface>
   )
 }

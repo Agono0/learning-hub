@@ -107,7 +107,7 @@ export function SleepConsolidationHUD({
             {activeCuesCount}
             <span className="text-xs font-normal text-faint">earcons</span>
           </div>
-          <div className="mt-0.5 text-[11px] text-tertiary">{playedCuesCount} replayed tonight</div>
+          <div className="mt-0.5 text-11 text-tertiary">{playedCuesCount} replayed tonight</div>
         </div>
 
         <div className="rounded-xl border border-neutral-800/80 bg-neutral-900/60 p-3.5">
@@ -118,7 +118,7 @@ export function SleepConsolidationHUD({
           <div className="mt-1 text-xl font-bold font-mono text-status-success-text flex items-baseline gap-1.5">
             +{boostPct}%<span className="text-xs font-normal text-faint">retention</span>
           </div>
-          <div className="mt-0.5 text-[11px] text-tertiary">Empirical SWS effect size d ≈ 0.45</div>
+          <div className="mt-0.5 text-11 text-tertiary">Empirical SWS effect size d ≈ 0.45</div>
         </div>
 
         <div className="rounded-xl border border-neutral-800/80 bg-neutral-900/60 p-3.5">
@@ -129,7 +129,7 @@ export function SleepConsolidationHUD({
           <div className="mt-1 text-xl font-bold font-mono text-status-info-text flex items-baseline gap-1.5">
             {currentFrequency ? `${Math.round(currentFrequency)} Hz` : 'Silent / Standby'}
           </div>
-          <div className="mt-0.5 text-[11px] text-tertiary">Whisper volume (≤ 35 dBA)</div>
+          <div className="mt-0.5 text-11 text-tertiary">Whisper volume (≤ 35 dBA)</div>
         </div>
       </div>
 

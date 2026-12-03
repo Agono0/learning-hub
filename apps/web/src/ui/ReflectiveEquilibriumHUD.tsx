@@ -85,7 +85,7 @@ export function ReflectiveEquilibriumHUD({
             <span className="font-mono text-status-info-text">{evaluation.coherenceIndex}%</span>
           </div>
           <ProgressBar value={evaluation.coherenceIndex / 100} />
-          <span className="text-[10px] text-tertiary">
+          <span className="text-10 text-tertiary">
             {evaluation.unresolvedContradictionCount} unresolved contradiction(s)
           </span>
         </div>
@@ -100,7 +100,7 @@ export function ReflectiveEquilibriumHUD({
             <span className="font-mono text-indigo-300">{brierPercent}%</span>
           </div>
           <ProgressBar value={evaluation.brierMetrics.brierCalibrationIndex} />
-          <span className="text-[10px] text-tertiary">
+          <span className="text-10 text-tertiary">
             Score: {evaluation.brierMetrics.brierScore.toFixed(3)} (0=perfect)
           </span>
         </div>
@@ -121,7 +121,7 @@ export function ReflectiveEquilibriumHUD({
           <ProgressBar
             value={Math.max(0, Math.min(1, 1 - evaluation.brierMetrics.overconfidenceGap))}
           />
-          <span className="text-[10px] text-tertiary line-clamp-2">
+          <span className="text-10 text-tertiary line-clamp-2">
             {evaluation.brierMetrics.calibrationGrade}
           </span>
         </div>
@@ -138,7 +138,7 @@ export function ReflectiveEquilibriumHUD({
             </span>
           </div>
           <ProgressBar value={evaluation.compositeEpistemicScore / 100} />
-          <span className="text-[10px] text-tertiary">
+          <span className="text-10 text-tertiary">
             {evaluation.isEquilibriumAchieved
               ? 'Equilibrium Achieved'
               : 'Reconciliation in progress'}
@@ -176,7 +176,7 @@ export function ReflectiveEquilibriumHUD({
           <span className="text-xs font-bold uppercase tracking-wider text-secondary">
             Rawls Epistemic Tiers (Wide Reflective Equilibrium)
           </span>
-          <Badge tone="neutral" className="text-[10px]">
+          <Badge tone="neutral" className="text-10">
             Active Epistemic Tier
           </Badge>
         </div>
@@ -207,7 +207,7 @@ export function ReflectiveEquilibriumHUD({
                     {config.label}
                   </span>
                 </div>
-                <span className="text-[11px] leading-tight text-faint">{config.desc}</span>
+                <span className="text-11 leading-tight text-faint">{config.desc}</span>
               </button>
             )
           })}

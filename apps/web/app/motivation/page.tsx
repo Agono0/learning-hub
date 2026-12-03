@@ -33,6 +33,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
+import { formatAppNumber } from '@/lib/format'
 
 interface StreakResponse {
   streak: {

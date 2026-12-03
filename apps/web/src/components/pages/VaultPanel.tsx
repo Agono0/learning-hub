@@ -7,8 +7,6 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import type { Page } from '@learning-hub/core/pages/index'
-import { createTranslator } from '@learning-hub/core/i18n/index'
-import { useStoredSetting } from '@/lib/settings-store'
 import { useConfirm } from '@/components/ui/use-confirm'
 import { FileField } from '@/components/ui/file-field'
 import { Button, SelectField } from '@/ui'
@@ -23,6 +21,7 @@ import {
   type VaultPreview,
   type VaultRun,
 } from '@/lib/vault-api'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /**
  * Atelier look: sections are hairline cards (the same surface the neighbouring panels use),
@@ -48,7 +47,7 @@ export function VaultPanel({
   onInsertEmbed?: (markdown: string) => void
 }) {
   const { ask, confirmDialog } = useConfirm()
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t } = useAppTranslator()
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ text: string; error?: boolean } | null>(null)
   const [archive, setArchive] = useState<Uint8Array | null>(null)

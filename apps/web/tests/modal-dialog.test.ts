@@ -11,6 +11,8 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { Modal } from '@/ui/Modal'
 import { backdropDismisses } from '@/lib/control-a11y'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+const en = createTranslator('en').t
 
 const render = (props: Record<string, unknown>) =>
   renderToStaticMarkup(
@@ -36,7 +38,7 @@ describe('modal dialog semantics', () => {
 
   it('describes itself only when there is a description', () => {
     expect(render({})).not.toContain('aria-describedby')
-    expect(render({ description: 'This cannot be undone.' })).toContain('aria-describedby')
+    expect(render({ description: en('l7.wmg.delete.warn') })).toContain('aria-describedby')
   })
 
   it('uses the caller close label, so it can be translated', () => {

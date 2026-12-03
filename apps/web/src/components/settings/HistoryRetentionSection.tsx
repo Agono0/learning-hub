@@ -21,6 +21,7 @@ import {
   writeHistorySettings,
   type HistorySettingsView,
 } from '@/lib/history-settings-api'
+import { formatAppNumber } from '@/lib/format'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 
@@ -31,7 +32,7 @@ const chipOn =
 const chipOff = 'border-neutral-300 dark:border-neutral-600'
 
 /** Bytes in the reader's units, so a big number stays legible in both locales. */
-export function formatBytes(bytes: number, locale?: string): string {
+export function formatBytes(bytes: number): string {
   const n = Math.max(0, bytes)
   if (n < 1024) return `${n} B`
   const units = ['KB', 'MB', 'GB']
@@ -42,7 +43,7 @@ export function formatBytes(bytes: number, locale?: string): string {
     unit++
   }
   const rounded = value >= 10 ? Math.round(value) : Math.round(value * 10) / 10
-  return `${rounded.toLocaleString(locale)} ${units[unit]}`
+  return `${formatAppNumber(rounded)} ${units[unit]}`
 }
 
 const choiceLabel = (days: number | null, t: T) =>
@@ -53,7 +54,7 @@ function useActiveWorkspace(): string {
   const [id, setId] = useState('')
   useEffect(() => {
     let live = true
-    apiGet<{ workspaces: { id: string }[] }>('workspaces')
+    apiGet<{ workspaces: { id: string }[] }>('/api/workspaces')
       .then((r) => {
         if (!live) return
         const stored = window.localStorage.getItem('pages-active-workspace')

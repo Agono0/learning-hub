@@ -35,6 +35,7 @@ export function listMyCertificates(
         ne(enrollments.state, 'requested'),
       ),
     )
+    .where(eq(certificates.userId, userId))
     .all()
     .map(({ c, title }) => ({
       courseId: c.courseId,

@@ -10,7 +10,6 @@
  * rather than a blank box, and nothing is uploaded.
  */
 import React, { useMemo } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import {
   PRINT_PAGE_HEIGHT_PX,
   paginate,
@@ -18,8 +17,13 @@ import {
   type PrintWidgetInput,
   type PrintWidgetKind,
 } from '@learning-hub/core/designer/print-layout'
-import { previewA11yNodes, previewPlan, type PrintBlock } from '@learning-hub/core/designer/print-preview'
+import {
+  previewA11yNodes,
+  previewPlan,
+  type PrintBlock,
+} from '@learning-hub/core/designer/print-preview'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const KIND: Record<string, PrintWidgetKind> = {
   'analytics-glimpse': 'chart',
@@ -38,14 +42,19 @@ export function PrintPanel({
   date,
   theme = 'light',
 }: {
-  items: readonly { id: string; widget: string; hidden?: boolean; config?: Record<string, unknown> }[]
+  items: readonly {
+    id: string
+    widget: string
+    hidden?: boolean
+    config?: Record<string, unknown>
+  }[]
   titles: Readonly<Record<string, string>>
   layoutName: string
   date: string
   theme?: 'light' | 'dark'
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
 
   const widgets: PrintWidgetInput[] = useMemo(
     () =>
@@ -113,11 +122,11 @@ export function PrintPanel({
           ))}
         </ul>
         {plan.footer && (
-          <p className="mt-2 text-[11px] text-tertiary">
+          <p className="mt-2 text-11 text-tertiary">
             {t('designerPanels.print.footer', { text: plan.footer })}
           </p>
         )}
-        <p className="mt-1 text-[11px] text-tertiary">
+        <p className="mt-1 text-11 text-tertiary">
           {plan.lightBackground ? 'light background forced' : 'theme background kept'} · uploads{' '}
           {String(plan.uploads)}
         </p>
@@ -132,7 +141,7 @@ export function PrintPanel({
             </li>
           ))}
         </ul>
-        <p className="mt-2 text-[11px] text-tertiary">
+        <p className="mt-2 text-11 text-tertiary">
           {preview.previewedPages} / {preview.totalPages} pages · rerender {preview.rerenderBudgetMs}ms
           {preview.previewLimitNotice ? ` · ${preview.previewLimitNotice}` : ''}
         </p>

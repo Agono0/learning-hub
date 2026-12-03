@@ -14,7 +14,7 @@ import { currentAppLocale, formatMoment } from '@/lib/app-locale'
  * prompts, no AI calls — with the prompt-transport flow alongside for users
  * who have an external chatbot.
  */
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { History, Lightbulb, Save, Send, Settings2, Sparkles } from 'lucide-react'
 import { TransportPanel, useAiStatus } from '@/components/TransportPanel'
@@ -24,6 +24,8 @@ import { IconButton, PageHeader } from '@/ui'
 import { queryKeys } from '@/lib/query-keys'
 import { ClayIn, Reveal, staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useStoredSetting } from '@/lib/settings-store'
 
 interface Msg {
   role: 'user' | 'assistant'
@@ -32,26 +34,28 @@ interface Msg {
 
 type LadderStep = 'nudge' | 'hint' | 'worked-example' | 'solution'
 
-const LADDER: { step: LadderStep; label: string; prompt: string }[] = [
+// `prompt` is the sentence sent to the tutor as a model prompt, not UI text: it stays English, and the
+// page recognises a ladder rung by comparing the sent text to it. Only `labelKey` is translated.
+const LADDER: { step: LadderStep; labelKey: string; prompt: string }[] = [
   {
     step: 'nudge',
-    label: '1 · Nudge me',
+    labelKey: 'tutorChat.ladder.nudge',
     prompt: "I'm stuck — give me a nudge in the right direction (no answer).",
   },
   {
     step: 'hint',
-    label: '2 · Hint',
+    labelKey: 'tutorChat.ladder.hint',
     prompt: 'Still stuck — give me a conceptual hint (still no answer).',
   },
   {
     step: 'worked-example',
-    label: '3 · Worked example',
+    labelKey: 'tutorChat.ladder.workedExample',
     prompt:
       'Please walk through an analogous example step by step, then hand the next step back to me.',
   },
   {
     step: 'solution',
-    label: '4 · Reveal solution',
+    labelKey: 'tutorChat.ladder.solution',
     prompt:
       'I have made a genuine attempt and the ladder has not worked — please show the full solution.',
   },
@@ -95,6 +99,8 @@ function useManualMode(feature: string, enabled: boolean) {
 }
 
 export default function TutorPage() {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useMemo(() => createTranslator(locale), [locale])
   const [kind] = useState<'tutor'>('tutor')
   const [contextType, setContextType] = useState<'note' | 'lesson' | null>(null)
   const [contextId, setContextId] = useState<number | null>(null)
@@ -235,7 +241,7 @@ export default function TutorPage() {
 
   const runSummary = useMutation({
     mutationFn: async () => {
-      if (!sessionId) throw new Error('Start a session first')
+      if (!sessionId) throw new Error(t('tutorChat.summary.needSession'))
       setSummaryLoading(true)
       return apiSend<SessionSummary & { ok: boolean; usedAI: boolean; needsSetup?: boolean }>(
         '/api/ai/chat/summary',
@@ -258,7 +264,7 @@ export default function TutorPage() {
 
   const saveSummaryCards = useMutation({
     mutationFn: async () => {
-      if (!summaryDeck || !summary) throw new Error('Pick a deck first')
+      if (!summaryDeck || !summary) throw new Error(t('tutorChat.summary.needDeck'))
       const items = summary.cards.map((c) => ({
         type: 'basic',
         content: { basic: { front: c.front, back: c.back } },
@@ -293,12 +299,8 @@ export default function TutorPage() {
           client-side only when motionOK() allows. */}
       <ClayIn>
         <PageHeader
-          title="Socratic Tutor"
-          subtitle={
-            manual
-              ? 'Self-explain mode: no AI configured — you play the tutor. The escalation ladder becomes self-questioning prompts.'
-              : 'The tutor never gives the answer before your first attempt — nudge → hint → worked example → solution.'
-          }
+          title={t('tutorChat.title')}
+          subtitle={manual ? t('tutorChat.subtitle.manual') : t('tutorChat.subtitle.ai')}
           actions={
             !manual && (
               <div className="flex items-center gap-2">
@@ -311,9 +313,9 @@ export default function TutorPage() {
                     setContextId(null)
                   }}
                 >
-                  <option value="">No context</option>
-                  <option value="note">A note</option>
-                  <option value="lesson">A lesson</option>
+                  <option value="">{t('tutorChat.context.none')}</option>
+                  <option value="note">{t('tutorChat.context.note')}</option>
+                  <option value="lesson">{t('tutorChat.context.lesson')}</option>
                 </select>
                 {contextType === 'note' && (
                   <select
@@ -321,7 +323,7 @@ export default function TutorPage() {
                     value={contextId ?? ''}
                     onChange={(e) => setContextId(Number(e.target.value) || null)}
                   >
-                    <option value="">Pick note…</option>
+                    <option value="">{t('tutorChat.context.pickNote')}</option>
                     {(notesData?.notes ?? []).map((n) => (
                       <option key={n.id} value={n.id}>
                         {n.title}
@@ -335,7 +337,7 @@ export default function TutorPage() {
                     value={contextId ?? ''}
                     onChange={(e) => setContextId(Number(e.target.value) || null)}
                   >
-                    <option value="">Pick lesson…</option>
+                    <option value="">{t('tutorChat.context.pickLesson')}</option>
                     {(lessonsData?.lessons ?? []).map((l) => (
                       <option key={l.id} value={l.id}>
                         {l.course ? `${l.course} — ${l.title}` : l.title}
@@ -355,24 +357,25 @@ export default function TutorPage() {
             <div className="panel space-y-3">
               <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-tertiary">
                 <Lightbulb className="h-3.5 w-3.5" />{' '}
-                {manualData?.manual?.title ?? 'Self-explain mode'} — the ladder, asked to yourself
+                {t('tutorChat.manual.heading', {
+                  title: manualData?.manual?.title ?? t('tutorChat.manual.defaultTitle'),
+                })}
               </div>
               <ol className="list-decimal space-y-1.5 ps-5 text-sm text-secondary">
-                {(manualData?.manual?.steps ?? ['Loading self-questioning prompts…']).map(
-                  (s, i) => (
-                    <li key={i}>{s}</li>
-                  ),
-                )}
+                {(manualData?.manual?.steps ?? [t('tutorChat.manual.loading')]).map((s, i) => (
+                  <li key={i}>{s}</li>
+                ))}
               </ol>
               <textarea
                 className="input min-h-40"
-                placeholder="Work through the steps here. Write RESTATE, INVENTORY, PREDICT, ATTEMPT… — the writing IS the retrieval practice."
+                placeholder={t('tutorChat.manual.placeholder', {
+                  keywords: 'RESTATE, INVENTORY, PREDICT, ATTEMPT',
+                })}
                 value={scratchpad}
                 onChange={(e) => setScratchpad(e.target.value)}
               />
               <p className="text-xs text-tertiary">
-                Anything you wrote for step 10 (LOG) is a flashcard candidate — add it from the
-                Decks page. Reveal from notes only after step 9.
+                {t('tutorChat.manual.note', { logStep: 10, logWord: 'LOG', revealStep: 9 })}
               </p>
             </div>
           </ClayIn>
@@ -394,8 +397,7 @@ export default function TutorPage() {
                 <div className="grid h-full place-items-center text-center text-sm text-tertiary">
                   <div>
                     <Settings2 className="mx-auto mb-2 h-6 w-6 opacity-40" />
-                    Ask about anything you're learning. Answer first — the tutor will coach, not
-                    solve.
+                    {t('tutorChat.empty')}
                   </div>
                 </div>
               )}
@@ -430,11 +432,11 @@ export default function TutorPage() {
                 className="input"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Your attempt, question, or confusion…"
+                placeholder={t('tutorChat.input.placeholder')}
                 disabled={streaming}
               />
               <IconButton
-                label="Send message"
+                label={t('tutorChat.send')}
                 type="submit"
                 variant="primary"
                 disabled={streaming || !input.trim()}
@@ -454,7 +456,7 @@ export default function TutorPage() {
           <div className="panel space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-tertiary">
-                <Sparkles className="h-3.5 w-3.5" /> Session summary &amp; gap cards
+                <Sparkles className="h-3.5 w-3.5" /> {t('tutorChat.summary.heading')}
               </div>
               <button
                 type="button"
@@ -463,7 +465,7 @@ export default function TutorPage() {
                 onClick={() => runSummary.mutate()}
               >
                 <Sparkles className="h-3.5 w-3.5" />
-                {summaryLoading ? 'Summarizing…' : 'Summarize session'}
+                {summaryLoading ? t('tutorChat.summary.running') : t('tutorChat.summary.run')}
               </button>
             </div>
 
@@ -473,7 +475,7 @@ export default function TutorPage() {
                 {summary.usedAI === false && summaryManualData?.manual && (
                   <div className="rounded-lg border border-neutral-200 p-3 dark:border-(--hub-border)">
                     <div className="label mb-1">
-                      Do it by hand — {summaryManualData.manual.title}
+                      {t('tutorChat.summary.byHand', { title: summaryManualData.manual.title })}
                     </div>
                     <p className="mb-2 text-xs text-tertiary">{summaryManualData.manual.summary}</p>
                     <ol className="list-decimal space-y-1 ps-5 text-xs text-tertiary">
@@ -485,7 +487,7 @@ export default function TutorPage() {
                 )}
                 {summary.gaps.length > 0 && (
                   <div>
-                    <div className="label mb-1">Gaps</div>
+                    <div className="label mb-1">{t('tutorChat.summary.gaps')}</div>
                     <ul className="list-disc space-y-0.5 ps-5 text-xs">
                       {summary.gaps.map((g, i) => (
                         <li key={i}>{g}</li>
@@ -495,7 +497,7 @@ export default function TutorPage() {
                 )}
                 {summary.understood.length > 0 && (
                   <div>
-                    <div className="label mb-1">Understood</div>
+                    <div className="label mb-1">{t('tutorChat.summary.understood')}</div>
                     <ul className="list-disc space-y-0.5 ps-5 text-xs text-tertiary">
                       {summary.understood.map((g, i) => (
                         <li key={i}>{g}</li>
@@ -505,7 +507,9 @@ export default function TutorPage() {
                 )}
                 {summary.cards.length > 0 && (
                   <div className="space-y-2">
-                    <div className="label">{summary.cards.length} starter cards</div>
+                    <div className="label">
+                      {t('tutorChat.summary.cards', { count: summary.cards.length })}
+                    </div>
                     <div className="grid gap-1.5 sm:grid-cols-2">
                       {summary.cards.map((c, i) => (
                         <div
@@ -522,9 +526,9 @@ export default function TutorPage() {
                         className="input w-48"
                         value={summaryDeck ?? ''}
                         onChange={(e) => setSummaryDeck(Number(e.target.value) || null)}
-                        aria-label="Deck to save cards into"
+                        aria-label={t('tutorChat.summary.deckLabel')}
                       >
-                        <option value="">Save to deck…</option>
+                        <option value="">{t('tutorChat.summary.deckPlaceholder')}</option>
                         {(decksData?.decks ?? []).map((d) => (
                           <option key={d.id} value={d.id}>
                             {d.name}
@@ -537,11 +541,12 @@ export default function TutorPage() {
                         disabled={!summaryDeck || saveSummaryCards.isPending}
                         onClick={() => saveSummaryCards.mutate()}
                       >
-                        <Save className="h-3.5 w-3.5" /> Save {summary.cards.length} cards
+                        <Save className="h-3.5 w-3.5" />{' '}
+                        {t('tutorChat.summary.save', { count: summary.cards.length })}
                       </button>
                       {!summary.usedAI && (
                         <span className="text-xs text-faint">
-                          (no provider — add one in Settings for AI gap detection)
+                          {t('tutorChat.summary.noProvider')}
                         </span>
                       )}
                     </div>
@@ -561,9 +566,11 @@ export default function TutorPage() {
               className="flex w-full items-center gap-2 text-xs font-semibold uppercase tracking-wide text-tertiary"
               onClick={() => setSessionsOpen((v) => !v)}
             >
-              <History className="h-3.5 w-3.5" /> Past sessions
+              <History className="h-3.5 w-3.5" /> {t('tutorChat.sessions.heading')}
               {sessionId != null && (
-                <span className="ms-1 normal-case text-faint">(session #{sessionId})</span>
+                <span className="ms-1 normal-case text-faint">
+                  {t('tutorChat.sessions.current', { id: sessionId })}
+                </span>
               )}
               <span className="ms-auto">{sessionsOpen ? '−' : '+'}</span>
             </button>
@@ -577,7 +584,7 @@ export default function TutorPage() {
                       onClick={() => void loadSession(s2.id)}
                     >
                       <span className="min-w-0 flex-1 truncate">
-                        {s2.title || `Session ${s2.id}`}
+                        {s2.title || t('tutorChat.sessions.untitled', { id: s2.id })}
                       </span>
                       <span className="ms-2 shrink-0 text-xs text-faint">
                         {formatMoment(new Date(s2.createdAt), currentAppLocale(), 'date') ?? ''}
@@ -586,7 +593,7 @@ export default function TutorPage() {
                   </li>
                 ))}
                 {(sessionsData?.sessions ?? []).length === 0 && (
-                  <li className="px-2 py-1 text-xs text-faint">No past sessions yet.</li>
+                  <li className="px-2 py-1 text-xs text-faint">{t('tutorChat.sessions.none')}</li>
                 )}
               </ul>
             )}
@@ -598,10 +605,10 @@ export default function TutorPage() {
         <Reveal>
           <div className="panel">
             <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-tertiary">
-              <Lightbulb className="h-3.5 w-3.5" /> Hint ladder — one rung at a time
+              <Lightbulb className="h-3.5 w-3.5" /> {t('tutorChat.hints.heading')}
               {!canReveal && (
                 <span className="ms-auto normal-case text-faint">
-                  (make an attempt to unlock reveal)
+                  {t('tutorChat.hints.locked')}
                 </span>
               )}
             </div>
@@ -614,13 +621,9 @@ export default function TutorPage() {
                     className="btn-ghost text-xs"
                     disabled={streaming || locked || i > ladderStep}
                     onClick={() => climbLadder(i)}
-                    title={
-                      locked
-                        ? 'Make at least one attempt first — retrieval before reveal.'
-                        : undefined
-                    }
+                    title={locked ? t('tutorChat.hints.lockedTitle') : undefined}
                   >
-                    {l.label}
+                    {t(l.labelKey, { n: i + 1 })}
                   </button>
                 )
               })}

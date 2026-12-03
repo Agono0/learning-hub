@@ -15,7 +15,6 @@ import { ROTATION_OVERLAP_MS } from '@learning-hub/core/webhooks/endpoints'
 import { DELIVERY_BODY_RETENTION_DAYS } from '@learning-hub/core/webhooks/manage'
 import { MotionItem, MotionSurface } from '@/motion'
 import { Badge, Button, Callout, SelectField, TextField } from '@/ui'
-import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet } from '@/lib/transport'
 import {
   createEndpoint,
@@ -28,6 +27,7 @@ import {
   type DeliveryRow,
   type ManagedEndpoint,
 } from '@/lib/webhooks-manage-api'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type Translator = ReturnType<typeof createTranslator>
 type Confirm = 'rotate' | 'disable' | 'delete' | null
@@ -154,7 +154,7 @@ function DeliveryLog({
 }
 
 export function WebhookSubscriptionsPanel() {
-  const { t, dir } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t, dir } = useAppTranslator()
   const [workspaces, setWorkspaces] = useState<{ id: string; name: string }[]>([])
   const [workspaceId, setWorkspaceId] = useState('')
   const [endpoints, setEndpoints] = useState<ManagedEndpoint[] | null>(null)

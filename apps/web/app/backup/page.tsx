@@ -34,7 +34,6 @@ import { Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { ClayIn } from '@/lib/motion'
 import { getDeviceIdentity } from '@/lib/device'
 import { queryKeys } from '@/lib/query-keys'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { summarizeImport, summarizePreview } from '@/lib/import-summary'
 import { rememberLastImport } from '@/lib/last-import'
@@ -61,6 +60,7 @@ import {
   type InspectionState,
 } from '@/lib/backup-inspection-state'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type SyncProviderKind = 'none' | 'dropbox' | 'github' | 'gdrive' | 'webdav'
 
@@ -180,7 +180,7 @@ export default function BackupPage() {
   // The page's own copy is plain English; these two labels go through the lane catalog because the
   // import rejection list is shared wording with the translated surfaces (spec 17.70 IRS-001 rule 8).
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const qc = useQueryClient()
   const fileRef = useRef<HTMLInputElement | null>(null)
   const restoreRef = useRef<HTMLInputElement | null>(null)

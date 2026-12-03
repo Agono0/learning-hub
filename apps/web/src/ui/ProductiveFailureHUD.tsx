@@ -89,7 +89,7 @@ export function ProductiveFailureHUD({
               <span className="text-xs font-semibold uppercase tracking-wider text-secondary">
                 Productive Failure Telemetry
               </span>
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary font-mono">
+              <span className="text-10 px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary font-mono">
                 Kapur-Sinha Engine
               </span>
             </div>
@@ -123,11 +123,11 @@ export function ProductiveFailureHUD({
                 <span className="text-xl font-bold font-mono text-strong">
                   {`${metrics.productiveFailureIndex}%`}
                 </span>
-                <span className="text-[11px] text-secondary">overall</span>
+                <span className="text-11 text-secondary">overall</span>
               </>
             )}
           </div>
-          <p className="text-[10px] text-tertiary line-clamp-2">Synergistic learning efficiency</p>
+          <p className="text-10 text-tertiary line-clamp-2">Synergistic learning efficiency</p>
         </div>
 
         {/* Generation Diversity Index (GDI) */}
@@ -140,9 +140,9 @@ export function ProductiveFailureHUD({
             <span className="text-xl font-bold font-mono text-ac-text dark:text-indigo-400">
               {`${(metrics.generationDiversityIndex * 100).toFixed(0)}%`}
             </span>
-            <span className="text-[11px] text-secondary">breadth</span>
+            <span className="text-11 text-secondary">breadth</span>
           </div>
-          <p className="text-[10px] text-tertiary line-clamp-2">Novel representations explored</p>
+          <p className="text-10 text-tertiary line-clamp-2">Novel representations explored</p>
         </div>
 
         {/* Impasse Sensitivity Score (ISS) */}
@@ -155,9 +155,9 @@ export function ProductiveFailureHUD({
             <span className="text-xl font-bold font-mono text-strong">
               {`${metrics.impasseSensitivityScore}%`}
             </span>
-            <span className="text-[11px] text-secondary">awareness</span>
+            <span className="text-11 text-secondary">awareness</span>
           </div>
-          <p className="text-[10px] text-tertiary line-clamp-2">Boundary gap articulation</p>
+          <p className="text-10 text-tertiary line-clamp-2">Boundary gap articulation</p>
         </div>
 
         {/* Adaptive Transfer Score (ATS) */}
@@ -170,16 +170,16 @@ export function ProductiveFailureHUD({
             <span className="text-xl font-bold font-mono text-status-success-text">
               {`${metrics.adaptiveTransferScore}%`}
             </span>
-            <span className="text-[11px] text-secondary">deep</span>
+            <span className="text-11 text-secondary">deep</span>
           </div>
-          <p className="text-[10px] text-tertiary line-clamp-2">Near, medium, far invariance</p>
+          <p className="text-10 text-tertiary line-clamp-2">Near, medium, far invariance</p>
         </div>
       </div>
 
       {metrics.productiveFailureIndex === 0 &&
         metrics.impasseSensitivityScore === 0 &&
         metrics.adaptiveTransferScore === 0 && (
-          <p className="text-[11px] text-secondary" data-testid="pf-zero-state">
+          <p className="text-11 text-secondary" data-testid="pf-zero-state">
             No attempts recorded yet. Scores read 0 until you generate solutions and run the probes.
           </p>
         )}
@@ -193,13 +193,13 @@ export function ProductiveFailureHUD({
           </span>
           <div className="flex items-center gap-2">
             {cigNote ? (
-              <span className="text-[11px] font-semibold text-secondary">{cigNote}</span>
+              <span className="text-11 font-semibold text-secondary">{cigNote}</span>
             ) : (
               <>
                 <span className="font-mono font-semibold text-strong">
                   {`${metrics.consolidationIntegrationGain}%`}
                 </span>
-                <span className="text-[11px] text-tertiary">
+                <span className="text-11 text-tertiary">
                   (Φ = {metrics.failureToMasteryRatio.toFixed(2)}x)
                 </span>
               </>
@@ -220,7 +220,7 @@ export function ProductiveFailureHUD({
           <span>Diagnostic Recommendation</span>
         </div>
         <p className="text-secondary leading-relaxed">{metrics.qualitativeFeedback}</p>
-        <p className="text-tertiary text-[11px]">
+        <p className="text-tertiary text-11">
           <strong className="text-secondary">Next Step: </strong>
           {metrics.recommendedIntervention}
         </p>

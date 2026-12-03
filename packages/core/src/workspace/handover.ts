@@ -23,8 +23,16 @@
 
 export const STALE_API_KEY_DAYS = 90
 
-export type HandoverAction =
-  'transfer' | 'disable' | 'revoke' | 'decide' | 'revoke_invite' | 'replace'
+/** Every resolution a handover item can take (WHO-002 rule 1). */
+export const HANDOVER_ACTIONS = [
+  'transfer',
+  'disable',
+  'revoke',
+  'decide',
+  'revoke_invite',
+  'replace',
+] as const
+export type HandoverAction = (typeof HANDOVER_ACTIONS)[number]
 
 export interface HandoverItem {
   id: string

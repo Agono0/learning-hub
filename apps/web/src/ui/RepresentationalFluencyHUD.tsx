@@ -1,6 +1,4 @@
 'use client'
-
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 /**
  * Learning HUB — Multi-Representational Fluency & Representational Competence HUD
@@ -11,7 +9,7 @@ import { useStoredSetting } from '@/lib/settings-store'
  * - Robert Goldstone (2005): Concreteness Fading
  */
 
-import React, { useMemo } from 'react'
+import React from 'react'
 import {
   type RepresentationModality,
   type RepresentationalSessionMetrics,
@@ -32,6 +30,7 @@ import {
   Lightbulb,
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface RepresentationalFluencyHUDProps {
   readonly activeModality: RepresentationModality
@@ -47,7 +46,7 @@ export function RepresentationalFluencyHUD({
   onModalitySelect,
 }: RepresentationalFluencyHUDProps) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const MODALITY_CONFIG: Record<
     RepresentationModality,
     {
@@ -170,7 +169,7 @@ export function RepresentationalFluencyHUD({
                     <span dir="auto" className="w-1.5 h-1.5 rounded-lg bg-emerald-500 shrink-0" />
                   )}
                 </div>
-                <p dir="auto" className="text-[10px] text-secondary line-clamp-1">
+                <p dir="auto" className="text-10 text-secondary line-clamp-1">
                   {cfg.label}
                 </p>
               </button>
@@ -195,7 +194,7 @@ export function RepresentationalFluencyHUD({
               </span>
             </div>
             <ProgressBar value={metrics.representationalFluencyIndex} />
-            <p dir="auto" className="text-[10px] text-tertiary">
+            <p dir="auto" className="text-10 text-tertiary">
               {t('studios.repr.composite_of_accuracy_modality')}
             </p>
           </div>
@@ -228,7 +227,7 @@ export function RepresentationalFluencyHUD({
               </span>
             </div>
             <ProgressBar value={metrics.representationalCoordinationGap} />
-            <p dir="auto" className="text-[10px] text-tertiary">
+            <p dir="auto" className="text-10 text-tertiary">
               {t('studios.repr.friction_or_disorientation_when')}
             </p>
           </div>
@@ -248,7 +247,7 @@ export function RepresentationalFluencyHUD({
               </span>
             </div>
             <ProgressBar value={metrics.crossModalCoherenceScore} />
-            <p dir="auto" className="text-[10px] text-tertiary">
+            <p dir="auto" className="text-10 text-tertiary">
               {t('studios.repr.speed_and_consistency_of')}
             </p>
           </div>

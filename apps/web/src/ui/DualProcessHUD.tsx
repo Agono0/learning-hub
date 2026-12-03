@@ -119,7 +119,7 @@ export function DualProcessHUD({
                   <span className="text-xs font-bold text-strong">{cfg.label}</span>
                   <Badge tone={cfg.tone}>{sys === 'autonomous_mind' ? 'Fast' : 'Deliberate'}</Badge>
                 </div>
-                <p className="text-[11px] text-secondary line-clamp-1">{cfg.desc}</p>
+                <p className="text-11 text-secondary line-clamp-1">{cfg.desc}</p>
               </button>
             )
           })}
@@ -139,7 +139,7 @@ export function DualProcessHUD({
               </span>
             </div>
             <ProgressBar value={metrics.reflectiveMindIndex} />
-            <p className="text-[10px] text-tertiary">
+            <p className="text-10 text-tertiary">
               Weighted composite of decoupling, bias resistance, and accuracy.
             </p>
           </div>
@@ -156,7 +156,7 @@ export function DualProcessHUD({
               </span>
             </div>
             <ProgressBar value={metrics.cognitiveDecouplingScore} />
-            <p className="text-[10px] text-tertiary">
+            <p className="text-10 text-tertiary">
               Capacity to simulate counterfactual hypotheses separate from reality.
             </p>
           </div>
@@ -185,7 +185,7 @@ export function DualProcessHUD({
               </span>
             </div>
             <ProgressBar value={metrics.biasVulnerabilityScore} />
-            <p className="text-[10px] text-tertiary">
+            <p className="text-10 text-tertiary">
               Susceptibility to premature closure, anchoring, and satisficing.
             </p>
           </div>

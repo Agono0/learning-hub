@@ -66,8 +66,8 @@ export const ENERGY_FIT_DISCLAIMER_KEY = 'planner.energy.disclaimer'
  * Stated as a default of ours, never as a fact about the person reading it (rule 1).
  */
 const DEFAULT_VALUES = [
-  0.1, 0.06, 0.05, 0.05, 0.08, 0.15, 0.28, 0.45, 0.65, 0.85, 0.95, 0.9, 0.72, 0.55, 0.4, 0.45,
-  0.6, 0.7, 0.62, 0.55, 0.45, 0.34, 0.24, 0.16,
+  0.1, 0.06, 0.05, 0.05, 0.08, 0.15, 0.28, 0.45, 0.65, 0.85, 0.95, 0.9, 0.72, 0.55, 0.4, 0.45, 0.6,
+  0.7, 0.62, 0.55, 0.45, 0.34, 0.24, 0.16,
 ] as const
 
 export function defaultEnergyCurve(): EnergyCurve {

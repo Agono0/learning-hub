@@ -13,7 +13,6 @@ import type { ReactNode } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
   ArrowRight,
@@ -84,6 +83,7 @@ import {
   SelectField,
   LoadFailure,
   Skeleton,
+  useAnnounce,
 } from '@/ui'
 import { Dialog, DialogContent, DialogFooter } from '@/components/ui/dialog'
 import { CardExplanation } from '@/components/cards/CardExplanation'
@@ -115,6 +115,7 @@ import {
   turnOffsets,
 } from '@/motion'
 import { ClayIn, Stagger, StaggerItem, motionOK, staggerDelay } from '@/lib/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** Physics contract (blueprint §3): the signature moments read tokens, never ad-hoc numbers. */
 const settleEase: [number, number, number, number] = [...ease.settle]
@@ -309,12 +310,12 @@ export default function ReviewPage() {
 
 /** Translator bound to the stored locale, for the small components below that render copy. */
 function useT() {
-  return createTranslator(useStoredSetting<string>('language.locale')).t
+  return useAppTranslator().t
 }
 
 function ReviewPageInner() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const qc = useQueryClient()
   // ?courseId=<id> → mixed practice across the whole course (auto-starts)
   const searchParams = useSearchParams()
@@ -462,7 +463,9 @@ function ReviewPageInner() {
   // Spec 10.93: the key reference overlay, and the per-device dismissal of the on-button hints.
   const [keyReferenceOpen, setKeyReferenceOpen] = useState(false)
   const [keyHintsDismissed, setKeyHintsDismissed] = useState(false)
-  const keys = useMemo(() => createTranslator(locale ?? 'en'), [locale])
+  const keys = useAppTranslator(locale ?? 'en')
+  // A grade changes the card without a page load, so the outcome is spoken (WCAG 2.2 SC 4.1.3).
+  const announce = useAnnounce()
   // A blocking notice means the learner cannot see the card, so no key may act on it (RVK-001.7).
   const keysBlocked = showWorkloadModal || generationModalOpen || coherenceModalOpen
 
@@ -619,6 +622,10 @@ function ReviewPageInner() {
         tzOffset: new Date().getTimezoneOffset(),
       })
     },
+    onError: () => {
+      // A failed grade leaves the same card on screen, which looks like nothing happened at all.
+      announce(keys.t('l7.review.announce.failed'), 'assertive')
+    },
     onSuccess: (data, variables) => {
       if (!data.ok || !current) return
       // Haptic texture: a heavy beat for misses (attention), light for passes.
@@ -694,9 +701,26 @@ function ReviewPageInner() {
       }
       // The re-queued copy extends the queue, so a re-queue on the LAST card
       // must also extend the end check — otherwise the retry is dropped.
+      const lastCard = idx + 1 >= queue.length + (requeue ? 1 : 0)
+      const gradeLabel = keys.t(
+        GRADES.find((entry) => entry.grade === variables.grade)?.labelKey ?? 'l7.review.grade.good',
+      )
+      if (lastCard) {
+        announce(keys.t('l7.review.announce.done', { count: results.length + 1 }), 'polite')
+      } else if (requeue) {
+        announce(keys.t('l7.review.announce.gradedAgain', { grade: gradeLabel }), 'polite')
+      } else {
+        announce(
+          keys.t('l7.review.announce.graded', {
+            grade: gradeLabel,
+            count: queue.length - idx - 1,
+          }),
+          'polite',
+        )
+      }
       resetCardState()
       void qc.invalidateQueries({ queryKey: queryKeys.decks })
-      if (idx + 1 >= queue.length + (requeue ? 1 : 0)) setFinishedAt(Date.now())
+      if (lastCard) setFinishedAt(Date.now())
       else setIdx((i) => i + 1)
     },
   })
@@ -1895,7 +1919,7 @@ function ReviewPageInner() {
                     onClick={() => setKeyReferenceOpen(true)}
                     aria-label={keys.t('l6.reviewKeys.open')}
                     title={keys.t('l6.reviewKeys.open')}
-                    className="rounded-md border border-subtle px-1.5 py-0.5 font-mono text-xs text-tertiary transition hover:text-primary"
+                    className="rounded-md border border-subtle px-1.5 py-0.5 font-mono text-xs text-tertiary transition hover:text-ac-text"
                   >
                     ?
                   </button>

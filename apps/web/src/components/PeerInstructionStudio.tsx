@@ -34,6 +34,7 @@ import {
   Users,
   XCircle,
 } from 'lucide-react'
+import { MotionSurface } from '@/motion'
 
 export function PeerInstructionStudio() {
   const [activeTab, setActiveTab] = useState<
@@ -121,7 +122,7 @@ export function PeerInstructionStudio() {
   }
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto px-4 py-6">
+    <MotionSurface id="studio.peer-instruction" className="space-y-6 max-w-6xl mx-auto px-4 py-6">
       {/* Real-time Telemetry HUD */}
       <PeerInstructionHUD metrics={metrics} activeSuiteTitle={suite.title} />
 
@@ -196,7 +197,7 @@ export function PeerInstructionStudio() {
           <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
-                <span className="text-[10px] font-semibold tracking-wider uppercase text-status-info-text dark:text-status-info-text">
+                <span className="text-10 font-semibold tracking-wider uppercase text-status-info-text dark:text-status-info-text">
                   Step 1: Silent Individual Poll (Mazur 1997)
                 </span>
                 <h2 className="text-base font-bold text-strong">{suite.title}</h2>
@@ -240,7 +241,7 @@ export function PeerInstructionStudio() {
                     onClick={() => {
                       if (!q1InitialSubmitted) setQ1InitialVote(opt.id)
                     }}
-                    className={`p-3.5 rounded-xl border text-xs cursor-pointer transition-all ${
+                    className={`p-3.5 rounded-xl border text-xs cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       isSelected
                         ? 'border-sky-500 bg-sky-50/40 dark:bg-sky-950/30 font-medium'
                         : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) hover:border-neutral-300'
@@ -328,7 +329,7 @@ export function PeerInstructionStudio() {
           <Panel className="p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
-                <span className="text-[10px] font-semibold tracking-wider uppercase text-status-info-text dark:text-status-info-text">
+                <span className="text-10 font-semibold tracking-wider uppercase text-status-info-text dark:text-status-info-text">
                   Step 2: The Mazur Decision Window
                 </span>
                 <h2 className="text-base font-bold text-strong">
@@ -360,7 +361,7 @@ export function PeerInstructionStudio() {
                             Option {opt.label}
                           </span>
                           {isYourChoice && (
-                            <span className="text-[10px] px-1.5 py-0.2 rounded bg-sky-100 dark:bg-sky-950 text-status-info-text dark:text-status-info-text font-semibold">
+                            <span className="text-10 px-1.5 py-0.2 rounded bg-sky-100 dark:bg-sky-950 text-status-info-text dark:text-status-info-text font-semibold">
                               Your Vote
                             </span>
                           )}
@@ -427,12 +428,12 @@ export function PeerInstructionStudio() {
                     <div className="flex items-center justify-between border-b border-sky-200 dark:border-sky-900/50 pb-2">
                       <div>
                         <h4 className="text-xs font-bold text-strong">{activePeer.peerName}</h4>
-                        <span className="text-[10px] text-tertiary">
+                        <span className="text-10 text-tertiary">
                           Advocating Option {peerChoice?.label} (Confidence:{' '}
                           {activePeer.initialConfidence}/5)
                         </span>
                       </div>
-                      <Badge tone="accent" className="text-[10px]">
+                      <Badge tone="accent" className="text-10">
                         Option {peerChoice?.label}
                       </Badge>
                     </div>
@@ -447,7 +448,7 @@ export function PeerInstructionStudio() {
                       </p>
                     </div>
 
-                    <div className="text-[11px] space-y-1">
+                    <div className="text-11 space-y-1">
                       <strong className="text-strong">Underlying Heuristic Model: </strong>
                       <span className="text-secondary">{activePeer.heuristicMentalModel}</span>
                     </div>
@@ -524,7 +525,7 @@ export function PeerInstructionStudio() {
           <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
-                <span className="text-[10px] font-semibold tracking-wider uppercase text-status-success-text dark:text-status-success-text">
+                <span className="text-10 font-semibold tracking-wider uppercase text-status-success-text dark:text-status-success-text">
                   Step 3: Individual Revote (Q1&apos;)
                 </span>
                 <h2 className="text-base font-bold text-strong">
@@ -562,7 +563,7 @@ export function PeerInstructionStudio() {
                     onClick={() => {
                       if (!q1RevoteSubmitted) setQ1Revote(opt.id)
                     }}
-                    className={`p-3.5 rounded-xl border text-xs cursor-pointer transition-all ${optionStyle}`}
+                    className={`p-3.5 rounded-xl border text-xs cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${optionStyle}`}
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-start gap-3">
@@ -572,7 +573,7 @@ export function PeerInstructionStudio() {
                         <div>
                           <p className="text-strong leading-relaxed">{opt.text}</p>
                           {q1RevoteSubmitted && opt.commonMisconception && (
-                            <p className="text-[11px] text-tertiary mt-1">
+                            <p className="text-11 text-tertiary mt-1">
                               <strong>Common Misconception: </strong>
                               {opt.commonMisconception}
                             </p>
@@ -631,7 +632,7 @@ export function PeerInstructionStudio() {
               <div className="space-y-4 pt-2">
                 {/* Canonical Invariant Box */}
                 <div className="p-4 rounded-xl bg-neutral-900 text-neutral-100 dark:bg-black border border-neutral-800 space-y-2">
-                  <span className="text-[10px] uppercase font-mono tracking-wider text-status-warning-text flex items-center gap-1.5">
+                  <span className="text-10 uppercase font-mono tracking-wider text-status-warning-text flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5" />
                     Deep Invariant Principle
                   </span>
@@ -672,7 +673,7 @@ export function PeerInstructionStudio() {
           <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
-                <span className="text-[10px] font-semibold tracking-wider uppercase text-status-info-text dark:text-status-info-text">
+                <span className="text-10 font-semibold tracking-wider uppercase text-status-info-text dark:text-status-info-text">
                   Step 4: Michelle Smith Isomorphic Verification
                 </span>
                 <h2 className="text-base font-bold text-strong">
@@ -720,7 +721,7 @@ export function PeerInstructionStudio() {
                     onClick={() => {
                       if (!q2TransferSubmitted) setQ2TransferVote(opt.id)
                     }}
-                    className={`p-3.5 rounded-xl border text-xs cursor-pointer transition-all ${optionStyle}`}
+                    className={`p-3.5 rounded-xl border text-xs cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${optionStyle}`}
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-start gap-3">
@@ -774,7 +775,7 @@ export function PeerInstructionStudio() {
           <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
-                <span className="text-[10px] font-semibold tracking-wider uppercase text-status-warning-text dark:text-status-warning-text">
+                <span className="text-10 font-semibold tracking-wider uppercase text-status-warning-text dark:text-status-warning-text">
                   Long-Term Consolidation
                 </span>
                 <h3 className="text-sm font-bold text-strong flex items-center gap-1.5">
@@ -804,10 +805,10 @@ export function PeerInstructionStudio() {
                   <div
                     key={idx}
                     onClick={() => setFlippedCardIdx(isFlipped ? null : idx)}
-                    className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel-2)/50 hover:border-neutral-300 dark:hover:border-neutral-700 cursor-pointer transition-all space-y-2 min-h-[140px] flex flex-col justify-between"
+                    className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel-2)/50 hover:border-neutral-300 dark:hover:border-neutral-700 cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] space-y-2 min-h-[140px] flex flex-col justify-between"
                   >
                     <div>
-                      <div className="flex items-center justify-between text-[10px] text-tertiary mb-1">
+                      <div className="flex items-center justify-between text-10 text-tertiary mb-1">
                         <span className="font-mono uppercase font-bold text-secondary">
                           {card.cardDepth}
                         </span>
@@ -818,7 +819,7 @@ export function PeerInstructionStudio() {
                       </p>
                     </div>
 
-                    <div className="pt-2 border-t border-neutral-100 dark:border-(--hub-border)/60 flex items-center justify-between text-[10px] text-tertiary">
+                    <div className="pt-2 border-t border-neutral-100 dark:border-(--hub-border)/60 flex items-center justify-between text-10 text-tertiary">
                       <span className="truncate">{card.targetFactor}</span>
                       <span className="font-mono">S₀: {card.initialStabilityDays}d</span>
                     </div>
@@ -829,6 +830,6 @@ export function PeerInstructionStudio() {
           </Panel>
         </div>
       )}
-    </div>
+    </MotionSurface>
   )
 }

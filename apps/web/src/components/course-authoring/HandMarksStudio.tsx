@@ -11,7 +11,7 @@
  */
 import React, { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { type Translator } from '@learning-hub/core/i18n/index'
 import type { LhcfCourse } from '@learning-hub/core/curriculum'
 import {
   BLOOM_LEVELS,
@@ -45,6 +45,7 @@ import {
   writeHandMarks,
   type HandMarksStored,
 } from './hand-marks-state'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type View =
   | { kind: 'loading' }
@@ -72,7 +73,7 @@ export function HandMarksStudio({
   initial?: View
 }): React.ReactElement {
   const stored = useStoredSetting<string>('language.locale')
-  const t = createTranslator(locale ?? stored ?? 'en')
+  const t = useAppTranslator(locale ?? stored ?? 'en')
   const [view, setView] = useState<View>(initial ?? { kind: 'loading' })
   const [marksStore, setMarksStore] = useState<HandMarksStored>({ courses: {} })
   const [saveFailed, setSaveFailed] = useState(false)

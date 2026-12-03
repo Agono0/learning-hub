@@ -82,6 +82,41 @@ export function footnoteDefinition(id: string, text: string): string {
   return `[^${id}]: ${text}`
 }
 
+export interface ChapterNote {
+  id: string
+  /** The book's own label, as written: a book with Arabic numerals keeps them. */
+  label: string
+  text: string
+}
+
+/**
+ * The notes a chapter defines, in the order the chapter defines them.
+ *
+ * `convertChapter` writes each note as a `[^id]: text` definition at the end of its chapter, so this is the read side
+ * of that write: the reader shows the notes under the chapter body instead of leaving `[^n1]` sitting in the prose.
+ * A definition runs until a blank line or the next definition, because a note may wrap.
+ */
+export function chapterNotes(markdown: string): ChapterNote[] {
+  const notes: ChapterNote[] = []
+  const seen = new Set<string>()
+  const lines = markdown.split('\n')
+  for (let index = 0; index < lines.length; index += 1) {
+    const match = /^\[\^([^\]]+)\]:\s*(.*)$/.exec(lines[index])
+    if (!match) continue
+    const id = match[1].trim()
+    if (seen.has(id)) continue
+    const body = [match[2].trim()]
+    for (let next = index + 1; next < lines.length; next += 1) {
+      const line = lines[next].trim()
+      if (line === '' || /^\[\^[^\]]+\]:/.test(line) || /^#{1,6}\s/.test(line)) break
+      body.push(line)
+    }
+    seen.add(id)
+    notes.push({ id, label: footnoteLabel(id), text: body.filter(Boolean).join(' ') })
+  }
+  return notes
+}
+
 /** The number a footnote shows is the book's own label, which may be Arabic digits and is kept as written. */
 export function footnoteLabel(label: string): string {
   return label

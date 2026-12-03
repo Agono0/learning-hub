@@ -8,9 +8,10 @@
  */
 import { formatAppNumber } from '@/lib/format'
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface PassMarkData {
   hasExam: boolean
@@ -79,7 +80,7 @@ export function PassMarkHistory({
 }
 
 export function PassMarkPanel({ courseId, locale = 'en' }: { courseId: number; locale?: string }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const [data, setData] = useState<PassMarkData | null>(null)
   const [staff, setStaff] = useState(false)
   const [load, setLoad] = useState<'loading' | 'error' | 'ok'>('loading')

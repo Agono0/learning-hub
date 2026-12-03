@@ -95,6 +95,12 @@ export function useAccess(
     decideAccessChange({ before: null, after: null, editing: false }),
   )
   const before = useRef<AccessSnapshot | null>(null)
+  // The two answers the last read compared, so a surface can hand them to `AccessDowngradeNotice`
+  // without reading the route a second time.
+  const [snapshots, setSnapshots] = useState<{
+    before: AccessSnapshot | null
+    after: AccessSnapshot | null
+  }>({ before: null, after: null })
   const [announceDowngrade, setAnnounceDowngrade] = useState(false)
   const [keepDraft, setKeepDraft] = useState(false)
   const previous = useRef<AccessState | null>(null)
@@ -111,6 +117,7 @@ export function useAccess(
       // the surface cannot behave differently depending on what woke it up.
       const after = accessSnapshot(next)
       setChange(decideAccessChange({ before: before.current, after, editing }))
+      setSnapshots({ before: before.current, after })
       before.current = after
       const applied = applyAccess(previous.current, next)
       previous.current = applied.state
@@ -147,6 +154,9 @@ export function useAccess(
     keepDraft,
     /** What the screen should show and do about a narrowing: see `AccessDowngradeNotice`. */
     change,
+    /** The two answers `change` was decided from, for a surface that renders the notice itself. */
+    before: snapshots.before,
+    after: snapshots.after,
     refresh: read,
     dismissDowngrade: () => setAnnounceDowngrade(false),
   }

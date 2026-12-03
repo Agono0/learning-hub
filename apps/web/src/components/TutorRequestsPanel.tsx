@@ -7,16 +7,11 @@
  * properties mirror it in Arabic.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { currentAppLocale, formatMoment } from '@/lib/app-locale'
-import {
-  createTranslator,
-  formatDate,
-  type MessageParams,
-  type Translator,
-} from '@learning-hub/core/i18n/index'
+import { formatDate, type MessageParams, type Translator } from '@learning-hub/core/i18n/index'
 import { DECLINE_REASONS } from '@learning-hub/core/tutoring'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface RequestView {
   id: string
@@ -154,7 +149,7 @@ export function IncomingRow({
 }
 
 export function TutorRequestsPanel({ alias, locale = 'en' }: { alias: string; locale?: string }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const [view, setView] = useState<RequestsView | null>(null)
   const [state, setState] = useState<'loading' | 'error' | 'ok'>('loading')
   const [tutor, setTutor] = useState('')

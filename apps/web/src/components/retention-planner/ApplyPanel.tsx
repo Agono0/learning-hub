@@ -7,6 +7,7 @@ import type { CardCoverage } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Button, Callout } from '@/ui'
 import { APPLIED_KEY, pct, type AppliedRecord } from './types'
+import { formatAppNumber } from '@/lib/format'
 
 interface SettingsRes {
   settings: { desiredRetention: number }

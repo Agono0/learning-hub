@@ -20,6 +20,30 @@ export const en: Record<string, string> = {
 
   'admin.residency.title': 'Where your content lives',
   'admin.residency.refused': 'The region could not be read for this workspace.',
+  'admin.sessions.title': 'Member sessions',
+  'admin.sessions.body':
+    'How many sessions each member has open, and when they were last active. Places and devices are never shown here.',
+  'admin.sessions.refused': 'The session counts could not be read for this workspace.',
+  'admin.sessions.active': 'Active sessions',
+  'admin.sessions.lastActive': 'Last active',
+  'admin.sessions.none': 'No active sessions',
+  'admin.sessions.end': 'End sessions',
+  'admin.sessions.endNotAllowed': 'Only an owner or an admin can end a member\'s sessions.',
+  'admin.sessions.endConfirm':
+    'End every active session for {name}? They will be signed out on all devices, and they are emailed with the reason you give.',
+  'admin.sessions.endReason': 'Reason (sent to the member)',
+  'admin.sessions.endGo': 'End sessions for {name}',
+  'admin.sessions.endCancel': 'Cancel',
+  'admin.sessions.ended': '{count} sessions ended for {name}.',
+  'admin.residency.changeable': 'This workspace can be moved to another region.',
+  'admin.import.createNeedsCheck': 'Check the file first; invitations are created only for the rows the check would invite.',
+  'admin.health.row.db': 'Database',
+  'admin.health.row.push': 'Push notifications',
+  'admin.health.source.seat': 'the seat count',
+  'admin.plan.studio': 'Studio',
+  'admin.meter.members': 'Members',
+  'admin.residency.state.current': 'current region',
+  'admin.residency.state.available': 'available to move to',
   'admin.residency.current': 'Content region:',
   'admin.residency.assigned': 'assigned before regions were chosen at creation',
   'admin.residency.status': 'status',
@@ -102,6 +126,17 @@ export const en: Record<string, string> = {
   'admin.security.title': 'Security policies',
   'admin.security.body':
     'The five policies that apply to everyone in this workspace, on the same screen as the rest of its administration.',
+
+  'admin.runtime.title': 'Database and switches',
+  'admin.runtime.intro':
+    'What the database file has applied and what a seed would do to it, read from the rows the migration runner writes and from the seed guard itself.',
+  'admin.runtime.version': 'Schema version (file / this build)',
+  'admin.runtime.applied': 'Applied migrations',
+  'admin.runtime.pending': 'Registry steps not run',
+  'admin.runtime.none': 'None',
+  'admin.runtime.seed.allowed': 'A seed would run on this target.',
+  'admin.runtime.seed.refused': 'A seed would be refused on this target.',
+  'admin.runtime.unavailable': 'Not read: the database state could not be loaded.',
 }
 
 export const ar: Record<string, string> = {
@@ -119,6 +154,29 @@ export const ar: Record<string, string> = {
 
   'admin.residency.title': 'أين يعيش محتواك',
   'admin.residency.refused': 'تعذّرت قراءة المنطقة لهذه المساحة.',
+  'admin.sessions.title': 'جلسات الأعضاء',
+  'admin.sessions.body': 'كم جلسة مفتوحة لكل عضو، ومتى كان آخر نشاط. لا تُعرض الأماكن ولا الأجهزة هنا.',
+  'admin.sessions.refused': 'تعذّرت قراءة عدد الجلسات لهذه المساحة.',
+  'admin.sessions.active': 'الجلسات النشطة',
+  'admin.sessions.lastActive': 'آخر نشاط',
+  'admin.sessions.none': 'لا جلسات نشطة',
+  'admin.sessions.end': 'إنهاء الجلسات',
+  'admin.sessions.endNotAllowed': 'إنهاء جلسات عضو متاح للمالك أو المدير فقط.',
+  'admin.sessions.endConfirm':
+    'إنهاء كل جلسات {name} النشطة؟ سيُسجَّل خروجه من كل الأجهزة، ويصله بريد بالسبب الذي تكتبه.',
+  'admin.sessions.endReason': 'السبب (يُرسل إلى العضو)',
+  'admin.sessions.endGo': 'إنهاء جلسات {name}',
+  'admin.sessions.endCancel': 'إلغاء',
+  'admin.sessions.ended': 'تم إنهاء {count} جلسة لـ {name}.',
+  'admin.residency.changeable': 'يمكن نقل هذه المساحة إلى منطقة أخرى.',
+  'admin.import.createNeedsCheck': 'افحص الملف أولًا؛ لا تُنشأ الدعوات إلا للصفوف التي يقبلها الفحص.',
+  'admin.health.row.db': 'قاعدة البيانات',
+  'admin.health.row.push': 'الإشعارات الفورية',
+  'admin.health.source.seat': 'عدد المقاعد',
+  'admin.plan.studio': 'الاستوديو',
+  'admin.meter.members': 'الأعضاء',
+  'admin.residency.state.current': 'المنطقة الحالية',
+  'admin.residency.state.available': 'متاحة للانتقال إليها',
   'admin.residency.current': 'منطقة المحتوى:',
   'admin.residency.assigned': 'حُدِّدت قبل أن تصبح المناطق اختيارًا عند الإنشاء',
   'admin.residency.status': 'الحالة',
@@ -202,4 +260,15 @@ export const ar: Record<string, string> = {
   'admin.security.title': 'السياسات الأمنية',
   'admin.security.body':
     'السياسات الخمس التي تنطبق على كل من في مساحة العمل، على الشاشة نفسها مع بقية إدارتها.',
+
+  'admin.runtime.title': 'قاعدة البيانات والمفاتيح',
+  'admin.runtime.intro':
+    'ما طبّقته قاعدة البيانات وما سيفعله البذر بها، مقروءًا من الصفوف التي يكتبها مشغّل الترحيلات ومن حارس البذر نفسه.',
+  'admin.runtime.version': 'إصدار المخطط (الملف / هذا البناء)',
+  'admin.runtime.applied': 'الترحيلات المطبّقة',
+  'admin.runtime.pending': 'خطوات السجل غير المنفّذة',
+  'admin.runtime.none': 'لا شيء',
+  'admin.runtime.seed.allowed': 'سيعمل البذر على هذا الهدف.',
+  'admin.runtime.seed.refused': 'سيُرفض البذر على هذا الهدف.',
+  'admin.runtime.unavailable': 'لم يُقرأ: تعذّر تحميل حالة قاعدة البيانات.',
 }

@@ -12,10 +12,9 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { useParams } from 'next/navigation'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { type Translator } from '@learning-hub/core/i18n/index'
 import { filterUrl } from '@learning-hub/core/sites'
 import { Button, Callout, Markdown, Skeleton, TextField } from '@/ui'
-import { useStoredSetting } from '@/lib/settings-store'
 import {
   sitesApi,
   type PublicMissView,
@@ -27,12 +26,13 @@ import { SiteSearch } from './SiteSearch'
 import { readSnapshot, saveSnapshot, type SiteSnapshot } from '@/lib/site-snapshots'
 import { MotionSurface } from '@/motion'
 import '../../../app/s/[publicId]/print.css'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function PublicSitePage() {
   const params = useParams<{ publicId: string; path?: string[] }>()
   const publicId = String(params?.publicId ?? '')
   const slug = Array.isArray(params?.path) ? params.path.join('/') : undefined
-  const { t, dir } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t, dir } = useAppTranslator()
   const [data, setData] = useState<(PublicSiteView & { search?: { enabled: boolean } }) | null>(
     null,
   )

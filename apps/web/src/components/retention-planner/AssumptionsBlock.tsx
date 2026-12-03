@@ -2,6 +2,7 @@ import type { PlannerResult } from '@learning-hub/core'
 import { formatAppNumber } from '@/lib/format'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { pct } from './types'
+import { formatAppNumber } from '@/lib/format'
 
 export function AssumptionsBlock({ r, truncated }: { r: PlannerResult; truncated: boolean }) {
   const c = r.coverage

@@ -11,6 +11,7 @@ import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface ExtensionRow {
   id: string
@@ -89,7 +90,7 @@ export function limitsPairs(t: ReturnType<typeof createTranslator>) {
 }
 
 export function LimitsBlock({ locale = 'en' }: { locale?: string }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   return (
     <section className="space-y-1" data-testid="limits-block">
       <h3 className="text-sm font-medium">{t.t('l9.lim.title')}</h3>
@@ -122,7 +123,7 @@ export function CourseAccommodationsPanel({
   learnerId?: string | null
   locale?: string
 }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const [ext, setExt] = useState<ExtensionView | null>(null)
   const [acc, setAcc] = useState<AccommodationView | null>(null)
   const [line, setLine] = useState<string | null>(null)

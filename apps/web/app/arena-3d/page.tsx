@@ -39,8 +39,7 @@ import {
   type GuardianArchetype,
 } from '@learning-hub/core'
 import type { CardContent, CardFormat, Grade } from '@learning-hub/core/types'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
-import { useStoredSetting } from '@/lib/settings-store'
+import { type Translator } from '@learning-hub/core/i18n/index'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import {
@@ -62,6 +61,7 @@ import { NemesisPanel } from '@/components/arena/NemesisPanel'
 import { ArenaExportButtons } from '@/components/arena/ArenaExportButtons'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import type { ArenaCanvasHandle } from '@/ui/ArenaCanvas'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const ArenaCanvas = dynamic(() => import('@/ui/ArenaCanvas').then((m) => m.ArenaCanvas), {
   ssr: false,
@@ -326,7 +326,7 @@ export default function Arena3DPage() {
   // Named `tr`, not `t`: this file already binds `t` three times (a timer handle at :367 and the
   // two trend maps at :933 and :941), and renaming those to free a two-letter name is a riskier
   // edit than picking a name the file does not use.
-  const tr = createTranslator(useStoredSetting<string>('language.locale')).t
+  const tr = useAppTranslator().t
   const reducedMotion = useReducedMotion()
   const { toast } = useToast()
   const arenaHandle = useRef<ArenaCanvasHandle>(null)

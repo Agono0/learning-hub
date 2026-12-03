@@ -8,7 +8,7 @@ import { currentAppLocale, formatMoment } from '@/lib/app-locale'
  * an edges list, persisted as JSON via /api/canvas. Pointer-events based
  * dragging (no dependency needed).
  */
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus, Save, Trash2 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
@@ -24,7 +24,6 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { useGsapReveal } from '@/lib/useGsapReveal'
-import { createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import { DualCodingAnalyzer } from '@/components/DualCodingAnalyzer'
 import { Minimap } from '@/components/canvas/Minimap'
@@ -37,6 +36,7 @@ import {
   stepZoom,
   zoomPercent,
 } from '@/components/canvas/viewport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface CanvasItem {
   id: string
@@ -90,7 +90,7 @@ export default function CanvasPage() {
   const [findQuery, setFindQuery] = useState('')
   const [findIndex, setFindIndex] = useState(-1)
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const panRef = useRef<{ startX: number; startY: number; panX: number; panY: number } | null>(null)
 
   const toBoardSpace = (clientX: number, clientY: number) => {

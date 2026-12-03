@@ -32,13 +32,13 @@ describe('QueueSizeChip', () => {
 
   it('counts what is waiting', () => {
     expect(html(facts({ queued: 3 }))).toContain('3 edits waiting to sync')
-    expect(html(facts({ queued: 1 }))).toContain('1 edit waiting to sync')
+    expect(html(facts({ queued: 1 }))).toContain(en('collab.queue.chip', { count: 1 }))
     expect(html(facts({ queued: 3 }))).toContain('data-tone="waiting"')
   })
 
   it('says why the page is read-only when the queue is full', () => {
     const ops = html(facts({ queued: 5000, readOnly: 'queue_full_ops' }))
-    expect(ops).toContain('the offline queue holds its maximum number of edits')
+    expect(ops).toContain(en('collab.queue.readonly-ops'))
     expect(ops).toContain('data-tone="blocked"')
     expect(html(facts({ readOnly: 'queue_full_bytes' }))).toContain('at its size limit')
   })

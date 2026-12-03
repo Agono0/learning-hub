@@ -37,6 +37,7 @@ import {
   issueChallenge,
   parseOneResponseMode,
   formPhase,
+  prefillMarks,
   submittedBy as sentBy,
   validateSubmission,
   verifyChallenge,
@@ -75,6 +76,9 @@ const bodySchema = z.object({
   attemptToken: z.string().max(200).optional(),
   /** Staged uploads to attach (FFM-006); any bad id refuses the whole submission. */
   uploadIds: z.array(z.string().max(100)).max(25).optional(),
+  /** FPF-002 rule 3: what the link filled, sent back only to compare with the
+   * final answers. Used for the marks and never stored. */
+  prefillOriginals: z.record(z.string(), z.unknown()).optional(),
   /**
    * EMB-004 rule 2: a single-question embed answers one question. The id names
    * that question, validation is narrowed to it, and the stored response
@@ -272,6 +276,20 @@ export const POST = withRoute(async (req: Request) => {
     startedAt: timing?.startedAt ?? null,
     submittedBy: timing?.submittedBy ?? null,
     extensionMinutes: timing?.extensionMinutes ?? null,
+    // FPF-002 rules 3 and 6: marks only, computed from the same rules the page used.
+    prefill: prefillMarks(
+      fields.map((f) => ({
+        id: f.id,
+        propertyType: f.propertyType,
+        readOnly: f.readOnly,
+        rules: f.rules,
+        optionIds: (
+          settings.properties?.find((p) => p.id === f.propertyId)?.config?.options ?? []
+        ).map((o) => o.id),
+      })),
+      body.prefillOriginals ?? {},
+      result.values,
+    ),
   })
   if (body.attemptToken && outcome.kind === 'created')
     markAttemptSubmitted(body.attemptToken, new Date().toISOString())

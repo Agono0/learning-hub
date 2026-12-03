@@ -513,6 +513,22 @@ export const en: Record<string, string> = {
   'pages.new.settings.failed': 'The settings did not save.',
   'pages.new.settings.failed-load': 'The new page settings could not be loaded.',
   'pages.new.settings.untitled': 'Untitled',
+  // The page panels' own fallback copy, promoted to the catalog so the shared translator resolves
+  // it: until these existed, a panel rendered with the app translator printed the key.
+  'pages.new.start.title': 'Start a page',
+  'pages.new.start.hint':
+    'A starter arrives with its sections, prompts and review steps already written. Nothing is locked: edit any of it.',
+  'pages.new.start.blank': 'Blank page',
+  'pages.new.start.blank-hint': 'Start empty and add blocks as you go.',
+  'pages.new.start.close': 'Close',
+  'pages.new.start.category': 'Category',
+  'threads.filter.label': 'Which threads to show',
+  'threads.panel.deleted': 'This comment was deleted.',
+  'sync.unreadable':
+    'Your queued changes could not be read. They are kept aside, not discarded, and nothing has been sent.',
+  'a11y.panel.jump-block': 'Go to the block {block}',
+  'history.cleanup-confirm':
+    'Delete {count} old versions? Pinned versions and the newest one stay.',
   'template.gallery.title': 'Templates',
   'template.gallery.search': 'Search templates',
   'template.gallery.search-placeholder': 'Title, description or category',
@@ -607,6 +623,11 @@ export const en: Record<string, string> = {
   'approvals.ui.selfField': 'The author’s own approval counts',
   'approvals.ui.saveRule': 'Save rule',
   'approvals.ui.addMe': 'Add me',
+  'reviews.forbidden': 'Only the person a review is assigned to can answer it',
+  'reviews.decline.reason': 'Pick a reason for declining',
+  'reviews.state': 'That review request is already closed',
+  'reviews.assignee.self': 'Pick someone else to review this',
+  'storage.freed': 'This frees {size}.',
 }
 
 export const ar: Record<string, string> = {
@@ -1111,6 +1132,18 @@ export const ar: Record<string, string> = {
   'pages.new.settings.failed': 'لم تُحفظ الإعدادات.',
   'pages.new.settings.failed-load': 'تعذر تحميل إعدادات الصفحات الجديدة.',
   'pages.new.settings.untitled': 'بلا عنوان',
+  'pages.new.start.title': 'ابدأ صفحة',
+  'pages.new.start.hint':
+    'يأتي القالب الجاهز بأقسامه وتعليماته وخطوات مراجعته مكتوبة سلفًا. لا شيء مقفل: عدّل ما تشاء.',
+  'pages.new.start.blank': 'صفحة فارغة',
+  'pages.new.start.blank-hint': 'ابدأ فارغًا وأضف الكتل أثناء العمل.',
+  'pages.new.start.close': 'إغلاق',
+  'pages.new.start.category': 'الفئة',
+  'threads.filter.label': 'أي التعليقات تُعرض',
+  'threads.panel.deleted': 'حُذف هذا التعليق.',
+  'sync.unreadable': 'تعذّرت قراءة تغييراتك المنتظرة. حُفظت جانبًا ولم تُفقد، ولم يُرسل شيء.',
+  'a11y.panel.jump-block': 'انتقل إلى الكتلة {block}',
+  'history.cleanup-confirm': 'حذف {count} من الإصدارات القديمة؟ تبقى الإصدارات المثبّتة وأحدث إصدار.',
   'template.gallery.title': 'القوالب',
   'template.gallery.search': 'ابحث في القوالب',
   'template.gallery.search-placeholder': 'العنوان أو الوصف أو التصنيف',
@@ -1204,4 +1237,9 @@ export const ar: Record<string, string> = {
   'approvals.ui.selfField': 'تُحتسب موافقة المؤلف نفسه',
   'approvals.ui.saveRule': 'حفظ القاعدة',
   'approvals.ui.addMe': 'أضفني',
+  'reviews.forbidden': 'لا يمكن الرد على طلب المراجعة إلا من الشخص المكلّف به',
+  'reviews.decline.reason': 'اختر سببًا للرفض',
+  'reviews.state': 'طلب المراجعة هذا مغلق بالفعل',
+  'reviews.assignee.self': 'اختر شخصًا آخر لمراجعة هذا',
+  'storage.freed': 'هذا يوفر {size}.',
 }

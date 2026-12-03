@@ -55,7 +55,7 @@ export function PresenceStack({
             {p.deviceCount > 1 ? (
               <span
                 data-testid="presence-device-badge"
-                className="absolute -bottom-1 -end-1 rounded-full bg-neutral-900 px-1 text-[10px] leading-4 text-white"
+                className="absolute -bottom-1 -end-1 rounded-full bg-neutral-900 px-1 text-10 leading-4 text-white"
               >
                 {p.deviceCount}
               </span>

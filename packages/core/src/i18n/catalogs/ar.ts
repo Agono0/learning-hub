@@ -223,6 +223,8 @@ export const ar: Record<string, string> = {
   'settings.language.direction.ltr': 'من اليسار إلى اليمين',
   'settings.language.direction.rtl': 'من اليمين إلى اليسار',
   'settings.language.preview': 'معاينة',
+  'settings.language.preview.count':
+    '{count, plural, zero {لا بطاقات في هذه المجموعة} one {بطاقة واحدة في هذه المجموعة} two {بطاقتان في هذه المجموعة} few {# بطاقات في هذه المجموعة} many {# بطاقة في هذه المجموعة} other {# بطاقة في هذه المجموعة}}',
   'settings.section.audio': 'الصوت والتشغيل',
   'settings.audio.playbackSpeed.label': 'سرعة التشغيل',
   'settings.audio.playbackSpeed.description':
@@ -909,6 +911,20 @@ export const ar: Record<string, string> = {
     'تغيّر المشهد عند انتهاء الاستراحة. بلا صوت إلا إن اخترته.',
   'settings.notice.sessionEnd.label': 'إشعار انتهاء الجلسة',
   'settings.notice.sessionEnd.description': 'سطر واحد عند عودتك إلى جلسة انتهت أثناء غيابك.',
+  'sessions.ended.reason': 'تم تسجيل خروج هذه الجلسة. سجّل الدخول من جديد للمتابعة.',
+  'sessions.endAll.keep.choice': 'إبقاء هذا الجهاز مسجّل الدخول',
+  'sessions.endAll.keep.consequence':
+    'تم تسجيل الخروج من كل الأجهزة الأخرى الآن، وهذا الجهاز يبقى يعمل.',
+  'sessions.endAll.everywhere.choice': 'تسجيل الخروج من كل الأجهزة، بما فيها هذا الجهاز',
+  'sessions.endAll.everywhere.consequence':
+    'تم تسجيل الخروج من كل الأجهزة الآن، وستسجّل الدخول من جديد هنا.',
+  'sessions.endAll.confirm.keptCurrent':
+    'تم تسجيل الخروج من كل الأجهزة الأخرى. هذا الجهاز ما زال مسجّل الدخول.',
+  'sessions.endAll.confirm.all': 'تم تسجيل الخروج من كل الأجهزة، بما فيها هذا الجهاز.',
+  'sessions.endAll.passwordNote':
+    'تسجيل الخروج وحده لا يغيّر كلمة المرور. إن كان شخص آخر يعرفها، غيّرها الآن.',
+  'sessions.place.note':
+    'المكان تخمين تقريبي من عنوان الشبكة الذي سُجّل الدخول منه. قد يكون خاطئًا بمدينة أو أكثر، وهو ليس دقيقًا أبدًا.',
   'settings.notice.syncFailure.label': 'إشعار مشكلة المزامنة',
   'settings.notice.syncFailure.description':
     'مرة واحدة في اليوم على الأكثر، وفقط حين تحتاج المزامنة إليك.',

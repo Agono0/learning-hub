@@ -14,8 +14,10 @@ import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { useQuery } from '@tanstack/react-query'
 import { Copy, Download } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
+import { formatAppDateTime, formatAppTime } from '@/lib/format'
 import { Skeleton } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
+import { formatAppDateTime } from '@/lib/format'
 
 interface SyncErrorEntry {
   at: string
@@ -86,11 +88,15 @@ function formatBytes(bytes: number | null): string {
 }
 
 function Time({ iso }: { iso: string | null }) {
+  // The learner's numerals and calendar, not the device's (HIS-049, LAN-004): a raw
+  // toLocaleString() here printed Western digits and a Gregorian date on a screen that exists
+  // to tell an Arabic or Hijri reader what their sync did.
   if (!iso) return <span className="text-tertiary">never</span>
   const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return <span className="text-tertiary">unknown</span>
   return (
     <time className="tabular-nums" dateTime={d.toISOString()}>
-      {formatMoment(d, currentAppLocale(), 'date-time') ?? ''}
+      {`${formatAppDateTime(d)}, ${formatAppTime(d)}`}
     </time>
   )
 }

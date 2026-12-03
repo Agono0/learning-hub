@@ -10,24 +10,20 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import type { Page } from '@learning-hub/core/pages/index'
 import { printOrder } from '@learning-hub/core/vault/index'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { pagesRequest, type StoredPageDetail } from '@/lib/pages-api'
 import { LivePreviewEditor } from './editor/LivePreviewEditor'
 import { editorRenderers } from './editor/renderers'
+import { PrintSheets, loadedFromStored, type Loaded } from './PrintSheets'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const btn = 'min-h-11 rounded-lg border border-neutral-300 px-3 py-2 dark:border-neutral-600'
 const field =
   'min-h-11 min-w-0 rounded-lg border border-neutral-300 bg-transparent px-2 dark:border-neutral-600'
 
-interface Loaded {
-  id: string
-  title: string
-  markdown: string
-}
-
 export function PrintView() {
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useAppTranslator(locale)
   const [workspaceId, setWorkspaceId] = useState('')
   const [pages, setPages] = useState<Page[]>([])
   const [rootId, setRootId] = useState('')
@@ -57,8 +53,8 @@ export function PrintView() {
     setError('')
     Promise.all(
       ids.map((id) =>
-        pagesRequest<StoredPageDetail>(`pages/${encodeURIComponent(id)}`, workspaceId).then(
-          (d) => ({ id, title: d.page.title, markdown: d.markdown }),
+        pagesRequest<StoredPageDetail>(`pages/${encodeURIComponent(id)}`, workspaceId).then((d) =>
+          loadedFromStored(id, d),
         ),
       ),
     )
@@ -111,26 +107,21 @@ export function PrintView() {
           {error}
         </p>
       )}
-      <div data-testid="print-sheets">
-        {loaded.map((p, i) => (
-          <article
-            key={p.id}
-            data-testid="print-sheet"
-            className={i === 0 ? '' : 'mt-8 print:mt-0 print:break-before-page'}
-          >
-            <h2 className="mb-3 text-3xl font-bold">{p.title || t('vault.untitled')}</h2>
-            <LivePreviewEditor
-              id={`print-${p.id}`}
-              label={p.title || t('vault.untitled')}
-              renderers={editorRenderers}
-              dir="auto"
-              value={p.markdown}
-              readOnly
-              onChange={() => undefined}
-            />
-          </article>
-        ))}
-      </div>
+      <PrintSheets
+        pages={loaded}
+        locale={locale}
+        renderBody={(p) => (
+          <LivePreviewEditor
+            id={`print-${p.id}`}
+            label={p.title || t('vault.untitled')}
+            renderers={editorRenderers}
+            dir="auto"
+            value={p.markdown}
+            readOnly
+            onChange={() => undefined}
+          />
+        )}
+      />
     </div>
   )
 }

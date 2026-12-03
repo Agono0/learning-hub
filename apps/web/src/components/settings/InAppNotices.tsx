@@ -21,6 +21,7 @@ import { SectionHeader } from '@/components/ui/section-header'
 import { TextField, Toggle } from '@/ui'
 import { minutesToTime, timeToMinutes } from '@/lib/notice-policy'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type T = ReturnType<typeof createTranslator>['t']
 
@@ -112,7 +113,7 @@ export function InAppNoticesView({
 /** Container: reads and writes the registry ids the notice rules consult. */
 export function InAppNotices() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const enabled = useStoredSetting<boolean>('notice.quiet-enabled') as boolean
   const startMin = useStoredSetting<number>('notice.quiet-start') as number
   const endMin = useStoredSetting<number>('notice.quiet-end') as number
