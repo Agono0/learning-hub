@@ -9,7 +9,7 @@
  *
  * The environment is set here rather than read from the machine, so the suite states its inputs.
  */
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -34,7 +34,9 @@ beforeAll(async () => {
 describe('the platform server screen', () => {
   it('refuses an anonymous caller before it reports anything', async () => {
     const res = await route.GET(new Request('http://localhost/api/diagnostics/platform-server'))
-    expect(res.status).toBeGreaterThanOrEqual(400)
+    // 401 exactly: a 403 here would mean the handler decided the caller was signed in but not
+    // allowed, which is a different and much worse answer for a request carrying no credentials.
+    expect(res.status).toBe(401)
   })
 
   it('plans the digest over every configured webhook and skips none', async () => {
@@ -47,13 +49,23 @@ describe('the platform server screen', () => {
     expect(report.digest.plan.fatalOnFailure).toBe(false)
   })
 
-  it('covers a seven-day window', async () => {
-    const report = await readJson(
-      await route.GET(asOwner.request('/api/diagnostics/platform-server')),
-    )
-    const since = new Date(report.digest.window.since).getTime()
-    const until = new Date(report.digest.window.until).getTime()
-    expect(until - since).toBe(7 * 24 * 60 * 60 * 1000)
+  it('anchors the window on the clock it ran at, not on itself', async () => {
+    // A fixed clock, because a window checked against its own timestamps proves only that the two
+    // numbers are seven days apart - which is equally true of a window anchored on the wrong day.
+    const ranAt = new Date('2026-12-03T03:00:00.000Z')
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(ranAt)
+    try {
+      const report = await readJson(
+        await route.GET(asOwner.request('/api/diagnostics/platform-server')),
+      )
+      expect(report.digest.window.until).toBe(ranAt.toISOString())
+      expect(report.digest.window.since).toBe(
+        new Date(ranAt.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString(),
+      )
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('retries a 503 and gives up on a 404, which is the subscriber answering', async () => {
