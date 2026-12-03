@@ -13,11 +13,12 @@
  *   from the CLI or from a paired device is presented. Nothing here creates an owner for a
  *   network client.
  */
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { AUTH_REQUIRED_EVENT, HubApiError, apiGet, apiSend, usesHubWorker } from '@/lib/transport'
 import { FocusTrap } from '@/ui/FocusTrap'
+import { useModalOverlay } from '@/lib/modal-overlay'
 
 interface SetupStatus {
   ownerInitialized: boolean
@@ -58,8 +59,11 @@ export function FirstRunScreen({
     }
   }
 
+  const rootRef = useRef<HTMLDivElement | null>(null)
+  useModalOverlay(rootRef, true)
   return (
     <div
+      ref={rootRef}
       dir={dir}
       role="dialog"
       aria-modal="true"

@@ -13,6 +13,7 @@ import type { HotkeyPlatform } from '@learning-hub/core'
 import type { Translate } from './SuggestionPanel'
 import { detectPlatform } from '@/lib/platform'
 import { FocusTrap } from '@/ui/FocusTrap'
+import { useModalOverlay } from '@/lib/modal-overlay'
 import { chordWords } from '@learning-hub/core/pages/index'
 
 const FALLBACK: Record<string, string> = {
@@ -100,8 +101,11 @@ export function ShortcutHelpOverlayView({
       .filter((group) => group.entries.length > 0)
   }, [overlay])
 
+  const rootRef = useRef<HTMLDivElement | null>(null)
+  useModalOverlay(rootRef, true)
   return (
     <FocusTrap
+      nodeRef={rootRef}
       className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-900/20 p-4 backdrop-blur-sm"
       onEscape={onClose}
     >
