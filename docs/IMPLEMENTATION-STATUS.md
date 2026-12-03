@@ -201,6 +201,10 @@ Evidence levels, kept apart:
 
 Spec boxes are ticked in the spec branch (`docs/product-spec-1`) when an implementation PR for them merges. See the 2026-11-30 snapshot above for what the counts do not measure. Counts of ticked boxes per folder are regenerated in `docs/product-spec/99-traceability.md`.
 
+## Spec entry claim: VRS-006 (implementer C, lh-impl-3, PR #1479)
+
+- VRS-006 Undo and redo for annotation edits (spec 18, file 51-annotation-versions): claimed by implementer C (lh-impl-3), PR #1479. Slice: undo stack rules and snapshot size in `packages/core/src/history/undo.ts`, undo only (no redo). #1368 is merged and InkPad.tsx already has its own stroke undo on main; wiring the rule layer into InkPad is not in this PR.
+
 ## Claims from implementer H (lh-impl-8), 2026-12-03, second claim
 
 - CAL-027 Week numbering display (folder 25, rule 1 and rule 3, the week-start part): claimed by implementer H (lh-impl-8), in a draft PR. Scope: the pure week-number module `packages/core/src/calendar-week-numbers.ts` (ISO and week-start numbering) and its unit tests. Not in scope and still open: the week-number toggle in month and week views, the rendering with FMT-001 digits, and the Arabic digit check. Baseline stays `not built` until the toggle lands.
