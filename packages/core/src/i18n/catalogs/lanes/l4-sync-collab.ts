@@ -16,6 +16,9 @@ export const en: Record<string, string> = {
   'deletions.error.title': 'Deletion log unavailable',
   'deletions.error.body': 'The deletion log could not be loaded. Try again.',
   'deletions.permanent': 'Deleted permanently',
+  'deletions.daysLeft': '{n} days left',
+  'deletions.retention':
+    'Newest first. Each restorable item shows the days left in its 30-day window.',
   'deletions.restorable': 'Restorable',
   'deletions.type.page': 'Page',
   'deletions.type.deck': 'Deck',
@@ -122,6 +125,9 @@ export const ar: Record<string, string> = {
   'deletions.error.title': 'سجل الحذف غير متاح',
   'deletions.error.body': 'تعذّر تحميل سجل الحذف. حاول مرة أخرى.',
   'deletions.permanent': 'حُذف نهائيًا',
+  'deletions.daysLeft': 'بقي {n} يومًا',
+  'deletions.retention':
+    'الأحدث أولًا. كل عنصر قابل للاستعادة يبيّن الأيام المتبقية في نافذة الثلاثين يومًا.',
   'deletions.restorable': 'قابل للاستعادة',
   'deletions.type.page': 'صفحة',
   'deletions.type.deck': 'مجموعة',

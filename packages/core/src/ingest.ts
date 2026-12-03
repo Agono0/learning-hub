@@ -24,6 +24,7 @@ import {
   replaceTags,
 } from './html-scan'
 import { ArchiveLimitError, EPUB_LIMITS, openBoundedZip } from './archive-limits'
+import { htmlPreText, parseHtmlTable, preToFence, tableToMarkdown } from './capture/tables'
 
 export interface EpubChapter {
   id: string
@@ -194,6 +195,18 @@ function stripNonContentBlocks(html: string): string {
 export function htmlFragmentToMarkdown(html: string): string {
   let s = stripNonContentBlocks(html)
 
+  // Structure first (TXD-002): a table and a code block are lifted out whole
+  // and put back after whitespace normalization, so their text survives it.
+  // Without this the `<pre>` went through the inline `<code>` rule (a stray
+  // backtick pair) and then lost its indentation to the collapse below.
+  const held: string[] = []
+  const hold = (markdown: string): string => `\u0001${held.push(markdown) - 1}\u0001`
+  s = s.replace(/<table\b[\s\S]*?<\/table>/gi, (block) => `\n\n${hold(tableToMarkdown(parseHtmlTable(block)))}\n\n`)
+  s = s.replace(/<pre\b[\s\S]*?<\/pre>/gi, (block) => {
+    const { text, language } = htmlPreText(block)
+    return `\n\n${hold(preToFence(text, language))}\n\n`
+  })
+
   // Convert headings <h1>..<h4>
   s = replaceElements(s, ['h1'], (_n, inner) => `\n\n# ${inner}\n\n`)
   s = replaceElements(s, ['h2'], (_n, inner) => `\n\n## ${inner}\n\n`)
@@ -201,7 +214,6 @@ export function htmlFragmentToMarkdown(html: string): string {
   s = replaceElements(s, ['h4'], (_n, inner) => `\n\n#### ${inner}\n\n`)
 
   // Convert code/pre, blockquotes, lists, line breaks, and block boundaries
-  s = replaceElements(s, ['pre'], (_n, inner) => `\n\n\`\`\`\n${inner}\n\`\`\`\n\n`)
   s = replaceElements(s, ['code'], (_n, inner) => `\`${inner}\``)
   s = replaceElements(s, ['blockquote'], (_n, inner) => `\n\n> ${inner}\n\n`)
   s = replaceElements(s, ['li'], (_n, inner) => `\n- ${inner}`)
@@ -213,10 +225,16 @@ export function htmlFragmentToMarkdown(html: string): string {
   s = decodeHtmlEntities(s)
 
   // Normalize horizontal whitespace & collapse excessive blank lines
-  return s
+  const normalized = s
     .split('\n')
     .map((line) => line.replace(/[ \t]+/g, ' ').trim())
     .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+
+  // Put the held tables and code blocks back exactly as they were built.
+  return normalized
+    .replace(/\u0001(\d+)\u0001/g, (_match, index: string) => `\n\n${held[Number(index)] ?? ''}\n\n`)
     .replace(/\n{3,}/g, '\n\n')
     .trim()
 }

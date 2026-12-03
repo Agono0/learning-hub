@@ -1,4 +1,6 @@
 import { ownerHeaders } from './helpers/principal'
+import { getDb, workspacePages } from '@learning-hub/db'
+import { eq } from 'drizzle-orm'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -177,6 +179,29 @@ describe('search', () => {
         .hits as { title: string }[]
     expect((await q('pancakes #food')).length).toBe(2)
     expect((await q('pancakes #food -draft')).map((h) => h.title)).toEqual(['Recipe'])
+  })
+
+  it('answers the row flags and counts what it left out', async () => {
+    const id = await newPage('Copy rules', 'Sourdough starter notes')
+    const read = async () =>
+      (await (
+        await H.search.GET(req(`note-search?${scope}&q=${encodeURIComponent('sourdough')}`))
+      ).json()) as {
+        hits: { id: string; canCopy: boolean; canShare: boolean }[]
+        leftOutCount: number
+      }
+
+    const before = await read()
+    const row = before.hits.find((h) => h.id === id)
+    expect(row?.canCopy).toBe(true)
+    expect(row?.canShare).toBe(true)
+    expect(before.leftOutCount).toBe(0)
+
+    // An owner turning copying off takes the copy action away, and the route is where that is
+    // answered: the panel is never the place a permission is guessed.
+    getDb().update(workspacePages).set({ noCopy: true }).where(eq(workspacePages.id, id)).run()
+    expect((await read()).hits.find((h) => h.id === id)?.canCopy).toBe(false)
+    getDb().update(workspacePages).set({ noCopy: false }).where(eq(workspacePages.id, id)).run()
   })
 })
 

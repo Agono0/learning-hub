@@ -122,6 +122,11 @@ export const MOTION_SURFACES = {
     purpose: 'static',
     note: 'The reviews a card has had. A record to read, and animating it would make it look live.',
   },
+  'decks.presets': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Scheduling options and a reset preview must be read before a change is confirmed.',
+  },
   'decks.dailyGoal': {
     archetype: 'static',
     purpose: 'static',

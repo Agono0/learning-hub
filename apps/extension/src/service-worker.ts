@@ -134,6 +134,48 @@ chrome.runtime.onStartup.addListener(() => {
   setupContextMenus()
 })
 
+/**
+ * The selected HTML, read inside the page (TXD-002 rule 9): the context menu hands over plain text
+ * only, so the structure has to come from the selection range itself. A page the extension cannot
+ * script yields null and the capture falls back to the text path.
+ */
+function readSelectionHtmlInPage(): string | null {
+  const selection = window.getSelection()
+  if (!selection || selection.rangeCount === 0 || selection.isCollapsed) return null
+  const box = document.createElement('div')
+  for (let index = 0; index < selection.rangeCount; index++)
+    box.appendChild(selection.getRangeAt(index).cloneContents())
+  return box.innerHTML
+}
+
+/**
+ * The `scripting` API, typed locally: @types/chrome in this repo declares the namespace but not the
+ * member on `chrome`, so the call goes through this narrow shape instead of a cast at each use.
+ */
+const scripting = (
+  chrome as unknown as {
+    scripting?: {
+      executeScript: (injection: {
+        target: { tabId: number }
+        func: () => string | null
+      }) => Promise<Array<{ result?: unknown }>>
+    }
+  }
+).scripting
+
+async function readSelectionHtml(tabId: number | undefined): Promise<string | null> {
+  if (tabId === undefined || !scripting?.executeScript) return null
+  try {
+    const [result] = await scripting.executeScript({
+      target: { tabId },
+      func: readSelectionHtmlInPage,
+    })
+    return typeof result?.result === 'string' ? result.result : null
+  } catch {
+    return null
+  }
+}
+
 chrome.contextMenus?.onClicked.addListener(async (info, tab) => {
   const state = await getState()
   const bases = captureEndpoints(state.loopbackPort || DEFAULT_PORT, appOriginOf(state))
@@ -170,7 +212,14 @@ chrome.contextMenus?.onClicked.addListener(async (info, tab) => {
   if (info.menuItemId === 'lh-create-card') {
     const target = await resolveDeck(fetch, bases)
     if (!target) return // no backend reachable, or no deck to put the card in
-    const req = buildCardCreate(info.selectionText, target.deckId, info.pageUrl || tab?.url)
+    // The structure of the selection lives in the page, not in the context menu's plain text.
+    const html = await readSelectionHtml(tab?.id)
+    const req = buildCardCreate(
+      info.selectionText,
+      target.deckId,
+      info.pageUrl || tab?.url,
+      html,
+    )
     if (req) await sendToFirst(fetch, [target.base], req)
   }
 })

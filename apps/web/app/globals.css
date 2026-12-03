@@ -885,6 +885,24 @@ button.panel:not(:has(> .card-aura)),
 .prose-hub td {
   @apply border border-neutral-200 px-2.5 py-1.5 dark:border-(--hub-border);
 }
+/* MTH-003: a table scrolls inside its own box, and the header row stays visible while it does.
+   The box, not the table, is the scroll container, so `position: sticky` has something to stick to;
+   the 70vh cap is what gives a long table a vertical scroll to stay inside. */
+.table-scroll {
+  max-height: 70vh;
+  overflow: auto;
+}
+.table-scroll > table {
+  display: table;
+  width: 100%;
+  border-collapse: collapse;
+  overflow: visible;
+}
+.table-scroll thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
 .prose-hub ul:has(> li > input[type='checkbox']) {
   @apply list-none pl-1;
 }

@@ -1,23 +1,58 @@
-import { searchStoredNotes } from '@learning-hub/db'
+import { pageNoCopyRepo, searchStoredNotes } from '@learning-hub/db'
+import type { NoteHit } from '@learning-hub/core/note-system/index'
 import { MAX_QUERY_LENGTH } from '@learning-hub/core/note-system/index'
+import { roleRank } from '@learning-hub/core/access'
+import { roleCan } from '@learning-hub/core/workspace/capabilities'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../pages/route'
+import { pageRoleFor } from '../pages/_collab'
 
 /**
  * /api/note-search?q=...  (workspace scoped)
  * One query line: words, "phrases", #tag (nested tags included), tag:x, title:x,
  * [property:value] and [rating>3] clauses, and a leading - to leave a term out.
- * Returns { hits: [{ id, title, snippet }], truncated }.
+ * Returns { hits: [{ id, title, snippet, canCopy, canShare }], truncated, leftOutCount }.
+ *
+ * The row flags are answered HERE, once, and not guessed by the panel: `canCopy` is the page's
+ * no-copy mark (COL-431 rule 4), `canShare` is the reader's share capability on the page
+ * (COL-434 rule 5), and a hit this reader may not open is not a hit at all. Those dropped rows are
+ * counted rather than forgotten, because the toolbar's "left out" number is the only thing that
+ * tells a reader the set is bigger than what they can see.
  */
+export interface NoteSearchHit extends NoteHit {
+  canCopy: boolean
+  canShare: boolean
+}
+
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   return pageAction(() => {
-    const scope = pageScope(req)
+    const workspaceId = pageScope(req)
     const url = new URL(req.url)
     const q = url.searchParams.get('q') ?? ''
     if (q.length > MAX_QUERY_LENGTH * 2) throw new ApiError(400, 'The search is too long')
     const limit = Math.min(200, Math.max(1, Number(url.searchParams.get('limit') ?? 100) || 100))
-    return Response.json(searchStoredNotes(scope, q, { limit }))
+    const found = searchStoredNotes(workspaceId, q, { limit })
+
+    const hits: NoteSearchHit[] = []
+    for (const hit of found.hits) {
+      const role = pageRoleFor(hit.id, workspaceId, principal.actorId)
+      // A page nested past the limit is refused rather than shown with a guessed permission.
+      if (role === 'ancestor_depth_exceeded') continue
+      const name = role.role
+      if (name === null || roleRank(name) < roleRank('viewer')) continue
+      hits.push({
+        ...hit,
+        canCopy: !pageNoCopyRepo.isPageNoCopy(hit.id),
+        canShare: roleCan({ baseRole: name }, 'sharing.invite'),
+      })
+    }
+
+    return Response.json({
+      hits,
+      truncated: found.truncated,
+      leftOutCount: found.hits.length - hits.length,
+    })
   })
 })
