@@ -49,6 +49,9 @@ export interface FieldRules {
   markup?: 'strip' | 'refuse'
   /** Visibility condition (FFM-005), validated by conditions.ts. */
   visibleWhen?: VisibilityCondition
+  /** Prefill allow-list (FPF-001 rule 1): a link may fill this field. Off by
+   * default; never allowed on a read-only field. */
+  prefill?: boolean
 }
 
 export interface FormField {
@@ -104,6 +107,9 @@ export function assertValidField(
     throw new FormError('bad_label', `A field label is 1 to ${FORM_LIMITS.labelChars} characters`)
   if (field.help.length > FORM_LIMITS.helpChars)
     throw new FormError('bad_help', `Help text is at most ${FORM_LIMITS.helpChars} characters`)
+  // FPF-001 rule 1: a read-only field never takes input, so it is never prefilled.
+  if (field.readOnly && field.rules.prefill === true)
+    throw new FormError('bad_rule', 'A read-only field cannot be prefilled')
   // FFM-002 rule 10: a read-only field never accepts input, so requiring it
   // would make the form uncompletable.
   if (field.readOnly && field.required)
@@ -114,13 +120,13 @@ export function assertValidField(
 /** Rule keys each property type supports; anything else is refused so a
  * stale or mistyped rule never silently applies. */
 const RULE_KEYS_BY_TYPE: Record<string, (keyof FieldRules)[]> = {
-  title: ['maxChars', 'pattern', 'markup', 'visibleWhen'],
-  text: ['maxChars', 'pattern', 'markup', 'visibleWhen'],
-  number: ['min', 'max', 'scale', 'shape', 'lowLabel', 'highLabel', 'visibleWhen'],
-  select: ['visibleWhen'],
-  multi_select: ['maxOptions', 'visibleWhen'],
-  date: ['visibleWhen'],
-  checkbox: ['visibleWhen'],
+  title: ['maxChars', 'pattern', 'markup', 'visibleWhen', 'prefill'],
+  text: ['maxChars', 'pattern', 'markup', 'visibleWhen', 'prefill'],
+  number: ['min', 'max', 'scale', 'shape', 'lowLabel', 'highLabel', 'visibleWhen', 'prefill'],
+  select: ['visibleWhen', 'prefill'],
+  multi_select: ['maxOptions', 'visibleWhen', 'prefill'],
+  date: ['visibleWhen', 'prefill'],
+  checkbox: ['visibleWhen', 'prefill'],
   file: ['maxFileBytes', 'maxFiles', 'acceptedMimes', 'visibleWhen'],
 }
 
@@ -147,6 +153,8 @@ export function assertFieldRules(propertyType: string, rules: FieldRules): void 
     (!Number.isInteger(rules.maxOptions) || rules.maxOptions < 1)
   )
     throw new FormError('bad_rule', 'maxOptions is a positive count')
+  if (rules.prefill !== undefined && typeof rules.prefill !== 'boolean')
+    throw new FormError('bad_rule', 'prefill is on or off')
   // RSF-001 rules 1 to 3: the scale, its shape and the end labels.
   if (propertyType === 'number') assertRatingRules(rules)
 }

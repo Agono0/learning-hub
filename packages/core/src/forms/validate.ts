@@ -35,7 +35,10 @@ export interface SubmissionResult {
 
 const charLength = (s: string): number => [...s].length
 
-function validateValue(field: FormField, value: unknown): FieldError | null {
+export function validateValue(
+  field: Pick<FormField, 'propertyType' | 'rules'>,
+  value: unknown,
+): FieldError | null {
   const rules = field.rules
   switch (field.propertyType) {
     case 'title':
