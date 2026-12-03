@@ -46,6 +46,11 @@ const STAGE_LABEL: Record<LessonFrontier['stage'], string> = {
   'soft-locked': 'Better later',
 }
 
+/** The "start with" skills that a lesson the learner has left can actually raise. */
+function fixableRoots(f: LessonFrontier): string[] {
+  return f.fixFirst.filter((s) => !f.untrainableBlockers.includes(s))
+}
+
 export function ParseIssues({ errors }: { errors: Issue[] }) {
   return (
     <Callout tone="danger" title="This course could not be read">
@@ -80,7 +85,7 @@ export function UnlockerList({ unlockers }: { unlockers: Unlocker[] }) {
         <li key={u.skill}>
           {u.minutesToTrain > 0
             ? `${u.name}: ${u.downstreamLessons} later lesson(s) depend on it, about ${u.minutesToTrain} min to train.`
-            : `${u.name}: ${u.downstreamLessons} later lesson(s) depend on it, but no lesson in this course teaches it.`}
+            : `${u.name}: ${u.downstreamLessons} later lesson(s) depend on it, but no lesson left in this course teaches it.`}
         </li>
       ))}
     </ol>
@@ -127,8 +132,12 @@ export function LessonList({
                   {f.stage === 'soft-locked' && (
                     <p className="mt-1 text-xs opacity-80" data-testid={`why-${l.slug}`}>
                       {`Needs ${names(f.blockedBy)} first.`}
-                      {f.fixFirst.length > 0 && !f.fixFirst.every((s) => f.blockedBy.includes(s))
-                        ? ` Start with ${names(f.fixFirst)}.`
+                      {fixableRoots(f).length > 0 &&
+                      !fixableRoots(f).every((s) => f.blockedBy.includes(s))
+                        ? ` Start with ${names(fixableRoots(f))}.`
+                        : ''}
+                      {f.untrainableBlockers.length > 0
+                        ? ` No lesson left in this course trains ${names(f.untrainableBlockers)}.`
                         : ''}
                       {' You can still open it.'}
                     </p>

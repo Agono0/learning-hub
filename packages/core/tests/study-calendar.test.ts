@@ -78,7 +78,12 @@ describe('a task becomes a session only when it carries a time', () => {
 })
 
 describe('overlaps between sessions', () => {
-  const at = (id: number, startMinute: number, minutes: number, day = '2026-12-03'): TimedSession => ({
+  const at = (
+    id: number,
+    startMinute: number,
+    minutes: number,
+    day = '2026-12-03',
+  ): TimedSession => ({
     id: `task-${id}`,
     taskId: id,
     title: `Task ${id}`,
@@ -148,9 +153,9 @@ describe('what became of a session', () => {
   })
 
   it('never calls a past day running', () => {
-    expect(sessionState(session({ day: '2026-12-01' }), { today: '2026-12-03', nowMinute: 500 })).toBe(
-      'missed',
-    )
+    expect(
+      sessionState(session({ day: '2026-12-01' }), { today: '2026-12-03', nowMinute: 500 }),
+    ).toBe('missed')
   })
 
   it('calls tomorrow upcoming', () => {
@@ -237,7 +242,13 @@ describe('the whole calendar', () => {
       task({ id: 2, due: '2026-12-03T09:00:00.000Z' }),
       task({ id: 3, due: '2026-12-05T09:00:00.000Z' }),
     ]
-    const a = buildStudyCalendar({ now, zone: CAIRO, days: 5, tasks, dueAt: ['2026-12-03T08:00:00.000Z'] })
+    const a = buildStudyCalendar({
+      now,
+      zone: CAIRO,
+      days: 5,
+      tasks,
+      dueAt: ['2026-12-03T08:00:00.000Z'],
+    })
     const b = buildStudyCalendar({
       now,
       zone: CAIRO,
@@ -322,7 +333,9 @@ describe('moving a session out of an overlap', () => {
 
   it('reads the wall time from the day-start hour', () => {
     // Minute 1320 of the 2nd with a 04:00 boundary is 02:00 on the 3rd.
-    expect(moveSessionToNextDay(session({ day: '2026-12-02', startMinute: 1320 }), CAIRO, 4)).toEqual({
+    expect(
+      moveSessionToNextDay(session({ day: '2026-12-02', startMinute: 1320 }), CAIRO, 4),
+    ).toEqual({
       due: '2026-12-03T00:00:00.000Z',
       day: '2026-12-03',
       time: '02:00',

@@ -3,7 +3,7 @@
 import React from 'react'
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { createTranslator, timerView } from '@learning-hub/core'
+import { timerView } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import type { ReactNode } from 'react'
 import Link from 'next/link'
@@ -30,6 +30,8 @@ import { ClayIn, Stagger, StaggerItem, clayPopVariants, motionOK, staggerDelay }
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { paceHint } from '@/lib/exam-pace'
 import { examResultEffects, isNotGraded, passedScore } from '@/lib/exam-result'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import { MotionSurface } from '@/motion'
 
 /**
  * Clay pop-in for CLIENT-STATE-triggered surfaces: scale 0.96 → 1 + fade on the
@@ -116,7 +118,7 @@ interface ExamGradedResult {
 export default function ExamSimulatorPage() {
   const { toast } = useToast()
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = React.useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const [viewMode, setViewMode] = useState<'studio' | 'classic'>('studio')
   // unanswered-warning confirm (replaces the old window.confirm) — null = hidden
   const [confirmUnanswered, setConfirmUnanswered] = useState<number | null>(null)
@@ -143,9 +145,11 @@ export default function ExamSimulatorPage() {
    * Decks the misses came from, when they came from more than one: the result
    * screen asks which one to use instead of picking one for the learner.
    */
-  const [deckChoices, setDeckChoices] = useState<
-    Array<{ id: number; name: string; count: number }> | null
-  >(null)
+  const [deckChoices, setDeckChoices] = useState<Array<{
+    id: number
+    name: string
+    count: number
+  }> | null>(null)
 
   const answersRef = useRef(answers)
   answersRef.current = answers
@@ -531,225 +535,227 @@ export default function ExamSimulatorPage() {
     const answeredCount = Object.keys(answers).filter((k) => answers[Number(k)]?.trim()).length
 
     return (
-      <div className="container max-w-3xl space-y-4 py-4">
-        {/* Exam Navigation Header */}
-        <Panel className="p-4 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold uppercase text-faint">Exam Mode</span>
-              <span className="text-xs font-medium text-secondary">
-                Question {currentIndex + 1} of {examData.totalQuestions}
-              </span>
-            </div>
+      <MotionSurface id="exam.sim" className="contents">
+        <div className="container max-w-3xl space-y-4 py-4">
+          {/* Exam Navigation Header */}
+          <Panel className="p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-semibold uppercase text-faint">Exam Mode</span>
+                <span className="text-xs font-medium text-secondary">
+                  Question {currentIndex + 1} of {examData.totalQuestions}
+                </span>
+              </div>
 
-            <div
-              role="timer"
-              aria-label="Remaining time"
-              className={`flex items-center gap-1.5 font-mono text-base font-bold tabular-nums px-2.5 py-1 rounded-md ${
-                isUrgent
-                  ? 'bg-rose-100 text-danger-text animate-pulse dark:bg-rose-950/60 dark:text-danger-text'
-                  : 'bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200'
-              }`}
-            >
-              <Clock className="h-4 w-4" />
-              {formatTimer(secondsRemaining)}
-            </div>
-            {/* Announce once per threshold crossed (10 and 1 minutes), not on an exact second. */}
-            <div className="sr-only" aria-live="polite">
-              {timerView({ endsAtMs: secondsRemaining * 1000, skewMs: 0 }, 0).warningMinutes ===
-              null
-                ? null
-                : `${timerView({ endsAtMs: secondsRemaining * 1000, skewMs: 0 }, 0).warningMinutes} ${
-                    timerView({ endsAtMs: secondsRemaining * 1000, skewMs: 0 }, 0)
-                      .warningMinutes === 1
-                      ? 'minute'
-                      : 'minutes'
-                  } remaining or less`}
-            </div>
-
-            <Button
-              variant="ghost"
-              onClick={() => {
-                const unanswered = examData.totalQuestions - answeredCount
-                if (unanswered > 0) setConfirmUnanswered(unanswered)
-                else gradeExamMutation.mutate()
-              }}
-              disabled={gradeExamMutation.isPending}
-            >
-              Submit Exam
-            </Button>
-          </div>
-
-          {/* Question Palette Buttons */}
-          <div role="tablist" aria-label="Exam questions" className="flex flex-wrap gap-1.5 pt-1">
-            {examData.questions.map((q, idx) => {
-              const hasAns = !!answers[q.cardId]?.trim()
-              const isFlg = flagged.has(q.cardId)
-              const isCur = idx === currentIndex
-
-              return (
-                <button
-                  key={q.cardId}
-                  type="button"
-                  role="tab"
-                  aria-selected={isCur}
-                  aria-label={`Question ${idx + 1}${hasAns ? ', answered' : ', unanswered'}${isFlg ? ', flagged' : ''}`}
-                  tabIndex={isCur ? 0 : -1}
-                  onClick={() => setCurrentIndex(idx)}
-                  onKeyDown={(e) => {
-                    // Arrow keys move along the map; in Arabic (rtl) left goes forward.
-                    const rtl = isRtlDocument()
-                    const fwd = rtl ? 'ArrowLeft' : 'ArrowRight'
-                    const back = rtl ? 'ArrowRight' : 'ArrowLeft'
-                    const last = examData.questions.length - 1
-                    let next: number | null = null
-                    if (e.key === fwd) next = Math.min(last, idx + 1)
-                    else if (e.key === back) next = Math.max(0, idx - 1)
-                    else if (e.key === 'Home') next = 0
-                    else if (e.key === 'End') next = last
-                    if (next === null) return
-                    e.preventDefault()
-                    setCurrentIndex(next)
-                    const tabs =
-                      e.currentTarget.parentElement?.querySelectorAll<HTMLElement>('[role="tab"]')
-                    tabs?.[next]?.focus()
-                  }}
-                  className={`relative h-9 w-9 min-h-[36px] min-w-[36px] rounded-xl text-xs font-medium transition-colors ${
-                    isCur
-                      ? 'ring-2 ring-indigo-500 font-bold bg-indigo-50 text-ac-text dark:bg-indigo-950/80 dark:text-indigo-300'
-                      : isFlg
-                        ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-status-warning-text'
-                        : hasAns
-                          ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-status-success-text'
-                          : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-faint'
-                  }`}
-                >
-                  {idx + 1}
-                  {isFlg ? (
-                    <Flag className="absolute -top-1 end-0 size-3" aria-hidden />
-                  ) : hasAns ? (
-                    <Check className="absolute -top-1 end-0 size-3" aria-hidden />
-                  ) : null}
-                </button>
-              )
-            })}
-          </div>
-        </Panel>
-
-        <Sheet
-          open={confirmUnanswered !== null}
-          onClose={() => setConfirmUnanswered(null)}
-          title="Submit with unanswered questions?"
-          footer={
-            <>
-              <Button variant="ghost" onClick={() => setConfirmUnanswered(null)}>
-                Keep working
-              </Button>
-              <Button
-                variant="primary"
-                loading={gradeExamMutation.isPending}
-                onClick={() => {
-                  setConfirmUnanswered(null)
-                  gradeExamMutation.mutate()
-                }}
+              <div
+                role="timer"
+                aria-label="Remaining time"
+                className={`flex items-center gap-1.5 font-mono text-base font-bold tabular-nums px-2.5 py-1 rounded-md ${
+                  isUrgent
+                    ? 'bg-rose-100 text-danger-text animate-pulse dark:bg-rose-950/60 dark:text-danger-text'
+                    : 'bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200'
+                }`}
               >
-                Submit exam
+                <Clock className="h-4 w-4" />
+                {formatTimer(secondsRemaining)}
+              </div>
+              {/* Announce once per threshold crossed (10 and 1 minutes), not on an exact second. */}
+              <div className="sr-only" aria-live="polite">
+                {timerView({ endsAtMs: secondsRemaining * 1000, skewMs: 0 }, 0).warningMinutes ===
+                null
+                  ? null
+                  : `${timerView({ endsAtMs: secondsRemaining * 1000, skewMs: 0 }, 0).warningMinutes} ${
+                      timerView({ endsAtMs: secondsRemaining * 1000, skewMs: 0 }, 0)
+                        .warningMinutes === 1
+                        ? 'minute'
+                        : 'minutes'
+                    } remaining or less`}
+              </div>
+
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  const unanswered = examData.totalQuestions - answeredCount
+                  if (unanswered > 0) setConfirmUnanswered(unanswered)
+                  else gradeExamMutation.mutate()
+                }}
+                disabled={gradeExamMutation.isPending}
+              >
+                Submit Exam
               </Button>
-            </>
-          }
-        >
-          <p className="text-sm text-secondary">
-            You still have {confirmUnanswered} unanswered question
-            {confirmUnanswered === 1 ? '' : 's'}. Unanswered questions are graded as incorrect.
-          </p>
-        </Sheet>
+            </div>
 
-        {/* Current Question Body */}
-        <Panel className="p-6 space-y-4">
-          <div className="flex items-center justify-between border-b border-neutral-100 pb-2 dark:border-(--hub-border)">
-            <span className="inline-flex items-center rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-ac-text dark:bg-indigo-950/60 dark:text-indigo-300">
-              Bloom Level: {currentQuestion.bloomLevel}
-            </span>
+            {/* Question Palette Buttons */}
+            <div role="tablist" aria-label="Exam questions" className="flex flex-wrap gap-1.5 pt-1">
+              {examData.questions.map((q, idx) => {
+                const hasAns = !!answers[q.cardId]?.trim()
+                const isFlg = flagged.has(q.cardId)
+                const isCur = idx === currentIndex
 
-            <button
-              type="button"
-              onClick={() => toggleFlag(currentQuestion.cardId)}
-              className={`flex items-center gap-1 text-xs font-medium ${
-                isCurrentFlagged ? 'text-status-warning-text' : 'text-faint hover:text-secondary'
-              }`}
-            >
-              <Flag className="h-3.5 w-3.5" />
-              {isCurrentFlagged ? 'Flagged' : 'Flag'}
-            </button>
-          </div>
+                return (
+                  <button
+                    key={q.cardId}
+                    type="button"
+                    role="tab"
+                    aria-selected={isCur}
+                    aria-label={`Question ${idx + 1}${hasAns ? ', answered' : ', unanswered'}${isFlg ? ', flagged' : ''}`}
+                    tabIndex={isCur ? 0 : -1}
+                    onClick={() => setCurrentIndex(idx)}
+                    onKeyDown={(e) => {
+                      // Arrow keys move along the map; in Arabic (rtl) left goes forward.
+                      const rtl = isRtlDocument()
+                      const fwd = rtl ? 'ArrowLeft' : 'ArrowRight'
+                      const back = rtl ? 'ArrowRight' : 'ArrowLeft'
+                      const last = examData.questions.length - 1
+                      let next: number | null = null
+                      if (e.key === fwd) next = Math.min(last, idx + 1)
+                      else if (e.key === back) next = Math.max(0, idx - 1)
+                      else if (e.key === 'Home') next = 0
+                      else if (e.key === 'End') next = last
+                      if (next === null) return
+                      e.preventDefault()
+                      setCurrentIndex(next)
+                      const tabs =
+                        e.currentTarget.parentElement?.querySelectorAll<HTMLElement>('[role="tab"]')
+                      tabs?.[next]?.focus()
+                    }}
+                    className={`relative h-9 w-9 min-h-[36px] min-w-[36px] rounded-xl text-xs font-medium transition-colors ${
+                      isCur
+                        ? 'ring-2 ring-indigo-500 font-bold bg-indigo-50 text-ac-text dark:bg-indigo-950/80 dark:text-indigo-300'
+                        : isFlg
+                          ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-status-warning-text'
+                          : hasAns
+                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-status-success-text'
+                            : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-faint'
+                    }`}
+                  >
+                    {idx + 1}
+                    {isFlg ? (
+                      <Flag className="absolute -top-1 end-0 size-3" aria-hidden />
+                    ) : hasAns ? (
+                      <Check className="absolute -top-1 end-0 size-3" aria-hidden />
+                    ) : null}
+                  </button>
+                )
+              })}
+            </div>
+          </Panel>
 
-          <div className="text-base font-medium leading-relaxed text-strong">
-            {currentQuestion.prompt}
-          </div>
-
-          {/* Input: Multiple Choice or Open Text */}
-          {currentQuestion.options && currentQuestion.options.length > 0 ? (
-            <div className="space-y-2 pt-2">
-              {currentQuestion.options.map((opt, oIdx) => (
-                <label
-                  key={oIdx}
-                  className={`flex cursor-pointer items-center gap-3 rounded-lg border p-3 text-sm transition-colors ${
-                    currentAnswer === opt
-                      ? 'border-indigo-500 bg-indigo-50/50 dark:bg-indigo-950/30'
-                      : 'border-neutral-200 hover:bg-neutral-50 dark:border-(--hub-border) dark:hover:bg-neutral-900/40'
-                  }`}
+          <Sheet
+            open={confirmUnanswered !== null}
+            onClose={() => setConfirmUnanswered(null)}
+            title="Submit with unanswered questions?"
+            footer={
+              <>
+                <Button variant="ghost" onClick={() => setConfirmUnanswered(null)}>
+                  Keep working
+                </Button>
+                <Button
+                  variant="primary"
+                  loading={gradeExamMutation.isPending}
+                  onClick={() => {
+                    setConfirmUnanswered(null)
+                    gradeExamMutation.mutate()
+                  }}
                 >
-                  <input
-                    type="radio"
-                    name={`q-${currentQuestion.cardId}`}
-                    checked={currentAnswer === opt}
-                    onChange={() =>
-                      setAnswers((prev) => ({ ...prev, [currentQuestion.cardId]: opt }))
-                    }
-                    className="accent-indigo-500"
-                  />
-                  <span>{opt}</span>
-                </label>
-              ))}
-            </div>
-          ) : (
-            <div className="pt-2">
-              <textarea
-                value={currentAnswer}
-                onChange={(e) =>
-                  setAnswers((prev) => ({
-                    ...prev,
-                    [currentQuestion.cardId]: e.target.value,
-                  }))
-                }
-                placeholder="Type your exam answer here..."
-                rows={4}
-                className="w-full rounded-lg border border-neutral-300 bg-white p-3 text-sm outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-(--hub-border) dark:bg-(--hub-panel)"
-              />
-            </div>
-          )}
+                  Submit exam
+                </Button>
+              </>
+            }
+          >
+            <p className="text-sm text-secondary">
+              You still have {confirmUnanswered} unanswered question
+              {confirmUnanswered === 1 ? '' : 's'}. Unanswered questions are graded as incorrect.
+            </p>
+          </Sheet>
 
-          {/* Prev / Next Navigation */}
-          <div className="flex items-center justify-between pt-4 border-t border-neutral-100 dark:border-(--hub-border)">
-            <Button
-              variant="ghost"
-              disabled={currentIndex === 0}
-              onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
-            >
-              Previous
-            </Button>
-            <span className="text-xs text-faint">
-              {answeredCount} of {examData.totalQuestions} answered
-            </span>
-            <Button
-              disabled={currentIndex === examData.totalQuestions - 1}
-              onClick={() => setCurrentIndex((i) => Math.min(examData.totalQuestions - 1, i + 1))}
-            >
-              Next
-            </Button>
-          </div>
-        </Panel>
-      </div>
+          {/* Current Question Body */}
+          <Panel className="p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-neutral-100 pb-2 dark:border-(--hub-border)">
+              <span className="inline-flex items-center rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-ac-text dark:bg-indigo-950/60 dark:text-indigo-300">
+                Bloom Level: {currentQuestion.bloomLevel}
+              </span>
+
+              <button
+                type="button"
+                onClick={() => toggleFlag(currentQuestion.cardId)}
+                className={`flex items-center gap-1 text-xs font-medium ${
+                  isCurrentFlagged ? 'text-status-warning-text' : 'text-faint hover:text-secondary'
+                }`}
+              >
+                <Flag className="h-3.5 w-3.5" />
+                {isCurrentFlagged ? 'Flagged' : 'Flag'}
+              </button>
+            </div>
+
+            <div className="text-base font-medium leading-relaxed text-strong">
+              {currentQuestion.prompt}
+            </div>
+
+            {/* Input: Multiple Choice or Open Text */}
+            {currentQuestion.options && currentQuestion.options.length > 0 ? (
+              <div className="space-y-2 pt-2">
+                {currentQuestion.options.map((opt, oIdx) => (
+                  <label
+                    key={oIdx}
+                    className={`flex cursor-pointer items-center gap-3 rounded-lg border p-3 text-sm transition-colors ${
+                      currentAnswer === opt
+                        ? 'border-indigo-500 bg-indigo-50/50 dark:bg-indigo-950/30'
+                        : 'border-neutral-200 hover:bg-neutral-50 dark:border-(--hub-border) dark:hover:bg-neutral-900/40'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name={`q-${currentQuestion.cardId}`}
+                      checked={currentAnswer === opt}
+                      onChange={() =>
+                        setAnswers((prev) => ({ ...prev, [currentQuestion.cardId]: opt }))
+                      }
+                      className="accent-indigo-500"
+                    />
+                    <span>{opt}</span>
+                  </label>
+                ))}
+              </div>
+            ) : (
+              <div className="pt-2">
+                <textarea
+                  value={currentAnswer}
+                  onChange={(e) =>
+                    setAnswers((prev) => ({
+                      ...prev,
+                      [currentQuestion.cardId]: e.target.value,
+                    }))
+                  }
+                  placeholder="Type your exam answer here..."
+                  rows={4}
+                  className="w-full rounded-lg border border-neutral-300 bg-white p-3 text-sm outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-(--hub-border) dark:bg-(--hub-panel)"
+                />
+              </div>
+            )}
+
+            {/* Prev / Next Navigation */}
+            <div className="flex items-center justify-between pt-4 border-t border-neutral-100 dark:border-(--hub-border)">
+              <Button
+                variant="ghost"
+                disabled={currentIndex === 0}
+                onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
+              >
+                Previous
+              </Button>
+              <span className="text-xs text-faint">
+                {answeredCount} of {examData.totalQuestions} answered
+              </span>
+              <Button
+                disabled={currentIndex === examData.totalQuestions - 1}
+                onClick={() => setCurrentIndex((i) => Math.min(examData.totalQuestions - 1, i + 1))}
+              >
+                Next
+              </Button>
+            </div>
+          </Panel>
+        </div>
+      </MotionSurface>
     )
   }
 
@@ -805,7 +811,9 @@ export default function ExamSimulatorPage() {
                     {gradedReport.correctCount} of {gradedReport.totalQuestions} Questions Correct
                   </div>
                 </div>
-                <p className="text-xs text-faint max-w-md mx-auto">{gradedReport.feedbackSummary}</p>
+                <p className="text-xs text-faint max-w-md mx-auto">
+                  {gradedReport.feedbackSummary}
+                </p>
               </>
             )}
           </Panel>
@@ -897,8 +905,8 @@ export default function ExamSimulatorPage() {
           }
         >
           <p className="text-sm text-secondary">
-            These misses come from more than one deck. Pick the deck the new cards go into.
-            The original cards stay where they are.
+            These misses come from more than one deck. Pick the deck the new cards go into. The
+            original cards stay where they are.
           </p>
           <ul className="mt-3 space-y-2">
             {(deckChoices ?? []).map((deck) => (

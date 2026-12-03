@@ -1,6 +1,4 @@
 'use client'
-
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 /**
  * Learning HUB — Spatial Cognition & Mental Rotation HUD
@@ -12,12 +10,13 @@ import { useStoredSetting } from '@/lib/settings-store'
  * - Spatial Visualization Index (SVI) & Skill Tier Progression
  */
 
-import React, { useMemo } from 'react'
+import React from 'react'
 import type { SpatialVisualizationMetrics } from '@learning-hub/core/spatial'
 import { Badge } from './Feedback'
 import { Panel } from './Panel'
 import { ProgressBar } from './Progress'
 import { Activity, Info, Award, Check, Compass, Gauge, RotateCw, Zap } from 'lucide-react'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface SpatialCognitionHUDProps {
   metrics: SpatialVisualizationMetrics
@@ -37,7 +36,7 @@ export function SpatialCognitionHUD({
   className = '',
 }: SpatialCognitionHUDProps) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
 
   const tierMeta: Record<
     SpatialVisualizationMetrics['skillTier'],
@@ -120,7 +119,7 @@ export function SpatialCognitionHUD({
             </span>
           </div>
           <ProgressBar value={metrics.overallSpatialVisualizationIndex} className="h-1.5" />
-          <span dir="auto" className="text-[10px] text-secondary block truncate">
+          <span dir="auto" className="text-10 text-secondary block truncate">
             {t('studios.spatial.composite_spatial_dexterity')}
           </span>
         </div>
@@ -134,7 +133,7 @@ export function SpatialCognitionHUD({
             </span>
             <span dir="auto" className="font-mono font-bold text-strong">
               {metrics.mentalRotationVelocityDegPerSec}{' '}
-              <span dir="auto" className="text-[10px] text-secondary">
+              <span dir="auto" className="text-10 text-secondary">
                 °/s
               </span>
             </span>
@@ -143,7 +142,7 @@ export function SpatialCognitionHUD({
             value={Math.min(1.0, metrics.mentalRotationVelocityDegPerSec / 320)}
             className="h-1.5"
           />
-          <span dir="auto" className="text-[10px] text-secondary block truncate">
+          <span dir="auto" className="text-10 text-secondary block truncate">
             {t('studios.spatial.shepard_metzler_benchmark')}
           </span>
         </div>
@@ -160,7 +159,7 @@ export function SpatialCognitionHUD({
             </span>
           </div>
           <ProgressBar value={metrics.kinematicStepCoherence} className="h-1.5" />
-          <span dir="auto" className="text-[10px] text-secondary block truncate">
+          <span dir="auto" className="text-10 text-secondary block truncate">
             {t('studios.spatial.hegarty_causal_coherence')}
           </span>
         </div>
@@ -177,7 +176,7 @@ export function SpatialCognitionHUD({
             </span>
           </div>
           <ProgressBar value={metrics.chiralityDiscriminationAccuracy} className="h-1.5" />
-          <span dir="auto" className="text-[10px] text-secondary block truncate">
+          <span dir="auto" className="text-10 text-secondary block truncate">
             {t('studios.spatial.reflection_vs_rotation')}
           </span>
         </div>
@@ -199,7 +198,7 @@ export function SpatialCognitionHUD({
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5 text-[11px]">
+          <div className="flex items-center gap-1.5 text-11">
             {measuredReactionTimeMs <= expectedReactionTimeMs ? (
               <span
                 dir="auto"
@@ -225,11 +224,11 @@ export function SpatialCognitionHUD({
       {/* Diagnostic Recommendations */}
       {metrics.recommendations.length > 0 && (
         <div className="pt-1 text-xs space-y-1">
-          <div className="text-[11px] font-medium text-secondary flex items-center gap-1">
+          <div className="text-11 font-medium text-secondary flex items-center gap-1">
             <Info className="w-3 h-3 text-ac-text dark:text-indigo-400" />
             {t('studios.spatial.adaptive_spatial_training_focus')}
           </div>
-          <ul className="list-disc list-inside text-secondary text-[11px] space-y-0.5">
+          <ul className="list-disc list-inside text-secondary text-11 space-y-0.5">
             {metrics.recommendations.slice(0, 2).map((rec, i) => (
               <li dir="auto" key={i}>
                 {rec}

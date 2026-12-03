@@ -1,0 +1,19 @@
+/**
+ * POST /api/exam-profiles/[id]/restore - bring an archived profile back into
+ * the picker and the list (spec 24/01 ARE-019 rule 3).
+ */
+import { examProfilesRepo } from '@learning-hub/db'
+import { withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
+import { examProfileId, type IdContext } from '../../_shared'
+
+/** POST /api/exam-profiles/[id]/restore. */
+export const POST = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
+  const id = await examProfileId(ctx)
+  if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
+  if (!examProfilesRepo.restoreExamProfile(id)) {
+    return Response.json({ error: 'Exam profile not found' }, { status: 404 })
+  }
+  return Response.json({ profile: examProfilesRepo.getExamProfile(id) })
+})

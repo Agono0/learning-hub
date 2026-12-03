@@ -9,11 +9,12 @@
  * a version changed. Invite responses are never cacheable and carry no ETag;
  * link channels get an ETag from the current version checksum.
  */
+import { CLOSED_CHANNEL_MESSAGE, isChannelClosed } from './close'
 import type { ChannelManifest } from './engine'
 import { isInviteTokenFormat } from './invites'
 
 export interface ManifestServeResult {
-  status: 200 | 304 | 404
+  status: 200 | 304 | 404 | 410
   headers: Record<string, string>
   body: string | null
 }
@@ -28,6 +29,19 @@ function notFound(): ManifestServeResult {
   }
 }
 
+/** A closed channel's answer: what happened, and nothing of the content. */
+function closed(manifest: ChannelManifest): ManifestServeResult {
+  return {
+    status: 410,
+    headers: { 'content-type': JSON_TYPE, 'cache-control': 'no-store' },
+    body: JSON.stringify({
+      closed: true,
+      channelId: manifest.channelId,
+      message: CLOSED_CHANNEL_MESSAGE,
+    }),
+  }
+}
+
 export function serveChannelManifest(input: {
   manifest: ChannelManifest | null | undefined
   token?: string | null
@@ -37,6 +51,9 @@ export function serveChannelManifest(input: {
 }): ManifestServeResult {
   const manifest = input.manifest
   if (!manifest) return notFound()
+  // Closed first: a dead channel answers the same way to everyone, invite
+  // holder or not, and never teases its content.
+  if (isChannelClosed(manifest)) return closed(manifest)
 
   if (manifest.visibility === 'invite') {
     const token = (input.token ?? '').trim()

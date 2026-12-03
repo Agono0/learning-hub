@@ -26,6 +26,7 @@ import { PageHeader, StatCard, Callout, Skeleton } from '@/ui'
 import { ClayIn } from '@/lib/motion'
 import { SectionHeader } from '@/components/ui/section-header'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 interface WeeklyResponse {
   metrics: {
@@ -144,6 +145,7 @@ export default function WeeklyPage() {
     error?: string
   } | null>(null)
   const validate = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your weekly review'),
     mutationFn: async (result: string) =>
       apiSend<{
         ok: boolean

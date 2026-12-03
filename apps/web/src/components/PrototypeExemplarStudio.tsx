@@ -41,6 +41,7 @@ import type { StoredPrototypeExemplarSession } from '@learning-hub/db'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, Callout, EmptyState, Panel, Skeleton, Tabs } from '@/ui'
 import { PrototypeExemplarHud } from '../ui/PrototypeExemplarHud'
+import { reportWriteFailure } from '@/lib/write-failure'
 import {
   BookOpen,
   CheckCircle2,
@@ -54,6 +55,7 @@ import {
   Sparkles,
   Target,
 } from 'lucide-react'
+import { MathText } from '@/ui/MathText'
 
 type PhaseKey = 'study' | 'rate' | 'classify' | 'insight'
 
@@ -177,6 +179,7 @@ export function PrototypeExemplarStudio() {
 
   // Evaluate — API first, pure-engine fallback (works with provider `none`).
   const evaluateMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your prototype'),
     mutationFn: async (): Promise<{
       evaluation: CategorizationEvaluation
       diagnostics: CategorizationDiagnostics | null
@@ -213,6 +216,7 @@ export function PrototypeExemplarStudio() {
 
   // Diagnostic trial plan — same API-first/fallback contract.
   const planMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your prototype'),
     mutationFn: async (): Promise<DiscriminatingTrialPlan> => {
       try {
         const res = await apiSend<PlanResponse>('/api/prototype-exemplar', 'POST', {
@@ -231,6 +235,7 @@ export function PrototypeExemplarStudio() {
 
   // FSRS deck synthesis — same API-first/fallback contract.
   const deckMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your prototype'),
     mutationFn: async (): Promise<CategorizationDeck> => {
       const currentEvaluation =
         evaluation ?? evaluateCategorizationSession(activeSet, buildSubmission())
@@ -253,6 +258,7 @@ export function PrototypeExemplarStudio() {
   // classifications and ratings ride along as point attributes. Same
   // API-first/fallback contract as every other action.
   const mapMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your prototype'),
     mutationFn: async (): Promise<CategorizationMap> => {
       try {
         const res = await apiSend<MapResponse>('/api/prototype-exemplar', 'POST', {
@@ -272,6 +278,7 @@ export function PrototypeExemplarStudio() {
   // (server-side re-evaluation — stored metrics are always the engine's own).
   const queryClient = useQueryClient()
   const saveMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your prototype'),
     mutationFn: async (submission: CategorizationSubmissionInput) => {
       const res = await apiSend<SaveSessionResponse>('/api/prototype-exemplar', 'POST', {
         action: 'saveSession',
@@ -288,6 +295,7 @@ export function PrototypeExemplarStudio() {
   // (Landauer & Bjork 1978) around the daily frontier block (Kang 2016) from
   // the recorded session history; the pure planner is the local fallback.
   const scheduleMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your prototype'),
     mutationFn: async (): Promise<StudyPlan> => {
       type PlannerSession = {
         setId: string
@@ -400,7 +408,7 @@ export function PrototypeExemplarStudio() {
                   : 'border-neutral-200 hover:bg-neutral-50 dark:border-(--hub-border) dark:hover:bg-(--hub-panel-2)'
               }`}
             >
-              <span className="flex items-center justify-between text-[11px] font-medium text-tertiary">
+              <span className="flex items-center justify-between text-11 font-medium text-tertiary">
                 <span className="uppercase">{set.difficulty}</span>
                 <span>{set.structureKind.replace(/_/g, ' ')}</span>
               </span>
@@ -489,7 +497,7 @@ export function PrototypeExemplarStudio() {
               >
                 <div className="flex flex-wrap items-center justify-between gap-1">
                   <span className="text-xs font-semibold text-strong">{stimulus.label}</span>
-                  <span className="text-[11px] text-tertiary">
+                  <span className="text-11 text-tertiary">
                     {activeSet.categoryLabels[stimulus.category]}
                     {stimulus.isTransfer ? ' · never studied' : ''}
                   </span>
@@ -563,7 +571,7 @@ export function PrototypeExemplarStudio() {
                 >
                   <div className="flex flex-wrap items-center justify-between gap-1">
                     <span className="text-xs font-semibold text-strong">{stimulus.label}</span>
-                    <span className="text-[11px] text-tertiary">
+                    <span className="text-11 text-tertiary">
                       {stimulus.isTransfer ? 'TRANSFER — never studied' : 'old item'}
                     </span>
                   </div>
@@ -676,7 +684,7 @@ export function PrototypeExemplarStudio() {
             )}
             {trialPlan && (
               <div className="space-y-2">
-                <p className="text-[11px] text-tertiary">{trialPlan.note}</p>
+                <p className="text-11 text-tertiary">{trialPlan.note}</p>
                 {trialPlan.trials.map((trial, idx) => (
                   <div
                     key={trial.stimulusId}
@@ -691,9 +699,7 @@ export function PrototypeExemplarStudio() {
                         {trial.divergence.toFixed(2)}
                       </Badge>
                     </div>
-                    <p className="mt-1 text-[11px] leading-relaxed text-tertiary">
-                      {trial.rationale}
-                    </p>
+                    <p className="mt-1 text-11 leading-relaxed text-tertiary">{trial.rationale}</p>
                   </div>
                 ))}
               </div>
@@ -741,7 +747,7 @@ export function PrototypeExemplarStudio() {
                       </Badge>
                     </div>
                     {day.blocks.length === 0 ? (
-                      <p className="mt-1 text-[11px] text-tertiary">
+                      <p className="mt-1 text-11 text-tertiary">
                         Spacing needs gaps — do not backfill this day (Landauer &amp; Bjork 1978).
                       </p>
                     ) : (
@@ -765,7 +771,7 @@ export function PrototypeExemplarStudio() {
                   </div>
                 ))}
                 {schedule.notes.map((note) => (
-                  <p key={note} className="text-[11px] text-tertiary">
+                  <p key={note} className="text-11 text-tertiary">
                     {note}
                   </p>
                 ))}
@@ -798,7 +804,7 @@ export function PrototypeExemplarStudio() {
             )}
             {deck && (
               <div className="space-y-2">
-                <p className="flex items-center gap-1.5 text-[11px] text-tertiary">
+                <p className="flex items-center gap-1.5 text-11 text-tertiary">
                   <Layers className="h-3.5 w-3.5" aria-hidden />
                   {deck.cards.length} cards · CRI baseline {deck.criBaseline}/100
                 </p>
@@ -815,9 +821,11 @@ export function PrototypeExemplarStudio() {
                         S: {card.fsrsParameters.stability}d · D: {card.fsrsParameters.difficulty}
                       </span>
                     </div>
-                    <p className="mt-1 whitespace-pre-line text-secondary">{card.front}</p>
+                    <p className="mt-1 whitespace-pre-line text-secondary">
+                      <MathText text={card.front} />
+                    </p>
                     <p className="mt-1 whitespace-pre-line border-t border-neutral-200 pt-1 text-tertiary dark:border-(--hub-border)">
-                      {card.back}
+                      <MathText text={card.back} />
                     </p>
                   </div>
                 ))}
@@ -839,7 +847,7 @@ export function PrototypeExemplarStudio() {
       <PrototypeExemplarHistory saveState={saveMutation.status} />
 
       {/* Research footer — one quiet line, not a citation wall */}
-      <p className="flex items-center gap-1.5 pb-2 text-[11px] text-tertiary">
+      <p className="flex items-center gap-1.5 pb-2 text-11 text-tertiary">
         <Shapes className="h-3.5 w-3.5 shrink-0" aria-hidden />
         Engine: family resemblance (Rosch &amp; Mervis 1975), GCM with attention fitting (Nosofsky
         1986), prototype abstraction (Posner &amp; Keele 1970), rule contrast (Ashby &amp; Gott
@@ -872,7 +880,7 @@ export function CategorizationDiagnosticsPanel({
       ) : (
         <>
           <div className="space-y-2">
-            <p className="text-[11px] font-semibold text-tertiary">
+            <p className="text-11 font-semibold text-tertiary">
               Predicted typicality from category probabilities (1 = very good example)
             </p>
             {diagnostics.fuzziness.slice(0, 8).map((row) => (
@@ -986,7 +994,7 @@ export function CategoryMapChart({ map }: { map: CategorizationMap }) {
                 r={wrong ? 6 : 4.5}
                 className={point.category === 'A' ? 'fill-sky-500' : 'fill-indigo-500'}
                 fillOpacity={0.85}
-                stroke={wrong ? '#f59e0b' : 'transparent'}
+                stroke={wrong ? 'var(--status-warning-text)' : 'transparent'}
                 strokeWidth={wrong ? 2 : 0}
               />
               <title>
@@ -1002,12 +1010,12 @@ export function CategoryMapChart({ map }: { map: CategorizationMap }) {
           )
         })}
       </svg>
-      <p className="text-[11px] text-tertiary">
+      <p className="text-11 text-tertiary">
         Stress {map.stress} ({map.stressCategory}) · variance explained{' '}
         {Math.round(map.totalVarianceExplained * 100)}% · {map.points.length} items ·{' '}
         {map.dimensionLabels.join(' / ')}
       </p>
-      <p className="flex flex-wrap items-center gap-3 text-[11px] text-tertiary">
+      <p className="flex flex-wrap items-center gap-3 text-11 text-tertiary">
         <span className="flex items-center gap-1">
           <span className="inline-block h-2.5 w-2.5 rounded-full bg-sky-500" /> category{' '}
           {map.points[0]?.category ?? 'A'}
@@ -1180,7 +1188,7 @@ function FeatureRow({ set, features }: { set: CategorySet; features: number[] })
   const isBinary = features.every((v) => v === 0 || v === 1)
   if (!isBinary) {
     return (
-      <div className="scroll-x mt-1 flex gap-2 text-[11px] text-tertiary">
+      <div className="scroll-x mt-1 flex gap-2 text-11 text-tertiary">
         {features.map((value, dim) => (
           <span key={dim} className="shrink-0 whitespace-nowrap">
             {set.dimensionLabels[dim]?.split(' (')[0] ?? `dim ${dim + 1}`}: {value.toFixed(2)}
@@ -1196,7 +1204,7 @@ function FeatureRow({ set, features }: { set: CategorySet; features: number[] })
         return (
           <span
             key={dim}
-            className={`rounded px-1.5 py-0.5 text-[10px] ${
+            className={`rounded px-1.5 py-0.5 text-10 ${
               value >= 0.5
                 ? 'bg-indigo-600/15 text-ac-text dark:text-indigo-300'
                 : 'bg-neutral-100 text-neutral-500 dark:bg-(--hub-panel-2) dark:text-neutral-400'

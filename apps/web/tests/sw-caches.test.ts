@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import vm from 'node:vm'
 import { describe, expect, it } from 'vitest'
+import { OFFLINE_URL } from '@learning-hub/core/platform/offline-page'
 
 type Listener = (event: Record<string, unknown>) => void
 
@@ -135,7 +136,8 @@ describe('service worker caching (SWK-001)', () => {
     const h = harness(offline)
     const pages = (await (async () => {
       const c = new FakeCache()
-      await c.add('/offline.html')
+      // The URL comes from the module, so the worker and this test cannot drift.
+      await c.add(OFFLINE_URL)
       return c
     })()) as FakeCache
     h.store.set('lh-sw-v2-pages', pages)

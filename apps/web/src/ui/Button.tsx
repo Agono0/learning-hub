@@ -14,8 +14,19 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'bare'
   /** Shows a spinner and disables the button while an action runs. */
   loading?: boolean
+  /**
+   * `md` is the size every button had before this prop existed; `sm` is the dense-panel size - less
+   * padding, smaller type, a 32px floor. Both still take the 44px touch target on a coarse pointer,
+   * because a dense button that cannot be tapped on a phone is worse than a full-size one.
+   */
+  size?: 'sm' | 'md'
   /** Leading icon (lucide element). */
   icon?: ReactNode
+}
+
+const SIZE: Record<NonNullable<ButtonProps['size']>, string> = {
+  sm: 'btn-sm',
+  md: 'btn-md',
 }
 
 const VARIANT: Record<NonNullable<ButtonProps['variant']>, string> = {
@@ -34,6 +45,7 @@ const VARIANT: Record<NonNullable<ButtonProps['variant']>, string> = {
  */
 export function Button({
   variant = 'primary',
+  size = 'md',
   loading,
   icon,
   disabled,
@@ -58,7 +70,13 @@ export function Button({
             }
           : onClick
       }
-      className={cx(VARIANT[variant], loading && 'cursor-progress opacity-50', className)}
+      className={cx(
+        VARIANT[variant],
+        // `bare` is layout-only: its caller supplies the spacing, so a size class would fight it.
+        variant === 'bare' ? undefined : SIZE[size],
+        loading && 'cursor-progress opacity-50',
+        className,
+      )}
       {...rest}
     >
       {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : icon}

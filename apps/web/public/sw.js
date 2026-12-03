@@ -16,7 +16,7 @@ const VERSION = 'lh-sw-v2'
 const STATIC_CACHE = `${VERSION}-static`
 const PAGE_CACHE = `${VERSION}-pages`
 const API_CACHE = `${VERSION}-api`
-const OFFLINE_URL = '/offline.html'
+const OFFLINE_URL = '/offline'
 // Entry caps. `caches.keys()` returns keys in insertion order, so dropping from
 // the front is oldest-written-first. It is not true LRU (a cache hit does not
 // move an entry), which is fine here: what it prevents is a phone accumulating
@@ -28,6 +28,57 @@ const MAX_API = 200
 // being "the last saved copy" and starts being a claim about a state nobody
 // checked, so it is dropped instead of served.
 const MAX_API_AGE_MS = 24 * 60 * 60 * 1000
+
+// A notification tap opens a route the app has a screen for, and nothing else. The list mirrors
+// `CHANNEL_DEEP_LINK` in packages/core/src/notification-center/gate.ts. A worker cannot import it,
+// so the list is repeated here and `tests/sw-notification-click-url.test.ts` reads that map and
+// asserts the two are equal: a second list nobody checks drifts silently, and the drift would be
+// a tap that opens the wrong screen.
+const NOTIFICATION_ROUTES = [
+  '/comments',
+  '/curriculum',
+  '/exam-prep',
+  '/focus',
+  '/forms',
+  '/ideas',
+  '/leagues',
+  '/metrics',
+  '/review',
+]
+// `target` is the only query parameter a notification link carries (buildDeepLink in the same
+// module). Every other key is dropped rather than forwarded.
+const NOTIFICATION_QUERY_KEYS = ['target']
+// Where a tap goes when its URL does not pass. A tap is never silently dead: an unvalidated link
+// opens the app's own entry route instead.
+const NOTIFICATION_FALLBACK_ROUTE = '/'
+
+/**
+ * The URL a notification tap may open.
+ *
+ * Parsed against the worker's own origin as a fixed base, so a protocol-relative `//host/path`
+ * resolves to that host and is then refused by the origin check instead of being read as a path.
+ * The path must equal one of NOTIFICATION_ROUTES exactly - not a prefix, not `startsWith` - and
+ * only allow-listed query keys survive. Anything else becomes the fallback.
+ */
+function safeNotificationUrl(raw) {
+  const origin = self.location.origin
+  const fallback = origin + NOTIFICATION_FALLBACK_ROUTE
+  let parsed
+  try {
+    parsed = new URL(String(raw === undefined || raw === null ? '' : raw), origin + '/')
+  } catch (error) {
+    return fallback
+  }
+  if (parsed.origin !== origin) return fallback
+  const path = parsed.pathname.length > 1 ? parsed.pathname.replace(/\/+$/, '') : '/'
+  if (NOTIFICATION_ROUTES.indexOf(path) === -1) return fallback
+  const query = new URLSearchParams()
+  parsed.searchParams.forEach((value, key) => {
+    if (NOTIFICATION_QUERY_KEYS.indexOf(key) !== -1) query.append(key, value)
+  })
+  const search = query.toString()
+  return origin + path + (search ? '?' + search : '')
+}
 
 // An API GET with one of these query parameters is a search or a typed query; each keystroke would
 // add an entry, so it is never cached (spec 17.65 SWK-001 rule 4).
@@ -68,6 +119,11 @@ async function clearOwnedCaches() {
 
 self.addEventListener('message', (event) => {
   const type = event.data && event.data.type
+  // The update banner posts this once the reader chooses to reload, and never
+  // before: it is the only way a waiting worker takes over (PWS-003).
+  if (type === 'SKIP_WAITING') {
+    event.waitUntil(self.skipWaiting())
+  }
   if (type === 'lh-clear-caches') {
     event.waitUntil(
       clearOwnedCaches().then(() => {
@@ -78,12 +134,10 @@ self.addEventListener('message', (event) => {
 })
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches
-      .open(PAGE_CACHE)
-      .then((cache) => cache.add(OFFLINE_URL))
-      .then(() => self.skipWaiting()),
-  )
+  // No skipWaiting() here on purpose (PWS-003). A worker that activates while
+  // tabs are open hands them a bundle they did not load, mid-capture. It waits,
+  // the page announces it, and it activates only when the reader asks.
+  event.waitUntil(caches.open(PAGE_CACHE).then((cache) => cache.add(OFFLINE_URL)))
 })
 
 self.addEventListener('activate', (event) => {
@@ -206,7 +260,7 @@ self.addEventListener('push', (event) => {
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
   const data = event.notification.data || {}
-  const url = data.url || '/'
+  const url = safeNotificationUrl(data.url)
   event.waitUntil(
     Promise.all([
       // Engagement telemetry (F-08④): fire-and-forget, never blocks or delays

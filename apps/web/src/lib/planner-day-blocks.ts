@@ -6,7 +6,7 @@
  * it belongs to, so this file turns `resolveConflicts` into a lookup by block id and puts the blocks in
  * the order they happen. Both are pure so the rules can be tested without a browser.
  */
-import type { PlanBlock } from '@learning-hub/core'
+import type { PlannerBlock } from '@learning-hub/core'
 
 /** What happened to one block: it moved, or it could not be placed. Absent means it stayed put. */
 export interface BlockConflictMark {
@@ -24,7 +24,12 @@ export interface BlockConflictMark {
  * the move is what the learner sees, and the unresolved list is for blocks that could not move at all.
  */
 export function conflictMarks(
-  moved: readonly { id: string; fromStartMinute: number; toStartMinute: number; overlapMinutes: number }[],
+  moved: readonly {
+    id: string
+    fromStartMinute: number
+    toStartMinute: number
+    overlapMinutes: number
+  }[],
   unresolved: readonly string[],
 ): Record<string, BlockConflictMark> {
   const marks: Record<string, BlockConflictMark> = {}
@@ -45,15 +50,20 @@ export function conflictMarks(
 }
 
 /** Blocks in the order they happen. A block with no start time is not part of the day and is dropped. */
-export function blocksInTimeOrder<T extends Pick<PlanBlock, 'id' | 'startMinute' | 'endMinute'>>(blocks: readonly T[]): T[] {
+export function blocksInTimeOrder<T extends Pick<PlannerBlock, 'id' | 'startMinute' | 'endMinute'>>(
+  blocks: readonly T[],
+): T[] {
   return blocks
     .filter((block) => Number.isFinite(block.startMinute) && Number.isFinite(block.endMinute))
     .slice()
-    .sort((a, b) => a.startMinute - b.startMinute || a.endMinute - b.endMinute || a.id.localeCompare(b.id))
+    .sort(
+      (a, b) =>
+        a.startMinute - b.startMinute || a.endMinute - b.endMinute || a.id.localeCompare(b.id),
+    )
 }
 
 /** Minutes a block covers, never negative even when a bad row says the end comes first. */
-export function blockMinutes(block: Pick<PlanBlock, 'startMinute' | 'endMinute'>): number {
+export function blockMinutes(block: Pick<PlannerBlock, 'startMinute' | 'endMinute'>): number {
   return Math.max(0, block.endMinute - block.startMinute)
 }
 

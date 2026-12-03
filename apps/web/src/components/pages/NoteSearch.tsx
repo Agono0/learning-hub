@@ -1,6 +1,5 @@
 'use client'
-import React, { useEffect, useMemo, useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
+import React, { useEffect, useState } from 'react'
 import {
   askAboutResults,
   copyResultSnippet,
@@ -25,6 +24,7 @@ import { SearchResultRow } from '@/components/search/SearchResultRow'
 import { SearchResultsToolbar } from '@/components/search/SearchResultsToolbar'
 import type { SearchExportFormat } from '@learning-hub/core/search/export'
 import { shareTarget } from '@learning-hub/core/search/share'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface Props {
   workspaceId: string
@@ -43,7 +43,7 @@ interface Props {
 export function NoteSearch({ workspaceId, classes, seed, mayLeave, onOpenPage, onError }: Props) {
   const { t } = useNotesText()
   const locale = useStoredSetting<string>('language.locale')
-  const { t: tL6 } = useMemo(() => createTranslator(locale), [locale])
+  const { t: tL6 } = useAppTranslator(locale)
   const [query, setQuery] = useState('')
   const [hits, setHits] = useState<NoteSearchHit[] | null>(null)
   const [truncated, setTruncated] = useState(false)

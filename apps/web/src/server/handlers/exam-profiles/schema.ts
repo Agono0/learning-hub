@@ -87,6 +87,18 @@ export const startAttemptSchema = z.object({
   minutes: z.number().int().min(1).max(600).optional(),
 })
 
+/** Open a timed drill on one section of a closed sitting (ARE-316, ARE-230). */
+export const drillRequestSchema = z.object({
+  /** The closed sitting whose section is drilled. */
+  fromAttemptId: z.number().int().positive(),
+  sectionId: z.string().min(1).max(60),
+  /** The learner's own deck choice; the sitting's recorded decks are used when absent. */
+  deckIds: z.array(z.number().int().positive()).max(20).optional(),
+  /** A clock the learner picked, in whole minutes; the plan's pace is used when absent. */
+  minutes: z.number().int().min(1).max(600).optional(),
+  seed: z.number().int().min(0).max(2_147_483_647).optional(),
+})
+
 /** Save or submit answers. */
 export const answersSchema = z.object({
   answers: z
@@ -95,6 +107,14 @@ export const answersSchema = z.object({
         cardId: z.number().int().positive(),
         value: z.union([z.string().max(2000), z.number(), z.null()]),
         savedAtMs: z.number().int().nonnegative(),
+        /**
+         * When the question first appeared on screen, on the same device clock
+         * (ARE-407). Optional: a client that does not record it sends nothing, and
+         * the sitting then reports no question times instead of a zero.
+         */
+        firstSeenAtMs: z.number().int().nonnegative().optional(),
+        /** Times the answer was changed after the first save (ARE-409). */
+        changes: z.number().int().nonnegative().max(1000).optional(),
       }),
     )
     .max(500),

@@ -33,8 +33,9 @@ import { deliverLocalNotification } from '@/platform/permissions'
 import { ChannelDetails, SuppressionFeed } from './NotificationExtras'
 import { SnoozeButtons, SnoozedPanel } from './NotificationSnooze'
 import { DigestPanel } from './NotificationDigest'
-import { createTranslator, detectDeviceZone, type NotificationLogEntry } from '@learning-hub/core'
+import { detectDeviceZone, type NotificationLogEntry } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface PrefsPayload {
   ok: boolean
@@ -66,7 +67,7 @@ interface LogPayload {
 
 export function NotificationCenter() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   /** Catalog copy when a key exists; the core English text otherwise. */
   const copy = (key: string, fallback: string) => {
     const v = t(key)

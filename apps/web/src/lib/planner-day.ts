@@ -1,10 +1,16 @@
 /**
  * Per-device storage for the planner day surfaces (spec 08.05, AMB-501/504/506).
  *
- * The energy toggle, the night guard preferences and the exam windows live in localStorage for now,
- * the same way the dashboard layout does (`dashboard-layout.ts`). They are read and written through
- * this one file so the keys and their shapes have a single home, and so the move to a server row is
- * one file plus a route rather than a hunt through components.
+ * The energy fit, the night guard preferences and the exam windows are read and written through
+ * this one file so the keys and their shapes have a single home.
+ *
+ * They are stored twice on purpose. localStorage is the copy that is always there, so a planner page
+ * paints on the first frame and still works with no network; `/api/planner/day-store` (migration 525,
+ * handler `src/server/handlers/planner/day-store`) is the copy that follows the person to their next
+ * device. Writes go to both: the local write is synchronous and cannot fail the UI, the server write
+ * is fired and forgotten, and `hydratePlannerDay()` pulls the server copy over the local one on mount
+ * (the server row is newer than a browser that has not opened the planner in a while). A failed
+ * server write leaves the local copy correct and the next hydrate reconciles.
  *
  * Nothing here throws on bad JSON: a stored value that does not parse is treated as absent, so a
  * half-written key cannot break the planner page.
@@ -25,6 +31,59 @@ function readJson<T>(key: string): T | null {
     return JSON.parse(raw) as T
   } catch {
     return null
+  }
+}
+
+/** The three documents the server row holds, and the local key each one lives under. */
+export type PlannerDayServerKey = 'energyFit' | 'guard' | 'windows'
+
+const SERVER_TO_LOCAL: Record<PlannerDayServerKey, string> = {
+  energyFit: ENERGY_FIT_KEY,
+  guard: GUARD_PREFS_KEY,
+  windows: WINDOWS_KEY,
+}
+
+const DAY_STORE_URL = '/api/planner/day-store'
+
+/**
+ * Push one document to the server row. Never throws: a planner toggle must not fail because the
+ * network did, and the local copy already has the value.
+ */
+function mirrorToServer(key: PlannerDayServerKey, value: unknown): void {
+  if (typeof window === 'undefined') return
+  try {
+    void fetch(DAY_STORE_URL, {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ key, value }),
+      credentials: 'same-origin',
+      keepalive: true,
+    }).catch(() => {
+      // Offline or signed out: the local copy stands, the next hydrate reconciles.
+    })
+  } catch {
+    // A blocked fetch (sandboxed frame) is the same case as offline.
+  }
+}
+
+/**
+ * Pull the server copies over the local ones. Called once on mount by the planner cards, so a
+ * person who set a guard time on their phone sees it on the laptop. A key the server has never
+ * stored is left alone, so a fresh device keeps its defaults rather than being emptied.
+ */
+export async function hydratePlannerDay(): Promise<void> {
+  if (typeof window === 'undefined') return
+  try {
+    const res = await fetch(DAY_STORE_URL, { credentials: 'same-origin' })
+    if (!res.ok) return
+    const body = (await res.json()) as { entries?: { key: string; value: unknown }[] }
+    for (const entry of body.entries ?? []) {
+      const local = SERVER_TO_LOCAL[entry.key as PlannerDayServerKey]
+      if (!local) continue
+      writeJson(local, entry.value)
+    }
+  } catch {
+    // Offline: the local copy is what the page paints with.
   }
 }
 
@@ -63,6 +122,7 @@ export function readGuardPrefs(): NightGuardPrefs {
 
 export function writeGuardPrefs(prefs: NightGuardPrefs): void {
   writeJson(GUARD_PREFS_KEY, prefs)
+  mirrorToServer('guard', prefs)
 }
 
 export function readWindows(): PlanWindow[] {
@@ -80,6 +140,7 @@ export function readWindows(): PlanWindow[] {
 
 export function writeWindows(windows: PlanWindow[]): void {
   writeJson(WINDOWS_KEY, windows)
+  mirrorToServer('windows', windows)
 }
 
 /** One stored focus session, as much of it as the curve needs. */
@@ -129,6 +190,7 @@ export function writeStoredFit(fit: {
   isDefault: boolean
 }): void {
   writeJson(ENERGY_FIT_KEY, fit)
+  mirrorToServer('energyFit', fit)
 }
 
 /** Reset the fit: the learner is back on the default curve until enough new ratings arrive. */

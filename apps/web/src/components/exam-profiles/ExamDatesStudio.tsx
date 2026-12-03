@@ -20,7 +20,7 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalendarDays, Pencil, Plus, Trash2 } from 'lucide-react'
-import { createTranslator, type MessageParams } from '@learning-hub/core'
+import { type MessageParams } from '@learning-hub/core'
 import {
   validateAcademicCalendar,
   validateExamDate,
@@ -34,6 +34,7 @@ import {
 import type { ExamProfile } from '@learning-hub/core/exam-profiles'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
+import { reportWriteFailure } from '@/lib/write-failure'
 import {
   Button,
   Callout,
@@ -46,6 +47,7 @@ import {
   Skeleton,
   TextField,
 } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface DatesResponse {
   dates: Array<ExamDate & { daysLeft: number | null; countdownZone: string }>
@@ -117,7 +119,7 @@ function countdownText(daysLeft: number, t: (k: string, v?: MessageParams) => st
 export function ExamDatesStudio() {
   const qc = useQueryClient()
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const arabicUi = locale.startsWith('ar')
 
   // The reader's own zone anchors every countdown that pins none (ARE-082 rule 1).
@@ -160,6 +162,7 @@ export function ExamDatesStudio() {
   }
 
   const saveDate = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your exam date'),
     mutationFn: (input: { id: number | null; draft: ExamDateDraft }) =>
       input.id === null
         ? apiSend('/api/exam-dates', 'POST', { draft: input.draft })
@@ -171,6 +174,7 @@ export function ExamDatesStudio() {
   })
 
   const deleteDate = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your exam date'),
     mutationFn: (id: number) => apiSend(`/api/exam-dates/${id}`, 'DELETE'),
     onSuccess: () => {
       setDeletingDate(null)
@@ -179,6 +183,7 @@ export function ExamDatesStudio() {
   })
 
   const saveCalendar = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your exam date'),
     mutationFn: (input: { id: number | null; draft: AcademicCalendarDraft }) =>
       input.id === null
         ? apiSend('/api/academic-calendars', 'POST', { draft: input.draft })
@@ -190,6 +195,7 @@ export function ExamDatesStudio() {
   })
 
   const deleteCalendar = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your exam date'),
     mutationFn: (id: number) => apiSend(`/api/academic-calendars/${id}`, 'DELETE'),
     onSuccess: () => {
       setDeletingCalendar(null)

@@ -5,9 +5,8 @@
  * who can join, then get a link. No JSON, no ids to type. The raw manifest
  * forms stay under Advanced for power users.
  */
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { issueInviteToken } from '@learning-hub/core/share-channels'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, Panel, TextField, TextArea } from '@/ui'
 import {
@@ -21,6 +20,7 @@ import { DeckPicker } from './DeckPicker'
 import { InviteManager } from './InviteManager'
 import { ShareLinkCard } from './ShareLinkCard'
 import type { ChannelManifestView, ChannelVisibilityView, DeckOptionView } from './types'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const HANDLE_KEY = 'lh-share-handle'
 
@@ -47,7 +47,7 @@ type PublishResult = {
 
 export function ShareWizard({ onPublished }: { onPublished?: () => void }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale ?? 'en'), [locale])
+  const { t, dir } = useAppTranslator(locale ?? 'en')
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1)
   const [deck, setDeck] = useState<DeckOptionView | null>(null)
   const [title, setTitle] = useState('')

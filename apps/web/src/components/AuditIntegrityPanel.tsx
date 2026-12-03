@@ -6,12 +6,12 @@
  * `/api/admin/audit/*`; this file draws them and forwards input.
  */
 import { useCallback, useEffect, useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
 import { ShieldCheck, Trash2 } from 'lucide-react'
 import { Button, Callout, TextField } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import type { AuditFilterState } from '@/lib/workspace-audit-controller'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface Summary {
   retentionDays: number
@@ -32,7 +32,7 @@ export function AuditIntegrityPanel(props: {
 }) {
   const { workspaceId, viewerId, filter, onApply } = props
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const [summary, setSummary] = useState<Summary | null>(null)
   const [saved, setSaved] = useState<Saved[]>([])
   const [name, setName] = useState('')

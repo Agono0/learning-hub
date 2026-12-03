@@ -14,6 +14,7 @@ import {
   type SendOutcome,
 } from '@learning-hub/core/capture'
 import { apiSend, HubApiError } from '@/lib/transport'
+import { writeDeviceStorage } from '@/lib/device-storage'
 
 const KEY = 'lh.capture.outbox.v1'
 
@@ -35,7 +36,7 @@ function read(): OutboxItem[] {
 }
 
 function write(items: OutboxItem[]): void {
-  window.localStorage.setItem(KEY, JSON.stringify(items))
+  writeDeviceStorage(KEY, JSON.stringify(items))
 }
 
 /** The outbox store backed by this browser's localStorage. */

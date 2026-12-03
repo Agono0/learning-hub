@@ -6,9 +6,11 @@
  * anywhere here, and matching never uses one. Logical CSS properties mirror it in Arabic.
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import { createAppTranslator } from '@/lib/app-translator'
 
 export interface TutorWindowView {
   id: string
@@ -88,7 +90,7 @@ export function overlapForDetail(
 
 /** The overlap refusal names the window it clashes with, not just that one exists (SOC-1101 rule 3). */
 export function overlapLine(overlap: TutorWindowView, locale: string): string {
-  const translator = createTranslator(locale)
+  const translator = createAppTranslator(locale, 'latn')
   return translator.t('l9.tutor.err.overlapNamed', {
     day: weekdayName(overlap.weekday, locale),
     from: clockLabel(overlap.startMin),
@@ -193,7 +195,7 @@ export function TutorCandidateRow({
 }
 
 export function TutorsPanel({ alias, locale = 'en' }: { alias: string; locale?: string }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const [profile, setProfile] = useState<TutorProfileView | null>(null)
   const [state, setState] = useState<'loading' | 'error' | 'ok'>('loading')
   const [zone, setZone] = useState('')

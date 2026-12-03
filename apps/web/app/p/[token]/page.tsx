@@ -4,14 +4,14 @@
  * theme and the report form; this file only supplies the address and the translator.
  */
 import { useParams } from 'next/navigation'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { PublicReader } from '@/components/public/Reader'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export default function PublishedPage() {
   const params = useParams<{ token?: string | string[] }>()
   const locale = useStoredSetting<string>('language.locale')
-  const translator = createTranslator(locale)
+  const translator = useAppTranslator(locale)
   const raw = params?.token
   const token = Array.isArray(raw) ? (raw[0] ?? '') : (raw ?? '')
   return (

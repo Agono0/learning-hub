@@ -11,18 +11,12 @@
  * Honest gap, stated in the PR: the marks and the replan are held in this component for the session.
  * Writing them back needs the day-plan row, which needs a migration number from the integration lead.
  */
-import React, { useMemo, useState } from 'react'
+import React, { useState } from 'react'
 import { MoonStar, Undo2 } from 'lucide-react'
-import {
-  adherence,
-  carryOver,
-  createTranslator,
-  replan,
-  unfinishedItems,
-  type PlanItem,
-} from '@learning-hub/core'
+import { adherence, carryOver, replan, unfinishedItems, type PlanItem } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, EmptyState, TextField } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 
@@ -34,17 +28,20 @@ function stateLabel(state: PlanItem['state'], t: T): string {
 
 export function CloseDaySheet({ items: initial }: { items: PlanItem[] }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const [items, setItems] = useState<PlanItem[]>(initial)
   const [minutesLeft, setMinutesLeft] = useState<string>('60')
-  const [plan, setPlan] = useState<{ order: string[]; deferred: string[]; previous: string[] } | null>(
-    null,
-  )
+  const [plan, setPlan] = useState<{
+    order: string[]
+    deferred: string[]
+    previous: string[]
+  } | null>(null)
 
   const stats = adherence(items)
   const open = unfinishedItems(items)
   const carried = items.filter((item) => item.state === 'carried')
   const flagged = carried.filter((item) => (item.carryCount ?? 0) >= 3)
+  const mostCarried = flagged.reduce((most, item) => Math.max(most, item.carryCount ?? 0), 0)
 
   const mark = (id: string, state: PlanItem['state']) => {
     setItems((current) =>
@@ -142,7 +139,9 @@ export function CloseDaySheet({ items: initial }: { items: PlanItem[] }) {
           min={0}
           max={1440}
           value={minutesLeft}
-          onChange={(event) => setMinutesLeft(event.target.value)}
+          onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
+            setMinutesLeft(event.target.value)
+          }
           className="w-28"
         />
         <Button variant="primary" onClick={replanRest} disabled={open.length === 0}>
@@ -158,8 +157,16 @@ export function CloseDaySheet({ items: initial }: { items: PlanItem[] }) {
 
       {flagged.length > 0 ? (
         <p className="text-xs text-status-warning-text">
-          {t('planner.day.closeFlagged', { count: String(flagged.length) })}
+          {/* The copy is about one item's carry count, so it reads the count, not how many items are
+              flagged: one item carried three times said "Carried 1 times" before this. */}
+          {t(mostCarried === 1 ? 'planner.day.closeFlaggedOne' : 'planner.day.closeFlagged', {
+            count: String(mostCarried),
+          })}
         </p>
+      ) : null}
+
+      {items.length > 0 && open.length === 0 ? (
+        <p className="text-xs text-secondary">{t('planner.day.closeEmpty')}</p>
       ) : null}
 
       {plan ? (

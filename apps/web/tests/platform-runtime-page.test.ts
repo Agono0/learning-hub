@@ -12,7 +12,7 @@ import { describe, expect, it } from 'vitest'
 
 import Page from '../app/settings/platform-runtime/page'
 import { ALL_NAV_ITEMS, NAV, navSlug } from '@/components/nav'
-import { PlatformRuntimePanel } from '@/components/PlatformRuntimePanel'
+import { PlatformRuntimeSettings } from '@/components/PlatformRuntimeSettings'
 
 describe('platform runtime settings page', () => {
   it('exports a component Next can mount as a page', () => {
@@ -20,12 +20,23 @@ describe('platform runtime settings page', () => {
     expect(Page.name.length).toBeGreaterThan(0)
   })
 
-  it('renders the platform runtime panel', () => {
+  it('renders the platform runtime settings shell', () => {
     // The page module is compiled with the classic JSX runtime here, so React has
     // to be in scope for the call. This is a test-harness detail, not a page one.
     ;(globalThis as { React?: typeof React }).React = React
     const rendered = Page() as { type?: unknown }
-    expect(rendered.type).toBe(PlatformRuntimePanel)
+    expect(rendered.type).toBe(PlatformRuntimeSettings)
+  })
+
+  it('mounts all three panels, each behind its own lazy boundary', () => {
+    // The panels reach ~4.2 MB of @learning-hub/core between them, so the page holds a shell and
+    // each panel is its own chunk: what this asserts is that the shell still mounts all three, and
+    // that they are three distinct wrappers rather than one component rendered three times.
+    ;(globalThis as { React?: typeof React }).React = React
+    const shell = PlatformRuntimeSettings() as { props: { children?: unknown[] } }
+    const children = shell.props.children as { type?: unknown }[]
+    expect(children).toHaveLength(3)
+    expect(new Set(children.map((child) => child.type)).size).toBe(3)
   })
 
   it('is listed in the navigation, once, under Settings', () => {

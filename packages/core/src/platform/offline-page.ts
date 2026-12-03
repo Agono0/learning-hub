@@ -5,14 +5,17 @@
  * inline, the only script is the reload handler, and both languages are in the
  * file because a static page cannot read the app locale while offline.
  *
- * Owner note: `apps/web/public/offline.html` is the file that ships and
- * `apps/web/public/sw.js` precaches it as OFFLINE_URL on install. This module
- * owns the page's content rules and the checks that keep the shipped file
- * honest; it does not touch the worker or the cache.
+ * Owner note: the page is served by the route at OFFLINE_URL
+ * (`apps/web/app/offline/route.ts`), which renders it from this module, and
+ * `apps/web/public/sw.js` precaches that route on install and falls back to it
+ * when a navigation fails. `apps/web/public/offline.html` stays shipped as the
+ * same document, and a test holds the two equal, so neither can drift. This
+ * module owns the page's content rules and the checks; it does not touch the
+ * worker or the cache.
  */
 
 /** The cache key the worker precaches and the fetch handler falls back to. */
-export const OFFLINE_URL = '/offline.html'
+export const OFFLINE_URL = '/offline'
 
 /** WCAG AA floor for body text. */
 export const AA_CONTRAST = 4.5
@@ -106,8 +109,12 @@ ${items}
 }
 
 /**
- * Renders the page. One `h1`, one `main`, one language block per language,
- * a real button at the 44 pixel minimum, and no external request of any kind.
+ * Renders the page. One `h1` (the document title), one `main`, one language
+ * block per language, a real button at the 44 pixel minimum, and no external
+ * request of any kind. The `h1` is the title and not the English heading: the
+ * English block carries its own `h2`, so using the heading for both printed
+ * "You're offline" twice, once large and once slightly smaller, above one
+ * paragraph.
  */
 export function renderOfflinePage(content: OfflinePageContent = OFFLINE_PAGE_CONTENT): string {
   const { background, heading, body } = OFFLINE_COLORS
@@ -115,7 +122,7 @@ export function renderOfflinePage(content: OfflinePageContent = OFFLINE_PAGE_CON
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>${escapeHtml(content.en.title)}</title>
     <style>
       body {
@@ -126,7 +133,10 @@ export function renderOfflinePage(content: OfflinePageContent = OFFLINE_PAGE_CON
         background: ${background};
         color: ${heading};
         font-family: ui-sans-serif, system-ui, sans-serif;
-        padding: 24px;
+        /* max(design, inset): on a notched phone the card must clear the cutout
+           and the home indicator in either orientation, not just in portrait. */
+        padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
+          max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
       }
       main {
         max-width: 420px;
@@ -172,7 +182,7 @@ export function renderOfflinePage(content: OfflinePageContent = OFFLINE_PAGE_CON
   </head>
   <body>
     <main>
-      <h1>${escapeHtml(content.en.heading)}</h1>
+      <h1>${escapeHtml(content.en.title)}</h1>
 ${block(content.en, 'en', 'ltr')}
 ${block(content.ar, 'ar', 'rtl')}
     </main>
@@ -193,6 +203,9 @@ export function checkOfflinePage(html: string): OfflinePageFinding[] {
   const findings: OfflinePageFinding[] = []
   const count = (pattern: RegExp): number => (html.match(pattern) ?? []).length
   if (count(/<h1[\s>]/g) !== 1) findings.push({ code: 'offline_h1_count' })
+  const h1Text = (html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) ?? [])[1]?.trim() ?? ''
+  const sectionHeadings = [...html.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => m[1].trim())
+  if (sectionHeadings.includes(h1Text)) findings.push({ code: 'offline_heading_repeat' })
   if (count(/<main[\s>]/g) !== 1) findings.push({ code: 'offline_main_count' })
   if (!/<section[^>]*lang="ar"[^>]*dir="rtl"/.test(html)) findings.push({ code: 'offline_ar_dir' })
   if (!/<section[^>]*lang="en"[^>]*dir="ltr"/.test(html)) findings.push({ code: 'offline_en_dir' })
@@ -202,6 +215,8 @@ export function checkOfflinePage(html: string): OfflinePageFinding[] {
     findings.push({ code: 'offline_retry_size' })
   if (/<script[\s>]/.test(html.replace(/onclick="[^"]*"/g, '')))
     findings.push({ code: 'offline_extra_script' })
+  if (!/viewport-fit=cover/.test(html)) findings.push({ code: 'offline_viewport_cover' })
+  if (!/env\(safe-area-inset-left\)/.test(html)) findings.push({ code: 'offline_safe_area' })
   if (/@font-face|fonts\.googleapis|src="http/.test(html))
     findings.push({ code: 'offline_external_asset' })
   if (contrastRatio(OFFLINE_COLORS.heading, OFFLINE_COLORS.background) < AA_CONTRAST) {

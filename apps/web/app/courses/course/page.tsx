@@ -46,7 +46,6 @@ import { CourseEnrolmentPanel } from '@/components/CourseEnrolmentPanel'
 import { CourseLifecyclePanel } from '@/components/CourseLifecyclePanel'
 import { AuthoringLogSection } from '@/components/AuthoringLogPanel'
 import { useStoredSetting } from '@/lib/settings-store'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { languageState } from '@learning-hub/core/courses'
 import { CoveragePaceCard } from '@/components/CoveragePaceCard'
 import { apiDownload, apiGet } from '@/lib/transport'
@@ -66,6 +65,8 @@ import {
 } from '@/ui'
 import { ClayIn, Reveal, staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
+import { reportWriteFailure } from '@/lib/write-failure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type Lesson = CourseOverview['modules'][number]['lessons'][number]
 
@@ -116,7 +117,10 @@ function ImproveSheet({
 }) {
   const [request, setRequest] = useState('')
   const [copied, setCopied] = useState(false)
-  const build = useMutation({ mutationFn: () => curriculumApi.improvePrompt(courseId, request) })
+  const build = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your course'),
+    mutationFn: () => curriculumApi.improvePrompt(courseId, request),
+  })
   return (
     <Sheet
       open={open}
@@ -178,7 +182,7 @@ function ImproveSheet({
 function Course() {
   const id = useIdParam()
   const locale = useStoredSetting<string>('language.locale')
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const qc = useQueryClient()
   const [improveOpen, setImproveOpen] = useState(false)
   const { data, isLoading, error } = useQuery({
@@ -188,6 +192,7 @@ function Course() {
   })
   const refresh = () => qc.invalidateQueries({ queryKey: curriculumKeys.all })
   const stage = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your course'),
     mutationFn: (v: { id: number; checked: boolean[] }) =>
       curriculumApi.setStageChecks(v.id, v.checked),
     onSuccess: refresh,

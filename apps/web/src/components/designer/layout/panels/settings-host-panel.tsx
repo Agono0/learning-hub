@@ -11,14 +11,9 @@
  * their caller: which fields the current designer level shows, what the density and motion settings
  * actually paint, and the offer to raise the level when a control is asked for above it.
  */
-import React, { useMemo, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import React, { useState } from 'react'
 import type { SettingFieldSpec } from '@learning-hub/core/designer/forms'
-import {
-  densityRender,
-  resolveDensity,
-  type Density,
-} from '@learning-hub/core/designer/density'
+import { densityRender, resolveDensity, type Density } from '@learning-hub/core/designer/density'
 import { resolveMotion } from '@learning-hub/core/designer/motion'
 import {
   DESIGNER_LEVELS,
@@ -33,15 +28,17 @@ import { SettingsForm } from '../../SettingsForm'
 import { SettingsHistoryBar } from '../../SettingsHistoryBar'
 import { ConfigInspector } from '../../ConfigInspector'
 import type { Announcement } from '../../use-designer-history'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
-const KIND: Record<string, 'chart' | 'gauge' | 'text' | 'list' | 'progress' | 'timer' | 'unknown'> = {
-  'analytics-glimpse': 'chart',
-  stats: 'gauge',
-  quote: 'text',
-  timer: 'timer',
-  'open-loops': 'list',
-  agenda: 'list',
-}
+const KIND: Record<string, 'chart' | 'gauge' | 'text' | 'list' | 'progress' | 'timer' | 'unknown'> =
+  {
+    'analytics-glimpse': 'chart',
+    stats: 'gauge',
+    quote: 'text',
+    timer: 'timer',
+    'open-loops': 'list',
+    agenda: 'list',
+  }
 
 export function WidgetSettingsHost({
   widget,
@@ -53,7 +50,12 @@ export function WidgetSettingsHost({
   onClose,
   onLevelChange,
 }: {
-  widget: { id: string; title: string; schema: readonly SettingFieldSpec[]; config: Record<string, unknown> } | null
+  widget: {
+    id: string
+    title: string
+    schema: readonly SettingFieldSpec[]
+    config: Record<string, unknown>
+  } | null
   level: DesignerLevel
   reducedMotion: boolean
   history: {
@@ -70,7 +72,7 @@ export function WidgetSettingsHost({
   onLevelChange: (level: DesignerLevel) => void
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const [inspector, setInspector] = useState(false)
 
   const saved = widget?.config ?? {}
@@ -85,7 +87,9 @@ export function WidgetSettingsHost({
   }
 
   // The level decides how much of the schema is drawn; a control above the level offers to raise it.
-  const fields = widget.schema.filter((field) => (field.advanced === true ? level !== 'basic' : true))
+  const fields = widget.schema.filter((field) =>
+    field.advanced === true ? level !== 'basic' : true,
+  )
   const inspectorOffer = raiseOffer(level, 'config-inspect')
   const density = resolveDensity(
     (draft.draft.density as Density | undefined) ?? 'comfortable',

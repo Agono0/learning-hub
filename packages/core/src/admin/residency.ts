@@ -34,18 +34,35 @@ export const RESIDENCY_COVERED = [
   'exports while they wait for download',
 ] as const
 
+/**
+ * The stable ids behind the prose, so a screen can say the same thing in its own language instead
+ * of printing these English words into an Arabic page. One id per entry, same order.
+ */
+export const RESIDENCY_COVERED_IDS = ['rows', 'files', 'backups', 'exports'] as const
+export type ResidencyCoveredId = (typeof RESIDENCY_COVERED_IDS)[number]
+
 /** DRS-002 rules 2 and 3: the exceptions, each with its reason. */
 export const RESIDENCY_EXCEPTIONS = [
   {
+    id: 'email',
     what: 'email delivery',
     why: 'mail transits our mail provider, which answers to its own region',
   },
-  { what: 'payment details', why: 'card data lives with the payment provider and never with us' },
   {
+    id: 'payments',
+    what: 'payment details',
+    why: 'card data lives with the payment provider and never with us',
+  },
+  {
+    id: 'integrations',
     what: 'connected integrations',
     why: 'a third-party integration the owner connected answers to its own region',
   },
-  { what: 'operational metrics', why: 'aggregated telemetry contains no workspace content' },
+  {
+    id: 'metrics',
+    what: 'operational metrics',
+    why: 'aggregated telemetry contains no workspace content',
+  },
 ] as const
 
 export interface ResidencyRecord {
@@ -81,7 +98,7 @@ export function residencyRow(record: ResidencyRecord): {
   apiValue: Region
   line: string
   covered: readonly string[]
-  exceptions: readonly { what: string; why: string }[]
+  exceptions: readonly { id: string; what: string; why: string }[]
 } {
   const jurisdiction = REGION_JURISDICTION[record.region]
   const line = record.chosen

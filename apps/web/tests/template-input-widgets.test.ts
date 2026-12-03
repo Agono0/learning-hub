@@ -58,7 +58,7 @@ describe('input widgets (VTB-310 rule 5)', () => {
       'confidenceRating',
     ]) {
       const html = draw(kind, {}, undefined, false)
-      expect(html, kind).toContain('Learners fill this in')
+      expect(html, kind).toContain(en('template.input.previewOnly'))
       expect(html, kind).toMatch(/disabled/)
     }
   })

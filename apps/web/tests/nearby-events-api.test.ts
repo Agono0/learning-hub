@@ -35,7 +35,8 @@ beforeAll(async () => {
       changed: [],
       peerId: 'peer-a',
       hlc: index,
-      at: 1_000 + index,
+      // Recent: a GET also runs the history sweep, which trims rows older than the retention window.
+      at: Date.now() - (5 - index),
     })),
   )
 })
@@ -74,5 +75,33 @@ describe('GET /api/nearby/events', () => {
   it('refuses a limit that is not a positive number', async () => {
     const res = await get('?limit=0')
     expect(res.status).toBe(422)
+  })
+})
+
+describe('POST /api/nearby/events', () => {
+  it('polls the held queue on its own and reports where the listener stands', async () => {
+    const res = await H.POST(ownerRequest(URL_BASE, { method: 'POST' }))
+    expect(res.status).toBe(200)
+    const body = (await res.json()) as {
+      ok: boolean
+      released: { id: string; itemId: string; hlc: number }[]
+      appliedNow: number
+      stillHeld: number
+      cursor: string | null
+      pages: number
+      gap: { reason: string } | null
+    }
+    expect(body.ok).toBe(true)
+    expect(Array.isArray(body.released)).toBe(true)
+    expect(typeof body.stillHeld).toBe('number')
+    expect(body.pages).toBeGreaterThanOrEqual(1)
+    // The GET calls above already moved the listener's cursor, so nothing is lost here.
+    expect(body.gap).toBeNull()
+    expect(body.cursor).not.toBeNull()
+  })
+
+  it('refuses a caller that is not the paired owner', async () => {
+    const res = await H.POST(new Request(URL_BASE, { method: 'POST' }))
+    expect(res.status).toBeGreaterThanOrEqual(400)
   })
 })

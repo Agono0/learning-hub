@@ -89,4 +89,21 @@ describe('GET course study plan as a calendar', () => {
     const res = await call('?minutesPerWeek=60&start=2026-01-04', '99')
     expect(res.status).toBe(404)
   })
+
+  it('returns the plan as a spreadsheet, one row per lesson, with no start date needed', async () => {
+    const res = await call('?minutesPerWeek=30&format=csv')
+    expect(res.status).toBe(200)
+    expect(res.headers.get('content-type')).toContain('text/csv')
+    expect(res.headers.get('content-disposition')).toContain('course-7-plan.csv')
+    const lines = (await res.text()).trim().split('\r\n')
+    expect(lines[0]).toBe('week,week_minutes,lesson,module,minutes')
+    expect(lines.length).toBe(3)
+    expect(lines[1]).toContain('Welcome,Foundations,20')
+    expect(lines[2]).toContain('Setup,Foundations,25')
+  })
+
+  it('still refuses a spreadsheet request with a minutesPerWeek out of range', async () => {
+    const res = await call('?minutesPerWeek=-5&format=csv')
+    expect(res.status).toBe(400)
+  })
 })

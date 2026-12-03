@@ -294,7 +294,7 @@ export function InkPad({
                 key={w.value}
                 type="button"
                 onClick={() => setLineWidth(w.value)}
-                className={`rounded px-2 py-0.5 text-[11px] font-medium transition-colors ${
+                className={`rounded px-2 py-0.5 text-11 font-medium transition-colors ${
                   lineWidth === w.value
                     ? 'bg-indigo-600 text-white'
                     : 'text-tertiary hover:text-neutral-200'
@@ -314,7 +314,7 @@ export function InkPad({
                 setShapeMode((on) => !on)
               }}
               aria-pressed={shapeMode}
-              className={`flex items-center gap-1 rounded px-2 py-1 text-[11px] transition-colors ${
+              className={`flex items-center gap-1 rounded px-2 py-1 text-11 transition-colors ${
                 shapeMode
                   ? 'bg-indigo-600 text-white'
                   : 'text-tertiary hover:bg-neutral-800 hover:text-neutral-200'
@@ -328,7 +328,7 @@ export function InkPad({
               type="button"
               onClick={handleUndo}
               disabled={history.length <= 1}
-              className="flex items-center gap-1 rounded px-2 py-1 text-[11px] text-tertiary hover:bg-neutral-800 hover:text-neutral-200 disabled:opacity-40"
+              className="flex items-center gap-1 rounded px-2 py-1 text-11 text-tertiary hover:bg-neutral-800 hover:text-neutral-200 disabled:opacity-40"
               title="Undo stroke"
             >
               <RotateCcw className="h-3 w-3" />
@@ -338,7 +338,7 @@ export function InkPad({
               type="button"
               onClick={handleClear}
               disabled={!hasContent}
-              className="flex items-center gap-1 rounded px-2 py-1 text-[11px] text-tertiary hover:bg-neutral-800 hover:text-danger-text disabled:opacity-40"
+              className="flex items-center gap-1 rounded px-2 py-1 text-11 text-tertiary hover:bg-neutral-800 hover:text-danger-text disabled:opacity-40"
               title="Clear canvas"
             >
               <Eraser className="h-3 w-3" />

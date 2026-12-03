@@ -83,6 +83,13 @@ export type ExamRetakePolicy =
   /** At most this many sittings started in any rolling 24 hours. */
   | { kind: 'max_per_day'; perDay: number }
 
+/** The mark a drill's config carries (see `drill.ts`). Absent on a paper's own config. */
+export interface ExamDrillMark {
+  sectionId: string
+  /** The sitting the drill came from, null when it was planned by hand. */
+  fromAttemptId: number | null
+}
+
 /** The part of a profile that changes when someone edits it. */
 export interface ExamProfileConfig {
   timing: ExamTiming
@@ -95,6 +102,12 @@ export interface ExamProfileConfig {
   offlineAllowed?: boolean
   /** Retake rule (ARE-033). Absent means unlimited, which is what every older profile does. */
   retake?: ExamRetakePolicy
+  /**
+   * Set only on the config a drill is stored with (ARE-316). A drill is a
+   * single-section practice run of the same paper, and this mark is how history,
+   * the trend and the retake rule tell it from a sitting of the paper.
+   */
+  drill?: ExamDrillMark
 }
 
 /** A profile as the user writes it, before it has an id or a version. */

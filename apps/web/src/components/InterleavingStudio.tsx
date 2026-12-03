@@ -41,6 +41,7 @@ import {
   XCircle,
   Zap,
 } from 'lucide-react'
+import { MathText } from '@/ui/MathText'
 
 export interface InterleavingStudioProps {
   initialCategories?: ProblemCategory[]
@@ -338,7 +339,7 @@ export function InterleavingStudio({
             <Panel>
               <div className="flex flex-col gap-4">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-tertiary">
+                  <span className="text-10 font-semibold uppercase tracking-wider text-tertiary">
                     Problem {state.cursor + 1} of {state.schedule.length} · identify the deep
                     structure
                   </span>
@@ -383,7 +384,7 @@ export function InterleavingStudio({
                           )}
                           {cat.label}
                         </span>
-                        <span className="text-[11px] leading-snug text-tertiary line-clamp-2">
+                        <span className="text-11 leading-snug text-tertiary line-clamp-2">
                           {cat.discriminationHint}
                         </span>
                       </button>
@@ -510,7 +511,7 @@ export function InterleavingStudio({
             <div className="overflow-x-auto scroll-x">
               <table className="min-w-full text-start text-xs">
                 <thead>
-                  <tr className="text-[10px] uppercase tracking-wide text-tertiary">
+                  <tr className="text-10 uppercase tracking-wide text-tertiary">
                     <th className="px-2 py-1.5">Pair</th>
                     <th className="px-2 py-1.5">Surface</th>
                     <th className="px-2 py-1.5">Structure</th>
@@ -616,7 +617,7 @@ export function InterleavingStudio({
                 <div key={card.id} className="panel-inset p-3">
                   <div className="mb-1.5 flex items-center justify-between gap-2">
                     <Badge tone="cyan">{card.metadata.categoryId}</Badge>
-                    <span className="text-[10px] text-tertiary tabular-nums">
+                    <span className="text-10 text-tertiary tabular-nums">
                       S₀ {card.suggestedInitialStability} · D₀ {card.suggestedInitialDifficulty}
                     </span>
                   </div>
@@ -624,16 +625,18 @@ export function InterleavingStudio({
                     {card.front.split('\n\n').slice(1).join('\n\n')}
                   </Markdown>
                   <details className="mt-2">
-                    <summary className="cursor-pointer text-[11px] font-semibold text-ac-text">
+                    <summary className="cursor-pointer text-11 font-semibold text-ac-text">
                       Show invariant
                     </summary>
-                    <Markdown className="mt-1.5 text-xs">{card.back}</Markdown>
+                    <Markdown className="mt-1.5 text-xs">
+                      <MathText text={card.back} />
+                    </Markdown>
                   </details>
                 </div>
               ))}
             </div>
             {deckCards.length > 6 && (
-              <p className="text-[11px] text-tertiary">
+              <p className="text-11 text-tertiary">
                 …and {deckCards.length - 6} more in the exported deck.
               </p>
             )}

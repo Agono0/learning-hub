@@ -4,7 +4,7 @@
  */
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { SyncDiagnosticsPanel } from '../src/components/SyncDiagnosticsPanel'
 
@@ -56,6 +56,20 @@ const diagnostics = {
     },
   ],
 }
+
+const store = new Map<string, string>()
+
+beforeEach(() => {
+  store.clear()
+  ;(globalThis as unknown as { window: unknown }).window = {
+    localStorage: { getItem: (k: string) => store.get(k) ?? null },
+  }
+})
+afterEach(() => {
+  delete (globalThis as unknown as { window?: unknown }).window
+})
+
+const stored = (id: string, value: string) => store.set(id, JSON.stringify(value))
 
 function client(withData: boolean) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -115,5 +129,21 @@ describe('SyncDiagnosticsPanel', () => {
     expect(html).toContain('aria-label="Sync diagnostics"')
     expect(html).toContain('aria-label="Status"')
     expect(html).toContain('aria-label="Recent errors"')
+  })
+  it('shows the sync times in the learner digits and calendar, not the device ones (HIS-049)', () => {
+    stored('language.locale', 'ar')
+    stored('language.numerals', 'arab')
+    stored('language.calendar', 'hijri')
+    const html = render(client(true))
+    // Hijri in Arabic, with Arabic-Indic digits: a raw toLocaleString() gave neither.
+    expect(html).toContain('هـ')
+    expect(html).toMatch(/[\u0660-\u0669]/)
+    expect(html).not.toContain('2026-03-02T10:00:00.000Z</time>')
+  })
+
+  it('keeps the app default when no preference is set', () => {
+    const html = render(client(true))
+    expect(html).not.toContain('هـ')
+    expect(html).toMatch(/2026/)
   })
 })

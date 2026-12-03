@@ -4,11 +4,11 @@ import {
   DEFAULT_STOP_TIME,
   OVERRIDE_QUIET_DAYS,
   OVERRIDE_STREAK_LIMIT,
-  addDays,
+  addPlanDays,
   afterAccept,
   afterOverride,
   extendForDates,
-  formatClock,
+  formatPlanClock,
   isAfterStop,
   nightGuardDecision,
   parseClock,
@@ -35,7 +35,7 @@ describe('the stop time', () => {
     expect(parseClock('23:30')).toBe(1410)
     expect(parseClock('7:30')).toBeNull()
     expect(parseClock('24:00')).toBeNull()
-    expect(formatClock(1410)).toBe('23:30')
+    expect(formatPlanClock(1410)).toBe('23:30')
   })
 
   it('treats the night as running from the stop time, including a stop after midnight', () => {
@@ -98,7 +98,7 @@ describe('the override streak', () => {
     }
     current = afterOverride(current, '2026-12-02')
     expect(current.overridesInARow).toBe(OVERRIDE_STREAK_LIMIT)
-    expect(current.quietUntil).toBe(addDays('2026-12-02', OVERRIDE_QUIET_DAYS))
+    expect(current.quietUntil).toBe(addPlanDays('2026-12-02', OVERRIDE_QUIET_DAYS))
   })
 
   it('resets when the learner takes the advice', () => {

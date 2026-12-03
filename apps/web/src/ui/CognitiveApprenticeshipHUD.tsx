@@ -87,7 +87,7 @@ export function CognitiveApprenticeshipHUD({
               <span className="text-sm font-semibold text-strong">
                 Cognitive Apprenticeship Status
               </span>
-              <Badge className={`text-[10px] font-medium border ${participation.color}`}>
+              <Badge className={`text-10 font-medium border ${participation.color}`}>
                 <Users className="mr-1 h-3 w-3 inline" />
                 {participation.title}
               </Badge>
@@ -146,7 +146,7 @@ export function CognitiveApprenticeshipHUD({
                 key={st}
                 type="button"
                 onClick={() => onSelectStage?.(st)}
-                className={`flex flex-col text-left rounded-lg p-2.5 border transition-all text-xs ${
+                className={`flex flex-col text-left rounded-lg p-2.5 border transition-[color,background-color,border-color,opacity] text-xs ${
                   isCurrent
                     ? 'border-indigo-600 dark:border-indigo-400 bg-indigo-500/10 shadow-sm ring-1 ring-indigo-500/40'
                     : isUnlocked
@@ -164,7 +164,7 @@ export function CognitiveApprenticeshipHUD({
                   </span>
                   {isUnlocked && <CheckCircle2 className="h-3 w-3 text-status-success-text" />}
                 </div>
-                <span className="text-[10px] text-tertiary mt-1 line-clamp-1">{info.desc}</span>
+                <span className="text-10 text-tertiary mt-1 line-clamp-1">{info.desc}</span>
               </button>
             )
           })}
@@ -174,7 +174,7 @@ export function CognitiveApprenticeshipHUD({
       {/* Progress Bars: Extraction and Fading */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
         <div className="space-y-1.5">
-          <div className="flex justify-between text-[11px]">
+          <div className="flex justify-between text-11">
             <span className="text-tertiary">Tacit Heuristic Mastery</span>
             <span className="font-medium text-strong">
               {metrics.extractedPrincipleCount} of {metrics.totalAvailablePrinciples} Maxims
@@ -184,7 +184,7 @@ export function CognitiveApprenticeshipHUD({
         </div>
 
         <div className="space-y-1.5">
-          <div className="flex justify-between text-[11px]">
+          <div className="flex justify-between text-11">
             <span className="text-tertiary">Pedagogical Fading (Scaffold Removal)</span>
             <span className="font-medium text-strong">
               {Math.round(metrics.fadingIndex * 100)}% Autonomy

@@ -15,6 +15,7 @@
 import React from 'react'
 import { SETTINGS_REGISTRY, createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type T = ReturnType<typeof createTranslator>['t']
 
@@ -30,6 +31,6 @@ export function AudienceNoteView({ noteKey, t }: { noteKey?: string; t: T }) {
 
 export function AudienceNote({ id }: { id: string }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   return <AudienceNoteView noteKey={SETTINGS_REGISTRY.get(id)?.audienceNote} t={t} />
 }

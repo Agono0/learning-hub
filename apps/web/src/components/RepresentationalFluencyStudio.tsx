@@ -1,6 +1,4 @@
 'use client'
-
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 /**
  * Learning HUB — Multi-Representational Fluency & Representational Competence Studio
@@ -29,12 +27,14 @@ import { getSharedAudioContext } from '@/lib/audio-graph'
 import { apiSend } from '@/lib/transport'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
 import { ArrowRight, Check, ChevronRight, Copy, Lightbulb, X } from 'lucide-react'
+import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type StudioView = 'multimodal_explorer' | 'translation_crucible' | 'fsrs_deck'
 
 export function RepresentationalFluencyStudio() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
 
   const [selectedProblemId, setSelectedProblemId] = useState<string>('shannon_information_entropy')
   const [view, setView] = useState<StudioView>('multimodal_explorer')
@@ -222,7 +222,10 @@ export function RepresentationalFluencyStudio() {
   const secondaryArtifact = problem.artifacts[secondaryModality]
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto pb-12">
+    <MotionSurface
+      id="studio.representational-fluency"
+      className="space-y-6 max-w-6xl mx-auto pb-12"
+    >
       {/* Header & Problem Selector */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
@@ -247,7 +250,7 @@ export function RepresentationalFluencyStudio() {
               key={pr.id}
               type="button"
               onClick={() => setSelectedProblemId(pr.id)}
-              className={`px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all border ${
+              className={`px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] border ${
                 pr.id === selectedProblemId
                   ? 'border-sky-500 bg-sky-50 dark:bg-sky-950/40 text-status-info-text dark:text-status-info-text shadow-xs'
                   : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) text-secondary hover:text-strong'
@@ -275,7 +278,7 @@ export function RepresentationalFluencyStudio() {
         <button
           type="button"
           onClick={() => setView('multimodal_explorer')}
-          className={`p-3 rounded-xl border text-start transition-all ${
+          className={`p-3 rounded-xl border text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
             view === 'multimodal_explorer'
               ? 'border-sky-500 bg-sky-50/40 dark:bg-sky-950/20 ring-1 ring-sky-500/40'
               : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel)'
@@ -283,14 +286,11 @@ export function RepresentationalFluencyStudio() {
         >
           <div className="flex items-center justify-between text-xs font-bold text-strong mb-1">
             <span dir="auto">{t('studios.repr.1_multi_modal_explorer')}</span>
-            <span
-              dir="auto"
-              className="text-[10px] text-status-info-text dark:text-status-info-text"
-            >
+            <span dir="auto" className="text-10 text-status-info-text dark:text-status-info-text">
               {exploredModalities.length}/5 Explored
             </span>
           </div>
-          <p dir="auto" className="text-[11px] text-secondary">
+          <p dir="auto" className="text-11 text-secondary">
             {t('studios.repr.ainsworth_complementary_views')}
           </p>
         </button>
@@ -301,7 +301,7 @@ export function RepresentationalFluencyStudio() {
             setView('translation_crucible')
             setTranslationStartMs(Date.now())
           }}
-          className={`p-3 rounded-xl border text-start transition-all ${
+          className={`p-3 rounded-xl border text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
             view === 'translation_crucible'
               ? 'border-violet-500 bg-violet-50/40 dark:bg-violet-950/20 ring-1 ring-violet-500/40'
               : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel)'
@@ -309,11 +309,11 @@ export function RepresentationalFluencyStudio() {
         >
           <div className="flex items-center justify-between text-xs font-bold text-strong mb-1">
             <span dir="auto">{t('studios.repr.2_translation_crucible')}</span>
-            <span dir="auto" className="text-[10px] text-ac-text dark:text-ac-text">
+            <span dir="auto" className="text-10 text-ac-text dark:text-ac-text">
               {correctChallengeIds.length}/{problem.translationChallenges.length} Solved
             </span>
           </div>
-          <p dir="auto" className="text-[11px] text-secondary">
+          <p dir="auto" className="text-11 text-secondary">
             {t('studios.repr.lesh_cross_modal_isomorphisms')}
           </p>
         </button>
@@ -321,7 +321,7 @@ export function RepresentationalFluencyStudio() {
         <button
           type="button"
           onClick={() => setView('fsrs_deck')}
-          className={`p-3 rounded-xl border text-start transition-all ${
+          className={`p-3 rounded-xl border text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
             view === 'fsrs_deck'
               ? 'border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/20 ring-1 ring-emerald-500/40'
               : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel)'
@@ -333,7 +333,7 @@ export function RepresentationalFluencyStudio() {
               {t('studios.repr.cardsCount', { count: translationDeck.length })}
             </Badge>
           </div>
-          <p dir="auto" className="text-[11px] text-secondary">
+          <p dir="auto" className="text-11 text-secondary">
             {t('studios.repr.spaced_isomorphism_practice')}
           </p>
         </button>
@@ -393,7 +393,7 @@ export function RepresentationalFluencyStudio() {
                     key={m}
                     type="button"
                     onClick={() => handleSelectPrimaryModality(m)}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
+                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       primaryModality === m
                         ? 'bg-sky-600 text-white shadow-xs'
                         : 'bg-white dark:bg-(--hub-panel) text-secondary hover:text-strong border border-neutral-200 dark:border-(--hub-border)'
@@ -417,7 +417,7 @@ export function RepresentationalFluencyStudio() {
                         key={m}
                         type="button"
                         onClick={() => handleSelectSecondaryModality(m)}
-                        className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
+                        className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                           secondaryModality === m
                             ? 'bg-violet-600 text-white shadow-xs'
                             : 'bg-white dark:bg-(--hub-panel) text-secondary hover:text-strong border border-neutral-200 dark:border-(--hub-border)'
@@ -446,7 +446,7 @@ export function RepresentationalFluencyStudio() {
                     Primary: {CANONICAL_MODALITY_CATALOG[primaryModality].label}
                   </Badge>
                 </div>
-                <span dir="auto" className="text-[11px] text-tertiary">
+                <span dir="auto" className="text-11 text-tertiary">
                   Lesh Mode: {CANONICAL_MODALITY_CATALOG[primaryModality].leshEquivalent}
                 </span>
               </div>
@@ -503,7 +503,7 @@ export function RepresentationalFluencyStudio() {
                       Contrast: {CANONICAL_MODALITY_CATALOG[secondaryModality].label}
                     </Badge>
                   </div>
-                  <span dir="auto" className="text-[11px] text-tertiary">
+                  <span dir="auto" className="text-11 text-tertiary">
                     Lesh Mode: {CANONICAL_MODALITY_CATALOG[secondaryModality].leshEquivalent}
                   </span>
                 </div>
@@ -597,7 +597,7 @@ export function RepresentationalFluencyStudio() {
               return (
                 <div
                   key={challenge.id}
-                  className={`p-5 rounded-2xl border transition-all ${
+                  className={`p-5 rounded-2xl border transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                     isCompleted
                       ? isCorrect
                         ? 'border-emerald-500/50 bg-emerald-50/20 dark:bg-emerald-950/10'
@@ -616,7 +616,7 @@ export function RepresentationalFluencyStudio() {
                       <Badge tone="neutral">DeFT: {challenge.deftFunction}</Badge>
                     </div>
 
-                    <span dir="auto" className="text-[11px] text-tertiary">
+                    <span dir="auto" className="text-11 text-tertiary">
                       {t('studios.repr.concretenessStep')}{' '}
                       <strong dir="auto">{challenge.goldstoneFadingStep.replace(/_/g, ' ')}</strong>
                     </span>
@@ -645,7 +645,7 @@ export function RepresentationalFluencyStudio() {
                           type="button"
                           disabled={isCompleted}
                           onClick={() => handleAnswerChallenge(challenge, opt)}
-                          className={`p-3 rounded-xl border text-start text-xs font-medium transition-all ${
+                          className={`p-3 rounded-xl border text-start text-xs font-medium transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                             isCompleted
                               ? opt === challenge.correctTargetElement
                                 ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 font-bold'
@@ -774,7 +774,7 @@ export function RepresentationalFluencyStudio() {
                     {card.sourceModality.replace(/_/g, ' ')} ➔{' '}
                     {card.targetModality.replace(/_/g, ' ')}
                   </Badge>
-                  <span dir="auto" className="text-[11px] text-tertiary">
+                  <span dir="auto" className="text-11 text-tertiary">
                     Card #{idx + 1}
                   </span>
                 </div>
@@ -792,7 +792,7 @@ export function RepresentationalFluencyStudio() {
                 </div>
 
                 <div className="panel-inset p-3 space-y-2">
-                  <div className="text-[11px] font-bold text-strong">
+                  <div className="text-11 font-bold text-strong">
                     {t('studios.repr.isomorphic_target')}
                   </div>
                   <p
@@ -801,7 +801,7 @@ export function RepresentationalFluencyStudio() {
                   >
                     {card.answer}
                   </p>
-                  <div className="text-[10px] text-tertiary pt-1 border-t border-neutral-200 dark:border-(--hub-border)">
+                  <div className="text-10 text-tertiary pt-1 border-t border-neutral-200 dark:border-(--hub-border)">
                     {t('studios.repr.deft_rule')} <em dir="auto">{card.isomorphismRule}</em>
                   </div>
                 </div>
@@ -810,6 +810,6 @@ export function RepresentationalFluencyStudio() {
           </div>
         </Panel>
       )}
-    </div>
+    </MotionSurface>
   )
 }

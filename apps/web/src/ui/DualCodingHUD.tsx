@@ -1,6 +1,4 @@
 'use client'
-
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 
 /**
@@ -15,7 +13,7 @@ import { useStoredSetting } from '@/lib/settings-store'
  * - Referential Connectivity Density
  */
 
-import React, { useMemo } from 'react'
+import React from 'react'
 import {
   DualCodingMetrics,
   MayerComplianceAudit,
@@ -34,6 +32,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface DualCodingHUDProps {
   metrics: DualCodingMetrics
@@ -51,7 +50,7 @@ export function DualCodingHUD({
   className = '',
 }: DualCodingHUDProps) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const STATUS_CONFIG: Record<
     DualCodingMetrics['status'],
     { label: string; tone: 'success' | 'warning' | 'danger' | 'cyan'; description: string }
@@ -169,7 +168,7 @@ export function DualCodingHUD({
                     {logogenCount}
                   </span>
                 </div>
-                <div className="text-[10px] text-tertiary leading-tight">
+                <div className="text-10 text-tertiary leading-tight">
                   {t('studios.dual.sequential_propositions_mathematical_lemmas')}
                 </div>
               </div>
@@ -191,7 +190,7 @@ export function DualCodingHUD({
                     {imagenCount}
                   </span>
                 </div>
-                <div className="text-[10px] text-tertiary leading-tight">
+                <div className="text-10 text-tertiary leading-tight">
                   {t('studios.dual.synchronous_spatial_topology_state')}
                 </div>
               </div>
@@ -200,7 +199,7 @@ export function DualCodingHUD({
             {/* Balance & Referential Density Progress */}
             <div className="space-y-2 pt-1">
               <div>
-                <div className="flex items-center justify-between text-[11px] text-tertiary mb-1">
+                <div className="flex items-center justify-between text-11 text-tertiary mb-1">
                   <span dir="auto">{t('studios.dual.dual_channel_balance_ratio')}</span>
                   <span dir="auto" className="font-mono font-semibold text-strong">
                     {Math.round(dualCodingBalanceRatio * 100)}%
@@ -210,7 +209,7 @@ export function DualCodingHUD({
               </div>
 
               <div>
-                <div className="flex items-center justify-between text-[11px] text-tertiary mb-1">
+                <div className="flex items-center justify-between text-11 text-tertiary mb-1">
                   <span dir="auto" className="flex items-center gap-1">
                     <LinkIcon className="h-3 w-3 text-status-success-text" />{' '}
                     {t('studios.dual.referential_link_density')}
@@ -223,7 +222,7 @@ export function DualCodingHUD({
               </div>
             </div>
 
-            <p dir="auto" className="text-[11px] text-tertiary leading-tight">
+            <p dir="auto" className="text-11 text-tertiary leading-tight">
               {statusMeta.description}
             </p>
           </div>
@@ -244,7 +243,7 @@ export function DualCodingHUD({
             <div className="grid grid-cols-2 gap-2 text-xs">
               {/* Spatial Contiguity */}
               <div className="rounded-md border border-neutral-200/40 dark:border-(--hub-border)/40 bg-neutral-100/20 dark:bg-(--hub-panel-2)/20 p-2">
-                <div className="flex items-center justify-between text-[11px] text-tertiary">
+                <div className="flex items-center justify-between text-11 text-tertiary">
                   <span dir="auto">{t('studios.dual.spatial_contiguity')}</span>
                   <span dir="auto" className="font-mono font-semibold text-strong">
                     {spatialContiguityScore}%
@@ -257,7 +256,7 @@ export function DualCodingHUD({
 
               {/* Coherence Purity */}
               <div className="rounded-md border border-neutral-200/40 dark:border-(--hub-border)/40 bg-neutral-100/20 dark:bg-(--hub-panel-2)/20 p-2">
-                <div className="flex items-center justify-between text-[11px] text-tertiary">
+                <div className="flex items-center justify-between text-11 text-tertiary">
                   <span dir="auto">{t('studios.dual.coherence_purity')}</span>
                   <span dir="auto" className="font-mono font-semibold text-strong">
                     {coherencePurityScore}%
@@ -270,7 +269,7 @@ export function DualCodingHUD({
 
               {/* Signaling Salience */}
               <div className="rounded-md border border-neutral-200/40 dark:border-(--hub-border)/40 bg-neutral-100/20 dark:bg-(--hub-panel-2)/20 p-2">
-                <div className="flex items-center justify-between text-[11px] text-tertiary">
+                <div className="flex items-center justify-between text-11 text-tertiary">
                   <span dir="auto">{t('studios.dual.signaling_salience')}</span>
                   <span dir="auto" className="font-mono font-semibold text-strong">
                     {signalingSalienceScore}%
@@ -283,7 +282,7 @@ export function DualCodingHUD({
 
               {/* Segmenting Modularity */}
               <div className="rounded-md border border-neutral-200/40 dark:border-(--hub-border)/40 bg-neutral-100/20 dark:bg-(--hub-panel-2)/20 p-2">
-                <div className="flex items-center justify-between text-[11px] text-tertiary">
+                <div className="flex items-center justify-between text-11 text-tertiary">
                   <span dir="auto">{t('studios.dual.segmenting_steps')}</span>
                   <span dir="auto" className="font-mono font-semibold text-strong">
                     {segmentingModularityScore}%
@@ -297,14 +296,14 @@ export function DualCodingHUD({
 
             {/* Identified Violations or Green Check */}
             {identifiedViolations.length > 0 ? (
-              <div className="rounded-md border border-amber-500/30 bg-amber-500/5 p-2 text-[11px] text-status-warning-text dark:text-status-warning-text flex items-start gap-1.5">
+              <div className="rounded-md border border-amber-500/30 bg-amber-500/5 p-2 text-11 text-status-warning-text dark:text-status-warning-text flex items-start gap-1.5">
                 <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-status-warning-text mt-0.5" />
                 <span dir="auto" className="line-clamp-2">
                   {identifiedViolations[0]}
                 </span>
               </div>
             ) : (
-              <div className="rounded-md border border-emerald-500/30 bg-emerald-500/5 p-2 text-[11px] text-status-success-text dark:text-status-success-text flex items-center gap-1.5">
+              <div className="rounded-md border border-emerald-500/30 bg-emerald-500/5 p-2 text-11 text-status-success-text dark:text-status-success-text flex items-center gap-1.5">
                 <Check className="h-3.5 w-3.5 text-status-success-text shrink-0" />
                 <span dir="auto">{t('studios.dual.full_compliance_with_mayer')}</span>
               </div>

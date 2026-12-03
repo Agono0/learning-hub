@@ -24,6 +24,7 @@ import { FeynmanSocraticStudio } from '@/components/FeynmanSocraticStudio'
 import { ClayIn, staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
+import { MathText } from '@/ui/MathText'
 
 interface Msg {
   /** stable client-side identity — the message list grows during a session */
@@ -682,8 +683,12 @@ export default function FeynmanPage() {
                         key={i}
                         className="celebrate rounded-lg border border-neutral-200 p-3 text-sm dark:border-(--hub-border)"
                       >
-                        <div className="font-medium">{c.front}</div>
-                        <div className="mt-1 text-tertiary">{c.back}</div>
+                        <div className="font-medium">
+                          <MathText text={c.front} />
+                        </div>
+                        <div className="mt-1 text-tertiary">
+                          <MathText text={c.back} />
+                        </div>
                       </div>
                     ))}
                   </div>

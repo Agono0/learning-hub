@@ -6,12 +6,11 @@
  * time) or `auth pair-device` / the owner's signed-in session (more devices).
  */
 import React, { useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
-import { useStoredSetting } from '@/lib/settings-store'
 import { HubApiError, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export default function PairPage() {
-  const { t, dir } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t, dir } = useAppTranslator()
   const [secret, setSecret] = useState('')
   const [device, setDevice] = useState('')
   const [busy, setBusy] = useState(false)

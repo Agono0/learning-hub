@@ -31,6 +31,7 @@ import {
 } from '@/ui'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { useGsapReveal } from '@/lib/useGsapReveal'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 interface GktNodeData {
   id: string
@@ -182,6 +183,7 @@ export default function ConstellationPage() {
   })
 
   const evaluate = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your answer'),
     mutationFn: (v: { nodeId: string; passed: boolean }) =>
       apiSend<{ ok: boolean; rootCauseAlert?: RootCauseAlert }>('/api/cognitive/gkt', 'POST', {
         action: 'evaluate_review',

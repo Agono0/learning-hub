@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { CHECK_DISCLAIMER } from '@learning-hub/core/courses'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-cert-api-')), 'r.db')
 
@@ -80,9 +81,19 @@ describe('certificate lifecycle API', () => {
     const res = await L.POST(post({ action: 'reissue', courseId, actorId: 'someone-else' }))
     expect(res.status).toBeGreaterThanOrEqual(400)
     const read = await L.GET(
-      new Request(`http://x/api/curriculum/certificate-lifecycle?courseId=${courseId}&learnerId=z`),
+      new Request(`http://x/api/curriculum/certificate-lifecycle?courseId=${courseId}&userId=z`),
     )
     expect(read.status).toBe(403)
+  })
+
+  it('lets course staff read the certificate of a learner they name', async () => {
+    const res = await L.GET(
+      new Request(
+        `http://x/api/curriculum/certificate-lifecycle?courseId=${courseId}&learnerId=learner-z`,
+      ),
+    )
+    expect(res.status).toBe(200)
+    expect(((await res.json()) as { certificate: unknown }).certificate).toBeNull()
   })
 
   it('does not re-issue without an audit and says why', async () => {
@@ -108,7 +119,7 @@ describe('certificate lifecycle API', () => {
   it('checks a code: title and state only, partial codes are not found', async () => {
     const found = await check(code)
     expect(found.check).toMatchObject({ found: true, state: 'issued', courseTitle: 'Drawing' })
-    expect(found.disclaimer).toContain('not proof of identity')
+    expect(found.disclaimer).toContain(CHECK_DISCLAIMER)
     expect((await check(code.slice(0, 7))).check).toEqual({ found: false })
   })
 

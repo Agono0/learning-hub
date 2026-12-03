@@ -51,3 +51,32 @@ describe('OfflineBanner wiring', () => {
     expect(source).toContain('previousVisible.current = visible')
   })
 })
+
+/**
+ * The pill is the surface that survives the dedupe, so the policy moves onto it rather than being
+ * left behind with the banner that goes. It imports the rule; a copy of it here would be the same
+ * duplication one layer down.
+ */
+describe('ReachabilityBanner wiring', () => {
+  const pill = readFileSync(join(process.cwd(), 'src/components/ReachabilityBanner.tsx'), 'utf8')
+
+  it('announces through the shared announcer with the same once-per-appearance rule', () => {
+    expect(pill).toContain("from '@/ui/LiveAnnouncer'")
+    expect(pill).toContain('announcementForVisibility(')
+    expect(pill).toContain('if (announcement) announce(announcement)')
+    expect(pill).toContain('const previousVisible = useRef(false)')
+    expect(pill).toContain('previousVisible.current = visible')
+  })
+
+  it('imports the policy instead of carrying a second copy of it', () => {
+    expect(pill).toContain("from '@/ui/offline-banner-announce'")
+    expect(pill).not.toContain('function announcementForVisibility')
+  })
+
+  it('a rule that spoke on every render would fail the cases above', () => {
+    // The control for the wiring: if the pill announced whenever it rendered, the second
+    // observation below would return the message instead of null.
+    expect(announcementForVisibility(at(false, true), MESSAGE)).toBe(MESSAGE)
+    expect(announcementForVisibility(at(true, true), MESSAGE)).toBeNull()
+  })
+})

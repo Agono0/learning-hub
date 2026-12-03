@@ -10,8 +10,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CheckCircle2, ChevronDown, ChevronRight, Circle } from 'lucide-react'
 import { useState } from 'react'
 import { apiGet, apiSend } from '@/lib/transport'
-import { createTranslator } from '@learning-hub/core'
-import { useStoredSetting } from '@/lib/settings-store'
 import {
   FINISHED_LINE,
   LOAD_ERROR_TEXT,
@@ -22,6 +20,8 @@ import {
   wizardProgress,
 } from '@/lib/detox-status'
 import { cx } from '@/ui/cx'
+import { reportWriteFailure } from '@/lib/write-failure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface DetoxWizardProps {
   className?: string
@@ -49,7 +49,7 @@ function stateOf(data: DetoxResponse | undefined): Record<string, boolean> {
  * one POST (merge into the JSON state); progress = completed/total.
  */
 export function DetoxWizard({ className }: DetoxWizardProps) {
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t } = useAppTranslator()
   const [open, setOpen] = useState(false)
   // What the last toggle did, and which step failed: the wizard used to say nothing about either.
   const [status, setStatus] = useState('')
@@ -79,8 +79,11 @@ export function DetoxWizard({ className }: DetoxWizardProps) {
       setLastAttempt(null)
       void qc.invalidateQueries({ queryKey: ['onboarding-detox'] })
     },
-    // A failed save used to look exactly like a successful one.
-    onError: (_error, step) => {
+    // A failed save used to look exactly like a successful one. The step is remembered so the
+    // wizard can offer a retry, and the failure is reported in the same place every other write
+    // failure is; two onError keys in one object would have dropped the report.
+    onError: (err, step) => {
+      reportWriteFailure(err, 'your detox setup')
       setLastAttempt(step)
     },
   })
@@ -199,7 +202,7 @@ export function DetoxWizard({ className }: DetoxWizardProps) {
                           >
                             {i + 1}. {stepText(s.id, 'label', s.label)}
                           </span>
-                          <span className="mt-0.5 block text-[11px] leading-snug text-tertiary dark:text-faint">
+                          <span className="mt-0.5 block text-11 leading-snug text-tertiary dark:text-faint">
                             {stepText(s.id, 'detail', s.detail)}
                           </span>
                         </span>
