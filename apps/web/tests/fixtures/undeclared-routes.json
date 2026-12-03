@@ -98,6 +98,7 @@
     "api/automations/templates",
     "api/backup",
     "api/backup/health",
+    "api/backup/legacy-scan",
     "api/backup/restore-plan",
     "api/backup/run",
     "api/backup/schedule",
