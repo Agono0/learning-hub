@@ -255,6 +255,43 @@ describe('admin settings (ADX-005)', () => {
     expect(shortening.status).toBe(400)
     expect((await readJson(shortening)).error).toMatch(/confirm/)
   })
+
+  it('carries the three workspace policy switches, on by default and written as booleans (C8)', async () => {
+    const { workspaceId, ownerId } = await makeWorkspace()
+    const before = await readJson(
+      await H.settings.GET(Req(url(`/api/admin/settings?workspaceId=${workspaceId}`))),
+    )
+    const registry = before.registry as Array<{ key: string; default: unknown; type: string }>
+    for (const key of ['policyPublishing', 'policyExport', 'policyDuplication']) {
+      const entry = registry.find((r) => r.key === key)
+      expect(entry, `${key} is in the workspace settings registry`).toBeTruthy()
+      expect(entry?.type).toBe('boolean')
+      expect(entry?.default).toBe(true)
+    }
+
+    const off = await H.settings.PATCH(
+      Req(
+        url('/api/admin/settings'),
+        patch({ workspaceId, actorId: ownerId, key: 'policyPublishing', value: false }),
+      ),
+    )
+    expect(off.status).toBe(200)
+    const after = await readJson(
+      await H.settings.GET(Req(url(`/api/admin/settings?workspaceId=${workspaceId}`))),
+    )
+    const rows = after.values as Array<{ key: string; value: unknown }>
+    const stored = Object.fromEntries(rows.map((row) => [row.key, row.value]))
+    expect(stored.policyPublishing).toBe(false)
+    expect(stored.policyExport).toBeUndefined()
+
+    const notBoolean = await H.settings.PATCH(
+      Req(
+        url('/api/admin/settings'),
+        patch({ workspaceId, actorId: ownerId, key: 'policyExport', value: 'yes' }),
+      ),
+    )
+    expect(notBoolean.status).toBe(400)
+  })
 })
 
 describe('custom roles (ADX-002)', () => {

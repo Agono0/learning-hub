@@ -38,6 +38,7 @@ export const ADMIN_TABS = [
   { key: 'ownership', labelKey: 'l7.admin.tab.ownership' },
   { key: 'domain', labelKey: 'l7.admin.tab.domain' },
   { key: 'plan', labelKey: 'l7.admin.tab.plan' },
+  { key: 'policy', labelKey: 'l7.admin.tab.policy' },
   { key: 'danger', labelKey: 'l7.admin.tab.danger' },
 ] as const
 

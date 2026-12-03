@@ -26,6 +26,7 @@ import { MembersPanel } from './MembersPanel'
 import { OwnershipPanel } from './OwnershipPanel'
 import { DomainPanel } from './DomainPanel'
 import { PlanLimitsPanel } from './PlanLimitsPanel'
+import { PolicyPanel } from './PolicyPanel'
 import { DangerZonePanel } from './DangerZonePanel'
 
 export interface WorkspaceRow {
@@ -195,6 +196,8 @@ export function WorkspaceAdminConsole() {
         <DomainPanel {...shared} />
       ) : tab === 'plan' ? (
         <PlanLimitsPanel {...shared} />
+      ) : tab === 'policy' ? (
+        <PolicyPanel {...shared} />
       ) : (
         <DangerZonePanel {...shared} />
       )}
