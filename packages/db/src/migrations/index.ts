@@ -330,6 +330,7 @@ import { annotationLogMigration } from './511-annotation-log'
 import { highlightTrashMigration } from './512-highlight-trash'
 import { highlightShownSnoozeMigration } from './513-highlight-shown-snooze'
 import { sourcePositionWordMigration } from './514-source-position-word'
+import { blockDirectionMigration } from './483-block-direction'
 import { revlogZoneMigration } from './486-revlog-zone'
 import { manifestUpdateNotesMigration } from './488-manifest-update-notes'
 import { peerSyncModeMigration } from './490-peer-sync-mode'
@@ -662,6 +663,9 @@ export const MIGRATIONS: readonly Migration[] = [
   reviewRequestsMigration,
   grantExpiryMigration,
   pageUnreadMigration,
+  // A text direction per block (spec 09 COL-1210), number 483, free on main. The column is
+  // nullable, so an upgraded database reads every existing block as auto.
+  blockDirectionMigration,
   revlogZoneMigration,
   // UPN-001 publisher update note (spec 10.112), number 488, free on main.
   manifestUpdateNotesMigration,
