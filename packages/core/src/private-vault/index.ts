@@ -209,14 +209,14 @@ export * from './script-grant'
 export * from './derivation-cost'
 export * from './custody'
 
-export { MIN_SALT_BYTES } from './kdf-cost'
-
 export { PAIRING_WORDS } from './device-move'
+
+export { pairingCode } from './device-move'
+
+export { MIN_SALT_BYTES } from './kdf-cost'
 
 export { SUPPORTED_ALGORITHMS } from './kdf-cost'
 
 export { groupShare } from './transfer'
-
-export { pairingCode } from './device-move'
 
 export { recipientView } from './transfer'
