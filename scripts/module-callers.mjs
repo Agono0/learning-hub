@@ -370,6 +370,12 @@ if (ratchet) {
     } else if (strict) {
       console.log(`current: ${unreachable.length}, baseline: ${baseline.unreachable}, new: 0`)
       console.log('ratchet holds')
+      // A pass has to carry its own meaning: this gate is not a claim that nothing is left, only
+      // that nothing new arrived. Printed on every pass so a green line cannot be read as "the
+      // wiring is done" without the backlog being visible in the same breath.
+      console.log(
+        `${unreachable.length} modules have no reader surface; this gate fails if that rises, it does not pass when that reaches zero`,
+      )
     }
   } else if (strict) {
     process.exit(unreachable.length ? 1 : 0)
