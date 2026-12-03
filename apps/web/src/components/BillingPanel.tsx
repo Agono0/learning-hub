@@ -31,7 +31,7 @@ import {
 } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
-import { formatAppNumber } from '@/lib/format'
+import { formatAppMoney } from '@/lib/format'
 import { BillingOwnerSections } from '@/components/billing/BillingOwnerSections'
 import { PlanChangeSection } from '@/components/billing/PlanChangeSection'
 
@@ -153,12 +153,8 @@ interface Overview {
   gaps: { gaps: { number: string; reason: string; recordedOn: string }[]; unexplained: number[] }
 }
 
-function money(minor: number, currency: string): string {
-  try {
-    return formatAppNumber(minor / 100, { style: 'currency', currency })
-  } catch {
-    return `${(minor / 100).toFixed(2)} ${currency}`
-  }
+function money(minor: number, currency: string, exponent?: number | null): string {
+  return formatAppMoney(minor, currency, exponent)
 }
 
 function day(iso: string): string {
