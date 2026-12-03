@@ -110,6 +110,20 @@ describe('the catch-up plan on GET /api/tasks-schedule', () => {
     expect(ids).not.toContain(dateOnlyId)
   })
 
+  it('behaves the same for the query the page actually sends', async () => {
+    // The page asks for `days=31&lookback=1` plus its zone and day-start hour
+    // (apps/web/app/schedule/page.tsx). A test that only ever calls the handler
+    // with the query its own fixtures like proves the handler works in a world
+    // no caller lives in, so this case sends exactly what the page sends.
+    const res = await schedule('?days=31&lookback=1&zone=UTC&dayStartHour=0')
+    expect(res.status).toBe(200)
+    const body = (await res.json()) as { days: Array<{ day: string }>; backlog: Plan }
+    expect(body.days.length).toBe(31)
+    const move = body.backlog.moves.find((m) => m.taskId === missedId)
+    expect(move).toBeDefined()
+    expect(move!.time).toBe('10:00')
+  })
+
   it('applies the proposed move through the same write the page makes', async () => {
     const body = (await (await schedule()).json()) as { backlog: Plan }
     const move = body.backlog.moves.find((m) => m.taskId === missedId)!
