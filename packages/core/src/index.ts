@@ -386,6 +386,8 @@ export type {
 // record, so the barrel names the implementation-intentions type rather than the exam-prep one.
 // Names the private-vault barrel picked up alongside modules that already had them; the modules that
 // had them first keep the name here.
+// The access overview re-declares PageRole; the collaborative type keeps the name.
+export type { PageRole } from './collaborative'
 export type { GrantState } from './access'
 export { endGrant, grantState } from './access'
 export { inQuietHours } from './habits/index'
