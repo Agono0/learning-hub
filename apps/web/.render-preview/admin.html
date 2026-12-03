@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>/settings/admin harness</title><link rel="stylesheet" href="panel.css" /></head>
+  <body><div id="root"></div>
+    <script>
+      window.__fetchLog = []
+      const ws = { id: 'ws-1', name: 'Cairo Study Group', slug: 'cairo' }
+      const json = (data) => ({ ok: true, status: 200, headers: { get: () => 'application/json' },
+        json: async () => data, text: async () => JSON.stringify(data) })
+      window.fetch = async function (url) {
+        const href = String(url)
+        window.__fetchLog.push(href)
+        if (/\/api\/workspaces$/.test(href)) return json({ workspaces: [ws] })
+        if (/\/api\/admin\/health/.test(href)) return json({
+          rows: [
+            { key: 'db', title: 'Database', state: 'healthy', line: 'Readable, 42 ms', link: '/diagnostics' },
+            { key: 'push', title: 'Push', state: 'attention', line: 'Two devices have not reported in 9 days', link: '/notifications' },
+          ],
+          computedAt: '2026-12-03T05:00:00.000Z',
+          emptyState: 'Nothing is broken.',
+          statement: 'Every number comes from the route that owns it.',
+          unreadSources: [],
+          plan: { plan: 'studio', source: 'seat', warnings: [] },
+          details: { plan: { plan: 'studio', source: 'seat', warnings: 0 }, meters: [{ limitKey: 'members', value: 4, limit: 25 }], members: { seats: 4, invited: 1 } },
+        })
+        if (/\/api\/workspaces\/session-summary/.test(href)) return json({
+          members: [
+            { memberId: 'm1', displayName: 'Ag Lok', role: 'owner', activeCount: 2, lastActiveAt: '2026-12-03T04:12:00.000Z' },
+            { memberId: 'm2', displayName: 'Mariam Fouad', role: 'member', activeCount: 1, lastActiveAt: '2026-12-02T21:40:00.000Z' },
+            { memberId: 'm3', displayName: 'Yusuf Adel', role: 'admin', activeCount: 0, lastActiveAt: null },
+          ],
+          viewer: { canEndSessions: true },
+        })
+        if (/\/api\/workspace\/region/.test(href)) return json({ region: 'eu-west', line: 'Data stays in the EU.', choices: ['eu-west', 'us-east'], canChange: true })
+        if (/\/api\/admin\/agreements/.test(href)) return json({
+          row: { accepted: true, version: 3, line: 'Accepted on 1 November 2026.', versionLink: '/legal/dpa', history: [{ version: 3, date: '2026-11-01', isCurrent: true }] },
+          latest: 3, versions: [{ version: 3, date: '2026-11-01' }],
+        })
+        if (/\/api\/admin\/runtime/.test(href)) return json({ schema: { version: 542, registryVersion: 542, applied: [], pending: [] },
+          seed: { allowed: false, refusal: 'not_local', message: 'Seeding is off on this instance.' } })
+        if (/\/api\/admin\/settings/.test(href)) return json({ registry: [], values: [] })
+        return json({})
+      }
+    </script>
+    <script src="admin-bundle.js"></script>
+  </body>
+</html>

@@ -17,22 +17,9 @@ import type { ImportRowResult } from '@learning-hub/core/admin/member-import'
 import { Button, Callout, Panel, Skeleton, TextArea } from '@/ui'
 import { formatMoment } from '@/lib/app-locale'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useConsoleWorkspace } from '@/lib/console-workspace'
 import { SecurityPolicyPanel } from './SecurityPolicyPanel'
 
-const WORKSPACES_KEY = ['admin-console', 'workspaces'] as const
-
-interface WorkspaceList {
-  workspaces: { id: string }[]
-}
-
-/** The workspace every panel acts on: the first one the viewer belongs to. */
-function useConsoleWorkspace() {
-  const query = useQuery<WorkspaceList>({
-    queryKey: WORKSPACES_KEY,
-    queryFn: () => apiGet<WorkspaceList>('/api/workspaces'),
-  })
-  return { query, workspaceId: query.data?.workspaces[0]?.id ?? null }
-}
 
 function Pending({ dir }: { dir: 'ltr' | 'rtl' }) {
   return (

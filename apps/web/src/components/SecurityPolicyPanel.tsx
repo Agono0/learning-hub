@@ -17,6 +17,7 @@ import { SSO_PROTOCOLS } from '@learning-hub/core/admin/sso'
 import { TIMEOUT_OPTIONS_HOURS } from '@learning-hub/core/admin/session-policy'
 import { Button, Callout, SelectField, Skeleton, TextField, Toggle } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useConsoleWorkspace } from '@/lib/console-workspace'
 
 interface RegistryEntry {
   key: string
@@ -60,11 +61,9 @@ export function SecurityPolicyPanel({ locale = 'en' }: { locale?: string }) {
   const [saved, setSaved] = useState(false)
   const [newRange, setNewRange] = useState('')
 
-  const workspace = useQuery<{ workspaces: { id: string }[] }>({
-    queryKey: ['security', 'workspace'],
-    queryFn: () => apiGet<{ workspaces: { id: string }[] }>('/api/workspaces'),
-  })
-  const workspaceId = workspace.data?.workspaces[0]?.id ?? null
+  // The console's shared hook: one query key for one fact, so a load of /settings/admin reads
+  // `/api/workspaces` once rather than once per panel.
+  const { query: workspace, workspaceId } = useConsoleWorkspace()
 
   const settings = useQuery<SettingsPayload>({
     queryKey: [...SETTINGS_KEY, workspaceId],
