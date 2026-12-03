@@ -416,3 +416,6 @@ export type { SessionSnapshot } from './local-sync/session'
 
 // GRANT_LEVELS is declared by access/temporary and private-vault/script-grant; access had it first.
 export { GRANT_LEVELS } from './access'
+
+// readPayload is declared by more than one module; the barrel names the module that had it first.
+export { readPayload } from './private-vault'
