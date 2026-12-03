@@ -41,10 +41,12 @@ const listSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const q = listSchema.parse({
     workspaceId: new URL(req.url).searchParams.get('workspaceId'),
     viewerId: new URL(req.url).searchParams.get('viewerId'),
   })
+  // viewerId is a claim, not an identity: the caller must be that member (same check as POST).
+  assertMemberClaim(principal, q.workspaceId, q.viewerId)
   return Response.json(listWorkspaceInvites(q))
 })

@@ -10,6 +10,7 @@
  */
 import { BellRing } from 'lucide-react'
 import { NotificationCenter } from '@/components/NotificationCenter'
+import { PlatformDeliveryPanel } from '@/components/PlatformDeliveryPanel'
 import { PageHeader } from '@/ui'
 import { ClayIn } from '@/lib/motion'
 import { createTranslator } from '@learning-hub/core'
@@ -25,6 +26,8 @@ export default function NotificationsPage() {
         icon={<BellRing className="h-5 w-5" />}
       />
       <NotificationCenter />
+      {/* What the platform server sent on the user's behalf (unit C6). */}
+      <PlatformDeliveryPanel />
     </ClayIn>
   )
 }

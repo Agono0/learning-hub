@@ -11,7 +11,7 @@ import {
   removeMember,
   workspaceLabel,
 } from '@learning-hub/db'
-import { readJson, withRoute } from '@/lib/api'
+import { ApiError, readJson, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
 import { emitAccessChanged } from '@/server/handlers/workspace/access/events'
 
@@ -21,12 +21,17 @@ const bodySchema = z.object({
   memberId: z.string().trim().min(1).max(200),
   branch: z.enum(['transfer', 'archive', 'delete']).nullable(),
   transferRecipientId: z.string().trim().min(1).max(200).optional(),
+  /** PRM-103: the principal that takes over the member's content, whatever the branch. */
+  reassignTo: z.string().trim().min(1).max(200).optional(),
 })
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const body = await readJson(req, bodySchema)
   assertMemberClaim(principal, body.workspaceId, body.actorId)
+  if (body.reassignTo === body.memberId) {
+    throw new ApiError(400, 'content cannot be reassigned to the member being removed')
+  }
   const result = removeMember(body)
   // PRM-355 rule 2: a removal ends that person's sessions in this workspace at once, and the
   // sign-out line names the workspace. Sessions bound to other workspaces stay (rule 3).

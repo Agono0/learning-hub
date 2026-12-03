@@ -183,7 +183,7 @@ The vault stores secrets the learner needs for study: exam portal logins, a scho
   - [ ] The conflict question is asked once.
 - **Test plan:** unit (round trip, tamper, wrong passphrase), db test (transaction rollback), UI (count preview), manual script (export, edit one byte, import).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no vault export.
+- **Baseline:** `[~]` the export exists and is **not** encrypted: `buildVaultArchive` in `packages/core/src/vault/export.ts` writes a plain Markdown archive (frontmatter, `[[wikilinks]]`, `attachments/`, `canvases/`), `exportStoredVault` in `packages/db/src/repos/vault.ts` feeds it, `GET /api/vault/export` serves it, and `vault/import.ts` reads a plain archive back. This is the workspace vault export (pages, attachments, canvases) and it is the only export in the tree: `packages/core/src/private-vault` has no export module and the panel has no key for one, so the sealed-item envelope these rules describe is missing rather than misplaced. The export screen (`apps/web/src/components/pages/VaultExportOptions.tsx`) now says, above the download button and before anything is written, that the file is not encrypted and that anyone who gets it can read every page in it (`vault.export.plaintextWarning`, English and Arabic). Still to do: the encrypted envelope in the rules above, and the `[ ]` rule "no plaintext export exists" is not met by today's code.
 - **Arabic and RTL:** The count sentence uses the Arabic plural rules and the file name keeps its direction.
 
 ### ENC-037 The vault is not shared in release 1

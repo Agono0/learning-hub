@@ -58,9 +58,23 @@ export interface RuleInputs {
   min: string
   max: string
   maxOptions: string
+  /** RSF-001: a number field with a scale is a rating. */
+  scale: string
+  shape: string
+  lowLabel: string
+  highLabel: string
 }
 
-export const EMPTY_RULE_INPUTS: RuleInputs = { maxChars: '', min: '', max: '', maxOptions: '' }
+export const EMPTY_RULE_INPUTS: RuleInputs = {
+  maxChars: '',
+  min: '',
+  max: '',
+  maxOptions: '',
+  scale: '',
+  shape: '',
+  lowLabel: '',
+  highLabel: '',
+}
 
 export function inputsFromRules(rules: Record<string, unknown>): RuleInputs {
   const text = (v: unknown) => (typeof v === 'number' ? String(v) : '')
@@ -69,6 +83,10 @@ export function inputsFromRules(rules: Record<string, unknown>): RuleInputs {
     min: text(rules.min),
     max: text(rules.max),
     maxOptions: text(rules.maxOptions),
+    scale: text(rules.scale),
+    shape: typeof rules.shape === 'string' ? rules.shape : '',
+    lowLabel: typeof rules.lowLabel === 'string' ? rules.lowLabel : '',
+    highLabel: typeof rules.highLabel === 'string' ? rules.highLabel : '',
   }
 }
 
@@ -89,6 +107,25 @@ export function rulesFromInputs(
   const keys = keysByType[type] ?? []
   const rules: Record<string, unknown> = { ...existing }
   for (const k of ['maxChars', 'min', 'max', 'maxOptions']) delete rules[k]
+  // RSF-001: the rating shape rides a number field. An empty scale turns the
+  // rating off and takes its other keys with it, so a leftover shape can never
+  // outlive the scale it belonged to.
+  if (type === 'number') {
+    delete rules.scale
+    delete rules.shape
+    delete rules.lowLabel
+    delete rules.highLabel
+    const scaleRaw = inputs.scale.trim()
+    if (scaleRaw !== '') {
+      const scale = Number(scaleRaw)
+      if (!Number.isInteger(scale) || scale < 3 || scale > 10)
+        return { error: 'A rating scale is 3 to 10 whole points' }
+      rules.scale = scale
+      if (inputs.shape.trim() !== '') rules.shape = inputs.shape.trim()
+      if (inputs.lowLabel.trim() !== '') rules.lowLabel = inputs.lowLabel.trim()
+      if (inputs.highLabel.trim() !== '') rules.highLabel = inputs.highLabel.trim()
+    }
+  }
   for (const k of keys) {
     const raw = inputs[k].trim()
     if (raw === '') continue
@@ -144,6 +181,12 @@ export function displayValue(
   const options = properties.find((p) => p.id === field.propertyId)?.config?.options ?? []
   const label = (id: unknown) => options.find((o) => o.id === id)?.label ?? String(id)
   if (field.propertyType === 'checkbox') return value === true ? 'Yes' : 'No'
+  // RSF-001 rule 4: a rating answer carries its own scale, and the inbox shows
+  // both so an answer sent on an older scale is never read as the new one.
+  if (typeof value === 'object' && value !== null && 'rating' in value && 'scale' in value) {
+    const answer = value as { rating: number; scale: number }
+    return `${answer.rating} / ${answer.scale}`
+  }
   if (field.propertyType === 'select') return label(value)
   if (field.propertyType === 'multi_select' && Array.isArray(value))
     return value.map(label).join(', ')

@@ -18,7 +18,7 @@ const plan = (entries: ResetPlan['entries']): ResetPlan => ({
 
 const two = plan([
   { id: 'study.new-cards-per-day', labelKey: 'settings.study.newCards.label', from: 40, to: 20 },
-  { id: 'study.review-cap', labelKey: 'settings.study.reviewCap.label', from: 500, to: 200 },
+  { id: 'study.desired-retention', labelKey: 'settings.study.retention.label', from: 0.8, to: 0.9 },
 ])
 
 describe('a section already at its defaults', () => {
@@ -66,8 +66,8 @@ describe('a section that differs', () => {
     )
     expect(out).toContain('40')
     expect(out).toContain('20')
-    expect(out).toContain('500')
-    expect(out).toContain('200')
+    expect(out).toContain('0.8')
+    expect(out).toContain('0.9')
   })
 
   it('says one setting in the singular', () => {

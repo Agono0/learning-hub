@@ -178,7 +178,7 @@ export function deletePhysioLog(date: string, opts: { db?: LearningHubDB } = {})
   const db = opts.db ?? getDb()
   const existing = getPhysioLog(date, { db })
   if (!existing) return false
-  const commit = pendingTombstone('physio_log', existing.id, Boolean(opts.db))
+  const commit = pendingTombstone('physio_log', existing.id, opts.db)
   const res = db.delete(physioLog).where(eq(physioLog.date, date)).run()
   const ok = (res.changes ?? 0) > 0
   if (ok) commit()

@@ -1,19 +1,28 @@
 /**
- * POST /api/webhooks/:id/rotate : new secret returned once; the old one stays valid for the
- * 24 hour overlap so a receiver can switch without dropping deliveries (WHK-001 rule 4).
+ * POST /api/webhooks/:id/rotate : the new secret is returned once; the old one keeps
+ * verifying for the 24 hour overlap so a receiver can switch without dropping deliveries
+ * (WHK-001 rule 4). The rotation writes an audit row and emits webhook.secret.rotated
+ * (WMG-003 rules 1, 5 and 8).
  */
 import { z } from 'zod'
 import { webhooksRepo } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { emitWebhookManageEvent } from '../../manage-events'
 
 const schema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  const principal = requirePrincipal(req)
   requirePrincipal(req)
   const { id } = await ctx.params
   const { workspaceId } = await readJson(req, schema)
-  const out = webhooksRepo.rotateEndpointSecret(id, workspaceId)
+  const out = webhooksRepo.rotateEndpointSecretAudited(id, workspaceId, {
+    actor: principal.actorId,
+  })
   if (!out) throw new ApiError(404, 'Endpoint not found')
+  await emitWebhookManageEvent('webhook.secret.rotated', workspaceId, { endpointId: id }, [
+    new URL(req.url).hostname,
+  ])
   return Response.json(out)
 })

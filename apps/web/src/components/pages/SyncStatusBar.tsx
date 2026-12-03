@@ -143,7 +143,7 @@ export function SyncStatusView({
                     {t('sync.rejected-item', { page: change.pageId, reason: change.reason })}
                     <button
                       type="button"
-                      className="ml-2 underline"
+                      className="ms-2 underline"
                       data-testid={`sync-rejected-copy-${change.seq}`}
                       onClick={() => copyRejectedText(change.body)}
                     >

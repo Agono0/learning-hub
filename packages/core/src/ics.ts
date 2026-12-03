@@ -6,6 +6,7 @@
  * (rule 1); this file only understands the RFC 5545 text.
  */
 import { z } from 'zod'
+import { instantFromWall } from './time-prefs/zone'
 
 /** One all-day event. `date` is a local calendar day (YYYY-MM-DD). */
 export interface IcsEvent {
@@ -107,6 +108,12 @@ export const calendarFeedEventSchema = z.object({
   allDay: z.boolean(),
   /** VEVENT STATUS, lowercased (`confirmed` / `tentative` / `cancelled`). */
   status: z.string().nullable(),
+  /** `TZID` the feed named on DTSTART, kept so the zone is never silently dropped. */
+  tzid: z.string().nullable().optional(),
+  /** The UTC instant of `start` when `tzid` is set: Cairo 09:00 stays 09:00 Cairo. */
+  startUtc: z.string().nullable().optional(),
+  /** The RRULE text when the event repeats. Listed, never expanded here. */
+  rrule: z.string().nullable().optional(),
 })
 export type CalendarFeedEvent = z.infer<typeof calendarFeedEventSchema>
 
@@ -180,6 +187,41 @@ function isDateOnly(params: string): boolean {
   return /VALUE\s*=\s*DATE(?!\+|-|T)/i.test(params)
 }
 
+/** The `TZID` parameter of a DTSTART/DUE line, unquoted, or null when absent. */
+function tzidOf(params: string): string | null {
+  const m = /TZID\s*=\s*(?:"([^"]+)"|([^;:]+))/i.exec(params)
+  if (!m) return null
+  const zone = (m[1] ?? m[2] ?? '').trim()
+  return zone.length > 0 ? zone : null
+}
+
+/**
+ * The real instant of a naive local stamp (`YYYY-MM-DDTHH:mm:ss`) in `timeZone`, or null when the
+ * zone or the stamp is unknown.
+ *
+ * The solve itself lives in `time-prefs/zone.ts` (`instantFromWall`), which owns the daylight
+ * handling for the whole app; this only adapts a feed's string to it and keeps the parser total: an
+ * unknown TZID leaves the instant unstated instead of rejecting the event.
+ */
+function instantInZone(local: string, timeZone: string): string | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})$/.exec(local)
+  if (!m) return null
+  try {
+    const at = instantFromWall(
+      timeZone,
+      Number(m[1]),
+      Number(m[2]),
+      Number(m[3]),
+      Number(m[4]),
+      Number(m[5]),
+    )
+    const seconds = Number(m[6])
+    return new Date(at.getTime() + seconds * 1000).toISOString()
+  } catch {
+    return null // an unknown zone throws a RangeError out of Intl
+  }
+}
+
 /**
  * Normalize one DTSTAMP value + params into the {@link CalendarFeedEvent}
  * timestamp convention. Unknown garbage → `null` (the property is dropped;
@@ -238,6 +280,11 @@ export function parseCalendarFeed(text: string): ParsedCalendarFeed {
         end: event.end ?? null,
         allDay: event.allDay ?? false,
         status: event.status ?? null,
+        // Only present when the feed said so: a floating time keeps the exact
+        // shape it had before zone keeping existed.
+        ...(event.tzid ? { tzid: event.tzid } : {}),
+        ...(event.startUtc ? { startUtc: event.startUtc } : {}),
+        ...(event.rrule ? { rrule: event.rrule } : {}),
       })
       if (parsed.success && parsed.data.uid !== '' && parsed.data.start !== '') {
         events.push(parsed.data)
@@ -304,9 +351,19 @@ export function parseCalendarFeed(text: string): ParsedCalendarFeed {
           if (norm) {
             event.start = norm.value
             event.allDay = norm.allDay
+            const tzid = norm.allDay ? null : tzidOf(params)
+            if (tzid) {
+              event.tzid = tzid
+              // A zone the platform does not know keeps the tzid and leaves the
+              // instant unstated rather than guessing an offset.
+              event.startUtc = instantInZone(norm.value, tzid)
+            }
           }
           break
         }
+        case 'RRULE':
+          event.rrule = value.trim()
+          break
         case 'DTEND': {
           const norm = normalizeStamp(value, params)
           if (norm) event.end = norm.value

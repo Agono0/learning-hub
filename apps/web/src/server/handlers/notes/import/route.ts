@@ -21,13 +21,20 @@ import {
   fingerprintText,
   importMarkdownFolder,
   inferCsvMapping,
+  issue,
+  looksLikeNotesCsv,
   parseCsv,
+  readNotesCsv,
   sourceKeyForRow,
   type CsvMapping,
   type DryRunReport,
   type ImportableNoteShape,
 } from '@learning-hub/core/import'
-import { bytesFingerprint, readNotesArchive } from '@learning-hub/core/export'
+import {
+  bytesFingerprint,
+  notePropertiesForExport,
+  readNotesArchive,
+} from '@learning-hub/core/export'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { decodeBase64 } from './base64'
@@ -117,16 +124,30 @@ function planMarkdown(body: DryRunBody): {
     content: page.content,
     properties: page.properties,
     folderPath: page.folderPath,
+    // Only a page our own export wrote carries these; a page from the user's
+    // vault leaves them undefined and keeps every frontmatter key as a property.
+    status: page.metadata?.status,
+    supertag: page.metadata?.supertag,
+    createdAt: page.metadata?.createdAt,
+    updatedAt: page.metadata?.updatedAt,
   }))
   return { notes, report, fingerprint: report.fingerprint, mapping: null }
 }
 
-/** Parse a CSV into notes (one note per row) plus the dry-run report. */
+/**
+ * Parse a CSV into notes (one note per row) plus the dry-run report.
+ *
+ * Two shapes arrive here. Our own notes export is read back into the note it
+ * describes (folder, status, supertag, timestamps and the `property:` columns),
+ * so exporting and re-importing is a round trip. Any other spreadsheet goes
+ * through the visible column mapping, where the user confirms what each column
+ * becomes.
+ */
 function planCsv(body: DryRunBody): {
   notes: ImportableNote[]
   report: DryRunReport
   fingerprint: string
-  mapping: CsvMapping
+  mapping: CsvMapping | null
 } {
   if (!body.csvBase64) throw new ApiError(400, 'a CSV import needs the file bytes')
   const bytes = decodeOrThrow(body.csvBase64, 'the CSV file')
@@ -138,11 +159,56 @@ function planCsv(body: DryRunBody): {
   if (parsed.header.length === 0) {
     throw new ApiError(400, 'the CSV file has no header row; a header is required')
   }
+  const fileName = body.fileName ?? 'csv'
+  const fingerprint = fingerprintText(decoded.text)
+  const createdAt = new Date().toISOString()
+
+  // A file this app wrote comes back as the notes it described, not as a table
+  // of columns to map. An explicit mapping still wins: the user asked for it.
+  if (!body.mapping && looksLikeNotesCsv(parsed.header)) {
+    const read = readNotesCsv(parsed.header, parsed.rows, parsed.rowNumbers)
+    const notes = read.records.map((record) => ({
+      sourceKey: sourceKeyForRow(fileName, record.sourceId, record.sourceRow),
+      title: record.title,
+      content: record.content,
+      properties: record.properties,
+      folderPath: record.folderPath,
+      status: record.status,
+      supertag: record.supertag,
+      createdAt: record.createdAt,
+      updatedAt: record.updatedAt,
+    }))
+    const propertyKeys = new Set<string>()
+    for (const note of notes) {
+      for (const key of Object.keys(note.properties ?? {})) propertyKeys.add(key)
+    }
+    const report = buildDryRunReport({
+      source: 'csv',
+      fingerprint,
+      createdAt,
+      pages: [],
+      issues: [
+        ...parsed.issues,
+        ...read.issues,
+        issue(
+          'info',
+          'notes-csv',
+          '',
+          `read as a Learning HUB notes export: ${notes.length} note(s), ${propertyKeys.size} propert${propertyKeys.size === 1 ? 'y' : 'ies'}; folder, status, supertag and timestamps are kept`,
+        ),
+      ],
+      skippedFiles: 0,
+      csvRows: notes.length,
+      csvSkippedRows: Math.max(0, parsed.rows.length - notes.length),
+      totals: { files: 1, inputBytes: bytes.byteLength, attachmentBytes: 0 },
+    })
+    return { notes, report, fingerprint: report.fingerprint, mapping: null }
+  }
+
   const mapping: CsvMapping = body.mapping
     ? { columns: body.mapping.columns, keepUnknown: body.mapping.keepUnknown ?? true }
     : inferCsvMapping(parsed.header, parsed.rows.slice(0, 20))
   const applied = applyCsvMapping(mapping, parsed.header, parsed.rows, parsed.rowNumbers)
-  const fileName = body.fileName ?? 'csv'
   const notes = applied.records.map((record) => {
     const properties: Record<string, string> = { ...record.values }
     // A column mapped to "content" is the note body, not a property.
@@ -158,8 +224,8 @@ function planCsv(body: DryRunBody): {
   })
   const report = buildDryRunReport({
     source: 'csv',
-    fingerprint: fingerprintText(decoded.text),
-    createdAt: new Date().toISOString(),
+    fingerprint,
+    createdAt,
     pages: [],
     issues: [...parsed.issues, ...applied.issues],
     skippedFiles: 0,
@@ -181,12 +247,20 @@ function planArchive(body: DryRunBody): {
   const bytes = decodeOrThrow(body.archiveBase64, 'the archive')
   const read = readNotesArchive(bytes)
   if (!read.ok) throw new ApiError(400, read.message, { code: read.code })
+  // The payload carries the note's own values (status, supertag, both
+  // timestamps), so a restore writes them back instead of dropping them and
+  // leaving every note at the default status with the import time. The import's
+  // bookkeeping keys are not page properties; the folder is carried separately.
   const notes = read.archive.notes.map((note) => ({
     sourceKey: `archive:${note.title.toLowerCase()}`,
     title: note.title,
     content: note.content,
-    properties: note.fields ?? {},
-    folderPath: '',
+    properties: notePropertiesForExport({ fields: note.fields ?? null }),
+    folderPath: note.fields?.['source_folder'] ?? '',
+    status: note.status ?? undefined,
+    supertag: note.supertag ?? undefined,
+    createdAt: note.createdAt ?? undefined,
+    updatedAt: note.updatedAt ?? undefined,
   }))
   const report = buildDryRunReport({
     source: 'archive',
