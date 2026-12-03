@@ -900,7 +900,9 @@ function ReviewPageInner() {
       setIsListening(false)
       setSpeechFeedback('Reading prompt…')
       try {
-        const promptText = getCardVoicePrompt(card)
+        // Hands-free review reads the card aloud, so a formula must be spoken as its source and not
+        // as delimiters: `$x^2$` said out loud is "dollar x caret two dollar".
+        const promptText = plainMathText(getCardVoicePrompt(card))
         await speakText(promptText)
 
         playChime('listen')
@@ -932,7 +934,7 @@ function ReviewPageInner() {
         if (evalRes.ok) {
           playChime(evalRes.pass ? 'success' : 'fail')
           setSpeechFeedback(evalRes.feedback)
-          await speakText(evalRes.pass ? 'Correct!' : `Answer is: ${expectedText}`)
+          await speakText(evalRes.pass ? 'Correct!' : `Answer is: ${plainMathText(expectedText)}`)
           gradeMutation.mutate({
             cardId: card.id,
             grade: evalRes.grade,
