@@ -110,6 +110,6 @@ describe('the sheet range a deck prints', () => {
   it('offers nothing to print when the document has no sheets', () => {
     render(<Harness total={0} onPrint={vi.fn()} />)
     expect(printButton().disabled).toBe(true)
-    expect(screen.getByRole('status').textContent).toContain('l11b.print.empty')
+    expect(screen.getByRole('status').textContent).toContain('l11b.print.range.empty-document')
   })
 })

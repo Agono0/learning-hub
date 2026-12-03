@@ -45,7 +45,7 @@ export function SheetExportRange({
       : plan.problem === 'out-of-range'
         ? t('l11b.print.range.invalid', { pages: total })
         : plan.problem === 'no-sheets'
-          ? t('l11b.print.empty')
+          ? t('l11b.print.range.empty-document')
           : null
   const perPass = plan.passes.length > 0 ? plan.passes[0].to - plan.passes[0].from + 1 : 0
 

@@ -26,6 +26,7 @@ export const en: Record<string, string> = {
   'l11b.print.range.from': 'from sheet',
   'l11b.print.range.to': 'to sheet',
   'l11b.print.range.number': 'Sheet numbers are whole numbers.',
+  'l11b.print.range.empty-document': 'This document has no sheets, so there is nothing to print.',
   'l11b.print.range.invalid':
     'The document has {pages, plural, one {# sheet} other {# sheets}}; that range is not on it.',
   'l11b.print.range.passes':
@@ -57,6 +58,7 @@ export const ar: Record<string, string> = {
   'l11b.print.range.from': 'من الورقة',
   'l11b.print.range.to': 'إلى الورقة',
   'l11b.print.range.number': 'أرقام الأوراق أعداد صحيحة.',
+  'l11b.print.range.empty-document': 'هذا المستند بلا أوراق، فلا شيء للطباعة.',
   'l11b.print.range.invalid':
     'المستند يحمل {pages, plural, zero {لا أوراق} one {ورقة واحدة} two {ورقتين} few {# أوراق} many {# ورقة} other {# ورقة}}؛ هذا النطاق ليس عليه.',
   'l11b.print.range.passes':
