@@ -10,15 +10,17 @@ import { z } from 'zod'
 import { deleteTaskProjectRow, getTaskProject, updateTaskProjectRow } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { taskErrorResponse, type IdContext, routeId } from '../../tasks/_shared'
+import { requirePrincipal } from '@/lib/auth'
 
 /** GET /api/tasks-projects/[id]. */
-export async function GET(_req: Request, ctx: IdContext) {
+export const GET = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const project = getTaskProject(id)
   if (!project) return Response.json({ error: 'Project not found' }, { status: 404 })
   return Response.json({ project })
-}
+})
 
 const patchSchema = z.object({
   title: z.string().trim().min(1).max(200).optional(),
@@ -29,6 +31,7 @@ const patchSchema = z.object({
 
 /** PATCH /api/tasks-projects/[id]. */
 export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   try {
@@ -42,10 +45,11 @@ export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
 })
 
 /** DELETE /api/tasks-projects/[id] — tasks to inbox, row removed. */
-export async function DELETE(_req: Request, ctx: IdContext) {
+export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const deleted = deleteTaskProjectRow(id)
   if (!deleted) return Response.json({ error: 'Project not found' }, { status: 404 })
   return Response.json({ deleted: true })
-}
+})

@@ -6,6 +6,7 @@ import {
   type Chronotype,
 } from '@learning-hub/core'
 import { GET as physioGet, POST as physioPost } from '../src/server/handlers/physio/route'
+import { OwnerRequest as Request } from './helpers/principal'
 
 describe('Circadian Alertness Studio Integration Suite', () => {
   it('simulates 24h cognitive peak windows across all chronotypes', () => {
