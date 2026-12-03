@@ -24,8 +24,30 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalendarDays, ChevronDown, ChevronRight, Clock } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { loadFeedCache, loadSubscriptions, type CalendarFeedCache } from '@/lib/calendar-feeds'
+import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
+import { hhmmOfStudyMinute, sessionStateLabel, type SessionState } from '@learning-hub/core/study-calendar/index'
 import { Badge, EmptyState, LoadFailure, PageHeader, Skeleton } from '@/ui'
 import { cx } from '@/ui/cx'
+
+/** One timed session on a day, as the server places it (minutes from the study-day start). */
+interface DaySession {
+  id: string
+  taskId: number
+  title: string
+  day: string
+  startMinute: number
+  endMinute: number
+  minutes: number
+  trackedMinutes: number
+}
+
+/** Two sessions on one day whose minutes collide. */
+interface DayOverlap {
+  day: string
+  a: string
+  b: string
+  minutes: number
+}
 
 interface ScheduleBlock {
   id: number
@@ -36,17 +58,58 @@ interface ScheduleBlock {
   deadline: string | null
   deadlinePassed: boolean
   due: string | null
+  dueWithTime: boolean
+}
+interface ScheduleDay {
+  day: string
+  trackedMs: number
+  blocks: ScheduleBlock[]
+  /** Cards due on this study day, overdue ones on their own day. */
+  dueCount: number
+  sessions: DaySession[]
+  overlaps: DayOverlap[]
+  missedCount: number
+  plannedMinutes: number
+  past: boolean
+  states: Record<string, SessionState>
+}
+interface ScheduleTotals {
+  dueToday: number
+  dueInRange: number
+  sessions: number
+  missed: number
+  overlaps: number
+  plannedMinutes: number
 }
 interface ScheduleResponse {
   today: string
-  days: Array<{ day: string; trackedMs: number; blocks: ScheduleBlock[] }>
-  overdue: Array<{ id: number; title: string; due: string | null; estimateMs: number | null }>
+  zone: string
+  dayStartHour: number
+  nowMinute: number
+  totals: ScheduleTotals
+  days: ScheduleDay[]
+  overdue: Array<{
+    id: number
+    title: string
+    due: string | null
+    estimateMs: number | null
+    day: string
+    daysLate: number
+  }>
 }
 interface TasksResponse {
   tasks: Array<{ id: number; title: string; due: string | null }>
 }
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const
+
+/** Colour for a session's state, so a missed block cannot read like a finished one. */
+const STATE_CLASS: Record<SessionState, string> = {
+  done: 'text-status-success-text',
+  running: 'text-ac-text',
+  missed: 'text-danger-text',
+  upcoming: 'text-tertiary',
+}
 
 /**
  * A block's width share of its day row, in percent — its estimate over the
@@ -66,14 +129,15 @@ export function dayLabel(day: string): string {
 
 export default function SchedulePage() {
   const qc = useQueryClient()
-  const [today, setToday] = useState('')
+  // The learner's own day: the zone and the day-start hour decide which day a
+  // row is, so the page asks the resolver instead of reading a UTC prefix.
+  const prefs = useCalendarPrefs()
   const [trayOpen, setTrayOpen] = useState(true)
   const [draggingTaskId, setDraggingTaskId] = useState<number | null>(null)
   const [feedCache, setFeedCache] = useState<CalendarFeedCache[]>([])
   const [visibleSubIds, setVisibleSubIds] = useState<Set<string>>(new Set())
 
   useEffect(() => {
-    setToday(new Date().toISOString().slice(0, 10))
     setFeedCache(loadFeedCache())
     setVisibleSubIds(
       new Set(
@@ -85,8 +149,11 @@ export default function SchedulePage() {
   }, [])
 
   const scheduleQ = useQuery({
-    queryKey: ['tasks-schedule'],
-    queryFn: () => apiGet<ScheduleResponse>('/api/tasks-schedule?days=30'),
+    queryKey: ['tasks-schedule', prefs.zone, prefs.dayStartHour],
+    queryFn: () =>
+      apiGet<ScheduleResponse>(
+        `/api/tasks-schedule?days=30&zone=${encodeURIComponent(prefs.zone)}&dayStartHour=${prefs.dayStartHour}`,
+      ),
   })
   const tasksQ = useQuery({
     queryKey: ['tasks', 'tray'],
@@ -106,6 +173,9 @@ export default function SchedulePage() {
 
   const days = scheduleQ.data?.days ?? []
   const overdue = scheduleQ.data?.overdue ?? []
+  const today = scheduleQ.data?.today ?? ''
+  const totals = scheduleQ.data?.totals
+  const dayStartHour = scheduleQ.data?.dayStartHour ?? prefs.dayStartHour
   const tray = useMemo(
     () => (tasksQ.data?.tasks ?? []).filter((t) => t.due === null),
     [tasksQ.data],
@@ -139,6 +209,14 @@ export default function SchedulePage() {
   return (
     <div className="mx-auto w-full max-w-5xl px-4 pb-24 pt-4">
       <PageHeader title="Schedule" subtitle="The next 30 days, sized by estimate" />
+      {/* The day the rows are built on, so a wrong zone is visible instead of
+          silently shifting every row. */}
+      <p className="mb-3 text-xs text-tertiary">
+        {prefs.zone} · a study day starts {String(dayStartHour).padStart(2, '0')}:00
+        {totals ? ` · ${totals.dueToday} due today` : ''}
+        {totals && totals.missed > 0 ? ` · ${totals.missed} missed` : ''}
+        {totals && totals.overlaps > 0 ? ` · ${totals.overlaps} overlapping` : ''}
+      </p>
 
       {/* Tray mode — unscheduled tasks collapse into a drag source. */}
       <div className="panel mb-4 rounded-xl">
@@ -191,9 +269,19 @@ export default function SchedulePage() {
                 key={t.id}
                 draggable
                 onDragStart={() => setDraggingTaskId(t.id)}
-                className="cursor-grab rounded-full bg-white px-3 py-1.5 text-sm text-danger-text dark:bg-(--hub-panel-2)"
+                className="flex cursor-grab items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-sm text-danger-text dark:bg-(--hub-panel-2)"
               >
-                {t.title}
+                <span className="min-w-0 truncate">{t.title}</span>
+                <span className="shrink-0 text-xs text-tertiary">{t.daysLate}d late</span>
+                {today !== '' && (
+                  <button
+                    type="button"
+                    onClick={() => scheduleM.mutate({ id: t.id, due: today })}
+                    className="shrink-0 rounded-full bg-rose-600/15 px-2 py-0.5 text-xs font-medium"
+                  >
+                    Move to today
+                  </button>
+                )}
               </li>
             ))}
           </ul>
@@ -250,9 +338,20 @@ export default function SchedulePage() {
                       {dayLabel(d.day)}
                       {d.day === today && <span className="text-tertiary"> · today</span>}
                     </p>
-                    {d.trackedMs > 0 && (
-                      <Badge tone="neutral">{Math.round(d.trackedMs / 60_000)}m tracked</Badge>
-                    )}
+                    <div className="flex flex-wrap items-center justify-end gap-1">
+                      {d.dueCount > 0 && (
+                        <Badge tone="accent">{d.dueCount} due</Badge>
+                      )}
+                      {d.missedCount > 0 && (
+                        <Badge tone="danger">{d.missedCount} missed</Badge>
+                      )}
+                      {d.overlaps.length > 0 && (
+                        <Badge tone="warning">{d.overlaps.length} overlap</Badge>
+                      )}
+                      {d.trackedMs > 0 && (
+                        <Badge tone="neutral">{Math.round(d.trackedMs / 60_000)}m tracked</Badge>
+                      )}
+                    </div>
                   </div>
                   {d.blocks.length > 0 ? (
                     <div className="mt-1.5 flex h-11 gap-1">
@@ -283,6 +382,30 @@ export default function SchedulePage() {
                     </div>
                   ) : (
                     <p className="mt-1 text-xs text-tertiary">Open day</p>
+                  )}
+                  {d.sessions.length > 0 && (
+                    // Timed work, in its own hour. Two of these on the same hour
+                    // is the overlap badge above; a past one with nothing tracked
+                    // reads as missed, not as today's work.
+                    <ul className="mt-1.5 flex flex-col gap-0.5 border-t border-neutral-200 pt-1.5 dark:border-(--hub-border)">
+                      {d.sessions.map((s) => (
+                        <li key={s.id} className="flex items-center gap-1.5 text-xs">
+                          <span className="font-medium tabular-nums text-body">
+                            {hhmmOfStudyMinute(s.startMinute, dayStartHour)}
+                          </span>
+                          <span className="min-w-0 flex-1 truncate text-tertiary">{s.title}</span>
+                          <span className="shrink-0 text-tertiary">{s.minutes}m</span>
+                          <span
+                            className={cx(
+                              'shrink-0 text-[10px] font-semibold uppercase tracking-wide',
+                              STATE_CLASS[d.states[s.id] ?? 'upcoming'],
+                            )}
+                          >
+                            {sessionStateLabel(d.states[s.id] ?? 'upcoming')}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
                   )}
                   {dayEvents.length > 0 && (
                     <ul className="mt-1.5 flex flex-col gap-0.5 border-t border-neutral-200 pt-1.5 dark:border-(--hub-border)">
