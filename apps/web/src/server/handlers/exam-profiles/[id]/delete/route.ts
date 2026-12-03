@@ -8,15 +8,14 @@
 import { examProfilesRepo } from '@learning-hub/db'
 import { profileReferenceBlockers } from '@learning-hub/core/exam-profiles'
 import { withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
-import { examProfileId, type IdContext } from '../../_shared'
+import { examProfileId, examRequest, type IdContext } from '../../_shared'
 
 /** POST /api/exam-profiles/[id]/delete. */
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  const { workspaceId } = await examRequest(req)
   const id = await examProfileId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
-  const outcome = examProfilesRepo.deleteExamProfileIfUnreferenced(id)
+  const outcome = examProfilesRepo.deleteExamProfileIfUnreferenced(id, { workspaceId })
   if (outcome.deleted) return Response.json({ deleted: true })
   if (outcome.reason === 'not_found') {
     return Response.json({ error: 'Exam profile not found' }, { status: 404 })

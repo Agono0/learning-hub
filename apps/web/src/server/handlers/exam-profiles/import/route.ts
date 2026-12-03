@@ -15,14 +15,14 @@ import { z } from 'zod'
 import { examProfilesRepo } from '@learning-hub/db'
 import { importExamProfileDocument } from '@learning-hub/core/exam-profiles'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { examRequest } from '../_shared'
 
 /** A profile document is a few kilobytes; this leaves room for a long source note. */
 const MAX_IMPORT_BYTES = 256 * 1024
 
 /** POST /api/exam-profiles/import. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const { workspaceId } = await examRequest(req)
   const raw = await readJson(req, z.unknown(), { maxBytes: MAX_IMPORT_BYTES })
   const result = importExamProfileDocument(raw)
   if (!result.ok) {
@@ -42,10 +42,11 @@ export const POST = withRoute(async (req: Request) => {
   }
   const profile = result.presetLink
     ? examProfilesRepo.createExamProfile(result.draft, {
+        workspaceId,
         origin: 'preset',
         presetId: result.presetLink,
       })
-    : examProfilesRepo.createExamProfile(result.draft)
+    : examProfilesRepo.createExamProfile(result.draft, { workspaceId })
   return Response.json(
     {
       profile,

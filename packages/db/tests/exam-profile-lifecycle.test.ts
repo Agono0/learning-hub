@@ -77,7 +77,7 @@ describe('reference counts', () => {
   it('count zero for a fresh profile, so it can be hard-deleted', async () => {
     const db = await setup()
     const repo = await import('../src/repos/exam-profiles')
-    const p = repo.createExamProfile(draft(), { db })
+    const p = repo.createExamProfile(draft(), { db, workspaceId: 'local' })
     expect(repo.examProfileReferenceCounts(p.id, { db })).toEqual({
       attempts: 0,
       packs: 0,
@@ -92,7 +92,7 @@ describe('reference counts', () => {
     const db = await setup()
     const repo = await import('../src/repos/exam-profiles')
     const { examDates, examPacks, examQuestions, examPassages } = await import('../src/schema')
-    const p = repo.createExamProfile(draft(), { db })
+    const p = repo.createExamProfile(draft(), { db, workspaceId: 'local' })
     await insertAttempt(db, p.id, 1, p.config)
     db.insert(examDates).values({ title: 'Exam', date: '2026-06-01', profileId: p.id }).run()
     db.insert(examPacks)
@@ -139,30 +139,30 @@ describe('guarded hard delete', () => {
   it('refuses a referenced profile and reports what points at it', async () => {
     const db = await setup()
     const repo = await import('../src/repos/exam-profiles')
-    const p = repo.createExamProfile(draft(), { db })
+    const p = repo.createExamProfile(draft(), { db, workspaceId: 'local' })
     await insertAttempt(db, p.id, 1, p.config)
-    const out = repo.deleteExamProfileIfUnreferenced(p.id, { db })
+    const out = repo.deleteExamProfileIfUnreferenced(p.id, { db, workspaceId: 'local' })
     expect(out).toMatchObject({ deleted: false, reason: 'referenced' })
     expect(out.deleted === false && out.reason === 'referenced' && out.counts.attempts).toBe(1)
-    expect(repo.getExamProfile(p.id, { db })).not.toBeNull()
-    expect(repo.listExamProfileVersions(p.id, { db })).toHaveLength(1)
+    expect(repo.getExamProfile(p.id, { db, workspaceId: 'local' })).not.toBeNull()
+    expect(repo.listExamProfileVersions(p.id, { db, workspaceId: 'local' })).toHaveLength(1)
   })
 
   it('removes an unreferenced profile and its version snapshots', async () => {
     const db = await setup()
     const repo = await import('../src/repos/exam-profiles')
-    const p = repo.createExamProfile(draft(), { db })
-    repo.updateExamProfile(p.id, draft({ nameEn: 'Second' }), { db })
-    expect(repo.listExamProfileVersions(p.id, { db }).length).toBeGreaterThan(0)
-    expect(repo.deleteExamProfileIfUnreferenced(p.id, { db })).toEqual({ deleted: true })
-    expect(repo.getExamProfile(p.id, { db })).toBeNull()
-    expect(repo.listExamProfileVersions(p.id, { db })).toHaveLength(0)
+    const p = repo.createExamProfile(draft(), { db, workspaceId: 'local' })
+    repo.updateExamProfile(p.id, draft({ nameEn: 'Second' }), { db, workspaceId: 'local' })
+    expect(repo.listExamProfileVersions(p.id, { db, workspaceId: 'local' }).length).toBeGreaterThan(0)
+    expect(repo.deleteExamProfileIfUnreferenced(p.id, { db, workspaceId: 'local' })).toEqual({ deleted: true })
+    expect(repo.getExamProfile(p.id, { db, workspaceId: 'local' })).toBeNull()
+    expect(repo.listExamProfileVersions(p.id, { db, workspaceId: 'local' })).toHaveLength(0)
   })
 
   it('answers not_found for a missing id', async () => {
     const db = await setup()
     const repo = await import('../src/repos/exam-profiles')
-    expect(repo.deleteExamProfileIfUnreferenced(9999, { db })).toEqual({
+    expect(repo.deleteExamProfileIfUnreferenced(9999, { db, workspaceId: 'local' })).toEqual({
       deleted: false,
       reason: 'not_found',
     })
@@ -173,21 +173,21 @@ describe('archive and restore', () => {
   it('archives out of the active list, lists it when archived-only, and restores it', async () => {
     const db = await setup()
     const repo = await import('../src/repos/exam-profiles')
-    const p = repo.createExamProfile(draft(), { db })
-    expect(repo.archiveExamProfile(p.id, { db })).toBe(true)
-    expect(repo.listExamProfiles({ db }).map((x) => x.id)).toEqual([])
-    expect(repo.listExamProfiles({ db, archivedOnly: true }).map((x) => x.id)).toEqual([p.id])
-    expect(repo.getExamProfile(p.id, { db })?.archivedAt).not.toBeNull()
-    expect(repo.restoreExamProfile(p.id, { db })).toBe(true)
-    expect(repo.listExamProfiles({ db }).map((x) => x.id)).toEqual([p.id])
-    expect(repo.listExamProfiles({ db, archivedOnly: true })).toEqual([])
+    const p = repo.createExamProfile(draft(), { db, workspaceId: 'local' })
+    expect(repo.archiveExamProfile(p.id, { db, workspaceId: 'local' })).toBe(true)
+    expect(repo.listExamProfiles({ db, workspaceId: 'local' }).map((x) => x.id)).toEqual([])
+    expect(repo.listExamProfiles({ db, archivedOnly: true, workspaceId: 'local' }).map((x) => x.id)).toEqual([p.id])
+    expect(repo.getExamProfile(p.id, { db, workspaceId: 'local' })?.archivedAt).not.toBeNull()
+    expect(repo.restoreExamProfile(p.id, { db, workspaceId: 'local' })).toBe(true)
+    expect(repo.listExamProfiles({ db, workspaceId: 'local' }).map((x) => x.id)).toEqual([p.id])
+    expect(repo.listExamProfiles({ db, archivedOnly: true, workspaceId: 'local' })).toEqual([])
   })
 
   it('returns false for a missing profile', async () => {
     const db = await setup()
     const repo = await import('../src/repos/exam-profiles')
-    expect(repo.archiveExamProfile(9999, { db })).toBe(false)
-    expect(repo.restoreExamProfile(9999, { db })).toBe(false)
+    expect(repo.archiveExamProfile(9999, { db, workspaceId: 'local' })).toBe(false)
+    expect(repo.restoreExamProfile(9999, { db, workspaceId: 'local' })).toBe(false)
   })
 })
 
@@ -195,14 +195,14 @@ describe('profile from a sitting (ARE-018)', () => {
   it('copies the sitting snapshot, not the live profile, and leaves the source alone', async () => {
     const db = await setup()
     const repo = await import('../src/repos/exam-profiles')
-    const source = repo.createExamProfile(draft({ nameEn: 'Live', nameAr: 'حي' }), { db })
+    const source = repo.createExamProfile(draft({ nameEn: 'Live', nameAr: 'حي' }), { db, workspaceId: 'local' })
     const sitting = await insertAttempt(db, source.id, source.version, source.config)
     // The live paper changes after the sitting: 30 minutes becomes 45.
     const edited = draft({ nameEn: 'Live', nameAr: 'حي' })
     edited.config.timing.totalMinutes = 45
-    repo.updateExamProfile(source.id, edited, { db })
+    repo.updateExamProfile(source.id, edited, { db, workspaceId: 'local' })
 
-    const copy = repo.createExamProfileFromAttempt(sitting.id, { db })
+    const copy = repo.createExamProfileFromAttempt(sitting.id, { db, workspaceId: 'local' })
     expect(copy).not.toBeNull()
     expect(copy!.id).not.toBe(source.id)
     expect(copy!.config.timing.totalMinutes).toBe(30)
@@ -213,7 +213,7 @@ describe('profile from a sitting (ARE-018)', () => {
     expect(copy!.presetId).toBeNull()
     expect(copy!.sourceNote).toContain(`From sitting ${sitting.id}`)
 
-    const live = repo.getExamProfile(source.id, { db })
+    const live = repo.getExamProfile(source.id, { db, workspaceId: 'local' })
     expect(live?.config.timing.totalMinutes).toBe(45)
     expect(live?.nameEn).toBe('Live')
   })
@@ -221,6 +221,6 @@ describe('profile from a sitting (ARE-018)', () => {
   it('returns null for a missing sitting', async () => {
     const db = await setup()
     const repo = await import('../src/repos/exam-profiles')
-    expect(repo.createExamProfileFromAttempt(9999, { db })).toBeNull()
+    expect(repo.createExamProfileFromAttempt(9999, { db, workspaceId: 'local' })).toBeNull()
   })
 })

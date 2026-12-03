@@ -10,21 +10,20 @@
 import { examProfilesRepo } from '@learning-hub/db'
 import { validateExamProfile } from '@learning-hub/core/exam-profiles'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
-import { examProfileId, type IdContext } from '../_shared'
+import { examProfileId, examRequest, type IdContext } from '../_shared'
 import { updateExamProfileSchema } from '../schema'
 
 /** GET /api/exam-profiles/[id]. */
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  const { workspaceId } = await examRequest(req)
   const id = await examProfileId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
-  const profile = examProfilesRepo.getExamProfile(id)
+  const profile = examProfilesRepo.getExamProfile(id, { workspaceId })
   if (!profile) return Response.json({ error: 'Exam profile not found' }, { status: 404 })
   return Response.json({
     profile,
-    versions: examProfilesRepo.listExamProfileVersions(id),
-    attempts: examProfilesRepo.listExamAttempts(id).map((a) => ({
+    versions: examProfilesRepo.listExamProfileVersions(id, { workspaceId }),
+    attempts: examProfilesRepo.listExamAttempts({ workspaceId }, id).map((a) => ({
       id: a.id,
       status: a.status,
       startedAt: a.startedAt,
@@ -39,7 +38,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
 
 /** PATCH /api/exam-profiles/[id] { draft }. */
 export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  const { workspaceId } = await examRequest(req)
   const id = await examProfileId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const { draft } = await readJson(req, updateExamProfileSchema)
@@ -47,17 +46,17 @@ export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
   if (violations.length > 0) {
     return Response.json({ error: 'Invalid exam profile', violations }, { status: 400 })
   }
-  const profile = examProfilesRepo.updateExamProfile(id, draft)
+  const profile = examProfilesRepo.updateExamProfile(id, draft, { workspaceId })
   if (!profile) return Response.json({ error: 'Exam profile not found' }, { status: 404 })
   return Response.json({ profile })
 })
 
 /** DELETE /api/exam-profiles/[id] - archive, never delete. */
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  const { workspaceId } = await examRequest(req)
   const id = await examProfileId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
-  const archived = examProfilesRepo.archiveExamProfile(id)
+  const archived = examProfilesRepo.archiveExamProfile(id, { workspaceId })
   if (!archived) return Response.json({ error: 'Exam profile not found' }, { status: 404 })
   return Response.json({ archived: true })
 })

@@ -1,5 +1,5 @@
 /**
- * 608, invoices settled by hand (MKP-001 to MKP-003, spec 15.64).
+ * 609, invoices settled by hand (MKP-001 to MKP-003, spec 15.64).
  *
  * The owner can assert that an invoice was settled outside the provider. Each assertion is a row on
  * `invoices.id`; removing one appends a reversing row, so both events stay. `invoices.paid_at` is not
@@ -9,7 +9,7 @@
 import type { Migration } from './runner'
 
 export const invoiceSettlementsMigration: Migration = {
-  id: 608,
+  id: 609,
   name: 'invoice-settlements',
   up(ctx) {
     ctx.raw.exec(`

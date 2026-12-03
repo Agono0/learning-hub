@@ -23,7 +23,12 @@ import type { ExamProfileDraft } from '@learning-hub/core/exam-profiles'
 import { getDb, type LearningHubDB } from '../index'
 import { ValidationError } from '../review-service'
 import { examBlueprints } from '../schema'
-import { createExamProfile, getExamProfile, type ExamProfileOptions } from './exam-profiles'
+import {
+  createExamProfile,
+  getExamProfile,
+  type ExamProfileOptions,
+  type ExamWorkspaceOptions,
+} from './exam-profiles'
 
 export interface ExamBlueprintOptions {
   db?: LearningHubDB
@@ -170,13 +175,16 @@ export function retireExamBlueprint(id: number, opts: ExamBlueprintOptions = {})
 export function createProfileFromBlueprint(
   id: number,
   draft: Omit<ExamProfileDraft, 'config'>,
-  opts: ExamBlueprintOptions & ExamProfileOptions = {},
+  opts: ExamBlueprintOptions & ExamWorkspaceOptions,
 ): ReturnType<typeof createExamProfile> | null {
   const db = opts.db ?? getDb()
   const blueprint = getExamBlueprint(id, { db })
   if (!blueprint) return null
   const applied = applyExamBlueprint(blueprint)
-  return createExamProfile({ ...draft, config: applied.config }, { db })
+  return createExamProfile(
+    { ...draft, config: applied.config },
+    { db, workspaceId: opts.workspaceId },
+  )
 }
 
 /** True when a live blueprint with this name exists, for the save dialog. */
@@ -194,7 +202,7 @@ export function examBlueprintNameTaken(nameEn: string, opts: ExamBlueprintOption
 /** The profile a blueprint was saved from, when it still exists. */
 export function blueprintSourceProfile(
   id: number,
-  opts: ExamBlueprintOptions = {},
+  opts: ExamBlueprintOptions & ExamWorkspaceOptions,
 ): ReturnType<typeof getExamProfile> {
   const db = opts.db ?? getDb()
   const blueprint = getExamBlueprint(id, { db })
@@ -202,5 +210,5 @@ export function blueprintSourceProfile(
   if (!ref) return null
   const profileId = Number(ref)
   if (!Number.isInteger(profileId)) return null
-  return getExamProfile(profileId, { db })
+  return getExamProfile(profileId, { db, workspaceId: opts.workspaceId })
 }
