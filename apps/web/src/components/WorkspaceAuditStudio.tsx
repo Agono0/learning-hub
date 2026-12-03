@@ -498,7 +498,7 @@ export function WorkspaceAuditStudio() {
                             )}
                           </div>
                           {(delta.before || delta.after) && (
-                            <p className="mt-1 flex flex-wrap items-center gap-2 font-mono text-[11px] text-faint">
+                            <p className="mt-1 flex flex-wrap items-center gap-2 font-mono text-11 text-faint">
                               <span>
                                 {t('audit.row.before')}: {delta.before ?? t('audit.row.noValue')}
                               </span>

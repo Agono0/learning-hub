@@ -169,7 +169,7 @@ export function RepresentationalFluencyHUD({
                     <span dir="auto" className="w-1.5 h-1.5 rounded-lg bg-emerald-500 shrink-0" />
                   )}
                 </div>
-                <p dir="auto" className="text-[10px] text-secondary line-clamp-1">
+                <p dir="auto" className="text-10 text-secondary line-clamp-1">
                   {cfg.label}
                 </p>
               </button>
@@ -194,7 +194,7 @@ export function RepresentationalFluencyHUD({
               </span>
             </div>
             <ProgressBar value={metrics.representationalFluencyIndex} />
-            <p dir="auto" className="text-[10px] text-tertiary">
+            <p dir="auto" className="text-10 text-tertiary">
               {t('studios.repr.composite_of_accuracy_modality')}
             </p>
           </div>
@@ -227,7 +227,7 @@ export function RepresentationalFluencyHUD({
               </span>
             </div>
             <ProgressBar value={metrics.representationalCoordinationGap} />
-            <p dir="auto" className="text-[10px] text-tertiary">
+            <p dir="auto" className="text-10 text-tertiary">
               {t('studios.repr.friction_or_disorientation_when')}
             </p>
           </div>
@@ -247,7 +247,7 @@ export function RepresentationalFluencyHUD({
               </span>
             </div>
             <ProgressBar value={metrics.crossModalCoherenceScore} />
-            <p dir="auto" className="text-[10px] text-tertiary">
+            <p dir="auto" className="text-10 text-tertiary">
               {t('studios.repr.speed_and_consistency_of')}
             </p>
           </div>

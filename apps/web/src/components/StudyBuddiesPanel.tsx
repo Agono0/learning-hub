@@ -11,7 +11,7 @@ import { type Translator } from '@learning-hub/core/i18n/index'
 import { PEER_VERDICTS, PEER_CHECK_TEXT_MAX } from '@learning-hub/core/buddies'
 import { Button, Panel, TextField } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
-import { useAppTranslator } from '@/lib/use-app-translator'
+import { MotionSurface } from '@/motion'
 
 export interface BuddyPairingView {
   id: string
@@ -295,88 +295,90 @@ export function StudyBuddiesPanel({ alias, locale = 'en' }: { alias: string; loc
 
   return (
     <Panel className="space-y-5 rounded-3xl" dir={t.dir}>
-      <div className="space-y-1">
-        <h2 className="text-base font-semibold">{t.t('l9.buddies.title')}</h2>
-        <p className="text-xs text-faint">{t.t('l9.buddies.intro')}</p>
-      </div>
-      <form onSubmit={invite} className="flex flex-wrap items-end gap-2">
-        <div className="min-w-0 flex-1">
-          <TextField
-            label={t.t('l9.buddies.invite.buddy')}
-            value={buddy}
-            onChange={(e) => setBuddy(e.target.value)}
-            maxLength={60}
-          />
+      <MotionSurface id="studio.study-buddies" className="space-y-5">
+        <div className="space-y-1">
+          <h2 className="text-base font-semibold">{t.t('l9.buddies.title')}</h2>
+          <p className="text-xs text-faint">{t.t('l9.buddies.intro')}</p>
         </div>
-        <div className="min-w-0 flex-1">
-          <TextField
-            label={t.t('l9.buddies.invite.course')}
-            value={course}
-            onChange={(e) => setCourse(e.target.value)}
-            maxLength={64}
-          />
-        </div>
-        <Button type="submit" disabled={!buddy.trim() || !course.trim()}>
-          {t.t('l9.buddies.invite.send')}
-        </Button>
-      </form>
-      <p role="status" aria-live="polite" className="min-h-5 text-sm text-faint">
-        {note}
-      </p>
-      {error ? (
-        <p role="alert" className="text-sm text-faint">
-          {t.t('l9.buddies.error')}
+        <form onSubmit={invite} className="flex flex-wrap items-end gap-2">
+          <div className="min-w-0 flex-1">
+            <TextField
+              label={t.t('l9.buddies.invite.buddy')}
+              value={buddy}
+              onChange={(e) => setBuddy(e.target.value)}
+              maxLength={60}
+            />
+          </div>
+          <div className="min-w-0 flex-1">
+            <TextField
+              label={t.t('l9.buddies.invite.course')}
+              value={course}
+              onChange={(e) => setCourse(e.target.value)}
+              maxLength={64}
+            />
+          </div>
+          <Button type="submit" disabled={!buddy.trim() || !course.trim()}>
+            {t.t('l9.buddies.invite.send')}
+          </Button>
+        </form>
+        <p role="status" aria-live="polite" className="min-h-5 text-sm text-faint">
+          {note}
         </p>
-      ) : rows === null ? (
-        <p role="status" className="text-sm text-faint">
-          {t.t('l9.buddies.loading')}
-        </p>
-      ) : rows.length === 0 ? (
-        <p className="text-sm text-faint">{t.t('l9.buddies.empty')}</p>
-      ) : (
-        <ul className="space-y-3">
-          {rows.map((p) => (
-            <li
-              key={p.id}
-              className="space-y-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur transition-all duration-300"
-              data-testid="buddy-row"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-medium">{p.buddy}</p>
-                  <p className="text-xs text-faint">
-                    {p.courseId} ·{' '}
-                    {p.incoming ? t.t('l9.buddies.incoming') : t.t(`l9.buddies.state.${p.state}`)}
-                  </p>
-                </div>
-                <div className="flex gap-2">
-                  {p.incoming ? (
-                    <Button type="button" onClick={() => act('accept', p.id)}>
-                      {t.t('l9.buddies.accept')}
+        {error ? (
+          <p role="alert" className="text-sm text-faint">
+            {t.t('l9.buddies.error')}
+          </p>
+        ) : rows === null ? (
+          <p role="status" className="text-sm text-faint">
+            {t.t('l9.buddies.loading')}
+          </p>
+        ) : rows.length === 0 ? (
+          <p className="text-sm text-faint">{t.t('l9.buddies.empty')}</p>
+        ) : (
+          <ul className="space-y-3">
+            {rows.map((p) => (
+              <li
+                key={p.id}
+                className="space-y-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
+                data-testid="buddy-row"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium">{p.buddy}</p>
+                    <p className="text-xs text-faint">
+                      {p.courseId} ·{' '}
+                      {p.incoming ? t.t('l9.buddies.incoming') : t.t(`l9.buddies.state.${p.state}`)}
+                    </p>
+                  </div>
+                  <div className="flex gap-2">
+                    {p.incoming ? (
+                      <Button type="button" onClick={() => act('accept', p.id)}>
+                        {t.t('l9.buddies.accept')}
+                      </Button>
+                    ) : null}
+                    {p.state === 'active' ? (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        aria-expanded={open === p.id}
+                        onClick={() => setOpen(open === p.id ? null : p.id)}
+                      >
+                        {t.t('l9.buddies.share.title')}
+                      </Button>
+                    ) : null}
+                    <Button type="button" variant="ghost" onClick={() => act('end', p.id)}>
+                      {t.t('l9.buddies.end')}
                     </Button>
-                  ) : null}
-                  {p.state === 'active' ? (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      aria-expanded={open === p.id}
-                      onClick={() => setOpen(open === p.id ? null : p.id)}
-                    >
-                      {t.t('l9.buddies.share.title')}
-                    </Button>
-                  ) : null}
-                  <Button type="button" variant="ghost" onClick={() => act('end', p.id)}>
-                    {t.t('l9.buddies.end')}
-                  </Button>
+                  </div>
                 </div>
-              </div>
-              {open === p.id && p.state === 'active' ? (
-                <PairingDetail pairing={p} alias={alias} t={t} />
-              ) : null}
-            </li>
-          ))}
-        </ul>
-      )}
+                {open === p.id && p.state === 'active' ? (
+                  <PairingDetail pairing={p} alias={alias} t={t} />
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        )}
+      </MotionSurface>
     </Panel>
   )
 }

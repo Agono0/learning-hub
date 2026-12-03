@@ -89,7 +89,7 @@ export function CounterBlock({
       onKeyDown={(event) => onStepKeyDown(event, delta)}
       data-counter-step={delta === 1 ? 'up' : 'down'}
       className={cx(
-        'h-7 w-7 shrink-0 rounded-full border border-black/10 text-sm leading-none text-secondary transition-colors focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:border-white/15',
+        'h-7 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-7 shrink-0 rounded-full border border-black/10 text-sm leading-none text-secondary transition-colors focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:border-white/15',
         locked || (delta === 1 ? view.atTop : view.atFloor)
           ? 'opacity-40'
           : 'hover:bg-neutral-900/5 dark:hover:bg-white/5',
@@ -135,7 +135,7 @@ export function CounterBlock({
           data-counter-reset
           data-armed={armed || undefined}
           className={cx(
-            'shrink-0 rounded-lg px-1.5 py-0.5 text-[10px] focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none',
+            'shrink-0 rounded-lg px-1.5 py-0.5 text-10 focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none',
             armed
               ? 'bg-neutral-900/10 text-body dark:bg-white/15'
               : 'text-tertiary hover:bg-neutral-900/5 dark:hover:bg-white/5',

@@ -972,7 +972,7 @@ export function BlockEditor({
               aria-label={
                 props.open === true ? t('editor.block.toggle.open') : t('editor.block.toggle.close')
               }
-              className={`${iconButton} mt-0.5 h-6 w-6`}
+              className={`${iconButton} mt-0.5 h-6 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-6`}
               onClick={() => {
                 if (!block) return
                 void save([{ kind: 'update', id: block.id, props: { open: props.open !== true } }])

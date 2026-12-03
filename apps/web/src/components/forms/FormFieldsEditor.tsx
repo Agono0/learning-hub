@@ -9,7 +9,12 @@
  * property is gone or retyped is flagged, never made to look healthy.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { proposeFieldsFromPaste, type PastedFieldProposal } from '@learning-hub/core/forms'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import {
+  canPrefill,
+  proposeFieldsFromPaste,
+  type PastedFieldProposal,
+} from '@learning-hub/core/forms'
 import { apiGet, apiSend } from '@/lib/transport'
 import {
   EMPTY_RULE_INPUTS,
@@ -18,10 +23,12 @@ import {
   inputsFromRules,
   moveId,
   rulesFromInputs,
+  withPrefill,
   type EditorField,
   type RuleInputs,
   type SnapshotProperty,
 } from '@/lib/form-editor'
+import { FormPrefillLinkBuilder } from './FormPrefillLinkBuilder'
 import { Badge, Button, Callout, SelectField, TextArea, TextField, Toggle } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
@@ -29,12 +36,14 @@ export function FormFieldsEditor({
   formId,
   properties,
   changed,
+  publicId = null,
   locale = 'en',
 }: {
   formId: string
   properties: SnapshotProperty[]
   changed: () => void
-  /** The reader's locale for the field copy; English until the workspace is. */
+  /** The published link id; null until the form is published (FPF-001 builder). */
+  publicId?: string | null
   /** The reader's locale for the catalog copy; English until the workspace is. */
   locale?: string
 }) {
@@ -60,14 +69,23 @@ export function FormFieldsEditor({
   const [required, setRequired] = useState(false)
   const [readOnly, setReadOnly] = useState(false)
   const [inputs, setInputs] = useState<RuleInputs>(EMPTY_RULE_INPUTS)
+  // FPF-001: whether a link may fill the field being edited.
+  const [prefill, setPrefill] = useState(false)
+  // The builder's own loading and error states (the page error line is shared).
+  const [loaded, setLoaded] = useState(false)
+  const [loadError, setLoadError] = useState(false)
 
   const load = useCallback(async () => {
     try {
       const r = await apiGet<{ fields: EditorField[] }>(`/api/forms/${formId}`)
       setFields(r.fields)
       setError('')
+      setLoadError(false)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'The fields could not be loaded')
+      setLoadError(true)
+    } finally {
+      setLoaded(true)
     }
   }, [formId])
   useEffect(() => {
@@ -103,6 +121,7 @@ export function FormFieldsEditor({
     setRequired(f.required)
     setReadOnly(f.readOnly)
     setInputs(inputsFromRules(f.rules))
+    setPrefill(f.rules.prefill === true)
   }
 
   async function saveEdit(f: EditorField, event: React.FormEvent) {
@@ -119,7 +138,10 @@ export function FormFieldsEditor({
           help,
           required: readOnly ? false : required,
           readOnly,
-          rules: parsed.rules,
+          rules: withPrefill(
+            parsed.rules,
+            prefill && !readOnly && canPrefill({ propertyType: f.propertyType, readOnly: false }),
+          ),
         }),
       'Saved.',
     )
@@ -145,6 +167,9 @@ export function FormFieldsEditor({
                 <Badge tone="neutral">{f.propertyType}</Badge>
                 {f.required ? <Badge tone="accent">required</Badge> : null}
                 {f.readOnly ? <Badge tone="neutral">read-only</Badge> : null}
+                {f.rules.prefill === true ? (
+                  <Badge tone="cyan">{tr.t('fpf.badge.link')}</Badge>
+                ) : null}
                 {f.rules.visibleWhen ? <Badge tone="cyan">conditional</Badge> : null}
                 <span className="text-sm text-tertiary" dir="auto">
                   {propName}
@@ -260,11 +285,23 @@ export function FormFieldsEditor({
                     checked={readOnly}
                     onChange={(v) => {
                       setReadOnly(v)
-                      if (v) setRequired(false)
+                      if (v) {
+                        setRequired(false)
+                        setPrefill(false)
+                      }
                     }}
                     label="Read-only"
                     description="Shows the value and never accepts input."
                   />
+                  {canPrefill({ propertyType: f.propertyType, readOnly: false }) ? (
+                    <Toggle
+                      checked={prefill && !readOnly}
+                      onChange={setPrefill}
+                      disabled={readOnly}
+                      label={tr.t('fpf.toggle.label')}
+                      description={readOnly ? tr.t('fpf.toggle.readOnly') : tr.t('fpf.toggle.hint')}
+                    />
+                  ) : null}
                   {f.propertyType === 'title' || f.propertyType === 'text' ? (
                     <TextField
                       label="Longest answer (characters)"
@@ -451,6 +488,15 @@ export function FormFieldsEditor({
           </div>
         ) : null}
       </section>
+
+      <FormPrefillLinkBuilder
+        fields={fields}
+        properties={properties}
+        publicId={publicId}
+        loading={!loaded}
+        error={loadError}
+        locale={locale}
+      />
 
       <form
         className="panel space-y-3"

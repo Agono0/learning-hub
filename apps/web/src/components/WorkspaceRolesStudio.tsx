@@ -262,7 +262,7 @@ export function WorkspaceRolesStudio() {
                         />
                         <span className="text-sm">
                           {item.label}
-                          <span className="block font-mono text-[11px] text-faint">{item.id}</span>
+                          <span className="block font-mono text-11 text-faint">{item.id}</span>
                         </span>
                       </label>
                     </li>
@@ -321,7 +321,7 @@ export function WorkspaceRolesStudio() {
                       ? t('roles.role.none')
                       : t('roles.role.removes', { list: removed.map((r) => r.label).join(', ') })}
                   </p>
-                  <p className="mt-1 font-mono text-[11px] text-faint">
+                  <p className="mt-1 font-mono text-11 text-faint">
                     {effectiveCapabilities(role).join(' ')}
                   </p>
                 </li>
@@ -352,7 +352,7 @@ export function WorkspaceRolesStudio() {
                   {summary.labels.map((label) => (
                     <li
                       key={label}
-                      className="rounded-full border border-white/10 px-2 py-0.5 text-[11px] text-faint"
+                      className="rounded-full border border-white/10 px-2 py-0.5 text-11 text-faint"
                     >
                       {label}
                     </li>

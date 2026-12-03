@@ -107,8 +107,8 @@ function StepRow({
       aria-hidden
       className={
         isNext
-          ? 'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-hub-accent text-[11px] font-semibold text-hub-accent'
-          : 'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-neutral-500/40 text-[11px] text-tertiary'
+          ? 'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-hub-accent text-11 font-semibold text-hub-accent'
+          : 'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-neutral-500/40 text-11 text-tertiary'
       }
     >
       {stepNumber(step.id)}
@@ -122,13 +122,11 @@ function StepRow({
           {title}
         </span>
         {isNext ? (
-          <span className="rounded-full bg-hub-accent/10 px-2 py-0.5 text-[11px] font-medium text-hub-accent">
+          <span className="rounded-full bg-hub-accent/10 px-2 py-0.5 text-11 font-medium text-hub-accent">
             {t('firstRun.next')}
           </span>
         ) : null}
-        {step.done ? (
-          <span className="text-[11px] text-tertiary">{t('firstRun.stepDone')}</span>
-        ) : null}
+        {step.done ? <span className="text-11 text-tertiary">{t('firstRun.stepDone')}</span> : null}
       </span>
       <span className="block text-xs text-secondary break-words">{body}</span>
     </span>

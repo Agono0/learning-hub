@@ -15,6 +15,10 @@ export const offlineBannerEn: Record<string, string> = {
   'offlineBanner.body':
     'Saved data still works. Changes that need the server will show an error until you reconnect.',
   'offlineBanner.dismiss': 'Dismiss offline notice',
+  'offlineBanner.serverTitle': "The server isn't answering.",
+  'offlineBanner.serverBody':
+    "You're connected, but this app's server is not responding. Saved data still works; changes will fail until it answers again.",
+  'offlineBanner.serverDismiss': 'Dismiss server notice',
 }
 
 export const offlineBannerAr: Record<string, string> = {
@@ -22,6 +26,10 @@ export const offlineBannerAr: Record<string, string> = {
   'offlineBanner.body':
     'البيانات المحفوظة تعمل كما هي. التغييرات التي تحتاج إلى الخادم ستظهر خطأً حتى تعود للاتصال.',
   'offlineBanner.dismiss': 'إغلاق تنبيه عدم الاتصال',
+  'offlineBanner.serverTitle': 'الخادم لا يستجيب.',
+  'offlineBanner.serverBody':
+    'أنت متصل، لكن خادم هذا التطبيق لا يستجيب. البيانات المحفوظة تعمل كما هي، والتغييرات ستفشل حتى يستجيب مرة أخرى.',
+  'offlineBanner.serverDismiss': 'إغلاق تنبيه الخادم',
 }
 
 export function offlineBannerTranslator(locale: string, numerals: string): Translator {
@@ -32,6 +40,9 @@ export function offlineBannerTranslator(locale: string, numerals: string): Trans
     },
   })
 }
+
+/** Which of the two notices the banner is showing: the reader's link, or our server. */
+export type OfflineBannerKind = 'offline' | 'server'
 
 export interface OfflineBannerTexts {
   title: string
@@ -44,12 +55,13 @@ export interface OfflineBannerTexts {
  * Everything the banner shows, resolved for a locale. The component renders exactly this, so the
  * tests can read the strings that actually reach the screen without a DOM.
  */
-export function offlineBannerTexts(locale: string, numerals: string): OfflineBannerTexts {
-  const { t, dir } = offlineBannerTranslator(locale, numerals)
-  return {
-    title: t('offlineBanner.title'),
-    body: t('offlineBanner.body'),
-    dismiss: t('offlineBanner.dismiss'),
-    dir,
-  }
+export function offlineBannerTexts(
+  locale: string,
+  kind: OfflineBannerKind = 'offline',
+): OfflineBannerTexts {
+  const { t, dir } = offlineBannerTranslator(locale)
+  const title = kind === 'server' ? 'offlineBanner.serverTitle' : 'offlineBanner.title'
+  const body = kind === 'server' ? 'offlineBanner.serverBody' : 'offlineBanner.body'
+  const dismiss = kind === 'server' ? 'offlineBanner.serverDismiss' : 'offlineBanner.dismiss'
+  return { title: t(title), body: t(body), dismiss: t(dismiss), dir }
 }

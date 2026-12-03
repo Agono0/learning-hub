@@ -30,6 +30,8 @@ interface Row {
   status: 'new' | 'read' | 'archived'
   values: Record<string, unknown>
   createdAt: string
+  /** FPF-002: the fields a link filled, and whether the person changed them. */
+  prefill?: Record<string, { changed: boolean }> | null
   /** 1 when the response answered one question from a single-question embed. */
   partial?: number
 }
@@ -234,7 +236,7 @@ export function FormResponses({
                       {/* A bar, not a chart: the count is the number that matters. */}
                       <span
                         aria-hidden="true"
-                        className="h-2 rounded-full bg-accent"
+                        className="h-2 rounded-full bg-hub-accent"
                         style={{ inlineSize: `${Math.round(bucket.share * 100)}%` }}
                       />
                       <span className="text-tertiary">
@@ -303,6 +305,18 @@ export function FormResponses({
                   <div key={f.id}>
                     <dt className="text-sm text-tertiary" dir="auto">
                       {f.label}
+                      {r.prefill?.[f.id] ? (
+                        <>
+                          {' '}
+                          <Badge tone="cyan">
+                            {tr.t(
+                              r.prefill[f.id].changed
+                                ? 'fpf.response.changed'
+                                : 'fpf.response.prefilled',
+                            )}
+                          </Badge>
+                        </>
+                      ) : null}
                     </dt>
                     <dd dir="auto" className="break-words">
                       {text}

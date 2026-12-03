@@ -4,6 +4,7 @@ import React from 'react'
 import { ListFilter } from 'lucide-react'
 import { PageHeader } from '@/ui'
 import { StudySessionStudio } from '@/components/study-session/StudySessionStudio'
+import { StudyTogetherPanel } from '@/components/rooms/StudyTogetherPanel'
 import { MAX_SESSION_CARDS } from '@/components/study-session/types'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -24,6 +25,9 @@ export default function StudySessionPage() {
         }
       />
       <StudySessionStudio />
+      {/* A live room is a study session with other people in it (spec SOC-1301): the code field,
+          the room's seats and the host tools live here, on the page a person is already on. */}
+      <StudyTogetherPanel />
     </div>
   )
 }

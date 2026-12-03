@@ -7,6 +7,7 @@
  * links, and a click or Enter opens the page. The layout is the deterministic one from core.
  */
 import { useEffect, useMemo, useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { GRAPH_VIEW_LIMIT, layoutForceGraph } from '@learning-hub/core/pages/index'
 import { pagesRequest } from '@/lib/pages-api'
@@ -127,6 +128,13 @@ export function NoteGraphView() {
             {t('note-graph.mode.local')}
           </button>
         </div>
+        {/* The history of this graph: reachable from the graph itself, not only by its address. */}
+        <Link
+          href="/notes/graph/history"
+          className="rounded-full border border-gray-300 px-3 py-1 text-sm dark:border-gray-700"
+        >
+          {t('note-graph.history')}
+        </Link>
         <label className="text-sm">
           Find a page{' '}
           <input

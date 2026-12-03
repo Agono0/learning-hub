@@ -1,7 +1,9 @@
+import { isIP } from 'node:net'
 import { describe, expect, it } from 'vitest'
 import {
   isHostAllowed,
   isIpLiteral,
+  parseHost,
   isJsonContentType,
   isLoopbackBind,
   LIVENESS_PATH,
@@ -93,27 +95,66 @@ describe('bearer token rules (PLAT-1773)', () => {
     expect(tokenMatches(null, 's3cret')).toBe(false)
   })
 
-  it('requires a token only when one is configured and the opt-out is off', () => {
+  it('requires a token whenever one is configured, opt-out or not', () => {
+    // The opt-out answers the refusal an exposed bind with no token gets; it is not an exemption from
+    // a token that is set. The server enforces it this way, and this is the copy that had to move.
     expect(requiresToken(empty)).toBe(false)
     expect(requiresToken(withToken)).toBe(true)
-    expect(
-      requiresToken(
-        readGuardConfig({ LEARNING_HUB_API_TOKEN: 'x', LEARNING_HUB_ALLOW_UNAUTHENTICATED: '1' }),
-      ),
-    ).toBe(false)
-    expect(
-      requiresToken(
-        readGuardConfig({
-          LEARNING_HUB_API_TOKEN: 'x',
-          LEARNING_HUB_ALLOW_UNAUTHENTICATED: 'true',
-        }),
-      ),
-    ).toBe(false)
-    expect(
-      requiresToken(
-        readGuardConfig({ LEARNING_HUB_API_TOKEN: 'x', LEARNING_HUB_ALLOW_UNAUTHENTICATED: '0' }),
-      ),
-    ).toBe(true)
+    for (const flag of ['1', 'true', '0', 'yes']) {
+      expect(
+        requiresToken(
+          readGuardConfig({
+            LEARNING_HUB_API_TOKEN: 'x',
+            LEARNING_HUB_ALLOW_UNAUTHENTICATED: flag,
+          }),
+        ),
+        `ALLOW_UNAUTHENTICATED=${flag}`,
+      ).toBe(true)
+    }
+  })
+})
+
+describe("an IP-literal Host, against node's own answer", () => {
+  // The server used to answer this with `net.isIP` and this module answers it with a pattern. The
+  // server now imports this module, so the pattern is the enforcement: these are the shapes a Host
+  // header can actually take, after parseHost has been through the WHATWG URL parser (which
+  // canonicalises `[::ffff:127.0.0.1]` to `[::ffff:7f00:1]` and `127.0.0.01` to `127.0.0.1`).
+  const hosts = [
+    '127.0.0.1',
+    '127.0.0.1:3300',
+    '127.0.0.01',
+    '0.0.0.0',
+    '192.168.1.9',
+    '255.255.255.255',
+    '256.1.1.1',
+    '999.1.1.1',
+    '1.2.3',
+    '1.2.3.4.5',
+    '[::1]',
+    '[::1]:3300',
+    '[::]',
+    '[::ffff:127.0.0.1]',
+    '[::ffff:7f00:1]',
+    '[fe80::1]',
+    '[2001:db8::1]',
+    'localhost',
+    'example.com',
+    'hub.test:3300',
+    'attacker.test',
+    'abc',
+  ]
+
+  it('agrees with net.isIP on every host that survives parseHost', () => {
+    let compared = 0
+    for (const raw of hosts) {
+      const host = parseHost(raw)
+      if (!host) continue
+      compared += 1
+      expect(isIpLiteral(host.hostname), raw).toBe(
+        isIP(host.hostname.replace(/^\[|\]$/g, '')) !== 0,
+      )
+    }
+    expect(compared, 'the corpus has to reach the check').toBeGreaterThan(10)
   })
 })
 

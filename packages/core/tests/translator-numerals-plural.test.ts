@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createTranslator } from '../src/i18n'
+import { MessageSyntaxError } from '../src/i18n/plural'
 
 const cat = {
   ar: {
@@ -28,10 +29,12 @@ describe('translator numerals reach plural messages', () => {
     expect(t('k.wait', { count: 3 })).toBe('٣ عناصر')
   })
 
-  it('selects the plural category from the number, not the digits, for a stringified count', () => {
+  it('refuses a stringified count rather than guessing its category', () => {
+    // A pre-formatted string cannot select a plural category, and printing the placeholder instead
+    // would hide the caller's mistake behind a message that looks translated (FMT-004 rule 3).
     const { t } = createTranslator('ar', cat, { numerals: 'arab' })
-    expect(t('k.wait', { count: '2' })).toBe('عنصران')
-    expect(t('k.wait', { count: '0' })).toBe('لا شيء')
+    expect(() => t('k.wait', { count: '2' })).toThrow(MessageSyntaxError)
+    expect(() => t('k.wait', { count: '0' })).toThrow(MessageSyntaxError)
   })
 
   it('grouping: false keeps the chosen digits and writes no separator, so no hybrid is possible', () => {

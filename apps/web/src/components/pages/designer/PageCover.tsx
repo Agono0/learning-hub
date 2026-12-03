@@ -77,7 +77,7 @@ export function PageCover({
           type="button"
           onClick={onRemove}
           data-cover-remove
-          className="absolute end-2 top-2 rounded-xl bg-white/85 px-2 py-1 text-[11px] text-secondary opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:bg-neutral-900/80"
+          className="absolute end-2 top-2 rounded-xl bg-white/85 px-2 py-1 text-11 text-secondary opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:bg-neutral-900/80"
         >
           {t(COVER_REMOVE_KEY)}
         </button>

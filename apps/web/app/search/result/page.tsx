@@ -46,7 +46,7 @@ function ResultLinkPageInner() {
       return
     }
     let cancelled = false
-    apiGet<ResultLinkOutcomeView & { ok: boolean; title?: string | null }>('search/result-link', {
+    apiGet<ResultLinkOutcomeView & { ok: boolean; title?: string | null }>('/api/search/result-link', {
       workspaceId,
       q: query,
       kind,

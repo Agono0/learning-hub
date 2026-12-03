@@ -166,7 +166,7 @@ export function SceneTile({
         >
           {sceneLabel(scene.id, name, locale).name}
         </p>
-        <p className="text-[10px] text-faint">{soundsLabel}</p>
+        <p className="text-10 text-faint">{soundsLabel}</p>
       </div>
     </button>
   )

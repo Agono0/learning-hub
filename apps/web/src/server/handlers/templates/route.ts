@@ -5,6 +5,11 @@
  * POST /api/templates?workspaceId=  { action: 'save', title, body, category?, variables? }
  * POST /api/templates?workspaceId=  { action: 'save-from-page', pageId, title, category? }
  * POST /api/templates?workspaceId=  { action: 'create-page', templateId, values? }
+ * POST /api/templates?workspaceId=  { action: 'fill', body, values?, escape? }
+ *   Filling is the designer's preview path (DSG-401): a placeholder inside code is left alone, a
+ *   placeholder with no value stays visible and is reported so the preview can flag it, a value is
+ *   trimmed, capped and escaped as text, and the pass is single so a value containing `{{` is never
+ *   re-expanded.
  *   Saving from a page copies its body into a template; a page with more than 200 descendants is
  *   refused with the count, because a template that large is a workspace. Creating a page renders
  *   the variables and refuses when a required one has no value, naming the field.
@@ -36,6 +41,7 @@ import {
   renderBuiltInTemplate,
 } from '@learning-hub/core/templates/builtins/index'
 import { dedupeTemplateName } from '@learning-hub/core/pages/template-apply'
+import { fillTemplate } from '@learning-hub/core/templates/fill'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { pageScope } from '../pages/_collab'
 
@@ -75,6 +81,14 @@ const body = z.discriminatedUnion('action', [
       action: z.literal('create-page'),
       templateId: z.string().min(1),
       values: z.record(z.string(), z.string().max(4000)).optional(),
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal('fill'),
+      body: z.string().max(200_000),
+      values: z.record(z.string(), z.string().max(4000)).optional(),
+      escape: z.boolean().optional(),
     })
     .strict(),
 ])
@@ -117,6 +131,14 @@ export const GET = withRoute(async (req: Request) => {
 export const POST = withRoute(async (req: Request) => {
   const workspaceId = pageScope(req)
   const input = await readJson(req, body)
+
+  if (input.action === 'fill') {
+    // Pure: no row is written and no workspace state changes, so the designer's preview can call it
+    // on every keystroke. The unknown list is what the preview flags, not an error.
+    return Response.json({
+      fill: fillTemplate(input.body, input.values ?? {}, { escape: input.escape }),
+    })
+  }
 
   if (input.action === 'save') {
     const template = savePageTemplate({

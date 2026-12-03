@@ -47,7 +47,13 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
 import { VectorInkPad } from './VectorInkPad'
 import { encodeStroke, type InkStroke } from '@learning-hub/core/ink/index'
-import { useAppTranslator } from '@/lib/use-app-translator'
+import {
+  exportDirection,
+  pageLayout,
+  strokesForDirection,
+  toolbarDirection,
+  type PageDirection,
+} from '@learning-hub/core/reading/ink-rtl'
 
 interface PageRecord {
   page: number
@@ -95,6 +101,10 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
   const [at, setAt] = useState<SearchMatch | null>(null)
   const [color, setColor] = useState<HighlightColor>('yellow')
   const [inkOpen, setInkOpen] = useState(false)
+  // A right-to-left notebook is the same notebook bound on the other side (VRT-006): the binding,
+  // the inner margin and the folio move, and the ink does not, because a stroke is a point on the
+  // page and mirroring it would move the reader's own handwriting.
+  const [pageDirection, setPageDirection] = useState<PageDirection>('ltr')
   const [showAnnotations, setShowAnnotations] = useState(true)
   const [outline, setOutline] = useState<{ nodes: OutlineNode[]; pageCount: number | null } | null>(
     null,
@@ -400,6 +410,17 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
         <button
           type="button"
           className="flex items-center gap-1 rounded border px-2 py-1 text-sm"
+          onClick={() => setPageDirection((d) => (d === 'rtl' ? 'ltr' : 'rtl'))}
+          aria-pressed={pageDirection === 'rtl'}
+          data-testid="reader-page-direction"
+          data-page-direction={pageDirection}
+          title={t('l6.reader.pageDirection')}
+        >
+          {pageDirection === 'rtl' ? t('l6.reader.direction.rtl') : t('l6.reader.direction.ltr')}
+        </button>
+        <button
+          type="button"
+          className="flex items-center gap-1 rounded border px-2 py-1 text-sm"
           onClick={() => setInkOpen((v) => !v)}
           aria-pressed={inkOpen}
           data-testid="reader-ink-toggle"
@@ -446,7 +467,23 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
       </div>
 
       <div className="grid min-h-0 gap-4 md:grid-cols-[minmax(0,1fr)_16rem]">
-        <div className="min-h-0 overflow-auto rounded border p-4">
+        <div
+          className="min-h-0 overflow-auto rounded border"
+          style={(() => {
+            const layout = pageLayout(pageDirection, { inner: 24, outer: 12, top: 16, bottom: 16 })
+            return {
+              paddingTop: layout.margins.top,
+              paddingBottom: layout.margins.bottom,
+              paddingLeft: layout.margins.left,
+              paddingRight: layout.margins.right,
+            }
+          })()}
+          data-binding={
+            pageLayout(pageDirection, { inner: 24, outer: 12, top: 16, bottom: 16 }).binding
+          }
+          data-export-direction={exportDirection(pageDirection).pageDirection}
+          data-toolbar-direction={toolbarDirection(locale ?? 'en')}
+        >
           {!loaded ? (
             <p className="text-sm opacity-70">{t('l6.reader.loading')}</p>
           ) : current === null ? (
@@ -498,7 +535,7 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
                       onClick={() => setColor(c)}
                       aria-pressed={color === c}
                       aria-label={t(`l6.reader.color.${c}`)}
-                      className={`h-5 w-5 rounded-full border ${color === c ? 'ring-2 ring-offset-1' : ''}`}
+                      className={`h-5 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-5 rounded-full border ${color === c ? 'ring-2 ring-offset-1' : ''}`}
                       data-color={c}
                     />
                   ))}
@@ -516,7 +553,7 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
               {inkOpen && showAnnotations ? (
                 <div className="mt-3 overflow-hidden rounded border" data-testid="reader-ink-layer">
                   <VectorInkPad
-                    initialStrokes={inkStrokes}
+                    initialStrokes={strokesForDirection(pageDirection, inkStrokes)}
                     pageWidth={1000}
                     pageHeight={640}
                     onChange={(next) => {

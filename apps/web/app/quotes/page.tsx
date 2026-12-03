@@ -18,7 +18,7 @@ import { ChipPicker } from '@/components/ui/chip-picker'
 import { SectionHeader } from '@/components/ui/section-header'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { useConfirm } from '@/components/ui/use-confirm'
-import { useAppTranslator } from '@/lib/use-app-translator'
+import { ExcerptsPanel } from '@/components/ExcerptsPanel'
 
 interface QuoteRow {
   id: number
@@ -496,6 +496,7 @@ export default function QuotesPage() {
           </Stagger>
         )}
         {confirmDialog}
+        <ExcerptsPanel />
       </div>
     </ClayIn>
   )

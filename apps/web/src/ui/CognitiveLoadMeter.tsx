@@ -88,7 +88,7 @@ export function CognitiveLoadMeter({
           <div className="text-lg font-bold font-mono text-neutral-900 dark:text-neutral-100">
             {clampedTotal}%
           </div>
-          <div className="text-[11px] text-faint">Total Bandwidth</div>
+          <div className="text-11 text-faint">Total Bandwidth</div>
         </div>
       </div>
 
@@ -113,7 +113,7 @@ export function CognitiveLoadMeter({
         </div>
 
         {/* Legend */}
-        <div className="flex flex-wrap items-center justify-between text-[11px] text-tertiary dark:text-faint pt-0.5">
+        <div className="flex flex-wrap items-center justify-between text-11 text-tertiary dark:text-faint pt-0.5">
           <div className="flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-emerald-500" />
             <span>Germane ({germaneLoad}%)</span>

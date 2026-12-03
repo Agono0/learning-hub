@@ -68,6 +68,7 @@ export function CalloutBlock({ dir, meta, activate }: BlockRenderProps) {
       role="note"
       dir={dir}
       onClick={activate}
+      data-a11y-pointer-shortcut="the editor textarea is the keyboard path into this block"
       className={cx('cursor-text rounded-xl border px-3 py-2', TONE_BOX[info.tone])}
     >
       <p className={cx('flex items-center gap-1.5 text-xs font-semibold', TONE_TEXT[info.tone])}>

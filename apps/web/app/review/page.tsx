@@ -1918,7 +1918,7 @@ function ReviewPageInner() {
                     onClick={() => setKeyReferenceOpen(true)}
                     aria-label={keys.t('l6.reviewKeys.open')}
                     title={keys.t('l6.reviewKeys.open')}
-                    className="rounded-md border border-subtle px-1.5 py-0.5 font-mono text-xs text-tertiary transition hover:text-primary"
+                    className="rounded-md border border-subtle px-1.5 py-0.5 font-mono text-xs text-tertiary transition hover:text-ac-text"
                   >
                     ?
                   </button>

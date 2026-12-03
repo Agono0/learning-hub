@@ -84,7 +84,7 @@ export function SafeModePanel({
         <p className="mt-1 text-xs text-secondary">
           {requested ? t('designerPanels.safe.on') : t('designerPanels.safe.off')}
         </p>
-        <p className="mt-1 text-[11px] text-tertiary">
+        <p className="mt-1 text-11 text-tertiary">
           {plan.layout} · {plan.theme} · keeps broken layout {String(plan.keepsBrokenLayout)} ·
           network {String(plan.requiresNetwork)}
         </p>
@@ -100,8 +100,9 @@ export function SafeModePanel({
             </li>
           ))}
         </ul>
-        <p className="mt-2 text-[11px] text-tertiary">
-          {REPAIR_ACTIONS.length} actions · {repairSummary(REPAIR_ACTIONS[0], layoutName).changed}
+        <p className="mt-2 text-11 text-tertiary">
+          {REPAIR_ACTIONS.length} actions ·{' '}
+          {repairSummary(REPAIR_ACTIONS[0], layoutName).changed}
         </p>
       </section>
 

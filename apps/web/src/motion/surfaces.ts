@@ -162,6 +162,12 @@ export const MOTION_SURFACES = {
     purpose: 'static',
     note: 'A key table is read row by row; a reveal would move the combo the user is comparing.',
   },
+  'settings.device': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A dense rule table a person reads row by row; motion would only delay the answer.',
+    reduced: 'instant',
+  },
   'databases.table': {
     archetype: 'static',
     purpose: 'static',
@@ -284,6 +290,262 @@ export const MOTION_SURFACES = {
     purpose: 'explain hierarchy',
     note: 'Hero storytelling: scroll-scrubbed, GPU-only, off under reduced motion and below the high tier.',
     tier: 'high-only',
+  },
+  // Practice studios and tool panels: dense, form-heavy surfaces stay still (blueprint §6).
+  'studio.adaptive-exam': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Adaptive Exam: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.analogical-transfer': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Analogical Transfer: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.anchored-instruction': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Anchored Instruction: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.argumentation': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Argumentation: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.audio-commute': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Audio Commute: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.breathing-coherence': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Breathing Coherence: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.circadian-alertness': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Circadian Alertness: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.cognitive-apprenticeship': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Cognitive Apprenticeship: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.cognitive-flexibility': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Cognitive Flexibility: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.collaborative-scripts': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Collaborative Scripts: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.complex-problem-solving': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Complex Problem Solving: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.constellation': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Constellation: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.contrasting-cases': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Contrasting Cases: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.counterfactual': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Counterfactual: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.deliberate-practice': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Deliberate Practice: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.desirable-difficulty': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Desirable Difficulty: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.dual-coding': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Dual Coding: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.dual-process': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Dual Process: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.dynamic-assessment': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Dynamic Assessment: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.element-interactivity': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Element Interactivity: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.flow-state': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Flow State: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.generation-practice': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Generation Practice: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.implementation-intentions': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Implementation Intentions: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.information-gap': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Information Gap: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.inquiry': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Inquiry: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.interactive-mindmap': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Interactive Mindmap: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.knowledge-space': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Knowledge Space: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.memory-palace3-d': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Memory Palace3 D: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.metacognitive-journal': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Metacognitive Journal: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.model-inquiry': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Model Inquiry: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.ontological-shift': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Ontological Shift: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.peer-instruction': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Peer Instruction: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.private-vault': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Private Vault: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.productive-failure': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Productive Failure: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.reciprocal-teaching': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Reciprocal Teaching: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.reflective-equilibrium': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Reflective Equilibrium: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.representational-fluency': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Representational Fluency: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.schema-distillation': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Schema Distillation: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.self-explanation': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Self Explanation: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.skills': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Skills: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.sleep-consolidation': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Sleep Consolidation: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.socratic-dialectic': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Socratic Dialectic: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.spatial-cognition': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Spatial Cognition: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.study-buddies': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Study Buddies: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.study-planner-matrix': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Study Planner Matrix: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.successive-relearning': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Successive Relearning: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.system-dynamics': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'System Dynamics: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.threshold': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Threshold: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.worked-example': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Worked Example: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.workload-balancer': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Workload Balancer: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
+  },
+  'studio.workload': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Workload: a dense interactive tool surface; forms, tables and in-progress practice stay still.',
   },
   'sites.publish-sheet': {
     archetype: 'entrance',

@@ -4,6 +4,9 @@
 import { PageHeader } from '@/ui'
 import { PrivacyNetworkPanel } from '@/components/PrivacyNetworkPanel'
 import { JournalPrivacyPanel } from '@/components/JournalPrivacyPanel'
+import { NotificationPrivacyPanel } from '@/components/NotificationPrivacyPanel'
+import { ProfileSwitcherPanel } from '@/components/ProfileSwitcherPanel'
+import { GuestModePanel } from '@/components/GuestModePanel'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
@@ -15,6 +18,9 @@ export default function PrivacySettingsPage() {
       <PageHeader title={t('privacy.title')} subtitle={t('privacy.subtitle')} />
       <PrivacyNetworkPanel locale={locale} />
       <JournalPrivacyPanel locale={locale} />
+      <NotificationPrivacyPanel locale={locale} />
+      <ProfileSwitcherPanel locale={locale} />
+      <GuestModePanel locale={locale} />
     </div>
   )
 }

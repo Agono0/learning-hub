@@ -20,6 +20,7 @@ export function FootnoteBlock({ dir, meta, activate }: BlockRenderProps) {
     <div
       dir={dir}
       onClick={activate}
+      data-a11y-pointer-shortcut="the editor textarea is the keyboard path into this block"
       aria-label={t('editor.render.footnote.label', { label: meta.label })}
       className="flex cursor-text items-baseline gap-1.5 border-t border-neutral-200/70 pt-1 text-xs text-tertiary dark:border-(--hub-border)"
     >

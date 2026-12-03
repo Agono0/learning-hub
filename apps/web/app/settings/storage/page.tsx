@@ -160,6 +160,11 @@ export default function StorageSettingsPage() {
       <p className="text-sm text-tertiary">
         {t('settings.packs.totalUsed')}: {formatBytes(summary.totalBytes, locale)}
       </p>
+      <p className="text-sm">
+        <Link href="/settings/about" className="text-ac-text underline">
+          {t('settings.packs.aboutLink')}
+        </Link>
+      </p>
 
       <div className="flex flex-wrap gap-2">
         <button
@@ -271,7 +276,7 @@ export default function StorageSettingsPage() {
                 <div className="font-medium">
                   {pack.id} <span className="text-xs text-tertiary">v{pack.version}</span>
                   {pack.imported && (
-                    <span className="ms-2 rounded-full bg-neutral-200/60 px-2 py-0.5 text-[11px] dark:bg-neutral-700/60">
+                    <span className="ms-2 rounded-full bg-neutral-200/60 px-2 py-0.5 text-11 dark:bg-neutral-700/60">
                       {t('settings.packs.imported')}
                     </span>
                   )}

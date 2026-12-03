@@ -91,7 +91,7 @@ export function SettingsSearch({
           <ul id="settings-search-results" role="listbox" aria-label={t('designer.search.results')}>
             {groups.map((group) => (
               <li key={group.widgetId}>
-                <p className="px-2 py-1 text-[11px] font-medium tracking-wide text-tertiary uppercase">
+                <p className="px-2 py-1 text-11 font-medium tracking-wide text-tertiary uppercase">
                   {group.widgetTitle}
                 </p>
                 <ul>
@@ -115,13 +115,13 @@ export function SettingsSearch({
                         <span className="min-w-0 flex-1 truncate">
                           {match.entry.label}
                           {match.entry.section && (
-                            <span className="ms-1 text-[11px] text-tertiary">
+                            <span className="ms-1 text-11 text-tertiary">
                               {match.entry.section}
                             </span>
                           )}
                         </span>
                         {readOnly && (
-                          <span className="shrink-0 text-[11px] text-tertiary">
+                          <span className="shrink-0 text-11 text-tertiary">
                             {t('designer.search.readOnly')}
                           </span>
                         )}

@@ -22,18 +22,30 @@
  */
 
 import { isNamedZone } from './timezone'
-import { TWO_FACTOR_GRACE_DAYS_OPTIONS } from '../admin/two-factor'
 import { SSO_PROTOCOLS } from '../admin/sso'
 import { AGREEMENT_VERSIONS } from '../admin/agreements'
 
 /** The versions a workspace may accept, by number; the history carries a date beside each. */
 const AGREEMENT_VERSION_NUMBERS: readonly number[] = AGREEMENT_VERSIONS.map((v) => v.version)
-import { parseCidr } from '../admin/ip-allowlist'
 import { TIMEOUT_OPTIONS_HOURS } from '../admin/session-policy'
 import { POLICY_RULES } from '../admin/password-policy'
+import { TWO_FACTOR_GRACE_DAYS_OPTIONS } from '../admin/two-factor'
+import { parseCidr } from '../admin/ip-allowlist'
+import { publishAnnouncement, type Announcement } from './announcements'
+import { HANDOVER_ACTIONS } from './handover'
+import { TWO_FACTOR_GRACE_DAYS } from './two-factor-requirement'
+import { isValidCidr } from './ip-allow-list'
+import { POLICY_SCHEMA, parsePolicyPayload } from '../platform-policy/policy'
 
 export type WorkspaceSettingType =
-  'string' | 'locale' | 'weekday' | 'timezone' | 'iana-timezone' | 'boolean' | 'retention-days' | 'json'
+  | 'string'
+  | 'locale'
+  | 'weekday'
+  | 'timezone'
+  | 'iana-timezone'
+  | 'boolean'
+  | 'retention-days'
+  | 'json'
 
 export interface WorkspaceSettingDef {
   key: string
@@ -63,6 +75,35 @@ function unknownPolicyKey(value: object, allowed: readonly string[]): string | n
   return null
 }
 
+/**
+ * One announcement entry, checked by the publish rule itself so the write path and the screen
+ * cannot disagree about what an announcement is (ANC-001 rule 1, ANC-002 rule 4).
+ */
+function announcementRefusal(entry: unknown): string | null {
+  const e = entry as Partial<Announcement> | null
+  if (!e || typeof e !== 'object') return 'every entry needs an id, a title, a body and an author'
+  if (typeof e.id !== 'string' || e.id.trim() === '') return 'every entry needs an id'
+  if (typeof e.publishedOn !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(e.publishedOn))
+    return 'every entry needs publishedOn as YYYY-MM-DD'
+  if (
+    e.expiresOn !== null &&
+    (typeof e.expiresOn !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(e.expiresOn))
+  )
+    return 'expiresOn is either null or YYYY-MM-DD'
+  const decision = publishAnnouncement({
+    actorIsOwner: true,
+    actorId: 'settings-write',
+    authorName: typeof e.authorName === 'string' ? e.authorName : '',
+    id: e.id,
+    title: typeof e.title === 'string' ? e.title : '',
+    body: typeof e.body === 'string' ? e.body : '',
+    publishedOn: e.publishedOn,
+    expiresOn: (e.expiresOn ?? null) as string | null,
+    liveAnnouncementId: null,
+  })
+  return decision.ok ? null : decision.reason
+}
+
 export const WORKSPACE_SETTINGS: readonly WorkspaceSettingDef[] = [
   {
     key: 'name',
@@ -77,6 +118,16 @@ export const WORKSPACE_SETTINGS: readonly WorkspaceSettingDef[] = [
     default: 'en',
     effect:
       'The UI language for members who have not chosen their own; a member choice always wins.',
+    minPlan: null,
+  },
+  {
+    // The seam a published page reads: whether it may be opened in guest mode, which is a
+    // two-hour session that saves nothing on the device and cannot capture (privacy/guest.ts).
+    key: 'guestSessions',
+    type: 'boolean',
+    default: false,
+    effect:
+      'Whether a published page may be opened in guest mode: a two-hour session that saves nothing on the device and cannot capture. Off when the key is missing, so a workspace whose settings cannot be read refuses guests rather than admitting them.',
     minPlan: null,
   },
   {
@@ -100,6 +151,30 @@ export const WORKSPACE_SETTINGS: readonly WorkspaceSettingDef[] = [
     default: 'UTC',
     effect:
       "The one clock workspace schedules fall back to when they carry no zone of their own; it never overrides a person's own zone and never touches the billing timezone (WTZ-001).",
+    minPlan: null,
+  },
+  {
+    key: 'policyPublishing',
+    type: 'boolean',
+    default: true,
+    effect:
+      'Whether members may publish forms and sites publicly; anything already public keeps serving and nothing is taken down (C8, policy-switches).',
+    minPlan: null,
+  },
+  {
+    key: 'policyExport',
+    type: 'boolean',
+    default: true,
+    effect:
+      'Whether members may export workspace content; a member can still export their own data (C8, policy-switches).',
+    minPlan: null,
+  },
+  {
+    key: 'policyDuplication',
+    type: 'boolean',
+    default: true,
+    effect:
+      'Whether members may duplicate content into another workspace; duplicating inside this workspace still works (C8, policy-switches).',
     minPlan: null,
   },
   {
@@ -158,13 +233,34 @@ export const WORKSPACE_SETTINGS: readonly WorkspaceSettingDef[] = [
       'Whether members must hold a second factor, and how long an existing member has before it is enforced; sign-in refuses at the end of the grace window.',
     minPlan: null,
     validate: (value) => {
-      const v = value as { required?: unknown; graceDays?: unknown } | null
+      const v = value as {
+        required?: unknown
+        graceDays?: unknown
+        graceEndsOn?: unknown
+        setBy?: unknown
+      } | null
       if (!v || typeof v !== 'object') return '"security.twoFactor" needs { required, graceDays }'
-      if (typeof v.required !== 'boolean') return '"security.twoFactor" needs required: true or false'
-      const stray = unknownPolicyKey(v, ['required', 'graceDays'])
+      if (typeof v.required !== 'boolean')
+        return '"security.twoFactor" needs required: true or false'
+      const stray = unknownPolicyKey(v, ['required', 'graceDays', 'graceEndsOn', 'setBy'])
       if (stray) return `"security.twoFactor" ${stray}`
-      if (!(TWO_FACTOR_GRACE_DAYS_OPTIONS as readonly unknown[]).includes(v.graceDays))
+      // The grace windows are the ones the requirement rule offers, read from that rule rather
+      // than restated here (TWN-001 rule 1).
+      if (!(TWO_FACTOR_GRACE_DAYS as readonly unknown[]).includes(v.graceDays))
         return `"security.twoFactor" graceDays must be one of ${TWO_FACTOR_GRACE_DAYS_OPTIONS.join(', ')}`
+      // Turning it on records the day the grace ends and who set it (TWN-001 rule 3); a workspace
+      // that never turned it on carries neither.
+      if (v.required === true) {
+        if (typeof v.graceEndsOn !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v.graceEndsOn))
+          return '"security.twoFactor" needs graceEndsOn as YYYY-MM-DD once it is required'
+        if (typeof v.setBy !== 'string' || v.setBy.trim() === '')
+          return '"security.twoFactor" needs setBy naming who required it'
+      } else {
+        if (v.graceEndsOn !== undefined && v.graceEndsOn !== null)
+          return '"security.twoFactor" graceEndsOn is only kept while the requirement is on'
+        if (v.setBy !== undefined && v.setBy !== null)
+          return '"security.twoFactor" setBy is only kept while the requirement is on'
+      }
       return null
     },
   },
@@ -196,13 +292,31 @@ export const WORKSPACE_SETTINGS: readonly WorkspaceSettingDef[] = [
     validate: (value) => {
       const v = value as { entries?: unknown } | null
       if (!v || typeof v !== 'object' || !Array.isArray(v.entries))
-        return '"security.ipAllowlist" needs { entries: string[] }'
+        return '"security.ipAllowlist" needs { entries: [] }'
       const stray = unknownPolicyKey(v, ['entries'])
       if (stray) return `"security.ipAllowlist" ${stray}`
+      const seen = new Set<string>()
       for (const entry of v.entries) {
-        if (typeof entry !== 'string') return 'every allow-list entry must be a CIDR string'
-        const parsed = parseCidr(entry)
-        if (!parsed.ok) return `"${entry}" is not a CIDR address: ${parsed.reason}`
+        // An entry is a network with the label that says whose it is (IPW-001 rule 1). A bare
+        // string is still accepted so a workspace that stored one before labels keeps reading.
+        const cidr = typeof entry === 'string' ? entry.trim() : (entry as { cidr?: unknown })?.cidr
+        if (typeof cidr !== 'string') {
+          return `every allow-list entry must be a CIDR string or a { cidr, label } object, not "${String(entry)}"`
+        }
+        if (!isValidCidr(cidr)) {
+          // The device-side parser owns the refusal text, so the screen and the push path name the
+          // same problem in the same words.
+          const parsed = parseCidr(cidr)
+          return `"${cidr}" is not a CIDR address: ${parsed.ok ? 'write it like 203.0.113.0/24' : parsed.reason}`
+        }
+        if (seen.has(cidr)) return `"${cidr}" is already on the list`
+        seen.add(cidr)
+        if (typeof entry === 'string') continue
+        const label = (entry as { label?: unknown }).label
+        if (typeof label !== 'string' || label.trim() === '')
+          return 'every network needs a label so it still says whose it is later'
+        const strayEntry = unknownPolicyKey(entry as object, ['cidr', 'label'])
+        if (strayEntry) return `"security.ipAllowlist" entry ${strayEntry}`
       }
       return null
     },
@@ -232,9 +346,11 @@ export const WORKSPACE_SETTINGS: readonly WorkspaceSettingDef[] = [
       'The rules a member password must pass: minimum length, the breached-password check and how many past passwords cannot be reused.',
     minPlan: null,
     validate: (value) => {
-      const v = value as
-        | { minLength?: unknown; breachCheck?: unknown; reuseHorizon?: unknown }
-        | null
+      const v = value as {
+        minLength?: unknown
+        breachCheck?: unknown
+        reuseHorizon?: unknown
+      } | null
       if (!v || typeof v !== 'object')
         return '"security.passwordPolicy" needs { minLength, breachCheck, reuseHorizon }'
       for (const rule of POLICY_RULES) {
@@ -243,7 +359,10 @@ export const WORKSPACE_SETTINGS: readonly WorkspaceSettingDef[] = [
       for (const rule of POLICY_RULES) {
         if (!(rule.key in v)) return `"security.passwordPolicy" is missing ${rule.key}`
       }
-      const stray = unknownPolicyKey(v, POLICY_RULES.map((rule) => rule.key))
+      const stray = unknownPolicyKey(
+        v,
+        POLICY_RULES.map((rule) => rule.key),
+      )
       if (stray) return `"security.passwordPolicy" ${stray}`
       if (
         typeof v.minLength !== 'number' ||
@@ -272,28 +391,18 @@ export const WORKSPACE_SETTINGS: readonly WorkspaceSettingDef[] = [
       'Which version of the workspace agreement this workspace has accepted, when, and by whom. Version 0 means nothing has been accepted yet.',
     minPlan: null,
     validate: (value) => {
-      const v = value as
-        | {
-            version?: unknown
-            acceptedAt?: unknown
-            acceptedBy?: unknown
-            acceptedByName?: unknown
-          }
-        | null
+      const v = value as {
+        version?: unknown
+        acceptedAt?: unknown
+        acceptedBy?: unknown
+        acceptedByName?: unknown
+      } | null
       if (!v || typeof v !== 'object')
         return '"admin.agreement" needs { version, acceptedAt, acceptedBy }'
-      const stray = unknownPolicyKey(v, [
-        'version',
-        'acceptedAt',
-        'acceptedBy',
-        'acceptedByName',
-      ])
+      const stray = unknownPolicyKey(v, ['version', 'acceptedAt', 'acceptedBy', 'acceptedByName'])
       if (stray) return `"admin.agreement" ${stray}`
       if (v.version === 0) {
-        if (
-          v.acceptedAt !== null &&
-          v.acceptedAt !== undefined
-        )
+        if (v.acceptedAt !== null && v.acceptedAt !== undefined)
           return '"admin.agreement" version 0 means nothing is accepted, so acceptedAt must be null'
         if (v.acceptedBy !== null && v.acceptedBy !== undefined)
           return '"admin.agreement" version 0 means nothing is accepted, so acceptedAt and acceptedBy must be null'
@@ -308,6 +417,87 @@ export const WORKSPACE_SETTINGS: readonly WorkspaceSettingDef[] = [
       // The id alone does not render on the signed copy, so the name is stored beside it.
       if (typeof v.acceptedByName !== 'string' || v.acceptedByName.trim() === '')
         return '"admin.agreement" acceptedByName must hold the accepting member\'s display name'
+      return null
+    },
+  },
+  {
+    key: 'workspace.announcement',
+    type: 'json',
+    default: { live: null, record: [] },
+    effect:
+      'The announcement the owner published to everyone: the one banner that is live now and the record of every earlier one (C8, announcements).',
+    minPlan: null,
+    validate: (value) => {
+      const v = value as { live?: unknown; record?: unknown } | null
+      if (!v || typeof v !== 'object' || !Array.isArray(v.record))
+        return '"workspace.announcement" needs { live, record }'
+      const stray = unknownPolicyKey(v, ['live', 'record'])
+      if (stray) return `"workspace.announcement" ${stray}`
+      const entries = v.live === null || v.live === undefined ? v.record : [v.live, ...v.record]
+      for (const entry of entries) {
+        const refused = announcementRefusal(entry)
+        if (refused) return `"workspace.announcement" ${refused}`
+      }
+      return null
+    },
+  },
+  {
+    key: 'workspace.handover',
+    type: 'json',
+    default: { leavingMemberId: null, resolved: {} },
+    effect:
+      'Whose handover is under way and which items are already resolved, so a partial handover is remembered between visits (C8, handover).',
+    minPlan: null,
+    validate: (value) => {
+      const v = value as { leavingMemberId?: unknown; resolved?: unknown } | null
+      if (!v || typeof v !== 'object')
+        return '"workspace.handover" needs { leavingMemberId, resolved }'
+      const stray = unknownPolicyKey(v, ['leavingMemberId', 'resolved'])
+      if (stray) return `"workspace.handover" ${stray}`
+      if (
+        v.leavingMemberId !== null &&
+        (typeof v.leavingMemberId !== 'string' || v.leavingMemberId.trim() === '')
+      )
+        return '"workspace.handover" leavingMemberId is a member id or null'
+      if (!v.resolved || typeof v.resolved !== 'object' || Array.isArray(v.resolved))
+        return '"workspace.handover" resolved is a map from item id to its resolution'
+      for (const [itemId, resolution] of Object.entries(v.resolved as Record<string, unknown>)) {
+        const r = resolution as { action?: unknown; byMemberId?: unknown; at?: unknown } | null
+        if (!r || typeof r !== 'object')
+          return `"workspace.handover" ${itemId} needs an action, who resolved it and when`
+        const actionStray = unknownPolicyKey(r as object, ['action', 'byMemberId', 'at'])
+        if (actionStray) return `"workspace.handover" ${itemId} ${actionStray}`
+        if (!(HANDOVER_ACTIONS as readonly unknown[]).includes(r.action))
+          return `"workspace.handover" ${itemId} action must be one of ${HANDOVER_ACTIONS.join(', ')}`
+        if (typeof r.byMemberId !== 'string' || r.byMemberId.trim() === '')
+          return `"workspace.handover" ${itemId} needs the member who resolved it`
+        if (typeof r.at !== 'string' || Number.isNaN(Date.parse(r.at)))
+          return `"workspace.handover" ${itemId} needs an ISO date for when it was resolved`
+      }
+      return null
+    },
+  },
+  {
+    key: 'managed.policy',
+    type: 'json',
+    default: {},
+    effect:
+      'The organization policy this workspace is managed by: the features its code path refuses, the update channel and pause, and the sync rules (C8, managed policy).',
+    minPlan: null,
+    validate: (value) => {
+      const v = value as Record<string, unknown> | null
+      if (!v || typeof v !== 'object' || Array.isArray(v))
+        return '"managed.policy" needs a map of policy keys'
+      // The parser is the one the device applies, so a value the policy would reject at push time
+      // is refused at write time too (PLAT-618 rules 1 and 2).
+      const parsed = parsePolicyPayload(v)
+      if (parsed.rejected.length > 0)
+        return `"managed.policy" ${parsed.rejected.join(', ')} ${parsed.rejected.length === 1 ? 'has' : 'have'} the wrong type`
+      const unknownKeys = Object.keys(v).filter((key) => !(key in POLICY_SCHEMA))
+      if (unknownKeys.length > 0) return `"managed.policy" has no key ${unknownKeys.join(', ')}`
+      const channel = v['update.channel']
+      if (channel !== undefined && channel !== 'stable' && channel !== 'beta')
+        return '"managed.policy" update.channel is stable or beta'
       return null
     },
   },

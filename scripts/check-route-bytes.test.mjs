@@ -101,32 +101,49 @@ test('an accepted route is held to its own accepted bytes and still fails past t
   )
 })
 
-test('the accepted map is capped, and the cap is one', () => {
-  assert.equal(ACCEPTED_CAP, 1)
+test('the accepted map is capped at two, and the cap bites with or without a stated reason', () => {
+  assert.equal(ACCEPTED_CAP, 2)
   const rows = [
     { route: '/a', bytes: 1000 * 1024 },
     { route: '/b', bytes: 1000 * 1024 },
+    { route: '/c', bytes: 1000 * 1024 },
   ]
+  const routes = {
+    '/a': 1000 * 1024,
+    '/b': 1000 * 1024,
+    '/c': 1000 * 1024,
+  }
   const twoAccepted = {
-    routes: { '/a': 1000 * 1024, '/b': 1000 * 1024 },
+    routes,
     accepted: {
       '/a': { bytes: 1000 * 1024, reason: 'one' },
       '/b': { bytes: 1000 * 1024, reason: 'two' },
     },
   }
-  // Two entries with no stated reason is a re-baseline with extra steps -> a failure.
+  const threeAccepted = {
+    routes,
+    accepted: {
+      '/a': { bytes: 1000 * 1024, reason: 'one' },
+      '/b': { bytes: 1000 * 1024, reason: 'two' },
+      '/c': { bytes: 1000 * 1024, reason: 'three' },
+    },
+  }
+  // Two entries sit at the cap -> not a failure.
+  assert.deepEqual(regressions(rows, twoAccepted, { pct: 2, kb: 8 }), [])
+  // A third entry is a re-baseline with extra steps -> a failure.
   assert.deepEqual(
-    regressions(rows, twoAccepted, { pct: 2, kb: 8 }).map((failure) => failure.kind),
+    regressions(rows, threeAccepted, { pct: 2, kb: 8 }).map((failure) => failure.kind),
     ['accepted-cap-exceeded'],
   )
-  // The same two entries pass once the baseline says why they are unavoidable.
+  // A stated reason records why the cap sits where it does; it does not lift it. A cap that reports
+  // a pass while it is exceeded is not a cap.
   assert.deepEqual(
     regressions(
       rows,
-      { ...twoAccepted, acceptedCapReason: 'two routes share one cause and land in different PRs' },
+      { ...threeAccepted, acceptedCapReason: 'two routes share one cause and land in different PRs' },
       { pct: 2, kb: 8 },
-    ),
-    [],
+    ).map((failure) => failure.kind),
+    ['accepted-cap-exceeded'],
   )
 })
 

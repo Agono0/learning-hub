@@ -20,12 +20,15 @@ import { Button, Callout, EmptyState, IconButton, PageHeader, Panel, Skeleton } 
 import { useStoredSetting } from '@/lib/settings-store'
 import { TemplateEditor } from './TemplateEditor'
 import { InstalledPanel } from './InstalledPanel'
+import { InstallSheet, type InstallSheetStatus } from '@/components/template-runtime/InstallSheet'
+import { HubApiError } from '@/lib/transport'
 import {
   installFromRelease,
   loadInstalls,
   serializeInstalls,
   upsertInstall,
   withUpdate,
+  type RecipientChoice,
   type StoredInstall,
 } from '@learning-hub/core/template-package'
 import {
@@ -85,6 +88,12 @@ export function TemplateStudio() {
   const [saveFailed, setSaveFailed] = useState(false)
   const [installs, setInstalls] = useState<StoredInstall[]>([])
   const [installsUnreadable, setInstallsUnreadable] = useState(false)
+  /** The release the install sheet is asking about, with its state (VTB-440). */
+  const [pendingInstall, setPendingInstall] = useState<{
+    release: StoredRelease
+    status: InstallSheetStatus
+    existingId: string | null
+  } | null>(null)
   const [openId, setOpenId] = useState<string | null>(null)
   const [picking, setPicking] = useState(false)
   /** The device store routes answered once; from then on every change is mirrored there. */
@@ -195,12 +204,14 @@ export function TemplateStudio() {
   )
 
   const saveInstalls = useCallback(
-    (next: StoredInstall[]) => {
+    (next: StoredInstall[], opts?: { localOnly?: string }) => {
       const prev = installs
       setInstalls(next)
       if (serverOk.current) {
+        // `localOnly` is the copy the install sheet just saved on the server itself (with its
+        // recipient), so it is not sent again without one.
         for (const s of next)
-          if (prev.find((p) => p.id === s.id) !== s)
+          if (s.id !== opts?.localOnly && prev.find((p) => p.id === s.id) !== s)
             void saveServerInstall(s.id, s.install).catch(() => setSaveFailed(true))
         for (const p of prev)
           if (!next.some((n) => n.id === p.id))
@@ -216,21 +227,60 @@ export function TemplateStudio() {
     },
     [installs, installsUnreadable],
   )
-  const onInstall = useCallback(
-    (release: StoredRelease) => {
-      const id = `${release.doc.templateId}`
-      const existing = installs.find((x) => x.id === id)
-      if (existing) return
-      saveInstalls(
-        upsertInstall(installs, {
-          id,
-          installedAt: Date.now(),
-          install: installFromRelease(release.doc, release.version),
-          updates: [],
-        }),
-      )
-    },
-    [installs, saveInstalls],
+  /** Installing a release opens the sheet first; nothing is saved until the recipient confirms. */
+  const onInstall = useCallback((release: StoredRelease) => {
+    setPendingInstall({ release, status: 'idle', existingId: null })
+  }, [])
+
+  const confirmInstall = useCallback(() => {
+    if (!pendingInstall) return
+    const { release } = pendingInstall
+    const id = `${release.doc.templateId}`
+    const install = installFromRelease(release.doc, release.version)
+    const twin = installs.find((x) => x.install.templateId === install.templateId)
+    if (twin) {
+      setPendingInstall({ ...pendingInstall, status: 'duplicate', existingId: twin.id })
+      return
+    }
+    const saveLocal = () => {
+      saveInstalls(upsertInstall(installs, { id, installedAt: Date.now(), install, updates: [] }), {
+        localOnly: id,
+      })
+      setPendingInstall(null)
+    }
+    if (!serverOk.current) {
+      saveLocal()
+      return
+    }
+    setPendingInstall({ ...pendingInstall, status: 'saving' })
+    const recipient: RecipientChoice = { level: 'install', licence: null }
+    saveServerInstall(id, install, recipient).then(saveLocal, (err: unknown) => {
+      const detail = err instanceof HubApiError ? err.detail : undefined
+      const existingId =
+        detail && typeof detail === 'object' && 'existingId' in detail
+          ? String((detail as { existingId: unknown }).existingId)
+          : null
+      if (err instanceof HubApiError && err.code === 'duplicate')
+        setPendingInstall({ ...pendingInstall, status: 'duplicate', existingId })
+      else setPendingInstall({ ...pendingInstall, status: 'error' })
+    })
+  }, [pendingInstall, installs, saveInstalls])
+
+  const installSheet = pendingInstall && (
+    <InstallSheet
+      title={pendingInstall.release.doc.title}
+      level="install"
+      licence={null}
+      status={pendingInstall.status}
+      existingId={pendingInstall.existingId}
+      onConfirm={confirmInstall}
+      onCancel={() => setPendingInstall(null)}
+      onOpenExisting={() => {
+        setPendingInstall(null)
+        setOpenId(null)
+      }}
+      t={t}
+    />
   )
 
   const create = (id: StarterId) => {
@@ -283,21 +333,24 @@ export function TemplateStudio() {
   const open = drafts?.find((d) => d.id === openId)
   if (open)
     return (
-      <TemplateEditor
-        key={open.id}
-        doc={open.doc}
-        releases={open.releases}
-        onRelease={onRelease}
-        onInstall={onInstall}
-        locale={locale}
-        t={t}
-        onChange={onChange}
-        onBack={() => {
-          if (timer.current) clearTimeout(timer.current)
-          flush()
-          setOpenId(null)
-        }}
-      />
+      <>
+        {installSheet}
+        <TemplateEditor
+          key={open.id}
+          doc={open.doc}
+          releases={open.releases}
+          onRelease={onRelease}
+          onInstall={onInstall}
+          locale={locale}
+          t={t}
+          onChange={onChange}
+          onBack={() => {
+            if (timer.current) clearTimeout(timer.current)
+            flush()
+            setOpenId(null)
+          }}
+        />
+      </>
     )
 
   const fmt = (ms: number) =>
@@ -325,6 +378,7 @@ export function TemplateStudio() {
         <Callout tone="warning">{t('template.studio.dropped', { count: dropped })}</Callout>
       )}
       {saveFailed && <Callout tone="warning">{t('template.studio.saveFailed')}</Callout>}
+      {installSheet}
       {picking && (
         <Panel title={t('template.studio.new')}>
           <StarterPicker t={t} onPick={create} />

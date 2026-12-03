@@ -387,9 +387,20 @@ export default function IdeasPage() {
                   <div
                     key={idea.id}
                     className={`panel cursor-pointer transition-colors ${selected.includes(idea.id) ? 'border-indigo-500' : ''}`}
+                    data-a11y-pointer-shortcut="the title button below is the keyboard and screen reader control"
                     onClick={() => toggleSelect(idea.id)}
                   >
-                    <div className="text-sm font-medium">{idea.title}</div>
+                    <button
+                      type="button"
+                      aria-pressed={selected.includes(idea.id)}
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        toggleSelect(idea.id)
+                      }}
+                      className="block w-full text-start text-sm font-medium"
+                    >
+                      {idea.title}
+                    </button>
                     {idea.content && (
                       <div className="mt-1 line-clamp-2 text-xs text-tertiary">{idea.content}</div>
                     )}
@@ -398,7 +409,7 @@ export default function IdeasPage() {
                         {idea.tags.map((t) => (
                           <button
                             key={t}
-                            className="btn-ghost text-[10px]"
+                            className="btn-ghost text-10"
                             onClick={(e) => {
                               e.stopPropagation()
                               setTag(t)

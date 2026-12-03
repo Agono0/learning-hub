@@ -232,9 +232,7 @@ function PracticeSession() {
                   >
                     <span className="block font-medium tabular-nums">{interval.label}</span>
                     {/* Every pretend number carries its marker (PRC-002 rule 2). */}
-                    <span className="block text-[11px] text-tertiary">
-                      {t('l6.practice.pretend')}
-                    </span>
+                    <span className="block text-11 text-tertiary">{t('l6.practice.pretend')}</span>
                   </button>
                 ))}
               </div>

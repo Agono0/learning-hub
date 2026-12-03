@@ -13,13 +13,13 @@ import {
   classifyScan,
   enqueueCapture,
   failedBadge,
-  parseShare,
   retryFailed,
   scanToCapture,
   type OutboxItem,
   type ScanResult,
-  type ShareIntake,
 } from '@learning-hub/core/capture'
+import { ShareStudio } from '@/components/capture/ShareStudio'
+import { CaptureTools } from '@/components/capture/CaptureTools'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
   OUTBOX_ACCOUNT,
@@ -27,8 +27,11 @@ import {
   drainLocalOutbox,
   localOutboxStore,
 } from '@/lib/capture-outbox-store'
-import { Badge, Button, Callout, PageHeader, Panel, TextArea, TextField } from '@/ui'
-import { useAppTranslator } from '@/lib/use-app-translator'
+import { Button } from '@/ui/Button'
+import { Badge, Callout } from '@/ui/Feedback'
+import { TextArea, TextField } from '@/ui/Field'
+import { PageHeader } from '@/ui/PageHeader'
+import { Panel } from '@/ui/Panel'
 
 const CAPTURE_PATH = '/api/hud/capture'
 const DRAIN_MS = 30_000
@@ -41,8 +44,6 @@ export default function CaptureSharePage() {
   const locale = useStoredSetting<string>('language.locale')
   const { t, dir } = useAppTranslator(locale)
 
-  const [intake, setIntake] = useState<ShareIntake | null>(null)
-  const [text, setText] = useState('')
   const [status, setStatus] = useState<string | null>(null)
   const [outbox, setOutbox] = useState<OutboxItem[]>([])
 
@@ -52,15 +53,6 @@ export default function CaptureSharePage() {
     await drainLocalOutbox()
     await refresh()
   }, [refresh])
-
-  // Read the share target values once, from the address.
-  useEffect(() => {
-    const q = new URLSearchParams(window.location.search)
-    if (!q.has('title') && !q.has('text') && !q.has('url')) return
-    const r = parseShare({ title: q.get('title'), text: q.get('text'), url: q.get('url') })
-    setIntake(r)
-    if (r.ok) setText(r.capture.text)
-  }, [])
 
   // Drain on load, on focus, when the network returns and every 30 seconds while open.
   useEffect(() => {
@@ -95,17 +87,6 @@ export default function CaptureSharePage() {
     },
     [refresh, t],
   )
-
-  const saveShare = () => {
-    if (!intake?.ok) return
-    const c = intake.capture
-    void queue({
-      text: text.trim() || c.text,
-      sourceUrl: c.sourceUrl ?? '',
-      sourceTitle: c.sourceTitle ?? undefined,
-      tags: c.tags,
-    })
-  }
 
   // Scan check
   const [scanInput, setScanInput] = useState('')
@@ -155,35 +136,8 @@ export default function CaptureSharePage() {
         icon={<Share2 className="h-6 w-6 text-indigo-400" />}
       />
 
-      <Panel title={t('l6c.share.title')}>
-        {!intake ? (
-          <p className="text-sm text-tertiary">{t('l6c.share.none')}</p>
-        ) : !intake.ok ? (
-          <Callout tone="warning">
-            {intake.reason === 'blocked_url' ? t('l6c.share.blocked') : t('l6c.share.none')}
-          </Callout>
-        ) : (
-          <div className="space-y-3">
-            <TextArea
-              label={t('l6c.share.text')}
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              rows={4}
-            />
-            {intake.capture.sourceUrl && (
-              <p className="break-all text-sm">
-                <span className="text-tertiary">{t('l6c.share.source')}: </span>
-                <bdi dir="ltr">{intake.capture.sourceUrl}</bdi>
-              </p>
-            )}
-            {intake.capture.truncated && (
-              <Callout tone="warning">{t('l6c.share.truncated')}</Callout>
-            )}
-            <Button onClick={saveShare}>{t('l6c.share.save')}</Button>
-          </div>
-        )}
-        {status && <Callout tone="success">{status}</Callout>}
-      </Panel>
+      <ShareStudio />
+      {status !== null && <Callout tone="success">{status}</Callout>}
 
       <Panel title={t('l6c.scan.title')}>
         <p className="text-sm text-tertiary">{t('l6c.scan.hint')}</p>
@@ -250,6 +204,8 @@ export default function CaptureSharePage() {
           </div>
         )}
       </Panel>
+
+      <CaptureTools />
 
       <Panel
         title={t('l6c.outbox.title')}

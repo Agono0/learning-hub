@@ -31,7 +31,7 @@ import { z } from 'zod'
  * Bumped whenever catalog copy or a rule changes, so the UI can tell that what it shows is newer
  * than what it cached (PRM-060 rule 4).
  */
-export const CATALOG_VERSION = 2
+export const CATALOG_VERSION = 3
 
 /** Every capability the app may ask the OS/browser for. */
 export const PERMISSION_IDS = [
@@ -39,6 +39,8 @@ export const PERMISSION_IDS = [
   'push',
   'exact_alarms',
   'battery_optimization',
+  'local_network',
+  'nearby_devices',
 ] as const
 
 export type PermissionId = (typeof PERMISSION_IDS)[number]
@@ -231,12 +233,60 @@ export const PERMISSION_CATALOG: Readonly<Record<PermissionId, PermissionDef>> =
     enables: ['Background focus sessions', 'Reliable reminder timing'],
     impact: 4,
   },
+  local_network: {
+    id: 'local_network',
+    title: 'Local network (Apple)',
+    summary:
+      'Lets Learning HUB find your other devices on the same Wi-Fi so local sync can pair them without a cloud round trip.',
+    deniedImpact: [
+      'Nearby device discovery stops; manual pairing codes still work',
+      'Local sync needs both devices to be paired by code instead',
+    ],
+    platforms: ['ios', 'desktop'],
+    canQuery: true,
+    canRequest: true,
+    grantSteps: {
+      ios: [
+        'Open iOS Settings → Privacy & Security → Local Network',
+        'Turn on Learning HUB',
+        'Return to Learning HUB and open Nearby',
+      ],
+      desktop: [
+        'Open System Settings → Privacy & Security → Local Network',
+        'Turn on Learning HUB',
+        'Return to Learning HUB and open Nearby',
+      ],
+    },
+    enables: ['Nearby device discovery', 'Local sync pairing'],
+    impact: 4,
+  },
+  nearby_devices: {
+    id: 'nearby_devices',
+    title: 'Nearby devices (Android)',
+    summary:
+      'Lets Learning HUB scan for and connect to your other devices over Bluetooth and Wi-Fi Direct.',
+    deniedImpact: [
+      'Bluetooth and Wi-Fi Direct discovery are off; sync over the local network still works',
+      'Manual pairing codes still work in every state',
+    ],
+    platforms: ['android'],
+    canQuery: true,
+    canRequest: true,
+    grantSteps: {
+      android: [
+        'Open Android Settings → Apps → Learning HUB',
+        'Tap Permissions → Nearby devices and allow it',
+        'Return to Learning HUB and open Nearby',
+      ],
+    },
+    enables: ['Bluetooth discovery', 'Wi-Fi Direct discovery', 'Local sync pairing'],
+    impact: 4,
+  },
+
+  /* ------------------------------------------------------------------ */
+  /* Schemas — every persisted/transmitted shape is validated (rule 5).  */
+  /* ------------------------------------------------------------------ */
 }
-
-/* ------------------------------------------------------------------ */
-/* Schemas — every persisted/transmitted shape is validated (rule 5).  */
-/* ------------------------------------------------------------------ */
-
 export const permissionIdSchema = z.enum(PERMISSION_IDS)
 
 export const permissionStatusSchema = z.enum(PERMISSION_STATUSES)

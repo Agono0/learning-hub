@@ -21,6 +21,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
+import { useQuery } from '@tanstack/react-query'
 import { Maximize, Minimize, Pause, Play, Volume2, VolumeX, X } from 'lucide-react'
 import { formatNumber, type Scene } from '@learning-hub/core'
 import { contentName } from '@learning-hub/core/ambient/content-names'
@@ -34,6 +35,8 @@ import { ambientEngine } from '@/lib/ambient-engine'
 import { SceneAudioControl } from '@/components/ambient/SceneAudioControl'
 import { SceneTaskStrip } from '@/components/ambient/SceneTaskStrip'
 import { useStoredSetting } from '@/lib/settings-store'
+import { apiGet } from '@/lib/transport'
+import { AmbientFace } from './AmbientFace'
 import { SceneBackgroundView } from './SceneBackground'
 import { SceneOverlays } from './SceneOverlays'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -111,6 +114,17 @@ export function SceneScreen({
 
   // One translator per locale; the callbacks below list it, so it must be stable.
   const { t } = useAppTranslator(locale)
+
+  // The note card draws from the user's own saved quotes (local, nothing is fetched from outside).
+  const quotes = useQuery({
+    queryKey: ['ambient-note-quotes'],
+    queryFn: () => apiGet<{ quotes: { text: string; hidden?: boolean }[] }>('/api/quotes?mode=all'),
+    staleTime: 60_000,
+  })
+  const noteLines = useMemo(
+    () => (quotes.data?.quotes ?? []).filter((q) => !q.hidden).map((q) => q.text),
+    [quotes.data],
+  )
 
   const announce = useCallback((text: string) => setAnnouncement(text), [])
 
@@ -213,6 +227,14 @@ export function SceneScreen({
         </p>
         <p className="mt-1 text-xs uppercase tracking-widest text-white/70">{sceneLabel}</p>
       </div>
+
+      <AmbientFace
+        timerText={null}
+        sessionRunning={running}
+        notes={noteLines}
+        paused={!running}
+        elapsedMs={elapsed * 1000}
+      />
 
       {/* Task strip (AMB-040): the task system's own list, one tap to tick off.
           It fades with the controls so the scene stays the picture. */}

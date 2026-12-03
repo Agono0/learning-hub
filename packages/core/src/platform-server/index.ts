@@ -14,3 +14,10 @@ export * from './delivery-plan'
 export * from './config-policy'
 export * from './route-areas'
 export * from './system'
+export * from './config'
+export * from './webhooks'
+
+// ./config re-declares the host and port source unions that ./config-policy already exports; the
+// policy module keeps them so one name means one type across the package.
+export type { HostSource, PortSource } from './config-policy'
+

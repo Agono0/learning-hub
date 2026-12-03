@@ -56,7 +56,7 @@ export function HiddenBlocksBar({
                 }}
                 data-hidden-unhide={item.id}
                 className={cx(
-                  'shrink-0 rounded-lg px-1.5 py-0.5 text-[11px] text-tertiary',
+                  'shrink-0 rounded-lg px-1.5 py-0.5 text-11 text-tertiary',
                   'hover:bg-neutral-900/5 focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:hover:bg-white/5',
                 )}
               >

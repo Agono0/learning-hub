@@ -162,9 +162,8 @@ export function PreviewPanel({
             </li>
           ))}
         </ul>
-        <p className="mt-2 text-[11px] text-tertiary">
-          {WIDGET_STATES.length} states ·{' '}
-          {t('designerPanels.preview.stale', { age: `${Math.round((ageMs ?? 0) / 60000)}m` })}
+        <p className="mt-2 text-11 text-tertiary">
+          {WIDGET_STATES.length} states · {t('designerPanels.preview.stale', { age: `${Math.round((ageMs ?? 0) / 60000)}m` })}
           {stale ? ' · stale' : ''}
           {chip ? ' · chip' : ''}
         </p>

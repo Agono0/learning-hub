@@ -62,6 +62,7 @@ import { queryKeys } from '@/lib/query-keys'
 import { useDashCopy, type DashCopy } from '@/lib/dashboard-copy'
 import { DailyLoopWidget } from './DailyLoopWidget'
 import { AnalyticsGlimpseWidget } from './AnalyticsGlimpseWidget'
+import { RecentPinnedWidget } from './RecentPinnedWidget'
 
 export interface WidgetProps {
   data: DashboardData
@@ -928,6 +929,7 @@ export const BUILT_IN_WIDGETS: WidgetDef[] = [
   timerWidgetDef,
   { id: 'open-loops', title: 'Open loops', span: 'full', component: OpenLoopsWidget },
   { id: 'quote', title: 'Daily quote', span: 'half', component: QuoteWidget },
+  { id: 'recent-pinned', title: 'Recent and pinned', span: 'half', component: RecentPinnedWidget },
   { id: 'agenda', title: "Today's agenda", span: 'half', component: AgendaWidget },
   { id: 'timeline', title: 'Activity', span: 'half', component: ActivityTimelineWidget },
   { id: 'insights', title: 'Insights', span: 'half', component: InsightsWidget },

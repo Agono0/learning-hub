@@ -497,7 +497,7 @@ export function OnboardingWizard() {
                       }`}
                     >
                       <div className="text-sm font-semibold">{opt.label}</div>
-                      <div className="text-[11px] text-tertiary">{opt.hint}</div>
+                      <div className="text-11 text-tertiary">{opt.hint}</div>
                     </button>
                   )
                 })}
@@ -685,7 +685,7 @@ export function OnboardingWizard() {
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center justify-between gap-1">
                         <span className="text-sm font-medium">{course.title}</span>
-                        <span className="text-[11px] text-tertiary">{course.lessons}</span>
+                        <span className="text-11 text-tertiary">{course.lessons}</span>
                       </div>
                       <p className="mt-0.5 text-xs text-tertiary">{course.tagline}</p>
                     </div>
@@ -835,7 +835,7 @@ export function OnboardingWizard() {
                 <div className="flex items-center gap-2 text-sm font-medium">
                   <BookOpen className="h-4 w-4 text-ac-text" />
                   Tip: Press{' '}
-                  <kbd className="rounded bg-neutral-200 px-1.5 py-0.5 text-[11px] dark:bg-(--hub-border)">
+                  <kbd className="rounded bg-neutral-200 px-1.5 py-0.5 text-11 dark:bg-(--hub-border)">
                     ⌘K
                   </kbd>{' '}
                   anytime

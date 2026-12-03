@@ -5,10 +5,11 @@
  * set aside, as reason codes and counts only, and offers to drop an import that stopped partway. No link text
  * and no file name is ever shown or stored in the log.
  */
-import { useCallback, useEffect, useState } from 'react'
-import { formatNumber } from '@learning-hub/core'
+import React, { useCallback, useEffect, useState } from 'react'
+import { createTranslator, formatNumber } from '@learning-hub/core'
 import { Link2 } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
+import { ConfirmDialog } from '@/ui/ConfirmDialog'
 import { MotionSurface } from '@/motion'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -57,6 +58,7 @@ export function PlatformIntakePanel({ locale: localeProp }: { locale?: string })
   const [failed, setFailed] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
   const [health, setHealth] = useState<StorageHealth | null>(null)
+  const [pendingDiscard, setPendingDiscard] = useState<string | null>(null)
   useEffect(() => {
     void readStorageHealth().then(setHealth)
   }, [])
@@ -170,7 +172,7 @@ export function PlatformIntakePanel({ locale: localeProp }: { locale?: string })
               {t('platform.intake.resume.body', { pending: open.pending, total: open.total })}
             </p>
             <div>
-              <Button variant="secondary" onClick={() => void discard(open.batchId)}>
+              <Button variant="secondary" onClick={() => setPendingDiscard(open.batchId)}>
                 {t('platform.intake.resume.discard')}
               </Button>
             </div>
@@ -234,6 +236,26 @@ export function PlatformIntakePanel({ locale: localeProp }: { locale?: string })
             </section>
           </>
         )}
+        {/* Discarding an unfinished import throws the rest of it away and cannot be undone, so it
+          goes through the app's one confirmation surface rather than firing from the button. */}
+        <ConfirmDialog
+          open={pendingDiscard !== null}
+          title={t('platform.intake.resume.discard.confirm')}
+          description={
+            open
+              ? t('platform.intake.resume.body', { pending: open.pending, total: open.total })
+              : undefined
+          }
+          confirmLabel={t('platform.intake.resume.discard')}
+          cancelLabel={t('focus.confirm.cancel')}
+          destructive
+          onConfirm={() => {
+            const batchId = pendingDiscard
+            setPendingDiscard(null)
+            if (batchId) void discard(batchId)
+          }}
+          onCancel={() => setPendingDiscard(null)}
+        />
       </MotionSurface>
     </div>
   )

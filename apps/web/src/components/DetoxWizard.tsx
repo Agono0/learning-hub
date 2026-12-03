@@ -198,7 +198,7 @@ export function DetoxWizard({ className }: DetoxWizardProps) {
                           >
                             {i + 1}. {stepText(s.id, 'label', s.label)}
                           </span>
-                          <span className="mt-0.5 block text-[11px] leading-snug text-tertiary dark:text-faint">
+                          <span className="mt-0.5 block text-11 leading-snug text-tertiary dark:text-faint">
                             {stepText(s.id, 'detail', s.detail)}
                           </span>
                         </span>

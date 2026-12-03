@@ -153,7 +153,7 @@ export function HabitInsights({ habitId, locale }: { habitId: number; locale: st
               role="listitem"
               title={`${d.date}: ${m.label}`}
               aria-label={`${d.date}: ${m.label}`}
-              className={`flex h-5 w-5 items-center justify-center rounded-[3px] border border-neutral-300/60 text-[10px] ${m.cls}`}
+              className={`flex h-5 w-5 items-center justify-center rounded-[3px] border border-neutral-300/60 text-10 ${m.cls}`}
             >
               {m.letter}
             </span>

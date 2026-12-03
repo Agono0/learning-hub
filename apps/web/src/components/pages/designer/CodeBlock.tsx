@@ -77,13 +77,13 @@ export function CodeBlock({
             type="button"
             onClick={copy}
             data-code-copy
-            className="rounded-lg px-1.5 py-0.5 text-[11px] text-tertiary hover:bg-neutral-900/5 focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:hover:bg-white/5"
+            className="rounded-lg px-1.5 py-0.5 text-11 text-tertiary hover:bg-neutral-900/5 focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:hover:bg-white/5"
           >
             {t(CODE_COPY_KEY)}
           </button>
         )}
         {limit && (
-          <span data-code-limit className="text-[11px] text-tertiary">
+          <span data-code-limit className="text-11 text-tertiary">
             {t(CODE_LIMIT_KEY, { max: CODE_MAX_CHARS })}
           </span>
         )}
