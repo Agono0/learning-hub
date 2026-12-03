@@ -488,6 +488,11 @@ export function computeRecordNaturalKey(
       return `id:${str(row['id'])}`
     case 'concept_dag_edges':
       return `prereq:${str(row['prerequisite_id'])}:dep:${str(row['dependent_id'])}`
+    case 'deck_presets':
+      // Presets travel between devices, so identity cannot be the per-install timestamps that made
+      // every merge insert another "Default". `default` is the same on every install; the rest are
+      // keyed by the name the learner sees (migration 533 backfills both).
+      return `preset:${str(row['preset_key']) || `name:${str(row['name']).trim().toLowerCase()}`}`
     case 'tmr_cues':
       return `card:${str(row['card_id'])}`
     case 'palace_3d_scenes':
