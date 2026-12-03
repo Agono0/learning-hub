@@ -222,3 +222,30 @@ describe('property type conversion pair matrix', () => {
     expect(out.state.rows[0].values[id(6)]).toEqual([id(30)])
   })
 })
+
+describe('option overflow on conversion to select', () => {
+  it('a text value with no option is emptied only after the loss is confirmed', () => {
+    const labels = Array.from({ length: 1001 }, (_, i) => `Label ${i}`)
+    const s = withColumn('text', labels)
+    const plan = planConversion(s, id(6), 'select')
+    expect(plan.kind).toBe('parse')
+    expect(plan.refusal).toBeNull()
+    expect(plan.overflowValues).toEqual(['Label 1000'])
+    expect(plan.requiresConfirmation).toBe(true)
+    expect(thrownCode(() => convertProperty(s, id(6), 'select', { now: NOW + 1 }))).toBe(
+      'confirmation_required',
+    )
+    const out = convertProperty(s, id(6), 'select', { now: NOW + 1, confirmLoss: true })
+    validateDatabase(out.state)
+    expect(out.state.rows[999]?.values[id(6)]).not.toBeNull()
+    expect(out.state.rows[1000]?.values[id(6)]).toBeNull()
+  })
+
+  it('a conversion with every value matched needs no confirmation', () => {
+    const s = withColumn('text', ['Yes', 'No', 'Yes'])
+    const plan = planConversion(s, id(6), 'select')
+    expect(plan.overflowValues).toEqual([])
+    expect(plan.requiresConfirmation).toBe(false)
+    expect(thrownCode(() => convertProperty(s, id(6), 'select', { now: NOW + 1 }))).toBeNull()
+  })
+})

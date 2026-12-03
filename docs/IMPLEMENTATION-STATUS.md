@@ -178,6 +178,8 @@ Evidence levels, kept apart:
 
 ## Spec progress
 
-- DBS-192 (spec 03, property type conversion matrix): claimed by Hyv, branch `feat/dbs-192-convert-core`. Core rules and pair tests first; route, type picker, confirm dialog and result notice are the next slice.
-
 Spec boxes are ticked in the spec branch (`docs/product-spec-1`) when an implementation PR for them merges. See the 2026-11-30 snapshot above for what the counts do not measure. Counts of ticked boxes per folder are regenerated in `docs/product-spec/99-traceability.md`.
+
+## Spec entry claim: DBS-192 (implementer B, lh-impl-2)
+
+- DBS-192 (spec 03, property type conversion matrix): claimed by implementer B (lh-impl-2) in PR #1483, branch `feat/dbs-192-convert-core`. Core rules and pair tests first; route, type picker, confirm dialog and result notice are the next slice.

@@ -12,7 +12,8 @@
  *   with a count. Views are never rewritten silently (DBS-192 rule 6), and the view validator has
  *   no "missing property" warning state yet, so a stale clause cannot be kept.
  * - Values that cannot be read become empty and are listed in `failedRowIds`, so the UI can badge
- *   them. Option overflow (more distinct values than the option cap) is listed in `overflowValues`.
+ *   them. Option overflow (more distinct values than the option cap) is listed in `overflowValues`,
+ *   and any overflow makes the plan require confirmation, because those values are emptied.
  * - Relation to text and formula to text need data the caller owns (related row titles and the
  *   frozen computed values). Without them the conversion is refused instead of guessing.
  */
@@ -423,6 +424,8 @@ function computeConversion(
     }
   }
   plan.overflowValues = [...overflow]
+  // A value with no option is emptied, so the loss needs the same confirmation as a lossy kind.
+  if (overflow.size > 0) plan.requiresConfirmation = true
   plan.unresolvedTargets = unresolved
   return { plan, property: candidate, values }
 }
