@@ -10,14 +10,16 @@
  * `MotionSurface id="cards.replace"`, registered as static: a destructive operation should be read,
  * not animated.
  */
-import React, { useMemo, useState } from 'react'
+import React, { useMemo, useRef, useState } from 'react'
 import { Replace } from 'lucide-react'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { REPLACE_TEXT_FIELDS } from '@learning-hub/core/cards/find-replace'
 import { MotionSurface } from '@/motion/MotionSurface'
-import { Button, SelectField, TextField } from '@/ui'
+import { Button, SelectField, TextField, useAnnounce } from '@/ui'
 import { apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useModalOverlay } from '@/lib/modal-overlay'
+import { FocusTrap } from '@/ui/FocusTrap'
 
 interface PreviewResponse {
   ok: boolean
@@ -50,6 +52,13 @@ export function BulkReplaceDialog({
   const [ranCount, setRanCount] = useState<number | null>(null)
   const [undone, setUndone] = useState(false)
   const [busy, setBusy] = useState<'preview' | 'run' | 'undo' | null>(null)
+  // A bulk change lands without a page load, so the count, the undo and a failure are spoken.
+  const announce = useAnnounce()
+
+  // The dialog root: body scroll and an inert page behind it, which `FocusTrap` does not do on its
+  // own (src/lib/modal-overlay.ts).
+  const rootRef = useRef<HTMLElement | null>(null)
+  useModalOverlay(rootRef, true)
   const [error, setError] = useState<string | null>(null)
 
   const body = (confirm: boolean) => ({
@@ -85,9 +94,11 @@ export function BulkReplaceDialog({
       setPreview(res)
       setUndoId(res.undoId ?? null)
       setRanCount(res.count)
+      announce(t.t('l11b.replace.announce.ran', { count: res.count }), 'polite')
       onRan()
     } catch {
       setError(t.t('l11b.replace.err'))
+      announce(t.t('l11b.replace.announce.failed'), 'assertive')
     } finally {
       setBusy(null)
     }
@@ -101,16 +112,23 @@ export function BulkReplaceDialog({
       await apiSend('/api/cards/bulk-replace/undo', 'POST', { undoId })
       setUndone(true)
       setRanCount(null)
+      announce(t.t('l11b.replace.announce.undone'), 'polite')
       onRan()
     } catch {
       setError(t.t('l11b.replace.err.undo'))
+      announce(t.t('l11b.replace.announce.undoFailed'), 'assertive')
     } finally {
       setBusy(null)
     }
   }
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4">
+    <FocusTrap
+      active
+      onEscape={onClose}
+      nodeRef={rootRef}
+      className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4"
+    >
       <MotionSurface id="cards.replace" className="panel w-full max-w-lg p-4 text-sm">
         {/* The dialog semantics sit on the inner panel: MotionSurface takes only its surface id,
             children and className, so a role passed to it would be dropped silently. */}
@@ -249,6 +267,6 @@ export function BulkReplaceDialog({
           </div>
         </div>
       </MotionSurface>
-    </div>
+    </FocusTrap>
   )
 }

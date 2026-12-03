@@ -156,3 +156,13 @@ export function clearCatalogCache(): void {
     /* storage unavailable: nothing to clear */
   }
 }
+
+/** UTF-8 bytes the saved catalog page takes in storage, for the cache size display (MKT-906). */
+export function catalogCacheBytes(): number {
+  try {
+    const raw = window.localStorage.getItem(CACHE_KEY)
+    return raw ? new TextEncoder().encode(raw).length : 0
+  } catch {
+    return 0
+  }
+}

@@ -61,7 +61,7 @@
 # never a glob written here, and the union line reports the summed partition files against that
 # count, any file appearing in two partitions (which would inflate the union), and any project file
 # no partition matched. A caller cannot report coverage it did not measure, and the exit is non-zero
-# when a partition fails or the union is short.
+# when a partition fails or the union is short; the codes are listed above the partition loop.
 #
 # Required numbers on any claim: the box's total RAM, the run's peak RSS, and the program count.
 # A kill is reported as did-not-fit with its peak, never as red. A green states what it did not
@@ -137,7 +137,11 @@ if [ "$total" -eq 0 ]; then
 fi
 
 covered=$(mktemp); : > "$covered"
-fail=0
+# Exit codes: 0 clean, 1 type errors in a partition, 2 usage or setup error, 3 coverage shortfall (a
+# partition matched nothing, or project files no partition covered), 4 a cell was killed (134, 135,
+# 137: did-not-fit, which says nothing about the code). When several apply the order is 1, then 4,
+# then 3, so a 1 is always a real compiler complaint and a 3 or 4 never is.
+type_err=0; killed=0; shortfall=0
 maxpeak=0
 
 for spec in "${args[@]:1}"; do
@@ -147,7 +151,7 @@ for spec in "${args[@]:1}"; do
   count=$(grep -c . "$list" || true)
   if [ "$count" -eq 0 ]; then
     echo "partition=$name files=0 MATCHED-NOTHING pattern=$pattern"
-    fail=1; rm -f "$list"; continue
+    shortfall=1; rm -f "$list"; continue
   fi
   cat "$list" >> "$covered"
   if [ "$probe" -eq 1 ]; then
@@ -225,7 +229,7 @@ PY
   [ "$code" = "137" ] && note=" (kernel kill: report did-not-fit with this peak)"
   echo "partition=$name files=$count program=$program $stats$note"
   if [ "$code" != "0" ]; then
-    fail=1
+    case "$code" in 134|135|137) killed=1 ;; *) type_err=1 ;; esac
     echo "--- $name diagnostics (last 15 lines of $out) ---"
     tail -15 "$out"
   fi
@@ -240,7 +244,10 @@ boxram=$(awk '/MemTotal/ {printf "%dMB", $2/1024}' /proc/meminfo)
 echo "union: partitions_sum=$(grep -c . "$covered") distinct=$uniquecovered project=$total missing=$misscount duplicate_files=$dupcount max_peak=${maxpeak}MB compiler=$compiler_label heap=$heap_label box_ram=$boxram"
 [ "$dupcount" -gt 0 ] && { echo "files in two partitions (the union is inflated by these):"; printf '%s\n' "$dupes"; }
 if [ "$misscount" -gt 0 ]; then
-  echo "project files no partition covered:"; printf '%s\n' "$missing"; fail=1
+  echo "project files no partition covered:"; printf '%s\n' "$missing"; shortfall=1
 fi
 rm -f "$covered" "$showconfig"
-exit "$fail"
+if [ "$type_err" -eq 1 ]; then exit 1; fi
+if [ "$killed" -eq 1 ]; then exit 4; fi
+if [ "$shortfall" -eq 1 ]; then exit 3; fi
+exit 0

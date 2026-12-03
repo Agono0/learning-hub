@@ -199,7 +199,7 @@ export function updateRoutine(
  * Delete a routine and all its nested steps.
  */
 export function deleteRoutine(id: number, opts: { db?: LearningHubDB } = {}): boolean {
-  const commit = pendingTombstone('routines', id, Boolean(opts.db))
+  const commit = pendingTombstone('routines', id, opts.db)
   const ok = withTransaction((tx) => {
     tx.delete(routineSteps).where(eq(routineSteps.routineId, id)).run()
     const res = tx.delete(routines).where(eq(routines.id, id)).run()

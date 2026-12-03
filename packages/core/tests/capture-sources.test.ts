@@ -75,7 +75,9 @@ describe('findCaptureDuplicates (REF-001 rule 5)', () => {
     const b = src(2, { title: 'deep  work', authors: ['Newport, C.'], year: 2016 })
     const c = src(3, { title: 'deep work', authors: ['Newport, Cal'], year: 2017 })
     expect(metadataKey(a)).toBe(metadataKey(b))
-    expect(findCaptureDuplicates([a, b, c])).toEqual([{ key: `meta:${metadataKey(a)}`, ids: [1, 2] }])
+    expect(findCaptureDuplicates([a, b, c])).toEqual([
+      { key: `meta:${metadataKey(a)}`, ids: [1, 2] },
+    ])
   })
   it('ignores sources with neither title nor url', () => {
     expect(findCaptureDuplicates([src(1, { title: ' ' }), src(2, { title: '' })])).toEqual([])

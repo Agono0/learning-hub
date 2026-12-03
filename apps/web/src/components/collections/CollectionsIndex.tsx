@@ -116,7 +116,7 @@ export function CollectionsIndex() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-6">
+    <div className="mx-auto w-full max-w-3xl px-4 py-6">
       <PageHeader title={t('collections.title')} subtitle={t('collections.subtitle')} />
       {error ? (
         <div className="mt-4">
@@ -160,7 +160,7 @@ export function CollectionsIndex() {
                 {t('collections.new.button')}
               </button>
             </div>
-            {formError ? <p className="mt-2 text-sm text-red-600">{formError}</p> : null}
+            {formError ? <p className="mt-2 text-sm text-danger-text">{formError}</p> : null}
           </Panel>
 
           {rows === null ? (
@@ -278,7 +278,7 @@ export function CollectionsIndex() {
                             setConfirmDelete(null)
                             void send(`/api/collections/${encodeURIComponent(row.id)}`, 'DELETE')
                           }}
-                          className="text-xs font-medium text-red-600"
+                          className="text-xs font-medium text-danger-text"
                         >
                           {t('collections.delete.confirm')}
                         </button>
@@ -305,6 +305,6 @@ export function CollectionsIndex() {
           )}
         </>
       )}
-    </main>
+    </div>
   )
 }

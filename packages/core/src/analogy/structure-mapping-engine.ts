@@ -990,7 +990,22 @@ export function exportAnalogicalToFSRSCards(
 export const structureMappingAttemptSchema = z.object({
   suiteId: z.string(),
   selectedBaseAnalogId: z.string(),
-  entityMappings: z.array(z.object({ baseEntityId: z.string(), targetEntityId: z.string() })),
+  entityMappings: z
+    .array(z.object({ baseEntityId: z.string(), targetEntityId: z.string() }))
+    .superRefine((entries, ctx) => {
+      // APT-302: one entry per base entity id; a repeat would inflate the match count.
+      const seen = new Set<string>()
+      entries.forEach((entry, index) => {
+        if (seen.has(entry.baseEntityId)) {
+          ctx.addIssue({
+            code: 'custom',
+            path: [index, 'baseEntityId'],
+            message: `Duplicate entity mapping for base entity "${entry.baseEntityId}"`,
+          })
+        }
+        seen.add(entry.baseEntityId)
+      })
+    }),
   predicateMappings: z.array(
     z.object({ basePredicateId: z.string(), targetPredicateId: z.string() }),
   ),

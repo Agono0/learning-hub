@@ -57,6 +57,6 @@ describe('PRO-006 notification privacy on shared devices', () => {
   })
 
   it('explains the risk beside the setting', () => {
-    expect(titlesRiskNote(en)).toContain('anyone holding it can read a notification title')
+    expect(titlesRiskNote(en)).toContain(en.t('privacy.notify.titlesRisk'))
   })
 })
