@@ -403,6 +403,23 @@ export const en: Record<string, string> = {
   'l7.forms.paste.confirm': 'Add {count} fields',
   'l7.forms.paste.added': '{count} fields added.',
   'l7.run.step.open': 'Open',
+  'l7.forms.rating.scale.label': 'Show as a rating scale (leave empty for a plain number)',
+  'l7.forms.rating.scale.hint':
+    'Three to ten whole points. One answer is one point: no zero, no halves.',
+  'l7.forms.rating.shape.label': 'How the points look',
+  'l7.forms.rating.shape.stars': 'Stars',
+  'l7.forms.rating.shape.numbers': 'Numbers',
+  'l7.forms.rating.shape.bar': 'A bar with labeled ends',
+  'l7.forms.rating.low.label': 'Low end label (optional)',
+  'l7.forms.rating.high.label': 'High end label (optional)',
+  'l7.forms.rating.not.recommend':
+    'This is a rating, not a recommend score. For a 0-to-10 recommend question use a number field with limits, because that score is a method with its own arithmetic, not a scale.',
+  'l7.forms.rating.summary.title': 'Ratings',
+  'l7.forms.rating.summary.line': '{average} average from {count} answers',
+  'l7.forms.rating.summary.empty': 'No rating answers yet.',
+  'l7.forms.rating.summary.loaded': 'Over the responses loaded here. Load more to widen the count.',
+  'l7.forms.rating.summary.scale': 'Out of {scale}',
+  'l7.forms.rating.summary.point': '{point}: {count}',
   'l7.forms.timed.title': 'Time limit',
   'l7.forms.timed.toggle': 'Limit how long one response may take',
   'l7.forms.timed.toggle.hint':
@@ -695,6 +712,10 @@ export const en: Record<string, string> = {
   'l7.forms.estimate.five.ar': 'حوالي ٥ دقائق',
   'l7.forms.estimate.ten.ar': 'حوالي ١٠ دقائق',
   'l7.forms.estimate.over15.ar': 'أكثر من ١٥ دقيقة',
+  'l7.sites.waiting.title': 'Waiting for approval',
+  'l7.sites.waiting.body':
+    'This site cannot publish yet. These pages need approval first. Editing is not blocked.',
+  'l7.sites.waiting.page': '{title}: {have} of {need} approvals',
 }
 
 export const ar: Record<string, string> = {
@@ -1088,6 +1109,22 @@ export const ar: Record<string, string> = {
   'l7.forms.paste.confirm': 'أضف {count} حقلًا',
   'l7.forms.paste.added': 'أُضيفت {count} حقول.',
   'l7.run.step.open': 'فتح',
+  'l7.forms.rating.scale.label': 'اعرضه كمقياس تقييم (اتركه فارغًا لرقم عادي)',
+  'l7.forms.rating.scale.hint': 'من ثلاث إلى عشر نقاط كاملة. الإجابة نقطة واحدة: لا صفر ولا أنصاف.',
+  'l7.forms.rating.shape.label': 'شكل النقاط',
+  'l7.forms.rating.shape.stars': 'نجوم',
+  'l7.forms.rating.shape.numbers': 'أرقام',
+  'l7.forms.rating.shape.bar': 'شريط بنهايتين مسمّاتين',
+  'l7.forms.rating.low.label': 'تسمية الطرف الأدنى (اختياري)',
+  'l7.forms.rating.high.label': 'تسمية الطرف الأعلى (اختياري)',
+  'l7.forms.rating.not.recommend':
+    'هذا تقييم، وليس درجة توصية. لسؤال توصية من ٠ إلى ١٠ استخدم حقل رقم بحدود، لأن تلك الدرجة طريقة حسابية لها حسابها الخاص وليست مقياسًا.',
+  'l7.forms.rating.summary.title': 'التقييمات',
+  'l7.forms.rating.summary.line': 'متوسط {average} من {count} إجابة',
+  'l7.forms.rating.summary.empty': 'لا إجابات تقييم بعد.',
+  'l7.forms.rating.summary.loaded': 'على الردود المحمّلة هنا. حمّل المزيد لتوسيع العدد.',
+  'l7.forms.rating.summary.scale': 'من أصل {scale}',
+  'l7.forms.rating.summary.point': '{point}: {count}',
   'l7.forms.timed.title': 'الحد الزمني',
   'l7.forms.timed.toggle': 'تحديد المدة التي قد يستغرقها الرد الواحد',
   'l7.forms.timed.toggle.hint':
@@ -1368,4 +1405,8 @@ export const ar: Record<string, string> = {
   'l7.forms.estimate.five.ar': 'حوالي ٥ دقائق',
   'l7.forms.estimate.ten.ar': 'حوالي ١٠ دقائق',
   'l7.forms.estimate.over15.ar': 'أكثر من ١٥ دقيقة',
+  'l7.sites.waiting.title': 'بانتظار الموافقة',
+  'l7.sites.waiting.body':
+    'لا يمكن نشر هذا الموقع بعد. تحتاج هذه الصفحات إلى موافقة أولًا. التعديل غير متوقف.',
+  'l7.sites.waiting.page': '{title}: {have} من {need} موافقات',
 }

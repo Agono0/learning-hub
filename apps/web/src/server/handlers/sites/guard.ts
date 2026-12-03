@@ -45,7 +45,7 @@ const STATUS: Record<string, number> = {
   not_editor: 403,
 }
 
-export function guardSiteError(run: () => Response): Response {
+export function guardSiteError<T>(run: () => T): T {
   try {
     return run()
   } catch (error) {

@@ -291,6 +291,7 @@ export * as pagePresenceRepo from './page-presence'
 export * as collabOpsRepo from './collab-ops'
 export * from './page-template-applications'
 export * from './link-ambiguity'
+export * from './review-approvals'
 export * from './digest-runs'
 export * as collabSeedRepo from './collab-seed'
 export * as collabFlagRepo from './collab-flag'
@@ -298,8 +299,7 @@ export * from './comment-inbox'
 export * from './page-relations'
 export * from './invites'
 
-// ==== lane 11b / spec 10.47: a personal note on a card (append-only region) ==================
-export * from './card-note'
+// ==== lane 11b / spec 10.47: a personal note on a card (append-only region) ===========export * from './card-note'
 // ==== end lane 11b / spec 10.47 additions ===================================================
 export * from './comment-moderation'
 export * from './page-workflow'
@@ -320,6 +320,7 @@ export * from './saved-selections'
 // ==== lane 11 / spec 11: workspace access revision (append-only region) ======================
 export * from './workspace-access'
 // ==== end lane 11b / spec 10.99 additions ===================================================
+export * from './deck-presets'
 
 export * from './one-time-secrets'
 export * from './prep-plan-versions'
@@ -334,3 +335,8 @@ export * as pageNoCopyRepo from './page-no-copy'
 export * from './card-history'
 // ==== end L6 lane / spec 10.14 additions ===================================================
 export * from './share-links'
+
+// ==== lane L26 / spec 26 discovery additions (append-only region) ================
+export * as discoveredPeersRepo from './discovered-peers'
+export * as peerIdentityRepo from './peer-identity'
+// ==== end lane L26 / spec 26 discovery additions ================================
