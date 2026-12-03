@@ -166,6 +166,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             discovery::discovery_open,
             discovery::discovery_send,
+            discovery::discovery_announce,
             discovery::discovery_close,
             focus::focus_lock_apply,
             idle::system_idle_ms,
