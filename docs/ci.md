@@ -42,7 +42,7 @@ Rules that keep it safe:
 
 ## Checks that hold the docs and the suite to their word
 
-The `static` job also runs three checks that are cheap and catch drift:
+The `static` job also runs these checks that are cheap and catch drift:
 
 - `npm run check:spec` (`scripts/check-spec-honesty.mjs`): every spec entry id is
   defined once across the whole spec tree, a folder README that states its file
@@ -51,13 +51,7 @@ The `static` job also runs three checks that are cheap and catch drift:
   an owner, a reason and a deadline that has not passed, and no fixture carries a
   real mail provider address. It also prints, without failing, the files that use
   the real clock or `Math.random`.
-- `npm run check:tooling`: the unit tests for those scripts and for the
-  performance budget check.
-
-The `build` job measures the production build (`scripts/measure-web-perf.mjs`)
-and compares it with `perf/budgets.json` (`npm run check:perf`). A route over its
-JavaScript budget fails the build job; a screen nobody measured is printed as
-unmeasured. See `docs/observability.md`.
+- `npm run check:tooling`: the unit tests for those scripts.
 
 ## The gate
 
@@ -65,6 +59,55 @@ unmeasured. See `docs/observability.md`.
 skipped counts as passed. A failed or cancelled job, or a failed planner, fails
 the gate. It is safe to make it the single required status check. Main has no
 branch protection today, so nothing is required yet.
+
+## Reading a failed job
+
+A failed job's log is behind a redirect, and the obvious way to read it fails
+with a `401`. The endpoint answers `302` with a `Location` on pre-signed blob
+storage, and a client that follows the redirect automatically sends the
+`Authorization` header along with it. The storage service reads that header,
+the signature no longer matches, and the response is `401` even though the URL
+is perfectly valid for a few minutes.
+
+Fetch the redirect target first, then fetch that URL with no auth header:
+
+```sh
+# 1. Ask for the log without following the redirect, and keep the Location header.
+curl -s -D - -o /dev/null \
+  -H "Authorization: Bearer $GITHUB_TOKEN" \
+  "https://api.github.com/repos/OWNER/REPO/actions/jobs/JOB_ID/logs" | grep -i '^location:'
+
+# 2. Fetch the pre-signed URL exactly as given, with no Authorization header.
+curl -s "<the location from step 1>" > job.log
+```
+
+The annotations endpoint is often enough on its own and needs no redirect: it
+carries the failure message and the exit-code line for each annotation.
+
+```sh
+curl -s -H "Authorization: Bearer $GITHUB_TOKEN" \
+  "https://api.github.com/repos/OWNER/REPO/check-runs/CHECK_RUN_ID/annotations"
+```
+
+### Two plumbing failures that look like a red head
+
+Both have been seen on this repo, and neither is about the code.
+
+1. **The planner fails and cancels everything downstream.** The log prints
+   `Planner did not succeed: nothing can be trusted as skipped`, every upstream
+   job shows `cancelled` in the RESULTS block, and the aggregate exits 1 having
+   run nothing at all.
+2. **The aggregate treats a cancelled input as not successful.** The log prints
+   `Not successful: static` where the changes job succeeded and `static` was
+   cancelled, so the gate reports a failure about a superseded sibling rather
+   than about the code.
+
+A conclusion count cannot tell either of these apart from a real failure, which
+is why the log gets read before a head is called red.
+
+Read the log before calling a failure unexplained. If the cause is plumbing
+rather than code, say that in as many words; a failure attributed to the wrong
+thing costs the next person the same hour.
 
 ## Push to main
 
@@ -85,7 +128,10 @@ not build the apps and it does not trigger any release.
 - Next.js build cache: PRs restore the cache main saved, only main saves. One
   entry per main build instead of one per PR commit, so the 10 GB repo cache
   stops evicting the Rust and Gradle caches.
-- Rust (`native-check.yml`) and Gradle (`native.yml`): unchanged.
+- Rust: `native-check.yml` runs `cargo test --lib` on a push to main that touches `apps/native`,
+  `packages`, the tauri scripts, `apps/web/next.config.ts` or the package files, and on manual
+  dispatch. Path filtered, so a main push that touches none of those pays nothing.
+- Gradle (`native.yml`): unchanged.
 
 ## Cost knobs
 

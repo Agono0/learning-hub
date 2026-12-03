@@ -1,126 +1,94 @@
 /**
- * Counts contract (spec 22/21 REL-2303).
+ * The counts a feature must expose (spec 22.21, REL-2303).
  *
- * A feature that claims to be observable must say which counts it exposes and
- * where each one comes from. The view is built from samples the feature
- * supplies; a count the contract promises but the feature did not supply is
- * reported as missing, never rendered as a zero. Silence must not look like
- * success.
+ * A feature that promises reliability publishes the counts its promise depends on, and a promise
+ * without a count is a review failure rather than a sentence (rules 1, 2 and 8). Counts are read with
+ * a bounded query and a screen never reads the rows to compute one (rule 3). A count is per UTC day
+ * and the boundary is stated (rule 4). A count below the stated minimum is shown as a small number
+ * rather than a percentage, so a two-event day cannot read as a 50 percent failure rate (rule 5), and
+ * a count that has not been refreshed says when it was last computed (rule 6).
  */
 
-export const COUNT_UNITS = ['count', 'ms', 'bytes', 'ratio'] as const
-export type CountUnit = (typeof COUNT_UNITS)[number]
+export const MIN_RATE_SAMPLE = 100
+export const MAX_COUNT_ROWS = 10_000
+export const COUNT_DAY_BOUNDARY = 'UTC'
 
-export interface CountDefinition {
-  /** A snake_case token, unique inside the feature. */
-  readonly name: string
-  readonly unit: CountUnit
-  /** One sentence a non-engineer can read. */
-  readonly description: string
-  /** Where the number is read from, e.g. a table or a function. */
-  readonly source: string
+export interface Promise_ {
+  readonly key: string
+  readonly statement: string
+  /** The counts the promise depends on. Empty means the feature promises nothing. */
+  readonly counts: readonly string[]
 }
 
-export interface CountsContract {
-  readonly feature: string
-  readonly counts: readonly CountDefinition[]
-}
-
-export type CountProblemCode = 'bad_feature' | 'bad_name' | 'duplicate' | 'bad_unit' | 'no_source'
-
-export interface CountProblem {
-  field: string
-  code: CountProblemCode
-  detail?: string
-}
-
-const FEATURE_PATTERN = /^[a-z][a-z0-9-]{1,39}$/
-const COUNT_NAME_PATTERN = /^[a-z][a-z0-9_]{0,39}$/
-
-/** Validate a contract; a bad one throws at import time. */
-export function defineCounts(feature: string, counts: readonly CountDefinition[]): CountsContract {
-  const problems = validateCountsContract({ feature, counts })
-  if (problems.length > 0) {
-    const first = problems[0]!
-    throw new Error(`Counts contract "${feature}" is invalid: ${first.code} on ${first.field}`)
-  }
-  return Object.freeze({ feature, counts: Object.freeze([...counts]) })
-}
-
-/** Problems in a contract, empty when it is usable. */
-export function validateCountsContract(contract: CountsContract): CountProblem[] {
-  const problems: CountProblem[] = []
-  if (!FEATURE_PATTERN.test(contract.feature)) {
-    problems.push({ field: 'feature', code: 'bad_feature' })
-  }
-  if (contract.counts.length === 0) {
-    problems.push({
-      field: 'counts',
-      code: 'bad_name',
-      detail: 'a contract declares at least one count',
-    })
-  }
-  const seen = new Set<string>()
-  for (const c of contract.counts) {
-    if (!COUNT_NAME_PATTERN.test(c.name)) problems.push({ field: c.name, code: 'bad_name' })
-    if (seen.has(c.name)) problems.push({ field: c.name, code: 'duplicate' })
-    seen.add(c.name)
-    if (!COUNT_UNITS.includes(c.unit)) problems.push({ field: c.name, code: 'bad_unit' })
-    if (!c.source || c.source.trim().length < 3) problems.push({ field: c.name, code: 'no_source' })
-  }
-  return problems
-}
+export const PROMISES: readonly Promise_[] = [
+  {
+    key: 'notification-delivery',
+    statement: 'A decided notification is delivered or suppressed with a reason.',
+    counts: ['attempted', 'decided', 'suppressed', 'delivered'],
+  },
+  {
+    key: 'sync-completion',
+    statement: 'A sync that reports success has written its rows.',
+    counts: ['attempted', 'succeeded', 'failed'],
+  },
+  {
+    key: 'nothing-promised',
+    statement: 'This feature makes no reliability promise.',
+    counts: [],
+  },
+]
 
 export interface CountSample {
-  readonly name: string
-  readonly value: number
-  readonly at: string
+  readonly key: string
+  readonly count: number
+  readonly computedAt: string
 }
 
-export interface CountsViewEntry {
-  readonly name: string
-  readonly unit: CountUnit
-  readonly value: number
+export interface CountView {
+  readonly key: string
+  /** A percentage only when the sample is large enough; otherwise a plain count. */
+  readonly display: string
+  readonly small: boolean
+  readonly asOf: string
+  readonly stale: boolean
 }
 
-export interface CountsView {
-  readonly feature: string
-  /** The newest sample time used, or null when the feature supplied nothing. */
-  readonly at: string | null
-  readonly counts: readonly CountsViewEntry[]
-  /** Names the contract promises and the feature did not supply. */
-  readonly missing: readonly string[]
-  /** Samples that match no definition, reported so a rename cannot go unseen. */
-  readonly unknown: readonly string[]
+/** Rules 5 and 6: a small number stays a number, and a stale count says when it was computed. */
+export function countView(
+  sample: CountSample,
+  input: { readonly total: number; readonly now: string; readonly staleAfterMinutes?: number },
+): CountView {
+  const small = input.total < MIN_RATE_SAMPLE
+  const display = small
+    ? `${sample.count} of ${input.total}`
+    : `${((sample.count / input.total) * 100).toFixed(1)} percent of ${input.total}`
+  const staleAfter = (input.staleAfterMinutes ?? 60) * 60_000
+  const stale = Date.parse(input.now) - Date.parse(sample.computedAt) > staleAfter
+  return { key: sample.key, display, small, asOf: sample.computedAt, stale }
 }
 
-/**
- * Build the view a page or a check reads. Counts are ordered as the contract
- * declares them, and every promised count appears either with a value or in
- * `missing`.
- */
-export function buildCountsView(
-  contract: CountsContract,
-  samples: readonly CountSample[],
-): CountsView {
-  const byName = new Map<string, CountSample>()
-  for (const s of samples) {
-    const previous = byName.get(s.name)
-    if (!previous || s.at > previous.at) byName.set(s.name, s)
-  }
-  const declared = new Set(contract.counts.map((c) => c.name))
-  const counts: CountsViewEntry[] = []
-  const missing: string[] = []
-  let newest: string | null = null
-  for (const c of contract.counts) {
-    const sample = byName.get(c.name)
-    if (!sample || !Number.isFinite(sample.value)) {
-      missing.push(c.name)
-      continue
-    }
-    counts.push({ name: c.name, unit: c.unit, value: sample.value })
-    if (!newest || sample.at > newest) newest = sample.at
-  }
-  const unknown = [...byName.keys()].filter((name) => !declared.has(name)).sort()
-  return { feature: contract.feature, at: newest, counts, missing, unknown }
+/** Rule 8: the promise list and the count list are one table, so this cannot come out empty-handed. */
+export function promisesWithoutCounts(promises: readonly Promise_[] = PROMISES): readonly string[] {
+  return promises
+    .filter(
+      (promise) =>
+        promise.counts.length === 0 && !promise.statement.includes('no reliability promise'),
+    )
+    .map((promise) => promise.key)
+}
+
+/** Rule 3: a bounded read, and the count of what the read reached rather than the rows themselves. */
+export function boundedCount(input: {
+  readonly rowsReached: number
+  readonly count: number
+  readonly limit?: number
+}): { readonly count: number; readonly reachedLimit: boolean } {
+  const limit = input.limit ?? MAX_COUNT_ROWS
+  if (limit > MAX_COUNT_ROWS) throw new Error('a count query is bounded by the maximum row limit')
+  return { count: input.count, reachedLimit: input.rowsReached >= limit }
+}
+
+/** Rule 4: the day boundary is stated with the count, never assumed. */
+export function dayBoundaryLine(): string {
+  return `Counts are per day in ${COUNT_DAY_BOUNDARY}.`
 }

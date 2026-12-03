@@ -12,6 +12,12 @@ vi.mock('@learning-hub/db', async (orig) => ({
 }))
 
 import { POST } from '../src/server/handlers/reading/ingest/route'
+import { ownerHeaders } from './helpers/principal'
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-owner-')), 'api.db')
 
 const VIDEO = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'
 const watchPage = (baseUrl: string) =>
@@ -29,7 +35,7 @@ const post = () =>
   POST(
     new Request('http://localhost/api/reading/ingest', {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', ...ownerHeaders() },
       body: JSON.stringify({ mode: 'youtube', url: VIDEO }),
     }),
   )

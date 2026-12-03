@@ -1,143 +1,96 @@
 /**
- * Event retention (spec 22/21 REL-2305, 22/05 REL-605).
+ * How long an observability record is kept (spec 22.21, REL-2305).
  *
- * Every family of record states how long it is kept and what happens at the
- * end of that period. The plan is pure: it takes rows with a timestamp and
- * returns the ids to delete, batched, oldest first. A row is never deleted
- * without a family rule, so "we forgot to add a rule" cannot become "keep
- * forever by accident" in one direction or "delete the wrong thing" in the
- * other.
+ * Every family states a period and where the period comes from, so a reader can tell a number the
+ * app controls from one the platform does. The shortest period that still answers the question wins
+ * (rule 1): a delivery record lives as long as the notification log, an event that feeds a person's
+ * own history is not an observability record at all and is kept by its own rules (rule 2), and the
+ * worker's log is the platform's, which this file says rather than claiming (rule 3).
+ *
+ * A record whose only purpose is a count is deleted once the count is rolled up, and the rollup keeps
+ * no identifier (rule 4), so a rolled-up day cannot be traced back to a person.
  */
 
-export type RetentionFamily =
-  | 'app-event'
-  | 'worker-event'
-  | 'crash-report'
-  | 'support-report'
-  | 'access-log'
-  | 'decision-record'
-  | 'local-log'
+export type PeriodSource = 'configuration' | 'platform' | 'person-history'
 
-export type RetentionAction = 'delete' | 'anonymise'
-
-export interface FamilyRetention {
-  readonly family: RetentionFamily
-  /** Days. Kept in days so a rule reads the same everywhere. */
-  readonly periodDays: number
-  readonly action: RetentionAction
-  /** Why this period; one sentence. */
-  readonly reason: string
+export interface RecordFamily {
+  readonly key: string
+  readonly what: string
+  /** Days kept, or null when the family is not kept on a period this app sets. */
+  readonly days: number | null
+  readonly source: PeriodSource
+  /** True when the record exists to answer a person's own history rather than to be observed. */
+  readonly notAnObservabilityRecord?: boolean
 }
 
 /**
- * The schedule. These periods are proposals, not a legal requirement, and the
- * doc says so; they exist so no family is kept "forever, probably".
+ * The period the deletion run reads. Stated once here, so a change is one line in review (rule 5),
+ * and the families below read it rather than repeating the number.
  */
-export const EVENT_RETENTION: readonly FamilyRetention[] = [
+export const RETENTION_DAYS = {
+  notificationLog: 90,
+  countsRollup: 400,
+} as const
+
+export const RECORD_FAMILIES: readonly RecordFamily[] = [
   {
-    family: 'app-event',
-    periodDays: 90,
-    action: 'delete',
-    reason: 'Product debugging only; three months covers a release cycle.',
+    key: 'notification-delivery',
+    what: 'One delivery attempt with its decision and reason',
+    days: RETENTION_DAYS.notificationLog,
+    source: 'configuration',
   },
   {
-    family: 'worker-event',
-    periodDays: 90,
-    action: 'delete',
-    reason: 'Same as app events, and the worker stores only counters.',
+    key: 'review-events',
+    what: 'The review history a person sees and the schedule is built from',
+    days: null,
+    source: 'person-history',
+    notAnObservabilityRecord: true,
   },
   {
-    family: 'crash-report',
-    periodDays: 180,
-    action: 'delete',
-    reason: 'Long enough to fix a slow crash, short enough to forget a person.',
+    key: 'worker-log',
+    what: 'What the worker prints while it runs',
+    days: null,
+    source: 'platform',
   },
   {
-    family: 'support-report',
-    periodDays: 365,
-    action: 'delete',
-    reason: 'A support thread may reopen within a year.',
-  },
-  {
-    family: 'access-log',
-    periodDays: 365,
-    action: 'anonymise',
-    reason: 'The action stays for security review; the actor handle goes after a year.',
-  },
-  {
-    family: 'decision-record',
-    periodDays: 730,
-    action: 'delete',
-    reason: 'Two years explains a historical decision without keeping it forever.',
-  },
-  {
-    family: 'local-log',
-    periodDays: 30,
-    action: 'delete',
-    reason: 'A device log is a debugging aid; a month is more than support asks for.',
+    key: 'counts-rollup',
+    what: 'A counted day, kept without identifiers',
+    days: RETENTION_DAYS.countsRollup,
+    source: 'configuration',
   },
 ]
 
-const BY_FAMILY = new Map<RetentionFamily, FamilyRetention>(
-  EVENT_RETENTION.map((rule) => [rule.family, rule]),
-)
-
-/** The rule for a family. Throws when a family has none, which is a bug. */
-export function retentionFor(family: RetentionFamily): FamilyRetention {
-  const rule = BY_FAMILY.get(family)
-  if (!rule) throw new Error(`No retention rule for "${family}"`)
-  return rule
+/** Rule 7: a family with neither a period nor a stated source is a gap, not a default. */
+export function familiesWithoutPeriod(
+  families: readonly RecordFamily[] = RECORD_FAMILIES,
+): readonly string[] {
+  return families
+    .filter((family) => family.days === null && family.source === 'configuration')
+    .map((family) => family.key)
 }
 
-/** The instant before which rows of this family are due for their action. */
-export function retentionCutoffMs(family: RetentionFamily, nowMs: number): number {
-  return nowMs - retentionFor(family).periodDays * 86_400_000
+/** Rule 4: a rollup row that carries an identifier is not a rollup. */
+export const IDENTIFIER_COLUMNS = ['id', 'user_id', 'actor_id', 'room_code', 'alias'] as const
+
+export function rollupIdentifierColumns(columns: readonly string[]): readonly string[] {
+  const lower = columns.map((column) => column.toLowerCase())
+  return IDENTIFIER_COLUMNS.filter((name) => lower.includes(name))
 }
 
-/** True when a row written at `atMs` is past its family's period. */
-export function isExpired(family: RetentionFamily, atMs: number, nowMs: number): boolean {
-  return atMs < retentionCutoffMs(family, nowMs)
+/** Rule 6: a retention change takes effect for new records, and the change carries a date. */
+export interface RetentionChange {
+  readonly family: string
+  readonly fromDays: number | null
+  readonly toDays: number
+  readonly effectiveFrom: string
 }
 
-/** One prune call touches at most this many rows, so a job cannot run long. */
-export const MAX_PRUNE_BATCH = 500
-
-export interface PrunableRow {
-  readonly id: string
-  /** When the row was written. */
-  readonly atMs: number
-}
-
-export interface PrunePlan {
-  readonly family: RetentionFamily
-  readonly action: RetentionAction
-  /** Oldest first, at most the batch limit. */
-  readonly ids: readonly string[]
-  /** Rows due but left for the next run because the batch was full. */
-  readonly deferred: number
-  /** Rows still inside their period. */
-  readonly retained: number
-}
-
-/**
- * Plan one batch. Oldest rows go first so repeated runs drain the backlog in a
- * predictable order instead of sampling it.
- */
-export function planEventPrune(
-  family: RetentionFamily,
-  rows: readonly PrunableRow[],
-  nowMs: number,
-  limit: number = MAX_PRUNE_BATCH,
-): PrunePlan {
-  const rule = retentionFor(family)
-  const due = rows.filter((row) => row.atMs < retentionCutoffMs(family, nowMs))
-  due.sort((a, b) => a.atMs - b.atMs || a.id.localeCompare(b.id))
-  const batch = Math.max(0, Math.floor(limit))
-  return {
-    family,
-    action: rule.action,
-    ids: due.slice(0, batch).map((row) => row.id),
-    deferred: Math.max(0, due.length - batch),
-    retained: rows.length - due.length,
+export function retentionChangeIssue(change: RetentionChange): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(change.effectiveFrom)) {
+    return 'a retention change needs the date it takes effect from'
   }
+  if (change.toDays <= 0) return 'a retention period is a positive number of days'
+  // Rule 6: shortening is allowed, but never silently: the date above is what makes it visible, and
+  // an existing record keeps the period it was written under.
+  return null
 }

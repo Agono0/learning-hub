@@ -111,8 +111,5 @@ must exist.
 | Performance budgets | `npm run check:perf`    | a route over its JS budget in the production build                 |
 | Tooling unit tests  | `npm run check:tooling` | a broken check script                                              |
 
-`check:perf` runs in CI's build job after `npm run build`: `perf/measure-web-perf.mjs`
-reads the app-router manifest and sums the JS each route ships. The budget check
-prints the screens it could not measure rather than assuming they pass. Paint and
-interaction budgets are not measured yet and are named as such in
-`perf/budgets.json`.
+`check:perf` is the performance budget check (`scripts/check-perf-budget.mjs`, budgets in
+`packages/core/src/perf/budgets.json`). It is not part of this change.
