@@ -3,7 +3,9 @@ import {
   DOMAIN_CHECK_SCHEDULE,
   SITE_HOSTNAME_NOTE,
   checkDomain,
+  checkProof,
   claimDomain,
+  dnsProof,
   dnsRecord,
   normalizeDomain,
   policyStates,
@@ -26,7 +28,7 @@ describe('verifying a domain for a workspace (VRY-001 and VRY-002)', () => {
   it('states the exact record, with a value unique to the workspace', () => {
     const record = dnsRecord('w_123', 'atlas.example.com')
     expect(record.type).toBe('TXT')
-    expect(record.name).toBe('_learning-hub-verify.atlas.example.com')
+    expect(record.name).toBe('_learning-hub-workspace.atlas.example.com')
     expect(record.value).toBe('workspace-verify=w_123')
     expect(DOMAIN_CHECK_SCHEDULE).toContain('on demand')
   })
@@ -98,5 +100,61 @@ describe('verifying a domain for a workspace (VRY-001 and VRY-002)', () => {
 
   it('says a verified domain does not touch a published site hostname', () => {
     expect(SITE_HOSTNAME_NOTE).toContain('custom hostname')
+  })
+})
+
+describe('the two domain claims build their own record from one place', () => {
+  it('names them far enough apart to tell in a DNS panel, and keeps both payloads', () => {
+    const workspace = dnsProof({
+      claim: 'workspace',
+      domain: 'atlas.example.com',
+      workspaceId: 'ws-1',
+    })
+    const join = dnsProof({ claim: 'join', domain: 'atlas.example.com', token: 'tok' })
+    expect(workspace.name).toBe('_learning-hub-workspace.atlas.example.com')
+    expect(join.name).toBe('_learning-hub-join.atlas.example.com')
+    // Two claims, two records: neither name can be mistaken for the other.
+    expect(workspace.name).not.toBe(join.name)
+    // The payloads are what they were; only the names moved.
+    expect(workspace.value).toBe('workspace-verify=ws-1')
+    expect(join.value).toBe('lh-verify=tok')
+  })
+
+  it('still accepts the name each claim was published under before', () => {
+    expect(
+      dnsProof({ claim: 'workspace', domain: 'atlas.example.com', workspaceId: 'ws-1' })
+        .previousNames,
+    ).toEqual(['_learning-hub-verify.atlas.example.com'])
+    expect(dnsProof({ claim: 'join', domain: 'atlas.example.com', token: 'tok' }).previousNames).toEqual([
+      '_learning-hub.atlas.example.com',
+    ])
+  })
+})
+
+describe('the check accepts the name a record was published under before', () => {
+  it('verifies when only the old name is published', () => {
+    const proof = dnsProof({ claim: 'join', domain: 'atlas.example.com', token: 'tok' })
+    const oldOnly = [
+      { name: '_learning-hub.atlas.example.com', values: ['lh-verify=tok'] },
+    ]
+    expect(checkProof(proof, oldOnly, '2026-01-01T00:00:00Z').state).toBe('verified')
+  })
+
+  it('verifies on the current name too, and still fails when the value is wrong under either', () => {
+    const proof = dnsProof({ claim: 'join', domain: 'atlas.example.com', token: 'tok' })
+    expect(
+      checkProof(
+        proof,
+        [{ name: '_learning-hub-join.atlas.example.com', values: ['lh-verify=tok'] }],
+        'now',
+      ).state,
+    ).toBe('verified')
+    expect(
+      checkProof(
+        proof,
+        [{ name: '_learning-hub.atlas.example.com', values: ['lh-verify=other'] }],
+        'now',
+      ).state,
+    ).toBe('failed')
   })
 })

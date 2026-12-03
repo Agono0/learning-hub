@@ -29,6 +29,7 @@ import {
   requiredErrors,
   serverErrors,
   solveInSlices,
+  startFromLink,
   submitAnswers,
   uploadRefusalMessage,
   uploadReducer,
@@ -68,6 +69,8 @@ interface PublicForm {
   } | null
   /** FTE-001: the owner's own words for how long the form takes. */
   timeEstimate?: string | null
+  /** PMK-001: free-plan pages carry one credit line; a paid plan may hide it. */
+  platformMark?: { show: boolean; canHide: boolean }
 }
 
 /** One timed attempt, as the start handler recorded it (TMF-001 rule 2). */
@@ -81,13 +84,19 @@ type Phase = 'loading' | 'missing' | 'ready' | 'sent'
 export function PublishedForm({
   linkId,
   languageOverride,
+  prefill,
 }: {
   linkId: string
   languageOverride?: string | null
+  /** FPF-001: the link's `prefill.<field id>` values, read by the page. */
+  prefill?: Record<string, string> | null
 }) {
   const [form, setForm] = useState<PublicForm | null>(null)
   const [phase, setPhase] = useState<Phase>('loading')
   const [answers, setAnswers] = useState<Answers>({})
+  // FPF-002: what the link filled, kept only to mark the field and to send the
+  // originals back for the comparison. The server never stores the values.
+  const [prefilled, setPrefilled] = useState<Answers>({})
   const [errors, setErrors] = useState<{ fieldId: string; message: string }[]>([])
   const [attempt, setAttempt] = useState(0)
   const [busy, setBusy] = useState(false)
@@ -118,12 +127,17 @@ export function PublishedForm({
         if (!alive) return
         setForm(f)
         setPhase('ready')
+        // FPF-001: the link fills only what the owner allowed, and only what the
+        // person would still see; the same rules the server uses to mark it.
+        const start = startFromLink(f.fields ?? [], prefill ?? {})
+        setAnswers(start.answers)
+        setPrefilled(start.answers)
       })
       .catch(() => alive && setPhase('missing'))
     return () => {
       alive = false
     }
-  }, [linkBase])
+  }, [linkBase, prefill])
 
   const timed = form?.timeLimitMinutes ?? null
   const fields = useMemo(() => form?.fields ?? [], [form])
@@ -235,6 +249,9 @@ export function PublishedForm({
       // TMF-001 rule 2: the attempt is what the server times the response
       // against. Absent on an untimed form.
       attemptToken: started?.token,
+      // FPF-002 rule 3: the originals, only for the comparison. Absent when the
+      // link filled nothing.
+      prefillOriginals: Object.keys(prefilled).length > 0 ? prefilled : undefined,
     }
     return apiSend<{
       ok: boolean
@@ -418,6 +435,13 @@ export function PublishedForm({
   return (
     <main dir={dir} lang={t.lang} className="mx-auto max-w-xl space-y-4 p-4">
       <h1 className="text-xl font-semibold">{form.title}</h1>
+      {/* NJS-001 (spec 14.122): a reader with scripts off gets this page's HTML
+          and nothing else, so the way to answer is a link they can follow. */}
+      <noscript>
+        <p>
+          <a href={`/api/f/${linkId}/plain`}>{formStrings(form.language).noScriptLink}</a>
+        </p>
+      </noscript>
       {form.description ? <p dir="auto">{form.description}</p> : null}
       {form.sensitiveDataWarning ? <Callout tone="warning">{t.sensitive}</Callout> : null}
       {timed ? (
@@ -466,7 +490,10 @@ export function PublishedForm({
           const common = {
             id,
             label: f.label,
-            hint: f.help || undefined,
+            hint:
+              [f.help, prefilled[f.id] !== undefined ? t.prefilledHint : '']
+                .filter(Boolean)
+                .join(' ') || undefined,
             error: error ? `${t.errorPrefix}: ${error}` : undefined,
             required: f.required,
             requiredLabel: t.required,
@@ -483,6 +510,71 @@ export function PublishedForm({
                 onChange={(e) => set(f.id, e.target.value)}
               />
             )
+          // RSF-001: a number field with a stated scale is a rating, and the
+          // respondent taps one point. One point, no zero, no halves.
+          if (f.type === 'number' && f.rules.scale) {
+            const scale = f.rules.scale
+            const shape = f.rules.shape ?? 'stars'
+            const chosen = Number(answers[f.id] ?? 0)
+            const points = Array.from({ length: scale }, (_, i) => i + 1)
+            return (
+              <fieldset
+                key={f.id}
+                className="space-y-2"
+                aria-describedby={f.help ? `${id}-hint` : undefined}
+                aria-invalid={error ? true : undefined}
+              >
+                <legend className="label">
+                  {f.label}
+                  {f.required ? ` (${t.required})` : ''}
+                </legend>
+                {f.help ? (
+                  <p id={`${id}-hint`} dir="auto" className="text-xs text-tertiary">
+                    {f.help}
+                  </p>
+                ) : null}
+                {/* The row runs low to high from the reading edge, so in Arabic
+                    the high end sits at the reading start. Native radios give
+                    one tap and arrow keys for free. */}
+                <div
+                  dir="ltr"
+                  role="radiogroup"
+                  aria-label={f.label}
+                  className="flex flex-col gap-1 sm:flex-row sm:flex-wrap"
+                >
+                  {points.map((point) => (
+                    <label
+                      key={point}
+                      className="flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-[12px] border border-neutral-200 px-2 dark:border-(--hub-panel-2)"
+                    >
+                      <input
+                        type="radio"
+                        name={id}
+                        value={point}
+                        checked={chosen === point}
+                        disabled={f.readOnly}
+                        aria-label={t.ratingPoint(point, scale)}
+                        onChange={() => set(f.id, point)}
+                      />
+                      <span aria-hidden="true">{shape === 'stars' ? '★' : t.num(point)}</span>
+                    </label>
+                  ))}
+                </div>
+                {shape === 'bar' && (f.rules.lowLabel || f.rules.highLabel) ? (
+                  <div dir="ltr" className="flex justify-between text-xs text-tertiary">
+                    <span dir="auto">{f.rules.lowLabel}</span>
+                    <span dir="auto">{f.rules.highLabel}</span>
+                  </div>
+                ) : null}
+                <p className="text-xs text-tertiary">{t.ratingScale(scale)}</p>
+                {error ? (
+                  <p id={`${id}-error`} dir="auto" className="text-xs text-danger-text">
+                    {t.errorPrefix}: {error}
+                  </p>
+                ) : null}
+              </fieldset>
+            )
+          }
           if (f.type === 'number')
             return (
               <TextField
@@ -689,6 +781,22 @@ export function PublishedForm({
           <p className="text-xs text-tertiary">{t.sendBlocked}</p>
         ) : null}
       </form>
+      {/* The credit belongs on the page and nowhere else (PMK-001 rules 4 and
+          5). One line, a link, the page's own language and direction. */}
+      {form.platformMark?.show ? (
+        <footer className="pt-6 text-center text-xs text-tertiary">
+          <span dir="auto">{t.madeWith} </span>
+          <a
+            href="https://learninghub.app"
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+            className="underline"
+            dir="ltr"
+          >
+            {t.madeWithLink}
+          </a>
+        </footer>
+      ) : null}
     </main>
   )
 }

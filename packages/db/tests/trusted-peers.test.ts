@@ -12,6 +12,7 @@ import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { MIGRATIONS, assertMigrationOrder } from '../src/migrations'
 import { trustedPeersMigration } from '../src/migrations/219-trusted-peers'
+import { peerSyncModeMigration } from '../src/migrations/490-peer-sync-mode'
 import {
   getTrustedPeer,
   getTrustedPeerByDevice,
@@ -21,6 +22,8 @@ import {
   recordPairing,
   renameTrustedPeer,
   revokeTrustedPeer,
+  setTrustedPeerSyncMode,
+  trustedPeerSyncMode,
 } from '../src/repos/trusted-peers'
 import { initDb, type LearningHubDB } from '../src/index'
 
@@ -155,5 +158,44 @@ describe('trusted peers repo', () => {
     expect(names).toContain('Kitchen laptop')
     expect(names).toContain('Studio Mac')
     expect([...names].sort()).toEqual(names)
+  })
+})
+
+describe('per-peer sync mode (migration 490, LSYN-026)', () => {
+  it('is registered once and in order', () => {
+    expect(() => assertMigrationOrder(MIGRATIONS)).not.toThrow()
+    expect(peerSyncModeMigration.id).toBe(490)
+    expect(MIGRATIONS.filter((m) => m.id === 490)).toHaveLength(1)
+  })
+
+  it('gives a new pair the manual mode', () => {
+    const peer = recordPairing(
+      {
+        pairId: 'pair-mode',
+        deviceId: 'device-mode',
+        displayName: 'Hallway tablet',
+        keyRef: 'vault://hallway',
+        pairedAt: T0,
+      },
+      { db },
+    )
+    expect(peer.syncMode).toBe('manual')
+    expect(trustedPeerSyncMode(peer)).toBe('manual')
+  })
+
+  it('stores a chosen mode and resolves an unknown one to manual', () => {
+    expect(setTrustedPeerSyncMode('pair-mode', 'scheduled', { db })?.syncMode).toBe('scheduled')
+    expect(getTrustedPeer('pair-mode', { db })?.syncMode).toBe('scheduled')
+    // An unrecognised value can only ever mean manual: a corrupt row must not
+    // start a session on its own (LSYN-026 rule 2).
+    expect(setTrustedPeerSyncMode('pair-mode', 'whenever', { db })?.syncMode).toBe('manual')
+  })
+
+  it('resolves a corrupt stored value to manual on read', () => {
+    db.$client
+      .prepare(`UPDATE "trusted_peers" SET "sync_mode" = 'nonsense' WHERE "pair_id" = ?`)
+      .run('pair-mode')
+    const row = getTrustedPeer('pair-mode', { db })!
+    expect(trustedPeerSyncMode(row)).toBe('manual')
   })
 })

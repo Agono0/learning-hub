@@ -174,7 +174,7 @@ export const POST = withRoute(async (req: Request) => {
       syntheticCompromiseRisk,
       conceptualShiftReadiness,
     }
-    return Response.json({ ok: true, diagnosis })
+    return Response.json({ ok: true, scenarioId: scenario.id, diagnosis })
   }
 
   // action === 'cards'
@@ -189,5 +189,7 @@ export const POST = withRoute(async (req: Request) => {
     scenario,
     body.diagnosis ?? neutralDiagnosis(scenario),
   )
+  // The id is reported so a caller can tell which scenario answered, now that an unknown id is a
+  // 404 rather than a silent fallback to the display default.
   return Response.json({ ok: true, scenarioId: scenario.id, cards })
 })

@@ -5,10 +5,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 ### LMS-229 Issuing a certificate
 
 - **Parent / sub-features:** LMS-223.
-- **What it does:** A certificate is issued when the course rules are met, once per course.
+- **What it does:** A certificate is issued when the course rules are met, once per learner per course.
 - **Rules and edge cases:**
   - 1. The rule for issue is stated on the course page and is checked from stored records.
-  - 2. One certificate per course exists, and a second issue returns the same row.
+  - 2. One certificate per learner per course exists, and a second issue for the same learner returns that learner's row.
   - 3. The row keeps `code` on re-issue, as the schema comment says.
   - 4. `snapshot` records title, hours and exam score at the moment of issue.
   - 5. A later change to the course does not change the snapshot.
@@ -21,7 +21,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
 - **Repo placement:** `packages/db/src/schema.ts`, `packages/core/src/courses/certificate.ts` (`new`).
 - **Dependencies:** LMS-223.
 - **Acceptance:**
-  - [ ] One row per course.
+  - [ ] One row per learner per course.
   - [ ] The code survives re-issue.
 - **Test plan:** a twice-issue test; a snapshot test; a retired-course test.
 - **Sources:** `packages/db/src/schema.ts:569`.

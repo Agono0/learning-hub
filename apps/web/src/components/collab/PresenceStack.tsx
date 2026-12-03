@@ -1,6 +1,9 @@
 'use client'
 import React from 'react'
 import { initialsOf, stackLayout, type PresenceState } from '@learning-hub/core/collab-presence'
+import type { PresenceSettings } from '@learning-hub/core/collaborative'
+import { PresencePrivacySettings } from './PresencePrivacySettings'
+import { QueueSizeChip, type QueueFacts } from './QueueSizeChip'
 import { MotionSurface } from '@/motion'
 
 export type Translate = (key: string, params?: Record<string, string | number>) => string
@@ -52,7 +55,7 @@ export function PresenceStack({
             {p.deviceCount > 1 ? (
               <span
                 data-testid="presence-device-badge"
-                className="absolute -bottom-1 -end-1 rounded-full bg-neutral-900 px-1 text-[10px] leading-4 text-white"
+                className="absolute -bottom-1 -end-1 rounded-full bg-neutral-900 px-1 text-10 leading-4 text-white"
               >
                 {p.deviceCount}
               </span>
@@ -81,6 +84,8 @@ export function PresencePanelView({
   error,
   hidden,
   onHiddenChange,
+  privacy,
+  queue,
   t = t0,
 }: {
   people: readonly PresencePerson[]
@@ -89,6 +94,14 @@ export function PresencePanelView({
   error: string | null
   hidden: boolean
   onHiddenChange: (hidden: boolean) => void
+  /** The three privacy switches, when the host keeps them. Without them the old opt-out box shows. */
+  privacy?: {
+    settings: PresenceSettings
+    onChange: (next: PresenceSettings) => void
+    role?: 'write' | 'read'
+  }
+  /** The offline queue snapshot (COL-014), when the host has storage to read. */
+  queue?: QueueFacts | null
   t?: Translate
 }) {
   const others = people.filter((p) => p.userId !== self)
@@ -96,67 +109,75 @@ export function PresencePanelView({
     <MotionSurface id="collab.presence-panel" as="div" className="contents">
       <section
         data-testid="presence-panel"
-        aria-label={t('collab.presence.title')}
-        className="mt-6 rounded-2xl border border-neutral-200/70 bg-white/60 p-4 backdrop-blur dark:border-neutral-700/60 dark:bg-neutral-900/50"
-      >
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-sm font-medium text-neutral-800 dark:text-neutral-200">
-            {t('collab.presence.title')}
-          </h2>
+      aria-label={t('collab.presence.title')}
+      className="mt-6 rounded-2xl border border-neutral-200/70 bg-white/60 p-4 backdrop-blur dark:border-neutral-700/60 dark:bg-neutral-900/50"
+    >
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-sm font-medium text-neutral-800 dark:text-neutral-200">
+          {t('collab.presence.title')}
+        </h2>
+        <div className="flex items-center gap-2">
+          <QueueSizeChip facts={queue ?? null} t={t} />
           <PresenceStack people={people} self={self} t={t} />
         </div>
-        {error ? (
-          <p role="alert" className="mt-3 text-sm text-rose-600 dark:text-rose-400">
-            {error}
-          </p>
-        ) : null}
-        {loading && people.length === 0 ? (
-          <p aria-live="polite" className="mt-3 text-sm text-neutral-500 dark:text-neutral-400">
-            {t('collab.presence.loading')}
-          </p>
-        ) : null}
-        {!loading && !error && others.length === 0 ? (
-          <p
-            data-testid="presence-empty"
-            className="mt-3 text-sm text-neutral-500 dark:text-neutral-400"
+      </div>
+      {error ? (
+        <p role="alert" className="mt-3 text-sm text-rose-600 dark:text-rose-400">
+          {error}
+        </p>
+      ) : null}
+      {loading && people.length === 0 ? (
+        <p aria-live="polite" className="mt-3 text-sm text-neutral-500 dark:text-neutral-400">
+          {t('collab.presence.loading')}
+        </p>
+      ) : null}
+      {!loading && !error && others.length === 0 ? (
+        <p
+          data-testid="presence-empty"
+          className="mt-3 text-sm text-neutral-500 dark:text-neutral-400"
+        >
+          {t('collab.presence.only-you')}
+        </p>
+      ) : null}
+      <ul className="mt-3 space-y-2">
+        {people.map((p) => (
+          <li
+            key={p.userId}
+            data-testid={`presence-row-${p.userId}`}
+            className="flex flex-wrap items-center gap-2 rounded-xl bg-neutral-900/[0.03] p-2 dark:bg-white/5"
           >
-            {t('collab.presence.only-you')}
-          </p>
-        ) : null}
-        <ul className="mt-3 space-y-2">
-          {people.map((p) => (
-            <li
-              key={p.userId}
-              data-testid={`presence-row-${p.userId}`}
-              className="flex flex-wrap items-center gap-2 rounded-xl bg-neutral-900/[0.03] p-2 dark:bg-white/5"
-            >
-              <span
-                aria-hidden="true"
-                style={{ backgroundColor: p.color }}
-                className="inline-block h-3 w-3 rounded-full"
-              />
-              <span
-                dir="auto"
-                className="text-sm font-medium text-neutral-800 dark:text-neutral-200"
-              >
-                {personName(p, self, t)}
+            <span
+              aria-hidden="true"
+              style={{ backgroundColor: p.color }}
+              className="inline-block h-3 w-3 rounded-full"
+            />
+            <span dir="auto" className="text-sm font-medium text-neutral-800 dark:text-neutral-200">
+              {personName(p, self, t)}
+            </span>
+            <span className="text-xs text-neutral-600 dark:text-neutral-300">
+              {t(`collab.presence.state.${p.state}`)}
+            </span>
+            {p.deviceCount > 1 ? (
+              <span className="text-xs text-neutral-500 dark:text-neutral-400">
+                {t('collab.presence.devices', { count: p.deviceCount })}
               </span>
-              <span className="text-xs text-neutral-600 dark:text-neutral-300">
-                {t(`collab.presence.state.${p.state}`)}
+            ) : null}
+            {p.tabCount > 1 ? (
+              <span className="text-xs text-neutral-500 dark:text-neutral-400">
+                {t('collab.presence.tabs', { count: p.tabCount })}
               </span>
-              {p.deviceCount > 1 ? (
-                <span className="text-xs text-neutral-500 dark:text-neutral-400">
-                  {t('collab.presence.devices', { count: p.deviceCount })}
-                </span>
-              ) : null}
-              {p.tabCount > 1 ? (
-                <span className="text-xs text-neutral-500 dark:text-neutral-400">
-                  {t('collab.presence.tabs', { count: p.tabCount })}
-                </span>
-              ) : null}
-            </li>
-          ))}
-        </ul>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+      {privacy ? (
+        <PresencePrivacySettings
+          settings={privacy.settings}
+          onChange={privacy.onChange}
+          role={privacy.role}
+          t={t}
+        />
+      ) : (
         <label className="mt-3 flex min-h-11 items-center gap-2 text-sm text-neutral-700 dark:text-neutral-300">
           <input
             type="checkbox"
@@ -165,6 +186,7 @@ export function PresencePanelView({
           />
           {t('collab.presence.hide')}
         </label>
+      )}
       </section>
     </MotionSurface>
   )

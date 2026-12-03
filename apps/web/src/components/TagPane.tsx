@@ -8,13 +8,14 @@
  * (rule 6). A failing color is refused with the measured ratio (rule 7).
  * All rules are enforced server-side by the registry; this pane only asks.
  */
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronDown, ChevronUp, Plus, Tag as TagIcon } from 'lucide-react'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { hubFetch } from '@/lib/transport'
 import { Button } from '@/ui'
 import { FocusTrap } from '@/ui/FocusTrap'
+import { useModalOverlay } from '@/lib/modal-overlay'
 import { cx } from '@/ui/cx'
 
 type TagRecord = {
@@ -180,6 +181,8 @@ export function TagPane() {
     </React.Fragment>
   )
 
+  const rootRef = useRef<HTMLDivElement | null>(null)
+  useModalOverlay(rootRef, dialog !== null)
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-4 p-4" data-testid="tag-pane">
       <h1 className="flex items-center gap-2 text-lg font-semibold text-strong">
@@ -267,11 +270,12 @@ export function TagPane() {
 
       {dialog ? (
         <div
+          ref={rootRef}
           role="dialog"
           aria-modal="true"
           className="fixed inset-0 z-50 grid place-items-center bg-black/40"
         >
-          <FocusTrap className="contents">
+          <FocusTrap className="contents" onEscape={() => setDialog(null)}>
             <div className="w-96 rounded-lg border border-border bg-surface p-4 shadow-lg">
               {dialog.kind === 'rename' ? (
                 <>

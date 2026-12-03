@@ -21,6 +21,9 @@ describe('fixed layout EPUB (EPB-004)', () => {
     expect(detectLayout({ viewport: 'width=1200, height=1600' })).toBe('fixed')
     expect(detectLayout({ renditionLayout: 'reflowable' })).toBe('reflow')
     expect(detectLayout({})).toBe('reflow')
+    // A spine of bare images is a scan or a comic, even with no rendition:layout and no viewport.
+    expect(detectLayout({ spineIsImages: true })).toBe('fixed')
+    expect(detectLayout({ spineIsImages: false })).toBe('reflow')
   })
 
   it('a percent that is not a valid escape is used as it is', () => {

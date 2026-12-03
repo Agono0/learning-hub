@@ -46,7 +46,7 @@ export default function PairPage() {
   }
 
   return (
-    <main dir={dir} className="mx-auto max-w-md space-y-5 p-6">
+    <div dir={dir} className="mx-auto max-w-md space-y-5 p-6">
       <h1 className="text-xl font-semibold">{t('l5auth.title')}</h1>
       <p className="text-sm opacity-80">{t('l5auth.subtitle')}</p>
       <p className="text-sm">{t('l5auth.reassure')}</p>
@@ -89,6 +89,6 @@ export default function PairPage() {
       </form>
       <p className="text-xs opacity-70">{t('l5auth.help.first')}</p>
       <p className="text-xs opacity-70">{t('l5auth.help.more')}</p>
-    </main>
+    </div>
   )
 }

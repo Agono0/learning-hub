@@ -135,13 +135,13 @@ export function DeliberatePracticeHUD({
             />
           </div>
 
-          <div className="flex justify-between text-[11px] text-secondary">
+          <div className="flex justify-between text-11 text-secondary">
             <span>0% Struggle</span>
             <span className="text-status-success-text font-medium">65% – 85% Sweet Spot</span>
             <span>100% Automatic</span>
           </div>
 
-          <div className="pt-1 text-[11px] text-secondary">
+          <div className="pt-1 text-11 text-secondary">
             Recommendation:{' '}
             <span className="font-semibold text-strong">
               {zpdFrontier.recommendation === 'expand_difficulty'
@@ -186,13 +186,13 @@ export function DeliberatePracticeHUD({
                 />
               </>
             ) : (
-              <div className="h-full w-full bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center text-[10px] text-secondary">
+              <div className="h-full w-full bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center text-10 text-secondary">
                 Zero errors recorded
               </div>
             )}
           </div>
 
-          <div className="flex flex-wrap justify-between text-[10px] text-secondary">
+          <div className="flex flex-wrap justify-between text-10 text-secondary">
             <span className="flex items-center gap-1">
               <span className="h-2 w-2 rounded-full bg-rose-500 inline-block" />
               Misc ({errorTaxonomy.misconceptionCount})
@@ -211,7 +211,7 @@ export function DeliberatePracticeHUD({
             </span>
           </div>
 
-          <div className="pt-1 text-[11px] text-secondary">
+          <div className="pt-1 text-11 text-secondary">
             Mean Severity:{' '}
             <span className="font-semibold text-strong">
               {errorTaxonomy.meanBugSeverity > 0

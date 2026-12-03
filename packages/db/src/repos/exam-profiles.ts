@@ -10,10 +10,13 @@
  * - an attempt stores the config snapshot and the assembled paper, so history
  *   never changes when the profile does.
  */
-import { and, asc, desc, eq, inArray, isNull } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm'
 import {
   buildPaper,
+  canHardDelete,
   configHash,
+  draftFromAttempt,
+  type ProfileReferenceCounts,
   snapshotFor,
   validateExamProfile,
   type ExamAnswerRecord,
@@ -26,7 +29,16 @@ import {
 } from '@learning-hub/core/exam-profiles'
 import { getDb, type LearningHubDB } from '../index'
 import { ValidationError } from '../review-service'
-import { cards, examAttempts, examProfileVersions, examProfiles } from '../schema'
+import {
+  cards,
+  examAttempts,
+  examDates,
+  examPacks,
+  examPassages,
+  examProfileVersions,
+  examProfiles,
+  examQuestions,
+} from '../schema'
 
 export interface ExamProfileOptions {
   db?: LearningHubDB
@@ -62,19 +74,25 @@ function assertValid(draft: ExamProfileDraft): void {
   }
 }
 
-/** Active profiles newest first, or every profile when `includeArchived`. */
+/**
+ * Active profiles newest first, or every profile when `includeArchived`, or
+ * only the archived ones when `archivedOnly` (the archived view, ARE-019 rule 3).
+ */
 export function listExamProfiles(
-  opts: ExamProfileOptions & { includeArchived?: boolean } = {},
+  opts: ExamProfileOptions & { includeArchived?: boolean; archivedOnly?: boolean } = {},
 ): ExamProfile[] {
   const db = opts.db ?? getDb()
-  const rows = opts.includeArchived
-    ? db.select().from(examProfiles).orderBy(desc(examProfiles.updatedAt)).all()
-    : db
-        .select()
-        .from(examProfiles)
-        .where(isNull(examProfiles.archivedAt))
-        .orderBy(desc(examProfiles.updatedAt))
-        .all()
+  const where = opts.archivedOnly
+    ? sql`${examProfiles.archivedAt} is not null`
+    : opts.includeArchived
+      ? undefined
+      : isNull(examProfiles.archivedAt)
+  const rows = db
+    .select()
+    .from(examProfiles)
+    .where(where)
+    .orderBy(desc(examProfiles.updatedAt))
+    .all()
   return rows.map(toProfile)
 }
 
@@ -198,6 +216,108 @@ export function restoreExamProfile(id: number, opts: ExamProfileOptions = {}): b
     .returning({ id: examProfiles.id })
     .all()
   return changed.length > 0
+}
+
+/** Count of rows pointing at a profile, per kind (ARE-019 rule 1). */
+export function examProfileReferenceCounts(
+  id: number,
+  opts: ExamProfileOptions = {},
+): ProfileReferenceCounts {
+  const db = opts.db ?? getDb()
+  const attempts = db
+    .select({ n: sql<number>`count(*)` })
+    .from(examAttempts)
+    .where(eq(examAttempts.profileId, id))
+    .get()
+  const packs = db
+    .select({ n: sql<number>`count(*)` })
+    .from(examPacks)
+    .where(eq(examPacks.profileId, id))
+    .get()
+  const dates = db
+    .select({ n: sql<number>`count(*)` })
+    .from(examDates)
+    .where(eq(examDates.profileId, id))
+    .get()
+  const questions = db
+    .select({ n: sql<number>`count(*)` })
+    .from(examQuestions)
+    .where(eq(examQuestions.profileId, id))
+    .get()
+  const passages = db
+    .select({ n: sql<number>`count(*)` })
+    .from(examPassages)
+    .where(eq(examPassages.profileId, id))
+    .get()
+  return {
+    attempts: attempts?.n ?? 0,
+    packs: packs?.n ?? 0,
+    examDates: dates?.n ?? 0,
+    questions: questions?.n ?? 0,
+    passages: passages?.n ?? 0,
+  }
+}
+
+/** Whether a profile may be hard-deleted right now (no references at all). */
+export function examProfileCanHardDelete(id: number, opts: ExamProfileOptions = {}): boolean {
+  return canHardDelete(examProfileReferenceCounts(id, opts))
+}
+
+export type HardDeleteOutcome =
+  | { deleted: true }
+  | { deleted: false; reason: 'not_found' }
+  | { deleted: false; reason: 'referenced'; counts: ProfileReferenceCounts }
+
+/**
+ * Remove a profile and its version snapshots in one transaction, only when
+ * nothing references it (ARE-019 rule 4). The check runs inside the same
+ * transaction as the delete, so a sitting started in between cannot be left
+ * pointing at a missing profile.
+ */
+export function deleteExamProfileIfUnreferenced(
+  id: number,
+  opts: ExamProfileOptions = {},
+): HardDeleteOutcome {
+  const db = opts.db ?? getDb()
+  return db.transaction((tx) => {
+    const exists = tx
+      .select({ id: examProfiles.id })
+      .from(examProfiles)
+      .where(eq(examProfiles.id, id))
+      .get()
+    if (!exists) return { deleted: false, reason: 'not_found' }
+    const counts = examProfileReferenceCounts(id, { db: tx as unknown as LearningHubDB })
+    if (!canHardDelete(counts)) return { deleted: false, reason: 'referenced', counts }
+    tx.delete(examProfileVersions).where(eq(examProfileVersions.profileId, id)).run()
+    tx.delete(examProfiles).where(eq(examProfiles.id, id)).run()
+    return { deleted: true }
+  })
+}
+
+/**
+ * A new profile from a past sitting (ARE-018 rule 2): the config is the
+ * sitting's own snapshot, never the live profile. Null when the sitting or its
+ * profile is gone.
+ */
+export function createExamProfileFromAttempt(
+  attemptId: number,
+  opts: ExamProfileOptions = {},
+): ExamProfile | null {
+  const db = opts.db ?? getDb()
+  const attempt = getExamAttempt(attemptId, { db })
+  if (!attempt) return null
+  const source = getExamProfile(attempt.profileId, { db })
+  if (!source) return null
+  const draft = draftFromAttempt({
+    attemptId: attempt.id,
+    profileVersion: attempt.profileVersion,
+    configSnapshot: attempt.configSnapshot,
+    profileNameEn: source.nameEn,
+    profileNameAr: source.nameAr,
+    regionTag: source.regionTag,
+    language: source.language,
+  })
+  return createExamProfile(draft, { db, now: opts.now })
 }
 
 /** Every stored version of a profile, oldest first. */
@@ -363,6 +483,8 @@ export function submitExamAttempt(
     answers: readonly ExamAnswerRecord[]
     score: PaperScore
     status: 'submitted' | 'expired'
+    /** The diacritics policy the answers were graded under, kept so the review can regrade the same way. */
+    diacriticsPolicy?: (typeof examAttempts.$inferSelect)['diacriticsPolicy']
   },
   opts: ExamProfileOptions = {},
 ): boolean {
@@ -377,6 +499,7 @@ export function submitExamAttempt(
       bandNameEn: result.score.band?.nameEn ?? null,
       bandNameAr: result.score.band?.nameAr ?? null,
       status: result.status,
+      diacriticsPolicy: result.diacriticsPolicy ?? null,
       submittedAt: at,
       updatedAt: at,
     })
@@ -405,4 +528,33 @@ export function listExamAttempts(
   return profileId === null
     ? query.orderBy(desc(examAttempts.startedAt)).all()
     : query.where(eq(examAttempts.profileId, profileId)).orderBy(desc(examAttempts.startedAt)).all()
+}
+
+/** Sittings still open, newest first (the resume offer, ARE-237). */
+export function listRunningExamAttempts(
+  opts: ExamProfileOptions = {},
+): Array<typeof examAttempts.$inferSelect> {
+  const db = opts.db ?? getDb()
+  return db
+    .select()
+    .from(examAttempts)
+    .where(eq(examAttempts.status, 'running'))
+    .orderBy(desc(examAttempts.startedAt))
+    .all()
+}
+
+/**
+ * Discard a sitting that is still open (ARE-237 rule 2). A closed sitting is
+ * history and is never removed here: the `status = 'running'` guard is in the
+ * statement, so a submit that lands first wins and this returns false.
+ */
+export function discardRunningExamAttempt(id: number, opts: ExamProfileOptions = {}): boolean {
+  const db = opts.db ?? getDb()
+  return (
+    db
+      .delete(examAttempts)
+      .where(and(eq(examAttempts.id, id), eq(examAttempts.status, 'running')))
+      .returning({ id: examAttempts.id })
+      .all().length > 0
+  )
 }

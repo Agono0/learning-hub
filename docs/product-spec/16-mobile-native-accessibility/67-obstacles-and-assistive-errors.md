@@ -21,7 +21,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Budget met on core tasks.
 - **Test plan:** Manual count.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the budget is now owned by `packages/core/src/cognitive/budget.ts` (verified by running, 5 cases in `packages/core/tests/budget.test.ts`): `STEP_BUDGETS` holds the proposed budget per core task (capture in 2, file in 3), `budgetFor` separates a task with no budget from a budget of zero, `checkSteps` measures a task and reports how many steps over it is, `stepRegressions` flags the tasks that gained a step between two measurements, and `BUDGET_EXCEPTIONS` lists the tasks allowed to exceed theirs with the reason beside each. Still open: nothing measures real screens, so no build has been checked against the table yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OBS-002 Consistent placement
@@ -43,7 +43,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Table followed.
 - **Test plan:** Review.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the placement table is now owned by `packages/core/src/cognitive/placement.ts` (verified by running, 5 cases in `packages/core/tests/placement.test.ts`): `ACTION_PLACEMENTS` puts back at the leading edge, save and cancel at the trailing edge and the primary action in the primary slot; `isPlacedCorrectly` checks a screen against it; `physicalSide` mirrors the slot for a right to left language rather than moving it by hand; and `sameSlot` catches two actions that would share a place. Still open: no screen reads the table, so nothing enforces it yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OBS-003 Progress in multi step flows
@@ -65,7 +65,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Back keeps data.
 - **Test plan:** UI test.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the flow state is now owned by `packages/core/src/cognitive/steps.ts` (verified by running, 4 cases in `packages/core/tests/steps.test.ts`): `stepText` is the step line in the reader's language, `goBack` and `goForward` stop at both ends and never touch the answers, which is what makes going back lossless, `exitNeedsConfirm` asks only when there is something to lose, and `shouldSaveDraft` keeps the draft under the same condition. The wording is catalog keys in `packages/core/src/i18n/catalogs/lanes/a16-cognitive.ts`, English and Arabic. Still open: no flow uses it, so no screen shows the step line or keeps answers on the way back.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OBS-004 Defaults and recognition over recall

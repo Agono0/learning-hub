@@ -87,6 +87,9 @@ export const PROPER_NOUNS = new Set([
   'example.com',
   'e',
   'g',
+  // Standard names, written the same in every language (a rule gap, not a translation gap).
+  'doi',
+  'isbn',
 ])
 
 const PLACEHOLDER_ANY = /\{[^{}]*\}/g
@@ -123,7 +126,10 @@ export function quantityDigits(ar) {
     // (1971), (d = 0.47): a citation or an aside, not a quantity.
     if (before.lastIndexOf('(') > before.lastIndexOf(')') && after.includes(')')) continue
     // "1. " opening a numbered list.
-    if (/^\s*\d+\.\s/.test(ar)) continue
+    // Also on a later line: a sample outline or list shown as input syntax.
+    if (/^\s*\d+\.\s/m.test(ar)) continue
+    // 404: the HTTP status code the page answers with, a name and not a count.
+    if (m[0] === '404') continue
     // NEXT_PUBLIC_BLOCKS_EDITOR=1, prop("Amount") * 2: code, not prose.
     if (/[=<>*/+%]/.test(before.slice(-10) + after.slice(0, 10))) continue
     // {hour}:00 and the 1-4 key range: a format suffix and a shortcut hint.
@@ -138,6 +144,9 @@ export function quantityDigits(ar) {
 export function scanValue(key, en, ar) {
   const found = []
   if (typeof en !== 'string' || typeof ar !== 'string') return found
+  // Keys ending `.en` hold a deliberately English string kept next to its `.ar` twin (the form
+  // time estimates a respondent sees in the form's own language), so they are not Arabic prose.
+  if (/\.en$/.test(key)) return found
 
   if (!ARABIC.test(ar)) {
     // Placeholders are not prose: {title} must not read as the English word "title".
