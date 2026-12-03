@@ -18,10 +18,15 @@
  */
 import { and, desc, eq, inArray } from 'drizzle-orm'
 import {
+  isIsoTimestamp,
+  isNoteStatus,
+  isSupertagKey,
   parseBullets,
   planRepeatImport,
   wikilinkParse,
+  type PARStatus,
   type RepeatImportChoice,
+  type SupertagKey,
 } from '@learning-hub/core'
 import { getDb, type LearningHubDB } from '../index'
 import {
@@ -50,6 +55,41 @@ export interface ImportableNote {
   properties?: Record<string, string>
   /** Folder path the page came from, kept so an export can mirror it. */
   folderPath?: string
+  /**
+   * Values a source can carry that a note has its own columns for. Only a
+   * notes CSV this app wrote fills these in; everything else leaves them
+   * undefined and gets the defaults below. Every one is re-checked before it
+   * reaches a column, because the job payload is stored text.
+   */
+  status?: string
+  supertag?: string
+  createdAt?: string
+  updatedAt?: string
+}
+
+/**
+ * The note columns a source may set, each checked, with the import time as the
+ * fallback.
+ *
+ * A timestamp in the future is refused: it would make the note look edited
+ * after the import and stop a rollback from removing it.
+ */
+function sourceColumns(
+  note: ImportableNote,
+  now: string,
+): { status: PARStatus; supertag: SupertagKey | null; createdAt: string; updatedAt: string } {
+  const status: PARStatus = note.status && isNoteStatus(note.status) ? note.status : 'inbox'
+  const supertag: SupertagKey | null =
+    note.supertag && isSupertagKey(note.supertag) ? note.supertag : null
+  const past = (value: string | undefined): string | undefined => {
+    if (!value || !isIsoTimestamp(value)) return undefined
+    return Date.parse(value) > Date.parse(now) ? undefined : value
+  }
+  const createdAt = past(note.createdAt) ?? now
+  // A note cannot have been updated before it was created; without its own
+  // updated time, the created time is the honest one.
+  const updatedAt = past(note.updatedAt) ?? createdAt
+  return { status, supertag, createdAt, updatedAt }
 }
 
 export interface CreateImportJobInput {
@@ -209,15 +249,17 @@ export function confirmImportJob(
       fields['import_job_id'] = String(job.id)
       if (copy) fields['import_copy'] = 'true'
       const title = copy ? uniqueTitle(note.title, titleToId) : note.title
+      const columns = sourceColumns(note, now)
       const [inserted] = tx
         .insert(notes)
         .values({
           title,
           content: note.content,
           fields,
-          status: 'inbox',
-          createdAt: now,
-          updatedAt: now,
+          status: columns.status,
+          supertag: columns.supertag,
+          createdAt: columns.createdAt,
+          updatedAt: columns.updatedAt,
         })
         .returning()
         .all()
@@ -284,8 +326,20 @@ export function confirmImportJob(
       if (note.folderPath) fields['source_folder'] = note.folderPath
       fields['source_kind'] = job.source
       fields['import_job_id'] = String(job.id)
+      // Status and supertag follow the source when it names one, so a repeat
+      // import of the same table does not quietly demote a note to the inbox.
+      // The created time and the id stay the ones the existing row already has.
+      const sourceStatus = note.status && isNoteStatus(note.status) ? note.status : undefined
+      const sourceSupertag = note.supertag && isSupertagKey(note.supertag) ? note.supertag : undefined
       tx.update(notes)
-        .set({ title: note.title, content: note.content, fields, updatedAt: now })
+        .set({
+          title: note.title,
+          content: note.content,
+          fields,
+          ...(sourceStatus ? { status: sourceStatus } : {}),
+          ...(sourceSupertag ? { supertag: sourceSupertag } : {}),
+          updatedAt: now,
+        })
         .where(eq(notes.id, existingNote.id))
         .run()
       tx.delete(noteBullets).where(eq(noteBullets.noteId, existingNote.id)).run()
