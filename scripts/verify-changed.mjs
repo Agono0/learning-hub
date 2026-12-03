@@ -51,6 +51,9 @@ import {
   buildReport,
   formatTable,
   isGateInput,
+  matchesInclude,
+  partitionSpec,
+  vitestIncludes,
   planPartitions,
   skipReason,
   summarise,
@@ -376,6 +379,28 @@ async function main() {
       testsByWorkspace.get(key).files.add(test)
     }
   }
+  // A test the workspace's runner will not load is not a failing test. Hand it over and the runner
+  // answers "No test files found" and exits 1, and the table shows a pass and a fail for one file.
+  for (const [key, group] of testsByWorkspace) {
+    let globs = []
+    try {
+      globs = vitestIncludes(readFileSync(join(ROOT, group.workspace.dir, 'vitest.config.ts'), 'utf8'))
+    } catch {
+      globs = []
+    }
+    if (!globs.length || args.testRunner !== 'npx vitest run') continue
+    const loadable = [...group.files].filter((f) => matchesInclude(f.slice(group.workspace.dir.length + 1), globs))
+    const unloadable = [...group.files].filter((f) => !loadable.includes(f))
+    if (unloadable.length) {
+      testNotRun.push({
+        workspace: group.workspace.name,
+        why: `${unloadable.length} test file(s) outside the runner's include (${globs.join(', ')}): ${unloadable.join(', ')}`,
+        files: unloadable.sort(),
+      })
+    }
+    if (loadable.length) group.files = new Set(loadable)
+    else testsByWorkspace.delete(key)
+  }
   for (const [key, group] of testsByWorkspace) {
     if (group.files.size > args.maxTests) {
       testNotRun.push({
@@ -398,7 +423,7 @@ async function main() {
         name: partition.name,
         workspace: partition.workspace.dir,
         files: partition.files,
-        command: `bash ${args.tscScript} ${partition.workspace.dir} ${partition.pattern}`,
+        command: `bash ${args.tscScript} ${partition.workspace.dir} ${partitionSpec(partition)}`,
       })),
       tests: [...testsByWorkspace.values()].map((group) => ({
         workspace: group.workspace.dir,
@@ -428,18 +453,27 @@ async function main() {
   const rows = []
   let union = null
   for (const partition of partitions) {
-    const run = await runChild('bash', [args.tscScript, partition.workspace.dir, partition.pattern], {
+    const run = await runChild('bash', [args.tscScript, partition.workspace.dir, partitionSpec(partition)], {
       cwd: ROOT,
       timeoutMinutes: args.timeoutMinutes,
     })
     const report = parseTscReport(run.stdout)
-    if (report.union) union = report.union
+    if (report.union) {
+      // One script run per partition, so each union line sees one partition. The peak that matters
+      // is the highest of them, not the last one printed.
+      const peak = Math.max(union?.maxPeakMb ?? 0, report.union.maxPeakMb)
+      union = { ...report.union, maxPeakMb: peak }
+    }
     const parsed = report.partitions[0] ?? null
-    const exit = run.spawnFailed ? null : (parsed?.exit ?? run.exit)
+    const exit = run.spawnFailed ? null : parsed ? parsed.exit : run.exit
     // No partition line at all means the script never got as far as compiling: exit 2 is how it
     // reports a usage error or a missing compiler. That is "this box could not run it", not "the
     // branch is broken" and certainly not a pass.
-    const verdict = run.spawnFailed || (!parsed && exit === 2) ? 'not-run' : verdictFor(exit)
+    // A partition line with no exit, or one that matched nothing, means no compiler ran. That is
+    // not-run, never a pass: reading a missing `exit=` as 0 is how a typecheck that never started
+    // came back green.
+    const compiled = parsed && !parsed.matchedNothing && parsed.exit !== null
+    const verdict = run.spawnFailed || (!parsed && exit === 2) || (parsed && !compiled) ? 'not-run' : verdictFor(exit)
     rows.push({
       kind: 'typecheck',
       file: partition.files.length > 1 ? `${partition.files[0]} (+${partition.files.length - 1})` : partition.files[0],
@@ -453,8 +487,10 @@ async function main() {
       verdict,
       note: run.spawnFailed
         ? run.stderr.trim()
-        : parsed
-          ? verdictNote(exit, parsed.note)
+        : parsed && !compiled
+          ? `the partition script printed no exit for this partition: nothing was compiled`
+          : parsed
+            ? verdictNote(exit, parsed.note)
           : `the partition script did not compile anything: ${tail(run.stderr, 1)}`,
       diagnostics: parsed?.diagnostics ?? tail(run.stderr),
     })

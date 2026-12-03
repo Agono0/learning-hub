@@ -25,6 +25,9 @@ import {
   formatTable,
   importedSpecifiers,
   isGateInput,
+  matchesInclude,
+  partitionSpec,
+  vitestIncludes,
   joinPath,
   parsePartitionLine,
   parseTscReport,
@@ -455,4 +458,65 @@ test('end to end: a script outside every workspace pulls no tests', () => {
     'plan.mjs is unowned: its stem means nothing across the repo',
   )
   assert.match(plan.skipped.map((entry) => entry.file).join(','), /scripts\/verify-changed\/plan\.mjs/)
+})
+
+test('the partition name handed to the script has no slash or colon', () => {
+  const spec = partitionSpec({ name: 'core:src/capture', pattern: 'packages/core/src/capture/' })
+  assert.equal(spec, 'core_src_capture=packages/core/src/capture/')
+})
+
+test('a vitest include is read, and a path is matched against it', () => {
+  const globs = vitestIncludes(`export default { test: { include: ['tests/**/*.test.ts'], x: 1 } }`)
+  assert.deepEqual(globs, ['tests/**/*.test.ts'])
+  assert.equal(matchesInclude('tests/a.test.ts', globs), true)
+  assert.equal(matchesInclude('tests/deep/a.test.ts', globs), true)
+  assert.equal(matchesInclude('tests/a.test.tsx', globs), false)
+  assert.equal(matchesInclude('src/a.test.ts', globs), false)
+})
+
+test('end to end: the script gets a name=pattern argument and a missing exit is not-run', () => {
+  // Behaves like the real script: a name with a slash in it crashes before compiling and prints a
+  // partition line with no exit. A fake that echoes a fixed line cannot catch that.
+  const fake = fakeScript(
+    `case "$2" in\n  [A-Za-z0-9._-]*=*) ;;\n  *) echo 'partition=bad files=1 program= ' ; exit 1 ;;\nesac\ncase "$2" in\n  *[/:]*=*) echo 'partition=bad files=1 program= ' ; exit 1 ;;\nesac\necho '${FITTED}'\necho '${UNION}'`,
+  )
+  const report = join(mkdtempSync(join(tmpdir(), 'verify-changed-report-')), 'report.json')
+  runCli(['--files', 'packages/core/src/observability/spec-honesty.ts', '--tsc-script', fake.file, '--skip-tests', '--no-uncommitted', '--report', report])
+  assert.equal(JSON.parse(readFileSync(report, 'utf8')).rows[0].verdict, 'pass')
+
+  const bare = fakeScript(`echo 'partition=x files=1 program= '\nexit 1`)
+  let stdout = ''
+  try {
+    runCli(['--files', 'packages/core/src/observability/spec-honesty.ts', '--tsc-script', bare.file, '--skip-tests', '--no-uncommitted', '--report', report])
+  } catch (error) {
+    stdout = error.stdout
+  }
+  assert.match(stdout, /not-run/)
+  const written = JSON.parse(readFileSync(report, 'utf8'))
+  assert.equal(written.rows[0].verdict, 'not-run')
+  assert.equal(written.summary.verified, false)
+})
+
+test('end to end: the union line carries the highest peak of every partition, not the last', () => {
+  const fake = fakeScript(
+    `case "$2" in\n  *capture*) peak=218 ;;\n  *) peak=14 ;;\nesac\necho 'partition=p files=1 program=9 exit=0 wall=1.0s peakRSS='$peak'MB'\necho 'union: partitions_sum=1 distinct=1 project=9 missing=8 duplicate_files=0 max_peak='$peak'MB compiler=native(Version heap=inert box_ram=1993MB'`,
+  )
+  const report = join(mkdtempSync(join(tmpdir(), 'verify-changed-report-')), 'report.json')
+  const stdout = runCli([
+    '--files',
+    'packages/core/src/observability/spec-honesty.ts,packages/core/src/capture/mail-address.ts',
+    '--tsc-script', fake.file, '--skip-tests', '--no-uncommitted', '--report', report,
+  ])
+  assert.match(stdout, /max peak 218MB/)
+})
+
+test('end to end: a test the runner will not load is not-run, not a failure', () => {
+  const fake = fakeScript(`echo '${FITTED}'\necho '${UNION}'`)
+  const report = join(mkdtempSync(join(tmpdir(), 'verify-changed-report-')), 'report.json')
+  const stdout = runCli(['--files', 'apps/web/tests/verify-changed-view.test.tsx', '--tsc-script', fake.file, '--no-uncommitted', '--report', report])
+  const written = JSON.parse(readFileSync(report, 'utf8'))
+  assert.equal(written.tests.rows.length, 0)
+  assert.equal(written.tests.notRun.length, 1)
+  assert.match(written.tests.notRun[0].why, /outside the runner's include/)
+  assert.match(stdout, /tests not run/)
 })

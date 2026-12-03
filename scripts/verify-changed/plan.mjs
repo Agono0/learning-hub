@@ -96,6 +96,34 @@ export function partitionDirFor(file, workspace) {
 }
 
 /** A partition name that is stable across runs and readable in a table. */
+/**
+ * The partition script takes `name=pattern`. The name becomes part of a file path, so it may not
+ * carry a slash or a colon: `core:src/capture` made the script write to a directory that does not
+ * exist, compile nothing, and print a partition line with no `exit=` in it.
+ */
+export function partitionSpec(partition) {
+  return `${partition.name.replace(/[^A-Za-z0-9._-]+/g, '_')}=${partition.pattern}`
+}
+
+/** The `include` globs a vitest config names, read as text. Empty when it names none. */
+export function vitestIncludes(configText) {
+  const match = /\binclude\s*:\s*\[([^\]]*)\]/.exec(configText ?? '')
+  if (!match) return []
+  return [...match[1].matchAll(/['"`]([^'"`]+)['"`]/g)].map((m) => m[1])
+}
+
+/** Does a path, relative to the workspace, match one of the runner's include globs? */
+export function matchesInclude(relativePath, globs) {
+  return globs.some((glob) => {
+    const source = glob
+      .replace(/[.+^${}()|\\]/g, '\\$&')
+      .replace(/\*\*\//g, '\u0000')
+      .replace(/\*/g, '[^/]*')
+      .replace(/\u0000/g, '(?:.*/)?')
+    return new RegExp(`^${source}$`).test(relativePath)
+  })
+}
+
 export function partitionName(workspace, dir) {
   const short = workspace.name.replace('@learning-hub/', '')
   const inside = dir === workspace.dir ? '.' : dir.slice(workspace.dir.length + 1)
@@ -342,7 +370,7 @@ export function parsePartitionLine(line) {
     matchedNothing: false,
     files: number('files'),
     program: number('program'),
-    exit: number('exit'),
+    exit: field('exit') === '' ? null : number('exit'),
     wall: number('wall'),
     peakRssMb: number('peakRSS'),
     note: noteMatch ? noteMatch[1] : '',
