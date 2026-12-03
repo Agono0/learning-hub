@@ -65,6 +65,28 @@ export function listSessionRecords(database?: LearningHubDB): SessionRecordRow[]
     .all()
 }
 
+/**
+ * Records between two local calendar dates, either of which may be absent.
+ * One query with the bounds pushed down, so a list view does not read every
+ * session ever recorded to show the last hundred.
+ */
+export function listSessionRecordsBetween(
+  from: string | null,
+  to: string | null,
+  database?: LearningHubDB,
+): SessionRecordRow[] {
+  const conn = database ?? getDb()
+  const bounds = [isNull(focusSessionRecords.deletedAt)]
+  if (from) bounds.push(gte(focusSessionRecords.localDate, from))
+  if (to) bounds.push(lte(focusSessionRecords.localDate, to))
+  return conn
+    .select()
+    .from(focusSessionRecords)
+    .where(and(...bounds))
+    .orderBy(asc(focusSessionRecords.startedAt))
+    .all()
+}
+
 /** Records on one local calendar date (the journal's day view). */
 export function listSessionsForDay(dayKey: string, database?: LearningHubDB): SessionRecordRow[] {
   const conn = database ?? getDb()

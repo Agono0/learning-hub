@@ -29,7 +29,7 @@ The cost of deriving a key has to rise over time. These entries say how the vaul
   - [ ] The old weakness limit is stated.
 - **Test plan:** a parameter test, an old item test, a tamper test.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` uses 210,000 PBKDF2 iterations and stores no parameter record.
+- **Baseline:** `[~]` built for the vault key ring, not per item: `WrappedSlot.iterations` at `packages/core/src/private-vault/key-ring.ts:28` records the count on every wrap, `isWellFormedSlot` at `:141` validates it, `isOutdated` at `:366` compares it with `DEFAULT_PBKDF2_ITERATIONS` (`packages/core/src/sync-crypto.ts:19`), and `MAX_ITERATIONS` 2,000,000 at `key-ring.ts:22` caps it. There is no per-item key to record a cost for.
 - **Arabic and RTL:** The details line is Arabic.
 
 ### ENC-781 Raising the default for new writes
@@ -59,7 +59,7 @@ The cost of deriving a key has to rise over time. These entries say how the vaul
   - [ ] The no forced rewrite limit is stated.
 - **Test plan:** a default test, a help render test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` a new default applies to new writes only: `createKeyRing` at `packages/core/src/private-vault/key-ring.ts:199` wraps with the current default, `isOutdated` at `:366` flags an older slot, and the default lives in one place at `packages/core/src/sync-crypto.ts:19`. No screen shows it.
 - **Arabic and RTL:** The help line uses Arabic digits.
 
 ### ENC-782 A rewrite that raises the cost of one item
@@ -89,7 +89,7 @@ The cost of deriving a key has to rise over time. These entries say how the vaul
   - [ ] The cost limit is stated.
 - **Test plan:** a rewrite test, a record test, a locked test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` a rewrite exists and keeps no old copy: `upgradePassphraseSlot` at `packages/core/src/private-vault/key-ring.ts:395` re-wraps under the current cost and `verifySlot` at `:354` proves the new wrap decrypts before the old one is replaced. The old version is not kept as a version, which is the missing part.
 - **Arabic and RTL:** The note is Arabic.
 
 ### ENC-783 A workspace that wants a higher cost now
@@ -119,7 +119,7 @@ The cost of deriving a key has to rise over time. These entries say how the vaul
   - [ ] The cost limit is stated.
 - **Test plan:** a bulk test, a stop test, a hold test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no bulk rewrite and no admin request path exists; `upgradeOffer` at `packages/core/src/private-vault/key-ring.ts:377` offers a per-slot upgrade and nothing else.
 - **Arabic and RTL:** The estimate uses Arabic digits.
 
 ### ENC-784 An old item that a new build cannot read
@@ -149,7 +149,7 @@ The cost of deriving a key has to rise over time. These entries say how the vaul
   - [ ] The no older build limit is stated.
 - **Test plan:** a refusal test, a matrix review, an export test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: there is no algorithm registry. The accepted values are schema literals (`kdf: 'PBKDF2-SHA256'` at `packages/core/src/private-vault/key-ring.ts:27`, `cipher: 'AES-256-GCM'` at `:29`), so a dropped algorithm fails parsing rather than refusing with a named reason.
 - **Arabic and RTL:** The reason is Arabic and the algorithm name stays Latin.
 
 ### ENC-785 A key derivation on a device with a hardware accelerator
@@ -179,7 +179,7 @@ The cost of deriving a key has to rise over time. These entries say how the vaul
   - [ ] The record limit is stated.
 - **Test plan:** an equivalence test, a fallback test, a build test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: nothing selects an accelerator: `deriveAesKey` in `packages/core/src/sync-crypto.ts` calls `subtle.deriveKey` directly, and no record says which backend ran.
 - **Arabic and RTL:** No user facing text beyond the help, which is Arabic.
 
 ### ENC-786 A salt that is reused
@@ -209,7 +209,7 @@ The cost of deriving a key has to rise over time. These entries say how the vaul
   - [ ] The other vault limit is stated.
 - **Test plan:** a salt test, a reuse test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` each wrap has its own salt (`salt` at `packages/core/src/private-vault/key-ring.ts:30`, `SALT_BYTES` 16 at `packages/core/src/private-vault/vault-key.ts:22`) and `createKeyRing` at `:199` generates a fresh one per slot. Nothing detects a reused salt at write time, which is the rule this entry adds.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-787 A cost that makes an old device unusable
@@ -239,7 +239,7 @@ The cost of deriving a key has to rise over time. These entries say how the vaul
   - [ ] The unusable device limit is stated.
 - **Test plan:** a setting scan test, a slow device test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no supported device class is stated anywhere, in code or in the lane catalog.
 - **Arabic and RTL:** The range uses Arabic digits.
 
 ### ENC-788 A change of parameters that a person must approve
@@ -269,7 +269,7 @@ The cost of deriving a key has to rise over time. These entries say how the vaul
   - [ ] The request only limit is stated.
 - **Test plan:** a policy test, a prompt test, a report test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no workspace-wide cost requirement exists.
 - **Arabic and RTL:** The prompt is Arabic with Arabic digits.
 
 ### ENC-789 What a raised cost cannot promise
@@ -299,5 +299,5 @@ The cost of deriving a key has to rise over time. These entries say how the vaul
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: the lane catalog has no limits sentence about a raised cost.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.

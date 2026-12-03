@@ -27,7 +27,7 @@ The service cannot read the vault, so it cannot prove the vault is unchanged. Th
   - [ ] The direct-edit test exists.
 - **Test plan:** unit test that mutates a stored record and expects a mismatch, manual read of the security page.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no chain exists; `packages/core/src/crypto-sync.ts` provides canonicalJson and sha256 (verified).
+- **Baseline:** `[ ]` no vault chain exists. The primitives are there (`crypto-sync.ts:137` `canonicalJson`, `:167` `sha256Hex`), and hash chaining already exists at the database layer for page history (`packages/db/src/repos/page-history.ts:177`) and is named as a design in `access/audit-view.ts:7`.
 - **Arabic and RTL:** The security page statement is Arabic and says plainly that detection is not prevention.
 
 ### ENC-261 The shape of one chain entry
@@ -55,7 +55,7 @@ The service cannot read the vault, so it cannot prove the vault is unchanged. Th
   - [ ] The determinism test exists.
 - **Test plan:** unit test with a fixed payload comparing hashes, unit test for the zero prefix.
 - **Sources:** our design; `packages/core/src/crypto-sync.ts` (verified, canonicalJson and sha256).
-- **Baseline:** `[~]` canonicalJson and sha256 exist; no chain entry exists (verified).
+- **Baseline:** `[~]` canonical JSON and a hex digest exist (`crypto-sync.ts:137,167`) and no chain entry type does.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ENC-262 What a matching chain proves
@@ -83,7 +83,7 @@ The service cannot read the vault, so it cannot prove the vault is unchanged. Th
   - [ ] The text-match test exists.
 - **Test plan:** unit test comparing UI strings to the constant, manual read with a reviewer.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; with no chain entry there is nothing to verify.
 - **Arabic and RTL:** The Arabic statement is reviewed for the same five points, not translated word for word from English.
 
 ### ENC-263 A checkpoint the device cannot rewrite
@@ -111,7 +111,7 @@ The service cannot read the vault, so it cannot prove the vault is unchanged. Th
   - [ ] The truncation test exists.
 - **Test plan:** unit test with a forged checkpoint, handler test for append-only storage.
 - **Sources:** our design; `packages/core/src/identity-crypto.ts` provides ECDSA P-256 signing (verified).
-- **Baseline:** `[~]` signing exists in `packages/core/src/identity-crypto.ts`; no checkpoint exists (verified).
+- **Baseline:** `[~]` signing exists for identity requests (`packages/core/src/identity-crypto.ts:130` `requestSigningPayload`) and no checkpoint is signed.
 - **Arabic and RTL:** The rollback message is Arabic and names the two sequence numbers.
 
 ### ENC-264 Verifying the chain on open
@@ -139,7 +139,7 @@ The service cannot read the vault, so it cannot prove the vault is unchanged. Th
   - [ ] The readable-after-mismatch test exists.
 - **Test plan:** unit tests for each branch, manual script editing one record.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing verifies anything on open: the controller's `read()` (`apps/web/src/lib/private-vault-controller.ts:132`) validates the row version and nothing else.
 - **Arabic and RTL:** The dialog is Arabic with the hashes shown left to right in a monospace block.
 
 ### ENC-265 Two devices, one record
@@ -167,7 +167,7 @@ The service cannot read the vault, so it cannot prove the vault is unchanged. Th
   - [ ] The two-device test exists.
 - **Test plan:** unit test with two simulated device chains, manual script editing on both.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; `vault/sync.ts:34` batches writes and carries no chain across devices.
 - **Arabic and RTL:** Device names are whatever the person typed and follow the interface direction.
 
 ### ENC-266 What never enters the chain
@@ -195,7 +195,7 @@ The service cannot read the vault, so it cannot prove the vault is unchanged. Th
   - [ ] The bytes test exists.
 - **Test plan:** unit test scanning the chain file for marker words, a log review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; there is no chain to keep a field out of.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ENC-267 Pruning the chain without breaking it
@@ -223,7 +223,7 @@ The service cannot read the vault, so it cannot prove the vault is unchanged. Th
   - [ ] The pruned verify test exists.
 - **Test plan:** unit test pruning then verifying, worker test for the job.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` retention rules exist for page history (`packages/core/src/history/retention.ts:4,5` version and age caps) and nothing prunes a vault chain.
 - **Arabic and RTL:** The reach statement is an Arabic sentence naming a number of days.
 
 ### ENC-268 Showing a mismatch to support
@@ -251,7 +251,7 @@ The service cannot read the vault, so it cannot prove the vault is unchanged. Th
   - [ ] The marker test exists.
 - **Test plan:** unit test over a fixture, manual read of a generated bundle.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; `access/audit-view.ts:7` names hash chaining as a design and no support view exists for a mismatch.
 - **Arabic and RTL:** The statement is Arabic and names the record id explicitly.
 
 ### ENC-269 What tamper evidence cannot do
@@ -279,5 +279,5 @@ The service cannot read the vault, so it cannot prove the vault is unchanged. Th
   - [ ] The statement test exists.
 - **Test plan:** unit test on the constant, manual read with a reviewer.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` no limits copy for tamper evidence.
 - **Arabic and RTL:** The five limits are Arabic sentences, each naming the attacker or the gap.

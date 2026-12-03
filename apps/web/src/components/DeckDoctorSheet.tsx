@@ -139,7 +139,7 @@ export function DeckDoctorSheet({
                         : 'High Interference Risk'}
                   </div>
                 </div>
-                <div className="text-right text-xs opacity-75">
+                <div className="text-end text-xs opacity-75">
                   <div>{diagnosis.stats.totalCards} total cards</div>
                   <div>{diagnosis.stats.cleanCards} clean cards</div>
                 </div>
@@ -298,13 +298,13 @@ export function DeckDoctorSheet({
                         <span className="text-indigo-300">
                           Card #{suggestion.cardId}: {suggestion.concept}
                         </span>
-                        <span className="rounded bg-indigo-500/20 px-2 py-0.5 font-mono text-[10px] uppercase text-indigo-300">
+                        <span className="rounded bg-indigo-500/20 px-2 py-0.5 font-mono text-10 uppercase text-indigo-300">
                           {suggestion.recommendedTier.replace('_', ' ')}
                         </span>
                       </div>
                       <p className="mt-1 text-faint">{suggestion.rationale}</p>
-                      <div className="mt-2 rounded bg-neutral-900/50 p-2 font-mono text-[11px] text-neutral-300">
-                        <div className="text-[10px] uppercase tracking-wider text-tertiary">
+                      <div className="mt-2 rounded bg-neutral-900/50 p-2 font-mono text-11 text-neutral-300">
+                        <div className="text-10 uppercase tracking-wider text-tertiary">
                           Active Reconstruction Cue:
                         </div>
                         <div className="mt-0.5">{suggestion.ladder.challengeText}</div>
@@ -350,7 +350,7 @@ export function DeckDoctorSheet({
                         </span>
                       </div>
                       <p className="mt-1 text-faint">{manual.hint}</p>
-                      <div className="mt-2 text-[11px] text-tertiary">
+                      <div className="mt-2 text-11 text-tertiary">
                         Affected cards: #{manual.cardIds.slice(0, 10).join(', #')}
                         {manual.cardIds.length > 10 && ` and ${manual.cardIds.length - 10} more`}
                       </div>

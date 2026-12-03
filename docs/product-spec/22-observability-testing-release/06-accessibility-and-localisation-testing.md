@@ -27,7 +27,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The job prints the page count it checked.
 - **Test plan:** a fixture page with each violation, asserting the job fails with the right rule name; a test that a clean page passes; a test that the exception list is capped.
 - **Sources:** our design; the job names and timeouts are read from `.github/workflows/ci.yml` in the repo.
-- **Baseline:** `[ ]` no accessibility check exists.
+- **Baseline:** `[x]` `A11Y_RULES`, `checkPage` and `runA11y` in `packages/core/src/quality-suites`: five fixed rules, selectors named, capped dated exceptions, pages checked reported. `[ ]` no UI job feeds it rendered pages yet.
 - **Arabic and RTL:** The check runs the same rules against the Arabic build, so a page rendered right to left is covered by the same run.
 
 ### REL-702 Keyboard only pass as a test
@@ -55,7 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The suite runs in both directions.
 - **Test plan:** the suite itself is the test; a fixture page with a focus trap asserts the suite fails; a run against the RTL build.
 - **Sources:** our design; the job names and timeouts are read from `.github/workflows/ci.yml`.
-- **Baseline:** `[ ]` no keyboard suite exists.
+- **Baseline:** `[x]` `KEYBOARD_FLOWS` lists the eight flows and `uncovered` names any without a test. `[ ]` no keyboard test exists.
 - **Arabic and RTL:** The RTL run is part of this entry: the same flows are driven in an Arabic build and the focus order is asserted to follow the mirrored layout.
 
 ### REL-703 A screen reader pass, recorded honestly
@@ -83,7 +83,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The file states that a manual pass is not a guarantee.
 - **Test plan:** a review of the record against the screen list; a check that the record is updated when the screen's markup changes, which is a review step, not an automated test.
 - **Sources:** our design; the honesty rule follows the unverified marking used across this spec.
-- **Baseline:** `[ ]` no record exists.
+- **Baseline:** `[x]` `SCREEN_READER_SCREENS` and `reviewScreenReaderRecords` in `packages/core/src/quality-suites`. `[ ]` `docs/accessibility/screen-reader-passes.md` is not written; no screen has been checked.
 - **Arabic and RTL:** The Arabic screens are recorded separately, and the record states which language each run used.
 
 ### REL-704 Contrast and motion checks that cannot drift
@@ -111,7 +111,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] Reduced motion removes transitions.
 - **Test plan:** the two suites; a fixture pair below target asserting the failure message; a fixture with a colour-only kind asserting the label test fails.
 - **Sources:** `HEATMAP_LEVELS` is read from `packages/core/src/metrics.ts`; the contrast target is our choice and is stated as one constant.
-- **Baseline:** `[ ]` no contrast or motion test exists.
+- **Baseline:** `[x]` `contrastRatio`, `failingPairs`, `colourWithoutPair` and `CONTRAST_TARGET` in `packages/core/src/quality-suites`. `[ ]` the theme pairs and the reduced motion test are not written.
 - **Arabic and RTL:** Contrast is direction independent, and the motion test runs on the RTL build as well.
 
 ### REL-705 Localisation coverage and missing strings
@@ -139,7 +139,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The stated coverage in the app matches the computed number.
 - **Test plan:** fixture locale files with a missing key, an orphan, a lost placeholder and a plural shortfall, each asserting the failure; a test that the coverage figure is the same one the app displays.
 - **Sources:** our design; the job names and timeouts are read from `.github/workflows/ci.yml`.
-- **Baseline:** `[ ]` no localisation check exists.
+- **Baseline:** `[x]` `coverageReport` and `coverageProblems` in `packages/core/src/quality-suites`; a test holds the real English and Arabic catalogs at 100 percent with matching placeholders. `[ ]` plural forms per language and the stated-coverage list are not checked.
 - **Arabic and RTL:** Arabic is one of the checked languages, and its plural forms are checked by its own rules rather than the English ones.
 
 ### REL-706 Right to left layout regression
@@ -167,7 +167,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] Mixed direction fixtures are included.
 - **Test plan:** the suite; a deliberate markup change asserting the failure message; a check that the regenerate command is separate from the test command.
 - **Sources:** our design; the two widths and the job timeout are read from `.github/workflows/ci.yml`.
-- **Baseline:** `[ ]` no RTL snapshot exists.
+- **Baseline:** `[x]` `RTL_SCREENS` and `uncovered` name the screens a snapshot suite must cover. `[ ]` no snapshots or diff threshold exist.
 - **Arabic and RTL:** This entry is the RTL regression itself, and the mixed direction fixtures are the point of it.
 
 ### REL-707 Numbers, dates and times in every locale
@@ -223,5 +223,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] Card fixtures include both direction mixes.
 - **Test plan:** the assertion test over the fixture file; a review that the fixtures are invented; a run of the UI and RTL suites using the fixtures.
 - **Sources:** our design; the fixture idea follows the mixed direction requirement in LMS-076.
-- **Baseline:** `[ ]` no shared Arabic fixture exists.
+- **Baseline:** `[x]` `ARABIC_FIXTURES` and `reviewFixtures` in `packages/core/src/quality-suites`: seven kinds, invented strings. `[ ]` the UI and RTL suites do not use them yet.
 - **Arabic and RTL:** This entry supplies the Arabic test data the rest of the accessibility and localisation work depends on.

@@ -24,8 +24,9 @@ import {
   Zap,
 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
-import { Badge, Button, Callout, EmptyState, Panel } from '@/ui'
+import { Badge, Button, Callout, EmptyState, LoadFailure, Panel } from '@/ui'
 import { queryKeys } from '@/lib/query-keys'
+import { MotionSurface } from '@/motion'
 
 export interface ForecastItem {
   day: string // YYYY-MM-DD
@@ -149,33 +150,31 @@ export function WorkloadStudio() {
   const backlogCapSliderId = useId()
 
   return (
-    <div className="space-y-6">
+    <MotionSurface id="studio.workload" className="space-y-6">
       {/* Top Telemetry / Status Cards */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div className="panel p-4 space-y-1">
-          <span className="text-[10px] font-semibold uppercase text-faint flex items-center gap-1">
+          <span className="text-10 font-semibold uppercase text-faint flex items-center gap-1">
             <Layers className="h-3 w-3 text-indigo-400" /> Total Active Cards
           </span>
           <div className="text-2xl font-bold font-mono text-white">{totalCards}</div>
-          <p className="text-[10px] text-tertiary">Scheduled in spaced repetition</p>
+          <p className="text-10 text-tertiary">Scheduled in spaced repetition</p>
         </div>
 
         <div className="panel p-4 space-y-1">
-          <span className="text-[10px] font-semibold uppercase text-faint flex items-center gap-1">
+          <span className="text-10 font-semibold uppercase text-faint flex items-center gap-1">
             <BarChart3 className="h-3 w-3 text-status-success-text" /> {forecastDays}-Day Forecast
           </span>
           <div className="text-2xl font-bold font-mono text-white">{stats.total}</div>
-          <p className="text-[10px] text-tertiary">~{stats.avg} reviews / day average</p>
+          <p className="text-10 text-tertiary">~{stats.avg} reviews / day average</p>
         </div>
 
         <div className="panel p-4 space-y-1">
-          <span className="text-[10px] font-semibold uppercase text-faint flex items-center gap-1">
+          <span className="text-10 font-semibold uppercase text-faint flex items-center gap-1">
             <Flame className="h-3 w-3 text-status-warning-text" /> Peak Day Volume
           </span>
           <div className="text-2xl font-bold font-mono text-status-warning-text">{stats.max}</div>
-          <p className="text-[10px] text-tertiary">
-            {stats.peakDay ? `on ${stats.peakDay}` : 'None'}
-          </p>
+          <p className="text-10 text-tertiary">{stats.peakDay ? `on ${stats.peakDay}` : 'None'}</p>
         </div>
 
         <div
@@ -183,7 +182,7 @@ export function WorkloadStudio() {
             overdueCount > 0 ? 'border-rose-500/30 bg-rose-500/10' : 'border-white/10 bg-white/5'
           }`}
         >
-          <span className="text-[10px] font-semibold uppercase text-faint flex items-center gap-1">
+          <span className="text-10 font-semibold uppercase text-faint flex items-center gap-1">
             <AlertTriangle
               className={`h-3 w-3 ${overdueCount > 0 ? 'text-danger-text' : 'text-tertiary'}`}
             />{' '}
@@ -194,7 +193,7 @@ export function WorkloadStudio() {
           >
             {overdueCount}
           </div>
-          <p className="text-[10px] text-tertiary">
+          <p className="text-10 text-tertiary">
             {overdueCount > 0 ? 'Urgent attention needed' : 'Zero overdue cards'}
           </p>
         </div>
@@ -251,7 +250,7 @@ export function WorkloadStudio() {
                   onChange={(e) => setDailyBacklogCap(Number(e.target.value))}
                   className="w-full max-w-xs accent-rose-400"
                 />
-                <p className="text-[10px] text-faint">
+                <p className="text-10 text-faint">
                   Reschedules the backlog over approximately{' '}
                   {Math.ceil(overdueCount / dailyBacklogCap)} days.
                 </p>
@@ -304,7 +303,7 @@ export function WorkloadStudio() {
                     key={days}
                     type="button"
                     onClick={() => setForecastDays(days)}
-                    className={`px-2 py-0.5 text-[11px] font-semibold rounded-md transition ${
+                    className={`px-2 py-0.5 text-11 font-semibold rounded-md transition ${
                       forecastDays === days
                         ? 'bg-indigo-600 text-white shadow-sm'
                         : 'text-faint hover:text-white'
@@ -346,7 +345,7 @@ export function WorkloadStudio() {
                         className="flex flex-col items-center justify-end h-full group relative"
                       >
                         {/* Tooltip */}
-                        <div className="absolute -top-12 z-20 hidden group-hover:flex flex-col items-center bg-neutral-900 border border-white/20 text-[10px] text-white px-2 py-1 rounded shadow-xl pointer-events-none whitespace-nowrap">
+                        <div className="absolute -top-12 z-20 hidden group-hover:flex flex-col items-center bg-neutral-900 border border-white/20 text-10 text-white px-2 py-1 rounded shadow-xl pointer-events-none whitespace-nowrap">
                           <span className="font-bold">
                             {item.day} ({WEEKDAYS[weekday]})
                           </span>
@@ -358,11 +357,11 @@ export function WorkloadStudio() {
                         {/* Bar */}
                         <div
                           style={{ height: `${heightPct}%` }}
-                          className={`w-full rounded-t transition-all ${barColor} group-hover:brightness-125`}
+                          className={`w-full rounded-t transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${barColor} group-hover:brightness-125`}
                         />
 
                         {/* Date label */}
-                        <span className="text-[8px] mt-1 font-mono text-tertiary group-hover:text-white">
+                        <span className="text-8 mt-1 font-mono text-tertiary group-hover:text-white">
                           {item.day.slice(8)}
                         </span>
                       </div>
@@ -386,12 +385,20 @@ export function WorkloadStudio() {
                     </span>
                   </div>
 
-                  <span className="text-[11px] font-mono text-tertiary">
+                  <span className="text-11 font-mono text-tertiary">
                     Target Cap: {maxPerDay} / day
                   </span>
                 </div>
               </div>
             </div>
+          ) : workloadQ.isError ? (
+            // Telling someone to import cards when the forecast request failed sends them
+            // looking for a problem in their own data.
+            <LoadFailure
+              error={workloadQ.error}
+              what="your workload forecast"
+              onRetry={() => void workloadQ.refetch()}
+            />
           ) : (
             <EmptyState title="No workload data available">
               {workloadQ.isLoading
@@ -426,7 +433,7 @@ export function WorkloadStudio() {
                       key={name}
                       type="button"
                       onClick={() => toggleEasyDay(i)}
-                      className={`h-9 w-12 rounded-xl text-xs font-semibold transition ${
+                      className={`h-9 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-12 rounded-xl text-xs font-semibold transition ${
                         active
                           ? 'bg-indigo-600 text-white shadow-sm ring-1 ring-indigo-400'
                           : 'bg-white/5 text-faint border border-white/10 hover:bg-white/10 hover:text-white'
@@ -437,7 +444,7 @@ export function WorkloadStudio() {
                   )
                 })}
               </div>
-              <p className="text-[11px] text-tertiary">
+              <p className="text-11 text-tertiary">
                 Spaced repetition reviews will be routed into adjacent weekdays to keep designated
                 rest days calm.
               </p>
@@ -466,7 +473,7 @@ export function WorkloadStudio() {
                 onChange={(e) => setMaxPerDay(Number(e.target.value))}
                 className="w-full accent-(--ac-strong)"
               />
-              <p className="text-[11px] text-tertiary">
+              <p className="text-11 text-tertiary">
                 Spikes above this threshold will be smoothed within a safe +/- 5% interval fuzz
                 window.
               </p>
@@ -490,6 +497,6 @@ export function WorkloadStudio() {
           </div>
         </div>
       </Panel>
-    </div>
+    </MotionSurface>
   )
 }
