@@ -22,10 +22,13 @@
  * GET                                    active session snapshots plus recent session records.
  * POST { action: 'start', pairId, role?, transport? }
  *                                        starts a session with a paired, not-revoked device.
- * POST { action: 'run', sessionId, host, port }
+ * POST { action: 'run', sessionId, host?, port? }
  *                                        runs a started guest session against the peer's listener:
  *                                        manifest, chunks, merge, and `done` with the merge counts.
- *                                        Only loopback and private-network hosts are dialed. The
+ *                                        Without host and port the route falls back to the last
+ *                                        address a scan stored for the peer, and answers 409
+ *                                        peer_address_unknown when there is none. Only loopback
+ *                                        and private-network hosts are dialed. The
  *                                        proof comes from the pair key, so neither it nor the wire
  *                                        session id travels in the request.
  * POST { action: 'serve', sessionId }    hosts a started host session: binds a listener on a port
@@ -58,6 +61,7 @@ import {
   type ObservedConflict,
 } from '@/server/nearby/session-runner'
 import { pairProofFor } from '@/server/nearby/pair-keys'
+import { lastAddressForDevice } from '@/server/nearby/peer-address'
 import { ApiError, jsonError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '../access'
 
@@ -217,8 +221,9 @@ const cancelSchema = z.object({
 const runSchema = z.object({
   action: z.literal('run'),
   sessionId: z.string().min(1).max(64),
-  host: z.string().min(1).max(64),
-  port: z.number().int().min(1024).max(65535),
+  /** Where the host answers, as the guest learned it from discovery. Both or neither. */
+  host: z.string().min(1).max(64).optional(),
+  port: z.number().int().min(1024).max(65535).optional(),
 })
 
 const serveSchema = z.object({
@@ -377,7 +382,23 @@ export const POST = withRoute(async (req: Request) => {
   if (body.action === 'run') {
     if (session.isTerminal) throw new ApiError(409, 'session already finished')
     if (session.role !== 'guest') throw new ApiError(422, 'only a guest session dials a peer')
-    if (!isLocalNetworkHost(body.host)) throw new ApiError(422, 'host is not on the local network')
+    const peerRow = trustedPeersRepo.getTrustedPeer(session.snapshot().peerId)
+    const address =
+      body.host && body.port
+        ? { host: body.host, port: body.port }
+        : peerRow
+          ? lastAddressForDevice(peerRow.deviceId)
+          : null
+    if (!address) {
+      // Same class of answer as pair_key_unavailable: this process cannot reach that device yet.
+      return jsonError(
+        409,
+        'this device has no address for that one yet; the host announces its port through discovery',
+        { pairId: session.snapshot().peerId },
+        'peer_address_unknown',
+      )
+    }
+    if (!isLocalNetworkHost(address.host)) throw new ApiError(422, 'host is not on the local network')
     const proof = pairProofFor(session.snapshot().peerId)
     if (!proof) {
       // This process does not hold the pair key (a restart forgets it); a proof cannot be
@@ -392,7 +413,7 @@ export const POST = withRoute(async (req: Request) => {
     const conflicts: ObservedConflict[] = []
     const result = await runGuestSession({
       session,
-      endpoint: { host: body.host, port: body.port, sessionId: proof.sessionId, token: proof.token },
+      endpoint: { host: address.host, port: address.port, sessionId: proof.sessionId, token: proof.token },
       executor: createMergeBackupExecutor(undefined, { onConflict: (c) => conflicts.push(c) }),
       localChangeSet: backupAll(),
       observedConflicts: () => conflicts,
