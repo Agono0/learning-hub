@@ -13,6 +13,7 @@ import {
   tracks,
   units,
 } from '@learning-hub/db'
+import { appendAuthoringLog, type LearningHubDB } from '@learning-hub/db'
 import type { GeneratedCourse } from '@learning-hub/core'
 
 /** Ids created by insertGeneratedCourse (track/course/units/lessons/skills). */
@@ -30,7 +31,11 @@ export interface InsertedCourseIds {
  * skill DAG + mastery seeds. One atomic transaction — a partially-inserted
  * course (track without lessons, skills without edges) can never be committed.
  */
-export function insertGeneratedCourse(parsed: GeneratedCourse): InsertedCourseIds {
+export function insertGeneratedCourse(
+  parsed: GeneratedCourse,
+  /** Who generated it, for the change log (LMS-167). Omitted by callers with no verified actor. */
+  actorId?: string,
+): InsertedCourseIds {
   return withTransaction((tx) => {
     const [track] = tx
       .insert(tracks)
@@ -51,6 +56,20 @@ export function insertGeneratedCourse(parsed: GeneratedCourse): InsertedCourseId
       })
       .returning()
       .all()
+    // LMS-167: a course built from a screen is an authoring change, so it leaves one `created`
+    // row in the same transaction. No item rows: the whole course is new, and the one row says so.
+    if (actorId) {
+      appendAuthoringLog(
+        {
+          courseId: course!.id,
+          actorId,
+          action: 'created',
+          targetKind: 'course',
+          targetId: String(course!.id),
+        },
+        tx as unknown as LearningHubDB,
+      )
+    }
 
     const unitIds: number[] = []
     const lessonIds: number[] = []

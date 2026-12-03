@@ -5,6 +5,8 @@
  * Pure logic — DB layer applies the plans.
  */
 
+import type { PARStatus } from './types'
+
 // ─── Supertag templates ─────────────────────────────────────────────────────
 
 export type SupertagKey = 'BIBLIDEF' | 'DEFINITION' | 'THEOREM' | 'PERSON' | 'BOOK' | 'CORNELL'
@@ -254,4 +256,45 @@ export function wikilinkParse(content: string): string[] {
     if (target && !targets.includes(target)) targets.push(target)
   }
   return targets
+}
+
+// ─── Note status, supertag keys, timestamps ─────────────────────────────────
+
+/**
+ * The five PARA statuses `notes.status` accepts.
+ *
+ * Kept as a value, not only a type: an import reads a status out of a file, so
+ * the value arrives as a plain string and has to be checked before it reaches a
+ * column typed `PARStatus`.
+ */
+export const NOTE_STATUSES: readonly PARStatus[] = [
+  'inbox',
+  'project',
+  'area',
+  'resource',
+  'archive',
+]
+
+/** True when `value` is one of the five note statuses. */
+export function isNoteStatus(value: string): value is PARStatus {
+  return (NOTE_STATUSES as readonly string[]).includes(value)
+}
+
+/** True for a built-in supertag key; anything else is not a supertag. */
+export function isSupertagKey(value: string): value is SupertagKey {
+  return Object.prototype.hasOwnProperty.call(SUPERTAG_TEMPLATES, value)
+}
+
+/**
+ * True for a timestamp this app writes (`Date.prototype.toISOString`) and for
+ * the explicit offsets a hand-edited file may carry.
+ *
+ * A date without a time is refused on purpose: `new Date('2026-01-02')` is
+ * midnight UTC, which silently moves the day for anyone east of Greenwich.
+ */
+export function isIsoTimestamp(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,9})?)?(Z|[+-]\d{2}:\d{2})$/.test(value)) {
+    return false
+  }
+  return !Number.isNaN(Date.parse(value))
 }
