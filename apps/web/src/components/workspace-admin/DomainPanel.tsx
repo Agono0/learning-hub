@@ -16,6 +16,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Globe, ShieldCheck } from 'lucide-react'
 import { DOMAIN_VERIFICATION_METHODS } from '@learning-hub/core/workspace'
+import { normalizeDomain } from '@learning-hub/core/admin/domains'
 import {
   Badge,
   Button,
@@ -83,13 +84,20 @@ export function DomainPanel({ workspaceId, members, selfMemberId, t }: PanelProp
     setServerError(null)
     setNotice(null)
     try {
+      // VRY-001 rule 4: the server stores the canonical form, so the screen says what it read
+      // rather than letting a pasted web address look like a domain that was accepted as typed.
+      const { domain } = normalizeDomain(draft)
       await apiSend('/api/workspaces/domains', 'POST', {
         workspaceId,
         actorId: self.id,
-        domain: draft.trim(),
+        domain,
       })
       setDraft('')
-      setNotice(t('l7.admin.domain.registered'))
+      setNotice(
+        domain === draft.trim()
+          ? t('l7.admin.domain.registered')
+          : t('l7.admin.domain.normalized', { domain }),
+      )
       await load()
     } catch (error) {
       setServerError(error instanceof HubApiError ? error.message : t('l7.admin.common.error'))

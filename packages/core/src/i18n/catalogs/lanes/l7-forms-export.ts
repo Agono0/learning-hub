@@ -720,6 +720,8 @@ export const en: Record<string, string> = {
     'For example example.com. A public email provider is refused, because anyone can hold an address there.',
   'l7.admin.domain.add.button': 'Register domain',
   'l7.admin.domain.registered': 'Domain registered. It stays off until it verifies.',
+  'l7.admin.domain.normalized':
+    'Registered as {domain}, which is what this input means as a domain name.',
   'l7.admin.domain.list.title': 'Join domains',
   'l7.admin.domain.empty.title': 'No join domain',
   'l7.admin.domain.empty.body':
@@ -1561,6 +1563,7 @@ export const ar: Record<string, string> = {
     'مثل example.com. مزوّد البريد العام مرفوض، لأن أي شخص يمكنه امتلاك عنوان عليه.',
   'l7.admin.domain.add.button': 'تسجيل الدومين',
   'l7.admin.domain.registered': 'تم تسجيل الدومين. يبقى مغلقًا حتى يتم التحقق منه.',
+  'l7.admin.domain.normalized': 'سُجّل باسم {domain}، وهو ما يعنيه هذا الإدخال كاسم نطاق.',
   'l7.admin.domain.list.title': 'دومينات الانضمام',
   'l7.admin.domain.empty.title': 'لا يوجد دومين انضمام',
   'l7.admin.domain.empty.body': 'أضف دومينًا ليتمكن أصحاب العناوين عليه من الانضمام دون دعوة.',

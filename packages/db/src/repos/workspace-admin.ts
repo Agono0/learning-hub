@@ -22,6 +22,7 @@
  */
 import { and, desc, eq, gt, isNotNull, isNull, lte, ne } from 'drizzle-orm'
 import { bumpWorkspaceAccessRevision } from './workspace-access'
+import { normalizeDomain } from '@learning-hub/core/admin/domains'
 import {
   decideCustomRoleCreate,
   decideDomainJoin,
@@ -1764,18 +1765,19 @@ export function registerDomain(
       input.actorId,
       'settings.domains',
     )
-    const decision = decideDomainRegister(input.domain)
+    // VRY-001 rule 4: look-alike input is read as its canonical form, not refused for being
+    // pasted from a browser. The check then runs on the canonical name.
+    const { domain } = normalizeDomain(input.domain)
+    const decision = decideDomainRegister(domain)
     if (!decision.ok) throw new ValidationError(decision.reason)
     const id = newId()
-    tx.insert(workspaceDomains)
-      .values({ id, workspaceId: input.workspaceId, domain: input.domain.trim().toLowerCase() })
-      .run()
+    tx.insert(workspaceDomains).values({ id, workspaceId: input.workspaceId, domain }).run()
     writeAudit(tx as unknown as LearningHubDB, {
       workspaceId: input.workspaceId,
       actor: input.actorId,
       action: 'domain.registered',
       target: id,
-      newValue: { domain: input.domain.trim().toLowerCase() },
+      newValue: { domain },
       at: opts.now ?? new Date().toISOString(),
     })
     return { domainId: id }
