@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import React, { type ReactNode } from 'react'
 import { ArrowDown, ArrowUp, Minus } from 'lucide-react'
 import { cx } from './cx'
 import { AuraSvg, type AuraShape } from '@/components/ui/card-aura'
@@ -15,6 +15,12 @@ export interface StatCardProps {
     value: string | number
     direction?: 'up' | 'down' | 'neutral'
     label?: string
+    /**
+     * Which direction is the good one for this metric. Default `'up'`, because most numbers here
+     * (streak, XP, mastery) are better higher. Set `'down'` for a count where falling is the win,
+     * such as overdue cards, so the tile does not paint a good week red.
+     */
+    goodDirection?: 'up' | 'down'
   }
   /** Optional badge displayed in the top right */
   badge?: ReactNode
@@ -51,6 +57,23 @@ const ACCENT_STYLES = {
   neutral: 'bg-neutral-500/10 text-neutral-600 dark:text-faint border-neutral-500/20',
 } as const
 
+/** The percentage a bar shows, with a guard for a max that cannot be divided by. */
+export function progressPercent(value: number, max: number | undefined): number {
+  const safeMax = max === undefined ? 1 : max
+  const safeValue = Number.isFinite(value) ? value : 0
+  if (!Number.isFinite(safeMax) || safeMax <= 0) return 0
+  return Math.min(100, Math.max(0, Math.round((safeValue / safeMax) * 100)))
+}
+
+/** What a screen reader hears for a trend, so the arrow and the tint are not the only signal. */
+export function trendMeaning(
+  direction: 'up' | 'down' | 'neutral',
+  goodDirection: 'up' | 'down',
+): string {
+  if (direction === 'neutral') return 'no change'
+  return direction === goodDirection ? 'moving the right way' : 'moving the wrong way'
+}
+
 const VARIANT_STYLES = {
   glass: 'panel bento-tile p-4',
   elevated: 'panel p-4',
@@ -76,9 +99,18 @@ export function StatCard({
   onClick,
 }: StatCardProps) {
   const isInteractive = Boolean(onClick)
-  const pct = progress
-    ? Math.min(100, Math.max(0, Math.round((progress.value / (progress.max ?? 1)) * 100)))
-    : null
+  const pct = progress ? progressPercent(progress.value, progress.max) : null
+  const goodDirection = trend?.goodDirection ?? 'up'
+  const trendDirection = trend?.direction ?? 'neutral'
+  const trendTone =
+    trendDirection === 'neutral'
+      ? 'bg-neutral-500/10 text-neutral-600 dark:text-faint'
+      : trendDirection === goodDirection
+        ? 'bg-emerald-500/10 text-status-success-text dark:text-status-success-text'
+        : 'bg-rose-500/10 text-danger-text dark:text-danger-text'
+  // The bar has no text of its own, so its accessible name comes from the label, then the tile.
+  const barName =
+    progress?.label ?? (typeof label === 'string' && label.length > 0 ? label : 'Progress')
 
   // A clickable tile is a real <button> (not a div with role="button") so it
   // gets keyboard activation, focus and screen-reader semantics for free.
@@ -89,7 +121,7 @@ export function StatCard({
       {...(isInteractive ? { type: 'button' as const, onClick } : {})}
       className={cx(
         VARIANT_STYLES[variant],
-        'block w-full text-left',
+        'block w-full text-start',
         isInteractive && 'cursor-pointer',
         className,
       )}
@@ -119,19 +151,16 @@ export function StatCard({
         {trend && (
           <div
             className={cx(
-              'inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[11px] font-medium',
-              trend.direction === 'up'
-                ? 'bg-emerald-500/10 text-status-success-text dark:text-status-success-text'
-                : trend.direction === 'down'
-                  ? 'bg-rose-500/10 text-danger-text dark:text-danger-text'
-                  : 'bg-neutral-500/10 text-neutral-600 dark:text-faint',
+              'inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-11 font-medium',
+              trendTone,
             )}
           >
-            {trend.direction === 'up' && <ArrowUp className="h-3 w-3" />}
-            {trend.direction === 'down' && <ArrowDown className="h-3 w-3" />}
-            {trend.direction === 'neutral' && <Minus className="h-3 w-3" />}
+            {trendDirection === 'up' && <ArrowUp className="h-3 w-3" aria-hidden="true" />}
+            {trendDirection === 'down' && <ArrowDown className="h-3 w-3" aria-hidden="true" />}
+            {trendDirection === 'neutral' && <Minus className="h-3 w-3" aria-hidden="true" />}
+            <span className="sr-only">{trendMeaning(trendDirection, goodDirection)}: </span>
             <span>{trend.value}</span>
-            {trend.label && <span className="ml-0.5 text-[10px] opacity-70">{trend.label}</span>}
+            {trend.label && <span className="ms-0.5 text-10 opacity-70">{trend.label}</span>}
           </div>
         )}
       </div>
@@ -142,14 +171,22 @@ export function StatCard({
 
       {progress && pct !== null && (
         <div className="mt-2 space-y-1">
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-neutral-200/70 dark:bg-(--hub-border)">
+          <div
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={pct}
+            aria-valuetext={`${pct}%`}
+            aria-label={barName}
+            className="h-1.5 w-full overflow-hidden rounded-full bg-neutral-200/70 dark:bg-(--hub-border)"
+          >
             <div
               className="h-full rounded-full bg-indigo-500 transition-[width] duration-500"
               style={{ width: `${pct}%` }}
             />
           </div>
           {progress.label && (
-            <div className="flex justify-between text-[10px] text-tertiary dark:text-faint">
+            <div className="flex justify-between text-10 text-tertiary dark:text-faint">
               <span>{progress.label}</span>
               <span>{pct}%</span>
             </div>

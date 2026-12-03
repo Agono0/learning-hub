@@ -53,14 +53,14 @@ export function SectionHeader({
       {typeof count === 'number' ? (
         <span
           className={cn(
-            'rounded-full bg-neutral-200/70 px-1.5 py-0.5 text-[10px] font-semibold',
+            'rounded-full bg-neutral-200/70 px-1.5 py-0.5 text-10 font-semibold',
             'normal-case tabular-nums text-secondary dark:bg-(--hub-border) dark:text-faint',
           )}
         >
           {count}
         </span>
       ) : null}
-      {action ? <span className="ml-auto flex shrink-0 items-center gap-1.5">{action}</span> : null}
+      {action ? <span className="ms-auto flex shrink-0 items-center gap-1.5">{action}</span> : null}
     </div>
   )
 }

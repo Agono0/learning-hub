@@ -28,6 +28,7 @@ import {
 import { hapticLight, hapticMedium } from '../platform/haptics'
 import { getSharedAudioContext } from '../lib/audio-graph'
 import { cx } from '../ui/cx'
+import { MotionSurface } from '@/motion'
 
 export interface BreathingCoherenceStudioProps {
   onCompleteSession?: (metrics: HrvMetrics) => void
@@ -209,18 +210,29 @@ export function BreathingCoherenceStudio({
     previousPhaseRef.current = null
   }
 
+  // Leaving the browser's own fullscreen with Esc or the system gesture has to
+  // take the overlay with it.
+  useEffect(() => {
+    const onFullscreenChange = () =>
+      setIsFullScreen(document.fullscreenElement === containerRef.current)
+    document.addEventListener('fullscreenchange', onFullscreenChange)
+    return () => document.removeEventListener('fullscreenchange', onFullscreenChange)
+  }, [])
+
   const toggleFullScreen = () => {
-    if (!containerRef.current) return
-    if (!document.fullscreenElement) {
-      void containerRef.current
-        .requestFullscreen()
-        .then(() => setIsFullScreen(true))
-        .catch(() => undefined)
-    } else {
-      void document
-        .exitFullscreen()
-        .then(() => setIsFullScreen(false))
-        .catch(() => undefined)
+    const el = containerRef.current
+    if (!el) return
+    if (isFullScreen) {
+      if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined)
+      setIsFullScreen(false)
+      return
+    }
+    // The overlay classes are what fill the screen; the browser's fullscreen is
+    // the bonus where it exists. iPhone Safari has none, and the old code only
+    // flipped the state on success, so the button did nothing there at all.
+    setIsFullScreen(true)
+    if (typeof el.requestFullscreen === 'function') {
+      void el.requestFullscreen().catch(() => undefined)
     }
   }
 
@@ -263,11 +275,17 @@ export function BreathingCoherenceStudio({
     <div
       ref={containerRef}
       className={cx(
-        'relative flex flex-col justify-between overflow-hidden rounded-3xl border border-white/10 bg-slate-950 p-6 text-white shadow-2xl backdrop-blur-2xl transition-[width,height,min-height,padding,border-radius]',
-        isFullScreen ? 'h-screen w-screen rounded-none p-10' : 'min-h-[640px]',
+        // `relative` lives in the branch, not here: it and `fixed` both set
+        // position and the stylesheet order decides, so the overlay has to be the
+        // only one of the two in the class list.
+        'flex flex-col justify-between overflow-hidden rounded-3xl border border-white/10 p-6 text-white shadow-2xl backdrop-blur-2xl transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
+        isFullScreen
+          ? 'fixed inset-0 z-50 h-[100dvh] w-full rounded-none bg-[#0a0a0b] p-10 pt-[max(2.5rem,env(safe-area-inset-top))] pb-[max(2.5rem,env(safe-area-inset-bottom))]'
+          : 'relative min-h-[640px] bg-slate-950',
         className,
       )}
     >
+      <MotionSurface id="studio.breathing-coherence" className="flex flex-1 flex-col justify-between">
       {/* Top Header / Protocol Bar */}
       <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
         <div className="flex items-center gap-3">
@@ -277,7 +295,7 @@ export function BreathingCoherenceStudio({
           <div>
             <h2 className="text-base font-bold text-white tracking-tight flex items-center gap-2">
               Autonomic Resonance & Cardiac Coherence Studio
-              <span className="rounded-full bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-semibold text-status-success-text">
+              <span className="rounded-full bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 text-10 font-semibold text-status-success-text">
                 0.1 Hz Neurovisceral
               </span>
             </h2>
@@ -321,14 +339,14 @@ export function BreathingCoherenceStudio({
                 setElapsedMs(0)
               }}
               className={cx(
-                'flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition',
+                'flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
                 isSelected
                   ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30'
                   : 'bg-white/5 text-faint hover:bg-white/10 hover:text-slate-200 disabled:opacity-50',
               )}
             >
               <span>{p.name}</span>
-              <span className="text-[10px] opacity-75">({p.breathsPerMinute} bpm)</span>
+              <span className="text-10 opacity-75">({p.breathsPerMinute} bpm)</span>
             </button>
           )
         })}
@@ -340,7 +358,7 @@ export function BreathingCoherenceStudio({
         <div className="relative flex h-72 w-72 items-center justify-center">
           <div
             className={cx(
-              'absolute inset-0 rounded-full transition duration-500 ease-out',
+              'absolute inset-0 rounded-full transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-500 ease-out',
               phaseColors.orbBg,
               'opacity-20 blur-2xl',
               phaseColors.glow,
@@ -352,7 +370,7 @@ export function BreathingCoherenceStudio({
 
           <div
             className={cx(
-              'absolute rounded-full border border-white/20 transition-[width,height] duration-300 ease-out',
+              'absolute rounded-full border border-white/20 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300 ease-out',
               phaseColors.gradient,
             )}
             style={{
@@ -364,7 +382,7 @@ export function BreathingCoherenceStudio({
           {/* Central Orb Core */}
           <div
             className={cx(
-              'relative flex flex-col items-center justify-center rounded-full shadow-2xl transition-[width,height] duration-300 ease-out',
+              'relative flex flex-col items-center justify-center rounded-full shadow-2xl transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300 ease-out',
               phaseColors.orbBg,
             )}
             style={{
@@ -395,46 +413,46 @@ export function BreathingCoherenceStudio({
       {/* Live Coherence & Autonomic Status Dock */}
       <div className="panel relative z-10 grid gap-4 p-4 sm:grid-cols-4">
         <div className="space-y-1">
-          <span className="text-[11px] font-semibold text-faint uppercase tracking-wider flex items-center gap-1">
+          <span className="text-11 font-semibold text-faint uppercase tracking-wider flex items-center gap-1">
             <Heart className="h-3.5 w-3.5 text-danger-text" /> Heart Rate
           </span>
           <p className="text-lg font-bold text-white">
             {metrics.heartRateBpm} <span className="text-xs font-normal text-faint">BPM</span>
           </p>
-          <p className="text-[10px] text-faint">IBI: {metrics.meanIbiMs} ms</p>
+          <p className="text-10 text-faint">IBI: {metrics.meanIbiMs} ms</p>
         </div>
 
         <div className="space-y-1">
-          <span className="text-[11px] font-semibold text-faint uppercase tracking-wider flex items-center gap-1">
+          <span className="text-11 font-semibold text-faint uppercase tracking-wider flex items-center gap-1">
             <Activity className="h-3.5 w-3.5 text-status-info-text" /> Vagal RMSSD
           </span>
           <p className="text-lg font-bold text-status-info-text">
             {metrics.rmssd} <span className="text-xs font-normal text-faint">ms</span>
           </p>
-          <p className="text-[10px] text-faint">SDNN: {metrics.sdnn} ms</p>
+          <p className="text-10 text-faint">SDNN: {metrics.sdnn} ms</p>
         </div>
 
         <div className="space-y-1">
-          <span className="text-[11px] font-semibold text-faint uppercase tracking-wider flex items-center gap-1">
+          <span className="text-11 font-semibold text-faint uppercase tracking-wider flex items-center gap-1">
             <Sparkles className="h-3.5 w-3.5 text-status-success-text" /> Coherence Ratio
           </span>
           <p className="text-lg font-bold text-status-success-text">
             {Math.round(metrics.coherenceRatio * 100)}%
           </p>
-          <span className="inline-block rounded-full bg-emerald-500/10 px-2 py-0.5 text-[9px] font-semibold text-status-success-text uppercase">
+          <span className="inline-block rounded-full bg-emerald-500/10 px-2 py-0.5 text-9 font-semibold text-status-success-text uppercase">
             {metrics.coherenceTier}
           </span>
         </div>
 
         <div className="space-y-1">
-          <span className="text-[11px] font-semibold text-faint uppercase tracking-wider flex items-center gap-1">
+          <span className="text-11 font-semibold text-faint uppercase tracking-wider flex items-center gap-1">
             <Zap className="h-3.5 w-3.5 text-indigo-400" /> Cognitive Readiness
           </span>
           <p className="text-lg font-bold text-indigo-300">{metrics.cognitiveReadinessScore}/100</p>
           <button
             type="button"
             onClick={handlePulseTap}
-            className="inline-flex items-center gap-1 rounded bg-white/10 px-2 py-0.5 text-[10px] font-medium text-slate-200 hover:bg-white/20 active:scale-95 transition"
+            className="inline-flex items-center gap-1 rounded bg-white/10 px-2 py-0.5 text-10 font-medium text-slate-200 hover:bg-white/20 active:scale-95 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
           >
             <span>Tap Pulse</span>
           </button>
@@ -463,7 +481,7 @@ export function BreathingCoherenceStudio({
               <button
                 type="button"
                 onClick={onNavigateToReview}
-                className="flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-2.5 text-xs font-bold text-slate-950 hover:bg-emerald-400 transition active:scale-95 shadow-lg shadow-emerald-500/20"
+                className="flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-2.5 text-xs font-bold text-slate-950 hover:bg-emerald-400 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] active:scale-95 shadow-lg shadow-emerald-500/20"
               >
                 <span>Launch Review</span>
                 <ChevronRight className="h-4 w-4" />
@@ -486,7 +504,7 @@ export function BreathingCoherenceStudio({
           </div>
           <div className="h-2 w-full overflow-hidden rounded-full bg-slate-800">
             <div
-              className="h-full bg-gradient-to-r from-sky-500 to-indigo-500 transition-[width] duration-300 ease-out"
+              className="h-full bg-gradient-to-r from-sky-500 to-indigo-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300 ease-out"
               style={{ width: `${totalProgress * 100}%` }}
             />
           </div>
@@ -498,7 +516,7 @@ export function BreathingCoherenceStudio({
             type="button"
             onClick={resetSession}
             title="Reset Session"
-            className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-xs font-semibold text-secondary hover:bg-white/10 hover:text-white transition active:scale-95"
+            className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-xs font-semibold text-secondary hover:bg-white/10 hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] active:scale-95"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Reset</span>
@@ -508,7 +526,7 @@ export function BreathingCoherenceStudio({
             type="button"
             onClick={toggleRun}
             className={cx(
-              'flex items-center gap-2 rounded-xl px-6 py-2.5 text-xs font-bold transition active:scale-95 shadow-lg',
+              'flex items-center gap-2 rounded-xl px-6 py-2.5 text-xs font-bold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] active:scale-95 shadow-lg',
               isRunning
                 ? 'bg-amber-600 text-white shadow-amber-600/30 hover:bg-amber-500'
                 : 'bg-indigo-600 text-white shadow-indigo-600/30 hover:bg-indigo-500',
@@ -528,6 +546,7 @@ export function BreathingCoherenceStudio({
           </button>
         </div>
       </div>
+      </MotionSurface>
     </div>
   )
 }

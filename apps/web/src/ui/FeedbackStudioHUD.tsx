@@ -14,6 +14,7 @@
 import React from 'react'
 import { Activity, Scale, ShieldCheck, Target } from 'lucide-react'
 import { cx } from './cx'
+import { MotionSurface } from '@/motion'
 
 export interface FeedbackStudioHUDProps {
   /** Feedback Quality Index, 0-100. */
@@ -65,7 +66,7 @@ function MetricBar(props: { label: string; value: number; icon: React.ReactNode;
       >
         <div
           className={cx(
-            'h-full rounded-full transition-[width,background-color]',
+            'h-full rounded-full transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
             barTone(props.value),
           )}
           style={{ width: `${Math.min(100, Math.max(0, props.value))}%` }}
@@ -90,39 +91,41 @@ export function FeedbackStudioHUD(props: FeedbackStudioHUDProps) {
         props.className,
       )}
     >
-      <div className="mb-3 flex items-end justify-between">
-        <div>
-          <p className="text-xs uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
-            Feedback Quality Index
-          </p>
-          <p className={cx('text-3xl font-bold tabular-nums', scoreTone(fqi))}>{fqi}</p>
+      <MotionSurface id="hud.feedback-studio">
+        <div className="mb-3 flex items-end justify-between">
+          <div>
+            <p className="text-xs uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
+              Feedback Quality Index
+            </p>
+            <p className={cx('text-3xl font-bold tabular-nums', scoreTone(fqi))}>{fqi}</p>
+          </div>
+          <p className="text-xs text-neutral-500 dark:text-neutral-400">{summaryLine}</p>
         </div>
-        <p className="text-xs text-neutral-500 dark:text-neutral-400">{summaryLine}</p>
-      </div>
-      <div className="grid gap-3 sm:grid-cols-3">
-        <MetricBar
-          label="Formative alignment"
-          value={Math.round(props.formativeAlignmentScore)}
-          icon={<Target className="h-3.5 w-3.5" />}
-          hint="Adherence to Shute's (2008) formative feedback guidelines"
-        />
-        <MetricBar
-          label="Level balance"
-          value={Math.round(props.levelBalanceScore)}
-          icon={<Scale className="h-3.5 w-3.5" />}
-          hint="Closeness to the Hattie & Timperley (2007) target level mix"
-        />
-        <MetricBar
-          label="Self-focus safety"
-          value={Math.round(props.selfFocusSafetyScore)}
-          icon={<ShieldCheck className="h-3.5 w-3.5" />}
-          hint="100 minus Kluger & DeNisi (1996) self-attention risk load"
-        />
-      </div>
-      <p className="mt-3 inline-flex items-center gap-1.5 text-[11px] text-neutral-500 dark:text-neutral-400">
-        <Activity className="h-3 w-3" />
-        FQI = 0.4·alignment + 0.3·balance + 0.3·safety — weights documented in the core engine.
-      </p>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <MetricBar
+            label="Formative alignment"
+            value={Math.round(props.formativeAlignmentScore)}
+            icon={<Target className="h-3.5 w-3.5" />}
+            hint="Adherence to Shute's (2008) formative feedback guidelines"
+          />
+          <MetricBar
+            label="Level balance"
+            value={Math.round(props.levelBalanceScore)}
+            icon={<Scale className="h-3.5 w-3.5" />}
+            hint="Closeness to the Hattie & Timperley (2007) target level mix"
+          />
+          <MetricBar
+            label="Self-focus safety"
+            value={Math.round(props.selfFocusSafetyScore)}
+            icon={<ShieldCheck className="h-3.5 w-3.5" />}
+            hint="100 minus Kluger & DeNisi (1996) self-attention risk load"
+          />
+        </div>
+        <p className="mt-3 inline-flex items-center gap-1.5 text-11 text-neutral-500 dark:text-neutral-400">
+          <Activity className="h-3 w-3" />
+          FQI = 0.4·alignment + 0.3·balance + 0.3·safety — weights documented in the core engine.
+        </p>
+      </MotionSurface>
     </section>
   )
 }

@@ -131,7 +131,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** No stored data; the hit shape gains `matchCount` and `offset` (proposal).
 - **API and events:** `GET /api/search?q=` (exists; `snippet` field); proposed `matchCount`, `offset` on each hit.
 - **UI:** Result row with title, snippet with marks, match count, and the opened page scrolled to the first match with focus.
-- **Repo placement:** `packages/core/src/capture/snippets.ts` (new), tests `packages/core/tests/snippets.test.ts` (new)
+- **Repo placement:** `buildSnippet` and `SNIPPET_MAX_CHARS` in `packages/core/src/search/snippet.ts` (existing: the 160-character window and marked ranges, built for shared-content search under COL-123). Not built: the global search path in `packages/db/src/repos/search.ts` still asks FTS5 for a twelve-token unmarked snippet, and the page re-matches words with a regex instead of using the ranges the module returns.
 - **Dependencies:** CHR-005
 - **Acceptance:**
   - [ ] The query `cat` does not mark the inside of `concatenate`.
@@ -162,7 +162,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** No stored data; the scope choice is session state. Proposed request fields `kinds`, `offset`.
 - **API and events:** `GET /api/search?q=&kinds=&offset=` (kinds and offset proposed; `q` exists).
 - **UI:** Scope selector (segmented, keyboard arrows), grouped results with counts, a 'See all' link, load more by pages of 25.
-- **Repo placement:** `packages/core/src/capture/global-search.ts` (new), tests `packages/core/tests/global-search.test.ts` (new)
+- **Repo placement:** Real: `searchAll` in `packages/db/src/repos/search.ts` with `PER_KIND`, the 24-hit cut, offset paging and a single-kind scope option. Not built: a scope selector, server-side multi-scope selection and scope counts.
 - **Dependencies:** ARV-001, QRY-001
 - **Acceptance:**
   - [ ] With 3 kinds holding 8 hits each, the fourth kind's hits are reachable by its scope.

@@ -6,7 +6,7 @@
 import { z } from 'zod'
 import { listAuditForWorkspace } from '@learning-hub/db'
 import { readQuery, withRoute } from '@/lib/api'
-import { pageScope } from '../pages/route'
+import { pageScope, requireWorkspaceOwner } from '../pages/route'
 
 const query = z
   .object({
@@ -18,6 +18,7 @@ const query = z
 
 export const GET = withRoute(async (req: Request) => {
   const workspaceId = pageScope(req)
+  requireWorkspaceOwner(req, workspaceId)
   const { limit, before } = readQuery(req, query)
   return Response.json({
     workspaceId,

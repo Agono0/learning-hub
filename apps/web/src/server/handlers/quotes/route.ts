@@ -5,6 +5,7 @@ import {
   QUOTE_ROTATIONS,
   QUOTE_SOURCE_MAX,
   QUOTE_TAGS_MAX,
+  isQuoteLanguage,
   normaliseQuoteTags,
 } from '@learning-hub/core'
 import {
@@ -18,6 +19,7 @@ import {
   type QuoteRow,
 } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const createQuoteSchema = z.object({
   text: z.string().trim().min(3, 'Quote text and author are required.'),
@@ -49,12 +51,19 @@ const favoriteQuoteSchema = z.object({
 })
 
 /** GET /api/quotes?mode=daily|random|all&tag=learning&q=streak */
-export async function GET(req: Request) {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const url = new URL(req.url)
   const mode = url.searchParams.get('mode') ?? 'daily'
   const tag = url.searchParams.get('tag')
   const q = url.searchParams.get('q')?.toLowerCase()
-  const language = url.searchParams.get('lang')
+  // QTS-603: `lang` is one of the three accepted languages or 'all'. Anything else is a 400, so a
+  // typo never silently empties the library.
+  const langParam = url.searchParams.get('lang')
+  if (langParam !== null && langParam !== 'all' && !isQuoteLanguage(langParam)) {
+    return Response.json({ error: 'lang must be en, ar, other or all' }, { status: 400 })
+  }
+  const language = langParam === 'all' ? null : langParam
   const dateParam = url.searchParams.get('date')
   // The browser sends its own local day so the pick follows the user's day, not the server's (QTS-506).
   if (dateParam !== null && !/^\d{4}-\d{2}-\d{2}$/.test(dateParam)) {
@@ -76,10 +85,11 @@ export async function GET(req: Request) {
   }
   const { quotes, total } = listQuotes({ tag, search: q, language })
   return Response.json({ quotes, total })
-}
+})
 
 /** POST /api/quotes { text, author, context?, tags? } — add a user quote. */
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, createQuoteSchema)
   if (findDuplicateQuote(body.text, body.author)) {
     throw new ApiError(409, 'That quote is already in your library.')
@@ -98,6 +108,7 @@ export const POST = withRoute(async (req: Request) => {
 
 /** PATCH /api/quotes { id, favorite } sets the favourite flag; both fields are required. */
 export const PATCH = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, favoriteQuoteSchema)
   const row = updateQuote(body.id, { favorite: body.favorite })
   if (!row) return Response.json({ error: 'Quote not found' }, { status: 404 })

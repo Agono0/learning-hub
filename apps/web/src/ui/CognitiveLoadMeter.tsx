@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Brain, Zap } from 'lucide-react'
 import { Badge } from './Feedback'
 import { cx } from './cx'
+import { MotionSurface } from '@/motion'
 
 export interface CognitiveLoadMeterProps {
   /** Overall cognitive load percentage (0 to 100) */
@@ -61,7 +62,10 @@ export function CognitiveLoadMeter({
   const cfg = ZONE_CONFIG[zone] ?? ZONE_CONFIG.optimal_flow
 
   return (
-    <div className={cx(variant === 'glass' ? 'panel-glass' : 'panel', 'p-5 space-y-4', className)}>
+    <MotionSurface
+      id="hud.cognitive-load"
+      className={cx(variant === 'glass' ? 'panel-glass' : 'panel', 'p-5 space-y-4', className)}
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-500/10 text-ac-text dark:text-indigo-400 border border-indigo-500/20">
@@ -80,11 +84,11 @@ export function CognitiveLoadMeter({
           </div>
         </div>
 
-        <div className="text-right">
+        <div className="text-end">
           <div className="text-lg font-bold font-mono text-neutral-900 dark:text-neutral-100">
             {clampedTotal}%
           </div>
-          <div className="text-[11px] text-faint">Total Bandwidth</div>
+          <div className="text-11 text-faint">Total Bandwidth</div>
         </div>
       </div>
 
@@ -93,23 +97,23 @@ export function CognitiveLoadMeter({
         <div className="h-2.5 w-full rounded-full bg-neutral-200/60 dark:bg-neutral-800/80 overflow-hidden flex">
           <div
             style={{ width: `${Math.min(100, germaneLoad)}%` }}
-            className="h-full bg-emerald-500 transition-[width] duration-500"
+            className="h-full bg-emerald-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-500"
             title={`Germane Load: ${germaneLoad}%`}
           />
           <div
             style={{ width: `${Math.min(100, intrinsicLoad)}%` }}
-            className="h-full bg-indigo-500 transition-[width] duration-500"
+            className="h-full bg-indigo-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-500"
             title={`Intrinsic Load: ${intrinsicLoad}%`}
           />
           <div
             style={{ width: `${Math.min(100, extraneousLoad)}%` }}
-            className="h-full bg-rose-500 transition-[width] duration-500"
+            className="h-full bg-rose-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-500"
             title={`Extraneous Load: ${extraneousLoad}%`}
           />
         </div>
 
         {/* Legend */}
-        <div className="flex flex-wrap items-center justify-between text-[11px] text-tertiary dark:text-faint pt-0.5">
+        <div className="flex flex-wrap items-center justify-between text-11 text-tertiary dark:text-faint pt-0.5">
           <div className="flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-emerald-500" />
             <span>Germane ({germaneLoad}%)</span>
@@ -133,6 +137,6 @@ export function CognitiveLoadMeter({
           {recommendation || cfg.description}
         </div>
       </div>
-    </div>
+    </MotionSurface>
   )
 }

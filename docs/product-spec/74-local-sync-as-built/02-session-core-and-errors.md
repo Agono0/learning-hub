@@ -53,9 +53,10 @@ Header: read at `origin/main` `26a792f0`. Files: `packages/core/src/local-sync/s
 - **Acceptance:**
   - [x] A duplicate is refused and the slot frees at the terminal state (test "refuses a duplicate with already_active and frees the slot at the terminal state").
   - [x] The sweep closes only stale sessions (test "sweepStale abandons only the stale sessions in a registry").
-- **Test plan:** two tests above.
-- **Sources:** repo, `session.ts`.
-- **Baseline:** [x]. Nothing calls `sweepStale` on a timer yet: NOT BUILT, so a stale session is only closed when someone sweeps.
+  - [x] A timer in core runs the sweep on a fixed interval, and stops cleanly (tests in `local-sync-stale-sweep.test.ts`, fake timers).
+- **Test plan:** the two tests above, plus the timer tests in `local-sync-stale-sweep.test.ts`.
+- **Sources:** repo, `session.ts`, `stale-sweep.ts`.
+- **Baseline:** [x]. The timer module `stale-sweep.ts` exists in core, but nothing starts it in the server yet: until it is wired in, a stale session is only closed when someone sweeps.
 - **Arabic and RTL:** not applicable.
 
 ### LSA-203 The error catalog

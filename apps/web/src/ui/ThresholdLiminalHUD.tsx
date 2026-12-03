@@ -2,6 +2,7 @@ import React from 'react'
 import { Sparkles, KeyRound, AlertTriangle, CheckCircle2, Compass, Layers } from 'lucide-react'
 import { Badge } from './Feedback'
 import type { LiminalPhase } from '@learning-hub/core'
+import { MotionSurface } from '@/motion'
 
 export interface ThresholdLiminalHUDProps {
   phase: LiminalPhase
@@ -35,7 +36,7 @@ export function ThresholdLiminalHUD({
   }
 
   return (
-    <div className="panel p-4">
+    <MotionSurface id="hud.threshold-liminal" className="panel p-4">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-100 dark:border-(--hub-border) pb-3 mb-4">
         <div className="flex items-center gap-2">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 dark:bg-amber-950/40 text-status-warning-text dark:text-status-warning-text">
@@ -77,11 +78,11 @@ export function ThresholdLiminalHUD({
           </div>
           <div className="h-1.5 w-full rounded-full bg-neutral-200 dark:bg-(--hub-surface) overflow-hidden">
             <div
-              className={`h-full rounded-full transition-[width,background-color] duration-300 ${mimicryRiskScore > 30 ? 'bg-rose-500' : 'bg-emerald-500'}`}
+              className={`h-full rounded-full transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300 ${mimicryRiskScore > 30 ? 'bg-rose-500' : 'bg-emerald-500'}`}
               style={{ width: `${Math.min(100, Math.max(0, mimicryRiskScore))}%` }}
             />
           </div>
-          <div className="mt-1 text-[11px] text-secondary">
+          <div className="mt-1 text-11 text-secondary">
             {mimicryRiskScore > 0
               ? 'Vulnerable to surface formula reproduction without insight'
               : 'Authentic ontological transformation'}
@@ -99,11 +100,11 @@ export function ThresholdLiminalHUD({
           </div>
           <div className="h-1.5 w-full rounded-full bg-neutral-200 dark:bg-(--hub-surface) overflow-hidden">
             <div
-              className="h-full rounded-full bg-blue-500 transition-[width] duration-300"
+              className="h-full rounded-full bg-blue-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
               style={{ width: `${Math.min(100, Math.max(0, oscillationStability))}%` }}
             />
           </div>
-          <div className="mt-1 text-[11px] text-secondary">
+          <div className="mt-1 text-11 text-secondary">
             Equilibrium between intuitive doubt and formal schema
           </div>
         </div>
@@ -121,11 +122,11 @@ export function ThresholdLiminalHUD({
           </div>
           <div className="h-1.5 w-full rounded-full bg-neutral-200 dark:bg-(--hub-surface) overflow-hidden">
             <div
-              className="h-full rounded-full bg-indigo-500 transition-[width] duration-300"
+              className="h-full rounded-full bg-indigo-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
               style={{ width: `${Math.min(100, unlockedDownstreamCount * 25)}%` }}
             />
           </div>
-          <div className="mt-1 text-[11px] text-secondary">
+          <div className="mt-1 text-11 text-secondary">
             Downstream competencies unblocked in curriculum graph
           </div>
         </div>
@@ -141,10 +142,10 @@ export function ThresholdLiminalHUD({
           )}
           <div className="truncate">
             <div className="font-medium text-strong truncate">Liminal Navigation Guidance</div>
-            <div className="text-[11px] text-secondary truncate">{remediationSummary}</div>
+            <div className="text-11 text-secondary truncate">{remediationSummary}</div>
           </div>
         </div>
       </div>
-    </div>
+    </MotionSurface>
   )
 }

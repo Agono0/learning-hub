@@ -28,6 +28,7 @@ import { getSharedAudioContext } from '../lib/audio-graph'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
 import { AdaptiveExamHUD } from '../ui/AdaptiveExamHUD'
 import { cx } from '../ui/cx'
+import { MotionSurface } from '@/motion'
 
 export interface AdaptiveExamStudioProps {
   initialDomain?: string
@@ -291,11 +292,12 @@ export function AdaptiveExamStudio({
   const activeRelearningItem = pendingRelearning[relearningActiveIndex] || null
 
   return (
-    <div
-      className={cx(
-        'relative flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-slate-950 shadow-2xl transition',
+    <MotionSurface
+      id="studio.adaptive-exam"
+      className="cx(
+        'relative flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-slate-950 shadow-2xl transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
         className,
-      )}
+      )"
     >
       {/* Studio Header */}
       <div className="relative z-20 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-slate-900/80 px-6 py-4 backdrop-blur-md">
@@ -306,11 +308,11 @@ export function AdaptiveExamStudio({
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-sm font-bold text-white tracking-tight">{examConfig.title}</h2>
-              <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] font-semibold text-secondary">
+              <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-10 font-semibold text-secondary">
                 Item Response Theory
               </span>
             </div>
-            <p className="text-[11px] text-faint">
+            <p className="text-11 text-faint">
               Computerized Adaptive Testing & Successive Relearning Remediation (Rawson & Dunlosky
               2011)
             </p>
@@ -375,7 +377,7 @@ export function AdaptiveExamStudio({
 
             <div className="grid grid-cols-3 gap-3 text-left">
               <div className="rounded-2xl border border-white/5 bg-slate-900/60 p-4">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-faint block mb-1">
+                <span className="text-10 font-bold uppercase tracking-wider text-faint block mb-1">
                   Stopping Rule
                 </span>
                 <span className="text-xs font-semibold text-slate-200">
@@ -383,7 +385,7 @@ export function AdaptiveExamStudio({
                 </span>
               </div>
               <div className="rounded-2xl border border-white/5 bg-slate-900/60 p-4">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-faint block mb-1">
+                <span className="text-10 font-bold uppercase tracking-wider text-faint block mb-1">
                   Time Budget
                 </span>
                 <span className="text-xs font-semibold text-slate-200">
@@ -391,7 +393,7 @@ export function AdaptiveExamStudio({
                 </span>
               </div>
               <div className="rounded-2xl border border-white/5 bg-slate-900/60 p-4">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-faint block mb-1">
+                <span className="text-10 font-bold uppercase tracking-wider text-faint block mb-1">
                   Pass Standard
                 </span>
                 <span className="text-xs font-semibold text-slate-200">
@@ -403,7 +405,7 @@ export function AdaptiveExamStudio({
             <button
               type="button"
               onClick={handleStartExam}
-              className="inline-flex items-center gap-2 rounded-2xl border border-indigo-500/40 bg-indigo-600/30 px-6 py-3 text-sm font-bold text-white hover:bg-indigo-600/50 shadow-xl transition"
+              className="inline-flex items-center gap-2 rounded-2xl border border-indigo-500/40 bg-indigo-600/30 px-6 py-3 text-sm font-bold text-white hover:bg-indigo-600/50 shadow-xl transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
             >
               <Play className="h-4 w-4" />
               <span>Begin Adaptive Examination</span>
@@ -430,7 +432,7 @@ export function AdaptiveExamStudio({
             <div className="rounded-2xl border border-white/10 bg-slate-900/80 p-6 space-y-4">
               <div className="flex items-center justify-between gap-3 border-b border-white/5 pb-3">
                 <div className="flex items-center gap-2">
-                  <span className="rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-indigo-300">
+                  <span className="rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-2 py-0.5 text-10 font-bold uppercase tracking-wider text-indigo-300">
                     Bloom: {currentItem.bloomLevel}
                   </span>
                   <span className="text-xs text-faint font-medium">
@@ -451,7 +453,7 @@ export function AdaptiveExamStudio({
                     hapticLight()
                   }}
                   className={cx(
-                    'flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition',
+                    'flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
                     flaggedQuestions.has(currentItem.id)
                       ? 'border-amber-500/40 bg-amber-500/20 text-status-warning-text'
                       : 'border-white/10 bg-white/5 text-faint hover:text-white',
@@ -467,7 +469,7 @@ export function AdaptiveExamStudio({
               </h3>
 
               {/* Distractor Elimination Hint */}
-              <p className="text-[11px] text-faint italic">
+              <p className="text-11 text-faint italic">
                 Tip: Click the cross icon to strike through distractors you have ruled out.
               </p>
 
@@ -486,7 +488,7 @@ export function AdaptiveExamStudio({
                         }
                       }}
                       className={cx(
-                        'group flex items-center justify-between gap-3 rounded-xl border p-4 transition cursor-pointer',
+                        'group flex items-center justify-between gap-3 rounded-xl border p-4 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] cursor-pointer',
                         isEliminated
                           ? 'border-white/5 bg-slate-950/40 opacity-40 line-through text-tertiary'
                           : isSelected
@@ -497,7 +499,7 @@ export function AdaptiveExamStudio({
                       <div className="flex items-center gap-3">
                         <span
                           className={cx(
-                            'flex h-6 w-6 items-center justify-center rounded-lg text-xs font-bold font-mono transition',
+                            'flex h-6 w-6 items-center justify-center rounded-lg text-xs font-bold font-mono transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
                             isSelected
                               ? 'bg-indigo-500 text-white'
                               : 'bg-white/10 text-faint group-hover:text-white',
@@ -515,7 +517,7 @@ export function AdaptiveExamStudio({
                         variant="bare"
                         onClick={(e) => handleToggleEliminate(e, i)}
                         className={cx(
-                          'rounded-md text-faint hover:text-danger-text hover:bg-rose-500/10 text-[11px]',
+                          'rounded-md text-faint hover:text-danger-text hover:bg-rose-500/10 text-11',
                           isEliminated ? 'text-danger-text' : '',
                         )}
                         title={isEliminated ? 'Restore option' : 'Eliminate distractor'}
@@ -533,7 +535,7 @@ export function AdaptiveExamStudio({
                   type="button"
                   disabled={selectedOption === null}
                   onClick={handleSubmitAnswer}
-                  className="flex items-center gap-2 rounded-xl border border-indigo-500/30 bg-indigo-600/30 px-6 py-2.5 text-xs font-bold text-white hover:bg-indigo-600/50 disabled:opacity-40 transition shadow-sm"
+                  className="flex items-center gap-2 rounded-xl border border-indigo-500/30 bg-indigo-600/30 px-6 py-2.5 text-xs font-bold text-white hover:bg-indigo-600/50 disabled:opacity-40 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
                 >
                   <span>Submit & Route Next</span>
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -549,7 +551,7 @@ export function AdaptiveExamStudio({
             <div className="rounded-2xl border border-white/10 bg-slate-900/80 p-6 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/5 pb-4">
                 <div className="space-y-1">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-faint block">
+                  <span className="text-10 font-bold uppercase tracking-wider text-faint block">
                     Diagnostic Autopsy & Mastery Verdict
                   </span>
                   <h3 className="text-lg font-bold text-white tracking-tight">
@@ -582,7 +584,7 @@ export function AdaptiveExamStudio({
                   <button
                     type="button"
                     onClick={handleStartExam}
-                    className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-secondary hover:text-white transition"
+                    className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-secondary hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                     <span>Retake</span>
@@ -593,7 +595,7 @@ export function AdaptiveExamStudio({
               {/* High-level stats */}
               <div className="grid grid-cols-3 gap-3 text-center">
                 <div className="rounded-xl border border-white/5 bg-slate-950 p-3">
-                  <span className="text-[10px] font-bold uppercase text-faint block mb-0.5">
+                  <span className="text-10 font-bold uppercase text-faint block mb-0.5">
                     Percentile Rank
                   </span>
                   <span className="font-mono text-base font-black text-indigo-300">
@@ -601,7 +603,7 @@ export function AdaptiveExamStudio({
                   </span>
                 </div>
                 <div className="rounded-xl border border-white/5 bg-slate-950 p-3">
-                  <span className="text-[10px] font-bold uppercase text-faint block mb-0.5">
+                  <span className="text-10 font-bold uppercase text-faint block mb-0.5">
                     Raw Accuracy
                   </span>
                   <span className="font-mono text-base font-black text-white">
@@ -609,7 +611,7 @@ export function AdaptiveExamStudio({
                   </span>
                 </div>
                 <div className="rounded-xl border border-white/5 bg-slate-950 p-3">
-                  <span className="text-[10px] font-bold uppercase text-faint block mb-0.5">
+                  <span className="text-10 font-bold uppercase text-faint block mb-0.5">
                     Administered Items
                   </span>
                   <span className="font-mono text-base font-black text-white">
@@ -633,7 +635,7 @@ export function AdaptiveExamStudio({
                           key={level}
                           className="rounded-xl border border-white/5 bg-slate-950 p-2.5 text-center"
                         >
-                          <span className="text-[10px] font-bold uppercase text-faint block mb-1">
+                          <span className="text-10 font-bold uppercase text-faint block mb-1">
                             {level}
                           </span>
                           <span className="font-mono font-bold text-white">
@@ -670,7 +672,7 @@ export function AdaptiveExamStudio({
                     <button
                       type="button"
                       onClick={handleExportRemedialCards}
-                      className="flex items-center gap-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-bold text-status-warning-text hover:bg-amber-500/20 transition shadow-sm"
+                      className="flex items-center gap-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-bold text-status-warning-text hover:bg-amber-500/20 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
                     >
                       <Download className="h-3.5 w-3.5" />
                       <span>Export to FSRS Deck</span>
@@ -688,7 +690,7 @@ export function AdaptiveExamStudio({
                 {activeRelearningItem ? (
                   <div className="rounded-xl border border-white/10 bg-slate-900/90 p-5 space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-faint">
+                      <span className="text-10 font-bold uppercase tracking-wider text-faint">
                         Pending Items: {pendingRelearning.length} | Consecutive Streaks:{' '}
                         {activeRelearningItem.criterionConsecutiveSuccesses}/
                         {activeRelearningItem.targetCriterion}
@@ -717,14 +719,14 @@ export function AdaptiveExamStudio({
                       <button
                         type="button"
                         onClick={() => handleRelearningAttempt(false)}
-                        className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2 text-xs font-bold text-danger-text hover:bg-rose-500/20 transition"
+                        className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2 text-xs font-bold text-danger-text hover:bg-rose-500/20 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
                       >
                         Reset Streak (Incorrect)
                       </button>
                       <button
                         type="button"
                         onClick={() => handleRelearningAttempt(true)}
-                        className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-xs font-bold text-status-success-text hover:bg-emerald-500/20 transition"
+                        className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-xs font-bold text-status-success-text hover:bg-emerald-500/20 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
                       >
                         Correct Recall (+1 Streak)
                       </button>
@@ -741,6 +743,6 @@ export function AdaptiveExamStudio({
           </div>
         )}
       </div>
-    </div>
+    </MotionSurface>
   )
 }

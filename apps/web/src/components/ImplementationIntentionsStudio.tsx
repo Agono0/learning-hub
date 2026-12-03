@@ -38,6 +38,7 @@ import {
   Target,
   TrendingUp,
 } from 'lucide-react'
+import { MotionSurface } from '@/motion'
 
 type StudioTab = 'builder' | 'projection' | 'deck'
 
@@ -121,7 +122,7 @@ function BuilderPanel() {
             className="min-w-56"
           />
           <Button variant="secondary" onClick={loadTemplate} className="min-h-11">
-            <Compass className="mr-1 h-4 w-4" /> Load template
+            <Compass className="me-1 h-4 w-4" /> Load template
           </Button>
         </div>
       </Panel>
@@ -182,7 +183,7 @@ function BuilderPanel() {
             disabled={trigger.trim().length === 0 || action.trim().length === 0}
             className="min-h-11"
           >
-            <Sparkles className="mr-1 h-4 w-4" /> Evaluate plan
+            <Sparkles className="me-1 h-4 w-4" /> Evaluate plan
           </Button>
         </div>
       </Panel>
@@ -214,14 +215,14 @@ function BuilderPanel() {
                 </div>
                 <div className="h-1.5 rounded-full bg-neutral-200/70 dark:bg-neutral-700/50">
                   <div
-                    className="h-full rounded-full bg-indigo-500 transition-[width]"
+                    className="h-full rounded-full bg-indigo-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
                     style={{ width: `${value}%` }}
                   />
                 </div>
               </div>
             ))}
           </div>
-          <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-neutral-600 dark:text-neutral-300">
+          <ul className="mt-3 list-disc space-y-1 ps-5 text-sm text-neutral-600 dark:text-neutral-300">
             {quality.rationales.map((r, i) => (
               <li key={i}>{r}</li>
             ))}
@@ -292,7 +293,7 @@ function ProjectionPanel() {
         </div>
         <div className="mt-3">
           <Button onClick={compute} className="min-h-11">
-            <TrendingUp className="mr-1 h-4 w-4" /> Project automaticity
+            <TrendingUp className="me-1 h-4 w-4" /> Project automaticity
           </Button>
         </div>
       </Panel>
@@ -365,7 +366,7 @@ function DeckPanel() {
         <div className="mb-3 flex items-center justify-between">
           <h3 className="text-sm font-semibold">FSRS-6 bridge deck</h3>
           <Button variant="secondary" onClick={download} className="min-h-11">
-            <Download className="mr-1 h-4 w-4" /> Export
+            <Download className="me-1 h-4 w-4" /> Export
           </Button>
         </div>
         <ul className="max-h-96 space-y-2 overflow-y-auto text-sm">
@@ -401,7 +402,7 @@ function DeckPanel() {
 export function ImplementationIntentionsStudio() {
   const [tab, setTab] = useState<StudioTab>('builder')
   return (
-    <div className="space-y-4">
+    <MotionSurface id="studio.implementation-intentions" className="space-y-4">
       <Tabs<StudioTab>
         label="Implementation intentions sections"
         value={tab}
@@ -415,6 +416,6 @@ export function ImplementationIntentionsStudio() {
       {tab === 'builder' && <BuilderPanel />}
       {tab === 'projection' && <ProjectionPanel />}
       {tab === 'deck' && <DeckPanel />}
-    </div>
+    </MotionSurface>
   )
 }

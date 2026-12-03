@@ -2,6 +2,7 @@ import React from 'react'
 import { GitFork, ShieldCheck, Zap, AlertTriangle, Compass, Layers } from 'lucide-react'
 import { Badge } from './Feedback'
 import type { CausalLadderLevel } from '@learning-hub/core'
+import { MotionSurface } from '@/motion'
 
 export interface CounterfactualHUDProps {
   ladderLevel: CausalLadderLevel
@@ -35,7 +36,7 @@ export function CounterfactualHUD({
   }
 
   return (
-    <div className="panel p-4">
+    <MotionSurface id="hud.counterfactual" className="panel p-4">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-100 dark:border-(--hub-border) pb-3 mb-4">
         <div className="flex items-center gap-2">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-status-success-text dark:text-status-success-text">
@@ -77,13 +78,13 @@ export function CounterfactualHUD({
           </div>
           <div className="h-1.5 w-full rounded-full bg-neutral-200 dark:bg-(--hub-surface) overflow-hidden">
             <div
-              className="h-full rounded-full bg-amber-500 transition-[width] duration-300"
+              className="h-full rounded-full bg-amber-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
               style={{
                 width: `${Math.min(100, Math.max(15, (lastCausalLift ?? 0) * 4 + 20))}%`,
               }}
             />
           </div>
-          <div className="mt-1 text-[11px] text-secondary">
+          <div className="mt-1 text-11 text-secondary">
             Difference from factual baseline holding U invariant
           </div>
         </div>
@@ -101,11 +102,11 @@ export function CounterfactualHUD({
           </div>
           <div className="h-1.5 w-full rounded-full bg-neutral-200 dark:bg-(--hub-surface) overflow-hidden">
             <div
-              className="h-full rounded-full bg-blue-500 transition-[width] duration-300"
+              className="h-full rounded-full bg-blue-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
               style={{ width: `${Math.min(100, activeInterventionsCount * 33)}%` }}
             />
           </div>
-          <div className="mt-1 text-[11px] text-secondary">
+          <div className="mt-1 text-11 text-secondary">
             Incoming parent arrows severed in mutilated DAG
           </div>
         </div>
@@ -128,7 +129,7 @@ export function CounterfactualHUD({
               className={`h-full rounded-full ${isBackdoorAdmissible ? 'bg-emerald-500' : 'bg-rose-500'} w-full`}
             />
           </div>
-          <div className="mt-1 text-[11px] text-secondary">
+          <div className="mt-1 text-11 text-secondary">
             {isBackdoorAdmissible
               ? 'All backdoor paths blocked by conditioning set'
               : 'Confounded by unblocked backdoors or descendant conditioning'}
@@ -146,10 +147,10 @@ export function CounterfactualHUD({
           )}
           <div className="truncate">
             <div className="font-medium text-strong truncate">Causal Invariance Status</div>
-            <div className="text-[11px] text-secondary truncate">{interventionSummary}</div>
+            <div className="text-11 text-secondary truncate">{interventionSummary}</div>
           </div>
         </div>
       </div>
-    </div>
+    </MotionSurface>
   )
 }
