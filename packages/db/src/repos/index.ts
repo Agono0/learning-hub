@@ -15,6 +15,7 @@ export * from './stats'
 export * from './delayed-feedback'
 export * from './focus-lock'
 export * from './fsrs'
+export * from './review-recent'
 export * from './learning'
 export * from './reminders'
 export * from './search'
@@ -92,6 +93,7 @@ export * from './plan-lifecycle'
 export * from './workspace-admin'
 
 export * from './pages'
+export * from './published-pages'
 export * from './workspaces'
 export * from './workspace-region'
 export * from './page-links'
@@ -352,3 +354,6 @@ export * as syncEventsRepo from './sync-events'
 // ==== lane L5e / spec 11 principal additions ====================================
 export * from './principals'
 // ==== end lane L5e / spec 11 principal additions ================================
+
+// ==== AHMED-L36: note <-> card links that outlived the deleted side (22.9 REL-1001) ====
+export * from './note-card-links'
