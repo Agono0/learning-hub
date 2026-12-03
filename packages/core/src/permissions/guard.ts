@@ -146,9 +146,9 @@ export const GUARDED_ROUTES: Readonly<Record<string, string>> = {
   'api/nearby/history/search':
     'owner-only: the handler calls requirePrincipal before it answers, which refuses a caller with no principal (401) and any principal that is not the owner (403 actor_not_owner); searching the sync history reads the same this-device record the list route reads',
   'api/chunks':
-    "owner-only: the handler calls requirePrincipal before it reads a body or touches the database, which refuses a caller with no principal (401) and any principal that is not the owner (403 actor_not_owner); the record it reads and writes is the caller's own reading plan, keyed by principal.actorId and never by anything in the request, and a write from a stale revision is refused with 409",
+    "per-learner: the handler calls requirePrincipal with allowMember before it reads a body or touches the database, which refuses a caller with no principal (401); any signed-in learner, owner or member, reaches only the record keyed by their own principal.actorId and never by anything in the request, a key must hold study.state, and a write from a stale revision is refused with 409",
   'api/resurface':
-    "owner-only: the handler calls requirePrincipal before it reads a body or touches the database, which refuses a caller with no principal (401) and any principal that is not the owner (403 actor_not_owner); the record it reads and writes is the caller's own excerpts and daily queue, keyed by principal.actorId and never by anything in the request, and a write from a stale revision is refused with 409",
+    "per-learner: the handler calls requirePrincipal with allowMember before it reads a body or touches the database, which refuses a caller with no principal (401); any signed-in learner, owner or member, reaches only the record keyed by their own principal.actorId and never by anything in the request, a key must hold study.state, and a write from a stale revision is refused with 409",
   'api/nearby/preview':
     'owner-only: the handler calls requirePrincipal before it answers, which refuses a caller with no principal (401) and any principal that is not the owner (403 actor_not_owner); the preview reports what this device would send and predicts a merge against a change set, so it reads this device\'s own sync state',
 }

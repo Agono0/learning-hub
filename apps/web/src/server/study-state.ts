@@ -10,7 +10,9 @@
  */
 import { z } from 'zod'
 import { getStudyState, putStudyState, type StudySurface } from '@learning-hub/db'
+import { hasCapability } from '@learning-hub/core/auth/principal'
 import { ApiError, readJson } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 /** Largest stored record. A plan is text; a megabyte is far past any real one. */
 export const STUDY_STATE_MAX_BYTES = 1_000_000
@@ -27,6 +29,20 @@ export interface StudyStateBody<T> {
   state: T | null
   revision: number
   updatedAt: string | null
+}
+
+/**
+ * The caller, for a route whose record is the caller's own. Any signed-in learner (owner or member)
+ * may read and write the record keyed by their own `actorId`; an anonymous caller is refused 401.
+ * A member holds no capabilities, so none is asked of a session. A key, which may be scoped to
+ * something narrower, must hold `study.state` (an owner key's `*` does) before it may touch a plan.
+ */
+export function requireLearner(req: Request) {
+  const principal = requirePrincipal(req, { allowMember: true })
+  if (principal.via === 'api_key' && !hasCapability(principal, 'study.state')) {
+    throw new ApiError(403, 'Not allowed', undefined, 'capability_missing')
+  }
+  return principal
 }
 
 export function readStudyState<T>(

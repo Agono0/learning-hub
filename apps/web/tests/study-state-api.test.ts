@@ -6,6 +6,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { addPageWorkspaceMember, issueMemberSession } from '@learning-hub/db'
 import { makeTestOwner, type TestOwner } from './helpers/principal'
 import { SurfaceSync } from '@/lib/surface-sync'
 import { HubApiError } from '@/lib/transport'
@@ -185,5 +186,72 @@ describe('one plan on two devices', () => {
     expect(['Legacy plan', 'From A', 'Written offline', 'Two devices']).toContain(
       fresh.sync.getSnapshot().state.title,
     )
+  })
+})
+
+describe('a member studies on their own record', () => {
+  const MEMBER = 'actor-study-member-1'
+  let cookie = ''
+  const memberReq = (path: string, init: { method?: string; json?: unknown } = {}) =>
+    new Request(`http://localhost${path}`, {
+      method: init.method ?? 'GET',
+      headers: {
+        cookie: `lh_session=${encodeURIComponent(cookie)}`,
+        host: 'localhost',
+        'sec-fetch-site': 'same-origin',
+        ...(init.json === undefined ? {} : { 'content-type': 'application/json' }),
+      },
+      body: init.json === undefined ? undefined : JSON.stringify(init.json),
+    })
+
+  beforeAll(async () => {
+    const ws = await import('@/server/handlers/workspaces/route')
+    const created = await (
+      await ws.POST(
+        owner.request('/api/workspaces', {
+          method: 'POST',
+          json: { action: 'create', name: 'Study' },
+        }),
+      )
+    ).json()
+    const workspaceId = created.workspace.id as string
+    addPageWorkspaceMember({ workspaceId, principalId: MEMBER, role: 'viewer' })
+    cookie = issueMemberSession({ workspaceId, principalId: MEMBER }).token
+  })
+
+  it("reads and writes their own plan, and never sees the owner's", async () => {
+    const empty = await (await chunksH.GET(memberReq('/api/chunks'))).json()
+    expect(empty).toMatchObject({ learnerId: MEMBER, state: null, revision: 0 })
+    const saved = await chunksH.PUT(
+      memberReq('/api/chunks', {
+        method: 'PUT',
+        json: { baseRevision: 0, state: { title: 'Member plan' } },
+      }),
+    )
+    expect(saved.status).toBe(200)
+    const mine = await (await chunksH.GET(memberReq('/api/chunks'))).json()
+    expect(mine.state.title).toBe('Member plan')
+    const theirs = await (await chunksH.GET(owner.request('/api/chunks'))).json()
+    expect(theirs.learnerId).toBe(owner.actorId)
+    expect(theirs.state?.title).not.toBe('Member plan')
+    const res = await (await resurfaceH.GET(memberReq('/api/resurface'))).json()
+    expect(res.learnerId).toBe(MEMBER)
+  })
+
+  it('a body naming another learner changes nothing: the record is keyed by the session', async () => {
+    const res = await chunksH.PUT(
+      memberReq('/api/chunks', {
+        method: 'PUT',
+        json: {
+          baseRevision: 1,
+          learnerId: owner.actorId,
+          actorId: owner.actorId,
+          state: { title: 'Still mine' },
+        },
+      }),
+    )
+    expect(res.status).toBe(200)
+    const theirs = await (await chunksH.GET(owner.request('/api/chunks'))).json()
+    expect(theirs.state?.title).not.toBe('Still mine')
   })
 })

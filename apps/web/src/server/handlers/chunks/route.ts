@@ -8,15 +8,14 @@
  */
 import { parseChunkPlan } from '@learning-hub/core/study-sync/chunks-state'
 import { withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
-import { readStudyState, writeStudyState } from '@/server/study-state'
+import { readStudyState, requireLearner, writeStudyState } from '@/server/study-state'
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requireLearner(req)
   return readStudyState(principal.actorId, 'chunks', parseChunkPlan)
 })
 
 export const PUT = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requireLearner(req)
   return writeStudyState(req, principal.actorId, 'chunks', parseChunkPlan)
 })
