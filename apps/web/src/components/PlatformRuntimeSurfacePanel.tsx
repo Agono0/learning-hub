@@ -231,7 +231,12 @@ export function PlatformRuntimeSurfacePanel() {
             from the browser; nothing here is stored.
           </p>
         </div>
-        <Button variant="ghost" size="sm" onClick={() => void loadReport()} aria-label="Refresh report">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => void loadReport()}
+          aria-label="Refresh report"
+        >
           <RefreshCw className="size-4" aria-hidden /> Refresh
         </Button>
       </header>
@@ -241,15 +246,15 @@ export function PlatformRuntimeSurfacePanel() {
           <Badge tone={report.connection === 'online' ? 'success' : 'neutral'}>
             {report.connection}
           </Badge>
-          battery {report.input.batteryLevel ?? 'unknown'}% · thermal {report.input.thermal} · locale{' '}
-          {report.input.locale}
+          battery {report.input.batteryLevel ?? 'unknown'}% · thermal {report.input.thermal} ·
+          locale {report.input.locale}
         </p>
       ) : null}
 
       {reportError ? (
         <Callout tone="danger">
-          The runtime report could not be read: {reportError}. The rules below are unchanged; this is
-          the request failing, not a capability being absent.
+          The runtime report could not be read: {reportError}. The rules below are unchanged; this
+          is the request failing, not a capability being absent.
         </Callout>
       ) : null}
 

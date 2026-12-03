@@ -80,7 +80,9 @@ describe('platform runtime report', () => {
       batteryCharging: false,
     })
     expect(item(report, 'device', 'keep-awake').statement).toContain('low-battery')
-    expect(item(report, 'device', 'keep-awake').statement).toContain('ambient.keep-awake.low-battery')
+    expect(item(report, 'device', 'keep-awake').statement).toContain(
+      'ambient.keep-awake.low-battery',
+    )
   })
 
   it('simplifies rendering under serious thermal pressure and names the paused work', () => {

@@ -41,7 +41,12 @@ import {
 } from '../offline/drain'
 import type { ConnectivityState } from '../platform-network/network'
 import { staleness, stalenessLabel, type StalenessBucket } from '../offlineuse/stale'
-import { decideOffline, outboxLabel, shouldAnnounceFailure, type ActionKind } from '../offlineuse/errors'
+import {
+  decideOffline,
+  outboxLabel,
+  shouldAnnounceFailure,
+  type ActionKind,
+} from '../offlineuse/errors'
 
 /** One row on the outbox list. */
 export interface OutboxRow {
@@ -110,12 +115,7 @@ export function buildOutboxView(queue: readonly QueuedWrite[], options: OutboxOp
       retryable: write.state === 'failed',
     }
   })
-  const canDrain = canStartDrain(
-    drain,
-    options.connection,
-    queue,
-    options.appInForeground ?? true,
-  )
+  const canDrain = canStartDrain(drain, options.connection, queue, options.appInForeground ?? true)
   // The batch is what a drain would send now, which is not the same as what a running drain is
   // sending: an idle outbox still has to show the reader which write goes first.
   const preview: DrainState = drain.running ? drain : { ...IDLE_DRAIN, running: true }
@@ -140,12 +140,7 @@ export function beginDrain(
   options: OutboxOptions,
 ): { state: DrainState; batch: QueuedWrite[]; event?: string } {
   const drain = options.drain ?? IDLE_DRAIN
-  const allowed = canStartDrain(
-    drain,
-    options.connection,
-    queue,
-    options.appInForeground ?? true,
-  )
+  const allowed = canStartDrain(drain, options.connection, queue, options.appInForeground ?? true)
   if (!allowed) return { state: drain, batch: [] }
   const step = startDrain(drain, queue)
   return { state: step.state, batch: nextBatch(queue, step.state, 3), event: step.event }

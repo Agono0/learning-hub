@@ -39,7 +39,12 @@
  *                                        still on screen (idempotent on a terminal session).
  */
 import { z } from 'zod'
-import { LanSessionServer, SessionAdmission, negotiateProtocol, peerLabel } from '@learning-hub/core'
+import {
+  LanSessionServer,
+  SessionAdmission,
+  negotiateProtocol,
+  peerLabel,
+} from '@learning-hub/core'
 import { createStaleSweeper, type StaleSweeper } from '@learning-hub/core/local-sync/stale-sweep'
 import type { SessionSummary, SyncSessionRecord } from '@learning-hub/core'
 import {
@@ -344,7 +349,8 @@ export const POST = withRoute(async (req: Request) => {
         'peer_address_unknown',
       )
     }
-    if (!isLocalNetworkHost(address.host)) throw new ApiError(422, 'host is not on the local network')
+    if (!isLocalNetworkHost(address.host))
+      throw new ApiError(422, 'host is not on the local network')
     // Version first, before a byte moves (DISC-054): an older peer would otherwise fail deep in
     // the manifest with an error that tells nobody which side is behind.
     if ('version' in address && address.version !== undefined) {
@@ -355,7 +361,11 @@ export const POST = withRoute(async (req: Request) => {
           negotiation.behind === 'remote'
             ? 'that device runs an older version; update it to sync'
             : 'this device runs an older version than that one; update this app to sync',
-          { pairId: session.snapshot().peerId, behind: negotiation.behind, version: address.version },
+          {
+            pairId: session.snapshot().peerId,
+            behind: negotiation.behind,
+            version: address.version,
+          },
           'version_mismatch',
         )
       }
@@ -374,11 +384,17 @@ export const POST = withRoute(async (req: Request) => {
     const conflicts: ObservedConflict[] = []
     const nowMs = Date.now()
     pruneResumeCaches(nowMs)
-    const resume = resumeCaches.get(session.snapshot().peerId)?.cache ?? new Map<string, Uint8Array>()
+    const resume =
+      resumeCaches.get(session.snapshot().peerId)?.cache ?? new Map<string, Uint8Array>()
     const result = await runGuestSession({
       session,
       resume,
-      endpoint: { host: address.host, port: address.port, sessionId: proof.sessionId, token: proof.token },
+      endpoint: {
+        host: address.host,
+        port: address.port,
+        sessionId: proof.sessionId,
+        token: proof.token,
+      },
       executor: createMergeBackupExecutor(undefined, { onConflict: (c) => conflicts.push(c) }),
       localChangeSet: backupAll(),
       observedConflicts: () => conflicts,
@@ -434,10 +450,13 @@ export const POST = withRoute(async (req: Request) => {
     })
     void host.finished.then((result) => {
       // The rows are merged; a missing history event is stated, never swallowed.
-      if (result.eventsError) console.warn('[nearby] sync history not appended:', result.eventsError)
+      if (result.eventsError)
+        console.warn('[nearby] sync history not appended:', result.eventsError)
     })
     const held: { server?: LanSessionServer } = {}
-    const bridge = await createHostedLanBridge((connection) => held.server!.handleConnection(connection))
+    const bridge = await createHostedLanBridge((connection) =>
+      held.server!.handleConnection(connection),
+    )
     const port = await bridge.listen()
     const server = new LanSessionServer({
       sessionId: proof.sessionId,

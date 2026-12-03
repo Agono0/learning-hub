@@ -106,7 +106,9 @@ export const GET = withRoute(async (req: Request) => {
 function queueFrom(value: unknown): Parameters<typeof buildOutboxView>[0] {
   if (!Array.isArray(value)) return []
   return value
-    .filter((entry): entry is Record<string, unknown> => Boolean(entry) && typeof entry === 'object')
+    .filter(
+      (entry): entry is Record<string, unknown> => Boolean(entry) && typeof entry === 'object',
+    )
     .filter(
       (entry) =>
         typeof entry.id === 'string' &&

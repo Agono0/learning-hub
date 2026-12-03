@@ -22,7 +22,12 @@ import {
   keepsWorkingWhileLow,
   type BatteryRule,
 } from '../device/battery'
-import { needsSimplifiedRender, thermalRule, type ThermalRule, type ThermalState } from '../device/thermal'
+import {
+  needsSimplifiedRender,
+  thermalRule,
+  type ThermalRule,
+  type ThermalState,
+} from '../device/thermal'
 import {
   awakeDimLevel,
   idlePrompt,
@@ -30,7 +35,13 @@ import {
   keepAwakeDecision,
   type KeepAwakeDecision,
 } from '../shell/keep-awake'
-import { miniWindowSize, quitNeedsConfirm, timerOwnership, trayModel, type TrayModel } from '../shell/tray'
+import {
+  miniWindowSize,
+  quitNeedsConfirm,
+  timerOwnership,
+  trayModel,
+  type TrayModel,
+} from '../shell/tray'
 import {
   cacheEntryAllowed,
   installHint,
@@ -38,7 +49,11 @@ import {
   updateDecision,
   type UpdateDecision,
 } from '../shell/install-shell'
-import { lockSurfaceModel, surfaceSurvivesSession, type LockSurfaceModel } from '../shell/lock-surface'
+import {
+  lockSurfaceModel,
+  surfaceSurvivesSession,
+  type LockSurfaceModel,
+} from '../shell/lock-surface'
 import {
   ambientTargetMonitor,
   placementIsLocal,
@@ -101,7 +116,12 @@ import {
   retriesOnReconnect,
   worksOffline,
 } from '../offline/capabilities'
-import { OFFLINE_TABLE_VERSION, everyLimitHasReason, helpRows, levelLabelKey } from '../offlineuse/table'
+import {
+  OFFLINE_TABLE_VERSION,
+  everyLimitHasReason,
+  helpRows,
+  levelLabelKey,
+} from '../offlineuse/table'
 import { needsRefresh, offlineLabel, staleness, stalenessLabel } from '../offlineuse/stale'
 import {
   canIndex,
@@ -133,7 +153,14 @@ import {
   transitionEvent,
 } from '../platform/offline-notice'
 import { pendingWrites, staleWrites, writeCounts, type QueuedWrite } from '../offline/queue'
-import { canStartDrain, drainProgressText, drainSummary, IDLE_DRAIN, nextBatch, type DrainState } from '../offline/drain'
+import {
+  canStartDrain,
+  drainProgressText,
+  drainSummary,
+  IDLE_DRAIN,
+  nextBatch,
+  type DrainState,
+} from '../offline/drain'
 
 /** One statement on the screen: what the rule said, and the fact behind it. */
 export interface RuntimeItem {
@@ -326,7 +353,10 @@ function deviceSection(input: RuntimeReportInput): RuntimeSection {
 }
 
 function shellSection(input: RuntimeReportInput): RuntimeSection {
-  const hint = installHint({ dismissed: input.installHintDismissed, alreadyInstalled: input.installed })
+  const hint = installHint({
+    dismissed: input.installHintDismissed,
+    alreadyInstalled: input.installed,
+  })
   const update: UpdateDecision = updateDecision({ sessionRunning: input.sessionRunning })
   const tray: TrayModel = trayModel({
     remainingMs: input.sessionRemainingMs,
@@ -539,7 +569,9 @@ function networkSection(input: RuntimeReportInput, connection: ConnectivityState
       {
         id: 'retry',
         title: 'Retrying a read',
-        statement: retry.retry ? `Retried after ${retry.delayMs} ms` : `Not retried: ${retry.reason}`,
+        statement: retry.retry
+          ? `Retried after ${retry.delayMs} ms`
+          : `Not retried: ${retry.reason}`,
         detail: `budgets: read ${RETRY_POLICIES.read.maxAttempts} attempts, upload ${RETRY_POLICIES.upload.maxAttempts}, background ${RETRY_POLICIES.background.maxAttempts}`,
       },
       {
@@ -558,7 +590,13 @@ function offlineSection(input: RuntimeReportInput, connection: ConnectivityState
   const stale = staleWrites(input.queue, input.nowMs)
   const state: DrainState = IDLE_DRAIN
   const drainable = canStartDrain(state, connection, input.queue, true)
-  const running: DrainState = { running: true, paused: false, total: pending.length, saved: 0, failed: 0 }
+  const running: DrainState = {
+    running: true,
+    paused: false,
+    total: pending.length,
+    saved: 0,
+    failed: 0,
+  }
   const batch = nextBatch(input.queue, running, 3)
   const summary = drainSummary({ ...running, running: false }, input.locale)
   const captureDecision = decideOffline('create')
@@ -577,10 +615,8 @@ function offlineSection(input: RuntimeReportInput, connection: ConnectivityState
   const download = canDownloadNow({ onWifi: input.onWifi, wifiOnly: input.wifiOnly })
   const terms = queryTerms(input.offlineQuery, (value) => value.toLowerCase())
   const matches = input.queue.filter((write) =>
-    matchesTerms(
-      `${write.kind} ${write.itemId} ${write.field ?? ''}`,
-      terms,
-      (value) => value.toLowerCase(),
+    matchesTerms(`${write.kind} ${write.itemId} ${write.field ?? ''}`, terms, (value) =>
+      value.toLowerCase(),
     ),
   )
   const indexState: IndexState = input.queue.length > 0 ? 'stale' : 'missing'
@@ -590,7 +626,8 @@ function offlineSection(input: RuntimeReportInput, connection: ConnectivityState
   return {
     id: 'offline',
     title: 'Offline queue and local use',
-    summary: 'What waits on the device, what drains when the connection returns, and what is readable offline.',
+    summary:
+      'What waits on the device, what drains when the connection returns, and what is readable offline.',
     items: [
       {
         id: 'queue',
@@ -601,7 +638,9 @@ function offlineSection(input: RuntimeReportInput, connection: ConnectivityState
       {
         id: 'drain',
         title: 'Draining the queue',
-        statement: drainable ? `Ready: ${batch.length} in the first batch` : `Waiting: the connection is ${connection}`,
+        statement: drainable
+          ? `Ready: ${batch.length} in the first batch`
+          : `Waiting: the connection is ${connection}`,
         detail: `${summary ? summary.text : 'nothing to report yet'}; progress reads ${drainProgressText(running, input.locale) || '0 of 0'}`,
       },
       {
@@ -623,7 +662,9 @@ function offlineSection(input: RuntimeReportInput, connection: ConnectivityState
         id: 'downloads',
         title: 'Downloaded items',
         statement: `${sorted.length} items, ${totals.bytes} bytes`,
-        detail: `a download may start now: ${String(download.allowed)}${download.reasonKey ? ` (${download.reasonKey})` : ''}; row actions: ${rowActions().map((action) => action.id).join(', ')}`,
+        detail: `a download may start now: ${String(download.allowed)}${download.reasonKey ? ` (${download.reasonKey})` : ''}; row actions: ${rowActions()
+          .map((action) => action.id)
+          .join(', ')}`,
       },
       {
         id: 'search',
