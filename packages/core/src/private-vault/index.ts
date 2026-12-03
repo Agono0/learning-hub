@@ -185,3 +185,7 @@ export { SPACE_LIMITS, USAGE_CATEGORIES, usageView, type UsageRow } from './spac
 
 // secretField is declared by both phone-keyboard and secret-field; secret-field had it first.
 export { secretField } from './secret-field'
+
+// deletionRecord is declared by deletion-record, device-lifecycle, form-response and inbox.
+// The item deletion record is the one the barrel names; the others stay importable by path.
+export { deletionRecord } from './deletion-record'
