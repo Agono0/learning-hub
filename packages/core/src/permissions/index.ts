@@ -31,7 +31,7 @@ import { z } from 'zod'
  * Bumped whenever catalog copy or a rule changes, so the UI can tell that what it shows is newer
  * than what it cached (PRM-060 rule 4).
  */
-export const CATALOG_VERSION = 2
+export const CATALOG_VERSION = 3
 
 /** Every capability the app may ask the OS/browser for. */
 export const PERMISSION_IDS = [
@@ -39,6 +39,8 @@ export const PERMISSION_IDS = [
   'push',
   'exact_alarms',
   'battery_optimization',
+  'local_network',
+  'nearby_devices',
 ] as const
 
 export type PermissionId = (typeof PERMISSION_IDS)[number]
@@ -231,12 +233,60 @@ export const PERMISSION_CATALOG: Readonly<Record<PermissionId, PermissionDef>> =
     enables: ['Background focus sessions', 'Reliable reminder timing'],
     impact: 4,
   },
+  local_network: {
+    id: 'local_network',
+    title: 'Local network (Apple)',
+    summary:
+      'Lets Learning HUB find your other devices on the same Wi-Fi so local sync can pair them without a cloud round trip.',
+    deniedImpact: [
+      'Nearby device discovery stops; manual pairing codes still work',
+      'Local sync needs both devices to be paired by code instead',
+    ],
+    platforms: ['ios', 'desktop'],
+    canQuery: true,
+    canRequest: true,
+    grantSteps: {
+      ios: [
+        'Open iOS Settings → Privacy & Security → Local Network',
+        'Turn on Learning HUB',
+        'Return to Learning HUB and open Nearby',
+      ],
+      desktop: [
+        'Open System Settings → Privacy & Security → Local Network',
+        'Turn on Learning HUB',
+        'Return to Learning HUB and open Nearby',
+      ],
+    },
+    enables: ['Nearby device discovery', 'Local sync pairing'],
+    impact: 4,
+  },
+  nearby_devices: {
+    id: 'nearby_devices',
+    title: 'Nearby devices (Android)',
+    summary:
+      'Lets Learning HUB scan for and connect to your other devices over Bluetooth and Wi-Fi Direct.',
+    deniedImpact: [
+      'Bluetooth and Wi-Fi Direct discovery are off; sync over the local network still works',
+      'Manual pairing codes still work in every state',
+    ],
+    platforms: ['android'],
+    canQuery: true,
+    canRequest: true,
+    grantSteps: {
+      android: [
+        'Open Android Settings → Apps → Learning HUB',
+        'Tap Permissions → Nearby devices and allow it',
+        'Return to Learning HUB and open Nearby',
+      ],
+    },
+    enables: ['Bluetooth discovery', 'Wi-Fi Direct discovery', 'Local sync pairing'],
+    impact: 4,
+  },
+
+  /* ------------------------------------------------------------------ */
+  /* Schemas — every persisted/transmitted shape is validated (rule 5).  */
+  /* ------------------------------------------------------------------ */
 }
-
-/* ------------------------------------------------------------------ */
-/* Schemas — every persisted/transmitted shape is validated (rule 5).  */
-/* ------------------------------------------------------------------ */
-
 export const permissionIdSchema = z.enum(PERMISSION_IDS)
 
 export const permissionStatusSchema = z.enum(PERMISSION_STATUSES)
@@ -351,8 +401,13 @@ export function statusForPermission(
 /**
  * Whether the platform adapter should surface a prompt right now.
  *
- * Rules: undetermined + promptable + user has not said "later/never" + the
- * per-permission throttle (≥ 3 days since the last prompt) allows it.
+ * Rules: undetermined + promptable + the user has not said "never" + the per-permission throttle
+ * (>= 3 days since the last prompt) allows it.
+ *
+ * "later" means later, not never: it is dated like an ask and comes back after the same three
+ * days, so a learner who is not ready is not asked again today and is not silenced for good. A
+ * "later" stored before it carried a date (or by an older build) counts as expired and is offered
+ * once more, which is the only honest reading of a decision with no date on it.
  */
 export function shouldOfferPrompt(
   id: PermissionId,
@@ -364,7 +419,7 @@ export function shouldOfferPrompt(
   const def = PERMISSION_CATALOG[id]
   if (!def.canRequest) return false
   const decision = prefs.decisions[id]
-  if (decision === 'never' || decision === 'later') return false
+  if (decision === 'never') return false
   const last = prefs.lastAskedAt[id]
   if (last) {
     const elapsed = new Date(now).getTime() - new Date(last).getTime()
@@ -464,10 +519,34 @@ export function withDecision(
   now: string | Date = new Date(),
 ): PermissionPromptPrefs {
   const iso = new Date(now).toISOString()
+  // A second "later" is a "no": asking a third time is nagging, and the user has now told us twice.
+  if (decision === 'later' && isSecondLater(prefs, id, now)) {
+    return {
+      decisions: { ...prefs.decisions, [id]: 'never' },
+      lastAskedAt: prefs.lastAskedAt,
+    }
+  }
   return {
     decisions: { ...prefs.decisions, [id]: decision },
-    lastAskedAt: decision === 'ask_now' ? { ...prefs.lastAskedAt, [id]: iso } : prefs.lastAskedAt,
+    // "later" carries a date too, or the three days it promises could never start.
+    lastAskedAt:
+      decision === 'ask_now' || decision === 'later'
+        ? { ...prefs.lastAskedAt, [id]: iso }
+        : prefs.lastAskedAt,
   }
+}
+
+/** Whether this "later" follows an earlier one whose three days are already up. */
+function isSecondLater(
+  prefs: PermissionPromptPrefs,
+  id: PermissionId,
+  now: string | Date,
+): boolean {
+  if (prefs.decisions[id] !== 'later') return false
+  const last = prefs.lastAskedAt[id]
+  if (!last) return true
+  const elapsed = new Date(now).getTime() - new Date(last).getTime()
+  return !Number.isFinite(elapsed) || elapsed >= PROMPT_THROTTLE_MS
 }
 
 /**
@@ -497,3 +576,4 @@ export function emptySnapshot(): PermissionSnapshot {
 export * from './network-inventory'
 export * from './redact'
 export * from './guard'
+export * from './anonymous'

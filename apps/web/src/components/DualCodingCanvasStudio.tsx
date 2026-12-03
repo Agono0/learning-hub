@@ -87,7 +87,11 @@ export function DualCodingCanvasStudio({
   const svgRef = useRef<SVGSVGElement | null>(null)
 
   // Fetch available decks
-  const { data: decksData } = useQuery<{ decks: { id: number; name: string }[] }>({
+  const {
+    data: decksData,
+    isError: decksError,
+    refetch: refetchDecks,
+  } = useQuery<{ decks: { id: number; name: string }[] }>({
     queryKey: ['decks-for-dual-coding'],
     queryFn: () => apiGet<{ decks: { id: number; name: string }[] }>('/api/decks'),
   })
@@ -549,7 +553,7 @@ export function DualCodingCanvasStudio({
           <div className="text-lg font-mono font-bold text-neutral-900 dark:text-neutral-100">
             {Math.round(analysis.verbalRetention * 100)}%
           </div>
-          <span dir="auto" className="text-[11px] text-tertiary">
+          <span dir="auto" className="text-11 text-tertiary">
             Language channel alone
           </span>
         </div>
@@ -561,7 +565,7 @@ export function DualCodingCanvasStudio({
           <div className="text-lg font-mono font-bold text-status-success-text dark:text-status-success-text">
             {Math.round(analysis.compositeRetention * 100)}%
           </div>
-          <span dir="auto" className="text-[11px] text-tertiary">
+          <span dir="auto" className="text-11 text-tertiary">
             Composite dual recall
           </span>
         </div>
@@ -573,7 +577,7 @@ export function DualCodingCanvasStudio({
           <div className="text-lg font-mono font-bold text-ac-text dark:text-indigo-400">
             {analysis.forgettingReductionFactor.toFixed(1)}x Less Forgetting
           </div>
-          <span dir="auto" className="text-[11px] text-tertiary">
+          <span dir="auto" className="text-11 text-tertiary">
             Mayer &amp; Paivio retention gain
           </span>
         </div>
@@ -631,7 +635,7 @@ export function DualCodingCanvasStudio({
               </span>
               <Badge tone="accent">{analysis.recommendedModality.replace('_', ' ')}</Badge>
             </div>
-            <p dir="auto" className="text-neutral-600 dark:text-faint text-[11px] leading-relaxed">
+            <p dir="auto" className="text-neutral-600 dark:text-faint text-11 leading-relaxed">
               {analysis.visualPromptSuggestion}
             </p>
           </div>
@@ -640,7 +644,7 @@ export function DualCodingCanvasStudio({
           <div className="space-y-1.5">
             <span
               dir="auto"
-              className="text-[11px] font-semibold uppercase tracking-wider text-tertiary block"
+              className="text-11 font-semibold uppercase tracking-wider text-tertiary block"
             >
               Quick Structural Templates:
             </span>
@@ -799,7 +803,7 @@ export function DualCodingCanvasStudio({
                   height="20"
                   patternUnits="userSpaceOnUse"
                 >
-                  <circle cx="2" cy="2" r="1" fill="#3f3f46" />
+                  <circle cx="2" cy="2" r="1" fill="var(--text-secondary)" />
                 </pattern>
               </defs>
               <rect width="600" height="400" fill="url(#dot-grid)" />
@@ -825,14 +829,14 @@ export function DualCodingCanvasStudio({
                 <span dir="auto" className="text-xs font-medium">
                   Draw your visual anchor or click a template above
                 </span>
-                <span dir="auto" className="text-[11px] opacity-75">
+                <span dir="auto" className="text-11 opacity-75">
                   Non-verbal imagery trace potentiates recall
                 </span>
               </div>
             )}
           </div>
 
-          <div className="flex items-center justify-between text-[11px] text-faint px-1">
+          <div className="flex items-center justify-between text-11 text-faint px-1">
             <span dir="auto">600x400 vector resolution · Touch &amp; stylus compatible</span>
             <span dir="auto">{elements.length} visual entities</span>
           </div>
@@ -842,7 +846,24 @@ export function DualCodingCanvasStudio({
       {/* Footer Actions */}
       <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-neutral-100 dark:border-neutral-800">
         <div className="flex flex-wrap items-center gap-2 max-w-full">
-          {decksData?.decks && (
+          {decksError ? (
+            <div
+              role="alert"
+              className="flex flex-wrap items-center gap-2 text-xs text-rose-600 dark:text-rose-400"
+            >
+              <span dir="auto">
+                Could not load your decks. Saving would guess a deck, so it is disabled until the
+                list loads.
+              </span>
+              <button
+                type="button"
+                onClick={() => void refetchDecks()}
+                className="underline underline-offset-2"
+              >
+                Retry
+              </button>
+            </div>
+          ) : decksData?.decks ? (
             <select
               value={selectedDeckId}
               onChange={(e) => setSelectedDeckId(e.target.value ? Number(e.target.value) : '')}
@@ -854,7 +875,7 @@ export function DualCodingCanvasStudio({
                 </option>
               ))}
             </select>
-          )}
+          ) : null}
         </div>
 
         <div className="flex items-center gap-2">
@@ -866,7 +887,7 @@ export function DualCodingCanvasStudio({
           <button
             type="button"
             onClick={handleSaveCard}
-            disabled={isSaving || !concept.trim() || elements.length === 0}
+            disabled={isSaving || decksError || !concept.trim() || elements.length === 0}
             className="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg shadow-xs flex items-center gap-1.5 transition"
           >
             <Save className="h-3.5 w-3.5" />

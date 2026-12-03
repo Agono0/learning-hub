@@ -24,12 +24,21 @@ export function heatmapIsEmpty(points: { count: number }[]): boolean {
  * time, "overrun" once the plan is past. An unreadable start time falls back
  * to the plan, as before.
  */
-export function focusBadgeLabel(startedAt: string, plannedMinutes: number, now: Date): string {
+export function focusBadgeLabel(
+  startedAt: string,
+  plannedMinutes: number,
+  now: Date,
+  c: (key: string, fallback: string, params?: Record<string, number>) => string = (_k, f) => f,
+): string {
   const start = Date.parse(startedAt)
-  if (!Number.isFinite(start)) return `Focus running · ${plannedMinutes} min`
+  if (!Number.isFinite(start)) {
+    return c('dash.focusBadge.planned', `Focus running · ${plannedMinutes} min`, {
+      minutes: plannedMinutes,
+    })
+  }
   const leftMin = Math.ceil((start + plannedMinutes * 60_000 - now.getTime()) / 60_000)
-  if (leftMin <= 0) return 'Focus running · overrun'
-  return `Focus running · ${leftMin} min left`
+  if (leftMin <= 0) return c('dash.focusBadge.overrun', 'Focus running · overrun')
+  return c('dash.focusBadge.left', `Focus running · ${leftMin} min left`, { minutes: leftMin })
 }
 
 export interface ForecastBarData {

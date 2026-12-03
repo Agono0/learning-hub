@@ -21,6 +21,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
+import { useQuery } from '@tanstack/react-query'
 import { Maximize, Minimize, Pause, Play, Volume2, VolumeX, X } from 'lucide-react'
 import { createTranslator, formatNumber, type Scene } from '@learning-hub/core'
 import { contentName } from '@learning-hub/core/ambient/content-names'
@@ -32,7 +33,10 @@ import {
 import { formatDocumentTitle, routeTitleKey, shouldWriteTitle } from '@/lib/route-titles'
 import { ambientEngine } from '@/lib/ambient-engine'
 import { SceneAudioControl } from '@/components/ambient/SceneAudioControl'
+import { SceneTaskStrip } from '@/components/ambient/SceneTaskStrip'
 import { useStoredSetting } from '@/lib/settings-store'
+import { apiGet } from '@/lib/transport'
+import { AmbientFace } from './AmbientFace'
 import { SceneBackgroundView } from './SceneBackground'
 import { SceneOverlays } from './SceneOverlays'
 
@@ -109,6 +113,17 @@ export function SceneScreen({
 
   // One translator per locale; the callbacks below list it, so it must be stable.
   const { t } = useMemo(() => createTranslator(locale), [locale])
+
+  // The note card draws from the user's own saved quotes (local, nothing is fetched from outside).
+  const quotes = useQuery({
+    queryKey: ['ambient-note-quotes'],
+    queryFn: () => apiGet<{ quotes: { text: string; hidden?: boolean }[] }>('/api/quotes?mode=all'),
+    staleTime: 60_000,
+  })
+  const noteLines = useMemo(
+    () => (quotes.data?.quotes ?? []).filter((q) => !q.hidden).map((q) => q.text),
+    [quotes.data],
+  )
 
   const announce = useCallback((text: string) => setAnnouncement(text), [])
 
@@ -210,6 +225,24 @@ export function SceneScreen({
           {String(remaining % 60).padStart(2, '0')}
         </p>
         <p className="mt-1 text-xs uppercase tracking-widest text-white/70">{sceneLabel}</p>
+      </div>
+
+      <AmbientFace
+        timerText={null}
+        sessionRunning={running}
+        notes={noteLines}
+        paused={!running}
+        elapsedMs={elapsed * 1000}
+      />
+
+      {/* Task strip (AMB-040): the task system's own list, one tap to tick off.
+          It fades with the controls so the scene stays the picture. */}
+      <div
+        className={`absolute bottom-24 start-4 hidden transition-opacity duration-500 sm:block ${
+          controlsVisible ? 'opacity-100' : 'pointer-events-none opacity-0'
+        }`}
+      >
+        <SceneTaskStrip />
       </div>
 
       {/* Screen reader announcements without scene noise (acceptance 3). */}

@@ -42,8 +42,13 @@ export interface SearchHit<T> {
   score: number
 }
 
-/** Unicode NFD + combining-mark strip: the cheap diacritics fold. */
-function fold(text: string): string {
+/**
+ * Unicode NFD + combining-mark strip: the cheap diacritics fold.
+ *
+ * Exported so other search surfaces fold the same way instead of writing a second one; the shelf search
+ * (spec 18.66 SHL-007) uses it as its base fold and adds the Arabic letter variants on top.
+ */
+export function foldSearchText(text: string): string {
   return text
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -60,8 +65,8 @@ function fold(text: string): string {
  * A notes-only match always ranks below any title match.
  */
 function scoreDoc(doc: SearchDoc, query: string): number {
-  const title = fold(doc.title)
-  const notes = fold(doc.notes ?? '')
+  const title = foldSearchText(doc.title)
+  const notes = foldSearchText(doc.notes ?? '')
   const words = title.split(/\s+/).filter(Boolean)
   for (let i = 0; i < words.length; i++) {
     const word = words[i]!
@@ -95,7 +100,7 @@ export function searchTasks<T extends SearchDoc>(
   rawQuery: string,
   opts: SearchOptions = {},
 ): Array<SearchHit<T>> {
-  const query = fold(rawQuery.trim())
+  const query = foldSearchText(rawQuery.trim())
   if (query.length === 0) return []
   const limit = opts.limit ?? 20
   const scope = {

@@ -8,6 +8,7 @@
 import { describe, expect, it } from 'vitest'
 import { CANONICAL_CONTRASTING_SETS } from '@learning-hub/core/contrasting'
 import { POST } from '../src/server/handlers/contrasting/route'
+import { OwnerRequest as Request } from './helpers/principal'
 
 const caseSet = CANONICAL_CONTRASTING_SETS[0]!
 const deepDimension = caseSet.dimensions.find((d) => d.isDeepDimension)!
@@ -89,5 +90,43 @@ describe('POST /api/contrasting', () => {
     const json = (await res.json()) as { evaluation: Evaluation }
     expect(json.evaluation.fdrs).toBe(100)
     expect(json.evaluation.superficialDistractorsChosen).toEqual([])
+  })
+})
+
+describe('POST /api/contrasting defaulted', () => {
+  it('names every learner field an empty request filled with the model answer', async () => {
+    const res = await POST(post({ setId: caseSet.id }))
+    expect(res.status).toBe(200)
+    const json = (await res.json()) as { defaulted: string[] }
+    expect(json.defaulted).toEqual([
+      'inventedMetricName',
+      'formulaDescription',
+      'selectedDimensionIds',
+      'variantRankings',
+      'impasseEncountered',
+      'reflectionNotes',
+    ])
+  })
+
+  it('names only the fields a partial request left out', async () => {
+    const res = await POST(
+      post({
+        setId: caseSet.id,
+        inventedMetricName: 'Density',
+        formulaDescription: 'Mass divided by volume.',
+        selectedDimensionIds: [deepDimension.id],
+        variantRankings: caseSet.variants.map((v) => v.id),
+        impasseEncountered: false,
+      }),
+    )
+    const json = (await res.json()) as { defaulted: string[] }
+    expect(json.defaulted).toEqual(['reflectionNotes'])
+  })
+
+  it('defaults nothing when a full submission is sent, and the deck reports it too', async () => {
+    const full = await POST(post({ setId: caseSet.id, submission: submission() }))
+    expect(((await full.json()) as { defaulted: string[] }).defaulted).toEqual([])
+    const deck = await POST(post({ action: 'generate_deck', setId: caseSet.id }))
+    expect(((await deck.json()) as { defaulted: string[] }).defaulted).toHaveLength(6)
   })
 })

@@ -11,6 +11,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-world-market-route-')), 'market.db')
 process.env.LEARNING_HUB_DB = tempDbFile
@@ -34,7 +35,7 @@ async function post(body: unknown) {
   const res = await M.market.POST(
     new Request('http://localhost/api/world/market', {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { ...ownerHeaders(), 'content-type': 'application/json' },
       body: JSON.stringify(body),
     }),
   )
