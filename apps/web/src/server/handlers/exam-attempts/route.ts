@@ -17,16 +17,29 @@
  * PATCH /api/exam-attempts?id=N - store the answers saved so far.
  * POST  /api/exam-attempts?id=N - submit: grade on the server with the profile
  *       snapshot the sitting was opened under, then close it.
+ *
+ * The review of a closed sitting also carries `practice`: the questions the
+ * learner missed, resolved against the live cards so a practice link only names
+ * cards the review queue will accept. The queue rejects a whole `cardIds`
+ * request when any id is unknown, suspended or buried, so one card deleted
+ * since the sitting would otherwise turn the learner's practice set into a 400.
  */
-import { examDatesRepo, examProfilesRepo } from '@learning-hub/db'
+import { cards, db, examDatesRepo, examProfilesRepo } from '@learning-hub/db'
+import { inArray } from 'drizzle-orm'
 import {
   buildAttemptReview,
   buildExamHeatmap,
   buildExamTimeline,
   buildResumeOffers,
+  collectMissedPractice,
   gradePaper,
+  partitionPracticeCards,
   publicPaper,
+  type AttemptReview,
   type ExamHistoryRow,
+  type MissedCard,
+  type MissedReason,
+  type PracticeUnavailableReason,
 } from '@learning-hub/core/exam-profiles'
 import { readJson, tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -63,6 +76,32 @@ function history(req: Request): Response {
   })
 }
 
+/** What a review hands the practice link: the misses, split by what the queue will take. */
+interface ReviewPractice {
+  cards: MissedCard[]
+  cardIds: number[]
+  total: number
+  capped: boolean
+  counts: Record<MissedReason, number>
+  unavailable: Array<{ cardId: number; reason: PracticeUnavailableReason }>
+}
+
+/**
+ * The missed questions of a closed sitting, split into the cards the review
+ * queue can still take and the ones it would refuse, with why. A missing card
+ * row is `missing`: the card was deleted after the paper was drawn.
+ */
+async function practiceFromReview(review: AttemptReview): Promise<ReviewPractice> {
+  const missed = collectMissedPractice(review)
+  if (missed.cardIds.length === 0) return { ...missed, unavailable: [] }
+  const rows = await db
+    .select({ id: cards.id, suspended: cards.suspended, buryUntil: cards.buryUntil })
+    .from(cards)
+    .where(inArray(cards.id, missed.cardIds))
+  const resolved = partitionPracticeCards(missed.cardIds, rows, Date.now())
+  return { ...missed, cardIds: resolved.cardIds, unavailable: resolved.unavailable }
+}
+
 /** GET /api/exam-attempts?id=N, ?id=N&review=1, or no id for history. */
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
@@ -89,16 +128,15 @@ export const GET = withRoute(async (req: Request) => {
     if (attempt.status === 'running') {
       return Response.json({ error: 'Sitting is still open' }, { status: 409 })
     }
-    return Response.json({
-      review: buildAttemptReview({
-        status: attempt.status,
-        config: attempt.configSnapshot,
-        paper: attempt.paper,
-        answers: attempt.answers,
-        endsAtMs: new Date(attempt.endsAt).getTime(),
-        ...(attempt.diacriticsPolicy ? { deckPolicy: attempt.diacriticsPolicy } : {}),
-      }),
+    const review = buildAttemptReview({
+      status: attempt.status,
+      config: attempt.configSnapshot,
+      paper: attempt.paper,
+      answers: attempt.answers,
+      endsAtMs: new Date(attempt.endsAt).getTime(),
+      ...(attempt.diacriticsPolicy ? { deckPolicy: attempt.diacriticsPolicy } : {}),
     })
+    return Response.json({ review, practice: await practiceFromReview(review) })
   }
   // The sitting screen labels sections by name and honours `lockOnLeave`, so it
   // needs the profile's section list; the answer key stays behind (publicPaper).
