@@ -32,6 +32,7 @@ import {
   type MentionIgnore,
 } from '@learning-hub/core/links/unlinked-scan'
 import { getDb, type LearningHubDB } from '../index'
+import { readablePageIds } from './page-access'
 import {
   linkIndexRows,
   linkIndexState,
@@ -164,11 +165,53 @@ export function storedVaultLinkStats(
 export function storedBacklinkPage(
   pageId: string,
   workspaceId: string,
-  opts: { db?: LearningHubDB; limit?: number; cursor?: string | null } = {},
+  opts: {
+    db?: LearningHubDB
+    limit?: number
+    cursor?: string | null
+    /**
+     * The reader (spec 11 PRM-037 rule 1). When given, every source page is checked against its
+     * effective role and the ones the reader cannot open are dropped before grouping, so a
+     * backlink can never reveal a title or an id the reader was not meant to see.
+     */
+    readerId?: string
+    nowMs?: number
+  } = {},
 ): BacklinkPage {
-  const inputs = loadInputs(opts.db ?? getDb(), workspaceId)
+  const db = opts.db ?? getDb()
+  const inputs = loadInputs(db, workspaceId)
   requireLivePage(inputs, pageId)
-  return pageBacklinks(pageId, inputs.pages, inputs.links, opts)
+  const visibleSourceIds = opts.readerId
+    ? readableBacklinkSources(pageId, workspaceId, opts.readerId, inputs, { db, nowMs: opts.nowMs })
+    : undefined
+  return pageBacklinks(pageId, inputs.pages, inputs.links, {
+    limit: opts.limit,
+    cursor: opts.cursor,
+    visibleSourceIds,
+  })
+}
+
+/**
+ * The source pages of a page's backlinks that the reader may open. The grant check itself lives in
+ * `readablePageIds`, the one reading of the grant table for a list of pages, so this route and the
+ * page panel cannot disagree about which source a reader is allowed to be shown.
+ */
+function readableBacklinkSources(
+  pageId: string,
+  workspaceId: string,
+  readerId: string,
+  inputs: Inputs,
+  opts: { db: LearningHubDB; nowMs?: number },
+): Set<string> {
+  const sources = new Set(
+    inputs.links
+      .filter((link) => !link.unresolved && link.targetPageId === pageId)
+      .map((link) => link.sourcePageId),
+  )
+  return readablePageIds(
+    { workspaceId, pageIds: [...sources], principalId: readerId, nowMs: opts.nowMs },
+    { db: opts.db },
+  )
 }
 
 export function storedLinkHealth(

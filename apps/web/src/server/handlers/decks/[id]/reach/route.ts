@@ -1,0 +1,28 @@
+/**
+ * /api/decks/:id/reach — who an edit to this deck reaches (spec LMS-211 rule 3).
+ *
+ * A course links a deck by `courses.deckId` and two courses can point at the same deck, so the
+ * editor shows every course that uses it and the learners behind each before a save. The line
+ * about language appears when the courses sharing the deck are not all taught in its language
+ * (LMS-187). Access: requirePrincipal is the first call.
+ */
+import { deckReach } from '@learning-hub/core/courses'
+import { deckReachFor } from '@learning-hub/db'
+import { ApiError, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
+
+type Context = { params: Promise<{ id: string }> }
+
+export const GET = withRoute(async (req: Request, ctx: Context) => {
+  requirePrincipal(req)
+  const raw = (await ctx.params).id
+  const deckId = Number(raw)
+  if (!Number.isInteger(deckId) || deckId <= 0) {
+    throw new ApiError(400, 'A deck id is required', undefined, 'deck_id_required')
+  }
+  const uses = deckReachFor(deckId)
+  if (uses === null) throw new ApiError(404, 'No such deck', undefined, 'deck_not_found')
+  // The language line is LMS-187's, so a deck whose courses are taught in more than one
+  // language says so instead of promising cards in the reader's language.
+  return Response.json({ ok: true, reach: deckReach(deckId, uses) })
+})

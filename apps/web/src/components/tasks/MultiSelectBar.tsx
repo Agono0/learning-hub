@@ -9,9 +9,10 @@
  * state, per the design law. Bulk ops go through `/api/tasks/bulk`, the
  * single batch path.
  */
-import React from 'react'
+import React, { useEffect, useRef } from 'react'
 import { Ban, CheckCheck, X } from 'lucide-react'
 import { Button } from '@/ui'
+import { useAnnounce } from '@/ui/LiveAnnouncer'
 
 export interface MultiSelectBarProps {
   count: number
@@ -28,6 +29,17 @@ export function MultiSelectBar({
   onWontdo,
   onClear,
 }: MultiSelectBarProps) {
+  // TRW-103 rule 4 / acceptance: the count change is announced once. The bar
+  // itself unmounts at zero, so the announcement goes through the app-wide
+  // polite live region rather than a region inside the bar.
+  const announce = useAnnounce()
+  const lastCount = useRef(count)
+  useEffect(() => {
+    if (lastCount.current === count) return
+    lastCount.current = count
+    if (count > 0) announce(`${count} selected`)
+  }, [count, announce])
+
   if (count === 0) return null
   return (
     <div

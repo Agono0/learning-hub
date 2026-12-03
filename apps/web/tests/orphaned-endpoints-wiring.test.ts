@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { ownerInit } from './helpers/principal'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { OwnerRequest as Request } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-orphan-wiring-')), 'api.db')
 

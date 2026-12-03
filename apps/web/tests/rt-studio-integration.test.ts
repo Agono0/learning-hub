@@ -15,6 +15,7 @@ import { ReciprocalTeachingStudio } from '../src/components/ReciprocalTeachingSt
 import ReciprocalTeachingPage from '../app/reciprocal-teaching/page'
 import { ALL_NAV_ITEMS } from '../src/components/nav'
 import { GET, POST } from '../src/server/handlers/reciprocal-teaching/route'
+import { OwnerRequest as Request } from './helpers/principal'
 
 describe('Reciprocal Teaching & Dialogic Questioning Web Integration', () => {
   it('renders ReciprocalTeachingHUD correctly in server context', () => {
