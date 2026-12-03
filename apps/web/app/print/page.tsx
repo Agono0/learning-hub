@@ -35,7 +35,9 @@ import {
   mmFromPx,
 } from '@learning-hub/core/cards/print-sheet'
 import { defaultPaperSize } from '@learning-hub/core/platform-print/layout'
+import { planSheetExport } from '@learning-hub/core/cards/print-export'
 import { DeckSheet, SheetFace } from '@/components/decks/DeckSheet'
+import { SheetExportRange } from '@/components/decks/SheetExportRange'
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 
@@ -70,6 +72,9 @@ export default function PrintPage() {
   const [cards, setCards] = useState<CardRow[] | null>(null)
   const [deckName, setDeckName] = useState<string | null>(null)
   const [layout, setLayout] = useState<PrintLayout>('pairs')
+  // Empty fields mean the whole document, so a sheet nobody narrowed prints as it always did.
+  const [rangeFrom, setRangeFrom] = useState('')
+  const [rangeTo, setRangeTo] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [rowHeights, setRowHeights] = useState<number[] | null>(null)
   const measureRef = useRef<HTMLDivElement | null>(null)
@@ -171,6 +176,16 @@ export default function PrintPage() {
     [rowHeights, geometry.bodyHeightMm],
   )
   const sections = useMemo(() => (plan ? sheetSections(plan, layout) : []), [plan, layout])
+  // The sheets this export carries: the whole document unless the reader narrowed it, and none
+  // while the range they typed is not on the document (PLAT-640 rule 2).
+  const exportPlan = useMemo(
+    () => planSheetExport(sections.length, rangeFrom, rangeTo),
+    [sections.length, rangeFrom, rangeTo],
+  )
+  const exportedSections = useMemo(
+    () => (exportPlan.valid ? sections.slice(exportPlan.from - 1, exportPlan.to) : sections),
+    [sections, exportPlan],
+  )
 
   const header = useMemo(() => {
     const parts = printHeader({
@@ -192,7 +207,11 @@ export default function PrintPage() {
   // A saved PDF takes its name from the document title, so the file is named after the deck
   // instead of after the route. Both Ctrl+P and the button below go through beforeprint.
   useEffect(() => {
-    const next = deckName ? `${deckName} · ${printed.length}` : t.t('l11b.print.menu')
+    const narrowed =
+      exportPlan.valid && exportPlan.sheets !== sections.length
+        ? ` · ${exportPlan.from}-${exportPlan.to}`
+        : ''
+    const next = deckName ? `${deckName} · ${printed.length}${narrowed}` : t.t('l11b.print.menu')
     let previous = ''
     const apply = () => {
       previous = document.title
@@ -207,7 +226,7 @@ export default function PrintPage() {
       window.removeEventListener('beforeprint', apply)
       window.removeEventListener('afterprint', restore)
     }
-  }, [deckName, printed.length, t])
+  }, [deckName, printed.length, exportPlan, sections.length, t])
 
   if (error) {
     return <p className="p-6 text-sm text-neutral-700 dark:text-neutral-200">{error}</p>
@@ -235,18 +254,20 @@ export default function PrintPage() {
         >
           {t.t('l11b.print.layout.duplex')}
         </button>
-        <button
-          type="button"
-          className={toolButton}
-          disabled={sections.length === 0}
-          onClick={() => window.print()}
-        >
-          {t.t('l11b.print.print')}
-        </button>
-        {sections.length > 0 ? (
+        <SheetExportRange
+          total={sections.length}
+          from={rangeFrom}
+          to={rangeTo}
+          plan={exportPlan}
+          onFrom={setRangeFrom}
+          onTo={setRangeTo}
+          onPrint={() => window.print()}
+          t={t.t}
+        />
+        {exportedSections.length > 0 ? (
           <span className="text-xs text-neutral-600 dark:text-neutral-300">
             {t.t('l11b.print.sheet', {
-              pages: sections.length,
+              pages: exportedSections.length,
               paper: paper === 'a4' ? 'A4' : 'Letter',
             })}
           </span>
@@ -257,7 +278,7 @@ export default function PrintPage() {
         <p className="text-sm text-neutral-700 dark:text-neutral-200">{t.t('l11b.print.empty')}</p>
       ) : sections.length === 0 ? null : (
         <DeckSheet
-          sections={sections}
+          sections={exportedSections}
           rows={rows}
           cards={printed}
           header={header}
