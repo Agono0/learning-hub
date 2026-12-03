@@ -327,100 +327,104 @@ export default function InboxPage() {
       />
       <QuickCapturePanel entry={entry} lockScreenSupported onSaved={refresh} />
       {!showsExisting ? null : (
-      <>
-      <Tabs<State>
-        label="Capture state"
-        value={tab}
-        onChange={(next) => {
-          setSelected(new Set())
-          setTab(next)
-        }}
-        items={[
-          { key: 'new', label: 'New' },
-          { key: 'deferred', label: 'Deferred' },
-          { key: 'accepted', label: 'Accepted' },
-          { key: 'discarded', label: 'Discarded' },
-        ]}
-      />
-      {undoId !== null && (
-        <Callout tone="neutral">
-          Capture discarded.{' '}
-          <Button variant="ghost" loading={undo.isPending} onClick={() => undo.mutate(undoId)}>
-            Undo
-          </Button>
-        </Callout>
-      )}
-      {selected.size > 0 && (
-        <Callout tone="neutral">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm">{selected.size} selected</span>
-            <Button
-              variant="secondary"
-              loading={bulk.isPending}
-              onClick={() => bulk.mutate({ action: 'defer', date: localDate(1) })}
-            >
-              Defer to tomorrow
-            </Button>
-            <Button
-              variant="ghost"
-              loading={bulk.isPending}
-              onClick={() => bulk.mutate({ action: 'discard' })}
-            >
-              Discard
-            </Button>
-            <Button variant="ghost" onClick={() => setSelected(new Set())}>
-              Clear
-            </Button>
-          </div>
-        </Callout>
-      )}
-      {items.isLoading ? (
-        <Skeleton className="h-32" />
-      ) : items.isError ? (
-        // An inbox that failed to load is not an empty inbox.
-        <LoadFailure error={items.error} what="your inbox" onRetry={() => void items.refetch()} />
-      ) : items.data && items.data.items.length > 0 ? (
-        <ul className="space-y-3">
-          {items.data.items.map((item) => (
-            <CaptureRow
-              key={item.id}
-              item={item}
-              decks={decks.data?.decks ?? []}
-              onChanged={refresh}
-              onDiscarded={setUndoId}
-              selectable={tab === 'new' || tab === 'deferred'}
-              selected={selected.has(item.id)}
-              onToggle={(id, next) =>
-                setSelected((prev) => {
-                  const copy = new Set(prev)
-                  if (next) copy.add(id)
-                  else copy.delete(id)
-                  return copy
-                })
-              }
+        <>
+          <Tabs<State>
+            label="Capture state"
+            value={tab}
+            onChange={(next) => {
+              setSelected(new Set())
+              setTab(next)
+            }}
+            items={[
+              { key: 'new', label: 'New' },
+              { key: 'deferred', label: 'Deferred' },
+              { key: 'accepted', label: 'Accepted' },
+              { key: 'discarded', label: 'Discarded' },
+            ]}
+          />
+          {undoId !== null && (
+            <Callout tone="neutral">
+              Capture discarded.{' '}
+              <Button variant="ghost" loading={undo.isPending} onClick={() => undo.mutate(undoId)}>
+                Undo
+              </Button>
+            </Callout>
+          )}
+          {selected.size > 0 && (
+            <Callout tone="neutral">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-sm">{selected.size} selected</span>
+                <Button
+                  variant="secondary"
+                  loading={bulk.isPending}
+                  onClick={() => bulk.mutate({ action: 'defer', date: localDate(1) })}
+                >
+                  Defer to tomorrow
+                </Button>
+                <Button
+                  variant="ghost"
+                  loading={bulk.isPending}
+                  onClick={() => bulk.mutate({ action: 'discard' })}
+                >
+                  Discard
+                </Button>
+                <Button variant="ghost" onClick={() => setSelected(new Set())}>
+                  Clear
+                </Button>
+              </div>
+            </Callout>
+          )}
+          {items.isLoading ? (
+            <Skeleton className="h-32" />
+          ) : items.isError ? (
+            // An inbox that failed to load is not an empty inbox.
+            <LoadFailure
+              error={items.error}
+              what="your inbox"
+              onRetry={() => void items.refetch()}
             />
-          ))}
-        </ul>
-      ) : (
-        <InboxEmpty
-          t={t}
-          state={inboxEmptyState({
-            loading: false,
-            // The inbox has no filter controls yet, so this variant is unreachable from the page and
-            // the rules module keeps it for the day the filters land.
-            filterActive: false,
-            counts: items.data?.counts ?? {
-              new: 0,
-              accepted: 0,
-              deferred: 0,
-              discarded: 0,
-              clearedToday: 0,
-            },
-            nextDeferred,
-          })}
-        />
-      )}
-      </>
+          ) : items.data && items.data.items.length > 0 ? (
+            <ul className="space-y-3">
+              {items.data.items.map((item) => (
+                <CaptureRow
+                  key={item.id}
+                  item={item}
+                  decks={decks.data?.decks ?? []}
+                  onChanged={refresh}
+                  onDiscarded={setUndoId}
+                  selectable={tab === 'new' || tab === 'deferred'}
+                  selected={selected.has(item.id)}
+                  onToggle={(id, next) =>
+                    setSelected((prev) => {
+                      const copy = new Set(prev)
+                      if (next) copy.add(id)
+                      else copy.delete(id)
+                      return copy
+                    })
+                  }
+                />
+              ))}
+            </ul>
+          ) : (
+            <InboxEmpty
+              t={t}
+              state={inboxEmptyState({
+                loading: false,
+                // The inbox has no filter controls yet, so this variant is unreachable from the page and
+                // the rules module keeps it for the day the filters land.
+                filterActive: false,
+                counts: items.data?.counts ?? {
+                  new: 0,
+                  accepted: 0,
+                  deferred: 0,
+                  discarded: 0,
+                  clearedToday: 0,
+                },
+                nextDeferred,
+              })}
+            />
+          )}
+        </>
       )}
     </ClayIn>
   )

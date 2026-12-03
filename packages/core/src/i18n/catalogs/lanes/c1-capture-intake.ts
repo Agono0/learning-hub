@@ -29,10 +29,12 @@ export const en: Record<string, string> = {
   'capture.quick.failed': 'That did not save. Your text is still here.',
   'capture.quick.attach': 'Attach a file',
   'capture.quick.attached': '{name} is attached.',
-  'capture.quick.warn': '{percent}% of the day\u2019s capture allowance is used. Captures still save.',
+  'capture.quick.warn':
+    '{percent}% of the day\u2019s capture allowance is used. Captures still save.',
   'capture.quick.textOnly': 'Storage is low, so only text saves until space frees up.',
   'capture.quick.lockHeading': 'Capture from the lock screen',
-  'capture.quick.lockHint': 'Text only, and nothing already captured is shown while the device is locked.',
+  'capture.quick.lockHint':
+    'Text only, and nothing already captured is shown while the device is locked.',
   'capture.quick.draftRestore': 'Restore',
   'capture.quick.draftDiscard': 'Discard',
   'capture.quick.draftReplace': 'A saved draft already exists. Replace it with this text?',
@@ -43,8 +45,7 @@ export const en: Record<string, string> = {
 }
 
 export const ar: Record<string, string> = {
-  'capture.detect.fileTooLarge':
-    'هذا الملف {limitMb} ميجابايت أو أكبر، لذلك لم يُرفق. لم يُرسل شيء.',
+  'capture.detect.fileTooLarge': 'هذا الملف {limitMb} ميجابايت أو أكبر، لذلك لم يُرفق. لم يُرسل شيء.',
   'capture.quick.heading': 'التقاط سريع',
   'capture.quick.hint': 'اكتب أو الصق رابطًا أو أرفق ملفًا. يصل إلى صندوق الوارد أعلاه جاهزًا للفرز.',
   'capture.quick.placeholder': 'ما الذي تريد الاحتفاظ به؟',

@@ -30,7 +30,12 @@ import {
   pendingLine,
   type InboxItemFacts,
 } from '@learning-hub/core/capture/enrich'
-import { replaceNeedsConfirm, restoreDecision, shouldWriteDraft, type DraftRecord } from '@learning-hub/core/capture/draft'
+import {
+  replaceNeedsConfirm,
+  restoreDecision,
+  shouldWriteDraft,
+  type DraftRecord,
+} from '@learning-hub/core/capture/draft'
 import { waitMessage } from '@learning-hub/core/capture/limits'
 import type { CaptureKind } from '@learning-hub/core/capture/detect'
 import type { CaptureEntry } from '@learning-hub/core/capture/lock-capture'
@@ -90,7 +95,9 @@ function readBurst(now: number): number[] {
   if (!raw) return []
   try {
     const list = JSON.parse(raw) as number[]
-    return Array.isArray(list) ? list.filter((t) => typeof t === 'number' && now - t < BURST_WINDOW_MS) : []
+    return Array.isArray(list)
+      ? list.filter((t) => typeof t === 'number' && now - t < BURST_WINDOW_MS)
+      : []
   } catch {
     return []
   }
@@ -340,11 +347,8 @@ export function QuickCapturePanel({
       {draftOffer !== null && (
         <Callout tone="info" title={t('capture.draft.restored')}>
           <div className="mt-1 flex flex-wrap gap-2">
-            <Button onClick={restore}>
-              {t('capture.quick.draftRestore')}
-            </Button>
+            <Button onClick={restore}>{t('capture.quick.draftRestore')}</Button>
             <Button
-             
               variant="ghost"
               onClick={() => {
                 setDraftOffer(null)
@@ -361,7 +365,6 @@ export function QuickCapturePanel({
         <Callout tone="warning" title={t('capture.quick.draftReplace')}>
           <div className="mt-1 flex flex-wrap gap-2">
             <Button
-             
               onClick={() => {
                 if (draftOffer !== null) setText(draftOffer)
                 setAskReplace(false)
@@ -414,7 +417,9 @@ export function QuickCapturePanel({
         <SelectField
           label={t('capture.quick.kindLabel')}
           value={view.kind}
-          hint={t('capture.quick.detected', { kind: t(`capture.quick.kind.${view.detection.kind}`) })}
+          hint={t('capture.quick.detected', {
+            kind: t(`capture.quick.kind.${view.detection.kind}`),
+          })}
           onChange={(e) => setKind(e.target.value as CaptureKind)}
         >
           {KINDS.map((k) => (
@@ -428,7 +433,9 @@ export function QuickCapturePanel({
           label={t('capture.quick.directionLabel')}
           value={directionOverride ?? 'auto'}
           onChange={(e) =>
-            setDirectionOverride(e.target.value === 'auto' ? null : (e.target.value as 'ltr' | 'rtl'))
+            setDirectionOverride(
+              e.target.value === 'auto' ? null : (e.target.value as 'ltr' | 'rtl'),
+            )
           }
         >
           <option value="auto">{t('capture.quick.directionAuto')}</option>
@@ -457,15 +464,21 @@ export function QuickCapturePanel({
         )}
       </div>
 
-      {file !== null && <p className="text-xs opacity-70">{t('capture.quick.attached', { name: file.name })}</p>}
+      {file !== null && (
+        <p className="text-xs opacity-70">{t('capture.quick.attached', { name: file.name })}</p>
+      )}
 
       {view.refusal !== null && (
         <Callout tone="danger">
-          {t(view.refusal.template, { limitMb: Math.round(view.refusal.limitBytes / (1024 * 1024)) })}
+          {t(view.refusal.template, {
+            limitMb: Math.round(view.refusal.limitBytes / (1024 * 1024)),
+          })}
         </Callout>
       )}
 
-      {view.entryRefusal !== null && <Callout tone="warning">{t(view.entryRefusal.template)}</Callout>}
+      {view.entryRefusal !== null && (
+        <Callout tone="warning">{t(view.entryRefusal.template)}</Callout>
+      )}
 
       {limitLine !== null && (
         <Callout tone={view.limit.kind === 'wait' ? 'danger' : 'warning'}>{limitLine}</Callout>
@@ -505,10 +518,13 @@ export function QuickCapturePanel({
         <Button onClick={() => void save()} disabled={!view.canSave || status === 'saving'}>
           {status === 'saving' ? t('capture.quick.saving') : t('capture.quick.save')}
         </Button>
-        {status === 'saved' && <span className="text-sm opacity-80">{t('capture.quick.saved')}</span>}
-        {status === 'failed' && <span className="text-sm text-red-600">{t('capture.quick.failed')}</span>}
+        {status === 'saved' && (
+          <span className="text-sm opacity-80">{t('capture.quick.saved')}</span>
+        )}
+        {status === 'failed' && (
+          <span className="text-sm text-red-600">{t('capture.quick.failed')}</span>
+        )}
       </div>
-
     </Panel>
   )
 }

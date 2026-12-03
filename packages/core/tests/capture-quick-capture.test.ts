@@ -12,7 +12,11 @@ import {
   quickCaptureView,
   type QuickCaptureInput,
 } from '@learning-hub/core/capture/quick-capture'
-import { BURST_LIMIT_PER_MINUTE, DAILY_WARNING_AT, LOW_STORAGE_FREE_BYTES } from '@learning-hub/core/capture/limits'
+import {
+  BURST_LIMIT_PER_MINUTE,
+  DAILY_WARNING_AT,
+  LOW_STORAGE_FREE_BYTES,
+} from '@learning-hub/core/capture/limits'
 import { CAPTURE_FILE_MAX_BYTES } from '@learning-hub/core/capture/detect'
 
 const ROOMY = LOW_STORAGE_FREE_BYTES * 10
@@ -65,17 +69,23 @@ describe('what the paste is', () => {
 
 describe('which way the box reads', () => {
   it('follows the text, not the interface', () => {
-    const view = quickCaptureView(input({ text: '\u0645\u0631\u062d\u0628\u0627', interfaceDirection: 'ltr' }))
+    const view = quickCaptureView(
+      input({ text: '\u0645\u0631\u062d\u0628\u0627', interfaceDirection: 'ltr' }),
+    )
     expect(view.direction).toBe('rtl')
     expect(view.directionOverridden).toBe(false)
   })
 
   it('falls back to the interface direction when the text has no strong character', () => {
-    expect(quickCaptureView(input({ text: '123', interfaceDirection: 'rtl' })).direction).toBe('rtl')
+    expect(quickCaptureView(input({ text: '123', interfaceDirection: 'rtl' })).direction).toBe(
+      'rtl',
+    )
   })
 
   it('lets a per note override win over the detection', () => {
-    const view = quickCaptureView(input({ text: '\u0645\u0631\u062d\u0628\u0627', directionOverride: 'ltr' }))
+    const view = quickCaptureView(
+      input({ text: '\u0645\u0631\u062d\u0628\u0627', directionOverride: 'ltr' }),
+    )
     expect(view.direction).toBe('ltr')
     expect(view.directionOverridden).toBe(true)
   })
@@ -89,7 +99,11 @@ describe('which way the box reads', () => {
   })
 
   it('isolates a URL inside a sentence for display only', () => {
-    const view = quickCaptureView(input({ text: '\u0627\u0642\u0631\u0623 https://example.com \u0628\u0639\u062f\u064a\u0646' }))
+    const view = quickCaptureView(
+      input({
+        text: '\u0627\u0642\u0631\u0623 https://example.com \u0628\u0639\u062f\u064a\u0646',
+      }),
+    )
     expect(view.displayText).toContain('\u2066https://example.com\u2069')
     expect(view.body).not.toContain('\u2066')
   })
@@ -98,7 +112,10 @@ describe('which way the box reads', () => {
 describe('what a limit does to the box', () => {
   it('holds the text at the burst limit instead of discarding it', () => {
     const view = quickCaptureView(
-      input({ text: 'a note worth keeping', counters: { lastMinute: BURST_LIMIT_PER_MINUTE, today: 3, freeBytes: ROOMY } }),
+      input({
+        text: 'a note worth keeping',
+        counters: { lastMinute: BURST_LIMIT_PER_MINUTE, today: 3, freeBytes: ROOMY },
+      }),
     )
     expect(view.limit.kind).toBe('wait')
     expect(view.canSave).toBe(false)
@@ -107,18 +124,23 @@ describe('what a limit does to the box', () => {
 
   it('warns at eighty percent of the day and still saves', () => {
     const view = quickCaptureView(
-      input({ text: 'still fine', counters: { lastMinute: 0, today: DAILY_WARNING_AT, freeBytes: ROOMY } }),
+      input({
+        text: 'still fine',
+        counters: { lastMinute: 0, today: DAILY_WARNING_AT, freeBytes: ROOMY },
+      }),
     )
     expect(view.limit).toEqual({ kind: 'warn', atPercent: 80, stillAllowed: true })
     expect(view.canSave).toBe(true)
   })
 
-  it('allows text only when storage is under the floor, and refuses nothing', () => {
-    const view = quickCaptureView(
-      input({ text: 'note', counters: { lastMinute: 0, today: 0, freeBytes: LOW_STORAGE_FREE_BYTES - 1 } }),
-    )
-    expect(view.limit).toEqual({ kind: 'allowed', textOnly: true, reason: 'low-storage' })
-    expect(view.canSave).toBe(true)
+  it('allows text only when storage is under the floor, and refuses the photo', () => {
+    const counters = { lastMinute: 0, today: 0, freeBytes: LOW_STORAGE_FREE_BYTES - 1 }
+    const photo = quickCaptureView(input({ hasImage: true, counters }))
+    expect(photo.limit).toEqual({ kind: 'allowed', textOnly: true, reason: 'low-storage' })
+    expect(photo.canSave).toBe(false)
+
+    const note = quickCaptureView(input({ text: 'a note', counters }))
+    expect(note.canSave).toBe(true)
   })
 })
 
@@ -155,10 +177,12 @@ describe('what the entry point may take', () => {
 
 describe('what gets saved', () => {
   it('sends the URL with a link and nothing else', () => {
-    expect(quickCapturePayload(quickCaptureView(input({ text: 'https://example.com/x' })))).toEqual({
-      text: 'https://example.com/x',
-      sourceUrl: 'https://example.com/x',
-    })
+    expect(quickCapturePayload(quickCaptureView(input({ text: 'https://example.com/x' })))).toEqual(
+      {
+        text: 'https://example.com/x',
+        sourceUrl: 'https://example.com/x',
+      },
+    )
   })
 
   it('sends only text for a note', () => {

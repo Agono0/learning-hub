@@ -16,7 +16,13 @@
  * Pure: nothing here reads storage, a clock or the network. The caller passes the counters and
  * the clock, and gets a view it can render and a body it can save.
  */
-import { detectCaptureType, overrideKind, fileRefusalMessage, type CaptureKind, type Detection } from './detect'
+import {
+  detectCaptureType,
+  overrideKind,
+  fileRefusalMessage,
+  type CaptureKind,
+  type Detection,
+} from './detect'
 import {
   fieldDirection,
   overriddenDirection,
@@ -27,12 +33,7 @@ import {
   type MixedRun,
 } from './bidi'
 import { captureLimit, type CaptureCounters, type CaptureLimitDecision } from './limits'
-import {
-  captureMode,
-  lockScreenRefusal,
-  type CaptureEntry,
-  type CaptureMode,
-} from './lock-capture'
+import { captureMode, lockScreenRefusal, type CaptureEntry, type CaptureMode } from './lock-capture'
 
 export interface QuickCaptureInput {
   /** What is in the field right now, exactly as typed or pasted. */
@@ -99,12 +100,17 @@ export function quickCaptureView(input: QuickCaptureInput): QuickCaptureView {
   const detectedDirection = fieldDirection(input.text, input.interfaceDirection)
   const direction = overriddenDirection(detectedDirection, input.directionOverride)
 
-  const refusal =
-    detection.refusal === null ? null : fileRefusalMessage(detection.refusal.limitBytes)
   // The entry point refuses a kind it cannot take before any limit is considered: a lock screen
   // sheet that cannot hold a photo should say so, not say the photo is too large.
-  const entryRefusal =
-    mode.allowedKinds.includes(overridden.kind) ? null : lockScreenRefusal(overridden.kind)
+  const entryRefusal: { allowed: boolean; template: string | null } = mode.allowedKinds.includes(
+    overridden.kind,
+  )
+    ? { allowed: true, template: null }
+    : lockScreenRefusal(overridden.kind)
+  const refusal =
+    detection.refusal === null || entryRefusal.allowed === false
+      ? null
+      : fileRefusalMessage(detection.refusal.limitBytes)
   const limit = captureLimit(input.counters, overridden.kind)
   const body = storedText(input.text)
   const runs = runsOf(input.text)
@@ -126,10 +132,13 @@ export function quickCaptureView(input: QuickCaptureInput): QuickCaptureView {
         ? { template: entryRefusal.template }
         : null,
     body,
-    sourceUrl: overridden.kind === 'link' && URL_ONLY.test(input.text.trim()) ? input.text.trim() : null,
+    sourceUrl:
+      overridden.kind === 'link' && URL_ONLY.test(input.text.trim()) ? input.text.trim() : null,
     canSave:
       body.trim() !== '' &&
       limit.kind !== 'wait' &&
+      // Under the storage floor only text is accepted, so a photo or a file has nothing to save.
+      !(limit.kind === 'allowed' && limit.textOnly && overridden.kind !== 'text') &&
       refusal === null &&
       entryRefusal.allowed !== false &&
       mode.visible,
