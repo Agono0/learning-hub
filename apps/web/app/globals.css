@@ -538,6 +538,23 @@ html.theme-e-ink .panel-solid {
     box-shadow: var(--clay-pressed);
   }
 
+  /* Button sizes (ui/Button `size`). `md` is what every button already was, stated so the two
+     sizes differ by one class rather than by implication. `sm` is for dense panels: tighter
+     padding, one step down in type, a 32px floor. Neither touches colour, radius or shadow, so a
+     small button is the same button, not a new one. */
+  .btn-md {
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+  .btn-sm {
+    padding: 0.25rem 0.625rem;
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+    min-height: 2rem;
+  }
+
+
   .input {
     @apply w-full border-neutral-300/70 bg-white/70 px-3 py-2 text-sm outline-none
       focus:ring-2 focus:ring-indigo-500/40 dark:border-(--hub-border) dark:bg-(--hub-sunken) dark:text-neutral-100;

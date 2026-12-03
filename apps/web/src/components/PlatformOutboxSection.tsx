@@ -102,6 +102,7 @@ export function PlatformOutboxSection() {
           </p>
         </div>
         <Button
+          size="sm"
           onClick={() => void sendNow()}
           disabled={sending || !view?.canDrain}
           aria-label="Send the queued writes now"

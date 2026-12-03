@@ -179,7 +179,12 @@ export function PlatformRuntimeSurfacePanel() {
             from the browser; nothing here is stored.
           </p>
         </div>
-        <Button variant="ghost" onClick={() => void loadReport()} aria-label="Refresh report">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => void loadReport()}
+          aria-label="Refresh report"
+        >
           <RefreshCw className="size-4" aria-hidden /> Refresh
         </Button>
       </header>
