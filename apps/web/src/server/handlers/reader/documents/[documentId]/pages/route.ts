@@ -1,0 +1,70 @@
+/**
+ * /api/reader/documents/:documentId/pages (spec 18/02 PDF-002, PDF-005; migration 390).
+ *
+ * GET -> { pages }: the stored text layer in page order, which is what search runs over. Each page says
+ *      whether it has text at all and whether the layer is trustworthy, so the reader offers OCR instead of
+ *      an empty selection on a scanned or garbled page.
+ * PUT { pages: [{ page, text?, words? }] } -> { ok, saved }: store or replace the extracted text of those
+ *      pages. Re-extracting a page replaces it rather than growing a history.
+ *
+ * Owner-only (requirePrincipal first). Page text is read with `reading.read` and written with
+ * `reading.write`.
+ */
+import { z } from 'zod'
+import { readingStateRepo } from '@learning-hub/db'
+import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
+
+const noStore = { 'cache-control': 'no-store' }
+const wordSchema = z.object({
+  text: z.string().max(2000),
+  x: z.number().min(0).max(1),
+  y: z.number().min(0).max(1),
+  w: z.number().min(0).max(1),
+  h: z.number().min(0).max(1),
+})
+const putSchema = z.object({
+  pages: z
+    .array(
+      z.object({
+        page: z.number().int().min(1).max(1000000),
+        text: z.string().max(2000000).optional(),
+        words: z.array(wordSchema).max(20000).nullable().optional(),
+      }),
+    )
+    .min(1)
+    .max(500),
+})
+
+type Ctx = { params: Promise<{ documentId: string }> }
+
+function documentIdOf(raw: string): number {
+  const id = Number(raw)
+  if (!Number.isInteger(id) || id <= 0)
+    throw new ApiError(400, 'Invalid documentId', undefined, 'bad_document')
+  return id
+}
+
+export const GET = withRoute(async (req: Request, ctx: Ctx) => {
+  requirePrincipal(req, { capability: 'reading.read' })
+  const { documentId } = await ctx.params
+  return Response.json(
+    { pages: readingStateRepo.listPages(documentIdOf(documentId)) },
+    { headers: noStore },
+  )
+})
+
+export const PUT = withRoute(async (req: Request, ctx: Ctx) => {
+  requirePrincipal(req, { capability: 'reading.write' })
+  const { documentId } = await ctx.params
+  const body = await readJson(req, putSchema)
+  const saved = readingStateRepo.savePages(
+    documentIdOf(documentId),
+    body.pages.map((p) => ({
+      page: p.page,
+      words: p.words === undefined ? null : p.words,
+      ...(p.text !== undefined ? { text: p.text } : {}),
+    })),
+  )
+  return Response.json({ ok: true, saved }, { headers: noStore })
+})

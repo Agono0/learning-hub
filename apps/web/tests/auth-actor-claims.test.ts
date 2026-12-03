@@ -45,6 +45,19 @@ const CASES = [
   ],
   [
     'POST',
+    '/api/automations/from-template',
+    () => import('@/server/handlers/automations/from-template/route'),
+    { workspaceId: 'w', templateId: 't' },
+  ],
+  [
+    'POST',
+    '/api/api-keys/k',
+    () => import('@/server/handlers/api-keys/[id]/route'),
+    { workspaceId: 'w' },
+    { params: Promise.resolve({ id: 'k' }) },
+  ],
+  [
+    'POST',
     '/api/forms',
     () => import('@/server/handlers/forms/route'),
     { databaseId: 'd', workspaceId: 'w', title: 't' },
@@ -57,20 +70,22 @@ describe('the acting identity is the session', () => {
     const { makeTestOwner } = await import('./helpers/principal')
     owner = await makeTestOwner()
   })
-  for (const [method, path, load, extra] of CASES) {
+  for (const [method, path, load, extra, ctx] of CASES) {
     const key = path.includes('/api/forms') ? 'ownerId' : 'actorId'
     it(`${path}: no session is 401, another actor is 403`, async () => {
-      const h = (await load()) as Record<string, (r: Request) => Promise<Response>>
+      const h = (await load()) as Record<string, (r: Request, c?: unknown) => Promise<Response>>
       const anon = await h[method]!(
         new Request(`http://localhost${path}`, {
           method,
           headers: { 'content-type': 'application/json', origin: 'http://localhost' },
           body: JSON.stringify({ ...extra, [key]: 'someone-else' }),
         }),
+        ctx,
       )
       expect(anon.status).toBe(401)
       const forged = await h[method]!(
         owner.request(path, { method, json: { ...extra, [key]: 'someone-else' } }),
+        ctx,
       )
       expect(forged.status).toBe(403)
     })
