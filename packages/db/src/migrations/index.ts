@@ -11,6 +11,7 @@
  * See AGENTS.md → "Change the database".
  */
 import { examAttemptDiacriticsPolicyMigration } from './528-exam-attempt-diacritics-policy'
+import { learnerStudyStateMigration } from './607-learner-study-state'
 import { featureFlagsMigration } from './535-feature-flags'
 import { baseline } from './001-baseline'
 import { curriculumV2 } from './002-curriculum-v2'
@@ -785,6 +786,7 @@ export const MIGRATIONS: readonly Migration[] = [
   // attempt diacritics policy.
   reminderCatchupAcksMigration,
   pageWorkspaceGuestSessionsMigration,
+  learnerStudyStateMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

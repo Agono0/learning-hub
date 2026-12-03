@@ -7,6 +7,7 @@
 import * as c3pc from './c3-page-canvas'
 import * as proGuest from './pro-guest-reader'
 import * as l1 from './l1-editor-databases'
+import * as t1StudySync from './t1-study-sync'
 import * as l18 from './l18-terms-glossary'
 import * as l19 from './l19-vault-shred'
 import * as l20 from './l20-billing'
@@ -158,6 +159,8 @@ import * as a16ib from './a16-idea-inbox'
 import * as l7d from './l7d-resurface'
 import * as l13b from './l13b-reminders-catchup'
 import * as l7f from './l7f-observed'
+
+import * as a16eg from './a16-exam-grading'
 import * as l5ao from './l5-access-overview'
 import * as a16n from './a16-nav'
 import * as l14b from './l14b-graph-history-empty'
@@ -332,6 +335,7 @@ export const LANE_FILES = {
   'l7f-observed': l7f,
   'l5-access-overview': l5ao,
   'a16-maint': a16m,
+  'a16-exam-grading': a16eg,
   'a16-arabic-input': a16ai,
   'a16-capture-accessibility': a16ca,
   'a16-capture-reliability': a16cr,
@@ -370,6 +374,7 @@ export const LANE_FILES = {
   'l7c-chunks-notices': l7cChunksNotices,
   'l5v-vault-erase': l5v,
   'l5v-billing-tax': l5vBillingTax,
+  't1-study-sync': t1StudySync,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(
