@@ -10,13 +10,14 @@
  */
 import { BellRing } from 'lucide-react'
 import { NotificationCenter } from '@/components/NotificationCenter'
+import { MissedRemindersCard } from '@/components/reminders/MissedRemindersCard'
+import { PlatformDeliveryPanel } from '@/components/PlatformDeliveryPanel'
 import { PageHeader } from '@/ui'
 import { ClayIn } from '@/lib/motion'
-import { createTranslator } from '@learning-hub/core'
-import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export default function NotificationsPage() {
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t } = useAppTranslator()
   return (
     <ClayIn as="div" className="space-y-5 pb-8">
       <PageHeader
@@ -24,7 +25,10 @@ export default function NotificationsPage() {
         subtitle={t('notif.page.subtitle')}
         icon={<BellRing className="h-5 w-5" />}
       />
+      <MissedRemindersCard />
       <NotificationCenter />
+      {/* What the platform server sent on the user's behalf (unit C6). */}
+      <PlatformDeliveryPanel />
     </ClayIn>
   )
 }

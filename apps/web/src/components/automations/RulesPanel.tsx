@@ -6,6 +6,7 @@
  * dry run so the author sees what would happen before turning it on.
  */
 import React, { useCallback, useEffect, useState } from 'react'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import type { Translator } from '@learning-hub/core/i18n/index'
 import {
   Badge,
@@ -172,7 +173,8 @@ export function RulesPanel({
                         <Badge tone="neutral">{t('l7.run.backfill')}</Badge>
                       )}
                       <span className="text-tertiary" dir="ltr">
-                        {new Date(run.startedAt).toLocaleString()}
+                        {formatMoment(new Date(run.startedAt), currentAppLocale(), 'date-time') ??
+                          ''}
                       </span>
                     </div>
                     <RunSteps t={t} steps={run.steps ?? []} />
@@ -894,7 +896,9 @@ function UpcomingList({ t, view }: { t: Translator['t']; view: UpcomingView }) {
             <li key={`${f.rowId}|${f.day}`} className="flex justify-between gap-3" dir="ltr">
               <span>{f.day}</span>
               <span className="text-tertiary">
-                {new Date(f.at).toLocaleString(undefined, { timeZone: view.zone ?? 'UTC' })}
+                {formatMoment(f.at, currentAppLocale(), 'date-time', {
+                  timeZone: view.zone ?? 'UTC',
+                }) ?? ''}
               </span>
             </li>
           ))}

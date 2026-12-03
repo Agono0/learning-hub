@@ -11,8 +11,8 @@
  * which sets a taller line, does not change the row rhythm.
  */
 import type { PrincipalState } from '@learning-hub/core/workspace'
-import { createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** One tone per state, from the theme's own semantic tokens. */
 const TONE: Record<PrincipalState, string> = {
@@ -31,7 +31,7 @@ export function PrincipalChip({
   title?: string
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   return (
     <span
       data-principal-state={state}

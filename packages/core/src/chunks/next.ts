@@ -82,3 +82,23 @@ export function resumeAt(
   const target = open ?? parts[parts.length - 1]!
   return { part: target, page: target.start }
 }
+
+/**
+ * The next part that is not done, so a reader who already read the part after this one is not sent
+ * back into it. Reading resumes from the part holding the page; a page between parts starts the walk
+ * at the first part that begins after it.
+ */
+export function nextOpenPart(
+  parts: readonly PageRange[],
+  page: number,
+  list: readonly PartDone[] = [],
+): PageRange | null {
+  const current = partAt(parts, page)
+  const afterCurrent = current ? parts.findIndex((part) => part.id === current.id) + 1 : 0
+  const start = current ? afterCurrent : parts.findIndex((part) => part.start > page)
+  for (let index = Math.max(0, start); index < parts.length; index += 1) {
+    const part = parts[index]!
+    if (!list.find((entry) => entry.id === part.id)?.doneAt) return part
+  }
+  return null
+}

@@ -23,7 +23,12 @@ const windowA: PlanWindow = {
 
 describe('merging windows', () => {
   it('merges overlapping windows with the earlier start and the later end, and names the merge', () => {
-    const windowB: PlanWindow = { id: 'w-b', name: 'Chemistry', from: '2026-12-13', to: '2026-12-18' }
+    const windowB: PlanWindow = {
+      id: 'w-b',
+      name: 'Chemistry',
+      from: '2026-12-13',
+      to: '2026-12-18',
+    }
     const result = mergeWindows([windowB, windowA])
     expect(result.windows).toHaveLength(1)
     const merged = result.windows[0]

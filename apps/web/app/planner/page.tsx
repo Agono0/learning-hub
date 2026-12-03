@@ -41,10 +41,18 @@ import { usePlannerWindows } from '@/lib/use-planner-windows'
 import { examCourseIds, windowItems as windowItemsForDay } from '@/lib/planner-windows'
 import { CloseOutCard } from '@/components/planner/CloseOutCard'
 import { CatchUpCard } from '@/components/planner/CatchUpCard'
+import { WorkloadCard } from '@/components/planner/WorkloadCard'
+import { TodayBlocksCard } from '@/components/planner/TodayBlocksCard'
+import { DeadlinesCard } from '@/components/planner/DeadlinesCard'
+import { WeekSuggestionsCard } from '@/components/planner/WeekSuggestionsCard'
+import { MonthCard } from '@/components/planner/MonthCard'
+import { RebalanceCard } from '@/components/planner/RebalanceCard'
+import { PlanHistoryCard } from '@/components/planner/PlanHistoryCard'
 import { ExamPaceLines, type CoursePaceView } from '@/components/planner/ExamPaceLines'
 import { CalendarSubscriptions } from '@/components/CalendarSubscriptions'
 import { CalendarFeedPanel } from '@/components/calendar-feed/CalendarFeedPanel'
 import { TaskPlannerBoard } from '@/components/tasks/TaskPlannerBoard'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 interface PlannerData {
   savedPlan: WeeklyPlanShape | null
@@ -225,6 +233,7 @@ export default function PlannerPage() {
   }, [data, touched])
 
   const buildMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your study plan'),
     mutationFn: () =>
       apiSend<{ ok: boolean; plan: WeeklyPlanShape }>('/api/study-plan', 'POST', {
         weeklyMinutes,
@@ -234,6 +243,7 @@ export default function PlannerPage() {
   })
 
   const removeMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your study plan'),
     mutationFn: () => apiSend('/api/study-plan', 'DELETE'),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['study-plan'] }),
   })
@@ -283,6 +293,20 @@ export default function PlannerPage() {
       {!isError && (
         <>
           <CloseOutCard />
+
+          <WorkloadCard />
+
+          <TodayBlocksCard />
+
+          <DeadlinesCard />
+
+          <WeekSuggestionsCard />
+
+          <MonthCard />
+
+          <RebalanceCard />
+
+          <PlanHistoryCard />
 
           <CatchUpCard
             blocks={data?.savedPlan?.blocks}

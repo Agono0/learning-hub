@@ -6,10 +6,11 @@
  * Leaving states the 90 day window in the same words the server uses. Logical CSS mirrors in Arabic.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { type Translator } from '@learning-hub/core/i18n/index'
 import { CourseLanguageLine } from '@/components/CourseLanguageLine'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export type EnrolmentAvailability =
   | { kind: 'enrolled' }
@@ -112,7 +113,7 @@ export function CourseEnrolmentPanel({
   courseId: number | null
   locale?: string
 }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const [view, setView] = useState<CourseEnrolmentView | null>(null)
   const [courses, setCourses] = useState<LearnerCourseRow[]>([])
   const [inviteCode, setInviteCode] = useState('')

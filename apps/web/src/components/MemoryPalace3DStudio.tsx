@@ -44,6 +44,7 @@ import { getSharedAudioContext } from '../lib/audio-graph'
 import { hapticLight, hapticMedium } from '../platform/haptics'
 import { SpatialLocusHUD } from '../ui/SpatialLocusHUD'
 import { cx } from '../ui/cx'
+import { MotionSurface } from '@/motion'
 
 export interface MemoryPalace3DStudioProps {
   palaceId?: number
@@ -622,11 +623,12 @@ export function MemoryPalace3DStudio({
         }
 
   return (
-    <div
-      className={cx(
-        'relative flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-slate-950 shadow-2xl transition-all',
+    <MotionSurface
+      id="studio.memory-palace3-d"
+      className="cx(
+        'relative flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-slate-950 shadow-2xl transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
         className,
-      )}
+      )"
     >
       {/* Palace Studio Header */}
       <div className="relative z-20 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-slate-900/80 px-6 py-4 backdrop-blur-md">
@@ -636,7 +638,7 @@ export function MemoryPalace3DStudio({
           </div>
           <div>
             <h2 className="text-sm font-bold text-white tracking-tight">{palaceTitle}</h2>
-            <p className="text-[11px] text-faint">
+            <p className="text-11 text-faint">
               3D Spatial Memory Palace & WebXR Immersive Loci Walkthrough (Simonides 477 BC)
             </p>
           </div>
@@ -674,7 +676,7 @@ export function MemoryPalace3DStudio({
               hapticMedium()
             }}
             className={cx(
-              'flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all shadow-sm',
+              'flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm',
               isTourActive
                 ? 'border-indigo-500/40 bg-indigo-600/30 text-indigo-200'
                 : 'border-white/10 bg-white/5 text-secondary hover:text-white',
@@ -696,7 +698,7 @@ export function MemoryPalace3DStudio({
               hapticLight()
             }}
             className={cx(
-              'flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all shadow-sm',
+              'flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm',
               isReviewActive
                 ? 'border-emerald-500/40 bg-emerald-600/30 text-emerald-200'
                 : 'border-white/10 bg-white/5 text-faint hover:text-white',
@@ -715,7 +717,7 @@ export function MemoryPalace3DStudio({
                 onSaveScene(archetype, loci, palaceId)
                 hapticLight()
               }}
-              className="flex items-center gap-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-status-warning-text hover:bg-amber-500/20 transition-all shadow-sm"
+              className="flex items-center gap-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-status-warning-text hover:bg-amber-500/20 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
               title="Save Palace Scene"
             >
               <Save className="h-3.5 w-3.5" />
@@ -776,7 +778,7 @@ export function MemoryPalace3DStudio({
 
         {/* Floating Focused Locus HUD */}
         {selectedLocus && (
-          <div className="absolute top-4 right-4 z-30 w-84 max-w-[calc(100%-2rem)]">
+          <div className="absolute top-4 end-4 z-30 w-84 max-w-[calc(100%-2rem)]">
             <SpatialLocusHUD
               locus={selectedLocus}
               distanceMeters={selectedLocusDistance}
@@ -795,14 +797,14 @@ export function MemoryPalace3DStudio({
 
         {/* Guided Tour Progress Indicator */}
         {isTourActive && (
-          <div className="absolute top-4 left-4 z-20 flex items-center gap-2 rounded-xl border border-white/10 bg-slate-900/80 px-3 py-1.5 backdrop-blur-md text-xs text-slate-300">
+          <div className="absolute top-4 start-4 z-20 flex items-center gap-2 rounded-xl border border-white/10 bg-slate-900/80 px-3 py-1.5 backdrop-blur-md text-xs text-slate-300">
             <Compass className="h-3.5 w-3.5 text-status-info-text animate-spin" />
             <span>Tour Progress: {Math.round(tourProgress * 100)}%</span>
             <span className="text-tertiary">|</span>
             <button
               type="button"
               onClick={() => setTourSpeed((s) => (s === 0.001 ? 0.002 : 0.001))}
-              className="text-[11px] font-semibold text-indigo-400 hover:underline"
+              className="text-11 font-semibold text-indigo-400 hover:underline"
             >
               {tourSpeed === 0.001 ? '1x' : '2x'}
             </button>
@@ -810,7 +812,7 @@ export function MemoryPalace3DStudio({
         )}
 
         {/* On-Screen Mobile / Desktop Walking Navigation Pad */}
-        <div className="absolute bottom-4 left-4 z-20 flex flex-col items-center gap-1 rounded-2xl border border-white/10 bg-slate-900/80 p-2 backdrop-blur-md">
+        <div className="absolute bottom-4 start-4 z-20 flex flex-col items-center gap-1 rounded-2xl border border-white/10 bg-slate-900/80 p-2 backdrop-blur-md">
           <IconButton
             label="Walk Forward (W)"
             size="sm"
@@ -826,7 +828,7 @@ export function MemoryPalace3DStudio({
               onClick={() => handleWalkButton('left')}
               className="rounded-lg bg-white/5 text-secondary hover:bg-white/10 hover:text-white"
             >
-              <ArrowLeft className="h-4 w-4" />
+              <ArrowLeft className="h-4 w-4 rtl:-scale-x-100" />
             </IconButton>
             <IconButton
               label="Walk Backward (S)"
@@ -842,7 +844,7 @@ export function MemoryPalace3DStudio({
               onClick={() => handleWalkButton('right')}
               className="rounded-lg bg-white/5 text-secondary hover:bg-white/10 hover:text-white"
             >
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-4 w-4 rtl:-scale-x-100" />
             </IconButton>
           </div>
         </div>
@@ -872,7 +874,7 @@ export function MemoryPalace3DStudio({
           </span>
           <div className="h-1.5 w-24 overflow-hidden rounded-full bg-slate-800">
             <div
-              className="h-full bg-indigo-500 transition-all duration-300"
+              className="h-full bg-indigo-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
               style={{
                 width: `${(sessionStats.reviewed / Math.max(1, sessionStats.total)) * 100}%`,
               }}
@@ -880,6 +882,6 @@ export function MemoryPalace3DStudio({
           </div>
         </div>
       </div>
-    </div>
+    </MotionSurface>
   )
 }

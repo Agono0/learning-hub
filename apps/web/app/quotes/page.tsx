@@ -5,7 +5,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Eye, EyeOff, Pencil, Plus, Quote, Search, Star, Trash2 } from 'lucide-react'
 import {
   QUOTE_TAGS,
-  createTranslator,
   filterQuotes,
   quoteLanguageOf,
   quoteTagVocabulary,
@@ -14,11 +13,14 @@ import {
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, EmptyState, IconButton, PageHeader, Skeleton } from '@/ui'
+import { reportWriteFailure } from '@/lib/write-failure'
 import { ClayIn, Stagger, StaggerItem } from '@/lib/motion'
-import { ChipPicker } from '@/components/ui/chip-picker'
+import { ChipPicker, type ChipPickerItem } from '@/components/ui/chip-picker'
 import { SectionHeader } from '@/components/ui/section-header'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { useConfirm } from '@/components/ui/use-confirm'
+import { ExcerptsPanel } from '@/components/ExcerptsPanel'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface QuoteRow {
   id: number
@@ -55,7 +57,7 @@ const splitTags = (v: string) =>
 export default function QuotesPage() {
   const qc = useQueryClient()
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale || 'en'), [locale])
+  const { t, dir } = useAppTranslator(locale || 'en')
   const [tag, setTag] = useState<string | 'all'>('all')
   const [language, setLanguage] = useState<LanguageFilter>('all')
   const [search, setSearch] = useState('')
@@ -92,12 +94,19 @@ export default function QuotesPage() {
       setForm(EMPTY_ADD)
       void qc.invalidateQueries({ queryKey: ['quotes'] })
     },
+    // The form keeps its text: a quote that did not save must not be cleared away.
+    onError: (err) => reportWriteFailure(err, 'your quote'),
   })
 
   const toggleFavorite = useMutation({
     mutationFn: (q: QuoteRow) =>
       apiSend('/api/quotes', 'PATCH', { id: q.id, favorite: !q.favorite }),
-    onSettled: () => void qc.invalidateQueries({ queryKey: ['quotes'] }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['quotes'] }),
+    onError: (err) => {
+      // Refetching alone leaves the star looking flipped; say the change did not land.
+      reportWriteFailure(err, 'that favourite')
+      void qc.invalidateQueries({ queryKey: ['quotes'] })
+    },
   })
 
   const editQuote = useMutation({
@@ -113,16 +122,22 @@ export default function QuotesPage() {
       setEditingId(null)
       void qc.invalidateQueries({ queryKey: ['quotes'] })
     },
+    onError: (err) => {
+      // The editor stays open with the person's text: a failed edit must not close it.
+      reportWriteFailure(err, 'your edit')
+    },
   })
 
   const setHidden = useMutation({
     mutationFn: (q: QuoteRow) => apiSend(`/api/quotes/${q.id}`, 'PUT', { hidden: !q.hidden }),
     onSettled: () => void qc.invalidateQueries({ queryKey: ['quotes'] }),
+    onError: (err) => reportWriteFailure(err, 'that change'),
   })
 
   const removeQuote = useMutation({
     mutationFn: (q: QuoteRow) => apiSend(`/api/quotes/${q.id}`, 'DELETE'),
     onSettled: () => void qc.invalidateQueries({ queryKey: ['quotes'] }),
+    onError: (err) => reportWriteFailure(err, 'that deletion'),
   })
 
   const startEdit = (q: QuoteRow) => {
@@ -147,7 +162,7 @@ export default function QuotesPage() {
     if (ok) removeQuote.mutate(q)
   }
 
-  const languageItems: { value: LanguageFilter; label: string }[] = [
+  const languageItems: ChipPickerItem<LanguageFilter>[] = [
     { value: 'all', label: t('quotes.lang.all') },
     { value: 'en', label: t('quotes.lang.en') },
     { value: 'ar', label: t('quotes.lang.ar') },
@@ -320,7 +335,11 @@ export default function QuotesPage() {
           label={t('quotes.filter.languages')}
           items={languageItems}
           value={language}
-          onChange={setLanguage}
+          onChange={(next) => {
+            // The picker reports a plain string; only a value that is one of the chips is a filter.
+            const picked = languageItems.find((item) => item.value === next)
+            if (picked) setLanguage(picked.value)
+          }}
         />
 
         {toggleFavorite.isError && (
@@ -496,6 +515,7 @@ export default function QuotesPage() {
           </Stagger>
         )}
         {confirmDialog}
+        <ExcerptsPanel />
       </div>
     </ClayIn>
   )

@@ -24,7 +24,6 @@
  */
 import { useEffect, useMemo, useState } from 'react'
 import { usePathname } from 'next/navigation'
-import { createTranslator } from '@learning-hub/core'
 import { budgetFor, budgetRows, evaluate } from '@learning-hub/core/perf/budgets'
 import { classifyRoute } from '@learning-hub/core/perf/routes'
 import { HEAVY_TABLE, heavyRows } from '@learning-hub/core/perf/heavy'
@@ -32,6 +31,7 @@ import { parseReport, reasonFor, sortFindings } from '@learning-hub/core/perf/re
 import { PerfBudgetPanel, type PerfPanelModel } from '@/components/perf/PerfBudgetPanel'
 import { useStoredSetting } from '@/lib/settings-store'
 import scanJson from '@/lib/perf-report.json'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface LiveMeasurement {
   kb: number | null
@@ -50,12 +50,13 @@ const SCAN = (() => {
   }
 })()
 
-const METHOD = 'Resource Timing (transferSize, else encodedBodySize) for script resources, this load'
+const METHOD =
+  'Resource Timing (transferSize, else encodedBodySize) for script resources, this load'
 
 export default function PerformanceSettingsPage() {
   const pathname = usePathname()
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const [live, setLive] = useState<LiveMeasurement>(NOT_MEASURED)
 
   // Read after mount, and after the route's own chunks have landed: at first paint the measurement

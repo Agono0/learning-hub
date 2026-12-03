@@ -24,7 +24,7 @@ import {
   type QueuedInstall,
   type StepOutcome,
 } from '@learning-hub/core/marketplace'
-import { formatNumber, localeNumberingSystem } from '@learning-hub/core'
+import { formatAppNumber } from '@/lib/format'
 
 const DETAIL_KEY = 'lh.marketplace.offline.v1'
 const QUEUE_KEY = 'lh.marketplace.installq.v1'
@@ -270,19 +270,14 @@ export function clearQueuedInstalls(
   return n
 }
 
-/** A number in the reader's own digits for the panel's language, through the core formatter. */
-export function formatCacheNumber(
-  value: number,
-  lang: 'en' | 'ar',
-  options?: Intl.NumberFormatOptions,
-): string {
-  const locale = lang === 'ar' ? 'ar-EG' : 'en-US'
-  return formatNumber(value, locale, options, localeNumberingSystem(locale))
+/** A number through the one app formatter: digits and separators follow the stored numerals setting, Latin by default. */
+export function formatCacheNumber(value: number, options?: Intl.NumberFormatOptions): string {
+  return formatAppNumber(value, options)
 }
 
 /** "12 KB" or "1.4 MB" in the reader's digits. Under 1 MB it says KB so a small cache does not read "0 MB". */
 export function formatCacheBytes(bytes: number, lang: 'en' | 'ar'): string {
-  const nf = { format: (n: number) => formatCacheNumber(n, lang, { maximumFractionDigits: 1 }) }
+  const nf = { format: (n: number) => formatCacheNumber(n, { maximumFractionDigits: 1 }) }
   const mb = 1024 * 1024
   if (bytes >= mb) return `${nf.format(bytes / mb)} ${lang === 'ar' ? 'م.ب' : 'MB'}`
   return `${nf.format(Math.max(bytes > 0 ? 1 : 0, Math.round(bytes / 1024)))} ${lang === 'ar' ? 'ك.ب' : 'KB'}`

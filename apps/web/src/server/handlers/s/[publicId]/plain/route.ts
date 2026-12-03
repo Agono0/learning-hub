@@ -14,7 +14,7 @@
  * really has (spec 14.121).
  */
 import { sitesRepo } from '@learning-hub/db'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import { createAppTranslator } from '@/lib/app-translator'
 import { plainSiteHtml, type PlainNavItem } from '@learning-hub/core/sites'
 import { withRoute } from '@/lib/api'
 import { publicSiteIdParam } from '../../../sites/guard'
@@ -59,7 +59,7 @@ export const GET = withRoute(async (req: Request) => {
     now,
   )
   const siteLanguage: 'en' | 'ar' = site?.language === 'ar' ? 'ar' : 'en'
-  const { t } = createTranslator(siteLanguage)
+  const { t } = createAppTranslator(siteLanguage, 'latn')
   if (!site)
     // A page that is not in the site and a site that is gone answer the same
     // not-found body, so a probe learns nothing from the difference (SIT-005).

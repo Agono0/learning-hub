@@ -26,6 +26,7 @@ const LABEL: Record<AccessAction, string> = {
   export: 'privatevault.activity.export',
   import: 'privatevault.activity.import',
   reveal: 'privatevault.activity.reveal',
+  recovery_confirmed: 'privatevault.activity.recoveryConfirmed',
 }
 
 export function VaultActivity({ ctl, t }: { ctl: PrivateVaultController; t: T }) {
@@ -60,7 +61,7 @@ export function VaultActivity({ ctl, t }: { ctl: PrivateVaultController; t: T })
             {t('privatevault.activity.empty')}
           </p>
         ) : (
-          <ul className="divide-y divide-[var(--border-subtle)]">
+          <ul className="divide-y divide-[var(--hub-border)]">
             {recent.map((row, i) => (
               <li
                 key={`${row.at}-${i}`}

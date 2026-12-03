@@ -13,7 +13,6 @@ import { Bold, FileText, Heading, Link2, List, Pickaxe, Save } from 'lucide-reac
 // subpath import (NOT the barrel) — keeps the client bundle free of the AI/db graph
 import { SUPERTAG_TEMPLATES, cornellLayout } from '@learning-hub/core/notes'
 import type { SupertagKey } from '@learning-hub/core/notes'
-import { createTranslator } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Callout, EmptyState, IconButton, PageHeader, RelatedPanel, Skeleton } from '@/ui'
@@ -33,6 +32,8 @@ import { ClayIn, Reveal, Stagger, StaggerItem } from '@/lib/motion'
 import { useNoteEditorSession } from '@/lib/use-note-editor-session'
 import { UnsavedNoteDialog } from '@/components/notes/UnsavedNoteDialog'
 import type { NoteDestination } from '@/lib/note-editor-session'
+import { reportWriteFailure } from '@/lib/write-failure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface Note {
   id: number
@@ -103,6 +104,7 @@ export default function NotesPage() {
     setDeleteId(null)
   }
   const createNote = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your note'),
     mutationFn: () => apiSend<{ note: Note }>('/api/notes', 'POST', { title: 'Untitled note' }),
     onSuccess: (result) => {
       void qc.invalidateQueries({ queryKey: queryKeys.notes })
@@ -152,6 +154,7 @@ export default function NotesPage() {
   }, [activeId, !!editor.state.baseline])
 
   const deleteNote = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your note'),
     mutationFn: (id: number) => apiSend(`/api/notes/${id}`, 'DELETE'),
     onSuccess: (_result, id) => {
       editor.clearIfSelected(id)
@@ -161,6 +164,7 @@ export default function NotesPage() {
   })
 
   const bulletToCard = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your note'),
     mutationFn: (bullet: Bullet) =>
       apiSend('/api/cards/bullet', 'POST', {
         noteId: bullet.noteId,
@@ -190,7 +194,7 @@ export default function NotesPage() {
 
   const bullets = useMemo(() => detail?.bullets ?? [], [detail])
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const backlinks = useMemo(() => detail?.backlinks ?? [], [detail])
 
   return (

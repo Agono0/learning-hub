@@ -145,4 +145,15 @@ describe('GET course outline', () => {
     const res = await call('http://localhost/api/curriculum/courses/7/outline')
     expect(res.status).toBe(401)
   })
+
+  it('serves the outline as plain text a message or terminal can take', async () => {
+    const res = await call('http://localhost/api/curriculum/courses/7/outline?format=text')
+    expect(res.status).toBe(200)
+    expect(res.headers.get('content-type')).toContain('text/plain')
+    expect(res.headers.get('content-disposition')).toContain('course-7-outline.txt')
+    const text = await res.text()
+    expect(text.split('\n')[0]).toBe('Bridge basics')
+    expect(text).toMatch(/1 module, 2 lessons/)
+    expect(text).not.toContain('<')
+  })
 })

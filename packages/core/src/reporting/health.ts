@@ -145,3 +145,62 @@ export function backupRow(input: { takenAt: string | null; location: string; now
     line: `The last backup was ${hours} hours old, stored in ${input.location}.`,
   }
 }
+
+/**
+ * RPT-001 rule 1, the meter row: a meter at nine tenths of its limit or more is worth a person's
+ * attention, and the row says which share counts as close rather than leaving the reader to guess.
+ * A source that could not be read is `null` and says so, never a zero that looks healthy.
+ */
+export const METER_NEAR_LIMIT_SHARE = 0.9
+
+/** A backup older than this many days is a risk the owner should see named, not a healthy row. */
+export const BACKUP_STALE_DAYS = 7
+
+/** Whole days between two instants, rounded down, for an age a person can read. */
+export function ageInDays(fromIso: string, nowIso: string): number {
+  const from = Date.parse(fromIso)
+  const now = Date.parse(nowIso)
+  if (Number.isNaN(from) || Number.isNaN(now)) return 0
+  return Math.max(0, Math.floor((now - from) / 86_400_000))
+}
+
+/** The meters reading: over the limit, close to it, or every meter inside it. */
+export function metersRow(
+  meters: readonly { name: string; used: number; limit: number }[] | null,
+): { healthy: boolean; line: string } {
+  if (meters === null) {
+    return { healthy: false, line: 'The usage meters could not be read.' }
+  }
+  const over = meters.filter((m) => m.limit > 0 && m.used >= m.limit)
+  const near = meters.filter(
+    (m) => m.limit > 0 && m.used < m.limit && m.used >= METER_NEAR_LIMIT_SHARE * m.limit,
+  )
+  const worst = [...over, ...near][0]
+  if (worst !== undefined) {
+    const what = over.length > 0 ? 'at or over the limit' : 'close to the limit'
+    return {
+      healthy: false,
+      line: `${worst.name} is ${what} at ${worst.used} of ${worst.limit}; close means ${METER_NEAR_LIMIT_SHARE * 100}% or more.`,
+    }
+  }
+  return { healthy: true, line: 'Every meter is inside its limit.' }
+}
+
+/** The backup reading, with the age in whole days rather than hours. */
+export function backupAgeRow(input: {
+  takenAt: string | null
+  location: string
+  nowIso: string
+}): { healthy: boolean; line: string } {
+  if (input.takenAt === null) {
+    return { healthy: false, line: 'No backup is recorded for this workspace yet.' }
+  }
+  const days = ageInDays(input.takenAt, input.nowIso)
+  if (days > BACKUP_STALE_DAYS) {
+    return {
+      healthy: false,
+      line: `The last backup was ${days} days old, stored in ${input.location}; anything past ${BACKUP_STALE_DAYS} days is stale.`,
+    }
+  }
+  return { healthy: true, line: `The last backup was ${days} days old, stored in ${input.location}.` }
+}

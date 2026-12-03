@@ -8,15 +8,15 @@
  * (rule 6). A failing color is refused with the measured ratio (rule 7).
  * All rules are enforced server-side by the registry; this pane only asks.
  */
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { ChevronDown, ChevronUp, Plus, Tag as TagIcon } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { hubFetch } from '@/lib/transport'
 import { Button } from '@/ui'
 import { FocusTrap } from '@/ui/FocusTrap'
 import { useModalOverlay } from '@/lib/modal-overlay'
 import { cx } from '@/ui/cx'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type TagRecord = {
   id: string
@@ -35,7 +35,7 @@ async function api(path: string, init?: RequestInit) {
 
 export function TagPane() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const [tags, setTags] = useState<TagRecord[]>([])
   const [name, setName] = useState('')
   const [color, setColor] = useState('')

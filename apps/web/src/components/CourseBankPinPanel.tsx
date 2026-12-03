@@ -8,9 +8,9 @@
  */
 import React, { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface PinView {
   bankId: number
@@ -51,7 +51,7 @@ export function CourseBankPinPanel({
   courseId: number | null
   locale?: string
 }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const [pin, setPin] = useState<PinView | null>(null)
   const [banks, setBanks] = useState<MyBankRow[]>([])
   const [load, setLoad] = useState<'loading' | 'error' | 'ok'>('loading')

@@ -1,11 +1,11 @@
 import React from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import {
   MINIMISATION_INTRO_KEY,
   MINIMISATION_LINES,
   MINIMISATION_TITLE_KEY,
 } from '@learning-hub/core/courses'
 import { Panel } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /**
  * What a course never keeps about a learner (LMS-206). One short section on the course page, in the
@@ -15,7 +15,7 @@ import { Panel } from '@/ui'
  * list a test guards, so the words and the guarantee cannot drift apart.
  */
 export function CourseKeepsSection({ locale = 'en' }: { locale?: string }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   return (
     <Panel title={t.t(MINIMISATION_TITLE_KEY)}>
       <p className="text-xs text-faint">{t.t(MINIMISATION_INTRO_KEY)}</p>

@@ -67,10 +67,24 @@ const arabicNaskh = Noto_Naskh_Arabic({
 export const metadata: Metadata = {
   title: 'Learning HUB',
   description: 'The research-backed self-learning system',
-  manifest: '/manifest.webmanifest',
+  applicationName: 'Learning HUB',
+  manifest: '/api/platform/manifest',
   icons: {
     icon: '/icon.svg',
-    apple: '/icon.svg',
+    // iOS ignores an SVG here and falls back to a screenshot of the page, so
+    // the home-screen icon is the 180px PNG it does read (public/).
+    apple: '/apple-touch-icon.png',
+  },
+  /**
+   * Home-screen launch on iOS. `capable` is what makes an added page open
+   * without Safari's chrome on iOS before 16.4, and `black-translucent` lets the
+   * app draw under the status bar, which is why the shell pads itself with the
+   * safe-area insets. Without it iOS letterboxes the app below a grey bar.
+   */
+  appleWebApp: {
+    capable: true,
+    title: 'Learning HUB',
+    statusBarStyle: 'black-translucent',
   },
 }
 

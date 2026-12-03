@@ -78,6 +78,63 @@ describe('summariseOutlineProgress', () => {
     expect(done.nextLesson).toBeNull()
     expect(done.remainingMinutes).toBe(0)
   })
+
+  it('skips a locked lesson while a later one is open', () => {
+    const o = buildCourseOutline({
+      title: 'Gated',
+      modules: [
+        {
+          id: 1,
+          title: 'M',
+          lessons: [
+            { id: 1, title: 'Done', status: 'completed' },
+            { id: 2, title: 'Later', locked: true },
+            { id: 3, title: 'Open' },
+          ],
+        },
+      ],
+    })
+    expect(summariseOutlineProgress(o).nextLesson).toEqual({
+      id: 3,
+      title: 'Open',
+      position: 3,
+      moduleTitle: 'M',
+    })
+  })
+
+  it('falls back to a locked lesson when nothing else is left, never to null', () => {
+    const o = buildCourseOutline({
+      title: 'Gated',
+      modules: [
+        {
+          id: 1,
+          title: 'M',
+          lessons: [
+            { id: 1, title: 'Done', status: 'completed' },
+            { id: 2, title: 'Later', locked: true },
+          ],
+        },
+      ],
+    })
+    expect(summariseOutlineProgress(o).nextLesson?.id).toBe(2)
+  })
+
+  it('continues an in-progress lesson even when the outline marks it locked', () => {
+    const o = buildCourseOutline({
+      title: 'Gated',
+      modules: [
+        {
+          id: 1,
+          title: 'M',
+          lessons: [
+            { id: 1, title: 'Open' },
+            { id: 2, title: 'Started', status: 'in_progress', locked: true },
+          ],
+        },
+      ],
+    })
+    expect(summariseOutlineProgress(o).nextLesson?.id).toBe(2)
+  })
 })
 
 describe('summariseOutlineStats', () => {

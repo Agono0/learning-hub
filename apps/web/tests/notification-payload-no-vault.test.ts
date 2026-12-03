@@ -89,10 +89,23 @@ describe('no vault value reaches a notification (ENC-215)', () => {
     expect(optionKeys).toEqual(['badge', 'body', 'data', 'icon', 'tag'])
     expect(call).toContain('data: { url: data.url ||')
 
-    // The whole push payload surface: a title, a body, a tag, a url and the two fields the click
-    // log needs. If a field is ever added here, this fails and someone has to justify it against
-    // this entry, which is the point.
-    const readKeys = [...sw.matchAll(/data\.(\w+)/g)]
+    // The whole push payload surface, and only that surface: a title, a body, a tag, a url and the
+    // two fields the click log needs. If a field is ever added here, this fails and someone has to
+    // justify it against this entry, which is the point.
+    //
+    // The scan is sliced to the two listeners that read a push payload. Reading the whole file
+    // would also pick up `event.data.type` in the message listener, which clears caches on sign-out
+    // and has nothing to do with a notification; that field belongs to a different channel and must
+    // not be able to widen this list by existing.
+    const pushStart = sw.indexOf("self.addEventListener('push'")
+    const clickStart = sw.indexOf("self.addEventListener('notificationclick'")
+    expect(pushStart).toBeGreaterThan(-1)
+    expect(clickStart).toBeGreaterThan(pushStart)
+    const afterClick = sw.indexOf('self.addEventListener(', clickStart + 1)
+    const handlers =
+      sw.slice(pushStart, clickStart) +
+      sw.slice(clickStart, afterClick === -1 ? sw.length : afterClick)
+    const readKeys = [...handlers.matchAll(/data\.(\w+)/g)]
       .map((m) => m[1])
       .filter((k) => k !== 'json' && k !== 'text')
     expect([...new Set(readKeys)].sort()).toEqual([

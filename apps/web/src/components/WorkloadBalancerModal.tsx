@@ -14,6 +14,8 @@ import { Calendar, CheckCircle2, Flame, Sliders, Sparkles, X } from 'lucide-reac
 import { IconButton } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { queryKeys } from '@/lib/query-keys'
+import { reportWriteFailure } from '@/lib/write-failure'
+import { MotionSurface } from '@/motion'
 
 interface ForecastItem {
   day: string
@@ -54,6 +56,7 @@ export function WorkloadBalancerModal({ isOpen, onClose, deckId }: WorkloadBalan
   })
 
   const balanceMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your workload plan'),
     mutationFn: async () => {
       return apiSend<WorkloadResponse>('/api/workload', 'POST', {
         action: 'balance',
@@ -72,6 +75,7 @@ export function WorkloadBalancerModal({ isOpen, onClose, deckId }: WorkloadBalan
   })
 
   const catchUpMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your workload plan'),
     mutationFn: async () => {
       return apiSend<WorkloadResponse>('/api/workload', 'POST', {
         action: 'catch_up',
@@ -99,7 +103,10 @@ export function WorkloadBalancerModal({ isOpen, onClose, deckId }: WorkloadBalan
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+    <MotionSurface
+      id="studio.workload-balancer"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+    >
       <div className="w-full max-w-2xl rounded-2xl border border-neutral-700 bg-neutral-900 p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between border-b border-neutral-800 pb-3">
           <div className="flex items-center gap-2">
@@ -157,7 +164,7 @@ export function WorkloadBalancerModal({ isOpen, onClose, deckId }: WorkloadBalan
                     <div className="w-full flex items-end h-20">
                       <div
                         style={{ height: `${Math.max(heightPct, 4)}%` }}
-                        className={`w-full rounded-t transition-all ${
+                        className={`w-full rounded-t transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                           isToday
                             ? 'bg-amber-400'
                             : isEasy
@@ -168,7 +175,7 @@ export function WorkloadBalancerModal({ isOpen, onClose, deckId }: WorkloadBalan
                         }`}
                       />
                     </div>
-                    <span className="text-[9px] text-tertiary truncate select-none">
+                    <span className="text-9 text-tertiary truncate select-none">
                       {idx % 5 === 0 ? item.day.slice(5) : ''}
                     </span>
                   </div>
@@ -282,7 +289,7 @@ export function WorkloadBalancerModal({ isOpen, onClose, deckId }: WorkloadBalan
           </div>
         </div>
 
-        <div className="text-right pt-2 border-t border-neutral-800">
+        <div className="text-end pt-2 border-t border-neutral-800">
           <button
             type="button"
             onClick={onClose}
@@ -292,6 +299,6 @@ export function WorkloadBalancerModal({ isOpen, onClose, deckId }: WorkloadBalan
           </button>
         </div>
       </div>
-    </div>
+    </MotionSurface>
   )
 }

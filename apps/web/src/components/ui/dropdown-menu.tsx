@@ -95,7 +95,7 @@ const PANEL_CLASSES =
 
 /** Item base shared by items, sub-triggers and the selectable item kinds. */
 const ITEM_CLASSES =
-  "relative flex cursor-pointer select-none items-center gap-2 rounded-lg px-2 py-2 text-sm text-body outline-none transition-colors data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [@media(pointer:coarse)]:min-h-11"
+  "relative flex cursor-pointer select-none items-center gap-2 rounded-lg px-2 py-2 text-sm text-body outline-none transition-colors data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [@media(pointer:coarse)]:min-h-11 focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
 
 // Created once at module scope — recreating motion components per render would
 // remount the underlying element and kill the entrance animation.
@@ -300,7 +300,7 @@ export function DropdownMenuSubTrigger(
       {...rest}
     >
       {children}
-      <ChevronRight className="ms-auto h-4 w-4" aria-hidden />
+      <ChevronRight className="ms-auto h-4 w-4 rtl:-scale-x-100" aria-hidden />
     </DropdownMenuPrimitive.SubTrigger>
   )
 }

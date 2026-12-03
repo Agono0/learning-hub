@@ -16,7 +16,7 @@
  */
 import { z } from 'zod'
 import { listPageWorkspaces } from '@learning-hub/db'
-import { createTranslator } from '@learning-hub/core/i18n'
+import { createAppTranslator } from '@/lib/app-translator'
 import {
   SEARCH_EXPORT_FORMATS,
   exportSearchResults,
@@ -76,7 +76,7 @@ export const POST = withRoute(async (req: Request) => {
     query: body.query,
     filters: body.filters ?? [],
     rows: body.rows,
-    t: createTranslator(localeFor(req, body.locale)).t,
+    t: createAppTranslator(localeFor(req, body.locale), 'latn').t,
   })
   if (!out.ok) {
     return Response.json(

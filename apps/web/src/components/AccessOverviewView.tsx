@@ -1,0 +1,322 @@
+'use client'
+
+/**
+ * The access overview's markup (spec 11.103, PRM-1070 to PRM-1079).
+ *
+ * Split from `AccessOverview` so the screen can be rendered without a browser and without a
+ * network: the container fetches and holds state, this file turns a payload into rows, powers and
+ * items. The render harness (`scripts/access-overview-render.mjs`) renders this component in
+ * English and Arabic RTL and checks for clipping, so a layout regression is caught before a
+ * screenshot review rather than during one.
+ *
+ * Three things this screen deliberately does not do:
+ *
+ * - It never offers a refresh control (PRM-1077 rule 6): a refresh on a permission is a false
+ *   comfort, and the count is recomputed on the next load anyway.
+ * - It never shows a count for a workspace where the person is suspended (PRM-1070 rule 5): the row
+ *   says the access is paused instead, because a zero would read as "you can reach nothing".
+ * - It never shows an error style for an empty overview (PRM-1074 rule 6): an empty list is a real
+ *   state, with the way to ask for access again.
+ */
+import { useCallback } from 'react'
+import { createTranslator } from '@learning-hub/core'
+import { capabilityLabel } from '@learning-hub/core/access/overview'
+import { Download, FolderOpen, ShieldCheck } from 'lucide-react'
+import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
+
+export interface OverviewRow {
+  workspaceId: string
+  name: string
+  kind: 'workspace' | 'page-workspace'
+  state: 'active' | 'archived'
+  membership: 'active' | 'invited' | 'suspended' | 'guest'
+  role: 'owner' | 'admin' | 'editor' | 'commenter' | 'viewer' | null
+  guest: boolean
+  suspended: boolean
+  archived: boolean
+  reachableCount: number | null
+}
+
+export interface ItemRow {
+  pageId: string
+  title: string
+  folderId: string | null
+  role: string | null
+  manageable: boolean
+  linkOnly: boolean
+}
+
+export interface ItemGroup {
+  folderId: string | null
+  folderTitle: string | null
+  items: ItemRow[]
+}
+
+export interface Powers {
+  held: string[]
+  missing: string[]
+  ownerExclusive: string[]
+  readOnly: boolean
+}
+
+export interface Detail {
+  workspaceId: string
+  powers: Powers
+  list: {
+    groups: ItemGroup[]
+    matched: number
+    truncated: boolean
+    cap: number
+    manageOnly: boolean
+  }
+}
+
+export interface OverviewPayload {
+  ok: boolean
+  rows: OverviewRow[]
+  limitKeys: string[]
+  detail: Detail | null
+  notice?: { adminName: string; at: string }
+  exportAllowed?: boolean
+}
+
+export interface AccessOverviewViewProps {
+  locale: string
+  data: OverviewPayload | null
+  failed: boolean
+  forMember: string | null
+  selected: string | null
+  manageOnly: boolean
+  onSelect: (workspaceId: string | null) => void
+  onToggleManage: () => void
+}
+
+const ROLE_KEYS: Record<string, string> = {
+  owner: 'access.overview.role.owner',
+  admin: 'access.overview.role.admin',
+  editor: 'access.overview.role.editor',
+  commenter: 'access.overview.role.commenter',
+  viewer: 'access.overview.role.viewer',
+}
+
+export function AccessOverviewView({
+  locale,
+  data,
+  failed,
+  forMember,
+  selected,
+  manageOnly,
+  onSelect,
+  onToggleManage,
+}: AccessOverviewViewProps) {
+  const translator = createTranslator(locale)
+  const { t } = translator
+  const powerLabel = useCallback(
+    (id: string) => {
+      const key = `access.overview.power.${id}`
+      return translator.has(key) ? t(key) : capabilityLabel(id as never)
+    },
+    [t, translator],
+  )
+
+  const rows = data?.rows ?? []
+  const detail = data?.detail ?? null
+  const empty = data !== null && rows.length === 0
+
+  return (
+    <main className="mx-auto w-full max-w-5xl px-4 py-6">
+      <PageHeader
+        title={forMember ? t('access.overview.admin.heading') : t('access.overview.title')}
+        subtitle={t('access.overview.subtitle')}
+      />
+
+      {failed && <Callout tone="danger">{t('access.overview.error.load')}</Callout>}
+
+      {forMember && (
+        <Callout tone="info">{t('access.overview.admin.banner', { person: forMember })}</Callout>
+      )}
+
+      {!data && !failed && (
+        <div className="mt-4 space-y-3" aria-busy="true">
+          <Skeleton className="h-24 w-full" />
+          <Skeleton className="h-24 w-full" />
+        </div>
+      )}
+
+      {empty && (
+        <EmptyState
+          title={t('access.overview.empty.title')}
+          action={
+            <a className="underline" href={t('access.overview.empty.requestPath', undefined, { isolate: false })}>
+              {t('access.overview.empty.request')}
+            </a>
+          }
+        >
+          {t('access.overview.empty.body')}
+        </EmptyState>
+      )}
+
+      {rows.length > 0 && (
+        <section className="mt-4 space-y-3" aria-label={t('access.overview.rows.label')}>
+          {rows.map((row) => {
+            const roleKey = row.role ? ROLE_KEYS[row.role] : null
+            const active = row.workspaceId === selected
+            return (
+              <article
+                key={row.workspaceId}
+                className={`glass rounded-3xl p-4 sm:p-5 ${active ? 'ring-2 ring-[var(--color-hub-accent)]' : ''}`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <h2 className="truncate text-base font-medium">{row.name}</h2>
+                    <p className="text-sm text-faint">
+                      {row.suspended
+                        ? t('access.overview.row.items.hidden')
+                        : t('access.overview.row.items', {
+                            count: String(row.reachableCount ?? 0),
+                          })}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {roleKey && <Badge>{t(roleKey)}</Badge>}
+                    {row.guest && <Badge>{t('access.overview.badge.guest')}</Badge>}
+                    {row.suspended && <Badge>{t('access.overview.badge.suspended')}</Badge>}
+                    {row.archived && <Badge>{t('access.overview.badge.archived')}</Badge>}
+                    <Button
+                      variant="ghost"
+                      aria-pressed={active}
+                      onClick={() => onSelect(active ? null : row.workspaceId)}
+                    >
+                      {active ? t('access.overview.row.close') : t('access.overview.row.open')}
+                    </Button>
+                  </div>
+                </div>
+              </article>
+            )
+          })}
+        </section>
+      )}
+
+      {detail && (
+        <section className="mt-6 space-y-4" aria-label={t('access.overview.powers.heading')}>
+          <div className="glass rounded-3xl p-4 sm:p-5">
+            <h2 className="flex items-center gap-2 text-base font-medium">
+              <ShieldCheck aria-hidden className="h-4 w-4" />
+              {t('access.overview.powers.heading')}
+            </h2>
+            <ul className="mt-2 space-y-1 text-sm">
+              {detail.powers.held.map((id) => (
+                <li key={id}>{powerLabel(id)}</li>
+              ))}
+            </ul>
+            {detail.powers.readOnly && (
+              <p className="mt-2 text-sm text-faint">{t('access.overview.powers.readonly')}</p>
+            )}
+            <p className="mt-2 text-sm text-faint">
+              {t('access.overview.powers.cannot', {
+                list: detail.powers.missing
+                  .slice(0, 3)
+                  .map((id) => powerLabel(id))
+                  .join('، '),
+              })}
+            </p>
+            <p className="mt-1 text-sm text-faint">
+              {t('access.overview.powers.owner', {
+                list: detail.powers.ownerExclusive.map((id) => powerLabel(id)).join('، '),
+              })}
+            </p>
+          </div>
+
+          <div className="glass rounded-3xl p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="flex items-center gap-2 text-base font-medium">
+                <FolderOpen aria-hidden className="h-4 w-4" />
+                {t('access.overview.items.heading')}
+              </h2>
+              <Button variant="ghost" aria-pressed={manageOnly} onClick={onToggleManage}>
+                {t('access.overview.items.manageOnly')}
+              </Button>
+            </div>
+
+            {detail.list.matched === 0 && (
+              <p className="mt-3 text-sm text-faint">{t('access.overview.items.empty')}</p>
+            )}
+
+            <div className="mt-3 space-y-4">
+              {detail.list.groups.map((group) => (
+                <div key={group.folderId ?? 'root'}>
+                  <h3 className="text-xs uppercase tracking-wide text-faint">
+                    {group.folderTitle ?? t('access.overview.items.root')}
+                  </h3>
+                  <ul className="mt-1 space-y-1 text-sm">
+                    {group.items.map((item) => (
+                      <li key={item.pageId} className="flex flex-wrap items-center gap-2">
+                        <span className="min-w-0 truncate">{item.title}</span>
+                        {item.role && (
+                          <Badge>{t(ROLE_KEYS[item.role] ?? 'access.overview.role.viewer')}</Badge>
+                        )}
+                        {item.manageable && <Badge>{t('access.overview.items.manage')}</Badge>}
+                        {item.linkOnly && <Badge>{t('access.overview.items.link')}</Badge>}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+
+            {detail.list.truncated && (
+              <p className="mt-3 text-sm text-faint">
+                {t('access.overview.items.truncated', {
+                  shown: String(detail.list.cap),
+                  total: String(detail.list.matched),
+                })}
+              </p>
+            )}
+          </div>
+        </section>
+      )}
+
+      {data && !forMember && (
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <a
+            className="inline-flex items-center gap-2 rounded-2xl border border-[var(--color-hub-border)] px-3 py-2 text-sm"
+            href="/api/access/overview?format=csv"
+            download
+          >
+            <Download aria-hidden className="h-4 w-4" />
+            {t('access.overview.export.action')}
+          </a>
+          <p className="text-sm text-faint">
+            {t('access.overview.export.warning', { cap: '200' })}
+          </p>
+        </div>
+      )}
+
+      {forMember && data && (
+        <p className="mt-6 text-sm text-faint">{t('access.overview.admin.noExport')}</p>
+      )}
+
+      {data && (
+        <details className="mt-6 rounded-3xl border border-[var(--color-hub-border)] p-4">
+          <summary className="cursor-pointer text-sm font-medium">
+            {t('access.overview.limits.heading')}
+          </summary>
+          <ul className="mt-2 space-y-1 text-sm text-faint">
+            {data.limitKeys.map((key) => (
+              <li key={key}>{t(key)}</li>
+            ))}
+          </ul>
+        </details>
+      )}
+
+      {data?.notice && (
+        <p className="mt-4 text-sm text-faint" role="status">
+          {t('access.overview.admin.notice', {
+            admin: data.notice.adminName,
+            time: data.notice.at,
+          })}
+        </p>
+      )}
+    </main>
+  )
+}

@@ -1,0 +1,149 @@
+/**
+ * Browser harness for /billing and /settings/billing (spec 15, BIL-001, BIL-003, YBS-001).
+ *
+ * One entry, four states, chosen by the query string so a single build photographs all of them:
+ *   ?screen=billing&state=empty      a workspace with no invoice
+ *   ?screen=billing&state=populated  three invoices, a year total and a correction
+ *   ?screen=billing&state=refused    a caller who may not read the bill
+ *   ?screen=settings&state=locked    the settings section once an invoice exists
+ *   ?screen=settings&state=editable  the settings section before the first invoice
+ *
+ * The transport is the app's own `apiGet`; only the network leg is answered here, so the components
+ * run their real query building, parsing and error handling.
+ */
+import React from 'react'
+import { createRoot } from 'react-dom/client'
+import { BillingScreen } from '@/components/BillingScreen'
+import { BillingSettings } from '@/components/BillingSettings'
+
+const WORKSPACE = 'ws-render-1'
+const params = new URLSearchParams(window.location.search)
+const screen = params.get('screen') ?? 'billing'
+const state = params.get('state') ?? 'empty'
+
+window.localStorage.setItem('pages-active-workspace', WORKSPACE)
+
+const summaryEmpty = {
+  workspaceId: WORKSPACE,
+  year: 2026,
+  role: 'owner',
+  canRead: true,
+  plan: 'paid',
+  currency: 'EGP',
+  timeZone: 'Africa/Cairo',
+  seats: { used: 12, limit: 25 },
+  counts: { invoices: 0, paid: 0, due: 0, overdue: 0 },
+  nextDueOn: null,
+  recordOnly: true,
+  summary: { ok: true, year: 2026, subtotals: [], splitByCurrency: false, emptyLine: null },
+  corrections: [],
+}
+
+const summaryPopulated = {
+  ...summaryEmpty,
+  counts: { invoices: 3, paid: 1, due: 1, overdue: 1 },
+  nextDueOn: '2026-12-15',
+  summary: {
+    ok: true,
+    year: 2026,
+    subtotals: [
+      { currency: 'EGP', net: '1250.00 EGP', tax: '175.00 EGP', gross: '1425.00 EGP', invoiceCount: 3 },
+    ],
+    splitByCurrency: false,
+    emptyLine: null,
+  },
+  corrections: ['CN-2026-0002: credit note, shown with its effect on the totals'],
+}
+
+const summaryRefused = { ...summaryEmpty, role: 'member', canRead: false }
+
+const listEmpty = { rows: [], totalCount: 0, page: 1, pageCount: 1, timeZone: 'Africa/Cairo' }
+
+const listPopulated = {
+  rows: [
+    {
+      number: 'INV-2026-0104',
+      issuedOn: '2026-12-01',
+      status: 'open',
+      buyerReference: 'PO-77',
+      amountMinor: 1_140_000,
+      currency: 'EGP',
+      dueOn: '2026-12-15',
+      kind: 'invoice',
+      disputeOpen: false,
+      paymentState: { state: 'due', daysOverdue: 0 },
+    },
+    {
+      number: 'INV-2026-0103',
+      issuedOn: '2026-11-01',
+      status: 'open',
+      buyerReference: null,
+      amountMinor: 285_000,
+      currency: 'EGP',
+      dueOn: '2026-11-15',
+      kind: 'invoice',
+      disputeOpen: false,
+      paymentState: { state: 'overdue', daysOverdue: 19 },
+    },
+    {
+      number: 'INV-2026-0102',
+      issuedOn: '2026-10-01',
+      status: 'paid',
+      buyerReference: null,
+      amountMinor: 285_000,
+      currency: 'EGP',
+      dueOn: '2026-10-15',
+      kind: 'invoice',
+      disputeOpen: false,
+      paymentState: { state: 'paid', daysOverdue: 0 },
+    },
+  ],
+  totalCount: 3,
+  page: 1,
+  pageCount: 1,
+  timeZone: 'Africa/Cairo',
+}
+
+const settingsLocked = {
+  workspaceId: WORKSPACE,
+  currency: 'EGP',
+  timeZone: 'Africa/Cairo',
+  currencyEditable: false,
+  invoiceCount: 3,
+}
+
+const settingsEditable = { ...settingsLocked, currencyEditable: true, invoiceCount: 0 }
+
+function payload(url: string): unknown {
+  if (url.includes('/api/billing/settings')) return state === 'editable' ? settingsEditable : settingsLocked
+  if (url.includes('/api/billing/invoices')) return state === 'populated' ? listPopulated : listEmpty
+  if (state === 'refused') return summaryRefused
+  if (state === 'populated') return summaryPopulated
+  return summaryEmpty
+}
+
+const realFetch = window.fetch.bind(window)
+window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+  const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+  if (!url.includes('/api/billing/')) return realFetch(input as RequestInfo, init)
+  return new Response(JSON.stringify(payload(url)), {
+    status: 200,
+    headers: { 'content-type': 'application/json' },
+  })
+}
+
+document.documentElement.lang = 'en'
+document.documentElement.dir = 'ltr'
+
+// The app puts the page surface on <body> (globals.css: `body { @apply bg-neutral-50
+// text-neutral-900 antialiased dark:bg-(--hub-bg) dark:text-neutral-100 }`), not on a wrapper. Doing
+// it here instead of on a div is what makes the light shot a light shot: `bg-hub-bg` would paint the
+// dark palette surface even with no `.dark` class on the page.
+document.body.className = 'bg-neutral-50 text-neutral-900 antialiased dark:bg-(--hub-bg) dark:text-neutral-100'
+
+// The page shell the app layout gives these routes: the component itself owns no outer padding.
+createRoot(document.getElementById('root') as HTMLElement).render(
+  <main className="mx-auto w-full max-w-3xl px-4 py-6">
+    {screen === 'settings' ? <BillingSettings /> : <BillingScreen />}
+  </main>,
+)

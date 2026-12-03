@@ -38,8 +38,7 @@ import {
 } from '@/lib/updates'
 import { UpdateChangelog } from '@/components/UpdateChangelog'
 import { Badge, Button, Callout, SelectField, Toggle } from '@/ui'
-import { createTranslator } from '@learning-hub/core'
-import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** Channel options in stable SP-parity order (most volatile first). */
 const CHANNEL_OPTIONS: UpdateChannel[] = ['nightly', 'beta', 'stable']
@@ -64,7 +63,7 @@ type ManualCheckState = 'idle' | 'checking' | 'up-to-date' | 'available' | 'unav
  * `<section id="settings-updates">` panel so the page only composes it.
  */
 export function UpdatesSettingsSection(): React.ReactElement {
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t } = useAppTranslator()
   const [settings, setSettings] = useState<UpdateSettings>(DEFAULTS)
   const [isAndroid, setIsAndroid] = useState(false)
   const [savedTick, setSavedTick] = useState(0)

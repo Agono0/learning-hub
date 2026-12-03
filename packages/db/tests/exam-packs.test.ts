@@ -65,7 +65,7 @@ async function setup() {
   const { initDb } = await import('../src/index')
   const db = await initDb({ path: join(mkdtempSync(join(tmpdir(), 'exampacks-')), 'db.sqlite') })
   const { examProfilesRepo } = await import('../src/repos')
-  const profile = examProfilesRepo.createExamProfile(profileDraft(), { db })
+  const profile = examProfilesRepo.createExamProfile(profileDraft(), { db, workspaceId: 'local' })
   return { db, profile }
 }
 
@@ -98,11 +98,12 @@ describe('exam pack repo', () => {
     const { examPacksRepo } = await import('../src/repos')
     const pack = examPacksRepo.createExamPack(packInput(profile), {
       db,
+      workspaceId: 'local',
       now: new Date('2026-12-01T00:00:00.000Z'),
     })
     expect(pack.state).toBe('downloaded')
     expect(pack.sizeBytes).toBeGreaterThan(0)
-    const read = examPacksRepo.getExamPack(pack.id, { db })
+    const read = examPacksRepo.getExamPack(pack.id, { db, workspaceId: 'local' })
     expect(read?.paper.sections[0]?.questions[0]?.answerIndex).toBe(0)
   })
 
@@ -111,9 +112,14 @@ describe('exam pack repo', () => {
     const { examPacksRepo, examProfilesRepo } = await import('../src/repos')
     examPacksRepo.createExamPack(packInput(profile), {
       db,
+      workspaceId: 'local',
       now: new Date('2026-12-01T00:00:00.000Z'),
     })
-    let rows = examPacksRepo.listExamPacks({ db, now: new Date('2026-12-02T00:00:00.000Z') })
+    let rows = examPacksRepo.listExamPacks({
+      db,
+      workspaceId: 'local',
+      now: new Date('2026-12-02T00:00:00.000Z'),
+    })
     expect(rows).toHaveLength(1)
     expect(rows[0]!.stale).toBe(false)
     expect(rows[0]!.state).toBe('downloaded')
@@ -121,22 +127,30 @@ describe('exam pack repo', () => {
     // The profile moves on: the pack stays on its version and reads stale.
     const changed = profileDraft()
     changed.config.timing.totalMinutes = 45
-    examProfilesRepo.updateExamProfile(profile.id, changed, { db })
-    rows = examPacksRepo.listExamPacks({ db, now: new Date('2026-12-02T00:00:00.000Z') })
+    examProfilesRepo.updateExamProfile(profile.id, changed, { db, workspaceId: 'local' })
+    rows = examPacksRepo.listExamPacks({
+      db,
+      workspaceId: 'local',
+      now: new Date('2026-12-02T00:00:00.000Z'),
+    })
     expect(rows[0]!.stale).toBe(true)
     expect(rows[0]!.profileVersion).toBe(profile.version)
     // Past the start-by window, an unstarted pack reads expired.
-    rows = examPacksRepo.listExamPacks({ db, now: new Date('2027-02-01T00:00:00.000Z') })
+    rows = examPacksRepo.listExamPacks({
+      db,
+      workspaceId: 'local',
+      now: new Date('2027-02-01T00:00:00.000Z'),
+    })
     expect(rows[0]!.state).toBe('expired')
   })
 
   it('empties the paper content on sync and keeps the row (ARE-088 rule 1)', async () => {
     const { db, profile } = await setup()
     const { examPacksRepo } = await import('../src/repos')
-    const pack = examPacksRepo.createExamPack(packInput(profile), { db })
-    expect(examPacksRepo.markExamPackStarted(pack.id, { db })).toBe(true)
-    expect(examPacksRepo.markExamPackSynced(pack.id, { db })).toBe(true)
-    const read = examPacksRepo.getExamPack(pack.id, { db })
+    const pack = examPacksRepo.createExamPack(packInput(profile), { db, workspaceId: 'local' })
+    expect(examPacksRepo.markExamPackStarted(pack.id, { db, workspaceId: 'local' })).toBe(true)
+    expect(examPacksRepo.markExamPackSynced(pack.id, { db, workspaceId: 'local' })).toBe(true)
+    const read = examPacksRepo.getExamPack(pack.id, { db, workspaceId: 'local' })
     expect(read?.state).toBe('synced')
     expect(read?.syncedAt).not.toBeNull()
     expect(read?.paper).toEqual({})
@@ -147,27 +161,32 @@ describe('exam pack repo', () => {
     const { examPacksRepo } = await import('../src/repos')
     const old = examPacksRepo.createExamPack(packInput(profile), {
       db,
+      workspaceId: 'local',
       now: new Date('2026-12-01T00:00:00.000Z'),
     })
     const started = examPacksRepo.createExamPack(packInput(profile), {
       db,
+      workspaceId: 'local',
       now: new Date('2026-12-01T00:00:00.000Z'),
     })
-    examPacksRepo.markExamPackStarted(started.id, { db })
+    examPacksRepo.markExamPackStarted(started.id, { db, workspaceId: 'local' })
     const swept = examPacksRepo.sweepExpiredExamPacks({
       db,
+      workspaceId: 'local',
       now: new Date('2027-02-01T00:00:00.000Z'),
     })
     expect(swept).toEqual([old.id])
-    expect(examPacksRepo.getExamPack(old.id, { db })).toBeNull()
-    expect(examPacksRepo.getExamPack(started.id, { db })?.state).toBe('started')
+    expect(examPacksRepo.getExamPack(old.id, { db, workspaceId: 'local' })).toBeNull()
+    expect(examPacksRepo.getExamPack(started.id, { db, workspaceId: 'local' })?.state).toBe(
+      'started',
+    )
   })
 
   it('deletes a pack', async () => {
     const { db, profile } = await setup()
     const { examPacksRepo } = await import('../src/repos')
-    const pack = examPacksRepo.createExamPack(packInput(profile), { db })
-    expect(examPacksRepo.deleteExamPack(pack.id, { db })).toBe(true)
-    expect(examPacksRepo.getExamPack(pack.id, { db })).toBeNull()
+    const pack = examPacksRepo.createExamPack(packInput(profile), { db, workspaceId: 'local' })
+    expect(examPacksRepo.deleteExamPack(pack.id, { db, workspaceId: 'local' })).toBe(true)
+    expect(examPacksRepo.getExamPack(pack.id, { db, workspaceId: 'local' })).toBeNull()
   })
 })

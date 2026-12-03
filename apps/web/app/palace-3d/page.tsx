@@ -70,6 +70,7 @@ import {
 } from '@/ui'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { useGsapReveal } from '@/lib/useGsapReveal'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 interface PalaceListResponse {
   palaces: Array<{ palace: { id: number; name: string }; items: unknown[] }>
@@ -158,6 +159,7 @@ export default function Palace3dPage() {
   }, [palaceId, start?.x, start?.y, start?.z, start?.yaw])
 
   const saveLayout = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your 3D palace'),
     mutationFn: () =>
       apiSend('/api/spatial/palace-3d', 'POST', {
         palaceId,
@@ -429,13 +431,13 @@ export default function Palace3dPage() {
                     <RotateCw className="h-4 w-4" />
                   </IconButton>
                   <IconButton label="Step left (A)" onClick={() => walk(0, -1)} className={padBtn}>
-                    <ArrowLeft className="h-4 w-4" />
+                    <ArrowLeft className="h-4 w-4 rtl:-scale-x-100" />
                   </IconButton>
                   <IconButton label="Step back (S)" onClick={() => walk(-1, 0)} className={padBtn}>
                     <ArrowDown className="h-4 w-4" />
                   </IconButton>
                   <IconButton label="Step right (D)" onClick={() => walk(0, 1)} className={padBtn}>
-                    <ArrowRight className="h-4 w-4" />
+                    <ArrowRight className="h-4 w-4 rtl:-scale-x-100" />
                   </IconButton>
                 </div>
               </div>

@@ -121,7 +121,7 @@ export function FeedbackStudioHUD(props: FeedbackStudioHUDProps) {
             hint="100 minus Kluger & DeNisi (1996) self-attention risk load"
           />
         </div>
-        <p className="mt-3 inline-flex items-center gap-1.5 text-[11px] text-neutral-500 dark:text-neutral-400">
+        <p className="mt-3 inline-flex items-center gap-1.5 text-11 text-neutral-500 dark:text-neutral-400">
           <Activity className="h-3 w-3" />
           FQI = 0.4·alignment + 0.3·balance + 0.3·safety — weights documented in the core engine.
         </p>

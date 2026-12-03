@@ -280,7 +280,7 @@ One fact explains both things this file got wrong. The grading engine shipped in
   - [ ] A unit grading table covers the rules above for this type.
 - **Test plan:** Unit table; UI review snapshot.
 - **Sources:** Our design; Arabic rules per research where noted.
-- **Baseline:** [ ] not built in this tree. The earlier baseline here cited `ExamGradedResult.results`, a symbol that exists nowhere in `packages`; it verified nothing. The oral reading rubric is written on `a16/spec-24-grading-gaps` (`packages/core/src/exam-sim/oral-reading.ts`) and is not on main yet.
+- **Baseline:** [~] the rules are built as pure modules with tests in `packages/core/tests/exam-grading-gaps.test.ts`: `packages/core/src/exam-sim/oral-reading.ts:7` RubricRow, `packages/core/src/exam-sim/oral-reading.ts:21` speechScoring, `packages/core/src/exam-sim/oral-reading.ts:26` validateRubricScores, `packages/core/src/exam-sim/oral-reading.ts:45` questionScoreFromRubric, `packages/core/src/exam-sim/oral-reading.ts:60` rubricScorer. The rubric rows with their bilingual labels, the v1 refusal of automatic speech scoring, per-row validation, the mean question score rounded once, and the self-versus-teacher scorer. Not built: the route handler and the exam page that call these, so the acceptance line stays unticked.
 - **Arabic and RTL:** Rubric rows are bilingual fields.
 
 ### ARE-053 Regrade after an answer-key fix
@@ -346,7 +346,7 @@ One fact explains both things this file got wrong. The grading engine shipped in
   - [ ] Early release logs and notifies the in-app inbox.
 - **Test plan:** Handler; UI.
 - **Sources:** Our design.
-- **Baseline:** [ ] not built.
+- **Baseline:** [~] the rules are built as pure modules with tests in `packages/core/tests/exam-grading-gaps.test.ts`: `packages/core/src/exam-sim/visibility.ts:7` ResultsRelease, `packages/core/src/exam-sim/visibility.ts:29` releaseVerdict, `packages/core/src/exam-sim/visibility.ts:51` resultFetchStatus, `packages/core/src/exam-sim/visibility.ts:58` teacherRelease. The three release modes, the verdict with the pending reason named, the 403 refusal rather than a hidden button, and the teacher release as an authored event. Not built: the route handler and the exam page that call these, so the acceptance line stays unticked.
 - **Arabic and RTL:** Pending-state strings are catalog entries.
 
 ### ARE-056 Answer key authoring and review
@@ -367,7 +367,7 @@ One fact explains both things this file got wrong. The grading engine shipped in
   - [ ] Assembly refuses a keyless auto-graded question with the question named (test).
 - **Test plan:** Unit; handler; UI.
 - **Sources:** Our design.
-- **Baseline:** [ ] not built.
+- **Baseline:** [~] the rules are built as pure modules with tests in `packages/core/tests/exam-grading-gaps.test.ts`: `packages/core/src/exam-sim/key-review.ts:25` keyGaps, `packages/core/src/exam-sim/key-review.ts:30` assemblyRefusal, `packages/core/src/exam-sim/key-review.ts:48` keyReviewRows, `packages/core/src/exam-sim/key-review.ts:65` keyEditConsequence. The keyless questions named, the assembly refusal that names the question, the review table with suspicious keys flagged, and the regrade offer on a key edit. Not built: the route handler and the exam page that call these, so the acceptance line stays unticked.
 - **Arabic and RTL:** Keys render per content direction.
 
 ### ARE-057 Score analytics for the learner
@@ -409,7 +409,7 @@ One fact explains both things this file got wrong. The grading engine shipped in
   - [ ] A disputed cutoff is decidable from the log alone (fixture test).
 - **Test plan:** Unit; handler.
 - **Sources:** Our design.
-- **Baseline:** [ ] not built.
+- **Baseline:** [~] the rules are built as pure modules with tests in `packages/core/tests/exam-grading-gaps.test.ts`: `packages/core/src/exam-sim/audit-log.ts:16` AttemptEvent, `packages/core/src/exam-sim/audit-log.ts:32` appendEvent, `packages/core/src/exam-sim/audit-log.ts:40` savedBeforeCutoff, `packages/core/src/exam-sim/audit-log.ts:53` attemptTimeline, `packages/core/src/exam-sim/audit-log.ts:58` deleteAttemptLog. The event shape with server timestamps, the append-only write, the cutoff answer computed from the log, server-time ordering and retention that follows the attempt. Not built: the route handler and the exam page that call these, so the acceptance line stays unticked.
 - **Arabic and RTL:** Event names are catalog entries; timestamps follow zone and numeral settings.
 
 ### ARE-059 Zero-score and empty-exam edge cases

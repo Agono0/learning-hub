@@ -15,7 +15,7 @@ import { examPacksRepo, examProfilesRepo } from '@learning-hub/db'
 import { buildPaper } from '@learning-hub/core/exam-profiles'
 import { offlineRefusalReason, packExpiresAtMs } from '@learning-hub/core/exam-packs'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { examRequest } from '../exam-profiles/_shared'
 
 const downloadPackSchema = z.object({
   profileId: z.number().int().positive(),
@@ -28,15 +28,15 @@ const downloadPackSchema = z.object({
 
 /** GET /api/exam-packs. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
-  const swept = examPacksRepo.sweepExpiredExamPacks()
+  const { workspaceId } = await examRequest(req)
+  const swept = examPacksRepo.sweepExpiredExamPacks({ workspaceId })
   if (swept.length > 0) {
     // A log line, not a prompt (ARE-088 rule 2).
     console.info(
       `[exam-packs] swept ${swept.length} expired unstarted pack(s): ${swept.join(', ')}`,
     )
   }
-  const packs = examPacksRepo.listExamPacks()
+  const packs = examPacksRepo.listExamPacks({ workspaceId })
   return Response.json({
     packs,
     totalBytes: packs.reduce((acc, p) => acc + p.sizeBytes, 0),
@@ -45,9 +45,9 @@ export const GET = withRoute(async (req: Request) => {
 
 /** POST /api/exam-packs { profileId, deckIds, seed?, smallPool?, deviceNowMs? }. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const { workspaceId } = await examRequest(req)
   const body = await readJson(req, downloadPackSchema)
-  const profile = examProfilesRepo.getExamProfile(body.profileId)
+  const profile = examProfilesRepo.getExamProfile(body.profileId, { workspaceId })
   if (!profile) return Response.json({ error: 'Exam profile not found' }, { status: 404 })
   if (profile.archivedAt) {
     // A pack of an archived profile keeps running (ARE-090 rule 4); a NEW
@@ -70,15 +70,18 @@ export const POST = withRoute(async (req: Request) => {
       sourceCount: body.deckIds.length,
       smallPool: body.smallPool ?? 'scale',
     })
-    const pack = examPacksRepo.createExamPack({
-      profileId: profile.id,
-      profileVersion: profile.version,
-      seed,
-      paper,
-      configSnapshot: profile.config,
-      expiresAtMs: packExpiresAtMs(nowMs),
-      clockSkewMs: body.deviceNowMs === undefined ? 0 : nowMs - body.deviceNowMs,
-    })
+    const pack = examPacksRepo.createExamPack(
+      {
+        profileId: profile.id,
+        profileVersion: profile.version,
+        seed,
+        paper,
+        configSnapshot: profile.config,
+        expiresAtMs: packExpiresAtMs(nowMs),
+        clockSkewMs: body.deviceNowMs === undefined ? 0 : nowMs - body.deviceNowMs,
+      },
+      { workspaceId },
+    )
     const { paper: _paper, ...summary } = pack
     return Response.json({ pack: summary }, { status: 201 })
   } catch (err) {

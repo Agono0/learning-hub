@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect, useMemo, useState } from 'react'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import type { Issue } from '@learning-hub/core/curriculum'
 import type {
   LessonFrontier,
@@ -46,6 +47,11 @@ const STAGE_LABEL: Record<LessonFrontier['stage'], string> = {
   'soft-locked': 'Better later',
 }
 
+/** The "start with" skills that a lesson the learner has left can actually raise. */
+function fixableRoots(f: LessonFrontier): string[] {
+  return f.fixFirst.filter((s) => !f.untrainableBlockers.includes(s))
+}
+
 export function ParseIssues({ errors }: { errors: Issue[] }) {
   return (
     <Callout tone="danger" title="This course could not be read">
@@ -80,7 +86,7 @@ export function UnlockerList({ unlockers }: { unlockers: Unlocker[] }) {
         <li key={u.skill}>
           {u.minutesToTrain > 0
             ? `${u.name}: ${u.downstreamLessons} later lesson(s) depend on it, about ${u.minutesToTrain} min to train.`
-            : `${u.name}: ${u.downstreamLessons} later lesson(s) depend on it, but no lesson in this course teaches it.`}
+            : `${u.name}: ${u.downstreamLessons} later lesson(s) depend on it, but no lesson left in this course teaches it.`}
         </li>
       ))}
     </ol>
@@ -127,8 +133,12 @@ export function LessonList({
                   {f.stage === 'soft-locked' && (
                     <p className="mt-1 text-xs opacity-80" data-testid={`why-${l.slug}`}>
                       {`Needs ${names(f.blockedBy)} first.`}
-                      {f.fixFirst.length > 0 && !f.fixFirst.every((s) => f.blockedBy.includes(s))
-                        ? ` Start with ${names(f.fixFirst)}.`
+                      {fixableRoots(f).length > 0 &&
+                      !fixableRoots(f).every((s) => f.blockedBy.includes(s))
+                        ? ` Start with ${names(fixableRoots(f))}.`
+                        : ''}
+                      {f.untrainableBlockers.length > 0
+                        ? ` No lesson left in this course trains ${names(f.untrainableBlockers)}.`
                         : ''}
                       {' You can still open it.'}
                     </p>
@@ -158,12 +168,16 @@ export function PlanView({
   const lt = (slug: string) => lessonTitles[slug] ?? slug
   const sn = (slug: string) => skillNames[slug] ?? slug
   if (!plan) return <EmptyState title="No plan yet">{note ?? ''}</EmptyState>
-  const day = new Intl.DateTimeFormat('en', {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-    timeZone: 'UTC',
-  })
+  const day = (iso: string) =>
+    formatMoment(`${iso}T00:00:00Z`, currentAppLocale(), 'date', {
+      format: {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        timeZone: 'UTC',
+        year: undefined,
+      },
+    }) ?? ''
   return (
     <div className="space-y-3" data-testid="plan">
       {plan.status === 'fits' && (
@@ -220,7 +234,7 @@ export function PlanView({
           .map((d) => (
             <li key={d.date} className="rounded-lg border p-2 text-sm" data-testid="plan-day">
               <div className="flex justify-between font-medium">
-                <span>{day.format(new Date(`${d.date}T00:00:00Z`))}</span>
+                <span>{day(d.date)}</span>
                 <span className="opacity-70">{`${d.minutes} min`}</span>
               </div>
               <ul className="mt-1 space-y-0.5">

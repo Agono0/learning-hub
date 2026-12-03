@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { METHOD_NOTE, SAME_DAY_PAIRING_NOTE } from '@learning-hub/core'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { LANE_AR, LANE_EN, LANE_FILES } from '../../../packages/core/src/i18n/catalogs/lanes'
 import {
   evidenceLine,
   InsightsMethodNote,
@@ -77,24 +78,59 @@ describe('evidenceLine', () => {
 })
 
 describe('InsightsMethodNote', () => {
-  it('renders the fixed sentences verbatim, in an LTR block', () => {
-    const html = renderToStaticMarkup(
+  // The lane must be registered for a reader to see these sentences, so the tests read the catalog
+  // through LANE_FILES and the merged catalogs: a lane that never reaches LANE_FILES fails here
+  // instead of passing on a private import.
+  const lane = LANE_FILES['insights-method']
+  const en = LANE_EN
+  const ar = LANE_AR
+
+  const note = (locale: 'en' | 'ar', includesNightBeforePair: boolean) =>
+    renderToStaticMarkup(
       React.createElement(InsightsMethodNote, {
-        report: { pairingNote: SAME_DAY_PAIRING_NOTE, methodNote: METHOD_NOTE },
+        report: { includesNightBeforePair },
+        t: createTranslator(locale, { en: LANE_EN, ar: LANE_AR }).t,
       }),
-    )
-    // React escapes apostrophes in text nodes; undo that before comparing the sentence.
-    const text = html.replace(/&#x27;/g, "'")
-    expect(text).toContain(SAME_DAY_PAIRING_NOTE)
-    expect(text).toContain(METHOD_NOTE)
-    expect(html).toContain('dir="ltr"')
+    ).replace(/&#x27;/g, "'")
+
+  it('is registered as a lane, so its keys reach a translator', () => {
+    expect(lane).toBeDefined()
+    for (const key of [
+      'insights.method.pairing',
+      'insights.method.pairing.nightBefore',
+      'insights.method.checks',
+    ]) {
+      expect(lane.en[key]).toBeDefined()
+      expect(lane.ar[key]).toBeDefined()
+      expect(LANE_EN[key]).toBe(lane.en[key])
+      expect(LANE_AR[key]).toBe(lane.ar[key])
+    }
   })
 
-  it('does not paraphrase: whatever core sends is what renders', () => {
-    const html = renderToStaticMarkup(
-      React.createElement(InsightsMethodNote, { report: { pairingNote: 'A.', methodNote: 'B.' } }),
-    )
-    expect(html).toContain('>A.<')
-    expect(html).toContain('>B.<')
+  it('renders the three sentences from the catalog, not from the response', () => {
+    const html = note('en', false)
+    expect(html).toContain(en['insights.method.pairing'])
+    expect(html).toContain(en['insights.method.checks'])
+    expect(html).not.toContain(en['insights.method.pairing.nightBefore'])
+  })
+
+  it('shows the night-before exception only when the report carries that pair', () => {
+    expect(note('en', true)).toContain(en['insights.method.pairing.nightBefore'])
+  })
+
+  it('reads in Arabic on an Arabic page, and leaks no key', () => {
+    const html = note('ar', true)
+    expect(html).toContain(ar['insights.method.pairing'])
+    expect(html).toContain(ar['insights.method.pairing.nightBefore'])
+    expect(html).toContain(ar['insights.method.checks'])
+    expect(html).not.toContain('insights.method.')
+    expect(html).not.toContain(en['insights.method.pairing'])
+  })
+
+  it('takes its direction from the page instead of forcing a container', () => {
+    const html = note('ar', false)
+    // Translated text does not need a container direction; each paragraph asks for its own.
+    expect(html).not.toContain('dir="ltr"')
+    expect((html.match(/dir="auto"/g) ?? []).length).toBe(2)
   })
 })

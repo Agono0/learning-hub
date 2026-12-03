@@ -17,7 +17,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Pause, Play, SkipForward, Square } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
 import {
   BREAK_LIMITS,
   DEFAULT_BREAK_SETTINGS,
@@ -30,6 +29,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { MotionSurface } from '@/motion'
 import { Button, Callout, EmptyState, PageHeader, TextField } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** The rounded glass surface the rest of the hub uses, with its dark-mode counterpart. */
 const GLASS =
@@ -70,7 +70,7 @@ function clock(ms: number): string {
 
 export default function StudyTimerPage() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const qc = useQueryClient()
 
   const [work, setWork] = useState(String(DEFAULT_BREAK_SETTINGS.workMinutes))

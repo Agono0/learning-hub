@@ -365,6 +365,89 @@ export const SETTINGS_REGISTRY = defineRegistry([
     scope: 'device',
     apply: 'live',
   },
+  // The focus scene (spec 08 file 30, AMB-3000 to AMB-3006). Device scope: the
+  // clock and the dimming belong to the screen in front of the person, and the
+  // four window hours are a display setting, never a claim about when to work.
+  {
+    id: 'focus.scene.clock',
+    section: 'study',
+    labelKey: 'settings.focus.scene.clock.label',
+    descriptionKey: 'settings.focus.scene.clock.description',
+    type: 'enum',
+    options: ['off', 'analogue', 'digital-24', 'digital-12'],
+    default: 'off',
+    scope: 'device',
+    apply: 'live',
+  },
+  {
+    id: 'focus.scene.dim',
+    section: 'study',
+    labelKey: 'settings.focus.scene.dim.label',
+    descriptionKey: 'settings.focus.scene.dim.description',
+    type: 'enum',
+    options: ['off', 'gentle', 'moderate'],
+    default: 'off',
+    scope: 'device',
+    apply: 'live',
+  },
+  {
+    id: 'focus.scene.name',
+    section: 'study',
+    labelKey: 'settings.focus.scene.name.label',
+    descriptionKey: 'settings.focus.scene.name.description',
+    type: 'string',
+    default: '',
+    scope: 'device',
+    apply: 'live',
+  },
+  {
+    id: 'focus.scene.window-morning',
+    section: 'study',
+    labelKey: 'settings.focus.scene.window-morning.label',
+    descriptionKey: 'settings.focus.scene.window-morning.description',
+    type: 'number',
+    default: 5,
+    min: 0,
+    max: 23,
+    scope: 'device',
+    apply: 'live',
+  },
+  {
+    id: 'focus.scene.window-afternoon',
+    section: 'study',
+    labelKey: 'settings.focus.scene.window-afternoon.label',
+    descriptionKey: 'settings.focus.scene.window-afternoon.description',
+    type: 'number',
+    default: 12,
+    min: 0,
+    max: 23,
+    scope: 'device',
+    apply: 'live',
+  },
+  {
+    id: 'focus.scene.window-evening',
+    section: 'study',
+    labelKey: 'settings.focus.scene.window-evening.label',
+    descriptionKey: 'settings.focus.scene.window-evening.description',
+    type: 'number',
+    default: 17,
+    min: 0,
+    max: 23,
+    scope: 'device',
+    apply: 'live',
+  },
+  {
+    id: 'focus.scene.window-night',
+    section: 'study',
+    labelKey: 'settings.focus.scene.window-night.label',
+    descriptionKey: 'settings.focus.scene.window-night.description',
+    type: 'number',
+    default: 21,
+    min: 0,
+    max: 23,
+    scope: 'device',
+    apply: 'live',
+  },
   // Practice aware profile (spec 08 file 04, AMB-306). Everything is off or
   // empty until the user turns it on; nothing is inferred from location.
   {
@@ -427,6 +510,53 @@ export const SETTINGS_REGISTRY = defineRegistry([
     // Blocking a category changes what other people and services can send to
     // this learner, so the row says who it affects (SET-007).
     audienceNote: 'settings.privacy.networkBlocked.audienceNote',
+    type: 'string',
+    default: '',
+    scope: 'account',
+    apply: 'live',
+  },
+  {
+    // The quieter default is the safe one (privacy/notify-shared rule 1): a notification says the
+    // app has something rather than what it is, until the person asks for titles.
+    id: 'privacy.notify.show-titles',
+    section: 'account',
+    labelKey: 'settings.privacy.notifyTitles.label',
+    descriptionKey: 'settings.privacy.notifyTitles.description',
+    type: 'boolean',
+    default: false,
+    scope: 'account',
+    apply: 'live',
+  },
+  {
+    // The profiles on THIS device, as JSON: [{ id, name }]. A profile is not a workspace member -
+    // someone can be a member without being a profile on this laptop, and a profile can exist for
+    // someone who is not a member at all - so this lives on the device and never syncs (SET-004).
+    id: 'device.profiles',
+    section: 'account',
+    labelKey: 'settings.device.profiles.label',
+    descriptionKey: 'settings.device.profiles.description',
+    type: 'string',
+    default: '[]',
+    scope: 'device',
+    apply: 'live',
+  },
+  {
+    // The profile a session on this device runs under, empty before anyone has chosen.
+    id: 'device.active-profile',
+    section: 'account',
+    labelKey: 'settings.device.activeProfile.label',
+    descriptionKey: 'settings.device.activeProfile.description',
+    type: 'string',
+    default: '',
+    scope: 'device',
+    apply: 'live',
+  },
+  {
+    // Quiet hours as "from-to" in the person's own time, empty when there are none.
+    id: 'privacy.notify.quiet-hours',
+    section: 'account',
+    labelKey: 'settings.privacy.quietHours.label',
+    descriptionKey: 'settings.privacy.quietHours.description',
     type: 'string',
     default: '',
     scope: 'account',
@@ -587,6 +717,8 @@ export const SETTINGS_REGISTRY = defineRegistry([
   },
   ...L3_SETTING_DEFS,
   ...STUDY_DEFAULT_DEFS,
+  // Lane L26: discovery and local sync settings (see local-sync-defaults.ts).
+  // Device scope throughout, so SET-004 keeps them out of sync payloads.
   // Lane L12: discovery and local sync (spec 26, LSYN-021 to LSYN-028). Declared in
   // local-sync-defaults.ts, and spread here so the ids the settings page reads are registered.
   ...LOCAL_SYNC_SETTING_DEFS,

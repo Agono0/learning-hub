@@ -34,6 +34,8 @@ describe('content detection', () => {
     expect(arabicLetterShare('abc هه')).toBeCloseTo(0.4, 5)
     expect(detectDirection('abc هه')).toBe('ltr')
     expect(detectDirection('a هه')).toBe('rtl')
+    // Exactly at the line: three Arabic letters of five is sixty percent, and the rule is "at least".
+    expect(detectDirection('ابج de')).toBe('rtl')
   })
 
   it('reads only the first two hundred characters', () => {

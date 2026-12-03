@@ -9,16 +9,13 @@
 
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import {
-  createTranslator,
-  hiddenScenesInOrder,
-  visibleScenes,
-  type Scene,
-} from '@learning-hub/core'
+import { hiddenScenesInOrder, visibleScenes, type Scene } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { SceneBackgroundView } from './SceneBackground'
 import { sceneLabel } from '@/lib/scene-labels'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 interface SceneRow {
   id: string
@@ -37,7 +34,7 @@ export function SceneSwitcher({
   className?: string
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const list = useQuery({
     queryKey: ['scenes'],
     queryFn: () => apiGet<{ scenes: SceneRow[]; hidden?: string[] }>('/api/scenes'),
@@ -52,6 +49,7 @@ export function SceneSwitcher({
   const [hiddenOpen, setHiddenOpen] = useState(false)
   const queryClient = useQueryClient()
   const show = useMutation({
+    onError: (err) => reportWriteFailure(err, 'that scene'),
     mutationFn: (id: string) =>
       apiSend<{ ok: boolean }>(`/api/scenes/${encodeURIComponent(id)}`, 'PATCH', { hidden: false }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['scenes'] }),
@@ -164,10 +162,13 @@ export function SceneTile({
         <SceneBackgroundView background={scene.background} />
       </div>
       <div className="bg-white/85 px-2.5 py-1.5 backdrop-blur dark:bg-neutral-900/85">
-        <p dir="auto" className="truncate text-xs font-medium text-neutral-800 dark:text-neutral-100">
+        <p
+          dir="auto"
+          className="truncate text-xs font-medium text-neutral-800 dark:text-neutral-100"
+        >
           {sceneLabel(scene.id, name, locale).name}
         </p>
-        <p className="text-[10px] text-faint">{soundsLabel}</p>
+        <p className="text-10 text-faint">{soundsLabel}</p>
       </div>
     </button>
   )

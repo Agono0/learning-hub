@@ -26,7 +26,10 @@ import {
   useToast,
 } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { reportWriteFailure } from '@/lib/write-failure'
 import { PublishPreviewPanel, type PublishPreviewFacts } from './PublishPreviewPanel'
+import { ExportMetaPanel, type ExportFacts } from './ExportMetaPanel'
+import { GrayscalePanel, type GrayscaleFacts } from './GrayscalePanel'
 import { PrintSetPanel, type PrintSetFacts } from './PrintSetPanel'
 
 type T = (key: string, params?: Record<string, string | number>) => string
@@ -84,6 +87,9 @@ export function DesignEditor({ t }: { t: T }) {
   const [shareText, setShareText] = useState('')
   const [preview, setPreview] = useState<PublishPreviewFacts | null>(null)
   const [previewing, setPreviewing] = useState(false)
+  const [exportFacts, setExportFacts] = useState<ExportFacts | null>(null)
+  const [grayOn, setGrayOn] = useState(false)
+  const [grayFacts, setGrayFacts] = useState<GrayscaleFacts | null>(null)
   const [confirmed, setConfirmed] = useState(false)
   const dirty = useRef(false)
 
@@ -107,6 +113,22 @@ export function DesignEditor({ t }: { t: T }) {
     return () => clearTimeout(id)
   }, [doc])
 
+  // The grayscale check runs on the server against the derived tokens, and only while the toggle
+  // is on: a check nobody asked for should not be in the edit loop.
+  useEffect(() => {
+    if (!doc || !grayOn) return
+    const id = setTimeout(async () => {
+      try {
+        setGrayFacts(
+          await apiSend<GrayscaleFacts>('/api/designs', 'POST', { action: 'grayscale', doc }),
+        )
+      } catch {
+        setGrayFacts(null)
+      }
+    }, 250)
+    return () => clearTimeout(id)
+  }, [doc, grayOn])
+
   const taken = useMemo(
     () => [...(list?.builtins ?? []), ...(list?.designs ?? [])].map((d) => d.id),
     [list],
@@ -126,10 +148,16 @@ export function DesignEditor({ t }: { t: T }) {
       setDoc(duplicateDesignSystem(src, copyId, t('design.copyName', { name: src.name })))
       return
     }
-    const res = await apiSend<{ document: DesignSystem }>('/api/designs', 'POST', {
-      action: 'export',
-      id,
-    })
+    let res: { document: DesignSystem }
+    try {
+      res = await apiSend<{ document: DesignSystem }>('/api/designs', 'POST', {
+        action: 'export',
+        id,
+      })
+    } catch (err) {
+      reportWriteFailure(err, 'that design')
+      return
+    }
     dirty.current = false
     setSaved(id)
     setDoc(res.document)
@@ -171,11 +199,17 @@ export function DesignEditor({ t }: { t: T }) {
 
   async function autoFix() {
     if (!doc) return
-    const res = await apiSend<{ design: DesignSystem; adjustments: unknown[] }>(
-      '/api/designs',
-      'POST',
-      { action: 'fix', doc },
-    )
+    let res: { design: DesignSystem; adjustments: unknown[] }
+    try {
+      res = await apiSend<{ design: DesignSystem; adjustments: unknown[] }>(
+        '/api/designs',
+        'POST',
+        { action: 'fix', doc },
+      )
+    } catch (err) {
+      reportWriteFailure(err, 'that design fix')
+      return
+    }
     edit(res.design)
     toast({ tone: 'neutral', title: t('design.fixed', { n: res.adjustments.length }) })
   }
@@ -222,11 +256,22 @@ export function DesignEditor({ t }: { t: T }) {
 
   async function share() {
     if (!saved) return
-    const res = await apiSend<{ shareString: string | null }>('/api/designs', 'POST', {
-      action: 'export',
-      id: saved,
-    })
+    let res: ExportFacts & { shareString: string | null }
+    try {
+      res = await apiSend<ExportFacts & { shareString: string | null }>(
+        '/api/designs',
+        'POST',
+        {
+          action: 'export',
+          id: saved,
+        },
+      )
+    } catch (err) {
+      reportWriteFailure(err, 'that share link')
+      return
+    }
     setShareText(res.shareString ?? '')
+    setExportFacts(res)
   }
 
   async function doImport() {
@@ -583,6 +628,18 @@ export function DesignEditor({ t }: { t: T }) {
               onFocus={(e) => e.currentTarget.select()}
             />
           )}
+
+          <GrayscalePanel
+            t={t}
+            facts={grayFacts}
+            on={grayOn}
+            onToggle={(next) => {
+              setGrayOn(next)
+              if (!next) setGrayFacts(null)
+            }}
+          />
+
+          <ExportMetaPanel t={t} facts={exportFacts} />
         </Panel>
       )}
     </div>

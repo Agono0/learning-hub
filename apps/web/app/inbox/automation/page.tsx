@@ -14,10 +14,9 @@
  *
  * Each section has its own loading, error and empty state, so one failed read never hides the rest.
  */
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ListPlus, Trash2 } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
 import type { AutoTagPattern } from '@learning-hub/core/capture/auto-tags'
 import type { CaptureLimits, CaptureUsage, QuotaStatus } from '@learning-hub/core/capture/quotas'
 import type { ReviewPrompt } from '@learning-hub/core/capture/weekly-review'
@@ -25,6 +24,8 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { MotionSurface } from '@/motion'
 import { Button, Callout, EmptyState, PageHeader, TextField, Toggle } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 /** The rounded glass surface the rest of the hub uses, with its dark-mode counterpart. */
 const GLASS =
@@ -49,7 +50,7 @@ const fillClass = (level: string) =>
 
 export default function InboxAutomationPage() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const qc = useQueryClient()
 
   const patternsQuery = useQuery({
@@ -103,11 +104,13 @@ export default function InboxAutomationPage() {
     onError: (e) => setError(errorText(e instanceof Error ? e.message : '')),
   })
   const toggle = useMutation({
+    onError: (err) => reportWriteFailure(err, 'that automation rule'),
     mutationFn: (input: { patternKey: string; enabled: boolean }) =>
       apiSend('/api/capture/auto-tags', 'PATCH', input),
     onSuccess: refresh,
   })
   const remove = useMutation({
+    onError: (err) => reportWriteFailure(err, 'that automation rule'),
     mutationFn: (patternKey: string) => apiSend('/api/capture/auto-tags', 'DELETE', { patternKey }),
     onSuccess: refresh,
   })

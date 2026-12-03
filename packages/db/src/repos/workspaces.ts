@@ -14,8 +14,38 @@ import { pageWorkspaces } from '../schema'
 import { withTransaction } from '../transaction'
 
 export const PERSONAL_PAGE_WORKSPACE = '00000000000000000000000001'
-export function listPageWorkspaces(db: LearningHubDB = getDb()) {
+/** The refusal names the limit and what to do about it: a limit with no number is a dead end. */
+function workspaceLimitRefusal(action: 'create' | 'restore'): PageError {
+  const remedy =
+    action === 'create'
+      ? 'Delete one you no longer use, or restore a deleted one instead of creating a new one.'
+      : 'Delete one you no longer use before restoring this one.'
+  return new PageError(
+    'workspace_limit',
+    `You can keep at most ${MAX_WORKSPACES} workspaces. ${remedy}`,
+  )
+}
+export function listPageWorkspaces(
+  db: LearningHubDB = getDb(),
+  opts: { includeDeleted?: boolean } = {},
+) {
+  // A caller that has to tell "deleted" from "never yours" needs the deleted rows too, and the row
+  // it needs is the one the live list leaves out on purpose.
+  if (opts.includeDeleted) return db.select().from(pageWorkspaces).all()
   return db.select().from(pageWorkspaces).where(isNull(pageWorkspaces.deletedAt)).all()
+}
+/**
+ * Whether a shared link in this page workspace may open a guest session (PRO-002). A workspace that
+ * cannot be read, or that is deleted, answers no: a privacy switch that cannot be read must never
+ * open a session.
+ */
+export function pageWorkspaceAllowsGuests(id: string, db: LearningHubDB = getDb()): boolean {
+  try {
+    const row = db.select().from(pageWorkspaces).where(eq(pageWorkspaces.id, id)).get()
+    return row !== undefined && row.deletedAt === null && row.guestSessionsEnabled === true
+  } catch {
+    return false
+  }
 }
 export function ensurePersonalPageWorkspace(db: LearningHubDB = getDb()) {
   db.insert(pageWorkspaces)
@@ -34,8 +64,7 @@ export function createPageWorkspace(
     throw new PageError('invalid_name', 'Workspace name must contain 1 to 200 characters')
   return withTransaction((tx) => {
     const rows = tx.select().from(pageWorkspaces).where(isNull(pageWorkspaces.deletedAt)).all()
-    if (rows.length >= MAX_WORKSPACES)
-      throw new PageError('workspace_limit', 'At most 20 local workspaces are allowed')
+    if (rows.length >= MAX_WORKSPACES) throw workspaceLimitRefusal('create')
     const workspace = {
       id: newBlockId(),
       name: title,
@@ -58,15 +87,17 @@ export function assertStoredWorkspace(id: string, db: LearningHubDB = getDb()) {
 /** Rename and re-icon a workspace (PGS-007 rule 4). A deleted workspace cannot be edited. */
 export function updatePageWorkspace(
   id: string,
-  input: { name?: string; icon?: string | null },
+  input: { name?: string; icon?: string | null; guestSessionsEnabled?: boolean },
   db: LearningHubDB = getDb(),
 ) {
   const row = assertStoredWorkspace(id, db)
   const error = checkWorkspaceEdit(input)
   if (error) throw new PageError(error === 'invalid-name' ? 'invalid_name' : 'invalid_icon', error)
-  const set: { name?: string; icon?: string | null } = {}
+  const set: { name?: string; icon?: string | null; guestSessionsEnabled?: boolean } = {}
   if (input.name !== undefined) set.name = input.name.trim()
   if (input.icon !== undefined) set.icon = input.icon
+  if (input.guestSessionsEnabled !== undefined)
+    set.guestSessionsEnabled = input.guestSessionsEnabled
   if (Object.keys(set).length)
     db.update(pageWorkspaces).set(set).where(eq(pageWorkspaces.id, id)).run()
   return { ...row, ...set }
@@ -99,8 +130,7 @@ export function restorePageWorkspace(id: string, opts: { db?: LearningHubDB; now
   const row = db.select().from(pageWorkspaces).where(eq(pageWorkspaces.id, id)).get()
   if (!row || !isRecoverable(row.deletedAt, now))
     throw new PageError('workspace_unavailable', 'Workspace is unavailable')
-  if (listPageWorkspaces(db).length >= MAX_WORKSPACES)
-    throw new PageError('workspace_limit', 'At most 20 local workspaces are allowed')
+  if (listPageWorkspaces(db).length >= MAX_WORKSPACES) throw workspaceLimitRefusal('restore')
   db.update(pageWorkspaces).set({ deletedAt: null }).where(eq(pageWorkspaces.id, id)).run()
   return { ...row, deletedAt: null }
 }

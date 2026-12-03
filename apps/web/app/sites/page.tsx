@@ -7,15 +7,14 @@
  */
 import React, { useEffect, useState } from 'react'
 import { Globe } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { PageHeader } from '@/ui'
 import { ClayIn } from '@/lib/motion'
-import { useStoredSetting } from '@/lib/settings-store'
 import { loadActiveWorkspaceId } from '@/lib/active-workspace'
 import { SitesWorkspace } from '@/components/sites/SitesWorkspace'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export default function SitesPage() {
-  const { t, dir } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t, dir } = useAppTranslator()
   const [workspaceId, setWorkspaceId] = useState('')
   useEffect(() => {
     let alive = true

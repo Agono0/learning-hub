@@ -38,6 +38,7 @@ import {
   Target,
   Zap,
 } from 'lucide-react'
+import { MotionSurface } from '@/motion'
 
 export interface SelfExplanationStudioProps {
   initialProblems?: Record<string, SelfExplanationDerivationProblem>
@@ -185,7 +186,7 @@ export function SelfExplanationStudio({
   if (!currentProblem || !currentStep) return null
 
   return (
-    <div className="flex flex-col gap-6">
+    <MotionSurface id="studio.self-explanation" className="flex flex-col gap-6">
       {/* Top HUD Telemetry */}
       <SelfExplanationHUD
         telemetry={currentTelemetry}
@@ -270,7 +271,7 @@ export function SelfExplanationStudio({
                     key={st.stepId}
                     type="button"
                     onClick={() => handleSelectStep(idx)}
-                    className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-all ${
+                    className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       isSelected
                         ? 'border-(--ac-strong) bg-indigo-600/10 text-ac-text font-bold shadow-xs'
                         : isDone
@@ -325,8 +326,7 @@ export function SelfExplanationStudio({
                         key={rule}
                         type="button"
                         onClick={() => handleRuleClick(rule)}
-                        className={`rounded-lg border p-2.5 text-start text-xs transition-all ${
-                          isSelected
+                        className={`rounded-lg border p-2.5 text-start text-xs transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${                          isSelected
                             ? 'border-(--ac-strong) bg-indigo-600/10 text-ac-text font-bold shadow-xs ring-1 ring-(--ac-strong)/40'
                             : 'border-neutral-200/60 dark:border-(--hub-border)/60 bg-white dark:bg-(--hub-panel) text-strong bg-neutral-100/30 dark:bg-(--hub-panel-2)/30'
                         }`}
@@ -342,9 +342,7 @@ export function SelfExplanationStudio({
               <div className="space-y-2 pt-2 border-t border-neutral-200/40 dark:border-(--hub-border)/40">
                 <label className="text-xs font-semibold text-strong flex items-center justify-between">
                   <span>Generative Self-Explanation (Why is this step valid?):</span>
-                  <span className="text-[10px] font-mono text-tertiary">
-                    {userText.length} chars
-                  </span>
+                  <span className="text-10 font-mono text-tertiary">{userText.length} chars</span>
                 </label>
                 <textarea
                   rows={4}
@@ -406,7 +404,7 @@ export function SelfExplanationStudio({
 
                 {/* Canonical Principle Comparison */}
                 <div className="space-y-1.5 pt-2 border-t border-neutral-200/40 dark:border-(--hub-border)/40">
-                  <span className="text-[10px] font-bold uppercase text-tertiary tracking-wider">
+                  <span className="text-10 font-bold uppercase text-tertiary tracking-wider">
                     Canonical Expert Principle Grounding:
                   </span>
                   <div className="panel-inset p-3 text-xs text-body leading-relaxed">
@@ -416,7 +414,7 @@ export function SelfExplanationStudio({
 
                 {/* Sub-goal Purpose */}
                 <div className="space-y-1 pt-1">
-                  <span className="text-[10px] font-bold uppercase text-tertiary tracking-wider">
+                  <span className="text-10 font-bold uppercase text-tertiary tracking-wider">
                     Mechanistic Sub-Goal (Catrambone 1998):
                   </span>
                   <p className="text-xs text-tertiary leading-relaxed">
@@ -427,14 +425,14 @@ export function SelfExplanationStudio({
                 {/* Deficiencies Checklist if any */}
                 {currentTelemetry.identifiedDeficiencies.length > 0 && (
                   <div className="space-y-1.5 pt-2 border-t border-neutral-200/30 dark:border-(--hub-border)/30">
-                    <span className="text-[10px] font-bold uppercase text-status-warning-text dark:text-status-warning-text tracking-wider">
+                    <span className="text-10 font-bold uppercase text-status-warning-text dark:text-status-warning-text tracking-wider">
                       Identified Reasoning Gaps:
                     </span>
                     <div className="space-y-1">
                       {currentTelemetry.identifiedDeficiencies.map((d, i) => (
                         <div
                           key={i}
-                          className="rounded bg-amber-500/10 p-2 text-[11px] text-amber-800 dark:text-status-warning-text"
+                          className="rounded bg-amber-500/10 p-2 text-11 text-amber-800 dark:text-status-warning-text"
                         >
                           {d}
                         </div>
@@ -446,7 +444,8 @@ export function SelfExplanationStudio({
                 {/* Advance Step Button */}
                 {sessionState.currentStepIndex < currentProblem.steps.length - 1 && (
                   <Button variant="primary" className="w-full mt-2" onClick={handleAdvanceStep}>
-                    Advance to Next Derivation Step <ChevronRight className="ms-1.5 h-4 w-4" />
+                    Advance to Next Derivation Step{' '}
+                    <ChevronRight className="ms-1.5 h-4 w-4 rtl:-scale-x-100" />
                   </Button>
                 )}
               </Panel>
@@ -466,7 +465,7 @@ export function SelfExplanationStudio({
 
             {/* Theorem Overview Panel */}
             <Panel className="p-4 space-y-2">
-              <span className="text-[10px] font-bold uppercase text-tertiary tracking-wider">
+              <span className="text-10 font-bold uppercase text-tertiary tracking-wider">
                 Full Theorem Statement
               </span>
               <p className="text-xs text-body leading-relaxed font-medium">
@@ -500,7 +499,7 @@ export function SelfExplanationStudio({
 
               {/* Counterfactual Premise Box */}
               <div className="rounded-xl border border-amber-500/40 bg-amber-500/5 p-4 space-y-2">
-                <span className="text-[10px] font-bold uppercase text-status-warning-text dark:text-status-warning-text tracking-wider">
+                <span className="text-10 font-bold uppercase text-status-warning-text dark:text-status-warning-text tracking-wider">
                   Counterfactual Mutation Premise:
                 </span>
                 <p className="text-xs font-semibold text-strong leading-relaxed">
@@ -526,7 +525,7 @@ export function SelfExplanationStudio({
                           setSelectedInversionId(opt.id)
                           session.setInversionOption(opt.id)
                         }}
-                        className={`cursor-pointer rounded-xl border p-3.5 transition-all ${
+                        className={`cursor-pointer rounded-xl border p-3.5 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                           isSelected
                             ? opt.isCorrect
                               ? 'border-emerald-500 bg-emerald-500/10 shadow-xs ring-1 ring-emerald-500/40'
@@ -536,7 +535,7 @@ export function SelfExplanationStudio({
                       >
                         <div className="flex items-start gap-2.5">
                           <span
-                            className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border text-[10px] ${
+                            className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border text-10 ${
                               isSelected
                                 ? opt.isCorrect
                                   ? 'border-emerald-500 bg-emerald-500 text-white'
@@ -551,7 +550,7 @@ export function SelfExplanationStudio({
                               {opt.text}
                             </p>
                             {isSelected && (
-                              <p className="text-[11px] text-tertiary pt-1 border-t border-neutral-200/30 dark:border-(--hub-border)/30">
+                              <p className="text-11 text-tertiary pt-1 border-t border-neutral-200/30 dark:border-(--hub-border)/30">
                                 {opt.rationale}
                               </p>
                             )}
@@ -568,7 +567,7 @@ export function SelfExplanationStudio({
           {/* Right Column: Failure Consequence & Necessary Conditions (5 cols) */}
           <div className="lg:col-span-5 flex flex-col gap-4">
             <Panel className="p-4 space-y-3">
-              <span className="text-[10px] font-bold uppercase text-tertiary tracking-wider">
+              <span className="text-10 font-bold uppercase text-tertiary tracking-wider">
                 Catastrophic Failure Consequence
               </span>
               <p className="text-xs text-body leading-relaxed font-medium">
@@ -577,7 +576,7 @@ export function SelfExplanationStudio({
             </Panel>
 
             <Panel className="p-4 space-y-3">
-              <span className="text-[10px] font-bold uppercase text-tertiary tracking-wider">
+              <span className="text-10 font-bold uppercase text-tertiary tracking-wider">
                 Required Invariant
               </span>
               <div className="flex items-center justify-between">
@@ -586,7 +585,7 @@ export function SelfExplanationStudio({
                 </span>
                 <Badge tone="cyan">{currentStep.ruleCategory.toUpperCase()}</Badge>
               </div>
-              <p className="text-[11px] text-tertiary">
+              <p className="text-11 text-tertiary">
                 Inversion testing forces recognition of necessary and sufficient conditions,
                 preventing shallow pattern matching.
               </p>
@@ -624,7 +623,7 @@ export function SelfExplanationStudio({
                       handleSelectStep(idx)
                       setActiveTab('derivation_workbench')
                     }}
-                    className={`cursor-pointer rounded-xl border p-4 transition-all ${
+                    className={`cursor-pointer rounded-xl border p-4 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       isSelected
                         ? 'border-(--ac-strong) bg-indigo-600/5 shadow-xs ring-1 ring-(--ac-strong)/40'
                         : 'border-neutral-200/60 dark:border-(--hub-border)/60 bg-white dark:bg-(--hub-panel) bg-neutral-100/30 dark:bg-(--hub-panel-2)/30'
@@ -652,7 +651,7 @@ export function SelfExplanationStudio({
 
                     <p className="text-xs text-body leading-relaxed mb-2">{st.claimOrStatement}</p>
 
-                    <div className="panel-inset p-2 font-mono text-[11px] text-body">
+                    <div className="panel-inset p-2 font-mono text-11 text-body">
                       {st.mathematicalNotation}
                     </div>
                   </div>
@@ -716,7 +715,8 @@ export function SelfExplanationStudio({
                     setActiveTab('derivation_workbench')
                   }}
                 >
-                  Start First Derivation Step <ArrowRight className="ms-1.5 h-4 w-4" />
+                  Start First Derivation Step{' '}
+                  <ArrowRight className="ms-1.5 h-4 w-4 rtl:-scale-x-100" />
                 </Button>
               </div>
             ) : (
@@ -724,7 +724,7 @@ export function SelfExplanationStudio({
                 {fsrsCards.map((card) => (
                   <div
                     key={card.id}
-                    className="flex flex-col justify-between rounded-xl border border-neutral-200/70 dark:border-(--hub-border)/70 bg-white dark:bg-(--hub-panel) p-4 shadow-2xs hover:border-(--ac-strong)/50 transition-all"
+                    className="flex flex-col justify-between rounded-xl border border-neutral-200/70 dark:border-(--hub-border)/70 bg-white dark:bg-(--hub-panel) p-4 shadow-2xs hover:border-(--ac-strong)/50 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
                   >
                     <div className="space-y-3">
                       <div className="flex items-center justify-between border-b border-neutral-200/40 dark:border-(--hub-border)/40 pb-2">
@@ -735,7 +735,7 @@ export function SelfExplanationStudio({
                       </div>
 
                       <div className="space-y-1">
-                        <div className="text-[10px] font-bold uppercase text-tertiary tracking-wider">
+                        <div className="text-10 font-bold uppercase text-tertiary tracking-wider">
                           Front Stimulus
                         </div>
                         <div className="text-xs text-body font-medium">
@@ -744,7 +744,7 @@ export function SelfExplanationStudio({
                       </div>
 
                       <div className="space-y-1 pt-2 border-t border-neutral-200/30 dark:border-(--hub-border)/30">
-                        <div className="text-[10px] font-bold uppercase text-tertiary tracking-wider">
+                        <div className="text-10 font-bold uppercase text-tertiary tracking-wider">
                           Back Explanation
                         </div>
                         <div className="text-xs text-body">
@@ -753,7 +753,7 @@ export function SelfExplanationStudio({
                       </div>
                     </div>
 
-                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-neutral-200/40 dark:border-(--hub-border)/40 text-[10px] text-tertiary">
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-neutral-200/40 dark:border-(--hub-border)/40 text-10 text-tertiary">
                       <div className="flex flex-wrap gap-1">
                         {card.tags.map((t) => (
                           <span
@@ -775,6 +775,6 @@ export function SelfExplanationStudio({
           </Panel>
         </div>
       )}
-    </div>
+    </MotionSurface>
   )
 }

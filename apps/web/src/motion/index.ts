@@ -64,4 +64,8 @@ export {
   MotionConfig,
   useReducedMotion,
   useAnimationControls,
+  useInView,
+  useSpring,
+  useMotionValueEvent,
 } from 'framer-motion'
+export type { TargetAndTransition, Transition, Variants } from 'framer-motion'

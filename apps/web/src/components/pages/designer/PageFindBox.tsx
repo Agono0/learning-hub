@@ -7,7 +7,6 @@
  */
 import React, { useMemo, useState } from 'react'
 import { ChevronDown, ChevronUp, X } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import type { Block } from '@learning-hub/core/blocks'
 import {
   findInPage,
@@ -16,6 +15,7 @@ import {
   type PageTextMatch,
 } from '@learning-hub/core/blocks/long-page'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function PageFindBox({
   blocks,
@@ -27,7 +27,7 @@ export function PageFindBox({
   onClose?: () => void
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const [query, setQuery] = useState('')
   const [at, setAt] = useState(0)
   const find = useMemo(() => findInPage(blocks, query), [blocks, query])
@@ -65,7 +65,7 @@ export function PageFindBox({
           setAt(0)
           if (next.matches[0]) onJump?.(next.matches[0], next)
         }}
-        className="min-w-0 flex-1 bg-transparent text-sm text-body outline-none placeholder:text-tertiary"
+        className="min-w-0 flex-1 bg-transparent text-sm text-body outline-none placeholder:text-tertiary focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
       />
       <span role="status" aria-live="polite" className="text-xs text-secondary">
         {query.length === 0

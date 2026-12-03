@@ -6,11 +6,12 @@
  * a week. Attendance is the join the room recorded. Logical CSS properties and dir mirror it in Arabic.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import type { SessionView } from '@/components/TutorSessionsPanel'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export const ATTEND_ERROR_KEYS: Record<string, string> = {
   not_party: 'l9.attend.err.notParty',
@@ -100,7 +101,7 @@ export function AttendanceRow({
 export function TutorAttendancePanel({ alias, locale }: { alias: string; locale?: string }) {
   const stored = useStoredSetting<string>('language.locale')
   const loc = locale ?? stored ?? 'en'
-  const t = createTranslator(loc)
+  const t = useAppTranslator(loc)
   const [rows, setRows] = useState<SessionView[] | null>(null)
   const [state, setState] = useState<'loading' | 'error' | 'ok'>('loading')
   const [note, setNote] = useState<string | null>(null)

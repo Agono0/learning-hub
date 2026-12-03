@@ -82,7 +82,7 @@ export function ComplexProblemSolvingHUD({
                 Complex Problem Solving Index (CPSI)
               </span>
               {currentCycle !== undefined && (
-                <span className="text-xs px-2 py-0.5 rounded bg-[var(--bg-subtle)] text-secondary border border-[var(--border-subtle)]">
+                <span className="text-xs px-2 py-0.5 rounded bg-[var(--hub-sunken)] text-secondary border border-[var(--hub-border)]">
                   Cycle #{currentCycle}
                 </span>
               )}
@@ -109,7 +109,7 @@ export function ComplexProblemSolvingHUD({
         {/* 4 Quantitative Dimensions */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
           {/* 1. Dynamic Control Efficiency */}
-          <div className="p-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-1.5">
+          <div className="p-3 rounded-lg border border-[var(--hub-border)] bg-[var(--hub-panel)] space-y-1.5">
             <div className="flex items-center justify-between text-xs font-medium text-secondary">
               <span className="flex items-center gap-1.5">
                 <Activity className="h-3.5 w-3.5 text-emerald-500" />
@@ -118,11 +118,11 @@ export function ComplexProblemSolvingHUD({
               <span className="font-bold text-strong">{evaluation.controlEfficiency}%</span>
             </div>
             <ProgressBar value={evaluation.controlEfficiency} />
-            <p className="text-[11px] text-tertiary">Safety envelope stability</p>
+            <p className="text-11 text-tertiary">Safety envelope stability</p>
           </div>
 
           {/* 2. Side-Effect Anticipation Index */}
-          <div className="p-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-1.5">
+          <div className="p-3 rounded-lg border border-[var(--hub-border)] bg-[var(--hub-panel)] space-y-1.5">
             <div className="flex items-center justify-between text-xs font-medium text-secondary">
               <span className="flex items-center gap-1.5">
                 <GitPullRequest className="h-3.5 w-3.5 text-ac-text" />
@@ -131,11 +131,11 @@ export function ComplexProblemSolvingHUD({
               <span className="font-bold text-strong">{evaluation.sideEffectAnticipation}%</span>
             </div>
             <ProgressBar value={evaluation.sideEffectAnticipation} />
-            <p className="text-[11px] text-tertiary">2nd-order cascade mitigation</p>
+            <p className="text-11 text-tertiary">2nd-order cascade mitigation</p>
           </div>
 
           {/* 3. Thematic Focus Score */}
-          <div className="p-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-1.5">
+          <div className="p-3 rounded-lg border border-[var(--hub-border)] bg-[var(--hub-panel)] space-y-1.5">
             <div className="flex items-center justify-between text-xs font-medium text-secondary">
               <span className="flex items-center gap-1.5">
                 <Compass className="h-3.5 w-3.5 text-purple-500" />
@@ -144,11 +144,11 @@ export function ComplexProblemSolvingHUD({
               <span className="font-bold text-strong">{evaluation.thematicFocus}%</span>
             </div>
             <ProgressBar value={evaluation.thematicFocus} />
-            <p className="text-[11px] text-tertiary">Polytelic consistency</p>
+            <p className="text-11 text-tertiary">Polytelic consistency</p>
           </div>
 
           {/* 4. Feedback Monitoring Ratio */}
-          <div className="p-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-1.5">
+          <div className="p-3 rounded-lg border border-[var(--hub-border)] bg-[var(--hub-panel)] space-y-1.5">
             <div className="flex items-center justify-between text-xs font-medium text-secondary">
               <span className="flex items-center gap-1.5">
                 <Eye className="h-3.5 w-3.5 text-sky-500" />
@@ -157,19 +157,19 @@ export function ComplexProblemSolvingHUD({
               <span className="font-bold text-strong">{evaluation.feedbackMonitoring}%</span>
             </div>
             <ProgressBar value={evaluation.feedbackMonitoring} />
-            <p className="text-[11px] text-tertiary">Observable tracking fidelity</p>
+            <p className="text-11 text-tertiary">Observable tracking fidelity</p>
           </div>
         </div>
 
         {/* Qualitative Maturity Summary */}
-        <div className="p-3 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-subtle)] text-xs text-secondary leading-relaxed">
+        <div className="p-3 rounded-lg bg-[var(--hub-sunken)] border border-[var(--hub-border)] text-xs text-secondary leading-relaxed">
           <span className="font-semibold text-strong">Diagnostic Profile: </span>
           {tierConfig.description}
         </div>
 
         {/* Detected Dörner Pathologies */}
         {evaluation.detectedPathologies.length > 0 && (
-          <div className="pt-2 border-t border-[var(--border-subtle)] space-y-2">
+          <div className="pt-2 border-t border-[var(--hub-border)] space-y-2">
             <div className="text-xs font-semibold uppercase tracking-wider text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
               <AlertTriangle className="h-3.5 w-3.5" />
               Diagnosed Failure Pathologies (Dörner 1996)
@@ -186,11 +186,11 @@ export function ComplexProblemSolvingHUD({
                       <Icon className="h-3.5 w-3.5 shrink-0" />
                       {pathology.title}
                     </div>
-                    <div className="text-[11px] text-secondary leading-normal">
+                    <div className="text-11 text-secondary leading-normal">
                       <span className="font-medium text-strong">Evidence: </span>
                       {pathology.evidence}
                     </div>
-                    <div className="text-[11px] text-tertiary leading-normal pt-0.5">
+                    <div className="text-11 text-tertiary leading-normal pt-0.5">
                       <span className="font-medium text-secondary">Remedy: </span>
                       {pathology.mitigation}
                     </div>

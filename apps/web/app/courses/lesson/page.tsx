@@ -33,6 +33,7 @@ import { ExercisePractice } from '@/ui/exercises'
 import { ContentBlock, ContentText } from '@/components/ContentText'
 import { ClayIn, staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 type Content = NonNullable<LessonView['lesson']['content']>
 
@@ -191,6 +192,7 @@ function Lesson() {
   })
 
   const complete = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your lesson progress'),
     mutationFn: () => curriculumApi.lessonAction(id!, { action: 'complete', reflections }),
     onSuccess: () => qc.invalidateQueries({ queryKey: curriculumKeys.all }),
   })
@@ -437,18 +439,18 @@ function Lesson() {
         <div className="flex items-center justify-between gap-2">
           {data.prevLessonId ? (
             <Link href={`/courses/lesson?id=${data.prevLessonId}`} className="btn-ghost">
-              <ChevronLeft className="h-4 w-4" /> Previous
+              <ChevronLeft className="h-4 w-4 rtl:-scale-x-100" /> Previous
             </Link>
           ) : (
             <span />
           )}
           {data.nextLessonId ? (
             <Link href={`/courses/lesson?id=${data.nextLessonId}`} className="btn-ghost">
-              Next lesson <ChevronRight className="h-4 w-4" />
+              Next lesson <ChevronRight className="h-4 w-4 rtl:-scale-x-100" />
             </Link>
           ) : (
             <Link href={`/courses/course?id=${course.id}`} className="btn-ghost">
-              Back to course <ChevronRight className="h-4 w-4" />
+              Back to course <ChevronRight className="h-4 w-4 rtl:-scale-x-100" />
             </Link>
           )}
         </div>

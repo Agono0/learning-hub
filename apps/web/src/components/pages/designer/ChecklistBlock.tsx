@@ -11,11 +11,12 @@
  * Reading order and direction come from the page: the box sits at the start of the line through
  * logical padding, so an Arabic page puts it on the right without a second layout.
  */
-import React, { useMemo, useState } from 'react'
+import React, { useState } from 'react'
 import { Check, Plus } from 'lucide-react'
-import { createTranslator, type Translator } from '@learning-hub/core'
+import { type Translator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import { cx } from '@/ui/cx'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface ChecklistItemView {
   id: string
@@ -53,7 +54,7 @@ export function ChecklistBlock({
   onAdd,
 }: ChecklistBlockProps) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const full = items.length >= max
   // The hook hands back a short code, so the line a user reads is copy in their own language.
   const errorLine =
@@ -227,7 +228,7 @@ function ChecklistRow({ item, index, readOnly, onToggle, onText, onEnter, onMove
           onEnter?.(item.id)
         }}
         className={cx(
-          'min-w-0 flex-1 bg-transparent py-2.5 text-sm text-start text-body outline-none placeholder:text-tertiary sm:py-2',
+          'min-w-0 flex-1 bg-transparent py-2.5 text-sm text-start text-body outline-none placeholder:text-tertiary sm:py-2 focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)',
           item.checked && 'text-secondary line-through decoration-1',
         )}
       />

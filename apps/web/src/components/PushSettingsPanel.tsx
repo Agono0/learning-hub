@@ -13,9 +13,11 @@ import { isPushSubscribed, isPushSupported, subscribeToPush } from '@/platform/p
 import { PermissionGate } from '@/ui'
 import { createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
+import { reportWriteFailure } from '@/lib/write-failure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function PushSettingsPanel() {
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t } = useAppTranslator()
   const vapid = useQuery<{ vapidPublicKey: string | null }>({
     queryKey: ['push-vapid'],
     queryFn: () => apiGet('/api/push'),
@@ -27,6 +29,7 @@ export function PushSettingsPanel() {
   }, [])
 
   const enable = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your push settings'),
     mutationFn: async () => {
       const publicKey = vapid.data?.vapidPublicKey
       if (!publicKey) throw new Error(t('push.error.notConfigured'))

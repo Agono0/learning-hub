@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest'
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
 import { DEFAULT_BUDGET_KB, overBudget, summarizeRouteSizes } from './check-bundle-budget.mjs'
 
 const sizes = { 'chunks/a.js': 1000, 'chunks/b.js': 500, 'chunks/big.js': 2_000_000 }
@@ -9,7 +10,7 @@ describe('summarizeRouteSizes', () => {
       { pages: { '/a': ['chunks/a.js', 'chunks/a.js', 'chunks/b.js'] } },
       (f) => sizes[f] ?? null,
     )
-    expect(rows).toEqual([{ route: '/a', bytes: 1500, chunks: 2, missing: 0 }])
+    assert.deepEqual(rows, [{ route: '/a', bytes: 1500, chunks: 2, missing: 0 }])
   })
 
   it('counts a chunk it cannot read instead of guessing a size', () => {
@@ -17,8 +18,8 @@ describe('summarizeRouteSizes', () => {
       { pages: { '/a': ['chunks/a.js', 'chunks/gone.js'] } },
       (f) => sizes[f] ?? null,
     )
-    expect(rows[0].missing).toBe(1)
-    expect(rows[0].bytes).toBe(1000)
+    assert.equal(rows[0].missing, 1)
+    assert.equal(rows[0].bytes, 1000)
   })
 
   it('orders the heaviest route first and tolerates an empty manifest', () => {
@@ -26,9 +27,18 @@ describe('summarizeRouteSizes', () => {
       { pages: { '/light': ['chunks/a.js'], '/heavy': ['chunks/big.js'] } },
       (f) => sizes[f] ?? null,
     )
-    expect(rows.map((r) => r.route)).toEqual(['/heavy', '/light'])
-    expect(summarizeRouteSizes({}, () => 0)).toEqual([])
-    expect(summarizeRouteSizes(null, () => 0)).toEqual([])
+    assert.deepEqual(
+      rows.map((r) => r.route),
+      ['/heavy', '/light'],
+    )
+    assert.deepEqual(
+      summarizeRouteSizes({}, () => 0),
+      [],
+    )
+    assert.deepEqual(
+      summarizeRouteSizes(null, () => 0),
+      [],
+    )
   })
 })
 
@@ -38,11 +48,14 @@ describe('overBudget', () => {
       { pages: { '/ok': ['chunks/a.js'], '/over': ['chunks/big.js'] } },
       (f) => sizes[f] ?? null,
     )
-    expect(overBudget(rows, 1200).map((r) => r.route)).toEqual(['/over'])
-    expect(overBudget(rows, 3000)).toEqual([])
+    assert.deepEqual(
+      overBudget(rows, 1200).map((r) => r.route),
+      ['/over'],
+    )
+    assert.deepEqual(overBudget(rows, 3000), [])
   })
 
   it('has a default budget that a normal route fits under', () => {
-    expect(DEFAULT_BUDGET_KB).toBeGreaterThan(500)
+    assert.ok(DEFAULT_BUDGET_KB > 500)
   })
 })

@@ -16,6 +16,7 @@ import { readJson, withRoute } from '@/lib/api'
 import {
   BUILTIN_DESIGNS,
   DESIGN_DOC_MAX_BYTES,
+  DESIGN_DOC_VERSION,
   decodeShareString,
   deriveDesign,
   encodeShareString,
@@ -23,6 +24,28 @@ import {
   fixDesign,
   type DesignSystem,
 } from '@learning-hub/core/design-systems'
+import { classifyImportFailure } from '@learning-hub/core/design-systems/import-errors'
+import {
+  exportMetadata,
+  roundTrip,
+  stripDeviceState,
+} from '@learning-hub/core/design-systems/export-meta'
+import {
+  grayscaleToggle,
+  markOptions,
+  statusAdvisories,
+  type StatusToken,
+} from '@learning-hub/core/design-systems/grayscale'
+import { contrastRatio, requireColor } from '@learning-hub/core/design-systems/color'
+import {
+  CONTRAST_LEVELS,
+  clampException,
+  decide,
+  fallbackOnPolicyChange,
+  lockBadge,
+  refusalMessage,
+} from '@learning-hub/core/design-systems/policy'
+import { getDesignPolicyStore, UNSTORED_DESIGN_POLICY } from '@/server/design-policy-store'
 import { resolvePrintSet } from '@learning-hub/core/design-tokens/print'
 import { requirePrincipal } from '@/lib/auth'
 import {
@@ -39,6 +62,12 @@ import {
   setActiveDesign,
   updateDesign,
 } from '@learning-hub/db'
+
+/**
+ * The version an exported file declares. Designs carry no separate item version, so the metadata
+ * block reports the document version the file itself states (MKT-306 rule 3).
+ */
+const APP_VERSION = '0.1.0'
 
 /** Summaries only: the built-ins are code, and the list screen never needs their full documents. */
 const builtinSummaries = BUILTIN_DESIGNS.map((d) => ({
@@ -96,11 +125,68 @@ const postSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('import'), doc: docInput, activate: z.boolean().optional() }),
   /** Derive both modes and measure them without saving: the editor's live panel. */
   z.object({ action: z.literal('preview'), doc: docInput }),
+  /** The status colours that stay apart without hue, and the mark's non colour emphasis. */
+  z.object({ action: z.literal('grayscale'), doc: docInput }),
+  /** What the design policy is, and whether it is stored anywhere (MKT-501). */
+  z.object({ action: z.literal('policy.read') }),
+  /** An owner sets the policy; the store, not this route, is what keeps it. */
+  z.object({
+    action: z.literal('policy.write'),
+    policy: z.object({
+      defaultDesignId: z.string().min(1).nullable(),
+      allowMemberTheme: z.boolean(),
+      allowSurfaceOverride: z.boolean(),
+      minContrast: z.enum(CONTRAST_LEVELS),
+    }),
+    exceptions: z
+      .array(
+        z.object({
+          memberId: z.string().min(1),
+          designId: z.string().min(1),
+          expiresAt: z.number().int(),
+        }),
+      )
+      .max(500)
+      .optional(),
+  }),
+  /** May this member use this design: the answer a client applies (rule 1). */
+  z.object({
+    action: z.literal('policy.decide'),
+    memberId: z.string().min(1),
+    designId: z.string().min(1).nullable(),
+    surfaceOverride: z.boolean(),
+    contrast: z.enum(CONTRAST_LEVELS),
+  }),
   /** Fold auto-fix moves into the document as explicit overrides (MKT-002.3). */
   z.object({ action: z.literal('fix'), doc: docInput }),
   /** The three export carriers for one saved design. */
   z.object({ action: z.literal('export'), id: z.string().min(1) }),
 ])
+
+/**
+ * What went wrong with an import, in the classes MKT-305 names, each with the key of its
+ * next step so the dialog can say what to do rather than only that it failed. The facts the
+ * classifier needs and this route cannot see - failing contrast pairs, missing fonts and
+ * assets - are passed empty: an import that reaches here has already been refused for
+ * something the validator or the decoder found.
+ */
+function importFailure(input: {
+  text?: string
+  issues?: { path: string }[]
+  unreadable?: boolean
+}) {
+  return classifyImportFailure({
+    readable: input.unreadable !== true,
+    version: DESIGN_DOC_VERSION,
+    supportedVersions: [DESIGN_DOC_VERSION],
+    bytes: input.text ? new TextEncoder().encode(input.text).length : 0,
+    maxBytes: DESIGN_DOC_MAX_BYTES,
+    issues: input.issues ?? [],
+    failingPairs: [],
+    missingFonts: [],
+    missingAssets: [],
+  })
+}
 
 /** Map repository errors onto status codes once, so every branch answers the same way. */
 function failure(error: unknown): Response {
@@ -126,6 +212,57 @@ function measure(doc: DesignSystem) {
     pass: derived.pass,
     light: { tokens: derived.light.tokens, report: derived.light.report },
     dark: { tokens: derived.dark.tokens, report: derived.dark.report },
+  }
+}
+
+/**
+ * The four status colours a reader has to tell apart, by the token name the theme writes. The
+ * strong and soft steps of one family sit close on purpose, so only the text steps are compared.
+ */
+const STATUS_TOKEN_IDS = [
+  '--status-success-text',
+  '--status-warning-text',
+  '--status-info-text',
+  '--danger-text',
+] as const
+
+/** WCAG 1.4.11: a mark is a non text cue behind text, so 3:1 is the floor, not 4.5:1. */
+const MARK_MIN_RATIO = 3
+
+/**
+ * MKT-401: what a person would lose if hue were removed. An advisory per status pair that is too
+ * close once both are gray, whether the mark colour survives on its own, and the toggle's state.
+ * Nothing here blocks an install: the advisory is advice and says so in its own shape.
+ */
+function grayscaleFacts(doc: DesignSystem) {
+  const derived = deriveDesign(doc)
+  const mode = (tokens: Record<string, string>) => {
+    const statuses: StatusToken[] = STATUS_TOKEN_IDS.filter((id) => id in tokens).map((id) => ({
+      id,
+      value: tokens[id],
+    }))
+    return statusAdvisories(statuses)
+  }
+  const light = mode(derived.light.tokens)
+  const dark = mode(derived.dark.tokens)
+  const highlight = doc.marks?.highlight
+  let markFails = false
+  if (highlight) {
+    try {
+      const against = contrastRatio(
+        requireColor(highlight),
+        requireColor(derived.light.tokens['--text-body']),
+      )
+      markFails = against < MARK_MIN_RATIO
+    } catch {
+      markFails = true
+    }
+  }
+  return {
+    light: { advisories: light },
+    dark: { advisories: dark },
+    mark: { present: Boolean(highlight), fails: markFails, options: markOptions(markFails) },
+    toggle: grayscaleToggle(),
   }
 }
 
@@ -176,29 +313,107 @@ export const POST = withRoute(async (request: Request) => {
       }
       case 'import': {
         const payload = importPayload(body)
-        if (payload.kind === 'share') {
-          const decoded = payload.result
-          if (!decoded.ok) {
-            return Response.json(
-              { error: 'Share string is not valid.', issues: decoded.issues },
-              { status: 400 },
-            )
-          }
-          const result = createDesign({ doc: decoded.value, activate: body.activate })
+        if (payload.kind === 'share' && !payload.result.ok) {
+          return Response.json(
+            {
+              error: 'Share string is not valid.',
+              issues: payload.result.issues,
+              failure: importFailure({ text: body.doc, unreadable: true }),
+            },
+            { status: 400 },
+          )
+        }
+        const doc = payload.kind === 'share' ? payload.result.value : payload.doc
+        try {
+          const result = createDesign({ doc, activate: body.activate })
           return Response.json(
             { design: result.design, summary: result.summary, restored: result.restored },
             { status: result.restored ? 200 : 201 },
           )
+        } catch (error) {
+          // A refused import says which class it was and what to do next, so the dialog can
+          // point at the field instead of reporting only that something failed.
+          if (error instanceof DesignValidationError) {
+            return Response.json(
+              {
+                error: safeMessage(error),
+                issues: redactValue(error.issues),
+                failure: importFailure({
+                  text: typeof body.doc === 'string' ? body.doc : undefined,
+                  issues: error.issues,
+                }),
+              },
+              { status: 400 },
+            )
+          }
+          throw error
         }
-        const result = createDesign({ doc: payload.doc, activate: body.activate })
-        return Response.json(
-          { design: result.design, summary: result.summary, restored: result.restored },
-          { status: result.restored ? 200 : 201 },
-        )
       }
       case 'preview': {
         const doc = importTextOrDoc(body.doc)
         return Response.json(measure(doc))
+      }
+      case 'grayscale': {
+        const doc = importTextOrDoc(body.doc)
+        return Response.json(grayscaleFacts(doc))
+      }
+      case 'policy.read': {
+        const store = getDesignPolicyStore()
+        const stored = store?.read() ?? UNSTORED_DESIGN_POLICY
+        return Response.json({
+          policy: stored.policy,
+          exceptions: stored.exceptions,
+          persisted: store !== null,
+          locked: lockBadge(stored.policy),
+        })
+      }
+      case 'policy.write': {
+        const store = getDesignPolicyStore()
+        if (!store) {
+          // The truth rather than a fake save: the column and the admin page are both owed, so
+          // there is nowhere for this to land and the answer says so instead of accepting it.
+          return Response.json(
+            {
+              error:
+                'There is nowhere to keep a design policy yet, so nothing was saved. The store is owed with the workspace admin page.',
+              persisted: false,
+            },
+            { status: 501 },
+          )
+        }
+        const now = Date.now()
+        const next = {
+          policy: body.policy,
+          exceptions: (body.exceptions ?? []).map((exception) => ({
+            ...exception,
+            expiresAt: clampException(exception.expiresAt, now),
+          })),
+        }
+        store.write(next)
+        return Response.json({
+          policy: next.policy,
+          exceptions: next.exceptions,
+          persisted: true,
+          locked: lockBadge(next.policy),
+        })
+      }
+      case 'policy.decide': {
+        const store = getDesignPolicyStore()
+        const stored = store?.read() ?? UNSTORED_DESIGN_POLICY
+        const decision = decide(stored.policy, stored.exceptions, {
+          memberId: body.memberId,
+          designId: body.designId,
+          surfaceOverride: body.surfaceOverride,
+          contrast: body.contrast,
+          now: Date.now(),
+        })
+        return Response.json({
+          decision,
+          refusal: decision.refusal ? refusalMessage(decision.refusal) : null,
+          fallback: fallbackOnPolicyChange(stored.policy, body.designId, decision),
+          locked: lockBadge(stored.policy),
+          persisted: store !== null,
+        })
       }
       case 'fix': {
         const doc = importTextOrDoc(body.doc)
@@ -215,11 +430,18 @@ export const POST = withRoute(async (request: Request) => {
         if (!doc)
           return Response.json({ error: `No design with id "${body.id}".` }, { status: 404 })
         const share = encodeShareString(doc)
+        const stripped = stripDeviceState(doc)
         return Response.json({
           file: exportDesignFile(doc),
           shareString: share.ok ? share.value : null,
           shareStringError: share.ok ? null : share.message,
           document: doc,
+          /** MKT-306 rule 3: what the file says about itself, so a receiver knows its origin. */
+          metadata: exportMetadata(doc, APP_VERSION, doc.v),
+          /** Rule 5: any device state a caller smuggled in, named so the panel can report it. */
+          deviceState: stripped.removed,
+          /** Rules 1 and 4: two exports of one design are byte identical. */
+          identical: roundTrip(doc).ok,
         })
       }
     }

@@ -63,7 +63,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Parent / sub-features:** REL-1002. Children REL-1004.
 - **What it does:** The uniqueness the app relies on is checked in the data as well as in the schema, so a race that slipped past a constraint is found and counted.
 - **Rules and edge cases:**
-  - 1. The checked sets are: one accepted answer per question, one certificate per learner per course, one active enrolment per learner per course, and one owner per guild.
+  - 1. The checked sets are: one accepted answer per question, one certificate per learner per course, one certificate per code, one active enrolment per learner per course, and one owner per guild.
   - 2. Each check groups by the key and reports groups with more than one row, with the key and the count.
   - 3. A duplicate certificate is an S2 and is listed first in the report, because two certificates for one completion is a claim problem.
   - 4. A duplicate that a constraint already prevents is still checked, because the check proves the constraint is actually in place on the live database.

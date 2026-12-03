@@ -29,6 +29,7 @@ import {
   requiredErrors,
   serverErrors,
   solveInSlices,
+  startFromLink,
   submitAnswers,
   uploadRefusalMessage,
   uploadReducer,
@@ -38,7 +39,6 @@ import {
   type PublicUploadRules,
   type UploadItem,
 } from '@/lib/form-fill'
-import { MotionSurface } from '@/motion'
 import { Button, Callout, ErrorSummary, TextArea, TextField, SelectField } from '@/ui'
 import { MotionSurface } from '@/motion/MotionSurface'
 import { useAnnounce } from '@/ui/LiveAnnouncer'
@@ -83,13 +83,19 @@ type Phase = 'loading' | 'missing' | 'ready' | 'sent'
 export function PublishedForm({
   linkId,
   languageOverride,
+  prefill,
 }: {
   linkId: string
   languageOverride?: string | null
+  /** FPF-001: the link's `prefill.<field id>` values, read by the page. */
+  prefill?: Record<string, string> | null
 }) {
   const [form, setForm] = useState<PublicForm | null>(null)
   const [phase, setPhase] = useState<Phase>('loading')
   const [answers, setAnswers] = useState<Answers>({})
+  // FPF-002: what the link filled, kept only to mark the field and to send the
+  // originals back for the comparison. The server never stores the values.
+  const [prefilled, setPrefilled] = useState<Answers>({})
   const [errors, setErrors] = useState<{ fieldId: string; message: string }[]>([])
   const [attempt, setAttempt] = useState(0)
   const [busy, setBusy] = useState(false)
@@ -120,12 +126,17 @@ export function PublishedForm({
         if (!alive) return
         setForm(f)
         setPhase('ready')
+        // FPF-001: the link fills only what the owner allowed, and only what the
+        // person would still see; the same rules the server uses to mark it.
+        const start = startFromLink(f.fields ?? [], prefill ?? {})
+        setAnswers(start.answers)
+        setPrefilled(start.answers)
       })
       .catch(() => alive && setPhase('missing'))
     return () => {
       alive = false
     }
-  }, [linkBase])
+  }, [linkBase, prefill])
 
   const timed = form?.timeLimitMinutes ?? null
   const fields = useMemo(() => form?.fields ?? [], [form])
@@ -237,6 +248,9 @@ export function PublishedForm({
       // TMF-001 rule 2: the attempt is what the server times the response
       // against. Absent on an untimed form.
       attemptToken: started?.token,
+      // FPF-002 rule 3: the originals, only for the comparison. Absent when the
+      // link filled nothing.
+      prefillOriginals: Object.keys(prefilled).length > 0 ? prefilled : undefined,
     }
     return apiSend<{
       ok: boolean
@@ -475,7 +489,10 @@ export function PublishedForm({
           const common = {
             id,
             label: f.label,
-            hint: f.help || undefined,
+            hint:
+              [f.help, prefilled[f.id] !== undefined ? t.prefilledHint : '']
+                .filter(Boolean)
+                .join(' ') || undefined,
             error: error ? `${t.errorPrefix}: ${error}` : undefined,
             required: f.required,
             requiredLabel: t.required,
@@ -543,7 +560,7 @@ export function PublishedForm({
                   ))}
                 </div>
                 {shape === 'bar' && (f.rules.lowLabel || f.rules.highLabel) ? (
-                  <div dir="ltr" className="flex justify-between text-xs text-tertiary">
+                  <div className="flex justify-between text-xs text-tertiary">
                     <span dir="auto">{f.rules.lowLabel}</span>
                     <span dir="auto">{f.rules.highLabel}</span>
                   </div>
@@ -773,7 +790,6 @@ export function PublishedForm({
             target="_blank"
             rel="noopener noreferrer nofollow"
             className="underline"
-            dir="ltr"
           >
             {t.madeWithLink}
           </a>
