@@ -209,3 +209,35 @@ export function personalDataKind(value: string): 'email' | 'phone' | null {
   if (/^\+?\d{7,15}$/.test(digits)) return 'phone'
   return null
 }
+
+/** The property types a link may fill (FPF-001 rule 1). A file answer never
+ * comes from a link: a file is a person's own upload, not a typed value. */
+export const PREFILLABLE_TYPES: readonly string[] = [
+  'title',
+  'text',
+  'number',
+  'date',
+  'checkbox',
+  'select',
+  'multi_select',
+]
+
+/** Whether the owner may turn prefill on for this field: its type can be typed
+ * into a link and the field takes input (FPF-001 rule 1, FPF-001 read-only rule). */
+export function canPrefill(field: { propertyType: string; readOnly: boolean }): boolean {
+  return !field.readOnly && PREFILLABLE_TYPES.includes(field.propertyType)
+}
+
+/** One personal-data warning per field whose link value looks like an email
+ * address or a phone number (FPF-003 rule 6). The value itself is not returned,
+ * only the field and the kind, so a warning can never repeat the detail. */
+export function personalDataWarnings(
+  values: Record<string, string>,
+): { fieldId: string; kind: 'email' | 'phone' }[] {
+  const out: { fieldId: string; kind: 'email' | 'phone' }[] = []
+  for (const [fieldId, value] of Object.entries(values)) {
+    const kind = personalDataKind(value)
+    if (kind !== null) out.push({ fieldId, kind })
+  }
+  return out
+}
