@@ -11,6 +11,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { ownerHeaders } from './helpers/principal'
+import { OwnerRequest as Request } from './helpers/principal'
 const authed = (url: string, init?: RequestInit) =>
   new Request(url, { ...init, headers: { ...ownerHeaders(), ...(init?.headers ?? {}) } })
 
@@ -119,6 +120,45 @@ describe('/api/audio/circadian/commute', () => {
     )
   })
 
+  it('refuses a commute request with no credential', async () => {
+    expect((await M.commute.GET(new Request(`${BASE}/api/audio/circadian/commute`))).status).toBe(
+      401,
+    )
+    const bare = new Request(`${BASE}/api/audio/circadian/commute`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ sessionMode: 'commute', cardsReviewed: 0, durationSeconds: 0 }),
+    })
+    expect((await M.commute.POST(bare)).status).toBe(401)
+  })
+
+  it('records a partial round: three of twelve graded, then the tab closes', async () => {
+    const res = await M.commute.POST(
+      post('/api/audio/circadian/commute', {
+        sessionMode: 'commute',
+        cardsReviewed: 1,
+        durationSeconds: 42,
+        binauralMode: 'none',
+        handsFreeInputs: [
+          { cardId, inputType: 'manual_tap', grade: 3, latencyMs: 1500, timestamp: 'now' },
+        ],
+      }),
+    )
+    expect(res.status).toBe(200)
+    const body = await res.json()
+    expect(body.gradedCount).toBe(1)
+    const session = M.db.db
+      .select()
+      .from(M.db.circadianAudioSessions)
+      .all()
+      .filter((r: { sessionMode: string }) => r.sessionMode === 'commute')
+      .at(-1)
+    // A scoped tsc reads .at(-1) as possibly undefined; the assertion is the point of the test.
+    expect(session).toBeDefined()
+    expect(session!.cardsReviewed).toBe(1)
+    expect(session!.durationSeconds).toBe(42)
+  })
+
   it('POST grades through executeReview, reports failures and mints TMR cues', async () => {
     const before = M.db.db
       .select()
@@ -174,6 +214,41 @@ describe('/api/audio/tmr/cues', () => {
       await M.tmr.POST(post('/api/audio/tmr/cues', { action: 'mint_recent' }))
     ).json()
     expect(body.minted).toBeGreaterThanOrEqual(1)
+  })
+
+  it('refuses a cue request with no credential', async () => {
+    expect((await M.tmr.GET(new globalThis.Request(`${BASE}/api/audio/tmr/cues`))).status).toBe(401)
+    const bare = new globalThis.Request(`${BASE}/api/audio/tmr/cues`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ action: 'record_sleep_session', playedCount: 1, durationSeconds: 60 }),
+    })
+    expect((await M.tmr.POST(bare)).status).toBe(401)
+  })
+
+  it('record_sleep_session writes one sleep_tmr row for the night', async () => {
+    const res = await M.tmr.POST(
+      post('/api/audio/tmr/cues', {
+        action: 'record_sleep_session',
+        playedCount: 7,
+        durationSeconds: 3600,
+      }),
+    )
+    expect(res.status).toBe(201)
+    const body = await res.json()
+    expect(body.session.sessionMode).toBe('sleep_tmr')
+    expect(body.session.cardsReviewed).toBe(7)
+    expect(body.session.durationSeconds).toBe(3600)
+    // A body that carries a field the schema does not know is refused, not ignored.
+    const extra = await M.tmr.POST(
+      post('/api/audio/tmr/cues', {
+        action: 'record_sleep_session',
+        playedCount: 7,
+        durationSeconds: 3600,
+        ownerId: 'someone-else',
+      }),
+    )
+    expect(extra.status).toBe(400)
   })
 
   it('record_sleep_playback counts sleep cues; unknown actions are 400', async () => {

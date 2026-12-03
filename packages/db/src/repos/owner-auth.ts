@@ -9,7 +9,8 @@
  * adoption only happens when the issuer named the id.
  */
 import { randomUUID } from 'node:crypto'
-import { and, eq, gt, isNull } from 'drizzle-orm'
+import { and, eq, gt, isNull, or } from 'drizzle-orm'
+import { pageWorkspaceSeats } from './page-workspace-members'
 import {
   SESSION_ABSOLUTE_DAYS,
   decidePairing,
@@ -25,11 +26,13 @@ import {
   type SessionKind,
 } from '@learning-hub/core/auth/index'
 import { getDb, type LearningHubDB } from '../index'
+import { withTransaction } from '../transaction'
 import {
   apiKeys,
   ownerIdentity,
   ownerPairingFailures,
   ownerPairings,
+  pageWorkspaces,
   userSessions,
   workspaceMembers,
   workspaces,
@@ -139,7 +142,7 @@ export function redeemPairing(
 ): RedeemResult {
   const db = opts.db ?? getDb()
   const nowMs = opts.now ?? Date.now()
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const t = tx as unknown as LearningHubDB
     const failures = t
       .select()
@@ -233,7 +236,7 @@ export function redeemPairing(
       { db: t, now: nowMs },
     )
     return { ok: true, actorId, ...session }
-  })
+  }, db)
 }
 
 /** A session the client can present: returns the token once, stores only its hash. */
@@ -305,28 +308,63 @@ export function principalLookup(opts: Opts = {}): PrincipalLookup {
     },
     ownerActorId: () => getOwnerActorId({ db }),
     actorOwnsOrBelongs(actorId, workspaceId) {
-      return principalActive(db, workspaceId, actorId, getOwnerActorId({ db }))
+      return principalActive(db, workspaceId, actorId, getOwnerActorId({ db }), true)
     },
   }
 }
 
-/** The owner always has a seat in a workspace that exists; anyone else needs an active member row. */
+/**
+ * The owner always has a seat in a live workspace; anyone else needs an active member row in it.
+ * A deleted tenant workspace seats nobody. `held-for-support` and `read-only-deleting` still
+ * seat, on purpose: they are states of a workspace that is not deleted.
+ *
+ * `allowPage` is true only for session lookups. A page workspace is a different table, its people
+ * live in `page_workspace_members` rather than `workspace_members`, and an API key belongs to a
+ * tenant workspace, so the key path passes false and never authenticates against one.
+ */
 function principalActive(
   db: LearningHubDB,
   workspaceId: string | null,
   principalId: string,
   owner: string | null,
+  allowPage = false,
 ): boolean {
+  if (principalId === '') return false
   if (workspaceId === null) return owner !== null && principalId === owner
-  if (owner !== null && principalId === owner) {
-    return db.select().from(workspaces).where(eq(workspaces.id, workspaceId)).get() !== undefined
-  }
-  const m = db
-    .select()
-    .from(workspaceMembers)
-    .where(and(eq(workspaceMembers.workspaceId, workspaceId), eq(workspaceMembers.id, principalId)))
+  const live = db
+    .select({ id: workspaces.id })
+    .from(workspaces)
+    .where(and(eq(workspaces.id, workspaceId), isNull(workspaces.deletedAt)))
     .get()
-  return m !== undefined && m.state === 'active' && m.removedAt === null
+  if (owner !== null && principalId === owner) {
+    if (live !== undefined) return true
+    if (!allowPage) return false
+    const page = db.select().from(pageWorkspaces).where(eq(pageWorkspaces.id, workspaceId)).get()
+    return page !== undefined && page.deletedAt === null
+  }
+  if (live === undefined) {
+    // A page workspace has no `workspace_members` rows; its people are in
+    // `page_workspace_members`, which only a session may authenticate against (PRM-004, PRM-006).
+    if (!allowPage) return false
+    return pageWorkspaceSeats({ workspaceId, principalId }, { db })
+  }
+  // A member row is assumed by its `actorId` (migration 431); the row id still counts for the
+  // callers that hold the member id, such as a key pinned to a member. `actor_id` is not unique
+  // and a removed-then-reinvited member has two rows, so the live-row test is in the query: a
+  // dead row must not shadow a live one.
+  const m = db
+    .select({ id: workspaceMembers.id })
+    .from(workspaceMembers)
+    .where(
+      and(
+        eq(workspaceMembers.workspaceId, workspaceId),
+        or(eq(workspaceMembers.actorId, principalId), eq(workspaceMembers.id, principalId)),
+        eq(workspaceMembers.state, 'active'),
+        isNull(workspaceMembers.removedAt),
+      ),
+    )
+    .get()
+  return m !== undefined
 }
 
 /** Tables whose rows mean "this install already holds the person's own data". */

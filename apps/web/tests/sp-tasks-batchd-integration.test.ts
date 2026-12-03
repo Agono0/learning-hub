@@ -8,6 +8,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerInit } from './helpers/principal'
 
 // single test file → single module registry; the db module reads this at import time
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-sp-tasks-batchd-')), 'tasks-batchd.db')
@@ -30,11 +31,14 @@ type Modules = {
 let M: Modules
 
 function req(url: string, method: string, body?: unknown): Request {
-  return new Request(`http://localhost${url}`, {
-    method,
-    headers: body === undefined ? undefined : { 'content-type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  })
+  return new Request(
+    `http://localhost${url}`,
+    ownerInit({
+      method,
+      headers: body === undefined ? undefined : { 'content-type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    }),
+  )
 }
 
 const ctx = (id: number | string) => ({ params: Promise.resolve({ id: String(id) }) })

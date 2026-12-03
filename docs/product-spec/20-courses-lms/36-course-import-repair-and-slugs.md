@@ -51,7 +51,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
   - [ ] The slug is stable.
 - **Test plan:** an Arabic test; a stable test; a collision test.
 - **Sources:** `packages/core/src/curriculum/lhcf/slug.ts:8` to `:25`.
-- **Baseline:** `[x]` exists, the hand slug field is `[ ]`.
+- **Baseline:** `[x]` exists. `[x]` the hand slug check: `packages/core/src/curriculum/authoring/hand-slug.ts` (`checkHandSlug`), shown on `/course-authoring/hand-marks`. `[ ]` writing the chosen slug back into the course file is not done there.
 - **Arabic and RTL:** This is the main Arabic gap in ids.
 
 ### LMS-303 Repairs are reported, never silent

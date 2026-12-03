@@ -8,6 +8,7 @@ import { plotSpiralPosition } from '@learning-hub/core/world'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerInit } from './helpers/principal'
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-plots-test-')), 'plots.db')
 process.env.LEARNING_HUB_DB = tempDbFile
@@ -47,11 +48,14 @@ beforeAll(async () => {
 describe('POST /api/world/plots (ECO-605)', () => {
   it('places the 52nd tree at allowed spiral slot 51, counting every existing plot', async () => {
     const res = await M.plots.POST(
-      new Request('http://localhost/api/world/plots', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ treeType: 'tree_oak' }),
-      }),
+      new Request(
+        'http://localhost/api/world/plots',
+        ownerInit({
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ treeType: 'tree_oak' }),
+        }),
+      ),
     )
     expect(res.status).toBe(200)
     const body = (await res.json()) as {
@@ -74,11 +78,14 @@ describe('POST /api/world/plots (ECO-605)', () => {
 
   it('still honors a client-supplied position unchanged', async () => {
     const res = await M.plots.POST(
-      new Request('http://localhost/api/world/plots', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ treeType: 'tree_pine', posX: 7.25, posY: 0, posZ: -3.5 }),
-      }),
+      new Request(
+        'http://localhost/api/world/plots',
+        ownerInit({
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ treeType: 'tree_pine', posX: 7.25, posY: 0, posZ: -3.5 }),
+        }),
+      ),
     )
     expect(res.status).toBe(200)
     const body = (await res.json()) as { ok: boolean; plot: { posX: number; posZ: number } }

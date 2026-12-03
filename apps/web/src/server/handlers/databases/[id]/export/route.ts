@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { exportStoredDatabase } from '@learning-hub/db'
 import { ApiError, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { databaseAction, databaseScope, entityId, type DatabaseContext } from '../../route'
 const schema = z
   .object({
@@ -17,6 +18,7 @@ const EXPORT_TYPES = {
 } as const
 const EXPORT_EXTENSIONS = { csv: 'csv', markdown: 'md', json: 'json' } as const
 export const GET = withRoute(async (req: Request, ctx: DatabaseContext) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const params = new URL(req.url).searchParams
   params.delete('workspaceId')
