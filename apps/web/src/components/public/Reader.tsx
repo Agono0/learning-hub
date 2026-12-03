@@ -13,6 +13,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { HubApiError, apiGet, apiSend } from '@/lib/transport'
+import { Equation } from '@/ui/Equation'
 import {
   WIDGET_KIND,
   messageFor,
@@ -62,6 +63,31 @@ export interface ReaderPayload {
 
 type Theme = 'light' | 'dark'
 const THEME_KEY = 'lh-public-theme'
+
+/** A table block's cells, as stored: rows of plain strings, never a child block. */
+function cellsOf(props: Record<string, unknown>): string[][] {
+  const raw = props.cells
+  if (!Array.isArray(raw)) return []
+  return raw
+    .filter((row): row is unknown[] => Array.isArray(row))
+    .map((row) => row.map((cell) => String(cell ?? '')))
+}
+
+/** A flashcard block's cards. An archived card is kept in the page and not shown. */
+function cardsOf(
+  props: Record<string, unknown>,
+): { id: string; front: string; back: string; archived?: boolean }[] {
+  const raw = props.cards
+  if (!Array.isArray(raw)) return []
+  return raw
+    .filter((card): card is Record<string, unknown> => typeof card === 'object' && card !== null)
+    .map((card) => ({
+      id: String(card.id ?? ''),
+      front: String(card.front ?? ''),
+      back: String(card.back ?? ''),
+      archived: card.archived === true,
+    }))
+}
 
 function blockText(block: ReaderBlock): string {
   return block.spans.map((span) => span.t).join('')
@@ -244,6 +270,89 @@ function Blocks({
                 ))}
               </span>
             </p>
+          )
+        }
+        if (block.type === 'checklist')
+          return (
+            <ul key={block.id} className="my-2 list-none ps-0">
+              <Blocks blocks={block.children} address={address} t={t} />
+            </ul>
+          )
+        if (block.type === 'toggle') {
+          const open = block.props.open === true
+          return (
+            <details key={block.id} open={open} className="my-2">
+              <summary className="cursor-pointer font-medium" dir="auto">
+                {block.spans.map((span, i) => (
+                  <Span key={i} span={span} />
+                ))}
+              </summary>
+              <div className="ps-4">
+                <Blocks blocks={block.children} address={address} t={t} />
+              </div>
+            </details>
+          )
+        }
+        if (block.type === 'table') {
+          const rows = cellsOf(block.props)
+          const headerRow = block.props.headerRow !== false
+          const headerCol = block.props.headerCol === true
+          if (rows.length === 0) return null
+          return (
+            <div key={block.id} className="my-3 overflow-x-auto">
+              <table className="w-full border-collapse text-sm">
+                <tbody>
+                  {rows.map((row, r) => (
+                    <tr key={r}>
+                      {row.map((cell, c) => {
+                        const head = (headerRow && r === 0) || (headerCol && c === 0)
+                        const Tag = (head ? 'th' : 'td') as 'td'
+                        return (
+                          <Tag
+                            key={c}
+                            dir="auto"
+                            className={`border border-neutral-300/70 px-2 py-1 text-start dark:border-neutral-700/70 ${
+                              head ? 'font-semibold' : ''
+                            }`}
+                          >
+                            {cell}
+                          </Tag>
+                        )
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )
+        }
+        if (block.type === 'equation') {
+          const tex = typeof block.props.tex === 'string' ? block.props.tex : ''
+          return (
+            <div key={block.id} className="my-2">
+              <Equation tex={tex} />
+            </div>
+          )
+        }
+        if (block.type === 'flashcard') {
+          const cards = cardsOf(block.props).filter((card) => card.archived !== true)
+          if (cards.length === 0) return null
+          return (
+            <ul key={block.id} className="my-3 space-y-2">
+              {cards.map((card) => (
+                <li
+                  key={card.id}
+                  className="rounded-xl border border-neutral-300/70 p-3 text-sm dark:border-neutral-700/70"
+                >
+                  <p dir="auto" className="font-medium">
+                    {card.front}
+                  </p>
+                  <p dir="auto" className="mt-1 opacity-80">
+                    {card.back}
+                  </p>
+                </li>
+              ))}
+            </ul>
           )
         }
         return (

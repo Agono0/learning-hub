@@ -11,6 +11,7 @@
 import React from 'react'
 import { toPlainText, type Block } from '@learning-hub/core/blocks/index'
 import { printSheetBlocks, type PrintSheetBlock } from '@learning-hub/core/pages/index'
+import { Equation } from '@/ui/Equation'
 
 function words(block: Block): string {
   return toPlainText(block.text)
@@ -78,11 +79,45 @@ function BlockBody({ block }: { block: Block }) {
       const alt = typeof block.props.alt === 'string' ? block.props.alt : ''
       return <img src={src} alt={alt} className="my-2 max-w-full" />
     }
-    case 'table':
+    case 'table': {
+      const raw = block.props.cells
+      const rows = Array.isArray(raw)
+        ? raw.filter((row): row is unknown[] => Array.isArray(row))
+        : []
+      if (rows.length === 0) return null
+      const headerRow = block.props.headerRow !== false
+      const headerCol = block.props.headerCol === true
       return (
-        <pre className="my-2 whitespace-pre-wrap text-xs" dir="auto">
-          {text}
-        </pre>
+        <table className="my-2 w-full border-collapse text-xs">
+          <tbody>
+            {rows.map((row, r) => (
+              <tr key={r}>
+                {row.map((cell, c) => {
+                  const head = (headerRow && r === 0) || (headerCol && c === 0)
+                  const Tag = (head ? 'th' : 'td') as 'td'
+                  return (
+                    <Tag
+                      key={c}
+                      dir="auto"
+                      className={`border border-neutral-400 px-1 py-0.5 text-start ${
+                        head ? 'font-semibold' : ''
+                      }`}
+                    >
+                      {String(cell ?? '')}
+                    </Tag>
+                  )
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )
+    }
+    case 'equation':
+      return (
+        <div className="my-2">
+          <Equation tex={typeof block.props.tex === 'string' ? block.props.tex : ''} />
+        </div>
       )
     case 'toggle':
       return (
@@ -90,12 +125,31 @@ function BlockBody({ block }: { block: Block }) {
           {text}
         </p>
       )
-    case 'flashcard':
+    case 'flashcard': {
+      const raw = block.props.cards
+      const cards = Array.isArray(raw)
+        ? raw.filter(
+            (card): card is Record<string, unknown> =>
+              typeof card === 'object' && card !== null && card.archived !== true,
+          )
+        : []
+      if (cards.length === 0) return null
       return (
-        <p className="my-1 rounded border border-dashed border-neutral-400 p-2 text-sm" dir="auto">
-          {text}
-        </p>
+        <ul className="my-1 space-y-1 text-sm">
+          {cards.map((card, i) => (
+            <li
+              key={String(card.id ?? i)}
+              className="rounded border border-dashed border-neutral-400 p-1"
+            >
+              <p dir="auto" className="font-medium">
+                {String(card.front ?? '')}
+              </p>
+              <p dir="auto">{String(card.back ?? '')}</p>
+            </li>
+          ))}
+        </ul>
       )
+    }
     default:
       return (
         <p className="my-1 whitespace-pre-wrap" dir="auto">
