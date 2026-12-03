@@ -9,6 +9,8 @@ import {
   MAIL_SUBJECT_MAX,
   MAIL_TOKEN_LENGTH,
   PREVIEW_CHAR_LIMIT,
+  previewCutParams,
+  rotationNoticeParams,
   PREVIEW_DEBOUNCE_MS,
   SAMPLE_VALUES,
   SCHEMA_MARK_WITHIN_MS,
@@ -674,5 +676,12 @@ describe('the template file', () => {
     expect(nameCollision(file, ['Other']).collision).toBe(false)
     expect(renamedCopy('Book note', ['Book note'])).toBe('Book note (2)')
     expect(renamedCopy('Book note', ['Book note', 'Book note (2)'])).toBe('Book note (3)')
+  })
+})
+
+describe('the cut and rotation notes name their numbers as values', () => {
+  it('passes the preview limit and the grace period in hours', () => {
+    expect(previewCutParams()).toEqual({ count: PREVIEW_CHAR_LIMIT })
+    expect(rotationNoticeParams()).toEqual({ hours: MAIL_ROTATION_GRACE_MS / 3_600_000 })
   })
 })

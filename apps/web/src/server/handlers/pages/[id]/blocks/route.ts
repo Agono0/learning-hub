@@ -20,6 +20,7 @@ import {
   restorePageBlocks,
   setChecklistPageItemChecked,
   toggleChecklistPageItem,
+  recordBlockEdits,
   updatePageBlock,
   type PageBlockOp,
 } from '@learning-hub/db'
@@ -33,6 +34,7 @@ import {
 } from '@learning-hub/core/blocks/index'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { appendPageAudit } from '@learning-hub/db'
 import { pageAction, pageScope } from '../../route'
 
 type Context = { params: Promise<{ id: string }> }
@@ -118,6 +120,18 @@ const body = z.discriminatedUnion('op', [
     .strict(),
 ])
 
+/**
+ * Note who edited a block, so the unread markers on a page can tell another member's change from the
+ * reader's own (spec 09 COL-1150 rule 3). A failure here must never fail the edit itself.
+ */
+function recordEdit(pageId: string, blockIds: string[], actorId: string): void {
+  try {
+    recordBlockEdits({ pageId, blockIds, principalId: actorId })
+  } catch {
+    // The edit landed; a missing edit row only makes a marker slightly conservative.
+  }
+}
+
 /** A block error is the user's answer, not a crash: one line, with the code the UI keys off. */
 function blockError(error: unknown): never {
   // The checklist cap comes from core, so both refusals map to one answer the UI can key off.
@@ -135,7 +149,8 @@ function blockError(error: unknown): never {
 }
 
 export const GET = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req)
+  // LH-AUTH: a reader with any page role reads the blocks; pageScope decides.
+  requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   const workspaceId = pageScope(req)
   return pageAction(() => {
@@ -146,9 +161,10 @@ export const GET = withRoute(async (req: Request, ctx: Context) => {
 })
 
 export const POST = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req)
+  // LH-AUTH: an editor writes blocks, and the audit row carries the editor's own actor id.
+  const principal = requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.edit')
   const input = await readJson(req, body)
   return pageAction(() => {
     const detail = getStoredPage(id, workspaceId)
@@ -206,9 +222,13 @@ export const POST = withRoute(async (req: Request, ctx: Context) => {
           // DSG-15000: the flag rides in block props. Locking or unlocking changes nothing else.
           if (!tree().some((block) => block.id === input.blockId))
             throw new ApiError(404, 'Block not found')
-          return Response.json({
-            changed: updatePageBlock(pageId, input.blockId, { props: { locked: input.locked } }),
-          })
+          {
+            const changed = updatePageBlock(pageId, input.blockId, {
+              props: { locked: input.locked },
+            })
+            recordEdit(pageId, [input.blockId], principal.actorId)
+            return Response.json({ changed })
+          }
         }
         case 'checklist.append':
           return Response.json({
@@ -231,10 +251,11 @@ export const POST = withRoute(async (req: Request, ctx: Context) => {
           return Response.json({
             changed: setChecklistPageItemChecked(pageId, input.itemId, input.checked),
           })
-        case 'checklist.text':
-          return Response.json({
-            changed: updatePageBlock(pageId, input.itemId, { text: textToRuns(input.text) }),
-          })
+        case 'checklist.text': {
+          const changed = updatePageBlock(pageId, input.itemId, { text: textToRuns(input.text) })
+          recordEdit(pageId, [input.itemId], principal.actorId)
+          return Response.json({ changed })
+        }
         case 'checklist.move':
           return Response.json({
             changed: moveChecklistPageItem(pageId, input.itemId, input.toIndex),
@@ -244,6 +265,19 @@ export const POST = withRoute(async (req: Request, ctx: Context) => {
     } catch (error) {
       blockError(error)
     }
+  }).then((response) => {
+    // LH-AUTH: the write succeeded, so the page audit log records who made it. Blocks carry no
+    // author of their own, and the audit row is the one place a member's edit is attributed.
+    appendPageAudit({
+      workspaceId,
+      pageId: id,
+      action: 'edit',
+      actorId: principal.actorId,
+      // LH-AUTH: one row per request, carrying how much changed. A row that says only
+      // "blocks" cannot answer whether that was one block or two hundred.
+      detail: `blocks: 1 op (${input.op})`,
+    })
+    return response
   })
 })
 
@@ -306,9 +340,10 @@ const opsBody = z.object({ ops: z.array(blockOpSchema).min(1).max(200) }).strict
 
 /** PATCH: `{ ops: [...] }` applied in order, answering with the resulting tree. */
 export const PATCH = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req)
+  // LH-AUTH: an editor writes blocks, and the audit row carries the editor's own actor id.
+  const principal = requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.edit')
   const input = await readJson(req, opsBody)
   return pageAction(() => {
     const detail = getStoredPage(id, workspaceId)
@@ -324,5 +359,16 @@ export const PATCH = withRoute(async (req: Request, ctx: Context) => {
     } catch (error) {
       blockError(error)
     }
+  }).then((response) => {
+    // LH-AUTH: the write succeeded, so the page audit log records who made it. Blocks carry no
+    // author of their own, and the audit row is the one place a member's edit is attributed.
+    appendPageAudit({
+      workspaceId,
+      pageId: id,
+      action: 'edit',
+      actorId: principal.actorId,
+      detail: `blocks: ${input.ops.length} ${input.ops.length === 1 ? 'op' : 'ops'}`,
+    })
+    return response
   })
 })

@@ -17,8 +17,11 @@ import { TagChip } from '@/components/TagChip'
 import { Badge, Callout, EmptyState, IconButton, PageHeader, Panel, Skeleton } from '@/ui'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { SEARCH_KIND_LABELS } from '@/lib/search-kinds'
+import { Marked, matchCountLabel, type SearchMarkRange } from '@/components/SearchMarks'
 import { SavedSearchesPanel } from '@/components/SavedSearchesPanel'
+import { SCOPE_KINDS, SEARCH_SCOPES, defaultScopeForArea, shouldOfferSeeAll } from '@learning-hub/core/capture/global-search'
 import {
+  SCOPE_LABELS,
   beginSearch,
   finishSearch,
   failSearch,
@@ -39,6 +42,10 @@ interface SearchHit {
   title: string
   snippet: string
   href: string
+  /** QRY-005: where the engine's matches sit inside `snippet`; the page marks these, not the words. */
+  snippetRanges?: SearchMarkRange[]
+  /** QRY-005 rule 8: how many matches the engine marked in its window. */
+  matchCount?: number
   /** Task hits only (S3-38): true when the matched task is already done. */
   done?: boolean
 }
@@ -59,6 +66,10 @@ interface SearchResponse {
   unsupported?: string[]
   /** What the executor really filters, so the help sheet cannot drift from it. */
   operatorSupport?: { supported: string[]; recognized: string[] }
+  /** QRY-006 rule 7: one count label per group in the `All` overview, capped at '100+'. */
+  counts?: Record<string, string> | null
+  /** QRY-006: the kinds the scope asked for, when it named them. */
+  kinds?: string[] | null
 }
 
 interface NlSearchResponse extends SearchResponse {
@@ -74,14 +85,15 @@ interface ManualEnvelope {
 
 const KIND_LABELS = SEARCH_KIND_LABELS
 
-const ALL_KINDS = Object.keys(KIND_LABELS)
+/** The groups the overview lists, in the order the page shows them (QRY-006 rule 5). */
+const GROUP_ORDER = ['captures', 'notes', 'reading', 'cards'] as const
 
 /**
  * Search tips (F-09, rule 9): the nl-search manual mode's guided steps,
  * shown alongside the keyword-split results when no AI planner is configured.
  * Guidance, never a gate — results stay visible above and below.
  */
-function SearchTipsStrip() {
+function SearchTipsStrip({ t }: { t: ReturnType<typeof createTranslator>['t'] }) {
   const { data } = useQuery<ManualEnvelope>({
     queryKey: ['ai-transport-manual', 'nl-search'],
     queryFn: () => apiGet<ManualEnvelope>('/api/ai/transport?feature=nl-search'),
@@ -92,7 +104,7 @@ function SearchTipsStrip() {
   return (
     <details className="mt-2 rounded-lg border border-neutral-200 p-2.5 text-xs dark:border-(--hub-border)">
       <summary className="cursor-pointer text-neutral-600 dark:text-secondary">
-        Search tips — {m.title}
+        {t('search.tips.heading', { title: m.title })}
       </summary>
       <p className="mt-1.5 text-tertiary">{m.summary}</p>
       <ol className="mt-1.5 list-decimal space-y-1 ps-5 text-tertiary">
@@ -104,27 +116,54 @@ function SearchTipsStrip() {
   )
 }
 
-/** Wraps query terms in <mark> (shape cue: bold + underline, so it never relies on hue alone). */
-function Highlight({ text, terms }: { text: string; terms: string[] }) {
-  const clean = terms
-    .map((t) => t.trim())
-    .filter((t) => t.length > 1)
-    .map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-  if (clean.length === 0 || !text) return <>{text}</>
-  const re = new RegExp(`(${clean.join('|')})`, 'gi')
-  const lower = new Set(clean.map((t) => t.toLowerCase().replace(/\\/g, '')))
+/** The opened page answers `?q=`: it marks the words, scrolls to the first and focuses it (rule 9). */
+function resultHref(href: string, query: string): string {
+  if (!query.trim()) return href
+  const join = href.includes('?') ? '&' : '?'
+  return `${href}${join}q=${encodeURIComponent(query.trim())}`
+}
+
+/** One result row: title, the engine-marked snippet, the match count and the kind. */
+function SearchResultRow({ hit, query }: { hit: SearchHit; query: string }) {
+  const count = matchCountLabel(hit.matchCount)
   return (
-    <>
-      {text.split(re).map((part, i) =>
-        lower.has(part.toLowerCase()) ? (
-          <mark key={i} className="search-mark">
-            {part}
-          </mark>
-        ) : (
-          <React.Fragment key={i}>{part}</React.Fragment>
-        ),
-      )}
-    </>
+    <Link
+      href={resultHref(hit.href, query)}
+      className="panel block w-full text-start transition-colors hover:border-indigo-400/60"
+    >
+      <div className="flex items-center justify-between gap-2">
+        <span className="font-medium text-sm">
+          {hit.title || '(untitled)'}
+          {hit.kind === 'task' && hit.done ? (
+            <Badge tone="neutral" className="ms-2 align-middle">
+              done
+            </Badge>
+          ) : null}
+        </span>
+        <span className="flex shrink-0 items-center gap-2">
+          {count && <span className="text-xs text-tertiary">{count}</span>}
+          <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-xs text-tertiary dark:bg-(--hub-panel-2)">
+            {KIND_LABELS[hit.kind] ?? hit.kind}
+          </span>
+        </span>
+      </div>
+      <p className="mt-1 text-sm text-tertiary leading-relaxed">
+        <Marked text={hit.snippet} ranges={hit.snippetRanges} />
+      </p>
+    </Link>
+  )
+}
+
+/** A list of results, animated in one stagger per query. */
+function ResultList({ hits, query }: { hits: SearchHit[]; query: string }) {
+  return (
+    <Stagger key={query} className="space-y-2">
+      {hits.map((hit, index) => (
+        <StaggerItem key={`${hit.kind}:${hit.id}`} index={index}>
+          <SearchResultRow hit={hit} query={query} />
+        </StaggerItem>
+      ))}
+    </Stagger>
   )
 }
 
@@ -136,7 +175,10 @@ function SearchPageInner() {
 
   const [query, setQuery] = useState(initial)
   const [debounced, setDebounced] = useState(initial)
-  const [activeKind, setActiveKind] = useState<string>('all')
+  // QRY-006 rule 8: the scope the user opened search from; the palette opens `All`.
+  const [activeScope, setActiveScope] = useState<string>(() =>
+    defaultScopeForArea(params.get('area')),
+  )
   const [aiQuestion, setAiQuestion] = useState('')
   const [nl, setNl] = useState<NlSearchResponse | null>(null)
   const [nlLoading, setNlLoading] = useState(false)
@@ -148,10 +190,9 @@ function SearchPageInner() {
     return () => clearTimeout(t)
   }, [query])
 
-  const search = useSearch(debounced, activeKind)
+  const search = useSearch(debounced, activeScope)
   const { data, isFetching, error: searchError } = search
 
-  const terms = useMemo(() => debounced.split(/\s+/), [debounced])
   const shown = data?.hits ?? []
   const nlRequest = useRef(0)
 
@@ -165,7 +206,7 @@ function SearchPageInner() {
       const res = await apiSend<NlSearchResponse>('/api/search/nl', 'POST', { question })
       if (request !== nlRequest.current) return
       setNl(res)
-      setActiveKind('all')
+      setActiveScope('all')
       if (res.plan?.queries?.length) {
         setQuery(res.plan.queries[0])
         setDebounced(res.plan.queries[0])
@@ -352,26 +393,22 @@ function SearchPageInner() {
               )}
             </div>
           )}
-          {nl?.needsSetup && <SearchTipsStrip />}
+          {nl?.needsSetup && <SearchTipsStrip t={t} />}
 
-          {/* Kind chips — kit ChipPicker (choose-one, explicit "All" chip) */}
-          {
-            <ChipPicker
-              className="mt-3"
-              label="Filter results by kind"
-              items={[
-                { value: 'all', label: 'All kinds' },
-                ...ALL_KINDS.map((k) => ({ value: k, label: KIND_LABELS[k] ?? k })),
-              ]}
-              value={activeKind}
-              onChange={(kind) => {
-                setActiveKind(kind)
-                setNl(null)
-                nlRequest.current++
-                setNlLoading(false)
-              }}
-            />
-          }
+          {/* Scope selector (QRY-006 rule 5): a scope is a group of kinds, and choosing one asks the
+              server for that group only — 25 hits a page instead of the capped overview. */}
+          <ChipPicker
+            className="mt-3"
+            label="Search in"
+            items={SEARCH_SCOPES.map((scope) => ({ value: scope, label: SCOPE_LABELS[scope] ?? scope }))}
+            value={activeScope}
+            onChange={(scope) => {
+              setActiveScope(scope)
+              setNl(null)
+              nlRequest.current++
+              setNlLoading(false)
+            }}
+          />
         </Panel>
       </ClayIn>
 
@@ -393,22 +430,51 @@ function SearchPageInner() {
           <div className="space-y-2">
             <p className="text-xs text-tertiary">
               {shown.length} loaded result{shown.length === 1 ? '' : 's'} ·{' '}
-              {searchScopeLabel(activeKind)}
+              {searchScopeLabel(activeScope)}
               {data?.mode === 'like' ? ' · substring fallback (FTS unavailable)' : ''}
               {isFetching ? ' · loading…' : ''}
             </p>
-            {activeKind === 'all' && (
+            {activeScope === 'all' && (
               <Callout tone="neutral">
-                Capped overview: up to 24 knowledge hits plus 8 tasks. Kinds are grouped, not
-                globally relevance-ranked. Select a kind to retrieve matches hidden by this
-                overview.
+                Capped overview: up to 24 knowledge hits plus 8 tasks, grouped by scope. Pick a
+                scope, or use See all, to reach the matches this overview leaves out.
               </Callout>
             )}
-            {activeKind === 'task' && (
-              <Callout tone="neutral">
-                Task search shows up to 8 matches from the existing bounded task search. This is not
-                an unlimited task archive.
-              </Callout>
+            {activeScope === 'all' && (
+              <div className="space-y-4">
+                {GROUP_ORDER.map((group) => {
+                  const groupHits = shown.filter((hit) =>
+                    (SCOPE_KINDS[group] as readonly string[]).includes(hit.kind),
+                  )
+                  const count = data?.counts?.[group]
+                  if (groupHits.length === 0 && (!count || count === '0')) return null
+                  return (
+                    <section key={group} className="space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="text-xs font-medium uppercase tracking-wide text-faint">
+                          {SCOPE_LABELS[group]} {count ? `· ${count}` : ''}
+                        </h3>
+                        {count && count !== '0' && shouldOfferSeeAll(Number(count.replace('+', ''))) && (
+                          <button
+                            type="button"
+                            className="text-xs underline text-tertiary"
+                            onClick={() => setActiveScope(group)}
+                          >
+                            See all {count} in {SCOPE_LABELS[group]}
+                          </button>
+                        )}
+                      </div>
+                      <ResultList hits={groupHits} query={debounced} />
+                    </section>
+                  )
+                })}
+                {shown.some((hit) => hit.kind === 'task') && (
+                  <section className="space-y-2">
+                    <h3 className="text-xs font-medium uppercase tracking-wide text-faint">Tasks</h3>
+                    <ResultList hits={shown.filter((hit) => hit.kind === 'task')} query={debounced} />
+                  </section>
+                )}
+              </div>
             )}
             <Stagger key={`${debounced}|${activeKind}`} className="space-y-2">
               {shown.map((hit, i) => (
@@ -446,7 +512,7 @@ function SearchPageInner() {
             )}
             {search.more && (
               <button type="button" className="btn-secondary" onClick={search.loadMore}>
-                Load more {KIND_LABELS[activeKind]?.toLowerCase()}
+                Load more in {SCOPE_LABELS[activeScope] ?? activeScope}
               </button>
             )}
           </div>
@@ -459,7 +525,7 @@ function SearchPageInner() {
         ) : (
           <EmptyState title="No matches" icon={<Search className="h-10 w-10 text-faint" />}>
             <p>
-              Nothing found in {searchScopeLabel(activeKind)} for “{debounced}”. Try fewer words, a
+              Nothing found in {searchScopeLabel(activeScope)} for “{debounced}”. Try fewer words, a
               synonym — or use Ask above to let the planner try several keyword angles.
             </p>
           </EmptyState>

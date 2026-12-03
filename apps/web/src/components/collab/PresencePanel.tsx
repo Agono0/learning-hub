@@ -5,6 +5,8 @@ import {
   deriveTabState,
   type PresenceState,
 } from '@learning-hub/core/collab-presence'
+import { DEFAULT_PRESENCE_SETTINGS, type PresenceSettings } from '@learning-hub/core/collaborative'
+import { loadQueueFacts, type QueueFacts } from '@/lib/collab-queue'
 import { apiGet, apiSend } from '@/lib/transport'
 import { PresencePanelView, type PresencePerson, type Translate } from './PresenceStack'
 
@@ -14,6 +16,32 @@ interface Snapshot {
 }
 
 const DEVICE_KEY = 'collab.device-id'
+const SETTINGS_KEY = 'collab.presence.settings'
+
+/** The privacy switches are per account in the spec; here they are per browser until settings sync. */
+function readStoredSettings(): PresenceSettings {
+  if (typeof window === 'undefined') return DEFAULT_PRESENCE_SETTINGS
+  try {
+    const raw = window.localStorage.getItem(SETTINGS_KEY)
+    if (!raw) return DEFAULT_PRESENCE_SETTINGS
+    const parsed = JSON.parse(raw) as Partial<PresenceSettings>
+    return {
+      visible: parsed.visible !== false,
+      cursor: parsed.cursor !== false,
+      block: parsed.block !== false,
+    }
+  } catch {
+    return DEFAULT_PRESENCE_SETTINGS
+  }
+}
+
+function storeSettings(next: PresenceSettings): void {
+  try {
+    window.localStorage.setItem(SETTINGS_KEY, JSON.stringify(next))
+  } catch {
+    // Storage blocked: the choice lasts for this page load only.
+  }
+}
 
 function randomId(): string {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
@@ -62,7 +90,8 @@ export function PagePresencePanel({
 }) {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [hidden, setHidden] = useState(false)
+  const [settings, setSettings] = useState<PresenceSettings>(readStoredSettings)
+  const [queueFacts, setQueueFacts] = useState<QueueFacts | null>(null)
   const lastInput = useRef(Date.now())
   const lastTyped = useRef<number | null>(null)
   const lastState = useRef<PresenceState | null>(null)
@@ -79,11 +108,11 @@ export function PagePresencePanel({
     const compute = (): PresenceState =>
       deriveTabState({
         visible: document.visibilityState !== 'hidden',
-        focusedBlockId: editableFocused() ? 'focused' : null,
+        focusedBlockId: settings.block && editableFocused() ? 'focused' : null,
         lastInputAt: lastInput.current,
         lastTypedAt: lastTyped.current,
         canEdit,
-        invisible: hidden,
+        invisible: !settings.visible,
         now: Date.now(),
       })
 
@@ -138,7 +167,7 @@ export function PagePresencePanel({
       window.removeEventListener('pagehide', close)
       close()
     }
-  }, [workspaceId, pageId, canEdit, hidden])
+  }, [workspaceId, pageId, canEdit, settings])
 
   // A refresh read keeps the list current between this tab's own beats.
   useEffect(() => {
@@ -151,14 +180,50 @@ export function PagePresencePanel({
     return () => window.clearInterval(timer)
   }, [workspaceId, pageId])
 
+  // The queue lives in this browser's storage; the chip reads it on mount, on reconnect and on the
+  // heartbeat tick. A read failure is not an editing failure, so it stays quiet.
+  useEffect(() => {
+    let stopped = false
+    const read = () => {
+      void loadQueueFacts(pageId)
+        .then((facts) => {
+          if (!stopped) setQueueFacts(facts)
+        })
+        .catch(() => undefined)
+    }
+    read()
+    const timer = window.setInterval(read, HEARTBEAT_MS)
+    window.addEventListener('online', read)
+    window.addEventListener('offline', read)
+    return () => {
+      stopped = true
+      window.clearInterval(timer)
+      window.removeEventListener('online', read)
+      window.removeEventListener('offline', read)
+    }
+  }, [pageId])
+
   return (
     <PresencePanelView
       people={snapshot?.participants ?? []}
       self={snapshot?.self ?? ''}
       loading={snapshot === null && error === null}
       error={error}
-      hidden={hidden}
-      onHiddenChange={setHidden}
+      hidden={!settings.visible}
+      onHiddenChange={(nextHidden) => {
+        const next = { ...settings, visible: !nextHidden }
+        setSettings(next)
+        storeSettings(next)
+      }}
+      privacy={{
+        settings,
+        role: canEdit ? 'write' : 'read',
+        onChange: (next) => {
+          setSettings(next)
+          storeSettings(next)
+        },
+      }}
+      queue={queueFacts}
       t={tRef.current}
     />
   )

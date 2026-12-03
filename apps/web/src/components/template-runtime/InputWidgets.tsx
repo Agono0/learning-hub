@@ -174,7 +174,7 @@ export function InputWidget({
             disabled={!live}
             onClick={() => set(rating === n ? undefined : n)}
             className={
-              'h-9 w-9 rounded-xl border text-sm tabular-nums ' +
+              'h-9 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-9 rounded-xl border text-sm tabular-nums ' +
               (rating === n
                 ? 'border-(--ac-strong) bg-(--ac-strong) text-white'
                 : 'border-neutral-300 text-body dark:border-(--hub-border)')

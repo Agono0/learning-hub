@@ -50,9 +50,9 @@ async function activeWorkspaceId(): Promise<string | null> {
   return r.workspaces[0]?.id ?? null
 }
 
-function inboxPath(workspaceId: string, filter: InboxFilter, offset: number): string {
+function inboxQuery(workspaceId: string, filter: InboxFilter, offset: number): string {
   const params = new URLSearchParams({ workspaceId, filter, offset: String(offset) })
-  return `comments/inbox?${params}`
+  return params.toString()
 }
 
 export function CommentsInbox() {
@@ -72,7 +72,7 @@ export function CommentsInbox() {
     async (ws: string, nextFilter: InboxFilter, offset: number, append: boolean) => {
       setFailed(false)
       try {
-        const r = await apiGet<InboxResponse>(`api/${inboxPath(ws, nextFilter, offset)}`)
+        const r = await apiGet<InboxResponse>(`/api/comments/inbox?${inboxQuery(ws, nextFilter, offset)}`)
         setRows((prev) => (append ? [...prev, ...r.entries] : r.entries))
         setCounts(r.counts)
         setUnread(r.unread)
@@ -112,7 +112,7 @@ export function CommentsInbox() {
     if (!row.unread || !workspaceId) return
     setRows((prev) => prev.map((r) => (r.threadId === row.threadId ? { ...r, unread: false } : r)))
     setUnread((n) => Math.max(0, n - 1))
-    void apiSend(`api/comments/inbox/read?workspaceId=${workspaceId}`, 'POST', {
+    void apiSend(`/api/comments/inbox/read?workspaceId=${workspaceId}`, 'POST', {
       threadIds: [row.threadId],
     }).catch(() => undefined)
   }
@@ -121,7 +121,7 @@ export function CommentsInbox() {
     if (!workspaceId) return
     setRows((prev) => prev.map((r) => ({ ...r, unread: false })))
     setUnread(0)
-    void apiSend(`api/comments/inbox/read?workspaceId=${workspaceId}`, 'POST', {
+    void apiSend(`/api/comments/inbox/read?workspaceId=${workspaceId}`, 'POST', {
       all: true,
     }).catch(() => undefined)
   }

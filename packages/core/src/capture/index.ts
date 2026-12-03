@@ -2,6 +2,20 @@ export * from './retry'
 export * from './import-limits'
 export * from './saved-search'
 export * from './filter-syntax'
+export * from './addresses'
+export * from './email-rules'
+export * from './access'
+export * from './a11y'
+export * from './settings-home'
+export * from './destination-settings'
+export * from './tag-settings'
+export * from './surface-defaults'
+export * from './address-settings'
+export * from './scan-defaults'
+export * from './queue-console'
+export * from './capture-notifications'
+export * from './extension-settings'
+export * from './settings-transfer'
 export * from './url-normalize'
 export * from './code-safety'
 export * from './share-intake'
@@ -65,3 +79,57 @@ export * from './voice-note'
 export * from './transcription-policy'
 export * from './audio-retention'
 export * from './audio-share'
+export * from './dictation'
+
+/**
+ * The ways something gets into capture, as one list (spec 17.01 to 17.05).
+ *
+ * `/ingest` renders this list as its sources, so the screen and the rules cannot disagree about
+ * which intakes exist. `rules` names the module family that answers for each one, which is what a
+ * reader follows when a source behaves oddly; `worksOffline` says whether the intake produces a
+ * capture with no server round trip at all.
+ */
+export interface CaptureIntakeSource {
+  id: 'clip' | 'camera' | 'files' | 'mail' | 'audio' | 'drop'
+  labelKey: string
+  rules: string
+  worksOffline: boolean
+}
+export const CAPTURE_INTAKE_SOURCES: readonly CaptureIntakeSource[] = [
+  {
+    id: 'clip',
+    labelKey: 'capture.intake.source.clip',
+    rules: 'capture/modes, destinations, database-target',
+    worksOffline: false,
+  },
+  {
+    id: 'camera',
+    labelKey: 'capture.intake.source.camera',
+    rules: 'capture/camera-scan, ocr-scan',
+    worksOffline: true,
+  },
+  {
+    id: 'files',
+    labelKey: 'capture.intake.source.files',
+    rules: 'capture/folder-import',
+    worksOffline: true,
+  },
+  {
+    id: 'mail',
+    labelKey: 'capture.intake.source.mail',
+    rules: 'capture/mail-address, mail-mapping, mail-limits',
+    worksOffline: false,
+  },
+  {
+    id: 'audio',
+    labelKey: 'capture.intake.source.audio',
+    rules: 'capture/audio-share, audio-retention',
+    worksOffline: true,
+  },
+  {
+    id: 'drop',
+    labelKey: 'capture.intake.source.drop',
+    rules: 'capture/drop-target',
+    worksOffline: true,
+  },
+]
