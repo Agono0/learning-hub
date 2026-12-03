@@ -76,6 +76,8 @@ export const en: Record<string, string> = {
   'devices.discovery.peers.empty.body': 'Turn discovery on to look for nearby installs.',
   'devices.discovery.peers.empty.scanning':
     'Scanning. A device can take a few seconds to answer.',
+  'devices.discovery.peers.empty.unanswered':
+    'No device answered. This build can look for other devices, but it cannot answer a question yet, so the others cannot find it.',
   'devices.discovery.peer.address': 'Address',
   'devices.discovery.peer.unresolved': 'Not resolved yet',
   'devices.discovery.peer.lastSeen': 'Last seen',
@@ -213,6 +215,8 @@ export const ar: Record<string, string> = {
   'devices.discovery.peers.empty.title': 'لم يظهر أي جهاز بعد',
   'devices.discovery.peers.empty.body': 'فعّل البحث للعثور على النسخ القريبة.',
   'devices.discovery.peers.empty.scanning': 'جارٍ الفحص. قد يحتاج الجهاز بضع ثوانٍ ليجيب.',
+  'devices.discovery.peers.empty.unanswered':
+    'لم يستجب أي جهاز. هذه النسخة تبحث عن الأجهزة الأخرى لكنها لا تستجيب بعد، لذلك لا يمكنها أن تُوجد.',
   'devices.discovery.peer.address': 'العنوان',
   'devices.discovery.peer.unresolved': 'لم يُحدد بعد',
   'devices.discovery.peer.lastSeen': 'آخر ظهور',
