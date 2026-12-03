@@ -601,7 +601,7 @@ export function SchemaDistillationStudio({
                 <select
                   value={builderSourceId}
                   onChange={(e) => setBuilderSourceId(e.target.value)}
-                  className="w-full rounded-xl border border-white/10 bg-slate-950 px-4 py-2.5 text-xs text-white focus:border-indigo-500 focus:outline-none"
+                  className="w-full rounded-xl border border-white/10 bg-slate-950 px-4 py-2.5 text-xs text-white focus:border-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
                 >
                   <option value="">Select source concept...</option>
                   {currentSchema.nodes.map((n) => (
@@ -619,7 +619,7 @@ export function SchemaDistillationStudio({
                 <select
                   value={builderTargetId}
                   onChange={(e) => setBuilderTargetId(e.target.value)}
-                  className="w-full rounded-xl border border-white/10 bg-slate-950 px-4 py-2.5 text-xs text-white focus:border-indigo-500 focus:outline-none"
+                  className="w-full rounded-xl border border-white/10 bg-slate-950 px-4 py-2.5 text-xs text-white focus:border-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
                 >
                   <option value="">Select target concept...</option>
                   {currentSchema.nodes
@@ -673,7 +673,7 @@ export function SchemaDistillationStudio({
                   value={builderPhrase}
                   onChange={(e) => setBuilderPhrase(e.target.value)}
                   placeholder="e.g. 'imposes hard capacity constraints upon', 'is formally guaranteed by'..."
-                  className="w-full rounded-xl border border-white/10 bg-slate-950 px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+                  className="w-full rounded-xl border border-white/10 bg-slate-950 px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
                 />
 
                 {/* Live Semantic Precision Indicator */}
@@ -704,7 +704,7 @@ export function SchemaDistillationStudio({
                   onChange={(e) => setBuilderRationale(e.target.value)}
                   placeholder="Explain why this proposition is valid according to domain invariants..."
                   rows={3}
-                  className="w-full rounded-xl border border-white/10 bg-slate-950 p-3 text-xs text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+                  className="w-full rounded-xl border border-white/10 bg-slate-950 p-3 text-xs text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
                 />
               </div>
 
@@ -808,7 +808,7 @@ export function SchemaDistillationStudio({
                             setRepairPhraseMap({ ...repairPhraseMap, [targetLink]: e.target.value })
                           }
                           placeholder="Type non-vacuous replacement phrase..."
-                          className="flex-1 rounded-xl border border-white/10 bg-slate-900 px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+                          className="flex-1 rounded-xl border border-white/10 bg-slate-900 px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
                         />
                         <button
                           onClick={() => handleRepairAnomaly(anomaly.id, targetLink)}

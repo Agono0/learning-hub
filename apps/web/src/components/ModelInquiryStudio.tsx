@@ -785,10 +785,12 @@ export function ModelInquiryStudio() {
                       </span>
                     </div>
 
-                    <div className="text-xs font-semibold text-strong">{card.front}</div>
+                    <div className="text-xs font-semibold text-strong">
+                      <MathText text={card.front} />
+                    </div>
 
                     <div className="p-2.5 rounded bg-[var(--bg-subtle)] text-xs text-secondary leading-relaxed border border-[var(--border-subtle)]">
-                      {card.back}
+                      <MathText text={card.back} />
                     </div>
 
                     <div className="flex flex-wrap gap-1 pt-1">

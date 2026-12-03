@@ -5,6 +5,7 @@
  * adds up the legacy total and these. To add a lane, add a file and one line in each list below.
  */
 import * as l1 from './l1-editor-databases'
+import * as l26 from './l26-timezone'
 import * as l2 from './l2-pages-graph'
 import * as l2c from './l2-pages-collab'
 import * as l3 from './l3-designer-settings'
@@ -83,9 +84,9 @@ import * as l11bv from './l11b-card-versions'
 import * as l11bs from './l11b-saved-selections'
 import * as a11m from './a11-calibration-panel'
 import * as l11bpr from './l11b-print'
-import * as l11bpub from './l11b-publish'
 import * as l11bcd from './l11b-card-draft'
 import * as l11bdc from './l11b-deck-color'
+import * as l11bpub from './l11b-publish'
 import * as l11bdp from './l11b-deck-presets'
 import * as l11brs from './l11b-deck-reset'
 import * as l11brp from './l11b-card-reports'
@@ -275,6 +276,7 @@ export const LANE_FILES = {
   'a16-shared-device': a16s,
   'l7-review-flow': l7rf,
   'l11b-calendar-feed': l11b,
+  'l26-timezone': l26,
   'l7h-idle': l7h,
 
   'a16-keyfirst': a16k,

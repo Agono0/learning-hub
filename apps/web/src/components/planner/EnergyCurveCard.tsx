@@ -28,6 +28,7 @@ import { Button, Callout } from '@/ui'
 import {
   clearStoredFit,
   ratingsFromSessions,
+  hydratePlannerDay,
   readEnergyEnabled,
   readStoredFit,
   writeEnergyEnabled,
@@ -71,7 +72,20 @@ export function EnergyCurveCard() {
     if (!fit.curve.isDefault) writeStoredFit(fit.curve)
   }, [fit, cleared])
 
-  const stored = useMemo(() => readStoredFit(), [fit])
+  // The server row is the copy that follows the person to another device; pull it once, then the
+  // local mirror is the one this card reads. `hydrated` re-runs the read after it lands.
+  const [hydrated, setHydrated] = useState(false)
+  useEffect(() => {
+    let alive = true
+    void hydratePlannerDay().then(() => {
+      if (alive) setHydrated(true)
+    })
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  const stored = useMemo(() => readStoredFit(), [fit, hydrated])
   const curve: EnergyCurve = cleared
     ? defaultEnergyCurve()
     : !fit.curve.isDefault

@@ -10,6 +10,7 @@ import { useReducedMotion } from '@/lib/useReducedMotion'
 import { cardLangAttributes, flipButtonLabel } from '@/lib/flashcard-a11y'
 import { useAnnounce } from './LiveAnnouncer'
 import { cx } from './cx'
+import { MathText } from '@/ui/MathText'
 
 export interface AccessibleFlashcardProps {
   id: string
@@ -117,7 +118,7 @@ export function AccessibleFlashcard({
       onKeyDown={handleKeyDown}
       onClick={handleFlip}
       className={cx(
-        'group relative w-full cursor-pointer select-none rounded-2xl outline-none perspective-1000',
+        'group relative w-full cursor-pointer select-none rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) perspective-1000',
         'focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)',
         className,
       )}
@@ -151,7 +152,7 @@ export function AccessibleFlashcard({
           </div>
 
           <div className="py-8 text-lg font-medium text-strong" {...langAttributes}>
-            {front}
+            <MathText text={front} />
           </div>
 
           {hint && !isFlipped && (
@@ -184,7 +185,7 @@ export function AccessibleFlashcard({
           </div>
 
           <div className="py-8 text-lg font-medium text-strong" {...langAttributes}>
-            {back}
+            <MathText text={back} />
           </div>
         </div>
       </div>

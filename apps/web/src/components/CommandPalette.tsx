@@ -215,7 +215,7 @@ export function CommandPalette() {
           value={query}
           onValueChange={setQuery}
           placeholder="Search or jump to… (⌘K)"
-          className="w-full border-b border-neutral-200 bg-transparent px-4 py-3 text-sm outline-none dark:border-(--hub-border)"
+          className="w-full border-b border-neutral-200 bg-transparent px-4 py-3 text-sm outline-none dark:border-(--hub-border) focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
         />
         <p className="px-4 pt-2 text-11 text-tertiary">{t('palette.commandsHint')}</p>
         {cutNotice && <p className="px-4 pt-1 text-11 text-tertiary">{cutNotice}</p>}

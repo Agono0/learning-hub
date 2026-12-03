@@ -900,7 +900,9 @@ function ReviewPageInner() {
       setIsListening(false)
       setSpeechFeedback('Reading prompt…')
       try {
-        const promptText = getCardVoicePrompt(card)
+        // Hands-free review reads the card aloud, so a formula must be spoken as its source and not
+        // as delimiters: `$x^2$` said out loud is "dollar x caret two dollar".
+        const promptText = plainMathText(getCardVoicePrompt(card))
         await speakText(promptText)
 
         playChime('listen')
@@ -932,7 +934,7 @@ function ReviewPageInner() {
         if (evalRes.ok) {
           playChime(evalRes.pass ? 'success' : 'fail')
           setSpeechFeedback(evalRes.feedback)
-          await speakText(evalRes.pass ? 'Correct!' : `Answer is: ${expectedText}`)
+          await speakText(evalRes.pass ? 'Correct!' : `Answer is: ${plainMathText(expectedText)}`)
           gradeMutation.mutate({
             cardId: card.id,
             grade: evalRes.grade,
@@ -2392,7 +2394,7 @@ function CardFront(props: {
                     onChange={(e) =>
                       props.setClozeInput({ ...props.clozeInput, [seg.index]: e.target.value })
                     }
-                    className="mx-1 w-32 rounded border-b-2 border-indigo-500 bg-transparent px-1 py-0.5 text-center outline-none"
+                    className="mx-1 w-32 rounded border-b-2 border-indigo-500 bg-transparent px-1 py-0.5 text-center outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
                     placeholder={'␣'.repeat(Math.min(seg.answer.length, 8))}
                   />
                 ) : (

@@ -1311,7 +1311,9 @@ export function DynamicAssessmentStudio() {
                             <span className="text-10 font-bold uppercase tracking-wider text-ac-text block">
                               Target Schema Resolution:
                             </span>
-                            <p className="whitespace-pre-line">{card.back}</p>
+                            <p className="whitespace-pre-line">
+                              <MathText text={card.back} />
+                            </p>
                           </div>
                         )}
                       </div>

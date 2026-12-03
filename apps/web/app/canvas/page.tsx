@@ -414,7 +414,7 @@ export default function CanvasPage() {
                   onClick={() => clickItem(item.id)}
                 >
                   <textarea
-                    className="w-full resize-none bg-transparent text-xs outline-none"
+                    className="w-full resize-none bg-transparent text-xs outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
                     value={item.text}
                     rows={3}
                     placeholder="Write…"

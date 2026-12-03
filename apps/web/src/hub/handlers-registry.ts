@@ -270,6 +270,7 @@ import * as widgetPresetsRoute from '../server/handlers/widget-presets/route'
 import * as marketplaceReportsRoute from '../server/handlers/marketplace/reports/route'
 import * as marketplaceModeratorsRoute from '../server/handlers/marketplace/moderators/route'
 import * as marketplaceModerateRoute from '../server/handlers/marketplace/moderate/route'
+import * as marketplaceModeratorsRoute from '../server/handlers/marketplace/moderators/route'
 import * as widgetPresetsArchiveRoute from '../server/handlers/widget-presets/archive/route'
 import * as savedSearchesNameRoute from '../server/handlers/saved-searches/[name]/route'
 import * as hudQuickReview from '../server/handlers/hud/quick-review/route'
@@ -937,6 +938,7 @@ add('widget-presets', widgetPresetsRoute)
 add('marketplace/reports', marketplaceReportsRoute)
 add('marketplace/moderators', marketplaceModeratorsRoute)
 add('marketplace/moderate', marketplaceModerateRoute)
+add('marketplace/moderators', marketplaceModeratorsRoute)
 add('widget-presets/archive', widgetPresetsArchiveRoute)
 add('saved-searches/[name]', savedSearchesNameRoute)
 add('hud/quick-review', hudQuickReview)
@@ -1640,10 +1642,14 @@ add('srl/sessions', srlSessions)
 // (spec 20.6 LMS-070, spec 19.2 PLN-110, spec 19.24 PLN-321/PLN-325).
 import * as curriculumImportBundleRoute from '../server/handlers/curriculum/import/bundle/route'
 import * as plannerBlocksRoute from '../server/handlers/planner/blocks/route'
+import * as plannerDayStoreRoute from '../server/handlers/planner/day-store/route'
 import * as examPrepAcceptRoute from '../server/handlers/exam-prep/accept/route'
 import * as examPrepPlanRoute from '../server/handlers/exam-prep/plan/route'
 add('curriculum/import/bundle', curriculumImportBundleRoute)
 add('planner/blocks', plannerBlocksRoute)
+add('planner/day-store', plannerDayStoreRoute)
+import * as scheduleNextSessionRoute from '../server/handlers/schedule/next-session/route'
+add('schedule/next-session', scheduleNextSessionRoute)
 add('exam-prep/accept', examPrepAcceptRoute)
 add('exam-prep/plan', examPrepPlanRoute)
 import * as platformIntakeRoute from '../server/handlers/platform/intake/route'
@@ -2010,3 +2016,58 @@ add('workspaces/session-summary', workspacesSessionSummaryRoute)
 add('workspaces/session-summary/end', workspacesSessionSummaryEndRoute)
 import * as captureLinkRoute from '../server/handlers/capture/link/route'
 add('capture/link', captureLinkRoute)
+// The admin/backup/deck handlers below had a route shim and no registry entry, so the native
+// webview worker never saw them (check:route-wiring, notRegistered on main at 72f85b89d).
+import * as adminComplianceRoute from '../server/handlers/admin/compliance/route'
+import * as adminRestorePointsRoute from '../server/handlers/admin/restore-points/route'
+import * as adminStorageRoute from '../server/handlers/admin/storage/route'
+import * as adminWorkspaceIdentityRoute from '../server/handlers/admin/workspace/identity/route'
+import * as backupLegacyScanRoute from '../server/handlers/backup/legacy-scan/route'
+import * as backupSafetyRoute from '../server/handlers/backup/safety/route'
+import * as decksWeeklyPatternRoute from '../server/handlers/decks/[id]/weekly-pattern/route'
+import * as decksWeeklyPatternPreviewRoute from '../server/handlers/decks/[id]/weekly-pattern/preview/route'
+add('admin/compliance', adminComplianceRoute)
+add('admin/restore-points', adminRestorePointsRoute)
+add('admin/storage', adminStorageRoute)
+add('admin/workspace/identity', adminWorkspaceIdentityRoute)
+add('backup/legacy-scan', backupLegacyScanRoute)
+add('backup/safety', backupSafetyRoute)
+add('decks/[id]/weekly-pattern', decksWeeklyPatternRoute)
+add('decks/[id]/weekly-pattern/preview', decksWeeklyPatternPreviewRoute)
+// The theme handlers had a route shim and no registry entry (check:route-wiring, notRegistered after
+// #1438 landed), so the native webview worker never saw the collections list/create or the harness run.
+import * as themesCollectionsRoute from '../server/handlers/themes/collections/route'
+import * as themesCollectionsInstallRoute from '../server/handlers/themes/collections/[id]/install/route'
+import * as themesHarnessRunRoute from '../server/handlers/themes/harness/run/route'
+add('themes/collections', themesCollectionsRoute)
+add('themes/collections/[id]/install', themesCollectionsInstallRoute)
+add('themes/harness/run', themesHarnessRunRoute)
+// #1438's handler modules had a route shim and no registry entry (check:route-wiring,
+// notRegistered after the merge), so the native webview worker never saw the raids, the shared
+// course links, the catalogue, the course preview or the exam drill.
+import * as coursesSlugPreviewRoute from '../server/handlers/courses/[slug]/preview/route'
+import * as coursesSharedTokenEnrolRoute from '../server/handlers/courses/shared/[token]/enrol/route'
+import * as coursesSharedTokenRoute from '../server/handlers/courses/shared/[token]/route'
+import * as coursesSharedTokenWithdrawRoute from '../server/handlers/courses/shared/[token]/withdraw/route'
+import * as curriculumCoursesIdSlugRoute from '../server/handlers/curriculum/courses/[id]/slug/route'
+import * as curriculumCoursesCatalogueRoute from '../server/handlers/curriculum/courses/catalogue/route'
+import * as examAttemptsDrillRoute from '../server/handlers/exam-attempts/drill/route'
+import * as raidsIdEndRoute from '../server/handlers/raids/[id]/end/route'
+import * as raidsIdJoinRoute from '../server/handlers/raids/[id]/join/route'
+import * as raidsIdLeaveRoute from '../server/handlers/raids/[id]/leave/route'
+import * as raidsIdResultRoute from '../server/handlers/raids/[id]/result/route'
+import * as raidsIdRoute from '../server/handlers/raids/[id]/route'
+import * as raidsRoute from '../server/handlers/raids/route'
+add('courses/[slug]/preview', coursesSlugPreviewRoute)
+add('courses/shared/[token]/enrol', coursesSharedTokenEnrolRoute)
+add('courses/shared/[token]', coursesSharedTokenRoute)
+add('courses/shared/[token]/withdraw', coursesSharedTokenWithdrawRoute)
+add('curriculum/courses/[id]/slug', curriculumCoursesIdSlugRoute)
+add('curriculum/courses/catalogue', curriculumCoursesCatalogueRoute)
+add('exam-attempts/drill', examAttemptsDrillRoute)
+add('raids/[id]/end', raidsIdEndRoute)
+add('raids/[id]/join', raidsIdJoinRoute)
+add('raids/[id]/leave', raidsIdLeaveRoute)
+add('raids/[id]/result', raidsIdResultRoute)
+add('raids/[id]', raidsIdRoute)
+add('raids', raidsRoute)

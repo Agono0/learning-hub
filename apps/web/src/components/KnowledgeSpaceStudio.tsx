@@ -612,11 +612,11 @@ export function KnowledgeSpaceStudio() {
                 </div>
 
                 <div className="text-xs font-medium text-neutral-800 dark:text-neutral-200 whitespace-pre-line">
-                  {card.front}
+                  <MathText text={card.front} />
                 </div>
 
                 <div className="p-2.5 rounded bg-neutral-50 dark:bg-neutral-900/40 text-xs text-neutral-600 dark:text-neutral-300 whitespace-pre-line border-t border-neutral-100 dark:border-neutral-700">
-                  {card.back}
+                  <MathText text={card.back} />
                 </div>
               </div>
             ))}

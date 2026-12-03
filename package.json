@@ -80,6 +80,7 @@
     "check:numbers": "node scripts/check-number-formatting.mjs",
     "check:translators": "node scripts/check-translator-construction.mjs",
     "check:arabic": "tsx scripts/check-arabic-quality.mjs",
+    "measure:tanwin": "tsx scripts/measure-arabic-tanwin.mjs",
     "test:ux-shots": "node --test scripts/ux-shots.test.mjs",
     "test:vendor-sqlite-wasm": "node --test scripts/vendor-sqlite-wasm.test.mjs",
     "test:update-manifest": "node --test scripts/update-manifest.test.mjs",

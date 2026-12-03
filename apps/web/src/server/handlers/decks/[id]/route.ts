@@ -8,10 +8,15 @@ import { mergeDeckOptions, type DeckOptions } from '@learning-hub/core/deck-opti
 import { isDeckColor } from '@learning-hub/core/decks/color'
 import { createTranslator } from '@learning-hub/core/i18n'
 import {
+  resolveDeckRetention,
+  validateDeckRetention,
+} from '@learning-hub/core/deck-options/retention'
+import {
   closeHostedChannelsForDeck,
   computeRecordNaturalKey,
   recordDeckChange,
   db,
+  userSettings,
   cards,
   decks,
   hostedChannelsForDeck,
@@ -58,13 +63,21 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
   const body = await readJson(req, patchDeckSchema)
   const [existing] = await db.select().from(decks).where(eq(decks.id, deckId)).limit(1)
   if (!existing) return Response.json({ error: 'not found' }, { status: 404 })
-
-  const desiredRetention =
-    body.desiredRetention === undefined
-      ? existing.desiredRetention
-      : body.desiredRetention === null
-        ? null
-        : Math.max(0.5, Math.min(0.97, body.desiredRetention))
+  // Spec 02 SCH-003.1: 0.70 to 0.97 is accepted as typed, anything else is refused with a code the
+  // form can point at (it used to be clamped silently). A value at either end carries a warning.
+  let retentionWarning: string | null = null
+  let desiredRetention = existing.desiredRetention
+  if (body.desiredRetention === null) desiredRetention = null
+  else if (body.desiredRetention !== undefined) {
+    const checked = validateDeckRetention(body.desiredRetention)
+    if (!checked.ok)
+      return Response.json(
+        { error: checked.error, field: 'desiredRetention', min: 0.7, max: 0.97 },
+        { status: 400 },
+      )
+    desiredRetention = checked.value
+    retentionWarning = checked.warning
+  }
   const fsrsWeights = body.fsrsWeights === undefined ? existing.fsrsWeights : body.fsrsWeights
   const delayedFeedback =
     body.delayedFeedback === undefined ? existing.delayedFeedback : body.delayedFeedback
@@ -137,7 +150,13 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
       locale,
     })
   }
-  return Response.json({ ok: true, deck })
+  const [settings] = await db
+    .select({ desiredRetention: userSettings.desiredRetention })
+    .from(userSettings)
+    .where(eq(userSettings.id, 'default'))
+    .limit(1)
+  const retention = resolveDeckRetention(deck?.desiredRetention, settings?.desiredRetention)
+  return Response.json({ ok: true, deck, retention, retentionWarning })
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {

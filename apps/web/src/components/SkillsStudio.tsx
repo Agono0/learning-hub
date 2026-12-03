@@ -291,7 +291,7 @@ export function SkillsStudio() {
                   value={topic}
                   onChange={(e) => setTopic(e.target.value)}
                   placeholder="e.g. Distributed Spaced Repetition Workload Balancer"
-                  className="w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-xs text-white placeholder-neutral-500 focus:border-indigo-500 focus:outline-none"
+                  className="w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-xs text-white placeholder-neutral-500 focus:border-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
                   required
                 />
               </div>
@@ -311,7 +311,7 @@ export function SkillsStudio() {
                     value={filepath}
                     onChange={(e) => setFilepath(e.target.value)}
                     placeholder="apps/web/src/server/handlers/workload/route.ts"
-                    className="w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-xs text-white placeholder-neutral-500 focus:border-indigo-500 focus:outline-none"
+                    className="w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-xs text-white placeholder-neutral-500 focus:border-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
                   />
                 </div>
               )}
@@ -334,7 +334,7 @@ export function SkillsStudio() {
                   value={context}
                   onChange={(e) => setContext(e.target.value)}
                   placeholder="Provide context, constraints, or code snippets..."
-                  className="w-full rounded-xl border border-white/10 bg-black/30 p-3 text-xs text-white font-mono placeholder-neutral-500 focus:border-indigo-500 focus:outline-none resize-none leading-relaxed"
+                  className="w-full rounded-xl border border-white/10 bg-black/30 p-3 text-xs text-white font-mono placeholder-neutral-500 focus:border-indigo-500 focus:outline-none resize-none leading-relaxed focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
                 />
               </div>
 
@@ -633,13 +633,13 @@ export function SkillsStudio() {
                         <span className="text-10 text-indigo-400 font-mono uppercase block">
                           Question (Front):
                         </span>
-                        {card.front}
+                        <MathText text={card.front} />
                       </div>
                       <div className="text-xs text-neutral-300 border-t border-white/5 pt-2">
                         <span className="text-10 text-status-success-text font-mono uppercase block">
                           Answer (Back):
                         </span>
-                        {card.back}
+                        <MathText text={card.back} />
                       </div>
                     </div>
                   ))}

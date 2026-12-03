@@ -7327,6 +7327,39 @@ export const communityItems = table(
 )
 export type CommunityItemRow = typeof communityItems.$inferSelect
 
+/** Party raids (SOC-1404): the raid state as validated JSON, with its event, target and end time. */
+export const partyRaids = table(
+  'party_raids',
+  {
+    id: text('id').primaryKey(),
+    eventId: text('event_id'),
+    /** Validated by partyRaidStateSchema in @learning-hub/core/online before it is written or read. */
+    stateJson: text('state_json').notNull(),
+    target: integer('target').notNull(),
+    endsAt: text('ends_at'),
+    createdAt: text('created_at').notNull(),
+    updatedAt: text('updated_at').notNull(),
+  },
+  (t) => [index('party_raids_event_idx').on(t.eventId)],
+)
+export type PartyRaidRow = typeof partyRaids.$inferSelect
+
+/**
+ * An event's result (SOC-1406), written once when it ends. There is no member column and no member
+ * table: the result cannot rank people because there is nowhere to put them.
+ */
+export const eventResults = table('event_results', {
+  eventId: text('event_id').primaryKey(),
+  total: integer('total').notNull(),
+  goal: integer('goal').notNull(),
+  met: integer('met').notNull(),
+  membersJoined: integer('members_joined').notNull(),
+  milestoneLevel: integer('milestone_level'),
+  bonusPercent: integer('bonus_percent').notNull(),
+  computedAt: text('computed_at').notNull(),
+})
+export type EventResultRow = typeof eventResults.$inferSelect
+
 /** One recorded listing decision with the automated results that preceded it (SOC-702). */
 export const communityReviews = table(
   'community_reviews',
@@ -7396,6 +7429,57 @@ export const groupMessages = table(
   (t) => [index('group_messages_guild_idx').on(t.guildId, t.createdAt)],
 )
 export type GroupMessageRow = typeof groupMessages.$inferSelect
+
+/**
+ * A link preview on a group message (SOC-1707). One row per message at most. Only filtered text is
+ * stored, never the raw page, and the row can be removed without touching the message.
+ */
+export const groupLinkPreviews = table('group_link_previews', {
+  messageId: text('message_id').primaryKey(),
+  guildId: integer('guild_id').notNull(),
+  url: text('url').notNull(),
+  host: text('host'),
+  title: text('title'),
+  description: text('description'),
+  state: text('state').$type<'ready' | 'pending' | 'refused'>().notNull(),
+  refusal: text('refusal'),
+  filtered: integer('filtered').notNull().default(0),
+  fetchedAt: text('fetched_at'),
+})
+export type GroupLinkPreviewRow = typeof groupLinkPreviews.$inferSelect
+
+/** A shareable course link (LMS-147). Withdrawing sets a date; the row stays so enrolment history stands. */
+export const courseShareLinks = table(
+  'course_share_links',
+  {
+    token: text('token').primaryKey(),
+    courseId: integer('course_id').notNull(),
+    sharedBy: text('shared_by').notNull(),
+    visibility: text('visibility').$type<'link' | 'invite'>().notNull(),
+    createdAt: text('created_at').notNull(),
+    withdrawnAt: text('withdrawn_at'),
+  },
+  (t) => [index('course_share_links_course_idx').on(t.courseId)],
+)
+export type CourseShareLinkRow = typeof courseShareLinks.$inferSelect
+
+/** A theme collection (MKT-1400): 2 to 20 themes in a manual order, owned by a person or a team. */
+export const themeCollections = table(
+  'theme_collections',
+  {
+    id: text('id').primaryKey(),
+    title: text('title').notNull(),
+    description: text('description'),
+    ownerKind: text('owner_kind').$type<'user' | 'team'>().notNull(),
+    ownerId: text('owner_id').notNull(),
+    itemsJson: text('items_json').notNull(),
+    installs: integer('installs').notNull().default(0),
+    createdAt: text('created_at').notNull(),
+    updatedAt: text('updated_at').notNull(),
+  },
+  (t) => [index('theme_collections_owner_idx').on(t.ownerKind, t.ownerId)],
+)
+export type ThemeCollectionRow = typeof themeCollections.$inferSelect
 
 /** A resolved mention: one row per person per message, so a repeat never doubles it (SOC-1701). */
 export const messageMentions = table(
@@ -9890,6 +9974,13 @@ export const plannedBlocks = table(
     id: integer('id').primaryKey({ autoIncrement: true }),
     /** Local day key, YYYY-MM-DD, in the learner's calendar zone. */
     date: text('date').notNull(),
+    /**
+     * The zone that produced `date` (spec 19, PLN-275). Recorded so a block is self-describing:
+     * two devices that disagree about the day can be told apart without guessing.
+     */
+    planningZone: text('planning_zone'),
+    /** The device's own offset when the block was made, in minutes east of UTC. Diagnostic only. */
+    deviceOffsetMinutes: integer('device_offset_minutes'),
     startMinute: integer('start_minute').notNull(),
     endMinute: integer('end_minute').notNull(),
     minutes: integer('minutes').notNull(),

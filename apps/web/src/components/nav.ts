@@ -132,7 +132,15 @@ export const NAV: NavGroup[] = [
         icon: GraduationCap,
         primary: true,
       },
+      {
+        href: '/course-path',
+        label: 'Course path',
+        icon: Route,
+        shortLabel: 'Path',
+      },
       { href: '/reading', label: 'Reading', icon: BookOpen },
+      { href: '/chunks', label: 'Chunks', icon: ListOrdered },
+      { href: '/resurface', label: 'Resurface', icon: Repeat },
       {
         href: '/notes/transfer',
         label: 'Notes transfer',
@@ -414,6 +422,7 @@ export const NAV: NavGroup[] = [
       { href: '/search', label: 'Search', icon: SearchIcon },
       { href: '/collections', label: 'Collections', icon: ListOrdered },
       { href: '/notes', label: 'Notes', icon: PenTool },
+      { href: '/notes/paths', label: 'Note paths', icon: ListOrdered },
       { href: '/inbox', label: 'Inbox', icon: Inbox },
       { href: '/inbox/rules', label: 'Inbox rules', icon: ListFilter },
       {
@@ -540,6 +549,12 @@ export const NAV: NavGroup[] = [
       { href: '/automations', label: 'Automations', icon: Zap, shortLabel: 'Automate' },
       { href: '/sites', label: 'Sites', icon: Globe, shortLabel: 'Sites' },
       { href: '/exports', label: 'Exports', icon: FileDown },
+      {
+        href: '/courses/authoring/import',
+        label: 'Syllabus check',
+        icon: FileCheck,
+        shortLabel: 'Syllabus',
+      },
       { href: '/backup', label: 'Backup', icon: DatabaseBackup },
       { href: '/notifications', label: 'Notifications', icon: BellRing },
       { href: '/permissions', label: 'Permissions', icon: LockKeyhole },

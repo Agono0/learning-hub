@@ -27,6 +27,13 @@ export interface LessonFrontier {
   blockedBy: string[]
   /** Skills to work on first, deepest unmastered prerequisites (skill slugs). */
   fixFirst: string[]
+  /**
+   * The subset of `blockedBy` and `fixFirst` that no not-completed lesson trains any
+   * more (skill slugs). Naming them is still true, but studying this course can no
+   * longer raise them: the learner has to raise mastery some other way (review, or
+   * their own estimate). Empty for a lesson that is not soft-locked.
+   */
+  untrainableBlockers: string[]
 }
 
 export interface Unlocker {
@@ -71,6 +78,14 @@ export function computeFrontier(
     skillIds: l.skillIds,
   }))
 
+  // Skills a lesson the learner still has left can raise. A blocker outside this set
+  // cannot be fixed by studying, so advice that names it has to say so.
+  const stillTrained = new Set<number>()
+  model.lessons.forEach((l, i) => {
+    if (facts[i]!.status === 'completed') return
+    for (const s of l.skillIds) stillTrained.add(s)
+  })
+
   const lessons: LessonFrontier[] = model.lessons.map((l, i) => {
     const f = facts[i]!
     const lockedHere = l.skillIds.filter((s) => locked.has(s))
@@ -93,6 +108,7 @@ export function computeFrontier(
           : f.status === 'in_progress'
             ? 'in-progress'
             : 'ready'
+    const blockers = new Set<number>([...blocked, ...roots])
     return {
       slug: l.slug,
       title: l.title,
@@ -100,6 +116,10 @@ export function computeFrontier(
       minutes: l.minutes,
       blockedBy: [...blocked].sort((a, b) => a - b).map(slug),
       fixFirst: [...roots].sort((a, b) => a - b).map(slug),
+      untrainableBlockers: [...blockers]
+        .filter((id) => !stillTrained.has(id))
+        .sort((a, b) => a - b)
+        .map(slug),
     }
   })
 

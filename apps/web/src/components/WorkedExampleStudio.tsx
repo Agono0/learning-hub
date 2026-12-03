@@ -1008,7 +1008,7 @@ export function WorkedExampleStudio({
                               value={clozeInput}
                               onChange={(e) => setClozeInput(e.target.value)}
                               placeholder={`Enter target (e.g. "${step.clozeTarget}")...`}
-                              className="rounded-xl border border-white/10 bg-slate-900 px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+                              className="rounded-xl border border-white/10 bg-slate-900 px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
                             />
                           </div>
                         ) : null}
@@ -1179,7 +1179,7 @@ export function WorkedExampleStudio({
                 onChange={(e) => setUserExplanationText(e.target.value)}
                 placeholder="Type your deep principle-based explanation here (e.g. articulate why the Pigeonhole Principle or Bellman Principle of Optimality guarantees this transition)..."
                 rows={5}
-                className="w-full rounded-xl border border-white/10 bg-slate-950 p-4 text-xs text-slate-200 placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+                className="w-full rounded-xl border border-white/10 bg-slate-950 p-4 text-xs text-slate-200 placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
               />
 
               {/* Evaluation Button */}
@@ -1334,7 +1334,7 @@ export function WorkedExampleStudio({
                 onChange={(e) => setLearnerRepairText(e.target.value)}
                 placeholder="State the mathematical / logical repair to restore proof validity..."
                 rows={3}
-                className="w-full rounded-xl border border-white/10 bg-slate-950 p-3 text-xs text-slate-200 placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+                className="w-full rounded-xl border border-white/10 bg-slate-950 p-3 text-xs text-slate-200 placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
               />
 
               <div className="flex justify-end">

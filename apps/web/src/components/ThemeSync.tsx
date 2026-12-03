@@ -1,5 +1,6 @@
 'use client'
 
+import { ACCENT_PROPERTY, accentPropertyValue } from '@learning-hub/core'
 import { useEffect, useSyncExternalStore } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { apiGet } from '@/lib/transport'
@@ -7,7 +8,7 @@ import { setHapticsEnabled } from '@/platform/haptics'
 import { queryKeys } from '@/lib/query-keys'
 import { DEFAULT_PALETTE, normalizePalette, type PaletteId } from '@/lib/palettes'
 
-export type ThemePreference = 'dark' | 'light' | 'system' | 'e-ink'
+export type ThemePreference = 'dark' | 'light' | 'system' | 'e-ink' | 'schedule'
 
 export const THEME_STORAGE_KEY = 'lh-theme'
 
@@ -26,7 +27,7 @@ export {
 } from '@/lib/palettes'
 
 export function normalizeThemePreference(raw: string | null | undefined): ThemePreference {
-  if (raw === 'light' || raw === 'system' || raw === 'e-ink') return raw
+  if (raw === 'light' || raw === 'system' || raw === 'e-ink' || raw === 'schedule') return raw
   return 'dark'
 }
 
@@ -48,7 +49,9 @@ export function applyThemePreference(pref: ThemePreference): void {
     // ignore storage restrictions
   }
   const isEInk = pref === 'e-ink'
-  const isDark = resolveIsDark(pref)
+  // A schedule is a wall-clock window, so it is resolved now rather than being a
+  // fixed answer (THM-002). The timer in ThemeSync re-applies it at the boundary.
+  const isDark = pref === 'schedule' ? resolveNow().dark : resolveIsDark(pref)
   document.documentElement.classList.toggle('dark', isDark)
   document.documentElement.classList.toggle('theme-e-ink', isEInk)
   document.documentElement.style.colorScheme = isEInk ? 'light' : isDark ? 'dark' : 'light'
@@ -112,6 +115,25 @@ export function ThemeSync() {
   // renders null, but keeping window access out of render prevents the whole
   // class of hydration mismatches).
 
+  // Apply the chosen accent (THM-003): one custom property, interactive
+  // highlights only. A value that no longer passes writes nothing, so the
+  // palette's own accent stays in place rather than a faint one.
+  useEffect(() => {
+    const apply = () => {
+      const value = accentPropertyValue(readStoredSetting('appearance.accent'))
+      const root = document.documentElement
+      if (value) root.style.setProperty(ACCENT_PROPERTY, value)
+      else root.style.removeProperty(ACCENT_PROPERTY)
+    }
+    apply()
+    window.addEventListener(SETTINGS_CHANGED_EVENT, apply)
+    window.addEventListener('storage', apply)
+    return () => {
+      window.removeEventListener(SETTINGS_CHANGED_EVENT, apply)
+      window.removeEventListener('storage', apply)
+    }
+  }, [])
+
   // Re-apply the palette on mount (covers SPA navigations after storage edits).
   useEffect(() => {
     document.documentElement.dataset.theme = readStoredPalette()
@@ -122,6 +144,25 @@ export function ThemeSync() {
       data?.settings?.theme == null ? window.localStorage.getItem(THEME_STORAGE_KEY) : null
     const effective = normalizeThemePreference(data?.settings?.theme ?? stored)
     applyThemePreference(effective)
+    if (effective === 'schedule') {
+      // Re-apply at the next boundary, and again whenever the schedule or an
+      // override is edited in another tab or in the settings rows.
+      let timer: ReturnType<typeof setTimeout> | undefined
+      const arm = () => {
+        applyThemePreference('schedule')
+        if (timer) clearTimeout(timer)
+        // One second past the boundary, so the switch lands on the new side.
+        timer = setTimeout(arm, msUntilNextSwitch() + 1000)
+      }
+      arm()
+      window.addEventListener(THEME_SCHEDULE_CHANGE_EVENT, arm)
+      window.addEventListener('storage', arm)
+      return () => {
+        if (timer) clearTimeout(timer)
+        window.removeEventListener(THEME_SCHEDULE_CHANGE_EVENT, arm)
+        window.removeEventListener('storage', arm)
+      }
+    }
     if (effective !== 'system' || typeof window.matchMedia !== 'function') return
     const mql = window.matchMedia('(prefers-color-scheme: dark)')
     const onChange = () => applyThemePreference('system')

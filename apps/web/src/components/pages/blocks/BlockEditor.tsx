@@ -1279,7 +1279,7 @@ export function BlockEditor({
               rows={1}
               defaultValue={adoptedText}
               placeholder={adopted ? undefined : t('blocks.start')}
-              className="min-w-0 flex-1 resize-none bg-transparent p-1 text-base outline-none"
+              className="min-w-0 flex-1 resize-none bg-transparent p-1 text-base outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
               onKeyDown={(event) => {
                 if (event.key !== 'Enter') return
                 event.preventDefault()
