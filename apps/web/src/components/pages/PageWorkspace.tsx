@@ -20,6 +20,7 @@ import { acknowledgeEdit, noteSaveFailure, queueEdit } from '@/lib/sync-state'
 import { LinksPanel } from './LinksPanel'
 import { RelatedPanel } from './RelatedPanel'
 import { PageWorkflow } from './PageWorkflow'
+import { PageApprovals } from './PageApprovals'
 import { PageCopyMenu } from './PageCopyMenu'
 import { PageInsightsPanel } from './PageInsightsPanel'
 import { DiscussionFooter } from './DiscussionFooter'
@@ -897,6 +898,12 @@ export function PageWorkspace() {
                     pageId={detail.page.id}
                     readOnly={readOnly}
                     locale={uiLocale ?? 'en'}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <PageApprovals
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    readOnly={readOnly}
                     t={(key, params) => translator.t(key, params)}
                   />
                   <PageCopyMenu

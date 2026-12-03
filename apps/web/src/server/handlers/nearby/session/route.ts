@@ -15,6 +15,10 @@
  * GET                                    active session snapshots plus recent session records.
  * POST { action: 'start', pairId, role?, transport? }
  *                                        starts a session with a paired, not-revoked device.
+ * POST { action: 'run', sessionId, host, port, token }
+ *                                        runs a started guest session against the peer's listener:
+ *                                        manifest, chunks, merge, and `done` with the merge counts.
+ *                                        Only loopback and private-network hosts are dialed.
  * POST { action: 'cancel', sessionId }   cancels the session; safe to repeat while it is
  *                                        still on screen (idempotent on a terminal session).
  */
@@ -32,7 +36,8 @@ import type {
   SessionSummary,
   SyncSessionRecord,
 } from '@learning-hub/core'
-import { trustedPeersRepo } from '@learning-hub/db'
+import { createMergeBackupExecutor, backupAll, trustedPeersRepo } from '@learning-hub/db'
+import { runGuestSession, type ObservedConflict } from '@/server/nearby/session-runner'
 import { ApiError, jsonError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '../access'
 
@@ -187,7 +192,31 @@ const cancelSchema = z.object({
   sessionId: z.string().min(1).max(64),
 })
 
-const bodySchema = z.discriminatedUnion('action', [startSchema, cancelSchema])
+const runSchema = z.object({
+  action: z.literal('run'),
+  sessionId: z.string().min(1).max(64),
+  host: z.string().min(1).max(64),
+  port: z.number().int().min(1024).max(65535),
+  /** The per-session proof for the peer's listener (LSYN-017 rule 2). */
+  token: z.string().min(16).max(256),
+})
+
+const bodySchema = z.discriminatedUnion('action', [startSchema, runSchema, cancelSchema])
+
+/** A session dials the local network only (DISC-009): loopback, RFC 1918 or link-local. */
+function isLocalNetworkHost(host: string): boolean {
+  if (host === 'localhost') return true
+  const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(host)
+  if (!m) return false
+  const [a, b] = [Number(m[1]), Number(m[2])]
+  return (
+    a === 127 ||
+    a === 10 ||
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 168) ||
+    (a === 169 && b === 254)
+  )
+}
 
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
@@ -302,6 +331,28 @@ export const POST = withRoute(async (req: Request) => {
 
   const session = sessionsById.get(body.sessionId)
   if (!session) throw new ApiError(404, 'session not found or already closed')
+
+  if (body.action === 'run') {
+    if (session.isTerminal) throw new ApiError(409, 'session already finished')
+    if (session.role !== 'guest') throw new ApiError(422, 'only a guest session dials a peer')
+    if (!isLocalNetworkHost(body.host)) throw new ApiError(422, 'host is not on the local network')
+    const conflicts: ObservedConflict[] = []
+    const result = await runGuestSession({
+      session,
+      endpoint: { host: body.host, port: body.port, sessionId: session.id, token: body.token },
+      executor: createMergeBackupExecutor(undefined, { onConflict: (c) => conflicts.push(c) }),
+      localChangeSet: backupAll(),
+      observedConflicts: () => conflicts,
+    })
+    return Response.json({
+      ok: result.ok,
+      session: present(session),
+      counts: result.counts,
+      surfaced: result.surfaced ?? [],
+      error: result.error ?? null,
+    })
+  }
+
   if (!session.isTerminal) session.cancel()
   return Response.json({ ok: true, session: present(session) })
 })

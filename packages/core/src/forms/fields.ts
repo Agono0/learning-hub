@@ -15,6 +15,7 @@ import {
   WRITABLE_PROPERTY_TYPES,
 } from './model'
 import type { VisibilityCondition } from './conditions'
+import { assertRatingRules } from './rating'
 
 /**
  * Per-type field rules (FFM-002). Optional keys apply only where the type
@@ -30,6 +31,13 @@ export interface FieldRules {
    * silent clamp (FFM-002 rule 3). */
   min?: number
   max?: number
+  /** Rating (RSF-001): a number field with a stated scale is a rating. The
+   * scale is 3 to 10 whole points, the shape is how it is drawn, and the two
+   * labels are optional owner text at the ends. */
+  scale?: number
+  shape?: 'stars' | 'numbers' | 'bar'
+  lowLabel?: string
+  highLabel?: string
   /** Multi select: maximum chosen options (rule 2). */
   maxOptions?: number
   /** File: per-file byte limit, count limit and accepted mime list
@@ -108,7 +116,7 @@ export function assertValidField(
 const RULE_KEYS_BY_TYPE: Record<string, (keyof FieldRules)[]> = {
   title: ['maxChars', 'pattern', 'markup', 'visibleWhen'],
   text: ['maxChars', 'pattern', 'markup', 'visibleWhen'],
-  number: ['min', 'max', 'visibleWhen'],
+  number: ['min', 'max', 'scale', 'shape', 'lowLabel', 'highLabel', 'visibleWhen'],
   select: ['visibleWhen'],
   multi_select: ['maxOptions', 'visibleWhen'],
   date: ['visibleWhen'],
@@ -139,6 +147,8 @@ export function assertFieldRules(propertyType: string, rules: FieldRules): void 
     (!Number.isInteger(rules.maxOptions) || rules.maxOptions < 1)
   )
     throw new FormError('bad_rule', 'maxOptions is a positive count')
+  // RSF-001 rules 1 to 3: the scale, its shape and the end labels.
+  if (propertyType === 'number') assertRatingRules(rules)
 }
 
 /**

@@ -61,7 +61,7 @@ export function PairedDevicesPanel({ locale: localeProp }: { locale?: string }) 
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6">
+    <div className="flex flex-col gap-6">
       <PageHeader
         title={t('devices.title')}
         subtitle={t('devices.subtitle')}
@@ -139,6 +139,6 @@ export function PairedDevicesPanel({ locale: localeProp }: { locale?: string }) 
           </ul>
         </section>
       )}
-    </main>
+    </div>
   )
 }

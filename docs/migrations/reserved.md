@@ -35,6 +35,7 @@ This replaces the single-writer rule that used to stand here ("lanes read this f
 | 515    | #1400 `batch/l5-permissions`                  | `page-grants-and-members`                             |
 | 516    | #1426 `batch/rel-diagnostics-privacy` (draft) | `planned-block-zone`                                  |
 | 525    | #1465 `feat/planner-day-fit`                  | `planner-day-store`, claimed in #1456                 |
+| 528    | #1466 `feat/exam-recovery-history`             | `exam-attempt-diacritics-policy`, renumbered 526 -> 528 at merge: 526 is digest runs |
 | 517    | #1058 `feat/L5g`                              | anonymous share-link reads, allocated 03 Dec          |
 | 518    | #1238 `feat/rebuild-deck-export-policy`       | deck export permission, allocated 03 Dec              |
 | 519    | #1197 `feat/l7c-site-nav-embeds`              | `site-nav-redirects`, allocated 03 Dec (renumbered off 458) |

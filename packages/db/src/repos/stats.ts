@@ -221,6 +221,8 @@ export function getDeckSummaries(options: StatsQueryOptions = {}): DeckSummary[]
       newCardOrder: decks.newCardOrder,
       siblingHoldDays: decks.siblingHoldDays,
       easyWeekdays: decks.easyWeekdays,
+      // The preset pointer, so a deck row's summary can say which preset it follows (RSD-001).
+      presetId: decks.presetId,
       pausedUntil: decks.pausedUntil,
       dailyGoal: decks.dailyGoal,
       color: decks.color,

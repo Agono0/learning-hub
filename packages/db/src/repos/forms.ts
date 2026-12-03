@@ -8,7 +8,12 @@
  * stores outcomes and never re-implements a rule.
  */
 import { and, asc, desc, eq, gt, gte, inArray, isNull, lte, lt, notInArray, sql } from 'drizzle-orm'
-import { planRestore, selectBurst, type VersionDefinition } from '@learning-hub/core/forms'
+import {
+  planRestore,
+  readRatingAnswer,
+  selectBurst,
+  type VersionDefinition,
+} from '@learning-hub/core/forms'
 import { randomBytes, createHash } from 'node:crypto'
 import type { CellValue } from '@learning-hub/core/databases/index'
 import { getDb, type LearningHubDB } from '../index'
@@ -25,6 +30,7 @@ import {
   formFields,
   formSubmissionKeys,
   formSubmissions,
+  formResponseIdentities,
   formSubmissionTokens,
   formVersions,
   forms,
@@ -127,6 +133,7 @@ export function updateForm(
       | 'maxResponses'
       | 'timeLimitMinutes'
       | 'closedReason'
+      | 'oneResponsePer'
       | 'settings'
     >
   >,
@@ -660,7 +667,10 @@ export function mirrorSubmissionToDatabase(
         if (!title && typeof value === 'string') title = value
         continue
       }
-      cells[field.propertyId] = value as CellValue
+      // RSF-001 rule 4: a rating answer carries its scale, but the database
+      // column holds the point itself, so the row reads as a number.
+      const rating = readRatingAnswer(value)
+      cells[field.propertyId] = (rating ? rating.rating : value) as CellValue
     }
     const row = createStoredDatabaseRow(
       databaseId,
@@ -1051,6 +1061,52 @@ export function listNewResponsesSince(
     groups.set(r.formId, g)
   }
   return [...groups.values()]
+}
+
+// ─── One response per respondent (ORP-001, spec 14.118) ───────────────────
+
+/** The response this identity already made on this form, or null. The key is
+ * the hash the caller built (`identityKey` in core), never the address. */
+export function findResponseByIdentity(
+  formId: string,
+  identityKey: string,
+  db: LearningHubDB = getDb(),
+): string | null {
+  const row = db
+    .select({ responseId: formResponseIdentities.responseId })
+    .from(formResponseIdentities)
+    .where(
+      and(
+        eq(formResponseIdentities.formId, formId),
+        eq(formResponseIdentities.identityKey, identityKey),
+      ),
+    )
+    .get()
+  return row?.responseId ?? null
+}
+
+/** Remember who answered, so the second attempt is refused. Written after the
+ * response row exists: a refused or failed submit records nothing. */
+export function recordResponseIdentity(
+  formId: string,
+  identityKey: string,
+  responseId: string,
+  db: LearningHubDB = getDb(),
+): void {
+  db.insert(formResponseIdentities)
+    .values({ formId, identityKey, responseId, createdAt: nowIso() })
+    .run()
+}
+
+/** Set the one-response-per-respondent limit (ORP-001). Turning it on never
+ * deletes a response: the limit applies from the next submit on, and an
+ * identity that already answered is held to it from then on (rule 5). */
+export function setOneResponsePer(
+  formId: string,
+  mode: 'off' | 'account' | 'email',
+  db: LearningHubDB = getDb(),
+): void {
+  updateForm(formId, { oneResponsePer: mode }, db)
 }
 
 // ─── Timed attempts (TMF-001, spec 14.127) ──────────────────────────────────

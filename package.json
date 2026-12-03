@@ -22,7 +22,7 @@
     "test:e2e": "vitest run --config vitest.e2e.config.mjs",
     "test:ui": "npm run test:ui --workspace @learning-hub/web",
     "coverage": "npm run coverage --workspaces --if-present",
-    "check": "npm run typecheck && npm run lint && npm run check:scripts && npm run check:api && npm run check:i18n && npm run check:scope-order && npm run check:numbers && npm run check:arabic && npm run check:client-graph && npm run test",
+    "check": "npm run typecheck && npm run lint && npm run check:scripts && npm run check:api && npm run check:i18n && npm run check:scope-order && npm run check:numbers && npm run check:arabic && npm run check:client-graph && npm run check:workflow-routing && npm run check:callers && npm run check:spec && npm run check:tests && npm run check:supply-chain && npm run test",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -45,8 +45,13 @@
     "check:api": "node scripts/check-api-flows.mjs",
     "gate:project": "bash scripts/project-partition-tsc.sh",
     "check:i18n": "tsx scripts/check-i18n-parity.mjs",
+    "check:callers": "tsx scripts/module-callers.mjs --ratchet --strict",
     "check:scope-order": "node scripts/check-scope-order.mjs",
     "check:direction": "node scripts/check-logical-direction.mjs",
+    "check:spec": "node scripts/check-spec-honesty.mjs",
+    "check:tooling": "node --test scripts/check-spec-honesty.test.mjs scripts/check-test-hygiene.test.mjs scripts/check-supply-chain.test.mjs",
+    "check:tests": "node scripts/check-test-hygiene.mjs",
+    "check:supply-chain": "node scripts/check-supply-chain.mjs",
     "check:motion": "node scripts/check-motion-adoption.mjs",
     "check:perf": "node scripts/check-perf-budget.mjs --strict",
     "perf:record": "tsx scripts/perf-record.ts",
@@ -62,7 +67,8 @@
     "check:wiring": "node scripts/check-wiring.mjs",
     "check:unused": "knip --production",
     "check:deps": "depcruise apps packages --config .dependency-cruiser.cjs",
-    "check:spec-map": "node scripts/spec-map.mjs"
+    "check:spec-map": "node scripts/spec-map.mjs",
+    "check:workflow-routing": "node scripts/check-workflow-routing.mjs"
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx,mjs,cjs}": [
@@ -77,6 +83,7 @@
     "commander": "15.0.0",
     "dependency-cruiser": "^18.9.0",
     "eslint": "^10.15.0",
+    "happy-dom": "^21.0.4",
     "husky": "^9.1.7",
     "knip": "^6.50.0",
     "lint-staged": "^17.6.0",

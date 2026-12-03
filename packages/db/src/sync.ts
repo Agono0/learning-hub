@@ -103,6 +103,8 @@ export const SKIP_TABLES = new Set([
   'design_versions',
   // Inbox rules audit (lane L6): the before-state log is per device, so a remote device's undo history means nothing here.
   'capture_rule_log',
+  // Capture merge audit (migration 523): note ids are remapped per device, so a merge's undo is device-local.
+  'capture_merges',
   // Study sessions and their correction audit (lane L6, migrations 325 and 326): per-device sittings, like the practice studio.
   'study_sessions',
   'study_session_edits',
@@ -261,6 +263,9 @@ export const SKIP_TABLES = new Set([
   'workspace_domains',
   'workspace_deletions',
   'workspace_audit_log',
+  'audit_saved_filters',
+  'access_grants',
+  'access_links',
   'workspace_entitlements',
   'usage_meters',
   'usage_corrections',
@@ -379,7 +384,10 @@ export function computeRecordNaturalKey(
     case 'mastery':
       return `skill:${str(row['skill_id'])}`
     case 'lesson_progress':
-      return `lesson:${str(row['lesson_id'])}`
+      // A completion belongs to a learner. Keyed on the lesson alone, two learners' rows on
+      // different devices collapsed onto one synced row: whichever synced last overwrote the
+      // other learner's completion.
+      return `lesson:${str(row['lesson_id'])}:learner:${str(row['user_id'])}`
     case 'course_project_stages':
       return `course:${str(row['course_id'])}:proj:${str(row['project_slug'])}:stage:${str(row['stage_slug'])}`
     case 'certificates':
@@ -552,6 +560,9 @@ export function computeRecordNaturalKey(
       return `name:${str(row['name_key'])}`
     case 'capture_rules':
       return `rule:${str(row['rule_key'])}`
+    // Source library (migration 523): created_at plus the title identifies one source across devices.
+    case 'capture_sources':
+      return `created:${str(row['created_at'])}:title:${str(row['title'])}`
     // Lane L6d: ink pages by owner and page number, strokes by client id, presets by user and key.
     case 'ink_pages':
       return `page:${str(row['page_key'])}`
