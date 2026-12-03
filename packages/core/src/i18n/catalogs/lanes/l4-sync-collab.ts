@@ -189,30 +189,36 @@ export const ar: Record<string, string> = {
   'nearby.held.gap':
     'لم تصل بعض التغييرات من أجهزتك الأخرى. سيلتقطها هذا الجهاز في المرة القادمة التي يزامن فيها.',
   'nearby.held.title': 'سجل لم يصل بعد',
-  'nearby.held.waiting': 'بانتظار {count} عنصر',
+  'nearby.held.waiting':
+    '{count, plural, zero {لا شيء بالانتظار} one {بانتظار عنصر واحد} two {بانتظار عنصرين} few {بانتظار # عناصر} many {بانتظار # عنصرًا} other {بانتظار # عنصر}}',
   'nearby.held.none': 'لا شيء بالانتظار.',
   'nearby.held.check': 'تحقق الآن',
   'nearby.held.reason': 'السبب: {reason}',
   'nearby.conflicts.title': 'تعارضات الدمج',
   'nearby.conflicts.line': '{table} · {field} · {time}',
   'nearby.conflicts.keepLocal': 'احتفظ بنسختي',
-  'nearby.conflicts.keepRemote': 'احتفظ بنسختهم',
+  'nearby.conflicts.keepRemote': 'احتفظ بنسخة الجهاز الآخر',
   'nearby.conflicts.keepBoth': 'احتفظ بالنسختين',
   'nearby.historyStorage.title': 'سجل المزامنة',
-  'nearby.historyStorage.line': '{events} حدثًا و{sessions} جلسة محفوظة على هذا الجهاز',
-  'nearby.historyStorage.recent': '{count} إدخالًا في السجل خلال آخر {days} يومًا',
-  'nearby.historyStorage.attention': '{count} أجهزة مقترنة تحتاج إلى انتباه',
+  'nearby.historyStorage.line':
+    '{events, plural, zero {لا أحداث} one {حدث واحد} two {حدثان} few {# أحداث} many {# حدثًا} other {# حدث}} و{sessions, plural, zero {لا جلسات} one {جلسة واحدة} two {جلستان} few {# جلسات} many {# جلسة} other {# جلسة}} محفوظة على هذا الجهاز',
+  'nearby.historyStorage.recent':
+    '{count, plural, zero {لا إدخالات في السجل} one {إدخال واحد في السجل} two {إدخالان في السجل} few {# إدخالات في السجل} many {# إدخالًا في السجل} other {# إدخال في السجل}} خلال آخر {days} يومًا',
+  'nearby.historyStorage.attention':
+    '{count, plural, zero {لا أجهزة مقترنة تحتاج إلى انتباه} one {جهاز مقترن واحد يحتاج إلى انتباه} two {جهازان مقترنان يحتاجان إلى انتباه} few {# أجهزة مقترنة تحتاج إلى انتباه} many {# جهازًا مقترنًا يحتاج إلى انتباه} other {# جهاز مقترن يحتاج إلى انتباه}}',
   'nearby.historyStorage.gap': 'فقد أحد المستمعين موضعه: تم تقليم السجل إلى ما بعد مؤشره.',
   'nearby.historyStorage.search.label': 'ابحث في سجل المزامنة',
   'nearby.historyStorage.search.action': 'بحث',
-  'nearby.historyStorage.search.found': '{count} نتيجة في سجل المزامنة',
+  'nearby.historyStorage.search.found':
+    '{count, plural, zero {لا نتائج في سجل المزامنة} one {نتيجة واحدة في سجل المزامنة} two {نتيجتان في سجل المزامنة} few {# نتائج في سجل المزامنة} many {# نتيجة في سجل المزامنة} other {# نتيجة في سجل المزامنة}}',
   'nearby.historyStorage.clear': 'مسح سجل المزامنة',
   'nearby.historyStorage.clear.title': 'هل تريد مسح سجل المزامنة؟',
   'nearby.historyStorage.clear.body':
-    'سيُنسى {events} حدثًا و{sessions} جلسة على هذا الجهاز. لن يُمس المحتوى المزامن.',
+    'على هذا الجهاز {events, plural, zero {لا أحداث} one {حدث واحد} two {حدثان} few {# أحداث} many {# حدثًا} other {# حدث}} و{sessions, plural, zero {لا جلسات} one {جلسة واحدة} two {جلستان} few {# جلسات} many {# جلسة} other {# جلسة}} في سجل المزامنة. لن يُمس المحتوى المزامن.',
   'nearby.historyStorage.clear.confirm': 'امسحه',
   'nearby.historyStorage.clear.cancel': 'أبقه',
-  'nearby.preview.line': 'المزامنة الآن ستعرض {rows} صفًا في {tables} جدولًا',
+  'nearby.preview.line':
+    'المزامنة الآن ستعرض {rows, plural, zero {لا صفوف} one {صفًا واحدًا} two {صفين} few {# صفوف} many {# صفًا} other {# صف}} في {tables, plural, zero {لا جداول} one {جدول واحد} two {جدولين} few {# جداول} many {# جدول} other {# جدول}}',
   'nearby.subtitle':
     'اقرن جهازًا آخر لمزامنة المحتوى مباشرة عبر شبكتك المحلية. لا شيء يخرج من شبكة المنزل.',
   'nearby.loading': 'جارٍ تحميل الأجهزة',
