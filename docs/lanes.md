@@ -1,3 +1,25 @@
+## Before every push
+
+Run these from the repo root on the branch you are about to push. Fix what they report, or say in the PR which one you did not run and why.
+
+1. **Identity, over the whole branch.** `npm run check:identity -- --range origin/main..HEAD`
+2. **The tooling gate.** `npm run check:tooling` — it prints the files it checked and the floor it used, and the floor is a pass count, so a file that lost its tests fails here.
+3. **Design laws.** `npm run test --workspace @learning-hub/web -- tests/design-laws.test.ts`
+4. **Migration registration.** `npm run test --workspace @learning-hub/db -- tests/migration-registration.test.ts`
+5. **The callers ratchet.** `npm run check:callers`
+6. **Arabic catalog quality, when a catalog changed.** `npm run check:arabic`
+7. **ESLint and Prettier on the files you changed.** `npx eslint <changed files>` and `npx prettier --check <changed files>`
+8. **Commitlint over your commits.** `npx --no -- commitlint --from origin/main --to HEAD`
+
+These are named here, and not left to the hooks, because hooks do not run in this environment: `GIT_CONFIG_PARAMETERS` sets `core.hookspath=/dev/null` at command-line level, and a clone where husky was never installed has no `core.hooksPath` at all. A gate that only lives in `.husky` runs nowhere here.
+
+Two notes on running them, cut them if the section should be nothing but steps:
+
+- A step that is already red on `main` is not yours to silence: name the step and the file in the PR and leave the check alone. `tests/design-laws.test.ts` fails on `origin/main` today (4 of 5 tests, ghost utility classes under `apps/web`), so expect that one.
+- `commitlint --from origin/main --to HEAD` reads `main`'s own commits too if you have merged `main` in. Run it before you merge, or over the commits you wrote.
+
+**Two of those results are temporary.** The design-laws line comes out when `fix/design-laws-green` merges: that branch is what turns the gate green, measured at 17 ghost and 8 red sites on 13a7b0d84 and 0 and 0 at 764bc85a1. The commitlint line is about T5 A's own commits, not about `main`. Delete both lines when their cause is gone, or the next lane learns to expect a failure that no longer exists.
+
 # Lanes
 
 Who holds what, on our side only. Filled by the unit T2 lane on 2026-12-03, from the branches
