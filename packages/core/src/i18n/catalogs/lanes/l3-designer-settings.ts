@@ -181,6 +181,39 @@ export const en: Record<string, string> = {
   'diagnostics.common.bytes.mb': 'MB',
   'diagnostics.common.bytes.kb': 'KB',
   'diagnostics.common.bytes.bytes': 'bytes',
+  // verify-changed: the report `npm run verify:changed` writes. A run the box killed has its own
+  // word here, because a screen that shows it as anything like a pass is the failure this tool is for.
+  'diagnostics.verify.title': 'Verify changed',
+  'diagnostics.verify.subtitle':
+    'The typecheck and the tests that cover the files a branch changed, run in one go.',
+  'diagnostics.verify.unmeasured':
+    'No verification report in this build. Run npm run verify:changed to write one.',
+  'diagnostics.verify.verified': 'Verified',
+  'diagnostics.verify.notVerified': 'Not verified',
+  'diagnostics.verify.notVerifiedHint':
+    'At least one run did not finish, so nothing is known about those files. A run the box killed is not a pass, and it is not a failure of the code either.',
+  'diagnostics.verify.verdict.pass': 'pass',
+  'diagnostics.verify.verdict.fail': 'fail',
+  'diagnostics.verify.verdict.didNotFit': 'did not fit',
+  'diagnostics.verify.verdict.timedOut': 'timed out',
+  'diagnostics.verify.verdict.notRun': 'not run',
+  'diagnostics.verify.column.file': 'file',
+  'diagnostics.verify.column.partition': 'partition',
+  'diagnostics.verify.column.exit': 'exit',
+  'diagnostics.verify.column.peak': 'peak',
+  'diagnostics.verify.column.verdict': 'verdict',
+  'diagnostics.verify.peak': '{megabytes} MB',
+  'diagnostics.verify.summary': '{passed} passed, {failed} failed, {unverified} did not finish',
+  'diagnostics.verify.tests.title': 'Tests',
+  'diagnostics.verify.tests.notRun': 'Not run in {workspace}: {why}',
+  'diagnostics.verify.union':
+    'Covered {covered} of {project} project files; {missing} were outside this run by design. Highest peak {peak} MB on a {box} box.',
+  'diagnostics.verify.limits.title': 'What a pass here does not mean',
+  'diagnostics.verify.skipped.title': 'Skipped',
+  'diagnostics.verify.skipped.row': '{file} - {why}',
+  'diagnostics.verify.empty.title': 'Nothing to verify',
+  'diagnostics.verify.empty.body':
+    'No changed file is a typecheck input: the change is documentation, configuration or a dotfile.',
   'diagnostics.spec.title': 'Spec honesty',
   'diagnostics.spec.subtitle':
     'What the specification cites, what it defines, and where the two disagree.',
@@ -1986,6 +2019,37 @@ export const ar: Record<string, string> = {
   'diagnostics.common.bytes.mb': 'ميغابايت',
   'diagnostics.common.bytes.kb': 'كيلوبايت',
   'diagnostics.common.bytes.bytes': 'بايت',
+  'diagnostics.verify.title': 'تحقّق من التغييرات',
+  'diagnostics.verify.subtitle':
+    'فحص الأنواع والاختبارات التي تغطي الملفات التي غيّرها الفرع، في أمر واحد.',
+  'diagnostics.verify.unmeasured':
+    'لا يوجد تقرير تحقّق في هذه النسخة. شغّل npm run verify:changed لكتابة تقرير.',
+  'diagnostics.verify.verified': 'تم التحقّق',
+  'diagnostics.verify.notVerified': 'لم يتم التحقّق',
+  'diagnostics.verify.notVerifiedHint':
+    'لم يكتمل أحد الفحوص، فلا يُعرف شيء عن تلك الملفات. الفحص الذي أوقفه الجهاز ليس نجاحًا، وليس عيبًا في الشيفرة.',
+  'diagnostics.verify.verdict.pass': 'نجح',
+  'diagnostics.verify.verdict.fail': 'فشل',
+  'diagnostics.verify.verdict.didNotFit': 'لم يتّسع له الجهاز',
+  'diagnostics.verify.verdict.timedOut': 'انتهت المدة',
+  'diagnostics.verify.verdict.notRun': 'لم يُشغّل',
+  'diagnostics.verify.column.file': 'الملف',
+  'diagnostics.verify.column.partition': 'المجموعة',
+  'diagnostics.verify.column.exit': 'رمز الخروج',
+  'diagnostics.verify.column.peak': 'الذروة',
+  'diagnostics.verify.column.verdict': 'النتيجة',
+  'diagnostics.verify.peak': '{megabytes} ميغابايت',
+  'diagnostics.verify.summary': '{passed} ناجح، {failed} فاشل، {unverified} لم يكتمل',
+  'diagnostics.verify.tests.title': 'الاختبارات',
+  'diagnostics.verify.tests.notRun': 'لم يُشغّل في {workspace}: {why}',
+  'diagnostics.verify.union':
+    'غُطّي {covered} من {project} ملفًا في المشروع، وبقي {missing} خارج هذا الفحص بحكم التصميم. أعلى ذروة {peak} ميغابايت على جهاز بسعة {box}.',
+  'diagnostics.verify.limits.title': 'ما لا يعنيه النجاح هنا',
+  'diagnostics.verify.skipped.title': 'مستبعد',
+  'diagnostics.verify.skipped.row': '{file} - {why}',
+  'diagnostics.verify.empty.title': 'لا شيء للتحقّق منه',
+  'diagnostics.verify.empty.body':
+    'لا يوجد ملف متغيّر يدخل في فحص الأنواع: التغيير في التوثيق أو الإعدادات أو ملف مخفي.',
   'diagnostics.spec.title': 'صدق المواصفة',
   'diagnostics.spec.subtitle': 'ما تستشهده المواصفة، وما تعرّفه، وأين يختلف الاثنان.',
   'diagnostics.spec.unmeasured':
