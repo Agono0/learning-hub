@@ -213,7 +213,8 @@ export { type RetentionPlan, planRetention } from './retention/schedule'
 export { type EnqueueResult } from './local-sync/session-queue'
 
 // The co-editing lane wrote its own copies of seven names core already owns, and a star for its
-// barrel made this file ambiguous: seven TS2308 the moment the unit branch merges. The star stays,
+// barrel made this file ambiguous: seven TS2308 the moment the unit branch merges, six reported at
+// this line and one at the later `export *` that reaches the same registry module. The star stays,
 // because a star is how a new export under collaborative/ reaches this barrel without anyone
 // remembering to add it here, and a collision that does occur is a loud compile error rather than a
 // silent miss. The pins below are the loud error's answer, and the next one is answered the same way.
@@ -229,6 +230,17 @@ export { SessionRegistry } from './local-sync/session'
 // The signed-request window has one home, and the co-editing session imports it from there rather
 // than declaring a second copy: a signed-request window is not a display string.
 export { SIGNED_REQUEST_WINDOW_MS } from './identity-crypto'
+// How this was verified, and what was not. The check that produced the zero is the src-only variant
+// of this package's tsconfig, tests excluded: `tsc -p packages/core/tsconfig.json --noEmit` cannot
+// run on the verifying box, it is SIGKILLed at 1612 MB with the tests in the program. Control and
+// fixed trees were run with that same command and their full error sets were diffed, not grepped:
+// the only difference is the seven TS2308 lines. A whole-package typecheck with tests in the
+// program is an OPEN ITEM and has nobody's name on it; whoever runs it first, including a
+// capped-heap run that completes, closes it.
+// The rejected alternative is recorded so nobody re-derives it: replacing this star with an explicit
+// list of all 178 names measured at 67 TS1205 under `isolatedModules`, because a type-only
+// re-export needs the modifier, and it was never adopted. Its size is moot; do not reconcile 178
+// against 158, the shape was rejected on evidence rather than on length.
 export * from './exam-sim'
 export * from './settings/appearance'
 export * from './settings/font-assets'
