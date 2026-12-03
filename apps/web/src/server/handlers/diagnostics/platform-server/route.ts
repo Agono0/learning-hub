@@ -45,6 +45,8 @@ import { digestWindow, DIGEST_WINDOW_MS } from '@learning-hub/core/platform-serv
 import { checkRequest, type GuardRequestLike } from '@learning-hub/core/platform-server/verdict'
 import { readGuardConfig } from '@learning-hub/core/platform-server/guard'
 import {
+  bootDbLine,
+  exposedBindWarning,
   healthPayload,
   livenessPayload,
   SERVER_NAME,
@@ -195,6 +197,13 @@ export const GET = withRoute(async (req: Request) => {
 
   // The table the app actually serves, read from the route files this build ships. Null in a
   // runtime with no filesystem, and the screen says so rather than claiming every path is a miss.
+  // The warning this process prints when it is reachable from another machine and has no token.
+  // Only meaningful for a widened bind: a loopback bind cannot be reached from off the box, so the
+  // screen says that instead of printing a warning that would never fire.
+  const hasToken = Boolean(env.LEARNING_HUB_API_TOKEN)
+  const allowUnauthenticated = env.LEARNING_HUB_ALLOW_UNAUTHENTICATED === '1'
+  const bindWarning = config.exposed ? exposedBindWarning({ allowUnauthenticated, hasToken }) : null
+
   const table = await appRouteTable()
   const probeOriginValue = asked.get('origin')?.trim() || `http://${guardHost}`
 
@@ -275,6 +284,18 @@ export const GET = withRoute(async (req: Request) => {
       exampleError: errorEnvelope('request body too large', { maxBytes: MAX_BODY_BYTES }),
     },
     probes: {
+      exposure: {
+        exposed: config.exposed,
+        host: config.host,
+        port: config.port,
+        hasToken,
+        allowUnauthenticated,
+        warning: bindWarning,
+      },
+      boot: {
+        dbPath: env.LEARNING_HUB_DB ?? '(unset)',
+        line: bootDbLine(env.LEARNING_HUB_DB ?? '(unset)'),
+      },
       route: table ? probeRoute(table.routes, probeMethod, probePath) : null,
       routeTable: table
         ? { files: table.files, entries: table.routes.length, dynamic: table.dynamic }

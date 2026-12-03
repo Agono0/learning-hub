@@ -29,6 +29,15 @@ interface RouteProbe {
 }
 
 interface ProbePayload {
+  exposure: {
+    exposed: boolean
+    host: string
+    port: number
+    hasToken: boolean
+    allowUnauthenticated: boolean
+    warning: string | null
+  }
+  boot: { dbPath: string; line: string }
   asked: { path: string; method: string; status: number; origin: string }
   route: RouteProbe | null
   routeTable: { files: number; entries: number; dynamic: number } | null
@@ -155,6 +164,41 @@ export function PlatformProbePanel() {
 
       {probes ? (
         <div className="space-y-4">
+          <div>
+            <h3 className="text-xs font-semibold text-strong">
+              Is this server reachable from outside this machine?
+            </h3>
+            {probes.exposure.exposed ? (
+              <>
+                <Row
+                  label={`Bound to ${probes.exposure.host}:${probes.exposure.port}`}
+                  value="beyond loopback, so another machine can reach this port"
+                />
+                <div className="border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)">
+                  <span className="text-tertiary">
+                    {probes.exposure.warning
+                      ? 'The warning this bind prints'
+                      : 'No warning: a token is set, so every request must carry it'}
+                  </span>
+                  {probes.exposure.warning ? <Body text={probes.exposure.warning} /> : null}
+                </div>
+              </>
+            ) : (
+              <Row
+                label={`Bound to ${probes.exposure.host}:${probes.exposure.port}`}
+                value="loopback only, so the exposed-bind warning cannot fire here"
+              />
+            )}
+          </div>
+
+          <div>
+            <h3 className="text-xs font-semibold text-strong">Which database did it open?</h3>
+            <div className="py-1.5 text-sm">
+              <span className="text-tertiary">The line this process prints at boot</span>
+              <Body text={probes.boot.line} />
+            </div>
+          </div>
+
           <div>
             <h3 className="text-xs font-semibold text-strong">Which route would answer this path?</h3>
             {probes.route === null ? (
