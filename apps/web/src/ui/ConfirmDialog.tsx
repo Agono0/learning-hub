@@ -19,6 +19,8 @@ export interface ConfirmDialogProps {
   destructive?: boolean
   /** Disables the confirm button while the action runs. */
   pending?: boolean
+  /** Writing direction of the dialog, for locales that read right to left. */
+  dir?: 'ltr' | 'rtl' | 'auto'
   onConfirm: () => void
   onCancel: () => void
 }
@@ -38,6 +40,7 @@ export function ConfirmDialog({
   cancelLabel,
   destructive,
   pending,
+  dir,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
@@ -51,6 +54,7 @@ export function ConfirmDialog({
       description={description}
       role="alertdialog"
       size="sm"
+      dir={dir}
       initialFocusRef={cancelRef}
       dismissOnBackdrop={false}
       footer={
