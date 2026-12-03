@@ -13,6 +13,7 @@ import { useState } from 'react'
 import type { FlowStateEvaluation } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { cx } from '@/ui/cx'
+import { MotionSurface } from '@/motion'
 
 export interface FlowStatePanelProps {
   /** Minutes elapsed in the current focus block (from the page timer) */
@@ -67,6 +68,7 @@ export function FlowStatePanel({
 
   return (
     <div className={cx('panel space-y-3', className)} data-testid="flow-state-panel">
+      <MotionSurface id="studio.flow-state" className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="flex items-center gap-2 text-sm font-semibold text-neutral-800 dark:text-neutral-100">
           <Waves className="h-4 w-4 text-ac-text" />
@@ -136,7 +138,7 @@ export function FlowStatePanel({
             <Zap className="h-3.5 w-3.5 text-status-warning-text" />
             <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
               <div
-                className="h-full bg-amber-400 transition-all"
+                className="h-full bg-amber-400 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
                 style={{ width: `${Math.round(flow.flowScore)}%` }}
               />
             </div>
@@ -167,6 +169,7 @@ export function FlowStatePanel({
           Flow assessment failed to load — check the connection and retry.
         </p>
       ) : null}
+      </MotionSurface>
     </div>
   )
 }

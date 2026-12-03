@@ -37,6 +37,7 @@ import {
   Target,
   Zap,
 } from 'lucide-react'
+import { MotionSurface } from '@/motion'
 
 export interface SelfExplanationStudioProps {
   initialProblems?: Record<string, SelfExplanationDerivationProblem>
@@ -184,7 +185,7 @@ export function SelfExplanationStudio({
   if (!currentProblem || !currentStep) return null
 
   return (
-    <div className="flex flex-col gap-6">
+    <MotionSurface id="studio.self-explanation" className="flex flex-col gap-6">
       {/* Top HUD Telemetry */}
       <SelfExplanationHUD
         telemetry={currentTelemetry}
@@ -269,7 +270,7 @@ export function SelfExplanationStudio({
                     key={st.stepId}
                     type="button"
                     onClick={() => handleSelectStep(idx)}
-                    className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-all ${
+                    className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       isSelected
                         ? 'border-(--ac-strong) bg-indigo-600/10 text-ac-text font-bold shadow-xs'
                         : isDone
@@ -324,8 +325,7 @@ export function SelfExplanationStudio({
                         key={rule}
                         type="button"
                         onClick={() => handleRuleClick(rule)}
-                        className={`rounded-lg border p-2.5 text-start text-xs transition-all ${
-                          isSelected
+                        className={`rounded-lg border p-2.5 text-start text-xs transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${                          isSelected
                             ? 'border-(--ac-strong) bg-indigo-600/10 text-ac-text font-bold shadow-xs ring-1 ring-(--ac-strong)/40'
                             : 'border-neutral-200/60 dark:border-(--hub-border)/60 bg-white dark:bg-(--hub-panel) text-strong bg-neutral-100/30 dark:bg-(--hub-panel-2)/30'
                         }`}
@@ -523,7 +523,7 @@ export function SelfExplanationStudio({
                           setSelectedInversionId(opt.id)
                           session.setInversionOption(opt.id)
                         }}
-                        className={`cursor-pointer rounded-xl border p-3.5 transition-all ${
+                        className={`cursor-pointer rounded-xl border p-3.5 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                           isSelected
                             ? opt.isCorrect
                               ? 'border-emerald-500 bg-emerald-500/10 shadow-xs ring-1 ring-emerald-500/40'
@@ -621,7 +621,7 @@ export function SelfExplanationStudio({
                       handleSelectStep(idx)
                       setActiveTab('derivation_workbench')
                     }}
-                    className={`cursor-pointer rounded-xl border p-4 transition-all ${
+                    className={`cursor-pointer rounded-xl border p-4 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       isSelected
                         ? 'border-(--ac-strong) bg-indigo-600/5 shadow-xs ring-1 ring-(--ac-strong)/40'
                         : 'border-neutral-200/60 dark:border-(--hub-border)/60 bg-white dark:bg-(--hub-panel) bg-neutral-100/30 dark:bg-(--hub-panel-2)/30'
@@ -721,7 +721,7 @@ export function SelfExplanationStudio({
                 {fsrsCards.map((card) => (
                   <div
                     key={card.id}
-                    className="flex flex-col justify-between rounded-xl border border-neutral-200/70 dark:border-(--hub-border)/70 bg-white dark:bg-(--hub-panel) p-4 shadow-2xs hover:border-(--ac-strong)/50 transition-all"
+                    className="flex flex-col justify-between rounded-xl border border-neutral-200/70 dark:border-(--hub-border)/70 bg-white dark:bg-(--hub-panel) p-4 shadow-2xs hover:border-(--ac-strong)/50 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
                   >
                     <div className="space-y-3">
                       <div className="flex items-center justify-between border-b border-neutral-200/40 dark:border-(--hub-border)/40 pb-2">
@@ -772,6 +772,6 @@ export function SelfExplanationStudio({
           </Panel>
         </div>
       )}
-    </div>
+    </MotionSurface>
   )
 }

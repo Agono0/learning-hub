@@ -34,6 +34,7 @@ import {
   type CaffeineDose,
 } from '@learning-hub/core'
 import { Badge, Button, Callout, Panel } from '@/ui'
+import { MotionSurface } from '@/motion'
 
 export interface CircadianAlertnessStudioProps {
   initialBedtime?: number
@@ -204,7 +205,7 @@ export function CircadianAlertnessStudio({
   const binauralVolumeId = useId()
 
   return (
-    <div className="space-y-6">
+    <MotionSurface id="studio.circadian-alertness" className="space-y-6">
       {/* Real-time Physiological State Banner */}
       <div className="rounded-2xl border border-indigo-500/20 bg-gradient-to-r from-indigo-950/40 via-indigo-950/20 to-neutral-900/60 p-5 shadow-lg backdrop-blur-md">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -427,7 +428,7 @@ export function CircadianAlertnessStudio({
 
                       <div
                         style={{ height: `${heightPct}%` }}
-                        className={`w-full rounded-t transition-all ${barColor} ${
+                        className={`w-full rounded-t transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${barColor} ${
                           isCurrent
                             ? 'ring-2 ring-white ring-offset-1 ring-offset-black'
                             : 'opacity-85'
@@ -806,6 +807,6 @@ export function CircadianAlertnessStudio({
           )}
         </div>
       </Panel>
-    </div>
+    </MotionSurface>
   )
 }

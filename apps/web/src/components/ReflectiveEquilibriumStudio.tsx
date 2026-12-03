@@ -37,6 +37,7 @@ import {
   Sparkles,
   Target,
 } from 'lucide-react'
+import { MotionSurface } from '@/motion'
 
 export interface ReflectiveEquilibriumStudioProps {
   initialSuites?: Record<string, ReflectiveEquilibriumSuite>
@@ -155,7 +156,7 @@ export function ReflectiveEquilibriumStudio({
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <MotionSurface id="studio.reflective-equilibrium" className="flex flex-col gap-6">
       {/* Suite Selector Bar */}
       <div className="flex flex-col gap-3 rounded-xl border border-slate-800 bg-slate-900/60 p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-1">
@@ -373,7 +374,7 @@ export function ReflectiveEquilibriumStudio({
                             key={res.strategy}
                             type="button"
                             onClick={() => handleResolveStrategy(triad.id, res.strategy)}
-                            className={`flex flex-col justify-between gap-2 rounded-lg border p-3 text-left transition-all ${
+                            className={`flex flex-col justify-between gap-2 rounded-lg border p-3 text-left transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                               isChosen
                                 ? 'border-emerald-500/50 bg-emerald-950/30 ring-1 ring-emerald-400/50'
                                 : 'border-slate-800 bg-slate-950/40 hover:border-slate-700'
@@ -665,6 +666,6 @@ export function ReflectiveEquilibriumStudio({
           </div>
         </div>
       )}
-    </div>
+    </MotionSurface>
   )
 }

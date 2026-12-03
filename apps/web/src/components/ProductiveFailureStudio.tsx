@@ -46,6 +46,7 @@ import {
   Target,
   XCircle,
 } from 'lucide-react'
+import { MotionSurface } from '@/motion'
 
 export function ProductiveFailureStudio() {
   const [activeTab, setActiveTab] = useState<
@@ -263,7 +264,7 @@ export function ProductiveFailureStudio() {
   const transferNextStep = nextStepForScore(metrics.adaptiveTransferScore)
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto px-4 py-6">
+    <MotionSurface id="studio.productive-failure" className="space-y-6 max-w-6xl mx-auto px-4 py-6">
       {/* Real-time Telemetry HUD */}
       <ProductiveFailureHUD
         metrics={metrics}
@@ -410,7 +411,7 @@ export function ProductiveFailureStudio() {
                   return (
                     <Panel
                       key={rep.id}
-                      className={`p-4 rounded-xl border transition-all cursor-pointer ${
+                      className={`p-4 rounded-xl border transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] cursor-pointer ${
                         isAdopted
                           ? 'border-indigo-500/50 bg-indigo-50/20 dark:bg-indigo-950/20'
                           : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) hover:border-neutral-300'
@@ -1136,7 +1137,7 @@ export function ProductiveFailureStudio() {
                           <div
                             key={opt.id}
                             onClick={() => handleSelectTransferOption(probe.probeId, opt.id)}
-                            className={`p-3 rounded-lg border text-xs cursor-pointer transition-all ${optionStyle}`}
+                            className={`p-3 rounded-lg border text-xs cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${optionStyle}`}
                           >
                             <div className="flex items-start gap-2.5">
                               <span className="font-mono font-bold text-secondary shrink-0 mt-0.5">
@@ -1221,7 +1222,7 @@ export function ProductiveFailureStudio() {
                   <div
                     key={idx}
                     onClick={() => setFlippedCardIdx(isFlipped ? null : idx)}
-                    className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel-2)/50 hover:border-neutral-300 dark:hover:border-neutral-700 cursor-pointer transition-all space-y-2 min-h-[140px] flex flex-col justify-between"
+                    className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel-2)/50 hover:border-neutral-300 dark:hover:border-neutral-700 cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] space-y-2 min-h-[140px] flex flex-col justify-between"
                   >
                     <div>
                       <div className="flex items-center justify-between text-10 text-tertiary mb-1">
@@ -1246,6 +1247,6 @@ export function ProductiveFailureStudio() {
           </Panel>
         </div>
       )}
-    </div>
+    </MotionSurface>
   )
 }

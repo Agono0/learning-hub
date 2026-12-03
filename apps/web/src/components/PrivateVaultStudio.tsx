@@ -43,6 +43,7 @@ import {
   type VaultItem,
   type VaultStatus,
 } from '@/lib/private-vault-controller'
+import { MotionSurface } from '@/motion'
 
 const IDLE_CHOICES = [30_000, 60_000, 120_000, 300_000, 900_000, 1_800_000]
 const BACKGROUND_CHOICES = [0, 15_000, 60_000, 300_000]
@@ -152,7 +153,7 @@ export function PrivateVaultStudio() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6">
+    <MotionSurface id="studio.private-vault" className="mx-auto w-full max-w-3xl space-y-6">
       <PageHeader
         title={t('privatevault.title')}
         subtitle={t('privatevault.subtitle')}
@@ -238,7 +239,7 @@ export function PrivateVaultStudio() {
       )}
 
       <LimitsPanel t={t} />
-    </div>
+    </MotionSurface>
   )
 }
 
@@ -548,7 +549,7 @@ function Unlocked({
                 type="button"
                 data-testid="pv-item"
                 onClick={() => setEditing(it)}
-                className="panel-inset flex w-full items-center justify-between gap-3 rounded-2xl px-4 py-3 text-start transition-all hover:-translate-y-px focus-visible:outline-2"
+                className="panel-inset flex w-full items-center justify-between gap-3 rounded-2xl px-4 py-3 text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] hover:-translate-y-px focus-visible:outline-2"
               >
                 <span className="min-w-0 truncate font-medium text-strong" dir="auto">
                   {it.title || t('privatevault.list.untitled')}

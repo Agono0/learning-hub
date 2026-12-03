@@ -40,6 +40,7 @@ import { playChime } from '@/lib/audio-engine'
 import { hapticMedium, hapticLight, hapticWarning } from '@/platform/haptics'
 import { Badge } from '@/ui/Feedback'
 import { IconButton } from '@/ui'
+import { MotionSurface } from '@/motion'
 
 export interface GenerationPracticeModalProps {
   isOpen: boolean
@@ -324,6 +325,7 @@ export function GenerationPracticeModal({
   const activeTierConfig = TIER_CONFIG[currentTier]
 
   return (
+    <MotionSurface id="studio.generation-practice" className="flex items-center justify-center">
     <div
       ref={rootRef}
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-fade-in"
@@ -389,7 +391,7 @@ export function GenerationPracticeModal({
                   key={tierKey}
                   type="button"
                   onClick={() => resetAttemptForTier(tierKey)}
-                  className={`flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-all ${
+                  className={`flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                     isCurrent
                       ? 'bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 shadow-xs border border-neutral-200 dark:border-neutral-700'
                       : 'text-neutral-600 dark:text-faint hover:bg-white/50 dark:hover:bg-neutral-800/50'
@@ -678,5 +680,6 @@ export function GenerationPracticeModal({
         </div>
       </FocusTrap>
     </div>
+    </MotionSurface>
   )
 }

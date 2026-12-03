@@ -13,6 +13,7 @@ import {
 import { getSharedAudioContext } from '../lib/audio-graph'
 import { hapticLight } from '../platform/haptics'
 import { cx } from '../ui/cx'
+import { MotionSurface } from '@/motion'
 
 export interface SleepCueQueueItem {
   cardId: number
@@ -212,15 +213,16 @@ export function SleepConsolidationStudio({
   }, [stopAcousticNoise])
 
   return (
-    <div
-      className={cx(
-        'relative flex flex-col justify-between overflow-hidden rounded-3xl border transition-all duration-700',
+    <MotionSurface
+      id="studio.sleep-consolidation"
+      className="cx(
+        'relative flex flex-col justify-between overflow-hidden rounded-3xl border transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-700',
         isNightActive
           ? 'bg-black text-amber-100 border-amber-950 p-6 shadow-2xl min-h-[620px]'
           : 'bg-slate-950 text-white border-white/10 p-6 shadow-2xl min-h-[620px]',
         redShiftMode && isNightActive && 'text-status-warning-text',
         className,
-      )}
+      )"
     >
       {/* Top Header / Mode Bar */}
       <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
@@ -258,7 +260,7 @@ export function SleepConsolidationStudio({
               redShiftMode ? 'Disable Red-Shift (Blue Light Filter)' : 'Enable Melatonin Protection'
             }
             className={cx(
-              'flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all',
+              'flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
               redShiftMode
                 ? 'bg-amber-500/20 border-amber-500/50 text-status-warning-text'
                 : 'bg-white/5 border-white/10 text-faint hover:text-white',
@@ -448,7 +450,7 @@ export function SleepConsolidationStudio({
           type="button"
           onClick={toggleNightSession}
           className={cx(
-            'flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-xs font-bold transition-all active:scale-95 shadow-lg',
+            'flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-xs font-bold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] active:scale-95 shadow-lg',
             isNightActive
               ? 'bg-amber-600 text-white shadow-amber-600/30 hover:bg-amber-500'
               : 'bg-indigo-600 text-white shadow-indigo-600/30 hover:bg-indigo-500',
@@ -467,6 +469,6 @@ export function SleepConsolidationStudio({
           )}
         </button>
       </div>
-    </div>
+    </MotionSurface>
   )
 }

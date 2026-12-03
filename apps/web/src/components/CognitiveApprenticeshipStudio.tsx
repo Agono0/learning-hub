@@ -48,6 +48,7 @@ import {
   Users,
   Wrench,
 } from 'lucide-react'
+import { MotionSurface } from '@/motion'
 
 type StudioTab = 'traces' | 'articulation' | 'reflection' | 'deck'
 
@@ -456,9 +457,10 @@ export function CognitiveApprenticeshipStudio() {
 
   return (
     <div className="space-y-6">
+      <MotionSurface id="studio.cognitive-apprenticeship" className="space-y-6">
       {/* Toast alert */}
       {toastMessage && (
-        <div className="fixed bottom-5 end-5 z-50 rounded-lg bg-neutral-900 dark:bg-neutral-100 text-white dark:text-neutral-900 px-4 py-2.5 text-xs shadow-lg transition-all">
+        <div className="fixed bottom-5 end-5 z-50 rounded-lg bg-neutral-900 dark:bg-neutral-100 text-white dark:text-neutral-900 px-4 py-2.5 text-xs shadow-lg transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]">
           {toastMessage}
         </div>
       )}
@@ -531,7 +533,7 @@ export function CognitiveApprenticeshipStudio() {
         <button
           type="button"
           onClick={() => setActiveTab('traces')}
-          className={`px-3.5 py-2 border-b-2 transition-all flex items-center gap-2 ${
+          className={`px-3.5 py-2 border-b-2 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] flex items-center gap-2 ${
             activeTab === 'traces'
               ? 'border-indigo-600 dark:border-indigo-400 text-ac-text dark:text-indigo-400 font-bold'
               : 'border-transparent text-tertiary hover:text-strong'
@@ -547,7 +549,7 @@ export function CognitiveApprenticeshipStudio() {
         <button
           type="button"
           onClick={() => setActiveTab('articulation')}
-          className={`px-3.5 py-2 border-b-2 transition-all flex items-center gap-2 ${
+          className={`px-3.5 py-2 border-b-2 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] flex items-center gap-2 ${
             activeTab === 'articulation'
               ? 'border-indigo-600 dark:border-indigo-400 text-ac-text dark:text-indigo-400 font-bold'
               : 'border-transparent text-tertiary hover:text-strong'
@@ -563,7 +565,7 @@ export function CognitiveApprenticeshipStudio() {
         <button
           type="button"
           onClick={() => setActiveTab('reflection')}
-          className={`px-3.5 py-2 border-b-2 transition-all flex items-center gap-2 ${
+          className={`px-3.5 py-2 border-b-2 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] flex items-center gap-2 ${
             activeTab === 'reflection'
               ? 'border-indigo-600 dark:border-indigo-400 text-ac-text dark:text-indigo-400 font-bold'
               : 'border-transparent text-tertiary hover:text-strong'
@@ -579,7 +581,7 @@ export function CognitiveApprenticeshipStudio() {
         <button
           type="button"
           onClick={() => setActiveTab('deck')}
-          className={`px-3.5 py-2 border-b-2 transition-all flex items-center gap-2 ${
+          className={`px-3.5 py-2 border-b-2 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] flex items-center gap-2 ${
             activeTab === 'deck'
               ? 'border-indigo-600 dark:border-indigo-400 text-ac-text dark:text-indigo-400 font-bold'
               : 'border-transparent text-tertiary hover:text-strong'
@@ -609,7 +611,7 @@ export function CognitiveApprenticeshipStudio() {
                     setActiveTraceIndex(idx)
                     handleObserveTrace(trace.id)
                   }}
-                  className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-all ${
+                  className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                     isSelected
                       ? 'border-indigo-600 dark:border-indigo-400 bg-indigo-500/10 text-ac-text dark:text-indigo-400 ring-1 ring-indigo-500/40'
                       : isObserved
@@ -796,7 +798,7 @@ export function CognitiveApprenticeshipStudio() {
                           key={opt.id}
                           type="button"
                           onClick={() => handleSelectArticulation(p.id, opt.id)}
-                          className={`w-full text-start rounded-lg p-3 border transition-all text-xs ${
+                          className={`w-full text-start rounded-lg p-3 border transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] text-xs ${
                             isSelected
                               ? opt.tacitAlignmentScore >= 0.8
                                 ? 'border-emerald-500 bg-emerald-500/10 ring-1 ring-emerald-500/40 text-strong'
@@ -956,7 +958,7 @@ export function CognitiveApprenticeshipStudio() {
                 return (
                   <div
                     key={pr.id}
-                    className={`rounded-xl border p-3.5 space-y-1.5 transition-all ${
+                    className={`rounded-xl border p-3.5 space-y-1.5 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       isUnlocked
                         ? 'border-emerald-500/40 bg-white dark:bg-(--hub-panel) shadow-sm'
                         : 'border-neutral-200/60 dark:border-(--hub-border)/60 bg-neutral-50 dark:bg-(--hub-panel-2) opacity-75'
@@ -1041,6 +1043,7 @@ export function CognitiveApprenticeshipStudio() {
           </div>
         </div>
       )}
+      </MotionSurface>
     </div>
   )
 }

@@ -30,6 +30,7 @@ import {
   Telescope,
   TrendingUp,
 } from 'lucide-react'
+import { MotionSurface } from '@/motion'
 
 export function ModelInquiryStudio() {
   const [activeScenario, setActiveScenario] = useState<GedankenScenario>(GEDANKEN_SCENARIOS[0]!)
@@ -192,7 +193,7 @@ export function ModelInquiryStudio() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto space-y-6 pb-12">
+    <MotionSurface id="studio.model-inquiry" className="max-w-7xl mx-auto space-y-6 pb-12">
       {/* Studio Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
@@ -401,7 +402,7 @@ export function ModelInquiryStudio() {
                   <div
                     key={ec.id}
                     onClick={() => setSelectedCaseId(ec.id)}
-                    className={`p-4 rounded-xl border cursor-pointer transition-all ${
+                    className={`p-4 rounded-xl border cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       isSelected
                         ? 'border-indigo-500 bg-indigo-500/10 shadow-sm'
                         : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-indigo-500/50'
@@ -639,7 +640,7 @@ export function ModelInquiryStudio() {
                   <div
                     key={bridge.id}
                     onClick={() => setSelectedBridgeId(bridge.id)}
-                    className={`p-4 rounded-xl border cursor-pointer transition-all space-y-3 ${
+                    className={`p-4 rounded-xl border cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] space-y-3 ${
                       isSelected
                         ? 'border-purple-500 bg-purple-500/10'
                         : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-purple-500/40'
@@ -817,6 +818,6 @@ export function ModelInquiryStudio() {
           </div>
         </div>
       )}
-    </div>
+    </MotionSurface>
   )
 }

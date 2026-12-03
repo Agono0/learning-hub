@@ -23,6 +23,7 @@ import {
   type ThresholdDiagnosticResult,
   type ThresholdCurriculumBridge,
 } from '@learning-hub/core'
+import { MotionSurface } from '@/motion'
 
 /** One attempt as the oscillation tracker reads it: confidence against performance, 0 to 100 each. */
 type LiminalEvaluation = {
@@ -135,7 +136,7 @@ export function ThresholdStudio() {
   const fluencyScore = diagnosticResult.overallFluencyScore
 
   return (
-    <div className="space-y-6">
+    <MotionSurface id="studio.threshold" className="space-y-6">
       {/* Liminal Navigation HUD */}
       <ThresholdLiminalHUD
         phase={phase}
@@ -401,7 +402,7 @@ export function ThresholdStudio() {
                             <div
                               key={opt.id}
                               onClick={() => handleSelectOption(probe.id, opt.id)}
-                              className={`p-3 rounded-lg border text-xs cursor-pointer transition-all ${
+                              className={`p-3 rounded-lg border text-xs cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                                 isSelected
                                   ? opt.isGenuineIntegration
                                     ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 text-emerald-950 dark:text-emerald-200 font-medium'
@@ -596,6 +597,6 @@ export function ThresholdStudio() {
           </Panel>
         </div>
       )}
-    </div>
+    </MotionSurface>
   )
 }

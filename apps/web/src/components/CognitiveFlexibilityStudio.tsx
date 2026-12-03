@@ -37,6 +37,7 @@ import {
   ShieldAlert,
   Sparkles,
 } from 'lucide-react'
+import { MotionSurface } from '@/motion'
 
 export interface CognitiveFlexibilityStudioProps {
   initialSuites?: Record<string, CognitiveFlexibilitySuite>
@@ -198,7 +199,7 @@ export function CognitiveFlexibilityStudio({
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <MotionSurface id="studio.cognitive-flexibility" className="flex flex-col gap-6">
       {/* Domain Suite Selector Bar */}
       <div className="flex flex-col gap-3 rounded-xl border border-slate-800 bg-slate-900/60 p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-1">
@@ -367,8 +368,7 @@ export function CognitiveFlexibilityStudio({
                     key={node.id}
                     type="button"
                     onClick={() => handleToggleThematicNode(node.id)}
-                    className={`flex flex-col gap-2 rounded-xl border p-4 text-start transition-all ${
-                      isSelected
+                    className={`flex flex-col gap-2 rounded-xl border p-4 text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${                      isSelected
                         ? 'border-indigo-500/50 bg-indigo-950/30 ring-1 ring-indigo-400/40'
                         : 'border-slate-800 bg-slate-900/50 hover:border-slate-700'
                     }`}
@@ -545,7 +545,7 @@ export function CognitiveFlexibilityStudio({
               return (
                 <div
                   key={trap.id}
-                  className={`flex flex-col gap-3 rounded-xl border p-5 transition-all ${
+                  className={`flex flex-col gap-3 rounded-xl border p-5 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                     isDiagnosed
                       ? 'border-emerald-500/40 bg-emerald-950/20'
                       : 'border-slate-800 bg-slate-900/60'
@@ -682,6 +682,6 @@ export function CognitiveFlexibilityStudio({
           </div>
         </div>
       )}
-    </div>
+    </MotionSurface>
   )
 }

@@ -44,6 +44,7 @@ import { getSharedAudioContext } from '../lib/audio-graph'
 import { hapticLight, hapticMedium } from '../platform/haptics'
 import { SpatialLocusHUD } from '../ui/SpatialLocusHUD'
 import { cx } from '../ui/cx'
+import { MotionSurface } from '@/motion'
 
 export interface MemoryPalace3DStudioProps {
   palaceId?: number
@@ -622,11 +623,12 @@ export function MemoryPalace3DStudio({
         }
 
   return (
-    <div
-      className={cx(
-        'relative flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-slate-950 shadow-2xl transition-all',
+    <MotionSurface
+      id="studio.memory-palace3-d"
+      className="cx(
+        'relative flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-slate-950 shadow-2xl transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
         className,
-      )}
+      )"
     >
       {/* Palace Studio Header */}
       <div className="relative z-20 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-slate-900/80 px-6 py-4 backdrop-blur-md">
@@ -674,7 +676,7 @@ export function MemoryPalace3DStudio({
               hapticMedium()
             }}
             className={cx(
-              'flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all shadow-sm',
+              'flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm',
               isTourActive
                 ? 'border-indigo-500/40 bg-indigo-600/30 text-indigo-200'
                 : 'border-white/10 bg-white/5 text-secondary hover:text-white',
@@ -696,7 +698,7 @@ export function MemoryPalace3DStudio({
               hapticLight()
             }}
             className={cx(
-              'flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all shadow-sm',
+              'flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm',
               isReviewActive
                 ? 'border-emerald-500/40 bg-emerald-600/30 text-emerald-200'
                 : 'border-white/10 bg-white/5 text-faint hover:text-white',
@@ -715,7 +717,7 @@ export function MemoryPalace3DStudio({
                 onSaveScene(archetype, loci, palaceId)
                 hapticLight()
               }}
-              className="flex items-center gap-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-status-warning-text hover:bg-amber-500/20 transition-all shadow-sm"
+              className="flex items-center gap-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-status-warning-text hover:bg-amber-500/20 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
               title="Save Palace Scene"
             >
               <Save className="h-3.5 w-3.5" />
@@ -872,7 +874,7 @@ export function MemoryPalace3DStudio({
           </span>
           <div className="h-1.5 w-24 overflow-hidden rounded-full bg-slate-800">
             <div
-              className="h-full bg-indigo-500 transition-all duration-300"
+              className="h-full bg-indigo-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
               style={{
                 width: `${(sessionStats.reviewed / Math.max(1, sessionStats.total)) * 100}%`,
               }}
@@ -880,6 +882,6 @@ export function MemoryPalace3DStudio({
           </div>
         </div>
       </div>
-    </div>
+    </MotionSurface>
   )
 }

@@ -31,6 +31,7 @@ import {
   RotateCcw,
   Zap,
 } from 'lucide-react'
+import { MotionSurface } from '@/motion'
 
 type StudioTab = 'topology' | 'scaffold' | 'efficiency' | 'deck'
 
@@ -252,7 +253,7 @@ export function ElementInteractivityStudio() {
   }
 
   return (
-    <div className="space-y-6">
+    <MotionSurface id="studio.element-interactivity" className="space-y-6">
       {/* Toast Alert */}
       {toastMessage && (
         <div className="fixed bottom-5 end-5 z-50 rounded-lg bg-neutral-900 px-4 py-2.5 text-xs text-neutral-50 shadow-lg dark:bg-neutral-100 dark:text-neutral-900">
@@ -427,7 +428,7 @@ export function ElementInteractivityStudio() {
                           edge.interactionType === 'feedback_loop' ? '4 3' : undefined
                         }
                         markerEnd="url(#arrow)"
-                        className="transition-all hover:stroke-(--ac-text)"
+                        className="transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] hover:stroke-(--ac-text)"
                       />
                     </g>
                   )
@@ -463,7 +464,7 @@ export function ElementInteractivityStudio() {
                         cx={pos.cx}
                         cy={pos.cy}
                         r="20"
-                        className={`transition-all duration-200 stroke-2 ${
+                        className={`transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-200 stroke-2 ${
                           isSelected
                             ? 'fill-sky-500/20 stroke-sky-500'
                             : isIsoMastered
@@ -1020,7 +1021,7 @@ export function ElementInteractivityStudio() {
           </div>
         </div>
       )}
-    </div>
+    </MotionSurface>
   )
 }
 

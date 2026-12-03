@@ -31,6 +31,7 @@ import {
   Sparkles,
   Zap,
 } from 'lucide-react'
+import { MotionSurface } from '@/motion'
 
 export function SystemDynamicsStudio() {
   const [activeScenario, setActiveScenario] = useState<SystemDynamicsScenario>(
@@ -159,7 +160,7 @@ export function SystemDynamicsStudio() {
   }
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto pb-12">
+    <MotionSurface id="studio.system-dynamics" className="space-y-6 max-w-6xl mx-auto pb-12">
       {/* Studio Header Banner */}
       <Panel className="space-y-3 border-s-4 border-l-cyan-500">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -199,7 +200,7 @@ export function SystemDynamicsStudio() {
             <div
               key={scenario.id}
               onClick={() => handleSelectScenario(scenario)}
-              className={`cursor-pointer rounded-lg border p-3 transition-all ${
+              className={`cursor-pointer rounded-lg border p-3 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                 isSelected
                   ? 'border-cyan-500 bg-cyan-50/40 dark:bg-cyan-950/20 shadow-xs'
                   : 'border-neutral-200 dark:border-(--hub-border) bg-surface hover:bg-surface-elevated'
@@ -706,6 +707,6 @@ export function SystemDynamicsStudio() {
           )}
         </div>
       )}
-    </div>
+    </MotionSurface>
   )
 }

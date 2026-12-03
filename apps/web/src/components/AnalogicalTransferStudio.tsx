@@ -36,6 +36,7 @@ import {
   RotateCcw,
   Sparkles,
 } from 'lucide-react'
+import { MotionSurface } from '@/motion'
 
 export interface AnalogicalTransferStudioProps {
   initialSuites?: Record<string, AnalogicalTransferSuite>
@@ -189,7 +190,7 @@ export function AnalogicalTransferStudio({
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <MotionSurface id="studio.analogical-transfer" className="flex flex-col gap-6">
       {/* Real-time Telemetry HUD */}
       {currentSuite && currentBase && (
         <AnalogicalTransferHUD
@@ -242,7 +243,7 @@ export function AnalogicalTransferStudio({
               hapticLight()
               setActiveTab('isomorphic_mapping')
             }}
-            className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+            className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
               activeTab === 'isomorphic_mapping'
                 ? 'bg-slate-800 text-white shadow-sm'
                 : 'text-faint hover:text-slate-200'
@@ -257,7 +258,7 @@ export function AnalogicalTransferStudio({
               hapticLight()
               setActiveTab('convergence_schema')
             }}
-            className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+            className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
               activeTab === 'convergence_schema'
                 ? 'bg-slate-800 text-white shadow-sm'
                 : 'text-faint hover:text-slate-200'
@@ -272,7 +273,7 @@ export function AnalogicalTransferStudio({
               hapticLight()
               setActiveTab('false_analogy_crucible')
             }}
-            className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+            className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
               activeTab === 'false_analogy_crucible'
                 ? 'bg-slate-800 text-white shadow-sm'
                 : 'text-faint hover:text-slate-200'
@@ -287,7 +288,7 @@ export function AnalogicalTransferStudio({
               hapticLight()
               setActiveTab('fsrs_deck')
             }}
-            className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+            className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
               activeTab === 'fsrs_deck'
                 ? 'bg-slate-800 text-white shadow-sm'
                 : 'text-faint hover:text-slate-200'
@@ -312,7 +313,7 @@ export function AnalogicalTransferStudio({
                     key={base.id}
                     type="button"
                     onClick={() => handleSelectBaseAnalog(idx)}
-                    className={`rounded-lg px-3 py-1 text-xs font-bold transition-all ${
+                    className={`rounded-lg px-3 py-1 text-xs font-bold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       sessionState.selectedBaseAnalogIndex === idx
                         ? 'bg-sky-600 text-white'
                         : 'bg-slate-800 text-tertiary hover:bg-slate-700'
@@ -374,7 +375,7 @@ export function AnalogicalTransferStudio({
                     return (
                       <div
                         key={baseEnt.id}
-                        className={`rounded-xl border p-3.5 transition-all ${cardBorder}`}
+                        className={`rounded-xl border p-3.5 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${cardBorder}`}
                       >
                         <div className="flex items-center justify-between">
                           <div>
@@ -882,6 +883,6 @@ export function AnalogicalTransferStudio({
           )}
         </Panel>
       )}
-    </div>
+    </MotionSurface>
   )
 }

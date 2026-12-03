@@ -7,6 +7,7 @@ import { hapticLight, hapticWarning } from '../platform/haptics'
 import { cx } from '../ui/cx'
 import { parseSpeechCommand } from '@/lib/speech-command'
 import { detectSpeechLang, spokenMatchPercent } from '@/lib/speech-text'
+import { MotionSurface } from '@/motion'
 
 interface SpeechRecognitionResultItem {
   transcript: string
@@ -267,7 +268,8 @@ export function AudioCommuteStudio({
   }
 
   return (
-    <div
+    <MotionSurface
+      id="studio.audio-commute"
       className={cx(
         'relative flex flex-col justify-between overflow-hidden rounded-3xl border border-white/10 bg-slate-950 p-6 text-white shadow-2xl backdrop-blur-2xl min-h-[580px]',
         className,
@@ -303,8 +305,7 @@ export function AudioCommuteStudio({
                 type="button"
                 onClick={() => setSpeechRate(rate)}
                 className={cx(
-                  'rounded-lg px-2.5 py-1 text-11 font-semibold transition-all',
-                  speechRate === rate ? 'bg-indigo-600 text-white' : 'text-faint hover:text-white',
+                  'rounded-lg px-2.5 py-1 text-11 font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',                  speechRate === rate ? 'bg-indigo-600 text-white' : 'text-faint hover:text-white',
                 )}
               >
                 {rate}x
@@ -387,7 +388,7 @@ export function AudioCommuteStudio({
             <button
               type="button"
               onClick={() => handleGrade(1)}
-              className="flex flex-col items-center justify-center rounded-2xl border border-rose-500/30 bg-rose-500/10 py-3 text-xs font-bold text-danger-text hover:bg-rose-500/20 active:scale-95 transition-all"
+              className="flex flex-col items-center justify-center rounded-2xl border border-rose-500/30 bg-rose-500/10 py-3 text-xs font-bold text-danger-text hover:bg-rose-500/20 active:scale-95 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
             >
               <span className="text-base font-black">Again</span>
               <span className="text-10 opacity-75 mt-0.5">&quot;Again&quot;</span>
@@ -395,7 +396,7 @@ export function AudioCommuteStudio({
             <button
               type="button"
               onClick={() => handleGrade(2)}
-              className="flex flex-col items-center justify-center rounded-2xl border border-amber-500/30 bg-amber-500/10 py-3 text-xs font-bold text-status-warning-text hover:bg-amber-500/20 active:scale-95 transition-all"
+              className="flex flex-col items-center justify-center rounded-2xl border border-amber-500/30 bg-amber-500/10 py-3 text-xs font-bold text-status-warning-text hover:bg-amber-500/20 active:scale-95 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
             >
               <span className="text-base font-black">Hard</span>
               <span className="text-10 opacity-75 mt-0.5">&quot;Hard&quot;</span>
@@ -403,7 +404,7 @@ export function AudioCommuteStudio({
             <button
               type="button"
               onClick={() => handleGrade(3)}
-              className="flex flex-col items-center justify-center rounded-2xl border border-sky-500/30 bg-sky-500/10 py-3 text-xs font-bold text-status-info-text hover:bg-sky-500/20 active:scale-95 transition-all"
+              className="flex flex-col items-center justify-center rounded-2xl border border-sky-500/30 bg-sky-500/10 py-3 text-xs font-bold text-status-info-text hover:bg-sky-500/20 active:scale-95 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
             >
               <span className="text-base font-black">Good</span>
               <span className="text-10 opacity-75 mt-0.5">&quot;Good&quot;</span>
@@ -411,7 +412,7 @@ export function AudioCommuteStudio({
             <button
               type="button"
               onClick={() => handleGrade(4)}
-              className="flex flex-col items-center justify-center rounded-2xl border border-emerald-500/30 bg-emerald-500/10 py-3 text-xs font-bold text-status-success-text hover:bg-emerald-500/20 active:scale-95 transition-all"
+              className="flex flex-col items-center justify-center rounded-2xl border border-emerald-500/30 bg-emerald-500/10 py-3 text-xs font-bold text-status-success-text hover:bg-emerald-500/20 active:scale-95 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
             >
               <span className="text-base font-black">Easy</span>
               <span className="text-10 opacity-75 mt-0.5">&quot;Easy&quot;</span>
@@ -422,7 +423,7 @@ export function AudioCommuteStudio({
             <button
               type="button"
               onClick={handleReveal}
-              className="w-full sm:w-auto flex-1 flex items-center justify-center gap-2 rounded-2xl bg-indigo-600 px-6 py-4 text-sm font-bold text-white shadow-lg shadow-indigo-600/30 hover:bg-indigo-500 active:scale-95 transition-all"
+              className="w-full sm:w-auto flex-1 flex items-center justify-center gap-2 rounded-2xl bg-indigo-600 px-6 py-4 text-sm font-bold text-white shadow-lg shadow-indigo-600/30 hover:bg-indigo-500 active:scale-95 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
             >
               <span>Reveal Answer (Say &quot;Flip&quot;)</span>
             </button>
@@ -430,7 +431,7 @@ export function AudioCommuteStudio({
             <button
               type="button"
               onClick={handleNextCard}
-              className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-xs font-semibold text-secondary hover:bg-white/10 hover:text-white transition-all active:scale-95"
+              className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-xs font-semibold text-secondary hover:bg-white/10 hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] active:scale-95"
             >
               <SkipForward className="h-4 w-4" />
               <span>Skip (&quot;Skip&quot;)</span>
@@ -459,6 +460,6 @@ export function AudioCommuteStudio({
           </span>
         </div>
       </div>
-    </div>
+    </MotionSurface>
   )
 }

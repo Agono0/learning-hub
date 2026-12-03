@@ -54,6 +54,7 @@ import {
   Sparkles,
   Zap,
 } from 'lucide-react'
+import { MotionSurface } from '@/motion'
 
 type StudioTab = 'attribute_crucible' | 'tree_remapping' | 'posner_refutation' | 'fsrs_deck'
 
@@ -399,7 +400,7 @@ export function OntologicalShiftStudio() {
   }
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto pb-12">
+    <MotionSurface id="studio.ontological-shift" className="space-y-6 max-w-6xl mx-auto pb-12">
       {/* Header & Scenario Switcher */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
@@ -426,7 +427,7 @@ export function OntologicalShiftStudio() {
               key={sc.id}
               type="button"
               onClick={() => setSelectedScenarioId(sc.id)}
-              className={`px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all border ${
+              className={`px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] border ${
                 sc.id === selectedScenarioId
                   ? 'border-violet-500 bg-violet-50 dark:bg-violet-950/40 text-ac-text dark:text-ac-text shadow-xs'
                   : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) text-secondary hover:text-strong'
@@ -454,8 +455,7 @@ export function OntologicalShiftStudio() {
         <button
           type="button"
           onClick={() => setTab('attribute_crucible')}
-          className={`p-3 rounded-xl text-start border transition-all ${
-            tab === 'attribute_crucible'
+          className={`p-3 rounded-xl text-start border transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${            tab === 'attribute_crucible'
               ? 'border-violet-500 bg-violet-50 dark:bg-violet-950/30 text-violet-900 dark:text-violet-200 shadow-xs'
               : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) text-secondary hover:text-strong'
           }`}
@@ -470,8 +470,7 @@ export function OntologicalShiftStudio() {
         <button
           type="button"
           onClick={() => setTab('tree_remapping')}
-          className={`p-3 rounded-xl text-start border transition-all ${
-            tab === 'tree_remapping'
+          className={`p-3 rounded-xl text-start border transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${            tab === 'tree_remapping'
               ? 'border-violet-500 bg-violet-50 dark:bg-violet-950/30 text-violet-900 dark:text-violet-200 shadow-xs'
               : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) text-secondary hover:text-strong'
           }`}
@@ -486,8 +485,7 @@ export function OntologicalShiftStudio() {
         <button
           type="button"
           onClick={() => setTab('posner_refutation')}
-          className={`p-3 rounded-xl text-start border transition-all ${
-            tab === 'posner_refutation'
+          className={`p-3 rounded-xl text-start border transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${            tab === 'posner_refutation'
               ? 'border-violet-500 bg-violet-50 dark:bg-violet-950/30 text-violet-900 dark:text-violet-200 shadow-xs'
               : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) text-secondary hover:text-strong'
           }`}
@@ -502,8 +500,7 @@ export function OntologicalShiftStudio() {
         <button
           type="button"
           onClick={() => setTab('fsrs_deck')}
-          className={`p-3 rounded-xl text-start border transition-all ${
-            tab === 'fsrs_deck'
+          className={`p-3 rounded-xl text-start border transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${            tab === 'fsrs_deck'
               ? 'border-violet-500 bg-violet-50 dark:bg-violet-950/30 text-violet-900 dark:text-violet-200 shadow-xs'
               : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) text-secondary hover:text-strong'
           }`}
@@ -595,8 +592,7 @@ export function OntologicalShiftStudio() {
                         onClick={() =>
                           handleSelectAttribute(contrast.dimension, contrast.directAttribute)
                         }
-                        className={`p-3 rounded-lg text-start transition-all border ${
-                          currentSelected === contrast.directAttribute
+                        className={`p-3 rounded-lg text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] border ${                          currentSelected === contrast.directAttribute
                             ? 'border-rose-500 bg-rose-50/80 dark:bg-rose-950/30 shadow-xs'
                             : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) hover:border-neutral-300'
                         }`}
@@ -618,8 +614,7 @@ export function OntologicalShiftStudio() {
                         onClick={() =>
                           handleSelectAttribute(contrast.dimension, contrast.emergentAttribute)
                         }
-                        className={`p-3 rounded-lg text-start transition-all border ${
-                          currentSelected === contrast.emergentAttribute
+                        className={`p-3 rounded-lg text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] border ${                          currentSelected === contrast.emergentAttribute
                             ? 'border-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/30 shadow-xs'
                             : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) hover:border-neutral-300'
                         }`}
@@ -682,7 +677,7 @@ export function OntologicalShiftStudio() {
             {/* Branch 1: Matter / Entity */}
             <div
               onClick={() => handleShiftBranch('matter_entity')}
-              className={`p-4 rounded-xl border cursor-pointer transition-all ${
+              className={`p-4 rounded-xl border cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                 selectedBranch === 'matter_entity'
                   ? 'border-rose-500 bg-rose-50/70 dark:bg-rose-950/30 ring-2 ring-rose-500/20'
                   : 'border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 hover:border-neutral-300'
@@ -709,7 +704,7 @@ export function OntologicalShiftStudio() {
             {/* Branch 2: Direct Process */}
             <div
               onClick={() => handleShiftBranch('direct_process')}
-              className={`p-4 rounded-xl border cursor-pointer transition-all ${
+              className={`p-4 rounded-xl border cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                 selectedBranch === 'direct_process'
                   ? 'border-amber-500 bg-amber-50/70 dark:bg-amber-950/30 ring-2 ring-amber-500/20'
                   : 'border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 hover:border-neutral-300'
@@ -736,7 +731,7 @@ export function OntologicalShiftStudio() {
             {/* Branch 3: Emergent Process (Target) */}
             <div
               onClick={() => handleShiftBranch('emergent_process')}
-              className={`p-4 rounded-xl border cursor-pointer transition-all ${
+              className={`p-4 rounded-xl border cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                 selectedBranch === 'emergent_process'
                   ? 'border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/30 ring-2 ring-emerald-500/20'
                   : 'border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 hover:border-neutral-300'
@@ -795,7 +790,7 @@ export function OntologicalShiftStudio() {
                 <button
                   type="button"
                   onClick={() => setIsSimRunning((p) => !p)}
-                  className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition-all"
+                  className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
                 >
                   {isSimRunning ? 'Pause Sim' : 'Run Micro-Sim'}
                 </button>
@@ -908,7 +903,7 @@ export function OntologicalShiftStudio() {
                   <div
                     key={idx}
                     onClick={() => handleInspectAnomaly(idx)}
-                    className={`p-4 rounded-xl border cursor-pointer transition-all ${
+                    className={`p-4 rounded-xl border cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       isInspected
                         ? 'border-violet-500 bg-violet-50/70 dark:bg-violet-950/30 ring-2 ring-violet-500/20'
                         : 'border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 hover:border-neutral-300'
@@ -1055,6 +1050,6 @@ export function OntologicalShiftStudio() {
           </div>
         </Panel>
       )}
-    </div>
+    </MotionSurface>
   )
 }

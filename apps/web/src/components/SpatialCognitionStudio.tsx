@@ -44,6 +44,7 @@ import {
   X,
   Zap,
 } from 'lucide-react'
+import { MotionSurface } from '@/motion'
 
 export function SpatialCognitionStudio() {
   const [activeTab, setActiveTab] = useState<
@@ -197,7 +198,7 @@ export function SpatialCognitionStudio() {
   }
 
   return (
-    <div className="space-y-6">
+    <MotionSurface id="studio.spatial-cognition" className="space-y-6">
       <section
         data-testid="spatial-history"
         aria-busy={historyState === 'loading'}
@@ -825,7 +826,7 @@ export function SpatialCognitionStudio() {
                             onClick={() =>
                               setSelectedAnswers((prev) => ({ ...prev, [q.id]: optIdx }))
                             }
-                            className={`w-full text-start p-2.5 rounded-lg border text-xs transition-all flex items-start gap-2.5 ${
+                            className={`w-full text-start p-2.5 rounded-lg border text-xs transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] flex items-start gap-2.5 ${
                               isSelected
                                 ? isCorrect
                                   ? 'bg-emerald-500/10 border-emerald-500/40 text-strong font-medium'
@@ -936,7 +937,7 @@ export function SpatialCognitionStudio() {
                           setCardSelection(idx)
                           setCardRevealed(true)
                         }}
-                        className={`w-full text-start p-2.5 rounded-lg border text-xs transition-all flex items-center justify-between ${
+                        className={`w-full text-start p-2.5 rounded-lg border text-xs transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] flex items-center justify-between ${
                           cardRevealed
                             ? isCorrectAnswer
                               ? 'bg-emerald-500/15 border-emerald-500/40 text-strong font-medium'
@@ -999,7 +1000,7 @@ export function SpatialCognitionStudio() {
           </Panel>
         </div>
       )}
-    </div>
+    </MotionSurface>
   )
 }
 

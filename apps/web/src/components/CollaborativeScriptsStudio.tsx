@@ -29,6 +29,7 @@ import {
   ChevronRight,
   CheckCircle2,
 } from 'lucide-react'
+import { MotionSurface } from '@/motion'
 
 export function CollaborativeScriptsStudio() {
   const [selectedScenarioId, setSelectedScenarioId] = useState<string>(
@@ -202,7 +203,7 @@ export function CollaborativeScriptsStudio() {
   }
 
   return (
-    <div className="space-y-6">
+    <MotionSurface id="studio.collaborative-scripts" className="space-y-6">
       {/* Header Info Panel */}
       <Panel className="space-y-3">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
@@ -241,7 +242,7 @@ export function CollaborativeScriptsStudio() {
             <div
               key={scenario.id}
               onClick={() => handleSelectScenario(scenario)}
-              className={`cursor-pointer rounded-lg border p-3 transition-all ${
+              className={`cursor-pointer rounded-lg border p-3 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                 isSelected
                   ? 'border-indigo-500 bg-indigo-50/40 dark:bg-indigo-950/20 shadow-xs'
                   : 'border-neutral-200 dark:border-(--hub-border) bg-surface hover:bg-surface-elevated'
@@ -650,6 +651,6 @@ export function CollaborativeScriptsStudio() {
           </Panel>
         </div>
       )}
-    </div>
+    </MotionSurface>
   )
 }

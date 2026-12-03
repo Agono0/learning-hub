@@ -34,6 +34,7 @@ import {
   Users,
   XCircle,
 } from 'lucide-react'
+import { MotionSurface } from '@/motion'
 
 export function PeerInstructionStudio() {
   const [activeTab, setActiveTab] = useState<
@@ -121,7 +122,7 @@ export function PeerInstructionStudio() {
   }
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto px-4 py-6">
+    <MotionSurface id="studio.peer-instruction" className="space-y-6 max-w-6xl mx-auto px-4 py-6">
       {/* Real-time Telemetry HUD */}
       <PeerInstructionHUD metrics={metrics} activeSuiteTitle={suite.title} />
 
@@ -240,7 +241,7 @@ export function PeerInstructionStudio() {
                     onClick={() => {
                       if (!q1InitialSubmitted) setQ1InitialVote(opt.id)
                     }}
-                    className={`p-3.5 rounded-xl border text-xs cursor-pointer transition-all ${
+                    className={`p-3.5 rounded-xl border text-xs cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       isSelected
                         ? 'border-sky-500 bg-sky-50/40 dark:bg-sky-950/30 font-medium'
                         : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) hover:border-neutral-300'
@@ -562,7 +563,7 @@ export function PeerInstructionStudio() {
                     onClick={() => {
                       if (!q1RevoteSubmitted) setQ1Revote(opt.id)
                     }}
-                    className={`p-3.5 rounded-xl border text-xs cursor-pointer transition-all ${optionStyle}`}
+                    className={`p-3.5 rounded-xl border text-xs cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${optionStyle}`}
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-start gap-3">
@@ -720,7 +721,7 @@ export function PeerInstructionStudio() {
                     onClick={() => {
                       if (!q2TransferSubmitted) setQ2TransferVote(opt.id)
                     }}
-                    className={`p-3.5 rounded-xl border text-xs cursor-pointer transition-all ${optionStyle}`}
+                    className={`p-3.5 rounded-xl border text-xs cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${optionStyle}`}
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-start gap-3">
@@ -804,7 +805,7 @@ export function PeerInstructionStudio() {
                   <div
                     key={idx}
                     onClick={() => setFlippedCardIdx(isFlipped ? null : idx)}
-                    className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel-2)/50 hover:border-neutral-300 dark:hover:border-neutral-700 cursor-pointer transition-all space-y-2 min-h-[140px] flex flex-col justify-between"
+                    className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel-2)/50 hover:border-neutral-300 dark:hover:border-neutral-700 cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] space-y-2 min-h-[140px] flex flex-col justify-between"
                   >
                     <div>
                       <div className="flex items-center justify-between text-10 text-tertiary mb-1">
@@ -829,6 +830,6 @@ export function PeerInstructionStudio() {
           </Panel>
         </div>
       )}
-    </div>
+    </MotionSurface>
   )
 }

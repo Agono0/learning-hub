@@ -45,6 +45,7 @@ import {
   Type,
   Zap,
 } from 'lucide-react'
+import { MotionSurface } from '@/motion'
 
 export interface DualCodingStudioProps {
   initialSchemata?: Record<string, DualCodingSchemaItem>
@@ -241,7 +242,7 @@ export function DualCodingStudio({
     )
 
   return (
-    <div className="flex flex-col gap-6">
+    <MotionSurface id="studio.dual-coding" className="flex flex-col gap-6">
       {/* Top HUD */}
       <DualCodingHUD
         metrics={metrics}
@@ -349,7 +350,7 @@ export function DualCodingStudio({
                     <div
                       key={logogen.id}
                       onClick={() => handleSelectLogogen(logogen.id)}
-                      className={`cursor-pointer rounded-xl border p-3 transition-all ${
+                      className={`cursor-pointer rounded-xl border p-3 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                         isSelected
                           ? 'border-(--ac-strong) bg-indigo-600/10 shadow-sm ring-1 ring-(--ac-strong)/40'
                           : 'border-neutral-200/60 dark:border-(--hub-border)/60 bg-white dark:bg-(--hub-panel) hover:border-(--ac-strong)/50 bg-neutral-100/30 dark:bg-(--hub-panel-2)/30'
@@ -508,7 +509,7 @@ export function DualCodingStudio({
                       onClick={() => handleSelectImagen(imagen.id)}
                       onMouseEnter={() => setHoveredNodeId(imagen.id)}
                       onMouseLeave={() => setHoveredNodeId(null)}
-                      className="relative sm:absolute sm:left-(--node-x) sm:top-(--node-y) sm:w-(--node-width) sm:-translate-x-1/2 sm:-translate-y-1/2 cursor-pointer transition-all duration-300"
+                      className="relative sm:absolute sm:left-(--node-x) sm:top-(--node-y) sm:w-(--node-width) sm:-translate-x-1/2 sm:-translate-y-1/2 cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
                       style={
                         {
                           '--node-x': `${imagen.x}%`,
@@ -518,7 +519,7 @@ export function DualCodingStudio({
                       }
                     >
                       <div
-                        className={`group relative rounded-xl border p-3 text-center transition-all ${
+                        className={`group relative rounded-xl border p-3 text-center transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                           isSelected
                             ? 'border-sky-500 bg-sky-500/20 shadow-md ring-2 ring-sky-500/60 scale-105'
                             : isSignaled
@@ -774,7 +775,7 @@ export function DualCodingStudio({
                         hapticLight()
                         setCurrentStepIdx(idx)
                       }}
-                      className={`h-2.5 rounded-lg transition-all ${
+                      className={`h-2.5 rounded-lg transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                         idx === currentStepIdx
                           ? 'w-6 bg-indigo-600'
                           : 'w-2.5 bg-neutral-100 dark:bg-(--hub-panel-2)-foreground/30 bg-neutral-100 dark:bg-(--hub-panel-2)-foreground/50'
@@ -809,7 +810,7 @@ export function DualCodingStudio({
                       hapticLight()
                       setCurrentStepIdx(idx)
                     }}
-                    className={`cursor-pointer rounded-lg border p-2.5 text-xs transition-all ${
+                    className={`cursor-pointer rounded-lg border p-2.5 text-xs transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       idx === currentStepIdx
                         ? 'border-(--ac-strong) bg-indigo-600/10 font-semibold text-strong shadow-xs'
                         : 'border-neutral-200/50 dark:border-(--hub-border)/50 bg-white dark:bg-(--hub-panel) text-tertiary bg-neutral-100/30 dark:bg-(--hub-panel-2)/30'
@@ -870,7 +871,7 @@ export function DualCodingStudio({
               {fsrsCards.map((card) => (
                 <div
                   key={card.id}
-                  className="flex flex-col justify-between rounded-xl border border-neutral-200/70 dark:border-(--hub-border)/70 bg-white dark:bg-(--hub-panel) p-4 shadow-2xs hover:border-(--ac-strong)/50 transition-all"
+                  className="flex flex-col justify-between rounded-xl border border-neutral-200/70 dark:border-(--hub-border)/70 bg-white dark:bg-(--hub-panel) p-4 shadow-2xs hover:border-(--ac-strong)/50 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between border-b border-neutral-200/40 dark:border-(--hub-border)/40 pb-2">
@@ -924,6 +925,6 @@ export function DualCodingStudio({
           </Panel>
         </div>
       )}
-    </div>
+    </MotionSurface>
   )
 }

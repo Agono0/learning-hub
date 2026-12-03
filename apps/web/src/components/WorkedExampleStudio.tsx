@@ -63,6 +63,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { FadedScaffoldingHUD } from '../ui/FadedScaffoldingHUD'
 import { getSharedAudioContext } from '../lib/audio-graph'
 import { hapticHeavy, hapticLight, hapticMedium, hapticWarning } from '../platform/haptics'
+import { MotionSurface } from '@/motion'
 
 export type StudioTab = 'derivation' | 'self_explanation' | 'erroneous_crucible' | 'fsrs_export'
 
@@ -703,6 +704,7 @@ export function WorkedExampleStudio({
 
   return (
     <div className={`flex flex-col gap-6 ${className || ''}`}>
+      <MotionSurface id="studio.worked-example" className="flex flex-col gap-6">
       {/* Top Controls & Problem Switcher */}
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-slate-900/60 p-4 backdrop-blur-md">
         <div className="flex flex-wrap items-center gap-2">
@@ -716,7 +718,7 @@ export function WorkedExampleStudio({
                 <button
                   key={p.id}
                   onClick={() => handleProblemChange(p.id)}
-                  className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
+                  className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                     isSelected
                       ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30'
                       : 'bg-white/5 text-secondary hover:bg-white/10 hover:text-white'
@@ -741,7 +743,7 @@ export function WorkedExampleStudio({
           </IconButton>
           <button
             onClick={handleResetSession}
-            className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-secondary hover:bg-white/10 hover:text-white transition-all"
+            className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-secondary hover:bg-white/10 hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
             title="Reset Derivation Progression"
           >
             <RotateCcw className="h-3.5 w-3.5" />
@@ -780,7 +782,7 @@ export function WorkedExampleStudio({
             setActiveTab('derivation')
             hapticLight()
           }}
-          className={`flex items-center gap-2 border-b-2 px-5 py-3 transition-all ${
+          className={`flex items-center gap-2 border-b-2 px-5 py-3 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
             activeTab === 'derivation'
               ? 'border-indigo-500 text-indigo-400 bg-indigo-500/10'
               : 'border-transparent text-faint hover:text-slate-200'
@@ -795,7 +797,7 @@ export function WorkedExampleStudio({
             setActiveTab('self_explanation')
             hapticLight()
           }}
-          className={`flex items-center gap-2 border-b-2 px-5 py-3 transition-all ${
+          className={`flex items-center gap-2 border-b-2 px-5 py-3 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
             activeTab === 'self_explanation'
               ? 'border-indigo-500 text-indigo-400 bg-indigo-500/10'
               : 'border-transparent text-faint hover:text-slate-200'
@@ -815,7 +817,7 @@ export function WorkedExampleStudio({
             setActiveTab('erroneous_crucible')
             hapticLight()
           }}
-          className={`flex items-center gap-2 border-b-2 px-5 py-3 transition-all ${
+          className={`flex items-center gap-2 border-b-2 px-5 py-3 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
             activeTab === 'erroneous_crucible'
               ? 'border-indigo-500 text-indigo-400 bg-indigo-500/10'
               : 'border-transparent text-faint hover:text-slate-200'
@@ -830,7 +832,7 @@ export function WorkedExampleStudio({
             setActiveTab('fsrs_export')
             hapticLight()
           }}
-          className={`flex items-center gap-2 border-b-2 px-5 py-3 transition-all ${
+          className={`flex items-center gap-2 border-b-2 px-5 py-3 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
             activeTab === 'fsrs_export'
               ? 'border-indigo-500 text-indigo-400 bg-indigo-500/10'
               : 'border-transparent text-faint hover:text-slate-200'
@@ -884,7 +886,7 @@ export function WorkedExampleStudio({
               return (
                 <div
                   key={step.id}
-                  className={`relative overflow-hidden rounded-2xl border transition-all ${
+                  className={`relative overflow-hidden rounded-2xl border transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                     isCurrent
                       ? 'border-indigo-500 bg-slate-900/90 shadow-xl shadow-indigo-500/10'
                       : isCompleted
@@ -966,7 +968,7 @@ export function WorkedExampleStudio({
                                 <button
                                   key={optIdx}
                                   onClick={() => setSelectedChoiceIndex(optIdx)}
-                                  className={`flex items-start gap-3 rounded-xl border p-3 text-left font-mono text-xs transition-all ${
+                                  className={`flex items-start gap-3 rounded-xl border p-3 text-left font-mono text-xs transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                                     isSelected
                                       ? 'border-indigo-500 bg-indigo-500/20 text-white font-bold shadow-md shadow-indigo-500/20'
                                       : 'border-white/10 bg-slate-900/60 text-slate-300 hover:bg-white/5 hover:text-white'
@@ -1042,7 +1044,7 @@ export function WorkedExampleStudio({
                           <button
                             onClick={handleRequestHint}
                             disabled={hintPending}
-                            className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold text-secondary hover:bg-white/10 hover:text-white transition-all"
+                            className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold text-secondary hover:bg-white/10 hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
                           >
                             <Lightbulb className="h-3.5 w-3.5 text-status-warning-text" />
                             <span>Request Hint ({2 - sessionState.hintsUsed} remaining)</span>
@@ -1056,7 +1058,7 @@ export function WorkedExampleStudio({
                                 ? selectedChoiceIndex === null
                                 : !clozeInput.trim())
                             }
-                            className="flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2 text-xs font-bold text-white shadow-lg shadow-indigo-600/30 hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                            className="flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2 text-xs font-bold text-white shadow-lg shadow-indigo-600/30 hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
                           >
                             <span>{stepPending ? 'Verifying…' : 'Verify Step'}</span>
                             <ArrowRight className="h-3.5 w-3.5" />
@@ -1092,13 +1094,13 @@ export function WorkedExampleStudio({
               <div className="mt-4 flex justify-center gap-3">
                 <button
                   onClick={() => setActiveTab('self_explanation')}
-                  className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white shadow-lg shadow-indigo-600/30 hover:bg-indigo-500 transition-all"
+                  className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white shadow-lg shadow-indigo-600/30 hover:bg-indigo-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
                 >
                   Proceed to Self-Explanation Lab
                 </button>
                 <button
                   onClick={() => setActiveTab('fsrs_export')}
-                  className="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-xs font-bold text-slate-200 hover:bg-white/10 transition-all"
+                  className="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-xs font-bold text-slate-200 hover:bg-white/10 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
                 >
                   Export All Steps to FSRS Deck
                 </button>
@@ -1133,7 +1135,7 @@ export function WorkedExampleStudio({
                   setSelfExplanationResult(null)
                   hapticLight()
                 }}
-                className={`rounded-xl px-4 py-2 text-xs font-bold transition-all ${
+                className={`rounded-xl px-4 py-2 text-xs font-bold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                   activePromptIndex === pIdx
                     ? 'bg-indigo-600 text-white'
                     : 'bg-white/5 text-faint hover:bg-white/10 hover:text-white'
@@ -1185,7 +1187,7 @@ export function WorkedExampleStudio({
                 <button
                   onClick={handleEvaluateExplanation}
                   disabled={explanationPending || !userExplanationText.trim()}
-                  className="flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-bold text-white shadow-lg shadow-indigo-600/30 hover:bg-indigo-500 disabled:opacity-50 transition-all"
+                  className="flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-bold text-white shadow-lg shadow-indigo-600/30 hover:bg-indigo-500 disabled:opacity-50 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
                 >
                   <Send className="h-3.5 w-3.5" />
                   <span>{explanationPending ? 'Evaluating…' : 'Evaluate Self-Explanation'}</span>
@@ -1256,7 +1258,7 @@ export function WorkedExampleStudio({
                     setErroneousResult(null)
                     hapticLight()
                   }}
-                  className={`rounded-xl px-4 py-2 text-xs font-bold transition-all ${
+                  className={`rounded-xl px-4 py-2 text-xs font-bold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                     activeErroneousIndex === vIdx
                       ? 'bg-amber-600 text-white'
                       : 'bg-white/5 text-faint hover:bg-white/10 hover:text-white'
@@ -1288,7 +1290,7 @@ export function WorkedExampleStudio({
                   <button
                     key={st.stepIndex}
                     onClick={() => setSelectedFlawedStep(st.stepIndex)}
-                    className={`rounded-lg px-3 py-1 text-xs font-bold transition-all ${
+                    className={`rounded-lg px-3 py-1 text-xs font-bold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       selectedFlawedStep === st.stepIndex
                         ? 'bg-indigo-600 text-white'
                         : 'bg-white/5 text-faint hover:bg-white/10 hover:text-white'
@@ -1315,7 +1317,7 @@ export function WorkedExampleStudio({
                   <button
                     key={cat}
                     onClick={() => setSelectedMisconception(cat)}
-                    className={`rounded-lg px-2.5 py-1 text-11 font-bold transition-all ${
+                    className={`rounded-lg px-2.5 py-1 text-11 font-bold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       selectedMisconception === cat
                         ? 'bg-amber-600 text-white'
                         : 'bg-white/5 text-faint hover:bg-white/10 hover:text-white'
@@ -1339,7 +1341,7 @@ export function WorkedExampleStudio({
                 <button
                   onClick={handleEvaluateErroneous}
                   disabled={erroneousPending || !learnerRepairText.trim()}
-                  className="flex items-center gap-2 rounded-xl bg-amber-600 px-5 py-2.5 text-xs font-bold text-white shadow-lg shadow-amber-600/30 hover:bg-amber-500 disabled:opacity-50 transition-all"
+                  className="flex items-center gap-2 rounded-xl bg-amber-600 px-5 py-2.5 text-xs font-bold text-white shadow-lg shadow-amber-600/30 hover:bg-amber-500 disabled:opacity-50 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
                 >
                   <AlertTriangle className="h-3.5 w-3.5" />
                   <span>{erroneousPending ? 'Diagnosing…' : 'Diagnose Misconception'}</span>
@@ -1437,7 +1439,7 @@ export function WorkedExampleStudio({
 
                     <button
                       onClick={() => handleExportFlashcard(step.stepIndex)}
-                      className="flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white shadow-md shadow-emerald-600/30 hover:bg-emerald-500 transition-all"
+                      className="flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white shadow-md shadow-emerald-600/30 hover:bg-emerald-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
                     >
                       <Download className="h-3.5 w-3.5" />
                       <span>Export Card</span>
@@ -1449,6 +1451,7 @@ export function WorkedExampleStudio({
           </div>
         </div>
       )}
+      </MotionSurface>
     </div>
   )
 }

@@ -26,6 +26,7 @@ import {
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, Callout, EmptyState, LoadFailure, Panel } from '@/ui'
 import { queryKeys } from '@/lib/query-keys'
+import { MotionSurface } from '@/motion'
 
 export interface ForecastItem {
   day: string // YYYY-MM-DD
@@ -149,7 +150,7 @@ export function WorkloadStudio() {
   const backlogCapSliderId = useId()
 
   return (
-    <div className="space-y-6">
+    <MotionSurface id="studio.workload" className="space-y-6">
       {/* Top Telemetry / Status Cards */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div className="panel p-4 space-y-1">
@@ -356,7 +357,7 @@ export function WorkloadStudio() {
                         {/* Bar */}
                         <div
                           style={{ height: `${heightPct}%` }}
-                          className={`w-full rounded-t transition-all ${barColor} group-hover:brightness-125`}
+                          className={`w-full rounded-t transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${barColor} group-hover:brightness-125`}
                         />
 
                         {/* Date label */}
@@ -496,6 +497,6 @@ export function WorkloadStudio() {
           </div>
         </div>
       </Panel>
-    </div>
+    </MotionSurface>
   )
 }

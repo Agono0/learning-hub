@@ -32,6 +32,7 @@ import { getSharedAudioContext } from '../lib/audio-graph'
 import { hapticLight, hapticMedium } from '../platform/haptics'
 import { ConceptInspectorHUD } from '../ui/ConceptInspectorHUD'
 import { cx } from '../ui/cx'
+import { MotionSurface } from '@/motion'
 
 export interface ConstellationStudioProps {
   initialNodes?: ConstellationNode[]
@@ -607,7 +608,7 @@ export function ConstellationStudio({
         // No `relative` here: it and `fixed` both set position, and which one wins
         // is the order in the stylesheet, not the order in this list. The
         // fullscreen branch is the one that has to win.
-        'flex flex-col overflow-hidden rounded-3xl border border-white/10 shadow-2xl transition-all',
+        'flex flex-col overflow-hidden rounded-3xl border border-white/10 shadow-2xl transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
         // `fixed inset-0` + dvh: in the browser's own fullscreen the element
         // already covers the screen, and without it (iOS) the studio becomes a
         // real overlay instead of a page-tall box that scrolls under the
@@ -618,6 +619,7 @@ export function ConstellationStudio({
         className,
       )}
     >
+      <MotionSurface id="studio.constellation" className="flex flex-1 flex-col">
       {/* Top Studio Toolbar */}
       <div className="relative z-20 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-slate-900/80 px-6 py-4 backdrop-blur-md">
         <div className="flex items-center gap-3">
@@ -644,7 +646,7 @@ export function ConstellationStudio({
                 hapticLight()
               }}
               className={cx(
-                'flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-medium transition-all',
+                'flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-medium transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
                 viewMode === '2d'
                   ? 'bg-indigo-600 text-white shadow-sm'
                   : 'text-faint hover:text-white',
@@ -660,7 +662,7 @@ export function ConstellationStudio({
                 hapticLight()
               }}
               className={cx(
-                'flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-medium transition-all',
+                'flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-medium transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
                 viewMode === '3d'
                   ? 'bg-indigo-600 text-white shadow-sm'
                   : 'text-faint hover:text-white',
@@ -676,7 +678,7 @@ export function ConstellationStudio({
             type="button"
             onClick={() => setIsPhysicsActive((p) => !p)}
             className={cx(
-              'flex h-8 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-semibold transition-all',
+              'flex h-8 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
               isPhysicsActive
                 ? 'border-emerald-500/30 bg-emerald-500/10 text-status-success-text'
                 : 'border-white/10 bg-white/5 text-faint',
@@ -696,7 +698,7 @@ export function ConstellationStudio({
             type="button"
             onClick={() => setShowControls((p) => !p)}
             className={cx(
-              'flex h-8 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-semibold transition-all',
+              'flex h-8 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
               showControls
                 ? 'border-indigo-500/40 bg-indigo-600/30 text-indigo-200'
                 : 'border-white/10 bg-white/5 text-faint hover:text-white',
@@ -711,7 +713,7 @@ export function ConstellationStudio({
           <button
             type="button"
             onClick={() => setSoundEnabled((p) => !p)}
-            className="flex h-8 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-8 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-faint hover:text-white transition-all"
+            className="flex h-8 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-8 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-faint hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
             title="Toggle Celestial Soundscape"
           >
             {soundEnabled ? (
@@ -920,6 +922,7 @@ export function ConstellationStudio({
           </div>
         ) : null}
       </div>
+      </MotionSurface>
     </div>
   )
 }

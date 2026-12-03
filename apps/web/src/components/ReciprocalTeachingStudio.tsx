@@ -43,6 +43,7 @@ import {
   Users,
   Wrench,
 } from 'lucide-react'
+import { MotionSurface } from '@/motion'
 
 export function ReciprocalTeachingStudio() {
   const passages = CANONICAL_TEXT_PASSAGES
@@ -237,7 +238,7 @@ export function ReciprocalTeachingStudio() {
   }
 
   return (
-    <div className="space-y-6">
+    <MotionSurface id="studio.reciprocal-teaching" className="space-y-6">
       {/* Real-time Telemetry HUD */}
       <ReciprocalTeachingHUD evaluation={evaluation} activePassageTitle={currentPassage.title} />
 
@@ -376,8 +377,7 @@ export function ReciprocalTeachingStudio() {
                       key={role}
                       type="button"
                       onClick={() => setCurrentRole(role)}
-                      className={`w-full text-start rounded-lg border p-3 transition-all ${
-                        isSelected
+                      className={`w-full text-start rounded-lg border p-3 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${                        isSelected
                           ? 'border-(--hub-primary,#2563eb) bg-(--hub-primary-soft,rgba(59,130,246,0.08)) ring-1 ring-(--hub-primary)'
                           : 'border-neutral-200 dark:border-(--hub-border) bg-surface hover:bg-surface-elevated'
                       }`}
@@ -534,7 +534,7 @@ export function ReciprocalTeachingStudio() {
                 return (
                   <div
                     key={turn.id}
-                    className={`flex flex-col rounded-lg p-3.5 space-y-2 border transition-all ${
+                    className={`flex flex-col rounded-lg p-3.5 space-y-2 border transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       isUser
                         ? 'border-(--hub-primary-soft,rgba(59,130,246,0.3)) bg-(--hub-primary-soft,rgba(59,130,246,0.04)) ms-4 sm:ms-12'
                         : 'border-neutral-200 dark:border-(--hub-border) bg-surface me-4 sm:me-12'
@@ -597,8 +597,7 @@ export function ReciprocalTeachingStudio() {
                         key={r}
                         type="button"
                         onClick={() => setCurrentRole(r)}
-                        className={`rounded px-2 py-0.5 text-11 font-medium capitalize transition-all ${
-                          currentRole === r
+                        className={`rounded px-2 py-0.5 text-11 font-medium capitalize transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${                          currentRole === r
                             ? 'bg-(--ac-strong) text-white'
                             : 'bg-neutral-100 dark:bg-neutral-800 text-secondary hover:text-strong'
                         }`}
@@ -736,6 +735,6 @@ export function ReciprocalTeachingStudio() {
           </Panel>
         </div>
       )}
-    </div>
+    </MotionSurface>
   )
 }

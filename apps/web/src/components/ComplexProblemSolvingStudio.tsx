@@ -30,6 +30,7 @@ import {
   SlidersHorizontal,
   Sparkles,
 } from 'lucide-react'
+import { MotionSurface } from '@/motion'
 
 export function ComplexProblemSolvingStudio() {
   const scenarios = useMemo(() => listMicroWorldScenarios(), [])
@@ -124,7 +125,7 @@ export function ComplexProblemSolvingStudio() {
   }
 
   return (
-    <div className="space-y-6">
+    <MotionSurface id="studio.complex-problem-solving" className="space-y-6">
       {/* Top Banner / Scenario Selector */}
       <Panel className="space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -160,8 +161,7 @@ export function ComplexProblemSolvingStudio() {
                 key={sc.id}
                 type="button"
                 onClick={() => handleSelectScenario(sc.id)}
-                className={`p-3 rounded-lg border text-start transition-all ${
-                  isSelected
+                className={`p-3 rounded-lg border text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${                  isSelected
                     ? 'border-cyan-500 bg-cyan-500/10 text-strong shadow-sm'
                     : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-secondary'
                 }`}
@@ -241,7 +241,7 @@ export function ComplexProblemSolvingStudio() {
                 return (
                   <div
                     key={variable.id}
-                    className={`p-3.5 rounded-lg border transition-all ${
+                    className={`p-3.5 rounded-lg border transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       !isSafe
                         ? 'border-rose-500/50 bg-rose-500/5'
                         : isInspected
@@ -343,7 +343,7 @@ export function ComplexProblemSolvingStudio() {
                   <div
                     key={policy.id}
                     onClick={() => handleTogglePolicy(policy.id)}
-                    className={`p-3.5 rounded-lg border transition-all cursor-pointer ${
+                    className={`p-3.5 rounded-lg border transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] cursor-pointer ${
                       isSelected
                         ? 'border-cyan-500 bg-cyan-500/10 shadow-sm'
                         : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)]/50'
@@ -503,6 +503,6 @@ export function ComplexProblemSolvingStudio() {
           </Panel>
         </div>
       </div>
-    </div>
+    </MotionSurface>
   )
 }
