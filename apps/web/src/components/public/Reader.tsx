@@ -210,9 +210,19 @@ export function ReaderBlocks({
         if (block.type === 'image') {
           const src = typeof block.props.src === 'string' ? block.props.src : null
           const alt = typeof block.props.alt === 'string' ? block.props.alt : ''
-          return src ? (
+          if (src)
+            return (
+              <figure key={block.id} className="my-4">
+                <img src={src} alt={alt} className="max-w-full rounded-xl" />
+              </figure>
+            )
+          // A block's file is served only when the file itself is published (PGS-293). The picture is
+          // then not drawn, but its own words are: a reader never sees a gap where a picture was.
+          return alt.length > 0 ? (
             <figure key={block.id} className="my-4">
-              <img src={src} alt={alt} className="max-w-full rounded-xl" />
+              <figcaption dir="auto" className="text-sm italic opacity-70">
+                {alt}
+              </figcaption>
             </figure>
           ) : null
         }
@@ -272,9 +282,11 @@ export function ReaderBlocks({
         if (block.type === 'to_do') {
           const checked = block.props.checked === true
           return (
-            <p key={block.id} className="my-1 flex items-start gap-2" dir="auto">
+            <p key={block.id} className="my-1 flex items-start" dir="auto">
               <input type="checkbox" checked={checked} readOnly aria-hidden className="mt-1" />
               <span className={checked ? 'line-through opacity-70' : undefined}>
+                {/* A real space, so the box never touches the first letter when no stylesheet says so. */}
+                {'\u00A0'}
                 {block.spans.map((span, i) => (
                   <Span key={i} span={span} />
                 ))}
@@ -376,9 +388,15 @@ export function ReaderBlocks({
           // The visitor reads the number and its label; stepping is the designer's own control.
           const view = counterView(counterProps(block), locale)
           return (
-            <p key={block.id} className="my-4 flex items-baseline gap-2" dir="auto">
+            <p key={block.id} className="my-4 flex items-baseline" dir="auto">
               <span className="text-xl font-semibold tabular-nums">{view.text}</span>
-              {view.label ? <span className="text-sm opacity-80">{view.label}</span> : null}
+              {/* A real space between the number and its label, with or without a stylesheet. */}
+              {view.label ? (
+                <span className="text-sm opacity-80">
+                  {'\u00A0'}
+                  {view.label}
+                </span>
+              ) : null}
             </p>
           )
         }

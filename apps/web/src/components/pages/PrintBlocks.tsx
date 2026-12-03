@@ -71,9 +71,13 @@ function BlockBody({ block, locale }: { block: Block; locale: string }) {
       )
     case 'to_do':
       return (
-        <p className="my-0.5 flex items-start gap-2" dir="auto">
+        <p className="my-0.5 flex items-start" dir="auto">
           <input type="checkbox" checked={block.props.checked === true} readOnly aria-hidden />
-          <span>{text}</span>
+          {/* A real space, so the box never touches the first letter when no stylesheet says so. */}
+          <span>
+            {'\u00A0'}
+            {text}
+          </span>
         </p>
       )
     case 'checklist':
@@ -164,9 +168,15 @@ function BlockBody({ block, locale }: { block: Block; locale: string }) {
       // One number the person steps themselves, and its own label, on paper (DSG-13900..13904).
       const view = counterView(counterProps(block), locale)
       return (
-        <p className="my-2 flex items-baseline gap-2" dir="auto">
+        <p className="my-2 flex items-baseline" dir="auto">
           <span className="text-lg font-semibold tabular-nums">{view.text}</span>
-          {view.label ? <span className="text-sm">{view.label}</span> : null}
+          {/* A real space between the number and its label, with or without a stylesheet. */}
+          {view.label ? (
+            <span className="text-sm">
+              {'\u00A0'}
+              {view.label}
+            </span>
+          ) : null}
         </p>
       )
     }

@@ -76,7 +76,11 @@ row('equation', '', { tex: 'E = mc^2' })
 const checklist = row('checklist', 'Before leaving')
 row('to_do', 'Switch the pot off', { checked: true }, checklist)
 row('to_do', 'Wipe the counter', { checked: false }, checklist)
-row('image', '', { src: './c3-fixture.svg', alt: 'A grey placeholder picture' })
+row('image', '', {
+  src: './c3-fixture.svg',
+  fileId: 'file_fixture',
+  alt: 'A grey placeholder picture',
+})
 row('table', '', {
   headerRow: true,
   headerCol: true,
@@ -120,6 +124,8 @@ const view = buildPublicView({
     position: b.position,
   })),
   publishedTokens: new Map(),
+  // A picture reaches a visitor only when its file is published; this fixture's picture is.
+  publicFiles: new Map([['file_fixture', './c3-fixture.svg']]),
 })
 
 // The reader asks the translator for two strings. The app's catalogs are not loaded here, so the two
@@ -204,9 +210,37 @@ const sheet = `
   .sheet h1 a, .sheet h2 a, .sheet h3 a, .sheet h4 a, .sheet h5 a, .sheet h6 a { opacity: 0; }
 `
 
+/**
+ * The equation block loads KaTeX after hydration, so a static render holds its stored tex. The harness
+ * draws the formula with the same KaTeX the editor uses, so the pair shows what a browser shows.
+ */
+async function formula(markupHtml: string): Promise<string> {
+  try {
+    const katex = (await import('katex')).default
+    const html = katex.renderToString('E = mc^2', { displayMode: true, throwOnError: false })
+    return markupHtml.replace(/<code dir="ltr"[^>]*>E = mc\^2<\/code>/g, html)
+  } catch {
+    return markupHtml
+  }
+}
+
+async function katexCss(): Promise<string> {
+  try {
+    const { readFileSync } = await import('node:fs')
+    return readFileSync(
+      new URL('../../../node_modules/katex/dist/katex.min.css', import.meta.url),
+      'utf8',
+    )
+  } catch {
+    return ''
+  }
+}
+
 async function main(): Promise<void> {
-  writeFileSync(out, markup.replace('__CSS__', sheet))
-  console.log(`[render] wrote ${out} (${sheet.length} bytes of css)`)
+  const css = sheet + (await katexCss())
+  const page = await formula(markup.replace('__CSS__', css))
+  writeFileSync(out, page)
+  console.log(`[render] wrote ${out} (${css.length} bytes of css)`)
 }
 
 void main().catch((error) => {
