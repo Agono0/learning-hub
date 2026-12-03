@@ -45,8 +45,7 @@ export function LimitRow({ counter, t }: { counter: Counter; t: Translator }) {
       <span className="text-sm">{t.t(`l9.limits.action.${counter.action}`)}</span>
       <span className="text-xs text-faint">{usedLine(counter, t)}</span>
       <span className="text-xs text-faint">
-        {t.t('l9.limits.resets')}{' '}
-        {formatMoment(new Date(counter.resetsAt), currentAppLocale(), 'time') ?? ''}
+        {t.t('l9.limits.resets')} {new Date(counter.resetsAt).toLocaleTimeString()}
       </span>
     </li>
   )
@@ -127,8 +126,7 @@ export function SocialLimitsPanel({
         <>
           {view.liftedUntil ? (
             <p className="text-xs text-faint">
-              {t.t('l9.limits.lifted')}{' '}
-              {formatMoment(new Date(view.liftedUntil), currentAppLocale(), 'date-time') ?? ''}
+              {t.t('l9.limits.lifted')} {new Date(view.liftedUntil).toLocaleString()}
             </p>
           ) : null}
           <ul className="space-y-2">

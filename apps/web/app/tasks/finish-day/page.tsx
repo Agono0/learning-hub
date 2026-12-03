@@ -209,7 +209,7 @@ export default function FinishDayPage() {
             <div>
               <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-tertiary">
                 Plan tomorrow
-                <ArrowRight className="size-3.5 rtl:-scale-x-100" aria-hidden />
+                <ArrowRight className="size-3.5" aria-hidden />
               </h2>
               <PlanTomorrow
                 today={today}

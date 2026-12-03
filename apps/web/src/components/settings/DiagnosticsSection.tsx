@@ -7,7 +7,6 @@
  * learner presses Export. The log shows codes and message keys, never content.
  */
 import React, { useMemo, useState } from 'react'
-import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { Download, Trash2 } from 'lucide-react'
 import {
   buildDiagnosticsBundle,
@@ -162,7 +161,7 @@ export function DiagnosticsSection({ counts = {}, log = appLog }: DiagnosticsSec
                   </span>
                 </span>
                 <time dateTime={e.at} className="shrink-0 text-xs text-tertiary">
-                  {formatMoment(new Date(e.at), currentAppLocale(), 'time') ?? ''}
+                  {new Date(e.at).toLocaleTimeString()}
                 </time>
               </li>
             ))}

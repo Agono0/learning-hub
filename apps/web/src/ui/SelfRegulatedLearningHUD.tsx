@@ -136,7 +136,7 @@ export function SelfRegulatedLearningHUD({
                   key={phase}
                   type="button"
                   onClick={() => onPhaseSelect?.(phase)}
-                  className={`text-start rounded-xl border p-3 text-xs transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
+                  className={`text-left rounded-xl border p-3 text-xs transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                     isCurrent
                       ? 'border-indigo-500/50 bg-indigo-500/10 shadow-sm'
                       : 'border-neutral-200/80 dark:border-(--hub-border)/80 bg-neutral-50/60 dark:bg-(--hub-panel-2)/60 hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)'

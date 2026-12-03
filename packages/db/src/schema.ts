@@ -39,6 +39,7 @@ import type {
 import type { LhcfCourse, LhcfLesson } from '@learning-hub/core/curriculum'
 import type { MergeRecord } from '@learning-hub/core/capture/merge'
 import type { RememberedColumn } from '@learning-hub/core/databases/import-mapping-memory'
+import type { ExamQuestionSource } from '@learning-hub/core/exam-attribution'
 import type { ExamBlueprintProvenance } from '@learning-hub/core/exam-blueprints'
 import type {
   ExamPassageAtVersion,
@@ -9966,6 +9967,13 @@ export const examQuestions = table(
     payload: text('payload', { mode: 'json' }).$type<ExamQuestionPayload>().notNull(),
     /** The passage this question reads from, by stable id (ARE-129). */
     passageStableId: text('passage_stable_id'),
+    /** Where it came from (ARE-186); `unknown` on rows written before this. */
+    provenanceSource: text('provenance_source')
+      .$type<ExamQuestionSource>()
+      .notNull()
+      .default('unknown'),
+    provenanceRef: text('provenance_ref'),
+    licenseNote: text('license_note').notNull().default(''),
     /** Shown only after grading (ARE-128 rule 1). */
     explanation: text('explanation').notNull().default(''),
     /** Newest revision; matches the last row written for this question. */

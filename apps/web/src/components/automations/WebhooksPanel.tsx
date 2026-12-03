@@ -5,7 +5,6 @@
  * disabled endpoint says so, and says that turning it back on does not replay what it missed.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import type { Translator } from '@learning-hub/core/i18n/index'
 import { Badge, Button, Callout, EmptyState, Sheet, TextField } from '@/ui'
 import { useConfirm } from '@/components/ui/use-confirm'
@@ -33,9 +32,7 @@ export function WebhooksPanel({
   useEffect(load, [load])
 
   const when = (ms: number | null) =>
-    ms === null
-      ? t('l7.hooks.never')
-      : (formatMoment(new Date(ms), currentAppLocale(), 'date-time') ?? '')
+    ms === null ? t('l7.hooks.never') : new Date(ms).toLocaleString()
 
   const remove = async (e: EndpointView) => {
     if (
@@ -138,9 +135,8 @@ export function WebhooksPanel({
                   <li className="text-tertiary">{t('l7.hooks.deliveries.none')}</li>
                 )}
                 {deliveries[e.id]!.map((d) => (
-                  <li key={d.id} className="flex items-center gap-2">
+                  <li key={d.id} className="flex items-center gap-2" dir="ltr">
                     <Badge
-                      dir="auto"
                       tone={
                         d.status === 'succeeded'
                           ? 'success'
@@ -152,10 +148,7 @@ export function WebhooksPanel({
                       {d.responseStatus ?? '-'}
                     </Badge>
                     <span className="text-tertiary">
-                      <bdi dir="ltr">#{d.attempt}</bdi>{' '}
-                      <bdi dir="ltr">
-                        {formatMoment(new Date(d.createdAt), currentAppLocale(), 'date-time') ?? ''}
-                      </bdi>
+                      #{d.attempt} {new Date(d.createdAt).toLocaleString()}
                     </span>
                   </li>
                 ))}

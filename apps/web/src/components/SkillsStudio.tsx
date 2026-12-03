@@ -13,7 +13,6 @@
  */
 
 import { useId, useState } from 'react'
-import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import {
   AlertTriangle,
@@ -247,8 +246,7 @@ export function SkillsStudio() {
                 <div className="mt-3 flex items-center justify-between border-t border-white/5 pt-2 text-10 text-tertiary">
                   <span>v{s.meta.version}</span>
                   <span className="flex items-center gap-1 font-semibold text-indigo-400">
-                    {isSelected ? 'Active' : 'Run Skill'}{' '}
-                    <ArrowRight className="h-2.5 w-2.5 rtl:-scale-x-100" />
+                    {isSelected ? 'Active' : 'Run Skill'} <ArrowRight className="h-2.5 w-2.5" />
                   </span>
                 </div>
               </button>
@@ -496,7 +494,7 @@ export function SkillsStudio() {
                   <div className="flex items-center justify-between pt-1">
                     <span className="text-11 text-tertiary">
                       {executeMutation.data
-                        ? `Generated at ${formatMoment(new Date(currentResult.timestamp), currentAppLocale(), 'time') ?? ''}`
+                        ? `Generated at ${new Date(currentResult.timestamp).toLocaleTimeString()}`
                         : 'Live preview (run the skill to generate)'}
                     </span>
                     <Button variant="ghost" onClick={() => handleCopy(currentResult.rawOutput)}>

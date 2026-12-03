@@ -288,6 +288,7 @@ import { examProfileVersionPassagesMigration } from './370-exam-profile-version-
 import { publishToWebMigration } from './427-publish-to-web'
 import { calendarFeedTokensMigration } from './428-calendar-feed-tokens'
 import { examBlueprintsMigration } from './371-exam-blueprints'
+import { examAttributionMigration } from './372-exam-attribution'
 import { discoveredPeersMigration } from './421-discovered-peers'
 import { peerIdentityMigration } from './422-peer-identity'
 import { syncSessionsMigration } from './423-sync-sessions'
@@ -603,6 +604,7 @@ export const MIGRATIONS: readonly Migration[] = [
   examPassagesMigration,
   examProfileVersionPassagesMigration,
   examBlueprintsMigration,
+  examAttributionMigration,
   captureClientIdMigration,
   inkPagesMigration,
   inkPresetsMigration,

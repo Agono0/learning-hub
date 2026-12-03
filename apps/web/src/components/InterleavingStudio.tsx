@@ -437,10 +437,7 @@ export function InterleavingStudio({
                       </p>
                     </div>
                     <div className="mt-3">
-                      <Button
-                        icon={<ArrowRight className="h-4 w-4 rtl:-scale-x-100" />}
-                        onClick={handleNext}
-                      >
+                      <Button icon={<ArrowRight className="h-4 w-4" />} onClick={handleNext}>
                         {session.isComplete() ? 'See session summary' : 'Next problem'}
                       </Button>
                     </div>

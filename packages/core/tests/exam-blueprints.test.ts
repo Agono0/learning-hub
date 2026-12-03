@@ -170,11 +170,7 @@ describe('applying a blueprint (ARE-222)', () => {
     const source = blueprint()
     const applied = applyExamBlueprint(source)
     applied.config.sections[0]!.mix[0]!.weight = 99
-    // bands is readonly on the product type, so push onto a local array and check
-    // the source is untouched: that is the property, not the fixture.
-    const appliedBands = [...applied.config.scoring.bands]
-    appliedBands.push({ nameEn: 'x', nameAr: 'س', from: 0, to: 1 })
-    expect(appliedBands).toHaveLength(1)
+    applied.config.scoring.bands.push({ nameEn: 'x', nameAr: 'س', from: 0, to: 1 })
     expect(source.config.sections[0]!.mix[0]!.weight).toBe(1)
     expect(source.config.scoring.bands).toHaveLength(0)
   })

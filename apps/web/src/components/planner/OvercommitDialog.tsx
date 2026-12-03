@@ -43,7 +43,7 @@ export function OvercommitDialog({ view, onChoose }: Props) {
               {view.actions.map((action) => (
                 <li key={action.action}>
                   <button
-                    className="btn w-full text-start"
+                    className="btn w-full text-left"
                     data-testid={action.testId}
                     disabled={!action.enabled}
                     onClick={() => onChoose(action.action)}

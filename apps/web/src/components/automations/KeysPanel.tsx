@@ -6,7 +6,6 @@
  * visible.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import type { Translator } from '@learning-hub/core/i18n/index'
 import { Badge, Button, Callout, EmptyState, Sheet, TextField } from '@/ui'
 import { useConfirm } from '@/components/ui/use-confirm'
@@ -87,7 +86,7 @@ export function KeysPanel({
                 when:
                   k.lastUsedAt === null
                     ? t('l7.hooks.never')
-                    : (formatMoment(new Date(k.lastUsedAt), currentAppLocale(), 'date-time') ?? ''),
+                    : new Date(k.lastUsedAt).toLocaleString(),
               })}
             </div>
             {k.revokedAt === null && (

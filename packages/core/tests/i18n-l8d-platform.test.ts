@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import { createTranslator, validateMessage } from '../src/i18n'
-import { stripIsolates } from '../src/i18n/isolate'
 import { ar, en } from '../src/i18n/catalogs/lanes/l8d-platform'
 
 describe('L8d platform catalog (intake counts)', () => {
@@ -21,11 +20,8 @@ describe('L8d platform catalog (intake counts)', () => {
     const tr = createTranslator('ar')
     expect(tr.t('platform.intake.count', { count: 1 })).toBe('مرة واحدة')
     expect(tr.t('platform.intake.count', { count: 2 })).toBe('مرتان')
-    // The counted number is bidi-isolated in Arabic (LAN-003 rule 2), so the
-    // case is read through stripIsolates; the isolates themselves are pinned in
-    // tests/i18n-bidi-isolation.test.ts.
-    expect(stripIsolates(tr.t('platform.intake.count', { count: 5 }))).toBe('5 مرات')
-    expect(stripIsolates(tr.t('platform.intake.count', { count: 11 }))).toBe('11 مرةً')
+    expect(tr.t('platform.intake.count', { count: 5 })).toBe('5 مرات')
+    expect(tr.t('platform.intake.count', { count: 11 })).toBe('11 مرةً')
   })
 
   it('declares every Arabic plural case the validator requires', () => {

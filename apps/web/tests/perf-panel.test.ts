@@ -15,13 +15,6 @@ import { PerfBudgetPanel, type PerfPanelModel } from '../src/components/perf/Per
 import { createTranslator } from '../../../packages/core/src/i18n'
 import { ar, en } from '../../../packages/core/src/i18n/catalogs/lanes/l8e-perf'
 
-/**
- * The translator isolates a numeral that sits inside an Arabic sentence (U+2068 FSI … U+2069 PDI),
- * so an exact-output assertion has to show the marks. Spelled out rather than pasted, because an
- * invisible character in an expectation is the kind of thing a later reader deletes as a typo.
- */
-const iso = (n: number) => `\u2068${n}\u2069`
-
 function translator(locale: 'en' | 'ar') {
   return createTranslator(locale, { en, ar }).t
 }
@@ -313,9 +306,9 @@ describe('a count in Arabic', () => {
       [0, 'لا مسارات'],
       [1, 'مسار واحد'],
       [2, 'مساران'],
-      [5, `${iso(5)} مسارات`],
-      [40, `${iso(40)} مسارًا`],
-      [100, `${iso(100)} مسار`],
+      [5, '5 مسارات'],
+      [40, '40 مسارًا'],
+      [100, '100 مسار'],
     ]
     for (const [count, expected] of exact) {
       expect(t('l8e.perf.debt.routes', { count }), `count ${count}`).toBe(expected)
@@ -328,25 +321,13 @@ describe('a count in Arabic', () => {
       [0, 'لا ملفات سكربت - قياس هذا المتصفح الآن.'],
       [1, 'ملف سكربت واحد - قياس هذا المتصفح الآن.'],
       [2, 'ملفا سكربت - قياس هذا المتصفح الآن.'],
-      [5, `${iso(5)} ملفات سكربت - قياس هذا المتصفح الآن.`],
-      [40, `${iso(40)} ملف سكربت - قياس هذا المتصفح الآن.`],
-      [100, `${iso(100)} ملف سكربت - قياس هذا المتصفح الآن.`],
+      [5, '5 ملفات سكربت - قياس هذا المتصفح الآن.'],
+      [40, '40 ملف سكربت - قياس هذا المتصفح الآن.'],
+      [100, '100 ملف سكربت - قياس هذا المتصفح الآن.'],
     ]
     for (const [count, expected] of exact) {
       expect(t('l8e.perf.thisPage.requests', { count }), `count ${count}`).toBe(expected)
     }
-  })
-
-  // iso(n) on both sides of toBe would compare the helper with itself and prove nothing, so this
-  // guard writes the two characters out as escapes: U+2068 FIRST STRONG ISOLATE opens the numeral and
-  // U+2069 POP DIRECTIONAL ISOLATE closes it. If the translator ever stops isolating, this fails even
-  // though the two tests above would still pass.
-  it('puts the isolate marks around the numeral, not around the sentence', () => {
-    const t = translator('ar')
-    expect(t('l8e.perf.debt.routes', { count: 5 })).toBe('\u20685\u2069 مسارات')
-    expect(t('l8e.perf.thisPage.requests', { count: 5 })).toBe(
-      '\u20685\u2069 ملفات سكربت - قياس هذا المتصفح الآن.',
-    )
   })
 
   it('still reads correctly in English', () => {

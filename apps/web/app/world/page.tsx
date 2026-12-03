@@ -1,7 +1,6 @@
 'use client'
 
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import dynamic from 'next/dynamic'
 import {
   Coins,
@@ -956,8 +955,7 @@ export default function WorldPage() {
                   </div>
                   <div className="text-xs text-faint">Duration: {plot.durationMinutes} mins</div>
                   <div className="text-xs text-tertiary">
-                    Planted:{' '}
-                    {formatMoment(new Date(plot.createdAt), currentAppLocale(), 'date') ?? ''}
+                    Planted: {new Date(plot.createdAt).toLocaleDateString()}
                   </div>
                 </div>
               ))}

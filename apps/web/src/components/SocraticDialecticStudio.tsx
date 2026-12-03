@@ -698,7 +698,7 @@ export function SocraticDialecticStudio({
                           hapticLight()
                         }}
                         className={cx(
-                          'rounded-xl border p-2.5 text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
+                          'rounded-xl border p-2.5 text-left transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
                           isSelected
                             ? 'border-indigo-500 bg-indigo-500/20 text-white shadow-md'
                             : 'border-white/5 bg-slate-950 text-tertiary hover:text-slate-200',

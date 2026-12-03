@@ -676,7 +676,7 @@ export function CanvasWorkspace() {
                     />
                     <span
                       aria-hidden="true"
-                      className="absolute bottom-0 end-0 h-4 w-4 cursor-nwse-resize rounded-ss bg-neutral-400"
+                      className="absolute bottom-0 end-0 h-4 w-4 cursor-nwse-resize rounded-tl bg-neutral-400"
                       onPointerDown={(e) => onPointerDown(e, n, 'resize')}
                     />
                   </div>

@@ -1,7 +1,6 @@
 'use client'
 
 import React, { useEffect, useMemo, useState } from 'react'
-import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import type { Issue } from '@learning-hub/core/curriculum'
 import type {
   LessonFrontier,
@@ -159,16 +158,12 @@ export function PlanView({
   const lt = (slug: string) => lessonTitles[slug] ?? slug
   const sn = (slug: string) => skillNames[slug] ?? slug
   if (!plan) return <EmptyState title="No plan yet">{note ?? ''}</EmptyState>
-  const day = (iso: string) =>
-    formatMoment(`${iso}T00:00:00Z`, currentAppLocale(), 'date', {
-      format: {
-        weekday: 'short',
-        month: 'short',
-        day: 'numeric',
-        timeZone: 'UTC',
-        year: undefined,
-      },
-    }) ?? ''
+  const day = new Intl.DateTimeFormat('en', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  })
   return (
     <div className="space-y-3" data-testid="plan">
       {plan.status === 'fits' && (
@@ -225,7 +220,7 @@ export function PlanView({
           .map((d) => (
             <li key={d.date} className="rounded-lg border p-2 text-sm" data-testid="plan-day">
               <div className="flex justify-between font-medium">
-                <span>{day(d.date)}</span>
+                <span>{day.format(new Date(`${d.date}T00:00:00Z`))}</span>
                 <span className="opacity-70">{`${d.minutes} min`}</span>
               </div>
               <ul className="mt-1 space-y-0.5">

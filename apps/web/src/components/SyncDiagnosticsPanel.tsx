@@ -10,7 +10,6 @@
  * can be copied or saved as JSON for support. Developer text stays English (HIS-049).
  */
 import React, { useState, type ReactNode } from 'react'
-import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { useQuery } from '@tanstack/react-query'
 import { Copy, Download } from 'lucide-react'
 import { apiGet } from '@/lib/transport'

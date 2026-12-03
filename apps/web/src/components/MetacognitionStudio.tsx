@@ -620,7 +620,7 @@ export function MetacognitionStudio({
                   className="w-full flex items-center justify-center gap-1.5"
                 >
                   <span>Advance to Next Problem</span>
-                  <ChevronRight className="h-4 w-4 rtl:-scale-x-100" />
+                  <ChevronRight className="h-4 w-4" />
                 </Button>
               </div>
             )}

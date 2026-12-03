@@ -40,7 +40,7 @@ export const LEGACY_EN: Record<string, string> = {
   'database.timeline.milestone': 'Milestone',
   'database.timeline.loading': 'Loading timeline',
   'database.timeline.truncated':
-    'Showing first 1000 of {count, plural, one {# intersecting event} other {# intersecting events}}. Narrow the range or filters.',
+    'Showing first 1000 of {count} intersecting events. Narrow the range or filters.',
   'database.timeline.empty':
     'No dated rows intersect this window. Choose another period or schedule an undated row.',
   'database.timeline.noMatches': 'No dated rows match this search and window.',
@@ -87,7 +87,7 @@ export const LEGACY_EN: Record<string, string> = {
   'database.calendar.next': 'Next period',
   'database.calendar.focus': 'Focused calendar day',
   'database.calendar.truncated':
-    'Showing the first 1000 of {count, plural, one {# matching event} other {# matching events}}. Narrow the date window or filters.',
+    'Showing the first 1000 of {count} matching events. Narrow the date window or filters.',
   'database.calendar.loading': 'Loading calendar',
   'database.calendar.empty': 'No dated rows in this window.',
   'database.calendar.grid': 'Month calendar grid',
@@ -585,7 +585,7 @@ export const LEGACY_EN: Record<string, string> = {
   'database.transfer.undo': 'Undo this import',
   'database.transfer.undone': 'Import undone. {rows} rows removed.',
   'database.transfer.undoEdited':
-    '{count, plural, one {# imported row was edited after the import, so nothing was removed.} other {# imported rows were edited after the import, so nothing was removed.}}',
+    '{count} imported rows were edited after the import, so nothing was removed.',
   'database.transfer.undoSkip': 'Undo the rest and keep the edited rows',
   'database.transfer.undoExpired': 'Undo is only offered for 7 days after an import.',
   'database.transfer.paste': 'Paste from a spreadsheet',
@@ -737,7 +737,7 @@ export const LEGACY_EN: Record<string, string> = {
   'database.chart.linePlot': 'Ordered line chart, gaps stay disconnected',
   'database.chart.donutPlot': 'Donut chart',
   'database.chart.zeroDonut': 'All values are zero or empty. No proportions to draw.',
-  'database.chart.otherDetails': 'Other contains {count, plural, one {# group} other {# groups}}',
+  'database.chart.otherDetails': 'Other contains {count} groups',
   'database.chart.loading': 'Loading chart…',
   'database.chart.limits':
     'Foreground subset: up to 50,000 source rows and 1,000 groups. Top 12 groups plus Other. The data table lists every bounded group. Other recomputes aggregates from unique underlying rows. Read-only, single series.',

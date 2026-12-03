@@ -1,6 +1,0 @@
-{
-  "database.calendar.undated": "the count follows a colon; no counted noun in the sentence, so no category changes it",
-  "database.timeline.undated": "the count follows a colon; no counted noun in the sentence, so no category changes it",
-  "database.views.count": "the count follows a colon; no counted noun in the sentence, so no category changes it",
-  "database.mapping.title": "the count sits alone in parentheses as a label, not in a sentence"
-}

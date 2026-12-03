@@ -778,7 +778,7 @@ export function MemoryPalace3DStudio({
 
         {/* Floating Focused Locus HUD */}
         {selectedLocus && (
-          <div className="absolute top-4 end-4 z-30 w-84 max-w-[calc(100%-2rem)]">
+          <div className="absolute top-4 right-4 z-30 w-84 max-w-[calc(100%-2rem)]">
             <SpatialLocusHUD
               locus={selectedLocus}
               distanceMeters={selectedLocusDistance}
@@ -797,7 +797,7 @@ export function MemoryPalace3DStudio({
 
         {/* Guided Tour Progress Indicator */}
         {isTourActive && (
-          <div className="absolute top-4 start-4 z-20 flex items-center gap-2 rounded-xl border border-white/10 bg-slate-900/80 px-3 py-1.5 backdrop-blur-md text-xs text-slate-300">
+          <div className="absolute top-4 left-4 z-20 flex items-center gap-2 rounded-xl border border-white/10 bg-slate-900/80 px-3 py-1.5 backdrop-blur-md text-xs text-slate-300">
             <Compass className="h-3.5 w-3.5 text-status-info-text animate-spin" />
             <span>Tour Progress: {Math.round(tourProgress * 100)}%</span>
             <span className="text-tertiary">|</span>
@@ -812,7 +812,7 @@ export function MemoryPalace3DStudio({
         )}
 
         {/* On-Screen Mobile / Desktop Walking Navigation Pad */}
-        <div className="absolute bottom-4 start-4 z-20 flex flex-col items-center gap-1 rounded-2xl border border-white/10 bg-slate-900/80 p-2 backdrop-blur-md">
+        <div className="absolute bottom-4 left-4 z-20 flex flex-col items-center gap-1 rounded-2xl border border-white/10 bg-slate-900/80 p-2 backdrop-blur-md">
           <IconButton
             label="Walk Forward (W)"
             size="sm"
@@ -828,7 +828,7 @@ export function MemoryPalace3DStudio({
               onClick={() => handleWalkButton('left')}
               className="rounded-lg bg-white/5 text-secondary hover:bg-white/10 hover:text-white"
             >
-              <ArrowLeft className="h-4 w-4 rtl:-scale-x-100" />
+              <ArrowLeft className="h-4 w-4" />
             </IconButton>
             <IconButton
               label="Walk Backward (S)"
@@ -844,7 +844,7 @@ export function MemoryPalace3DStudio({
               onClick={() => handleWalkButton('right')}
               className="rounded-lg bg-white/5 text-secondary hover:bg-white/10 hover:text-white"
             >
-              <ArrowRight className="h-4 w-4 rtl:-scale-x-100" />
+              <ArrowRight className="h-4 w-4" />
             </IconButton>
           </div>
         </div>

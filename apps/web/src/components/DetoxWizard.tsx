@@ -105,11 +105,7 @@ export function DetoxWizard({ className }: DetoxWizardProps) {
         aria-expanded={open}
       >
         <span className="flex items-center gap-2 text-sm font-semibold text-neutral-800 dark:text-neutral-100">
-          {open ? (
-            <ChevronDown className="h-4 w-4" />
-          ) : (
-            <ChevronRight className="h-4 w-4 rtl:-scale-x-100" />
-          )}
+          {open ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
           {t('detox.title')}
         </span>
         <span

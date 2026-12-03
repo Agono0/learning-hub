@@ -22,7 +22,6 @@ import {
 } from './format-options'
 import { formatMessage, hasPlural } from './plural'
 import { localeChain } from './fallback'
-import { isolate } from './isolate'
 
 export * from './format-options'
 export * from './plural'
@@ -68,15 +67,8 @@ export type MessageParams = Record<string, string | number>
 export interface Translator {
   locale: SupportedLocale
   dir: 'ltr' | 'rtl'
-  /**
-   * Resolves a key with params; falls back to English, then to the key.
-   *
-   * `isolate: false` turns off the bidi isolation of interpolated values, for a
-   * call site whose result is not text on screen - a URL, a path, an attribute
-   * that code reads back, a clipboard string. The isolates are invisible, so
-   * one inside an href is a link that looks byte-identical and 404s.
-   */
-  t(key: string, params?: MessageParams, options?: { isolate?: boolean }): string
+  /** Resolves a key with params; falls back to English, then to the key. */
+  t(key: string, params?: MessageParams): string
   /** True when the key exists in the active locale or English. */
   has(key: string): boolean
 }
@@ -128,21 +120,13 @@ export function createTranslator(
   return {
     locale: resolved,
     dir: directionFor(resolved),
-    t(key, params, options) {
+    t(key, params) {
       const template = lookup(key) ?? key
       if (!params) return template
-      // Bidi isolation of the values is on by default in an RTL locale: in Arabic a Latin name,
-      // a `50%` or a `3` is a run of the opposite direction and the bidi algorithm may move it
-      // across the surrounding words. A call site whose result is not text on screen (a URL, a
-      // path, an attribute code reads back) passes isolate: false.
-      const isolateValues = options?.isolate ?? directionFor(resolved) === 'rtl'
-      if (hasPlural(template))
-        return formatMessage(template, params, resolved, numerals, key, write, isolateValues)
-      return template.replace(/\{(\w+)\}/g, (m, name: string) => {
-        if (params[name] === undefined) return m
-        const written = write(params[name])
-        return isolateValues ? isolate(written) : written
-      })
+      if (hasPlural(template)) return formatMessage(template, params, resolved, numerals, key, write)
+      return template.replace(/\{(\w+)\}/g, (m, name: string) =>
+        params[name] === undefined ? m : write(params[name]),
+      )
     },
     has: (key) => lookup(key) !== undefined,
   }

@@ -129,27 +129,24 @@ export function ElementInteractivityHUD({
           {/* Stacked bar */}
           <div className="relative h-6 w-full overflow-hidden rounded-md bg-neutral-100/80 dark:bg-(--hub-panel-2)/80">
             <div
-              className="absolute start-0 top-0 h-full bg-sky-600 dark:bg-sky-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
+              className="absolute left-0 top-0 h-full bg-sky-600 dark:bg-sky-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
               style={{ width: `${intrinsicPct}%` }}
               title={`Intrinsic: ${loadBreakdown.intrinsicLoad}`}
             />
             <div
               className="absolute top-0 h-full bg-amber-500 dark:bg-amber-400 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
-              style={{ insetInlineStart: `${intrinsicPct}%`, width: `${extraneousPct}%` }}
+              style={{ left: `${intrinsicPct}%`, width: `${extraneousPct}%` }}
               title={`Extraneous: ${loadBreakdown.extraneousLoad}`}
             />
             <div
               className="absolute top-0 h-full bg-emerald-500 dark:bg-emerald-400 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
-              style={{
-                insetInlineStart: `${intrinsicPct + extraneousPct}%`,
-                width: `${germanePct}%`,
-              }}
+              style={{ left: `${intrinsicPct + extraneousPct}%`, width: `${germanePct}%` }}
               title={`Germane: ${loadBreakdown.germaneLoad}`}
             />
             {/* WMC threshold indicator line */}
             <div
               className="absolute top-0 h-full w-1 bg-rose-500 z-10 shadow-sm"
-              style={{ insetInlineStart: `${limitPct}%` }}
+              style={{ left: `${limitPct}%` }}
               title={`Capacity Limit: ${loadBreakdown.workingMemoryLimit}`}
             />
           </div>

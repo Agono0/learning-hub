@@ -1,7 +1,6 @@
 'use client'
 
 import React, { useEffect, useMemo, useState } from 'react'
-import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { BookOpenCheck, Download, Play, Trash2 } from 'lucide-react'
 import {
   SAMPLE_BLUEPRINTS,
@@ -360,7 +359,7 @@ export function HistoryPanel({
             <details>
               <summary className="cursor-pointer">
                 <strong>{h.blueprintName}</strong> v{h.blueprintVersion} ·{' '}
-                {formatMoment(new Date(h.endedAt), currentAppLocale(), 'date-time') ?? ''} ·{' '}
+                {new Date(h.endedAt).toLocaleString()} ·{' '}
                 {h.status === 'aborted' ? 'stopped early' : 'finished'}
                 {h.scoreAverage !== null
                   ? ` · average ${h.scoreAverage}% of ${h.scoreCount} self-reported`

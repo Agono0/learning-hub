@@ -261,7 +261,7 @@ export function WorkloadStudio() {
                 onClick={() => catchUpMutation.mutate()}
                 disabled={catchUpMutation.isPending}
               >
-                <Zap className="h-4 w-4 me-1.5 text-status-warning-text" />
+                <Zap className="h-4 w-4 mr-1.5 text-status-warning-text" />
                 {catchUpMutation.isPending ? 'Rescheduling...' : 'Reschedule Backlog Gently'}
               </Button>
             </div>
@@ -491,7 +491,7 @@ export function WorkloadStudio() {
               onClick={() => balanceMutation.mutate()}
               disabled={balanceMutation.isPending || forecast.length === 0}
             >
-              <Sparkles className="h-4 w-4 me-1.5 text-status-warning-text" />
+              <Sparkles className="h-4 w-4 mr-1.5 text-status-warning-text" />
               {balanceMutation.isPending ? 'Smoothing Spikes...' : 'Smooth Review Spikes'}
             </Button>
           </div>
