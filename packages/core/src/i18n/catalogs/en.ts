@@ -941,6 +941,11 @@ export const LEGACY_EN: Record<string, string> = {
   'sessions.endAll.everywhere.choice': 'Sign out everywhere, including this device',
   'sessions.endAll.everywhere.consequence':
     'Every device is signed out now, and you will sign in again here.',
+  'sessions.endAll.confirm.keptCurrent':
+    'Signed out on every other device. This device is still signed in.',
+  'sessions.endAll.confirm.all': 'Signed out on every device, including this one.',
+  'sessions.endAll.passwordNote':
+    'Signing out does not change your password. If someone else has it, change it too.',
   'sessions.place.note':
     'The place is a rough guess from the network address a session signed in from. It can be wrong by a city or more, and it is never exact.',
   'settings.notice.syncFailure.label': 'Sync problem notice',

@@ -910,6 +910,11 @@ export const ar: Record<string, string> = {
   'sessions.endAll.everywhere.choice': 'تسجيل الخروج من كل الأجهزة، بما فيها هذا الجهاز',
   'sessions.endAll.everywhere.consequence':
     'تم تسجيل الخروج من كل الأجهزة الآن، وستسجّل الدخول من جديد هنا.',
+  'sessions.endAll.confirm.keptCurrent':
+    'تم تسجيل الخروج من كل الأجهزة الأخرى. هذا الجهاز ما زال مسجّل الدخول.',
+  'sessions.endAll.confirm.all': 'تم تسجيل الخروج من كل الأجهزة، بما فيها هذا الجهاز.',
+  'sessions.endAll.passwordNote':
+    'تسجيل الخروج وحده لا يغيّر كلمة المرور. إن كان شخص آخر يعرفها، غيّرها الآن.',
   'sessions.place.note':
     'المكان تخمين تقريبي من عنوان الشبكة الذي سُجّل الدخول منه. قد يكون خاطئًا بمدينة أو أكثر، وهو ليس دقيقًا أبدًا.',
   'settings.notice.syncFailure.label': 'إشعار مشكلة المزامنة',
