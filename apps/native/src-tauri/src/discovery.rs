@@ -138,14 +138,20 @@ mod tests {
         let packet = query_packet();
         // Header: one question, nothing else.
         assert_eq!(&packet[..12], &[0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0]);
-        assert_eq!(packet[12], 16);
-        assert_eq!(&packet[13..29], b"_learninghub-sync");
-        assert_eq!(packet[29], 4);
-        assert_eq!(&packet[30..34], b"_tcp");
-        assert_eq!(packet[34], 5);
-        assert_eq!(&packet[35..40], b"local");
-        assert_eq!(packet[40], 0);
-        // PTR, IN, unicast response requested.
-        assert_eq!(&packet[41..], &[0, 12, 0x80, 0x01]);
+        // Walk the labels instead of hardcoding their offsets: `_learninghub-sync` is seventeen
+        // bytes, not sixteen, and a length typed by hand is how this test failed the first time the
+        // shell was ever compiled.
+        let mut cursor = 12;
+        for label in SERVICE_LABELS {
+            assert_eq!(packet[cursor] as usize, label.len());
+            cursor += 1;
+            assert_eq!(&packet[cursor..cursor + label.len()], label.as_bytes());
+            cursor += label.len();
+        }
+        // The root label ends the name; then PTR, IN, unicast response requested.
+        assert_eq!(packet[cursor], 0);
+        assert_eq!(&packet[cursor + 1..], &[0, 12, 0x80, 0x01]);
+        // Nothing may follow the question.
+        assert_eq!(packet.len(), cursor + 5);
     }
 }
