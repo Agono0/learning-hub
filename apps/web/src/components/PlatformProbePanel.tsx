@@ -17,7 +17,7 @@
 import { useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { apiGet } from '@/lib/transport'
-import { Callout } from '@/ui/Callout'
+import { Callout } from '@/ui/Feedback'
 
 interface RouteProbe {
   kind: 'match' | 'miss'
@@ -53,7 +53,12 @@ interface ProbePayload {
     timeline: Array<{ attempt: number; delayMs: number }>
     totalWaitMs: number
   }
-  refusals: Array<{ case: string; status: number; envelope: Record<string, unknown>; overLimit: boolean }>
+  refusals: Array<{
+    case: string
+    status: number
+    envelope: Record<string, unknown>
+    overLimit: boolean
+  }>
   systemRoute: { method: string; path: string; isSystem: boolean; publicWithoutToken: boolean }
   push: {
     logLine: string
@@ -69,7 +74,13 @@ interface ProbePayload {
     accepted: Record<string, boolean | string>
     rejected: string[]
     knownKeys: string[]
-    conflict: { first: boolean; second: boolean; value: boolean | undefined; conflict: boolean; rule: string }
+    conflict: {
+      first: boolean
+      second: boolean
+      value: boolean | undefined
+      conflict: boolean
+      rule: string
+    }
     existingDataReadable: boolean
     organizationEndpointAllowed: boolean
     eventFields: string[]
@@ -148,7 +159,10 @@ export function PlatformProbePanel() {
   const probes = report.data?.probes
 
   return (
-    <section className="panel space-y-3 p-4">
+    // The copy here is English, like the page it sits on, so the panel is laid out left to right
+    // even in an Arabic interface: an English question mark in a right-to-left line lands at the
+    // visual start of the sentence, which reads as a typo rather than as a question.
+    <section className="panel space-y-3 p-4" dir="ltr">
       <div>
         <h2 className="text-sm font-semibold text-strong">Ask the rules</h2>
         <p className="text-xs text-tertiary">
@@ -161,8 +175,18 @@ export function PlatformProbePanel() {
       <div className="grid gap-2 sm:grid-cols-2">
         <Field label="Path" value={path} onChange={setPath} placeholder="/api/cards/123" />
         <Field label="Method" value={method} onChange={setMethod} placeholder="GET" />
-        <Field label="A webhook answers with status" value={status} onChange={setStatus} placeholder="503" />
-        <Field label="Origin to compare" value={origin} onChange={setOrigin} placeholder="http://localhost:3000" />
+        <Field
+          label="A webhook answers with status"
+          value={status}
+          onChange={setStatus}
+          placeholder="503"
+        />
+        <Field
+          label="Origin to compare"
+          value={origin}
+          onChange={setOrigin}
+          placeholder="http://localhost:3000"
+        />
       </div>
 
       {report.isError ? <Callout tone="danger">The probe could not be answered.</Callout> : null}
@@ -205,7 +229,9 @@ export function PlatformProbePanel() {
           </div>
 
           <div>
-            <h3 className="text-xs font-semibold text-strong">Which route would answer this path?</h3>
+            <h3 className="text-xs font-semibold text-strong">
+              Which route would answer this path?
+            </h3>
             {probes.route === null ? (
               <p className="text-xs text-tertiary">
                 This build has no route files to read, so the question cannot be answered here.
@@ -225,16 +251,16 @@ export function PlatformProbePanel() {
                   value="the first entry whose method matches, which is the order the dispatcher scans"
                 />
                 <Row
-              label="Is it one of the server's system routes?"
-              value={
-                probes.systemRoute.isSystem
-                  ? probes.systemRoute.publicWithoutToken
-                    ? 'yes, and it answers without a token'
-                    : 'yes, and it needs one'
-                  : 'no, so it goes through the normal guard'
-              }
-            />
-            {probes.routeTable ? (
+                  label="Is it one of the server's system routes?"
+                  value={
+                    probes.systemRoute.isSystem
+                      ? probes.systemRoute.publicWithoutToken
+                        ? 'yes, and it answers without a token'
+                        : 'yes, and it needs one'
+                      : 'no, so it goes through the normal guard'
+                  }
+                />
+                {probes.routeTable ? (
                   <Row
                     label="Table"
                     value={`${probes.routeTable.entries} entries from ${probes.routeTable.files} route files, ${probes.routeTable.dynamic} of them dynamic`}
@@ -242,7 +268,10 @@ export function PlatformProbePanel() {
                 ) : null}
               </>
             ) : (
-              <Row label={`${probes.asked.method} ${probes.asked.path}`} value={probes.route.line ?? ''} />
+              <Row
+                label={`${probes.asked.method} ${probes.asked.path}`}
+                value={probes.route.line ?? ''}
+              />
             )}
           </div>
 
@@ -261,7 +290,9 @@ export function PlatformProbePanel() {
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <span className="text-tertiary">A body the probe could return</span>
                   <span className="font-medium text-strong">
-                    {check.exact ? 'the exact probe answer' : 'more than the probe answers, so not it'}
+                    {check.exact
+                      ? 'the exact probe answer'
+                      : 'more than the probe answers, so not it'}
                   </span>
                 </div>
                 <Body text={check.body} />
@@ -270,7 +301,9 @@ export function PlatformProbePanel() {
           </div>
 
           <div>
-            <h3 className="text-xs font-semibold text-strong">Why was this origin refused, or not?</h3>
+            <h3 className="text-xs font-semibold text-strong">
+              Why was this origin refused, or not?
+            </h3>
             <Row
               label={probes.origin.origin}
               value={probes.origin.sameOrigin ? 'same origin as this host' : 'not the same origin'}
@@ -302,7 +335,9 @@ export function PlatformProbePanel() {
           </div>
 
           <div>
-            <h3 className="text-xs font-semibold text-strong">What does a refused request get back?</h3>
+            <h3 className="text-xs font-semibold text-strong">
+              What does a refused request get back?
+            </h3>
             {probes.refusals.map((refusal) => (
               <div
                 key={refusal.case}
@@ -322,7 +357,11 @@ export function PlatformProbePanel() {
               Is this failed push subscription deleted or kept?
             </h3>
             {probes.push.rows.map((row) => (
-              <Row key={row.status} label={`The push service answers ${row.status}`} value={`${row.action} — ${row.reason}`} />
+              <Row
+                key={row.status}
+                label={`The push service answers ${row.status}`}
+                value={`${row.action} — ${row.reason}`}
+              />
             ))}
             <div className="border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)">
               <span className="text-tertiary">The payload a push carries</span>
@@ -346,10 +385,7 @@ export function PlatformProbePanel() {
             <h3 className="text-xs font-semibold text-strong">
               Why would a subscriber be left out of a digest?
             </h3>
-            <Row
-              label="The event type is not the one it wants"
-              value="skipped as type-mismatch"
-            />
+            <Row label="The event type is not the one it wants" value="skipped as type-mismatch" />
             <Row
               label={probes.digest.filter.subscriber ?? 'A subscriber with its own field filter'}
               value={
