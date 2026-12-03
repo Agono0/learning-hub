@@ -52,6 +52,7 @@ import { ClayIn, Reveal, motionOK } from '@/lib/motion'
 import { KeyMetricRow } from '@/components/ui/key-metric-row'
 import { SectionHeader } from '@/components/ui/section-header'
 import { LongSessionStudio } from '@/components/focus/LongSessionStudio'
+import { SessionReportPanel } from '@/components/focus/SessionReportPanel'
 import { IconTile } from '@/components/ui/icon-tile'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { FocusDayTotals, FocusScenePanel } from '@/components/focus/FocusScenePanel'
@@ -1449,6 +1450,9 @@ export default function FocusPage() {
       {/* ─── LONG SESSIONS (C4 lane B: length, overtime, extensions, the split) ── */}
       <Reveal>
         <LongSessionStudio />
+      </Reveal>
+      <Reveal>
+        <SessionReportPanel />
       </Reveal>
 
       {/* ─── DETOX WIZARD (One-Time) ──────────────────────────────────────── */}
