@@ -6,19 +6,22 @@
  * word that was written on the page and miss the same word inside the handout attached to
  * it, because the page body only ever carries the address.
  *
- * Two kinds are read here, both exactly and without a new dependency:
+ * Three kinds are read here, all without a new dependency:
  *  - Word documents (.docx): a ZIP of XML parts, opened with the bounded ZIP reader the
  *    import paths already use, then the paragraphs of `word/document.xml`.
  *  - the plain-text family (.txt, .md, .markdown, .csv, .tsv, .json): decoded as UTF-8.
+ *  - PDFs: the text-showing operators of the content streams (`search/pdf-text.ts`), which is
+ *    what a reader could select on the page.
  *
- * PDFs and images are deliberately not read. This package has no PDF parser and no OCR, and
- * text guessed out of either would put wrong rows in the index, which is worse for a search
- * than a file it honestly cannot see.
+ * Images are deliberately not read: there is no OCR in this package, and text guessed out of a
+ * picture would put wrong rows in the index, which is worse for a search than a file it honestly
+ * cannot see. A PDF that has no text layer (a scan) is refused the same way, by name.
  *
  * Pure: bytes in, text out. Every attachment is untrusted input, so the archive is read
  * under bounds and the result is capped.
  */
 import { strFromU8 } from 'fflate'
+import { extractPdfText } from './pdf-text'
 import {
   ArchiveLimitError,
   openBoundedZip,
@@ -43,7 +46,14 @@ const DOCX_LIMITS: ArchiveLimits = {
 const TEXT_EXTENSIONS = new Set(['txt', 'text', 'md', 'markdown', 'csv', 'tsv', 'json'])
 
 /** Why an attachment has no searchable text. */
-export type AttachmentTextFailure = 'unsupported' | 'empty' | 'too_large' | 'corrupt'
+export type AttachmentTextFailure =
+  | 'unsupported'
+  | 'empty'
+  | 'too_large'
+  | 'corrupt'
+  | 'encrypted'
+  | 'no-text-layer'
+  | 'unreadable-encoding'
 
 export type AttachmentTextResult =
   { ok: true; text: string; truncated: boolean } | { ok: false; reason: AttachmentTextFailure }
@@ -57,7 +67,7 @@ function extensionOf(name: string): string {
 /** Whether this module can read the text of a file with this name. */
 export function supportsAttachmentText(name: string): boolean {
   const ext = extensionOf(name)
-  return ext === 'docx' || TEXT_EXTENSIONS.has(ext)
+  return ext === 'docx' || ext === 'pdf' || TEXT_EXTENSIONS.has(ext)
 }
 
 const ENTITY = /&(#x[0-9a-fA-F]+|#\d+|amp|lt|gt|quot|apos);/g
@@ -148,6 +158,17 @@ function docxText(bytes: Uint8Array): AttachmentTextResult {
 }
 
 /**
+ * A PDF's text layer, tidied and capped like every other kind. A PDF whose text layer is empty
+ * after tidying is a `no-text-layer`, not an empty file: the bytes were there, the text was not.
+ */
+function pdfAttachment(bytes: Uint8Array): AttachmentTextResult {
+  const result = extractPdfText(bytes)
+  if (!result.ok) return { ok: false, reason: result.reason }
+  const tidied = tidy(result.text)
+  return tidied.text ? { ok: true, ...tidied } : { ok: false, reason: 'no-text-layer' }
+}
+
+/**
  * The searchable text of one attachment. Never throws: an attachment that cannot be read comes
  * back with a reason, so a search path can skip it and carry on.
  */
@@ -157,6 +178,7 @@ export function extractAttachmentText(input: {
 }): AttachmentTextResult {
   const ext = extensionOf(input.name)
   if (ext === 'docx') return docxText(input.bytes)
+  if (ext === 'pdf') return pdfAttachment(input.bytes)
   if (TEXT_EXTENSIONS.has(ext)) return plainText(input.bytes)
   return { ok: false, reason: 'unsupported' }
 }
