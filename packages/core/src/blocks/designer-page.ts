@@ -113,9 +113,7 @@ export function arrowMove(
 ): DesignerMove | null {
   const target = live(blocks).find((block) => block.id === id)
   if (!target) return null
-  const siblings = sortSiblings(
-    live(blocks).filter((block) => block.parentId === target.parentId),
-  )
+  const siblings = sortSiblings(live(blocks).filter((block) => block.parentId === target.parentId))
   const result = moveBlock(siblings, id, direction)
   if (!result.moved || result.position === null) return null
   return {

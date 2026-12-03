@@ -24,10 +24,7 @@ import { CHECKLIST_ITEM_TYPE, CHECKLIST_MAX_ITEMS } from '@learning-hub/core/blo
 import { hideBlock, showBlock } from '@learning-hub/core/blocks/hidden'
 import { pinBlock, unpinBlock } from '@learning-hub/core/blocks/pinned'
 import { lockBlock, unlockBlock } from '@learning-hub/core/blocks/locked'
-import { resetCounter, stepDown, stepUp } from '@learning-hub/core/blocks/counter'
-import { insertStep, removeStep, setStepText, toggleStepDone } from '@learning-hub/core/blocks/steps'
-import { addLinkRow, updateLinkRow } from '@learning-hub/core/blocks/link-list'
-import { findInPage, type PageFind, type PageTextMatch } from '@learning-hub/core/blocks/long-page'
+import type { PageFind, PageTextMatch } from '@learning-hub/core/blocks/long-page'
 import type { AddBlockTarget } from '@learning-hub/core/pages/add-block-shortcut'
 import type { ShortcutOverrides } from '@learning-hub/core/tasks/shortcuts'
 import {
@@ -257,14 +254,6 @@ export function PageDesigner() {
     void save(plan.remove.map((id) => ({ kind: 'delete' as const, id })))
   }, [blocks, save, selected])
 
-  const runFind = useCallback(
-    (query: string) => {
-      const result = findInPage(blocks, query)
-      setFind(result)
-    },
-    [blocks],
-  )
-
   const jumpTo = useCallback((blockId: string) => {
     setActiveId(blockId)
     keepInView(rowRefs.current[blockId] ?? null)
@@ -279,8 +268,8 @@ export function PageDesigner() {
         selected={selected.includes(block.id)}
         editable={editable}
         onSelect={(id, extend) =>
-          setSelected((current) =>
-            selectionFor({ ids: current }, id, { editable, extend }).ids as string[],
+          setSelected(
+            (current) => selectionFor({ ids: current }, id, { editable, extend }).ids as string[],
           )
         }
       >
@@ -298,7 +287,9 @@ export function PageDesigner() {
                 text={textOf(block)}
                 locale={locale}
                 editable={editable && !locked}
-                onChange={(next) => void save([{ kind: 'update', id: block.id, text: textToRuns(next) }])}
+                onChange={(next) =>
+                  void save([{ kind: 'update', id: block.id, text: textToRuns(next) }])
+                }
               />
             ) : block.type === 'divider' ? (
               <DividerBlock
@@ -369,7 +360,9 @@ export function PageDesigner() {
                 onText={(itemId, text) => {
                   void save([{ kind: 'update', id: itemId, text: textToRuns(text) }])
                 }}
-                onAdd={() => insert(CHECKLIST_ITEM_TYPE, childBlocks(blocks, block.id).length, block.id)}
+                onAdd={() =>
+                  insert(CHECKLIST_ITEM_TYPE, childBlocks(blocks, block.id).length, block.id)
+                }
                 onMove={(itemId, toIndex) => {
                   void save([{ kind: 'move', id: itemId, parentId: block.id, index: toIndex }])
                 }}
@@ -385,6 +378,38 @@ export function PageDesigner() {
           </div>
           {editable ? (
             <div className="flex shrink-0 items-center gap-0.5">
+              <button
+                type="button"
+                className={btn}
+                aria-label={t('designer.move.up')}
+                title={t('designer.move.up')}
+                disabled={locked}
+                onClick={() => {
+                  const move = arrowMove(blocks, block.id, 'up')
+                  if (move)
+                    void save([
+                      { kind: 'move', id: move.id, parentId: move.parentId, index: move.index },
+                    ])
+                }}
+              >
+                ↑
+              </button>
+              <button
+                type="button"
+                className={btn}
+                aria-label={t('designer.move.down')}
+                title={t('designer.move.down')}
+                disabled={locked}
+                onClick={() => {
+                  const move = arrowMove(blocks, block.id, 'down')
+                  if (move)
+                    void save([
+                      { kind: 'move', id: move.id, parentId: move.parentId, index: move.index },
+                    ])
+                }}
+              >
+                ↓
+              </button>
               <BlockLockEntry
                 locked={block.props.locked === true}
                 locale={locale}
@@ -401,7 +426,9 @@ export function PageDesigner() {
                 className={btn}
                 aria-label={t('designer.hidden.hide')}
                 title={t('designer.hidden.hide')}
-                onClick={() => void save([{ kind: 'update', id: block.id, props: hideBlock(block).props }])}
+                onClick={() =>
+                  void save([{ kind: 'update', id: block.id, props: hideBlock(block).props }])
+                }
               >
                 {t('designer.hidden.hideShort')}
               </button>
@@ -409,8 +436,16 @@ export function PageDesigner() {
                 type="button"
                 className={btn}
                 aria-pressed={block.props.pinned === true}
-                aria-label={block.props.pinned === true ? t('designer.pinned.unpin') : t('designer.pinned.pin')}
-                title={block.props.pinned === true ? t('designer.pinned.unpin') : t('designer.pinned.pin')}
+                aria-label={
+                  block.props.pinned === true
+                    ? t('designer.pinned.unpin')
+                    : t('designer.pinned.pin')
+                }
+                title={
+                  block.props.pinned === true
+                    ? t('designer.pinned.unpin')
+                    : t('designer.pinned.pin')
+                }
                 onClick={() => {
                   const next =
                     block.props.pinned === true
@@ -557,7 +592,10 @@ export function PageDesigner() {
       {findOpen ? (
         <PageFindBox
           blocks={blocks}
-          onJump={(match) => jumpTo(match.blockId)}
+          onJump={(match, found) => {
+            setFind(found)
+            jumpTo(match.blockId)
+          }}
           onClose={() => {
             setFindOpen(false)
             setFind(null)
