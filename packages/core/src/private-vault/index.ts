@@ -201,3 +201,22 @@ export { EXPORT_BATCH_SIZE } from './data-export'
 export { clockLimits } from './clock-trust'
 
 export { exportRecord } from './data-export'
+export * from './passkey'
+export * from './pairing'
+export * from './share-link'
+export * from './offline-conflict'
+export * from './script-grant'
+export * from './derivation-cost'
+export * from './custody'
+
+export { PAIRING_WORDS } from './device-move'
+
+export { pairingCode } from './device-move'
+
+export { MIN_SALT_BYTES } from './kdf-cost'
+
+export { SUPPORTED_ALGORITHMS } from './kdf-cost'
+
+export { groupShare } from './transfer'
+
+export { recipientView } from './transfer'

@@ -413,3 +413,6 @@ export { LOG_RETENTION_DAYS } from './vault/logs'
 export { crashReport } from './vault/logs'
 export type { PairingStatus } from './local-sync/pairing'
 export type { SessionSnapshot } from './local-sync/session'
+
+// GRANT_LEVELS is declared by access/temporary and private-vault/script-grant; access had it first.
+export { GRANT_LEVELS } from './access'
