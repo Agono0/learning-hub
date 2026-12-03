@@ -21,7 +21,7 @@ import {
   nextReportMatch,
   type DeviceSection,
   type DeviceSnapshot,
-} from '@learning-hub/core/platform-report'
+} from '@learning-hub/core/platform-edge-report'
 import { Search } from 'lucide-react'
 import { Badge, Button, EmptyState, PageHeader, TextField } from '@/ui'
 import { readDevice } from '@/components/PlatformDevicePanel'
