@@ -59,7 +59,7 @@ describe('the jump lands on the setting', () => {
     const { doc } = fakeDoc(['settings-study-defaults'])
     const el = targetElement(
       doc,
-      { id: 'study.review-cap', section: 'study' },
+      { id: 'study.desired-retention', section: 'study' },
       {
         study: 'settings-study-defaults',
       },

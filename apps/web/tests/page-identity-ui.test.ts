@@ -2,6 +2,8 @@ import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { IdentityView } from '@/components/pages/PageIdentityPanel'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+const en = createTranslator('en').t
 
 const render = (page: { id: string; icon: string | null; cover: Record<string, unknown> | null }) =>
   renderToStaticMarkup(
@@ -34,7 +36,7 @@ describe('page identity view', () => {
 
   it('says when a stored cover could not be read', () => {
     const html = render({ id: 'p1', icon: null, cover: { kind: 'gradient', value: 'gone' } })
-    expect(html).toContain('The stored cover could not be read')
+    expect(html).toContain(en('identity.cover.unreadable'))
   })
 
   it('shows the stable accent for the page', () => {

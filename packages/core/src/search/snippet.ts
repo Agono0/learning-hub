@@ -152,6 +152,72 @@ export function buildSnippet(input: SnippetInput): Snippet | null {
   return { text, ranges }
 }
 
+/**
+ * The engine's snippet markers (QRY-005 rule 6): private-use characters that cannot appear in
+ * stored text, passed to SQLite's `snippet()` so the engine marks exactly what it matched. The
+ * client turns them into `<mark>` and never re-matches the words itself.
+ */
+export const MARK_START = '\uE000'
+export const MARK_END = '\uE001'
+
+/** Tokens the engine window asks for (QRY-005 rule 7: 12 raised to 24; FTS5's limit is 64). */
+export const SNIPPET_TOKEN_WINDOW = 24
+
+export interface MarkedSnippet {
+  /** The window, markers removed: a slice of what the engine sent, never rewritten. */
+  text: string
+  /** Matches inside the window, as offsets into `text`. */
+  ranges: SnippetRange[]
+  /** Matches the engine marked in its window (QRY-005 rule 8: a row with 3 matches says so). */
+  matchCount: number
+}
+
+/**
+ * Turn an engine-marked snippet into the shape a client renders: plain text, the ranges to mark,
+ * and how many matches the window holds. The engine decided what matched (prefix, tokenizer
+ * folding and all), so `cat` never marks the inside of `concatenate`. The window is then cut to
+ * `maxChars` at word boundaries around the first match, as {@link buildSnippet} does.
+ *
+ * Returns null when the engine marked nothing: a title-only hit has no snippet to show.
+ */
+export function parseMarkedSnippet(
+  marked: string,
+  maxChars = SNIPPET_MAX_CHARS,
+): MarkedSnippet | null {
+  if (!marked) return null
+  const limit = Math.max(1, maxChars)
+  let text = ''
+  const marks: SnippetRange[] = []
+  let open: number | null = null
+  for (let index = 0; index < marked.length; index++) {
+    const char = marked[index]!
+    if (char === MARK_START) {
+      open = text.length
+      continue
+    }
+    if (char === MARK_END) {
+      if (open !== null && text.length > open) marks.push({ start: open, end: text.length })
+      open = null
+      continue
+    }
+    text += char
+  }
+  if (open !== null && text.length > open) marks.push({ start: open, end: text.length })
+  if (marks.length === 0) return null
+
+  const first = marks[0]!
+  const room = Math.max(0, limit - (first.end - first.start))
+  let start = Math.max(0, first.start - Math.floor(room / 2))
+  let end = Math.min(text.length, start + limit)
+  if (start > 0) start = startAtWord(text, start)
+  if (end < text.length) end = endAtWord(text, end)
+  if (end - start > limit) end = Math.min(end, start + limit)
+  const ranges = marks
+    .filter((range) => range.start >= start && range.end <= end)
+    .map((range) => ({ start: range.start - start, end: range.end - start }))
+  return { text: text.slice(start, end), ranges, matchCount: marks.length }
+}
+
 /** A match on a title shows the title alone: an empty snippet is allowed (rule 9). */
 export function titleOnlySnippet(): Snippet {
   return { text: '', ranges: [] }
