@@ -69,7 +69,7 @@ function storedChannel(): 'stable' | 'nightly' {
 }
 
 /** Reads this device. Everything it cannot answer stays at the documented default. */
-async function readDevice(locale: string): Promise<DeviceSnapshot> {
+export async function readDevice(locale: string): Promise<DeviceSnapshot> {
   const base = defaultDeviceSnapshot()
   let quota: number | null = null
   try {

@@ -1,130 +1,73 @@
 'use client'
 
 /**
- * The platform edge report on screen (T5, `/diagnostics/platform-edges`).
+ * The deep view of the device report (`/diagnostics/platform-edges`, T5).
  *
- * The screen answers one question: what is this device, and which platform edge rules is the app
- * applying to it right now. The verdicts are not written here — they come from
- * `@learning-hub/core/platform-edge-report`, which asks each rule module. This component measures
- * the surface (width, pointer, direction, locale), asks the route for the report, and renders it.
+ * One engine, two screens: `@learning-hub/core/platform-report` computes every row from the
+ * platform rule module that owns the behaviour, and `/settings/device` shows the same rows as what
+ * a person needs to know about their own device. This screen is the other audience — someone
+ * debugging — so it shows the same sections with the row ids and each row's tone, and it adds the
+ * find box over exactly the rows it draws.
  *
- * Two behaviours make it a working screen rather than a wall of text:
- *
- * - Find, through the same block finder the page reader uses: a query narrows the rows, the count
- *   line says how many matched, and previous/next step through them in reading order.
- * - Rows the reader may not read are dropped before they reach the list, through the search
- *   permission filter: developer-edge rows are for an internal build only.
+ * Nothing here restates a rule, and no rule is computed twice: the snapshot comes from the same
+ * reader `/settings/device` uses, and the sections come from the same builder.
  */
 import { useEffect, useMemo, useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
 import { createTranslator } from '@learning-hub/core'
-import { countMessageKey, findInBlocks, nextMatch } from '@learning-hub/core/search/page-find'
-import { visibleResults } from '@learning-hub/core/search/visibility'
-import type { EdgeReport } from '@learning-hub/core/platform-edge-report'
+import {
+  buildDeviceReport,
+  deviceReportRowCount,
+  findInReport,
+  nextReportMatch,
+  type DeviceSection,
+  type DeviceSnapshot,
+} from '@learning-hub/core/platform-report'
 import { Search } from 'lucide-react'
-import { Badge, Button, Callout, EmptyState, PageHeader, TextField } from '@/ui'
-import { apiGet } from '@/lib/transport'
+import { Badge, Button, EmptyState, PageHeader, TextField } from '@/ui'
+import { readDevice } from '@/components/PlatformDevicePanel'
 import { useStoredSetting } from '@/lib/settings-store'
-
-interface EdgeResponse {
-  report: EdgeReport
-}
-
-interface SurfaceFacts {
-  width: number
-  pointer: 'fine' | 'coarse' | 'none'
-  keyboard: boolean
-}
-
-interface Row {
-  id: string
-  sectionId: string
-  key: string
-  value: string
-  text: string
-  pageId: string | null
-}
-
-/** The device facts only the browser can measure. */
-function measureSurface(): SurfaceFacts {
-  if (typeof window === 'undefined') return { width: 1280, pointer: 'fine', keyboard: false }
-  const fine = window.matchMedia('(any-pointer: fine)').matches
-  const coarse = window.matchMedia('(any-pointer: coarse)').matches
-  return {
-    width: Math.round(window.innerWidth),
-    pointer: coarse && !fine ? 'coarse' : fine ? 'fine' : 'none',
-    keyboard: fine,
-  }
-}
-
-/** Developer-edge rows belong to an internal build; every other row is readable. */
-const INTERNAL_PAGE = 'internal'
 
 export function PlatformEdgeReport() {
   const locale = useStoredSetting<string>('language.locale')
-  const direction = useStoredSetting<string>('language.direction-override')
   const { t } = createTranslator(locale)
-  const [surface, setSurface] = useState<SurfaceFacts>(measureSurface)
+  const [snapshot, setSnapshot] = useState<DeviceSnapshot | null>(null)
   const [query, setQuery] = useState('')
   const [current, setCurrent] = useState(-1)
 
   useEffect(() => {
-    const onResize = () => setSurface(measureSurface())
-    window.addEventListener('resize', onResize)
-    return () => window.removeEventListener('resize', onResize)
-  }, [])
-
-  const rtl = direction === 'rtl'
-  const report = useQuery({
-    queryKey: ['diagnostics', 'platform-edges', surface, rtl, locale],
-    queryFn: () =>
-      apiGet<EdgeResponse>(
-        `/api/diagnostics/platform-edges?w=${surface.width}&pointer=${surface.pointer}` +
-          `&keyboard=${surface.keyboard ? 1 : 0}&dir=${rtl ? 'rtl' : 'ltr'}` +
-          `&lang=${encodeURIComponent(locale)}`,
-      ),
-  })
-
-  const internalBuild = process.env.NODE_ENV !== 'production'
-
-  const { order, groups } = useMemo(() => {
-    const data = report.data?.report
-    if (!data) return { order: null, groups: [] as Array<[string, Row[]]> }
-    const rows: Row[] = data.sections.flatMap((section) =>
-      section.rows.map((row) => ({
-        id: `${section.id}:${row.key}`,
-        sectionId: section.id,
-        key: row.key,
-        value: row.value,
-        text: `${t(row.key)} ${row.value}`,
-        pageId: row.internal ? INTERNAL_PAGE : null,
-      })),
-    )
-    const readable = visibleResults(rows, {
-      canReadPage: (pageId: string) => pageId !== INTERNAL_PAGE || internalBuild,
+    let cancelled = false
+    void readDevice(locale).then((next) => {
+      if (!cancelled) setSnapshot(next)
     })
-    const found = findInBlocks(
-      readable.map((row) => ({ id: row.id, text: row.text })),
-      query,
-      { ignoreDiacritics: true },
-    )
-    const keep = query.trim() === '' ? null : new Set(found.matches.map((m) => m.blockId))
-    const bySection = new Map<string, Row[]>()
-    for (const row of readable) {
-      if (keep && !keep.has(row.id)) continue
-      const list = bySection.get(row.sectionId) ?? []
-      list.push(row)
-      bySection.set(row.sectionId, list)
+    return () => {
+      cancelled = true
     }
-    return { order: found, groups: [...bySection.entries()] as Array<[string, Row[]]> }
-  }, [report.data, query, internalBuild, t])
+  }, [locale])
 
-  const activeRowId = order && current >= 0 ? (order.matches[current]?.blockId ?? null) : null
+  const sections = useMemo<DeviceSection[]>(
+    () => (snapshot ? buildDeviceReport(snapshot) : []),
+    [snapshot],
+  )
 
-  const step = (delta: 1 | -1) => {
-    if (!order) return
-    setCurrent(nextMatch(order.total, current, delta))
-  }
+  const found = useMemo(() => findInReport(sections, query), [sections, query])
+  const keep = query.trim() === '' ? null : new Set(found.matches.map((match) => match.blockId))
+  const shown = useMemo(
+    () =>
+      keep === null
+        ? sections
+        : sections
+            .map((section) => ({
+              ...section,
+              rows: section.rows.filter((row) => keep.has(`${section.id}.${row.id}`)),
+            }))
+            .filter((section) => section.rows.length > 0),
+    [sections, keep],
+  )
+
+  const activeId = current >= 0 ? (found.matches[current]?.blockId ?? null) : null
+  const rows = deviceReportRowCount(sections)
+
+  const step = (delta: 1 | -1) => setCurrent(nextReportMatch(found.total, current, delta))
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-5 px-4 py-6 sm:px-6">
@@ -133,8 +76,6 @@ export function PlatformEdgeReport() {
         title={t('t5.edges.title')}
         subtitle={t('t5.edges.subtitle')}
       />
-
-      {report.isError ? <Callout tone="warning">{t('t5.edges.error')}</Callout> : null}
 
       <div className="flex flex-wrap items-end gap-3">
         <TextField
@@ -146,58 +87,59 @@ export function PlatformEdgeReport() {
           }}
           placeholder={t('t5.edges.find.placeholder')}
         />
-        <Button variant="secondary" onClick={() => step(-1)} disabled={!order || order.total === 0}>
+        <Button variant="secondary" onClick={() => step(-1)} disabled={found.total === 0}>
           {t('t5.edges.find.previous')}
         </Button>
-        <Button variant="secondary" onClick={() => step(1)} disabled={!order || order.total === 0}>
+        <Button variant="secondary" onClick={() => step(1)} disabled={found.total === 0}>
           {t('t5.edges.find.next')}
         </Button>
         <span className="text-sm text-secondary" role="status" aria-live="polite">
-          {order && query.trim() !== ''
-            ? t(countMessageKey(order, query), { count: order.total })
-            : t('collab.find.idle')}
+          {query.trim() !== ''
+            ? t('t5.edges.find.count', { count: found.total })
+            : t('t5.edges.find.idle', { count: rows })}
         </span>
       </div>
 
-      {report.data ? (
+      {snapshot ? (
         <div className="flex flex-wrap gap-2">
-          <Badge tone="neutral">{t('t5.edges.fact.os', { value: report.data.report.os })}</Badge>
+          <Badge tone="neutral">{t('t5.edges.fact.shell', { value: snapshot.shell })}</Badge>
+          <Badge tone="neutral">{t('t5.edges.fact.form', { value: String(snapshot.viewportWidthPx) })}</Badge>
           <Badge tone="neutral">
-            {t('t5.edges.fact.form', { value: report.data.report.formFactor })}
+            {t('t5.edges.fact.direction', { value: snapshot.rtl ? 'rtl' : 'ltr' })}
           </Badge>
-          <Badge tone="neutral">
-            {t('t5.edges.fact.pointer', { value: report.data.report.pointer })}
-          </Badge>
-          <Badge tone="neutral">
-            {t('t5.edges.fact.direction', { value: report.data.report.direction })}
-          </Badge>
-          <Badge tone="neutral">{t('t5.edges.fact.rows', { count: report.data.report.rowCount })}</Badge>
+          <Badge tone="neutral">{t('t5.edges.fact.rows', { count: rows })}</Badge>
         </div>
-      ) : null}
+      ) : (
+        <p className="text-sm text-secondary">{t('t5.edges.loading')}</p>
+      )}
 
-      {report.isLoading ? <p className="text-sm text-secondary">{t('t5.edges.loading')}</p> : null}
-
-      {!report.isLoading && groups.length === 0 ? (
+      {snapshot && shown.length === 0 ? (
         <EmptyState title={t('t5.edges.empty.title')} body={t('t5.edges.empty.body')} />
       ) : null}
 
       <div className="flex flex-col gap-6">
-        {groups.map(([sectionId, rows]) => (
-          <section key={sectionId} className="flex flex-col gap-2">
-            <h2 className="text-sm font-semibold text-strong">{t(`t5.edges.section.${sectionId}`)}</h2>
+        {shown.map((section) => (
+          <section key={section.id} className="flex flex-col gap-2">
+            <h2 className="text-sm font-semibold text-strong">{t(section.titleKey)}</h2>
+            <p className="text-xs text-tertiary">{t(section.subtitleKey)}</p>
             <ul className="divide-y divide-neutral-200 rounded-2xl border border-neutral-200 dark:divide-(--hub-border) dark:border-(--hub-border)">
-              {rows.map((row) => (
-                <li
-                  key={row.id}
-                  className={
-                    'flex flex-wrap items-baseline gap-2 px-4 py-2 text-sm ' +
-                    (row.id === activeRowId ? 'bg-accent/10' : '')
-                  }
-                >
-                  <span className="text-secondary">{t(row.key)}</span>
-                  <code className="ms-auto font-mono text-xs text-strong">{row.value}</code>
-                </li>
-              ))}
+              {section.rows.map((row) => {
+                const id = `${section.id}.${row.id}`
+                return (
+                  <li
+                    key={id}
+                    className={
+                      'flex flex-wrap items-baseline gap-2 px-4 py-2 text-sm ' +
+                      (id === activeId ? 'bg-accent/10' : '')
+                    }
+                  >
+                    <span className="text-secondary">{t(row.labelKey)}</span>
+                    <code className="ms-auto font-mono text-xs text-strong">{row.value}</code>
+                    <span className="text-[10px] uppercase text-tertiary">{row.tone}</span>
+                    <span className="font-mono text-[10px] text-tertiary">{id}</span>
+                  </li>
+                )
+              })}
             </ul>
           </section>
         ))}

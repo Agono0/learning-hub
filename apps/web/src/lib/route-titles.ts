@@ -63,6 +63,7 @@ export const ROUTE_TITLE_KEYS: Readonly<Record<string, string>> = {
   '/diagnostics': 'shell.nav.diagnostics',
   '/diagnostics/capacity': 'route.title.diagnostics.capacity',
   '/diagnostics/spec-honesty': 'route.title.diagnostics.spec-honesty',
+  '/diagnostics/platform-edges': 'route.title.diagnostics.platformEdges',
   '/difficulty': 'shell.nav.difficulty',
   '/dual-coding': 'shell.nav.dual-coding',
   '/dual-process': 'shell.nav.dual-process',

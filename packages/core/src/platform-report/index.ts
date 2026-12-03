@@ -77,6 +77,9 @@ import {
   SIZE_BUDGETS,
   sizeRegressionFails,
   uninstallRemoves,
+  partialInstallAction,
+  downgradeAction,
+  installIntegrityVerdict,
 } from '../platform-install'
 import {
   evictionRecovery,
@@ -200,10 +203,23 @@ import { visibleResults, type ReadAccess } from '../search/visibility'
 import { coldLaunchAction, uriActionAllowed } from '../platform-automation-edge'
 import { cliOutputMode, credentialStorage } from '../platform-cli-edge'
 import { internalBuildRuns, simulationIndicator } from '../platform-dev-edge'
-import { oemGuidedCardShown, webview2State, windowsInstallScope } from '../platform-deep-dives'
+import {
+  WINDOWS_FLOOR,
+  oemGuidedCardShown,
+  webview2State,
+  windowsInstallScope,
+} from '../platform-deep-dives'
 import { bleDenialStep, linuxMdnsMissingSurface } from '../platform-errors'
 import { permissionResetAction, sweepNotice } from '../platform-os-upgrades'
-import { uninstallKeepsUserDataByDefault, windowStateSyncs } from '../platform-desktop'
+import {
+  LOOPBACK_MAX_CONNECTIONS,
+  LOOPBACK_PORT,
+  loopbackBindsTo,
+  pairingTokenSyncs,
+  tokenComparison,
+  uninstallKeepsUserDataByDefault,
+  windowStateSyncs,
+} from '../platform-desktop'
 import {
   announcementAllowed,
   announcementPriority,
@@ -1095,6 +1111,44 @@ function motionSection(s: DeviceSnapshot): DeviceSection {
  * Builds the whole report. Sections are stable and ordered; a row is present even when the
  * device cannot answer, because "we cannot tell" is itself a fact the page should show.
  */
+/**
+ * The install floor and the pairing socket: what the oldest supported Windows is, what an
+ * interrupted or downgraded install does, whether a tampered package runs, and where the desktop
+ * app's loopback socket listens. These are the rows a person checks when an install misbehaves, so
+ * they sit together rather than scattered through the other sections.
+ */
+function floorSection(s: DeviceSnapshot): DeviceSection {
+  return {
+    id: 'floor',
+    titleKey: 'platform.device.section.floor.title',
+    subtitleKey: 'platform.device.section.floor.subtitle',
+    rows: [
+      row('floor.windows', 'platform.device.row.windowsFloor', WINDOWS_FLOOR),
+      row('floor.scope', 'platform.device.row.installScope', windowsInstallScope()),
+      row('floor.partial', 'platform.device.row.partialInstall', partialInstallAction('interrupted')),
+      row('floor.downgrade', 'platform.device.row.downgrade', downgradeAction(true)),
+      row('floor.integrity', 'platform.device.row.integrity', installIntegrityVerdict(true)),
+      row(
+        'floor.loopback',
+        'platform.device.row.loopback',
+        `${loopbackBindsTo()} · ${LOOPBACK_PORT}`,
+      ),
+      row(
+        'floor.loopback-connections',
+        'platform.device.row.loopbackConnections',
+        `${LOOPBACK_MAX_CONNECTIONS}`,
+      ),
+      row('floor.token', 'platform.device.row.pairingToken', tokenComparison()),
+      row(
+        'floor.pairing-sync',
+        'platform.device.row.pairingSync',
+        pairingTokenSyncs() ? 'syncs' : 'device-only',
+      ),
+      row('floor.build-age', 'platform.device.row.buildAge', `${s.buildAgeDays}d`),
+    ],
+  }
+}
+
 export function buildDeviceReport(snapshot: DeviceSnapshot): DeviceSection[] {
   return [
     layoutSection(snapshot),
@@ -1105,6 +1159,7 @@ export function buildDeviceReport(snapshot: DeviceSnapshot): DeviceSection[] {
     browserSection(snapshot),
     securitySection(snapshot),
     automationSection(snapshot),
+    floorSection(snapshot),
   ]
 }
 
