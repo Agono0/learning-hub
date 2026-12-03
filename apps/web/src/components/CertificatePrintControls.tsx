@@ -35,7 +35,7 @@ export function CertificatePrintControls({
         </Callout>
       ) : null}
 
-      {plan.fellBack && plan.note ? <p className="text-sm text-tertiary">{plan.note}</p> : null}
+      {plan.note ? <p className="text-sm text-tertiary">{plan.note}</p> : null}
       {plan.floorNote ? (
         <p className="text-sm text-tertiary" data-testid="certificate-print-floor">
           {plan.floorNote}

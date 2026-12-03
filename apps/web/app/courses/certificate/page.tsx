@@ -20,7 +20,8 @@ import { createTranslator } from '@learning-hub/core/i18n/index'
 import { sheetFacts, type SheetSnapshot } from '@learning-hub/core/courses'
 import { CertificateSheet, SheetControls } from '@/components/CertificateSheet'
 import { CertificatePrintControls } from '@/components/CertificatePrintControls'
-import { planCertificateExport } from '@/lib/certificate-export'
+import { planCertificateExport, printSetFromDesignsRoute } from '@/lib/certificate-export'
+import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 
 function displayExpiry(expiresAt: string | null): 'issued' | 'expired' {
@@ -44,6 +45,14 @@ function Certificate() {
   const claim = useMutation({
     mutationFn: () => curriculumApi.issueCertificate(id!),
     onSuccess: () => qc.invalidateQueries({ queryKey: curriculumKeys.all }),
+  })
+  // The print set the sheet is judged against comes from the applied design, not from a
+  // constant here: a theme stores its own six roles when it is installed, and reading them
+  // is what lets the check below fail on a theme whose text is too light for paper.
+  const appliedPrint = useQuery({
+    queryKey: ['designs', 'applied-print-set'],
+    queryFn: () => apiGet<unknown>('/api/designs'),
+    staleTime: 60_000,
   })
 
   if (id === null)
@@ -78,11 +87,18 @@ function Certificate() {
         includeScore,
       })
     : null
-  // The print set is neutral: the sheet prints on white paper, and a theme supplies
-  // its own set only through the print tokens. What the plan adds is the check that
-  // those tokens clear the print contrast minimum, and the file name the save takes.
+  // The plan judges the print set the applied design stores. With no design applied, the
+  // route says the neutral set is standing in, and the sheet says so rather than passing
+  // itself off as checked against a theme.
+  const applied = printSetFromDesignsRoute(appliedPrint.data)
   const plan = facts
-    ? planCertificateExport({ title: facts.title, issuedAt: facts.issuedAt, acknowledged })
+    ? planCertificateExport({
+        title: facts.title,
+        issuedAt: facts.issuedAt,
+        acknowledged,
+        print: applied.print ?? undefined,
+        printInherited: applied.inherited,
+      })
     : null
 
   return (

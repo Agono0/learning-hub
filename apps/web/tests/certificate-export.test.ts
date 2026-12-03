@@ -19,6 +19,7 @@ import {
   certificatePrintPairs,
   planCertificateExport,
   printCertificateSheet,
+  printSetFromDesignsRoute,
   utcDay,
 } from '@/lib/certificate-export'
 
@@ -65,18 +66,38 @@ describe('certificatePrintPairs', () => {
 })
 
 describe('planCertificateExport', () => {
-  it('takes exactly what the page hands it: a title, a date and the acknowledgement', () => {
-    // The page calls planCertificateExport({ title, issuedAt, acknowledged }) and passes
-    // nothing else, so no print set and no ink ratio reach the check today. This case is
-    // the page's own call, and it is the one that says what a learner actually gets: the
-    // neutral set, which passes. The low-contrast and dark cases below prove the rule
-    // bites when a set is supplied - they are not the page's behaviour until a theme
-    // supplies a print set, which nothing does yet.
-    const plan = planCertificateExport({ title: TITLE, issuedAt: ISSUED, acknowledged: false })
+  it('judges the set the applied design stores, which is what the page hands it', () => {
+    // The page reads GET /api/designs, parses it with printSetFromDesignsRoute, and passes
+    // the result in. This is that call with a theme whose body text is too light for paper,
+    // so it is the page's own behaviour and not a rule that only bites in a test.
+    const applied = printSetFromDesignsRoute({ print: { print: LOW_CONTRAST, inherited: false } })
+    const plan = planCertificateExport({
+      title: TITLE,
+      issuedAt: ISSUED,
+      acknowledged: false,
+      print: applied.print ?? undefined,
+      printInherited: applied.inherited,
+    })
+    expect(applied.inherited).toBe(false)
+    expect(plan.status).toBe('blocked')
+    expect(plan.canPrint).toBe(false)
+    expect(plan.issues.find((i) => i.code === 'contrast')?.token).toBe('print.text')
+  })
+
+  it('says the neutral set is standing in when no design is applied', () => {
+    const applied = printSetFromDesignsRoute({
+      print: { print: NEUTRAL_PRINT_SET, inherited: true, note: 'no set', printVersion: 0 },
+    })
+    const plan = planCertificateExport({
+      title: TITLE,
+      issuedAt: ISSUED,
+      print: applied.print ?? undefined,
+      printInherited: applied.inherited,
+    })
+    expect(applied.inherited).toBe(true)
     expect(plan.print).toEqual(NEUTRAL_PRINT_SET)
-    expect(plan.status).toBe('ok')
     expect(plan.canPrint).toBe(true)
-    expect(plan.fellBack).toBe(false)
+    expect(plan.note).toContain('neutral print set')
   })
 
   it('lets the neutral set print, with no issues and no fallback', () => {
@@ -186,6 +207,34 @@ describe('planCertificateExport', () => {
     expect(
       planCertificateExport({ title: TITLE, issuedAt: ISSUED, smallestPt: 12 }).floorNote,
     ).toBe(null)
+  })
+
+  it('reads a complete set from the route and keeps its values', () => {
+    const applied = printSetFromDesignsRoute({
+      print: { print: DARK, inherited: false, note: null, printVersion: 2 },
+    })
+    expect(applied.print).toEqual(DARK)
+    expect(applied.inherited).toBe(false)
+  })
+
+  it('reads a payload with a role missing as no set at all, never as a set with a hole', () => {
+    const partial = { ...NEUTRAL_PRINT_SET } as Partial<PrintSet>
+    delete partial['print.code-bg']
+    expect(printSetFromDesignsRoute({ print: { print: partial, inherited: false } })).toEqual({
+      print: null,
+      inherited: true,
+    })
+  })
+
+  it('reads an unknown role, a wrong value type and a missing answer as no set', () => {
+    expect(
+      printSetFromDesignsRoute({ print: { print: { ...NEUTRAL_PRINT_SET, extra: '#000000' } } }),
+    ).toEqual({ print: null, inherited: true })
+    expect(
+      printSetFromDesignsRoute({ print: { print: { ...NEUTRAL_PRINT_SET, 'print.text': 5 } } }),
+    ).toEqual({ print: null, inherited: true })
+    expect(printSetFromDesignsRoute(undefined)).toEqual({ print: null, inherited: true })
+    expect(printSetFromDesignsRoute({})).toEqual({ print: null, inherited: true })
   })
 
   it('floors the layout text sizes at the certificate minimum', () => {

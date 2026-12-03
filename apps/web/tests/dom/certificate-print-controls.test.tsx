@@ -56,6 +56,26 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+it('says the neutral set is standing in when the design carries no print set', () => {
+  const plan = planCertificateExport({
+    title: FACTS.title,
+    issuedAt: FACTS.issuedAt,
+    printInherited: true,
+  })
+  render(
+    <CertificatePrintControls
+      plan={plan}
+      acknowledged={false}
+      onAcknowledge={() => {}}
+      label="Print certificate"
+    />,
+  )
+  // The sentence, not only a colour: a learner reads why the sheet is not judged
+  // against their theme before they print it.
+  expect(screen.getByText(/neutral print set/)).toBeTruthy()
+  expect(screen.getByRole('button', { name: /print certificate/i })).toBeTruthy()
+})
+
 describe('CertificatePrintControls', () => {
   it('prints with the neutral set, under the certificate file name', () => {
     const printed: string[] = []

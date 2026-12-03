@@ -22,7 +22,12 @@ import {
   resolveLayoutPrint,
   type LayoutTextSizes,
 } from '@learning-hub/core/design-tokens/document-layouts'
-import { NEUTRAL_PRINT_SET, type PrintSet } from '@learning-hub/core/design-tokens/print'
+import {
+  NEUTRAL_PRINT_SET,
+  PRINT_INHERIT_NOTE,
+  validatePrintSet,
+  type PrintSet,
+} from '@learning-hub/core/design-tokens/print'
 import { exportFileName } from '@learning-hub/core/design-tokens/pdf-export'
 
 /**
@@ -45,6 +50,31 @@ export function utcDay(issuedAt: string): string {
   return Number.isNaN(at.getTime()) ? issuedAt : at.toISOString().slice(0, 10)
 }
 
+/**
+ * What GET /api/designs says about the print set exports use, read into the two facts the
+ * page needs: the set, when the applied design stores one, and whether the neutral set is
+ * standing in for it.
+ */
+export interface AppliedPrintSet {
+  print: PrintSet | null
+  inherited: boolean
+}
+
+/**
+ * Reads the route's answer. A payload that is not a complete set of the six roles reads as
+ * "no set" rather than as a set with holes in it, so a half-written answer can never become
+ * the colours a certificate prints with.
+ */
+export function printSetFromDesignsRoute(body: unknown): AppliedPrintSet {
+  const record = (body as { print?: { print?: unknown; inherited?: unknown } } | null | undefined)
+    ?.print
+  const raw = record?.print
+  if (!raw || typeof raw !== 'object') return { print: null, inherited: true }
+  const check = validatePrintSet(raw as Record<string, unknown>)
+  if (!check.ok) return { print: null, inherited: true }
+  return { print: check.print, inherited: record?.inherited === true }
+}
+
 export interface CertificateExportInput {
   /** The title the sheet carries, which is also the file's name. */
   title: string
@@ -52,6 +82,8 @@ export interface CertificateExportInput {
   issuedAt: string
   /** The print set in force. Neutral unless a theme supplies its own. */
   print?: PrintSet
+  /** True when the applied design carries no set, so the neutral one stands in and says so. */
+  printInherited?: boolean
   /** The smallest point size the sheet prints at, so the floor can be checked. */
   smallestPt?: number
   /** Rule 7: travels with this one export and is never stored. */
@@ -119,12 +151,16 @@ export function planCertificateExport(input: CertificateExportInput): Certificat
   // certificate does not show.
   const fileName = exportFileName(input.title, utcDay(input.issuedAt))
 
+  // Two different notes: the layout's, when a theme was moved onto white paper for this
+  // sheet, and the inherit note, when there was no theme set to judge in the first place.
+  const inheritNote = input.printInherited || !input.print ? PRINT_INHERIT_NOTE : null
+
   return {
     print: layout.print,
     status: verdict.status,
     issues: verdict.issues,
     fellBack,
-    note: layout.note,
+    note: layout.note ?? inheritNote,
     canPrint: verdict.status !== 'blocked',
     fileName,
     documentTitle: fileName.replace(/\.pdf$/, ''),
