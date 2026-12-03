@@ -49,6 +49,7 @@ import * as a3 from './a3-pages-workspace'
 import * as a11 from './a11-metacognition'
 import * as l8d from './l8d-platform'
 import * as a15 from './a15-settings-a11y'
+import * as a16w from './a16-watched-folders'
 import * as a6st from './a6-scene-tasks'
 import * as a15t from './a15-route-titles'
 import * as a15n from './a15-announce'
@@ -169,6 +170,7 @@ export const LANE_FILES = {
   'a11-metacognition': a11,
   'l8d-platform': l8d,
   'a15-settings-a11y': a15,
+  'a16-watched-folders': a16w,
   'a6-scene-tasks': a6st,
   'a15-route-titles': a15t,
   'a15-announce': a15n,
