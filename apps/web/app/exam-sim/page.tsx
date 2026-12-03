@@ -103,6 +103,13 @@ interface ExamGradedResult {
     bloomLevel: 'remember' | 'understand' | 'apply'
   }>
   missedCards: Array<{ front: string; back: string }>
+  /** The misses the review queue can still take, resolved on the server. */
+  practice: {
+    cardIds: number[]
+    total: number
+    capped: boolean
+    unavailable: Array<{ cardId: number; reason: 'missing' | 'suspended' | 'buried' }>
+  }
   feedbackSummary: string
 }
 
@@ -367,6 +374,12 @@ export default function ExamSimulatorPage() {
                 </Link>
                 <Link href="/exam-sim/packs" className="text-sm font-medium text-ac-text underline">
                   {t('exam.packs.title')}
+                </Link>
+                <Link
+                  href="/exam-sim/history"
+                  className="text-sm font-medium text-ac-text underline"
+                >
+                  {t('exam.history.title')}
                 </Link>
                 <Button
                   variant="ghost"
@@ -801,10 +814,21 @@ export default function ExamSimulatorPage() {
                   <p className="text-xs text-status-warning-text dark:text-status-warning-text">
                     {gradedReport.missedCards.length} missed question(s) identified. Reinforce them
                     in your daily review.
+                    {gradedReport.practice.unavailable.length > 0 &&
+                      ` ${gradedReport.practice.unavailable.length} cannot be reviewed right now (suspended or buried).`}
                   </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
+                  {gradedReport.practice.cardIds.length > 0 && (
+                    <Link
+                      href={`/review?cardIds=${gradedReport.practice.cardIds.join(',')}`}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+                    >
+                      <RefreshCw className="h-3.5 w-3.5" />
+                      Practise the {gradedReport.practice.cardIds.length} misses
+                    </Link>
+                  )}
                   <Link
                     href={`/voice-tutor?topic=${encodeURIComponent(
                       `Missed exam questions remediation: ${gradedReport.missedCards[0]?.front ?? ''}`,

@@ -87,6 +87,8 @@ import * as formsDraftToken from '../server/handlers/forms/draft/[token]/route'
 import * as formsSubmissionToken from '../server/handlers/forms/submission/[token]/route'
 import * as fPublic from '../server/handlers/f/[publicId]/route'
 import * as fPublicSubmit from '../server/handlers/f/[publicId]/submit/route'
+import * as fPublicPlain from '../server/handlers/f/[publicId]/plain/route'
+import * as fPublicSubmitPlain from '../server/handlers/f/[publicId]/submit-plain/route'
 import * as achievements from '../server/handlers/achievements/route'
 import * as aiChat from '../server/handlers/ai/chat/route'
 import * as aiChatSessions from '../server/handlers/ai/chat/sessions/route'
@@ -134,6 +136,7 @@ import * as selectionsId from '../server/handlers/selections/[id]/route'
 import * as selectionsIdRun from '../server/handlers/selections/[id]/run/route'
 import * as cardsIdRestoreVersion from '../server/handlers/cards/[id]/restore-version/route'
 import * as decksDoctor from '../server/handlers/decks/doctor/route'
+import * as deckPresets from '../server/handlers/deck-presets/route'
 import * as decks from '../server/handlers/decks/route'
 import * as distractions from '../server/handlers/distractions/route'
 import * as embeddingsSearch from '../server/handlers/embeddings/search/route'
@@ -233,6 +236,25 @@ import * as captureItemRestore from '../server/handlers/capture/items/[id]/resto
 import * as captureRulesRoute from '../server/handlers/capture/rules/route'
 import * as captureRulesPreviewRoute from '../server/handlers/capture/rules/preview/route'
 import * as captureRulesUndoRoute from '../server/handlers/capture/rules/undo/route'
+import * as captureOrganizeItemsRoute from '../server/handlers/capture/organize/items/route'
+import * as captureOrganizeMergeRoute from '../server/handlers/capture/organize/merge/route'
+import * as captureOrganizeMergePreviewRoute from '../server/handlers/capture/organize/merge/preview/route'
+import * as captureOrganizeMergesRoute from '../server/handlers/capture/organize/merges/route'
+import * as captureOrganizeSplitRoute from '../server/handlers/capture/organize/split/route'
+import * as captureOrganizeSplitPreviewRoute from '../server/handlers/capture/organize/split/preview/route'
+import * as captureOrganizeTagsRoute from '../server/handlers/capture/organize/tags/route'
+import * as captureOrganizeTagsUndoRoute from '../server/handlers/capture/organize/tags/undo/route'
+import * as captureOrganizeFoldersRoute from '../server/handlers/capture/organize/folders/route'
+import * as captureOrganizeBulkRoute from '../server/handlers/capture/organize/bulk/route'
+import * as captureOrganizeBulkUndoRoute from '../server/handlers/capture/organize/bulk/undo/route'
+import * as captureOrganizeLinksRoute from '../server/handlers/capture/organize/links/route'
+import * as captureOrganizeStaleRoute from '../server/handlers/capture/organize/stale/route'
+import * as captureOrganizeArchiveRoute from '../server/handlers/capture/organize/archive/route'
+import * as captureOrganizeDigestRoute from '../server/handlers/capture/organize/digest/route'
+import * as captureSourcesRoute from '../server/handlers/capture/sources/route'
+import * as captureSourceIdRoute from '../server/handlers/capture/sources/[id]/route'
+import * as captureSourceAttachRoute from '../server/handlers/capture/sources/[id]/attach/route'
+import * as captureSourcesBibliographyRoute from '../server/handlers/capture/sources/bibliography/route'
 import * as captureAutoTagsRoute from '../server/handlers/capture/auto-tags/route'
 import * as captureRemoveTagRoute from '../server/handlers/capture/remove-tag/route'
 import * as captureUsageRoute from '../server/handlers/capture/usage/route'
@@ -561,7 +583,6 @@ import * as threshold from '../server/handlers/threshold/route'
 import * as zpd from '../server/handlers/zpd/route'
 import * as productiveFailure from '../server/handlers/productive-failure/route'
 import * as peerInstruction from '../server/handlers/peer-instruction/route'
-import * as inquiry from '../server/handlers/inquiry/route'
 import * as reciprocalTeaching from '../server/handlers/reciprocal-teaching/route'
 import * as argumentation from '../server/handlers/argumentation/route'
 import * as anchored from '../server/handlers/anchored/route'
@@ -723,6 +744,16 @@ add('forms/draft/[token]', formsDraftToken)
 add('forms/submission/[token]', formsSubmissionToken)
 add('f/[publicId]', fPublic)
 add('f/[publicId]/submit', fPublicSubmit)
+add('f/[publicId]/plain', fPublicPlain)
+add('f/[publicId]/submit-plain', fPublicSubmitPlain)
+import * as fPublicEmbed from '../server/handlers/f/[publicId]/embed/route'
+add('f/[publicId]/embed', fPublicEmbed)
+import * as fPublicQuestion from '../server/handlers/f/[publicId]/q/[fieldId]/route'
+add('f/[publicId]/q/[fieldId]', fPublicQuestion)
+import * as embedClientJsRoute from '../server/handlers/embed/client.js/route'
+add('embed/client.js', embedClientJsRoute)
+import * as formsIdEmbed from '../server/handlers/forms/[id]/embed/route'
+add('forms/[id]/embed', formsIdEmbed)
 add('f/[publicId]/upload', fPublicUpload)
 add('achievements', achievements)
 add('ai/chat', aiChat)
@@ -772,6 +803,7 @@ add('selections/[id]', selectionsId)
 add('selections/[id]/run', selectionsIdRun)
 add('cards/[id]/restore-version', cardsIdRestoreVersion)
 add('decks/doctor', decksDoctor)
+add('deck-presets', deckPresets)
 add('distractions', distractions)
 add('embeddings/search', embeddingsSearch)
 add('embeddings/index', embeddingsIndex)
@@ -854,6 +886,28 @@ add('capture/items/[id]/restore', captureItemRestore)
 add('capture/rules', captureRulesRoute)
 add('capture/rules/preview', captureRulesPreviewRoute)
 add('capture/rules/undo', captureRulesUndoRoute)
+// Capture organize: merge/split/folders/tags (17.26), bulk tools (17.57), stale and archive
+// (17.53), digest (17.55); migration 523.
+add('capture/organize/items', captureOrganizeItemsRoute)
+add('capture/organize/merge', captureOrganizeMergeRoute)
+add('capture/organize/merge/preview', captureOrganizeMergePreviewRoute)
+add('capture/organize/merges', captureOrganizeMergesRoute)
+add('capture/organize/split', captureOrganizeSplitRoute)
+add('capture/organize/split/preview', captureOrganizeSplitPreviewRoute)
+add('capture/organize/tags', captureOrganizeTagsRoute)
+add('capture/organize/tags/undo', captureOrganizeTagsUndoRoute)
+add('capture/organize/folders', captureOrganizeFoldersRoute)
+add('capture/organize/bulk', captureOrganizeBulkRoute)
+add('capture/organize/bulk/undo', captureOrganizeBulkUndoRoute)
+add('capture/organize/links', captureOrganizeLinksRoute)
+add('capture/organize/stale', captureOrganizeStaleRoute)
+add('capture/organize/archive', captureOrganizeArchiveRoute)
+add('capture/organize/digest', captureOrganizeDigestRoute)
+// Source library and bibliography (17.29, REF-001 and REF-003).
+add('capture/sources', captureSourcesRoute)
+add('capture/sources/[id]', captureSourceIdRoute)
+add('capture/sources/[id]/attach', captureSourceAttachRoute)
+add('capture/sources/bibliography', captureSourcesBibliographyRoute)
 add('capture/auto-tags', captureAutoTagsRoute)
 add('capture/remove-tag', captureRemoveTagRoute)
 add('capture/usage', captureUsageRoute)
@@ -1189,7 +1243,6 @@ add('threshold', threshold)
 add('zpd', zpd)
 add('productive-failure', productiveFailure)
 add('peer-instruction', peerInstruction)
-add('inquiry', inquiry)
 add('reciprocal-teaching', reciprocalTeaching)
 add('argumentation', argumentation)
 add('anchored', anchored)
@@ -1507,6 +1560,24 @@ import * as nearbyPeersRoute from '../server/handlers/nearby/peers/route'
 import * as nearbySessionRoute from '../server/handlers/nearby/session/route'
 add('nearby/pairing', nearbyPairingRoute)
 add('nearby/peers', nearbyPeersRoute)
+// L5c: audit trail integrity, retention, saved filters, self views (spec 11 PRM-039, 043, 045, 046, 047).
+import * as l5cAuditVerify from '../server/handlers/admin/audit/verify/route'
+import * as l5cAuditRetention from '../server/handlers/admin/audit/retention/route'
+import * as l5cAuditFilters from '../server/handlers/admin/audit/filters/route'
+import * as l5cAuditSummary from '../server/handlers/admin/audit/summary/route'
+import * as l5cMeAudit from '../server/handlers/me/audit/route'
+import * as l5cMeReads from '../server/handlers/me/reads/route'
+add('admin/audit/verify', l5cAuditVerify)
+add('admin/audit/retention', l5cAuditRetention)
+add('admin/audit/filters', l5cAuditFilters)
+add('admin/audit/summary', l5cAuditSummary)
+add('me/audit', l5cMeAudit)
+add('me/reads', l5cMeReads)
+// L5c: page grants and share links (spec 11 PRM-004 to PRM-011, PRM-107).
+import * as l5cAccessGrants from '../server/handlers/access/grants/route'
+import * as l5cAccessLinks from '../server/handlers/access/links/route'
+add('access/grants', l5cAccessGrants)
+add('access/links', l5cAccessLinks)
 add('nearby/session', nearbySessionRoute)
 
 // A11: journal privacy, search off by default (spec 33.05 JRA-503).
@@ -1551,6 +1622,7 @@ import * as sitesIdSearchRoute from '../server/handlers/sites/[id]/search/route'
 import * as sitesIdRedirectsRoute from '../server/handlers/sites/[id]/redirects/route'
 import * as sitesIdNotFoundRoute from '../server/handlers/sites/[id]/not-found/route'
 import * as publicRobotsRoute from '../server/handlers/s/[publicId]/robots.txt/route'
+import * as sitesIdLanguagesRoute from '../server/handlers/sites/[id]/languages/route'
 import * as publicSiteRoute from '../server/handlers/s/[publicId]/route'
 import * as publicSearchRoute from '../server/handlers/s/[publicId]/search/route'
 add('sites', sitesRoute)
@@ -1566,7 +1638,13 @@ add('sites/[id]/publish', sitesIdPublishRoute)
 add('sites/[id]/unpublish', sitesIdUnpublishRoute)
 add('sites/[id]/rotate', sitesIdRotateRoute)
 add('sites/[id]/pages/[pageId]/verify', sitesPageVerifyRoute)
+add('sites/[id]/languages', sitesIdLanguagesRoute)
+add('sites/[id]/search', sitesIdSearchRoute)
 add('s/[publicId]', publicSiteRoute)
+import * as publicSitePlainRoute from '../server/handlers/s/[publicId]/plain/route'
+add('s/[publicId]/plain', publicSitePlainRoute)
+import * as publicSitePlainSearchRoute from '../server/handlers/s/[publicId]/plain/search/route'
+add('s/[publicId]/plain/search', publicSitePlainSearchRoute)
 import * as publicSiteSitemapRoute from '../server/handlers/s/[publicId]/sitemap.xml/route'
 add('s/[publicId]/sitemap.xml', publicSiteSitemapRoute)
 // A4: link analytics, graph queries and mention scan (spec 05 KNW-160, 161, 310, 311, 362).
@@ -1618,8 +1696,23 @@ add('ambient/presets/[id]', ambientPresetsId)
 // A4: ambiguous link list and pick (spec 05 KNW-247).
 import * as a4LinksAmbiguous from '../server/handlers/links/ambiguous/route'
 import * as a4LinksAmbiguousResolve from '../server/handlers/links/ambiguous/resolve/route'
+import * as a4ReviewsRules from '../server/handlers/reviews/rules/route'
+import * as a4ReviewsApprovals from '../server/handlers/reviews/approvals/route'
 add('links/ambiguous', a4LinksAmbiguous)
 add('links/ambiguous/resolve', a4LinksAmbiguousResolve)
+
+import * as sitesIdDatabasesRoute from '../server/handlers/sites/[id]/databases/[databaseId]/route'
+import * as sitesIdAssetsRoute from '../server/handlers/sites/[id]/assets/route'
+import * as sitesIdAssetRoute from '../server/handlers/sites/[id]/assets/[assetId]/route'
+import * as publicSiteAssetRoute from '../server/handlers/s/[publicId]/assets/[path]/route'
+import * as publicSiteDatabaseRoute from '../server/handlers/s/[publicId]/databases/[databaseId]/route'
+add('sites/[id]/databases/[databaseId]', sitesIdDatabasesRoute)
+add('sites/[id]/assets', sitesIdAssetsRoute)
+add('sites/[id]/assets/[assetId]', sitesIdAssetRoute)
+add('s/[publicId]/assets/[path]', publicSiteAssetRoute)
+add('s/[publicId]/databases/[databaseId]', publicSiteDatabaseRoute)
+add('reviews/rules', a4ReviewsRules)
+add('reviews/approvals', a4ReviewsApprovals)
 import * as collabSeedRoute from '../server/handlers/collab/seed/route'
 add('collab/seed', collabSeedRoute)
 import * as collabLiveRoute from '../server/handlers/collab/live/route'

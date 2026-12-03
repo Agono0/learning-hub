@@ -2,7 +2,7 @@
  * Browser client for the public-site routes (spec 14.4). One small wrapper so the workspace and
  * the public page share the transport rules (no raw fetch) and the same error shape.
  */
-import { apiGet, apiSend, hubFetch } from './transport'
+import { apiGet, apiSend, apiUpload, hubFetch } from './transport'
 
 export interface SitePageView {
   pageId: string
@@ -43,6 +43,49 @@ export interface SiteView {
   broken: { pageId: string; title: string }[]
   newPages: number
   editors: string[]
+  /** Third-party origins the owner opted into (SIT-004 rule 5). */
+  embedDomains: string[]
+  /** Every third-party domain the included pages would contact, with its opt-in state. */
+  thirdParty: { domain: string; allowed: boolean }[]
+  /** One sheet entry per included database page (SIT-003). */
+  databases: SiteDatabaseSheetView[]
+  /** The site's own assets (SIT-004). */
+  assets: SiteAssetView[]
+}
+
+/** The publish sheet's view of one database page: the views to pick, the columns to tick. */
+export interface SiteDatabaseSheetView {
+  databaseId: string
+  pageId: string
+  title: string
+  views: { id: string; name: string }[]
+  columns: { id: string; name: string; type: string }[]
+  published: { viewId: string; columns: string[]; maxRows: number } | null
+  warnings: { code: string; detail?: string }[]
+}
+
+export interface SiteAssetView {
+  assetId: string
+  kind: 'image' | 'font' | 'media'
+  path: string
+  filename: string
+  mime: string
+  bytes: number
+  licence: string | null
+  source: string | null
+}
+
+/** The public table of a published database (SIT-003). */
+export interface PublicSiteTable {
+  viewId: string
+  viewName: string
+  columns: { id: string; name: string; type: string }[]
+  rows: string[][]
+  total: number
+  offset: number
+  nextOffset: number | null
+  maxRows: number
+  capped: boolean
 }
 
 export interface SiteSummaryView {
@@ -58,6 +101,34 @@ export interface SiteSummaryView {
   updatedAt: number
 }
 
+/** One language as the visitor's switcher offers it (spec 14.121 MSL-001). */
+export interface SiteLanguageOptionView {
+  language: string
+  /** The language's own name, never a translation of it. */
+  name: string
+  state: 'current' | 'available' | 'not_available'
+  /** The page this option leads to, or null when there is nothing to lead to. */
+  slug: string | null
+}
+
+/** One page's language facts, as the owner's settings sheet shows them. */
+export interface SiteLanguageRowView {
+  pageId: string
+  title: string
+  language: string
+  counterpartPageId: string | null
+  noTranslationNeeded: boolean
+}
+
+/** The owner's language report: declared languages, pages, and the gaps. */
+export interface SiteLanguageReportView {
+  languages: string[]
+  primaryLanguage: string
+  pages: SiteLanguageRowView[]
+  gaps: { language: string; name: string; pages: string[]; titles: string[] }[]
+  clear: boolean
+}
+
 export interface PublicSiteView {
   site: {
     publicId: string
@@ -68,6 +139,9 @@ export interface PublicSiteView {
     wiki: boolean
     indexable: boolean
     nav: { pageId: string; title: string; slug: string; children: unknown[] }[]
+    embedDomains: string[]
+    blockedEmbeds: string[]
+    database: { databaseId: string; table: PublicSiteTable } | null
     page: {
       slug: string
       title: string
@@ -76,6 +150,11 @@ export interface PublicSiteView {
       review: { state: string; verifiedAt: number | null; verifiedBy: string | null }
     }
     maskedTitles: string[]
+    /** The switcher, one option per declared language (spec 14.121). */
+    languages: SiteLanguageOptionView[]
+    /** True when the visitor asked for a language this page has no counterpart
+     * in and was served the page we do have instead. */
+    languageFallback: boolean
   }
   meta: { robots: string; referrer: string; canonical: string }
 }
@@ -128,6 +207,7 @@ export const sitesApi = {
       indexable: boolean
       wiki: boolean
       editors: string[]
+      embedDomains: string[] | null
     }>,
   ) => apiSend<{ site: SiteView }>(`/api/sites/${id}`, 'PATCH', patch).then((r) => r.site),
   setPages: (id: string, pages: { pageId: string; includeChildren: boolean }[]) =>
@@ -144,8 +224,63 @@ export const sitesApi = {
       `/api/sites/${id}/pages/${pageId}/verify`,
       'POST',
     ).then((r) => r.page),
-  publicPage: (publicId: string, path?: string) =>
-    apiGet<PublicSiteView>(`/api/s/${publicId}`, path ? { path } : {}),
+  publicPage: (publicId: string, path?: string, language?: string) =>
+    apiGet<PublicSiteView>(`/api/s/${publicId}`, {
+      ...(path ? { path } : {}),
+      ...(language ? { lang: language } : {}),
+    }),
+  languages: (id: string) =>
+    apiGet<{ languages: SiteLanguageReportView }>(`/api/sites/${id}/languages`).then(
+      (r) => r.languages,
+    ),
+  setLanguages: (
+    id: string,
+    patch: {
+      languages?: string[]
+      primaryLanguage?: string
+      page?: {
+        pageId: string
+        language?: string
+        counterpartPageId?: string | null
+        noTranslationNeeded?: boolean
+      }
+    },
+  ) =>
+    apiSend<{ languages: SiteLanguageReportView }>(
+      `/api/sites/${id}/languages`,
+      'PATCH',
+      patch,
+    ).then((r) => r.languages),
+  setDatabase: (id: string, databaseId: string, config: { viewId: string; columns: string[] }) =>
+    apiSend<{ site: SiteView }>(`/api/sites/${id}/databases/${databaseId}`, 'PATCH', config).then(
+      (r) => r.site,
+    ),
+  removeDatabase: (id: string, databaseId: string) =>
+    apiSend<{ site: SiteView }>(`/api/sites/${id}/databases/${databaseId}`, 'DELETE').then(
+      (r) => r.site,
+    ),
+  uploadAsset: (id: string, file: File, licence?: string) => {
+    const form = new FormData()
+    form.set('file', file)
+    if (licence) form.set('licence', licence)
+    return apiUpload<{ asset: SiteAssetView }>(`/api/sites/${id}/assets`, form).then((r) => r.asset)
+  },
+  removeAsset: (id: string, assetId: string) =>
+    apiSend<{ assets: SiteAssetView[] }>(`/api/sites/${id}/assets/${assetId}`, 'DELETE'),
+  publicDatabase: (
+    publicId: string,
+    databaseId: string,
+    opts: { offset?: number; search?: string } = {},
+  ) =>
+    apiGet<{ table: PublicSiteTable }>(
+      `/api/s/${publicId}/databases/${databaseId}`,
+      Object.fromEntries(
+        Object.entries({
+          ...(opts.offset !== undefined ? { offset: String(opts.offset) } : {}),
+          ...(opts.search !== undefined && opts.search !== '' ? { search: opts.search } : {}),
+        }),
+      ),
+    ).then((r) => r.table),
   /**
    * A visitor's search. The 400 for a short query arrives as a `HubApiError` with `code`, so the
    * box can state the minimum instead of drawing an empty list that looks like a broken index.

@@ -95,6 +95,13 @@ The single place decisions live. Both sides of the push read and append here.
 - **Scope:** Every merge and every lane.
 - **Status:** Active.
 
+## 2026-12-02 - native-check is restored, on main pushes
+
+- **Decision:** `.github/workflows/native-check.yml` is restored with the body it had before it was parked, and one change: it triggers on a push to main that touches the native shell paths, plus manual dispatch. It has no pull_request trigger, because CI is main-push only (the entry above) and adding one is a change of that policy, not a detail of this one. The routing comment in `ci.yml`, the header of `native.yml`, `docs/ci.md` and the CI entry above are corrected to say the same thing, and `scripts/check-workflow-routing.mjs` fails when any of them names a workflow that is not in the tree.
+- **Why:** The workflow was deleted with the other five by `e0ee169d6` and never restored, while four documents kept routing Rust work to it. A Rust-only change was therefore checked by nothing that compiles Rust, and a green PR read as proof the shell was tested. It was not. The trade this decision accepts: a Rust break lands and is caught on main within minutes, after the merge rather than before it. That follows from main-only CI, and the cost is stated here so a later reader does not take a green PR for a compiled shell.
+- **Scope:** Every change under `apps/native`, `packages`, the tauri scripts, `apps/web/next.config.ts`, `package.json` or `package-lock.json`.
+- **Status:** Active.
+
 ## 2026-12-02 - What a green CI claim meant between 21:00 and 23:24
 
 - **Decision:** A green CI result from 21:00 to 23:24 on 2026-12-01 carries doubt and is not evidence that a head was verified.
@@ -142,6 +149,13 @@ The single place decisions live. Both sides of the push read and append here.
 - **Decision:** A block here records what was decided and why. It does not outrank a current instruction from the person whose project this is, and a block that conflicts with one is amended rather than cited. Scope and status lines describe the decision, not a mandate.
 - **Why:** A lane read the preamble's claim that these blocks govern every lane and correctly refused to treat a repo file as authority. That refusal was right and it should not depend on each reader having the same instinct.
 - **Scope:** Every lane and every merger.
+- **Status:** Active.
+
+## 2026-12-02 - This file records decisions; it does not outrank a person
+
+- **Decision:** A ruling recorded here is the record of a decision, not a constitution. It does not outrank a current instruction from the user's channel or from the agent coordinating the work. When a block here conflicts with a current instruction, the block loses and is amended by appending a new block that names which one it supersedes.
+- **Why:** The header said a ruling here outranks a ruling in a chat, which would let a repo file grant itself authority over the people working in it. Authority comes from the person, not from the document that records what they decided.
+- **Scope:** Every lane and both integration sides.
 - **Status:** Active.
 
 ## 2026-12-02 - The i18n read-site sweep is per key, not per file

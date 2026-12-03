@@ -33,7 +33,7 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 type TokenContext = { params: Promise<{ token: string }> }
 
 /** A report is a sentence, not a payload: anything larger is refused before it is read. */
-export const MAX_REPORT_BYTES = 4096
+export const MAX_REPORT_BODY_BYTES = 4096
 /** One address may report ten pages an hour, and one page may receive thirty reports an hour. */
 export const REPORTS_PER_ADDRESS_PER_HOUR = 10
 export const REPORTS_PER_PAGE_PER_HOUR = 30
@@ -63,10 +63,10 @@ function gone(): Response {
 export const POST = withRoute(async (req: Request, ctx: TokenContext) => {
   const token = (await ctx.params).token
   const declared = Number(req.headers.get('content-length') ?? '0')
-  if (Number.isFinite(declared) && declared > MAX_REPORT_BYTES)
+  if (Number.isFinite(declared) && declared > MAX_REPORT_BODY_BYTES)
     throw new ApiError(413, 'Report is too large', undefined, 'report_too_large')
 
-  const input = await readJson(req, reportSchema, { maxBytes: MAX_REPORT_BYTES })
+  const input = await readJson(req, reportSchema, { maxBytes: MAX_REPORT_BODY_BYTES })
   const now = Date.now()
   const key = clientKey(clientAddress(req))
   // Every attempt counts, including one about an address that does not exist: otherwise this

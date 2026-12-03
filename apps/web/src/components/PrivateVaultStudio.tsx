@@ -31,6 +31,7 @@ import {
 } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { VaultActivity } from '@/components/VaultActivity'
+import { VaultSearch } from './VaultSearch'
 import { useAppFormatters } from '@/lib/format'
 import {
   MAX_BODY_LENGTH,
@@ -188,6 +189,10 @@ export function PrivateVaultStudio() {
       {status === 'unlocked' && noteOpen && <CaptureNote t={t} />}
       {status === 'none' && !unreadable && (
         <CreateForm ctl={ctl} t={t} onCreated={() => setWiped(false)} />
+      )}
+      {status === 'locked' && (
+        // ENC-111 rule 3: the locked surface says locked. It is not an empty result set.
+        <VaultSearch locked items={[]} />
       )}
       {status === 'locked' && (
         <UnlockForm
@@ -447,6 +452,16 @@ function Unlocked({
       </div>
 
       {showSettings && <SettingsPanel ctl={ctl} t={t} />}
+
+      {/* ENC-033/ENC-111: the search box lives in the unlocked session, over the items already
+          decrypted here; nothing is indexed to disk and no query leaves the device. */}
+      {items !== null && (
+        <VaultSearch
+          locked={false}
+          items={items}
+          onOpen={(id) => setEditing(items.find((item) => item.id === id) ?? null)}
+        />
+      )}
 
       {damaged > 0 && (
         <Callout tone="warning">{t('privatevault.list.damaged', { count: damaged })}</Callout>

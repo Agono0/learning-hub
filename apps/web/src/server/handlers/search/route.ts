@@ -7,6 +7,7 @@
  * finds both your knowledge and your work.
  */
 import {
+  countAll,
   listTaskItems,
   searchAll,
   searchAllParsed,
@@ -16,6 +17,14 @@ import {
   type SearchKind,
 } from '@learning-hub/db'
 import { searchTasks, taskToSearchDoc } from '@learning-hub/core'
+import {
+  SCOPE_KINDS,
+  SCOPE_PAGE_SIZE,
+  SEARCH_SCOPES,
+  countLabel,
+  kindsForScope,
+  type SearchScope,
+} from '@learning-hub/core/capture/global-search'
 import {
   OPERATORS,
   parseOperatorQuery,
@@ -56,9 +65,31 @@ export const GET = withRoute(async (req: Request) => {
     const value = Number(raw)
     return Number.isSafeInteger(value) && value >= min && value <= max ? value : null
   }
-  const limit = number('limit', 24, 1, 50)
+  // QRY-006: a scope names a group of kinds and asks for that group only, 25 hits a page; `kinds`
+  // is the same thing spelled out, so the palette and native can send either.
+  const scopeParam = (url.searchParams.get('scope') ?? '').trim()
+  if (scopeParam && !(SEARCH_SCOPES as readonly string[]).includes(scopeParam))
+    return Response.json({ ok: false, error: 'unknown search scope' }, { status: 400 })
+  const scope = (scopeParam || null) as SearchScope | null
+  const kindsParam = (url.searchParams.get('kinds') ?? '')
+    .split(',')
+    .map((value) => value.trim())
+    .filter((value) => value.length > 0)
+  if (kindsParam.some((value) => !SEARCH_KINDS.includes(value as SearchKind)))
+    return Response.json({ ok: false, error: 'unknown search kind' }, { status: 400 })
+  const scopedKinds =
+    kindsParam.length > 0
+      ? kindsParam
+      : scope !== null && scope !== 'all'
+        ? [...kindsForScope(scope)]
+        : null
+  const limit = number('limit', scopedKinds ? SCOPE_PAGE_SIZE : 24, 1, 50)
   const offset = number('offset', 0, 0, 5000)
-  if (limit === null || offset === null || ((kind === 'all' || kind === 'task') && offset !== 0))
+  if (
+    limit === null ||
+    offset === null ||
+    ((kind === 'all' || kind === 'task') && scopedKinds === null && offset !== 0)
+  )
     return Response.json({ ok: false, error: 'invalid search bounds' }, { status: 400 })
   const scoped = kind !== 'all' && kind !== 'task'
   // PGS-041: one parser, one executor. Operator syntax (filters, phrases,
@@ -89,13 +120,22 @@ export const GET = withRoute(async (req: Request) => {
   const result =
     kind === 'task'
       ? { hits: [], mode: 'fts5' as const, unsupported: [] as string[] }
-      : usesOperators
+      : usesOperators && scopedKinds === null
         ? searchAllParsed(db, parsedQuery, limit, {
             extraUnsupported: extraOperators,
             extraFilters,
           })
         : {
-            ...searchAll(db, q, limit, scoped ? { kind: kind as SearchKind, offset } : undefined),
+            ...searchAll(
+              db,
+              q,
+              limit,
+              scopedKinds !== null
+                ? { kinds: scopedKinds as SearchKind[], offset }
+                : scoped
+                  ? { kind: kind as SearchKind, offset }
+                  : undefined,
+            ),
             unsupported: [] as string[],
           }
 
@@ -127,16 +167,35 @@ export const GET = withRoute(async (req: Request) => {
         }))
       : []
 
-  // COL-123: a hit carries the ranges of the match inside its snippet, so the page can mark the
-  // match without re-finding it and without the server ever sending marked-up HTML. The snippet
-  // text is passed through untouched: the ranges index into the stored string as it is.
+  // COL-123 / QRY-005: a hit carries the ranges of the match inside its snippet, so the page marks
+  // exactly what the engine matched and never re-finds the words itself. Knowledge hits come from
+  // the FTS engine, which marked its own matches; task hits come from the core task search, which
+  // has no engine marks, so the shared builder marks the words it matched there.
   const hits = [...taskHits, ...result.hits].map((hit) => {
+    if ('snippetRanges' in hit && Array.isArray(hit.snippetRanges)) return hit
     const snippet = typeof hit.snippet === 'string' ? hit.snippet : ''
     const built = snippet ? buildSnippet({ text: snippet, query: q }) : null
-    return { ...hit, snippetRanges: built?.ranges ?? [] }
+    return { ...hit, snippetRanges: built?.ranges ?? [], matchCount: built?.ranges.length ?? 0 }
   })
+  // QRY-006 rule 7: the `All` overview shows a count per group, and a group with more than eight
+  // hits offers 'See all N in <scope>'. The counts come from the same MATCH expression, so the
+  // number a group shows is the number the scope returns.
+  // Counted only when the page asks for the overview (`scope=all`): 17 count queries are not worth
+  // paying on every palette keystroke.
+  const perKind =
+    kind === 'all' && scopedKinds === null && scope === 'all' && q.trim() ? countAll(db, q) : null
+  const counts = perKind
+    ? Object.fromEntries(
+        (['captures', 'notes', 'reading', 'cards'] as const).map((group) => [
+          group,
+          countLabel(SCOPE_KINDS[group].reduce((sum, entry) => sum + (perKind[entry] ?? 0), 0)),
+        ]),
+      )
+    : null
   // Existing callers without scope/bounds retain their original envelope.
-  const detailed = ['kind', 'limit', 'offset'].some((key) => url.searchParams.has(key))
+  const detailed = ['kind', 'limit', 'offset', 'scope', 'kinds'].some((key) =>
+    url.searchParams.has(key),
+  )
   return Response.json({
     ok: true,
     hits,
@@ -149,6 +208,9 @@ export const GET = withRoute(async (req: Request) => {
     tagChips: tagChips(operatorParsed),
     filters: [...parsedQuery.filters, ...extraFilters],
     unsupported: result.unsupported,
+    // QRY-006 rule 7: one count per group for the `All` overview. Only sent when an overview was
+    // asked for, so a caller that sends no options keeps its exact old envelope.
+    ...(counts ? { counts } : {}),
     // The page builds its operator help from these, so the sheet can never
     // advertise a filter the executor does not apply.
     operatorSupport: {
@@ -157,7 +219,8 @@ export const GET = withRoute(async (req: Request) => {
     },
     ...(detailed
       ? {
-          scope: kind,
+          scope: scope ?? kind,
+          kinds: scopedKinds,
           hasMore: result.hasMore ?? false,
           nextOffset: result.nextOffset ?? null,
           limitedOverview: kind === 'all',
