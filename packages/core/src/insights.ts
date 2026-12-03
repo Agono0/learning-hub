@@ -148,6 +148,14 @@ export function strengthOf(r: number): 'strong' | 'notable' | 'weak' {
 }
 
 /**
+ * Direction of a link (LSI-203). Values inside the 0.05 dead zone, either side
+ * of zero, read as no link. The cut is strict, so exactly 0.05 is `none`.
+ */
+export function directionOf(r: number): 'positive' | 'negative' | 'none' {
+  return r > 0.05 ? 'positive' : r < -0.05 ? 'negative' : 'none'
+}
+
+/**
  * Pairs each primary day with the secondary value on the same date, or on the
  * date `lagDays` later when a lag is asked for. A lag pairs a behaviour with
  * what followed it; the six same-day pairs never pass a lag.
@@ -359,7 +367,7 @@ export function computeLearningInsights(
           ? `Not enough days with both ${def.label.toLowerCase()} and ${def.againstLabel} logged yet (n=${n}).`
           : `No measurable relationship between ${def.label.toLowerCase()} and ${def.againstLabel} in your data so far.`
     } else {
-      direction = r > 0.05 ? 'positive' : r < -0.05 ? 'negative' : 'none'
+      direction = directionOf(r)
       statement =
         direction === 'none'
           ? `No measurable relationship between ${def.label.toLowerCase()} and ${def.againstLabel} in your data so far.`
