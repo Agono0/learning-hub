@@ -109,6 +109,29 @@ Read the log before calling a failure unexplained. If the cause is plumbing
 rather than code, say that in as many words; a failure attributed to the wrong
 thing costs the next person the same hour.
 
+## Pull requests
+
+A pull request runs the same planner as a main push. What differs is the gate
+around it: a draft PR pays the cheap set only (plan, typecheck, lint, format,
+commitlint, unit tests for what changed), and the heavy jobs - build, e2e, the
+Playwright shards, the share and a11y dev suites, the production checks and the
+native bundle - skip while `github.event.pull_request.draft` is true. Marking
+the PR Ready is what pays for those, and a later push to a Ready PR re-runs only
+what that push can affect.
+
+The trigger lists `opened`, `ready_for_review` and `synchronize`. `opened` means
+a PR opened Ready is checked once straight away, and a PR opened as a draft gets
+the cheap set; `ready_for_review` is the transition to the full set;
+`synchronize` keeps a Ready PR current. Runs on the same PR cancel each other.
+
+Two things worth knowing:
+
+- A `pull_request` run uses the workflow file from the PR's own head, so a PR
+  that changes `ci.yml` is checked by its own version of it.
+- Nothing here is a required check: main has no branch protection, so a green PR
+  is evidence, not an enforced gate, and `gate` is the one check to make
+  required if that is ever turned on.
+
 ## Push to main
 
 Main runs the same path-aware tests against the commit before the push. It does

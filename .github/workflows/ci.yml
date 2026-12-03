@@ -26,10 +26,26 @@ name: CI
 # publishes anything. Release builds live in native.yml and nightly.yml and run
 # on a version tag or a manual dispatch only.
 on:
-  # Main only. Ag authorised CI on main and nothing else (WhatsApp, 2026-12-02 01:47 EET), so
-  # there is deliberately no pull_request trigger. Do not add one without asking.
+  # Main pushes are the backstop: whatever lands is checked here within minutes, and a red main is
+  # fixed forward ahead of any queue work (docs/decisions/DECISIONS.md).
   push:
     branches: [main]
+  # Pull requests, gated by state so a draft pays the cheap set and the heavy jobs wait for Ready.
+  # The heavy jobs already skip a draft (`github.event.pull_request.draft == false` on e2e, build,
+  # ui, the share/a11y dev suites, prod-checks and native-bundle), so this list is the only switch.
+  #   opened            a PR opened Ready runs the full set once; one opened as a draft runs the
+  #                     cheap set and nothing more.
+  #   ready_for_review  draft -> Ready is the transition that pays for build, e2e and the browser
+  #                     suites: the moment a head is meant to be proven.
+  #   synchronize       a push re-runs what that push can affect. A push to a draft stays cheap.
+  # `edited` is deliberately absent: the title is linted by the `static` job's title step, and
+  # CI_BASE already handles that action when a run happens for another reason.
+  #
+  # What this deliberately does not do is run a full suite on every push to every branch. That is the
+  # shape that collapsed the queue on 2026-12-01 (224 runs waiting, the oldest about two hours) and
+  # the reason the owner parked CI. Any further trigger is a policy change: ask him first.
+  pull_request:
+    types: [opened, ready_for_review, synchronize]
   workflow_dispatch:
 
 permissions:

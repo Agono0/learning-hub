@@ -1,6 +1,8 @@
 # Regenerates the README screenshots (Atelier palette, light + dark) from a production
-# build and uploads them as an artifact. Manual: Actions > README screenshots > Run workflow.
-# Also runs on PRs that touch the generator itself. It never commits anything.
+# build and uploads them as an artifact. Manual only: Actions > README screenshots > Run
+# workflow. Nothing triggers it automatically, not a push and not a PR that touches the
+# generator, so regenerating after a palette change is a manual step. It never commits
+# anything.
 name: README screenshots
 
 on:
