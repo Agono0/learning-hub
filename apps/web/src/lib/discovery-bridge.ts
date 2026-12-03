@@ -1,11 +1,15 @@
 'use client'
 
 /**
- * The native side of local discovery (spec 26 DISC-001, DISC-004, DISC-010).
+ * The native side of local discovery (spec 26 DISC-001, DISC-004, DISC-010, LSYN-017).
  *
- * The shell owns the multicast socket: it asks for our one service type and forwards every answer it
- * hears. The webview never gets a send path, so the transport below drops whatever the controller
- * would have sent and only feeds packets in. Decoding stays in core, where the wire codec has tests.
+ * The shell owns the multicast socket: it opens one, forwards every datagram it hears, and sends
+ * what the controller asks it to send, to the mDNS group and nowhere else. Packet bytes are built
+ * here, in `packages/core/src/discovery`, which has the wire codec and its tests; the shell is a
+ * pipe and does not parse or construct DNS.
+ *
+ * Advertising is not decided here. `LanSessionHost` turns it on when a listener is bound, because a
+ * device that answers questions is claiming a session it can serve (LSYN-017 rule 1).
  *
  * Off the desktop shell there is no bridge: `openNativeDiscovery` returns null and the panel keeps
  * its honest notice instead of pretending to scan.
@@ -14,13 +18,13 @@ import { DiscoveryController } from '@learning-hub/core'
 import type { AdvertisedService, DiscoveryPacketTransport } from '@learning-hub/core'
 import { isTauri } from '@/lib/transport'
 
-/** The shell's packet event; the payload is the datagram as bytes plus the responder's address. */
+/** The shell's packet event; the payload is the datagram as bytes plus the sender's address. */
 const PACKET_EVENT = 'discovery://packet'
 
 export interface NativeDiscovery {
   /** Fed by the shell's packets; its peers and state are what the panel renders. */
   controller: DiscoveryController
-  /** Stops the shell's loop and detaches the listener. Safe to call twice. */
+  /** Closes the shell's socket and detaches the listener. Safe to call twice. */
   close(): Promise<void>
 }
 
@@ -32,8 +36,8 @@ interface PacketPayload {
 /**
  * Opens the native bridge, or returns null when this build has no shell to open it in.
  *
- * `service` names what this device would advertise; discovery here only reads, so the port is the
- * one a session will bind later and the addresses stay empty until that session exists.
+ * `service` names what this device would advertise once a session binds its port; discovery itself
+ * only reads until then.
  */
 export async function openNativeDiscovery(
   service: AdvertisedService,
@@ -45,8 +49,12 @@ export async function openNativeDiscovery(
     import('@tauri-apps/api/event'),
   ])
   const transport: DiscoveryPacketTransport = {
-    // Nothing is sent from the webview: the shell builds and sends the question itself.
-    send: () => {},
+    // The shell's destination is fixed to the mDNS group and port, so the payload is all that is
+    // chosen here. A send that fails must not take the panel down with it: the controller's next
+    // pump tries again.
+    send: (bytes) => {
+      void invoke('discovery_send', { packet: Array.from(bytes) }).catch(() => {})
+    },
     close: () => {},
   }
   const controller = new DiscoveryController({
@@ -60,7 +68,7 @@ export async function openNativeDiscovery(
     if (!Array.isArray(bytes) || bytes.length === 0) return
     controller.handleMessage(Uint8Array.from(bytes))
   })
-  await invoke('discovery_start')
+  await invoke('discovery_open')
   let closed = false
   return {
     controller,
@@ -68,7 +76,7 @@ export async function openNativeDiscovery(
       if (closed) return
       closed = true
       unlisten()
-      await invoke('discovery_stop')
+      await invoke('discovery_close')
     },
   }
 }

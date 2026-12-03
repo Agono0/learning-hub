@@ -164,8 +164,9 @@ fn serve_slot_protocol(
 pub fn run() {
     let builder = tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![
-            discovery::discovery_start,
-            discovery::discovery_stop,
+            discovery::discovery_open,
+            discovery::discovery_send,
+            discovery::discovery_close,
             focus::focus_lock_apply,
             idle::system_idle_ms,
             focus::focus_lock_release,
