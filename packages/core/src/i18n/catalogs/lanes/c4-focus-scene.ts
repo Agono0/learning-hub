@@ -72,6 +72,7 @@ export const en: Record<string, string> = {
   'c4.lock.kept': 'The time so far is kept: {minutes}.',
   'c4.lock.noExitHere': 'This lock belongs to another device. It can only be ended there.',
   'c4.lock.joinRoom': 'I am in a study room',
+  'c4.lock.endRoom': 'End the room',
   'c4.lock.leaveRoom': 'Leave the room',
   'c4.lock.guestContinues': 'The room ended. Your own session keeps running.',
   'c4.lock.keepBoth':
@@ -172,6 +173,7 @@ export const ar: Record<string, string> = {
   'c4.lock.kept': 'يُحفظ الوقت المنقضي: {minutes}.',
   'c4.lock.noExitHere': 'هذا القفل يخص جهازًا آخر. لا يُنهى إلا هناك.',
   'c4.lock.joinRoom': 'أنا داخل غرفة دراسة',
+  'c4.lock.endRoom': 'أنهِ الغرفة',
   'c4.lock.leaveRoom': 'اترك الغرفة',
   'c4.lock.guestContinues': 'انتهت الغرفة. جلستك أنت تستمر.',
   'c4.lock.keepBoth': 'جهاز آخر لديه جلسة قائمة. تستمر الجلستان، ولا يُجمع وقتهما أبدًا.',

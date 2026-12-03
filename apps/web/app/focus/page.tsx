@@ -57,6 +57,7 @@ import { IconTile } from '@/components/ui/icon-tile'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { FocusDayTotals, FocusScenePanel } from '@/components/focus/FocusScenePanel'
 import { FocusLockPanel, type RoomRecord } from '@/components/focus/FocusLockPanel'
+import { endRoom, joinRoom, leaveRoom } from '@learning-hub/core/focus-lock/room-lock'
 
 /** Where the study-room membership is kept, shared with any room surface. */
 const ROOM_KEY = 'focus.lock.room'
@@ -397,13 +398,10 @@ export default function FocusPage() {
       // A record that cannot be read means no membership, not a broken page.
     }
   }, [])
-  const toggleRoom = useCallback(() => {
-    const next: RoomRecord = room.inRoom
-      ? { inRoom: false, host: false, ended: false }
-      : { inRoom: true, host: false, ended: false }
+  const writeRoom = useCallback((next: RoomRecord) => {
     setRoom(next)
     window.localStorage.setItem(ROOM_KEY, JSON.stringify(next))
-  }, [room.inRoom])
+  }, [])
   const [quick, setQuick] = useState<QuickExit>(QUICK_EXIT_OFF)
 
   // The quick-exit cover is a modal takeover: it exists to hide the session from whoever walks past,
@@ -822,13 +820,35 @@ export default function FocusPage() {
       {/* The locked screen (spec 08 file 13): five elements, one shown shortcut, and
           an exit that asks a two-answer question. */}
       <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={toggleRoom}
-          className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-base text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
-        >
-          {room.inRoom ? tShared('c4.lock.leaveRoom') : tShared('c4.lock.joinRoom')}
-        </button>
+        {room.inRoom ? (
+          <>
+            {/* A room that ends while someone is locked in it: this is the surface
+                that produces that state, so the notice on the locked screen appears
+                because a room ended, not because a test handed it the record. */}
+            <button
+              type="button"
+              onClick={() => writeRoom(endRoom(room))}
+              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-base text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
+            >
+              {tShared('c4.lock.endRoom')}
+            </button>
+            <button
+              type="button"
+              onClick={() => writeRoom(leaveRoom())}
+              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-base text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
+            >
+              {tShared('c4.lock.leaveRoom')}
+            </button>
+          </>
+        ) : (
+          <button
+            type="button"
+            onClick={() => writeRoom(joinRoom())}
+            className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-base text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
+          >
+            {tShared('c4.lock.joinRoom')}
+          </button>
+        )}
       </div>
       <FocusLockPanel
         session={session}

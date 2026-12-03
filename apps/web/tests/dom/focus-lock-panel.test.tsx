@@ -207,11 +207,29 @@ describe('the locked screen', () => {
     expect(screen.getByText(t('c4.lock.guestContinues'))).toBeTruthy()
   })
 
-  it('renders no room control: the locked screen is five elements and nothing else', () => {
-    const { container } = mount({ room: { inRoom: false, host: false, ended: false } })
-    expect(screen.queryByText(t('c4.lock.joinRoom'))).toBeNull()
-    expect(screen.queryByText(t('c4.lock.leaveRoom'))).toBeNull()
-    expect(container.querySelectorAll('button')).toHaveLength(1)
+  it('renders one control and no room control in every room state', () => {
+    // The count has to hold in all three states, not only the one where a room
+    // control would be hidden anyway: a control that renders only when someone is
+    // in a room is exactly the sixth element this screen must not have.
+    for (const room of [
+      { inRoom: false, host: false, ended: false },
+      { inRoom: true, host: false, ended: false },
+      { inRoom: true, host: false, ended: true },
+    ]) {
+      const { container, unmount } = mount({ room })
+      expect(container.querySelectorAll('button')).toHaveLength(1)
+      expect(screen.queryByText(t('c4.lock.joinRoom'))).toBeNull()
+      expect(screen.queryByText(t('c4.lock.leaveRoom'))).toBeNull()
+      expect(screen.queryByText(t('c4.lock.endRoom'))).toBeNull()
+      unmount()
+    }
+
+    // With the question open the screen holds its two answers and nothing else.
+    const { container } = mount()
+    act(() => {
+      fireEvent.keyDown(window, { key: 'Escape' })
+    })
+    expect(container.querySelectorAll('button')).toHaveLength(3)
   })
 
   it('keeps every piece of body copy at or above the 16 px floor it prints', () => {
