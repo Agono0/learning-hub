@@ -9,7 +9,7 @@
  */
 import { z } from 'zod'
 import { orphanView } from '@learning-hub/core/comments/index'
-import { listOrphanedThreads, reanchorCommentThread } from '@learning-hub/db'
+import { getCommentThread, listOrphanedThreads, reanchorCommentThread } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
@@ -61,7 +61,14 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  // LH-AUTH: the caller is settled before the body is read, on both methods. A body parsed first
+  // answers a refusal question with a 400 about the shape of an unauthenticated request.
+  const principal = requirePrincipal(req, { allowMember: true })
   const body = await readJson(req, bodySchema)
+  const existing = getCommentThread(body.threadId)
+  if (!existing) return Response.json({ ok: false, error: 'thread not found' }, { status: 404 })
+  // A thread of another workspace is not this caller's to move, and the seat check answers for it.
+  requireWorkspaceMember(principal, existing.workspaceId)
   if (body.endOffset <= body.startOffset) {
     return Response.json(
       { ok: false, error: 'Pick a range with at least one character.' },
