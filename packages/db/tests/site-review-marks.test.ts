@@ -6,6 +6,7 @@
  *  - a page's own interval is what the queue ages it against
  *  - a second site's pages never appear in the first site's marks
  */
+import { eq } from 'drizzle-orm'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -14,10 +15,13 @@ import {
   createPageWorkspace,
   createStoredPage,
   initDb,
+  insertPageBlock,
   pageAuditLog,
   sitePages,
   sites,
   sitesRepo,
+  updateStoredPage,
+  workspacePages,
   type LearningHubDB,
 } from '../src/index'
 
@@ -57,7 +61,17 @@ beforeEach(() => {
     .run()
   db.insert(sitePages).values({ siteId, pageId: rootId, position: 0 }).run()
   db.insert(sitePages).values({ siteId, pageId: guideId, position: 1 }).run()
+  // The fixture's clock: both pages were last written a second before `at`, so a check dated `at`
+  // is a check of the page as it stands. A test that wants an edit after the check makes one.
+  for (const id of [rootId, guideId])
+    db.update(workspacePages)
+      .set({ updatedAt: at - 1000 })
+      .where(eq(workspacePages.id, id))
+      .run()
 })
+
+const markOf = (pageId: string) =>
+  sitesRepo.siteReviewMarks(siteId, db).find((mark) => mark.pageId === pageId)!
 
 describe('site review marks (SIT-008)', () => {
   it('reads a page nobody checked as unverified, with its own interval and its title', () => {
@@ -84,6 +98,31 @@ describe('site review marks (SIT-008)', () => {
     })
     const root = sitesRepo.siteReviewMarks(siteId, db).find((m) => m.pageId === rootId)!
     expect(root.state).toBe('unverified')
+  })
+
+  it('reads a checked page as owing another check once its body is saved', () => {
+    sitesRepo.verifySitePage(siteId, guideId, 'actor_editor', at, db)
+    expect(markOf(guideId).state).toBe('verified')
+    updateStoredPage(guideId, workspaceId, { markdown: '# Guide\n\nRevised.' }, db)
+    expect(markOf(guideId).state).toBe('needs_review')
+    // The date stays the check's own: the row records when it was checked, not when it stopped.
+    expect(markOf(guideId).verifiedAt).toBe(at)
+  })
+
+  it('reads a checked page as owing another check after a block edit too', () => {
+    sitesRepo.verifySitePage(siteId, rootId, 'actor_editor', at, db)
+    expect(markOf(rootId).state).toBe('verified')
+    insertPageBlock(
+      { id: 'blk_review_1', pageId: rootId, type: 'paragraph', text: [], now: Date.now() },
+      { db },
+    )
+    expect(markOf(rootId).state).toBe('needs_review')
+  })
+
+  it('goes back to checked when the check comes after the edit', () => {
+    updateStoredPage(guideId, workspaceId, { markdown: '# Guide, third pass' }, db)
+    sitesRepo.verifySitePage(siteId, guideId, 'actor_editor', Date.now() + 1000, db)
+    expect(markOf(guideId).state).toBe('verified')
   })
 
   it('keeps one site out of another site’s marks', () => {

@@ -6,6 +6,7 @@
  * one real rows produce, not a list the test wrote. A page checked and left past its interval is
  * stale; a page never checked is unverified; a page checked just now leaves the queue.
  */
+import { eq } from 'drizzle-orm'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -39,10 +40,12 @@ type Handlers = {
   site: typeof import('@/server/handlers/sites/[id]/route')
   pages: typeof import('@/server/handlers/sites/[id]/pages/route')
   verify: typeof import('@/server/handlers/sites/[id]/pages/[pageId]/verify/route')
+  page: typeof import('@/server/handlers/pages/[id]/route')
 }
 
 let store: Store
 let H: Handlers
+let workspaceId = ''
 let siteId = ''
 let rootId = ''
 let setupId = ''
@@ -61,8 +64,10 @@ beforeAll(async () => {
     site: await import('@/server/handlers/sites/[id]/route'),
     pages: await import('@/server/handlers/sites/[id]/pages/route'),
     verify: await import('@/server/handlers/sites/[id]/pages/[pageId]/verify/route'),
+    page: await import('@/server/handlers/pages/[id]/route'),
   }
   const workspace = store.createPageWorkspace('Review queue')
+  workspaceId = workspace.id
   // The owner routes check the seat against the auth workspace table, which the page
   // workspace helper does not fill.
   await seatOwnerIn(workspace.id)
@@ -104,6 +109,14 @@ beforeAll(async () => {
   )
   expect(pagesRes.status).toBe(200)
   store.sitesRepo.setSiteEditors(siteId, [ownerActorId()])
+  // The fixture's clock: Setup was last written before it was checked, so the check is of the page
+  // as it stands and only the 180-day interval decides that it is stale.
+  store
+    .getDb()
+    .update(store.workspacePages)
+    .set({ updatedAt: Date.now() - 300 * DAY })
+    .where(eq(store.workspacePages.id, setupId))
+    .run()
   // Checked long enough ago that the default 180-day interval has passed: stale, not verified.
   store.sitesRepo.verifySitePage(siteId, setupId, ownerActorId(), Date.now() - 200 * DAY)
 })
@@ -137,6 +150,23 @@ describe('the review queue the site answer carries (SIT-008)', () => {
     expect(page).toContain('Never checked')
     expect(page).toContain('no check yet')
     expect(page).toContain('Mark as checked')
+  })
+
+  it('brings a checked page back once its body is saved, and says why', async () => {
+    const saved = await H.page.PATCH(
+      owner(`/api/pages/${billingId}?workspaceId=${workspaceId}`, {
+        method: 'PATCH',
+        ...json({ markdown: 'Invoices and receipts, revised.' }),
+      }),
+      { params: Promise.resolve({ id: billingId }) },
+    )
+    expect(saved.status).toBe(200)
+    const rows = await queue()
+    const billing = rows.find((row) => row.pageId === billingId)
+    expect(billing).toMatchObject({ title: 'Billing', state: 'needs_review' })
+    const page = html(React.createElement(SiteReviewQueue, { rows, t, onVerify: () => {} }))
+    expect(page).toContain('Changed since its check')
+    expect(page).toContain('Changing the words, a block, the title, the icon or the cover')
   })
 
   it('says so plainly when nothing is owed', () => {
