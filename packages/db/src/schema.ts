@@ -11434,3 +11434,33 @@ export const pageWorkspacePresence = table(
   },
   (t) => [primaryKey({ columns: [t.workspaceId, t.memberId] })],
 )
+
+/**
+ * The glossary's terms (spec 18.57, TXM-001 to TXM-008): one row per term in a workspace, keyed by
+ * the id the core derives from the document and the folded spelling. The definition, tags, anchor
+ * and two-way links are the reader's own words.
+ */
+export const terms = table(
+  'terms',
+  {
+    workspaceId: text('workspace_id').notNull(),
+    id: text('id').notNull(),
+    documentId: text('document_id'),
+    courseId: text('course_id'),
+    term: text('term').notNull(),
+    definition: text('definition').notNull().default(''),
+    tags: text('tags', { mode: 'json' }).$type<string[]>().notNull().default([]),
+    anchor: text('anchor', { mode: 'json' })
+      .$type<{ start: number; end: number; quote?: string } | null>(),
+    links: text('links', { mode: 'json' }).$type<string[]>().notNull().default([]),
+    createdAt: text('created_at').notNull(),
+    updatedAt: text('updated_at').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.workspaceId, t.id] }),
+    index('terms_workspace_idx').on(t.workspaceId, t.updatedAt),
+    index('terms_document_idx').on(t.workspaceId, t.documentId),
+    index('terms_course_idx').on(t.workspaceId, t.courseId),
+  ],
+)
+export type TermRow = typeof terms.$inferSelect

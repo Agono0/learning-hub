@@ -14,6 +14,7 @@ import { Button, Callout, TextField } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { MotionSurface } from '@/motion'
 
 type HandleState = 'idle' | 'checking' | 'available' | 'taken'
 
@@ -100,7 +101,7 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
           : t('principal.handle.help')
 
   return (
-    <section data-motion-surface="account.principal" className="grid gap-6">
+    <MotionSurface id="account.principal" as="section" className="grid gap-6">
       <div className="grid gap-2">
         <TextField
           label={t('principal.handle.label')}
@@ -145,6 +146,6 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
         </div>
       </div>
       {error ? <Callout tone="warning">{error}</Callout> : null}
-    </section>
+    </MotionSurface>
   )
 }

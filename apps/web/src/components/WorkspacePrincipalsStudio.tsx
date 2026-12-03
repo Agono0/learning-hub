@@ -35,6 +35,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { useAccess } from '@/lib/use-access'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { MotionSurface } from '@/motion'
 
 interface WorkspaceRow {
   id: string
@@ -189,7 +190,7 @@ export function WorkspacePrincipalsStudio() {
   }
 
   return (
-    <section data-motion-surface="principals.table" className="grid gap-4">
+    <MotionSurface id="principals.table" as="section" className="grid gap-4">
       <PageHeader
         title={t('principals.title')}
         actions={
@@ -330,6 +331,6 @@ export function WorkspacePrincipalsStudio() {
         </FocusTrap>
       ) : null}
       {workspaces === null ? <Skeleton className="h-6" /> : null}
-    </section>
+    </MotionSurface>
   )
 }
