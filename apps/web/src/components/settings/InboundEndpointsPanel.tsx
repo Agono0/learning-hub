@@ -205,7 +205,8 @@ function EndpointRow({
             {t(`l7.inbound.scheme.${ep.scheme}`)} ·{' '}
             {ep.lastCalledAt
               ? t('l7.inbound.last.called', {
-                  when: new Date(ep.lastCalledAt).toLocaleString(),
+                  when:
+                    formatMoment(new Date(ep.lastCalledAt), currentAppLocale(), 'date-time') ?? '',
                   status: ep.lastStatus ?? 'ok',
                 })
               : t('l7.inbound.last.never')}

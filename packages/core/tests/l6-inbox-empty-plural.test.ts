@@ -15,22 +15,26 @@ import { createTranslator } from '../src/i18n/index'
 const ar = createTranslator('ar').t
 const en = createTranslator('en').t
 
+// An Arabic message isolates the count it interpolates by default (LAN-003 rule 2), so the
+// numbers below are wrapped in FSI/PDI; the agreement around them is what these cases test.
+const iso = (text: string) => `\u2068${text}\u2069`
+
 describe('the empty inbox in Arabic', () => {
   it('speaks about what the person cleared, in the person\u2019s own voice', () => {
     expect(ar('l6.inboxEmpty.cleared.title', { count: 0 })).toBe('لم تُنجز شيئًا اليوم.')
     expect(ar('l6.inboxEmpty.cleared.title', { count: 1 })).toBe('أنجزت واحدًا اليوم.')
     expect(ar('l6.inboxEmpty.cleared.title', { count: 2 })).toBe('أنجزت عنصرين اليوم.')
-    expect(ar('l6.inboxEmpty.cleared.title', { count: 4 })).toBe('أنجزت 4 اليوم.')
-    expect(ar('l6.inboxEmpty.cleared.title', { count: 11 })).toBe('أنجزت 11 اليوم.')
+    expect(ar('l6.inboxEmpty.cleared.title', { count: 4 })).toBe(`أنجزت ${iso('4')} اليوم.`)
+    expect(ar('l6.inboxEmpty.cleared.title', { count: 11 })).toBe(`أنجزت ${iso('11')} اليوم.`)
   })
 
   it('puts the count before the noun, with the agreement the number asks for', () => {
     expect(ar('l6.inboxEmpty.deferred.count', { count: 0 })).toBe('لا شيء مؤجّل.')
     expect(ar('l6.inboxEmpty.deferred.count', { count: 1 })).toBe('عنصر واحد مؤجّل.')
     expect(ar('l6.inboxEmpty.deferred.count', { count: 2 })).toBe('عنصران مؤجّلان.')
-    expect(ar('l6.inboxEmpty.deferred.count', { count: 5 })).toBe('5 مؤجّلة.')
+    expect(ar('l6.inboxEmpty.deferred.count', { count: 5 })).toBe(`${iso('5')} مؤجّلة.`)
     expect(ar('l6.inboxEmpty.deferred.waiting', { count: 2 })).toBe('عنصران مؤجّلان في الانتظار.')
-    expect(ar('l6.inboxEmpty.deferred.waiting', { count: 12 })).toBe('12 مؤجّلة في الانتظار.')
+    expect(ar('l6.inboxEmpty.deferred.waiting', { count: 12 })).toBe(`${iso('12')} مؤجّلة في الانتظار.`)
   })
 
   it('leaves the English flat, because a count needs no agreement there', () => {

@@ -59,6 +59,8 @@
     "check:api": "node scripts/check-api-flows.mjs",
     "check:assets": "tsx scripts/check-assets.ts",
     "gate:project": "bash scripts/project-partition-tsc.sh",
+    "check:plural": "tsx scripts/check-plural-forms.mjs",
+    "check:plural:test": "node --test scripts/check-plural-forms.test.mjs",
     "check:i18n": "tsx scripts/check-i18n-parity.mjs && tsx scripts/check-i18n-keys-used.mjs",
     "check:callers": "tsx scripts/module-callers.mjs --ratchet --strict",
     "check:copy-literals": "node scripts/check-copy-literals.mjs",

@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 
 /**
  * Freeform canvas: absolute-positioned draggable note/card/excerpt cards +
@@ -145,7 +146,7 @@ export default function CanvasPage() {
     onError: (err) => reportWriteFailure(err, 'your canvas'),
     mutationFn: () =>
       apiSend<{ canvas: CanvasRow }>('/api/canvas', 'POST', {
-        title: `Canvas ${new Date().toLocaleDateString()}`,
+        title: `Canvas ${formatMoment(new Date(), currentAppLocale(), 'date') ?? ''}`,
       }),
     onSuccess: (r) => {
       void qc.invalidateQueries({ queryKey: ['canvases'] })

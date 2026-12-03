@@ -623,12 +623,12 @@ function PhoneChrome({ pathname }: { pathname: string | null }) {
             onClick={() => (back === 'history' ? router.back() : router.push('/'))}
             className="-ms-1 rounded-lg"
           >
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft className="h-4 w-4 rtl:-scale-x-100" />
           </IconButton>
         )}
         <Brand compact />
         <span className="text-sm font-semibold tracking-tight">Learning HUB</span>
-        <span className="ml-auto flex items-center gap-1">
+        <span className="ms-auto flex items-center gap-1">
           <IconButton
             label={t('shell.search.label')}
             onClick={openCommandPalette}

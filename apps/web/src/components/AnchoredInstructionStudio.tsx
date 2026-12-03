@@ -261,7 +261,7 @@ export function AnchoredInstructionStudio() {
                   Select vital parameters while rejecting narrative distractors (EIER score).
                 </p>
 
-                <div className="space-y-2 max-h-96 overflow-y-auto pr-1">
+                <div className="space-y-2 max-h-96 overflow-y-auto pe-1">
                   {activeCase.embeddedData.map((d) => {
                     const isExtracted = extractedValues[d.id] !== undefined
                     return (
@@ -586,7 +586,7 @@ export function AnchoredInstructionStudio() {
                       Deck: {generatedDeck.caseTitle} (Stability scaled to{' '}
                       {generatedDeck.cards[0]?.fsrsParameters.stability}d)
                     </p>
-                    <div className="space-y-2 max-h-96 overflow-y-auto pr-1">
+                    <div className="space-y-2 max-h-96 overflow-y-auto pe-1">
                       {generatedDeck.cards.map((card, idx) => (
                         <div
                           key={card.id}

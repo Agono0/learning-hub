@@ -52,7 +52,8 @@ export function AddDevicePanel() {
             {code.secret}
           </code>
           <p className="text-xs opacity-70">
-            {t('l5auth.device.expires')} {new Date(code.expiresAt).toLocaleTimeString()}
+            {t('l5auth.device.expires')}{' '}
+            {formatMoment(new Date(code.expiresAt), currentAppLocale(), 'time') ?? ''}
           </p>
         </div>
       ) : null}

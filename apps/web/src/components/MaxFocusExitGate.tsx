@@ -132,7 +132,7 @@ export function MaxFocusExitGate({
   // ── Step 2: cooldown — the reflection timer, plus the resistance win. ──
   if (lock.exitState === 'cooldown') {
     return (
-      <div className="mx-auto max-w-md space-y-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-left">
+      <div className="mx-auto max-w-md space-y-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-start">
         <div className="flex items-center gap-2 text-sm font-semibold text-status-warning-text">
           <AlertTriangle className="h-4 w-4 shrink-0" />
           Early exit cooldown: {lock.cooldownRemainingSec}s remaining
@@ -155,7 +155,7 @@ export function MaxFocusExitGate({
   // ── Step 3a: first use — set the PIN that will gate this and future exits. ──
   if (!vault) {
     return (
-      <div className="mx-auto max-w-md space-y-3 rounded-xl border border-(--glass-border) bg-(--hub-panel-2) p-4 text-left">
+      <div className="mx-auto max-w-md space-y-3 rounded-xl border border-(--glass-border) bg-(--hub-panel-2) p-4 text-start">
         <div className="flex items-center gap-2 text-sm font-semibold text-strong">
           <ShieldCheck className="h-4 w-4 text-status-success-text" />
           {vaultChecked ? 'Set your exit PIN (first use)' : 'Checking PIN setup…'}
@@ -222,7 +222,7 @@ export function MaxFocusExitGate({
   const reasonReady = reflection.trim().length >= 20
   const pinReady = /^\d{4,12}$/.test(pin)
   return (
-    <div className="mx-auto max-w-md space-y-3 rounded-xl border border-rose-500/40 bg-rose-500/10 p-4 text-left">
+    <div className="mx-auto max-w-md space-y-3 rounded-xl border border-rose-500/40 bg-rose-500/10 p-4 text-start">
       <div className="flex items-center gap-2 text-sm font-semibold text-danger-text">
         <ShieldAlert className="h-4 w-4 shrink-0" />
         Cooldown complete — verify to end the session
