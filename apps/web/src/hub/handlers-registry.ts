@@ -1849,3 +1849,11 @@ add('first-run', firstRunRoute)
 // Unit C6: the platform server's rules, applied to this machine (spec PLAT-1770..PLAT-1779).
 import * as diagnosticsPlatformServerRoute from '../server/handlers/diagnostics/platform-server/route'
 add('diagnostics/platform-server', diagnosticsPlatformServerRoute)
+
+// Unit C6 lane A: the digest run, its delivery ledger, and the server summary (spec PLAT-1772..1774).
+import * as platformDigestRoute from '../server/handlers/platform/digest/route'
+add('platform/digest', platformDigestRoute)
+import * as platformDeliveriesRoute from '../server/handlers/platform/deliveries/route'
+add('platform/deliveries', platformDeliveriesRoute)
+import * as platformServerSurfaceRoute from '../server/handlers/platform/server-surface/route'
+add('platform/server-surface', platformServerSurfaceRoute)
