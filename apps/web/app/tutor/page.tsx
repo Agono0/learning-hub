@@ -622,7 +622,7 @@ export default function TutorPage() {
                     onClick={() => climbLadder(i)}
                     title={locked ? t('tutorChat.hints.lockedTitle') : undefined}
                   >
-                    {t(l.labelKey)}
+                    {t(l.labelKey, { n: i + 1 })}
                   </button>
                 )
               })}

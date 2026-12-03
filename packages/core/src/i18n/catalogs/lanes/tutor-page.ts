@@ -8,10 +8,10 @@
  * session summary, the tutor's replies and the error messages from the API).
  */
 export const en: Record<string, string> = {
-  'tutorChat.ladder.nudge': '1 · Nudge me',
-  'tutorChat.ladder.hint': '2 · Hint',
-  'tutorChat.ladder.workedExample': '3 · Worked example',
-  'tutorChat.ladder.solution': '4 · Reveal solution',
+  'tutorChat.ladder.nudge': '{n} · Nudge me',
+  'tutorChat.ladder.hint': '{n} · Hint',
+  'tutorChat.ladder.workedExample': '{n} · Worked example',
+  'tutorChat.ladder.solution': '{n} · Reveal solution',
   'tutorChat.title': 'Socratic Tutor',
   'tutorChat.subtitle.manual':
     'Self-explain mode: no AI configured — you play the tutor. The escalation ladder becomes self-questioning prompts.',
@@ -56,10 +56,10 @@ export const en: Record<string, string> = {
 }
 
 export const ar: Record<string, string> = {
-  'tutorChat.ladder.nudge': '١ · أعطني إشارة',
-  'tutorChat.ladder.hint': '٢ · تلميح',
-  'tutorChat.ladder.workedExample': '٣ · مثال محلول',
-  'tutorChat.ladder.solution': '٤ · اعرض الحل',
+  'tutorChat.ladder.nudge': '{n} · أعطني إشارة',
+  'tutorChat.ladder.hint': '{n} · تلميح',
+  'tutorChat.ladder.workedExample': '{n} · مثال محلول',
+  'tutorChat.ladder.solution': '{n} · اعرض الحل',
   'tutorChat.title': 'المعلّم السقراطي',
   'tutorChat.subtitle.manual':
     'وضع الشرح الذاتي: لم يتم إعداد أي ذكاء اصطناعي، فأنت من يقوم بدور المعلّم. يتحول سلّم التصعيد إلى أسئلة تطرحها على نفسك.',

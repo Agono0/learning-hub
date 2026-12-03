@@ -69,5 +69,21 @@ describe('tutor page catalog', () => {
   it('no ladder label is a typed English string any more', () => {
     expect(PAGE).not.toMatch(/label: '\d · /)
     expect(PAGE).toContain("labelKey: 'tutorChat.ladder.solution'")
+    expect(PAGE).toContain('t(l.labelKey, { n: i + 1 })')
+  })
+
+  it('the ladder digit is a parameter: no digit is typed into either locale', () => {
+    const src = readFileSync(
+      join(
+        fileURLToPath(new URL('../../..', import.meta.url)),
+        'packages/core/src/i18n/catalogs/lanes/tutor-page.ts',
+      ),
+      'utf8',
+    )
+    const ladder = src.split('\n').filter((l) => l.includes("'tutorChat.ladder."))
+    expect(ladder).toHaveLength(8)
+    for (const l of ladder) expect(l).toContain('{n} · ')
+    const ar = createTranslator('ar', undefined, { numerals: 'latn' }).t
+    expect(ar('tutorChat.ladder.hint', { n: 2 })).toContain('2 · ')
   })
 })
