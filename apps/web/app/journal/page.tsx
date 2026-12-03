@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Bot, Calendar, PenLine, Sparkles, Trash2 } from 'lucide-react'
 import { dayKey } from '@learning-hub/core/src/streaks'
+import { mondayOf } from '@learning-hub/core/src/journal/week-start'
 import { journalRollover } from '@learning-hub/core/src/journal'
 import { useAiStatus } from '@/components/TransportPanel'
 import { apiGet, apiSend } from '@/lib/transport'
@@ -69,12 +70,6 @@ interface ReflectionsResponse {
 }
 
 const MOODS = ['😞', '🙁', '😐', '🙂', '😄'] as const
-
-function mondayOf(d: Date, tzOffsetMinutes = 0): string {
-  const key = dayKey(d, tzOffsetMinutes)
-  const dt = new Date(key + 'T00:00:00Z')
-  return dayKey(new Date(dt.getTime() - ((dt.getUTCDay() + 6) % 7) * 86_400_000), tzOffsetMinutes)
-}
 
 const VIEW_MODES = ['metacognitive', 'daily', 'weekly', 'history', 'log'] as const
 type ViewMode = (typeof VIEW_MODES)[number]
@@ -538,7 +533,7 @@ function JournalPageInner() {
           {(deleteStage === 'confirming' || deleteStage === 'deleting') && (
             <div
               role="alert"
-              className="space-y-2 rounded-lg border border-red-500/40 bg-red-500/5 p-3 text-sm text-status-warning-text"
+              className="space-y-2 rounded-lg border border-danger-strong/40 bg-danger-soft p-3 text-sm text-status-warning-text"
             >
               <p>{deleteConfirmCopy(formDate, today)}</p>
               <div className="flex flex-wrap gap-2">

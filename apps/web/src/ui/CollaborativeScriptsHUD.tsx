@@ -73,7 +73,7 @@ export function CollaborativeScriptsHUD({
           <div className="flex items-center gap-3">
             <div className="text-end">
               <div className="text-2xl font-black text-strong">{evaluation.cei}/100</div>
-              <span className="text-[11px] text-tertiary">CEI Score</span>
+              <span className="text-11 text-tertiary">CEI Score</span>
             </div>
 
             <div className={`px-3 py-1.5 rounded-lg border text-xs font-semibold ${maturity.tone}`}>
@@ -95,7 +95,7 @@ export function CollaborativeScriptsHUD({
               <span className="font-bold text-strong">{evaluation.tdi}%</span>
             </div>
             <ProgressBar value={evaluation.tdi / 100} />
-            <span className="text-[10px] text-tertiary">
+            <span className="text-10 text-tertiary">
               Berkowitz & Gibbs (1983) Transactive Ratio
             </span>
           </div>
@@ -109,9 +109,7 @@ export function CollaborativeScriptsHUD({
               <span className="font-bold text-strong">{evaluation.eed}%</span>
             </div>
             <ProgressBar value={evaluation.eed / 100} />
-            <span className="text-[10px] text-tertiary">
-              Weinberger & Fischer (2006) Causal Depth
-            </span>
+            <span className="text-10 text-tertiary">Weinberger & Fischer (2006) Causal Depth</span>
           </div>
 
           <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-2.5 space-y-1.5">
@@ -123,9 +121,7 @@ export function CollaborativeScriptsHUD({
               <span className="font-bold text-strong">{evaluation.scr}%</span>
             </div>
             <ProgressBar value={evaluation.scr / 100} />
-            <span className="text-[10px] text-tertiary">
-              Fischer et al. (2013) 4-Phase Completion
-            </span>
+            <span className="text-10 text-tertiary">Fischer et al. (2013) 4-Phase Completion</span>
           </div>
         </div>
       </Panel>
@@ -141,25 +137,25 @@ export function CollaborativeScriptsHUD({
 
           <div className="grid grid-cols-2 gap-2 text-xs">
             <div className="rounded border border-neutral-200 dark:border-(--hub-border) bg-surface p-2">
-              <span className="text-[11px] text-tertiary block">Critiques</span>
+              <span className="text-11 text-tertiary block">Critiques</span>
               <span className="text-base font-bold text-strong">
                 {evaluation.transactiveCounts.transactive_critique ?? 0}
               </span>
             </div>
             <div className="rounded border border-neutral-200 dark:border-(--hub-border) bg-surface p-2">
-              <span className="text-[11px] text-tertiary block">Extensions</span>
+              <span className="text-11 text-tertiary block">Extensions</span>
               <span className="text-base font-bold text-strong">
                 {evaluation.transactiveCounts.transactive_extension ?? 0}
               </span>
             </div>
             <div className="rounded border border-neutral-200 dark:border-(--hub-border) bg-surface p-2">
-              <span className="text-[11px] text-tertiary block">Syntheses</span>
+              <span className="text-11 text-tertiary block">Syntheses</span>
               <span className="text-base font-bold text-strong">
                 {evaluation.transactiveCounts.transactive_synthesis ?? 0}
               </span>
             </div>
             <div className="rounded border border-neutral-200 dark:border-(--hub-border) bg-surface p-2">
-              <span className="text-[11px] text-tertiary block">Parallel Non-Transactive</span>
+              <span className="text-11 text-tertiary block">Parallel Non-Transactive</span>
               <span className="text-base font-bold text-secondary">
                 {evaluation.transactiveCounts.non_transactive ?? 0}
               </span>

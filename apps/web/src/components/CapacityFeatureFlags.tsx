@@ -1,0 +1,76 @@
+'use client'
+
+/**
+ * Capacity > feature flags: what each flag evaluates to for this workspace, read from
+ * /api/admin/flags (spec FFL-001 / FFL-002, unit T6). The evaluation is the route's, which is
+ * `evaluateFlag`'s; this section only renders it.
+ *
+ * The store's own state is shown before the flags: when the store cannot be read the section says
+ * so, because a list of flags all reading "off" looks the same as a working store with everything
+ * off, and only one of those is true.
+ */
+import { useQuery } from '@tanstack/react-query'
+import { createTranslator } from '@learning-hub/core'
+import { Badge, Callout, Skeleton } from '@/ui'
+import { apiGet } from '@/lib/transport'
+import { useStoredSetting } from '@/lib/settings-store'
+
+interface FlagRow {
+  name: string
+  surfaces: string[]
+  rolloutPercent: number
+  enabled: boolean
+  reason: string
+  source: 'snapshot' | 'last_good' | 'missing'
+}
+
+interface FlagsPayload {
+  reachable: boolean
+  workspaceId: string
+  flags: FlagRow[]
+}
+
+export function CapacityFeatureFlags() {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t, dir } = createTranslator(locale)
+  const query = useQuery<FlagsPayload>({
+    queryKey: ['capacity', 'feature-flags'],
+    queryFn: () => apiGet<FlagsPayload>('/api/admin/flags?workspaceId=default'),
+  })
+
+  return (
+    <section className="space-y-3" dir={dir} aria-labelledby="capacity-flags-h">
+      <div>
+        <h2 id="capacity-flags-h" className="text-lg font-semibold text-strong">
+          {t('capacity.featureFlags.heading')}
+        </h2>
+        <p className="mt-1 text-sm text-secondary">{t('capacity.featureFlags.intro')}</p>
+      </div>
+      {query.isPending ? (
+        <Skeleton className="h-16 w-full" />
+      ) : query.isError ? (
+        <Callout tone="warning">{t('capacity.featureFlags.unavailable')}</Callout>
+      ) : !query.data.reachable ? (
+        <Callout tone="warning">{t('capacity.featureFlags.storeUnreachable')}</Callout>
+      ) : query.data.flags.length === 0 ? (
+        <p className="text-sm text-secondary">{t('capacity.featureFlags.empty')}</p>
+      ) : (
+        <ul className="space-y-1 text-sm">
+          {query.data.flags.map((flag) => (
+            <li key={flag.name} className="flex items-center justify-between gap-3">
+              <span dir="ltr">{flag.name}</span>
+              <span className="flex items-center gap-2">
+                <Badge tone={flag.enabled ? 'success' : 'neutral'}>
+                  {flag.enabled
+                    ? t('capacity.featureFlags.on')
+                    : t('capacity.featureFlags.off')}
+                </Badge>
+                <span className="text-secondary">{flag.reason}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}

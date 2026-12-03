@@ -213,7 +213,7 @@ export function NextUpCard({ data }: { data: DashboardData }) {
             <Icon className="h-5 w-5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-tertiary">
+            <div className="text-11 font-semibold uppercase tracking-wide text-tertiary">
               {t(greetingKey(new Date().getHours()))} · {t('agenda.card.nextUp')}
               {more > 0 ? ` · ${t('agenda.card.more', { count: more })}` : ''}
             </div>

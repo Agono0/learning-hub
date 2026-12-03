@@ -106,7 +106,7 @@ export function ContrastingCasesHUD({
             <span className="font-semibold text-strong">{evaluation.cdts}/100</span>
           </div>
           <ProgressBar value={evaluation.cdts} className="h-2" />
-          <p className="text-[11px] text-secondary leading-tight">
+          <p className="text-11 text-secondary leading-tight">
             Composite index of perceptual differentiation, invariance, and lecture readiness.
           </p>
         </div>
@@ -124,7 +124,7 @@ export function ContrastingCasesHUD({
             value={evaluation.fdrs}
             className={`h-2 ${evaluation.fdrs < 50 ? 'accent-rose-500' : ''}`}
           />
-          <p className="text-[11px] text-secondary leading-tight">
+          <p className="text-11 text-secondary leading-tight">
             Discrimination of deep structural dimensions vs superficial distractors (PFL).
           </p>
         </div>
@@ -139,7 +139,7 @@ export function ContrastingCasesHUD({
             <span className="font-semibold text-strong">{evaluation.imi}/100</span>
           </div>
           <ProgressBar value={evaluation.imi} className="h-2" />
-          <p className="text-[11px] text-secondary leading-tight">
+          <p className="text-11 text-secondary leading-tight">
             Mathematical ranking consistency of invented rule across all case variants.
           </p>
         </div>
@@ -154,7 +154,7 @@ export function ContrastingCasesHUD({
             <span className="font-semibold text-strong">{evaluation.pfri}/100</span>
           </div>
           <ProgressBar value={evaluation.pfri} className="h-2" />
-          <p className="text-[11px] text-secondary leading-tight">
+          <p className="text-11 text-secondary leading-tight">
             Curiosity tension and impasse depth prior to expert canonical explanation reveal.
           </p>
         </div>
