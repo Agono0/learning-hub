@@ -64,7 +64,7 @@ export const en: Record<string, string> = {
     'Printing leaves out the navigation, the banner and the controls, and prints interactive blocks as plain text.',
   'l7.sites.databases.label': 'Published databases',
   'l7.sites.databases.hint':
-    'A database on a published page shows one view, with only the columns you tick. An unticked column is never sent to the reader.',
+    'A database on a published page shows one view, with only the columns you tick. An unticked column is never sent to the reader. The view is live: edits to its rows appear on the site immediately.',
   'l7.sites.databases.view': 'View',
   'l7.sites.databases.columns': 'Columns',
   'l7.sites.databases.publish': 'Publish this table',
@@ -891,7 +891,7 @@ export const ar: Record<string, string> = {
     'تُسقط الطباعة شريط التنقل والشريط السفلي وعناصر التحكم، وتطبع الكتل التفاعلية نصًا عاديًا.',
   'l7.sites.databases.label': 'قواعد البيانات المنشورة',
   'l7.sites.databases.hint':
-    'قاعدة بيانات في صفحة منشورة تعرض طريقة عرض واحدة، وبالأعمدة التي تحددها فقط. العمود غير المحدد لا يُرسل إلى القارئ أبدًا.',
+    'قاعدة بيانات في صفحة منشورة تعرض طريقة عرض واحدة، وبالأعمدة التي تحددها فقط. العمود غير المحدد لا يُرسل إلى القارئ أبدًا. العرض مباشر: تظهر تعديلات صفوفه على الموقع فورًا.',
   'l7.sites.databases.view': 'طريقة العرض',
   'l7.sites.databases.columns': 'الأعمدة',
   'l7.sites.databases.publish': 'انشر هذا الجدول',
