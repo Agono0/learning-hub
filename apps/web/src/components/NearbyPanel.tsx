@@ -43,6 +43,8 @@ export interface PeerRow {
     tombstoned: number
   } | null
   revokedAt: number | null
+  /** How this pair syncs (LSYN-026). */
+  syncMode?: 'manual' | 'on_meeting' | 'scheduled'
 }
 
 interface PairingSnapshot {
@@ -462,6 +464,7 @@ export function TrustedDevicesList({
   onRename,
   onRevoke,
   onSync,
+  onSetSyncMode,
   hostedPairIds,
   onJoin,
 }: {
@@ -471,6 +474,7 @@ export function TrustedDevicesList({
   onRename: (peer: PeerRow, alias: string) => void
   onRevoke: (peer: PeerRow) => void
   onSync: (peer: PeerRow) => void
+  onSetSyncMode?: (peer: PeerRow, mode: NonNullable<PeerRow['syncMode']>) => void
   /** Paired devices that are announcing a hosted session on this network right now. */
   hostedPairIds?: ReadonlySet<string>
   onJoin?: (peer: PeerRow) => void
@@ -519,6 +523,29 @@ export function TrustedDevicesList({
                         }`
                     : t('nearby.devices.revoked')}
                 </p>
+                {peer.active ? (
+                  <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                    <span className="text-xs text-white/50">
+                      {t('nearby.devices.syncMode', {
+                        mode: t(`nearby.devices.mode.${peer.syncMode ?? 'manual'}`),
+                      })}
+                    </span>
+                    {onSetSyncMode
+                      ? (['manual', 'on_meeting', 'scheduled'] as const)
+                          .filter((mode) => mode !== (peer.syncMode ?? 'manual'))
+                          .map((mode) => (
+                            <button
+                              key={mode}
+                              type="button"
+                              onClick={() => onSetSyncMode(peer, mode)}
+                              className="rounded-full border border-white/15 px-2 py-0.5 text-xs text-white/70 hover:bg-white/10"
+                            >
+                              {t(`nearby.devices.mode.${mode}`)}
+                            </button>
+                          ))
+                      : null}
+                  </div>
+                ) : null}
               </div>
               <div className="flex items-center gap-2">
                 {peer.active ? (
@@ -1113,6 +1140,21 @@ export function NearbyPanel({ locale }: { locale?: string }) {
     }
   }, [session, code, peerDeviceId, peerName, t, loadPeers])
 
+  const setSyncMode = useCallback(
+    async (peer: PeerRow, mode: NonNullable<PeerRow['syncMode']>) => {
+      try {
+        const res = await apiSend<{ peers: PeerRow[] }>('/api/nearby/peers', 'PATCH', {
+          pairId: peer.pairId,
+          syncMode: mode,
+        })
+        setPeers(res.peers)
+      } catch {
+        setSessionNotice({ tone: 'danger', text: t('nearby.session.error') })
+      }
+    },
+    [t],
+  )
+
   const rename = useCallback(async (peer: PeerRow, alias: string) => {
     try {
       const res = await apiSend<{ peers: PeerRow[] }>('/api/nearby/peers', 'PATCH', {
@@ -1244,6 +1286,7 @@ export function NearbyPanel({ locale }: { locale?: string }) {
             onRename={rename}
             onRevoke={(peer) => setRevoking(peer)}
             onSync={(peer) => void startSync(peer)}
+            onSetSyncMode={(peer, mode) => void setSyncMode(peer, mode)}
             hostedPairIds={hostedPairIds}
             onJoin={(peer) => void joinSession(peer)}
           />

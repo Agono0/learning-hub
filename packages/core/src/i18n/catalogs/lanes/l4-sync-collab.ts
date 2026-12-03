@@ -168,6 +168,10 @@ export const en: Record<string, string> = {
   'nearby.sync.noAddress': 'No address for that device yet. Scan once, or start a session on it.',
   'nearby.sync.unreachable': 'That device did not answer. Check it is on and on this network.',
   'nearby.session.error': 'The sync did not go through. Try again.',
+  'nearby.devices.syncMode': 'Sync: {mode}',
+  'nearby.devices.mode.manual': 'when I ask',
+  'nearby.devices.mode.on_meeting': 'when the devices meet',
+  'nearby.devices.mode.scheduled': 'on a schedule',
 }
 
 export const ar: Record<string, string> = {
@@ -328,4 +332,8 @@ export const ar: Record<string, string> = {
   'nearby.sync.noAddress': 'لا يوجد عنوان لهذا الجهاز بعد. امسح مرة واحدة أو ابدأ جلسة عليه.',
   'nearby.sync.unreachable': 'هذا الجهاز لم يستجب. تأكد من أنه يعمل وعلى نفس الشبكة.',
   'nearby.session.error': 'لم تتم المزامنة. حاول مرة أخرى.',
+  'nearby.devices.syncMode': 'المزامنة: {mode}',
+  'nearby.devices.mode.manual': 'عندما أطلب',
+  'nearby.devices.mode.on_meeting': 'عندما يلتقي الجهازان',
+  'nearby.devices.mode.scheduled': 'وفق جدول',
 }
