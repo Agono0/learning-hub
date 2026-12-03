@@ -154,9 +154,20 @@ Each of these has already cost someone a red `main`, a duplicated entry, or a ro
 the browser and 404'd in the native hub. [`guards-not-in-the-merge-path.md`](guards-not-in-the-merge-path.md)
 tells that story once, properly.
 
+Every count in this section has the command that prints it beside it, so none of them has to be
+taken on trust, and none of them is worth arguing with: run the command. The values quoted are as of
+`main` `688e0ba9` and move with every merge.
+
 ### `apps/web/tests/fixtures/undeclared-routes.json` — the route-access baseline
 
-`public` (31 routes today) and `undeclared` (820 today). It is **generated: never hand-edit it.**
+`public` (31) and `undeclared` (824), from one command:
+
+```bash
+jq '{public:(.public|length), undeclared:(.undeclared|length)}' \
+  apps/web/tests/fixtures/undeclared-routes.json
+```
+
+It is **generated: never hand-edit it.**
 `npm run gen:route-baseline` rewrites it from the real route tree, using `PUBLIC_ROUTES` and
 `GUARDED_ROUTES` in `packages/core/src/permissions/guard.ts`.
 
@@ -190,9 +201,15 @@ fails here instead of at the first request.
 
 One file per migration, `NNN-name.ts`, exporting `<name>Migration`, appended to `MIGRATIONS` with
 its number in a comment. The number is **provisional until merge**: it is assigned as `main`'s
-max + 1 (532 as of this writing), and a renumber commit in your history comes out in the rebase. A
+max + 1 (534 at that sha), and a renumber commit in your history comes out in the rebase. A
 head never renumbers a migration, because a rename of a file that is already on `main` is a schema
 rollback that passes every gate. `npm run check:migration-order` checks the order.
+
+The counter is the highest-numbered file in the directory:
+
+```bash
+ls packages/db/src/migrations | grep -E '^[0-9]{3}-' | sort | tail -1
+```
 
 ### `packages/core/src/i18n/catalogs/en.ts` and `ar.ts` (plus `lanes/`) — parity is a gate
 
@@ -267,22 +284,43 @@ they are, because they are written as owner rules and editing them is not a lane
   licence MIT. Corrected here: `LICENSE` is an all-rights-reserved notice, the manifests say
   `SEE LICENSE IN LICENSE`, and `DECISIONS.md` records the change under
   `2026-12-02 - Proprietary licence`.
-- **`CONTRIBUTING.md`** said `apps/mcp` is "14 agent-accessible tools + resources". Corrected
-  here: `apps/mcp/src/tools/*` declares 274 `tool()` entries, and `README.md` advertises 273 MCP
-  tools.
+- **`CONTRIBUTING.md`** said `apps/mcp` is "14 agent-accessible tools + resources", and **`README.md`**
+  advertised 273 MCP tools in four places. Corrected here: `apps/mcp/src/tools/*` declares 274
+  `tool()` entries across 33 files, every one of them registered by `apps/mcp/src/index.ts`, so the
+  README was one behind and now says 274.
+
+  ```bash
+  grep -hoE '\btool\(' apps/mcp/src/tools/*.ts | wc -l   # 274
+  ls apps/mcp/src/tools/*.ts | wc -l                       # 33
+  ```
+
 - **`docs/ci.md`** said the planner "reads the files a push or pull request changed". Corrected
   here: `ci.yml` has no pull-request trigger.
 - **`docs/TEST_INFRA.md`** put the Playwright suite in a `ui-smoke` job. Corrected here: the jobs
   in `ci.yml` are `ui`, `ui-dev-share` and `ui-dev-a11y`.
 - **`docs/TEST_INFRA.md`** lists the `tests/e2e/` layout as if it were the suite. The listing shows
-  9 tier1 files, 4 tier2, 6 tier3 and 2 tier4; the directories hold 27, 8, 11 and 3. The tiers and
-  the harness description match the code; the file list is a sample.
+  9 tier1 files, 4 tier2, 6 tier3 and 2 tier4; the directories hold 27, 8, 11 and 3.
+
+  ```bash
+  for d in tests/e2e/*/; do echo "$d $(find "$d" -name '*.test.ts' | wc -l)"; done
+  ```
+
+  The tiers and the harness description match the code; the file list is a sample.
+
 - **`docs/known-red-baseline.md`** reads as a standing gate ("no new failures beyond this list").
   The list is one full run (2026-12-02, main `99533427c`, run 46782138836), and nothing
   re-measures it on a branch.
 - **`README.md`** says "94 tables, 29 idempotent migrations". `packages/db/src/schema.ts` declares
-  505 tables through the drizzle alias, and `packages/db/src/migrations/` holds 322 numbered files
-  with the counter at 532.
+  506 tables through the drizzle alias, and `packages/db/src/migrations/` holds 325 numbered files
+  with the counter at 534. Neither figure has to be taken on trust:
+
+  ```bash
+  grep -cE '= table\(' packages/db/src/schema.ts                  # 506
+  ls packages/db/src/migrations | grep -cE '^[0-9]{3}-.*\.ts$'    # 325
+  ```
+
+  The schema imports `sqliteTable as table`, so there is no `pgTable(` left in it to grep for.
+
 - **`docs/README.md`** said the mega-run docs "landed on `feature/mega-run`". Corrected here: that
   branch is not on `origin`, and the docs are on `main`.
 - **`docs/guards-not-in-the-merge-path.md`** leaves its fix open between "the PR template, a
