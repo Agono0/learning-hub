@@ -22,6 +22,7 @@ export const en: Record<string, string> = {
   'approvals.self': 'Your own approval does not count on this page',
   'approvals.comment': 'Say why you are rejecting this version',
   'approvals.no-rule': 'This page does not need an approval',
+  'approvals.publish.blocked': 'Publishing waits for the approvals this page needs',
   'threads.panel.empty': 'No comments on the text yet.',
   'threads.panel.loading': 'Loading comments on the text',
   'threads.panel.failed': 'The comments on the text could not be loaded.',
@@ -586,6 +587,7 @@ export const en: Record<string, string> = {
   'approvals.ui.requiredField': 'Approvals needed',
   'approvals.ui.selfField': 'The author’s own approval counts',
   'approvals.ui.saveRule': 'Save rule',
+  'approvals.ui.addMe': 'Add me',
 }
 
 export const ar: Record<string, string> = {
@@ -605,6 +607,7 @@ export const ar: Record<string, string> = {
   'approvals.self': 'موافقتك على عملك لا تُحتسب في هذه الصفحة',
   'approvals.comment': 'اذكر سبب رفض هذا الإصدار',
   'approvals.no-rule': 'هذه الصفحة لا تحتاج إلى موافقة',
+  'approvals.publish.blocked': 'النشر ينتظر الموافقات التي تحتاجها هذه الصفحة',
   'threads.panel.empty': 'لا توجد تعليقات على النص بعد.',
   'threads.panel.loading': 'جار تحميل التعليقات على النص',
   'threads.panel.failed': 'تعذر تحميل التعليقات على النص.',
@@ -1160,4 +1163,5 @@ export const ar: Record<string, string> = {
   'approvals.ui.requiredField': 'عدد الموافقات المطلوبة',
   'approvals.ui.selfField': 'تُحتسب موافقة المؤلف نفسه',
   'approvals.ui.saveRule': 'حفظ القاعدة',
+  'approvals.ui.addMe': 'أضفني',
 }

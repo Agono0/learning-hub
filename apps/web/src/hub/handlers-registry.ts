@@ -234,6 +234,25 @@ import * as captureItemRestore from '../server/handlers/capture/items/[id]/resto
 import * as captureRulesRoute from '../server/handlers/capture/rules/route'
 import * as captureRulesPreviewRoute from '../server/handlers/capture/rules/preview/route'
 import * as captureRulesUndoRoute from '../server/handlers/capture/rules/undo/route'
+import * as captureOrganizeItemsRoute from '../server/handlers/capture/organize/items/route'
+import * as captureOrganizeMergeRoute from '../server/handlers/capture/organize/merge/route'
+import * as captureOrganizeMergePreviewRoute from '../server/handlers/capture/organize/merge/preview/route'
+import * as captureOrganizeMergesRoute from '../server/handlers/capture/organize/merges/route'
+import * as captureOrganizeSplitRoute from '../server/handlers/capture/organize/split/route'
+import * as captureOrganizeSplitPreviewRoute from '../server/handlers/capture/organize/split/preview/route'
+import * as captureOrganizeTagsRoute from '../server/handlers/capture/organize/tags/route'
+import * as captureOrganizeTagsUndoRoute from '../server/handlers/capture/organize/tags/undo/route'
+import * as captureOrganizeFoldersRoute from '../server/handlers/capture/organize/folders/route'
+import * as captureOrganizeBulkRoute from '../server/handlers/capture/organize/bulk/route'
+import * as captureOrganizeBulkUndoRoute from '../server/handlers/capture/organize/bulk/undo/route'
+import * as captureOrganizeLinksRoute from '../server/handlers/capture/organize/links/route'
+import * as captureOrganizeStaleRoute from '../server/handlers/capture/organize/stale/route'
+import * as captureOrganizeArchiveRoute from '../server/handlers/capture/organize/archive/route'
+import * as captureOrganizeDigestRoute from '../server/handlers/capture/organize/digest/route'
+import * as captureSourcesRoute from '../server/handlers/capture/sources/route'
+import * as captureSourceIdRoute from '../server/handlers/capture/sources/[id]/route'
+import * as captureSourceAttachRoute from '../server/handlers/capture/sources/[id]/attach/route'
+import * as captureSourcesBibliographyRoute from '../server/handlers/capture/sources/bibliography/route'
 import * as captureAutoTagsRoute from '../server/handlers/capture/auto-tags/route'
 import * as captureRemoveTagRoute from '../server/handlers/capture/remove-tag/route'
 import * as captureUsageRoute from '../server/handlers/capture/usage/route'
@@ -853,6 +872,28 @@ add('capture/items/[id]/restore', captureItemRestore)
 add('capture/rules', captureRulesRoute)
 add('capture/rules/preview', captureRulesPreviewRoute)
 add('capture/rules/undo', captureRulesUndoRoute)
+// Capture organize: merge/split/folders/tags (17.26), bulk tools (17.57), stale and archive
+// (17.53), digest (17.55); migration 523.
+add('capture/organize/items', captureOrganizeItemsRoute)
+add('capture/organize/merge', captureOrganizeMergeRoute)
+add('capture/organize/merge/preview', captureOrganizeMergePreviewRoute)
+add('capture/organize/merges', captureOrganizeMergesRoute)
+add('capture/organize/split', captureOrganizeSplitRoute)
+add('capture/organize/split/preview', captureOrganizeSplitPreviewRoute)
+add('capture/organize/tags', captureOrganizeTagsRoute)
+add('capture/organize/tags/undo', captureOrganizeTagsUndoRoute)
+add('capture/organize/folders', captureOrganizeFoldersRoute)
+add('capture/organize/bulk', captureOrganizeBulkRoute)
+add('capture/organize/bulk/undo', captureOrganizeBulkUndoRoute)
+add('capture/organize/links', captureOrganizeLinksRoute)
+add('capture/organize/stale', captureOrganizeStaleRoute)
+add('capture/organize/archive', captureOrganizeArchiveRoute)
+add('capture/organize/digest', captureOrganizeDigestRoute)
+// Source library and bibliography (17.29, REF-001 and REF-003).
+add('capture/sources', captureSourcesRoute)
+add('capture/sources/[id]', captureSourceIdRoute)
+add('capture/sources/[id]/attach', captureSourceAttachRoute)
+add('capture/sources/bibliography', captureSourcesBibliographyRoute)
 add('capture/auto-tags', captureAutoTagsRoute)
 add('capture/remove-tag', captureRemoveTagRoute)
 add('capture/usage', captureUsageRoute)
@@ -1503,6 +1544,24 @@ import * as nearbyPeersRoute from '../server/handlers/nearby/peers/route'
 import * as nearbySessionRoute from '../server/handlers/nearby/session/route'
 add('nearby/pairing', nearbyPairingRoute)
 add('nearby/peers', nearbyPeersRoute)
+// L5c: audit trail integrity, retention, saved filters, self views (spec 11 PRM-039, 043, 045, 046, 047).
+import * as l5cAuditVerify from '../server/handlers/admin/audit/verify/route'
+import * as l5cAuditRetention from '../server/handlers/admin/audit/retention/route'
+import * as l5cAuditFilters from '../server/handlers/admin/audit/filters/route'
+import * as l5cAuditSummary from '../server/handlers/admin/audit/summary/route'
+import * as l5cMeAudit from '../server/handlers/me/audit/route'
+import * as l5cMeReads from '../server/handlers/me/reads/route'
+add('admin/audit/verify', l5cAuditVerify)
+add('admin/audit/retention', l5cAuditRetention)
+add('admin/audit/filters', l5cAuditFilters)
+add('admin/audit/summary', l5cAuditSummary)
+add('me/audit', l5cMeAudit)
+add('me/reads', l5cMeReads)
+// L5c: page grants and share links (spec 11 PRM-004 to PRM-011, PRM-107).
+import * as l5cAccessGrants from '../server/handlers/access/grants/route'
+import * as l5cAccessLinks from '../server/handlers/access/links/route'
+add('access/grants', l5cAccessGrants)
+add('access/links', l5cAccessLinks)
 add('nearby/session', nearbySessionRoute)
 
 // A11: journal privacy, search off by default (spec 33.05 JRA-503).

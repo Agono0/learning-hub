@@ -1,6 +1,6 @@
 /**
- * The collaboration digest, run for one reader (spec 09 COL-039). Reads the reader's
- * unread comment threads, asks the engine for the digest of the period since the last
+ * The collaboration digest, run for one reader (spec 09 COL-039). Reads the period's mentions, replies
+ * and resolutions, drops what an earlier digest carried, asks the engine for the digest of the period since the last
  * one, and records the run so nothing goes out twice. Delivery is the caller's: the
  * client scheduler shows the notice, the Notification Center shows the preview.
  */
@@ -8,16 +8,18 @@ import {
   buildDigest,
   digestDue,
   digestNotice,
-  inboxToDigestEvents,
   type DigestView,
 } from '@learning-hub/core/notification-center/digest'
 import { dndRemainingMs } from '@learning-hub/core/notification-center'
 import { isQuietHours } from '@learning-hub/core/reminders'
 import {
+  deliveredDigestKeys,
   digestPeriodStart,
   getNotificationPrefs,
   latestDigestRun,
-  listAllInboxEntries,
+  listDigestEvents,
+  listStoredPages,
+  markDigestDelivered,
   recordDigestRun,
 } from '@learning-hub/db'
 
@@ -36,25 +38,18 @@ export interface DigestStatus {
 }
 
 function toView(workspaceId: string, viewerId: string, now: number): DigestView | null {
-  const entries = listAllInboxEntries(workspaceId, viewerId)
-  const events = inboxToDigestEvents(
-    entries.map((entry) => ({
-      threadId: entry.facts.threadId,
-      pageId: entry.facts.pageId,
-      pageTitle: entry.pageTitle,
-      commentCount: entry.commentCount,
-      resolved: entry.facts.resolvedAt !== null,
-      unread: entry.unread,
-      lastActivityAt: entry.facts.lastActivityAt,
-      memberships: entry.memberships,
-      preview: entry.preview,
-    })),
+  const visiblePageIds = listStoredPages(workspaceId, true).map((page) => page.id)
+  const since = digestPeriodStart(viewerId, now - LOOKBACK_MS)
+  const events = listDigestEvents({ userId: viewerId, visiblePageIds, since, until: now })
+  // An event an earlier digest carried is never repeated, whatever period it falls in.
+  const already = deliveredDigestKeys(
+    viewerId,
+    events.map((event) => event.id),
   )
   return buildDigest({
-    events,
-    // The inbox only lists pages the reader can still open (deleted pages are dropped).
-    visiblePageIds: new Set(entries.map((entry) => entry.facts.pageId)),
-    periodStart: digestPeriodStart(viewerId, now - LOOKBACK_MS),
+    events: events.filter((event) => !already.has(event.id)),
+    visiblePageIds: new Set(visiblePageIds),
+    periodStart: since,
     periodEnd: now + 1,
   })
 }
@@ -108,9 +103,10 @@ export function runDigest(
     return null
   const view = toView(workspaceId, viewerId, now)
   if (!view) return null
+  const runId = `digest-${viewerId}-${now}`
   const run = recordDigestRun(
     {
-      id: `digest-${viewerId}-${now}`,
+      id: runId,
       userId: viewerId,
       periodStart: view.periodStart,
       periodEnd: view.periodEnd,
@@ -119,5 +115,6 @@ export function runDigest(
     { now },
   )
   if (!run) return null
+  markDigestDelivered({ userId: viewerId, runId, keys: view.deliveredIds }, { now })
   return { notice: digestNotice(view), eventCount: run.eventCount }
 }

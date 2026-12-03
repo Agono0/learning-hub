@@ -20,7 +20,7 @@
  * - seat-affecting actions (accept, revoke, domain join) go through the one
  *   seat counter in core (ENT-004 rule 1), never a local re-count.
  */
-import { and, desc, eq, gt, isNull } from 'drizzle-orm'
+import { and, desc, eq, gt, isNull, ne } from 'drizzle-orm'
 import { bumpWorkspaceAccessRevision } from './workspace-access'
 import {
   decideCustomRoleCreate,
@@ -60,6 +60,7 @@ import {
   inviteHourWindow,
 } from './invites'
 import { ValidationError } from '../review-service'
+import { appendAuditEvent, loadMemberCapabilities } from './workspace-audit-trail'
 import {
   workspaceAuditLog,
   workspaceDeletions,
@@ -70,6 +71,7 @@ import {
   workspaceSettings,
   workspaceSlugRedirects,
   workspaces,
+  accessGrants,
 } from '../schema'
 import { revokeMemberSessions } from './member-sessions'
 
@@ -101,20 +103,36 @@ function writeAudit(
     at?: string
   },
 ): void {
-  tx.insert(workspaceAuditLog)
-    .values({
-      workspaceId: entry.workspaceId,
-      actor: entry.actor,
-      action: entry.action,
-      target: entry.target,
-      oldValue: entry.oldValue ?? null,
-      newValue: entry.newValue ?? null,
-      at: entry.at ?? new Date().toISOString(),
-    })
-    .run()
+  appendAuditEvent(tx, {
+    workspaceId: entry.workspaceId,
+    actor: entry.actor,
+    action: entry.action,
+    target: entry.target,
+    oldValue: entry.oldValue ?? null,
+    newValue: entry.newValue ?? null,
+    at: entry.at,
+    // A system actor names the job it ran as (PRM-044 rule 4); the action is the job's name here.
+    surfaceDetail: entry.actor === 'system' ? entry.action : undefined,
+  })
 }
 
 /** Active owner count inside a transaction (the last-owner guards read this). */
+function adminCountExcept(tx: LearningHubDB, workspaceId: string, exceptId: string): number {
+  return tx
+    .select({ id: workspaceMembers.id })
+    .from(workspaceMembers)
+    .where(
+      and(
+        eq(workspaceMembers.workspaceId, workspaceId),
+        eq(workspaceMembers.role, 'admin'),
+        eq(workspaceMembers.state, 'active'),
+        isNull(workspaceMembers.removedAt),
+        ne(workspaceMembers.id, exceptId),
+      ),
+    )
+    .all().length
+}
+
 function ownerCount(tx: LearningHubDB, workspaceId: string): number {
   return tx
     .select({ id: workspaceMembers.id })
@@ -154,7 +172,9 @@ function requireCapability(
   const actor = requireMember(tx as unknown as LearningHubDB, workspaceId, actorId)
   if (actor.state !== 'active')
     throw new ValidationError('a suspended or removed member cannot act')
-  if (!roleCan({ baseRole: actor.role as never }, capability)) {
+  // Built-in and custom roles resolve the same way (ADX-002): a custom role id is not a base role.
+  const held = loadMemberCapabilities(workspaceId, actorId, { db: tx }).capabilities
+  if (!held.includes(capability)) {
     throw new ValidationError(`your role does not include "${capability}"`)
   }
   return actor
@@ -439,6 +459,11 @@ export function changeMemberRole(
       target: { ...target, lastActivityDate: target.lastActivityDate, joinedAt: target.joinedAt },
       newRole: input.newRole,
       ownerCount: ownerCount(tx as unknown as LearningHubDB, input.workspaceId),
+      otherAdminCount: adminCountExcept(
+        tx as unknown as LearningHubDB,
+        input.workspaceId,
+        input.memberId,
+      ),
     })
     if (!decision.ok) throw new ValidationError(decision.reason)
     tx.update(workspaceMembers)
@@ -449,7 +474,7 @@ export function changeMemberRole(
     writeAudit(tx as unknown as LearningHubDB, {
       workspaceId: input.workspaceId,
       actor: input.actorId,
-      action: 'member.role.changed',
+      action: decision.audit.action,
       target: input.memberId,
       oldValue: decision.audit.oldRole,
       newValue: decision.audit.newRole,
@@ -500,6 +525,17 @@ export function removeMember(
     tx.update(workspaceMembers)
       .set({ removedAt: now, removalBranch: input.branch, state: 'active', updatedAt: Date.now() })
       .where(eq(workspaceMembers.id, input.memberId))
+      .run()
+    // PRM-104 rule 2: the person's page grants go in the same transaction, so a rejoin starts
+    // from no access. Their audit events stay.
+    tx.delete(accessGrants)
+      .where(
+        and(
+          eq(accessGrants.workspaceId, input.workspaceId),
+          eq(accessGrants.principalKind, 'user'),
+          eq(accessGrants.principalId, input.memberId),
+        ),
+      )
       .run()
     // A removed member's sessions stop being accepted at all, not one seat check at a time.
     if (target.actorId)
@@ -670,12 +706,16 @@ export function setWorkspaceSetting(
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
   return db.transaction((tx) => {
-    requireCapability(
+    const settingActor = requireCapability(
       tx as unknown as LearningHubDB,
       input.workspaceId,
       input.actorId,
       'settings.workspace',
     )
+    // PRM-039 rule 1: read auditing changes what people expect, so only an owner turns it on or off.
+    if (input.key === 'auditReads' && settingActor.role !== 'owner') {
+      throw new ValidationError('only the workspace owner can change read auditing')
+    }
     const ws = tx.select().from(workspaces).where(eq(workspaces.id, input.workspaceId)).get()
     if (!ws) throw new ValidationError(`no workspace ${input.workspaceId}`)
     const current = tx
@@ -722,6 +762,17 @@ export function setWorkspaceSetting(
       newValue: input.value,
       at: now,
     })
+    if (input.key === 'auditReads' && input.value === true && current?.value !== true) {
+      writeAudit(tx as unknown as LearningHubDB, {
+        workspaceId: input.workspaceId,
+        actor: input.actorId,
+        action: 'audit.reads_enabled',
+        target: input.workspaceId,
+        oldValue: current?.value ?? false,
+        newValue: true,
+        at: now,
+      })
+    }
     return { key: input.key, value: input.value }
   })
 }
