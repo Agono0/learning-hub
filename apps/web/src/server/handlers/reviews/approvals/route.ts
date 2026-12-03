@@ -37,7 +37,8 @@ export const GET = withRoute(async (req: Request) => {
 const decideSchema = z
   .object({
     pageId: z.string().min(1),
-    reviewerId: z.string().min(1),
+    /** Ignored: the reviewer is always the signed-in person, never a name the caller supplies. */
+    reviewerId: z.unknown().optional(),
     decision: z.enum(['approved', 'rejected']),
     comment: z.string().max(2000).nullable().optional(),
   })
@@ -52,7 +53,8 @@ export const POST = withRoute(async (req: Request) => {
     id: newId('appr'),
     pageId: input.pageId,
     versionHash: hashText(page.markdown),
-    reviewerId: input.reviewerId,
+    // The reviewer is the signed-in person (the collaboration actor), never the request body.
+    reviewerId: LOCAL_ACTOR_ID,
     authorId: LOCAL_ACTOR_ID,
     decision: input.decision,
     comment: input.comment ?? null,

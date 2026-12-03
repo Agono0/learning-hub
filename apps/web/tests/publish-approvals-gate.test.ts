@@ -83,7 +83,8 @@ describe('publishing and approvals', () => {
       id: 'rule-gate',
       pageId: root.id,
       requiredApprovals: 1,
-      reviewerIds: ['nour'],
+      reviewerIds: ['local'],
+      selfApproval: true,
       createdBy: 'local',
     })
 
@@ -102,7 +103,7 @@ describe('publishing and approvals', () => {
       id: 'appr-gate',
       pageId: root.id,
       versionHash: hashOf(root.id, workspace.id),
-      reviewerId: 'nour',
+      reviewerId: 'local',
       authorId: 'local',
       decision: 'approved',
     })
@@ -116,14 +117,15 @@ describe('publishing and approvals', () => {
       id: 'rule-moved',
       pageId: root.id,
       requiredApprovals: 1,
-      reviewerIds: ['nour'],
+      reviewerIds: ['local'],
+      selfApproval: true,
       createdBy: 'local',
     })
     store.recordReviewApproval({
       id: 'appr-moved',
       pageId: root.id,
       versionHash: hashOf(root.id, workspace.id),
-      reviewerId: 'nour',
+      reviewerId: 'local',
       authorId: 'local',
       decision: 'approved',
     })

@@ -14,7 +14,7 @@ import type { Translate } from './SuggestionPanel'
  * Editing is never blocked here; only publishing waits.
  */
 
-/** The only actor in this build; the server decides whether this reviewer may decide. */
+/** The signed-in person in this build. The server records decisions as them; this only decides which controls to show. */
 const ME = 'local'
 
 interface Rule {
@@ -94,7 +94,6 @@ export function PageApprovals({
     act(async () => {
       await pagesRequest('reviews/approvals', workspaceId, 'POST', {
         pageId,
-        reviewerId: ME,
         decision,
         comment: comment.trim() || null,
       })
