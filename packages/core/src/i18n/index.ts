@@ -132,6 +132,9 @@ export function createTranslator(
   }
 }
 
+/** Stands in for a value Intl would print as "NaN" or "∞" (FMT-001 rule 4). */
+export const INVALID_NUMBER_DASH = '\u2014'
+
 /**
  * Formats a duration in minutes as "h:mm" using locale digits rules. A
  * non-finite duration returns the dash alone rather than "—:0—", so a missing

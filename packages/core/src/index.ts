@@ -421,3 +421,6 @@ export { GRANT_LEVELS } from './access'
 
 // readPayload is declared by more than one module; the barrel names the module that had it first.
 export { readPayload } from './private-vault'
+export * from './settings/theme-schedule'
+export * from './settings/theme-compliance'
+export * from './settings/accent-choice'

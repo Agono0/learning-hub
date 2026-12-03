@@ -46,6 +46,7 @@ import {
   User,
   Vibrate,
   Wand2,
+  Clock,
 } from 'lucide-react'
 import type { AIProvider } from '@learning-hub/core/types'
 import { FSRS6_DEFAULT_WEIGHTS } from '@learning-hub/core/fsrs-optimizer'
@@ -104,6 +105,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion'
+import { PaletteContrastMarks } from '@/components/settings/PaletteContrastMarks'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import {
   AlertDialog,
@@ -891,6 +893,7 @@ export default function SettingsPage() {
                   { key: 'light', label: t('settings.theme.light'), icon: Sun },
                   { key: 'system', label: t('settings.theme.system'), icon: Monitor },
                   { key: 'e-ink', label: t('settings.theme.eink'), icon: BookOpen },
+                  { key: 'schedule', label: t('settings.theme.schedule'), icon: Clock },
                 ] as const
               ).map((opt) => {
                 const Icon = opt.icon
@@ -945,6 +948,7 @@ export default function SettingsPage() {
                 ),
               }))}
             />
+            <PaletteContrastMarks />
           </div>
         </section>
       </Reveal>
