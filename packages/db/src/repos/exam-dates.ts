@@ -25,6 +25,7 @@ import {
 import { getDb, type LearningHubDB } from '../index'
 import { ValidationError } from '../review-service'
 import { academicCalendarVersions, academicCalendars, academicPeriods, examDates } from '../schema'
+import { pendingKeyChangeTombstone } from '../sync'
 
 export interface ExamDateOptions {
   db?: LearningHubDB
@@ -114,12 +115,14 @@ export function updateExamDate(
 ): ExamDate | null {
   assertValid(validateExamDate(draft), 'exam date')
   const db = opts.db ?? getDb()
+  const commitKeyChange = pendingKeyChangeTombstone('exam_dates', id, db.$client)
   const changed = db
     .update(examDates)
     .set({ ...draft })
     .where(eq(examDates.id, id))
     .returning()
     .all()
+  if (changed.length > 0) commitKeyChange()
   return changed.length > 0 ? toExamDate(changed[0]!) : null
 }
 

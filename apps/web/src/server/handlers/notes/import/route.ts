@@ -29,6 +29,7 @@ import {
 } from '@learning-hub/core/import'
 import { bytesFingerprint, readNotesArchive } from '@learning-hub/core/export'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { decodeBase64 } from './base64'
 
 /** 32 MiB: a vault or a spreadsheet far beyond this is a wrong folder, not an import. */
@@ -213,6 +214,7 @@ function planArchive(body: DryRunBody): {
 }
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req, { capability: 'notes.import' })
   const body = await readJson(req, dryRunSchema, { maxBytes: MAX_IMPORT_BODY_BYTES })
   const planned =
     body.source === 'csv'
@@ -246,7 +248,8 @@ export const POST = withRoute(async (req: Request) => {
   })
 })
 
-export async function GET() {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req, { capability: 'notes.import' })
   const jobs = listImportJobs(20).map((job) => ({
     id: job.id,
     source: job.source,
@@ -258,4 +261,4 @@ export async function GET() {
     rolledBackAt: job.rolledBackAt,
   }))
   return Response.json({ jobs })
-}
+})

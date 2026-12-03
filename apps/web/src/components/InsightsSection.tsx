@@ -19,12 +19,28 @@ interface Insight {
   statement: string
   caveat: string
   reliable: boolean
+  /** Two-sided p for r, from core's Fisher z approximation. null when r is null. */
+  pValue: number | null
+  /** Sample-size-aware weight, so a strong r at n=12 is not read like one at n=55. */
+  confidence: 'low' | 'moderate' | 'high'
+  /** Rank correlation of the same pairs: steadier when one day is extreme. */
+  rankR: number | null
+  /** true when dropping any single day moves |r| by more than core's OUTLIER_R_SHIFT. */
+  outlierSensitive: boolean
+  /** 0 for a same-day pair, 1 for the night-before pair. */
+  lagDays: number
 }
 
 interface InsightsResponse {
   ok: boolean
   insights: Insight[]
   daysWithRetention: number
+  /** Fixed sentence from core saying how days were paired. Shown verbatim (LSI-803). */
+  pairingNote: string
+  /** Fixed sentence from core about the rank check, the outlier check and the chance limit. */
+  methodNote: string
+  /** How many pairs this one report tested. */
+  comparisonsTested: number
 }
 
 const TONE = {
@@ -36,6 +52,44 @@ const TONE = {
 /** Request URL carrying the browser's Date#getTimezoneOffset() so days are local. */
 export function insightsUrl(tzOffset: number): string {
   return `/api/insights?tzOffset=${tzOffset}`
+}
+
+/**
+ * The evidence under one card, as one line: the days it rests on, the p value and the rank
+ * correlation. `r` is in the badge beside it, so it is not repeated.
+ *
+ * n is the point of it (LSI-803): the same strength word at n=12 and n=55 must not read alike,
+ * and p says how easily n days of noise could have produced this r. Built as a single string so
+ * the line is one text node; `·` separators keep it compact without a second label.
+ */
+export function evidenceLine(i: Pick<Insight, 'n' | 'pValue' | 'rankR'>): string {
+  const parts = [`n=${i.n}`]
+  if (i.pValue != null) parts.push(`p=${i.pValue < 0.001 ? '<0.001' : i.pValue.toFixed(3)}`)
+  // The rank check: the same days correlated again, ignoring how extreme any one of them is.
+  // Showing it is the honest half of "one odd day can move r": a wide gap between the two says so.
+  if (i.rankR != null) parts.push(`rho=${i.rankR.toFixed(2)}`)
+  return parts.join(' · ')
+}
+
+/**
+ * How this report was built, in core's own fixed sentences (LSI-803, LSI-401): same-day pairing
+ * and the three checks with their chance limit. Rendered verbatim, never paraphrased here.
+ * `dir="ltr"` keeps the Latin tokens in order inside an Arabic page.
+ */
+export function InsightsMethodNote({
+  report,
+}: {
+  report: Pick<InsightsResponse, 'pairingNote' | 'methodNote'>
+}) {
+  return (
+    <div
+      dir="ltr"
+      className="space-y-1 border-t border-neutral-200 pt-2 text-start dark:border-(--hub-border)"
+    >
+      <p className="text-[11px] text-faint">{report.pairingNote}</p>
+      <p className="text-[11px] text-faint">{report.methodNote}</p>
+    </div>
+  )
 }
 
 /**
@@ -111,6 +165,7 @@ export function InsightsSection() {
                     <Icon className="h-3 w-3" /> r={i.r?.toFixed(2)}
                   </span>
                 </div>
+                <p className="mt-1 text-[11px] text-faint">{evidenceLine(i)}</p>
                 <p className="mt-1 text-[11px] text-faint">{i.caveat}</p>
               </div>
             )
@@ -135,6 +190,9 @@ export function InsightsSection() {
           </ul>
         </details>
       )}
+
+      {/* The method, stated on the screen and not only in the numbers (LSI-803). */}
+      {q.data && <InsightsMethodNote report={q.data} />}
     </section>
   )
 }

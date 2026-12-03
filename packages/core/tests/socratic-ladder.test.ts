@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
   buildAnswerCloze,
+  countSocraticAttempts,
   evaluateSocraticTurn,
+  isHintRequestText,
   type SocraticCardContext,
 } from '../src/socratic-ladder'
 
@@ -78,5 +80,51 @@ describe('Socratic Escalation Ladder', () => {
     expect(turn.nextRung).toBe(3)
     expect(turn.spokenReply).toContain('Mito')
     expect(turn.spokenReply).toContain('partial framework')
+  })
+})
+
+describe('counting attempts against the generation guard (spec 46.05 MTC-504)', () => {
+  it('treats a help request as a help request', () => {
+    expect(isHintRequestText('give me a hint')).toBe(true)
+    expect(isHintRequestText("I don't know")).toBe(true)
+    expect(isHintRequestText('just tell me the answer')).toBe(true)
+  })
+
+  it('treats a real attempt as an attempt', () => {
+    expect(isHintRequestText('the organelle is the mitochondria')).toBe(false)
+    expect(isHintRequestText('ATP comes from oxidative phosphorylation')).toBe(false)
+  })
+
+  it('does not count hint presses as attempts, so hints cannot unlock rung 4', () => {
+    const turns = [
+      { role: 'user' as const, text: 'give me a hint' },
+      { role: 'assistant' as const, text: 'the answer starts with M' },
+      { role: 'user' as const, text: 'I am stuck' },
+      { role: 'assistant' as const, text: 'try the cloze' },
+    ]
+    expect(countSocraticAttempts(turns)).toBe(0)
+
+    const guard = evaluateSocraticTurn({
+      context: {
+        topic: 'Cell Biology',
+        prompt: 'What organelle produces ATP via cellular respiration?',
+        targetAnswer: 'Mitochondria',
+      },
+      userTranscript: 'give me a hint',
+      currentRung: 3,
+      attemptCount: countSocraticAttempts(turns),
+    })
+    expect(guard.revealedAnswer).toBe(false)
+    expect(guard.nextRung).toBe(2)
+  })
+
+  it('counts a genuine attempt once, whatever else is in the dialogue', () => {
+    const turns = [
+      { role: 'assistant' as const, text: 'What comes to mind first?' },
+      { role: 'user' as const, text: 'give me a hint' },
+      { role: 'user' as const, text: 'it is the mitochondria' },
+      { role: 'assistant' as const, text: 'why is that right?' },
+    ]
+    expect(countSocraticAttempts(turns)).toBe(1)
   })
 })

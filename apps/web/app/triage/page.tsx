@@ -1,0 +1,186 @@
+'use client'
+
+/**
+ * /triage — decide on new highlights one at a time (spec 18.03, ANN-006).
+ *
+ * The highlights page is a list: good for finding something, bad for deciding fifty somethings. This
+ * screen shows one highlight, offers keep, discard or skip, and keeps the keyboard as the main path — k,
+ * d, s, and backspace to step back. The rules live in `@learning-hub/core/reading/triage-queue`; this page
+ * only moves an index and sends what the person decided.
+ *
+ * A decision is sent one highlight at a time through the existing bulk endpoint, so a failed request costs
+ * one decision rather than the sitting, and the progress count comes from what the server accepted.
+ */
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import Link from 'next/link'
+import { Check, SkipForward, Trash2 } from 'lucide-react'
+import { apiGet, apiSend } from '@/lib/transport'
+import { Button, EmptyState, PageHeader, Skeleton, useToast } from '@/ui'
+import {
+  applyDecision,
+  buildTriageQueue,
+  currentItem,
+  isFinished,
+  keyToAction,
+  stepBack,
+  triageProgress,
+  type TriageDecision,
+  type TriageQueueItem,
+} from '@learning-hub/core/reading/triage-queue'
+
+interface HighlightRow {
+  id: number
+  text: string
+  sourceTitle?: string | null
+}
+
+export default function HighlightTriagePage() {
+  const { toast } = useToast()
+  const [queue, setQueue] = useState<TriageQueueItem[]>([])
+  const [index, setIndex] = useState(0)
+  const [decided, setDecided] = useState(0)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const busy = useRef(false)
+
+  useEffect(() => {
+    let alive = true
+    void (async () => {
+      try {
+        const r = await apiGet<{ highlights: HighlightRow[] }>('/api/highlights', { states: 'new' })
+        if (!alive) return
+        setQueue(buildTriageQueue(r.highlights ?? []))
+        setError('')
+      } catch (e) {
+        if (alive) setError(e instanceof Error ? e.message : 'Could not load highlights')
+      } finally {
+        if (alive) setLoading(false)
+      }
+    })()
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  const decide = useCallback(
+    async (action: TriageDecision) => {
+      const item = currentItem(queue, index)
+      if (!item || busy.current) return
+      if (action === 'skip') {
+        const step = applyDecision(queue, index, decided, 'skip')
+        setIndex(step.index)
+        return
+      }
+      busy.current = true
+      try {
+        await apiSend('/api/highlights/bulk', 'POST', { action, ids: [item.id] })
+        const step = applyDecision(queue, index, decided, action)
+        setIndex(step.index)
+        setDecided(step.decided)
+      } catch (e) {
+        // The highlight stays in front of the person, because the server did not take the decision.
+        toast({
+          title: e instanceof Error ? e.message : 'That decision did not save',
+          tone: 'danger',
+        })
+      } finally {
+        busy.current = false
+      }
+    },
+    [decided, index, queue, toast],
+  )
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      // Typing into anything is not a decision.
+      const target = event.target as HTMLElement | null
+      if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return
+      const action = keyToAction(event.key)
+      if (!action) return
+      event.preventDefault()
+      if (action === 'back') setIndex((i) => stepBack(queue, i))
+      else void decide(action)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [decide, queue])
+
+  const progress = useMemo(() => triageProgress(queue, index, decided), [queue, index, decided])
+  const item = currentItem(queue, index)
+
+  return (
+    <main className="mx-auto max-w-2xl px-4 pt-8 pb-28 sm:px-6">
+      <p className="mb-2 text-sm">
+        <Link href="/reading/highlights" className="underline">
+          Highlights
+        </Link>
+      </p>
+      <PageHeader
+        title="Triage"
+        subtitle="One highlight at a time: keep it, let it go, or skip it for now."
+      />
+
+      {loading ? (
+        <Skeleton className="mt-4 h-40" />
+      ) : error ? (
+        <p className="mt-4 text-sm text-danger-text">{error}</p>
+      ) : isFinished(queue, index) || !item ? (
+        <EmptyState icon={<Check className="h-6 w-6" aria-hidden />} title="Nothing left to triage">
+          {decided > 0
+            ? `${decided} decided. New highlights show up here as you read.`
+            : 'New highlights show up here as you read.'}
+        </EmptyState>
+      ) : (
+        <div className="mt-4 space-y-4">
+          <div className="flex items-center justify-between text-xs text-tertiary">
+            <span>
+              {progress.position} of {progress.total}
+              {progress.remaining > 0 ? ` · ${progress.remaining} left` : ''}
+            </span>
+            <span>{progress.percent}% decided</span>
+          </div>
+          <div
+            className="h-1 rounded-full bg-neutral-200 dark:bg-(--hub-panel-2)"
+            role="progressbar"
+            aria-valuenow={progress.percent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+          >
+            <div
+              className="h-1 rounded-full bg-indigo-500"
+              style={{ width: `${progress.percent}%` }}
+            />
+          </div>
+
+          <article className="card p-5">
+            <p dir="auto" className="whitespace-pre-wrap break-words text-base">
+              {item.text}
+            </p>
+            {item.sourceTitle && <p className="mt-2 text-xs text-tertiary">{item.sourceTitle}</p>}
+          </article>
+
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={() => void decide('keep')}>
+              <Check className="h-4 w-4" /> Keep <span className="text-xs opacity-70">(k)</span>
+            </Button>
+            <Button variant="secondary" onClick={() => void decide('skip')}>
+              <SkipForward className="h-4 w-4" /> Skip{' '}
+              <span className="text-xs opacity-70">(s)</span>
+            </Button>
+            <Button variant="ghost" onClick={() => void decide('discard')}>
+              <Trash2 className="h-4 w-4" /> Discard <span className="text-xs opacity-70">(d)</span>
+            </Button>
+            {index > 0 && (
+              <Button variant="ghost" onClick={() => setIndex((i) => stepBack(queue, i))}>
+                Back <span className="text-xs opacity-70">(backspace)</span>
+              </Button>
+            )}
+          </div>
+          <p className="text-xs text-tertiary">
+            A discard is restorable from the Discarded filter on the highlights page.
+          </p>
+        </div>
+      )}
+    </main>
+  )
+}

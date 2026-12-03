@@ -4,6 +4,9 @@
  * as a second caller needs it.
  */
 export * from './arena'
+export * from './widget-presets'
+export * from './marketplace-trust'
+export * from './template-packs'
 export * from './curriculum'
 export * from './cognitive-trials'
 export * from './cards'
@@ -43,6 +46,7 @@ export * from './journal'
 export * from './habits'
 export * from './commitments'
 export * from './reading'
+export * from './reading-book'
 export * from './annotations'
 export * from './goals'
 export * from './quests'
@@ -115,6 +119,7 @@ export * from './database-timeline'
 export * from './database-chart'
 export * from './daily-notes'
 export * from './page-history'
+export * from './history-retention'
 export * from './vault'
 export * from './note-system'
 export { listPageTags } from './note-tag-index'
@@ -124,18 +129,22 @@ export * from './link-index-quarantine'
 export * from './comments'
 export * from './page-suggestions'
 export * from './page-permissions'
+export * from './page-access'
+export * from './page-workspace-members'
 export * from './access-requests'
 export * from './page-guests'
 export * from './link-index'
 export * from './session-regions'
 export * from './vault-health'
 export * from './workspace-audit-read'
+export * from './workspace-audit-trail'
 export * from './auth-sessions'
 export * from './step-up'
 export * from './file-scans'
 export * from './agenda-skips'
 export * as automationsRepo from './automations'
 export * as webhooksRepo from './webhooks'
+export * as inboundWebhooksRepo from './inbound-webhooks'
 export * as apiKeysRepo from './api-keys'
 export * from './time-prefs'
 export * from './page-learning-plans'
@@ -161,14 +170,18 @@ export * as studyDaysRepo from './study-days'
 export * as tagsRepo from './tags'
 export * from './link-events'
 export * as bookmarksRepo from './bookmarks'
+export * as collectionsRepo from './collections'
 export * from './canvas-views'
 export * from './graph-presets'
 export * from './graph-facts'
 export * from './owner-auth'
 export * as examProfilesRepo from './exam-profiles'
 export * as examDatesRepo from './exam-dates'
+export * as plannerDayStoreRepo from './planner-day-store'
 export * as savedSearchesRepo from './saved-searches'
+export * as navPinsRepo from './nav-pins'
 export * from './course-dependencies'
+export * from './question-banks'
 export * from './guild-invites'
 export * from './guild-waitlist'
 export * from './guild-requests'
@@ -180,6 +193,8 @@ export * from './guild-roles'
 export * from './shared-decks'
 export * from './tutor-availability'
 export * from './tutor-requests'
+export * from './tutor-attendance'
+export * from './tutor-lifecycle'
 export * from './moderation-log'
 export * from './enforcement'
 export * from './social-limits'
@@ -193,6 +208,7 @@ export * from './room-codes'
 export * from './subject-reports'
 export * from './guild-leaving'
 export * from './enrollments'
+export * from './course-teachers'
 export * from './assignments'
 export * from './submissions'
 export * from './grading'
@@ -204,18 +220,126 @@ export * from './extensions'
 export * from './accommodations'
 export * from './lifecycle'
 export * as pairedDevicesRepo from './paired-devices'
-export * from './link-events'
+export * as journalPrivacyRepo from './journal-privacy'
+export * as practiceStudioRepo from './practice-studio'
+export * as srlSessionsRepo from './srl-sessions'
+export * as planRequestsRepo from './plan-requests'
 
 export * as trustedPeersRepo from './trusted-peers'
 export * from './announcements'
 export * as captureRulesRepo from './capture-rules'
+export * as studySessionsRepo from './study-sessions'
+export * as inkRepo from './ink'
+export * as readerHighlightsRepo from './reader-highlights'
+export * as readingStateRepo from './reading-state'
+export * as captureAutoTagsRepo from './capture-auto-tags'
+export * as captureUsageRepo from './capture-usage'
 
 // ==== lane B3 / specs 33 and 38 additions (append-only region) ==================
 export * from './journal-reflections'
 export * from './insights'
 export * from './journal-ai-consent'
 // ==== end lane B3 / spec 33 additions ==========================================
+export * from './access-grants'
+export * as vaultKeysRepo from './vault-keys'
+// ==== lane A9 / spec 15 additions ================================================
+export * as memberUsageRepo from './member-usage'
+// ==== end lane A9 / spec 15 additions ===========================================
+
+// ==== lane A6 / specs 08 and 37 additions (append-only region) ==================
+export * from './focus-blocklist'
+export * from './mixer-presets'
+// ==== end lane A6 / specs 08 and 37 additions ==================================
 
 export * as analogyProgressRepo from './analogy-progress'
 export * as examPacksRepo from './exam-packs'
+export * from './exam-attempts'
+export * from './pass-marks'
+export * from './certificate-lifecycle'
+export * from './my-certificates'
+export * from './recertification'
+
+// ==== lane 11b / spec 10.35: pausing a deck until a date (append-only region) ====================
+export * from './deck-pause'
+// ==== end lane 11b / spec 10.35 additions =====================================================
+
+// ==== lane 11b / spec 10.48: vacation mode (append-only region) =================================
+export * from './vacations'
+// ==== end lane 11b / spec 10.48 additions ====================================================
+export * from './completion-audits'
+export * as platformIntakeRepo from './platform-intake'
+export * from './link-analytics'
+export * from './learner-export'
+
+// ==== lane 11b / spec 10.54: subscribable calendar feed addresses (append-only region) ==========
+export * from './calendar-feed-tokens'
+// ==== end lane 11b / spec 10.54 additions ======================================================
+export * from './authoring-log'
 export * from './learner-record'
+export * as importUndoRepo from './import-undo'
+export * from './course-imports'
+export * from './planned-blocks'
+export * from './exam-plan-accepts'
+export * from './saved-exam-plans'
+export * as tutorPracticeSessionsRepo from './tutor-practice-sessions'
+
+// ==== lane A17 / spec 24 corpus additions (append-only region) ==================
+export * from './exam-corpus'
+export * from './exam-passages'
+// ==== end lane A17 / spec 24 corpus additions ==================================
+export * as sitesRepo from './sites'
+export * as siteNavRepo from './site-nav'
+export * as pagePresenceRepo from './page-presence'
+export * as collabOpsRepo from './collab-ops'
+export * from './page-template-applications'
+export * from './link-ambiguity'
+export * from './review-approvals'
+export * from './digest-runs'
+export * as collabSeedRepo from './collab-seed'
+export * as collabFlagRepo from './collab-flag'
+export * from './comment-inbox'
+export * from './page-relations'
+export * from './invites'
+
+// ==== lane 11b / spec 10.47: a personal note on a card (append-only region) ===========export * from './card-note'
+// ==== end lane 11b / spec 10.47 additions ===================================================
+export * from './comment-moderation'
+export * from './page-workflow'
+export * from './page-duplicate'
+
+// ==== lane 11b / spec 10.47: a personal note on a card (append-only region) ==================
+export * from './card-note'
+// ==== end lane 11b / spec 10.47 additions ===================================================
+export * from './comment-moderation'
+export * from './page-workflow'
+export * from './page-duplicate'
+
+// ==== lane 11b / spec 10.99: find and replace across cards (append-only region) ==============
+export * from './card-replace'
+export * from './deck-daily-goal'
+export * from './card-versions'
+export * from './saved-selections'
+// ==== lane 11 / spec 11: workspace access revision (append-only region) ======================
+export * from './workspace-access'
+// ==== end lane 11b / spec 10.99 additions ===================================================
+export * from './deck-presets'
+
+export * from './one-time-secrets'
+export * from './prep-plan-versions'
+
+export * as weaknessSnapshotsRepo from './weakness-snapshots'
+export * from './card-reports'
+export * from './search-index'
+export * as captureOrganizeRepo from './capture-organize'
+export * as savedSearchScopeRepo from './saved-search-scope'
+export * as pageNoCopyRepo from './page-no-copy'
+
+// ==== L6 lane / spec 10.14: a card's review history (append-only region) ====================
+export * from './card-history'
+// ==== end L6 lane / spec 10.14 additions ===================================================
+export * from './share-links'
+
+// ==== lane L26 / spec 26 discovery additions (append-only region) ================
+export * as discoveredPeersRepo from './discovered-peers'
+export * as peerIdentityRepo from './peer-identity'
+// ==== end lane L26 / spec 26 discovery additions ================================

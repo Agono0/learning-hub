@@ -404,3 +404,43 @@ export function computeLearningInsights(
     methodNote: METHOD_NOTE,
   }
 }
+
+/** Two decimals, or an em-free dash when the number could not be computed. */
+function fixed(value: number | null, digits: number): string {
+  return value == null ? '-' : value.toFixed(digits)
+}
+
+/** The numbers behind one insight, on one line, so a reader can check the sentence. */
+function insightNumbersLine(insight: Insight): string {
+  const parts = [
+    `n=${insight.n}`,
+    `r=${fixed(insight.r, 2)}`,
+    `p=${fixed(insight.pValue, 3)}`,
+    `rank r=${fixed(insight.rankR, 2)}`,
+    `confidence=${insight.confidence}`,
+  ]
+  if (insight.lagDays === 1) parts.push('night before')
+  if (insight.outlierSensitive) parts.push('one day moves it')
+  if (!insight.reliable) parts.push('hint: too few days to rely on')
+  return parts.join(' · ')
+}
+
+/**
+ * A terminal rendering of one insights run (spec 38.08 LSI-805): the pairing
+ * sentence first, then each pair with the app's own statement and caveat and
+ * the numbers behind them, then how many pairs were tested at once and the
+ * method note. Pure and host-free, so the CLI prints exactly what the app
+ * computes and a test can read it without capturing stdout.
+ */
+export function insightReportLines(report: InsightsReport): string[] {
+  const lines = [
+    `How days are paired: ${report.pairingNote}`,
+    `Days with both sides logged: ${report.daysWithRetention}`,
+  ]
+  for (const insight of report.insights) {
+    lines.push('', insight.label, `  ${insight.statement}`, `  ${insight.caveat}`)
+    lines.push(`  ${insightNumbersLine(insight)}`)
+  }
+  lines.push('', `Pairs tested in this report: ${report.comparisonsTested}`, report.methodNote)
+  return lines
+}

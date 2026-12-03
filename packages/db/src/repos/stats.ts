@@ -19,6 +19,8 @@ import { cards, decks, streaks, xpEvents } from '../schema'
 export interface StatsQueryOptions {
   /** Instant the "now"-relative queries evaluate at. */
   now?: Date
+  /** Minutes to add to local time to get UTC (the client's `getTimezoneOffset()`), for "today". */
+  offsetMinutes?: number
   /** Override the database handle (tests). */
   database?: LearningHubDB
 }
@@ -196,7 +198,14 @@ export type DeckSummary = typeof decks.$inferSelect & {
 /** Decks with card/due/new counts (one aggregate query, ordered by name). */
 export function getDeckSummaries(options: StatsQueryOptions = {}): DeckSummary[] {
   const db = options.database ?? getDb()
-  const now = (options.now ?? new Date()).toISOString()
+  const nowDate = options.now ?? new Date()
+  const now = nowDate.toISOString()
+  const offsetMinutes = options.offsetMinutes ?? 0
+  const shifted = new Date(nowDate.getTime() - offsetMinutes * 60_000)
+  const dayKey = shifted.toISOString().slice(0, 10)
+  const dayStartMs = Date.parse(`${dayKey}T00:00:00.000Z`) + offsetMinutes * 60_000
+  const dayStartIso = new Date(dayStartMs).toISOString()
+  const dayEndIso = new Date(dayStartMs + 86_400_000).toISOString()
   const rows = db
     .select({
       id: decks.id,
@@ -212,6 +221,16 @@ export function getDeckSummaries(options: StatsQueryOptions = {}): DeckSummary[]
       newCardOrder: decks.newCardOrder,
       siblingHoldDays: decks.siblingHoldDays,
       easyWeekdays: decks.easyWeekdays,
+      // The preset pointer, so a deck row's summary can say which preset it follows (RSD-001).
+      presetId: decks.presetId,
+      pausedUntil: decks.pausedUntil,
+      dailyGoal: decks.dailyGoal,
+      color: decks.color,
+      exportable: decks.exportable,
+      reviewsToday: sql<number>`(SELECT count(*) FROM revlog rv JOIN cards rc ON rc.id = rv.card_id
+        WHERE rc.deck_id = ${decks.id}
+          AND rv.reviewed_at >= ${dayStartIso} AND rv.reviewed_at < ${dayEndIso}
+          AND rv.id NOT IN (SELECT revlog_id FROM revlog_undos))`,
       createdAt: decks.createdAt,
       total: sql<number>`count(${cards.id})`,
       due: sql<number>`sum(CASE WHEN ${cards.due} <= ${now} AND ${cards.suspended} = 0 THEN 1 ELSE 0 END)`,
@@ -227,6 +246,7 @@ export function getDeckSummaries(options: StatsQueryOptions = {}): DeckSummary[]
     total: Number(r.total ?? 0),
     due: Number(r.due ?? 0),
     newCards: Number(r.newCards ?? 0),
+    reviewsToday: Number(r.reviewsToday ?? 0),
     hasCustomWeights: Array.isArray(r.fsrsWeights) && r.fsrsWeights.length === 21,
   }))
 }

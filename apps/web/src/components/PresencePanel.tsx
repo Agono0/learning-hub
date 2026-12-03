@@ -79,9 +79,7 @@ export function PresencePanel({
     if (guildId === null) return
     try {
       const [p, c] = await Promise.all([
-        apiGet<{ presence: PresenceView }>(
-          `/api/social/presence?guildId=${guildId}&alias=${encodeURIComponent(alias)}`,
-        ),
+        apiGet<{ presence: PresenceView }>(`/api/social/presence?guildId=${guildId}`),
         apiGet<{ code: string | null }>(`/api/social/room-codes?guildId=${guildId}`),
       ])
       setView(p.presence)
@@ -100,7 +98,7 @@ export function PresencePanel({
   const post = async (path: string, payload: Record<string, unknown>, done: string) => {
     setBusy(true)
     try {
-      await apiSend(path, 'POST', { ...payload, guildId, alias })
+      await apiSend(path, 'POST', { ...payload, guildId })
       setNote(t.t(done))
       await load()
     } catch (err) {

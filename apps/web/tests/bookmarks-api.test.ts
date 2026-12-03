@@ -3,7 +3,7 @@
  *
  * Covers the happy paths (add page and URL, group create, drag reorder,
  * keep-or-delete group flow, remove) and the refusal contract: unknown kinds
- * (tag until #447 merges, block, graph-view) are 400 and never stored, a
+ * (block, graph-view; tag is verified against the registry) are 400 and never stored, a
  * missing or trashed page and a non-URL target are 400, and a trashed page's
  * bookmark reads broken then revives on restore with no action.
  */
@@ -68,7 +68,7 @@ beforeAll(async () => {
 
 describe('Bookmarks API', () => {
   it('POST rejects unknown kinds with 400 and stores nothing', async () => {
-    for (const kind of ['tag', 'block', 'graph-view']) {
+    for (const kind of ['block', 'graph-view']) {
       const res = await M.bookmarks.POST(
         new Request(`http://localhost/api/bookmarks${q}`, {
           headers: ownerHeaders(),
@@ -241,14 +241,47 @@ describe('Bookmarks API', () => {
     ).json()) as { ungrouped: { id: string; target: string }[] }
     const target = list.ungrouped.find((b) => b.target === 'page_one')!
     const res = await M.bookmark.DELETE(
-      new Request(`http://localhost/api/bookmarks/${target.id}${q}`, { method: 'DELETE' }),
+      new Request(`http://localhost/api/bookmarks/${target.id}${q}`, {
+        headers: ownerHeaders(),
+        method: 'DELETE',
+      }),
       ctx(target.id),
     )
     expect(res.status).toBe(200)
     const again = await M.bookmark.DELETE(
-      new Request(`http://localhost/api/bookmarks/${target.id}${q}`, { method: 'DELETE' }),
+      new Request(`http://localhost/api/bookmarks/${target.id}${q}`, {
+        headers: ownerHeaders(),
+        method: 'DELETE',
+      }),
       ctx(target.id),
     )
     expect(again.status).toBe(404)
+  })
+
+  it('POST adds a tag bookmark by registry id, shows the live name, and refuses unknown ids', async () => {
+    const made = M.db.tagsRepo.createTag({ name: 'Chemistry' })
+    expect(made.ok).toBe(true)
+    if (!made.ok) return
+    const post = (target: string) =>
+      M.bookmarks.POST(
+        new Request(`http://localhost/api/bookmarks${q}`, {
+          headers: ownerHeaders(),
+          method: 'POST',
+          body: JSON.stringify({ kind: 'tag', target }),
+        }),
+      )
+    const ok = await post(made.tag.id)
+    expect(ok.status).toBe(201)
+    const body = (await ok.json()) as { bookmark: { title: string; broken: boolean } }
+    expect(body.bookmark).toMatchObject({ title: 'Chemistry', broken: false })
+    expect((await post('tag_missing')).status).toBe(400)
+    const renamed = M.db.tagsRepo.renameTag(made.tag.id, 'Organic chemistry')
+    expect(renamed.ok).toBe(true)
+    const list = (await (
+      await M.bookmarks.GET(
+        new Request(`http://localhost/api/bookmarks${q}`, { headers: ownerHeaders() }),
+      )
+    ).json()) as { ungrouped: Array<{ kind: string; title: string }> }
+    expect(list.ungrouped.find((b) => b.kind === 'tag')?.title).toBe('Organic chemistry')
   })
 })

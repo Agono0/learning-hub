@@ -72,5 +72,5 @@ Covers sync, search and the capabilities the library lacks. Entries here are abo
   - [ ] A new Arabic quote carries a documented source in its context.
 - **Test plan:** Review checklist run when a quote-related change is proposed.
 - **Sources:** `packages/db/src/schema.ts` (read, no language or hidden column on `quotes`); `packages/db/src/seed.ts` (read, English tuples and policy comment).
-- **Baseline:** [ ] None of these are built; evidence is the absence of the fields in `packages/db/src/schema.ts`.
+- **Baseline:** [x] implemented: language and hidden (migration 118), source and rotation (migration 261, `quotes-source-rotation` tests).
 - **Arabic and RTL:** Arabic quotes and RTL card rendering are not built. A card for an Arabic quote needs `dir="auto"` on text and context and a right-aligned author line. Quotes are stored and shown as written. Text direction is not set on the quote card, so an Arabic quote would inherit the page direction and render mixed with the Latin author line. No direction-specific behavior is built today.

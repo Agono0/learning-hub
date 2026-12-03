@@ -14,8 +14,9 @@
  */
 import { z } from 'zod'
 import { captureRulesRepo } from '@learning-hub/db'
-import { detectConflicts } from '@learning-hub/core/capture/rules'
+import { detectCaptureConflicts } from '@learning-hub/core/capture/rules'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const conditionSchema = z.object({
   type: z.enum(['source', 'contains', 'has-tag']),
@@ -30,12 +31,14 @@ const postSchema = z.object({ condition: conditionSchema, action: actionSchema }
 const patchSchema = z.object({ ruleKey: z.string().min(1).max(64), enabled: z.boolean() })
 const deleteSchema = z.object({ ruleKey: z.string().min(1).max(64) })
 
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req, { capability: 'capture.rules' })
   const rules = captureRulesRepo.listRules()
-  return Response.json({ rules, conflicts: detectConflicts(rules) })
+  return Response.json({ rules, conflicts: detectCaptureConflicts(rules) })
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req, { capability: 'capture.rules' })
   const body = await readJson(req, postSchema)
   const result = captureRulesRepo.addRule(body)
   if (!result.ok) {
@@ -45,6 +48,7 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const PATCH = withRoute(async (req: Request) => {
+  requirePrincipal(req, { capability: 'capture.rules' })
   const body = await readJson(req, patchSchema)
   if (!captureRulesRepo.setRuleEnabled(body.ruleKey, body.enabled)) {
     return Response.json({ error: 'not-found', code: 'not-found' }, { status: 404 })
@@ -53,6 +57,7 @@ export const PATCH = withRoute(async (req: Request) => {
 })
 
 export const DELETE = withRoute(async (req: Request) => {
+  requirePrincipal(req, { capability: 'capture.rules' })
   const body = await readJson(req, deleteSchema)
   captureRulesRepo.removeRule(body.ruleKey)
   return Response.json({ ok: true })

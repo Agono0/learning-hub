@@ -1,0 +1,175 @@
+'use client'
+
+/**
+ * /s/:publicId/:slug — one page of a published site, as a visitor sees it (spec 14.4 SIT-001,
+ * SIT-002, SIT-008, SIT-009). Public: the address is the capability. The footer states the access
+ * mode, because a visitor should never have to guess whether an interaction was saved.
+ *
+ * The page also prints and saves. Printing drops the navigation, the banner and the controls and
+ * adds the site title and the canonical URL; saving keeps a dated copy in this browser, which is
+ * why a saved copy still opens after the site is unpublished.
+ */
+import React, { useEffect, useRef, useState } from 'react'
+import { useParams } from 'next/navigation'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { Button, Callout, Markdown, Skeleton } from '@/ui'
+import { useStoredSetting } from '@/lib/settings-store'
+import { sitesApi, type PublicMissView, type PublicSiteView } from '@/lib/sites-api'
+import { SiteNotFound } from './SiteNotFound'
+import { SiteSearch } from './SiteSearch'
+import { readSnapshot, saveSnapshot, type SiteSnapshot } from '@/lib/site-snapshots'
+import '../../../app/s/[publicId]/print.css'
+
+export function PublicSitePage() {
+  const params = useParams<{ publicId: string; path?: string[] }>()
+  const publicId = String(params?.publicId ?? '')
+  const slug = Array.isArray(params?.path) ? params.path.join('/') : undefined
+  const { t, dir } = createTranslator(useStoredSetting<string>('language.locale'))
+  const [data, setData] = useState<(PublicSiteView & { search?: { enabled: boolean } }) | null>(
+    null,
+  )
+  const [miss, setMiss] = useState<PublicMissView | null>(null)
+  const [missing, setMissing] = useState(false)
+  const [saved, setSaved] = useState<SiteSnapshot | null>(null)
+  const [saveFailed, setSaveFailed] = useState(false)
+  const article = useRef<HTMLElement | null>(null)
+
+  useEffect(() => {
+    if (!publicId) return
+    // A saved copy is read first, so a page that is gone still shows what the reader kept.
+    setSaved(readSnapshot(publicId, slug ?? null))
+    sitesApi.publicPageOrMiss(publicId, slug).then(
+      (result) => {
+        if ('page' in result) setData(result.page)
+        else if ('miss' in result) setMiss(result.miss)
+        else setMissing(true)
+      },
+      () => setMissing(true),
+    )
+  }, [publicId, slug])
+
+  if (miss && !saved)
+    return (
+      <main className="mx-auto max-w-3xl p-6">
+        <SiteNotFound t={t} publicId={publicId} text={miss.text} menu={miss.menu} />
+      </main>
+    )
+  if (missing && !saved)
+    return (
+      <main className="mx-auto max-w-3xl p-6">
+        <Callout tone="danger">{t('l7.sites.not.found')}</Callout>
+      </main>
+    )
+  if (!data && !saved) return <Skeleton className="m-6 h-64" />
+
+  // A page that no longer loads renders its saved copy, marked as a snapshot with its date.
+  if (!data && saved)
+    return (
+      <div className="site-page mx-auto max-w-3xl space-y-6 p-6">
+        <p className="site-saved-badge rounded border border-subtle p-3 text-xs text-tertiary">
+          {t('l7.sites.snapshot.badge')} — {new Date(saved.savedAt).toLocaleDateString()}.{' '}
+          {t('l7.sites.snapshot.note')}
+        </p>
+        <article className="space-y-3" dangerouslySetInnerHTML={{ __html: saved.html }} />
+      </div>
+    )
+
+  const site = data!.site
+  const banner =
+    site.mode === 'play'
+      ? t('l7.sites.mode.play.banner')
+      : site.mode === 'view'
+        ? t('l7.sites.mode.view.banner')
+        : t('l7.sites.mode.edit.banner')
+  const canonical =
+    typeof window === 'undefined'
+      ? `/s/${site.publicId}${slug ? `/${slug}` : ''}`
+      : `${window.location.origin}/s/${site.publicId}${slug ? `/${slug}` : ''}`
+
+  const onSave = () => {
+    const html = article.current?.innerHTML ?? ''
+    const stored = saveSnapshot({
+      publicId: site.publicId,
+      slug: slug ?? null,
+      siteTitle: site.title,
+      pageTitle: site.page.title,
+      html,
+      savedAt: new Date().toISOString(),
+      language: site.language === 'ar' ? 'ar' : 'en',
+    })
+    setSaveFailed(stored === null)
+    setSaved(stored)
+  }
+
+  return (
+    <div
+      dir={site.language === 'ar' ? 'rtl' : dir}
+      className="site-page mx-auto max-w-3xl space-y-6 p-6"
+    >
+      <div className="site-print-only hidden">
+        {site.title}
+        <br />
+        {canonical}
+      </div>
+      <nav aria-label={site.title} className="site-nav flex flex-wrap gap-3 text-sm">
+        {site.nav.map((item) => (
+          <a
+            key={item.pageId}
+            className="text-secondary hover:underline"
+            href={`/s/${site.publicId}/${item.slug}`}
+          >
+            {item.title}
+          </a>
+        ))}
+      </nav>
+      {data!.search?.enabled && (
+        <SiteSearch
+          t={t}
+          publicId={site.publicId}
+          menu={site.nav.map((item) => ({
+            id: item.pageId,
+            kind: 'page' as const,
+            label: item.title,
+            href: item.slug,
+            hidden: false,
+            children: [],
+          }))}
+        />
+      )}
+      <div className="site-actions flex flex-wrap gap-2">
+        <Button variant="ghost" onClick={() => window.print()}>
+          {t('l7.sites.print')}
+        </Button>
+        <Button variant="ghost" onClick={onSave}>
+          {t('l7.sites.save')}
+        </Button>
+      </div>
+      {saved && (
+        <p className="site-saved-badge text-xs text-tertiary">
+          {t('l7.sites.saved')} — {new Date(saved.savedAt).toLocaleDateString()}.{' '}
+          {t('l7.sites.snapshot.note')}
+        </p>
+      )}
+      {saveFailed && <Callout tone="warning">{t('l7.sites.save.failed')}</Callout>}
+      <article ref={article} className="space-y-3">
+        <h1 className="text-2xl font-semibold">{site.page.title}</h1>
+        {site.wiki && (
+          <p className="text-xs text-tertiary">
+            {site.page.review.state === 'verified'
+              ? t('l7.sites.verified.at')
+              : site.page.review.state === 'needs_review'
+                ? t('l7.sites.needs.review')
+                : site.page.review.state === 'stale'
+                  ? t('l7.sites.stale')
+                  : t('l7.sites.unverified')}
+          </p>
+        )}
+        <Markdown>{site.page.markdown}</Markdown>
+      </article>
+      <footer className="site-banner border-t border-subtle pt-3 text-xs text-tertiary">
+        {banner}
+      </footer>
+      <p className="site-banner text-xs text-tertiary">{t('l7.sites.print.note')}</p>
+    </div>
+  )
+}

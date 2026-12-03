@@ -144,7 +144,6 @@ export function CourseMarkScalePanel({
         rounding,
         halfMarks,
         passThreshold: threshold === '' ? null : Number(threshold),
-        actorId: 'teacher',
       })
       setView(res)
       setNote(t.t('l9.scale.saved'))

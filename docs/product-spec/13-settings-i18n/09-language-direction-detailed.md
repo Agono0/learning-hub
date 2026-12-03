@@ -64,7 +64,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] All fixture cases pass the visual test.
 - **Test plan:** Visual fixtures; unit dir attribute.
 - **Sources:** Research `cldr-arabic-numbers-dates-bidi-04.md` (W3C uba-basics, verified quotes).
-- **Baseline:** [~] review card faces set dir=auto (verified test); editor blocks unverified.
+- **Baseline:** `[~]` `autoDirection`, `blockDirAttribute` and `interpolateIsolated` in `packages/core/src/i18n/direction-rules.ts` are tested; the editor does not use them and the visual fixture is not built.
 - **Arabic and RTL:** Core requirement.
 
 ### LAN-004 Icon mirroring rules
@@ -86,7 +86,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] Visual RTL snapshot shows mirrored and unmirrored sets correctly.
 - **Test plan:** Unit registry; visual.
 - **Sources:** Our design; corpus practice per gap3 research (Obsidian auto-mirroring, docs only).
-- **Baseline:** [ ] not built.
+- **Baseline:** `[~]` `ICON_MIRROR`, `iconMirrors` and `unflaggedIcons` are tested; the app has no shared icon set yet, so no build test runs over real icons.
 - **Arabic and RTL:** Core requirement.
 
 ### LAN-005 Keyboard shortcuts across layouts
@@ -107,7 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] Shortcut fires with an Arabic layout active (manual script).
 - **Test plan:** Manual script; unit key-code mapping.
 - **Sources:** Our design; per-platform behavior unverified.
-- **Baseline:** [ ] not built.
+- **Baseline:** `[~]` `shortcutMatches` binds to physical key codes and ignores a bare key while composing, tested; no shortcut handler calls it and the Arabic-layout manual script is not written.
 - **Arabic and RTL:** Key labels follow the layout, not the locale.
 
 ### LAN-006 Numeral system choice
@@ -129,7 +129,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] Stored data unchanged after toggle (test).
 - **Test plan:** Unit; visual.
 - **Sources:** Research `cldr-arabic-numbers-dates-bidi-04.md` (default and native numbering per locale, verified quotes).
-- **Baseline:** [ ] not built.
+- **Baseline:** `[~]` `localeDefaultNumerals`, `toDisplayNumerals`, `toWesternNumerals` and `parseTypedNumber` are tested; the shipped setting still renders Western digits for `auto` and no surface uses the parser.
 - **Arabic and RTL:** Core requirement.
 
 ### LAN-007 Locale collation for sorting

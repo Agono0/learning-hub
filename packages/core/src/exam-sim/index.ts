@@ -1,4 +1,5 @@
 export * from './answer-policy'
+export * from './grading'
 export * from './scoring'
 export * from './assemble'
 export * from './plan'

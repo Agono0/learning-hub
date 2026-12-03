@@ -7,8 +7,8 @@
  *      canonical listStoredPages read).
  * POST { kind, target, title?, groupId? } -> 201 { ok, bookmark }, or 200
  *      { ok, bookmark, existing: true } for a ref already saved. 400 with
- *      { code: 'unknown_kind' } for kinds this build cannot verify (tag
- *      until #447 merges, block, graph-view) — nothing unverifiable is ever
+ *      { code: 'unknown_kind' } for kinds this build cannot verify (block,
+ *      graph-view; the tag kind is a live registry id) — nothing unverifiable is ever
  *      stored — and { code: 'invalid_target' } for a missing or trashed page
  *      or a non-http(s) URL.
  *
@@ -18,6 +18,7 @@
 import { z } from 'zod'
 import { bookmarksRepo } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../pages/route'
 
 const LOCAL_ACTOR_ID = 'local'
@@ -31,11 +32,13 @@ const postSchema = z.object({
 
 export const GET = withRoute(async (req: Request) => {
   const workspaceId = pageScope(req)
+  requirePrincipal(req, { workspaceId })
   return Response.json(bookmarksRepo.listBookmarks({ workspaceId, userId: LOCAL_ACTOR_ID }))
 })
 
 export const POST = withRoute(async (req: Request) => {
   const workspaceId = pageScope(req)
+  requirePrincipal(req, { workspaceId })
   const body = await readJson(req, postSchema)
   const result = bookmarksRepo.addBookmark({ workspaceId, userId: LOCAL_ACTOR_ID }, body)
   if (!result.ok) {

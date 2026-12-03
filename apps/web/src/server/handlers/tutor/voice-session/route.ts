@@ -4,17 +4,29 @@
  * Implements oral retrieval practice using the 4-rung Socratic escalation ladder
  * (Nudge -> Hint -> Partial Worked Example -> Full Solution).
  * Works offline/manual (Rule #9) and with configured AI providers.
+ *
+ * MTC-504: the session is practice, never a review. Each turn is folded into the owner's own
+ * `tutor_practice_sessions` row (rung, reveal, attempts, turns), which is what the next review of that card
+ * reads; nothing here grades a card, writes a revlog row or moves FSRS state. Both methods call
+ * requirePrincipal first, and the owner is the verified session's actor id, never a body or query field.
  */
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
-import { db, cards, lessons } from '@learning-hub/db'
+import { db, cards, lessons, tutorPracticeSessionsRepo } from '@learning-hub/db'
 import { SOCRATIC_SYSTEM } from '@learning-hub/core/ai'
-import { evaluateSocraticTurn, type SocraticCardContext } from '@learning-hub/core'
+import {
+  evaluateSocraticTurn,
+  type SocraticCardContext,
+  type TutorSessionTurn,
+} from '@learning-hub/core'
 import { requireAI } from '@/lib/ai'
-import { readJson, withRoute } from '@/lib/api'
+import { readJson, readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const voiceTurnSchema = z.object({
   action: z.enum(['start', 'turn']).default('turn'),
+  /** The session opened by a previous call. A stale or foreign id starts a new session, never an error. */
+  sessionId: z.string().trim().min(1).max(64).optional(),
   topic: z.string().trim().min(1).max(300),
   cardId: z.number().int().positive().optional(),
   lessonId: z.number().int().positive().optional(),
@@ -31,6 +43,40 @@ const voiceTurnSchema = z.object({
     .max(50)
     .default([]),
 })
+
+/**
+ * Held by the owner's session (`*`); a scoped API key holds it only if its scopes name it. Both methods
+ * read or write the owner's practice history, so both ask for it.
+ */
+const TUTOR_CAPABILITY = 'tutor.practice'
+
+const sessionsQuerySchema = z.object({
+  cardId: z.coerce.number().int().positive().optional(),
+  limit: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(tutorPracticeSessionsRepo.TUTOR_PRACTICE_SESSIONS_MAX_LIST)
+    .default(20),
+})
+
+type PracticeRow = ReturnType<typeof tutorPracticeSessionsRepo.listTutorPracticeSessions>[number]
+
+/** The wire shape. No grade, no FSRS field and no owner: those are not the client's business. */
+function sessionView(row: PracticeRow) {
+  return {
+    id: row.id,
+    cardId: row.cardId,
+    topic: row.topic,
+    finalRung: row.finalRung,
+    revealedAnswer: row.revealedAnswer,
+    attemptCount: row.attemptCount,
+    turnCount: row.turnCount,
+    startedAt: row.startedAt,
+    lastTurnAt: row.lastTurnAt,
+    completedAt: row.completedAt,
+  }
+}
 
 const HINT_REGEX = /\b(hint|clue|stuck|don'?t know|no idea|just tell|give up|answer|help)\b/i
 
@@ -82,7 +128,14 @@ async function resolveGroundedContext(
   }
 }
 
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  const principal = requirePrincipal(req, { capability: TUTOR_CAPABILITY })
+  const query = readQuery(req, sessionsQuerySchema)
+  // The read the review path makes: one card's practice history, owner-scoped, newest first.
+  const sessions = tutorPracticeSessionsRepo.listTutorPracticeSessions(principal.actorId, {
+    cardId: query.cardId ?? null,
+    limit: query.limit,
+  })
   return Response.json({
     ok: true,
     supportedRungs: [
@@ -108,10 +161,12 @@ export const GET = withRoute(async () => {
       },
     ],
     mode: 'conversational_socratic',
+    sessions: sessions.map(sessionView),
   })
 })
 
 export const POST = withRoute(async (req: Request) => {
+  const principal = requirePrincipal(req, { capability: TUTOR_CAPABILITY })
   const body = await readJson(req, voiceTurnSchema)
   const isHintRequest = HINT_REGEX.test(body.userTranscript)
   const context = await resolveGroundedContext(body)
@@ -161,6 +216,40 @@ Reply with the next spoken dialogue turn. Keep it under 50 words, friendly and o
     usedAI = false
   }
 
+  // The practice record (MTC-504): this turn's rung and reveal go into the learner's own session row, so
+  // the next review can see that this card was walked to the answer here. Nothing below writes a card, a
+  // revlog row or any FSRS field: the ladder is practice, and a reveal is not a grade.
+  const turn: TutorSessionTurn = {
+    rung: nextRung,
+    revealedAnswer,
+    attemptCount: body.attemptCount,
+    isHintRequest,
+  }
+  const session =
+    (body.action === 'start'
+      ? undefined
+      : body.sessionId
+        ? tutorPracticeSessionsRepo.appendTutorPracticeTurn({
+            ownerId: principal.actorId,
+            sessionId: body.sessionId,
+            turn,
+          })
+        : undefined) ??
+    (() => {
+      const created = tutorPracticeSessionsRepo.startTutorPracticeSession({
+        ownerId: principal.actorId,
+        cardId: body.cardId ?? null,
+        topic: context.topic,
+      })
+      return (
+        tutorPracticeSessionsRepo.appendTutorPracticeTurn({
+          ownerId: principal.actorId,
+          sessionId: created.id,
+          turn,
+        }) ?? created
+      )
+    })()
+
   return Response.json({
     ok: true,
     spokenReply: spokenReply.trim(),
@@ -169,5 +258,7 @@ Reply with the next spoken dialogue turn. Keep it under 50 words, friendly and o
     isHintRequest,
     usedAI,
     groundedCardId: body.cardId ?? null,
+    sessionId: session.id,
+    session: sessionView(session),
   })
 })

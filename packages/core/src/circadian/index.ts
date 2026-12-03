@@ -8,6 +8,7 @@
  * 4. Ambient Glance & In-Context Glossing helpers (Krashen i+1, Bakker 2016).
  */
 import { z } from 'zod'
+import { normalizeForSearch } from '../i18n/normalize'
 
 // ─── Auditory Spaced Repetition Pacing ───────────────────────────────────────
 
@@ -40,10 +41,35 @@ export function calculateAudioRecallPauseMs(stability: number, priorLatencyMs?: 
 
 // ─── Targeted Memory Reactivation (TMR) Acoustic Signatures ─────────────────
 
+/**
+ * The one harmonic vocabulary both TMR surfaces share (spec 46.03 gap): the earcon
+ * generator and the tonight-plan builder used to carry two different lists, so one card
+ * could sound one way on the plan screen and another way in the night player.
+ */
+export const HARMONIC_TYPES = [
+  'major_triad',
+  'minor_triad',
+  'perfect_fifth',
+  'octave',
+  'octave_bloom',
+  'subharmonic',
+] as const
+export type HarmonicType = (typeof HARMONIC_TYPES)[number]
+
+/**
+ * Picks the harmonic type deterministically from the card id, so a card has ONE type
+ * everywhere it is played. Negative and fractional ids are folded first: an unguarded
+ * index would run off the table.
+ */
+export function deriveHarmonicType(cardId: number): HarmonicType {
+  const seed = Math.abs(Math.trunc(Number.isFinite(cardId) ? cardId : 0))
+  return HARMONIC_TYPES[seed % HARMONIC_TYPES.length]!
+}
+
 export const tmrEarconSchema = z.object({
   cardId: z.number().int().positive(),
   baseFrequency: z.number().min(120).max(880), // Harmonious vocal/earcon range
-  harmonicType: z.enum(['major_triad', 'minor_triad', 'perfect_fifth', 'octave']),
+  harmonicType: z.enum(HARMONIC_TYPES),
   durationMs: z.number().int().min(150).max(600).default(250),
   targetSleepStage: z.enum(['sws_nrem', 'rem', 'nap']).default('sws_nrem'),
   maxDbSpl: z.number().max(35).default(32), // Safe sub-awakening decibel ceiling
@@ -57,17 +83,12 @@ export type TmrEarcon = z.infer<typeof tmrEarconSchema>
 export function generateTmrEarcon(cardId: number): TmrEarcon {
   // Deterministic pentatonic scale base notes (Hz)
   const PENTATONIC_FREQS = [220.0, 246.94, 277.18, 329.63, 369.99, 440.0, 493.88, 554.37]
-  const HARMONICS: Array<'major_triad' | 'minor_triad' | 'perfect_fifth' | 'octave'> = [
-    'major_triad',
-    'minor_triad',
-    'perfect_fifth',
-    'octave',
-  ]
 
   // Non-negative integer seed: a negative/fractional id would index past the tables.
   const seed = Math.abs(Math.trunc(Number.isFinite(cardId) ? cardId : 0))
   const baseFreq = PENTATONIC_FREQS[seed % PENTATONIC_FREQS.length]!
-  const harmonicType = HARMONICS[Math.floor(seed / 7) % HARMONICS.length]!
+  // Same derivation the tonight-plan builder uses, so one card has one type.
+  const harmonicType = deriveHarmonicType(cardId)
 
   return {
     cardId,
@@ -83,11 +104,15 @@ export function generateTmrEarcon(cardId: number): TmrEarcon {
  * Frequency ratios (just intonation) of each earcon harmonic relative to its base
  * note: major triad 4:5:6, minor triad 10:12:15, perfect fifth 2:3, octave 1:2.
  */
-export const EARCON_HARMONIC_RATIOS: Record<TmrEarcon['harmonicType'], readonly number[]> = {
+export const EARCON_HARMONIC_RATIOS: Record<HarmonicType, readonly number[]> = {
   major_triad: [1, 1.25, 1.5],
   minor_triad: [1, 1.2, 1.5],
   perfect_fifth: [1, 1.5],
   octave: [1, 2],
+  // The two the plan vocabulary added: a fifth and an octave together, and a
+  // half-frequency undertone. Both stay inside the earcon's 120-880 Hz band.
+  octave_bloom: [1, 1.5, 2],
+  subharmonic: [1, 0.5],
 }
 
 /**
@@ -100,6 +125,34 @@ export function earconPartials(
 ): number[] {
   const ratios = EARCON_HARMONIC_RATIOS[earcon.harmonicType] ?? EARCON_HARMONIC_RATIOS.perfect_fifth
   return ratios.map((r) => Math.round(earcon.baseFrequency * r * 100) / 100)
+}
+
+/**
+ * Peak gain of one night earcon, derived from the profile's acoustic ceiling (spec 46.03 MTC-306).
+ *
+ * The night player used to multiply every earcon by a fixed 0.04 whatever the learner's profile said,
+ * so a profile set to the quiet end of the range still played at the mid level. The mapping is linear
+ * over the profile's own band, 25 to 42 dBA, onto 0.02 to 0.08 peak gain: 0.04 sits at the midpoint,
+ * which is why an unset or missing profile keeps the level it always had. A level outside the band is
+ * clamped, not trusted, and a non-number falls back to the default.
+ */
+export const EARCON_GAIN_MIN = 0.02
+export const EARCON_GAIN_MAX = 0.08
+export const EARCON_GAIN_DEFAULT = 0.04
+export const ACOUSTIC_PROFILE_DBA_MIN = 25
+export const ACOUSTIC_PROFILE_DBA_MAX = 42
+
+export function earconGainForAcousticLevel(maxAcousticDba?: number | null): number {
+  if (typeof maxAcousticDba !== 'number' || !Number.isFinite(maxAcousticDba)) {
+    return EARCON_GAIN_DEFAULT
+  }
+  const clamped = Math.min(
+    ACOUSTIC_PROFILE_DBA_MAX,
+    Math.max(ACOUSTIC_PROFILE_DBA_MIN, maxAcousticDba),
+  )
+  const span = ACOUSTIC_PROFILE_DBA_MAX - ACOUSTIC_PROFILE_DBA_MIN
+  const t = (clamped - ACOUSTIC_PROFILE_DBA_MIN) / span
+  return Math.round((EARCON_GAIN_MIN + t * (EARCON_GAIN_MAX - EARCON_GAIN_MIN)) * 1000) / 1000
 }
 
 /** Minimum / maximum silence between sleep cues (ms) — the 20–40 s TMR protocol. */
@@ -230,9 +283,16 @@ export function extractIncidentalGlossTokens(
 /** Whitespace runs plus Latin and Arabic sentence punctuation, kept as tokens. */
 const GLOSS_SEPARATOR_PATTERN = /(\s+|[.,!?;:()[\]{}"]|[\u060C\u061B\u061F\u00AB\u00BB])/
 
-/** Trim and lower-case one token for lookup. Diacritics are NOT folded (MTC-701 rule 5). */
+/**
+ * Normalize one token or card front for gloss lookup (MTC-701 rule 5).
+ *
+ * Uses the shared search normalizer, so a vocalised word in the text matches an
+ * unvocalised card front: Arabic harakat, tatweel and alef variants are folded, and
+ * Latin accents drop. The same function normalizes both sides of the lookup, so the
+ * map key and the token can never disagree.
+ */
 export function normalizeGlossWord(token: string): string {
-  return token.trim().toLowerCase()
+  return normalizeForSearch(token)
 }
 
 /** How many cards the reader's gloss list considers (MTC-701 rule 2). */

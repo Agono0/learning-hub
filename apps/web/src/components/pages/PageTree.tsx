@@ -22,6 +22,8 @@ export function PageTree({
   onRename,
   onTrash,
   onCopyLink,
+  pinnedIds,
+  onTogglePin,
 }: {
   pages: Page[]
   workspaceId: string
@@ -35,6 +37,9 @@ export function PageTree({
   /** Delete and the context menu. The host confirms and trashes. */
   onTrash?: (id: string) => void
   onCopyLink?: (id: string) => void
+  /** Favorites: the ids the person pinned, and the menu action that adds or removes one. */
+  pinnedIds?: ReadonlySet<string>
+  onTogglePin?: (id: string, pinned: boolean) => void
 }) {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useMemo(() => createTranslator(locale), [locale])
@@ -214,7 +219,7 @@ export function PageTree({
                 paddingInlineStart: (row.level - 1) * 12,
                 width: '100%',
               }}
-              className={`flex min-w-0 items-center rounded-lg ${row.page.id === active ? 'ring-1 ring-inset ring-neutral-400' : ''} ${row.page.id === selectedId ? 'bg-black/10 dark:bg-white/10' : ''} ${drop?.id === row.page.id ? (drop.refusal ? 'cursor-not-allowed ring-2 ring-inset ring-red-600' : drop.zone === 'inside' ? 'ring-2 ring-inset ring-blue-600' : drop.zone === 'before' ? 'border-t-2 border-blue-600' : 'border-b-2 border-blue-600') : ''}`}
+              className={`flex min-w-0 items-center rounded-lg ${row.page.id === active ? 'ring-1 ring-inset ring-neutral-400' : ''} ${row.page.id === selectedId ? 'bg-black/10 dark:bg-white/10' : ''} ${drop?.id === row.page.id ? (drop.refusal ? 'cursor-not-allowed ring-2 ring-inset ring-rose-600' : drop.zone === 'inside' ? 'ring-2 ring-inset ring-blue-600' : drop.zone === 'before' ? 'border-t-2 border-blue-600' : 'border-b-2 border-blue-600') : ''}`}
             >
               {row.hasChildren ? (
                 <button
@@ -261,6 +266,18 @@ export function PageTree({
                     }
                   }}
                 >
+                  {onTogglePin && (
+                    <button
+                      role="menuitem"
+                      className="block min-h-11 w-full px-3 text-start"
+                      onClick={() => {
+                        setMenu(null)
+                        onTogglePin(row.page.id, pinnedIds?.has(row.page.id) ?? false)
+                      }}
+                    >
+                      {t(pinnedIds?.has(row.page.id) ? 'pagesWs.fav.unpin' : 'pagesWs.fav.pin')}
+                    </button>
+                  )}
                   {onRename && (
                     <button
                       role="menuitem"
@@ -304,7 +321,7 @@ export function PageTree({
           ))}
         </div>
       </div>
-      <p role="status" aria-live="polite" className="px-3 text-xs text-red-700 dark:text-red-400">
+      <p role="status" aria-live="polite" className="px-3 text-xs text-rose-700 dark:text-rose-400">
         {drop?.refusal ? t(`pagesWs.tree.refuse.${drop.refusal}`) : ''}
       </p>
       {rows.length === 0 && (

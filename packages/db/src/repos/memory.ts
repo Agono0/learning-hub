@@ -4,7 +4,7 @@
  */
 import { asc, eq, max } from 'drizzle-orm'
 import { palaceWalkOrder } from '@learning-hub/core'
-import { pendingTombstone } from '../sync'
+import { pendingKeyChangeTombstone, pendingTombstone } from '../sync'
 import { getDb, withTransaction, type LearningHubDB } from '../index'
 import { mnemonicTables, palaceItems, palaces } from '../schema'
 
@@ -198,6 +198,11 @@ export function updatePalace(
   patch: UpdatePalaceInput,
   opts: { db?: LearningHubDB } = {},
 ): PalaceWithItems | null {
+  const commitKeyChange = pendingKeyChangeTombstone(
+    'palaces',
+    palaceId,
+    (opts.db ?? getDb()).$client,
+  )
   return withTransaction((tx) => {
     const [existing] = tx.select().from(palaces).where(eq(palaces.id, palaceId)).limit(1).all()
     if (!existing) return null
@@ -230,6 +235,7 @@ export function updatePalace(
     }
 
     const [palace] = tx.select().from(palaces).where(eq(palaces.id, palaceId)).limit(1).all()
+    if (palace) commitKeyChange()
     const items = tx
       .select()
       .from(palaceItems)

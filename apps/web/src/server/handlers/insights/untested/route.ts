@@ -15,9 +15,11 @@
 import { untestedMaterialResponseSchema } from '@learning-hub/core'
 import { listUntestedMaterial } from '@learning-hub/db'
 import { withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 /** GET /api/insights/untested — the zod-validated untested-material list. */
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const items = listUntestedMaterial()
   const response = untestedMaterialResponseSchema.parse({ items })
   return Response.json(response)

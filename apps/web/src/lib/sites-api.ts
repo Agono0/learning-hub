@@ -1,0 +1,209 @@
+/**
+ * Browser client for the public-site routes (spec 14.4). One small wrapper so the workspace and
+ * the public page share the transport rules (no raw fetch) and the same error shape.
+ */
+import { apiGet, apiSend, hubFetch } from './transport'
+
+export interface SitePageView {
+  pageId: string
+  title: string
+  slug: string
+  depth: number
+  includeChildren: boolean
+}
+
+/** One row of the publish sheet's tree: a page, ticked or not (spec 14.4 SIT-001). */
+export interface SiteTreeRowView {
+  pageId: string
+  title: string
+  depth: number
+  included: boolean
+  includeChildren: boolean
+  coveredByAncestor: boolean
+}
+
+export interface SiteView {
+  id: string
+  workspaceId: string
+  rootPageId: string
+  title: string
+  description: string
+  mode: 'view' | 'play' | 'edit'
+  theme: Record<string, unknown> | null
+  publicId: string | null
+  publishedAt: number | null
+  unpublishedAt: number | null
+  indexable: boolean
+  wiki: boolean
+  pageCount: number
+  updatedAt: number
+  pages: SitePageView[]
+  tree: SiteTreeRowView[]
+  /** Pages that will publish a placeholder instead of their content (SIT-001 rule 8). */
+  broken: { pageId: string; title: string }[]
+  newPages: number
+  editors: string[]
+}
+
+export interface SiteSummaryView {
+  id: string
+  title: string
+  mode: 'view' | 'play' | 'edit'
+  publicId: string | null
+  publishedAt: number | null
+  unpublishedAt: number | null
+  indexable: boolean
+  wiki: boolean
+  pageCount: number
+  updatedAt: number
+}
+
+export interface PublicSiteView {
+  site: {
+    publicId: string
+    title: string
+    description: string
+    mode: 'view' | 'play' | 'edit'
+    language: 'en' | 'ar'
+    wiki: boolean
+    indexable: boolean
+    nav: { pageId: string; title: string; slug: string; children: unknown[] }[]
+    page: {
+      slug: string
+      title: string
+      markdown: string
+      depth: number
+      review: { state: string; verifiedAt: number | null; verifiedBy: string | null }
+    }
+    maskedTitles: string[]
+  }
+  meta: { robots: string; referrer: string; canonical: string }
+}
+
+export interface PublicMenuItemView {
+  id: string
+  kind: 'page' | 'external' | 'group'
+  label: string
+  href: string | null
+  hidden: boolean
+  children: PublicMenuItemView[]
+}
+
+/** The site's own not-found answer: the owner's text and the menu, never the index. */
+export interface PublicMissView {
+  text: string
+  menu: PublicMenuItemView[]
+}
+
+export interface SiteSearchHitView {
+  slug: string
+  title: string
+  snippet: { text: string; highlights: { start: number; end: number }[] }
+}
+
+export interface SiteSearchView {
+  scope: 'site'
+  query: string
+  results: SiteSearchHitView[]
+}
+
+/** What the public page fetch found: a page, the site's 404, or an address that answers nothing. */
+export type PublicPageResult =
+  | { page: PublicSiteView & { search?: { enabled: boolean } } }
+  | { miss: PublicMissView }
+  | { unknown: true }
+
+export const sitesApi = {
+  list: (workspaceId: string) =>
+    apiGet<{ sites: SiteSummaryView[] }>('/api/sites', { workspaceId }).then((r) => r.sites),
+  create: (input: { workspaceId: string; rootPageId: string; title: string }) =>
+    apiSend<{ site: SiteView }>('/api/sites', 'POST', input).then((r) => r.site),
+  detail: (id: string) => apiGet<{ site: SiteView }>(`/api/sites/${id}`).then((r) => r.site),
+  update: (
+    id: string,
+    patch: Partial<{
+      title: string
+      description: string
+      mode: 'view' | 'play' | 'edit'
+      indexable: boolean
+      wiki: boolean
+      editors: string[]
+    }>,
+  ) => apiSend<{ site: SiteView }>(`/api/sites/${id}`, 'PATCH', patch).then((r) => r.site),
+  setPages: (id: string, pages: { pageId: string; includeChildren: boolean }[]) =>
+    apiSend<{ site: SiteView }>(`/api/sites/${id}/pages`, 'POST', { pages }).then((r) => r.site),
+  publish: (id: string) =>
+    apiSend<{ site: SiteView; url: string }>(`/api/sites/${id}/publish`, 'POST').then((r) => r),
+  unpublish: (id: string) =>
+    apiSend<{ site: SiteView }>(`/api/sites/${id}/unpublish`, 'POST').then((r) => r.site),
+  rotate: (id: string) =>
+    apiSend<{ site: SiteView; url: string }>(`/api/sites/${id}/rotate`, 'POST').then((r) => r),
+  remove: (id: string) => apiSend<{ ok: boolean }>(`/api/sites/${id}`, 'DELETE'),
+  verify: (id: string, pageId: string) =>
+    apiSend<{ page: { pageId: string; state: string } }>(
+      `/api/sites/${id}/pages/${pageId}/verify`,
+      'POST',
+    ).then((r) => r.page),
+  publicPage: (publicId: string, path?: string) =>
+    apiGet<PublicSiteView>(`/api/s/${publicId}`, path ? { path } : {}),
+  /**
+   * A visitor's search. The 400 for a short query arrives as a `HubApiError` with `code`, so the
+   * box can state the minimum instead of drawing an empty list that looks like a broken index.
+   */
+  publicSearch: (publicId: string, q: string) =>
+    apiGet<SiteSearchView>(`/api/s/${publicId}/search`, { q }),
+  /**
+   * The public page, with the site's 404 kept as data rather than an error. A 404 that carries a
+   * not-found body is the site's own page; a 404 without one is an address that answers nothing,
+   * and the two must not look alike to a visitor or to a probe.
+   */
+  publicPageOrMiss: async (publicId: string, path?: string): Promise<PublicPageResult> => {
+    const res = await hubFetch(
+      `/api/s/${publicId}${path ? `?path=${encodeURIComponent(path)}` : ''}`,
+    )
+    if (res.status === 404) {
+      const body = (await res.json().catch(() => null)) as { notFound?: PublicMissView } | null
+      return body?.notFound ? { miss: body.notFound } : { unknown: true }
+    }
+    if (!res.ok) throw new Error(`public page answered ${res.status}`)
+    return { page: (await res.json()) as PublicSiteView & { search?: { enabled: boolean } } }
+  },
+  nav: (id: string, language: string) => apiGet<SiteNavView>(`/api/sites/${id}/nav`, { language }),
+  saveNav: (id: string, language: string, items: SiteNavItemView[]) =>
+    apiSend<{ items: SiteNavItemView[] }>(`/api/sites/${id}/nav`, 'PATCH', { language, items }),
+  redirects: (id: string) =>
+    apiGet<{ redirects: SiteRedirectView[] }>(`/api/sites/${id}/redirects`).then(
+      (r) => r.redirects,
+    ),
+  deleteRedirect: (id: string, from: string) =>
+    apiSend<{ ok: boolean }>(
+      `/api/sites/${id}/redirects?from=${encodeURIComponent(from)}`,
+      'DELETE',
+    ),
+  notFoundText: (id: string) =>
+    apiGet<{ body: string | null }>(`/api/sites/${id}/not-found`).then((r) => r.body ?? ''),
+  saveNotFoundText: (id: string, body: string) =>
+    apiSend<{ body: string }>(`/api/sites/${id}/not-found`, 'PATCH', { body }),
+}
+
+export interface SiteNavItemView {
+  id: string
+  parentId: string | null
+  kind: 'page' | 'external' | 'group'
+  target: string | null
+  label: string
+  position: number
+}
+
+export interface SiteNavView {
+  items: (SiteNavItemView & { language: string })[]
+  hidden: SiteNavItemView[]
+  language: string
+}
+
+export interface SiteRedirectView {
+  fromPath: string
+  toPath: string
+  createdAt: number
+  reason: string
+}

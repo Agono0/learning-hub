@@ -155,7 +155,6 @@ export function CourseGradebookPanel({
                   categories: rows
                     .filter((row) => row.label.trim().length > 0)
                     .map((row) => ({ label: row.label, weight: Number(row.weight) })),
-                  actorId: 'teacher',
                 },
                 'l9.gb.saved',
               )
@@ -214,10 +213,7 @@ export function CourseGradebookPanel({
               value={missing}
               onChange={(e) => {
                 setMissing(e.target.value)
-                void act(
-                  { action: 'missing', courseId, rule: e.target.value, actorId: 'teacher' },
-                  'l9.gb.ruleSaved',
-                )
+                void act({ action: 'missing', courseId, rule: e.target.value }, 'l9.gb.ruleSaved')
               }}
               className={input}
             >

@@ -5,7 +5,7 @@
  */
 import { and, desc, eq, gte, lt, sql } from 'drizzle-orm'
 import { dayKey } from '@learning-hub/core'
-import { pendingTombstone } from '../sync'
+import { pendingKeyChangeTombstone, pendingTombstone } from '../sync'
 import { getDb, type LearningHubDB } from '../index'
 import { commitments, focusSessions, lessons } from '../schema'
 
@@ -263,6 +263,9 @@ export function updateCommitment(
   const [existing] = db.select().from(commitments).where(eq(commitments.id, id)).limit(1).all()
   if (!existing) return null
 
+  // Rewriting the title changes the row's natural key: tombstone the old key so the other devices
+  // follow the edit instead of keeping the stale row (LSYN-006/LSYN-020).
+  const commitKeyChange = pendingKeyChangeTombstone('commitments', id, db.$client)
   const [row] = db
     .update(commitments)
     .set({
@@ -277,6 +280,7 @@ export function updateCommitment(
     .returning()
     .all()
 
+  if (row) commitKeyChange(row as unknown as Record<string, unknown>)
   return row ?? null
 }
 

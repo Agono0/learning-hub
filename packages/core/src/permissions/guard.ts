@@ -48,12 +48,71 @@ export function resolveWorkspace(
 
 /** Routes that answer without a principal, each with the reason it is public. */
 export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
+  'api/calendar.ics/[token]':
+    'a calendar app subscribes by address; it cannot send a session cookie, so the address is the credential',
   'api/f/[publicId]': 'a published form, opened by whoever holds the link',
-  'api/f/[publicId]/submit': 'a public form submission',
-  'api/f/[publicId]/upload': 'a public form upload',
+  'api/hooks/[pathToken]': 'an inbound webhook call, verified by its path token or signature',
+  'api/f/[publicId]/submit':
+    "PUBLIC_BY_DESIGN: a submission to a published form, sent by whoever holds the form link; the form's own schema decides what it accepts",
+  'api/f/[publicId]/start':
+    'PUBLIC_BY_DESIGN: a respondent begins a timed attempt on a published form, sent by whoever holds the form link and before they have any session; the publicId is the only credential. The handler reads nothing but that form, records one attempt row (only the hash of the attempt token is stored) and returns the token, deadline and time disclosure, never form content or other respondents data. It answers the same 404 for a draft or unknown form, 400 for an untimed form and 409 for a closed one.',
+  'api/f/[publicId]/upload':
+    'PUBLIC_BY_DESIGN: an upload attached to a published form submission, by whoever holds the form link',
+  'api/forms/draft/[token]':
+    'PUBLIC_BY_DESIGN: the save-and-resume token is the credential - random, stored hashed, expires in 30 days, and the answers never live in the token; the submitter has no session yet',
+  'api/forms/submission/[token]':
+    'PUBLIC_BY_DESIGN: the confirmation token is the credential - issued once, stored hashed, and it is the only thing a submitter holds',
+  'api/forms/submission/[token]/deletion-request':
+    'PUBLIC_BY_DESIGN: the same confirmation token; a submitter asks the owner to delete their submission without an account',
+  'api/forms/uploads/[hash]':
+    'PUBLIC_BY_DESIGN: content-addressed by the sha256 of the bytes, served as an attachment with nosniff and the stored signed mime - knowing the hash means having the bytes',
   'api/auth/pair': 'redeems a one-time pairing secret; there is no session yet',
+  'api/one-time/[id]/open':
+    'a one time secret, opened by whoever holds the link and never linked to an account',
+  'api/s/[publicId]': 'a published site page, opened by whoever holds the site link',
+  'api/share/[token]':
+    'a share link is its own credential; an anonymous visitor has no session to present',
+  'api/s/[publicId]/sitemap.xml': 'a published site sitemap, served only when indexing is on',
+  'api/s/[publicId]/robots.txt': 'the crawling rule for a published site, read by any crawler',
+  'api/s/[publicId]/search':
+    'a published site search, typed by whoever holds the site link; the answer holds published pages only',
+  'api/verify/certificate':
+    'a certificate check by code, opened without an account; it returns only the title, state, dates and an opted-in name, and is rate limited',
   'api/auth/setup':
     'native first-run set-up; the handler itself refuses anything but an in-process call',
+  'api/public/pages/[token]':
+    'PUBLIC_BY_DESIGN: a published page read by whoever holds its address; the address is the whole credential (random, validated, expires and can be taken down), the response is only what buildPublicView produced with no comments, history or backlinks, a wrong, expired or taken-down address answers the same neutral 404, and reads are rate limited per client',
+  'api/public/pages/[token]/report':
+    'PUBLIC_BY_DESIGN: a visitor reports a published page without an account; the body is capped at 4 KB before it is read, three per-address and per-page rate caps apply, the reporter is stored only as a non-reversible key, and an unknown, expired or revoked address answers the same 404 as the reader',
+  'api/invites/[token]':
+    'PUBLIC_BY_DESIGN: an invitee opens the invite link before they have an account or a session; the token is the credential (random, stored only as a sha256 hash), and the answer is the link state, workspace name, role, inviter name, the invited email and the expiry, never page content; accepting the invite is a separate route that does require a principal',
+}
+
+/**
+ * The second half of the inventory this file has always claimed to hold. The header above says
+ * "the route inventory below is the declaration half", and until this table existed the only
+ * inventory below it was the public list: a non-public route could be declared only by being made
+ * public or by growing a baseline that says it can only shrink. This is where a guarded route
+ * states its rule instead. `isDeclaredRoute` is the predicate for that three-state question;
+ * `isPublicRoute` stays exactly as it was, because public is still its own question.
+ *
+ * Routes that are not public, each with the rule its handler already enforces before it answers
+ * (PRM-080). `PUBLIC_ROUTES` says what may answer without a principal, and this says what a
+ * guarded route refuses. An entry is a claim about the handler, so it is only written when the
+ * handler's own code makes the refusal, not from a comment, and not for a route whose guard is
+ * still to be built.
+ */
+export const GUARDED_ROUTES: Readonly<Record<string, string>> = {
+  'api/marketplace/moderators':
+    'owner-only (workspace rule 11): the handler refuses any principal that is not the install owner with a 403 owner_required, because this route grants and revokes the moderator allowlist and the allowlist cannot bootstrap itself',
+}
+
+/** True when a route path is declared, either public or guarded with a named rule. */
+export function isDeclaredRoute(path: string): boolean {
+  return (
+    Object.prototype.hasOwnProperty.call(PUBLIC_ROUTES, path) ||
+    Object.prototype.hasOwnProperty.call(GUARDED_ROUTES, path)
+  )
 }
 
 /** True when a route path is declared public. */

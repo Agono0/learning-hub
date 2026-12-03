@@ -1,0 +1,65 @@
+/**
+ * /api/diagnostics/capacity — what the app knows about its own size (spec 22.10, REL-1101, REL-1103).
+ *
+ * The measurement is not taken here: the job that measures is never reachable from a request path
+ * (REL-1101 rule 6). This route reads the artifact the capacity check writes, so the console shows
+ * one written measurement with the instant and the commit it came from, and says whether that
+ * measurement came from the database's own statistics or from a fixture.
+ */
+import type { CapacityArtifact } from '@learning-hub/core/capacity/table-sizes'
+import { CLOSED_DIMENSIONS, OPEN_DIMENSIONS } from '@learning-hub/core/observability/dimensions'
+import { NOT_INSTRUMENTED } from '@learning-hub/core/observability/not-instrumented'
+import { RECORD_FAMILIES } from '@learning-hub/core/observability/retention'
+import { withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
+import { artifactPath, readJsonArtifact } from '@/server/artifact-file'
+
+export const ARTIFACT_PATH = artifactPath(
+  '..',
+  '..',
+  'packages',
+  'core',
+  'src',
+  'capacity',
+  'capacity.artifact.json',
+)
+
+export async function readCapacityArtifact(
+  path: string = ARTIFACT_PATH,
+): Promise<CapacityArtifact | null> {
+  return readJsonArtifact<CapacityArtifact>(path)
+}
+
+/**
+ * The observability contract, read from the three modules that state it rather than restated here:
+ * how long each record family is kept and who sets that period, which fields a count may group by
+ * (a closed set, so a record grows with days and not with people), which fields are refused for the
+ * same reason, and what is deliberately not recorded at all. A screen that shows the size of the
+ * data without showing these is showing half of what capacity means.
+ */
+export function observabilityContract() {
+  return {
+    families: RECORD_FAMILIES.map((family) => ({
+      key: family.key,
+      days: family.days,
+      source: family.source,
+      notAnObservabilityRecord: family.notAnObservabilityRecord === true,
+    })),
+    dimensions: CLOSED_DIMENSIONS.map((dimension) => ({
+      key: dimension.key,
+      values: dimension.values.length,
+    })),
+    refusedDimensions: [...OPEN_DIMENSIONS],
+    notRecorded: NOT_INSTRUMENTED.map((absence) => ({ key: absence.key, why: absence.why })),
+  }
+}
+
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
+  const artifact = await readCapacityArtifact()
+  // A build without a measurement says so, rather than inventing an empty one that reads as calm.
+  if (!artifact) {
+    return Response.json({ ok: false, error: 'no measurement has been written' }, { status: 404 })
+  }
+  return Response.json({ ok: true, ...artifact, observability: observabilityContract() })
+})

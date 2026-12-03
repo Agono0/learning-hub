@@ -6,8 +6,8 @@
  * server keeps. Drag a row onto another row to land before it, or onto a section header to
  * land at the end of that section; every drop is one PATCH move. Broken targets (a trashed
  * or deleted page) stay listed with a notice instead of vanishing, and revive on their own
- * when the target comes back. Kinds are page and external URL; the tag kind lands after the
- * tags registry merges (#447) through a one-line seam in the repo.
+ * when the target comes back. Kinds are page, external URL and tag (a registry tag, shown
+ * under its current name and opening the tag's search).
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
@@ -20,6 +20,7 @@ import {
   Folder,
   FolderPlus,
   GripVertical,
+  Hash,
   Pencil,
   Plus,
   Trash2,
@@ -30,7 +31,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { pagesRequest } from '@/lib/pages-api'
 import { pageLink } from '@/lib/page-navigation'
 import { useStoredSetting } from '@/lib/settings-store'
-import { Badge, Callout, EmptyState, IconButton, PageHeader, Panel, Skeleton } from '@/ui'
+import { Badge, Button, Callout, EmptyState, IconButton, PageHeader, Panel, Skeleton } from '@/ui'
 
 interface BookmarkRow {
   id: string
@@ -66,6 +67,10 @@ async function activeWorkspaceId(): Promise<string | null> {
   return r.workspaces[0]?.id ?? null
 }
 
+function tagSearchHref(name: string): string {
+  return `/search?q=${encodeURIComponent(/\s/.test(name) ? `tag:"${name}"` : `tag:${name}`)}`
+}
+
 export function Bookmarks() {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useMemo(() => createTranslator(locale), [locale])
@@ -81,6 +86,8 @@ export function Bookmarks() {
   const [linkDraft, setLinkDraft] = useState('')
   const [linkError, setLinkError] = useState<string | null>(null)
   const [pagePick, setPagePick] = useState('')
+  const [tags, setTags] = useState<Array<{ id: string; name: string; color: string | null }>>([])
+  const [tagPick, setTagPick] = useState('')
   const [groupDraft, setGroupDraft] = useState('')
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null)
   const [confirmDeleteGroup, setConfirmDeleteGroup] = useState<string | null>(null)
@@ -90,6 +97,10 @@ export function Bookmarks() {
     let alive = true
     setLoading(true)
     setError(null)
+    // Tags are the registry's; a failed read only hides the tag picker.
+    apiGet<{ tags: Array<{ id: string; name: string; color: string | null }> }>('/api/tags')
+      .then((r) => alive && setTags(r.tags))
+      .catch(() => undefined)
     activeWorkspaceId()
       .then(async (ws) => {
         if (!ws) throw new Error('no-workspace')
@@ -146,6 +157,13 @@ export function Bookmarks() {
     await api('/api/bookmarks', 'POST', { kind: 'page', target })
   }
 
+  async function addTag() {
+    if (!tagPick) return
+    const target = tagPick
+    setTagPick('')
+    await api('/api/bookmarks', 'POST', { kind: 'tag', target })
+  }
+
   async function move(id: string, groupId: string | null, beforeId?: string) {
     await api(`/api/bookmarks/${encodeURIComponent(id)}`, 'PATCH', { groupId, beforeId })
   }
@@ -159,9 +177,14 @@ export function Bookmarks() {
   }, [data])
 
   function row(b: BookmarkRow) {
-    const href = b.kind === 'page' ? pageLink(b.target) : b.target
-    const external = b.kind !== 'page'
-    const Icon = b.kind === 'page' ? FileText : ExternalLink
+    const href =
+      b.kind === 'page'
+        ? pageLink(b.target)
+        : b.kind === 'tag'
+          ? tagSearchHref(b.title ?? '')
+          : b.target
+    const external = b.kind === 'url'
+    const Icon = b.kind === 'page' ? FileText : b.kind === 'tag' ? Hash : ExternalLink
     return (
       <li
         key={b.id}
@@ -305,6 +328,33 @@ export function Bookmarks() {
             <BookmarkIcon className="h-4 w-4" /> {t('bookmarks.add-page.button')}
           </button>
         </div>
+        {tags.length > 0 && (
+          <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+            <select
+              className="input flex-1"
+              value={tagPick}
+              onChange={(e) => setTagPick(e.target.value)}
+              aria-label={t('bookmarks.add-tag.placeholder')}
+            >
+              <option value="">{t('bookmarks.add-tag.placeholder')}</option>
+              {tags
+                .filter((tag) => !knownTargets.has(`tag:${tag.id}`))
+                .map((tag) => (
+                  <option key={tag.id} value={tag.id}>
+                    {tag.name}
+                  </option>
+                ))}
+            </select>
+            <button
+              type="button"
+              className="btn-secondary shrink-0"
+              onClick={() => void addTag()}
+              disabled={!tagPick}
+            >
+              <BookmarkIcon className="h-4 w-4" /> {t('bookmarks.add-tag.button')}
+            </button>
+          </div>
+        )}
       </Panel>
 
       {empty ? (
@@ -403,9 +453,8 @@ export function Bookmarks() {
                       >
                         {t('bookmarks.group.delete.keep')}
                       </button>
-                      <button
-                        type="button"
-                        className="btn-danger"
+                      <Button
+                        variant="danger"
                         onClick={() => {
                           setConfirmDeleteGroup(null)
                           void api(
@@ -415,7 +464,7 @@ export function Bookmarks() {
                         }}
                       >
                         {t('bookmarks.group.delete.all')}
-                      </button>
+                      </Button>
                       <button
                         type="button"
                         className="btn-ghost"

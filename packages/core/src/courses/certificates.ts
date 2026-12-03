@@ -241,3 +241,44 @@ export function lookupAllowed(
     ? { allowed: false, message: `Too many checks. The limit is ${limit} per minute.` }
     : { allowed: true }
 }
+
+/** The state a person sees. `expired` is read from the stored expiry date, never stored itself. */
+export type CertificateDisplayState = 'issued' | 'revoked' | 'expired'
+
+/**
+ * Adds whole calendar months to an ISO date. The day is clamped to the end of a shorter month, so
+ * 31 January plus one month is 28 or 29 February. Returns null for no validity period (LMS-134
+ * rule 1: a certificate without a period never expires).
+ */
+export function expiryFrom(issuedAtIso: string, months: number | null): string | null {
+  if (months === null || !Number.isInteger(months) || months <= 0) return null
+  const d = new Date(issuedAtIso)
+  if (Number.isNaN(d.getTime())) return null
+  const day = d.getUTCDate()
+  d.setUTCDate(1)
+  d.setUTCMonth(d.getUTCMonth() + months)
+  const last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate()
+  d.setUTCDate(Math.min(day, last))
+  return d.toISOString()
+}
+
+/** Revoked wins over expired. A certificate is expired from the instant of its expiry date. */
+export function displayState(
+  state: 'issued' | 'revoked',
+  expiresAt: string | null,
+  now: number,
+): CertificateDisplayState {
+  if (state === 'revoked') return 'revoked'
+  return expiresAt !== null && Date.parse(expiresAt) <= now ? 'expired' : 'issued'
+}
+
+/** Validity periods a course may state, in months. Nothing outside 1 to 120 is accepted. */
+export const MAX_VALIDITY_MONTHS = 120
+export function validValidityMonths(months: unknown): months is number {
+  return (
+    Number.isInteger(months) && (months as number) >= 1 && (months as number) <= MAX_VALIDITY_MONTHS
+  )
+}
+
+/** Free text note kept for the owner. Trimmed and capped so a log row stays small. */
+export const REVOKE_NOTE_MAX = 500

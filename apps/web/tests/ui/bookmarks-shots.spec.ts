@@ -76,6 +76,17 @@ async function seed(request: APIRequestContext, stamp: string): Promise<string> 
     data: { groupId },
   })
   expect(moved.ok()).toBeTruthy()
+  const tagRes = await request.post('/api/tags', {
+    headers: SAME_ORIGIN,
+    data: { name: 'Shots tag' },
+  })
+  expect(tagRes.ok(), `tag create ${tagRes.status()}`).toBeTruthy()
+  const tagId = ((await tagRes.json()) as { tag: { id: string } }).tag.id
+  const tagBm = await request.post(`/api/bookmarks${suffix}`, {
+    headers: SAME_ORIGIN,
+    data: { kind: 'tag', target: tagId },
+  })
+  expect(tagBm.status()).toBe(201)
   sharedWorkspaceId = workspaceId
   return workspaceId
 }
@@ -127,6 +138,7 @@ for (const size of SIZES)
       }
       await expect(page.getByText('Shot Page', { exact: true })).toBeVisible()
       await expect(page.getByText('Spec link', { exact: true })).toBeVisible()
+      await expect(page.getByText('Shots tag', { exact: true }).first()).toBeVisible()
       await expect(page.getByRole('heading', { name: 'Reading', exact: true })).toBeVisible()
       await expect(page.getByText(t.ungrouped, { exact: true })).toBeVisible()
       await expect(page.getByRole('button', { name: t.addLink, exact: true })).toBeVisible()

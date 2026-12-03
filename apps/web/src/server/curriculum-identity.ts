@@ -11,7 +11,8 @@
  */
 import { hasCapability } from '@learning-hub/core/auth/index'
 import type { Principal } from '@learning-hub/core/auth/index'
-import { ApiError } from '@/lib/api'
+import type { z } from 'zod'
+import { ApiError, readJson } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 export const COURSE_STAFF_CAPABILITY = 'courses.staff'
@@ -24,6 +25,7 @@ const ACTOR_FIELDS = [
   'releasedBy',
   'markerId',
   'adjudicatorId',
+  'reopenedBy',
 ] as const
 
 export type CourseRole = 'assigned_teacher' | 'publisher' | 'learner' | 'other'
@@ -62,4 +64,38 @@ export async function bindCourseActor<B extends object>(
   }
   if ('role' in rec && rec.role !== undefined) rec.role = actor.role
   return actor
+}
+
+/**
+ * Reads a JSON body for a course route as the verified caller. A field that names the acting person
+ * (actorId, by, markerId and the rest) may be left out: the verified account fills it. When a client
+ * does send one it must be the caller's own, or the route answers 403. The body is then validated
+ * against the schema, so a page never has to know the account id it acts as.
+ */
+export async function readCourseJson<T>(req: Request, schema: z.ZodType<T>): Promise<T> {
+  const actor = await courseActor(req)
+  const text = await req.clone().text()
+  let raw: unknown
+  try {
+    raw = JSON.parse(text)
+  } catch {
+    throw new ApiError(400, 'Request body must be valid JSON')
+  }
+  if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+    const rec = raw as Record<string, unknown>
+    for (const key of ACTOR_FIELDS) {
+      if (rec[key] !== undefined && rec[key] !== actor.actorId) {
+        throw new ApiError(403, 'not your account', undefined, 'actor_mismatch')
+      }
+      rec[key] = actor.actorId
+    }
+    req = new Request(req.url, {
+      method: req.method,
+      headers: req.headers,
+      body: JSON.stringify(rec),
+    })
+  }
+  const body = await readJson(req, schema)
+  if (body && typeof body === 'object') await bindCourseActor(req, body as object)
+  return body
 }

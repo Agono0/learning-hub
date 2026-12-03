@@ -4,7 +4,7 @@
  */
 import { rowLimit } from '../limits'
 import { desc, eq } from 'drizzle-orm'
-import { pendingTombstone } from '../sync'
+import { pendingKeyChangeTombstone, pendingTombstone } from '../sync'
 import { getDb, type LearningHubDB } from '../index'
 import { canvases, chatSessions } from '../schema'
 
@@ -116,7 +116,9 @@ export function updateCanvas(
   if (patch.items !== undefined) values.items = patch.items
   if (patch.edges !== undefined) values.edges = patch.edges
 
+  const commitKeyChange = pendingKeyChangeTombstone('canvases', id, db.$client)
   const [updated] = db.update(canvases).set(values).where(eq(canvases.id, id)).returning().all()
+  if (updated) commitKeyChange(updated as unknown as Record<string, unknown>)
   return updated ?? null
 }
 

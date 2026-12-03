@@ -29,7 +29,7 @@ End to end encryption means the store holds bytes it cannot read. These entries 
   - [ ] The modified client limit is stated.
 - **Test plan:** a claim test, an unscanned test, a signature test.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` encrypts payloads and `packages/core/src/bounded-body.ts` bounds bodies, with no scan claim.
+- **Baseline:** `[~]` the size check exists and nothing claims to scan encrypted bytes: `assertHtmlWithinLimit` (`packages/core/src/html-scan.ts:40`) with `MAX_CHAPTER_HTML_CHARS = 4 * 1024 * 1024` (22), `MAX_ARTICLE_HTML_CHARS = 8 * 1024 * 1024` (23), `HtmlTooLargeError` (25) and `withScanStats` (53) collecting `ScanStats` (46). The previous line also cited a `bounded-body.ts` module that does not exist anywhere in the tree.
 - **Arabic and RTL:** The help sentence is Arabic.
 
 ### ENC-831 What the client scan does
@@ -59,7 +59,7 @@ End to end encryption means the store holds bytes it cannot read. These entries 
   - [ ] The filter limit is stated.
 - **Test plan:** a mismatch test, a budget test, a claim test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` the client pass is a size and shape check, not a content judgement: `withScanStats` (`packages/core/src/html-scan.ts:53`) counts characters while a caller walks the tree, and its callers are `packages/core/src/ingest.ts`, `packages/core/src/capture/import-limits.ts` and `apps/web/src/lib/html-limit.ts`. No verdict about content is produced.
 - **Arabic and RTL:** The warning is Arabic.
 
 ### ENC-832 A file that arrives unscanned from another client
@@ -89,7 +89,7 @@ End to end encryption means the store holds bytes it cannot read. These entries 
   - [ ] The after the fact limit is stated.
 - **Test plan:** a state test, a local scan test, a policy test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no scan claim travels with a file from another client. `ScanStats` (`packages/core/src/html-scan.ts:46`) carries one field, `chars`, and is returned to its caller in the same call.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-833 A hold that waits for a scan claim
@@ -119,7 +119,7 @@ End to end encryption means the store holds bytes it cannot read. These entries 
   - [ ] The crash limit is stated.
 - **Test plan:** a hold test, a retry test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: a hold does not wait for a scan claim. The hold rules are outside these modules and nothing in `packages/core/src/html-scan.ts` reads a hold.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-834 A scan claim that contradicts the bytes
@@ -149,7 +149,7 @@ End to end encryption means the store holds bytes it cannot read. These entries 
   - [ ] The honesty limit is stated.
 - **Test plan:** a mismatch test, a cross item test, a record test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no claim is compared with the bytes. `assertHtmlWithinLimit` (`packages/core/src/html-scan.ts:40`) compares a length with a constant, and no module compares a claim with content.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-835 A person who wants a stronger check
@@ -179,7 +179,7 @@ End to end encryption means the store holds bytes it cannot read. These entries 
   - [ ] The repeated limit is stated.
 - **Test plan:** a policy test, a claim test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no check stronger than the size pass. The nearest piece is `HtmlTooLargeError` (`packages/core/src/html-scan.ts:25`), which refuses a document above the limit.
 - **Arabic and RTL:** The range uses Arabic digits.
 
 ### ENC-836 A file whose scan claim was made on a compromised client
@@ -209,7 +209,7 @@ End to end encryption means the store holds bytes it cannot read. These entries 
   - [ ] The before revocation limit is stated.
 - **Test plan:** a revocation test, an untrusted test, a re-claim test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: a compromised client is not a case here, because no claim is signed. Nothing in `packages/core/src/html-scan.ts` signs or verifies anything.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-837 A scan claim kept with the item
@@ -239,7 +239,7 @@ End to end encryption means the store holds bytes it cannot read. These entries 
   - [ ] The rewrite limit is stated.
 - **Test plan:** a version test, a history test, a rewrite test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no claim is kept with an item. `ScanStats` (`packages/core/src/html-scan.ts:46`) is a local value returned by `withScanStats` (53) and nothing stores it.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-838 A person who asks whether a file was checked
@@ -269,7 +269,7 @@ End to end encryption means the store holds bytes it cannot read. These entries 
   - [ ] The question limit is stated.
 - **Test plan:** a wording test, an unscanned test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no surface answers whether a file was checked. The nearest screen is `apps/web/src/components/PrivateVaultStudio.tsx`, where a vault file is shown.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-839 What a scan claim cannot promise
@@ -299,5 +299,5 @@ End to end encryption means the store holds bytes it cannot read. These entries 
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no limits statement for a scan claim. The nearest bounds are the two size constants, `MAX_CHAPTER_HTML_CHARS` (`packages/core/src/html-scan.ts:22`) and `MAX_ARTICLE_HTML_CHARS` (23).
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.

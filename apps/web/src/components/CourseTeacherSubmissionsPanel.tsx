@@ -104,9 +104,11 @@ export function CourseTeacherSubmissionsPanel({
   const [kind, setKind] = useState<LatePolicyView['kind']>('none')
   const [perDay, setPerDay] = useState('2')
   const [newDue, setNewDue] = useState('')
+  const [extLearner, setExtLearner] = useState('')
   const [load, setLoad] = useState<'loading' | 'error' | 'ok'>('loading')
   const [note, setNote] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const learnerIds = Array.from(new Set(rows.map((r) => r.userId)))
 
   const refresh = useCallback(async () => {
     if (assignmentId === null) return
@@ -176,9 +178,7 @@ export function CourseTeacherSubmissionsPanel({
             type="button"
             variant="secondary"
             disabled={busy}
-            onClick={() =>
-              void act({ action: 'reopen', assignmentId, reopenedBy: 'teacher' }, 'l9.tch.reopened')
-            }
+            onClick={() => void act({ action: 'reopen', assignmentId }, 'l9.tch.reopened')}
           >
             {t.t('l9.tch.reopen')}
           </Button>
@@ -190,15 +190,28 @@ export function CourseTeacherSubmissionsPanel({
                 {
                   action: 'extension',
                   assignmentId,
-                  userId: 'default',
+                  userId: extLearner || learnerIds[0] || '',
                   newDueAt: newDue ? new Date(newDue).getTime() : Date.now(),
-                  grantedBy: 'teacher',
                 },
                 'l9.tch.granted',
               )
             }}
             className="flex flex-wrap items-end gap-2"
           >
+            <label className="w-36 space-y-1 text-xs text-faint">
+              {t.t('l9.tch.learner')}
+              <select
+                value={extLearner || learnerIds[0] || ''}
+                onChange={(e) => setExtLearner(e.target.value)}
+                className="[@media(pointer:coarse)]:min-h-11 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current"
+              >
+                {learnerIds.map((id) => (
+                  <option key={id} value={id}>
+                    {id}
+                  </option>
+                ))}
+              </select>
+            </label>
             <label className="min-w-0 flex-1 space-y-1 text-xs text-faint">
               {t.t('l9.tch.extension')} · {t.t('l9.tch.newDue')}
               <input
@@ -208,7 +221,11 @@ export function CourseTeacherSubmissionsPanel({
                 className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
               />
             </label>
-            <Button type="submit" variant="secondary" disabled={busy || !newDue}>
+            <Button
+              type="submit"
+              variant="secondary"
+              disabled={busy || !newDue || learnerIds.length === 0}
+            >
               {t.t('l9.tch.grant')}
             </Button>
           </form>

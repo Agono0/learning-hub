@@ -16,7 +16,7 @@ import {
   setShareSettings,
 } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
-import { bindCaller, callerAlias } from '@/server/social/identity'
+import { bindCaller, withSessionAlias, callerAlias } from '@/server/social/identity'
 
 const alias = z.string().trim().min(1).max(60)
 const id = z.string().min(1).max(64)
@@ -67,7 +67,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const body = await readJson(req, bodySchema)
+  const body = await readJson(await withSessionAlias(req), bodySchema)
   await bindCaller(req, body)
   const now = Date.now()
   const fail = (error: unknown, status = 400) =>

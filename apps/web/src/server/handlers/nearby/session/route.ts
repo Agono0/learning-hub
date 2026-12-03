@@ -1,0 +1,358 @@
+/**
+ * /api/nearby/session (spec 26-local-sync LSYN-002, LSYN-036/037).
+ *
+ * A sync session is one bounded exchange with one paired device. This route owns the session
+ * lifecycle on the server: one active session per peer (`already_active` on a duplicate,
+ * LSYN-002 rule 6), a cancel that stops the session immediately and records it (LSYN-002
+ * acceptance), and a read model for the progress UI.
+ *
+ * Sessions live in memory while the LAN transport driver lands (slice 3): a restart ends
+ * in-flight sessions rather than resuming them. Every terminal session still produces exactly
+ * one record through the core `SyncSession` state machine; the records are kept in a small
+ * in-memory ring here and persistence to the `sync_sessions` table arrives with migration
+ * 220. A completed session marks the peer's last sync time right away.
+ *
+ * GET                                    active session snapshots plus recent session records.
+ * POST { action: 'start', pairId, role?, transport? }
+ *                                        starts a session with a paired, not-revoked device.
+ * POST { action: 'run', sessionId, host, port, token }
+ *                                        runs a started guest session against the peer's listener:
+ *                                        manifest, chunks, merge, and `done` with the merge counts.
+ *                                        Only loopback and private-network hosts are dialed.
+ * POST { action: 'cancel', sessionId }   cancels the session; safe to repeat while it is
+ *                                        still on screen (idempotent on a terminal session).
+ */
+import { z } from 'zod'
+import {
+  PeerSessionLimiter,
+  SessionQueue,
+  SessionRegistry,
+  SyncSession,
+  peerLabel,
+} from '@learning-hub/core'
+import type {
+  LocalSyncSessionEvent,
+  SessionRecorder,
+  SessionSummary,
+  SyncSessionRecord,
+} from '@learning-hub/core'
+import { createMergeBackupExecutor, backupAll, trustedPeersRepo } from '@learning-hub/db'
+import { runGuestSession, type ObservedConflict } from '@/server/nearby/session-runner'
+import { ApiError, jsonError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '../access'
+
+/** One active session per peer; the core registry refuses duplicates (LSYN-002 rule 6). */
+const registry = new SessionRegistry()
+
+/**
+ * Sessions waiting for a slot (LSYN-050). The queue caps how many run at once and keeps the rest
+ * in class order, so a third device asks to sync and is told its place instead of being refused
+ * outright. A duplicate with a peer that is already running is still refused, never queued
+ * (LSYN-002 rule 6).
+ */
+const queue = new SessionQueue()
+
+/**
+ * Per-peer timing limits (LSYN-061). They bind callers that are not the person pressing sync:
+ * a manual request overrides the completion interval, an automatic one does not.
+ */
+const limiter = new PeerSessionLimiter()
+
+/** What a queued peer asked for, so its session starts with the same shape when a slot frees. */
+const pendingRequests = new Map<string, { transport: string; role: 'host' | 'guest' }>()
+
+/**
+ * Sessions by id for cancel and snapshots. Terminal sessions stay for a short grace so the
+ * UI's next poll still sees the final state, then they are pruned.
+ */
+const sessionsById = new Map<string, SyncSession>()
+const TERMINAL_SESSION_GRACE_MS = 10 * 60_000
+
+/**
+ * Terminal records, newest first. The `sync_sessions` table (migration 220) replaces this
+ * ring; the read shape below already matches the row shape so the UI does not change.
+ */
+const recentRecords: PresentedRecord[] = []
+const RECENT_RECORDS_LIMIT = 50
+
+/** Completion counts from the `done` event, kept for the success notice (LSYN-037 rule 1). */
+const doneSummaries = new Map<string, SessionSummary>()
+
+function labelFor(pairId: string): string {
+  const peer = trustedPeersRepo.getTrustedPeer(pairId)
+  return peer ? peerLabel(peer) : pairId
+}
+
+interface PresentedRecord extends SyncSessionRecord {
+  peerLabel: string
+  summary?: SessionSummary
+}
+
+const recorder: SessionRecorder = {
+  record(entry) {
+    if (entry.state === 'done') {
+      // A finished sync updates the device list's "last synced" line immediately.
+      trustedPeersRepo.markPeerSynced(entry.peerId, entry.endedAt)
+      queue.complete(entry.peerId)
+      limiter.complete(entry.peerId, entry.endedAt)
+    } else if (entry.lastError?.code === 'cancelled') {
+      // The person on this device cancelled: no cooldown, they may start again right away.
+      queue.complete(entry.peerId)
+      limiter.complete(entry.peerId, entry.endedAt)
+    } else {
+      // A failed session makes the peer sit out the cooldown (LSYN-052 rule 3, LSYN-061 rule 2).
+      queue.fail(entry.peerId, entry.endedAt)
+      limiter.fail(entry.peerId, entry.endedAt)
+    }
+    const presented: PresentedRecord = { ...entry, peerLabel: labelFor(entry.peerId) }
+    const summary = doneSummaries.get(entry.id)
+    if (summary) presented.summary = summary
+    recentRecords.unshift(presented)
+    if (recentRecords.length > RECENT_RECORDS_LIMIT) recentRecords.pop()
+    // A slot just freed: the next waiting peer starts without another request from its device.
+    startNextQueued(entry.endedAt)
+  },
+}
+
+/** Opens a session for a peer the queue just released, or drops the entry when it cannot run. */
+function startNextQueued(now: number): void {
+  for (;;) {
+    const nextUp = queue.next(now)
+    if (!nextUp) return
+    const peer = trustedPeersRepo.getTrustedPeer(nextUp.peerId)
+    const requested = pendingRequests.get(nextUp.peerId)
+    pendingRequests.delete(nextUp.peerId)
+    if (!peer || peer.revokedAt !== null || !requested) {
+      queue.complete(nextUp.peerId)
+      continue
+    }
+    const session = new SyncSession({
+      id: crypto.randomUUID(),
+      peerId: nextUp.peerId,
+      transport: requested.transport,
+      role: requested.role,
+      recorder,
+    })
+    const started = registry.tryStart(session)
+    if (!started.ok) {
+      queue.complete(nextUp.peerId)
+      continue
+    }
+    track(session)
+    limiter.begin(nextUp.peerId)
+    return
+  }
+}
+
+function track(session: SyncSession): void {
+  sessionsById.set(session.id, session)
+  session.onEvent((event: LocalSyncSessionEvent) => {
+    if (event.type === 'done') doneSummaries.set(session.id, event.summary)
+    if (event.type === 'state_change' && (event.state === 'done' || event.state === 'failed')) {
+      // The grace window is enforced on read; nothing to do here beyond keeping the reference.
+    }
+  })
+}
+
+function pruneTerminal(now: number): void {
+  for (const [id, session] of sessionsById) {
+    const endedAt = session.snapshot().endedAt
+    if (session.isTerminal && endedAt !== null && endedAt + TERMINAL_SESSION_GRACE_MS < now) {
+      sessionsById.delete(id)
+      doneSummaries.delete(id)
+    }
+  }
+}
+
+function present(session: SyncSession) {
+  const snapshot = session.snapshot()
+  return {
+    ...snapshot,
+    pairId: snapshot.peerId,
+    peerLabel: labelFor(snapshot.peerId),
+  }
+}
+
+function activeSessions() {
+  return [...sessionsById.values()].filter((session) => !session.isTerminal).map(present)
+}
+
+const startSchema = z.object({
+  action: z.literal('start'),
+  pairId: z.string().min(1).max(64),
+  /** Who drives this exchange; the initiating device is the host by default (LSYN-002 rule 3). */
+  role: z.enum(['host', 'guest']).default('host'),
+  transport: z.string().min(1).max(32).default('lan'),
+  /** The person pressing sync on this device; an automatic caller leaves this false (LSYN-061). */
+  manual: z.boolean().default(true),
+})
+
+const cancelSchema = z.object({
+  action: z.literal('cancel'),
+  sessionId: z.string().min(1).max(64),
+})
+
+const runSchema = z.object({
+  action: z.literal('run'),
+  sessionId: z.string().min(1).max(64),
+  host: z.string().min(1).max(64),
+  port: z.number().int().min(1024).max(65535),
+  /** The per-session proof for the peer's listener (LSYN-017 rule 2). */
+  token: z.string().min(16).max(256),
+})
+
+const bodySchema = z.discriminatedUnion('action', [startSchema, runSchema, cancelSchema])
+
+/** A session dials the local network only (DISC-009): loopback, RFC 1918 or link-local. */
+function isLocalNetworkHost(host: string): boolean {
+  if (host === 'localhost') return true
+  const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(host)
+  if (!m) return false
+  const [a, b] = [Number(m[1]), Number(m[2])]
+  return (
+    a === 127 ||
+    a === 10 ||
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 168) ||
+    (a === 169 && b === 254)
+  )
+}
+
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
+  pruneTerminal(Date.now())
+  return Response.json({
+    ok: true,
+    sessions: activeSessions(),
+    records: recentRecords,
+    queue: {
+      running: queue.running(),
+      waiting: queue.waitingPeers().map((entry) => ({
+        pairId: entry.peerId,
+        position: queue.positionOf(entry.peerId),
+      })),
+    },
+  })
+})
+
+export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
+  const body = await readJson(req, bodySchema)
+  const now = Date.now()
+  pruneTerminal(now)
+
+  if (body.action === 'start') {
+    const peer = trustedPeersRepo.getTrustedPeer(body.pairId)
+    if (!peer) throw new ApiError(404, 'no such paired device')
+    if (peer.revokedAt !== null) {
+      return jsonError(
+        422,
+        'the pairing with this device was revoked',
+        { pairId: body.pairId },
+        'peer_revoked',
+      )
+    }
+    // LSYN-061: a caller that is not the person pressing sync obeys this peer's timing limits.
+    const verdict = limiter.canStart(body.pairId, now, { manual: body.manual })
+    if (!verdict.allowed && verdict.reason !== 'session_active') {
+      return jsonError(
+        429,
+        'that device cannot start a session with this one yet',
+        { pairId: body.pairId, reason: verdict.reason, retryAfterMs: verdict.retryAfterMs },
+        verdict.reason,
+      )
+    }
+
+    // LSYN-050: take a place in the queue; the cap decides whether this one runs now.
+    const enqueued = queue.enqueue(
+      {
+        peerId: body.pairId,
+        queueClass: 'manual',
+        direction: 'outgoing',
+        requestedAt: now,
+        lastSuccessAt: peer.lastSyncAt,
+      },
+      now,
+    )
+    if (!enqueued.queued) {
+      return jsonError(
+        429,
+        'that device is cooling down after a failed sync',
+        { pairId: body.pairId, retryAfterMs: enqueued.retryAfterMs },
+        'cooldown',
+      )
+    }
+    if (enqueued.joinedRunning) {
+      // LSYN-002 rule 6: a duplicate session is refused, never queued.
+      return jsonError(
+        409,
+        'a sync session with this device is already active',
+        { pairId: body.pairId },
+        'already_active',
+      )
+    }
+
+    const nextUp = queue.next(now)
+    if (!nextUp || nextUp.peerId !== body.pairId) {
+      pendingRequests.set(body.pairId, { transport: body.transport, role: body.role })
+      return Response.json(
+        {
+          ok: true,
+          queued: true,
+          position: queue.positionOf(body.pairId) ?? enqueued.position,
+          session: null,
+        },
+        { status: 202 },
+      )
+    }
+
+    pendingRequests.delete(body.pairId)
+    const session = new SyncSession({
+      id: crypto.randomUUID(),
+      peerId: peer.pairId,
+      transport: body.transport,
+      role: body.role,
+      recorder,
+    })
+    const started = registry.tryStart(session)
+    if (!started.ok) {
+      queue.complete(body.pairId)
+      return jsonError(
+        409,
+        'a sync session with this device is already active',
+        { pairId: body.pairId },
+        started.code,
+      )
+    }
+    track(session)
+    limiter.begin(body.pairId)
+    return Response.json({ ok: true, queued: false, session: present(session) })
+  }
+
+  const session = sessionsById.get(body.sessionId)
+  if (!session) throw new ApiError(404, 'session not found or already closed')
+
+  if (body.action === 'run') {
+    if (session.isTerminal) throw new ApiError(409, 'session already finished')
+    if (session.role !== 'guest') throw new ApiError(422, 'only a guest session dials a peer')
+    if (!isLocalNetworkHost(body.host)) throw new ApiError(422, 'host is not on the local network')
+    const conflicts: ObservedConflict[] = []
+    const result = await runGuestSession({
+      session,
+      endpoint: { host: body.host, port: body.port, sessionId: session.id, token: body.token },
+      executor: createMergeBackupExecutor(undefined, { onConflict: (c) => conflicts.push(c) }),
+      localChangeSet: backupAll(),
+      observedConflicts: () => conflicts,
+    })
+    return Response.json({
+      ok: result.ok,
+      session: present(session),
+      counts: result.counts,
+      surfaced: result.surfaced ?? [],
+      error: result.error ?? null,
+    })
+  }
+
+  if (!session.isTerminal) session.cancel()
+  return Response.json({ ok: true, session: present(session) })
+})

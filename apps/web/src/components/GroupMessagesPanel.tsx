@@ -111,7 +111,7 @@ export function GroupMessagesPanel({
     try {
       const thread = parentId ? `&threadId=${encodeURIComponent(parentId)}` : ''
       const res = await apiGet<GroupMessagesView>(
-        `/api/social/group-messages?guildId=${guildId}&alias=${encodeURIComponent(alias)}${thread}`,
+        `/api/social/group-messages?guildId=${guildId}${thread}`,
       )
       setView(res)
       setState('ok')
@@ -128,7 +128,7 @@ export function GroupMessagesPanel({
   const post = async (payload: Record<string, unknown>, done: string) => {
     setBusy(true)
     try {
-      await apiSend('/api/social/group-messages', 'POST', { ...payload, guildId, alias })
+      await apiSend('/api/social/group-messages', 'POST', { ...payload, guildId })
       setNote(t.t(done))
       await load()
     } catch (err) {

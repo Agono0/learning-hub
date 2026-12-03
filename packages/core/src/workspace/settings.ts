@@ -21,8 +21,10 @@
  *   unconfirmed write.
  */
 
+import { isNamedZone } from './timezone'
+
 export type WorkspaceSettingType =
-  'string' | 'locale' | 'weekday' | 'timezone' | 'boolean' | 'retention-days'
+  'string' | 'locale' | 'weekday' | 'timezone' | 'iana-timezone' | 'boolean' | 'retention-days'
 
 export interface WorkspaceSettingDef {
   key: string
@@ -70,6 +72,14 @@ export const WORKSPACE_SETTINGS: readonly WorkspaceSettingDef[] = [
     minPlan: null,
   },
   {
+    key: 'defaultTimezone',
+    type: 'iana-timezone',
+    default: 'UTC',
+    effect:
+      "The one clock workspace schedules fall back to when they carry no zone of their own; it never overrides a person's own zone and never touches the billing timezone (WTZ-001).",
+    minPlan: null,
+  },
+  {
     key: 'notifyNewMember',
     type: 'boolean',
     default: true,
@@ -92,6 +102,30 @@ export const WORKSPACE_SETTINGS: readonly WorkspaceSettingDef[] = [
     effect:
       'Days an export archive is kept before it is deleted (RET-004); shortening deletes at the next run.',
     minPlan: 'pro',
+  },
+  {
+    key: 'auditRetentionDays',
+    type: 'retention-days',
+    default: 90,
+    effect:
+      'Days audit events are kept, from 30 to 730; shortening deletes whole days at the next retention run (PRM-041).',
+    minPlan: null,
+  },
+  {
+    key: 'auditReads',
+    type: 'boolean',
+    default: false,
+    effect:
+      'Whether page reads by members are recorded with principal, page and time only. Owner only; anonymous link reads are never recorded (PRM-039).',
+    minPlan: null,
+  },
+  {
+    key: 'auditClientMeta',
+    type: 'boolean',
+    default: false,
+    effect:
+      'Whether events also keep a salted hash of the client address and browser. Only hashes are stored (PRM-040 rule 4).',
+    minPlan: null,
   },
 ] as const
 
@@ -142,9 +176,18 @@ export function validateSettingValue(key: string, value: unknown): string | null
       } catch {
         return `"${key}" needs an IANA timezone name`
       }
+    case 'iana-timezone':
+      return isNamedZone(value)
+        ? null
+        : `"${key}" needs a named IANA timezone like "Africa/Cairo", not an offset`
     case 'boolean':
       return typeof value === 'boolean' ? null : `"${key}" needs true or false`
     case 'retention-days':
+      if (key === 'auditRetentionDays') {
+        return typeof value === 'number' && Number.isInteger(value) && value >= 30 && value <= 730
+          ? null
+          : `"${key}" needs a whole number of days between 30 and 730`
+      }
       return typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 3650
         ? null
         : `"${key}" needs a whole number of days between 1 and 3650`

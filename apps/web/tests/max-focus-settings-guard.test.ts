@@ -8,6 +8,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { OwnerRequest as Request } from './helpers/principal'
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-max-focus-guard-')), 'guard.db')
 process.env.LEARNING_HUB_DB = tempDbFile
@@ -66,7 +67,7 @@ describe('M2-21 settings lock guard', () => {
     const body = (await put.json()) as { error: string }
     expect(body.error).toMatch(/Max Focus session is running/)
 
-    const get = await H.settings.GET()
+    const get = await H.settings.GET(new Request(url('/api/settings')))
     expect(get.status).toBe(200)
     const { settings } = (await get.json()) as { settings: { hapticsEnabled?: boolean } }
     expect(settings.hapticsEnabled).toBe(true) // the write did not land

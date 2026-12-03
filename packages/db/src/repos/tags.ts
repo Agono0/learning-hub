@@ -230,6 +230,26 @@ export function rewriteTagUsages(fromName: string, toName: string, opts: Opts = 
 }
 
 /** Moves every live link onto `toTagId`, tombstoning duplicates the target already has. */
+/**
+ * Rename and merge mint or pick another registry id, so tag bookmarks (PGS-051,
+ * kind `tag`) follow the live tag in the same transaction. A bookmark whose
+ * owner already bookmarks the destination folds into it instead of duplicating.
+ */
+function followTagBookmarks(
+  db: LearningHubDB,
+  fromTagId: string,
+  toTagId: string,
+  now: string,
+): void {
+  db.run(sql`UPDATE bookmarks SET deleted_at = ${now}, updated_at = ${now}
+    WHERE kind = 'tag' AND target = ${fromTagId} AND deleted_at IS NULL
+    AND EXISTS (SELECT 1 FROM bookmarks b2 WHERE b2.workspace_id = bookmarks.workspace_id
+      AND b2.user_id = bookmarks.user_id AND b2.kind = 'tag' AND b2.target = ${toTagId}
+      AND b2.deleted_at IS NULL)`)
+  db.run(sql`UPDATE bookmarks SET target = ${toTagId}, updated_at = ${now}
+    WHERE kind = 'tag' AND target = ${fromTagId} AND deleted_at IS NULL`)
+}
+
 function relinkTags(
   db: LearningHubDB,
   fromTagId: string,
@@ -312,6 +332,7 @@ export function renameTag(id: string, renameTo: string, opts: Opts = {}): TagRes
     }
     tx.insert(tags).values(created).run()
     relinkTags(tx as unknown as LearningHubDB, source.id, created.id, now)
+    followTagBookmarks(tx as unknown as LearningHubDB, source.id, created.id, now)
     tx.update(tags).set({ deletedAt: now, updatedAt: now }).where(eq(tags.id, source.id)).run()
   })
   rewriteTagUsages(oldName, renameTo.trim(), opts)
@@ -350,6 +371,7 @@ export function mergeTags(id: string, mergeIntoId: string, opts: Opts = {}): Tag
   const now = nowIso(opts)
   db.transaction((tx) => {
     relinkTags(tx as unknown as LearningHubDB, source.id, target.id, now)
+    followTagBookmarks(tx as unknown as LearningHubDB, source.id, target.id, now)
     tx.update(tags).set({ deletedAt: now, updatedAt: now }).where(eq(tags.id, source.id)).run()
   })
   rewriteTagUsages(source.displayName, target.displayName, opts)

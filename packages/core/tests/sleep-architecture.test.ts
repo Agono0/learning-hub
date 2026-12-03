@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_NEURO_ACOUSTIC_PROFILE } from '../src/tmr/neuro-acoustic'
+import { generateTmrEarcon } from '../src/circadian/index'
 import {
+  AUDITION_GAIN_FALLBACK,
+  auditionGainForCeiling,
   DEFAULT_TONIGHT_OPTIONS,
   auditNightAcoustics,
   buildHypnogram,
@@ -330,9 +333,19 @@ describe('deterministic tonal signatures', () => {
   })
 
   it('cycles harmonic types deterministically', () => {
-    expect(deriveHarmonicType(1)).toBe('perfect_fifth')
-    expect(deriveHarmonicType(4)).toBe('major_triad')
-    expect(deriveHarmonicType(5)).toBe('perfect_fifth')
+    // Six shared types, indexed by the card id (spec 46.03: one vocabulary, not two).
+    expect(deriveHarmonicType(1)).toBe('minor_triad')
+    expect(deriveHarmonicType(4)).toBe('octave_bloom')
+    expect(deriveHarmonicType(6)).toBe('major_triad')
+    expect(deriveHarmonicType(9)).toBe('octave')
+  })
+
+  it('gives one card one harmonic type on both surfaces', () => {
+    // The plan builder and the earcon generator must agree, or a card sounds one
+    // way on the plan screen and another way in the night player.
+    for (const id of [1, 4, 5, 7, 12, 33, 64]) {
+      expect(generateTmrEarcon(id).harmonicType).toBe(deriveHarmonicType(id))
+    }
   })
 
   it('converts raw DB rows into planner candidates with derived signatures', () => {
@@ -346,5 +359,32 @@ describe('deterministic tonal signatures', () => {
     expect(candidates[0].harmonicType).toBe(deriveHarmonicType(7))
     expect(candidates[0].due).toBe('2026-11-18T00:00:00.000Z')
     expect(candidates[1].due).toBeUndefined()
+  })
+})
+
+describe('Earcon audition gain follows the profile acoustic ceiling', () => {
+  it('maps the documented ceiling range to gain, clamped at both ends', () => {
+    expect(auditionGainForCeiling(25)).toBe(0.02)
+    expect(auditionGainForCeiling(42)).toBe(0.08)
+    expect(auditionGainForCeiling(33.5)).toBe(0.05)
+    // Ceilings outside the range clamp rather than extrapolate past the safe ends.
+    expect(auditionGainForCeiling(10)).toBe(0.02)
+    expect(auditionGainForCeiling(90)).toBe(0.08)
+  })
+
+  it('keeps the fixed 0.04 when the profile carries no ceiling', () => {
+    expect(AUDITION_GAIN_FALLBACK).toBe(0.04)
+    expect(auditionGainForCeiling(undefined)).toBe(0.04)
+    expect(auditionGainForCeiling(null)).toBe(0.04)
+    expect(auditionGainForCeiling(Number.NaN)).toBe(0.04)
+  })
+
+  it('is monotonic across the range, so a stricter ceiling never plays louder', () => {
+    let previous = auditionGainForCeiling(25)
+    for (let dba = 26; dba <= 42; dba++) {
+      const gain = auditionGainForCeiling(dba)
+      expect(gain).toBeGreaterThanOrEqual(previous)
+      previous = gain
+    }
   })
 })

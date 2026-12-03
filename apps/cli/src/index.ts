@@ -34,6 +34,7 @@ import { tasksOrganizeCommands } from './commands/tasks-organize'
 import { reviewCommands } from './commands/review'
 import { systemCommands } from './commands/system'
 import { todayStatsCommands } from './commands/today-stats'
+import { insightsCommands } from './commands/insights'
 import { workloadCommands } from './commands/workload'
 import { readinessCommands } from './commands/readiness'
 import { examPrepCommands } from './commands/exam-prep'
@@ -46,6 +47,7 @@ import { debateCommands, guildCommands, palaceCommands, worldCommands } from './
 import { audioCommands, gamesCommands } from './commands/telemetry-audio'
 import {
   analogyCommands,
+  apprenticeshipCommands,
   difficultyCommands,
   feynmanCommands,
   flexibilityCommands,
@@ -105,6 +107,7 @@ const builtinCommands: RegisteredCommand[] = [
   ...captureCommands,
   ...authCommands,
   ...todayStatsCommands,
+  ...insightsCommands,
   ...reviewCommands,
   ...focusCommands,
   ...systemCommands,
@@ -134,6 +137,7 @@ const builtinCommands: RegisteredCommand[] = [
   ...pretestCommands,
   ...invarianceCommands,
   ...analogyCommands,
+  ...apprenticeshipCommands,
   ...flexibilityCommands,
   ...interactivityCommands,
   ...skillsCommands,

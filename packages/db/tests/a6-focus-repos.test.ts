@@ -1,0 +1,167 @@
+/**
+ * Repos for lane A6: the site block list, the scene catalog order and slots,
+ * and saved mixer presets — against an isolated temp database.
+ */
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { createDefaultScene } from '@learning-hub/core'
+
+process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-a6-repos-')), 'db.db')
+
+let db: typeof import('@learning-hub/db')
+
+beforeAll(async () => {
+  db = await import('@learning-hub/db')
+  await db.initDb({ path: process.env.LEARNING_HUB_DB })
+})
+
+describe('site block list repo (spec 37)', () => {
+  it('stores a normalized entry and refuses a duplicate', () => {
+    const added = db.addBlockEntry({ pattern: 'https://www.Reddit.com/r/all' })
+    expect(added.ok).toBe(true)
+    if (!added.ok) return
+    expect(added.entry.pattern).toBe('reddit.com')
+    expect(added.entry.scope).toBe('suffix')
+    expect(db.addBlockEntry({ pattern: 'reddit.com' })).toEqual({ ok: false, error: 'duplicate' })
+  })
+
+  it('refuses credentials and single labels', () => {
+    expect(db.addBlockEntry({ pattern: 'u:p@example.com' })).toEqual({
+      ok: false,
+      error: 'credentials',
+    })
+    expect(db.addBlockEntry({ pattern: 'youtube' })).toEqual({ ok: false, error: 'invalid' })
+  })
+
+  it('exposes the list as core block rules', () => {
+    const rules = db.listBlockRules()
+    expect(rules.map((r) => r.pattern)).toContain('reddit.com')
+    expect(rules[0]!.scope).toBe('suffix')
+  })
+
+  it('updates a note and deletes an entry', () => {
+    const added = db.addBlockEntry({ pattern: 'twitter.com' })
+    expect(added.ok).toBe(true)
+    if (!added.ok) return
+    const updated = db.updateBlockEntry(added.entry.id, { note: 'after lunch' })
+    expect(updated.ok).toBe(true)
+    if (!updated.ok) return
+    expect(updated.entry.note).toBe('after lunch')
+    expect(db.deleteBlockEntry(added.entry.id)).toBe(true)
+    expect(db.deleteBlockEntry(added.entry.id)).toBe(false)
+  })
+
+  it('replaces the whole list atomically and rejects a bad line', () => {
+    const ok = db.replaceBlockEntries([{ pattern: 'a.example.com' }, { pattern: 'b.example.com' }])
+    expect(ok.ok).toBe(true)
+    expect(
+      db
+        .listBlockEntries()
+        .map((e) => e.pattern)
+        .sort(),
+    ).toEqual(['a.example.com', 'b.example.com'])
+    const bad = db.replaceBlockEntries([{ pattern: 'a.example.com' }, { pattern: '??' }])
+    expect(bad.ok).toBe(false)
+    // Nothing was written by the refused save.
+    expect(db.listBlockEntries()).toHaveLength(2)
+  })
+
+  it('counts hits per host and keeps the newest last', () => {
+    const first = db.recordBlockHit({ host: 'a.example.com', pattern: 'a.example.com' })
+    expect(first.hits).toBe(1)
+    const second = db.recordBlockHit({ host: 'a.example.com', pattern: 'a.example.com' })
+    expect(second.hits).toBe(2)
+    expect(db.listBlockHits(5)[0]).toMatchObject({ host: 'a.example.com', hits: 2 })
+  })
+
+  it('appends navigation decisions and reads them newest first', () => {
+    db.recordNavigationDecision({
+      host: 'a.example.com',
+      outcome: 'block',
+      reason: 'blocklist',
+      pattern: 'a.example.com',
+    })
+    db.recordNavigationDecision({ host: 'wikipedia.org', outcome: 'allow', reason: 'allowed' })
+    const blocked = db.listNavigationDecisions({ outcome: 'block' })
+    expect(blocked).toHaveLength(1)
+    expect(blocked[0]!.host).toBe('a.example.com')
+    expect(db.listNavigationDecisions()).toHaveLength(2)
+  })
+})
+
+describe('scene catalog repo (AMB-1203, AMB-1206)', () => {
+  it('orders scenes by sort order and falls back to creation order', () => {
+    const a = createDefaultScene('scene-a', 'Alpha')
+    const b = createDefaultScene('scene-b', 'Beta')
+    db.saveScene(a)
+    db.saveScene(b)
+    const before = db.listScenes().map((row) => row.id)
+    expect(before.indexOf('scene-a')).toBeLessThan(before.indexOf('scene-b'))
+    db.setSceneOrder(['scene-b', 'scene-a'])
+    const after = db
+      .listScenes()
+      .map((row) => row.id)
+      .filter((id) => id.startsWith('scene-'))
+    expect(after).toEqual(['scene-b', 'scene-a'])
+  })
+
+  it('moves one scene and returns the new order', () => {
+    const order = db.moveSceneTo('scene-a', 0)
+    expect(order.indexOf('scene-a')).toBeLessThan(order.indexOf('scene-b'))
+  })
+
+  it('binds a scene to a part of the day and clears it', () => {
+    db.setSceneSlot('morning', 'scene-a')
+    expect(db.listSceneSlots().morning).toBe('scene-a')
+    db.setSceneSlot('morning', null)
+    expect(db.listSceneSlots().morning).toBeNull()
+  })
+
+  it('records when a scene was last opened', () => {
+    db.touchScene('scene-a', '2026-12-01T06:00:00.000Z')
+    const row = db.getScene('scene-a')
+    expect(row?.lastUsedAt).toBe('2026-12-01T06:00:00.000Z')
+  })
+})
+
+describe('mixer presets repo (AMB-103)', () => {
+  const channels = [{ sound: 'rain_ambience', volume: 0.4, on: true, seed: 9 }]
+
+  it('saves a preset, lists it and renames it', () => {
+    const saved = db.saveMixerPreset({ name: '  Rain  room ', channels, sceneId: 'scene-a' })
+    expect(saved.ok).toBe(true)
+    if (!saved.ok) return
+    expect(saved.preset.name).toBe('Rain room')
+    expect(db.listMixerPresets()).toHaveLength(1)
+    expect(db.renameMixerPreset(saved.preset.id, 'Rain at night').ok).toBe(true)
+    expect(db.getMixerPreset(saved.preset.id)?.name).toBe('Rain at night')
+  })
+
+  it('refuses an empty name and an empty mix', () => {
+    expect(db.saveMixerPreset({ name: '   ', channels })).toEqual({
+      ok: false,
+      error: 'empty-name',
+    })
+    expect(db.saveMixerPreset({ name: 'Silence', channels: [] })).toEqual({
+      ok: false,
+      error: 'no-channels',
+    })
+  })
+
+  it('updates in place by id and deletes', () => {
+    const created = db.saveMixerPreset({ name: 'One', channels })
+    expect(created.ok).toBe(true)
+    if (!created.ok) return
+    const updated = db.saveMixerPreset({
+      id: created.preset.id,
+      name: 'Two',
+      channels: [{ sound: 'waves', volume: 0.5, on: true }],
+    })
+    expect(updated.ok).toBe(true)
+    expect(db.listMixerPresets()).toHaveLength(2)
+    expect(db.deleteMixerPreset(created.preset.id)).toBe(true)
+    expect(db.deleteMixerPreset(created.preset.id)).toBe(false)
+  })
+})

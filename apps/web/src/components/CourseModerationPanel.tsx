@@ -75,6 +75,22 @@ export function SecondMarkNote({ view, t }: { view: ModerationView; t: Translato
 const input =
   'w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur'
 
+/**
+ * What the panel shows when the server does not verify a course-staff session: the boundary, and no
+ * mark, hold, release or schedule control at all.
+ */
+export function ModerationBoundary({ locale = 'en' }: { locale?: string }) {
+  const t = createTranslator(locale)
+  return (
+    <Panel className="space-y-2 rounded-3xl" dir={t.dir}>
+      <h2 className="text-base font-semibold">{t.t('l9.mod.title')}</h2>
+      <p role="status" className="text-xs text-faint">
+        {t.t('l9.mod.noAuthority')}
+      </p>
+    </Panel>
+  )
+}
+
 export function CourseModerationPanel({
   submissionId,
   assignmentId,
@@ -86,16 +102,16 @@ export function CourseModerationPanel({
 }) {
   const t = createTranslator(locale)
   /**
-   * Moderation needs a verified actor. This build has no account flow, so the server refuses these
-   * reads and writes (see the moderation route) and the panel offers nothing.
+   * Moderation needs a verified course-staff session. The server refuses everyone else, and the
+   * panel then offers nothing and says why.
    */
-  const canModerate = false
+  const [denied, setDenied] = useState(false)
   const [view, setView] = useState<ModerationView | null>(null)
   const [release, setRelease] = useState<ReleaseView | null>(null)
   const [value, setValue] = useState('')
   const [comments, setComments] = useState('')
   const [reason, setReason] = useState('')
-  const [learnerId, setLearnerId] = useState('default')
+  const [learnerId, setLearnerId] = useState('')
   const [holdReason, setHoldReason] = useState('')
   const [correction, setCorrection] = useState('')
   const [correctionReason, setCorrectionReason] = useState('arithmetic_error')
@@ -106,6 +122,7 @@ export function CourseModerationPanel({
 
   const refresh = useCallback(async () => {
     try {
+      setDenied(false)
       if (submissionId !== null) {
         setView(
           await apiGet<ModerationView>(`/api/curriculum/moderation?submissionId=${submissionId}`),
@@ -117,30 +134,22 @@ export function CourseModerationPanel({
         )
       }
       setLoad('ok')
-    } catch {
+    } catch (err) {
+      const code = (err as { detail?: { code?: string } })?.detail?.code
+      if (code === 'auth_required' || code === 'authority_unavailable') setDenied(true)
       setLoad('error')
     }
   }, [submissionId, assignmentId])
 
   useEffect(() => {
-    if (!canModerate) return
     setLoad('loading')
     void refresh()
   }, [refresh])
 
   if (submissionId === null && assignmentId === null) return null
 
-  // Marks, holds and moderation records stay hidden until the server can verify who is asking.
-  if (!canModerate) {
-    return (
-      <Panel className="space-y-2 rounded-3xl" dir={t.dir}>
-        <h2 className="text-base font-semibold">{t.t('l9.mod.title')}</h2>
-        <p role="status" className="text-xs text-faint">
-          {t.t('l9.mod.noAuthority')}
-        </p>
-      </Panel>
-    )
-  }
+  // Marks, holds and moderation records stay hidden when the server does not verify the caller.
+  if (denied) return <ModerationBoundary locale={locale} />
 
   const act = async (payload: Record<string, unknown>, done: string) => {
     setBusy(true)
@@ -193,7 +202,6 @@ export function CourseModerationPanel({
                     {
                       action: 'mark',
                       submissionId,
-                      markerId: 'teacher',
                       kind: view.first ? 'second' : 'first',
                       value: Number(value),
                       comments,
@@ -236,7 +244,6 @@ export function CourseModerationPanel({
                         newValue: Number(correction),
                         reason: correctionReason,
                         note: correctionNote,
-                        actorId: 'teacher',
                       },
                       'l9.mod.corrected',
                     )
@@ -290,7 +297,6 @@ export function CourseModerationPanel({
                       {
                         action: 'adjudicate',
                         submissionId,
-                        adjudicatorId: 'lead',
                         value: Number(value),
                         reason,
                       },

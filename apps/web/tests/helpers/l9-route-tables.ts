@@ -34,6 +34,16 @@ export const POSTS: [string, () => Promise<RouteModule>, unknown][] = [
     { action: 'confirm', alias: 'ann', sessionId: 'nope' },
   ],
   [
+    'social/tutor-attendance',
+    () => import('../../src/server/handlers/social/tutor-attendance/route'),
+    { action: 'join', alias: 'ann', sessionId: 'nope' },
+  ],
+  [
+    'social/tutor-negotiation',
+    () => import('../../src/server/handlers/social/tutor-negotiation/route'),
+    { action: 'cap', alias: 'ann', cap: 3 },
+  ],
+  [
     'social/safeguarding',
     () => import('../../src/server/handlers/social/safeguarding/route'),
     { action: 'check', alias: 'ann', check: 'account_standing' },
@@ -131,6 +141,11 @@ export const POSTS: [string, () => Promise<RouteModule>, unknown][] = [
     () => import('../../src/server/handlers/curriculum/enrolments/route'),
     { action: 'enrol', courseId: 1 },
   ],
+  [
+    'curriculum/teaching',
+    () => import('../../src/server/handlers/curriculum/teaching/route'),
+    { action: 'remove', courseId: 1, teacherId: 'someone' },
+  ],
 ]
 
 export const GETS: [string, () => Promise<RouteModule>, string][] = [
@@ -144,6 +159,16 @@ export const GETS: [string, () => Promise<RouteModule>, string][] = [
     'social/tutor-sessions',
     () => import('../../src/server/handlers/social/tutor-sessions/route'),
     '',
+  ],
+  [
+    'social/tutor-attendance',
+    () => import('../../src/server/handlers/social/tutor-attendance/route'),
+    '?sessionId=nope',
+  ],
+  [
+    'social/tutor-negotiation',
+    () => import('../../src/server/handlers/social/tutor-negotiation/route'),
+    '?tutor=tom',
   ],
   ['social/safeguarding', () => import('../../src/server/handlers/social/safeguarding/route'), ''],
   ['social/buddies', () => import('../../src/server/handlers/social/buddies/route'), ''],
@@ -204,5 +229,10 @@ export const GETS: [string, () => Promise<RouteModule>, string][] = [
     'curriculum/enrolments',
     () => import('../../src/server/handlers/curriculum/enrolments/route'),
     '?courseId=c1',
+  ],
+  [
+    'curriculum/teaching',
+    () => import('../../src/server/handlers/curriculum/teaching/route'),
+    '?courseId=1',
   ],
 ]

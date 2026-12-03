@@ -5,7 +5,7 @@
  */
 import { rowLimit } from '../limits'
 import { and, desc, eq } from 'drizzle-orm'
-import { pendingTombstone } from '../sync'
+import { pendingKeyChangeTombstone, pendingTombstone } from '../sync'
 import { getDb, type LearningHubDB } from '../index'
 import { goals, goalsQuotes, ifthenPlans } from '../schema'
 import { withTransaction } from '../transaction'
@@ -138,7 +138,11 @@ export function updateGoal(
     next.progressPct = Math.min(100, Math.max(0, patch.progressPct))
   }
 
+  // Rewriting the wish changes the row's natural key: tombstone the old key so the other devices
+  // follow the edit instead of keeping the stale row (LSYN-006/LSYN-020).
+  const commitKeyChange = pendingKeyChangeTombstone('goals', id, db.$client)
   const [updated] = db.update(goals).set(next).where(eq(goals.id, id)).returning().all()
+  if (updated) commitKeyChange(updated as unknown as Record<string, unknown>)
   const completedJustNow = Boolean(
     updated && existing.status !== 'done' && updated.status === 'done',
   )
@@ -387,7 +391,9 @@ export function updateIfThenPlan(
   if (patch.linkedId !== undefined) next.linkedId = patch.linkedId
   if (patch.active !== undefined) next.active = patch.active
 
+  const commitKeyChange = pendingKeyChangeTombstone('ifthen_plans', id, db.$client)
   const [updated] = db.update(ifthenPlans).set(next).where(eq(ifthenPlans.id, id)).returning().all()
+  if (updated) commitKeyChange()
   return updated ?? null
 }
 

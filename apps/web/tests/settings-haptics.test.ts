@@ -7,6 +7,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { OwnerRequest as Request } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(
   mkdtempSync(join(tmpdir(), 'lh-settings-haptics-')),
@@ -31,7 +32,7 @@ beforeAll(async () => {
 
 describe('settings: haptics opt-out (F-06)', () => {
   it('defaults to enabled (shipped behavior) until the user opts out', async () => {
-    const res = await H.settings.GET()
+    const res = await H.settings.GET(new Request('http://localhost/api/x'))
     const { settings } = (await res.json()) as { settings: { hapticsEnabled?: boolean } }
     expect(settings.hapticsEnabled).toBe(true)
   })
@@ -44,7 +45,7 @@ describe('settings: haptics opt-out (F-06)', () => {
     const putBody = (await put.json()) as { settings: { hapticsEnabled?: boolean } }
     expect(putBody.settings.hapticsEnabled).toBe(false)
 
-    const get = await H.settings.GET()
+    const get = await H.settings.GET(new Request('http://localhost/api/x'))
     const { settings } = (await get.json()) as { settings: { hapticsEnabled?: boolean } }
     expect(settings.hapticsEnabled).toBe(false)
   })

@@ -1,0 +1,55 @@
+/**
+ * GET /api/sites/:id — the site with its include list and the pages the tree grew since the last
+ * publish. PATCH — title, description, mode, indexing, wiki flag, theme and the editor list
+ * (SIT-002 rule 6: edit access is named accounts, never the link). DELETE — soft delete, which
+ * also drops the address so a deleted site stops resolving.
+ */
+import { z } from 'zod'
+import { sitesRepo } from '@learning-hub/db'
+import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
+import { assertSiteWorkspace, guardSiteError, notFound, siteIdParam } from '../guard'
+
+const patchSchema = z.object({
+  title: z.string().trim().min(1).max(200).optional(),
+  description: z.string().max(300).optional(),
+  mode: z.enum(['view', 'play', 'edit']).optional(),
+  indexable: z.boolean().optional(),
+  wiki: z.boolean().optional(),
+  theme: z.record(z.string(), z.unknown()).nullable().optional(),
+  editors: z.array(z.string().trim().min(1).max(200)).max(100).optional(),
+})
+
+export const GET = withRoute(async (req: Request) => {
+  const principal = requirePrincipal(req)
+  const id = siteIdParam(req)
+  const site = sitesRepo.getSite(id)
+  if (!site) return notFound()
+  assertSiteWorkspace(principal, site.workspaceId)
+  return Response.json({ site: sitesRepo.getSiteDetail(id) })
+})
+
+export const PATCH = withRoute(async (req: Request) => {
+  const principal = requirePrincipal(req)
+  const id = siteIdParam(req)
+  const site = sitesRepo.getSite(id)
+  if (!site) return notFound()
+  assertSiteWorkspace(principal, site.workspaceId)
+  const body = await readJson(req, patchSchema)
+  return guardSiteError(() => {
+    const { editors, ...patch } = body
+    if (Object.keys(patch).length > 0) sitesRepo.updateSite(id, patch)
+    if (editors !== undefined) sitesRepo.setSiteEditors(id, editors)
+    return Response.json({ site: sitesRepo.getSiteDetail(id) })
+  })
+})
+
+export const DELETE = withRoute(async (req: Request) => {
+  const principal = requirePrincipal(req)
+  const id = siteIdParam(req)
+  const site = sitesRepo.getSite(id)
+  if (!site) return notFound()
+  assertSiteWorkspace(principal, site.workspaceId)
+  sitesRepo.deleteSite(id)
+  return Response.json({ ok: true })
+})

@@ -1,0 +1,26 @@
+/**
+ * POST /api/sites/:id/unpublish — take the site off the internet now (SIT-005 rules 1 to 3).
+ * The address is cleared in the same write, so every path under it answers the same not-found as
+ * a site that never existed. The include list is kept, so republishing restores it.
+ */
+import { sitesRepo } from '@learning-hub/db'
+import { withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
+import { assertSiteWorkspace, guardSiteError, notFound, siteIdParam } from '../../guard'
+import { emitSiteEvent } from '../../events'
+
+export const POST = withRoute(async (req: Request) => {
+  const principal = requirePrincipal(req)
+  const id = siteIdParam(req)
+  const site = sitesRepo.getSite(id)
+  if (!site) return notFound()
+  assertSiteWorkspace(principal, site.workspaceId)
+  return guardSiteError(() => {
+    const was = site.publicId
+    const row = sitesRepo.unpublishSite(id)
+    void emitSiteEvent('site.unpublished', site.workspaceId, { siteId: id, publicId: was }, [
+      new URL(req.url).hostname,
+    ])
+    return Response.json({ site: sitesRepo.getSiteDetail(id), unpublishedAt: row.unpublishedAt })
+  })
+})

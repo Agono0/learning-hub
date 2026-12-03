@@ -29,7 +29,7 @@ Recovery sometimes means typing key material by hand. These entries say what the
   - [ ] The field is masked.
 - **Test plan:** a format test, a checksum test, a log scan test.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` derives a key with 210,000 PBKDF2 iterations and AES-256-GCM and has no paste path.
+- **Baseline:** `[~]` the format check and the normalization already exist in the recovery key module: `decodeCrockford` (`packages/core/src/private-vault/recovery-key.ts:46`) throws `bad_character`, with `normalizeRecoveryInput` (68), `groupRecoveryKey` (81) and `RecoveryKeyError` (20). Nothing stores a pasted text because no paste path exists; the entry adds the paste field and the in-memory use.
 - **Arabic and RTL:** Both messages are Arabic, and the pasted key stays in Latin characters.
 
 ### ENC-671 The form of a recovery key
@@ -59,7 +59,7 @@ Recovery sometimes means typing key material by hand. These entries say what the
   - [ ] The paper limit is stated.
 - **Test plan:** a parser test, a display test, an example check.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` one written form already exists: `RECOVERY_GROUPS` and `RECOVERY_GROUP_SIZE` (`packages/core/src/private-vault/recovery-key.ts:13`, 14) with `groupRecoveryKey` (81) over the Crockford alphabet at 18. What is missing is the screen that shows it.
 - **Arabic and RTL:** The key is Latin and the help is Arabic.
 
 ### ENC-672 A key pasted into the wrong field
@@ -89,7 +89,7 @@ Recovery sometimes means typing key material by hand. These entries say what the
   - [ ] Normal values are unchanged.
 - **Test plan:** a refusal test, an echo test, a log test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: there is no paste field in the vault at all, so no wrong-field refusal and no function, caller or screen.
 - **Arabic and RTL:** The errors are Arabic and the value never renders.
 
 ### ENC-673 Refusing to accept a key over an insecure page
@@ -119,7 +119,7 @@ Recovery sometimes means typing key material by hand. These entries say what the
   - [ ] The device limit is stated.
 - **Test plan:** a submit check test, an origin log test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: nothing checks whether the page is secure (a grep for isSecureContext and secureContext returns nothing).
 - **Arabic and RTL:** The refusal is one Arabic sentence.
 
 ### ENC-674 A key pasted on a shared computer
@@ -149,7 +149,7 @@ Recovery sometimes means typing key material by hand. These entries say what the
   - [ ] The other program limit is stated.
 - **Test plan:** a setting test, an absent option test, a lock test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` the shared-device idea exists only as a wipe scope (`device_wipe`, `packages/core/src/private-vault/shred.ts:13`, which only the test references) and as the lock rules (`apps/web/src/lib/private-vault-controller.ts:259`). Nothing marks a device as shared at paste time.
 - **Arabic and RTL:** The setting labels are Arabic.
 
 ### ENC-675 A key pasted into the wrong account
@@ -179,7 +179,7 @@ Recovery sometimes means typing key material by hand. These entries say what the
   - [ ] The unknown account limit is stated.
 - **Test plan:** a mismatch test, a message test, a switch test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no key is bound to an account, so nothing can refuse another account's key.
 - **Arabic and RTL:** The message is Arabic and names nothing.
 
 ### ENC-676 A key pasted with an invisible character
@@ -209,7 +209,7 @@ Recovery sometimes means typing key material by hand. These entries say what the
   - [ ] The mangled key limit is stated.
 - **Test plan:** a zero width test, a fold test, a refusal test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` look-alike letters are already handled by the alphabet: Crockford omits I, L, O and U (`packages/core/src/private-vault/recovery-key.ts:3`, 17) so a mistyped letter is caught. Stripping invisible characters from a paste does not exist.
 - **Arabic and RTL:** The cleanup line is Arabic.
 
 ### ENC-677 Pasting a key from a password manager
@@ -239,7 +239,7 @@ Recovery sometimes means typing key material by hand. These entries say what the
   - [ ] The clipboard limit is stated.
 - **Test plan:** a form attribute test, a paste test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no paste path and nothing about a password manager.
 - **Arabic and RTL:** The help line is Arabic.
 
 ### ENC-678 A key pasted into a page that is not the vault
@@ -269,7 +269,7 @@ Recovery sometimes means typing key material by hand. These entries say what the
   - [ ] The ignored line limit is stated.
 - **Test plan:** an origin test, a refusal test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no screen shows the vault's own address.
 - **Arabic and RTL:** The origin stays in Latin characters and the warning is Arabic.
 
 ### ENC-679 What a pasted key cannot promise
@@ -299,5 +299,5 @@ Recovery sometimes means typing key material by hand. These entries say what the
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no limits text for this area.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.
