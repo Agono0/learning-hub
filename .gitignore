@@ -94,6 +94,9 @@ playwright-report/
 blob-report/
 playwright/.cache/
 
+# ── Render-harness artifacts (perf panel preview) ──────────────────────────
+apps/web/tests/visual/artifacts/
+
 # ── Extra safety nets ───────────────────────────────────────────────────────
 # Environment variants (keep .env.example tracked)
 .env.*
@@ -120,3 +123,9 @@ scripts/.commit-helper.sh
 apps/web/ui-screenshots/
 ui-shots/
 shots.mjs
+
+# Generated spec-honesty measurement (per-file lists); the counts live in spec-honesty.baseline.ts.
+packages/core/.spec-honesty/
+
+# verify-changed report; the table is printed, the JSON is for the /diagnostics/verify panel.
+.verify-changed/

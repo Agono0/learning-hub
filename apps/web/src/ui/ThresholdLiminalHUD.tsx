@@ -2,6 +2,7 @@ import React from 'react'
 import { Sparkles, KeyRound, AlertTriangle, CheckCircle2, Compass, Layers } from 'lucide-react'
 import { Badge } from './Feedback'
 import type { LiminalPhase } from '@learning-hub/core'
+import { MotionSurface } from '@/motion'
 
 export interface ThresholdLiminalHUDProps {
   phase: LiminalPhase
@@ -35,7 +36,7 @@ export function ThresholdLiminalHUD({
   }
 
   return (
-    <div className="panel p-4">
+    <MotionSurface id="hud.threshold-liminal" className="panel p-4">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-100 dark:border-(--hub-border) pb-3 mb-4">
         <div className="flex items-center gap-2">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 dark:bg-amber-950/40 text-status-warning-text dark:text-status-warning-text">
@@ -77,7 +78,7 @@ export function ThresholdLiminalHUD({
           </div>
           <div className="h-1.5 w-full rounded-full bg-neutral-200 dark:bg-(--hub-surface) overflow-hidden">
             <div
-              className={`h-full rounded-full transition-all duration-300 ${mimicryRiskScore > 30 ? 'bg-rose-500' : 'bg-emerald-500'}`}
+              className={`h-full rounded-full transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300 ${mimicryRiskScore > 30 ? 'bg-rose-500' : 'bg-emerald-500'}`}
               style={{ width: `${Math.min(100, Math.max(0, mimicryRiskScore))}%` }}
             />
           </div>
@@ -99,7 +100,7 @@ export function ThresholdLiminalHUD({
           </div>
           <div className="h-1.5 w-full rounded-full bg-neutral-200 dark:bg-(--hub-surface) overflow-hidden">
             <div
-              className="h-full rounded-full bg-blue-500 transition-all duration-300"
+              className="h-full rounded-full bg-blue-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
               style={{ width: `${Math.min(100, Math.max(0, oscillationStability))}%` }}
             />
           </div>
@@ -121,7 +122,7 @@ export function ThresholdLiminalHUD({
           </div>
           <div className="h-1.5 w-full rounded-full bg-neutral-200 dark:bg-(--hub-surface) overflow-hidden">
             <div
-              className="h-full rounded-full bg-indigo-500 transition-all duration-300"
+              className="h-full rounded-full bg-indigo-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
               style={{ width: `${Math.min(100, unlockedDownstreamCount * 25)}%` }}
             />
           </div>
@@ -145,6 +146,6 @@ export function ThresholdLiminalHUD({
           </div>
         </div>
       </div>
-    </div>
+    </MotionSurface>
   )
 }

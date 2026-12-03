@@ -21,6 +21,7 @@ import {
   type PrintLayout,
 } from '@learning-hub/core/cards/print'
 import { apiGet } from '@/lib/transport'
+import { MathText } from '@/ui/MathText'
 import { useStoredSetting } from '@/lib/settings-store'
 
 interface CardRow {
@@ -33,7 +34,7 @@ function Face({ face }: { face: PrintCard['front'] }) {
   return (
     <div className="min-w-0 break-words" dir="auto">
       {face.image ? <img src={face.image} alt="" className="max-h-40 max-w-full" /> : null}
-      {face.text ? <span className="whitespace-pre-wrap">{face.text}</span> : null}
+      {face.text ? <MathText text={face.text} className="whitespace-pre-wrap" /> : null}
       {face.audio ? (
         <span className="ms-1 text-xs text-neutral-500">♪ {face.audio.split('/').pop()}</span>
       ) : null}
@@ -108,7 +109,10 @@ export default function PrintPage() {
   const duplex = duplexStacks(printed)
 
   return (
-    <div className="mx-auto max-w-4xl p-4 text-neutral-900 print:p-0">
+    <div
+      className="mx-auto max-w-4xl bg-white p-4 text-neutral-900 print:p-0"
+      style={{ colorScheme: 'light' }}
+    >
       {/* The header line is the only thing on the sheet that is not a card (PRK-001.5). */}
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-300 pb-1 text-xs text-neutral-600">
         <span>{header.map((part) => t.t(part.key, part.values)).join(' · ')}</span>

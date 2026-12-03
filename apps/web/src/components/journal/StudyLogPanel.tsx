@@ -199,7 +199,7 @@ export function StudyLogPanel() {
       ) : (
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-left text-xs text-tertiary">
+            <tr className="text-start text-xs text-tertiary">
               <th className="py-1 font-medium">Date</th>
               <th className="py-1 font-medium">Start</th>
               <th className="py-1 font-medium">Focused</th>
@@ -245,7 +245,7 @@ export function StudyLogPanel() {
                     (s.rating ?? '—')
                   )}
                 </td>
-                <td className="py-1.5 text-right">
+                <td className="py-1.5 text-end">
                   <button
                     type="button"
                     className="btn-ghost p-1"

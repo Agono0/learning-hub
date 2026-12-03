@@ -95,6 +95,13 @@ The single place decisions live. Both sides of the push read and append here.
 - **Scope:** Every merge and every lane.
 - **Status:** Active.
 
+## 2026-12-02 - native-check is restored, on main pushes
+
+- **Decision:** `.github/workflows/native-check.yml` is restored with the body it had before it was parked, and one change: it triggers on a push to main that touches the native shell paths, plus manual dispatch. It has no pull_request trigger, because CI is main-push only (the entry above) and adding one is a change of that policy, not a detail of this one. The routing comment in `ci.yml`, the header of `native.yml`, `docs/ci.md` and the CI entry above are corrected to say the same thing, and `scripts/check-workflow-routing.mjs` fails when any of them names a workflow that is not in the tree.
+- **Why:** The workflow was deleted with the other five by `e0ee169d6` and never restored, while four documents kept routing Rust work to it. A Rust-only change was therefore checked by nothing that compiles Rust, and a green PR read as proof the shell was tested. It was not. The trade this decision accepts: a Rust break lands and is caught on main within minutes, after the merge rather than before it. That follows from main-only CI, and the cost is stated here so a later reader does not take a green PR for a compiled shell.
+- **Scope:** Every change under `apps/native`, `packages`, the tauri scripts, `apps/web/next.config.ts`, `package.json` or `package-lock.json`.
+- **Status:** Active.
+
 ## 2026-12-02 - What a green CI claim meant between 21:00 and 23:24
 
 - **Decision:** A green CI result from 21:00 to 23:24 on 2026-12-01 carries doubt and is not evidence that a head was verified.
@@ -143,3 +150,107 @@ The single place decisions live. Both sides of the push read and append here.
 - **Why:** A lane read the preamble's claim that these blocks govern every lane and correctly refused to treat a repo file as authority. That refusal was right and it should not depend on each reader having the same instinct.
 - **Scope:** Every lane and every merger.
 - **Status:** Active.
+
+## 2026-12-02 - This file records decisions; it does not outrank a person
+
+- **Decision:** A ruling recorded here is the record of a decision, not a constitution. It does not outrank a current instruction from the user's channel or from the agent coordinating the work. When a block here conflicts with a current instruction, the block loses and is amended by appending a new block that names which one it supersedes.
+- **Why:** The header said a ruling here outranks a ruling in a chat, which would let a repo file grant itself authority over the people working in it. Authority comes from the person, not from the document that records what they decided.
+- **Scope:** Every lane and both integration sides.
+- **Status:** Active.
+
+## 2026-12-02 - The i18n read-site sweep is per key, not per file
+
+- **Decision:** The read-site sweep is per key and checks every call site, not per file.
+- **Why:** A key existing in the catalog is not a key being rendered: the guard checks that keys exist while the page renders the literal key, and a per-file check misses the second call site.
+- **Scope:** Lane i18n and accessibility.
+- **Status:** Decided.
+
+## 2026-12-02 - The exam-profile source note is English-only until its follow-up
+
+- **Decision:** `source_note` is English-only; the Arabic counterpart is a separate follow-up, `exam-profile-note-arabic`, and the follow-up cites this entry.
+- **Why:** `source_note` is a stored column with no Arabic counterpart, so an Arabic value needs a column and a migration.
+- **Scope:** Exam profile.
+- **Status:** Decided.
+
+## 2026-12-02 - A stacked head must not carry its own copy of a module
+
+- **Decision:** A head that stacks on another that already adds a module must not add its own copy; a head that carries two copies of one module is broken before it reaches a merge.
+- **Why:** The peer-sync-mode stack, where the same module exists under two numbers and the two upper heads each added a byte-identical copy of it.
+- **Scope:** Migrations.
+- **Status:** Decided.
+
+## 2026-12-02 - A head inherits main's migrations; only an added file can duplicate
+
+- **Decision:** A head inherits what main has; only a file the head adds can duplicate on merge; a merge that removes a migration is a schema rollback.
+- **Why:** The earlier reading that heads carried duplicate copies of main's modules was measured against the wrong base and is retracted.
+- **Scope:** Migrations.
+- **Status:** Decided.
+
+## 2026-12-02 - A renumber hides from an add/delete filter
+
+- **Decision:** A renumber hides from an add/delete filter.
+- **Why:** `git log --diff-filter=AD` with default rename detection returns nothing for a commit that renames a migration file, because git reports it as R rather than as D plus A, so a head that renumbered a module reads as neither added nor deleted. Use `--no-renames` before concluding a head neither added nor deleted a module.
+- **Scope:** Migrations measurement.
+- **Status:** Decided.
+
+## 2026-12-02 - A head never renumbers a migration
+
+- **Decision:** A head never renumbers a migration; the number is assigned at merge as main's max+1, and any renumber commit in a head's history comes out in the rebase.
+- **Why:** A rename of a file that is on main is a schema rollback that passes every gate: the file still exists, the array still has an entry, the id is still increasing.
+- **Scope:** Migrations.
+- **Status:** Decided.
+
+## 2026-12-02 - A drop check runs with rename detection off as well as on
+
+- **Decision:** A drop check runs with `--no-renames` as well as with rename detection.
+- **Why:** A rename shows as R and is invisible to `--diff-filter=D`, so the deletion check alone cannot prove nothing was moved.
+- **Scope:** Migrations measurement.
+- **Status:** Decided.
+
+## 2026-12-02 - The renumber pass was the lead's automation, not a lane defect
+
+- **Decision:** The renumber pass and the id edits were an automation pass on the lead's side, and are recorded as that side's automation rather than as a defect in this lane.
+- **Why:** Recorded so the history is accurate rather than attributing the change to the wrong side.
+- **Scope:** Migrations history.
+- **Status:** Decided.
+
+## 2026-12-02 - A symbol referenced only by tests is not wired
+
+- **Decision:** A symbol referenced only by tests is not wired, it is documented; where code with no production caller lives is decided by three cases.
+- **Why:** A test that calls a function proves it runs, not that the product uses it. The three cases: test-only code lives in `tests/contracts` and never in `src`; implementation whose consumer is a named later head may live in `src` with the module carried as owed to that head; a module that will never have a caller is dead code and is deleted. The examples: `preflightWrite`, `isStorageFullError` and `clearCatalogCache` have no caller outside their tests, `shred.ts`'s exports are referenced nowhere outside that file, and a registry entry resolved to no file at all.
+- **Scope:** Measurement, audits and module placement.
+- **Status:** Decided.
+
+## 2026-12-02 - A deletion screen states the item's size, not the space freed
+
+- **Decision:** A screen that describes a deletion states the size of the item being deleted, not the amount that will be freed.
+- **Why:** The size of the item is a verifiable fact; the amount freed is a prediction that dedupe, shared blobs and quota accounting can make wrong. Showing sizes is fine, predicting the outcome is not, and this recurs on every screen that shows what a deletion saves.
+- **Scope:** Storage and any surface describing a deletion.
+- **Status:** Decided.
+
+## 2026-12-02 - An audit's negative is only as strong as its search
+
+- **Decision:** An audit's negative is only as strong as the search behind it; search for the thing under other names, callers, mounts, constants and renders, not only the expected name.
+- **Why:** Three negatives in one audit were wrong the same way, each because the search used the expected name for a thing that exists under another. A negative that came from one name is a hypothesis, not a finding.
+- **Scope:** Audits and measurement.
+- **Status:** Decided.
+
+## 2026-12-02 - A deletion check runs head against its merge base
+
+- **Decision:** A deletion check runs the head against its merge base, never against `origin/main`.
+- **Why:** A head cut before main's latest migrations reports each of those migrations as a deletion it never made. Three instrument failures tonight shared one root cause: a comparison against the wrong reference, read as a fact.
+- **Scope:** Deletion checks and audits.
+- **Status:** Decided.
+
+## 2026-12-02 - A test names the collection, not its members
+
+- **Decision:** A test that names two members of a collection is a hand-counted number wearing a test's clothes; the collection is the fixture, so the test iterates it.
+- **Why:** A named instance rots the moment a member is added, renamed or removed. The test keeps passing while covering less than it claims, and the number it encodes is never checked against the collection again.
+- **Scope:** Exam partial-credit refusal and its tests.
+- **Status:** Decided.
+## 2026-12-02 - Proprietary licence, all rights reserved
+- **Decision:** The repository is proprietary. `LICENSE` is replaced by an all-rights-reserved notice, copyright Abdelrhman Mohamed 2026, that grants no licence to anyone and names the prohibitions one per line: no copying, no modification, no redistribution, no derivative works, no commercial use, no sublicensing, no removing notices, and no use of the software or its source to train, fine-tune, distil, evaluate or benchmark machine-learning models or to build a dataset for that. It also states that no right is granted in the ideas, concepts, methods or designs described in the software. All 17 `package.json` files carry `"license": "SEE LICENSE IN LICENSE"` — chosen over `"UNLICENSED"` because it names the file that carries the terms, so npm and SPDX scanners read "proprietary, see LICENSE" rather than "unlicensed", and it stays correct if the terms are ever tightened. `THIRD-PARTY-NOTICES.md` is added and lists every LGPL, MPL and custom-licence dependency with its version. The README badge and its License section are updated to match.
+- **Why:** The user asked (WhatsApp, 2026-12-02 02:25 EET) that nobody be able to steal the code, modify the project, republish it or take the ideas. On visibility he reversed inside a minute: private at 02:26:31, then "طب خلاص" at 02:27:08, then public at 02:27:12, then the strictest licence at 02:27:23. The last instruction wins and it is public plus the strictest licence, and this block records the reversal rather than a settled preference, because it is not one. MIT granted everyone everything, which is the opposite of what he wants.
+- **Scope:** The whole `Agono0/learning-hub` tree: the licence text, every `package.json` license field, the third-party notices, and the README's licence statements. No product code changes.
+- **Status:** Active.
+- **Limits recorded with the decision, because they are part of it:** MIT was already granted to everyone who received an earlier snapshot, and it cannot be withdrawn from them; the two existing forks (`star4droid/learning-hub`, `ahmgomaa/learning-hub`) keep their MIT rights to the code as it stood. Copyright protects the expression, not the idea, so no licence stops someone reimplementing the concept from what they read. A public repo can still be forked through GitHub regardless of licence, which is why the README says so rather than the licence implying otherwise. The LGPL (libvips via sharp) and MPL (axe-core, lightningcss, web-push) dependencies are accepted as they are and are not to be swapped, rewritten or vendored in a modified form. `Agono0/gym-management-system` is not covered by this block; it is a four-author team project under Apache-2.0 and needs its own decision.

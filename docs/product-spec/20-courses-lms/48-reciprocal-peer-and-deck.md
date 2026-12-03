@@ -1,6 +1,6 @@
 # 20.48 Reciprocal peer turn and deck
 
-Header: repo checked at commit 547fd378. Template: `../00-entry-template.md`. Grounded in `packages/core/src/reciprocal-teaching/reciprocal-engine.ts` lines 596 to 733 (peer turn builder and deck generator), read in full. The scoring part of this file is covered in 20.47. Passages in `content.ts` were not read and tests were not run. Findings: the peer turn is a fixed template and always labelled interactive; empty stem, misconception or prediction lists would throw; deck card ids repeat for every session of one passage; initial stability depends on how well the talk scored, not on how well the learner remembers; the cards use only the first misconception and the first prediction; the scheduler hand off was not read.
+Header: repo checked at commit 547fd378. Template: `../00-entry-template.md`. Grounded in `packages/core/src/reciprocal-teaching/reciprocal-engine.ts` lines 596 to 733 (peer turn builder and deck generator), read in full. The scoring part of this file is covered in 20.47. Passages in `content.ts` were not read and tests were not run. Findings: the peer turn is a fixed template and always labelled interactive; empty stem, misconception or prediction lists fell through to an undefined read and now fall back to a plain question; deck card ids repeat for every session of one passage; initial stability depends on how well the talk scored, not on how well the learner remembers; the cards use only the first misconception and the first prediction; the scheduler hand off was not read.
 
 ### LMS-377 Peer role choice
 
@@ -13,7 +13,7 @@ Header: repo checked at commit 547fd378. Template: `../00-entry-template.md`. Gr
   - 4. The last user turn is found by walking the history from the end.
   - 5. The cycle is fixed, so a learner who repeats one role meets the same reply role each time, a finding.
   - 6. The function reads no clock and no random value, so it is repeatable.
-  - 7. The peer is a script and not a person or a model call, and the screen must say so.
+  - 7. The peer is a script and not a person or a model call, and the screen says so through `SIMULATED_PEER_LABEL` and `simulatedPeerNotice()`.
   - 8. A test asserts the four mappings and the empty history case.
 - **Data:** none, a pure function.
 - **API and events:** none.
@@ -21,11 +21,11 @@ Header: repo checked at commit 547fd378. Template: `../00-entry-template.md`. Gr
 - **Repo placement:** `packages/core/src/reciprocal-teaching/reciprocal-engine.ts`:`:596` to `:628`
 - **Dependencies:** LMS-074
 - **Acceptance:**
-  - [ ] The rule is exact.
-  - [ ] The edge cases are tested.
+  - [x] The rule is exact.
+  - [x] The edge cases are tested.
 - **Test plan:** a unit test per rule; an edge test; a repeat test.
 - **Sources:** `packages/core/src/reciprocal-teaching/reciprocal-engine.ts`:`:596` to `:628`
-- **Baseline:** `[x]` exists, simulated label `[ ]`.
+- **Baseline:** `[x]` exists, simulated label `[x]`: `SIMULATED_PEER_LABEL` and `simulatedPeerNotice()` in `reciprocal-engine.ts`, with the badge left to the screen.
 - **Arabic and RTL:** Task titles keep their own script and direction; the layout mirrors for RTL.
 
 ### LMS-378 Peer reply text
