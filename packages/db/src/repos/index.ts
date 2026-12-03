@@ -92,6 +92,7 @@ export * from './plan-lifecycle'
 export * from './workspace-admin'
 
 export * from './pages'
+export * from './published-pages'
 export * from './workspaces'
 export * from './workspace-region'
 export * from './page-links'

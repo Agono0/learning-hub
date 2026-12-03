@@ -27,6 +27,7 @@ import {
 } from '@learning-hub/core/forms'
 import { withRoute } from '@/lib/api'
 import { clientHashOf, notFound, publicIdParam, rateTracker } from '../../../forms/guard'
+import { publicPhaseOf } from '../plain/questions'
 
 /**
  * An unguessable attempt token. `globalThis.crypto` rather than `node:crypto`:
@@ -47,6 +48,8 @@ const publicHeaders = {
 export const POST = withRoute(async (req: Request) => {
   const form = getFormByPublicId(publicIdParam(req))
   if (!form || (form.state !== 'published' && form.state !== 'closed')) return notFound()
+  // A form that is not open yet answers like an unknown link: no attempt is created for it.
+  if (publicPhaseOf(form) === 'scheduled') return notFound()
   // A public write that creates a row, so it has the same ceiling as submit and upload: the
   // per-link and per-client windows of the form rate tracker, counted before anything is stored.
   if (

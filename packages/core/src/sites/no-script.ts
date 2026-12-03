@@ -23,6 +23,7 @@
  *   leaves a hole in someone else's page with no explanation.
  */
 
+import { normalizeSearchText } from './search'
 import { escapeHtml, plainDirection } from '../forms/no-script'
 
 /** One navigation entry as the plain render needs it. */

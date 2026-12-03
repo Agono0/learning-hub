@@ -44,7 +44,7 @@ const toReport = (row: typeof cardReports.$inferSelect): CardReport => ({
 })
 
 /** Reports filed by one subscriber on one channel since an instant, for the rate limit. */
-export function countRecentReports(
+export function countRecentCardReports(
   channelId: string,
   reporterUserId: string,
   sinceIso: string,
@@ -76,7 +76,7 @@ export function fileCardReport(
     new Date(now).getTime() - REPORT_RATE_WINDOW_HOURS * 3_600_000,
   ).toISOString()
   if (
-    countRecentReports(input.channelId, input.reporterUserId, since, { database: db }) >=
+    countRecentCardReports(input.channelId, input.reporterUserId, since, { database: db }) >=
     REPORT_RATE_LIMIT
   ) {
     return { ok: false, error: 'too many reports on this deck; try again tomorrow' }
