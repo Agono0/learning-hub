@@ -187,6 +187,49 @@ export function getInquiryLabById(id: string): InquiryLab | undefined {
   return CANONICAL_INQUIRY_LABS.find((l) => l.id === id)
 }
 
+/** One setting that falls outside the range its variable declares. */
+export interface InquirySettingViolation {
+  variableId: string
+  value: number
+  min: number
+  max: number
+  unit: string
+}
+
+/**
+ * Settings the lab's apparatus cannot reach (spec 44-07). The simulation accepts any number, so a
+ * length of 100 m or a negative mass would produce confident-looking output for a condition that
+ * cannot exist. Every surface that takes caller-supplied settings (the headless server, MCP, the
+ * CLI) checks with this before it runs a trial. Unknown variable ids are left alone: the engine
+ * ignores them. When a variable appears in several sets the first violation per set is reported.
+ */
+export function findInquirySettingViolations(
+  lab: InquiryLab,
+  ...settingSets: Array<Record<string, number> | undefined>
+): InquirySettingViolation[] {
+  const out: InquirySettingViolation[] = []
+  for (const settings of settingSets) {
+    if (!settings) continue
+    for (const [variableId, value] of Object.entries(settings)) {
+      const variable = lab.independentVariables.find((v) => v.id === variableId)
+      if (!variable) continue
+      if (value < variable.min || value > variable.max) {
+        out.push({ variableId, value, min: variable.min, max: variable.max, unit: variable.unit })
+      }
+    }
+  }
+  return out
+}
+
+/** The sentence a surface returns for the first violation, or null when every setting is in range. */
+export function describeInquirySettingViolation(
+  violations: readonly InquirySettingViolation[],
+): string | null {
+  const v = violations[0]
+  if (!v) return null
+  return `${v.variableId} must be between ${v.min} and ${v.max} ${v.unit}, got ${v.value}`
+}
+
 /**
  * Executes a deterministic physical/biological/economic simulation run.
  */

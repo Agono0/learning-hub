@@ -361,7 +361,7 @@ import * as diagnosticsDataIntegrity from '../server/handlers/diagnostics/data-i
 import * as diagnosticsDuplicates from '../server/handlers/diagnostics/duplicates/route'
 // L2: saved page templates (spec 04 PGS-006, PGS-123).
 import * as pagesNewSettings from '../server/handlers/pages/new-settings/route'
-import * as pagesGraphPath from '../server/handlers/pages/graph/shortest-path/route'
+import * as pagesGraphPath from '../server/handlers/pages/graph/path/route'
 import * as pagesGraphCommon from '../server/handlers/pages/graph/common/route'
 import * as pagesGraphSyntheses from '../server/handlers/pages/graph/syntheses/route'
 import * as templatesRoute from '../server/handlers/templates/route'
@@ -449,6 +449,7 @@ import * as remindersLog from '../server/handlers/reminders/log/route'
 import * as notificationsPrefs from '../server/handlers/notifications/prefs/route'
 import * as notificationsLog from '../server/handlers/notifications/log/route'
 import * as remindersPlan from '../server/handlers/reminders/plan/route'
+import * as remindersCatchup from '../server/handlers/reminders/catchup/route'
 import * as reviewAttemptImage from '../server/handlers/review/attempt-image/route'
 import * as reviewStats from '../server/handlers/review/stats/route'
 import * as reviewUndo from '../server/handlers/review/undo/route'
@@ -1106,6 +1107,8 @@ add('reminders/log', remindersLog)
 add('notifications/prefs', notificationsPrefs)
 add('notifications/log', notificationsLog)
 add('reminders/plan', remindersPlan)
+// RMD-005: reminders that came due while the app was closed (one grouped item, dismiss acknowledges).
+add('reminders/catchup', remindersCatchup)
 add('review', review)
 add('review/attempt-image', reviewAttemptImage)
 add('review/stats', reviewStats)
@@ -1855,11 +1858,6 @@ add('reader/documents/[id]/pages', readerPagesRoute)
 // L6d: the file's own outline, copied in at ingest (spec 18/02 PDF-004; migration 411).
 import * as readerOutlineRoute from '../server/handlers/reader/documents/[id]/outline/route'
 add('reader/documents/[id]/outline', readerOutlineRoute)
-// Studio routes the auth batch 4 kept handlers for: reachable again, both require a principal.
-import * as feedbackStudioRoute from '../server/handlers/feedback-studio/route'
-import * as inquiryRoute from '../server/handlers/inquiry/route'
-add('feedback-studio', feedbackStudioRoute)
-add('inquiry', inquiryRoute)
 // L5d: invite expiry extension and the public invite-link state view (spec 11 PRM-021, 024).
 import * as l5dInvitesExtend from '../server/handlers/workspaces/invites/extend/route'
 import * as l5dInviteLink from '../server/handlers/invites/[token]/route'

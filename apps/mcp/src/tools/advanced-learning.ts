@@ -54,6 +54,8 @@ import {
   getCanonicalInquiryLabs,
   getInquiryLabById,
   runInquiryTrial,
+  findInquirySettingViolations,
+  describeInquirySettingViolation,
   calculateInquiryMetrics,
   generateInquiryFSRSCards,
   CANONICAL_TEXT_PASSAGES,
@@ -886,6 +888,10 @@ export const advancedLearningTools: RegisteredTool[] = [
     async ({ labId, trialIndex, variableSettings, previousSettings }) => {
       const id = labId ?? 'lab-pendulum-period'
       const lab = getInquiryLabById(id) ?? getCanonicalInquiryLabs()[0]!
+      const outOfRange = describeInquirySettingViolation(
+        findInquirySettingViolations(lab, previousSettings, variableSettings ?? {}),
+      )
+      if (outOfRange) throw new Error(outOfRange)
       const trial = runInquiryTrial(lab, trialIndex ?? 0, variableSettings ?? {}, previousSettings)
       return json({
         labId: lab.id,

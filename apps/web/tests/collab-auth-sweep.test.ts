@@ -58,7 +58,7 @@ const GUARDED = [
   'pages/graph/metrics',
   'pages/graph/orphans',
   'pages/graph/pairs',
-  'pages/graph/shortest-path',
+  'pages/graph/path',
   'pages/graph/syntheses',
   'pages/learning-path',
   'pages/learning-path/bottlenecks',
