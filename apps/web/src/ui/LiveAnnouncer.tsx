@@ -15,6 +15,10 @@ import {
   takeNextAnnouncement,
   type LivePriority,
 } from './live-announcer-queue'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { clampAnnouncement } from '@learning-hub/core/announce/policy'
+import { createConnectivityGate } from '@learning-hub/core/announce/save'
+import { useStoredSetting } from '@/lib/settings-store'
 
 export type { LivePriority }
 
@@ -70,7 +74,10 @@ export function LiveAnnouncerProvider({ children }: LiveAnnouncerProviderProps) 
 
   const announce = useCallback(
     (message: string, priority: LivePriority = 'polite') => {
-      const result = queueAnnouncement(queueRef.current, message, priority, Date.now())
+      // Clamp first (spec 16.52): an empty or oversize message never reaches the queue.
+      const text = clampAnnouncement(message)
+      if (!text) return
+      const result = queueAnnouncement(queueRef.current, text, priority, Date.now())
       queueRef.current = result.state
       if (!result.accepted) return
       speak()
@@ -89,6 +96,7 @@ export function LiveAnnouncerProvider({ children }: LiveAnnouncerProviderProps) 
   return (
     <LiveAnnouncerContext.Provider value={{ announce }}>
       {children}
+      <ConnectivityAnnouncer announce={announce} />
       {/* Visually hidden live regions */}
       <div
         id="a11y-live-polite"
@@ -167,4 +175,30 @@ export function LiveRegion({ message = '', priority = 'polite' }: LiveRegionProp
       {message}
     </span>
   )
+}
+
+/** Says "You are offline" and "Back online" once per change, at most once per 10 seconds. */
+function ConnectivityAnnouncer({
+  announce,
+}: {
+  announce: (message: string, priority?: LivePriority) => void
+}) {
+  const locale = useStoredSetting<string>('language.locale')
+  useEffect(() => {
+    const t = createTranslator(locale).t
+    const gate = createConnectivityGate()
+    gate.change(navigator.onLine !== false, Date.now())
+    const update = () => {
+      const said = gate.change(navigator.onLine !== false, Date.now())
+      if (said === 'offline') announce(t('announce.offline'), 'polite')
+      else if (said === 'online') announce(t('announce.online'), 'polite')
+    }
+    window.addEventListener('online', update)
+    window.addEventListener('offline', update)
+    return () => {
+      window.removeEventListener('online', update)
+      window.removeEventListener('offline', update)
+    }
+  }, [announce, locale])
+  return null
 }

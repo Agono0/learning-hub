@@ -6,12 +6,11 @@
  * link is looked for in both. The result is a capture body for the existing quick capture route,
  * with limits that match the real routes, and a fixed failure reason when saving does not work.
  */
+import { SHARE_MAX_TITLE } from './share-payload'
 import { normalizeCaptureUrl } from './url-normalize'
 
 /** Longest shared text kept, in characters. Longer text is cut and flagged, never dropped. */
 export const SHARE_MAX_TEXT = 20_000
-/** Longest title kept. */
-export const SHARE_MAX_TITLE = 300
 /** Article text limit of the ingest route, in bytes (spec 17.40 SNB-006 rule 5). */
 export const SHARE_ARTICLE_MAX_BYTES = 5_242_880
 

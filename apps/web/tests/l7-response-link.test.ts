@@ -10,7 +10,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { ownerHeaders } from './helpers/principal'
+import { ownerActorId, ownerHeaders } from './helpers/principal'
 import { linkedResponseId, responseLink } from '../src/lib/form-editor'
 
 const Req = (u: string | URL, init: RequestInit = {}) =>
@@ -62,7 +62,7 @@ async function makeAnsweredForm() {
         post({
           databaseId: 'db-reslink',
           workspaceId: 'ws-reslink',
-          ownerId: 'u-reslink',
+          ownerId: ownerActorId(),
           title: 'Signup',
           properties: [
             {
@@ -88,7 +88,9 @@ async function makeAnsweredForm() {
     ),
   )
   const published = await readJson(
-    await H.publish.POST(Req(url(`/api/forms/${formId}/publish`), post({ actorId: 'u-reslink' }))),
+    await H.publish.POST(
+      Req(url(`/api/forms/${formId}/publish`), post({ actorId: ownerActorId() })),
+    ),
   )
   const sent = await readJson(
     await H.submit.POST(
