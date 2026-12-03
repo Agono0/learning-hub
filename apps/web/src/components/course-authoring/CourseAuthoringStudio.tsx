@@ -11,6 +11,8 @@ import {
   reviewMarkdown,
 } from './analysis'
 import { ActionHelpers } from './helpers'
+import { DuplicateDismissals } from './DuplicateDismissals'
+import { DanglingFixes } from './DanglingFixes'
 import { EXAMPLE_COURSE } from './example-course'
 import { ExportView, DiffList, MergeView, RefactorForm, SourceBox } from './ActionPanels'
 import {
@@ -25,6 +27,7 @@ import {
   SummaryBadges,
   TimeTable,
 } from './panels'
+import { applyDuplicateDismissals, dismissalFor } from '@learning-hub/core/curriculum/authoring'
 import {
   AUTHORING_STORAGE_KEY,
   MAX_SOURCE_CHARS,
@@ -76,6 +79,11 @@ export function CourseAuthoringStudio() {
     [loaded, state.ignored],
   )
   const course = loaded.ok ? loaded.course : null
+
+  const duplicates = useMemo(
+    () => applyDuplicateDismissals(report?.findings ?? [], state.dismissed),
+    [report, state.dismissed],
+  )
 
   const ignore = (id: string) =>
     update({ ignored: state.ignored.includes(id) ? state.ignored : [...state.ignored, id] })
@@ -199,7 +207,28 @@ export function CourseAuthoringStudio() {
               <SummaryBadges report={report} />
               <Disclaimer text={report.disclaimer} />
               <IgnoredRules ignored={state.ignored} onRestore={restore} />
-              <FindingList findings={report.findings} onIgnore={ignore} />
+              <DuplicateDismissals
+                findings={duplicates.open}
+                dismissedCount={duplicates.dismissedCount}
+                onDismiss={(finding) =>
+                  update({
+                    dismissed: [
+                      ...state.dismissed.filter(
+                        (d) => !(d.ruleId === finding.ruleId && d.path === finding.path),
+                      ),
+                      dismissalFor(finding),
+                    ],
+                  })
+                }
+                onRestoreAll={() => update({ dismissed: [] })}
+              />
+              {course !== null && (
+                <DanglingFixes
+                  course={course}
+                  onFixed={(fixed) => update({ source: courseToText(fixed as Parameters<typeof courseToText>[0]) })}
+                />
+              )}
+              <FindingList findings={duplicates.others} onIgnore={ignore} />
               <ActionHelpers
                 text={course ? reviewMarkdown(course, state.ignored) : ''}
                 filename={course ? `${course.slug}-review.md` : 'review.md'}

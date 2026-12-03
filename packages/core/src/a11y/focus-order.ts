@@ -10,7 +10,7 @@
  * only wires these decisions to the DOM.
  */
 
-/** Placements with at least this many interactive children get one tab stop (DSG-300 rule 2). */
+/** A widget with more than this many interactive children gets one tab stop (DSG-300 rule 2). */
 export const FOCUS_COLLAPSE_THRESHOLD = 5
 
 /** Columns in the logical grid; x is counted from the inline start edge (DSG-304 rule 3). */
@@ -51,8 +51,31 @@ export function physicalX(
 }
 
 /**
+ * Distance from the inline start edge to a placement's start edge, in columns.
+ *
+ * `x` is counted from the inline start (DSG-304 rule 3), so this distance is `x` in both
+ * directions: in RTL the renderer mirrors the columns, not the stored data. Deriving it from the
+ * physical box keeps the mirror in one place instead of a second copy of it.
+ */
+function inlineStartColumn(
+  placement: FocusablePlacement,
+  direction: SurfaceDirection,
+  columns: number,
+): number {
+  const width = placement.w ?? 1
+  return direction === 'rtl'
+    ? columns - (physicalX(placement, 'rtl', columns) + width)
+    : physicalX(placement, 'ltr', columns)
+}
+
+/**
  * Tab order equals visual reading order: rows top to bottom, and within a row from the inline
- * start edge. In RTL that means right to left (DSG-300 acceptance 1).
+ * start edge, so an RTL surface reads right to left from the same stored layout (DSG-300
+ * acceptance 1).
+ *
+ * Order by the inline-start distance, never by `physicalX` itself: `physicalX` ascending is left
+ * to right in the physical frame, and an RTL surface reads the other way. This module ordered by
+ * `physicalX` before the designer focus manager existed, which reversed RTL reading order.
  */
 export function focusOrder(
   placements: readonly FocusablePlacement[],
@@ -64,7 +87,7 @@ export function focusOrder(
     .sort(
       (a, b) =>
         a.y - b.y ||
-        physicalX(a, direction, columns) - physicalX(b, direction, columns) ||
+        inlineStartColumn(a, direction, columns) - inlineStartColumn(b, direction, columns) ||
         a.id.localeCompare(b.id),
     )
     .map((p) => p.id)

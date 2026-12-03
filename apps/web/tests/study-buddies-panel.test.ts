@@ -12,6 +12,7 @@ import {
   inviteErrorKey,
 } from '../src/components/StudyBuddiesPanel'
 import { BUDDY_VIEW_KEYS } from '@learning-hub/core/buddies'
+const en = createTranslator('en').t
 
 const html = (el: React.ReactElement) => renderToString(el).replace(/<!-- -->/g, '')
 const t = createTranslator('en')
@@ -39,7 +40,7 @@ describe('switches', () => {
     }
     const a = html(React.createElement(ShareSwitches, { value: all, t, onChange: () => {} }))
     expect(a.match(/role="switch"/g)).toHaveLength(4)
-    expect(a).not.toContain('not told which figure')
+    expect(a).not.toContain(en('l9.buddies.share.hiddenNote'))
     const b = html(
       React.createElement(ShareSwitches, {
         value: { ...all, streak: false },
@@ -47,7 +48,7 @@ describe('switches', () => {
         onChange: () => {},
       }),
     )
-    expect(b).toContain('not told which figure')
+    expect(b).toContain(en('l9.buddies.share.hiddenNote'))
   })
 })
 
@@ -89,7 +90,7 @@ describe('peer checks', () => {
 describe('StudyBuddiesPanel', () => {
   it('renders the intro, invite form and a loading state', () => {
     const out = html(React.createElement(StudyBuddiesPanel, { alias: 'ann' }))
-    expect(out).toContain('Never your cards, answers, notes or grades')
+    expect(out).toContain(en('l9.buddies.intro'))
     expect(out).toContain('Send invite')
     expect(out).toContain('Loading your buddies')
   })
