@@ -57,9 +57,9 @@ export function PublicSitePage() {
 
   if (miss && !saved)
     return (
-      <main className="mx-auto max-w-3xl p-6">
+      <div className="mx-auto max-w-3xl p-6">
         <SiteNotFound t={t} publicId={publicId} text={miss.text} menu={miss.menu} />
-      </main>
+      </div>
     )
   if (missing && !saved)
     return (
