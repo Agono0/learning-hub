@@ -100,6 +100,7 @@ import * as a7 from './a7-history-settings'
 import * as l11bsr from './l11b-share-reach'
 import * as l15sec from './l15-security-settings'
 import * as l15badm from './l15b-admin-console'
+import * as l15c8 from './l15c-c8-workspace-admin'
 import * as l11an from './l11-access-notice'
 import * as remedial from './remedial-panel'
 import * as rfgRetrieval from './rfg-retrieval-page'
@@ -109,6 +110,7 @@ export const LANE_FILES = {
   'l11b-share-reach': l11bsr,
   'l15-security-settings': l15sec,
   'l15b-admin-console': l15badm,
+  'l15c-c8-workspace-admin': l15c8,
   'l1-editor-databases': l1,
   'l2-pages-graph': l2,
   'l2-pages-collab': l2c,

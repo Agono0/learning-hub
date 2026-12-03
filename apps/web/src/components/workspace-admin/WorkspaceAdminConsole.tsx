@@ -27,6 +27,9 @@ import { OwnershipPanel } from './OwnershipPanel'
 import { DomainPanel } from './DomainPanel'
 import { PlanLimitsPanel } from './PlanLimitsPanel'
 import { PolicyPanel } from './PolicyPanel'
+import { AnnouncementsPanel } from './AnnouncementsPanel'
+import { HandoverPanel } from './HandoverPanel'
+import { ActivityNote } from './ActivityNote'
 import { DangerZonePanel } from './DangerZonePanel'
 
 export interface WorkspaceRow {
@@ -233,6 +236,9 @@ export function WorkspaceAdminConsole() {
 
       {membersFailed && <Callout tone="danger">{t('l7.admin.common.error')}</Callout>}
 
+      {/* DOR-001 rule 3: the mark in plain words with the date, never a scare banner. */}
+      {members === null ? null : <ActivityNote members={members} />}
+
       <Tabs items={tabs} value={tab} onChange={setTab} label={t('l7.admin.page.tabs')} />
 
       {shared === null ? (
@@ -247,6 +253,10 @@ export function WorkspaceAdminConsole() {
         <PlanLimitsPanel {...shared} />
       ) : tab === 'policy' ? (
         <PolicyPanel {...shared} />
+      ) : tab === 'announcements' ? (
+        <AnnouncementsPanel {...shared} />
+      ) : tab === 'handover' ? (
+        <HandoverPanel {...shared} />
       ) : (
         <DangerZonePanel {...shared} />
       )}

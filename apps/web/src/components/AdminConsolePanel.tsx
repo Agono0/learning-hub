@@ -18,6 +18,9 @@ import { Button, Callout, Panel, Skeleton, TextArea } from '@/ui'
 import { formatMoment } from '@/lib/app-locale'
 import { apiGet, apiSend } from '@/lib/transport'
 import { SecurityPolicyPanel } from './SecurityPolicyPanel'
+import { RestorePointsPanel } from './admin/RestorePointsPanel'
+import { StoragePanel } from './admin/StoragePanel'
+import { ManagedPolicyPanel } from './admin/ManagedPolicyPanel'
 
 const WORKSPACES_KEY = ['admin-console', 'workspaces'] as const
 
@@ -503,9 +506,15 @@ export function AdminMemberImportPanel({ locale = 'en' }: { locale?: string }) {
   )
 }
 
-/** The console: health, residency, agreement, member import, then the five security policies. */
+/**
+ * The console: health, residency, agreement, member import, the security policies, then the three
+ * surfaces unit C8 added — restore points (a point taken and restored behind the typed workspace
+ * name), storage measured from the rows and files that own it, and the managed policy the device
+ * applies.
+ */
 export function AdminConsolePanel({ locale = 'en' }: { locale?: string }) {
   const { t, dir } = createTranslator(locale)
+  const { workspaceId } = useConsoleWorkspace()
   return (
     <div className="space-y-6" dir={dir}>
       <AdminHealthPanel locale={locale} />
@@ -519,6 +528,13 @@ export function AdminConsolePanel({ locale = 'en' }: { locale?: string }) {
         </p>
         <SecurityPolicyPanel locale={locale} />
       </section>
+      {workspaceId === null ? null : (
+        <>
+          <RestorePointsPanel workspaceId={workspaceId} t={t} />
+          <StoragePanel workspaceId={workspaceId} t={t} />
+          <ManagedPolicyPanel workspaceId={workspaceId} t={t} />
+        </>
+      )}
     </div>
   )
 }

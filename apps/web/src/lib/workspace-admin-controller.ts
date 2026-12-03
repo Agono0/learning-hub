@@ -43,6 +43,8 @@ export const ADMIN_TABS = [
   { key: 'domain', labelKey: 'l7.admin.tab.domain' },
   { key: 'plan', labelKey: 'l7.admin.tab.plan' },
   { key: 'policy', labelKey: 'l7.admin.tab.policy' },
+  { key: 'announcements', labelKey: 'c8.ann.title' },
+  { key: 'handover', labelKey: 'c8.ho.title' },
   { key: 'danger', labelKey: 'l7.admin.tab.danger' },
 ] as const
 
