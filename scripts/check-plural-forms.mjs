@@ -26,7 +26,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { CATALOGS } from '../packages/core/src/i18n/index.ts'
-import { collectFindings, pluralisedCount, regressions } from './plural-rules.mjs'
+import { collectFindings, pluralisedCount, pluralisedCounts, regressions } from './plural-rules.mjs'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const BASELINE = join(root, 'scripts', 'plural-baseline.json')
@@ -56,8 +56,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       process.exit(1)
     }
     const fixed = Object.keys(baseline).filter((id) => !(id in current)).length
+    const { keys: pluralKeys, blocks: pluralBlocks } = pluralisedCounts(CATALOGS.ar)
     console.log(
-      `plural: ok (${pluralisedCount(CATALOGS.ar)} messages pluralised, ${ids.length} baselined, ${Object.keys(allowlist).length} allowlisted, ${fixed} baseline entries no longer found, none new or changed)`,
+      `plural: ok (${pluralKeys} keys, ${pluralBlocks} blocks pluralised, ${ids.length} baselined, ${Object.keys(allowlist).length} allowlisted, ${fixed} baseline entries no longer found, none new or changed)`,
     )
   }
 }

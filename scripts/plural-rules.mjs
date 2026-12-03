@@ -88,15 +88,25 @@ export function collectFindings(catalog) {
   return out
 }
 
-/** How many messages already select on a plural. */
-export function pluralisedCount(catalog) {
-  let n = 0
+/** How many keys select on a plural, and how many plural blocks those keys carry. */
+export function pluralisedCounts(catalog) {
+  let keys = 0
+  let blocks = 0
   for (const ar of Object.values(catalog)) {
     if (typeof ar !== 'string') continue
-    const { blocks } = analyse(ar)
-    for (const kind of blocks.values()) if (kind === 'plural' || kind === 'selectordinal') n++
+    const analysis = analyse(ar)
+    let n = 0
+    for (const kind of analysis.blocks.values())
+      if (kind === 'plural' || kind === 'selectordinal') n++
+    if (n) keys++
+    blocks += n
   }
-  return n
+  return { keys, blocks }
+}
+
+/** Plural blocks in the catalog. Kept because the baseline-writing line reports blocks. */
+export function pluralisedCount(catalog) {
+  return pluralisedCounts(catalog).blocks
 }
 
 /** Findings that are neither allowlisted nor baselined, or whose reason changed. */
