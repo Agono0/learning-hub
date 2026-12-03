@@ -33,6 +33,7 @@ import {
   assertBackupChecksum,
 } from './backup'
 import { getRawDb, type LearningHubDB, type RawSqliteHandle } from './index'
+import type { Transaction } from './transaction'
 import { ValidationError } from './review-service'
 import { recordDeletionTombstone } from './repos/sync-meta'
 
@@ -1652,11 +1653,13 @@ export async function mergeBackup(
  * worked on a database other than the ambient one - tests, and any future code that opens
  * its own. Omitting it keeps the ambient database, which is what every route uses.
  */
-export function pendingTombstone(
-  table: string,
-  id: number,
-  db?: LearningHubDB,
-): () => void {
+/**
+ * A database or a transaction: both carry the raw client a tombstone reads, and a caller that wrote
+ * inside a transaction has to be able to record the tombstone on the same connection.
+ */
+export type TombstoneHandle = LearningHubDB | Transaction
+
+export function pendingTombstone(table: string, id: number, db?: TombstoneHandle): () => void {
   let raw: RawSqliteHandle
   try {
     raw = db ? (db.$client as unknown as RawSqliteHandle) : getRawDb()
