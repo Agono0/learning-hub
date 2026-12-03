@@ -365,7 +365,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
                   onClick={() => update(toggleChannel(mixer, channel.sound, !channel.on))}
                   aria-pressed={channel.on}
                   aria-label={generator ? t(generator.nameKey) : channel.sound}
-                  className={`h-2.5 relative before:absolute before:-inset-y-3 before:-inset-x-0.5 before:content-[''] w-2.5 shrink-0 rounded-full transition-colors ${
+                  className={`h-2.5 w-2.5 shrink-0 rounded-full transition-colors ${
                     channel.on ? 'bg-emerald-500' : 'bg-neutral-300 dark:bg-neutral-600'
                   }`}
                 />

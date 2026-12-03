@@ -10,5 +10,7 @@
   "apps/web/src/components/InteractiveMindmapStudio.tsx": 3,
   "apps/web/src/components/pages/designer/PageFindBox.tsx": 3,
   "apps/web/src/components/pages/designer/StepsBlock.tsx": 1,
-  "apps/web/src/ui/InkPad.tsx": 1
+  "apps/web/src/ui/EpubReader.tsx": 1,
+  "apps/web/src/ui/InkPad.tsx": 1,
+  "apps/web/src/ui/PdfReader.tsx": 1
 }

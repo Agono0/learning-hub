@@ -745,7 +745,7 @@ export function DualCodingCanvasStudio({
                   key={c.value}
                   type="button"
                   onClick={() => setActiveColor(c.value)}
-                  className={`h-5 relative before:absolute before:-inset-y-3 before:-inset-x-0.5 before:content-[''] w-5 rounded-full transition ${
+                  className={`h-5 w-5 rounded-full transition ${
                     activeColor === c.value
                       ? 'ring-2 ring-indigo-500 ring-offset-1 scale-110'
                       : 'opacity-80'

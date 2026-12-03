@@ -774,7 +774,7 @@ export function DualCodingStudio({
                         hapticLight()
                         setCurrentStepIdx(idx)
                       }}
-                      className={`h-2.5 relative before:absolute before:-inset-y-3 before:-inset-x-0.5 before:content-[''] rounded-lg transition-all ${
+                      className={`h-2.5 rounded-lg transition-all ${
                         idx === currentStepIdx
                           ? 'w-6 bg-indigo-600'
                           : 'w-2.5 bg-neutral-100 dark:bg-(--hub-panel-2)-foreground/30 bg-neutral-100 dark:bg-(--hub-panel-2)-foreground/50'
