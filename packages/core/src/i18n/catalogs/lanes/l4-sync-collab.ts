@@ -31,7 +31,8 @@ export const en: Record<string, string> = {
     'Some changes from your other devices did not arrive. This device will pick them up the next time it syncs.',
   // The queue behind that warning: how much is still waiting, and a way to ask again now.
   'nearby.held.title': 'History still arriving',
-  'nearby.held.waiting': 'Waiting on {count} item(s)',
+  'nearby.held.waiting':
+    '{count, plural, one {Waiting on # item} other {Waiting on # items}}',
   'nearby.held.none': 'Nothing is waiting.',
   'nearby.held.check': 'Check now',
   'nearby.held.reason': 'Reason: {reason}',
@@ -47,19 +48,22 @@ export const en: Record<string, string> = {
     '{events, plural, one {# event} other {# events}} and {sessions, plural, one {# session} other {# sessions}} kept on this device',
   'nearby.historyStorage.recent':
     '{count, plural, one {# history entry} other {# history entries}} added in the last {days, plural, one {# day} other {# days}}',
-  'nearby.historyStorage.attention': '{count} paired devices need attention',
+  'nearby.historyStorage.attention':
+    '{count, plural, one {# paired device needs attention} other {# paired devices need attention}}',
   'nearby.historyStorage.gap':
     'A listener lost its place: the history was trimmed past its cursor.',
   'nearby.historyStorage.search.label': 'Search the sync history',
   'nearby.historyStorage.search.action': 'Search',
-  'nearby.historyStorage.search.found': '{count} matches in the sync history',
+  'nearby.historyStorage.search.found':
+    '{count, plural, one {# match in the sync history} other {# matches in the sync history}}',
   'nearby.historyStorage.clear': 'Clear sync history',
   'nearby.historyStorage.clear.title': 'Clear the sync history?',
   'nearby.historyStorage.clear.body':
     'This forgets {events, plural, one {# event} other {# events}} and {sessions, plural, one {# session} other {# sessions}} on this device. Your synced content is not touched.',
   'nearby.historyStorage.clear.confirm': 'Clear it',
   'nearby.historyStorage.clear.cancel': 'Keep it',
-  'nearby.preview.line': 'A sync now would offer {rows} rows across {tables} tables',
+  'nearby.preview.line':
+    'A sync now would offer {rows, plural, one {# row} other {# rows}} across {tables, plural, one {# table} other {# tables}}',
   'nearby.subtitle':
     'Pair another device to sync content directly over your local network. Nothing leaves your home network.',
   'nearby.loading': 'Loading devices',

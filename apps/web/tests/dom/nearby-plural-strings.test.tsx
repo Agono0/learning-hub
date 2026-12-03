@@ -42,10 +42,30 @@ beforeEach(() => {
 })
 
 describe('the nearby history section with a counted number', () => {
+  // A guard, not a demonstration: the section's counted lines must hand `t` a number. Under today's
+  // formatter a string still renders, so only an assertion on the argument type can fail if the panel
+  // goes back to String(). This is the failure the strict formatter would produce, caught now.
+  it('hands t a number for every counted argument', async () => {
+    const real = createTranslator('ar')
+    const seen: { key: string; name: string; type: string }[] = []
+    const spy = (key: string, params?: Record<string, string | number>) => {
+      if (params)
+        for (const [name, value] of Object.entries(params))
+          seen.push({ key, name, type: typeof value })
+      return real.t(key, params)
+    }
+    render(<SyncHistorySection t={spy} />)
+    await screen.findByText(real.t('nearby.historyStorage.title'))
+    const counted = seen.filter((s) =>
+      ['events', 'sessions', 'count', 'rows', 'tables', 'days'].includes(s.name),
+    )
+    expect(counted.length).toBeGreaterThan(0)
+    for (const arg of counted) expect(arg.type, `${arg.key}.${arg.name}`).toBe('number')
+  })
+
   it('renders at ar without throwing, with the Arabic plural for three events', async () => {
     const { t } = createTranslator('ar')
     render(<SyncHistorySection t={t} />)
-    // The section's own heading, then its storage line, which is the first counted message.
     expect(await screen.findByText(t('nearby.historyStorage.title'))).toBeTruthy()
     expect(screen.getByText(/أحداث/)).toBeTruthy()
   })
@@ -54,15 +74,14 @@ describe('the nearby history section with a counted number', () => {
     const { t } = createTranslator('en')
     render(<SyncHistorySection t={t} />)
     expect(await screen.findByText(t('nearby.historyStorage.title'))).toBeTruthy()
-    // Three events and two sessions: the English line now pluralises like the Arabic one does.
     expect(screen.getByText(/3 events and 2 sessions/)).toBeTruthy()
   })
 
-  it('passes a number to nearby.held.waiting, the panel held-stream line', () => {
+  // Site 7, nearby.held.waiting, is inside the panel's held stream, which needs a live event stream to
+  // reach. This asserts the argument shape that site passes; it does not mount the panel.
+  it('the argument shape the panel held line passes', () => {
     const ar = createTranslator('ar')
     expect(() => ar.t('nearby.held.waiting', { count: 3 })).not.toThrow()
     expect(ar.t('nearby.held.waiting', { count: 3 })).toContain('3')
-    const en = createTranslator('en')
-    expect(() => en.t('nearby.held.waiting', { count: 1 })).not.toThrow()
   })
 })

@@ -1814,7 +1814,7 @@ export const en: Record<string, string> = {
   'dash.time.hourAgo': '{count}h ago',
   'dash.time.minutesAgo': '{count, plural, one {# minute ago} other {# minutes ago}}',
   'dash.time.hoursAgo': '{count, plural, one {# hour ago} other {# hours ago}}',
-  'dash.time.daysAgo': '{count} days ago',
+  'dash.time.daysAgo': '{count, plural, one {# day ago} other {# days ago}}',
   'dash.common.tryAgainLower': 'try again',
   'dash.insights.title': 'What helps you',
   'dash.insights.all': 'all insights →',
@@ -1828,7 +1828,8 @@ export const en: Record<string, string> = {
   'dash.untested.opened': 'opened {date}',
   'dash.untested.open': 'Open',
   'dash.untested.mine': 'Mine cards',
-  'dash.untested.more': 'and {count} more read-but-untested items.',
+  'dash.untested.more':
+    'and {count, plural, one {# more read-but-untested item.} other {# more read-but-untested items.}}',
   'dash.cat.title': 'Categorization',
   'dash.cat.studio': 'studio →',
   'dash.cat.error': "Couldn't load your categorization history — {reason}",
