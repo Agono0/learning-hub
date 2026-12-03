@@ -7,7 +7,9 @@ because a verification step that silently does not run is worse than no verifica
 
 Every command here assumes a clone with dependencies installed. On an uninstalled tree nothing on
 this page produces a verdict: `npm run typecheck` exits 1 with thousands of TS2307 "Cannot find
-module" errors, which measures the tree, not your branch. Check that first:
+module" errors, which measures the tree, not your branch. A `Cannot find package
+'typescript-eslint'` from `npm run lint`, or a `vitest` that will not execute, is the same signal.
+Check that first:
 
 ```bash
 ls node_modules/.bin/tsc && node_modules/.bin/tsc -v
@@ -42,12 +44,23 @@ step, and report the set that completed against the set that did not:
 Use your own run's peak in place of the one there: the number is what makes the sentence evidence.
 
 That is a true sentence. "Typecheck passed" over a partial loop is not, and neither is "typecheck
-died". Quote the compiler per package, because they differ: `apps/web` pins
-`typescript: npm:@typescript/typescript6@^6.0.2` and runs the JavaScript compiler 6.0.3, as do the
-packages that inherit the root's pin; `apps/extension` and `apps/worker` pin `^7.0.2` and get the
-native binary, which replaces the process image so `NODE_OPTIONS` never reaches it. Check with
-`node_modules/.bin/tsc -v` inside the package you are running. Do not reach for a large heap either
-way - this box is 1993 MB in total.
+died". Quote the compiler per package, and say which binary ran, because they differ. Seven
+workspaces - `apps/web`, `packages/core`, `packages/db`, `packages/ai-adapters`, `apps/cli`,
+`apps/mcp` and `apps/server` - resolve the root `node_modules/.bin/tsc`: the root `package.json`
+declares `typescript: npm:@typescript/typescript6@^6.0.2`, `apps/web` declares the same pin itself,
+and the others inherit it. That is a caret range and not a version, so what
+`node_modules/.bin/tsc -v` prints inside the package you are running is the only number to quote
+(6.0.3 is what an install of this manifest resolved when this was written).
+`apps/extension` and `apps/worker` declare `^7.0.2` and carry their own
+`node_modules/typescript`, so they run the native binary, which
+replaces the process image and never sees `NODE_OPTIONS`. The `tests/e2e` tail that
+`npm run typecheck` ends with runs on the root's JavaScript compiler too.
+
+A binary you invoke yourself is not the package script. `node_modules/.bin/tsc -p tsconfig.json
+--noEmit` and `npm run typecheck --workspace <package>` can reach different compilers, so if you
+forced a binary, name the one you forced: a table of forced runs is not a table of what
+`npm run typecheck` does. And do not go hunting a heap setting either way - no setting gives a
+verdict on this box, which is 1993 MB in total (item 3).
 
 A run that hit the wall has no verdict. `apps/web` dying just under the box's total memory, on a
 single core, is a capacity wall rather than a code problem, so do not keep buying time against it:
@@ -83,7 +96,7 @@ about 1600 MB. `packages/core` is tighter still - a 1489-file `src/` partition i
 because `types: ["vitest/globals"]` pulls the vitest type graph into every partition, so there a
 partition has to be one component rather than a whole directory.
 
-## 3. There are two compilers, and only one of them reads the heap flag
+## 3. There are two compilers, and no heap setting gives a verdict here
 
 Print the version before you conclude anything about a heap setting:
 
@@ -93,8 +106,10 @@ node_modules/.bin/tsc -v
 
 - `6.0.3` is the JavaScript compiler, run by node. It reads `NODE_OPTIONS=--max-old-space-size`, so
   the setting arrives and moves its wall: its ceiling is node's default old-space limit, 1021 MB on
-  this box (`node -e "console.log(Math.round(require('v8').getHeapStatistics().heap_size_limit/1048576))"`),
-  which is why a run under it dies at about 1.1 GB rather than at the box's memory.
+  this box (`node -e "console.log(Math.round(require('v8').getHeapStatistics().heap_size_limit/1048576))"`).
+  Raising it does not buy a verdict, it walks the abort up the box: the default aborts near
+  1020 MB, `--max-old-space-size=1400` aborts at 1385-1427 MB, 1500 reaches about 1.62 GB, and 1700
+  is killed by the kernel. The wall moves from the compiler's default to the box's RAM and stops.
 - `7.0.2` is the native one, reached through a launcher that replaces the process image with a Go
   binary. The variable never arrives, so the setting changes nothing: the same program at heap 1536,
   2048 and 3072 was killed at the same point, peaking at 1799, 1807 and 1802 MB, and it dies at
@@ -109,9 +124,10 @@ costs.
 
 Quote the version with any claim about the flag, because the two behave differently and two lanes
 measuring opposite things about it are both right. A heap setting can move the JavaScript wall and
-cannot touch the native one, so check which compiler you have before deciding whether the flag is
-worth trying. On a 1993 MB box neither ceiling leaves much room, which is why the capacity wall in
-item 2 stands either way. Report the peak, not the flag.
+cannot touch the native one, so check which compiler you have before repeating anyone's claim about
+the flag. What neither can do is produce a whole-tree verdict here: on a 1993 MB single-core box the
+wall runs from the compiler's default to the box's RAM and stops, which is a capacity fact and not a
+code fact. Report the peak, not the flag.
 
 ## 4. Wall clock on this box is a shape, not a budget
 
