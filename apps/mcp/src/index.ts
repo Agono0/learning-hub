@@ -24,7 +24,8 @@
  * (never bare `npx` on Windows — spawn ENOENT)
  */
 import { getIdeaDetail, getNoteDetail, graphOverview } from '@learning-hub/db'
-import { getPluginContributions, loadPlugins } from '@learning-hub/core'
+import { getPluginContributions, loadPlugins, setAISettingsStore } from '@learning-hub/core'
+import { createDbAISettingsStore } from '@learning-hub/core/node/ai-settings'
 import { cardTools } from './tools/cards'
 import { cognitiveTools } from './tools/cognitive'
 import { focusTools } from './tools/focus'
@@ -59,6 +60,9 @@ import { taskOrganizeTools } from './tools/tasks-organize'
 import { leagueTools, remoteLeagueMembershipTools } from './tools/leagues'
 import { checkArgsSize, type RegisteredTool } from './tool-kit'
 import { interferenceTools } from './tools/interference'
+
+// The db-backed AI settings reader is registered by the Node host, not imported by core's barrel.
+setAISettingsStore(createDbAISettingsStore())
 
 // ─── Server ─────────────────────────────────────────────────────────────────
 
