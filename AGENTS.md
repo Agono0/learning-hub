@@ -4,18 +4,14 @@
 applies equally to humans.
 
 > **⚠️ OWNER RULE — NON-NEGOTIABLE FOR EVERY AGENT (see rules 14 & 17):**
-> this repo has **no CI**. Nothing but your own machine verifies a change, so the
-> local gate is `npm run typecheck`, `npm run lint`, `npm run format:check` **and
-> the tests** (`npm test`, or the specific suites your change touches). Run them
-> before every push and put the pass counts in the PR. Never push a change whose
-> tests you have not run. Builds (`npm run build`, `app:build`, `android:build`,
-> `web:tauri`, `worker:deploy`) stay out of the local loop unless a change needs
-> one.
-
-This file tells you what the project is, the rules that
-keep it from breaking, and the exact recipes for common changes. When this file
-and your instincts disagree, this file wins; when this file and the code
-disagree, the code wins — then fix this file in the same change.
+> locally you may ONLY run `npm run typecheck`, `npm run lint`, and
+> `npm run format:check`. NEVER run tests locally (`npm test`, `npm run check`,
+> `npm run test:e2e`) and NEVER build locally (`npm run build`, `app:build`,
+> `android:build`, `web:tauri`, `worker:deploy`). **All tests and all builds run
+> in CI/CD on GitHub only.** CI green is the only test gate. It tells you what this project is, the rules that
+> keep it from breaking, and the exact recipes for common changes. When this file
+> and your instincts disagree, this file wins; when this file and the code
+> disagree, the code wins — then fix this file in the same change.
 
 ---
 
@@ -85,19 +81,19 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-android�
 11. **Untrusted content never renders as HTML.** Use `<Markdown>` from `@/ui` (no raw HTML).
 12. **Never commit secrets or build output** — keystores, `.env`, `target/`, `.next*/` (see `.gitignore`).
 13. **Don't weaken tests to make them pass.** Fix the code, or explain in the PR why the test was wrong.
-14. **Autonomous push & zero breakage.** Always push changes autonomously without waiting for routine confirmation. Strictly verify before pushing with the LOCAL gate (rule 17): `npm run typecheck`, `npm run lint`, `npm run format:check`, and the tests for what you touched — there is no CI to catch them later.
-15. **Merge only on a green local gate.** This repo has no CI, so nothing checks a pull request after it is pushed. Before merging, read the diff again and confirm the PR body carries the local gate for its head commit: typecheck, lint, format check, and the test suites for what changed, with pass counts (rule 17). A check that could not complete on the machine is reported as **killed**, with the reason - killed is not a pass, and it is not a failure either. Merge on the owner's word or the standing rule for the unit, never on an assumption that something else will verify it.
-16. **Continuous pipelined productivity.** Do not idle waiting for review, for another lane, or for a check you cannot run yourself. Advance to the next priority task, feature, or verification in parallel, and keep each change on its own branch and commits so the review in front of you is never held up by the work behind it.
-17. **Run the tests locally — always (OWNER RULE, applies to every agent).**
-    This repo has no CI pipeline, so nothing else verifies the code. Before every
-    push run: `npm run typecheck`, `npm run lint`, `npm run format:check`, and the
-    tests — `npm test`, or `npx vitest run <paths>` for the suites your change
-    touches. Put the suite names and pass counts in the PR body; a change with
-    unrun tests is not ready to push. If a typecheck or a suite cannot complete on
-    the machine (out of memory, for example), say so in the PR as **killed**, with
-    the reason — never report it as passed, and never as failed. Builds stay out of
-    the local loop (`npm run build`, `web:tauri`, `app:build`, `android:build`,
-    `worker:deploy`) unless a change needs one.
+14. **Autonomous push & zero breakage.** Always push changes autonomously without waiting for routine confirmation. Strictly verify before pushing with the LOCAL gate (rule 17): `npm run typecheck`, `npm run lint`, `npm run format:check`. Tests are NOT part of the local gate — they run in CI.
+15. **CI completion before merge.** Before merging any pull request, wait for all GitHub Actions CI checks to finish and verify that they succeed. Never merge while CI is running, failing, or cancelled.
+16. **Continuous pipelined productivity.** While CI runs, do not wait idly. Immediately advance to the next priority task, feature, or verification on the project in parallel.
+17. **No local builds, NO LOCAL TEST RUNS — ever (OWNER RULE, applies to every agent).**
+    Local verification is type check + lint + format check ONLY:
+    `npm run typecheck`, `npm run lint`, `npm run format:check`.
+    NEVER run locally: `npm test`, `npm run check` (it includes tests),
+    `npm run test:e2e`, `npm run build` (or `web:tauri`, `app:build`,
+    `android:build`, `worker:deploy`). ALL tests (unit, e2e) and ALL builds run
+    in CI/CD on GitHub — a green CI run is the only test and build gate. The
+    local pre-push gate is exactly: typecheck + lint + format:check green.
+    If a test suite is needed to reason about a change, read the test code;
+    do not execute it. Machines vary; CI is the arbiter.
 18. **Pull before push.** Other agents work on this repo concurrently. Before
     every push: `git fetch` origin, rebase/merge your branch onto
     `origin/main`, resolve any conflicts locally, and re-run the LOCAL
@@ -111,27 +107,27 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-android�
 
 ### Rule enforcement table
 
-| Rule | Statement                                  | Enforcement mechanism                                                                                                         |
-| ---- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| 1    | No raw `fetch` in UI code                  | ESLint `no-restricted-syntax` on `apps/web/{app,src/{components,ui,platform}}`                                                |
-| 2    | Handlers runtime-neutral                   | ESLint `no-restricted-imports` (Node builtins banned in web handlers/hub/lib)                                                 |
-| 3    | API routes registered in hub               | Test: `apps/web/tests/hub-registry.test.ts`                                                                                   |
-| 4    | Schema changes = migration                 | Idempotent migration runner (`packages/db/src/migrations/index.ts`) + DDL clone tests                                         |
-| 5    | zod at every boundary                      | Zod validation in `readJson`, `readQuery`, MCP argument schemas, CLI inputs                                                   |
-| 6    | Multi-row writes transactional             | `withTransaction` sync wrapper + SQLite `BEGIN IMMEDIATE`                                                                     |
-| 7    | One grading path                           | Structural guard (`packages/db/tests/rules-guard.test.ts`) + `review-service.ts` / `mastery-service.ts`                       |
-| 8    | Append-only tables stay append-only        | Structural guard (`packages/db/tests/rules-guard.test.ts` asserts no UPDATE/DELETE on revlog, xp_events, etc.)                |
-| 9    | Every AI feature has manual mode           | Test: `apps/web/tests/manual-mode-surface.test.ts` & `apps/web/tests/search-nl-api.test.ts`                                   |
-| 10   | Never change native origin                 | Code review + OPFS storage scope invariant                                                                                    |
-| 11   | Untrusted content never raw HTML           | `<Markdown>` sanitizer from `@/ui` (ReactMarkdown with no dangerous HTML)                                                     |
-| 12   | Never commit secrets                       | Pre-commit git hooks, `.gitignore`, secret-stripping in `backupAll`                                                           |
-| 13   | Don't weaken tests to pass                 | CI pull request review & conventional commits                                                                                 |
-| 14   | Autonomous push & zero breakage            | Local gate before push = `npm run typecheck` + `npm run lint` + `npm run format:check` + the tests for what changed (rule 17) |
-| 15   | Merge only on a green local gate           | PR body carries local typecheck, lint, format and test pass counts for the head commit (rule 17); no CI to wait on            |
-| 16   | Continuous pipelined productivity          | Overlap active development cycles while a previous change is under review, each on its own branch                             |
-| 17   | No local builds, no local test runs — ever | Pre-push gate = typecheck + lint + format:check ONLY; ALL tests + builds run in CI (GitHub Actions)                           |
-| 18   | Pull before push                           | `git fetch` + rebase onto `origin/main` + re-verify before every push; no force-pushes                                        |
-| 19   | Delete merged branches locally             | Post-merge local cleanup (`git branch -d`) after PR is merged on GitHub; never delete remote branch on GitHub                 |
+| Rule | Statement                                  | Enforcement mechanism                                                                                             |
+| ---- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| 1    | No raw `fetch` in UI code                  | ESLint `no-restricted-syntax` on `apps/web/{app,src/{components,ui,platform}}`                                    |
+| 2    | Handlers runtime-neutral                   | ESLint `no-restricted-imports` (Node builtins banned in web handlers/hub/lib)                                     |
+| 3    | API routes registered in hub               | Test: `apps/web/tests/hub-registry.test.ts`                                                                       |
+| 4    | Schema changes = migration                 | Idempotent migration runner (`packages/db/src/migrations/index.ts`) + DDL clone tests                             |
+| 5    | zod at every boundary                      | Zod validation in `readJson`, `readQuery`, MCP argument schemas, CLI inputs                                       |
+| 6    | Multi-row writes transactional             | `withTransaction` sync wrapper + SQLite `BEGIN IMMEDIATE`                                                         |
+| 7    | One grading path                           | Structural guard (`packages/db/tests/rules-guard.test.ts`) + `review-service.ts` / `mastery-service.ts`           |
+| 8    | Append-only tables stay append-only        | Structural guard (`packages/db/tests/rules-guard.test.ts` asserts no UPDATE/DELETE on revlog, xp_events, etc.)    |
+| 9    | Every AI feature has manual mode           | Test: `apps/web/tests/manual-mode-surface.test.ts` & `apps/web/tests/search-nl-api.test.ts`                       |
+| 10   | Never change native origin                 | Code review + OPFS storage scope invariant                                                                        |
+| 11   | Untrusted content never raw HTML           | `<Markdown>` sanitizer from `@/ui` (ReactMarkdown with no dangerous HTML)                                         |
+| 12   | Never commit secrets                       | Pre-commit git hooks, `.gitignore`, secret-stripping in `backupAll`                                               |
+| 13   | Don't weaken tests to pass                 | CI pull request review & conventional commits                                                                     |
+| 14   | Autonomous push & zero breakage            | Local gate before push = `npm run typecheck` + `npm run lint` + `npm run format:check` (rule 17 — no local tests) |
+| 15   | CI completion before merge                 | Automated check via `gh pr checks` / `gh run watch` ensuring green status gate                                    |
+| 16   | Continuous pipelined productivity          | Overlap active development cycles while remote CI verifies previous PR batches                                    |
+| 17   | No local builds, no local test runs — ever | Pre-push gate = typecheck + lint + format:check ONLY; ALL tests + builds run in CI (GitHub Actions)               |
+| 18   | Pull before push                           | `git fetch` + rebase onto `origin/main` + re-verify before every push; no force-pushes                            |
+| 19   | Delete merged branches locally             | Post-merge local cleanup (`git branch -d`) after PR is merged on GitHub; never delete remote branch on GitHub     |
 
 ## 4. Workflow
 
