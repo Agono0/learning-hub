@@ -213,7 +213,7 @@ describe('GET /api/nearby/session', () => {
       const records = (await listed.json()) as {
         records: { id: string; state: string; summary?: { inserted: number } }[]
       }
-      const record = records.records.find((entry) => entry.id === proof.sessionId)
+      const record = records.records.find((entry) => entry.id === guest.id)
       expect(record?.state).toBe('done')
       expect(record?.summary).toBeDefined()
 
