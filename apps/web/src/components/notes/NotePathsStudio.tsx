@@ -240,28 +240,31 @@ export function NotePathsStudio() {
           value={target}
           onChange={(e) => setTarget(e.target.value)}
         />
+        <div className="flex flex-wrap gap-2" data-testid="display-modes">
+          {DISPLAY_MODES.map((mode: DisplayMode) => (
+            <button
+              key={mode}
+              type="button"
+              aria-pressed={display.mode === mode}
+              onClick={() => setDisplay(setMode(display, mode))}
+              className={`rounded-lg border px-2.5 py-1 text-xs font-medium ${
+                display.mode === mode ? 'border-accent text-accent' : 'border-subtle text-secondary'
+              }`}
+            >
+              {t(displayModeLabelKey(mode))}
+            </button>
+          ))}
+        </div>
+        {target === '' && (
+          <p className="text-xs text-tertiary" data-testid="link-preview-hint">
+            {t('notes.paths.needTarget')}
+          </p>
+        )}
         {target !== '' && (
           <>
             <p className="text-sm" data-testid="target-state">
               {t(`notes.paths.state.${view.state}`)}
             </p>
-            <div className="flex flex-wrap gap-2">
-              {DISPLAY_MODES.map((mode: DisplayMode) => (
-                <button
-                  key={mode}
-                  type="button"
-                  aria-pressed={display.mode === mode}
-                  onClick={() => setDisplay(setMode(display, mode))}
-                  className={`rounded-lg border px-2.5 py-1 text-xs font-medium ${
-                    display.mode === mode
-                      ? 'border-accent text-accent'
-                      : 'border-subtle text-secondary'
-                  }`}
-                >
-                  {t(displayModeLabelKey(mode))}
-                </button>
-              ))}
-            </div>
             <TextField
               id="notes-paths-custom"
               label={t('notes.paths.customLabel')}

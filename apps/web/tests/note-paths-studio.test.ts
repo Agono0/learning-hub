@@ -96,4 +96,15 @@ describe('the screen', () => {
     expect(out).toContain('data-testid="link-preview"')
     for (const mode of ['Title', 'Alias', 'Custom', 'Card']) expect(out).toContain(mode)
   })
+
+  it('shows the four modes before a target is typed, and claims no preview yet', () => {
+    // The modes are the point of the section, so they are on the screen from the
+    // first paint; the preview itself waits for a title, and the hint says so
+    // rather than leaving an empty panel that looks broken.
+    const out = html()
+    expect(out).toContain('data-testid="display-modes"')
+    expect(out).toContain('data-testid="link-preview-hint"')
+    expect(out).toContain('Type a note title above')
+    expect(out).not.toContain('data-testid="display-text"')
+  })
 })
