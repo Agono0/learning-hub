@@ -54,6 +54,14 @@ export class UndoStack {
   get size(): number {
     return this.entries.length
   }
+
+  /**
+   * The stack as it stands, oldest first. A read: the surface that groups undo by block needs the
+   * entries, and reading them must not pop one.
+   */
+  list(): readonly UndoEntry[] {
+    return [...this.entries]
+  }
 }
 
 /**

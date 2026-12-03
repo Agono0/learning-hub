@@ -80,3 +80,22 @@ describe('DivergenceTracker', () => {
     expect(tracker.counter).toBe(2)
   })
 })
+
+describe('UndoStack.list', () => {
+  it('reads the stack oldest first and does not pop', () => {
+    const stack = new UndoStack()
+    stack.record({ id: '1', blockId: 'b1', before: '', after: 'a', at: 1 }, 'local')
+    stack.record({ id: '2', blockId: 'b2', before: '', after: 'b', at: 2 }, 'local')
+    expect(stack.list().map((e) => e.id)).toEqual(['1', '2'])
+    expect(stack.size).toBe(2)
+    expect(stack.undo()?.id).toBe('2')
+  })
+
+  it('never lists a remote entry, because a remote entry is never stored', () => {
+    const stack = new UndoStack()
+    expect(stack.record({ id: 'r', blockId: 'b1', before: '', after: 'x', at: 1 }, 'remote')).toBe(
+      false,
+    )
+    expect(stack.list()).toEqual([])
+  })
+})

@@ -31,6 +31,8 @@ import { AccessRequestPanel } from './AccessRequestPanel'
 import { PagePresencePanel } from '../collab/PresencePanel'
 import { LiveEditingSwitch } from '../collab/LiveEditingSwitch'
 import { PageCollabStatus } from '../collab/PageCollabStatus'
+import { CollabReviewPanel } from '../collab/CollabReviewPanel'
+import { useCollabReview } from '../collab/collab-review-store'
 import { GuestPanel } from './GuestPanel'
 import { ShortcutHelpOverlay } from './ShortcutHelpOverlay'
 import { BackupPlanPanel } from './BackupPlanPanel'
@@ -173,6 +175,8 @@ export function PageWorkspace() {
   // (template insert, properties); a handler that returns false tells the palette "not here".
   const hasPageRef = useRef(false)
   hasPageRef.current = Boolean(detail && !detail.legacyNoteId)
+  // The review facts the page's own session published. Reading them opens nothing.
+  const collabReview = useCollabReview(workspaceId, detail?.page.id ?? '')
   // Link commands: the backlinks list can be folded away, and link/embed insert write at the caret.
   const [backlinksHidden, setBacklinksHidden] = useState(false)
   const bodyRef = useRef({ markdown: '', caret: 0, readOnly: true })
@@ -1327,6 +1331,10 @@ export function PageWorkspace() {
                   <PageCollabStatus
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <CollabReviewPanel
+                    facts={collabReview}
                     t={(key, params) => translator.t(key, params)}
                   />
                   <AccessRequestPanel
