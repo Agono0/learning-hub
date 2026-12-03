@@ -290,7 +290,7 @@ import { embedSingleQuestionMigration } from './469-embed-single-question'
 import { reviewApprovalsMigration } from './527-review-approvals'
 import { digestRunsMigration } from './526-digest-runs'
 import { digestDeliveriesMigration } from './529-digest-deliveries'
-import { readingBookPagesMigration } from './530-reading-book-pages'
+import { readingBookPagesMigration } from './531-reading-book-pages'
 import { oneResponsePerMigration } from './493-one-response-per'
 import { sitePageLanguagesMigration } from './466-site-page-languages'
 import { formAttemptsMigration } from './494-form-attempts'
@@ -675,7 +675,7 @@ export const MIGRATIONS: readonly Migration[] = [
   examAttemptDiacriticsPolicyMigration,
   // Digest deliveries (spec 09 COL-039 rule 5), number 529.
   digestDeliveriesMigration,
-  // A fixed-layout book's pages (18/25 EPB-004), number 530.
+  // A fixed-layout book's pages (18/25 EPB-004), number 531.
   readingBookPagesMigration,
 ]
 

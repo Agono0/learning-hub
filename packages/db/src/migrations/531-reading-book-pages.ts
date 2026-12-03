@@ -1,7 +1,7 @@
 import type { Migration } from './runner'
 
 /**
- * 530, a fixed-layout book's pages (18/25 EPB-004).
+ * 531, a fixed-layout book's pages (18/25 EPB-004).
  *
  * One row per page image of a book whose layout is fixed, in reading order, with the media type, the size and the
  * bytes. The bytes are base64 text, as `workspace_file_blobs` is: the schema has no blob column type, and a row that
@@ -13,7 +13,7 @@ import type { Migration } from './runner'
  * document-shape additions in 388, so this migration does not repeat them.
  */
 export const readingBookPagesMigration: Migration = {
-  id: 530,
+  id: 531,
   name: 'reading-book-pages',
   up(ctx) {
     ctx.raw.exec(`CREATE TABLE IF NOT EXISTS "reading_book_pages" (

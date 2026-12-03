@@ -11,7 +11,7 @@ import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { initDb, type LearningHubDB, type RawSqliteHandle } from '../src/index'
 import { MIGRATIONS } from '../src/migrations'
-import { readingBookPagesMigration } from '../src/migrations/530-reading-book-pages'
+import { readingBookPagesMigration } from '../src/migrations/531-reading-book-pages'
 import { createMigrationContext } from '../src/migrations/runner'
 import { createSource } from '../src/repos/reading'
 import {
@@ -22,9 +22,9 @@ import {
   storeBookPages,
 } from '../src/repos/reading-book'
 
-describe('migration 530', () => {
+describe('migration 531', () => {
   it('is registered at its own number', () => {
-    expect(readingBookPagesMigration.id).toBe(530)
+    expect(readingBookPagesMigration.id).toBe(531)
     expect(MIGRATIONS.some((migration) => migration.name === 'reading-book-pages')).toBe(true)
   })
 
