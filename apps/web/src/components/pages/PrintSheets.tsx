@@ -78,7 +78,7 @@ export function PrintSheets({
             data-testid="print-sheet"
             className={[
               `lh-psheet lh-psheet--${i}`,
-              i === 0 ? '' : 'mt-8 print:mt-0 print:break-before-page',
+              i === 0 ? '' : 'lh-psheet--next mt-8 print:mt-0 print:break-before-page',
             ]
               .filter(Boolean)
               .join(' ')}
@@ -94,7 +94,8 @@ export function PrintSheets({
               <PagePrintSheet
                 bare
                 index={i}
-                title={i === 0 ? '' : p.title}
+                title=""
+                /* #1729 already prints the name: the header line on sheet 1, an h2 on the others. */
                 address={articles[i]?.address ?? ''}
                 dir={articles[i]?.dir ?? 'ltr'}
                 markdown={p.markdown}
