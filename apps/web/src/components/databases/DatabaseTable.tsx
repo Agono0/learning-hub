@@ -63,6 +63,49 @@ function inlineControl(property: DatabaseProperty): boolean {
   )
 }
 
+/**
+ * The live rows of every database a relation property points at, keyed by database id (DBS-120).
+ *
+ * The picker offers these as its choices, so a pick can only ever name a live row: a reference
+ * that is already dangling can be repaired, never created. Each target database is read once per
+ * mounted grid; a failure leaves that property's list empty and the editor says so.
+ */
+function useRelationChoices(database: DatabaseState) {
+  const [choices, setChoices] = useState<Record<string, { id: string; title: string }[]>>({})
+  const wanted = useMemo(
+    () => [
+      ...new Set(
+        database.properties
+          .filter((property) => property.type === 'relation')
+          .map((property) => property.config.relationId)
+          .filter((id): id is string => typeof id === 'string' && id.length > 0),
+      ),
+    ],
+    [database.properties],
+  )
+  useEffect(() => {
+    let cancelled = false
+    for (const id of wanted) {
+      if (choices[id]) continue
+      void fetch(`/api/databases/${id}/query?limit=200`)
+        .then((response) => (response.ok ? response.json() : null))
+        .then((body: { rows?: { id: string; title?: string }[] } | null) => {
+          if (cancelled || !body?.rows) return
+          const rows = body.rows
+          setChoices((previous) => ({
+            ...previous,
+            [id]: rows.map((row) => ({ id: row.id, title: row.title ?? '' })),
+          }))
+        })
+        .catch(() => undefined)
+    }
+    return () => {
+      cancelled = true
+    }
+  }, [wanted, choices])
+  return choices
+}
+
 export function DatabaseTable({
   database,
   result,
@@ -114,6 +157,7 @@ export function DatabaseTable({
     () => new Map(database.rows.map((r) => [r.id, r.title || r.id])),
     [database.rows],
   )
+  const relationChoices = useRelationChoices(database)
   // DBS-228: the focused cell is where a range paste starts and a fill copies from.
   const [anchor, setAnchor] = useState<GridAnchor | null>(null)
   // The cell whose editor is open; every other text cell shows its value as text.
@@ -416,6 +460,9 @@ export function DatabaseTable({
                     row={row}
                     property={p}
                     t={t}
+                    relationTargets={
+                      p.config.relationId ? relationChoices[p.config.relationId] : undefined
+                    }
                     commit={(v) => edit(row.id, p.id, v)}
                   />
                 ) : editing?.rowId === row.id && editing.propertyId === p.id ? (
@@ -424,6 +471,9 @@ export function DatabaseTable({
                     row={row}
                     property={p}
                     t={t}
+                    relationTargets={
+                      p.config.relationId ? relationChoices[p.config.relationId] : undefined
+                    }
                     active
                     onDone={() => setEditing(null)}
                     commit={(v) => edit(row.id, p.id, v)}
