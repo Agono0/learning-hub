@@ -114,7 +114,12 @@ function cutAtWordBoundary(text: string, maxChars: number): string {
 }
 
 export type DictationFailureReason =
-  'unsupported' | 'permission-denied' | 'no-service' | 'device-unavailable' | 'nothing-heard'
+  | 'consent-required'
+  | 'unsupported'
+  | 'permission-denied'
+  | 'no-service'
+  | 'device-unavailable'
+  | 'nothing-heard'
 
 export interface DictationFailure {
   reason: DictationFailureReason
