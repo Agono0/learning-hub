@@ -20,7 +20,7 @@ import { pageAction, pageScope } from '../pages/route'
  */
 export const GET = withRoute(async (req: Request) =>
   pageAction(() => {
-    const scope = pageScope(req)
+    const scope = pageScope(req, 'content.edit')
     const url = new URL(req.url)
     const tag = url.searchParams.get('tag')
     if (tag !== null)
@@ -33,15 +33,19 @@ export const GET = withRoute(async (req: Request) =>
   }),
 )
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { allowMember: true })
   await readJson(req, z.object({ action: z.literal('rebuild') }).strict())
-  return pageAction(() => Response.json({ indexed: rebuildWorkspaceTags(pageScope(req)) }))
+  return pageAction(() =>
+    Response.json({ indexed: rebuildWorkspaceTags(pageScope(req, 'content.edit')) }),
+  )
 })
 export const PATCH = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { allowMember: true })
   const body = await readJson(
     req,
     z.object({ from: z.string().max(200), to: z.string().max(200) }).strict(),
   )
-  return pageAction(() => Response.json(renameWorkspaceTag(pageScope(req), body.from, body.to)))
+  return pageAction(() =>
+    Response.json(renameWorkspaceTag(pageScope(req, 'content.edit'), body.from, body.to)),
+  )
 })
