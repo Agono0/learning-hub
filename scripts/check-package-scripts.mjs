@@ -19,26 +19,48 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 export function workspaceTargets(command) {
   const targets = []
   const patterns = [
-    { regex: /npm\s+(?:run|run-script)\s+([\w:.-]+)\s+(--workspace(?:=|\s+)|(?<!-)\-w\s+)([^\s;&|]+)/g, reverse: false },
-    { regex: /npm\s+(--workspace(?:=|\s+)|(?<!-)\-w\s+)([^\s;&|]+)\s+(?:run|run-script)\s+([\w:.-]+)/g, reverse: true },
+    {
+      regex:
+        /npm\s+(?:run|run-script)\s+([\w:.-]+)\s+(--workspace(?:=|\s+)|(?<!-)\-w\s+)([^\s;&|]+)/g,
+      reverse: false,
+    },
+    {
+      regex:
+        /npm\s+(--workspace(?:=|\s+)|(?<!-)\-w\s+)([^\s;&|]+)\s+(?:run|run-script)\s+([\w:.-]+)/g,
+      reverse: true,
+    },
   ]
   for (const { regex, reverse } of patterns) {
     for (const match of command.matchAll(regex)) {
       const scriptName = reverse ? match[3] : match[1]
       const workspaceList = reverse ? match[2] : match[3]
-      if (workspaceList === '--workspaces' || workspaceList === '--workspace' || workspaceList === '-w') continue
+      if (
+        workspaceList === '--workspaces' ||
+        workspaceList === '--workspace' ||
+        workspaceList === '-w'
+      )
+        continue
       for (const workspace of workspaceList.split(',')) targets.push({ scriptName, workspace })
     }
   }
-  for (const match of command.matchAll(/npm\s+(?:run|run-script)\s+([\w:.-]+)\s+(?:--if-present\s+)?(?:--workspaces|-ws)(?=\s|$)/g)) {
-    targets.push({ scriptName: match[1], workspace: '--workspaces', optional: /(?:^|\s)--if-present(?:\s|$)/.test(command) })
+  for (const match of command.matchAll(
+    /npm\s+(?:run|run-script)\s+([\w:.-]+)\s+(?:--if-present\s+)?(?:--workspaces|-ws)(?=\s|$)/g,
+  )) {
+    targets.push({
+      scriptName: match[1],
+      workspace: '--workspaces',
+      optional: /(?:^|\s)--if-present(?:\s|$)/.test(command),
+    })
   }
   return targets
 }
 
 function scriptReferences(command) {
-  return [...command.matchAll(/(?:^|[\s;&|])(?:node|tsx|ts-node|bash|sh)\s+(?:\.\/)?(scripts\/[\w./-]+)(?=$|[\s;&|])/g)]
-    .map((match) => match[1].replace(/^\.\//, ''))
+  return [
+    ...command.matchAll(
+      /(?:^|[\s;&|])(?:node|tsx|ts-node|bash|sh)\s+(?:\.\/)?(scripts\/[\w./-]+)(?=$|[\s;&|])/g,
+    ),
+  ].map((match) => match[1].replace(/^\.\//, ''))
 }
 
 export function workspaceScriptErrors(root, pkg) {
@@ -66,16 +88,25 @@ export function workspaceScriptErrors(root, pkg) {
     while (queue.length) {
       const current = queue.shift()
       for (const { scriptName, workspace, optional } of workspaceTargets(current.command)) {
-        const targets = workspace === '--workspaces' ? [...allPackages.values()] : [packages.get(workspace)]
+        const targets =
+          workspace === '--workspaces' ? [...allPackages.values()] : [packages.get(workspace)]
         if (targets.length === 1 && !targets[0]) {
-          errors.push(`${current.source}: workspace "${workspace}" does not exist (no package.json found)`)
+          errors.push(
+            `${current.source}: workspace "${workspace}" does not exist (no package.json found)`,
+          )
           continue
         }
         for (const target of targets) {
-          if (!target.pkg.scripts?.[scriptName] && (optional || /(?:^|\s)--if-present(?:\s|$)/.test(current.command))) continue
+          if (
+            !target.pkg.scripts?.[scriptName] &&
+            (optional || /(?:^|\s)--if-present(?:\s|$)/.test(current.command))
+          )
+            continue
           const workspaceName = target.pkg.name ?? relative(root, target.path)
           if (!target.pkg.scripts?.[scriptName]) {
-            errors.push(`${current.source}: workspace "${workspaceName}" defines no script "${scriptName}" (silent no-op — npm --if-present style failures mask this; define it or fix the name)`)
+            errors.push(
+              `${current.source}: workspace "${workspaceName}" defines no script "${scriptName}" (silent no-op — npm --if-present style failures mask this; define it or fix the name)`,
+            )
           }
         }
       }
@@ -95,7 +126,10 @@ export function workspaceScriptErrors(root, pkg) {
 function hasExactPathReference(text, path) {
   return text.split('\n').some((line) => {
     const tokens = line.match(/`([^`]+)`/g) ?? []
-    return tokens.some((token) => token.slice(1, -1).replace(/^\.\//, '') === path) || line.trim() === path
+    return (
+      tokens.some((token) => token.slice(1, -1).replace(/^\.\//, '') === path) ||
+      line.trim() === path
+    )
   })
 }
 
@@ -103,7 +137,13 @@ export function orphanScriptWarnings(root, pkg) {
   const scriptsDir = join(root, 'scripts')
   if (!existsSync(scriptsDir)) return []
   const scriptFiles = readdirSync(scriptsDir, { withFileTypes: true })
-    .filter((entry) => !entry.name.startsWith('.') && entry.name !== 'archive' && entry.name !== 'node_modules' && entry.isFile())
+    .filter(
+      (entry) =>
+        !entry.name.startsWith('.') &&
+        entry.name !== 'archive' &&
+        entry.name !== 'node_modules' &&
+        entry.isFile(),
+    )
     .map((entry) => entry.name)
   const references = new Map(scriptFiles.map((file) => [file, []]))
   const directPaths = new Set(Object.values(pkg.scripts ?? {}).flatMap(scriptReferences))
@@ -114,7 +154,8 @@ export function orphanScriptWarnings(root, pkg) {
     for (const candidate of scriptFiles) {
       if (candidate === file) continue
       const escaped = candidate.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-      if (new RegExp(String.raw`(?:^|[^\w.-])${escaped}(?:$|[^\w.-])`).test(content)) references.get(candidate).push(file)
+      if (new RegExp(String.raw`(?:^|[^\w.-])${escaped}(?:$|[^\w.-])`).test(content))
+        references.get(candidate).push(file)
     }
   }
   const docs = []
@@ -129,11 +170,16 @@ export function orphanScriptWarnings(root, pkg) {
   const docsDir = join(root, 'docs')
   if (existsSync(docsDir)) walk(docsDir)
 
-  return scriptFiles.filter((file) => {
-    const path = `scripts/${file}`
-    if (directPaths.has(path) || references.get(file).length) return false
-    return !docs.some((doc) => hasExactPathReference(readFileSync(doc, 'utf8'), path))
-  }).map((file) => `scripts/${file} is referenced by no npm script and no sibling script (archive it under scripts/archive/ — F-25)`)
+  return scriptFiles
+    .filter((file) => {
+      const path = `scripts/${file}`
+      if (directPaths.has(path) || references.get(file).length) return false
+      return !docs.some((doc) => hasExactPathReference(readFileSync(doc, 'utf8'), path))
+    })
+    .map(
+      (file) =>
+        `scripts/${file} is referenced by no npm script and no sibling script (archive it under scripts/archive/ — F-25)`,
+    )
 }
 
 /**
@@ -143,7 +189,11 @@ export function orphanScriptWarnings(root, pkg) {
 export function absolutePathConfigErrors(root) {
   let listed
   try {
-    listed = execFileSync('git', ['ls-files', '-z', '*.json'], { cwd: root, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 })
+    listed = execFileSync('git', ['ls-files', '-z', '*.json'], {
+      cwd: root,
+      encoding: 'utf8',
+      maxBuffer: 32 * 1024 * 1024,
+    })
   } catch {
     return [] // not a git checkout: there is no tracked set to check
   }
@@ -160,7 +210,10 @@ export function absolutePathConfigErrorsIn(root, files) {
     if (!existsSync(full)) continue
     const text = readFileSync(full, 'utf8')
     const hit = text.match(ABSOLUTE_PATH_RE)
-    if (hit) errors.push(`${path} hardcodes an absolute path (${hit[0]}): a tracked config must resolve in any checkout`)
+    if (hit)
+      errors.push(
+        `${path} hardcodes an absolute path (${hit[0]}): a tracked config must resolve in any checkout`,
+      )
   }
   return errors
 }
@@ -168,7 +221,14 @@ export function absolutePathConfigErrorsIn(root, files) {
 export async function countDriftErrors(root) {
   const errors = []
   const ts = await import('typescript')
-  const parse = (path) => ts.createSourceFile(path, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TS)
+  const parse = (path) =>
+    ts.createSourceFile(
+      path,
+      readFileSync(path, 'utf8'),
+      ts.ScriptTarget.Latest,
+      true,
+      ts.ScriptKind.TS,
+    )
   const schema = join(root, 'packages/db/src/schema.ts')
   const engineDocs = join(root, 'docs/ENGINE-REFERENCE.md')
   if (existsSync(schema) && existsSync(engineDocs)) {
@@ -177,12 +237,22 @@ export async function countDriftErrors(root) {
     for (const statement of ast.statements) {
       if (!ts.isVariableStatement(statement)) continue
       for (const declaration of statement.declarationList.declarations) {
-        if (ts.isCallExpression(declaration.initializer) && ts.isIdentifier(declaration.initializer.expression) && declaration.initializer.expression.text === 'table' && ts.isVariableDeclarationList(statement.declarationList) && (statement.declarationList.flags & ts.NodeFlags.Const)) tables++
+        if (
+          ts.isCallExpression(declaration.initializer) &&
+          ts.isIdentifier(declaration.initializer.expression) &&
+          declaration.initializer.expression.text === 'table' &&
+          ts.isVariableDeclarationList(statement.declarationList) &&
+          statement.declarationList.flags & ts.NodeFlags.Const
+        )
+          tables++
       }
     }
     const text = readFileSync(engineDocs, 'utf8')
     const claim = text.match(/`packages\/db\/src\/schema\.ts`[^\n]*?\((\d+) tables?\)/i)
-    if (claim && Number(claim[1]) !== tables) errors.push(`docs/ENGINE-REFERENCE.md table count is stale (${claim[1]} claimed; ${tables} found)`)
+    if (claim && Number(claim[1]) !== tables)
+      errors.push(
+        `docs/ENGINE-REFERENCE.md table count is stale (${claim[1]} claimed; ${tables} found)`,
+      )
   }
 
   const mcpIndex = join(root, 'apps/mcp/src/index.ts')
@@ -190,14 +260,30 @@ export async function countDriftErrors(root) {
     const ast = parse(mcpIndex)
     const imports = new Map()
     for (const statement of ast.statements) {
-      if (!ts.isImportDeclaration(statement) || !statement.importClause || !ts.isStringLiteral(statement.moduleSpecifier)) continue
+      if (
+        !ts.isImportDeclaration(statement) ||
+        !statement.importClause ||
+        !ts.isStringLiteral(statement.moduleSpecifier)
+      )
+        continue
       const bindings = statement.importClause.namedBindings
-      if (bindings && ts.isNamedImports(bindings)) for (const item of bindings.elements) imports.set(item.name.text, join(dirname(mcpIndex), `${statement.moduleSpecifier.text}.ts`))
+      if (bindings && ts.isNamedImports(bindings))
+        for (const item of bindings.elements)
+          imports.set(
+            item.name.text,
+            join(dirname(mcpIndex), `${statement.moduleSpecifier.text}.ts`),
+          )
     }
     const registryNames = new Set()
     function visit(node) {
-      if (ts.isForOfStatement(node) && ts.isAsExpression(node.expression) && ts.isArrayLiteralExpression(node.expression.expression)) {
-        for (const item of node.expression.expression.elements) if (ts.isSpreadElement(item) && ts.isIdentifier(item.expression)) registryNames.add(item.expression.text)
+      if (
+        ts.isForOfStatement(node) &&
+        ts.isAsExpression(node.expression) &&
+        ts.isArrayLiteralExpression(node.expression.expression)
+      ) {
+        for (const item of node.expression.expression.elements)
+          if (ts.isSpreadElement(item) && ts.isIdentifier(item.expression))
+            registryNames.add(item.expression.text)
       }
       ts.forEachChild(node, visit)
     }
@@ -208,15 +294,30 @@ export async function countDriftErrors(root) {
       if (!path || !existsSync(path)) continue
       const group = parse(path)
       for (const statement of group.statements) {
-        if (!ts.isVariableStatement(statement) || !statement.modifiers?.some((mod) => mod.kind === ts.SyntaxKind.ExportKeyword)) continue
-        for (const declaration of statement.declarationList.declarations) if (ts.isIdentifier(declaration.name) && declaration.name.text === name && ts.isArrayLiteralExpression(declaration.initializer)) count += declaration.initializer.elements.length
+        if (
+          !ts.isVariableStatement(statement) ||
+          !statement.modifiers?.some((mod) => mod.kind === ts.SyntaxKind.ExportKeyword)
+        )
+          continue
+        for (const declaration of statement.declarationList.declarations)
+          if (
+            ts.isIdentifier(declaration.name) &&
+            declaration.name.text === name &&
+            ts.isArrayLiteralExpression(declaration.initializer)
+          )
+            count += declaration.initializer.elements.length
       }
     }
     for (const path of [join(root, 'README.md'), join(root, 'docs/ARCHITECTURE_NOTES.md')]) {
       if (!existsSync(path)) continue
       const text = readFileSync(path, 'utf8')
-      const claims = [...text.matchAll(/(?:^|[^\w])(\d+)\s+MCP\s+tools?\b/gi)].map((match) => Number(match[1]))
-      if (claims.some((claim) => claim !== count)) errors.push(`${relative(root, path)} MCP tool count is stale (${claims.join(', ')} claimed; ${count} registered)`)
+      const claims = [...text.matchAll(/(?:^|[^\w])(\d+)\s+MCP\s+tools?\b/gi)].map((match) =>
+        Number(match[1]),
+      )
+      if (claims.some((claim) => claim !== count))
+        errors.push(
+          `${relative(root, path)} MCP tool count is stale (${claims.join(', ')} claimed; ${count} registered)`,
+        )
     }
   }
   return errors
@@ -226,13 +327,20 @@ async function main() {
   const root = dirname(dirname(fileURLToPath(import.meta.url)))
   const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
   const warnings = orphanScriptWarnings(root, pkg)
-  const errors = [...workspaceScriptErrors(root, pkg), ...absolutePathConfigErrors(root), ...await countDriftErrors(root)]
+  const errors = [
+    ...workspaceScriptErrors(root, pkg),
+    ...absolutePathConfigErrors(root),
+    ...(await countDriftErrors(root)),
+  ]
   for (const warning of warnings) console.warn(`WARN: ${warning}`)
   for (const error of errors) console.error(`ERROR: ${error}`)
   if (errors.length) {
     console.error(`\ncheck:scripts: ${errors.length} error(s)`)
     process.exitCode = 1
-  } else console.log(`check:scripts: OK (${readdirSync(join(root, 'scripts')).filter((f) => !f.startsWith('.') && f !== 'archive' && f !== 'node_modules').length} script files, ${warnings.length} warning(s))`)
+  } else
+    console.log(
+      `check:scripts: OK (${readdirSync(join(root, 'scripts')).filter((f) => !f.startsWith('.') && f !== 'archive' && f !== 'node_modules').length} script files, ${warnings.length} warning(s))`,
+    )
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main()
