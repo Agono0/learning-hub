@@ -8,8 +8,10 @@
 import { getPartyRaid } from '@learning-hub/db'
 import { raidJoinRules, raidTargetPercent } from '@learning-hub/core/community'
 import { ApiError, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
-export const GET = withRoute(async (_req: Request, ctx: { params: Promise<{ id: string }> }) => {
+export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  await requirePrincipal(req)
   const { id } = await ctx.params
   const read = getPartyRaid(id)
   if (!read.ok) {

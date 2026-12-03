@@ -32,7 +32,7 @@ const parseId = (raw: string) => {
 
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   // Access: the owner principal, first, before the deck is even looked up.
-  requirePrincipal(req)
+  await requirePrincipal(req)
   const { id } = await ctx.params
   const deckId = parseId(id)
   if (deckId === null) return Response.json({ error: 'bad id' }, { status: 400 })
@@ -88,7 +88,8 @@ export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: 
 })
 
 /** The newest reset's previous values, or nothing when the window has passed. */
-export const GET = withRoute(async (_req: Request, ctx: { params: Promise<{ id: string }> }) => {
+export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  await requirePrincipal(req)
   const { id } = await ctx.params
   const deckId = parseId(id)
   if (deckId === null) return Response.json({ error: 'bad id' }, { status: 400 })

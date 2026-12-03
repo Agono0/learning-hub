@@ -8,8 +8,10 @@
  */
 import { getEventResult } from '@learning-hub/db'
 import { withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
-export const GET = withRoute(async (_req: Request, ctx: { params: Promise<{ id: string }> }) => {
+export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  await requirePrincipal(req)
   const { id } = await ctx.params
   const stored = getEventResult(id)
   if (!stored) {

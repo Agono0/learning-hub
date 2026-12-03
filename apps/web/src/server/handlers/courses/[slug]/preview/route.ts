@@ -15,6 +15,7 @@ import { eq } from 'drizzle-orm'
 import { getDb, courses } from '@learning-hub/db'
 import { buildCoursePreview, type PreviewInput } from '@learning-hub/core/course-path'
 import { withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 /** Restates the certificate rule the course carries, in a sentence rather than three booleans. */
 function completionRuleOf(spec: {
@@ -37,7 +38,8 @@ function completionRuleOf(spec: {
   return `${parts.join(', ')}.`
 }
 
-export const GET = withRoute(async (_req: Request, ctx: { params: Promise<{ slug: string }> }) => {
+export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ slug: string }> }) => {
+  await requirePrincipal(req)
   const { slug } = await ctx.params
   const db = getDb()
   const row = db.select().from(courses).where(eq(courses.slug, slug)).get()
