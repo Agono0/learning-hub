@@ -165,7 +165,9 @@ function inline(text: string): string {
 /**
  * Text normalized for search. The one implementation lives in ./search so the
  * no-script floor and the search box cannot drift; re-exported here because the
- * floor's own callers and tests read it from this module.
+ * floor's own callers and tests read it from this module. The import above is the
+ * one binding; this line only republishes it, because a second `import` of the
+ * same name is TS2300 and main carried both.
  */
 export { normalizeSearchText }
 
