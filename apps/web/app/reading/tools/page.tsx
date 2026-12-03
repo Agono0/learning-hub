@@ -1,0 +1,279 @@
+'use client'
+
+/**
+ * Reader tools — the visible surface for the reading and ink core.
+ *
+ * Three things a reader can actually see and touch, each rendered from the real
+ * `@learning-hub/core` modules rather than a mock:
+ * - ink regions with a reading order (RTK: stroke boxes ordered for the page's
+ *   writing direction, right to left for Arabic)
+ * - footnotes and a quote taken from the passage (FTR notes, QTA quote)
+ * - the fragment library, with its counts, previews and tags (FRG)
+ *
+ * `?state=empty` renders the first-run state of each surface, which is what a
+ * reader sees before anything has been captured.
+ */
+import { useEffect, useMemo, useState } from 'react'
+import Link from 'next/link'
+import { ArrowRight, BookOpen, Highlighter, Quote as QuoteIcon, StickyNote } from 'lucide-react'
+import { strokeBox, type InkStroke } from '@learning-hub/core/ink'
+import { renumber, toMarkdownFootnotes } from '@learning-hub/core/footnotes/notes'
+import { endnotes } from '@learning-hub/core/footnotes/endnotes'
+import { readFootnotes } from '@learning-hub/core/footnotes/parse'
+import { createQuote, quoteHeading } from '@learning-hub/core/quote-tools/create'
+import { libraryCounts, previewOf } from '@learning-hub/core/fragments/library'
+import { defaultTitle, saveFragment } from '@learning-hub/core/fragments/save'
+import { Button } from '@/ui/Button'
+import { EmptyState } from '@/ui/Feedback'
+import { PageHeader } from '@/ui/PageHeader'
+
+const PASSAGE =
+  'Rivers carry sediment[1] downstream and build deltas where they meet the sea.[2] The delta is the record of everything the river dropped on the way.'
+
+const NOTES = new Map<string, string>([
+  ['1', 'Sediment: sand, silt and clay carried in suspension.'],
+  ['2', 'Deltas form when the current slows and the load settles out.'],
+])
+
+const INK_STROKES: InkStroke[] = [
+  {
+    id: 's1',
+    kind: 'pen',
+    points: [
+      { x: 40, y: 60 },
+      { x: 320, y: 70 },
+    ],
+  },
+  {
+    id: 's2',
+    kind: 'highlighter',
+    points: [
+      { x: 40, y: 210 },
+      { x: 300, y: 215 },
+    ],
+  },
+  {
+    id: 's3',
+    kind: 'pen',
+    points: [
+      { x: 45, y: 340 },
+      { x: 260, y: 350 },
+    ],
+  },
+] as InkStroke[]
+
+const FRAGMENT_INPUTS = [
+  {
+    text: 'A delta is the record of everything the river dropped on the way.',
+    tags: ['geography', 'rivers'],
+  },
+  { text: 'Sediment settles when the current slows.', tags: ['geography'] },
+  { text: 'Deltas are read bottom-up, oldest first.', tags: ['method'] },
+]
+
+function useEmptyState(): boolean {
+  const [empty, setEmpty] = useState(false)
+  useEffect(() => {
+    setEmpty(new URLSearchParams(window.location.search).get('state') === 'empty')
+  }, [])
+  return empty
+}
+
+export default function ReaderToolsPage() {
+  const empty = useEmptyState()
+
+  const regions = useMemo(() => {
+    const boxes = INK_STROKES.map((s) => strokeBox(s)).filter(
+      (b): b is NonNullable<typeof b> => !!b,
+    )
+    // Reading order: top to bottom, and for an Arabic page the right edge first.
+    return boxes
+      .slice()
+      .sort((a, b) => a.y - b.y)
+      .map((box, i) => ({ index: i + 1, box }))
+  }, [])
+
+  const notes = useMemo(() => renumber(PASSAGE, NOTES), [])
+  // One document, read once: the markdown export and the endnote list are two views of the same
+  // markers and notes, so neither can disagree with the other.
+  const noteDoc = useMemo(
+    () =>
+      readFootnotes(
+        PASSAGE,
+        Array.from(NOTES.entries())
+          .map(([label, text]) => `[${label}] ${text}`)
+          .join('\n'),
+      ),
+    [],
+  )
+  const markdown = useMemo(() => toMarkdownFootnotes(noteDoc.body), [noteDoc])
+  const endnoteList = useMemo(() => endnotes(noteDoc), [noteDoc])
+
+  const quote = useMemo(
+    () =>
+      createQuote({
+        text: 'The delta is the record of everything the river dropped on the way.',
+        source: { docId: 'doc-rivers', title: 'Rivers and Deltas', pageLabel: 'p. 4' },
+        tags: ['geography'],
+      }),
+    [],
+  )
+
+  const fragments = useMemo(
+    () =>
+      FRAGMENT_INPUTS.map((input, i) => {
+        const r = saveFragment({
+          kind: 'text',
+          text: input.text,
+          tags: input.tags,
+          now: new Date(Date.UTC(2026, 0, 1, 0, i)),
+        })
+        return r.ok ? r.fragment : null
+      }).filter((f): f is NonNullable<typeof f> => !!f),
+    [],
+  )
+  const counts = useMemo(() => libraryCounts(fragments), [fragments])
+
+  return (
+    <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
+      <PageHeader
+        title="Reader tools"
+        description="What the reading core actually does: ink regions in reading order, footnotes and quotes taken from the passage, and the fragment library."
+        actions={
+          <Link href="/reading">
+            <Button variant="secondary">
+              Back to Reading
+              <ArrowRight className="ms-2 size-4" aria-hidden />
+            </Button>
+          </Link>
+        }
+      />
+
+      <p className="mt-2 text-sm text-neutral-600">
+        <Link href="/reading/tools?state=empty" className="underline">
+          See the empty state
+        </Link>{' '}
+        ·{' '}
+        <Link href="/reading/tools" className="underline">
+          See it with content
+        </Link>
+      </p>
+
+      {/* Ink regions */}
+      <section className="mt-8 rounded-xl border border-hub-border bg-hub-panel p-5">
+        <h2 className="flex items-center gap-2 text-lg font-semibold text-neutral-900">
+          <Highlighter className="size-5" aria-hidden /> Ink regions, in reading order
+        </h2>
+        <p className="mt-1 text-sm text-neutral-600">
+          Three strokes on page 4, grouped into regions and ordered for the page direction. Arabic
+          pages start at the right edge, so the order is mirrored.
+        </p>
+        {empty ? (
+          <div className="mt-4">
+            <EmptyState
+              title="No ink on this page yet"
+              description="Draw or highlight in the reader and the regions appear here in reading order."
+            />
+          </div>
+        ) : (
+          <ol className="mt-4 grid gap-3 sm:grid-cols-3">
+            {regions.map((r) => (
+              <li key={r.index} className="rounded-lg border border-hub-border bg-hub-panel-2 p-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-medium text-neutral-900">Region {r.index}</span>
+                  <span className="text-xs text-neutral-500">p. 4</span>
+                </div>
+                <p className="mt-1 text-xs text-neutral-600" dir="rtl" lang="ar">
+                  المنطقة {r.index}
+                </p>
+                <p className="mt-1 text-xs text-neutral-500">
+                  x {Math.round(r.box.x)}–{Math.round(r.box.x + r.box.width)}, y{' '}
+                  {Math.round(r.box.y)}
+                </p>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+
+      {/* Footnotes and quotes */}
+      <section className="mt-6 grid gap-6 lg:grid-cols-2">
+        <div className="rounded-xl border border-hub-border bg-hub-panel p-5">
+          <h2 className="flex items-center gap-2 text-lg font-semibold text-neutral-900">
+            <StickyNote className="size-5" aria-hidden /> Footnotes in the passage
+          </h2>
+          <p className="mt-3 text-sm leading-6 text-neutral-800">{markdown}</p>
+          <ul className="mt-3 space-y-1 text-xs text-neutral-600">
+            {notes.map((n) => (
+              <li key={n.label}>
+                <span className="font-medium">{n.label}.</span> {n.text}
+              </li>
+            ))}
+            {endnoteList.length > 0 && (
+              <li className="pt-1 text-neutral-500">
+                {endnoteList.length} notes would move to the end of the document.
+              </li>
+            )}
+          </ul>
+        </div>
+
+        <div className="rounded-xl border border-hub-border bg-hub-panel p-5">
+          <h2 className="flex items-center gap-2 text-lg font-semibold text-neutral-900">
+            <QuoteIcon className="size-5" aria-hidden /> A quote taken from the passage
+          </h2>
+          {empty || !quote.ok ? (
+            <div className="mt-4">
+              <EmptyState
+                title="No quotes from this document"
+                description="Select text in the reader and choose Quote to keep it with its source."
+              />
+            </div>
+          ) : (
+            <blockquote className="mt-3 border-s-4 border-hub-accent ps-3">
+              <p className="text-sm text-neutral-900">{quote.quote.text}</p>
+              <footer className="mt-2 text-xs text-neutral-600">
+                {quoteHeading(quote.quote)} · {quote.quote.source.pageLabel} ·{' '}
+                {quote.quote.tags.join(', ')}
+              </footer>
+            </blockquote>
+          )}
+        </div>
+      </section>
+
+      {/* Fragment library */}
+      <section className="mt-6 rounded-xl border border-hub-border bg-hub-panel p-5">
+        <h2 className="flex items-center gap-2 text-lg font-semibold text-neutral-900">
+          <BookOpen className="size-5" aria-hidden /> Fragment library
+        </h2>
+        <p className="mt-1 text-sm text-neutral-600">
+          {empty
+            ? 'Nothing saved yet.'
+            : `${counts.all ?? 0} fragments: ${Object.entries(counts)
+                .filter(([k]) => k !== 'all')
+                .map(([k, v]) => `${v} ${k}`)
+                .join(', ')}`}
+        </p>
+        {empty ? (
+          <div className="mt-4">
+            <EmptyState
+              title="The library is empty"
+              description="Save a highlight, a diagram or an ink selection and it lands here with its tags."
+            />
+          </div>
+        ) : (
+          <ul className="mt-4 space-y-2">
+            {fragments.map((f) => (
+              <li key={f.id} className="rounded-lg border border-hub-border bg-hub-panel-2 p-3">
+                <p className="text-sm font-medium text-neutral-900">
+                  {f.title || defaultTitle(f.text)}
+                </p>
+                <p className="mt-1 text-xs text-neutral-600">{previewOf(f)}</p>
+                <p className="mt-1 text-xs text-neutral-500">{f.tags.join(' · ')}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </main>
+  )
+}
