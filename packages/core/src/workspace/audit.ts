@@ -70,6 +70,16 @@ export const WORKSPACE_AUDIT_ACTIONS = [
   'plan_request.moot',
   'usage.members.read',
   'usage.members.exported',
+  // Spec 11 PRM-101, PRM-102, PRM-106, PRM-107 and PRM-108 (lane L5e).
+  'principal.email.changed',
+  'principal.handle.changed',
+  'principal.merged',
+  'principal.suspended',
+  'principal.restored',
+  'workspace.access.changed',
+  'workspace.limit.reached',
+  'grant.refused',
+  'member.self_demoted',
 ] as const
 
 export type WorkspaceAuditAction = (typeof WORKSPACE_AUDIT_ACTIONS)[number]

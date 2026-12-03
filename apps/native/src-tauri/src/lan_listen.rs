@@ -28,8 +28,12 @@ use tauri::{AppHandle, Emitter};
 /// Hard ceiling on connections held open by this socket. The engine admits sixteen (LSYN-017 rule 3);
 /// this only stops a flood from pinning an unbounded number of file handles before it sees them.
 const MAX_HELD_CONNECTIONS: usize = 64;
-/// The head cap the engine enforces, mirrored so one read can hold a whole head (LSYN-017 rule 3).
-const MAX_READ: usize = 8 * 1024;
+/// The largest read the engine ever asks for: its 1 MB chunk cap plus the 8 KB head that has to
+/// travel in the same call as the first bytes of the body (LSYN-017 rule 3).
+const MAX_READ: usize = 1024 * 1024 + 8 * 1024;
+/// One socket read. The relay moves up to a megabyte of body per call, so the read buffer is big
+/// enough that a whole chunk does not take dozens of syscalls. This is not a limit on the request.
+const READ_CHUNK: usize = 64 * 1024;
 /// How long the accept loop sleeps between stop checks.
 const ACCEPT_POLL: Duration = Duration::from_millis(100);
 
@@ -98,8 +102,15 @@ fn connections() -> std::sync::MutexGuard<'static, Option<HashMap<u64, Arc<TcpSt
     guard
 }
 
-/// Reads until a whole request is here: a complete head and, when it declares one, its body. A
-/// caller asking for a head gets head and body together, which is what `parseRequestHead` reads.
+/// Reads one chunk for the engine: a complete head together with the body it declares, or as soon
+/// as `limit_bytes` are here, whichever comes first.
+///
+/// The "as soon as `limit_bytes` are here" half is load-bearing, not an optimisation. The relay
+/// reads a request body in pieces of at most `limitBytes` and loops until it has the whole body,
+/// asking for `limitBytes - held.length` on each call, so a read that waits for one byte MORE than
+/// the limit never comes back when a piece arrives at exactly the limit: the caller sits on the
+/// deadline mid-body and the write fails. The old code waited for `buffer.len() > limit` and an
+/// 8 KB cap, which is why a body over 8 KB could not cross the relay at all.
 fn read_request(
     stream: &TcpStream,
     limit_bytes: usize,
@@ -107,28 +118,32 @@ fn read_request(
 ) -> std::io::Result<Vec<u8>> {
     let limit = limit_bytes.clamp(1, MAX_READ);
     let deadline = Instant::now() + Duration::from_millis(deadline_ms.clamp(1, 30_000));
-    let mut buffer = Vec::with_capacity(limit.min(2048));
-    let mut chunk = [0u8; 2048];
+    let mut buffer = Vec::with_capacity(limit.min(READ_CHUNK));
+    let mut chunk = [0u8; READ_CHUNK];
+    // `Read` is implemented for `&TcpStream`, so the binding has to be mutable to call it.
+    let mut reader = stream;
     loop {
+        // A complete head and the body it declares is one request, and that wins over the limit:
+        // the engine parses the head and the body out of the same call.
         if let Some(end) = find_head_end(&buffer) {
             match declared_length(&buffer[..end]) {
                 Some(length) if buffer.len() < end + length => {}
                 _ => return Ok(buffer),
             }
         }
+        // Then the limit: the caller asked for at most this many bytes and they are here, so hand
+        // them over instead of blocking for bytes nobody asked for.
+        if buffer.len() >= limit {
+            return Ok(buffer);
+        }
         let remaining = deadline.saturating_duration_since(Instant::now());
         if remaining.is_zero() {
             return Ok(buffer);
         }
-        stream.set_read_timeout(Some(remaining))?;
-        match stream.read(&mut chunk) {
+        reader.set_read_timeout(Some(remaining))?;
+        match reader.read(&mut chunk) {
             Ok(0) => return Ok(buffer),
-            Ok(read) => {
-                buffer.extend_from_slice(&chunk[..read]);
-                if buffer.len() > limit {
-                    return Ok(buffer);
-                }
-            }
+            Ok(read) => buffer.extend_from_slice(&chunk[..read]),
             Err(err)
                 if err.kind() == ErrorKind::WouldBlock || err.kind() == ErrorKind::TimedOut =>
             {
@@ -337,6 +352,67 @@ mod tests {
         assert!(text.starts_with("POST /sync/ack HTTP/1.1\r\n"));
         assert!(text.ends_with("{}"));
         let _ = writer.join();
+    }
+
+    #[test]
+    fn a_read_returns_as_soon_as_the_limit_is_here() {
+        let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("bind");
+        let port = listener.local_addr().expect("addr").port();
+        let writer = std::thread::spawn(move || {
+            let mut client = TcpStream::connect((Ipv4Addr::LOCALHOST, port)).expect("connect");
+            let body = vec![b'z'; 40 * 1024];
+            // The head declares more than the peer ever sends, so this read can never be satisfied
+            // by a whole request: it has to hand back the bytes it was asked for.
+            let head = format!(
+                "PUT /sync/push HTTP/1.1\r\nContent-Length: {}\r\n\r\n",
+                body.len() + 10_000
+            );
+            let mut out = head.into_bytes();
+            out.extend_from_slice(&body);
+            client.write_all(&out).expect("write");
+            client
+        });
+        let (stream, _) = listener.accept().expect("accept");
+        let started = Instant::now();
+        let bytes = read_request(&stream, 8 * 1024, 5_000).expect("read");
+        let elapsed = started.elapsed();
+        assert!(
+            bytes.len() >= 8 * 1024,
+            "read returned {} bytes, less than the limit it was given",
+            bytes.len()
+        );
+        assert!(bytes.len() <= MAX_READ, "read returned more than MAX_READ");
+        assert!(
+            elapsed < Duration::from_secs(2),
+            "read waited out the deadline instead of returning at the limit: {elapsed:?}"
+        );
+        drop(stream);
+        let _ = writer.join();
+    }
+
+    #[test]
+    fn a_head_and_its_body_win_over_a_small_limit() {
+        let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("bind");
+        let port = listener.local_addr().expect("addr").port();
+        let writer = std::thread::spawn(move || {
+            let mut client = TcpStream::connect((Ipv4Addr::LOCALHOST, port)).expect("connect");
+            client
+                .write_all(b"POST /sync/ack HTTP/1.1\r\nContent-Length: 2\r\n\r\n{}")
+                .expect("write");
+            client
+        });
+        let (stream, _) = listener.accept().expect("accept");
+        let bytes = read_request(&stream, 16, 1000).expect("read");
+        let text = String::from_utf8_lossy(&bytes);
+        assert!(text.ends_with("{}"), "a request was cut at the limit: {text:?}");
+        drop(stream);
+        let _ = writer.join();
+    }
+
+    #[test]
+    fn the_read_cap_covers_a_megabyte_chunk_and_its_head() {
+        assert!(MAX_READ >= 1024 * 1024, "MAX_READ is {MAX_READ}, below the relay's chunk cap");
+        assert!(MAX_READ <= 2 * 1024 * 1024, "MAX_READ is {MAX_READ}, far above what is needed");
     }
 
     #[test]

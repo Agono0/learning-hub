@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "sideEffects": false,
   "description": "Learning HUB learning engine: FSRS-6 scheduling, Elo/BKT, streaks, XP and pure subsystem logic (zod-validated)",
   "license": "SEE LICENSE IN LICENSE",
   "keywords": [

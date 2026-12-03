@@ -17,6 +17,7 @@ import React, { useState } from 'react'
 import type { HeaderPart, PrintCard, PrintFace } from '@learning-hub/core/cards/print'
 import { sheetFooter, type SheetSection } from '@learning-hub/core/cards/print-sheet'
 import { failedImageOutput } from '@learning-hub/core/platform-print/layout'
+import { MathText } from '@/ui/MathText'
 
 type Translate = (key: string, values?: Record<string, string | number>) => string
 
@@ -48,7 +49,7 @@ export function SheetFace({ face, alt, t }: { face: PrintFace; alt: string; t: T
   return (
     <div className="lh-sheet-cell" dir="auto">
       {face.image ? <FaceImage src={face.image} alt={alt} t={t} /> : null}
-      {face.text ? <span className="lh-sheet-text">{face.text}</span> : null}
+      {face.text ? <MathText text={face.text} className="lh-sheet-text" /> : null}
       {audioName ? <span className="lh-sheet-audio">♪ {audioName}</span> : null}
     </div>
   )

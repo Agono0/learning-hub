@@ -59,3 +59,18 @@ export * from './payload-version'
 // './conflicts'.
 export { type ReadResult } from './payload-version'
 export { enqueue } from './offline'
+export * from './key-destroy'
+export * from './deletion-record'
+export * from './data-export'
+export * from './account-deletion'
+export * from './transfer'
+export * from './backup-code'
+
+// The destruction, export and transfer modules repeat a few names the barrel already exposes. The
+// names that were here first keep their meaning (Tombstone from the conflicts module, the export
+// record names from the form response, resumeFrom from the offline queue, destroyVersion from the
+// secret field); this lane's versions stay reachable from './key-destroy' and './data-export'.
+export { type Tombstone } from './conflicts'
+export { EXPORT_BATCH_SIZE, type ExportRecord, exportRecord } from './form-response'
+export { resumeFrom } from './offline'
+export { destroyVersion } from './secret-field'

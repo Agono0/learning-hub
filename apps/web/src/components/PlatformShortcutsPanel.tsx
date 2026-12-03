@@ -53,7 +53,7 @@ export function PlatformShortcutsPanel({ locale: localeProp }: { locale?: string
   const captureCombo = rows.find((row) => row.action === globalCaptureShortcut().action)?.combo
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6" dir={dir}>
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6" dir={dir}>
       <MotionSurface id="settings.shortcuts" className="flex flex-col gap-6">
         <PageHeader
           title={t('platform.shortcuts.title')}
@@ -138,6 +138,6 @@ export function PlatformShortcutsPanel({ locale: localeProp }: { locale?: string
           <p className="mt-3 text-xs text-tertiary">{t('platform.shortcuts.keyLanguage')}</p>
         </section>
       </MotionSurface>
-    </main>
+    </div>
   )
 }

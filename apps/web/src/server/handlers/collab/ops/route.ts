@@ -20,9 +20,6 @@ import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../../pages/route'
 import { scopedPage } from '../../pages/_collab'
 
-const READ_CAPABILITY = 'collab.read'
-const EDIT_CAPABILITY = 'collab.edit'
-
 const noStore = { 'cache-control': 'no-store' }
 const PAGE_LIMIT = 500
 
@@ -38,8 +35,13 @@ const postQuery = z.object({ workspaceId: z.string() }).strict()
 
 type Caller = ReturnType<typeof requirePrincipal>
 
-function scoped(req: Request, principal: Caller, pageId: string) {
-  const workspaceId = pageScope(req)
+function scoped(
+  req: Request,
+  principal: Caller,
+  pageId: string,
+  need: 'content.read' | 'content.edit',
+) {
+  const workspaceId = pageScope(req, need)
   if (principal.workspaceId !== null && principal.workspaceId !== workspaceId) {
     throw new ApiError(403, 'Not allowed', undefined, 'wrong_workspace')
   }
@@ -47,11 +49,13 @@ function scoped(req: Request, principal: Caller, pageId: string) {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
-  const principal = requirePrincipal(req, { capability: READ_CAPABILITY })
+  const principal = requirePrincipal(req, { allowMember: true })
+  // LH-AUTH: a member reads the page's op log through their page role. Workspace capabilities and
+  // page roles are two systems that disagree about members: a member holds no workspace capability
+  // at all, so a capability gate here would refuse them one line after allowMember let them in.
   const query = readQuery(req, getQuery)
   return pageAction(() => {
-    scoped(req, principal, query.pageId)
+    scoped(req, principal, query.pageId, 'content.read')
     const rows = collabOpsRepo.listOpsSince(query.pageId, query.after, query.limit + 1)
     const hasMore = rows.length > query.limit
     const page = hasMore ? rows.slice(0, query.limit) : rows
@@ -69,12 +73,14 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
-  const principal = requirePrincipal(req, { capability: EDIT_CAPABILITY })
+  const principal = requirePrincipal(req, { allowMember: true })
+  // LH-AUTH: writing ops is a page edit, so the page role is the gate. The workspace is authorised
+  // before the body is read, so a caller with no seat gets 403 rather than a schema complaint.
   readQuery(req, postQuery)
+  pageScope(req, 'content.edit')
   const body = await readJson(req, opsBatchSchema)
   return pageAction(() => {
-    scoped(req, principal, body.pageId)
+    scoped(req, principal, body.pageId, 'content.edit')
     const bad = body.ops.findIndex((op) => !opCreatedBy(op as Op, body.replica))
     if (bad >= 0) {
       throw new ApiError(400, 'An op was created by another replica', { index: bad })

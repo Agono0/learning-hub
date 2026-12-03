@@ -92,7 +92,7 @@ export default function InboxDigestPage() {
   }
 
   return (
-    <main dir={dir} className="mx-auto max-w-2xl space-y-4 p-4">
+    <div dir={dir} className="mx-auto max-w-2xl space-y-4 p-4">
       <PageHeader title={t('capdg.title')} subtitle={t('capdg.subtitle')} />
 
       <div className={`flex flex-wrap items-center gap-2 p-3 ${GLASS}`}>
@@ -199,6 +199,6 @@ export default function InboxDigestPage() {
             ))}
         </>
       )}
-    </main>
+    </div>
   )
 }
