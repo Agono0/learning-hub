@@ -23,6 +23,7 @@ import { grantableRoles } from '@learning-hub/core/access'
 import { type BuiltinRole, type PrincipalState } from '@learning-hub/core/workspace'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { PrincipalChip } from '@/components/PrincipalChip'
+import { FocusTrap } from '@/ui/FocusTrap'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
 
@@ -235,52 +236,54 @@ export function WorkspacePrincipalsStudio() {
         </ul>
       )}
       {removing ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={t('principals.remove.title', { name: removing.displayName })}
-          className="grid gap-3 rounded-xl border p-4"
-        >
-          <h3 className="font-medium">
-            {t('principals.remove.title', { name: removing.displayName })}
-          </h3>
-          <p className="text-sm text-secondary">{t('principals.remove.body')}</p>
-          <label className="grid gap-1 text-sm">
-            <span>{t('principals.remove.target')}</span>
-            <select value={reassignTo} onChange={(event) => setReassignTo(event.target.value)}>
-              <option value="">—</option>
-              {(principals ?? [])
-                .filter((row) => row.id !== removing.id && row.state === 'active')
-                .map((row) => (
-                  <option key={row.id} value={row.id}>
-                    {row.displayName}
-                  </option>
-                ))}
-            </select>
-          </label>
-          <label className="grid gap-1 text-sm">
-            <span>{t('principals.remove.branch')}</span>
-            <select
-              value={branch}
-              onChange={(event) => setBranch(event.target.value as typeof branch)}
-            >
-              <option value="transfer">{t('principals.remove.branch.transfer')}</option>
-              <option value="archive">{t('principals.remove.branch.archive')}</option>
-              <option value="delete">{t('principals.remove.branch.delete')}</option>
-            </select>
-          </label>
-          <div className="flex items-center gap-2">
-            <Button onClick={() => void remove()} disabled={!reassignTo}>
-              {t('principals.remove.confirm')}
-            </Button>
-            <Button variant="ghost" onClick={() => setRemoving(null)}>
-              {t('principals.remove.cancel')}
-            </Button>
+        <FocusTrap onEscape={() => setRemoving(null)}>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={t('principals.remove.title', { name: removing.displayName })}
+            className="grid gap-3 rounded-xl border p-4"
+          >
+            <h3 className="font-medium">
+              {t('principals.remove.title', { name: removing.displayName })}
+            </h3>
+            <p className="text-sm text-secondary">{t('principals.remove.body')}</p>
+            <label className="grid gap-1 text-sm">
+              <span>{t('principals.remove.target')}</span>
+              <select value={reassignTo} onChange={(event) => setReassignTo(event.target.value)}>
+                <option value="">—</option>
+                {(principals ?? [])
+                  .filter((row) => row.id !== removing.id && row.state === 'active')
+                  .map((row) => (
+                    <option key={row.id} value={row.id}>
+                      {row.displayName}
+                    </option>
+                  ))}
+              </select>
+            </label>
+            <label className="grid gap-1 text-sm">
+              <span>{t('principals.remove.branch')}</span>
+              <select
+                value={branch}
+                onChange={(event) => setBranch(event.target.value as typeof branch)}
+              >
+                <option value="transfer">{t('principals.remove.branch.transfer')}</option>
+                <option value="archive">{t('principals.remove.branch.archive')}</option>
+                <option value="delete">{t('principals.remove.branch.delete')}</option>
+              </select>
+            </label>
+            <div className="flex items-center gap-2">
+              <Button onClick={() => void remove()} disabled={!reassignTo}>
+                {t('principals.remove.confirm')}
+              </Button>
+              <Button variant="ghost" onClick={() => setRemoving(null)}>
+                {t('principals.remove.cancel')}
+              </Button>
+            </div>
+            {!reassignTo ? (
+              <p className="text-sm text-secondary">{t('principals.remove.needTarget')}</p>
+            ) : null}
           </div>
-          {!reassignTo ? (
-            <p className="text-sm text-secondary">{t('principals.remove.needTarget')}</p>
-          ) : null}
-        </div>
+        </FocusTrap>
       ) : null}
       {workspaces === null ? <Skeleton className="h-6" /> : null}
     </section>
