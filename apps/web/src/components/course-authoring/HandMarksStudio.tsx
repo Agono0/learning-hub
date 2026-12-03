@@ -103,7 +103,7 @@ export function HandMarksStudio({
   }
 
   return (
-    <main
+    <div
       dir={t.dir}
       lang={t.locale}
       className="mx-auto max-w-4xl space-y-6 p-4"
@@ -154,7 +154,7 @@ export function HandMarksStudio({
           saveFailed={saveFailed}
         />
       )}
-    </main>
+    </div>
   )
 }
 

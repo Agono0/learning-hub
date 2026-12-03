@@ -373,10 +373,10 @@ export function PublicReader({
 
   if (failed)
     return (
-      <main className="mx-auto max-w-lg px-6 py-24 text-center">
+      <div className="mx-auto max-w-lg px-6 py-24 text-center">
         <h1 className="text-xl font-semibold">{t('publish.reader.gone')}</h1>
         <p className="mt-2 text-sm opacity-70">{t('publish.reader.goneHint')}</p>
-      </main>
+      </div>
     )
 
   return (
