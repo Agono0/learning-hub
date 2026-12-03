@@ -145,7 +145,7 @@ export function EntityPicker({
                   <span className="min-w-0 flex-1 truncate" dir="auto">
                     {option.name}
                   </span>
-                  <span className="shrink-0 rounded-md bg-neutral-900/5 px-1.5 py-0.5 text-[11px] text-tertiary dark:bg-white/10">
+                  <span className="shrink-0 rounded-md bg-neutral-900/5 px-1.5 py-0.5 text-11 text-tertiary dark:bg-white/10">
                     {optionBadge(option) === 'property.computed'
                       ? t('designer.entity.computed')
                       : option.kind === 'database'
@@ -161,14 +161,12 @@ export function EntityPicker({
               )}
             </ul>
             <div className="mt-1 flex items-center justify-between gap-2 border-t border-neutral-900/5 px-2 pt-1.5 dark:border-white/10">
-              <span className="truncate text-[11px] text-tertiary">
+              <span className="truncate text-11 text-tertiary">
                 {t('designer.entity.selected')}: {chosen?.name ?? t('designer.entity.none')}
               </span>
               <span className="flex items-center gap-2">
                 {serverSearch && (
-                  <span className="text-[11px] text-tertiary">
-                    {t('designer.entity.serverSearch')}
-                  </span>
+                  <span className="text-11 text-tertiary">{t('designer.entity.serverSearch')}</span>
                 )}
                 {state === 'unavailable' && (
                   <button
@@ -177,7 +175,7 @@ export function EntityPicker({
                       setOpen(true)
                       start()
                     }}
-                    className="rounded-lg bg-danger-soft px-2 py-0.5 text-[11px] font-medium text-danger-text focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none"
+                    className="rounded-lg bg-danger-soft px-2 py-0.5 text-11 font-medium text-danger-text focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none"
                   >
                     {t('designer.entity.rechoose')}
                   </button>

@@ -8,11 +8,13 @@
  * path only (FRM-020). A failed submission writes no row, no partial row
  * (rule 10) — the caller writes only on `ok`.
  */
+import { checkLinkValue, linkWarningMessage } from '../databases/link-values'
 import { validateCell } from '../databases/properties'
 import type { DatabaseProperty } from '../databases/types'
 import { evaluateCondition, visibleFieldIds } from './conditions'
 import type { AnswerSet } from './conditions'
 import type { FormField } from './fields'
+import { readRatingAnswer, ratingSpec } from './rating'
 
 export interface FieldError {
   /** Stable machine code per field type (FFM-002 rule 9), never the value
@@ -34,7 +36,10 @@ export interface SubmissionResult {
 
 const charLength = (s: string): number => [...s].length
 
-function validateValue(field: FormField, value: unknown): FieldError | null {
+export function validateValue(
+  field: Pick<FormField, 'propertyType' | 'rules'>,
+  value: unknown,
+): FieldError | null {
   const rules = field.rules
   switch (field.propertyType) {
     case 'title':
@@ -47,7 +52,28 @@ function validateValue(field: FormField, value: unknown): FieldError | null {
         return { code: 'pattern', message: 'The value does not match the required format' }
       return null
     }
+    case 'url':
+    case 'email': {
+      if (typeof value !== 'string') return { code: 'not_text', message: 'Enter text' }
+      // The same rules the database cell uses (DBS-016). A cell keeps a bad value as text with a
+      // warning; a public form refuses it, so a link field never collects an unsafe address.
+      const check = checkLinkValue(field.propertyType, value)
+      if (check.status === 'text')
+        return { code: check.warning, message: linkWarningMessage(check.warning, 'en') }
+      return null
+    }
     case 'number': {
+      // RSF-001 rule 3: a rating is one whole point of the stated scale. The
+      // value carries its own scale, and an answer given on a different scale
+      // is refused rather than reinterpreted (rule 1).
+      const rating = ratingSpec(rules)
+      if (rating) {
+        const answer = readRatingAnswer(value)
+        if (!answer) return { code: 'not_rating', message: `Choose 1 to ${rating.scale}` }
+        if (answer.scale !== rating.scale)
+          return { code: 'rating_scale', message: 'This rating uses a different scale' }
+        return null
+      }
       if (typeof value !== 'number' || Number.isNaN(value))
         return { code: 'not_number', message: 'Enter a number' }
       // FFM-002 rule 3: out of range is an error, never a silent clamp.
@@ -139,6 +165,14 @@ export function validateSubmission(
       continue
     }
     if (field.propertyType === 'title') continue // the row title is validated at write time
+    // RSF-001 rule 4: a rating answer is self-describing (`{ rating, scale }`)
+    // and was validated above, so the property's own number check would only
+    // reject the object that carries the scale. The database mirror writes the
+    // point itself (packages/db forms repo).
+    if (field.propertyType === 'number' && ratingSpec(field.rules)) {
+      values[field.id] = raw
+      continue
+    }
     try {
       validateCell(property, raw)
     } catch {

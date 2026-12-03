@@ -327,13 +327,6 @@ async function postEquilibrium(req: IncomingMessage, res: ServerResponse): Promi
       sessionState: z
         .object({
           suiteId: z.string(),
-          activeAdjustments: z.record(
-            z.string(),
-            z.object({
-              adjustedConfidence: z.number().min(0.5).max(1),
-              revisedStatement: z.string().optional(),
-            }),
-          ),
           resolvedTriadStrategies: z.record(
             z.string(),
             z.enum(['revise_principle', 'override_judgment', 'reformulate_theory']),
@@ -348,6 +341,7 @@ async function postEquilibrium(req: IncomingMessage, res: ServerResponse): Promi
             }),
           ),
         })
+        .strict()
         .optional(),
       exportCards: z.boolean().default(false),
     }),

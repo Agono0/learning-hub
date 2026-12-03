@@ -11,9 +11,9 @@
  * get the actions back, which keeps the rules testable and identical on every platform. Storage
  * (the synced `capture_rules` table, migration 230) and the application log live in packages/db.
  *
- * RLS-002 additions: `detectConflicts` flags rules that cannot both win (two rules setting
+ * RLS-002 additions: `detectCaptureConflicts` flags rules that cannot both win (two rules setting
  * different courses, rule 1) before they are saved; the application log model keeps the last 100
- * runs (rule 4) with the before-state of every touched item, so `undoPlan` can compute the exact
+ * runs (rule 4) with the before-state of every touched item, so `captureUndoPlan` can compute the exact
  * revert of a rule's last run (rule 3) without the database knowing the rule language.
  */
 
@@ -27,13 +27,13 @@ export const MAX_RULES = 100
 export type RuleConditionType = 'source' | 'contains' | 'has-tag'
 export type RuleActionType = 'add-tag' | 'file-to-course' | 'pin'
 
-export interface RuleCondition {
+export interface CaptureRuleCondition {
   type: RuleConditionType
-  /** Source title/URL fragment, the word to find, or the tag to require. */
+  /** CaptureSourceRecord title/URL fragment, the word to find, or the tag to require. */
   value: string
 }
 
-export interface RuleAction {
+export interface CaptureRuleAction {
   type: RuleActionType
   /** The tag to add or the course to file to. Empty for `pin`. */
   value: string
@@ -42,8 +42,8 @@ export interface RuleAction {
 export interface CaptureRule {
   /** Stable key, generated once at creation (`rule_<n>` per workspace list). The sync identity. */
   id: string
-  condition: RuleCondition
-  action: RuleAction
+  condition: CaptureRuleCondition
+  action: CaptureRuleAction
   /** Paused rules stay in the list and do nothing (RLS-002 rule 5). */
   enabled: boolean
   createdAt: string
@@ -59,7 +59,7 @@ export interface RuleCapture {
 
 export interface AppliedAction {
   ruleId: string
-  action: RuleAction
+  action: CaptureRuleAction
 }
 
 export interface RuleRunResult {
@@ -82,7 +82,7 @@ export function textIncludes(haystack: string, needle: string): boolean {
 }
 
 /** Does this capture satisfy the condition? */
-export function conditionMatches(condition: RuleCondition, capture: RuleCapture): boolean {
+export function conditionMatches(condition: CaptureRuleCondition, capture: RuleCapture): boolean {
   const value = clean(condition.value)
   if (value === '') return false
   switch (condition.type) {
@@ -153,7 +153,7 @@ export interface RuleConflict {
  * match the same items as a later one wins under stop-on-first-match, so a different course later
  * in the list is the conflict the person should see.
  */
-export function detectConflicts(rules: readonly CaptureRule[]): RuleConflict[] {
+export function detectCaptureConflicts(rules: readonly CaptureRule[]): RuleConflict[] {
   const out: RuleConflict[] = []
   const filers = rules.filter((r) => r.action.type === 'file-to-course')
   for (let i = 0; i < filers.length; i++) {
@@ -172,7 +172,7 @@ export function detectConflicts(rules: readonly CaptureRule[]): RuleConflict[] {
 }
 
 /** Conservative overlap check: same type and equal or nested values means the rules can meet. */
-function conditionsCanOverlap(a: RuleCondition, b: RuleCondition): boolean {
+function conditionsCanOverlap(a: CaptureRuleCondition, b: CaptureRuleCondition): boolean {
   if (a.type !== b.type) {
     // Different condition types can always match the same capture (a source AND a word), so two
     // course-filers with different condition types are a conflict only when both are plausible on
@@ -201,7 +201,7 @@ export function nextRuleId(rules: readonly CaptureRule[], now: Date): string {
 /** Validate and add a rule. The list order is the run order; a new rule goes last. */
 export function addRule(
   list: readonly CaptureRule[],
-  input: { condition: RuleCondition; action: RuleAction },
+  input: { condition: CaptureRuleCondition; action: CaptureRuleAction },
   now: Date,
 ): RuleStoreResult {
   const condition = { type: input.condition.type, value: clean(input.condition.value) }
@@ -251,7 +251,7 @@ export interface RuleLogEntry {
   /** The capture row this entry touched. */
   captureId: number
   ruleId: string
-  action: RuleAction
+  action: CaptureRuleAction
   /** Tags before the run, when the action was add-tag. */
   tagsBefore?: string[]
   /** Course before the run, when the action was file-to-course. */
@@ -276,7 +276,7 @@ export function appendRuleLog(
  * first, with the before-state the db layer restores. Entries whose item was edited by a later run
  * of another rule still revert only their own field, so undo never erases a later rule's work.
  */
-export function undoPlan(log: readonly RuleLogEntry[], ruleId: string): RuleLogEntry[] {
+export function captureUndoPlan(log: readonly RuleLogEntry[], ruleId: string): RuleLogEntry[] {
   const mine = log.filter((e) => e.ruleId === ruleId)
   if (mine.length === 0) return []
   const lastRunId = mine[mine.length - 1]!.runId

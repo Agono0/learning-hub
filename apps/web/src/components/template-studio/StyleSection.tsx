@@ -65,7 +65,7 @@ function SourceBar({
               <>
                 <span dir="auto">{s.name ?? sourceLabel(s.type)}</span>
                 {active && (
-                  <span className="ms-1 text-[10px] text-tertiary">
+                  <span className="ms-1 text-10 text-tertiary">
                     {t('template.style.editTarget')}
                   </span>
                 )}

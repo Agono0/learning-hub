@@ -439,7 +439,7 @@ export function LocalGraph({
                 y1={a.y}
                 x2={b.x}
                 y2={b.y}
-                stroke="#6b7280"
+                stroke="var(--text-tertiary)"
                 strokeWidth={Math.min(3, 0.75 + e.weight * 0.5)}
                 opacity={dim ? DIMMED_OPACITY : 0.8}
               />
@@ -478,7 +478,7 @@ export function LocalGraph({
                   cy={p.y}
                   r={isFocus ? 9 : 6}
                   fill={color}
-                  stroke={pins[n.id] ? '#111827' : 'none'}
+                  stroke={pins[n.id] ? 'var(--text-strong)' : 'none'}
                 />
                 <text x={p.x + 10} y={p.y + 4} fontSize={11} fill="currentColor">
                   {n.title}

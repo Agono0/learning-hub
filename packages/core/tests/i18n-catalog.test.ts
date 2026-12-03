@@ -9,6 +9,7 @@ import {
 } from '../src/i18n/index'
 import { normalizeForSearch } from '../src/i18n/normalize'
 import { LANE_AR, LANE_EN } from '../src/i18n/catalogs/lanes'
+import { LEGACY_EN } from '../src/i18n/catalogs/en'
 import { buildSettingsSearchIndex, searchSettings } from '../src/i18n/settings-search'
 import { SETTINGS_REGISTRY } from '../src/settings/registry'
 
@@ -58,10 +59,26 @@ describe('i18n core (I18N-001, LAN-002)', () => {
     )
     for (const locale of SUPPORTED_LOCALES) {
       for (const key of keys) expect(CATALOGS[locale][key], `${locale}:${key}`).toBeTruthy()
-      // 1241 keys live in en.ts and ar.ts themselves and do not change; new keys go in catalogs/lanes,
-      // so this line never conflicts between parallel PRs.
+      // The total is derived from the two places a key may live, never written down. It used to
+      // read "1241 + lane keys", and that hand count went stale the moment a real change added keys
+      // to the legacy literal: #1667 added seven (database.relation.*) and the failure pointed at
+      // the lanes instead of at the number that had moved. Deriving gives up nothing the assertion
+      // was actually guarding: a key comes from the legacy catalog or from a lane, and a lane key
+      // that shadows a legacy one cannot hide in the spread because the sum comes up short.
+      // en is assembled as { ...LEGACY_EN, ...LANE_EN }, so for en the sum holds by construction.
+      // ar writes its legacy keys inline and appends LANE_AR, so this is where a missing, extra or
+      // shadowed Arabic key shows up. Both locales are checked so the test stays honest if ar.ts
+      // ever splits the same way.
       const lane = locale === 'ar' ? LANE_AR : LANE_EN
-      expect(Object.keys(CATALOGS[locale]).length).toBe(1241 + Object.keys(lane).length)
+      const legacyKeys = Object.keys(LEGACY_EN)
+      const laneKeys = Object.keys(lane)
+      const unaccounted = Object.keys(CATALOGS[locale]).filter(
+        (key) => !legacyKeys.includes(key) && !laneKeys.includes(key),
+      )
+      expect(unaccounted, `${locale}: keys in neither the legacy catalog nor a lane`).toEqual([])
+      expect(Object.keys(CATALOGS[locale]).length, `${locale}: legacy + lane keys`).toBe(
+        legacyKeys.length + laneKeys.length,
+      )
     }
   })
 

@@ -33,8 +33,8 @@ const bodySchema = z
   .strict()
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
-  const workspaceId = pageScope(req)
+  requirePrincipal(req, { allowMember: true })
+  const workspaceId = pageScope(req, 'content.edit')
   const body = await readJson(req, bodySchema)
   const filter = validateFilter(body.filter)
   if (!filter.ok) {

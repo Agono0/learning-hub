@@ -12,17 +12,19 @@
  * Resolves blocked massed practice by shuffling cross-domain candidate items,
  * maximizing category entropy, and injecting contrastive discrimination cues.
  */
-import React, { useMemo, useState } from 'react'
+import React, { useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
 import { AlertTriangle, CheckCircle2, Layers, Play, Shuffle, Sparkles, X } from 'lucide-react'
 import { IconButton } from '@/ui'
+import { FocusTrap } from '@/ui/FocusTrap'
 import {
   computeInterleavingSchedule,
   type InterleavingItem,
   type InterleavingResult,
 } from '@learning-hub/core/interleaving'
 import { apiGet } from '@/lib/transport'
+import { useModalOverlay } from '@/lib/modal-overlay'
 import { hapticLight, hapticMedium } from '@/platform/haptics'
 import { Badge } from '@/ui/Feedback'
 
@@ -84,8 +86,18 @@ export function InterleavingSchedulerModal({
   const urgencyWeight = 0.6
   const [strategy, setStrategy] = useState<'interleaved' | 'blocked'>('interleaved')
 
+  // The trap is the dialog's own root: `useModalOverlay` takes body scroll and marks the page behind
+  // it inert, which `FocusTrap` alone does not do (src/lib/modal-overlay.ts).
+  const rootRef = useRef<HTMLElement | null>(null)
+  useModalOverlay(rootRef, isOpen)
+
   // Fetch available decks
-  const { data: decksData } = useQuery<{ decks: DeckSummary[] }>({
+  const {
+    data: decksData,
+    isPending: decksPending,
+    isError: decksError,
+    refetch: refetchDecks,
+  } = useQuery<{ decks: DeckSummary[] }>({
     queryKey: ['decks-for-interleaving'],
     queryFn: () => apiGet<{ decks: DeckSummary[] }>('/api/decks'),
     enabled: isOpen,
@@ -178,7 +190,10 @@ export function InterleavingSchedulerModal({
   if (!isOpen) return null
 
   return (
-    <div
+    <FocusTrap
+      active
+      onEscape={onClose}
+      nodeRef={rootRef}
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-fade-in"
       role="dialog"
       aria-modal="true"
@@ -240,42 +255,64 @@ export function InterleavingSchedulerModal({
                 <Layers className="h-3.5 w-3.5 text-ac-text" />
                 Select Domains to Interleave (Select 2+):
               </span>
-              <span className="text-[11px] text-faint">
-                {selectedDeckIds.length} domains chosen
-              </span>
+              <span className="text-11 text-faint">{selectedDeckIds.length} domains chosen</span>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              {decksData?.decks?.map((deck) => {
-                const isSelected = selectedDeckIds.includes(deck.id)
-                const col = categoryColorMap.get(deck.name)
-                return (
+              {decksPending ? (
+                <p className="col-span-full text-xs text-faint">Loading your decks…</p>
+              ) : decksError ? (
+                <div
+                  role="alert"
+                  className="col-span-full flex flex-wrap items-center gap-2 text-xs text-danger-text"
+                >
+                  <span>
+                    Could not load your decks, so this empty list does not mean you have none.
+                  </span>
                   <button
-                    key={deck.id}
                     type="button"
-                    onClick={() => handleToggleDeck(deck.id)}
-                    className={`flex items-center justify-between p-2.5 rounded-xl text-xs font-medium border text-left transition ${
-                      isSelected
-                        ? 'bg-neutral-50 dark:bg-neutral-800/80 border-indigo-500/60 shadow-xs'
-                        : 'border-neutral-200 dark:border-neutral-800 hover:bg-neutral-50/50 dark:hover:bg-neutral-800/40'
-                    }`}
+                    onClick={() => void refetchDecks()}
+                    className="underline underline-offset-2"
                   >
-                    <div className="flex items-center gap-2 truncate">
-                      <span
-                        className={`h-2.5 w-2.5 rounded-full shrink-0 ${
-                          isSelected && col ? col.bg : 'bg-neutral-300 dark:bg-neutral-700'
-                        }`}
-                      />
-                      <span className="truncate text-neutral-900 dark:text-neutral-100">
-                        {deck.name}
-                      </span>
-                    </div>
-                    {isSelected && (
-                      <CheckCircle2 className="h-4 w-4 text-ac-text dark:text-indigo-400 shrink-0" />
-                    )}
+                    Retry
                   </button>
-                )
-              })}
+                </div>
+              ) : decksData && decksData.decks.length === 0 ? (
+                <p className="col-span-full text-xs text-faint">
+                  No decks yet. Create one first, then come back to interleave it.
+                </p>
+              ) : (
+                decksData?.decks?.map((deck) => {
+                  const isSelected = selectedDeckIds.includes(deck.id)
+                  const col = categoryColorMap.get(deck.name)
+                  return (
+                    <button
+                      key={deck.id}
+                      type="button"
+                      onClick={() => handleToggleDeck(deck.id)}
+                      className={`flex items-center justify-between p-2.5 rounded-xl text-xs font-medium border text-start transition ${
+                        isSelected
+                          ? 'bg-neutral-50 dark:bg-neutral-800/80 border-indigo-500/60 shadow-xs'
+                          : 'border-neutral-200 dark:border-neutral-800 hover:bg-neutral-50/50 dark:hover:bg-neutral-800/40'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 truncate">
+                        <span
+                          className={`h-2.5 w-2.5 rounded-full shrink-0 ${
+                            isSelected && col ? col.bg : 'bg-neutral-300 dark:bg-neutral-700'
+                          }`}
+                        />
+                        <span className="truncate text-neutral-900 dark:text-neutral-100">
+                          {deck.name}
+                        </span>
+                      </div>
+                      {isSelected && (
+                        <CheckCircle2 className="h-4 w-4 text-ac-text dark:text-indigo-400 shrink-0" />
+                      )}
+                    </button>
+                  )
+                })
+              )}
             </div>
           </div>
 
@@ -283,7 +320,7 @@ export function InterleavingSchedulerModal({
           <div className="panel-inset grid grid-cols-1 md:grid-cols-3 gap-4 p-4">
             {/* Strategy Toggle */}
             <div className="space-y-1.5">
-              <label className="block text-[11px] font-semibold uppercase tracking-wider text-tertiary">
+              <label className="block text-11 font-semibold uppercase tracking-wider text-tertiary">
                 Sequencing Model
               </label>
               <div className="flex rounded-lg bg-neutral-200/70 dark:bg-neutral-700/60 p-1">
@@ -314,7 +351,7 @@ export function InterleavingSchedulerModal({
 
             {/* Session Size */}
             <div className="space-y-1.5">
-              <div className="flex justify-between text-[11px] font-semibold uppercase tracking-wider text-tertiary">
+              <div className="flex justify-between text-11 font-semibold uppercase tracking-wider text-tertiary">
                 <span>Session Length</span>
                 <span className="font-mono text-neutral-700 dark:text-secondary">
                   {sessionSize} cards
@@ -333,7 +370,7 @@ export function InterleavingSchedulerModal({
 
             {/* Max Consecutive Repetition */}
             <div className="space-y-1.5">
-              <div className="flex justify-between text-[11px] font-semibold uppercase tracking-wider text-tertiary">
+              <div className="flex justify-between text-11 font-semibold uppercase tracking-wider text-tertiary">
                 <span>Max Consecutive Repeat</span>
                 <span className="font-mono text-neutral-700 dark:text-secondary">
                   {maxConsecutive}
@@ -358,7 +395,7 @@ export function InterleavingSchedulerModal({
               <span className="font-semibold text-neutral-700 dark:text-secondary">
                 Interleaved Sequence Simulation ({interleavingResult.schedule.length} trials):
               </span>
-              <div className="flex items-center gap-3 text-[11px] font-mono text-tertiary">
+              <div className="flex items-center gap-3 text-11 font-mono text-tertiary">
                 <span>Entropy: {(interleavingResult.categoryEntropy * 100).toFixed(0)}%</span>
                 <span>Switches: {interleavingResult.transitionCount}</span>
                 <span>
@@ -381,7 +418,7 @@ export function InterleavingSchedulerModal({
                   >
                     <span className={`h-2 w-2 rounded-full ${col ? col.bg : 'bg-neutral-400'}`} />
                     <span className="truncate max-w-[120px]">{item.categoryId}</span>
-                    <span className="text-[10px] text-faint font-mono">#{idx + 1}</span>
+                    <span className="text-10 text-faint font-mono">#{idx + 1}</span>
                   </div>
                 )
               })}
@@ -401,7 +438,7 @@ export function InterleavingSchedulerModal({
                     <div className="font-semibold text-neutral-800 dark:text-neutral-200">
                       {prompt.reflectionPrompt}
                     </div>
-                    <div className="text-neutral-600 dark:text-faint text-[11px] leading-relaxed">
+                    <div className="text-neutral-600 dark:text-faint text-11 leading-relaxed">
                       {prompt.discriminationQuestion}
                     </div>
                   </div>
@@ -432,6 +469,6 @@ export function InterleavingSchedulerModal({
           </button>
         </div>
       </div>
-    </div>
+    </FocusTrap>
   )
 }

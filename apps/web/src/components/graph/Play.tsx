@@ -130,7 +130,7 @@ export function Play({ t, onStep, onReset }: PlayProps) {
         >
           {PLAY_SPEEDS.map((s) => (
             <option key={s} value={s}>
-              {t('graph.history.speed-days', { count: s })}
+              {t('graph.history.speed-days.plural', { count: s })}
             </option>
           ))}
         </select>
