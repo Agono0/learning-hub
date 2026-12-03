@@ -304,6 +304,7 @@
     "api/devices/pairing",
     "api/devices/pairing/relay",
     "api/diagnostics/capacity",
+    "api/diagnostics/note-card-links",
     "api/diagnostics/spec-honesty",
     "api/dialectic/arena",
     "api/dialectic/arena/export",
