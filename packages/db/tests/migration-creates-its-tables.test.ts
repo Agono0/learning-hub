@@ -18,6 +18,10 @@
  * none of them: measured on feat/unit-t2, 506 statements and no billing table, while feat/unit-c5
  * emits 512 with all six. This test asks for the tables after the runner has run, so it holds on both
  * - and it is the migration that has to carry them wherever `schema.ts` does not.
+ *
+ * One integer tells you which path won on a database you are looking at: the highest id in
+ * `schema_migrations`. 534 means the schema path created the tables and 539 never ran; 541 means the
+ * migration ran. A fresh database that has the tables and a ledger below 539 was never migrated.
  */
 import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
