@@ -268,4 +268,88 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
         .join('\n')
     },
   },
+  {
+    type: 'counter',
+    label: 'Counter',
+    icon: 'plus-minus',
+    keywords: ['counter', 'count', 'tally', 'number', 'steps up'],
+    // One number the person steps themselves (DSG-13900..13904): it starts at zero, never counts
+    // anything on its own, and stops at its own top or at zero.
+    propsSchema: z.object({
+      value: z.number().int().min(0).optional(),
+      label: z.string().max(120).optional(),
+      top: z.number().int().min(0).nullable().optional(),
+    }),
+    defaultProps: { value: 0, label: '', top: null },
+    holdsText: false,
+    allowsChildren: false,
+    markdown: { carrierOnly: true },
+    toPlainText: (b) => {
+      const label = (b.props as { label?: unknown }).label
+      return typeof label === 'string' ? label : ''
+    },
+  },
+  {
+    type: 'steps',
+    label: 'Steps',
+    icon: 'list-ordered',
+    keywords: ['steps', 'procedure', 'recipe', 'how to', 'sequence'],
+    // Numbered by place, never by a number the person typed (DSG-15100..15104).
+    propsSchema: z.object({
+      steps: z
+        .array(z.object({ text: z.string().max(2000), done: z.boolean() }))
+        .max(200)
+        .optional(),
+    }),
+    defaultProps: { steps: [{ text: '', done: false }] },
+    holdsText: false,
+    allowsChildren: false,
+    markdown: { carrierOnly: true },
+    toPlainText: (b) => {
+      const steps = (b.props as { steps?: unknown }).steps
+      if (!Array.isArray(steps)) return ''
+      return steps
+        .map((step) =>
+          step && typeof step === 'object' ? String((step as { text?: unknown }).text ?? '') : '',
+        )
+        .join('\n')
+    },
+  },
+  {
+    type: 'link_list',
+    label: 'Link list',
+    icon: 'link',
+    keywords: ['links', 'bookmarks', 'addresses', 'references'],
+    // A name the person typed and an address they typed, kept as typed (DSG-14000..14002).
+    propsSchema: z.object({
+      rows: z
+        .array(
+          z.object({
+            name: z.string().max(300),
+            address: z.string().max(2000),
+            touched: z.boolean().optional(),
+          }),
+        )
+        .max(100)
+        .optional(),
+    }),
+    defaultProps: { rows: [{ name: '', address: '' }] },
+    holdsText: false,
+    allowsChildren: false,
+    markdown: { carrierOnly: true },
+    toPlainText: (b) => {
+      const rows = (b.props as { rows?: unknown }).rows
+      if (!Array.isArray(rows)) return ''
+      return rows
+        .map((row) => {
+          if (!row || typeof row !== 'object') return ''
+          const record = row as { name?: unknown; address?: unknown }
+          const name = typeof record.name === 'string' ? record.name : ''
+          const address = typeof record.address === 'string' ? record.address : ''
+          return name && address ? `${name} ${address}` : name || address
+        })
+        .filter(Boolean)
+        .join('\n')
+    },
+  },
 ]

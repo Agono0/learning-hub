@@ -11,6 +11,7 @@ import * as l2c from './l2-pages-collab'
 import * as l3 from './l3-designer-settings'
 import * as l3m from './l3-design-marketplace'
 import * as l3l from './l3-page-designer-layout'
+import * as l3p from './l3p-page-designer-blocks'
 import * as l4 from './l4-sync-collab'
 import * as l4c from './l4c-collab'
 import * as l4cLinks from './l4c-search-links'
@@ -116,6 +117,7 @@ export const LANE_FILES = {
   'l3-designer-settings': l3,
   'l3-design-marketplace': l3m,
   'l3-page-designer-layout': l3l,
+  'l3p-page-designer-blocks': l3p,
   'l4-sync-collab': l4,
   'l4c-collab': l4c,
   'l4c-search-links': l4cLinks,
