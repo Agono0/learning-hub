@@ -358,6 +358,8 @@ export * from './reading/reader-line'
 export * from './reading/reader-settings'
 export * from './reading/reader-typography'
 export * from './reading/reader-position'
+export * as collabPresence from './collab-presence'
+
 export * from './reading/reader-fixed'
 // epub-fixed was the one reading module the barrel did not carry: ReaderBook imports imageOnlyNotice
 // from the package root (since #1669), and without this line that import names a member the barrel
