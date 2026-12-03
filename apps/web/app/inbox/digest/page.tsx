@@ -14,6 +14,7 @@ import { createTranslator } from '@learning-hub/core'
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, EmptyState, PageHeader, TextField, useToast } from '@/ui'
+import { PlatformDigestPanel } from '@/components/PlatformDigestPanel'
 
 interface DigestGroup {
   course: string
@@ -199,6 +200,9 @@ export default function InboxDigestPage() {
             ))}
         </>
       )}
+
+      {/* The other half of a digest: what the weekly summary says and where it goes (unit C6). */}
+      <PlatformDigestPanel />
     </div>
   )
 }

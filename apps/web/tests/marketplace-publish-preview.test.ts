@@ -15,6 +15,7 @@ import { BUILTIN_DESIGNS, duplicateDesignSystem } from '@learning-hub/core/desig
 import { createTranslator } from '@learning-hub/core/i18n'
 import { PublishPreviewPanel, type PublishPreviewFacts } from '@/components/marketplace/PublishPreviewPanel'
 import { ownerHeaders } from './helpers/principal'
+const en = createTranslator('en').t
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-publish-preview-')), 'p.db')
 
@@ -147,7 +148,7 @@ describe('the publish preview panel', () => {
     expect(html).toContain('2.0 KB of 5.0 MB')
     expect(html).toContain('4 of 5 this hour')
     expect(html).toContain('Publishing creates version 1.')
-    expect(html).toContain('Versions per day is not counted yet')
+    expect(html).toContain(en('design.preview.untracked'))
   })
 
   it('keeps publish disabled until the person confirms', () => {

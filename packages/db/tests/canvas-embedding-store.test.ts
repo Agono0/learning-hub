@@ -26,16 +26,19 @@ async function setup() {
 
 describe('canvas embeddings', () => {
   it('the canvas pending-embedding query returns the row instead of throwing', async () => {
-    const { getPendingEmbeddingTexts } = await setup()
-    const pending = getPendingEmbeddingTexts(['canvas'], 10)
+    const { db, getPendingEmbeddingTexts } = await setup()
+    // Pass the handle explicitly: the repo functions fall back to getDb(), whose active
+    // instance is shared through globalThis and can be re-registered by another test file
+    // running in the same worker, which made this test flaky under load.
+    const pending = getPendingEmbeddingTexts(['canvas'], 10, db)
     expect(pending).toHaveLength(1)
     expect(pending[0]).toMatchObject({ kind: 'canvas' })
     expect(pending[0]!.text).toContain('Cell biology map')
   })
 
   it('the canvas embedding status counts the row instead of reporting zero of zero', async () => {
-    const { getEmbeddingStatus } = await setup()
-    const canvas = getEmbeddingStatus().kinds.find((kind) => kind.kind === 'canvas')
+    const { db, getEmbeddingStatus } = await setup()
+    const canvas = getEmbeddingStatus(db).kinds.find((kind) => kind.kind === 'canvas')
     expect(canvas).toMatchObject({ kind: 'canvas', total: 1, indexed: 0 })
   })
 })

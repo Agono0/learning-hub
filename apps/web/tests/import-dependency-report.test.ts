@@ -7,6 +7,7 @@ import {
   ImportDependencyReport,
   type ImportDependenciesView,
 } from '../src/components/ImportDependencyReport'
+const en = createTranslator('en').t
 
 const html = (el: React.ReactElement) => renderToString(el).replace(/<!-- -->/g, '')
 const t = createTranslator('en')
@@ -37,7 +38,7 @@ describe('ImportDependencyReport', () => {
     expect(out).toContain('Midterm bank')
     expect(out).toContain('imported as a draft')
     expect(out).toContain('cannot be published')
-    expect(out).toContain('No placeholder course was created')
+    expect(out).toContain(en('l9.deps.import.noPlaceholder'))
   })
 
   it('says the course is clear when nothing is missing', () => {

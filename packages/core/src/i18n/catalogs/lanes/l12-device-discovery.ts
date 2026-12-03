@@ -144,6 +144,21 @@ export const en: Record<string, string> = {
     'On demand keeps a session small. Turning it off moves every file the session can carry.',
   'settings.discoverySync.deviceNote':
     'These are device settings: they describe this device and never travel in a sync payload.',
+  'sync.progress.label': 'Syncing',
+  'sync.progress.working': 'Working. The total is not known yet.',
+  'sync.progress.percent': 'Syncing, {percent} percent done',
+  'sync.progress.stalled': 'No data has moved for a while. You can wait or cancel and try again.',
+  'sync.outcome.done.title': 'Sync finished',
+  'sync.outcome.done.counts': 'Added {inserted}, changed {updated}, removed {tombstoned}, cards to review {cardsToReplay}.',
+  'sync.outcome.failed.title': 'Sync did not finish',
+  'sync.outcome.stage.connect': 'Could not reach the other device.',
+  'sync.outcome.stage.authenticate': 'The other device did not accept this pairing.',
+  'sync.outcome.stage.transfer': 'The transfer stopped part way.',
+  'sync.outcome.stage.merge': 'The changes could not be combined. Nothing was applied.',
+  'sync.outcome.retry.manual': 'Try again when both devices are open.',
+  'diagnostics.export.title': 'Diagnostics file',
+  'diagnostics.export.preview': 'Preview of the file. Nothing is sent anywhere. You choose whether to share it.',
+  'diagnostics.export.excluded': 'Some settings were left out because they look like secrets.',
 }
 
 export const ar: Record<string, string> = {
@@ -282,4 +297,19 @@ export const ar: Record<string, string> = {
     'الطلب عند الحاجة يبقي الجلسة صغيرة. إيقافه ينقل كل ملف تستطيع الجلسة حمله.',
   'settings.discoverySync.deviceNote':
     'هذه إعدادات جهاز: تصف هذا الجهاز ولا تنتقل أبداً في حمولة مزامنة.',
+  'sync.progress.label': 'جاري المزامنة',
+  'sync.progress.working': 'جاري العمل. الحجم الكلي غير معروف بعد.',
+  'sync.progress.percent': 'جاري المزامنة، تم {percent} بالمئة',
+  'sync.progress.stalled': 'لم تنتقل بيانات منذ فترة. يمكنك الانتظار أو الإلغاء والمحاولة مرة أخرى.',
+  'sync.outcome.done.title': 'انتهت المزامنة',
+  'sync.outcome.done.counts': 'أُضيف {inserted}، وتغيّر {updated}، وأُزيل {tombstoned}، وبطاقات للمراجعة {cardsToReplay}.',
+  'sync.outcome.failed.title': 'لم تكتمل المزامنة',
+  'sync.outcome.stage.connect': 'تعذّر الوصول إلى الجهاز الآخر.',
+  'sync.outcome.stage.authenticate': 'لم يقبل الجهاز الآخر هذا الاقتران.',
+  'sync.outcome.stage.transfer': 'توقف النقل في منتصف الطريق.',
+  'sync.outcome.stage.merge': 'تعذّر دمج التغييرات. لم يُطبّق شيء.',
+  'sync.outcome.retry.manual': 'حاول مرة أخرى عندما يكون الجهازان مفتوحين.',
+  'diagnostics.export.title': 'ملف التشخيص',
+  'diagnostics.export.preview': 'معاينة الملف. لا يُرسل إلى أي مكان. أنت تختار إن كنت ستشاركه.',
+  'diagnostics.export.excluded': 'تم استبعاد بعض الإعدادات لأنها تبدو كأسرار.',
 }

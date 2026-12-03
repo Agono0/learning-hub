@@ -65,6 +65,41 @@ export const EXPORT_FRONTMATTER_KEYS = [
 ] as const
 
 /**
+ * Note fields that record how a note got here, not what the learner wrote.
+ *
+ * `source_path`, `source_kind`, `import_job_id` and friends exist so a repeat
+ * import can recognise the page it made and a rollback can find it again. They
+ * are our bookkeeping, so they stay out of every readable export: a CSV or a
+ * Markdown file belongs to the learner, and a job id in it is noise that a
+ * re-import would then copy back as a page property.
+ */
+export const INTERNAL_NOTE_FIELDS = [
+  'source_path',
+  'source_folder',
+  'source_kind',
+  'import_job_id',
+  'import_copy',
+] as const
+
+/**
+ * The learner's own properties, with the import bookkeeping removed.
+ *
+ * The folder is not lost by dropping `source_folder`: both readable formats
+ * carry it in their own column (`folder` in the CSV, the directory in the
+ * Markdown archive), and the importer writes it back to the field.
+ */
+export function notePropertiesForExport(
+  note: Pick<ExportableNote, 'fields'>,
+): Record<string, string> {
+  const out: Record<string, string> = {}
+  for (const [key, value] of Object.entries(note.fields ?? {})) {
+    if ((INTERNAL_NOTE_FIELDS as readonly string[]).includes(key)) continue
+    out[key] = value
+  }
+  return out
+}
+
+/**
  * Render one note as a Markdown file.
  *
  * Layout:
@@ -94,7 +129,7 @@ export function noteToMarkdown(note: ExportableNote, opts: NoteMarkdownOptions):
 
   // Typed-note fields (Tana-style supertag values) are page properties. They
   // are flat strings by schema, so they map onto YAML scalars one to one.
-  for (const [key, value] of Object.entries(note.fields ?? {})) {
+  for (const [key, value] of Object.entries(notePropertiesForExport(note))) {
     if (front[key] === undefined) front[key] = value
   }
 
@@ -105,7 +140,10 @@ export function noteToMarkdown(note: ExportableNote, opts: NoteMarkdownOptions):
 
   const yaml = stringifyYaml(front, { lineWidth: 0 }).trimEnd()
   const body = note.content.replace(/\r\n/g, '\n')
-  return `---\n${yaml}\n---\n\n${body}${body.endsWith('\n') ? '' : '\n'}`
+  // No newline is appended to the body: the file ends exactly where the note
+  // ends, so import gives the stored text back byte for byte. A trailing
+  // newline added here came back as part of the body on every round trip.
+  return `---\n${yaml}\n---\n\n${body}`
 }
 
 /**

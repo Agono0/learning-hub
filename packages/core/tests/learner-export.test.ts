@@ -6,6 +6,8 @@ import {
   renderLearnerExport,
   type ExportCourse,
 } from '../src/courses/learner-export'
+import { createTranslator } from '../src/i18n/index'
+const en = createTranslator('en').t
 
 const at = Date.UTC(2026, 11, 1)
 const course = (over: Partial<ExportCourse> = {}): ExportCourse => ({
@@ -51,7 +53,8 @@ describe('renderLearnerExport', () => {
     c.submissions[0]!.feedback = null
     c.submissions[0]!.corrections = []
     const md = renderLearnerExport({ generatedAt: at, courses: [c] })
-    expect(md).toContain('No feedback has been released')
+    // The export writes its own sentence; the review UI's catalog key is not used here.
+    expect(md).toContain('No feedback has been released for this submission.')
     expect(md).not.toContain('mark 8')
   })
 

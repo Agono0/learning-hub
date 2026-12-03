@@ -320,7 +320,7 @@ function noEvidenceProfile(sampleSize: number): MetacognitiveCalibrationProfile 
  * CLI) hold it too: below it the learner sees a not-enough-data state, never
  * a confident-looking index (spec 46.02 MTC-203 acceptance, MTC-206).
  */
-export const MIN_CALIBRATION_TRIALS = 4
+export const MIN_CALIBRATION_TRIALS = METACOGNITION_MIN_TRIALS
 
 /** True when a sample is large enough to show a calibration score. */
 export function hasCalibrationEvidence(sampleSize: number): boolean {

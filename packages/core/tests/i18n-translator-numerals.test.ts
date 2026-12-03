@@ -50,6 +50,11 @@ describe('digits inside a translated string (DSG-2803 rule 4)', () => {
       { en: { 'k.count': '{count, plural, one {# card} other {# cards}}' } },
       { numerals: 'arab' },
     )
-    expect(t.t('k.count', { count: 2 })).toBe('2 cards')
+    // A counted number renders through the app formatter since f7d8614a, so a plural template gets
+    // the same digits a flat number would: the acceptance case in i18n-plural-numerals.test.ts
+    // asserts Arabic-Indic digits for `l11b.print.count` under the same preference. This pin
+    // asserted Latin digits, which was the behaviour before that commit. The case is about the
+    // plural template keeping its own path, not about which digits the locale writes.
+    expect(t.t('k.count', { count: 2 })).toBe('٢ cards')
   })
 })
