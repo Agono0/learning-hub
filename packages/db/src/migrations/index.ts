@@ -104,6 +104,7 @@ import { exportSchedulesMigration } from './107-export-schedules'
 import { exportScheduleRunsMigration } from './108-export-schedule-runs'
 import { pageWidthMigration } from './109-page-width'
 import { pageFooterHeaderDateMigration } from './534-page-footer-header-date'
+import { billingTablesMigration } from './539-billing-tables'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
 import { focusPinAttemptsMigration } from './124-focus-pin-attempts'
@@ -695,6 +696,9 @@ export const MIGRATIONS: readonly Migration[] = [
   deckPresetIdentityMigration,
   // A page's own footer line and header date (spec 06 DSG-14600, DSG-14201), number 534 (renumbered from 533 on merge: main took 533).
   pageFooterHeaderDateMigration,
+  // The six billing tables (unit C5), number 539. Identical bytes to the migration on feat/unit-t2, so
+  // this is one migration carried by two branches, not a collision; the same entry lands from either.
+  billingTablesMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
