@@ -1,21 +1,10 @@
 {
-  "_why": "Keys the source asks for that no catalog defines, as of the day the check landed. Every one is a raw key on a screen. Shrink this list; never grow it without saying why in the commit.",
+  "_why": "Only test fixtures remain. A translator test builds `k.count`/`k.name`/`k.page`, a catalog test asks for `missing.key`, a pseudo-locale test asks for `no.such.key` - each names its own key on purpose. Every key the product's source asks for is defined in the catalogs. Shrink this list; never grow it without saying why in the commit.",
   "keys": [
-    "a11y.panel.jump-block",
-    "history.cleanup-confirm",
     "k.count",
     "k.name",
     "k.page",
     "missing.key",
-    "no.such.key",
-    "pages.new.start.blank",
-    "pages.new.start.blank-hint",
-    "pages.new.start.category",
-    "pages.new.start.close",
-    "pages.new.start.hint",
-    "pages.new.start.title",
-    "sync.unreadable",
-    "threads.filter.label",
-    "threads.panel.deleted"
+    "no.such.key"
   ]
 }
