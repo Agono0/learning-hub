@@ -2,6 +2,16 @@ export * from './retry'
 export * from './import-limits'
 export * from './saved-search'
 export * from './filter-syntax'
+export * from './settings-home'
+export * from './destination-settings'
+export * from './tag-settings'
+export * from './surface-defaults'
+export * from './address-settings'
+export * from './scan-defaults'
+export * from './queue-console'
+export * from './capture-notifications'
+export * from './extension-settings'
+export * from './settings-transfer'
 export * from './url-normalize'
 export * from './code-safety'
 export * from './share-intake'
@@ -81,7 +91,6 @@ export interface CaptureIntakeSource {
   rules: string
   worksOffline: boolean
 }
-
 export const CAPTURE_INTAKE_SOURCES: readonly CaptureIntakeSource[] = [
   {
     id: 'clip',
@@ -89,34 +98,20 @@ export const CAPTURE_INTAKE_SOURCES: readonly CaptureIntakeSource[] = [
     rules: 'capture/modes, destinations, database-target',
     worksOffline: false,
   },
-  {
     id: 'camera',
     labelKey: 'capture.intake.source.camera',
     rules: 'capture/camera-scan, ocr-scan',
     worksOffline: true,
-  },
-  {
     id: 'files',
     labelKey: 'capture.intake.source.files',
     rules: 'capture/folder-import',
-    worksOffline: true,
-  },
-  {
     id: 'mail',
     labelKey: 'capture.intake.source.mail',
     rules: 'capture/mail-address, mail-mapping, mail-limits',
-    worksOffline: false,
-  },
-  {
     id: 'audio',
     labelKey: 'capture.intake.source.audio',
     rules: 'capture/audio-share, audio-retention',
-    worksOffline: true,
-  },
-  {
     id: 'drop',
     labelKey: 'capture.intake.source.drop',
     rules: 'capture/drop-target',
-    worksOffline: true,
-  },
 ]
