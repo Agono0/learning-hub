@@ -40,6 +40,7 @@ export const POLICY_SCHEMA: Readonly<Record<string, PolicyKeySpec>> = {
   'diagnostics-export.disabled': { type: 'boolean', default: false },
   'update.channel': { type: 'string', default: 'stable' },
   'update.paused': { type: 'boolean', default: false },
+  'sign-out.enforced': { type: 'boolean', default: false },
   'sync.managed-networks-only': { type: 'boolean', default: false },
   'sync.off-on-metered': { type: 'boolean', default: false },
 }
@@ -48,26 +49,35 @@ export interface PolicyParseResult {
   values: Record<string, boolean | string>
   /** Keys whose values were malformed (type mismatches count, PLAT-618 rule 2). */
   rejected: string[]
+  /**
+   * Keys this build's schema does not carry. They apply nothing (rule 3) and are reported so a
+   * console can say how many keys a pushed policy carried that this build ignored.
+   */
+  dropped: string[]
 }
 
 /**
  * Parse a pushed policy payload. Malformed values are rejected so the last good value stays
- * (PLAT-618 rule 1); unknown keys drop silently (rule 3). The rejected list feeds a redacted
- * diagnostics entry (rule 4).
+ * (PLAT-618 rule 1); unknown keys apply nothing (rule 3) and are listed in `dropped`. The rejected
+ * list feeds a redacted diagnostics entry (rule 4).
  */
 export function parsePolicyPayload(payload: Record<string, unknown>): PolicyParseResult {
   const values: Record<string, boolean | string> = {}
   const rejected: string[] = []
+  const dropped: string[] = []
   for (const [key, raw] of Object.entries(payload)) {
     const spec = POLICY_SCHEMA[key]
-    if (!spec) continue
+    if (!spec) {
+      dropped.push(key)
+      continue
+    }
     if (typeof raw !== spec.type) {
       rejected.push(key)
       continue
     }
     values[key] = raw as boolean | string
   }
-  return { values, rejected }
+  return { values, rejected, dropped }
 }
 
 /**
@@ -105,6 +115,14 @@ export function policyApplyTiming(key: string): PolicyApplyTiming {
   }
   if (key === 'sign-out.enforced') return 'next-safe-boundary'
   return 'live'
+}
+
+/**
+ * Whether a parsed policy asks for a sign-out. The value applies at the next safe boundary rather
+ * than mid-session (PLAT-620 rule 1), and a payload that does not carry the key leaves it off.
+ */
+export function signOutEnforced(values: Record<string, boolean | string>): boolean {
+  return values['sign-out.enforced'] === true
 }
 
 /** What a policy event log line may carry: policy keys only, never values with content (PLAT-620 rule 4). */

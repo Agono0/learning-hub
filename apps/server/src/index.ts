@@ -4,7 +4,9 @@
  * Exposes the same brain as the web app and MCP server (packages/core +
  * packages/db) over plain JSON REST:
  *
- *   GET  /health          liveness + resolved DB path
+ *   GET  /health          liveness (version from the build, no paths)
+ *   GET  /ready           readiness (database required, plugins optional)
+ *   GET  /readyz          readiness probe without a token, {"ok":true|false} only
  *   GET  /decks           decks with card/due/new counts
  *   GET  /cards           browse cards (?deckId=&due=1&limit=)
  *   POST /review          grade one card (executeReview)
@@ -20,7 +22,11 @@
  * Run: npm run serve   (tsx apps/server/src/index.ts)
  */
 import { createServer } from 'node:http'
-import { loadPlugins } from '@learning-hub/core'
+import { loadPlugins, setPluginSourceStorage } from '@learning-hub/core'
+import { createNodeSourceStorage } from '@learning-hub/core/node/plugin-source'
+
+// The filesystem plugin scan is a Node capability: register it here, where the host is Node.
+setPluginSourceStorage(createNodeSourceStorage())
 import { loadConfig } from './config'
 import { isLoopbackBind, readGuardConfig, withGuard } from './guard'
 import { dispatch, routes } from './routes'
@@ -48,8 +54,7 @@ async function main(): Promise<void> {
   if (guard.exposed && !guard.token) {
     console.warn(
       guard.allowUnauthenticated
-        ? '[server] WARNING: listening beyond loopback with no LEARNING_HUB_API_TOKEN and ' +
-            'LEARNING_HUB_ALLOW_UNAUTHENTICATED set: anyone who can reach this port can read and write your data.'
+        ? '[server] WARNING: listening beyond loopback with no token: anyone who can reach this port has full database authority, with no principal.'
         : '[server] listening beyond loopback with no LEARNING_HUB_API_TOKEN: every request is refused ' +
             'with 401. Set a token (see docs/api-server.md).',
     )

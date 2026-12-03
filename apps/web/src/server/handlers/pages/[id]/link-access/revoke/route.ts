@@ -4,6 +4,7 @@
  */
 import { getPagePermissionSettings, rotatePageLink } from '@learning-hub/db'
 import { withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import {
   conflict,
   pageAction,
@@ -14,6 +15,7 @@ import {
 } from '../../../_collab'
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
   const pageId = await routeId(ctx)
   const workspaceId = pageScope(req)
   return pageAction(() => {

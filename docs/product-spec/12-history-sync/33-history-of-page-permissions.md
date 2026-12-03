@@ -1,6 +1,6 @@
 # 12.33 History of who could read a page
 
-Repo facts checked at commit 37105ab against `packages/db/src/schema.ts` (pages with a workspace and an owner; no per-page audience table), COL-031 (roles and permission matrix), COL-032 (guest access), COL-211 (a member's private layer), HIS-152 (membership entries), HIS-220 (every workspace setting change is recorded). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
+Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against the page permission store: `page_permission_settings` (`packages/db/src/schema.ts:4681`: inheritPermissions, linkState, linkLevel, linkAddress) and `page_share_grants` (`:4706`: one level per person per page), the functions in `packages/db/src/repos/page-permissions.ts` (`getPagePermissionSettings` at :28, `setPageInheritance` at :82, `setPageLinkAccess` at :90, `rotatePageLink` at :110, `listPageGrants` at :132, `getPageGrant` at :147, `setPageGrant` at :166, `removePageGrant` at :189), the access-request repo (`packages/db/src/repos/access-requests.ts`), `exportStoredVault` (`packages/db/src/repos/vault.ts:425`), COL-031 (roles and permission matrix), COL-032 (guest access), COL-211 (a member's private layer), HIS-152 (membership entries), HIS-220 (every workspace setting change is recorded). Correction to the earlier header: it said there is no per-page audience table. There are two, and what is missing is the record of how they changed. Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 When a page becomes readable by more people, nobody can say afterwards who could read it last month. Membership changes are recorded; page-level visibility is not, because a page's audience is derived from the workspace. These entries record the derived audience at each change and answer the question directly.
 
@@ -15,7 +15,7 @@ When a page becomes readable by more people, nobody can say afterwards who could
   4. An entry is written once per change, not once per affected member.
   5. A change that leaves the count the same writes nothing, even when the people differ.
   6. A test asserts one entry per change and none for an equal count.
-- **Data:** `page_audience_changes` (id, page_id, kind, members_before, members_after, actor, at); migration: new migration, number assigned at implementation.
+- **Data:** `page_audience_changes` (id, page_id, kind, members_before, members_after, actor, at); migration: `page_audience_changes` created; number assigned at merge as main max+1; file name, object id and array position set then; no number stated here.
 - **API and events:** written by role, membership and move paths; event `page.audience_changed`.
 - **UI:** an audience section in the page's history panel.
 - **Repo placement:** `packages/core/src/audience/history.ts` (new); `packages/db/src/schema.ts`.
@@ -27,7 +27,7 @@ When a page becomes readable by more people, nobody can say afterwards who could
   - [ ] All five change kinds are covered.
 - **Test plan:** unit tests per kind; an equal-count test; a count-freeze test.
 - **Sources:** none external.
-- **Baseline:** [ ] A page's audience is derived and never recorded.
+- **Baseline:** [~] A page's audience exists as current state and never as a record: `page_permission_settings` (`packages/db/src/schema.ts:4681`) holds the inherit flag, the link state and the link level, `page_share_grants` (`:4706`) holds one level per person, and `setPageGrant` (`packages/db/src/repos/page-permissions.ts:166`), `removePageGrant` (`:189`), `setPageInheritance` (`:82`) and `setPageLinkAccess` (`:90`) write them. No table records a change of audience, and no function writes one.
 - **Arabic and RTL:** Counts use Western digits; the entry sentence is Arabic-ready.
 
 ### HIS-391 Answering who could read this page
@@ -53,7 +53,7 @@ When a page becomes readable by more people, nobody can say afterwards who could
   - [ ] A gap marks the answer approximate.
 - **Test plan:** unit tests with seeded histories; a gap test; a pre-creation test.
 - **Sources:** none external.
-- **Baseline:** [ ] No such answer exists; only the current audience can be derived.
+- **Baseline:** [ ] No answer function exists. Today's audience is what the readers return: `getPagePermissionSettings` (`packages/db/src/repos/page-permissions.ts:28`), `listPageGrants` (`:132`) and `getPageGrant` (`:147`), and all three answer for now, not for a date.
 - **Arabic and RTL:** Names keep their own direction; the date follows the learner's calendar setting.
 
 ### HIS-392 Who can see the audience history
@@ -79,7 +79,7 @@ When a page becomes readable by more people, nobody can say afterwards who could
   - [ ] A guest sees nothing.
 - **Test plan:** role tests; a self-answer test; a negative test for read history.
 - **Sources:** none external.
-- **Baseline:** [ ] No audience history exists, so no access rule is stated.
+- **Baseline:** [ ] No audience history exists, so no access rule is stated for one. The grants that do exist are read through `listPageGrants` (`packages/db/src/repos/page-permissions.ts:132`).
 - **Arabic and RTL:** The yes or no line is Arabic-ready.
 
 ### HIS-393 Audience changes and the private layer
@@ -105,7 +105,7 @@ When a page becomes readable by more people, nobody can say afterwards who could
   - [ ] An audience change does not alter a private layer.
 - **Test plan:** privacy tests; a count test; a refusal test.
 - **Sources:** none external.
-- **Baseline:** [ ] The private layer is not part of any audience computation.
+- **Baseline:** [ ] The private layer is not part of any audience computation: neither `page_permission_settings` (`packages/db/src/schema.ts:4681`) nor `page_share_grants` (`:4706`) has a column for it, and no function in `packages/db/src/repos/page-permissions.ts` reads one.
 - **Arabic and RTL:** The refusal sentence is Arabic-ready.
 
 ### HIS-394 Audience changes in export and audit
@@ -131,7 +131,7 @@ When a page becomes readable by more people, nobody can say afterwards who could
   - [ ] The cap is stated.
 - **Test plan:** export tests per role; a restore test; a cap test.
 - **Sources:** none external; the 20,000 cap is our proposal.
-- **Baseline:** [ ] No audience record exists, so it is absent from export and backup.
+- **Baseline:** [ ] No audience record exists, so it is absent from export and backup: `exportStoredVault` (`packages/db/src/repos/vault.ts:425`) exports the vault's pages, files and canvases, and there is no audience row to carry.
 - **Arabic and RTL:** Section headings are Arabic-ready; names keep their own direction.
 
 ### HIS-395 What the audience record cannot tell you
@@ -157,5 +157,5 @@ When a page becomes readable by more people, nobody can say afterwards who could
   - [ ] No inference from activity happens.
 - **Test plan:** unit tests per statement; an unknown-period test.
 - **Sources:** none external.
-- **Baseline:** [ ] No such statement exists because no record exists.
+- **Baseline:** [ ] No such statement exists because no record exists. The only permission data is the current state read by `getPagePermissionSettings` (`packages/db/src/repos/page-permissions.ts:28`).
 - **Arabic and RTL:** The statement is Arabic-ready.

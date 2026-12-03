@@ -8,6 +8,7 @@
 import { z } from 'zod'
 import { getTaskItem, setTaskItemTags } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { routeId, taskErrorResponse, taskNotFound, type IdContext } from '../../_shared'
 
 const bodySchema = z.object({
@@ -15,6 +16,7 @@ const bodySchema = z.object({
 })
 
 export const PUT = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   if (!getTaskItem(id)) return taskNotFound()
