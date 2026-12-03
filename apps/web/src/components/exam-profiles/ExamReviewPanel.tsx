@@ -30,17 +30,25 @@ interface ReviewPractice {
 }
 
 /**
- * Accepted spellings that differ only by a trailing full stop read as the same
- * answer printed twice, so they are compared after trimming, dropping trailing
- * punctuation and folding case, and the first spelling is kept.
+ * Two answers are the same answer when they differ only by surrounding space,
+ * trailing punctuation or case. Used both to fold the grader's accepted
+ * spellings together and to notice that what the learner wrote is one of them.
  */
+function sameAnswerKey(value: string): string {
+  return value
+    .trim()
+    .replace(/[\s.!?؟,،:;]+$/u, '')
+    .toLocaleLowerCase()
+}
+
+/** The accepted spellings, with the ones that only differ by punctuation kept once. */
 function distinctAccepted(accepted: readonly string[]): string[] {
   const seen = new Set<string>()
   const kept: string[] = []
   for (const value of accepted) {
     const trimmed = value.trim()
     if (trimmed === '') continue
-    const key = trimmed.replace(/[\s.!?؟,،:;]+$/u, '').toLocaleLowerCase()
+    const key = sameAnswerKey(trimmed)
     if (seen.has(key)) continue
     seen.add(key)
     kept.push(trimmed)
@@ -63,6 +71,14 @@ export function ReviewLineView({
   t: (key: string, vars?: Record<string, string | number>) => string
 }) {
   const state = !line.answered ? 'blank' : line.correct ? 'right' : 'wrong'
+  // The accepted list is the grader's own spellings; when what the learner
+  // wrote is one of them, printing it twice (once as their answer, once as
+  // accepted) says nothing. The row then carries both labels, the way a correct
+  // option does.
+  const accepted = distinctAccepted(line.accepted)
+  const givenText = line.answered ? String(line.given) : ''
+  const givenIsAccepted =
+    givenText !== '' && accepted.some((value) => sameAnswerKey(value) === sameAnswerKey(givenText))
   return (
     <li
       className="space-y-2 rounded-lg border border-subtle p-3"
@@ -103,15 +119,23 @@ export function ReviewLineView({
       ) : (
         <dl className="space-y-1 text-sm">
           <div className="flex gap-2">
-            <dt className="w-24 shrink-0 text-xs text-tertiary">{t('exam.review.yourAnswer')}</dt>
-            <dd dir="auto">{line.answered ? String(line.given) : t('exam.review.noAnswer')}</dd>
-          </div>
-          <div className="flex gap-2">
-            <dt className="w-24 shrink-0 text-xs text-tertiary">{t('exam.review.accepted')}</dt>
-            <dd dir="auto" className="font-semibold">
-              {distinctAccepted(line.accepted).join(' / ')}
+            <dt className="w-24 shrink-0 text-xs text-tertiary">
+              {givenIsAccepted
+                ? [t('exam.review.yourAnswer'), t('exam.review.accepted')].join(' · ')
+                : t('exam.review.yourAnswer')}
+            </dt>
+            <dd dir="auto" className={givenIsAccepted ? 'font-semibold' : undefined}>
+              {line.answered ? String(line.given) : t('exam.review.noAnswer')}
             </dd>
           </div>
+          {!givenIsAccepted && (
+            <div className="flex gap-2">
+              <dt className="w-24 shrink-0 text-xs text-tertiary">{t('exam.review.accepted')}</dt>
+              <dd dir="auto" className="font-semibold">
+                {accepted.join(' / ')}
+              </dd>
+            </div>
+          )}
         </dl>
       )}
       {line.excluded && <p className="text-xs text-tertiary">{t('exam.review.late')}</p>}
