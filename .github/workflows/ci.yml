@@ -26,8 +26,10 @@ name: CI
 # publishes anything. Release builds live in native.yml and nightly.yml and run
 # on a version tag or a manual dispatch only.
 on:
-  # Main only. Ag authorised CI on main and nothing else (WhatsApp, 2026-12-02 01:47 EET), so
-  # there is deliberately no pull_request trigger. Do not add one without asking.
+  # A push to main, or a manual dispatch, and nothing else. There is deliberately no
+  # pull_request trigger: CI is not enabled on this repository, and turning it on - for main or for
+  # pull requests - is the owner's decision, not a change to make here. Do not add a trigger without
+  # asking.
   push:
     branches: [main]
   workflow_dispatch:
@@ -48,10 +50,10 @@ concurrency:
   cancel-in-progress: ${{ github.event_name != 'push' }}
 
 env:
-  # PAUSED BY AG'S INSTRUCTION, 2026-12-03 (WhatsApp, 01:25 EET): until the open PR queue is clear,
-  # CI runs the typecheck job only - no build, no unit tests, no e2e, no accessibility fixtures, no
-  # native bundle. Build and testing come back when every open PR is done. Turn them back on by
-  # setting this to 'false': it is the only line that has to change, and nothing below is deleted.
+  # Typecheck-only pause: while this is 'true', CI runs the typecheck-class jobs and the repo checks
+  # only - no build, no unit tests, no e2e, no accessibility fixtures, no native bundle. The reason
+  # is the open PR queue, and ending the pause is the owner's decision: set this to 'false' when they
+  # say so. It is the only line that has to change, and nothing below is deleted.
   LH_CI_TYPE_CHECK_ONLY: 'true'
   # onnxruntime-node (via @huggingface/transformers) has a postinstall that
   # downloads the CUDA provider libs from the NuGet feed on linux/x64. That
