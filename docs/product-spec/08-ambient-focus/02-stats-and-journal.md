@@ -57,6 +57,15 @@ Acceptance:
 - **Baseline:** `[x]` `packages/core/src/focus/audit/edit-audit.ts` holds the append-only log (a duplicate id is refused, so an earlier entry cannot be rewritten), the before and after value of every field that actually changed with an unchanged edit producing no entry, the chain check that catches an edit made off the log, the league exclusion for a hand edit and for a correction while an import does not exclude, the summary of count, fields and edit window, and the notice carrying a count and field names rather than a sentence so the copy stays in the catalog; the note is referenced by id and never copied into the log. The record screen, the league read and the strings are not built.
   Sub-features:
 - [ ] STS-003.1 Rest day tokens.
+- [~] STS-003.2 Timezone-aware day boundaries. Core rules are built in
+  `packages/core/src/focus/session-integrity.ts`: `recordedDayKeys` reads each session's day in
+  the zone it was recorded in and leaves out a record whose zone cannot be known, so a move
+  between zones cannot break a streak by itself, and `streakLength` counts the run back from a
+  given day. Open: the timezone-change prompt and the streak card that reads it.
+- [~] STS-003.3 Audit log for manual edits. `manualEditAudit` builds the audit row with the
+  before and after values and marks the session `excludedFromLeague`, and `leagueSeconds` leaves
+  those sessions out of league points. Open: the stored audit table and the edit screen that
+  writes it.
 - [ ] STS-003.2 Timezone-aware day boundaries.
 - [x] STS-003.3 Audit log for manual edits.
 
