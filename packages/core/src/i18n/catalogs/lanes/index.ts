@@ -58,6 +58,7 @@ import * as a15 from './a15-settings-a11y'
 import * as a16w from './a16-watched-folders'
 import * as a6st from './a6-scene-tasks'
 import * as a15t from './a15-route-titles'
+import * as a4r from './a4-link-relations'
 import * as a15n from './a15-announce'
 import * as a17 from './a17-shell-mobile'
 import * as a4d from './a4-link-display'
@@ -191,6 +192,7 @@ export const LANE_FILES = {
   'a16-watched-folders': a16w,
   'a6-scene-tasks': a6st,
   'a15-route-titles': a15t,
+  'a4-link-relations': a4r,
   'a15-announce': a15n,
   'a4-link-display': a4d,
   'a15-route-focus': a15f,
