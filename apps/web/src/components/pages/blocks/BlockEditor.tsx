@@ -37,6 +37,7 @@ import { RowCursors } from '../../collab/RowCursors'
 import { EditHintChip } from '../../collab/EditHint'
 import { hintsByBlock } from '../../collab/edit-hints-view'
 import { BlockCompositionGate } from '../../collab/composition-gate'
+import { planRemoteText } from '../../collab/remote-text'
 import { useCollabSession } from '../../collab/useCollabSession'
 import { useLiveFlag } from '../../collab/useLiveFlag'
 import { useRemoteCursors } from '../../collab/useRemoteCursors'
@@ -729,26 +730,47 @@ export function BlockEditor({
    */
   const onRemoteText = useCallback(
     ({ blockId, text }: { blockId: string; text: string }) => {
+      const block = blocksRef.current.find((b) => b.id === blockId)
       const el = refs.current[blockId]
-      if (!el || el.value === text) return
-      const change = diffText(el.value, text)
-      const focused = document.activeElement === el
-      const start = codePointOffset(el.value, el.selectionStart)
-      const end = codePointOffset(el.value, el.selectionEnd)
-      el.value = text
-      if (focused && change) {
-        el.setSelectionRange(
-          utf16Offset(text, mapOffset(start, change)),
-          utf16Offset(text, mapOffset(end, change)),
-        )
+      const plan = planRemoteText({
+        hasField: Boolean(el),
+        fieldValue: el?.value ?? null,
+        currentText: block ? toPlainText(block.text ?? []) : '',
+        mergedText: text,
+      })
+      if (plan.persistText === null) return
+      if (el && plan.fieldWrite !== null) {
+        const change = diffText(el.value, plan.fieldWrite)
+        const focused = document.activeElement === el
+        const start = codePointOffset(el.value, el.selectionStart)
+        const end = codePointOffset(el.value, el.selectionEnd)
+        el.value = plan.fieldWrite
+        if (focused && change) {
+          el.setSelectionRange(
+            utf16Offset(plan.fieldWrite, mapOffset(start, change)),
+            utf16Offset(plan.fieldWrite, mapOffset(end, change)),
+          )
+        }
+      }
+      // A row with no field on screen has no debounce to wait on and nothing to read back later:
+      // its merged text is persisted now, or the op is lost (COL-010).
+      if (!el) {
+        if (!block) return
+        heldText.current[blockId] = plan.persistText
+        void save([
+          { kind: 'update', id: blockId, text: editRuns(block.text ?? [], plan.persistText) },
+        ])
+        return
       }
       window.clearTimeout(persistTimers.current[blockId])
       persistTimers.current[blockId] = window.setTimeout(() => {
-        const block = blocksRef.current.find((b) => b.id === blockId)
+        const current = blocksRef.current.find((b) => b.id === blockId)
         const field = refs.current[blockId]
-        if (!block || !field || field.value === toPlainText(block.text ?? [])) return
+        if (!current || !field || field.value === toPlainText(current.text ?? [])) return
         heldText.current[blockId] = field.value
-        void save([{ kind: 'update', id: blockId, text: editRuns(block.text ?? [], field.value) }])
+        void save([
+          { kind: 'update', id: blockId, text: editRuns(current.text ?? [], field.value) },
+        ])
       }, 800)
     },
     [save],
