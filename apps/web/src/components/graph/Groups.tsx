@@ -7,7 +7,7 @@
  * same order to keyboard users). The legend lists every group with its
  * node count and letter code, so color is never the only cue (rule 6).
  */
-import React, { useState } from 'react'
+import React, { useId, useState } from 'react'
 import {
   GRAPH_GROUP_CAP,
   GRAPH_GROUP_COLORS,
@@ -41,6 +41,11 @@ export function newGroup(index: number): GraphGroup {
 
 export function Groups({ t, groups, onChange, legend = [] }: GroupsProps) {
   const [open, setOpen] = useState<number | null>(null)
+  // At the cap the add button keeps its reason reachable: it stays focusable, exposes aria-disabled,
+  // and points at the sentence below it, so a keyboard or screen reader user learns why it does
+  // nothing instead of finding a dead button with no explanation.
+  const atCap = groups.length >= GRAPH_GROUP_CAP
+  const capReasonId = useId()
 
   const move = (i: number, dir: -1 | 1) => {
     const j = i + dir
@@ -62,14 +67,18 @@ export function Groups({ t, groups, onChange, legend = [] }: GroupsProps) {
         <span className="font-medium">{t('graph.groups.title')}</span>
         <button
           type="button"
-          disabled={groups.length >= GRAPH_GROUP_CAP}
-          onClick={() => onChange([...groups, newGroup(groups.length)])}
+          aria-disabled={atCap || undefined}
+          aria-describedby={atCap ? capReasonId : undefined}
+          onClick={() => {
+            if (atCap) return
+            onChange([...groups, newGroup(groups.length)])
+          }}
           className="rounded border border-gray-300 px-2 py-0.5 disabled:opacity-50 dark:border-gray-700"
         >
           {t('graph.groups.add')}
         </button>
-        {groups.length >= GRAPH_GROUP_CAP && (
-          <span className="text-xs text-gray-500">
+        {atCap && (
+          <span id={capReasonId} className="text-xs text-gray-500">
             {t('graph.groups.cap', { cap: GRAPH_GROUP_CAP })}
           </span>
         )}

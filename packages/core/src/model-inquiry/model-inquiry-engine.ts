@@ -275,7 +275,8 @@ export function calculateAnimationFidelityScore(
   const stepsWithContradiction = scenario.simulativeSteps.filter((s) => s.revealedContradiction)
   let contradictionScore = 0
   if (stepsWithContradiction.length > 0) {
-    const found = identifiedContradictions.length
+    // The same contradiction named twice is one contradiction (a repeated step reports it again).
+    const found = new Set(identifiedContradictions).size
     contradictionScore = Math.min(1.0, found / stepsWithContradiction.length)
   } else {
     contradictionScore = 1.0
@@ -495,7 +496,8 @@ export function simulateMentalAnimation(
   const observations: string[] = []
   const contradictions: string[] = []
 
-  for (const stepId of orderedStepIds) {
+  // A step listed twice is one step: it adds one observation and exposes its contradiction once.
+  for (const stepId of new Set(orderedStepIds)) {
     const step = scenario.simulativeSteps.find((s) => s.id === stepId)
     if (step) {
       observations.push(`Step ${step.stepOrder}: ${step.action} -> ${step.expectedObservation}`)

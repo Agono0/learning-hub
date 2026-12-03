@@ -49,7 +49,7 @@ const STAGE_LABEL: Record<LessonFrontier['stage'], string> = {
 export function ParseIssues({ errors }: { errors: Issue[] }) {
   return (
     <Callout tone="danger" title="This course could not be read">
-      <ul className="list-disc pl-5" data-testid="course-issues">
+      <ul className="list-disc ps-5" data-testid="course-issues">
         {errors.slice(0, 8).map((e, i) => (
           <li key={i}>
             {e.path ? `${e.path}: ` : ''}
@@ -75,7 +75,7 @@ export function LevelsNote() {
 
 export function UnlockerList({ unlockers }: { unlockers: Unlocker[] }) {
   return (
-    <ol className="list-decimal space-y-1 pl-5 text-sm" data-testid="unlockers">
+    <ol className="list-decimal space-y-1 ps-5 text-sm" data-testid="unlockers">
       {unlockers.map((u) => (
         <li key={u.skill}>
           {u.minutesToTrain > 0
@@ -186,7 +186,7 @@ export function PlanView({
       )}
       {!plan.prerequisiteSafe && (
         <Callout tone="warning" title="Some prerequisites are not covered by this course">
-          <ul className="list-disc pl-5" data-testid="plan-unmet">
+          <ul className="list-disc ps-5" data-testid="plan-unmet">
             {plan.unmetPrerequisites.slice(0, UNMET_SHOWN).map((u, i) => (
               <li
                 key={i}

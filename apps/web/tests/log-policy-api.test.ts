@@ -3,6 +3,7 @@
  * the debug additions and its hour.
  */
 import { beforeAll, describe, expect, it } from 'vitest'
+import { OwnerRequest as Request } from './helpers/principal'
 
 type Handlers = { policy: typeof import('@/server/handlers/vault/log-policy/route') }
 let H: Handlers
