@@ -11,12 +11,12 @@
  */
 import React, { useCallback, useEffect, useState } from 'react'
 import { StickyNote } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { NOTE_MAX_LENGTH, noteLengthLeft, normalizeNote } from '@learning-hub/core/cards/note'
 import { MotionSurface } from '@/motion/MotionSurface'
 import { Button, TextArea } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface NoteResponse {
   ok: boolean
@@ -26,7 +26,7 @@ interface NoteResponse {
 
 /** The stored note for a card, loaded once per surface. */
 function useCardNote(cardId: number | null | undefined, locale: string) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const [note, setNote] = useState<string | null>(null)
   const [state, setState] = useState<'loading' | 'ok' | 'error'>('loading')
 
@@ -164,7 +164,7 @@ export function CardNoteMark({
   locale?: string
 }): React.ReactElement | null {
   const stored = useStoredSetting<string>('language.locale')
-  const t = createTranslator(locale ?? stored ?? 'en')
+  const t = useAppTranslator(locale ?? stored ?? 'en')
   if (!has) return null
   return (
     <span

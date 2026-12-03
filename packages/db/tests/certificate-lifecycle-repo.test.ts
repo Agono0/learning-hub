@@ -61,7 +61,7 @@ describe('expiry is fixed at issue', () => {
     const issued = R.issueCertificate(b.courseId, 'staff').issued!
     expect(Date.parse(issued.expiresAt!) - Date.parse(issued.issuedAt)).toBeGreaterThan(360 * DAY)
     R.setValidity(b.courseId, 1, staff)
-    expect(R.getCertificateView(b.courseId, false)!.expiresAt).toBe(issued.expiresAt)
+    expect(R.getCertificateView(b.courseId, 'staff', false)!.expiresAt).toBe(issued.expiresAt)
     expect(R.setValidity(b.courseId, 500, staff)).toEqual({
       ok: false,
       error: { code: 'bad_period' },
@@ -75,13 +75,13 @@ describe('re-issue keeps the code and needs a current, complete audit', () => {
     const before = R.issueCertificate(courseId, 'staff').issued!
     expect(R.reissue(courseId, staff)).toEqual({ ok: false, error: { code: 'audit_missing' } })
     R.runAudit(courseId, staff)
-    expect(R.getCertificateView(courseId, false)!.reissueDue).toBe(true)
+    expect(R.getCertificateView(courseId, 'staff', false)!.reissueDue).toBe(true)
     const res = R.reissue(courseId, staff, Date.now() + 1000)
     expect(res.ok && res.value.code).toBe(before.code)
     expect(
       db.select().from(S.certificates).where(eq(S.certificates.courseId, courseId)).all(),
     ).toHaveLength(1)
-    const view = R.getCertificateView(courseId, false)!
+    const view = R.getCertificateView(courseId, 'staff', false)!
     expect(view.history).toHaveLength(1)
     expect(view.history[0]!.reason).toBe('reissued')
     expect(view.reissuedAt).not.toBeNull()
@@ -92,7 +92,7 @@ describe('re-issue keeps the code and needs a current, complete audit', () => {
     R.runAudit(courseId, staff)
     expect(R.reissue(courseId, staff)).toEqual({ ok: false, error: { code: 'audit_incomplete' } })
     // A refused re-issue leaves the certificate as it was.
-    expect(R.getCertificateView(courseId, false)!.history).toHaveLength(1)
+    expect(R.getCertificateView(courseId, 'staff', false)!.history).toHaveLength(1)
   })
 })
 
@@ -110,8 +110,8 @@ describe('revoke is permanent and its reason stays internal', () => {
     const check = R.checkCode(cert.code)
     expect(check).toEqual({ found: true, state: 'revoked', courseTitle: 'Revoke', legacy: true })
     expect(JSON.stringify(check)).not.toContain('integrity')
-    expect(R.getCertificateView(courseId, true)!.revoked!.reason).toBe('integrity_finding')
-    expect(R.getCertificateView(courseId, false)!.revoked).toBeUndefined()
+    expect(R.getCertificateView(courseId, 'staff', true)!.revoked!.reason).toBe('integrity_finding')
+    expect(R.getCertificateView(courseId, 'staff', false)!.revoked).toBeUndefined()
     expect(R.revoke(courseId, { reason: 'issued_in_error', note: '' }, staff)).toEqual({
       ok: false,
       error: { code: 'revoked' },
@@ -130,7 +130,7 @@ describe('re-certification of an expired certificate', () => {
       ok: false,
       error: { code: 'not_expired' },
     })
-    expect(R.getCertificateView(courseId, false, later)!.state).toBe('expired')
+    expect(R.getCertificateView(courseId, 'staff', false, later)!.state).toBe('expired')
     expect(R.recertify(courseId, staff, later)).toEqual({
       ok: false,
       error: { code: 'audit_missing' },

@@ -7,10 +7,9 @@
  * here (device-local setting, also what the preview uses), conflicts are flagged before they bite,
  * and undo reverts exactly a rule's last run. Reads and writes go through /api/capture/rules.
  */
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ListPlus, RotateCcw, Trash2 } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
 import type {
   CaptureRule,
   RuleActionType,
@@ -19,6 +18,7 @@ import type {
 } from '@learning-hub/core/capture/rules'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
+import { reportWriteFailure } from '@/lib/write-failure'
 import {
   Button,
   Callout,
@@ -29,6 +29,7 @@ import {
   Toggle,
   useToast,
 } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface PreviewHit {
   ruleId: string
@@ -52,7 +53,7 @@ const ACTION_TYPES: RuleActionType[] = ['add-tag', 'file-to-course', 'pin']
 
 export default function InboxRulesPage() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const { toast } = useToast()
   const qc = useQueryClient()
 
@@ -117,17 +118,20 @@ export default function InboxRulesPage() {
   })
 
   const toggle = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your rule'),
     mutationFn: (input: { ruleKey: string; enabled: boolean }) =>
       apiSend('/api/capture/rules', 'PATCH', input),
     onSuccess: refresh,
   })
 
   const remove = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your rule'),
     mutationFn: (ruleKey: string) => apiSend('/api/capture/rules', 'DELETE', { ruleKey }),
     onSuccess: refresh,
   })
 
   const undo = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your rule'),
     mutationFn: (ruleKey: string) =>
       apiSend<{ ok: true; reverted: number }>('/api/capture/rules/undo', 'POST', { ruleKey }),
     onSuccess: (r) => {
@@ -155,6 +159,7 @@ export default function InboxRulesPage() {
   }
 
   const preview = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your rule'),
     mutationFn: () =>
       apiGet<{ preview: PreviewHit[]; captures: PreviewCapture[] }>(
         `/api/capture/rules/preview?stopOnFirstMatch=${stop ? '1' : '0'}`,

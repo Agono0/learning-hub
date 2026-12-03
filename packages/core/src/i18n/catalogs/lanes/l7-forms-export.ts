@@ -637,6 +637,14 @@ export const en: Record<string, string> = {
   'l7.admin.tab.domain': 'Domain join',
   'l7.admin.tab.plan': 'Plan and limits',
   'l7.admin.tab.danger': 'Workspaces',
+  'l7.admin.tab.policy': 'Policy',
+  'l7.admin.policy.intro':
+    'What members may do outside this workspace, and how long a signed-in session lasts. Each switch says what keeps working while it is off.',
+  'l7.admin.policy.saved': 'Saved.',
+  'l7.admin.policy.failed': 'That change was not saved.',
+  'l7.admin.policy.session': 'Signed-in session lasts',
+  'l7.admin.policy.sessionOff': 'Until the browser closes',
+  'l7.admin.policy.ownerOnly': 'Only the owner can change these.',
   'l7.admin.common.workspace': 'Workspace',
   'l7.admin.common.loading': 'Loading...',
   'l7.admin.common.error': 'That did not load. Try again.',
@@ -679,6 +687,14 @@ export const en: Record<string, string> = {
   'l7.admin.members.remove.saved': '{name} was removed.',
   'l7.admin.members.remove.restore':
     'This cannot be undone here. Support can restore a removed member within {days} days.',
+  'shell.nav.workspace-members': 'Members',
+  'shell.nav.settings-admin': 'Admin settings',
+  'l7.admin.members.endDate.label': 'Access ends',
+  'l7.admin.members.endDate.apply': 'Set end date',
+  'l7.admin.members.endDate.badge': 'ends {date}',
+  'l7.admin.members.endDate.saved': '{name} keeps access until {date}.',
+  'l7.admin.members.endDate.warn':
+    'Both of you hear {days} days before, on {date}, so a lapse is never a surprise.',
   'l7.admin.member.state.active': 'active',
   'l7.admin.member.state.invited': 'invited',
   'l7.admin.member.state.suspended': 'suspended',
@@ -703,6 +719,12 @@ export const en: Record<string, string> = {
     'For example example.com. A public email provider is refused, because anyone can hold an address there.',
   'l7.admin.domain.add.button': 'Register domain',
   'l7.admin.domain.registered': 'Domain registered. It stays off until it verifies.',
+  'l7.admin.domain.proves':
+    'This record proves this workspace controls {domain} for domain joins. It is not the workspace ownership record.',
+  'l7.admin.domain.previous':
+    'If you published {name} before, the check still accepts it; the new name is the one to publish from now on.',
+  'l7.admin.domain.normalized':
+    'Registered as {domain}, which is what this input means as a domain name.',
   'l7.admin.domain.list.title': 'Join domains',
   'l7.admin.domain.empty.title': 'No join domain',
   'l7.admin.domain.empty.body':
@@ -751,6 +773,12 @@ export const en: Record<string, string> = {
   'l7.admin.danger.workspace.missing': 'This workspace could not be read.',
   'l7.admin.danger.pages.title': 'Page workspaces',
   'l7.admin.danger.pages.empty': 'No page workspace yet',
+  // C8 (workspace and admin): the tenant workspace's name, which is not its address.
+  'l7.admin.identity.name.label': 'Workspace name',
+  'l7.admin.identity.rename': 'Rename workspace',
+  'l7.admin.identity.renamed': 'Renamed to {name}.',
+  'l7.admin.identity.refused':
+    'Changing the workspace name needs the settings.workspace permission.',
   'l7.admin.danger.pages.rename': 'Rename',
   'l7.admin.danger.pages.renamePrompt': 'New name for this workspace',
   'l7.admin.danger.pages.renamed': 'Renamed to {name}.',
@@ -1458,6 +1486,14 @@ export const ar: Record<string, string> = {
   'l7.admin.tab.domain': 'الانضمام بالدومين',
   'l7.admin.tab.plan': 'الخطة والحدود',
   'l7.admin.tab.danger': 'مساحات العمل',
+  'l7.admin.tab.policy': 'السياسات',
+  'l7.admin.policy.intro':
+    'ما يستطيع الأعضاء فعله خارج مساحة العمل، وكم تستمر الجلسة المسجّلة. كل مفتاح يذكر ما يظل يعمل وهو مغلق.',
+  'l7.admin.policy.saved': 'تم الحفظ.',
+  'l7.admin.policy.failed': 'لم يتم حفظ هذا التغيير.',
+  'l7.admin.policy.session': 'تستمر الجلسة المسجّلة',
+  'l7.admin.policy.sessionOff': 'حتى إغلاق المتصفح',
+  'l7.admin.policy.ownerOnly': 'المالك وحده يغيّر هذه الإعدادات.',
   'l7.admin.common.workspace': 'مساحة العمل',
   'l7.admin.common.loading': 'جارٍ التحميل...',
   'l7.admin.common.error': 'لم يتم التحميل. جرّب مرة أخرى.',
@@ -1496,6 +1532,16 @@ export const ar: Record<string, string> = {
   'l7.admin.members.remove.saved': 'تمت إزالة {name}.',
   'l7.admin.members.remove.restore':
     'لا يمكن التراجع هنا. يمكن للدعم استعادة العضو المُزال خلال {days} يومًا.',
+  // The Arabic for the three nav entries is unsigned: written here so the screen is not English
+  // in an Arabic shell, and to be read and corrected by the owner before it is relied on.
+  'shell.nav.workspace-members': 'الأعضاء',
+  'shell.nav.settings-admin': 'إعدادات الإدارة',
+  'l7.admin.members.endDate.label': 'ينتهي الوصول',
+  'l7.admin.members.endDate.apply': 'تحديد تاريخ الانتهاء',
+  'l7.admin.members.endDate.badge': 'ينتهي في {date}',
+  'l7.admin.members.endDate.saved': 'يستمر وصول {name} حتى {date}.',
+  'l7.admin.members.endDate.warn':
+    'يصلكما التنبيه قبل {days} أيام، في {date}، حتى لا يكون الانتهاء مفاجأة.',
   'l7.admin.member.state.active': 'نشط',
   'l7.admin.member.state.invited': 'مدعو',
   'l7.admin.member.state.suspended': 'موقوف',
@@ -1519,6 +1565,11 @@ export const ar: Record<string, string> = {
     'مثل example.com. مزوّد البريد العام مرفوض، لأن أي شخص يمكنه امتلاك عنوان عليه.',
   'l7.admin.domain.add.button': 'تسجيل الدومين',
   'l7.admin.domain.registered': 'تم تسجيل الدومين. يبقى مغلقًا حتى يتم التحقق منه.',
+  'l7.admin.domain.proves':
+    'هذا السجل يثبت أن مساحة العمل هذه تتحكم في {domain} من أجل الانضمام عبر النطاق، وليس سجل ملكية مساحة العمل.',
+  'l7.admin.domain.previous':
+    'إذا كنت قد نشرت {name} سابقًا فالتحقق ما يزال يقبله؛ الاسم الجديد هو ما يُنشر من الآن.',
+  'l7.admin.domain.normalized': 'سُجّل باسم {domain}، وهو ما يعنيه هذا الإدخال كاسم نطاق.',
   'l7.admin.domain.list.title': 'دومينات الانضمام',
   'l7.admin.domain.empty.title': 'لا يوجد دومين انضمام',
   'l7.admin.domain.empty.body': 'أضف دومينًا ليتمكن أصحاب العناوين عليه من الانضمام دون دعوة.',
@@ -1565,6 +1616,10 @@ export const ar: Record<string, string> = {
   'l7.admin.danger.workspace.missing': 'تعذّرت قراءة مساحة العمل هذه.',
   'l7.admin.danger.pages.title': 'مساحات صفحات',
   'l7.admin.danger.pages.empty': 'لا توجد مساحة صفحات بعد',
+  'l7.admin.identity.name.label': 'اسم مساحة العمل',
+  'l7.admin.identity.rename': 'إعادة تسمية مساحة العمل',
+  'l7.admin.identity.renamed': 'أُعيدت التسمية إلى {name}.',
+  'l7.admin.identity.refused': 'تغيير اسم مساحة العمل يحتاج صلاحية settings.workspace.',
   'l7.admin.danger.pages.rename': 'إعادة تسمية',
   'l7.admin.danger.pages.renamePrompt': 'الاسم الجديد لمساحة العمل',
   'l7.admin.danger.pages.renamed': 'أُعيدت التسمية إلى {name}.',

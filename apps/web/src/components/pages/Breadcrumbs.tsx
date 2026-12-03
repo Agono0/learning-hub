@@ -1,6 +1,5 @@
 'use client'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import {
   buildBreadcrumbs,
   type BreadcrumbOptions,
@@ -8,6 +7,7 @@ import {
   type Page,
 } from '@learning-hub/core/pages/index'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface BreadcrumbsProps {
   pages: readonly Page[]
@@ -25,7 +25,7 @@ export interface BreadcrumbsProps {
  */
 export function Breadcrumbs({ pages, pageId, workspaceId, onOpen, options }: BreadcrumbsProps) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const model = useMemo(
     () => buildBreadcrumbs(new Map(pages.map((p) => [p.id, p])), pageId, workspaceId, options),
     [pages, pageId, workspaceId, options],

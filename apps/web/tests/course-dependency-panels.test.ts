@@ -9,6 +9,7 @@ import {
   type DeckReachView,
   type TrackOrderView,
 } from '../src/components/CourseDependencyPanels'
+const en = createTranslator('en').t
 
 const html = (el: React.ReactElement) => renderToString(el).replace(/<!-- -->/g, '')
 const t = createTranslator('en')
@@ -55,7 +56,7 @@ describe('DeckReachPanel', () => {
     expect(out).toContain('English One')
     expect(out).toContain('Learners reached')
     expect(out).toContain('17')
-    expect(out).toContain('more than one language')
+    expect(out).toContain(en('l9.lang.deckMixed'))
   })
 
   it('says plainly when one course uses the deck and lists nothing else', () => {

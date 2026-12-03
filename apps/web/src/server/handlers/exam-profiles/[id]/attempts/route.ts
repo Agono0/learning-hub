@@ -7,7 +7,7 @@
  *      the answer key never leaves the server.
  */
 import { examProfilesRepo } from '@learning-hub/db'
-import { checkRetake, publicPaper } from '@learning-hub/core/exam-profiles'
+import { checkRetake, drillMark, publicPaper } from '@learning-hub/core/exam-profiles'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { examProfileId, type IdContext } from '../../_shared'
@@ -39,9 +39,11 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   if (!profile) return Response.json({ error: 'Exam profile not found' }, { status: 404 })
   const body = await readJson(req, startAttemptSchema)
   // ARE-033: the limit is enforced here, before a paper is assembled, so a client cannot skip it.
+  // A drill is practice on one section, not a sitting of the paper, so it never
+  // spends a retake (ARE-033 rule 1, ARE-316).
   const verdict = checkRetake(
     profile.config.retake,
-    examProfilesRepo.listExamAttempts(id),
+    examProfilesRepo.listExamAttempts(id).filter((a) => drillMark(a.configSnapshot) === null),
     Date.now(),
   )
   if (!verdict.allowed) {

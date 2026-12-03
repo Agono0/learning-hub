@@ -18,7 +18,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
   SETTINGS_REGISTRY,
-  createTranslator,
   detectDeviceZone,
   formatDatePref,
   formatTimePref,
@@ -32,6 +31,8 @@ import { Button, Callout, SelectField, Toggle } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
 import { FeedsPanel, PausesPanel } from './PausesAndFeeds'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
+import { writeDeviceStorage } from '@/lib/device-storage'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const
 const DISMISS_KEY = 'lh-zone-dismissed'
@@ -47,7 +48,7 @@ function readDismissed(): string[] {
 
 export function CalendarSection() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
 
   const weekStart = useStoredSetting<string>('calendar.week-start')
   const weekendAuto = useStoredSetting<boolean>('calendar.weekend-auto')
@@ -132,7 +133,7 @@ export function CalendarSection() {
               variant="secondary"
               onClick={() => {
                 const next = [...dismissed, prompt.to]
-                window.localStorage.setItem(DISMISS_KEY, JSON.stringify(next))
+                writeDeviceStorage(DISMISS_KEY, JSON.stringify(next))
                 setDismissed(next)
               }}
             >

@@ -28,6 +28,7 @@ import {
   publicRender,
   type PublicWidgetInput,
 } from '@learning-hub/core/pages/index'
+import { PageFindPanel } from '@/components/search/PageFindPanel'
 
 export interface ReaderSpan {
   t: string
@@ -214,21 +215,21 @@ export function ReaderBlocks({
           return <Heading key={block.id} block={block} address={address} t={t} />
         if (block.type === 'divider')
           return (
-            <hr key={block.id} className="my-6 border-neutral-300/60 dark:border-neutral-700/60" />
+            <hr id={block.id} key={block.id} className="my-6 border-neutral-300/60 dark:border-neutral-700/60" />
           )
         if (block.type === 'image') {
           const src = typeof block.props.src === 'string' ? block.props.src : null
           const alt = typeof block.props.alt === 'string' ? block.props.alt : ''
           if (src)
             return (
-              <figure key={block.id} className="my-4">
+              <figure id={block.id} key={block.id} className="my-4">
                 <img src={src} alt={alt} className="max-w-full rounded-xl" />
               </figure>
             )
           // A block's file is served only when the file itself is published (PGS-293). The picture is
           // then not drawn, but its own words are: a reader never sees a gap where a picture was.
           return alt.length > 0 ? (
-            <figure key={block.id} className="my-4">
+            <figure id={block.id} key={block.id} className="my-4">
               <figcaption dir="auto" className="text-sm italic opacity-70">
                 {alt}
               </figcaption>
@@ -239,6 +240,7 @@ export function ReaderBlocks({
         if (block.type === 'code')
           return (
             <pre
+              id={block.id}
               key={block.id}
               className="my-4 overflow-x-auto rounded-xl bg-neutral-900/5 p-3 text-sm dark:bg-white/5"
               dir="ltr"
@@ -248,7 +250,7 @@ export function ReaderBlocks({
           )
         if (block.type === 'quote')
           return (
-            <blockquote key={block.id} className="my-4 border-s-2 ps-3 opacity-80">
+            <blockquote id={block.id} key={block.id} className="my-4 border-s-2 ps-3 opacity-80">
               <p dir="auto">
                 {block.spans.map((span, i) => (
                   <Span key={i} span={span} />
@@ -260,6 +262,7 @@ export function ReaderBlocks({
         if (block.type === 'callout')
           return (
             <aside
+              id={block.id}
               key={block.id}
               className="my-4 rounded-xl border border-neutral-300/70 p-3 dark:border-neutral-700/70"
             >
@@ -276,6 +279,7 @@ export function ReaderBlocks({
           const Item = ordered ? 'li' : 'li'
           return (
             <ul
+              id={block.id}
               key={block.id}
               className={ordered ? 'my-2 list-decimal ps-6' : 'my-2 list-disc ps-6'}
             >
@@ -291,7 +295,7 @@ export function ReaderBlocks({
         if (block.type === 'to_do') {
           const checked = block.props.checked === true
           return (
-            <p key={block.id} className="my-1 flex items-start" dir="auto">
+            <p id={block.id} key={block.id} className="my-1 flex items-start" dir="auto">
               <input type="checkbox" checked={checked} readOnly aria-hidden className="mt-1" />
               <span className={checked ? 'line-through opacity-70' : undefined}>
                 {/* A real space, so the box never touches the first letter when no stylesheet says so. */}
@@ -462,7 +466,7 @@ export function ReaderBlocks({
           )
         }
         return (
-          <div key={block.id} className="my-2">
+          <div id={block.id} key={block.id} className="my-2">
             {text.length > 0 ? (
               <p dir="auto" className="whitespace-pre-wrap">
                 {block.spans.map((span, i) => (
@@ -509,6 +513,7 @@ export function PublicReader({
   // gone, and the refusal names the action, the reason and the next step (PGS-325).
   const [refused, setRefused] = useState<'denied' | 'gone' | 'leak' | null>(null)
   const [theme, setTheme] = useState<Theme>('light')
+  const [finding, setFinding] = useState(false)
   const [reporting, setReporting] = useState(false)
   const [reason, setReason] = useState<(typeof REASONS)[number]>('spam')
   const [detail, setDetail] = useState('')
@@ -529,6 +534,19 @@ export function PublicReader({
     } catch {
       /* a browser with storage turned off keeps the default */
     }
+  }, [])
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'f') {
+        event.preventDefault()
+        setFinding(true)
+      } else if (event.key === 'Escape') {
+        setFinding(false)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
   }, [])
 
   useEffect(() => {
@@ -596,6 +614,19 @@ export function PublicReader({
   }, [detail, reason, token])
 
   const themeClass = theme === 'dark' ? 'dark' : ''
+
+  const findBlocks = useMemo(() => {
+    const out: { id: string; text: string }[] = []
+    const walk = (list: ReaderBlock[]) => {
+      for (const block of list) {
+        const text = blockText(block)
+        if (text.trim().length > 0) out.push({ id: block.id, text })
+        if (block.children.length > 0) walk(block.children)
+      }
+    }
+    walk(data?.page.blocks ?? [])
+    return out
+  }, [data])
 
   const body = useMemo(() => {
     if (!data) return null
@@ -687,6 +718,14 @@ export function PublicReader({
           <button
             type="button"
             className="min-h-9 rounded-lg border border-neutral-300/80 px-3 text-sm dark:border-neutral-700/80"
+            aria-pressed={finding}
+            onClick={() => setFinding((open) => !open)}
+          >
+            {t('collab.find.label')}
+          </button>
+          <button
+            type="button"
+            className="min-h-9 rounded-lg border border-neutral-300/80 px-3 text-sm dark:border-neutral-700/80"
             onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
             aria-pressed={theme === 'dark'}
           >
@@ -707,6 +746,20 @@ export function PublicReader({
             {t('publish.reader.copyLink')}
           </button>
         </div>
+        {finding ? (
+          <div className="mx-auto w-full max-w-2xl px-4 pt-4 print:hidden">
+            <PageFindPanel
+              blocks={findBlocks}
+              loading={!data}
+              t={t}
+              onJump={(blockId) => {
+                const target = document.getElementById(blockId)
+                if (target) target.scrollIntoView({ block: 'center', behavior: 'smooth' })
+              }}
+              onClose={() => setFinding(false)}
+            />
+          </div>
+        ) : null}
         {guestEnded ? (
           <div className="px-4 pb-10">
             <GuestEndedNotice t={t} onRestart={guest.restart} />

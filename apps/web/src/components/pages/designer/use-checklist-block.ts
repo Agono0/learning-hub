@@ -8,8 +8,12 @@
  * refuses (the cap, a page that was deleted, a lost connection), one line says why. Nothing here asks the user to save.
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { CHECKLIST_MAX_ITEMS, CHECKLIST_ITEM_TYPE, newBlockId } from '@learning-hub/core/blocks'
-import { compareSiblings } from '@learning-hub/core/blocks/order'
+import {
+  CHECKLIST_MAX_ITEMS,
+  CHECKLIST_ITEM_TYPE,
+  compareSiblings,
+  newBlockId,
+} from '@learning-hub/core/blocks'
 import { pagesRequest } from '@/lib/pages-api'
 import type { ChecklistItemView } from './ChecklistBlock'
 
@@ -27,7 +31,12 @@ function plainText(block: BlockDto): string {
   return (block.text ?? []).map((run) => (typeof run.t === 'string' ? run.t : '')).join('')
 }
 
-function toItems(blocks: readonly BlockDto[], checklistId: string): ChecklistItemView[] {
+/**
+ * The items of one checklist, in page order. Exported so the order it produces is assertable
+ * without rendering the hook: `compareSiblings` is the editor's order, and a checklist drawn in
+ * a different order than the body is the defect this replaces.
+ */
+export function toItems(blocks: readonly BlockDto[], checklistId: string): ChecklistItemView[] {
   return blocks
     .filter(
       (b) => b.parentId === checklistId && b.type === CHECKLIST_ITEM_TYPE && b.deletedAt === null,

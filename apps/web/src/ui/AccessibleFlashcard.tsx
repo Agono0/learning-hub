@@ -10,6 +10,7 @@ import { useReducedMotion } from '@/lib/useReducedMotion'
 import { cardLangAttributes, flipButtonLabel } from '@/lib/flashcard-a11y'
 import { useAnnounce } from './LiveAnnouncer'
 import { cx } from './cx'
+import { MathText } from '@/ui/MathText'
 
 export interface AccessibleFlashcardProps {
   id: string
@@ -117,7 +118,7 @@ export function AccessibleFlashcard({
       onKeyDown={handleKeyDown}
       onClick={handleFlip}
       className={cx(
-        'group relative w-full cursor-pointer select-none rounded-2xl outline-none perspective-1000',
+        'group relative w-full cursor-pointer select-none rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) perspective-1000',
         'focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)',
         className,
       )}
@@ -143,7 +144,7 @@ export function AccessibleFlashcard({
               {attrs.regionLabel}
             </span>
             <span className="text-xs text-faint flex items-center gap-1">
-              <kbd className="rounded bg-neutral-100 px-1.5 py-0.5 text-[10px] font-semibold text-secondary dark:bg-(--hub-panel-2)">
+              <kbd className="rounded bg-neutral-100 px-1.5 py-0.5 text-10 font-semibold text-secondary dark:bg-(--hub-panel-2)">
                 Space
               </kbd>
               <span>to flip</span>
@@ -151,7 +152,7 @@ export function AccessibleFlashcard({
           </div>
 
           <div className="py-8 text-lg font-medium text-strong" {...langAttributes}>
-            {front}
+            {typeof front === 'string' ? <MathText text={front} /> : front}
           </div>
 
           {hint && !isFlipped && (
@@ -176,7 +177,7 @@ export function AccessibleFlashcard({
               Answer Face
             </span>
             <span className="text-xs text-faint flex items-center gap-1">
-              <kbd className="rounded bg-neutral-100 px-1.5 py-0.5 text-[10px] font-semibold text-secondary dark:bg-(--hub-panel-2)">
+              <kbd className="rounded bg-neutral-100 px-1.5 py-0.5 text-10 font-semibold text-secondary dark:bg-(--hub-panel-2)">
                 Space
               </kbd>
               <span>to flip back</span>
@@ -184,7 +185,7 @@ export function AccessibleFlashcard({
           </div>
 
           <div className="py-8 text-lg font-medium text-strong" {...langAttributes}>
-            {back}
+            {typeof back === 'string' ? <MathText text={back} /> : back}
           </div>
         </div>
       </div>

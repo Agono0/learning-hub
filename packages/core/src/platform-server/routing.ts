@@ -12,7 +12,13 @@
  * claimed twice, and how a lookup resolves. The handlers stay in the server.
  */
 
-export type RouteMethod = 'GET' | 'POST'
+/**
+ * The methods a table entry may claim. The headless server registers GET and
+ * POST only; the app's own registry also uses PUT, PATCH and DELETE, and the
+ * lookup rule is the same for all of them, so the type names the whole set
+ * rather than making a second rule for the other three.
+ */
+export type RouteMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 
 export interface RouteLike {
   method: RouteMethod

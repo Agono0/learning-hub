@@ -7,9 +7,10 @@
  * Logical CSS properties mirror the whole panel in Arabic.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface MessageView {
   id: string
@@ -98,7 +99,7 @@ export function GroupMessagesPanel({
   members: string[]
   locale?: string
 }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const [body, setBody] = useState('')
   const [parentId, setParentId] = useState<string | null>(null)
   const [view, setView] = useState<GroupMessagesView | null>(null)

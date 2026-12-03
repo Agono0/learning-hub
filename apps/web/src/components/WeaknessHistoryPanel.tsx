@@ -11,11 +11,13 @@
  */
 import React, { useEffect, useRef } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { type Translator } from '@learning-hub/core/i18n/index'
 import type { WeaknessMeasureTrend, WeaknessSnapshotPoint, WeaknessTrend } from '@learning-hub/core'
 import { Button, Panel } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 /** One stored snapshot as the route returns it: the trend fields plus the counts it was taken with. */
 export interface WeaknessSnapshotRow extends WeaknessSnapshotPoint {
@@ -128,13 +130,14 @@ export function WeaknessHistoryView({
 
 export function WeaknessHistoryPanel({ locale }: { locale?: string }) {
   const storedLocale = useStoredSetting<string>('language.locale')
-  const t = createTranslator(locale ?? storedLocale)
+  const t = useAppTranslator(locale ?? storedLocale)
   const queryClient = useQueryClient()
   const { data, isError } = useQuery<WeaknessHistoryData>({
     queryKey: QUERY_KEY,
     queryFn: () => apiGet('/api/curriculum/skills/weakness-history'),
   })
   const record = useMutation({
+    onError: (err) => reportWriteFailure(err, 'that weakness history'),
     mutationFn: () => apiSend('/api/curriculum/skills/weakness-history', 'POST', {}),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: QUERY_KEY })

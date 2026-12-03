@@ -10,7 +10,6 @@
  * look gone for good.
  */
 import React, { useMemo } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import {
   offlineCapability,
   queuedDelete,
@@ -21,6 +20,7 @@ import {
 import { useStoredSetting } from '@/lib/settings-store'
 import { SettingsHistoryBar } from '../../SettingsHistoryBar'
 import type { Announcement } from '../../use-designer-history'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const STATE_KEY: Record<ReturnType<typeof saveState>, string> = {
   saved: 'designerPanels.history.saved',
@@ -54,7 +54,7 @@ export function HistoryPanel({
   onUndoQueuedDelete: () => void
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
 
   const state = saveState({ online, pending: queue.length, sending, failed })
   const order = useMemo(() => sendOrder(queue), [queue])

@@ -14,7 +14,6 @@ import Link from 'next/link'
  */
 import { DeckExportToggle } from '@/components/decks/DeckExportToggle'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
 import type { DeckOptions } from '@learning-hub/core/deck-options/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { VacationSwitch } from '@/components/decks/VacationSwitch'
@@ -76,6 +75,7 @@ import {
 import { queryKeys } from '@/lib/query-keys'
 import { ClayIn, Stagger, StaggerItem, staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
+import { reportWriteFailure } from '@/lib/write-failure'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -86,6 +86,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface DeckInfo {
   id: number
@@ -183,7 +184,7 @@ function BoxChip({ box }: { box: 1 | 2 | 3 | 4 | 5 }) {
 
 /** Translator bound to the stored locale, for the editor components below that render copy. */
 function useT() {
-  return createTranslator(useStoredSetting<string>('language.locale')).t
+  return useAppTranslator().t
 }
 
 export default function DecksPage() {
@@ -304,6 +305,7 @@ export default function DecksPage() {
   }, [cards.data?.cards, selectedBox])
 
   const createDeck = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your deck'),
     mutationFn: () => apiSend('/api/decks', 'POST', { name: newDeckName }),
     onSuccess: () => {
       setNewDeckName('')
@@ -317,9 +319,10 @@ export default function DecksPage() {
   const [pauseFor, setPauseFor] = useState<{ id: number; name: string } | null>(null)
   const [pauseUntil, setPauseUntil] = useState('')
   const [pauseNote, setPauseNote] = useState<string | null>(null)
-  const optionsLabel = useMemo(() => createTranslator(locale).t('l6.deckOptions.button'), [locale])
+  const optionsLabel = useAppTranslator(locale).t('l6.deckOptions.button')
   const optionsDeck = decks.data?.decks.find((d) => d.id === optionsDeckId) ?? null
   const patchDeck = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your deck'),
     mutationFn: (payload: {
       id: number
       desiredRetention?: number | null
@@ -334,6 +337,7 @@ export default function DecksPage() {
     },
   })
   const optimizeDeck = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your deck'),
     mutationFn: (payload: { deckId: number; mode: 'optimize' | 'reset' }) =>
       apiSend<{
         ok: boolean
@@ -362,6 +366,7 @@ export default function DecksPage() {
     [decks.data, activeDeck],
   )
   const deleteDeck = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your deck'),
     mutationFn: (id: number) => apiSend(`/api/decks/${id}`, 'DELETE'),
     onSuccess: () => {
       setActiveDeck(null)
@@ -369,6 +374,7 @@ export default function DecksPage() {
     },
   })
   const deleteCard = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your deck'),
     mutationFn: (id: number) => apiSend(`/api/cards/${id}`, 'DELETE'),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['cards'] }),
   })
@@ -594,6 +600,7 @@ export default function DecksPage() {
                 )}
                 {d.dailyGoal ? (
                   <span
+                    className="ml-1.5 rounded bg-amber-500/15 px-1.5 py-0.5 text-xs text-status-warning-text"
                     className="ms-1.5 rounded bg-amber-500/15 px-1.5 py-0.5 text-xs text-status-warning-text"
                     title={t('l11b.goal.rowTitle')}
                   >
@@ -689,6 +696,7 @@ export default function DecksPage() {
                 </option>
               ))}
             </SelectField>
+            <DeckResetSettings deckId={selectedDeckObj.id} onChanged={invalidate} />
             <DeckColorPicker
               deckId={selectedDeckObj.id}
               color={selectedDeckObj.color ?? null}
@@ -1103,6 +1111,7 @@ function CardEditorModal({
   }, [storageKey, savedState, type, draft, tags, source])
 
   const save = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your deck'),
     mutationFn: async () => {
       const payload = {
         deckId,
@@ -1884,6 +1893,7 @@ function BulkImportModal({
   }, [text])
 
   const importMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your deck'),
     mutationFn: () =>
       apiSend<{ ok?: boolean; created?: number; rejected?: { index: number; issues: string[] }[] }>(
         '/api/cards?bulk=1',

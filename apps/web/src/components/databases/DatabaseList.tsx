@@ -1,6 +1,5 @@
 'use client'
 import React, { useMemo } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import {
   defaultListPresentation,
   cellText,
@@ -15,6 +14,7 @@ import { useAppFormatters } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 import { DatabaseCellEditor } from './DatabaseCellEditor'
 import { DatabaseCheckbox } from './DatabaseCheckbox'
+import { useAppTranslator } from '@/lib/use-app-translator'
 export function DatabaseList({
   database,
   view,
@@ -39,7 +39,7 @@ export function DatabaseList({
     // Database dates read Gregorian whatever calendar the rest of the app uses.
     cellDate = (date: Date, options?: Intl.DateTimeFormatOptions) =>
       fmt.date(date, { calendar: 'gregory', ...options }),
-    { t } = createTranslator(locale),
+    { t } = useAppTranslator(locale),
     settings = view.config.list ?? defaultListPresentation(database),
     formulaTable = useMemo(
       () => computeFormulaTable(database, result.rows, { locale: 'en' }),

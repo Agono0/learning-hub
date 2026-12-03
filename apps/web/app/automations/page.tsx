@@ -7,20 +7,19 @@
  */
 import React, { useEffect, useState } from 'react'
 import { Workflow } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { PageHeader, Tabs } from '@/ui'
 import { ClayIn } from '@/lib/motion'
-import { useStoredSetting } from '@/lib/settings-store'
 import { loadActiveWorkspaceId } from '@/lib/active-workspace'
 import { OverviewPanel } from '@/components/automations/OverviewPanel'
 import { RulesPanel } from '@/components/automations/RulesPanel'
 import { WebhooksPanel } from '@/components/automations/WebhooksPanel'
 import { KeysPanel } from '@/components/automations/KeysPanel'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type Tab = 'overview' | 'rules' | 'webhooks' | 'keys'
 
 export default function AutomationsPage() {
-  const { t, dir } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t, dir } = useAppTranslator()
   const [tab, setTab] = useState<Tab>('overview')
   // The panels below act on one workspace; the page is where that id is resolved, so nothing in a
   // panel has to guess or fall back to a literal.
@@ -61,11 +60,7 @@ export default function AutomationsPage() {
         ) : (
           <>
             {tab === 'overview' && (
-              <OverviewPanel
-                t={t}
-                workspaceId={workspaceId}
-                onOpenRules={() => setTab('rules')}
-              />
+              <OverviewPanel t={t} workspaceId={workspaceId} onOpenRules={() => setTab('rules')} />
             )}
             {tab === 'rules' && <RulesPanel t={t} workspaceId={workspaceId} />}
             {tab === 'webhooks' && <WebhooksPanel t={t} workspaceId={workspaceId} />}

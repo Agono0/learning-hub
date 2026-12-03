@@ -1,7 +1,7 @@
 import React from 'react'
 import Link from 'next/link'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import type { OutlineProgress } from '@learning-hub/core/courses'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /**
  * Where a learner stands, module by module, from a progress read the caller already has. Presentational
@@ -19,7 +19,7 @@ export function OutlineProgressView({
   locale?: string
   courseId?: number
 }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
 
   return (
     <section className="space-y-3" data-testid="outline-progress-view" dir={t.dir}>
@@ -34,14 +34,14 @@ export function OutlineProgressView({
               })}
         </p>
         <div
-          className="h-2 w-full overflow-hidden rounded bg-[var(--bg-subtle)]"
+          className="h-2 w-full overflow-hidden rounded bg-[var(--hub-sunken)]"
           role="progressbar"
           aria-valuenow={progress.percent ?? 0}
           aria-valuemin={0}
           aria-valuemax={100}
         >
           <div
-            className="h-full bg-[var(--accent)]"
+            className="h-full bg-[var(--ac-strong)]"
             style={{ width: `${progress.percent ?? 0}%` }}
           />
         </div>
@@ -90,9 +90,9 @@ export function OutlineProgressView({
                     })}
               </span>
             </div>
-            <div className="mt-1 h-1 w-full overflow-hidden rounded bg-[var(--bg-subtle)]">
+            <div className="mt-1 h-1 w-full overflow-hidden rounded bg-[var(--hub-sunken)]">
               <div
-                className="h-full bg-[var(--accent)]"
+                className="h-full bg-[var(--ac-strong)]"
                 style={{ width: `${module.percent ?? 0}%` }}
               />
             </div>

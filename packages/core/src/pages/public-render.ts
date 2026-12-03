@@ -18,9 +18,9 @@
  * bypassed by forgetting a query.
  */
 import { safeHref } from '../blocks/links'
+import { compareSiblings } from '../blocks/order'
 import { hmacSha256, toHex, utf8 } from '../crypto-sync'
 import { type Marks, type Run, type Runs } from '../blocks/text'
-import { sortSiblings } from '../blocks/order'
 
 /** A stored block, as much of it as the public render reads. */
 export interface PublicBlockSource {
@@ -271,7 +271,7 @@ function buildTree(
   // The same order the editor and the printed sheet use (BLK-004.3): code-unit keys, then id.
   // `localeCompare` is not that order - it collates case-insensitively, so a key like `I` and one
   // like `a01` swap places between the canvas and the public link.
-  for (const [parentId, list] of byParent) byParent.set(parentId, sortSiblings(list))
+  for (const list of byParent.values()) list.sort(compareSiblings)
 
   let privateCount = 0
   const walk = (parentId: string | null): PublicBlock[] => {

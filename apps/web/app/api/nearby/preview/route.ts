@@ -1,1 +1,1 @@
-export { GET } from '@/server/handlers/nearby/preview/route'
+export { GET, POST } from '@/server/handlers/nearby/preview/route'

@@ -9,6 +9,8 @@
  */
 import { serveChannelManifest, type ManifestServeResult } from '@learning-hub/core'
 
+import { isChannelClosed } from '@learning-hub/core'
+import { recordHostSubscriber } from './repos/share-channel-audience'
 import { getHostedChannel } from './repos/share-channel-host'
 import { hasActiveInvite } from './repos/share-channel-invites'
 
@@ -16,9 +18,17 @@ export function serveHostedChannelManifest(input: {
   channelId: string
   token?: string | null
   ifNoneMatch?: string | null
+  /** Opaque subscriber id, if the caller presented one (spec 10.109 WDN-002). */
+  subscriberId?: string | null
 }): ManifestServeResult {
   const channelId = input.channelId.trim()
   const manifest = channelId === '' ? undefined : getHostedChannel(channelId)
+  // Reach is recorded for a live channel only: a closed one reaches nobody new,
+  // and counting fetches of a dead link would inflate the number the publisher
+  // was shown. The id is opaque; nothing here can name a person.
+  if (manifest && !isChannelClosed(manifest) && input.subscriberId) {
+    recordHostSubscriber(channelId, input.subscriberId)
+  }
   return serveChannelManifest({
     manifest,
     token: input.token ?? null,

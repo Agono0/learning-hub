@@ -1,7 +1,6 @@
 'use client'
 
-import React, { useMemo } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import React from 'react'
 import {
   BLOCK_PADDING_CLASSES,
   BLOCK_SPACING,
@@ -11,6 +10,7 @@ import {
   type BlockAppearance,
 } from '@learning-hub/core/design-tokens/block-appearance'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** A block keeps its place even when empty. Appearance never evaluates imported CSS. */
 export function DesignerBlockFrame({
@@ -50,7 +50,7 @@ export function BlockAppearanceControls({
   onGap: (value: string) => void
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const selectClass =
     'mt-1 w-full rounded-xl border border-neutral-200 bg-transparent px-3 py-2 text-sm text-body focus:ring-2 focus:ring-(--ac-mid) dark:border-(--hub-border)'
   return (

@@ -14,12 +14,11 @@
  * printed above it.
  */
 import React, { useEffect, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { timeToOpening, wallClockValue } from '@learning-hub/core/forms'
 import { apiSend } from '@/lib/transport'
-import { useStoredSetting } from '@/lib/settings-store'
 import { MotionSurface } from '@/motion'
 import { Button, Callout, SelectField, TextField } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /**
  * Zones offered in the picker. Not every zone on earth: the list covers the
@@ -66,7 +65,7 @@ export function FormOpeningPanel({
   timezone: string | null
   saved: () => void
 }) {
-  const { t, dir } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t, dir } = useAppTranslator()
   const storedZone = opensAtTz ?? timezone ?? 'UTC'
   const [zone, setZone] = useState(storedZone)
   const [wall, setWall] = useState(() => (opensAt ? wallClockValue(opensAt, storedZone) : ''))

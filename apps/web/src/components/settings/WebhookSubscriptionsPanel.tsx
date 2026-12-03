@@ -14,7 +14,6 @@ import { ROTATION_OVERLAP_MS } from '@learning-hub/core/webhooks/endpoints'
 import { DELIVERY_BODY_RETENTION_DAYS } from '@learning-hub/core/webhooks/manage'
 import { MotionItem, MotionSurface } from '@/motion'
 import { Badge, Button, Callout, SelectField, TextField } from '@/ui'
-import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet } from '@/lib/transport'
 import {
   createEndpoint,
@@ -27,6 +26,7 @@ import {
   type DeliveryRow,
   type ManagedEndpoint,
 } from '@/lib/webhooks-manage-api'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type Translator = ReturnType<typeof createTranslator>
 type Confirm = 'rotate' | 'disable' | 'delete' | null
@@ -128,7 +128,9 @@ function DeliveryLog({
                 ) : null}
               </div>
               {d.body === null ? (
-                <p className="mt-1 opacity-70">{t('l7.wmg.delivery.trimmed', { days: DELIVERY_BODY_RETENTION_DAYS })}</p>
+                <p className="mt-1 opacity-70">
+                  {t('l7.wmg.delivery.trimmed', { days: DELIVERY_BODY_RETENTION_DAYS })}
+                </p>
               ) : (
                 <pre
                   dir="ltr"
@@ -151,7 +153,7 @@ function DeliveryLog({
 }
 
 export function WebhookSubscriptionsPanel() {
-  const { t, dir } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t, dir } = useAppTranslator()
   const [workspaces, setWorkspaces] = useState<{ id: string; name: string }[]>([])
   const [workspaceId, setWorkspaceId] = useState('')
   const [endpoints, setEndpoints] = useState<ManagedEndpoint[] | null>(null)
@@ -302,7 +304,9 @@ export function WebhookSubscriptionsPanel() {
                   </Button>
                   {asking(ep.id, 'rotate') ? (
                     <>
-                      <span className="text-xs">{t('l7.wmg.rotate.confirm', { hours: ROTATION_OVERLAP_MS / 3_600_000 })}</span>
+                      <span className="text-xs">
+                        {t('l7.wmg.rotate.confirm', { hours: ROTATION_OVERLAP_MS / 3_600_000 })}
+                      </span>
                       <Button
                         loading={busy}
                         onClick={() =>

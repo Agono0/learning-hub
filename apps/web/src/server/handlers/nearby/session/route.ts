@@ -39,7 +39,13 @@
  *                                        still on screen (idempotent on a terminal session).
  */
 import { z } from 'zod'
-import { LanSessionServer, SessionAdmission, negotiateProtocol, peerLabel } from '@learning-hub/core'
+import {
+  LanSessionServer,
+  SessionAdmission,
+  negotiateProtocol,
+  peerLabel,
+} from '@learning-hub/core'
+import { createStaleSweeper, type StaleSweeper } from '@learning-hub/core/local-sync/stale-sweep'
 import type { SessionSummary, SyncSessionRecord } from '@learning-hub/core'
 import {
   backupAll,
@@ -156,6 +162,35 @@ const admission = new SessionAdmission({
     })
   },
 })
+
+/**
+ * Prune on a timer, not only when a request happens to arrive (LSYN-004 rule 5).
+ *
+ * `admission.prune` already runs on the reads below, but a session that ends while nobody is polling
+ * keeps its summary and its record in this process until someone asks. A device that pairs and walks
+ * away should not leave that behind, so the sweep runs on its own interval. `createStaleSweeper`
+ * owns the timer and swallows a failing sweep, so a broken registry cannot take the route down.
+ *
+ * One sweeper per process: Next evaluates a route module more than once in development, and two
+ * intervals over the same admission would only duplicate the work.
+ */
+const sweeperHost = globalThis as { __lhNearbyStaleSweeper?: StaleSweeper }
+if (!sweeperHost.__lhNearbyStaleSweeper) {
+  const sweeper = createStaleSweeper({
+    registry: {
+      sweepStale: (now) => {
+        admission.prune(now ?? Date.now())
+        return 0
+      },
+    },
+    intervalMs: 60_000,
+    onError: () => {
+      // A failed sweep is retried on the next interval; it never fails a request.
+    },
+  })
+  sweeper.start()
+  sweeperHost.__lhNearbyStaleSweeper = sweeper
+}
 
 const REFUSAL_STATUS = {
   no_such_peer: 404,
@@ -314,7 +349,8 @@ export const POST = withRoute(async (req: Request) => {
         'peer_address_unknown',
       )
     }
-    if (!isLocalNetworkHost(address.host)) throw new ApiError(422, 'host is not on the local network')
+    if (!isLocalNetworkHost(address.host))
+      throw new ApiError(422, 'host is not on the local network')
     // Version first, before a byte moves (DISC-054): an older peer would otherwise fail deep in
     // the manifest with an error that tells nobody which side is behind.
     if ('version' in address && address.version !== undefined) {
@@ -325,7 +361,11 @@ export const POST = withRoute(async (req: Request) => {
           negotiation.behind === 'remote'
             ? 'that device runs an older version; update it to sync'
             : 'this device runs an older version than that one; update this app to sync',
-          { pairId: session.snapshot().peerId, behind: negotiation.behind, version: address.version },
+          {
+            pairId: session.snapshot().peerId,
+            behind: negotiation.behind,
+            version: address.version,
+          },
           'version_mismatch',
         )
       }
@@ -344,11 +384,17 @@ export const POST = withRoute(async (req: Request) => {
     const conflicts: ObservedConflict[] = []
     const nowMs = Date.now()
     pruneResumeCaches(nowMs)
-    const resume = resumeCaches.get(session.snapshot().peerId)?.cache ?? new Map<string, Uint8Array>()
+    const resume =
+      resumeCaches.get(session.snapshot().peerId)?.cache ?? new Map<string, Uint8Array>()
     const result = await runGuestSession({
       session,
       resume,
-      endpoint: { host: address.host, port: address.port, sessionId: proof.sessionId, token: proof.token },
+      endpoint: {
+        host: address.host,
+        port: address.port,
+        sessionId: proof.sessionId,
+        token: proof.token,
+      },
       executor: createMergeBackupExecutor(undefined, { onConflict: (c) => conflicts.push(c) }),
       localChangeSet: backupAll(),
       observedConflicts: () => conflicts,
@@ -404,10 +450,13 @@ export const POST = withRoute(async (req: Request) => {
     })
     void host.finished.then((result) => {
       // The rows are merged; a missing history event is stated, never swallowed.
-      if (result.eventsError) console.warn('[nearby] sync history not appended:', result.eventsError)
+      if (result.eventsError)
+        console.warn('[nearby] sync history not appended:', result.eventsError)
     })
     const held: { server?: LanSessionServer } = {}
-    const bridge = await createHostedLanBridge((connection) => held.server!.handleConnection(connection))
+    const bridge = await createHostedLanBridge((connection) =>
+      held.server!.handleConnection(connection),
+    )
     const port = await bridge.listen()
     const server = new LanSessionServer({
       sessionId: proof.sessionId,

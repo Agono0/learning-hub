@@ -3,12 +3,21 @@
  * 15.4): role, state, last activity DATE (never presence, rule 2), pending
  * invite and seat flag. Private page content is unreachable through this
  * surface (rule 3).
+ *
+ * PATCH /api/admin/members — set, extend or shorten one member's end date
+ * (MXP-001, spec 15.107). Owner only; the date, its warning pair and its
+ * audit line come back with the write.
  */
 import { z } from 'zod'
-import { listMembers, memberIdForActor } from '@learning-hub/db'
+import {
+  listMembers,
+  memberIdForActor,
+  setMemberEndDate,
+  sweepLapsedMembers,
+} from '@learning-hub/db'
 import { compareMembers, paginateMembers } from '@learning-hub/core/workspace'
-import { readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { readJson, readQuery, withRoute } from '@/lib/api'
+import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
 
 const querySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
@@ -16,9 +25,24 @@ const querySchema = z.object({
   limit: z.coerce.number().int().min(1).max(200).default(50),
 })
 
+const endDateSchema = z.object({
+  workspaceId: z.string().trim().min(1).max(200),
+  actorId: z.string().trim().min(1).max(200),
+  memberId: z.string().trim().min(1).max(200),
+  /** A calendar day in the workspace's timezone; core refuses anything else. */
+  endsAt: z
+    .string()
+    .trim()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'the end date must be a calendar day'),
+})
+
 export const GET = withRoute(async (req: Request) => {
   // Refuse an anonymous caller for its identity before its parameters are judged.
   requirePrincipal(req)
+  // MXP-001: end the sessions of members whose end date has arrived. The gate refuses them on
+  // their next request anyway; this stops a session that was already live from being presentable,
+  // and this read is where a person looks at members. Idempotent, and a no-op when nothing lapsed.
+  sweepLapsedMembers()
   const { workspaceId, cursor, limit } = readQuery(req, querySchema)
   // members.read, not just a session: the list names every member's role and address.
   const principal = requirePrincipal(req, { capability: 'members.read', workspaceId })
@@ -29,4 +53,12 @@ export const GET = withRoute(async (req: Request) => {
   // live seat here, and every admin write will refuse; the panel says so before offering a button.
   const selfMemberId = memberIdForActor(workspaceId, principal.actorId)
   return Response.json({ members: page.rows, nextCursor: page.nextCursor, selfMemberId })
+})
+
+export const PATCH = withRoute(async (req: Request) => {
+  const principal = requirePrincipal(req)
+  const body = await readJson(req, endDateSchema)
+  // A body that names an actor must name the caller: the panel acts as the signed-in person.
+  assertMemberClaim(principal, body.workspaceId, body.actorId)
+  return Response.json(setMemberEndDate(body))
 })

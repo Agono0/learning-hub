@@ -10,17 +10,17 @@
  * this version (kept in localStorage) is moved to the database once, then the local copy is removed.
  * Everything is read in effects, never during render, so server and client markup match.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Download, PenLine, Trash2 } from 'lucide-react'
 import { decodeStroke, encodeStroke, type InkStroke } from '@learning-hub/core/ink/index'
 import { newInkIdPrefix } from '@learning-hub/core/ink/editor'
 import type { InkPreset } from '@learning-hub/core/ink/presets'
 import { Button, Callout, PageHeader, Skeleton } from '@/ui'
 import { VectorInkPad, inkToSvg } from '@/ui/VectorInkPad'
-import { createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import { MotionSurface } from '@/motion'
 import { HubApiError, apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const LEGACY_KEY = 'lh.ink.page.v1'
 const STROKES_URL = '/api/ink/page/ink-main/strokes'
@@ -52,7 +52,7 @@ function readLegacy(): InkStroke[] {
 
 export default function InkPage() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const [strokes, setStrokes] = useState<InkStroke[] | null>(null)
   const [presets, setPresets] = useState<InkPreset[] | null>(null)
   const [error, setError] = useState<string | null>(null)

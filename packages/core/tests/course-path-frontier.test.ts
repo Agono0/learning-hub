@@ -121,4 +121,42 @@ describe('frontier', () => {
     expect(r.completed).toBe(0)
     expect(r.lessons[1]!.stage).toBe('soft-locked')
   })
+
+  it('marks a blocker no lesson left can train, and leaves one that can alone', () => {
+    // l1 trains 'a'; once it is completed nothing left in the course trains 'a'
+    const done = computeFrontier(basicModel(), { status: { l1: 'completed' } })
+    const l2 = done.lessons.find((l) => l.slug === 'l2')!
+    expect(l2.blockedBy).toEqual(['a'])
+    expect(l2.untrainableBlockers).toEqual(['a'])
+
+    // l3 is blocked directly by b (still trained by l2) but its root blocker a is gone
+    const l3 = done.lessons.find((l) => l.slug === 'l3')!
+    expect(l3.blockedBy).toEqual(['b'])
+    expect(l3.fixFirst).toEqual(['a'])
+    expect(l3.untrainableBlockers).toEqual(['a'])
+
+    // while the lesson that trains it is still open, the same blocker is trainable
+    expect(computeFrontier(basicModel(), {}).lessons[1]!.untrainableBlockers).toEqual([])
+  })
+
+  it('does not call a blocker untrainable when the locked lesson trains it itself', () => {
+    const m = buildCourseModel(
+      course(
+        [
+          ['base', []],
+          ['adv', ['base']],
+        ],
+        [['m', [{ slug: 'both', est: 30, skills: ['base', 'adv'] }]]],
+      ),
+    )
+    const row = computeFrontier(m, {}).lessons[0]!
+    expect(row.stage).toBe('soft-locked')
+    expect(row.untrainableBlockers).toEqual([])
+  })
+
+  it('reports no untrainable blocker for a lesson that is not soft-locked', () => {
+    const r = computeFrontier(basicModel(), { status: { l1: 'completed' } })
+    for (const row of r.lessons)
+      if (row.stage !== 'soft-locked') expect(row.untrainableBlockers).toEqual([])
+  })
 })

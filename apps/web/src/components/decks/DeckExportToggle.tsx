@@ -7,11 +7,11 @@
  * gates the share envelope and the printed sheet, so the switch says what it does: while it is off
  * this deck cannot leave as a file and will not print as a sheet to pass on.
  */
-import React, { useMemo, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import React, { useState } from 'react'
 import { MotionSurface } from '@/motion/MotionSurface'
 import { apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function DeckExportToggle({
   deckId,
@@ -23,7 +23,7 @@ export function DeckExportToggle({
   onChanged: () => void
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const t = useMemo(() => createTranslator(locale), [locale])
+  const t = useAppTranslator(locale)
   const [busy, setBusy] = useState(false)
 
   const toggle = async () => {

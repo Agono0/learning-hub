@@ -18,10 +18,11 @@ import {
 } from '@learning-hub/core/pages/index'
 import type { Block } from '@learning-hub/core/blocks/index'
 import { fetchPageBlocks } from '@/lib/blocks-api'
-import { createTranslator, resolveNumberingSystem } from '@learning-hub/core/i18n/index'
+import { resolveNumberingSystem } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { pagesRequest, type StoredPageDetail } from '@/lib/pages-api'
 import { PrintSheets, loadedFromStored, type Loaded } from './PrintSheets'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const btn = 'min-h-11 rounded-lg border border-neutral-300 px-3 py-2 dark:border-neutral-600'
 const field =
@@ -35,7 +36,7 @@ export function PrintView() {
     locale,
     useStoredSetting<string>('language.numerals'),
   )
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const [workspaceId, setWorkspaceId] = useState('')
   const [pages, setPages] = useState<Page[]>([])
   const [rootId, setRootId] = useState('')

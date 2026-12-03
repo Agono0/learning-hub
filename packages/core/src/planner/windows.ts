@@ -39,7 +39,7 @@ export interface WindowMerge {
   name: string
 }
 
-export interface MergeResult {
+export interface WindowMergeResult {
   windows: PlanWindow[]
   merges: WindowMerge[]
 }
@@ -53,8 +53,10 @@ function overlaps(a: PlanWindow, b: PlanWindow): boolean {
  * produces the same result, and a merged window keeps the earliest start, the latest end and a name
  * that lists both sides of the merge in that same order.
  */
-export function mergeWindows(windows: readonly PlanWindow[]): MergeResult {
-  const sorted = [...windows].sort((a, b) => (a.from < b.from ? -1 : a.from > b.from ? 1 : a.id.localeCompare(b.id)))
+export function mergeWindows(windows: readonly PlanWindow[]): WindowMergeResult {
+  const sorted = [...windows].sort((a, b) =>
+    a.from < b.from ? -1 : a.from > b.from ? 1 : a.id.localeCompare(b.id),
+  )
   const out: PlanWindow[] = []
   const merges: WindowMerge[] = []
 
@@ -111,7 +113,10 @@ export function capacitySplit(window: PlanWindow | null): number {
 }
 
 /** How a day's minutes divide inside a window, in whole minutes. */
-export function splitMinutes(totalMinutes: number, window: PlanWindow | null): {
+export function splitMinutes(
+  totalMinutes: number,
+  window: PlanWindow | null,
+): {
   examMinutes: number
   otherMinutes: number
 } {

@@ -4,6 +4,8 @@ import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { buildCourseOutline, summariseOutlineProgress } from '@learning-hub/core/courses'
 import { OutlineProgressView } from '../src/components/OutlineProgressView'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+const en = createTranslator('en').t
 
 const html = (el: React.ReactElement) => renderToString(el).replace(/<!-- -->/g, '')
 
@@ -70,7 +72,7 @@ describe('OutlineProgressView', () => {
     const out = html(createElement(OutlineProgressView, { progress: empty }))
     expect(out).toContain('No lessons yet')
     expect(out).not.toContain('0% done')
-    expect(out).not.toContain('minutes left in the course')
+    expect(out).not.toContain(en('l9.outline.progress.remaining', { minutes: 30 }))
   })
 
   it('renders in Arabic from the catalog, and right to left', () => {

@@ -1,0 +1,48 @@
+'use client'
+
+/**
+ * /backup/legacy-scan: check an older backup file and see what to assume about the cloud copy.
+ * Read-only. Talks only through `@/lib/transport`. Follows the interface language.
+ */
+import { useState } from 'react'
+import { useMutation, useQuery } from '@tanstack/react-query'
+import type { CloudCopyState, LegacyScanResult } from '@learning-hub/core/backup-legacy-scan/index'
+import { apiGet, apiSend } from '@/lib/transport'
+import { ClayIn } from '@/lib/motion'
+import { useStoredSetting } from '@/lib/settings-store'
+import { LegacyScanPanel } from '@/components/backup/LegacyScanPanel'
+import type { LegacyScanLocale } from '@/components/backup/legacy-scan-strings'
+import { reportWriteFailure } from '@/lib/write-failure'
+
+export default function BackupLegacyScanPage() {
+  const raw = useStoredSetting<string>('language.locale')
+  const locale: LegacyScanLocale = raw === 'ar' ? 'ar' : 'en'
+  const [file, setFile] = useState<LegacyScanResult | null>(null)
+  const cloud = useQuery({
+    queryKey: ['backup', 'legacy-scan'],
+    queryFn: () =>
+      apiGet<{ cloud: { state: CloudCopyState; lastSyncedAt: string | null } }>('/api/backup/legacy-scan'),
+  })
+  const check = useMutation({
+    onError: (err) => reportWriteFailure(err, 'that legacy scan'),
+    mutationFn: async (f: File) => {
+      const body: unknown = JSON.parse(await f.text())
+      return apiSend<{ scan: LegacyScanResult }>('/api/backup/legacy-scan', 'POST', body)
+    },
+    onSuccess: (r) => setFile(r.scan),
+    onMutate: () => setFile(null),
+  })
+  return (
+    <ClayIn as="div" className="space-y-5 pb-8">
+      <LegacyScanPanel
+        locale={locale}
+        cloud={cloud.data?.cloud ?? null}
+        cloudError={cloud.isError}
+        file={file}
+        fileError={check.isError}
+        busy={check.isPending}
+        onPick={(f) => check.mutate(f)}
+      />
+    </ClayIn>
+  )
+}

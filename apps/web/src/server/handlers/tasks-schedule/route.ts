@@ -19,24 +19,29 @@
  * today, so work missed yesterday is shown on the day it was missed rather than
  * only in a separate list.
  */
-import { cards, listTaskItems, sumTimeLogs } from '@learning-hub/db'
+import { cards, listTaskItems, sumTimeLogs, userSettings } from '@learning-hub/db'
 import {
   addDaysToDayKey,
   clampDayStartHour,
+  diffDayKeys,
   resolveZone,
 } from '@learning-hub/core/time-prefs/zone'
 import {
+  BACKLOG_HORIZON_DAYS,
   buildStudyCalendar,
   daysLate,
+  planBacklog,
   studyDayKey,
   studyDayKeys,
   taskDayKey,
 } from '@learning-hub/core/study-calendar/index'
+import { DEFAULT_STUDY_CAPACITY } from '@learning-hub/core/planner/capacity'
 import { and, eq, gte, lte } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { z } from 'zod'
+import { requirePrincipal } from '@/lib/auth'
 
 const querySchema = z.object({
   days: z.coerce.number().int().min(1).max(90).default(30),
@@ -115,6 +120,44 @@ export const GET = withRoute(async (req: Request) => {
   })
   const calendarDay = new Map(calendar.days.map((d) => [d.day, d]))
 
+  // Where the sessions that never happened could go next. The learner's study
+  // hours are the budget; a plan is a proposal and this read writes nothing.
+  const settings = db.select().from(userSettings).limit(1).all()[0]
+  const capacity = {
+    hours: settings?.studyHours ?? DEFAULT_STUDY_CAPACITY.hours,
+    reviewCeiling: settings?.reviewCeiling ?? DEFAULT_STUDY_CAPACITY.reviewCeiling,
+  }
+  // PLN-135 rule 1: minutes older than 14 days are history, not work, so they are
+  // not part of the plan. Reviews are never in `days[].sessions`, so catch-up
+  // cannot move a review card (rule 5).
+  //
+  // The plan gets its own calendar, because the display window is the caller's
+  // choice: with `lookback` 0 the days before today are not in `calendar` at all,
+  // and a plan built from that window sees nothing missed. This one runs from the
+  // 14 day floor to the end of the search, whatever the caller asked to see.
+  const backlogFloor = addDaysToDayKey(calendar.today, -BACKLOG_HORIZON_DAYS)
+  const planDays = diffDayKeys(backlogFloor, calendar.today) + 1 + BACKLOG_HORIZON_DAYS
+  const planCalendar = buildStudyCalendar({
+    now,
+    zone,
+    dayStartHour,
+    days: planDays,
+    from: backlogFloor,
+    tasks: open,
+    dueAt,
+  })
+  const missedSessions = planCalendar.days.flatMap((d) =>
+    d.sessions.filter((session) => d.states[session.id] === 'missed'),
+  )
+  const backlogPlan = planBacklog({
+    missed: missedSessions,
+    sessions: planCalendar.days.flatMap((d) => d.sessions),
+    capacity,
+    today: calendar.today,
+    zone,
+    dayStartHour,
+  })
+
   return Response.json({
     today: calendar.today,
     zone: calendar.zone,
@@ -147,6 +190,18 @@ export const GET = withRoute(async (req: Request) => {
         past: cal.past,
       }
     }),
+    backlog: {
+      message: backlogPlan.message,
+      hitHorizon: backlogPlan.hitHorizon,
+      moves: backlogPlan.moves.map((m) => ({
+        taskId: m.session.taskId,
+        title: m.session.title,
+        toDay: m.toDay,
+        due: m.due,
+        time: m.time,
+      })),
+      leftOver: backlogPlan.leftOver.map((s) => ({ taskId: s.taskId, title: s.title })),
+    },
     overdue: open.flatMap((t) => {
       const day = anchorDay(t, zone, dayStartHour)
       if (day === null || day >= today) return []

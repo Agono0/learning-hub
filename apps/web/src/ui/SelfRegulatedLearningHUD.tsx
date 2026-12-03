@@ -147,7 +147,7 @@ export function SelfRegulatedLearningHUD({
                       {isCompleted ? (
                         <CheckCircle2 className="h-4 w-4 text-status-success-text" />
                       ) : (
-                        <span className="flex h-4 w-4 items-center justify-center rounded-full bg-neutral-200 dark:bg-neutral-700 text-[10px] font-mono">
+                        <span className="flex h-4 w-4 items-center justify-center rounded-full bg-neutral-200 dark:bg-neutral-700 text-10 font-mono">
                           {idx + 1}
                         </span>
                       )}
@@ -155,9 +155,7 @@ export function SelfRegulatedLearningHUD({
                     </span>
                     {isCurrent && <Badge tone="accent">Current</Badge>}
                   </div>
-                  <p className="text-[11px] text-secondary line-clamp-1">
-                    {PHASE_CONFIG[phase].desc}
-                  </p>
+                  <p className="text-11 text-secondary line-clamp-1">{PHASE_CONFIG[phase].desc}</p>
                 </button>
               )
             },
@@ -178,7 +176,7 @@ export function SelfRegulatedLearningHUD({
               </span>
             </div>
             <ProgressBar value={maturityPercent} />
-            <p className="text-[11px] text-tertiary">
+            <p className="text-11 text-tertiary">
               Zimmerman (2000) tripartite cyclical regulatory index.
             </p>
           </div>
@@ -195,7 +193,7 @@ export function SelfRegulatedLearningHUD({
               </span>
             </div>
             <ProgressBar value={forethoughtPercent} />
-            <p className="text-[11px] text-tertiary">
+            <p className="text-11 text-tertiary">
               Winne &amp; Hadwin COPES goal specificity and planning.
             </p>
           </div>
@@ -212,7 +210,7 @@ export function SelfRegulatedLearningHUD({
               </span>
             </div>
             <ProgressBar value={volitionalPercent} />
-            <p className="text-[11px] text-tertiary">
+            <p className="text-11 text-tertiary">
               Corno (1993) strategy adherence against distraction.
             </p>
           </div>
@@ -229,7 +227,7 @@ export function SelfRegulatedLearningHUD({
               </span>
             </div>
             <ProgressBar value={attributionPercent} />
-            <p className="text-[11px] text-tertiary">
+            <p className="text-11 text-tertiary">
               Weiner (1986) internal-controllable adaptive causal style.
             </p>
           </div>

@@ -108,7 +108,7 @@ export function ReciprocalTeachingHUD({
             <span className="font-semibold text-strong">{evaluation.rdms}/100</span>
           </div>
           <ProgressBar value={evaluation.rdms} className="h-2" />
-          <p className="text-[11px] text-secondary leading-tight">
+          <p className="text-11 text-secondary leading-tight">
             Composite dialogue score across ICAP, role balance, and causal repair.
           </p>
         </div>
@@ -123,7 +123,7 @@ export function ReciprocalTeachingHUD({
             <span className="font-semibold text-strong">{evaluation.icap.ics}/100</span>
           </div>
           <ProgressBar value={evaluation.icap.ics} className="h-2" />
-          <div className="flex items-center justify-between text-[10px] text-secondary">
+          <div className="flex items-center justify-between text-10 text-secondary">
             <span>Inter: {Math.round(evaluation.icap.interactiveRatio * 100)}%</span>
             <span>Const: {Math.round(evaluation.icap.constructiveRatio * 100)}%</span>
             <span>Act: {Math.round(evaluation.icap.activeRatio * 100)}%</span>
@@ -140,7 +140,7 @@ export function ReciprocalTeachingHUD({
             <span className="font-semibold text-strong">{evaluation.strategy.rsbs}/100</span>
           </div>
           <ProgressBar value={evaluation.strategy.rsbs} className="h-2" />
-          <p className="text-[11px] text-secondary leading-tight truncate">
+          <p className="text-11 text-secondary leading-tight truncate">
             Dominant:{' '}
             <span className="font-medium capitalize">{evaluation.strategy.dominantRole}</span>
           </p>
@@ -156,7 +156,7 @@ export function ReciprocalTeachingHUD({
             <span className="font-semibold text-strong">EDI: {evaluation.elaboration.edi}</span>
           </div>
           <ProgressBar value={evaluation.elaboration.edi} className="h-2" />
-          <div className="flex items-center justify-between text-[10px] text-secondary">
+          <div className="flex items-center justify-between text-10 text-secondary">
             <span>Connectors: {evaluation.elaboration.causalConnectorsCount}</span>
             <span>MRR: {Math.round(evaluation.repair.mrr * 100)}%</span>
           </div>
@@ -165,7 +165,7 @@ export function ReciprocalTeachingHUD({
 
       {/* Reciprocal 4-Role Mini Strip */}
       <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-2.5">
-        <div className="text-[11px] font-medium text-secondary mb-2 flex items-center justify-between">
+        <div className="text-11 font-medium text-secondary mb-2 flex items-center justify-between">
           <span>Palincsar 4-Role Engagement Profile:</span>
           {evaluation.strategy.neglectedRoles.length > 0 && (
             <span className="text-status-warning-text dark:text-status-warning-text">

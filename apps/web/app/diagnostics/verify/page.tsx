@@ -13,7 +13,6 @@
  */
 import React from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { createTranslator } from '@learning-hub/core'
 import { ListChecks } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -23,6 +22,7 @@ import {
   type VerifyData,
   type VerifyLabels,
 } from '@/components/diagnostics/verify-changed-view'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** LRI…PDI around a Latin run inside a sentence in a right-to-left locale. */
 function isolate(value: string): string {
@@ -36,7 +36,7 @@ interface VerifyResponse {
 
 export default function VerifyPage() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = createTranslator(locale)
+  const { t, dir } = useAppTranslator(locale)
   const { data, isLoading, isError } = useQuery({
     queryKey: ['diagnostics', 'verify'],
     queryFn: () => apiGet<VerifyResponse>('/api/diagnostics/verify'),
@@ -71,9 +71,7 @@ export default function VerifyPage() {
       : '',
     // The timestamp and the sha are Latin inside an Arabic sentence, so they are isolated: without
     // this the bidi algorithm moves the leading digit of the sha to the other end of the line.
-    generated: report
-      ? t('diagnostics.common.measured', { at: isolate(report.generatedAt) })
-      : '',
+    generated: report ? t('diagnostics.common.measured', { at: isolate(report.generatedAt) }) : '',
     testsTitle: t('diagnostics.verify.tests.title'),
     testsNotRun: (workspace: string, why: string) =>
       t('diagnostics.verify.tests.notRun', { workspace: isolate(workspace), why: isolate(why) }),
