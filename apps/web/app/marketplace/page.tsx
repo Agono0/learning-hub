@@ -14,6 +14,7 @@ import { MarketplaceBrowse } from '@/components/marketplace/MarketplaceBrowse'
 import { MarketplaceDetail } from '@/components/marketplace/MarketplaceDetail'
 import { CacheControlsPanel } from '@/components/marketplace/CacheControlsPanel'
 import { InstallQueuePanel } from '@/components/marketplace/InstallQueuePanel'
+import { UpdateQueuePanel } from '@/components/marketplace/UpdateQueuePanel'
 import { ReportQueuePanel } from '@/components/marketplace/ReportQueuePanel'
 
 export default function MarketplacePage() {
@@ -60,6 +61,7 @@ export default function MarketplacePage() {
         <MarketplaceBrowse t={t} onOpen={open} />
       )}
       <InstallQueuePanel lang={dir === 'rtl' ? 'ar' : 'en'} />
+      <UpdateQueuePanel t={t} />
       <CacheControlsPanel lang={dir === 'rtl' ? 'ar' : 'en'} />
       <ReportQueuePanel t={t} />
     </div>

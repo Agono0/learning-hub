@@ -31,6 +31,8 @@ import {
   saveQueue,
 } from '@/lib/marketplace-offline-store'
 import { offlineCopy, type OfflineLang } from '@/lib/marketplace-offline-copy'
+import { clearQueuedUpdate } from '@/lib/marketplace-update-queue'
+import { UPDATES_CHANGED_EVENT } from './UpdateQueuePanel'
 import { QUEUE_CHANGED_EVENT, QUEUE_FLUSHED_EVENT } from './InstallQueuePanel'
 import { formatNumber } from '@learning-hub/core'
 
@@ -276,19 +278,22 @@ export function MarketplaceDetail({
     }
   }
 
-  async function act(body: Record<string, unknown>, done: string) {
+  /** Runs one marketplace action. Returns whether it succeeded, for callers with follow-up work. */
+  async function act(body: Record<string, unknown>, done: string): Promise<boolean> {
     setBusy(true)
     try {
       await apiSend('/api/marketplace', 'POST', body)
       toast({ tone: 'success', title: done })
       setDialog(null)
       await load()
+      return true
     } catch (e) {
       toast({
         tone: 'danger',
         title: t('marketplace.action.failed'),
         description: e instanceof Error ? e.message : String(e),
       })
+      return false
     } finally {
       setBusy(false)
     }
@@ -527,7 +532,12 @@ export function MarketplaceDetail({
                   void act(
                     { action: 'rollback', id, version: Number(rollback) },
                     t('marketplace.rollback.done'),
-                  )
+                  ).then((ok) => {
+                    /* Rule 6: a rollback clears any queued update for this theme. */
+                    if (!ok) return
+                    clearQueuedUpdate(id)
+                    window.dispatchEvent(new Event(UPDATES_CHANGED_EVENT))
+                  })
                 }
               >
                 {t('marketplace.rollback.apply')}
