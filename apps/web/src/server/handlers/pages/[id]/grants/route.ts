@@ -153,7 +153,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
 })
 
 export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const pageId = await routeId(ctx)
   const workspaceId = pageScope(req)
   const input = await readJson(req, patchSchema)
@@ -162,9 +162,10 @@ export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
     const now = Date.now()
     const current = listPageGrants(pageId).find((grant) => grant.principalId === input.principalId)
     if (!current) conflict('share.grant.missing', 404)
-    // The page's owner is whoever holds full access; only they change someone else's end.
-    const actorId = 'local'
-    const actorIsOwner = current.principalId !== actorId
+    // The acting identity is the session's, never a literal. requirePrincipal refuses a member, so
+    // the caller here is the install owner.
+    const actorId = principal.actorId
+    const actorIsOwner = principal.isOwner
     if (input.action === 'end') {
       const result = changePageGrant({
         pageId,

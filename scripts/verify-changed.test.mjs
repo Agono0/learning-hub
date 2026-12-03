@@ -13,7 +13,7 @@
 // the point: the parser is the contract between the two.
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
@@ -566,4 +566,15 @@ test('end to end: each run names its partition log differently, so two runs cann
   assert.equal(names.length, 2)
   assert.notEqual(names[0], names[1])
   assert.match(names[0], /^core_src_observability-\d+-\d+$/)
+})
+
+test('end to end: a run leaves no partition log behind, whatever its verdict', () => {
+  const seen = join(mkdtempSync(join(tmpdir(), 'verify-changed-logs-')), 'logs.txt')
+  const fake = fakeScript(
+    `name="\${2%%=*}"\necho /tmp/part-$name.log >> ${seen}\necho x > /tmp/part-$name.log\necho '${FITTED}'\necho '${UNION}'`,
+  )
+  runCli(['--files', 'packages/core/src/observability/spec-honesty.ts', '--tsc-script', fake.file, '--skip-tests', '--no-uncommitted'])
+  const logs = readFileSync(seen, 'utf8').trim().split('\n')
+  assert.equal(logs.length, 1)
+  assert.equal(existsSync(logs[0]), false, `${logs[0]} was left behind by a passing run`)
 })
