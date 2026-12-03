@@ -5,6 +5,8 @@ import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import type * as Repo from '../src/repos/exam-attempts'
 import type * as Schema from '../src/schema'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+const en = createTranslator('en').t
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-exam-')), 'r.db')
 
@@ -63,7 +65,7 @@ describe('exam attempts', () => {
     expect(v.attempts).toHaveLength(3)
     expect(v.attempts.map((a) => a.label)).toEqual(['latest', 'best', null])
     expect(v.passMark).toBe(0.8)
-    expect(v.limitNotice).toContain('as many times as you like')
+    expect(v.limitNotice).toContain(en('l9.exam.limit.none'))
     expect(v.retake.allowed).toBe(true)
   })
 

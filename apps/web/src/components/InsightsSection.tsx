@@ -6,9 +6,11 @@
  * Small samples are labelled; correlation is never causation.
  */
 import React from 'react'
+import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowDownRight, ArrowUpRight, Minus, Telescope } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
+import { useStoredSetting } from '@/lib/settings-store'
 
 interface Insight {
   id: string
@@ -35,10 +37,8 @@ interface InsightsResponse {
   ok: boolean
   insights: Insight[]
   daysWithRetention: number
-  /** Fixed sentence from core saying how days were paired. Shown verbatim (LSI-803). */
-  pairingNote: string
-  /** Fixed sentence from core about the rank check, the outlier check and the chance limit. */
-  methodNote: string
+  /** true when the report also carries the one-day-shifted night-before pair. */
+  includesNightBeforePair: boolean
   /** How many pairs this one report tested. */
   comparisonsTested: number
 }
@@ -72,22 +72,31 @@ export function evidenceLine(i: Pick<Insight, 'n' | 'pValue' | 'rankR'>): string
 }
 
 /**
- * How this report was built, in core's own fixed sentences (LSI-803, LSI-401): same-day pairing
- * and the three checks with their chance limit. Rendered verbatim, never paraphrased here.
- * `dir="ltr"` keeps the Latin tokens in order inside an Arabic page.
+ * How this report was built (LSI-803, LSI-401): how days are paired, the night-before exception
+ * when the report carries that pair, and the three checks with their chance limit. The sentences
+ * are catalog keys now, so an Arabic screen reads them in Arabic; the wrapper takes its direction
+ * from the page, and a Latin token inside a sentence is the browser's problem, not a container's.
  */
 export function InsightsMethodNote({
   report,
+  t,
 }: {
-  report: Pick<InsightsResponse, 'pairingNote' | 'methodNote'>
+  report: Pick<InsightsResponse, 'includesNightBeforePair'>
+  t: ReturnType<typeof createTranslator>['t']
 }) {
   return (
-    <div
-      dir="ltr"
-      className="space-y-1 border-t border-neutral-200 pt-2 text-start dark:border-(--hub-border)"
-    >
-      <p className="text-11 text-faint">{report.pairingNote}</p>
-      <p className="text-11 text-faint">{report.methodNote}</p>
+    <div className="space-y-1 border-t border-neutral-200 pt-2 text-start dark:border-(--hub-border)">
+      <p className="text-11 text-faint" dir="auto">
+        {t('insights.method.pairing')}
+      </p>
+      {report.includesNightBeforePair ? (
+        <p className="text-11 text-faint" dir="auto">
+          {t('insights.method.pairing.nightBefore')}
+        </p>
+      ) : null}
+      <p className="text-11 text-faint" dir="auto">
+        {t('insights.method.checks')}
+      </p>
     </div>
   )
 }
@@ -103,6 +112,8 @@ export function splitInsights(insights: Insight[]): { cards: Insight[]; rest: In
 }
 
 export function InsightsSection() {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = createTranslator(locale)
   const tzOffset = new Date().getTimezoneOffset()
   const q = useQuery<InsightsResponse>({
     queryKey: ['insights', tzOffset],
@@ -192,7 +203,7 @@ export function InsightsSection() {
       )}
 
       {/* The method, stated on the screen and not only in the numbers (LSI-803). */}
-      {q.data && <InsightsMethodNote report={q.data} />}
+      {q.data && <InsightsMethodNote report={q.data} t={t} />}
     </section>
   )
 }

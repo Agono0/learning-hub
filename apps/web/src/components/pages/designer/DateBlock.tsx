@@ -199,7 +199,7 @@ export function DateBlock({
                   onClick={() => pick(value)}
                   data-date-day={value}
                   className={cx(
-                    'h-8 rounded-lg text-xs transition-colors focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none',
+                    'h-8 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 rounded-lg text-xs transition-colors focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none',
                     chosen
                       ? 'bg-neutral-900/10 font-medium text-body dark:bg-white/15'
                       : 'text-secondary hover:bg-neutral-900/5 dark:hover:bg-white/5',

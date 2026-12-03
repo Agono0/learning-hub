@@ -25,6 +25,7 @@ import {
   type ExchangeRecord,
 } from '@learning-hub/core/device-discovery'
 import { z } from 'zod'
+import { INVALID_BODY_MESSAGE } from '@learning-hub/core/platform-server/http'
 
 const KEY = 'pairing'
 const MAX_BODY_BYTES = 8 * 1024
@@ -72,7 +73,7 @@ async function readBody<T>(request: Request, schema: z.ZodType<T>): Promise<T | 
     return fail(400, 'Invalid JSON body')
   }
   const parsed = schema.safeParse(raw)
-  return parsed.success ? parsed.data : fail(400, 'Invalid request body')
+  return parsed.success ? parsed.data : fail(400, INVALID_BODY_MESSAGE)
 }
 
 export class PairingRoom {

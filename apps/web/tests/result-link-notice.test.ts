@@ -6,6 +6,8 @@ import {
   ResultLinkNotice,
   type ResultLinkOutcomeView,
 } from '../src/components/search/ResultLinkNotice'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+const en = createTranslator('en').t
 
 const t = (key: string, params: Record<string, string | number> = {}) =>
   Object.entries(params).reduce(
@@ -41,7 +43,11 @@ describe('what a dead link shows', () => {
     // Same state, no permission to name it: the message still shows, the title does not.
     const withheld = html(revoked, 'Quarterly plan')
     expect(withheld).not.toContain('Quarterly plan')
-    expect(withheld).toContain('You no longer have access to')
+    const revokedHead = en('collab.search.link.revoked', { title: 'X' })
+      .split('X')[0]
+      .replace(/["“”]/g, '')
+      .trim()
+    expect(withheld).toContain(revokedHead)
   })
 
   it('shows no request button without a handler, even when the answer allows one', () => {
@@ -63,7 +69,7 @@ describe('what a dead link shows', () => {
       openPath: '/pages/pg-1',
     }
     const markup = html(moved)
-    expect(markup).toContain('That part of the page was removed')
+    expect(markup).toContain(en('collab.search.link.block-gone'))
     expect(markup).toContain('href="/pages/pg-1"')
   })
 })

@@ -654,7 +654,7 @@ export function ConstellationStudio({
             type="button"
             onClick={() => setIsPhysicsActive((p) => !p)}
             className={cx(
-              'flex h-8 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-semibold transition-all',
+              'flex h-8 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-semibold transition-all',
               isPhysicsActive
                 ? 'border-emerald-500/30 bg-emerald-500/10 text-status-success-text'
                 : 'border-white/10 bg-white/5 text-faint',
@@ -674,7 +674,7 @@ export function ConstellationStudio({
             type="button"
             onClick={() => setShowControls((p) => !p)}
             className={cx(
-              'flex h-8 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-semibold transition-all',
+              'flex h-8 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-semibold transition-all',
               showControls
                 ? 'border-indigo-500/40 bg-indigo-600/30 text-indigo-200'
                 : 'border-white/10 bg-white/5 text-faint hover:text-white',
@@ -689,7 +689,7 @@ export function ConstellationStudio({
           <button
             type="button"
             onClick={() => setSoundEnabled((p) => !p)}
-            className="flex h-8 w-8 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-faint hover:text-white transition-all"
+            className="flex h-8 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-8 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-faint hover:text-white transition-all"
             title="Toggle Celestial Soundscape"
           >
             {soundEnabled ? (

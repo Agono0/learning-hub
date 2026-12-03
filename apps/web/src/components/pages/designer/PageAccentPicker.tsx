@@ -43,7 +43,7 @@ export function PageAccentPicker({
               aria-label={t(`designer.accent.${step.name}`)}
               onClick={() => onChange(step.name)}
               className={cx(
-                'h-7 w-7 rounded-full border transition-shadow focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none',
+                'h-7 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-7 rounded-full border transition-shadow focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none',
                 chosen ? 'border-transparent ring-2 ring-(--ac-mid)' : 'border-black/10',
               )}
               style={{ backgroundColor: painted }}

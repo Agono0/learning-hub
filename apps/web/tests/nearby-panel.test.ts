@@ -19,6 +19,7 @@ import {
   type SessionRecordView,
   type SessionView,
 } from '../src/components/NearbyPanel'
+const en = createTranslator('en').t
 
 const peers: PeerRow[] = [
   {
@@ -189,13 +190,13 @@ describe('pairing failure notice (DISC-036)', () => {
     const html = render('locked')
     expect(html).toContain('Too many wrong entries.')
     expect(html).toContain('Show a new code to start again.')
-    expect(html).not.toContain('scan the code from the other device')
+    expect(html).not.toContain(en('pairing.fallback.qr'))
   })
 
   it('offers the QR path when an expired code can be replaced that way', () => {
     const html = render('expired')
     expect(html).toContain('The code expired before it was entered.')
-    expect(html).toContain('scan the code from the other device')
+    expect(html).toContain(en('pairing.fallback.qr'))
   })
 
   it('withholds the retry hint where a hint would help an attacker', () => {

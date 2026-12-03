@@ -19,14 +19,14 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
 - **Repo placement:** `packages/core/src/socratic-ladder.ts`, `packages/core/tests/socratic-ladder.test.ts`.
 - **Dependencies:** 21.04 for the text tutor.
 - **Acceptance:**
-  - [ ] Rung 4 with `attemptCount` 0 returns rung 2 and `revealedAnswer` false.
-  - [ ] Saying I give up at rung 3 with attempts returns rung 4 and reveals.
-  - [ ] An empty transcript returns rung 1.
-  - [ ] Rung 2 mentions the first letter and the length.
-- **Test plan:** unit tests per rung, the guard and the hint words.
+  - [x] Rung 4 with `attemptCount` 0 returns rung 2 and `revealedAnswer` false.
+  - [ ] Saying I give up at rung 3 with attempts returns rung 4 and reveals. (The English case is not tested on its own; the Arabic case, استسلم at rung 3, is in `socratic-ladder.test.ts`.)
+  - [x] An empty transcript returns rung 1.
+  - [x] Rung 2 mentions the first letter and the length.
+- **Test plan:** unit tests per rung, the guard and the hint words, including Arabic help requests and Arabic grapheme counts (`packages/core/tests/socratic-ladder.test.ts`).
 - **Sources:** `packages/core/src/socratic-ladder.ts`, `packages/core/tests/socratic-ladder.test.ts`; read.
 - **Baseline:** [x] `packages/core/src/socratic-ladder.ts`.
-- **Arabic and RTL:** the hint matcher is English only (`HINT_REGEX` in `socratic-ladder.ts` lists English words with `\b` boundaries), so an Arabic request for a hint never counts and the rung stays put. Rung 2 states the first character and `target.length`, which counts UTF-16 units, so Arabic diacritics add to the count. The rung 3 cloze slices by code unit and could separate a letter from its mark. The reply templates are English sentences around the Arabic target.
+- **Arabic and RTL:** the hint matcher now also matches the Arabic help words (hint, help, stuck, I don't know, no idea, tell me, give up, the answer word) after removing harakat and tatweel and folding alef forms; `isHintRequestText` uses both lists. Rung 2 counts and names the first character by grapheme, so Arabic harakat do not inflate the length, and the rung 3 cloze splits by grapheme so a letter keeps its marks. The reply templates are English sentences around the Arabic target, and the word list has not had a native-speaker review yet.
 
 ### MTC-502 POST and GET /api/tutor/voice-session
 

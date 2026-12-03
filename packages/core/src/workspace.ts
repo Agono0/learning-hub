@@ -7,6 +7,7 @@
 export * from './workspace/capabilities'
 export * from './workspace/audit'
 export * from './workspace/slug'
+export * from './workspace/identity'
 export * from './workspace/defaults'
 export * from './workspace/create'
 export * from './workspace/settings'

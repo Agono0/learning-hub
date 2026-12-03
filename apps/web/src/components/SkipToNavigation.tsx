@@ -1,5 +1,7 @@
 'use client'
 
+// Default React import: the DOM test project compiles JSX with the classic runtime.
+import React from 'react'
 import { focusNavigation } from '@/lib/route-focus'
 
 /**

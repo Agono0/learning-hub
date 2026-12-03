@@ -109,7 +109,7 @@ describe('a measured page', () => {
 
 describe('the debt list', () => {
   it('says so when nothing is loaded early', () => {
-    expect(render(model())).toContain('No heavy package reaches a route')
+    expect(render(model())).toContain(en['l8e.perf.debt.empty'])
   })
 
   it('labels a direct finding and a barrel finding differently', () => {

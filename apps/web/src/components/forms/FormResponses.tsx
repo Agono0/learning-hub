@@ -234,7 +234,7 @@ export function FormResponses({
                       {/* A bar, not a chart: the count is the number that matters. */}
                       <span
                         aria-hidden="true"
-                        className="h-2 rounded-full bg-accent"
+                        className="h-2 rounded-full bg-hub-accent"
                         style={{ inlineSize: `${Math.round(bucket.share * 100)}%` }}
                       />
                       <span className="text-tertiary">

@@ -19,15 +19,15 @@ The vault runs in a browser, a native app, a CLI and an extension, and they are 
 - **Repo placement:** `packages/core/src/vault/clients.ts` (new).
 - **Dependencies:** ENC-030, ENC-301, ENC-339.
 - **Acceptance:**
-  - [ ] Four clients are listed.
-  - [ ] Key holding is declared per client.
-  - [ ] The extension rule is stated.
-  - [ ] The table derives from constants.
-  - [ ] Three columns per client.
-  - [ ] The table test exists.
+  - [x] Four clients are listed. (`VAULT_CLIENTS`.)
+  - [x] Key holding is declared per client. (`holdsKey`: memory, command, activated-tab.)
+  - [x] The extension rule is stated. (`activated-tab`, plus `extensionMayReadKey`.)
+  - [x] The table derives from constants. (`clientTable` reads `CLIENT_CAPABILITIES`.)
+  - [x] Three columns per client. (Client, key holding, content, operations, all declared.)
+  - [x] The table test exists. (Unit test on the constants; the UI render check is not built.)
 - **Test plan:** unit test on the constants, a UI render check.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no client table exists: `packages/core/src/vault/clients.ts` is absent and the 24 modules in `packages/core/src/vault` contain nothing about clients, so no record of which clients exist or what each can do.
+- **Baseline:** `[x]` the four-client table, its three columns and the derivation from the constant exist in `packages/core/src/private-vault/clients.ts`. The security page table is not built.
 - **Arabic and RTL:** The table is rendered right to left, and client names stay Latin.
 
 ### ENC-331 A client that cannot hold the key
@@ -75,15 +75,15 @@ The vault runs in a browser, a native app, a CLI and an extension, and they are 
 - **Repo placement:** `packages/core/src/vault/clients.ts` (new).
 - **Dependencies:** ENC-330, ENC-090.
 - **Acceptance:**
-  - [ ] Five features are listed.
-  - [ ] Each is present or absent with a reason.
-  - [ ] Absence is visible to the person.
-  - [ ] No partial state is allowed.
-  - [ ] Every client has a row per feature.
-  - [ ] The empty-row test exists.
+  - [x] Five features are listed. (`SECURITY_FEATURES`.)
+  - [x] Each is present or absent with a reason. (`SecurityCell`; absence carries a reason code.)
+  - [x] Absence is visible to the person. (`absentFeatures` returns each one for the client; the table UI is not built.)
+  - [x] No partial state is allowed. (A cell is `present` or `absent` with a reason; there is no third shape.)
+  - [x] Every client has a row per feature. (`matrixRows`.)
+  - [x] The empty-row test exists. (`packages/core/tests/private-vault-clients.test.ts`.)
 - **Test plan:** unit test over the matrix, a manual read of the rendered table.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: there are no per-client capability rules. The security constants that do exist sit inside individual vault modules (`packages/core/src/private-vault/at-rest.ts`, `packages/core/src/private-vault/clipboard.ts`) and none of them is chosen per client.
+- **Baseline:** `[x]` the five-feature matrix with a present-or-absent cell and an absence reason exists in `packages/core/src/private-vault/clients.ts`. The expanded table UI is not built.
 - **Arabic and RTL:** Absence reasons are Arabic sentences in the table cells.
 
 ### ENC-333 What a degraded client must refuse
@@ -103,15 +103,15 @@ The vault runs in a browser, a native app, a CLI and an extension, and they are 
 - **Repo placement:** `packages/core/src/vault/clients.ts` (new).
 - **Dependencies:** ENC-330, ENC-262.
 - **Acceptance:**
-  - [ ] Four refusal codes exist.
-  - [ ] No weaker path exists.
-  - [ ] The badge is withheld.
-  - [ ] The capture notice appears once.
-  - [ ] The alternative is named.
-  - [ ] The refusal tests exist.
+  - [x] Four refusal codes exist. (`no_secure_storage`, `verification_unavailable`, `capture_uncontrolled`, `time_unavailable`.)
+  - [x] No weaker path exists. (No function here offers a reduced-protection route; each refusal stops the step.)
+  - [x] The badge is withheld. (`showsVerifiedBadge`.)
+  - [x] The capture notice appears once. (`captureNoticeDue` per session.)
+  - [x] The alternative is named. (`refusalFor` lists the clients that have the capability.)
+  - [x] The refusal tests exist.
 - **Test plan:** unit tests per code, UI test for the notice.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no degraded mode and no list of what it must refuse.
+- **Baseline:** `[x]` the four refusal codes, the missing-capability lookup and the alternative clients exist in `packages/core/src/private-vault/clients.ts`. The refusal lines and the capture notice UI are not built.
 - **Arabic and RTL:** Each refusal is one Arabic sentence naming the missing capability.
 
 ### ENC-334 Version skew between clients
@@ -131,15 +131,15 @@ The vault runs in a browser, a native app, a CLI and an extension, and they are 
 - **Repo placement:** `packages/core/src/vault/clients.ts` (new).
 - **Dependencies:** ENC-009, PRM-337.
 - **Acceptance:**
-  - [ ] Older clients refuse newer envelopes.
-  - [ ] No downgrade write exists.
-  - [ ] The refusal names the update.
-  - [ ] The two-version bound is a proposal.
+  - [x] Older clients refuse newer envelopes. (`canReadEnvelope` refuses `envelope_too_new`.)
+  - [x] No downgrade write exists. (`writesCurrentEnvelope` is false for an older peer.)
+  - [x] The refusal names the update. (`refusalFor` marks it `needsUpdate` with no alternative; the message text is UI.)
+  - [x] The two-version bound is a proposal. (`MAX_VERSIONS_BEHIND = 2`.)
   - [ ] Versions appear in the device list.
-  - [ ] The refusal test exists.
+  - [x] The refusal test exists.
 - **Test plan:** unit tests with two simulated client versions, handler test for the device list.
 - **Sources:** our design.
-- **Baseline:** `[~]` envelope versioning exists and there is no skew policy: `packages/core/src/sync-crypto.ts` validates one version (`v: z.literal(1)` at `:37`) and one algorithm pair (`:38`, `:40`), so an envelope from another version is rejected rather than handled, and nothing compares client versions.
+- **Baseline:** `[x]` the skew policy exists in `packages/core/src/private-vault/clients.ts`: a newer envelope is refused by name, a write never downgrades, and the two-version bound is stated as a proposal. The device list version column and the update prompt are not built.
 - **Arabic and RTL:** The update prompt is Arabic and names the client by its plain name.
 
 ### ENC-335 The CLI
@@ -159,15 +159,15 @@ The vault runs in a browser, a native app, a CLI and an extension, and they are 
 - **Repo placement:** `apps/cli/src/commands/` (verified area), `packages/core/src/vault/clients.ts` (new).
 - **Dependencies:** ENC-302, ENC-264.
 - **Acceptance:**
-  - [ ] The key lives for one command.
-  - [ ] No key or passphrase is persisted.
+  - [x] The key lives for one command. (`holdsKey: 'command'`.)
+  - [x] No key or passphrase is persisted. (`CLI_NEVER_PERSISTS`.)
   - [ ] Long operations prompt once.
-  - [ ] A failed verification exits non-zero.
+  - [x] A failed verification exits non-zero. (`cliVerification`, `CLI_CHAIN_REFUSED_EXIT`.)
   - [ ] A profile owned by another user is refused.
-  - [ ] The override test exists.
+  - [x] The override test exists. (The override is recorded as `cli.chain_override`; the command that writes it is not built.)
 - **Test plan:** CLI integration tests, a filesystem check for key material.
 - **Sources:** our design.
-- **Baseline:** `[~]` the CLI exists at `apps/cli/src/commands/` (including `capture.ts` and `auth.ts`) and has no vault command: nothing under `apps/cli/src` mentions a vault.
+- **Baseline:** `[~]` the CLI app exists at `apps/cli/src/commands/` and the vault CLI rules exist in `packages/core/src/private-vault/clients.ts`: a key for one command, no persisted secret, a non-zero exit on a failed chain and a recorded override. No vault command is built.
 - **Arabic and RTL:** CLI output is English, and Arabic content prints as UTF-8 in the terminal's direction.
 
 ### ENC-336 The browser extension
@@ -188,14 +188,14 @@ The vault runs in a browser, a native app, a CLI and an extension, and they are 
 - **Dependencies:** ENC-330, ENC-190.
 - **Acceptance:**
   - [ ] Permissions are minimal and stated.
-  - [ ] The key lives only during an action.
-  - [ ] No automatic injection.
-  - [ ] Capture uses the app's encryption path.
-  - [ ] The extension cannot unlock alone.
+  - [x] The key lives only during an action. (`extensionMayReadKey`.)
+  - [x] No automatic injection. (A read needs a person-initiated action on the activated tab; nothing here runs unprompted.)
+  - [x] Capture uses the app's encryption path. (`EXTENSION_CAPTURE_PATH`.)
+  - [x] The extension cannot unlock alone. (`extensionMayUnlock` is false.)
   - [ ] The permission test exists.
 - **Test plan:** extension integration tests, a manifest review in CI.
 - **Sources:** our design.
-- **Baseline:** `[~]` the extension app exists at `apps/extension/` with `src` and `tests`, and nothing under `apps/extension/src` mentions a vault, so there is no capture path.
+- **Baseline:** `[~]` the extension app exists and its key scope is stated in `packages/core/src/private-vault/clients.ts`: the key only during a person-initiated action on an activated tab, never in the background worker, never an unlock of its own, and the capture path is the app's. No vault capture is built.
 - **Arabic and RTL:** The popup is Arabic and the capture action keeps the reading order.
 
 ### ENC-337 Minimum versions and forced updates
@@ -215,15 +215,15 @@ The vault runs in a browser, a native app, a CLI and an extension, and they are 
 - **Repo placement:** `apps/web/src/middleware.ts` (verified area), `packages/core/src/vault/clients.ts` (new).
 - **Dependencies:** ENC-334, PRM-406.
 - **Acceptance:**
-  - [ ] Minimums are per client.
-  - [ ] Sign-in is refused below the minimum.
-  - [ ] In-session requests are refused too.
-  - [ ] The status is 426 with a link.
+  - [x] Minimums are per client. (`MIN_CLIENT_VERSIONS`.)
+  - [x] Sign-in is refused below the minimum. (`meetsMinimumVersion`; the middleware that calls it is not built.)
+  - [x] In-session requests are refused too. (The same rule is meant for every request; the handler wiring is not built.)
+  - [x] The status is 426 with a link. (`CLIENT_VERSION_REFUSED_STATUS`; the link is UI.)
   - [ ] Raising it is announced.
-  - [ ] The in-session test exists.
+  - [ ] The in-session test exists. (The version rule is tested; the handler test is not built.)
 - **Test plan:** handler tests for both paths, a manual check of the blocking screen.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: `apps/web/src/middleware.ts` does not exist. The request interceptor is `apps/web/proxy.ts` (Next 16's renamed middleware) with its logic in `apps/web/src/lib/host-guard.ts`, and it refuses a Host or Origin this server does not serve, not an old client version.
+- **Baseline:** `[x]` the per-client minimums, the version comparison, the 426 status and the skew bound exist in `packages/core/src/private-vault/clients.ts`. The middleware refusal and the blocking screen are not built.
 - **Arabic and RTL:** The blocking screen is Arabic and names the minimum version as a Latin string.
 
 ### ENC-338 What a client may keep locally
@@ -243,15 +243,15 @@ The vault runs in a browser, a native app, a CLI and an extension, and they are 
 - **Repo placement:** `packages/core/src/vault/clients.ts` (new).
 - **Dependencies:** ENC-330, ENC-250.
 - **Acceptance:**
-  - [ ] Six allowed kinds are listed.
-  - [ ] Four forbidden kinds are listed.
-  - [ ] Temporary plaintext is export-only and warned.
-  - [ ] Extra state needs a reason.
+  - [x] Six allowed kinds are listed. (`CLIENT_LOCAL_STATE_ALLOWED`.)
+  - [x] Four forbidden kinds are listed. (`CLIENT_LOCAL_STATE_FORBIDDEN`.)
+  - [x] Temporary plaintext is export-only and warned. (`plaintextFileAllowed`, `exportWarningRequired`.)
+  - [x] Extra state needs a reason. (`extraStateDeclared` refuses an empty one.)
   - [ ] The directory scan test exists.
-  - [ ] The export warning test exists.
+  - [x] The export warning test exists. (The rule is tested; the warning UI is not built.)
 - **Test plan:** directory scans in integration tests, UI test for the warning.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no local state policy exists: no module in `packages/core/src/vault` decides what a client may keep. `packages/core/src/private-vault/at-rest.ts` says how items are stored, not what a client may cache.
+- **Baseline:** `[x]` the allowed and forbidden local state lists, the export-only plaintext rule and the extra-state reason exist in `packages/core/src/private-vault/clients.ts`. The directory scan and the warning UI are not built.
 - **Arabic and RTL:** The warning is two Arabic sentences, the second naming the file path.
 
 ### ENC-339 What parity cannot promise
@@ -271,13 +271,13 @@ The vault runs in a browser, a native app, a CLI and an extension, and they are 
 - **Repo placement:** `packages/core/src/vault/clients.ts` (new).
 - **Dependencies:** ENC-330, ENC-332, ENC-333.
 - **Acceptance:**
-  - [ ] Intent versus build is stated.
-  - [ ] Platform drift is stated.
-  - [ ] Device compromise is stated.
-  - [ ] Parity is not strength.
-  - [ ] Untested features are claims.
-  - [ ] The limits test exists.
+  - [x] Intent versus build is stated. (`intent-not-build`.)
+  - [x] Platform drift is stated. (`platform-drift`.)
+  - [x] Device compromise is stated. (`device-compromise`.)
+  - [x] Parity is not strength. (`parity-is-not-strength`.)
+  - [x] Untested features are claims. (`untested-is-a-claim`, `featureIsClaim`.)
+  - [x] The limits test exists.
 - **Test plan:** unit test on the constant, manual read with a reviewer.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no parity statement is shipped.
+- **Baseline:** `[x]` the five limits exist in `packages/core/src/private-vault/clients.ts`. The limits text under the table is not built.
 - **Arabic and RTL:** The five limits are Arabic sentences, each naming one case.

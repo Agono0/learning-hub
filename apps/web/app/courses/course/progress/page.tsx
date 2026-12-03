@@ -37,6 +37,13 @@ function CourseProgress() {
     apiGet<OutlineResponse>(`/api/curriculum/courses/${courseId}/outline`)
       .then((res) => {
         if (!alive) return
+        // Version skew, not the in-tree API: an un-reloaded client can meet a server whose payload
+        // shape moved, and a missing module list must degrade to this page's error state, not a
+        // white page. Updates never force a reload, so this window is one the product allows.
+        if (!Array.isArray(res?.progress?.modules)) {
+          setStatus('error')
+          return
+        }
         setData(res)
         setStatus('ready')
       })

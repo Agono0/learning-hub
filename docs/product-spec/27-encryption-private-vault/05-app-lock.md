@@ -34,7 +34,7 @@ The app lock is the secret that unlocks the private vault and, when the person t
 ### ENC-041 Auto lock timer
 
 - **Parent / sub-features:** children ENC-041.1 (choices), ENC-041.2 (grace period), ENC-041.3 (timer reset)
-- **What it does:** The vault locks after a period without interaction. The choices are 1, 5, 15 and 60 minutes and `immediately`, with a default of 5 minutes.
+- **What it does:** The vault locks after a period without interaction. The choices are 1, 5 and 15 minutes and `immediately`, with a default of 5 minutes, and the range stops at 15 because the shipped native policy clamps the idle period to 30 minutes and a longer choice would be silently shortened.
 - **Rules and edge cases:**
   - 1. The timer starts on unlock and resets on a vault interaction, not on any app interaction, so reading a page does not keep the vault open.
   - 2. A background period shorter than 30 seconds does not lock, so switching to copy a value does not force a re-unlock.
@@ -44,11 +44,11 @@ The app lock is the secret that unlocks the private vault and, when the person t
   - 6. Locking clears the in-memory data key (ENC-032) and the search index (ENC-033).
 - **Data:** `device_settings.vault_lock_minutes int not null default 5`, migration `080`.
 - **API and events:** local only.
-- **UI:** Settings, Security, `Lock the vault after` with the five choices; the vault header shows a lock icon and the remaining time on hover.
+- **UI:** Settings, Security, `Lock the vault after` with the four choices; the vault header shows a lock icon and the remaining time on hover.
 - **Repo placement:** core `packages/core/src/vault/session.ts` (new), page `apps/web/app/settings/security/page.tsx`.
 - **Dependencies:** ENC-031, ENC-032, ENC-042.
 - **Acceptance:**
-  - [ ] The five choices exist with the stated default.
+  - [ ] The four choices exist with the stated default.
   - [ ] The grace period is 30 seconds.
   - [ ] A clock change cannot extend the timer.
   - [ ] Locking clears the key and the index.

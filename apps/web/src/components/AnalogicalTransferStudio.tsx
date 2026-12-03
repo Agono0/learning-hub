@@ -579,7 +579,7 @@ export function AnalogicalTransferStudio({
                   }}
                   disabled={!!currentTelemetry}
                   aria-pressed={sessionState.confidenceScore === level}
-                  className={`h-7 w-7 rounded-lg border text-xs font-bold ${
+                  className={`h-7 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-7 rounded-lg border text-xs font-bold ${
                     sessionState.confidenceScore === level
                       ? 'border-sky-500 bg-sky-600 text-white'
                       : 'border-slate-700 bg-slate-800/90 text-slate-300 hover:border-slate-500'

@@ -7,15 +7,19 @@ import {
   registerBundledPlugin,
   registerPlugin,
   resetPlugins,
+  setPluginSourceStorage,
   type LearningHubPlugin,
 } from '../src/plugin-loader'
 import { eventBus } from '../src/events'
+import { createNodeSourceStorage } from '../src/node/plugin-source'
 import { definePlugin, type PluginContext } from '../src/plugin'
 
 const fixtureRoot = fileURLToPath(new URL('./fixtures/plugin-loader-root', import.meta.url))
 
 beforeEach(() => {
   resetPlugins()
+  // The filesystem scan is a registered Node capability, not a default import; a Node host registers it.
+  setPluginSourceStorage(createNodeSourceStorage())
   delete (globalThis as { __fixtureJsCtx?: unknown }).__fixtureJsCtx
 })
 
