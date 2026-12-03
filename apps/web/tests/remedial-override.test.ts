@@ -10,6 +10,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import { createTranslator } from '@learning-hub/core/i18n/index'
 import {
   activeOverride,
   addOverride,
@@ -28,6 +29,8 @@ const PANEL_SOURCE = readFileSync(
   'utf8',
 )
 
+const { t } = createTranslator('en')
+const ar = createTranslator('ar').t
 const T0 = 1_800_000_000_000
 
 describe('the choice hides the pause for a day', () => {
@@ -92,9 +95,19 @@ describe('the map stays small and current', () => {
 
 describe('the note reads like a person wrote it', () => {
   it('counts hours remaining and never a raw timestamp', () => {
-    expect(overrideRemainingText(T0 + 5 * 60 * 60 * 1000, T0)).toBe('Hidden for another 5 hours.')
-    expect(overrideRemainingText(T0 + 30 * 60 * 1000, T0)).toBe('Hidden for another hour.')
-    expect(overrideRemainingText(T0 - 1, T0)).toBe('Hidden for another hour.')
+    expect(overrideRemainingText(T0 + 5 * 60 * 60 * 1000, T0, t)).toBe(
+      'Hidden for another 5 hours.',
+    )
+    expect(overrideRemainingText(T0 + 30 * 60 * 1000, T0, t)).toBe('Hidden for another hour.')
+    expect(overrideRemainingText(T0 - 1, T0, t)).toBe('Hidden for another hour.')
+  })
+
+  it('says it in Arabic with the right plural form', () => {
+    const hours = (n: number) => overrideRemainingText(T0 + n * 60 * 60 * 1000, T0, ar)
+    expect(hours(1)).toContain('ساعة أخرى')
+    expect(hours(2)).toContain('ساعتين')
+    expect(hours(5)).toContain('ساعات')
+    expect(hours(24)).toContain('24 ساعة')
   })
 })
 
@@ -116,8 +129,8 @@ describe('stored overrides are parsed defensively', () => {
 
 describe('the panel wires the choice', () => {
   it('offers Continue anyway only on a blocked verdict and keeps an Undo', () => {
-    expect(PANEL_SOURCE).toContain('Continue anyway')
-    expect(PANEL_SOURCE).toContain('Undo')
+    expect(PANEL_SOURCE).toContain("t('curriculum.remedial.continue')")
+    expect(PANEL_SOURCE).toContain("t('curriculum.remedial.undo')")
     expect(PANEL_SOURCE).toContain('q.data.result.blocked || !override')
   })
 
