@@ -40,7 +40,7 @@ it('scene', () => {
       <RoomScenePanel scenes={[{ id: 'forest', name: 'Forest' }]} />
     </>,
   )
-  fireEvent.click(screen.getByText('Simulate a dropped connection'))
+  act(() => void window.dispatchEvent(new Event('room.failed')))
   r.save()
   cleanup()
 })

@@ -197,16 +197,16 @@ export function AmbientFace({
           </p>
         ) : null}
         {empty && face.empty.hintKey ? (
-          <p className="text-xs opacity-70">
-            {t(face.empty.hintKey)}{' '}
+          <div className="flex flex-col items-center gap-1 text-xs opacity-70">
+            <p>{t(face.empty.hintKey)}</p>
             <button
               type="button"
-              className="underline"
+              className="rounded-full border border-current px-3 py-0.5"
               onClick={() => setSettings({ ...settings, hintSeen: true })}
             >
               {t('t7.face.dismiss')}
             </button>
-          </p>
+          </div>
         ) : null}
         <button
           type="button"

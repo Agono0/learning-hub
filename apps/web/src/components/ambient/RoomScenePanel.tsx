@@ -9,13 +9,17 @@
  */
 
 import React from 'react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { blockEnds, hostPicks, roomView } from '@learning-hub/core/ambient/room-view'
+import { ROOM_FAILED_EVENT, ROOM_RECONNECT_EVENT } from '@learning-hub/core/ambient/room-connection'
 import type { RoomSceneState } from '@learning-hub/core/ambient/room-scene'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useLocalJson } from '@/lib/local-json'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button } from '@/ui'
+
+/** The transport reports a room that closed while this device was offline with this event. */
+export const ROOM_CLOSED_OFFLINE_EVENT = 'room.closed-offline'
 
 interface RoomState {
   room: RoomSceneState
@@ -52,6 +56,23 @@ export function RoomScenePanel({
   const { t } = useMemo(() => createTranslator(locale), [locale])
   const [state, setState] = useLocalJson('ambient.room', readRoom)
   const [open, setOpen] = useState(!floating)
+
+  // The room transport reports its own state on window; nothing on this screen fakes it.
+  useEffect(() => {
+    const failed = () => setState((s) => ({ ...s, attempt: s.attempt + 1 }))
+    const back = () => setState((s) => ({ ...s, attempt: 0 }))
+    const closed = () => setState((s) => ({ ...s, roomClosed: true }))
+    window.addEventListener(ROOM_FAILED_EVENT, failed)
+    window.addEventListener(ROOM_RECONNECT_EVENT, back)
+    window.addEventListener(ROOM_CLOSED_OFFLINE_EVENT, closed)
+    return () => {
+      window.removeEventListener(ROOM_FAILED_EVENT, failed)
+      window.removeEventListener(ROOM_RECONNECT_EVENT, back)
+      window.removeEventListener(ROOM_CLOSED_OFFLINE_EVENT, closed)
+    }
+    // setState is stable
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const view = roomView({
     room: state.room,
@@ -134,12 +155,11 @@ export function RoomScenePanel({
       </p>
       <p className="text-xs opacity-70">{t('t7.room.nameOnly')}</p>
       <div className="flex flex-wrap items-center gap-2">
-        <Button variant="ghost" onClick={() => setState({ ...state, attempt: state.attempt + 1 })}>
-          {t('t7.room.drop')}
-        </Button>
-        <Button variant="ghost" onClick={() => setState({ ...state, attempt: 0 })}>
-          {t('t7.room.reconnected')}
-        </Button>
+        {view.connection.action === 'manual-retry' ? (
+          <Button variant="ghost" onClick={() => setState({ ...state, attempt: 0 })}>
+            {t('t7.room.retryNow')}
+          </Button>
+        ) : null}
         <label className="flex items-center gap-1">
           <input
             type="checkbox"
@@ -147,14 +167,6 @@ export function RoomScenePanel({
             onChange={(e) => setState({ ...state, userLeft: e.target.checked })}
           />
           {t('t7.room.left')}
-        </label>
-        <label className="flex items-center gap-1">
-          <input
-            type="checkbox"
-            checked={state.roomClosed}
-            onChange={(e) => setState({ ...state, roomClosed: e.target.checked })}
-          />
-          {t('t7.room.closedOffline')}
         </label>
       </div>
       <p role="status" data-action={view.connection.action}>

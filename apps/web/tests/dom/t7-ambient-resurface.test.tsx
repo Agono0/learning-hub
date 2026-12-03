@@ -37,15 +37,21 @@ describe('room scene panel', () => {
     expect(statuses()[0]!.getAttribute('data-source')).toBe('local-override')
   })
 
-  it('backs off after a drop and stops at a manual retry after six, and never rejoins a left room', () => {
+  it('backs off after a drop reported by the room, stops at a manual retry after six, and never rejoins a left room', () => {
     render(<RoomScenePanel scenes={[]} />)
     const conn = () => screen.getAllByRole('status')[1]!
-    fireEvent.click(screen.getByText('Simulate a dropped connection'))
+    const drop = () => act(() => void window.dispatchEvent(new Event('room.failed')))
+    drop()
     expect(conn().getAttribute('data-action')).toBe('retry')
-    for (let i = 0; i < 5; i += 1)
-      fireEvent.click(screen.getByText('Simulate a dropped connection'))
+    for (let i = 0; i < 5; i += 1) drop()
     expect(conn().getAttribute('data-action')).toBe('manual-retry')
+    fireEvent.click(screen.getByText('Try again'))
+    expect(conn().getAttribute('data-action')).toBe('retry')
+    expect(screen.queryByText('Try again')).toBeNull()
+    drop()
     fireEvent.click(screen.getByLabelText('I left this room'))
+    expect(conn().getAttribute('data-action')).toBe('stay-out')
+    act(() => void window.dispatchEvent(new Event('room.reconnect')))
     expect(conn().getAttribute('data-action')).toBe('stay-out')
   })
 })

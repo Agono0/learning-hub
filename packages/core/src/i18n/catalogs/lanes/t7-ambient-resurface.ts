@@ -35,10 +35,8 @@ export const en: Record<string, string> = {
     'The sound pack for {name} is not installed here, so you see a generated version.',
   't7.room.source.local-override': 'You are seeing your own choice, {name}. The room is not told.',
   't7.room.nameOnly': 'The room sees the scene name only, never its contents.',
-  't7.room.drop': 'Simulate a dropped connection',
-  't7.room.reconnected': 'Reconnected',
   't7.room.left': 'I left this room',
-  't7.room.closedOffline': 'The room closed while I was offline',
+  't7.room.retryNow': 'Try again',
   't7.room.connected': 'Connected.',
   't7.room.retrying':
     '{seconds, plural, one {Reconnecting in # second.} other {Reconnecting in # seconds.}}',
@@ -126,10 +124,8 @@ export const ar: Record<string, string> = {
     'حزمة الأصوات الخاصة بمشهد {name} غير مثبتة هنا، فتشاهد نسخة مولَّدة بدلًا منه.',
   't7.room.source.local-override': 'تشاهد اختيارك الخاص: {name}. ولا تُبلَّغ الغرفة به.',
   't7.room.nameOnly': 'ترى الغرفة اسم المشهد فقط، ولا ترى محتواه أبدًا.',
-  't7.room.drop': 'محاكاة انقطاع الاتصال',
-  't7.room.reconnected': 'تم الاتصال من جديد',
   't7.room.left': 'غادرت هذه الغرفة',
-  't7.room.closedOffline': 'أُغلقت الغرفة وأنا غير متصل',
+  't7.room.retryNow': 'حاول مرة أخرى',
   't7.room.connected': 'تم الاتصال.',
   't7.room.retrying':
     '{seconds, plural, zero {إعادة الاتصال الآن.} one {إعادة الاتصال بعد ثانية.} two {إعادة الاتصال بعد ثانيتين.} few {إعادة الاتصال بعد # ثوانٍ.} many {إعادة الاتصال بعد # ثانية.} other {إعادة الاتصال بعد # ثانية.}}',
