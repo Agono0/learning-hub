@@ -11,3 +11,40 @@ export * from './key-ring'
 export * from './shred'
 export * from './at-rest'
 export * from './device-move'
+export * from './invite-wrap'
+export * from './secret-shares'
+export * from './support-access'
+export * from './scan-claim'
+export * from './group-share'
+export * from './hardware-token'
+export * from './printed-sheet'
+export * from './folder-copy'
+export * from './secret-field'
+export * from './backup-and-new-phone'
+export * from './integrity-check'
+export * from './key-store-change'
+export * from './script-secret'
+export * from './inbox'
+export * from './form-response'
+export * from './offline'
+export * from './mobile-input'
+export * from './files'
+export * from './binary-content'
+
+// Two modules here carry the same vocabulary: the inbox and the form response were written from the
+// same spec language and each declares its own copy of these names. The barrel exposes the inbox's
+// versions, which are the older ones; the form response's stay reachable from its own subpath.
+export {
+  type RetentionPlan,
+  type ScanVerdict,
+  type SizeBand,
+  planRetention,
+  SERVER_SCAN_AVAILABLE,
+  SIZE_BANDS,
+  attachmentKeyId,
+  canDecryptAttachment,
+  deletionRecord,
+  deviceScan,
+  requestReadReport,
+} from './inbox'
+export { DAY_MS } from './script-secret'

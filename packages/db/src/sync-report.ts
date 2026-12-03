@@ -9,7 +9,7 @@ import { randomUUID } from 'node:crypto'
 import { getRawDb, type RawSqliteHandle } from './index'
 import { mergeBackup, type MergeConflict, type MergeResult, type MergeTableStat } from './sync'
 
-export type MergeReportSource = 'restore-merge' | 'cloud-pull' | 'cloud-sync'
+export type MergeReportSource = 'restore-merge' | 'cloud-pull' | 'cloud-sync' | 'local-session'
 
 export interface MergeReport {
   id: string
@@ -210,11 +210,20 @@ export function listMergeConflicts(
   }))
 }
 
-/** Runs mergeBackup and logs the outcome. The original result or error is returned or rethrown. */
+/**
+ * Runs mergeBackup and logs the outcome. The original result or error is returned or rethrown.
+ *
+ * `onConflict` is optional and additive: the report and its conflict rows are written whether or
+ * not a callback is passed, so a caller that wants the conflicts as they are found does not take
+ * the log away from everyone else. Order is deliberate: the log's copy is collected first and the
+ * caller's callback runs second, so a callback that throws cannot cost the report a conflict it
+ * had already seen.
+ */
 export async function mergeBackupLogged(
   data: unknown,
   source: MergeReportSource,
   raw: RawSqliteHandle = getRawDb(),
+  onConflict?: (conflict: MergeConflict) => void,
 ): Promise<MergeResult & { reportId: string | null }> {
   let result: MergeResult
   const conflicts: MergeConflict[] = []
@@ -222,6 +231,7 @@ export async function mergeBackupLogged(
     result = await mergeBackup(data, raw, {
       onConflict: (c) => {
         if (conflicts.length < MERGE_CONFLICT_KEEP) conflicts.push(c)
+        onConflict?.(c)
       },
     })
   } catch (err) {
