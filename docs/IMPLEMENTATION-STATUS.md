@@ -81,14 +81,6 @@ Slices are cut by the claiming owner when the bundle starts, and added here in t
 | 9      | Markdown, Obsidian and CSV import and export of notes                                                                                        |
 | 10     | Accessibility and RTL pass on shared components; Arabic exam features that touch existing code                                               |
 
-## Spec entry claims
-
-One line per spec entry a PR starts, added in that PR (see the claim rule in the header).
-
-| Entry   | Slice                                                                                                                   | Status                           |
-| ------- | ----------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| VRS-006 | Undo stack rules and snapshot size for the ink pad (`packages/core/src/history/undo.ts`); InkPad wiring waits for #1368 | claimed by Hyv (impl-3), this PR |
-
 ## Schema, dependency and risk register
 
 Fill one line per item in the PR that adds it, or ask the integrator to add it when the PR merges.
@@ -187,3 +179,7 @@ Evidence levels, kept apart:
 ## Spec progress
 
 Spec boxes are ticked in the spec branch (`docs/product-spec-1`) when an implementation PR for them merges. See the 2026-11-30 snapshot above for what the counts do not measure. Counts of ticked boxes per folder are regenerated in `docs/product-spec/99-traceability.md`.
+
+## Spec entry claim: VRS-006 (implementer C, lh-impl-3, PR #1479)
+
+- VRS-006 Undo and redo for annotation edits (spec 18, file 51-annotation-versions): claimed by implementer C (lh-impl-3), PR #1479. Slice: undo stack rules and snapshot size in `packages/core/src/history/undo.ts`, undo only (no redo). #1368 is merged and InkPad.tsx already has its own stroke undo on main; wiring the rule layer into InkPad is not in this PR.

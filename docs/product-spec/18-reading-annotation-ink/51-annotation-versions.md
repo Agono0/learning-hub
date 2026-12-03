@@ -130,7 +130,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Repo placement:** `packages/core/src/history/undo.ts` (new), tests `packages/core/tests/undo.test.ts` (new)
 - **Dependencies:** UND-001
 - **Acceptance:**
-  - [~] After 25 strokes, 20 undos are possible and the 21st does nothing. Rule layer only: `undo.test.ts` passes; InkPad not yet wired (waits for #1368, which edits the same file).
+  - [~] After 25 strokes, 20 undos are possible and the 21st does nothing. Rule layer only: `undo.test.ts` passes; InkPad not yet wired (InkPad.tsx already has its own stroke undo on main, and this PR does not change it).
   - [~] Undo at the start state does nothing and the button is disabled. Rule layer only (`canUndo` false at start); button not yet wired.
   - [~] Clear followed by Undo brings the strokes back. Rule layer only; Clear still resets the canvas in InkPad.
   - [ ] `onChange` fires after each undo with a PNG.
