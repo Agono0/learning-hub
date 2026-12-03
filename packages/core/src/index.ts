@@ -306,6 +306,9 @@ export * from './reading/reader-line'
 export * from './reading/reader-settings'
 export * from './reading/reader-typography'
 export * from './reading/reader-position'
+export * from './reading/reader-fixed'
+export * from './reading/reader-zoom'
+export * from './reading/book-search'
 export * as observabilityEvents from './observability/events'
 export * as observabilityCounts from './observability/counts'
 export * as observabilityReasons from './observability/reasons'
@@ -322,3 +325,11 @@ export * from './local-sync/lan-session-host'
 export * from './local-sync/session-runner'
 export * from './local-sync/pair-keys'
 export * from './local-sync/session-admission'
+// Both the study-session module and the local-sync admission module name a StartRequest
+// and a StartRefusal. The study-session pair keeps the plain names in the barrel and the
+// admission pair is namespaced, so neither module loses a symbol to the star exports.
+export type { StartRequest, StartRefusal } from './study-session'
+export type {
+  StartRequest as SessionStartRequest,
+  StartRefusal as SessionStartRefusal,
+} from './local-sync/session-admission'

@@ -70,7 +70,7 @@ Also: dates are ISO-8601 strings, `revlog`/`xp_events`/`friction_events`/`elo_ev
 ### A. Regular feature / bug fix
 
 - **A learning-engine change** (scheduling, gamification math, analytics) belongs in `packages/core` as a pure function with property/unit tests; the DB layer or a route consumes it.
-- **A new API surface**: route handler in `apps/web/app/api/**` (zod boundary, `withRoute`), mirrored into `apps/server` when it is a core learning surface, plus an E2E test.
+- **A new API surface**: route handler in `apps/web/app/api/**` (zod boundary, `withRoute`), mirrored into `apps/server` when it is a core learning surface, plus an E2E test. A module under `apps/web/src/server/handlers` is only served once an `app/api` route re-exports it, so add that route in the same PR: `npm run check:handler-reachability` fails otherwise.
 - **A schema change**: update `packages/db/src/schema.ts`, then `npm run db:push`. Additive columns only for existing tables (see `ensureSchema` for the idempotent migration pattern); never mutate append-only tables.
 
 ### B. Plugin (no fork required)

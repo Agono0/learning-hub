@@ -13,6 +13,7 @@
  */
 import { z } from 'zod'
 import { isCardFormat, validateCardContent } from './cards'
+import { toAnkiMath } from './notation'
 import type { CardContent, CardFormat } from './types'
 import { exerciseToText } from './practice/to-text'
 
@@ -71,18 +72,22 @@ export function formatAnkiTxt(deck: DeckExportInput): string {
     if (card.content.cloze) {
       // Anki cloze exports carry the marked text as the only field; when the
       // file has a tags column, keep column count aligned via an empty back field.
-      lines.push(quoteAnkiField(card.content.cloze.text, TAB) + (hasTags ? TAB : '') + tags)
+      lines.push(
+        quoteAnkiField(toAnkiMath(card.content.cloze.text), TAB) + (hasTags ? TAB : '') + tags,
+      )
     } else if (card.content.basic) {
       lines.push(
-        quoteAnkiField(card.content.basic.front, TAB) +
+        quoteAnkiField(toAnkiMath(card.content.basic.front), TAB) +
           TAB +
-          quoteAnkiField(card.content.basic.back, TAB) +
+          quoteAnkiField(toAnkiMath(card.content.basic.back), TAB) +
           tags,
       )
     } else if (card.content.exercise) {
       // Practice exercises export as Basic notes (text front/back — lossy).
       const { front, back } = exerciseToText(card.content.exercise)
-      lines.push(quoteAnkiField(front, TAB) + TAB + quoteAnkiField(back, TAB) + tags)
+      lines.push(
+        quoteAnkiField(toAnkiMath(front), TAB) + TAB + quoteAnkiField(toAnkiMath(back), TAB) + tags,
+      )
     }
     // other formats: not representable in Anki plain text — skipped
   }

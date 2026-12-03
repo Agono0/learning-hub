@@ -6,6 +6,7 @@ import {
   getStoredPage,
   listStoredPages,
   pageAccessFor,
+  readablePageIds,
   pageWorkspaceRole,
   resolvePageId,
   searchStoredPages,
@@ -16,6 +17,7 @@ import {
   planNewPage,
   type NewPageSettings,
 } from '@learning-hub/core/pages/new-page'
+import { renderBuiltInTemplate } from '@learning-hub/core/templates/builtins/index'
 import { createTranslator } from '@learning-hub/core/i18n'
 import { roleCan } from '@learning-hub/core/workspace/capabilities'
 import { ApiError, readJson, withRoute } from '@/lib/api'
@@ -30,7 +32,7 @@ import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
  * A refusal is the same 404 an unavailable page answers with, so a probe still cannot map a
  * workspace by status (PRM-085).
  */
-export type PageNeed = 'content.read' | 'content.comment' | 'content.edit'
+export type PageNeed = 'content.read' | 'content.comment' | 'content.edit' | 'content.delete'
 
 /** Page contracts fail closed and do not reveal targets outside the requested scope. */
 export async function pageAction<T>(fn: () => T | Promise<T>): Promise<T> {
@@ -140,6 +142,19 @@ export function requirePageAccess(
 }
 
 /**
+ * The pages of a workspace this caller may open, by the same resolver the page routes use, so a list,
+ * a search, a graph or an export never shows a page the page route would answer 404 for.
+ */
+export function readableForCaller(
+  req: Request,
+  workspaceId: string,
+  pageIds: readonly string[],
+): Set<string> {
+  const principal = requirePrincipal(req, { allowMember: true })
+  return readablePageIds({ workspaceId, pageIds, principalId: principal.actorId })
+}
+
+/**
  * The refusal a page the caller cannot open gets. It is the same body and status a page that is not
  * there answers with, so a probe cannot map the workspace by status (PRM-085).
  */
@@ -155,6 +170,12 @@ const schema = z
     title: z.string().max(4096).default(''),
     parentId: z.string().nullable().optional(),
     markdown: z.string().max(500000).optional(),
+    /**
+     * A built-in starter to fill the body with (spec 04 PGS-124 rule 5): one action from an empty
+     * workspace to a page with sections instead of a title with no body. The workspace's new page
+     * rules still decide the parent and the title, and an explicit `markdown` still wins over it.
+     */
+    starterId: z.string().min(1).max(80).optional(),
     /**
      * The workspace's new page rules (spec 04 PGS-122). The settings surface stores them; the
      * server applies them, so a client that forgets a rule cannot bypass it.
@@ -185,13 +206,18 @@ const schema = z
   .strict()
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req, { allowMember: true })
-  return pageAction(() =>
-    Response.json({
-      pages: new URL(req.url).searchParams.has('q')
-        ? searchStoredPages(pageScope(req), new URL(req.url).searchParams.get('q') ?? '')
-        : listStoredPages(pageScope(req), new URL(req.url).searchParams.get('trash') === '1'),
-    }),
-  )
+  return pageAction(() => {
+    const workspaceId = pageScope(req)
+    const found = new URL(req.url).searchParams.has('q')
+      ? searchStoredPages(workspaceId, new URL(req.url).searchParams.get('q') ?? '')
+      : listStoredPages(workspaceId, new URL(req.url).searchParams.get('trash') === '1')
+    const readable = readableForCaller(
+      req,
+      workspaceId,
+      found.map((p) => p.id),
+    )
+    return Response.json({ pages: found.filter((p) => readable.has(p.id)) })
+  })
 })
 /** The Inbox page a new page falls back to: a live page at the root named Inbox. */
 function inboxPageId(
@@ -209,17 +235,23 @@ function inboxPageId(
  * client that forgets them cannot bypass them. The locale query picks the localized Untitled word.
  */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { allowMember: true })
+  const principal = requirePrincipal(req, { allowMember: true })
   const body = await readJson(req, schema)
   return pageAction(() => {
     const workspaceId = pageScope(req, 'content.edit')
     const locale = new URL(req.url).searchParams.get('locale') ?? 'en'
+    // A starter fills the body and names the page. An id that names no starter is refused rather
+    // than silently creating an empty page, because the caller asked for content and would not get it.
+    const starter = body.starterId ? renderBuiltInTemplate(body.starterId, { locale }) : null
+    if (body.starterId && !starter)
+      throw new ApiError(400, 'That starter does not exist', undefined, 'unknown_starter')
     // A page made from an unresolved link is created and linked in one transaction; the new page
     // rules above do not apply, because the title is the text the user already wrote.
     if (body.fromLink) {
       const { page, sourcePageId } = createStoredPageFromLink(workspaceId, {
         title: body.title,
         parentId: body.parentId ?? null,
+        ownerPrincipalId: principal.actorId,
         ...body.fromLink,
       })
       return Response.json(
@@ -258,7 +290,7 @@ export const POST = withRoute(async (req: Request) => {
         : null
     const plan = planNewPage({
       requestedParentId: body.parentId ?? null,
-      requestedTitle: body.title,
+      requestedTitle: body.title?.trim().length ? body.title : (starter?.title ?? body.title),
       settings,
       liveIds,
       editableIds,
@@ -269,12 +301,17 @@ export const POST = withRoute(async (req: Request) => {
       locale,
       template,
     })
-    const markdown = body.markdown ?? (template ? (templateStored?.markdown ?? '') : undefined)
+    const markdown =
+      body.markdown ??
+      starter?.render.body ??
+      (template ? (templateStored?.markdown ?? '') : undefined)
     const page = createStoredPage({
       workspaceId,
       title: plan.title,
       parentId: plan.parentId,
       markdown,
+      // New pages are owned by whoever created them; ownership never starts out unset.
+      ownerPrincipalId: principal.actorId,
     })
     return Response.json(
       {
