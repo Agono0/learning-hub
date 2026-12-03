@@ -77,6 +77,7 @@ import {
   type CockpitState,
 } from '@learning-hub/core/reading/cockpit'
 import { PAGE_FLOW_MODES, type PageFlowMode } from '@learning-hub/core/reading/flow'
+import { initialScrollPercent } from '@learning-hub/core/reading/reader-position'
 import { ReaderCockpit } from '@/components/reading/ReaderCockpit'
 import { ReaderToolsSheet } from '@/components/reading/ReaderToolsSheet'
 import { ReaderNavigator } from '@/components/reading/ReaderNavigator'
@@ -259,6 +260,17 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
   const [markerOn, setMarkerOn] = useState(true)
   const [sessions, setSessions] = useState<ReadingSession[]>([])
   const [panelWidth, setPanelWidth] = useState(0)
+  // 18/30 PRG-005: scroll mode used to open at 0% whatever the saved position was, because the percent only ever
+  // came from a scroll event. The saved position is the first paint's answer; the scroll handler takes over from
+  // there as soon as the reader moves.
+  const scrollMeasured = useRef(false)
+  const savedPercent = initialScrollPercent(bookQuery.data?.position)
+  useEffect(() => {
+    if (scrollMeasured.current || savedPercent === null) return
+    scrollMeasured.current = true
+    setScrollPercent(savedPercent)
+  }, [savedPercent])
+
   const dragStart = useRef<number | null>(null)
   const scrollRef = useRef<HTMLDivElement | null>(null)
   const surfaceRef = useRef<HTMLDivElement | null>(null)
@@ -585,15 +597,12 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
   // The browser's own full-screen exit (a swipe, F11) must not leave the reader thinking it is on.
   useEffect(() => {
     const onChange = () => {
-      if (typeof document !== 'undefined' && document.fullscreenElement === null) {
-        setCockpit((current) =>
-          current.fullscreen.active ? leaveReaderFullscreen(current) : current,
-        )
-      }
+      if (typeof document === 'undefined' || document.fullscreenElement !== null) return
+      if (cockpit.fullscreen.active) setCockpit(leaveReaderFullscreen(cockpit))
     }
     document.addEventListener('fullscreenchange', onChange)
     return () => document.removeEventListener('fullscreenchange', onChange)
-  }, [setCockpit])
+  }, [cockpit, setCockpit])
 
   // Auto scroll: one frame at a time, stopping at the end and turning itself off there.
   useEffect(() => {
@@ -634,7 +643,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
         inkPage: fixed,
       })
       if (target === 'next') go('next')
-      else if (target === 'previous') go('previous')
+      else if (target === 'previous') go('prev')
       else if (target === 'toolbars') setToolsOpen((open) => !open)
       return
     }
@@ -790,10 +799,10 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
                 <Settings2 className="h-4 w-4" /> {t('l6.reader.settings')}
               </Button>
               <Button variant="ghost" className="text-sm" onClick={() => setToolsOpen(true)}>
-                <SlidersHorizontal className="h-4 w-4" /> Reading tools
+                <SlidersHorizontal className="h-4 w-4" /> {t('l6.reader.tools')}
               </Button>
               <Button variant="ghost" className="text-sm" onClick={() => setShareOpen(true)}>
-                <Share2 className="h-4 w-4" /> Share
+                <Share2 className="h-4 w-4" /> {t('l6.reader.share')}
               </Button>
             </>
           }

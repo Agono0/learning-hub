@@ -183,16 +183,18 @@ export function ReaderNavigator({
               if (event.key === 'Escape') cancel()
               else if (event.key === 'Enter') commit(scrub)
             }}
+            aria-label={t('l6b.nav.position')}
             aria-valuetext={scrubLabel(scrub.page, headings[scrub.page - 1] ?? null)}
           />
           <div className="mt-2 flex items-center gap-2">
             <label className="text-xs text-secondary" htmlFor="reader-go-to">
-              {t('l6b.nav.goTo')}
+              {t('l6b.nav.pageNumber')}
             </label>
             <input
               id="reader-go-to"
               className="input w-20 text-sm"
               inputMode="numeric"
+              placeholder={t('l6b.nav.pageNumber')}
               value={goTo}
               onChange={(event) => setGoTo(event.target.value)}
               onKeyDown={(event) => {

@@ -116,6 +116,8 @@ export const en: Record<string, string> = {
   'l6b.nav.slot.marks': 'Position {n}: {count} marks, mostly {kind}',
   'l6b.nav.of': '{label} of {count}',
   'l6b.nav.goTo': 'Go to',
+  'l6b.nav.pageNumber': 'Page number',
+  'l6b.nav.position': 'Reading position',
   'l6b.nav.go': 'Go',
 
   // The share dialog (18/30 PRG-005, PRV-001).
@@ -246,6 +248,8 @@ export const ar: Record<string, string> = {
   'l6b.nav.slot.none': 'الموضع {n}: لا علامات',
   'l6b.nav.slot.marks': 'الموضع {n}: {count} علامة، أغلبها {kind}',
   'l6b.nav.of': '{label} من {count}',
+  'l6b.nav.pageNumber': 'رقم الصفحة',
+  'l6b.nav.position': 'موضع القراءة',
   'l6b.nav.goTo': 'انتقل إلى',
   'l6b.nav.go': 'انتقال',
 
