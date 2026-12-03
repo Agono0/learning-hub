@@ -52,6 +52,15 @@ describe('the recovery key is mounted on the vault screen', () => {
     expect(catalog.split("'privatevault.recovery.limit'").length - 1).toBe(2)
   })
 
+  it('the lost-key copy says what happens, and does not send anyone to a control that is not there', () => {
+    const catalog = read('../../packages/core/src/i18n/catalogs/lanes/a8-vault-keys.ts')
+    const line = catalog.match(/'vaultkeys\.recovery\.warning\.body':\s*\n?\s*'([^']+)'/)?.[1] ?? ''
+    expect(line).toMatch(/shown once and never stored/)
+    expect(line).toMatch(/opens only with the passphrase/)
+    // There is no "make a new key" action, so the copy may not point at one.
+    expect(line).not.toMatch(/new key/)
+  })
+
   it('every recovery key the screen renders exists in both catalogs', () => {
     const sources = read(STUDIO) + read(DIALOG)
     const catalog = read(CATALOG)
