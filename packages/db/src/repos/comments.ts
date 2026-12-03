@@ -153,29 +153,45 @@ export function ensureFooterThread(
 }
 
 export function resolveCommentThread(
-  id: string,
-  actorId: string,
+  input: {
+    id: string
+    /** The workspace the caller acts in. The thread must belong to it, or nothing is written. */
+    workspaceId: string
+    actorId: string
+  },
   opts: { db?: LearningHubDB; now?: number } = {},
 ): CommentThreadRecord | null {
   const db = opts.db ?? getDb()
   const [row] = db
     .update(commentThreads)
-    .set({ resolvedAt: opts.now ?? Date.now(), resolvedBy: actorId })
-    .where(and(eq(commentThreads.id, id), isNull(commentThreads.resolvedAt)))
+    .set({ resolvedAt: opts.now ?? Date.now(), resolvedBy: input.actorId })
+    // The workspace is part of the predicate, not a check the caller is trusted to make: knowing a
+    // thread id must not be enough to resolve a thread of another workspace.
+    .where(
+      and(
+        eq(commentThreads.id, input.id),
+        eq(commentThreads.workspaceId, input.workspaceId),
+        isNull(commentThreads.resolvedAt),
+      ),
+    )
     .returning()
     .all()
   return row ? toThread(row) : null
 }
 
 export function reopenCommentThread(
-  id: string,
+  input: {
+    id: string
+    /** The workspace the caller acts in. The thread must belong to it, or nothing is written. */
+    workspaceId: string
+  },
   opts: { db?: LearningHubDB } = {},
 ): CommentThreadRecord | null {
   const db = opts.db ?? getDb()
   const [row] = db
     .update(commentThreads)
     .set({ resolvedAt: null, resolvedBy: null })
-    .where(eq(commentThreads.id, id))
+    .where(and(eq(commentThreads.id, input.id), eq(commentThreads.workspaceId, input.workspaceId)))
     .returning()
     .all()
   return row ? toThread(row) : null
@@ -350,7 +366,7 @@ export function addThreadComment(
     .all()[0]
   const thread =
     current && current.resolvedAt !== null
-      ? reopenCommentThread(input.threadId, opts)
+      ? reopenCommentThread({ id: input.threadId, workspaceId: current.workspaceId }, opts)
       : current
         ? toThread(current)
         : null

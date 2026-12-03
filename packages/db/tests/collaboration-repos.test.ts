@@ -47,6 +47,8 @@ import {
   removePageGuest,
   replacePageLinkRows,
   resendPageGuestInvite,
+  getCommentThread,
+  reopenCommentThread,
   resolveCommentThread,
   rotatePageLink,
   setDb,
@@ -129,7 +131,10 @@ describe('comments', () => {
     expect(listCommentThreads({ pageId: PAGE, scope: 'inline' }, { db })).toHaveLength(1)
     expect(listCommentThreads({ pageId: PAGE, scope: 'footer' }, { db })).toHaveLength(1)
 
-    const resolved = resolveCommentThread(thread.id, 'u2', { db, now: 40 })
+    const resolved = resolveCommentThread(
+      { id: thread.id, workspaceId: 'ws-1', actorId: 'u2' },
+      { db, now: 40 },
+    )
     expect(resolved?.resolvedAt).toBe(40)
     expect(
       listCommentThreads({ pageId: PAGE, scope: 'inline', filter: 'resolved' }, { db }),
@@ -141,6 +146,38 @@ describe('comments', () => {
     )
     expect(added.thread?.resolvedAt).toBeNull()
     expect(listThreadComments(thread.id, { db })).toHaveLength(1)
+  })
+
+  it('refuses to resolve or reopen a thread through another workspace', () => {
+    const thread = createCommentThread(
+      {
+        id: 'inline-x',
+        workspaceId: 'ws-1',
+        pageId: PAGE,
+        blockId: 'b1',
+        startOffset: 0,
+        endOffset: 4,
+        quote: 'text',
+        createdBy: 'u1',
+      },
+      { db, now: 30 },
+    )
+    expect(
+      resolveCommentThread(
+        { id: thread.id, workspaceId: 'ws-other', actorId: 'u2' },
+        { db, now: 40 },
+      ),
+    ).toBeNull()
+    expect(getCommentThread(thread.id, { db })?.resolvedAt).toBeNull()
+
+    expect(
+      resolveCommentThread({ id: thread.id, workspaceId: 'ws-1', actorId: 'u2' }, { db, now: 50 }),
+    ).toMatchObject({ resolvedAt: 50 })
+    expect(reopenCommentThread({ id: thread.id, workspaceId: 'ws-other' }, { db })).toBeNull()
+    expect(getCommentThread(thread.id, { db })?.resolvedAt).toBe(50)
+    expect(reopenCommentThread({ id: thread.id, workspaceId: 'ws-1' }, { db })).toMatchObject({
+      resolvedAt: null,
+    })
   })
 
   it('stores mentions, lists them per person and marks them notified once', () => {

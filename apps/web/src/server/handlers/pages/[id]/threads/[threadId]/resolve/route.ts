@@ -12,7 +12,7 @@ type Context = { params: Promise<{ id: string; threadId: string }> }
 async function scopedThread(
   req: Request,
   ctx: Context,
-): Promise<{ pageId: string; threadId: string }> {
+): Promise<{ pageId: string; threadId: string; workspaceId: string }> {
   const { id: pageId, threadId } = await ctx.params
   if (!pageId || !threadId) notFound('Thread')
   const workspaceId = pageScope(req, 'content.comment')
@@ -20,14 +20,17 @@ async function scopedThread(
     (thread) => thread.id === threadId,
   )
   if (!known) notFound('Thread')
-  void workspaceId
-  return { pageId, threadId }
+  return { pageId, threadId, workspaceId }
 }
 
 export const POST = withRoute(async (req: Request, ctx: Context) => {
   const principal = requirePrincipal(req, { allowMember: true })
-  const { threadId } = await scopedThread(req, ctx)
-  const thread = resolveCommentThread(threadId, principal.actorId)
+  const { threadId, workspaceId } = await scopedThread(req, ctx)
+  const thread = resolveCommentThread({
+    id: threadId,
+    workspaceId,
+    actorId: principal.actorId,
+  })
   if (!thread) notFound('Thread')
   return Response.json({ ok: true, thread })
 })
