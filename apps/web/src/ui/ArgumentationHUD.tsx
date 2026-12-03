@@ -185,7 +185,7 @@ export function ArgumentationHUD({
                   key={`tap-${lvl}`}
                   className={`rounded px-1.5 py-1 text-[11px] transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                     isPassed
-                      ? 'bg-(--hub-primary,#2563eb) text-white font-medium shadow-xs'
+                      ? 'bg-(--ac-strong) text-white font-medium shadow-xs'
                       : 'bg-neutral-100 dark:bg-neutral-800 text-secondary'
                   }`}
                 >

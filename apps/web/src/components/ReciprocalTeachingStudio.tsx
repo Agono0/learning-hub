@@ -601,7 +601,7 @@ export function ReciprocalTeachingStudio() {
                         onClick={() => setCurrentRole(r)}
                         className={`rounded px-2 py-0.5 text-[11px] font-medium capitalize transition-all ${
                           currentRole === r
-                            ? 'bg-(--hub-primary,#2563eb) text-white'
+                            ? 'bg-(--ac-strong) text-white'
                             : 'bg-neutral-100 dark:bg-neutral-800 text-secondary hover:text-strong'
                         }`}
                       >
