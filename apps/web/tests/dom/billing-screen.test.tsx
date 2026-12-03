@@ -1,0 +1,148 @@
+/**
+ * The billing screen's states (spec 15, BIL-001, IVL-003, BIL-003).
+ *
+ * The route tests prove the payloads; this proves the page reads them into something a person can
+ * act on: a caller who may not read the bill is told why instead of shown an empty table, a workspace
+ * with no invoice says so and states the currency, timezone and plan it is billing in, and once an
+ * invoice exists the settings page explains the read-only currency where the field is, not in a
+ * footnote.
+ */
+import React from 'react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
+
+const apiGet = vi.fn(async (_path: string, _query?: unknown) => ({}) as Record<string, unknown>)
+const apiSend = vi.fn(async (_path: string, _method: string, _body?: unknown) => ({}))
+
+vi.mock('../../src/lib/transport', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../src/lib/transport')>()
+  return {
+    ...actual,
+    apiGet: (...args: unknown[]) => apiGet(...(args as [string, unknown])),
+    apiSend: (...args: unknown[]) => apiSend(...(args as [string, string, unknown])),
+  }
+})
+
+import { BillingScreen } from '../../src/components/BillingScreen'
+import { BillingSettings } from '../../src/components/BillingSettings'
+
+const WORKSPACE = 'ws-billing-1'
+
+const summaryBase = {
+  workspaceId: WORKSPACE,
+  year: 2026,
+  role: 'owner',
+  canRead: true,
+  plan: 'free',
+  currency: 'EGP',
+  timeZone: 'Africa/Cairo',
+  seats: { used: 3, limit: 5 },
+  counts: { invoices: 0, paid: 0, due: 0, overdue: 0 },
+  nextDueOn: null,
+  recordOnly: true,
+  summary: {
+    ok: true,
+    year: 2026,
+    subtotals: [],
+    splitByCurrency: false,
+    emptyLine: 'No invoices were issued in 2026.',
+  },
+  corrections: [],
+}
+
+beforeEach(() => {
+  cleanup()
+  apiGet.mockReset()
+  apiSend.mockReset()
+  window.localStorage.setItem('pages-active-workspace', WORKSPACE)
+})
+
+describe('the billing screen', () => {
+  it('tells a member who may not read the bill why, instead of showing an empty table', async () => {
+    apiGet.mockResolvedValue({ ...summaryBase, role: 'member', canRead: false })
+    render(<BillingScreen />)
+
+    await waitFor(() =>
+      expect(
+        screen.getByText('The billing screen is for the workspace owner and the billing contacts.'),
+      ).toBeTruthy(),
+    )
+    expect(screen.queryByRole('table')).toBeNull()
+    // It never asks for the list when the summary says the caller may not read it.
+    expect(apiGet.mock.calls.every(([path]) => !String(path).includes('/api/billing/invoices'))).toBe(
+      true,
+    )
+  })
+
+  it('says a workspace has no invoice yet, and states what it bills in', async () => {
+    apiGet.mockImplementation(async (path: string) =>
+      String(path).includes('/api/billing/invoices')
+        ? { rows: [], totalCount: 0, page: 1, pageCount: 1, timeZone: 'Africa/Cairo' }
+        : summaryBase,
+    )
+    render(<BillingScreen />)
+
+    await waitFor(() =>
+      expect(screen.getByText('No invoice has been recorded yet')).toBeTruthy(),
+    )
+    expect(screen.getByText('EGP')).toBeTruthy()
+    expect(screen.getByText('Africa/Cairo')).toBeTruthy()
+    expect(screen.getByText('Free')).toBeTruthy()
+    expect(screen.getByText('3 of 5')).toBeTruthy()
+    expect(
+      screen.getByText(
+        'These are records. Nothing on this screen charges a card, starts a payment or stores card details.',
+      ),
+    ).toBeTruthy()
+  })
+
+  it('shows a failed read with a retry rather than an empty list', async () => {
+    apiGet.mockRejectedValue(new Error('offline'))
+    render(<BillingScreen />)
+    await waitFor(() => expect(screen.getByText('The billing records could not be loaded.')).toBeTruthy())
+    expect(screen.getByText('Try again')).toBeTruthy()
+  })
+})
+
+describe('the billing settings section', () => {
+  it('explains the read-only currency where the field is, once an invoice exists', async () => {
+    apiGet.mockResolvedValue({
+      workspaceId: WORKSPACE,
+      currency: 'EGP',
+      timeZone: 'Africa/Cairo',
+      currencyEditable: false,
+      invoiceCount: 2,
+    })
+    render(<BillingSettings />)
+
+    await waitFor(() =>
+      expect(
+        screen.getByText(
+          'An invoice already exists, so the currency changes through support: a converted total is not the same total.',
+        ),
+      ).toBeTruthy(),
+    )
+    const currency = screen.getByLabelText('Billing currency') as HTMLInputElement
+    expect(currency.disabled).toBe(true)
+    expect(currency.value).toBe('EGP')
+    // The timezone stays editable, with its own line about what it moves.
+    const timezone = screen.getByLabelText('Billing timezone') as HTMLInputElement
+    expect(timezone.disabled).toBe(false)
+  })
+
+  it('lets the currency be set while no invoice exists', async () => {
+    apiGet.mockResolvedValue({
+      workspaceId: WORKSPACE,
+      currency: 'USD',
+      timeZone: 'UTC',
+      currencyEditable: true,
+      invoiceCount: 0,
+    })
+    render(<BillingSettings />)
+
+    await waitFor(() => expect(screen.getByLabelText('Billing currency')).toBeTruthy())
+    const currency = screen.getByLabelText('Billing currency') as HTMLInputElement
+    expect(currency.disabled).toBe(false)
+    expect(screen.queryByText(/changes through support/)).toBeNull()
+  })
+})
