@@ -3,7 +3,7 @@
  * Handler integration tests over a real database: pages are created through the pages routes and
  * linked with wikilinks, so the graph the routes read is the stored one.
  */
-import { ownerHeaders } from './helpers/principal'
+import { ownerActorId, ownerHeaders } from './helpers/principal'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -162,7 +162,9 @@ it('presets: create, list, default, scope, copy and delete with owner rules', as
   )
   expect(created.status).toBe(201)
   const preset = (await created.json()).preset
-  expect(preset.ownerId).toBe('local')
+  // LH-AUTH: the owner is the paired principal, not the pre-auth constant. Asserting 'local' here
+  // would pass against a route that records nobody.
+  expect(preset.ownerId).toBe(ownerActorId())
 
   const list = await (await H.presets.GET(req(`graph/presets?${scope}`))).json()
   expect(list.presets.map((p: { name: string }) => p.name)).toEqual(['Math view'])

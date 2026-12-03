@@ -4,7 +4,12 @@
  * recorded, never a checkbox. The record holds no price, fee or refund and nothing that was said.
  */
 import { z } from 'zod'
-import { attendanceView, cancelSessionBooking, joinSessionRoom } from '@learning-hub/db'
+import {
+  attendanceView,
+  cancelSessionBooking,
+  joinSessionRoom,
+  requestPauseFor,
+} from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { bindCaller, withSessionAlias, callerAlias } from '@/server/social/identity'
@@ -30,7 +35,12 @@ const STATUS: Record<string, number> = {
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const who = await callerAlias(req)
-  const id = new URL(req.url).searchParams.get('sessionId')
+  const params = new URL(req.url).searchParams
+  // The caller's own pause on new requests, with its end and the count behind it (SOC-408 rule 5).
+  if (params.get('pause') === '1') {
+    return Response.json({ ok: true, pause: requestPauseFor(who, Date.now()) })
+  }
+  const id = params.get('sessionId')
   if (!id) throw new ApiError(400, 'sessionId is required', undefined, 'bad_request')
   const view = attendanceView(id, who, Date.now())
   return view

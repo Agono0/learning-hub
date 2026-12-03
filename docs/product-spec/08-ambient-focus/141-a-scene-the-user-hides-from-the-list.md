@@ -27,7 +27,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Scenes come
   - [ ] No line shown.
 - **Test plan:** unit (hidden flag round trip), UI (scene list), manual script (hide a scene, look at the list).
 - **Sources:** our design.
-- **Baseline:** `[ ]` `SOUNDSCAPE_CATALOG` in `packages/core/src/focus-soundscape.ts` lists scenes at commit 37105ab and carries no hidden state.
+- **Baseline:** [x] built 2026-12-01. The flag is stored (a migration creates `scene_prefs` on `packages/db/src/schema.ts`, one row per scene with `hidden` and `updated_at`; its number is assigned at merge as main max+1, so no number is stated here), written by `setSceneHidden` and read by `listHiddenSceneIds` in `packages/db/src/repos/scenes.ts`, set through `PATCH /api/scenes/:id` (`requirePrincipal` first, 404 for a missing scene), and the list leaves the scene out through `visibleScenes` in `apps/web/src/components/ambient/SceneSwitcher.tsx`. Built as `/api/scenes/:id`, not the `/api/focus/scenes/:id` this file proposed, to sit with the scenes routes that already exist.
 - **Arabic and RTL:** Scene names follow the page's direction and a Latin scene name keeps its own direction inside an Arabic list.
 
 ### AMB-14101 A session that uses a hidden scene
@@ -55,7 +55,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Scenes come
   - [ ] Scene stays hidden.
 - **Test plan:** unit (session with a hidden scene), manual script (hide the scene a planned session uses, then start it).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no hidden state exists for a scene at commit 37105ab.
+- **Baseline:** `[ ]` partly built 2026-12-01. `sceneForSession` in `packages/core/src/ambient/scene-hidden.ts` answers with the named scene whatever its hidden state, so a session never swaps in another scene or asks again. What is still open: the session screen does not call it yet, and the record's name line is unchanged.
 - **Arabic and RTL:** Direction independent.
 
 ### AMB-14102 Finding the scenes a user hid
@@ -83,7 +83,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Scenes come
   - [ ] No line shown.
 - **Test plan:** unit (hidden scenes returned), UI (the control), manual script (hide two scenes, show one).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no hidden state exists for a scene at commit 37105ab.
+- **Baseline:** [x] built 2026-12-01. `GET /api/scenes` returns the hidden ids (`apps/web/src/server/handlers/scenes/route.ts`), and the scene list shows one control with the count from `hiddenScenesInOrder` / `hiddenSceneCount` in `packages/core/src/ambient/scene-hidden.ts`, opens the hidden names in the list's own order, brings one back with a PATCH into its own place, and shows no control when nothing is hidden (`apps/web/src/components/ambient/SceneSwitcher.tsx`). Keys are in the A6 lane file in both locales. Tests: `packages/core/tests/ambient-scene-hidden.test.ts`.
 - **Arabic and RTL:** The count uses Arabic numerals under the numbers research file.
 
 ### AMB-14103 A scene hidden on one device
@@ -111,7 +111,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Scenes come
   - [ ] No line about devices.
 - **Test plan:** unit (last write wins), manual script (hide on one device, open the other).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no hidden state exists for a scene at commit 37105ab.
+- **Baseline:** `[ ]` partly built 2026-12-01. The write is one upsert per scene on `scene_prefs`, so the last write wins across devices without a conflict to resolve (rule 3). What is still open: an offline hide is not queued and sent later (rule 2), because scene prefs are not in the sync queue yet.
 - **Arabic and RTL:** Direction independent.
 
 ### AMB-14104 What hiding a scene never does
@@ -139,7 +139,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Scenes come
   - [ ] Behaviour stated.
 - **Test plan:** copy review, check no report path reads the flag, manual script (hide a scene, clear the settings).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no hidden state exists for a scene at commit 37105ab.
+- **Baseline:** `[ ]` partly built 2026-12-01. `withSceneHidden` and `setSceneHidden` change only the flag: the scene row, its name, its sort order and its document are untouched, and the write is refused for a scene that does not exist, so a hide can never read as a removal. What is still open: the rules about lines the user must not see need the UI that would show them.
 - **Arabic and RTL:** The sentence is translated.
 
 ## AMB-14100 landable unit: the hidden flag (not built)

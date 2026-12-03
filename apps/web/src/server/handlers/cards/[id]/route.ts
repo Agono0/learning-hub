@@ -4,10 +4,17 @@
  */
 import { and, eq, ne } from 'drizzle-orm'
 import { z } from 'zod'
-import { db, cards, recordCardVersion } from '@learning-hub/db'
+import {
+  db,
+  cards,
+  clearNoteBulletCardLinksForCards,
+  recordCardVersion,
+  withTransaction,
+} from '@learning-hub/db'
 import { lintCard, validateCardContent, type LintResult } from '@learning-hub/core'
 import { contentChanged } from '@learning-hub/core/cards/versions'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const CARD_FORMATS = [
   'basic',
@@ -38,7 +45,8 @@ function parseId(id: string): number {
   return cardId
 }
 
-export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {
+export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const [card] = await db
     .select()
@@ -47,9 +55,10 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
     .limit(1)
   if (!card) return Response.json({ error: 'not found' }, { status: 404 })
   return Response.json({ card })
-}
+})
 
 export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const cardId = parseId(id)
   const body = await readJson(req, patchCardSchema)
@@ -117,11 +126,17 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
   return Response.json({ ok: true, card, lint })
 })
 
-export const DELETE = withRoute(async (_req: Request, ctx: { params: Promise<{ id: string }> }) => {
+export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const cardId = parseId(id)
   const [existing] = await db.select().from(cards).where(eq(cards.id, cardId)).limit(1)
-  await db.delete(cards).where(eq(cards.id, cardId))
+  // A note bullet prints the card it became; the card is going, so the bullet stops naming it in
+  // the same transaction. The column is not a foreign key, so nothing else would clear it.
+  withTransaction((tx) => {
+    clearNoteBulletCardLinksForCards(tx, [cardId])
+    tx.delete(cards).where(eq(cards.id, cardId)).run()
+  })
   if (existing) {
     const { computeRecordNaturalKey, recordDeletionTombstone } = await import('@learning-hub/db')
     const nk = computeRecordNaturalKey('cards', {

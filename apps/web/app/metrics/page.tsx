@@ -19,10 +19,11 @@
  * lands it can feed additional series — the record shape already fits.
  */
 import React, { useEffect, useMemo, useState } from 'react'
+import Link from 'next/link'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Activity, BarChart3 } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
-import { Badge, EmptyState, PageHeader } from '@/ui'
+import { Badge, EmptyState, LoadFailure, PageHeader } from '@/ui'
 import { EvaluationSheet } from '@/components/tasks/EvaluationSheet'
 import { ImpactStars } from '@/components/tasks/ImpactStars'
 import { ClayIn } from '@/lib/motion'
@@ -217,6 +218,19 @@ export default function MetricsPage() {
 
       {loading ? <p className="text-sm text-tertiary">Loading your metrics…</p> : null}
 
+      {/* A failed load is not a quiet week: the empty states below would say "no tracked
+          time yet" about data we never received. */}
+      {sessions.isError || reviews.isError ? (
+        <LoadFailure
+          error={sessions.error ?? reviews.error}
+          what="your metrics"
+          onRetry={() => {
+            void sessions.refetch()
+            void reviews.refetch()
+          }}
+        />
+      ) : null}
+
       {/* Focus session metrics (AMB-902/903) */}
       <ClayIn>
         <FocusMetricsSection />
@@ -383,6 +397,16 @@ export default function MetricsPage() {
               onSaved={() => void qc.invalidateQueries({ queryKey: ['tasks-metrics'] })}
             />
           )}
+        </section>
+        {/* PLN-242: the streak day by day, on its own screen. */}
+        <section className="panel space-y-2" aria-label="Consistency">
+          <h2 className="text-sm font-semibold text-strong">Consistency</h2>
+          <p className="text-xs text-tertiary">
+            Every day your streak counted, and every day a freeze or a pause covered it.
+          </p>
+          <Link href="/consistency" className="btn-ghost w-fit">
+            Open consistency
+          </Link>
         </section>
       </ClayIn>
     </div>
