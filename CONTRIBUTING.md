@@ -2,6 +2,8 @@
 
 Thanks for considering a contribution! This document covers dev setup, where things live, the code standards every PR is held to, and the paths to contribute a feature, a plugin or an AI provider.
 
+This project is proprietary and all rights are reserved (see [LICENSE](./LICENSE)). Contributions are accepted only on assignment of all rights in them to the copyright holder; opening a pull request is an offer on those terms, and nothing else.
+
 ## Dev setup
 
 Requirements: **Node ≥ 24** (CI runs on Node 24), npm 11.

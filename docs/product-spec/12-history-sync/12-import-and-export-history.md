@@ -1,6 +1,6 @@
 # 12.12 History of imports and exports
 
-Repo facts checked at commit 37105ab against `packages/db/src/schema.ts` (`notes`, `noteBullets`, `noteLinks`; no import or export tables exist), `apps/web/src/server/handlers/backup/` (backup route) and the import entries COL-050 and COL-071 in area 09. Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
+Repo facts checked at commit 2a364163 against `packages/db/src/schema.ts` (`import_jobs` :3052, `import_mappings` :3084, `imported_objects` :3108, `database_import_runs` :4354, `database_export_audit` :4385, `export_bundles` :5146, `export_schedules` :5166, `export_schedule_runs` :5184), `packages/core/src/import/`, `apps/web/src/server/handlers/import/` and `apps/web/src/server/handlers/export/`. The earlier pass at 37105ab recorded no import or export tables; that is corrected below. Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 An import is the largest write a learner ever makes by accident, and an export is the one they cannot check afterwards. These entries state what is recorded about both, so a wrong import can be found and undone.
 
@@ -31,7 +31,7 @@ An import is the largest write a learner ever makes by accident, and an export i
   - [ ] A receipt past the window keeps counts and loses ids.
 - **Test plan:** import tests with fixture files; an undo test asserting row counts before and after; a failure test.
 - **Sources:** none external. The 10 000 object threshold is a proposal.
-- **Baseline:** [ ] No import path and no receipt exist.
+- **Baseline:** [~] The receipt exists. `import_jobs` holds source, status (defaulting to `dry_run`), a fingerprint of the exact input, file name, the report and counts as json, the parsed payload so the confirm step never re-uploads, `requestedBy` (default `local`), and `createdAt`, `confirmedAt`, `completedAt`, `rolledBackAt` and `failedReason`; the write path is `apps/web/src/server/handlers/import/route.ts`. The id list rule 2 wants is `imported_objects`: one row per created object with `jobId`, `objectType`, `objectId`, `sourceKind`, `sourceKey` and `importedAt`. [ ] Missing: a byte size, the 10 000-object threshold, a receipt list in settings, the retention rule, and an undo driven by the receipt (HIS-183). Whether the skipped-with-reasons list is carried inside the stored report cannot be read from the schema, so this entry does not claim it either way.
 - **Arabic and RTL:** Counts use locale digits; the file name follows `dir="auto"` and the receipt rows are plain label and value pairs.
 
 ### HIS-181 Duplicate detection on import
@@ -61,7 +61,7 @@ An import is the largest write a learner ever makes by accident, and an export i
   - [ ] Attachments are shared, not duplicated, proven by an object count.
 - **Test plan:** unit tests for normalization with Arabic fixtures; a re-import test; an object count test.
 - **Sources:** none external.
-- **Baseline:** [ ] No import path exists.
+- **Baseline:** [~] Duplicate detection exists, keyed on source identity rather than on title and content. `imported_objects` is matched on (`source_kind`, `source_key`), where the key is the lower-cased path inside the imported folder (`packages/core/src/import/identity.ts:43`), and `identity.ts` classifies each incoming item as update, copy or skip against an existing match. `import_mappings.sourceShape` remembers a source's column shape so a changed header is detected. [ ] Missing: title normalization with Arabic alef and yeh folding (normalization here is ASCII path lower-casing), the content hash, the near-duplicate suffix, import-anyway recorded on the receipt, and the 30 percent preflight figure.
 - **Arabic and RTL:** Normalization is applied to the stored string without stripping bidi controls; the preflight counts use locale digits and the summary is a plain list.
 
 ### HIS-182 Export receipts and what they prove
@@ -91,7 +91,7 @@ An import is the largest write a learner ever makes by accident, and an export i
   - [ ] Receipts are excluded from exports, asserted on payload content.
 - **Test plan:** export and verify tests with a fixture file; a tamper test.
 - **Sources:** none external. The 10 receipt retention is a proposal.
-- **Baseline:** [ ] No export receipt exists.
+- **Baseline:** [~] Receipts exist for bundles and schedules, not for the plain export route. `export_bundles` records `createdBy`, kind (manual or scheduled), `createdAt`, `expiresAt`/`expiredAt`, `pinned`, `sizeBytes` and a manifest json; `export_schedule_runs` records one row per handled slot with `slotAt`, `ranAt`, status, `attempts`, `bundleId` and `reasonClass`, which is rule 5's per-run receipt; `database_export_audit` records format and `rowCount` for database exports. The export route (`apps/web/src/server/handlers/export/route.ts`) writes no receipt of its own. [ ] Missing: a content hash column, the omitted list, the verify action, and a receipt for a plain export.
 - **Arabic and RTL:** Hashes and sizes stay Latin and Western digits; labels are localized and the verify action sits at the inline-end.
 
 ### HIS-183 Undoing an import after a week
@@ -121,7 +121,7 @@ An import is the largest write a learner ever makes by accident, and an export i
   - [ ] A second undo attempt reports already undone.
 - **Test plan:** unit tests with fixture imports and edits; a threshold test.
 - **Sources:** none external. The half-edited threshold is a proposal.
-- **Baseline:** [ ] No import and no undo path exist.
+- **Baseline:** [~] An import undo exists with the window and the edit rule. `apps/web/src/server/handlers/import/undo/route.ts` takes a deck id and a mode (`delete-all` or `keep-reviewed`), returns 409 when the 7-day window has closed or the deck is no longer an unchanged import, and moves reviewed cards to a deck named "Kept from import". `isRollbackSafe` in `packages/core/src/import/identity.ts:97` keeps any row whose `updatedAt` is later than its `importedAt` (IPT-004 rule 7), and `database_import_runs` records the created row and property ids with `rolledBackAt`. [ ] Missing: undo driven by a receipt's id list for pages and notes, the kept-reason breakdown, the comment check in rule 4, the half-edited refusal, and an `undone` state on the receipt.
 - **Arabic and RTL:** The confirmation names counts with locale digits and page titles with `dir="auto"`; kept reasons are localized phrases.
 
 ### HIS-184 Importing over existing content
@@ -151,7 +151,7 @@ An import is the largest write a learner ever makes by accident, and an export i
   - [ ] Replace is never offered for a page the learner cannot edit.
 - **Test plan:** integration tests for replace and undo; a failure test; a permission test.
 - **Sources:** none external. The 50 block threshold is a proposal.
-- **Baseline:** [ ] No import path exists.
+- **Baseline:** [~] Importing over existing content is a per-item decision: `identity.ts` classifies each incoming item as update, copy or skip against an existing match, so replace is chosen per page rather than as a global mode (rule 6). [ ] Missing: the diff summary, the 50-block second confirmation, replace applied as an edit that produces a history entry, the unused-attachment list, and target ids on the receipt.
 - **Arabic and RTL:** The diff summary counts use locale digits; block text in the diff is shown per block with its own direction.
 
 ### HIS-185 What import and export history is kept
@@ -182,4 +182,4 @@ An import is the largest write a learner ever makes by accident, and an export i
 - **Test plan:** pruning test with a fake clock; an export content assertion.
 - **Sources:** none external. The 12 month window is a proposal.
 - **Arabic and RTL:** File names follow `dir="auto"` in the receipt list; the delete-all confirmation is one localized sentence.
-- **Baseline:** [ ] No receipts exist, so nothing is retained.
+- **Baseline:** [~] Receipts exist and are local. `import_jobs`, `import_mappings` and `imported_objects` are all listed in `SKIP_TABLES` in `packages/db/src/sync.ts:188-190`, so no receipt is synced (rule 3), and a receipt stores the file name as given. Import receipts write nothing to `workspace_audit_log`, so rule 7 holds as well. [ ] Missing: the 12-month retention, deletion of a receipt without its content, delete-all, and the settings statement that receipts are local.
