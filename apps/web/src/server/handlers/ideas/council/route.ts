@@ -7,12 +7,14 @@ import { createChatSession, getIdea } from '@learning-hub/db'
 import { COUNCIL_PERSONAS } from '@learning-hub/core'
 import { requireAI } from '@/lib/ai'
 import { aiErrorResponse, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const councilSchema = z.object({
   ideaId: z.number().int().positive('ideaId required'),
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, councilSchema)
   const idea = getIdea(body.ideaId)
   if (!idea) return Response.json({ error: 'idea not found' }, { status: 404 })

@@ -136,6 +136,7 @@ function toPreviewRecord(items: { grade: Grade; label: string }[]): Record<Grade
 }
 
 export const GET = withRoute(async function GET(req: Request) {
+  // The queue is built from this person's due cards and the run is issued under their owner id.
   requirePrincipal(req)
   const url = new URL(req.url)
   const deckIdsParam = url.searchParams.get('deckIds')

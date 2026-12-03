@@ -161,7 +161,7 @@ export function SystemDynamicsStudio() {
   return (
     <div className="space-y-6 max-w-6xl mx-auto pb-12">
       {/* Studio Header Banner */}
-      <Panel className="space-y-3 border-l-4 border-l-cyan-500">
+      <Panel className="space-y-3 border-s-4 border-l-cyan-500">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
@@ -372,7 +372,7 @@ export function SystemDynamicsStudio() {
 
             <div className="flex justify-end pt-2">
               <Button onClick={() => setActiveTab('loops')} variant="primary">
-                Next: Causal Loops &amp; Delays <ChevronRight className="h-3.5 w-3.5 ml-1" />
+                Next: Causal Loops &amp; Delays <ChevronRight className="h-3.5 w-3.5 ms-1" />
               </Button>
             </div>
           </Panel>
@@ -507,7 +507,7 @@ export function SystemDynamicsStudio() {
 
             <div className="flex justify-end pt-2">
               <Button onClick={() => setActiveTab('simulation')} variant="primary">
-                Next: Run Euler Dynamic Simulation <ChevronRight className="h-3.5 w-3.5 ml-1" />
+                Next: Run Euler Dynamic Simulation <ChevronRight className="h-3.5 w-3.5 ms-1" />
               </Button>
             </div>
           </Panel>
@@ -531,7 +531,7 @@ export function SystemDynamicsStudio() {
 
               <div className="flex items-center gap-2">
                 <Button onClick={handleRunSimulation} variant="primary">
-                  <Play className="h-3.5 w-3.5 mr-1" />
+                  <Play className="h-3.5 w-3.5 me-1" />
                   Re-Run Simulation
                 </Button>
               </div>
@@ -589,7 +589,7 @@ export function SystemDynamicsStudio() {
                 </div>
 
                 <div className="overflow-x-auto max-h-[300px] border border-neutral-200 dark:border-(--hub-border) rounded-lg">
-                  <table className="w-full text-left text-xs border-collapse">
+                  <table className="w-full text-start text-xs border-collapse">
                     <thead className="bg-surface-elevated text-tertiary border-b border-neutral-200 dark:border-(--hub-border) sticky top-0">
                       <tr>
                         <th className="p-2">Step</th>
@@ -628,7 +628,7 @@ export function SystemDynamicsStudio() {
             <div className="flex justify-end pt-2">
               <Button onClick={() => setActiveTab('consolidation')} variant="primary">
                 Next: Consolidate Leverage Points &amp; FSRS Deck{' '}
-                <ChevronRight className="h-3.5 w-3.5 ml-1" />
+                <ChevronRight className="h-3.5 w-3.5 ms-1" />
               </Button>
             </div>
           </Panel>
@@ -660,7 +660,7 @@ export function SystemDynamicsStudio() {
 
             <div className="flex justify-end pt-2">
               <Button onClick={handleEvaluateModel} disabled={evaluating} variant="primary">
-                <RefreshCw className="h-3.5 w-3.5 mr-1" />
+                <RefreshCw className="h-3.5 w-3.5 me-1" />
                 {evaluating ? 'Evaluating Telemetry...' : 'Compute Full Systemic Evaluation'}
               </Button>
             </div>

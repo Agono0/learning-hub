@@ -56,6 +56,8 @@ function toParentScope(v: z.infer<typeof parentScopeSchema>): number | null | 'a
 
 /** GET /api/tasks — the SP task list (open top-level tasks by default). */
 export const GET = withRoute(async (req: Request) => {
+  // The task list is a person's own work: the caller is established before a row is read,
+  // and it comes from the verified session rather than from anything the request carries.
   requirePrincipal(req)
   const q = readQuery(req, listQuerySchema)
   const tasks = listTaskItems({

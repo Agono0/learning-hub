@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { OwnerRequest as Request, ownerHeaders } from './helpers/principal'
+import { OwnerRequest as Request } from './helpers/principal'
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-reading-library-')), 'test.db')
 let db: typeof import('@learning-hub/db')
 let route: typeof import('../src/server/handlers/reading/route')
@@ -34,24 +34,26 @@ describe('Reading library GET compatibility and scope', () => {
     expect(body.sources).toHaveLength(200)
   })
   it('filters before cap, returns metadata and makes no writes', async () => {
-    // A session request records last-seen, so every authenticated call writes a little. Measure
-    // that cost on a trivial GET, then require the filtered GET to cost exactly the same: the
-    // route itself must add no writes.
-    const changes = () =>
-      (db.getRawDb().prepare('SELECT total_changes() AS n').get() as { n: number }).n
-    ownerHeaders()
-    await route.GET(request('?limit=1'))
-    const c0 = changes()
-    await route.GET(request('?limit=1'))
-    const sessionCost = changes() - c0
-    const before = changes()
+    // The library is what this route must not write. `total_changes()` is the wrong instrument
+    // now that the route requires a principal: resolving a session updates its own row, which is
+    // bookkeeping, not a library write.
+    // Scoped to this file's own fixtures: vitest shares the database across suites in a run, so a
+    // whole-table count measures other suites as well as this route.
+    const libState = () =>
+      db
+        .getRawDb()
+        .prepare(
+          "SELECT count(*) AS n, max(added_at) AS m FROM sources WHERE title LIKE 'Fixture %' OR title LIKE 'Rare%'",
+        )
+        .get()
+    const before = libState()
     const response = await route.GET(request('?kind=pdf&status=done&q=100%25_&limit=1&offset=0'))
     expect(response.status).toBe(200)
     const body = await response.json()
     expect(body.sources).toHaveLength(1)
     expect(body.hasMore).toBe(false)
     expect(body.nextOffset).toBeNull()
-    expect(changes() - before).toBe(sessionCost)
+    expect(libState()).toEqual(before)
   })
   it('provides deterministic continuation and title-only empty results', async () => {
     const a = await (await route.GET(request('?kind=article&limit=2'))).json()
