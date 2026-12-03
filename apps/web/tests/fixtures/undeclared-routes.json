@@ -756,6 +756,7 @@
     "api/widget-presets",
     "api/widget-presets/archive",
     "api/workload",
+    "api/workspace/members/[id]",
     "api/workspace/region",
     "api/workspace/tokens",
     "api/workspace/tokens/revoke",
@@ -787,16 +788,7 @@
     "api/world/state",
     "api/world/verify/focus",
     "api/world/verify/review",
-    "api/zpd",
-    "api/zpd",
-    "api/sites",
-    "api/sites/[id]",
-    "api/sites/[id]/pages",
-    "api/sites/[id]/pages/[pageId]/verify",
-    "api/sites/[id]/publish",
-    "api/sites/[id]/rotate",
-    "api/sites/[id]/unpublish",
-    "api/workspace/members/[id]"
+    "api/zpd"
   ],
   "pending": []
 }
