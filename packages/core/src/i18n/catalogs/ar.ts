@@ -903,6 +903,15 @@ export const ar: Record<string, string> = {
     'تغيّر المشهد عند انتهاء الاستراحة. بلا صوت إلا إن اخترته.',
   'settings.notice.sessionEnd.label': 'إشعار انتهاء الجلسة',
   'settings.notice.sessionEnd.description': 'سطر واحد عند عودتك إلى جلسة انتهت أثناء غيابك.',
+  'sessions.ended.reason': 'تم تسجيل خروج هذه الجلسة. سجّل الدخول من جديد للمتابعة.',
+  'sessions.endAll.keep.choice': 'إبقاء هذا الجهاز مسجّل الدخول',
+  'sessions.endAll.keep.consequence':
+    'تم تسجيل الخروج من كل الأجهزة الأخرى الآن، وهذا الجهاز يبقى يعمل.',
+  'sessions.endAll.everywhere.choice': 'تسجيل الخروج من كل الأجهزة، بما فيها هذا الجهاز',
+  'sessions.endAll.everywhere.consequence':
+    'تم تسجيل الخروج من كل الأجهزة الآن، وستسجّل الدخول من جديد هنا.',
+  'sessions.place.note':
+    'المكان تخمين تقريبي من عنوان الشبكة الذي سُجّل الدخول منه. قد يكون خاطئًا بمدينة أو أكثر، وهو ليس دقيقًا أبدًا.',
   'settings.notice.syncFailure.label': 'إشعار مشكلة المزامنة',
   'settings.notice.syncFailure.description':
     'مرة واحدة في اليوم على الأكثر، وفقط حين تحتاج المزامنة إليك.',

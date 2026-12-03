@@ -934,6 +934,15 @@ export const LEGACY_EN: Record<string, string> = {
   'settings.notice.sessionEnd.label': 'Session end notice',
   'settings.notice.sessionEnd.description':
     'One line when you come back to a session that ended while you were away.',
+  'sessions.ended.reason': 'This session was signed out. Sign in again to continue.',
+  'sessions.endAll.keep.choice': 'Keep this device signed in',
+  'sessions.endAll.keep.consequence':
+    'Every other device is signed out now; this one keeps working.',
+  'sessions.endAll.everywhere.choice': 'Sign out everywhere, including this device',
+  'sessions.endAll.everywhere.consequence':
+    'Every device is signed out now, and you will sign in again here.',
+  'sessions.place.note':
+    'The place is a rough guess from the network address a session signed in from. It can be wrong by a city or more, and it is never exact.',
   'settings.notice.syncFailure.label': 'Sync problem notice',
   'settings.notice.syncFailure.description': 'At most once a day, only when sync needs you.',
   'settings.notice.quietEnabled.label': 'Quiet hours',
