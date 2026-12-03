@@ -7,6 +7,7 @@
 import React, { useEffect, useMemo, useRef } from 'react'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { FocusTrap } from '@/ui/FocusTrap'
+import { useModalOverlay } from '@/lib/modal-overlay'
 import { useStoredSetting } from '@/lib/settings-store'
 
 export function DeletePageDialog({
@@ -24,8 +25,13 @@ export function DeletePageDialog({
   useEffect(() => {
     keep.current?.focus()
   }, [])
+  const rootRef = useRef<HTMLDivElement | null>(null)
+  useModalOverlay(rootRef, true)
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-neutral-900/30 p-4 backdrop-blur-sm">
+    <div
+      ref={rootRef}
+      className="fixed inset-0 z-50 grid place-items-center bg-neutral-900/30 p-4 backdrop-blur-sm"
+    >
       <FocusTrap
         className="panel w-full max-w-sm rounded-2xl p-5"
         onEscape={onCancel}
