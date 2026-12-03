@@ -51,6 +51,7 @@ export const en: Record<string, string> = {
     '{pending} of {total} files are still waiting. Finished files will not import again.',
   'platform.intake.resume.discard': 'Discard the rest',
   'platform.intake.resume.discard.failed': 'Could not discard the import.',
+  'platform.intake.resume.discard.confirm': 'Discard the rest of this import?',
   'platform.shortcuts.title': 'Keyboard shortcuts',
   'platform.shortcuts.subtitle':
     'The same keys on every platform: Control on Windows and Linux, Command on macOS. Key names stay in English so they match your keyboard.',
@@ -163,6 +164,7 @@ export const ar: Record<string, string> = {
     'ما زال {pending} من {total} ملفًا ينتظر. لن يُستورد المنتهي منها مرة أخرى.',
   'platform.intake.resume.discard': 'تجاهل الباقي',
   'platform.intake.resume.discard.failed': 'تعذّر تجاهل الاستيراد.',
+  'platform.intake.resume.discard.confirm': 'أتجاهل بقية هذا الاستيراد؟',
   'platform.shortcuts.title': 'اختصارات لوحة المفاتيح',
   'platform.shortcuts.subtitle':
     'المفاتيح نفسها على كل المنصات: Control في ويندوز ولينكس، وCommand في ماك. تبقى أسماء المفاتيح بالإنجليزية لتطابق لوحتك.',
