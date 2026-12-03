@@ -223,6 +223,7 @@ import { captureClientIdMigration } from './379-capture-client-id'
 import { collabSeedsMigration } from './393-collab-seeds'
 import { collabFlagsMigration } from './394-collab-flags'
 import { searchIndexMigration } from './506-search-index'
+import { vaultShredLogVaultMigration } from './509-vault-shred-log-vault'
 import { searchIndexScopeMigration } from './510-search-index-scope'
 import { trustedPeersMigration } from './219-trusted-peers'
 import { tutorAttendanceMigration } from './343-tutor-attendance'
@@ -685,6 +686,8 @@ export const MIGRATIONS: readonly Migration[] = [
   searchIndexMigration,
   savedSearchScopeMigration,
   pagesNoCopyMigration,
+  // Which vault an erase destroyed. Reserved number 509 (docs/migrations/reserved.md).
+  vaultShredLogVaultMigration,
   searchIndexScopeMigration,
   // Lane L6 (spec 18.51, 18.75). Renumbered 460-463 -> 511-514 at merge (docs/migrations/reserved.md).
   annotationLogMigration,
