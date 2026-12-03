@@ -37,6 +37,7 @@ import * as l6c from './l6c-capture-surfaces'
 import * as l6x from './l6x-excerpts'
 import * as l6xAhead from './l6x-review-ahead'
 import * as l7 from './l7-forms-export'
+import * as a28 from './a28-notes-transfer'
 import * as l8 from './l8-platform-a11y'
 import * as l8e from './l8e-perf'
 import * as l9 from './l9-courses-social'
@@ -187,6 +188,7 @@ export const LANE_FILES = {
   'l6x-excerpts': l6x,
   'l6x-review-ahead': l6xAhead,
   'l7-forms-export': l7,
+  'a28-notes-transfer': a28,
   'l14b-graph-history-empty': l14b,
   'l8-platform-a11y': l8,
   'l8e-perf': l8e,

@@ -210,7 +210,7 @@ export function NotificationBell({ align = 'end' }: { align?: 'start' | 'end' } 
       >
         {reminders ? <Bell className="h-5 w-5" /> : <BellOff className="h-5 w-5" />}
         {count > 0 && (
-          <span className="absolute right-1 top-1 grid h-4 w-4 place-items-center rounded-full bg-rose-500 text-[9px] font-bold text-white">
+          <span className="absolute right-1 top-1 grid h-4 w-4 place-items-center rounded-full bg-rose-500 text-9 font-bold text-white">
             {count}
           </span>
         )}

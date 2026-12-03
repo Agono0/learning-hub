@@ -218,7 +218,7 @@ export function ReflectiveEquilibriumStudio({
         >
           <Scale className="h-4 w-4" />
           <span>1. Triad Reconciler</span>
-          <Badge tone="neutral" className="text-[10px]">
+          <Badge tone="neutral" className="text-10">
             {suite.dissonantTriads.length} Triads
           </Badge>
         </button>
@@ -237,7 +237,7 @@ export function ReflectiveEquilibriumStudio({
         >
           <Network className="h-4 w-4" />
           <span>2. Coherence Graph</span>
-          <Badge tone="neutral" className="text-[10px]">
+          <Badge tone="neutral" className="text-10">
             {suite.nodes.length} Nodes
           </Badge>
         </button>
@@ -256,7 +256,7 @@ export function ReflectiveEquilibriumStudio({
         >
           <Target className="h-4 w-4" />
           <span>3. Brier Calibration Crucible</span>
-          <Badge tone="neutral" className="text-[10px]">
+          <Badge tone="neutral" className="text-10">
             {suite.predictionBank.length} Predictions
           </Badge>
         </button>
@@ -275,7 +275,7 @@ export function ReflectiveEquilibriumStudio({
         >
           <Sparkles className="h-4 w-4" />
           <span>4. FSRS Epistemic Deck</span>
-          <Badge tone="neutral" className="text-[10px]">
+          <Badge tone="neutral" className="text-10">
             {exportedCards.length} Cards
           </Badge>
         </button>
@@ -325,7 +325,7 @@ export function ReflectiveEquilibriumStudio({
                       <p className="text-xs text-slate-200 leading-relaxed font-medium">
                         &quot;{pNode?.statement}&quot;
                       </p>
-                      <span className="text-[10px] text-faint">
+                      <span className="text-10 text-faint">
                         Citation: {pNode?.formalCitation || 'Domain Axiom'}
                       </span>
                     </div>
@@ -339,7 +339,7 @@ export function ReflectiveEquilibriumStudio({
                       <p className="text-xs text-slate-200 leading-relaxed font-medium">
                         &quot;{jNode?.statement}&quot;
                       </p>
-                      <span className="text-[10px] text-faint">Intuition: {jNode?.rationale}</span>
+                      <span className="text-10 text-faint">Intuition: {jNode?.rationale}</span>
                     </div>
 
                     {/* Pole 3: Background Theory (B) */}
@@ -351,7 +351,7 @@ export function ReflectiveEquilibriumStudio({
                       <p className="text-xs text-slate-200 leading-relaxed font-medium">
                         &quot;{tNode?.statement}&quot;
                       </p>
-                      <span className="text-[10px] text-faint">Proof: {tNode?.formalCitation}</span>
+                      <span className="text-10 text-faint">Proof: {tNode?.formalCitation}</span>
                     </div>
                   </div>
 
@@ -381,25 +381,22 @@ export function ReflectiveEquilibriumStudio({
                           >
                             <div className="flex flex-col gap-1">
                               <div className="flex items-center justify-between">
-                                <Badge
-                                  tone={isChosen ? 'success' : 'neutral'}
-                                  className="text-[10px]"
-                                >
+                                <Badge tone={isChosen ? 'success' : 'neutral'} className="text-10">
                                   {res.strategy.replace('_', ' ').toUpperCase()}
                                 </Badge>
-                                <span className="text-[10px] font-mono text-status-success-text">
+                                <span className="text-10 font-mono text-status-success-text">
                                   +{res.resultingCoherenceGain}% Coherence
                                 </span>
                               </div>
                               <span className="text-xs font-bold text-slate-100">
                                 {res.proposalTitle}
                               </span>
-                              <p className="text-[11px] text-secondary leading-relaxed">
+                              <p className="text-11 text-secondary leading-relaxed">
                                 {res.consequenceAnalysis}
                               </p>
                             </div>
 
-                            <div className="flex items-center gap-1.5 text-[10px] text-faint">
+                            <div className="flex items-center gap-1.5 text-10 text-faint">
                               <CheckCircle2
                                 className={`h-3.5 w-3.5 ${
                                   isChosen ? 'text-status-success-text' : 'text-slate-600'
@@ -459,13 +456,13 @@ export function ReflectiveEquilibriumStudio({
                     <p className="text-xs text-secondary leading-relaxed">{node.rationale}</p>
 
                     {node.formalCitation && (
-                      <div className="text-[11px] text-tertiary">
+                      <div className="text-11 text-tertiary">
                         <strong>Source:</strong> {node.formalCitation}
                       </div>
                     )}
 
                     {incomingEdges.length > 0 && (
-                      <div className="flex flex-col gap-1 border-t border-slate-800 pt-2 text-[10px] text-faint">
+                      <div className="flex flex-col gap-1 border-t border-slate-800 pt-2 text-10 text-faint">
                         <span className="font-semibold text-secondary">
                           Incoming Relational Edges:
                         </span>
@@ -480,7 +477,7 @@ export function ReflectiveEquilibriumStudio({
                                     ? 'danger'
                                     : 'warning'
                               }
-                              className="text-[9px]"
+                              className="text-9"
                             >
                               {e.relation} (weight {e.weight})
                             </Badge>
@@ -636,7 +633,7 @@ export function ReflectiveEquilibriumStudio({
                   <div className="flex flex-col gap-3">
                     <div className="flex items-center justify-between">
                       <Badge tone="cyan">{card.domain}</Badge>
-                      <span className="text-[10px] font-mono text-status-success-text">
+                      <span className="text-10 font-mono text-status-success-text">
                         {card.fsrsStabilityMultiplier}x Stability
                       </span>
                     </div>
@@ -649,9 +646,7 @@ export function ReflectiveEquilibriumStudio({
                       <Markdown>{card.equilibriumResolution}</Markdown>
                     </div>
 
-                    <div className="text-[10px] text-status-warning-text/90">
-                      {card.calibrationTip}
-                    </div>
+                    <div className="text-10 text-status-warning-text/90">{card.calibrationTip}</div>
                   </div>
 
                   <div className="mt-4 flex items-center justify-end">

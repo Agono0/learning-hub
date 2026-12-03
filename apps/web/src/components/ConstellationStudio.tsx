@@ -628,7 +628,7 @@ export function ConstellationStudio({
             <h2 className="text-sm font-bold text-white tracking-tight">
               Concept Constellation Workbench
             </h2>
-            <p className="text-[11px] text-faint">
+            <p className="text-11 text-faint">
               Interactive n-body knowledge graph with 3D celestial orbit & optimal path traversal
             </p>
           </div>
@@ -779,7 +779,7 @@ export function ConstellationStudio({
               </button>
             </div>
             <div className="space-y-1">
-              <div className="flex justify-between text-[11px] text-faint">
+              <div className="flex justify-between text-11 text-faint">
                 <span>Repulsion</span>
                 <span className="font-mono text-slate-200">{physicsConfig.repulsionConstant}</span>
               </div>
@@ -799,7 +799,7 @@ export function ConstellationStudio({
               />
             </div>
             <div className="space-y-1">
-              <div className="flex justify-between text-[11px] text-faint">
+              <div className="flex justify-between text-11 text-faint">
                 <span>Spring Tension</span>
                 <span className="font-mono text-slate-200">
                   {physicsConfig.springStiffness.toFixed(3)}
@@ -821,7 +821,7 @@ export function ConstellationStudio({
               />
             </div>
             <div className="space-y-1">
-              <div className="flex justify-between text-[11px] text-faint">
+              <div className="flex justify-between text-11 text-faint">
                 <span>Friction Damping</span>
                 <span className="font-mono text-slate-200">
                   {physicsConfig.dampingRatio.toFixed(2)}
@@ -854,7 +854,7 @@ export function ConstellationStudio({
                 <h4 className="text-xs font-bold text-white tracking-tight">
                   Learning Route: {activeLearningPath.targetTitle}
                 </h4>
-                <span className="rounded-full bg-sky-500/10 border border-sky-500/30 px-2 py-0.5 text-[10px] font-semibold text-status-info-text">
+                <span className="rounded-full bg-sky-500/10 border border-sky-500/30 px-2 py-0.5 text-10 font-semibold text-status-info-text">
                   {activeLearningPath.totalEstimatedMinutes} min total
                 </span>
               </div>
@@ -873,12 +873,12 @@ export function ConstellationStudio({
                   key={step.conceptId}
                   className="panel-inset flex shrink-0 items-center gap-2 px-3 py-2 text-xs"
                 >
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-600/30 font-mono text-[10px] font-bold text-indigo-300">
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-600/30 font-mono text-10 font-bold text-indigo-300">
                     {step.stepIndex}
                   </span>
                   <div>
                     <p className="font-semibold text-slate-200">{step.title}</p>
-                    <p className="text-[10px] text-faint">
+                    <p className="text-10 text-faint">
                       {step.recommendedModality.replace('_', ' ')} • {step.estimatedMinutes}m
                     </p>
                   </div>

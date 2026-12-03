@@ -283,14 +283,11 @@ export function RepresentationalFluencyStudio() {
         >
           <div className="flex items-center justify-between text-xs font-bold text-strong mb-1">
             <span dir="auto">{t('studios.repr.1_multi_modal_explorer')}</span>
-            <span
-              dir="auto"
-              className="text-[10px] text-status-info-text dark:text-status-info-text"
-            >
+            <span dir="auto" className="text-10 text-status-info-text dark:text-status-info-text">
               {exploredModalities.length}/5 Explored
             </span>
           </div>
-          <p dir="auto" className="text-[11px] text-secondary">
+          <p dir="auto" className="text-11 text-secondary">
             {t('studios.repr.ainsworth_complementary_views')}
           </p>
         </button>
@@ -309,11 +306,11 @@ export function RepresentationalFluencyStudio() {
         >
           <div className="flex items-center justify-between text-xs font-bold text-strong mb-1">
             <span dir="auto">{t('studios.repr.2_translation_crucible')}</span>
-            <span dir="auto" className="text-[10px] text-ac-text dark:text-ac-text">
+            <span dir="auto" className="text-10 text-ac-text dark:text-ac-text">
               {correctChallengeIds.length}/{problem.translationChallenges.length} Solved
             </span>
           </div>
-          <p dir="auto" className="text-[11px] text-secondary">
+          <p dir="auto" className="text-11 text-secondary">
             {t('studios.repr.lesh_cross_modal_isomorphisms')}
           </p>
         </button>
@@ -333,7 +330,7 @@ export function RepresentationalFluencyStudio() {
               {t('studios.repr.cardsCount', { count: translationDeck.length })}
             </Badge>
           </div>
-          <p dir="auto" className="text-[11px] text-secondary">
+          <p dir="auto" className="text-11 text-secondary">
             {t('studios.repr.spaced_isomorphism_practice')}
           </p>
         </button>
@@ -446,7 +443,7 @@ export function RepresentationalFluencyStudio() {
                     Primary: {CANONICAL_MODALITY_CATALOG[primaryModality].label}
                   </Badge>
                 </div>
-                <span dir="auto" className="text-[11px] text-tertiary">
+                <span dir="auto" className="text-11 text-tertiary">
                   Lesh Mode: {CANONICAL_MODALITY_CATALOG[primaryModality].leshEquivalent}
                 </span>
               </div>
@@ -503,7 +500,7 @@ export function RepresentationalFluencyStudio() {
                       Contrast: {CANONICAL_MODALITY_CATALOG[secondaryModality].label}
                     </Badge>
                   </div>
-                  <span dir="auto" className="text-[11px] text-tertiary">
+                  <span dir="auto" className="text-11 text-tertiary">
                     Lesh Mode: {CANONICAL_MODALITY_CATALOG[secondaryModality].leshEquivalent}
                   </span>
                 </div>
@@ -616,7 +613,7 @@ export function RepresentationalFluencyStudio() {
                       <Badge tone="neutral">DeFT: {challenge.deftFunction}</Badge>
                     </div>
 
-                    <span dir="auto" className="text-[11px] text-tertiary">
+                    <span dir="auto" className="text-11 text-tertiary">
                       {t('studios.repr.concretenessStep')}{' '}
                       <strong dir="auto">{challenge.goldstoneFadingStep.replace(/_/g, ' ')}</strong>
                     </span>
@@ -774,7 +771,7 @@ export function RepresentationalFluencyStudio() {
                     {card.sourceModality.replace(/_/g, ' ')} ➔{' '}
                     {card.targetModality.replace(/_/g, ' ')}
                   </Badge>
-                  <span dir="auto" className="text-[11px] text-tertiary">
+                  <span dir="auto" className="text-11 text-tertiary">
                     Card #{idx + 1}
                   </span>
                 </div>
@@ -792,7 +789,7 @@ export function RepresentationalFluencyStudio() {
                 </div>
 
                 <div className="panel-inset p-3 space-y-2">
-                  <div className="text-[11px] font-bold text-strong">
+                  <div className="text-11 font-bold text-strong">
                     {t('studios.repr.isomorphic_target')}
                   </div>
                   <p
@@ -801,7 +798,7 @@ export function RepresentationalFluencyStudio() {
                   >
                     {card.answer}
                   </p>
-                  <div className="text-[10px] text-tertiary pt-1 border-t border-neutral-200 dark:border-(--hub-border)">
+                  <div className="text-10 text-tertiary pt-1 border-t border-neutral-200 dark:border-(--hub-border)">
                     {t('studios.repr.deft_rule')} <em dir="auto">{card.isomorphismRule}</em>
                   </div>
                 </div>

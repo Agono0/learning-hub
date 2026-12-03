@@ -123,9 +123,7 @@ export function ChipPicker<T extends string>({
             <span className="flex min-w-0 flex-col items-start">
               <span className="truncate">{item.label}</span>
               {item.hint ? (
-                <span className="text-[11px] font-normal leading-tight text-tertiary">
-                  {item.hint}
-                </span>
+                <span className="text-11 font-normal leading-tight text-tertiary">{item.hint}</span>
               ) : null}
             </span>
           </motion.button>

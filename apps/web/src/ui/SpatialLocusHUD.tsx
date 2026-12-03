@@ -68,14 +68,14 @@ export function SpatialLocusHUD({
           <div className="flex flex-wrap items-center gap-2">
             <span
               className={cx(
-                'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold',
+                'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-11 font-semibold',
                 assetBadge.color,
               )}
             >
               <Box className="h-3 w-3" />
               {assetBadge.label}
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-0.5 text-[11px] font-bold text-indigo-300">
+            <span className="inline-flex items-center gap-1 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-0.5 text-11 font-bold text-indigo-300">
               <Sparkles className="h-3 w-3 text-status-warning-text" />
               {retentionBonusMultiplier.toFixed(2)}x Spatial Retention
             </span>
@@ -97,7 +97,7 @@ export function SpatialLocusHUD({
       {/* Spatial Telemetry Bar */}
       <div className="my-3 grid grid-cols-2 gap-2 text-xs">
         <div className="panel-inset px-3 py-2">
-          <span className="text-[10px] uppercase tracking-wider text-faint block mb-0.5">
+          <span className="text-10 uppercase tracking-wider text-faint block mb-0.5">
             Proximity
           </span>
           <span className="font-mono text-sm font-bold text-white">
@@ -105,7 +105,7 @@ export function SpatialLocusHUD({
           </span>
         </div>
         <div className="panel-inset px-3 py-2">
-          <span className="text-[10px] uppercase tracking-wider text-faint block mb-0.5 flex items-center gap-1">
+          <span className="text-10 uppercase tracking-wider text-faint block mb-0.5 flex items-center gap-1">
             <Volume2 className="h-3 w-3 text-indigo-400" /> Spatial Pan
           </span>
           <span className="font-mono text-sm font-bold text-white">{panDirection}</span>
@@ -116,7 +116,7 @@ export function SpatialLocusHUD({
       {cardContent ? (
         <div className="my-3 space-y-3 rounded-xl border border-white/5 bg-slate-950/60 p-4">
           <div className="space-y-1">
-            <span className="text-[10px] uppercase font-semibold text-faint tracking-wider">
+            <span className="text-10 uppercase font-semibold text-faint tracking-wider">
               Prompt (Front)
             </span>
             <p className="text-sm font-semibold text-slate-100">{cardContent.front}</p>
@@ -124,7 +124,7 @@ export function SpatialLocusHUD({
 
           {isRevealed ? (
             <div className="space-y-1 border-t border-white/10 pt-2 animate-fade-in">
-              <span className="text-[10px] uppercase font-semibold text-status-success-text tracking-wider">
+              <span className="text-10 uppercase font-semibold text-status-success-text tracking-wider">
                 Mnemonic Target (Back)
               </span>
               <p className="text-xs text-slate-200 leading-relaxed">{cardContent.back}</p>

@@ -196,14 +196,14 @@ export function TransportPanel({
         <>
           <pre
             aria-label={t('transport.promptLabel')}
-            className="max-h-40 overflow-y-auto rounded bg-neutral-100 p-2 text-[11px] whitespace-pre-wrap text-neutral-600 dark:bg-(--hub-sunken) dark:text-secondary"
+            className="max-h-40 overflow-y-auto rounded bg-neutral-100 p-2 text-11 whitespace-pre-wrap text-neutral-600 dark:bg-(--hub-sunken) dark:text-secondary"
           >
             {tp.envelope.system}
             {'\n\n── user ──\n'}
             {tp.envelope.prompt}
           </pre>
           {tp.envelope.schema && (
-            <p className="text-[11px] text-tertiary">
+            <p className="text-11 text-tertiary">
               {t('transport.schema')} <code>{tp.envelope.schema}</code>
             </p>
           )}

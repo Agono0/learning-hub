@@ -82,7 +82,7 @@ function Brand({ compact = false }: { compact?: boolean }) {
       {!compact && (
         <div>
           <div className="text-sm font-bold leading-tight">Learning HUB</div>
-          <div className="text-[10px] text-tertiary">{t('shell.brand.tagline')}</div>
+          <div className="text-10 text-tertiary">{t('shell.brand.tagline')}</div>
         </div>
       )}
     </div>
@@ -255,7 +255,7 @@ function Sidebar({ pathname }: { pathname: string | null }) {
             <Search className="h-3.5 w-3.5" />
             {t('shell.search.placeholder')}
           </span>
-          <kbd className="rounded bg-neutral-200/80 px-1.5 py-0.5 text-[10px] font-medium text-neutral-600 dark:bg-(--hub-border) dark:text-faint">
+          <kbd className="rounded bg-neutral-200/80 px-1.5 py-0.5 text-10 font-medium text-neutral-600 dark:bg-(--hub-border) dark:text-faint">
             ⌘K
           </kbd>
         </button>
@@ -649,7 +649,7 @@ function PhoneChrome({ pathname }: { pathname: string | null }) {
               key={item.href}
               href={item.href}
               aria-current={active ? 'page' : undefined}
-              className={`relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] transition-colors ${
+              className={`relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-11 transition-colors ${
                 active ? 'font-medium text-ac-text dark:text-indigo-300' : 'text-tertiary'
               }`}
             >
@@ -665,7 +665,7 @@ function PhoneChrome({ pathname }: { pathname: string | null }) {
           aria-haspopup="dialog"
           aria-expanded={moreOpen}
           aria-controls={moreOpen ? moreSheetId : undefined}
-          className={`relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] transition-colors ${
+          className={`relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-11 transition-colors ${
             !onPrimary ? 'font-medium text-ac-text dark:text-indigo-300' : 'text-tertiary'
           }`}
         >

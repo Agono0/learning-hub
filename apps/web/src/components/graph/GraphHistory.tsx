@@ -217,14 +217,16 @@ export function GraphHistory({ t: tProp, locale, initialRange, initialAt }: Grap
             const a = xy(l.sourceId)
             const b = xy(l.targetId)
             if (!a || !b) return null
-            return <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#6b7280" />
+            return (
+              <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="var(--text-tertiary)" />
+            )
           })}
           {at.nodes.map((n) => {
             const p = xy(n.id)
             if (!p) return null
             return (
               <g key={n.id}>
-                <circle cx={p.x} cy={p.y} r={6} fill="#2563eb" />
+                <circle cx={p.x} cy={p.y} r={6} fill="var(--ac-text)" />
                 <text x={p.x + 9} y={p.y + 4} fontSize={11} fill="currentColor">
                   {n.title}
                 </text>

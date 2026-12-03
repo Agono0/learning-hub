@@ -324,7 +324,7 @@ export function QuickHudModal() {
               className="flex items-center gap-1 rounded px-2 py-0.5 hover:bg-neutral-100 hover:text-strong dark:hover:bg-(--hub-panel-2)"
             >
               <Layout className="h-3 w-3" />
-              <span className="capitalize text-[11px]">{hudStyle}</span>
+              <span className="capitalize text-11">{hudStyle}</span>
             </button>
             <IconButton
               label="Close quick HUD"
@@ -381,7 +381,7 @@ export function QuickHudModal() {
                 <div className="text-center text-sm text-tertiary">Checking due cards…</div>
               ) : currentCard ? (
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between text-[11px] text-faint">
+                  <div className="flex items-center justify-between text-11 text-faint">
                     <span>
                       Card {cardIdx + 1} of {dueCards.length}
                     </span>
@@ -396,7 +396,7 @@ export function QuickHudModal() {
                     <div className="space-y-3 border-t border-neutral-200 pt-3 dark:border-(--hub-border)">
                       <div className="text-sm text-ac-text">{currentCard.back}</div>
                       <div className="flex items-center justify-between pt-2">
-                        <span className="text-[11px] text-tertiary">
+                        <span className="text-11 text-tertiary">
                           Press 1 (Again) · 2 (Hard) · 3 (Good) · 4 (Easy)
                         </span>
                         <div className="flex gap-1.5">
@@ -433,9 +433,7 @@ export function QuickHudModal() {
                     </div>
                   ) : (
                     <div className="pt-2 flex justify-between items-center">
-                      <span className="text-[11px] text-tertiary">
-                        Press Space to reveal answer
-                      </span>
+                      <span className="text-11 text-tertiary">Press Space to reveal answer</span>
                       <button
                         onClick={() => setRevealed(true)}
                         className="flex items-center gap-1.5 rounded-lg bg-indigo-600/15 px-3 py-1.5 text-xs font-medium text-ac-text transition-colors hover:bg-indigo-600/25"
@@ -498,18 +496,18 @@ export function QuickHudModal() {
                     <button
                       type="button"
                       onClick={revokeConsent}
-                      className="rounded px-1 text-[11px] text-faint underline hover:text-secondary"
+                      className="rounded px-1 text-11 text-faint underline hover:text-secondary"
                     >
                       {t('capture.dictation.consentRevoke')}
                     </button>
                   )}
                   {dictating && (
-                    <span className="flex-1 text-[11px] text-faint">
+                    <span className="flex-1 text-11 text-faint">
                       {t('capture.dictation.leavesDevice')}
                     </span>
                   )}
                   {dictationTrimmed > 0 && !dictating && (
-                    <span className="flex-1 text-[11px] text-faint">
+                    <span className="flex-1 text-11 text-faint">
                       {t('capture.dictation.trimmed', {
                         limitChars: DICTATION_MAX_CHARS,
                         removedChars: dictationTrimmed,
@@ -519,7 +517,7 @@ export function QuickHudModal() {
                 </div>
 
                 {dictationError && (
-                  <p role="status" className="text-[11px] text-status-danger-text">
+                  <p role="status" className="text-11 text-status-danger-text">
                     {dictationError}
                   </p>
                 )}
@@ -577,7 +575,7 @@ export function QuickHudModal() {
                     <div key={m.cardId} className="panel-inset space-y-1 p-2.5 text-xs">
                       <div className="flex justify-between items-center text-faint">
                         <span className="font-medium text-strong">{m.front}</span>
-                        <span className="rounded bg-indigo-600/10 px-1.5 py-0.5 text-[10px] text-ac-text font-mono">
+                        <span className="rounded bg-indigo-600/10 px-1.5 py-0.5 text-10 text-ac-text font-mono">
                           {Math.round(m.score * 100)}% match
                         </span>
                       </div>
@@ -591,7 +589,7 @@ export function QuickHudModal() {
         </div>
 
         {/* Footer info */}
-        <div className="flex items-center justify-between border-t border-neutral-200 bg-neutral-50 px-4 py-2 text-[11px] text-tertiary dark:border-(--hub-border) dark:bg-(--hub-panel-2)/30">
+        <div className="flex items-center justify-between border-t border-neutral-200 bg-neutral-50 px-4 py-2 text-11 text-tertiary dark:border-(--hub-border) dark:bg-(--hub-panel-2)/30">
           <div className="flex items-center gap-1.5">
             <Command className="h-3 w-3" />
             <span>Shortcut: Ctrl+Shift+Space</span>
