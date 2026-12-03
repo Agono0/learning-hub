@@ -322,7 +322,7 @@ export function PageWorkspace() {
   const loadedId = detail?.page.id
   function storeRecents(next: RecentPage[]) {
     setRecents(next)
-    localStorage.setItem(`pages-recents:${workspaceId}`, JSON.stringify(next))
+    writeDeviceStorage(`pages-recents:${workspaceId}`, JSON.stringify(next))
   }
   // A page counts as opened after it has been in view for 3 seconds (spec 04 PGS-271 rule 1).
   useEffect(() => {
@@ -335,7 +335,7 @@ export function PageWorkspace() {
         Date.now(),
       )
       setRecents(next)
-      localStorage.setItem(key, JSON.stringify(next))
+      writeDeviceStorage(key, JSON.stringify(next))
     }, RECENT_DWELL_MS)
     return () => clearTimeout(timer)
   }, [loadedId, workspaceId])

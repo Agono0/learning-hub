@@ -17,6 +17,7 @@ import { SceneSwitcher } from '@/components/ambient/SceneSwitcher'
 import { SceneShareSheet } from '@/components/ambient/SceneShareSheet'
 import { BackgroundPicker } from '@/components/ambient/BackgroundPicker'
 import { useStoredSetting } from '@/lib/settings-store'
+import { writeDeviceStorage } from '@/lib/device-storage'
 
 const CURRENT_SCENE_KEY = 'ambient.current-scene'
 
@@ -54,7 +55,7 @@ export default function ScenePage() {
 
   const select = (scene: Scene) => {
     setCurrent(scene)
-    window.localStorage.setItem(CURRENT_SCENE_KEY, scene.id)
+    writeDeviceStorage(CURRENT_SCENE_KEY, scene.id)
     setSwitching(false)
   }
 

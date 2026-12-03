@@ -31,6 +31,7 @@ import {
   writeDismissed,
   type NotificationItem,
 } from '@learning-hub/core/notifications'
+import { writeDeviceStorage } from '@/lib/device-storage'
 
 const REMINDERS_KEY = 'lh-reminders-enabled'
 const DISMISSED_KEY = 'lh-notifications-dismissed'
@@ -80,7 +81,7 @@ export function NotificationBell({ align = 'end' }: { align?: 'start' | 'end' } 
   const dismiss = (id: string) => {
     const next = [...dismissed, id]
     setDismissed(next)
-    localStorage.setItem(DISMISSED_KEY, writeDismissed(next, today))
+    writeDeviceStorage(DISMISSED_KEY, writeDismissed(next, today))
   }
 
   // load the reminder opt-in once
@@ -146,7 +147,7 @@ export function NotificationBell({ align = 'end' }: { align?: 'start' | 'end' } 
 
   const toggleReminders = async () => {
     if (reminders) {
-      localStorage.setItem(REMINDERS_KEY, '0')
+      writeDeviceStorage(REMINDERS_KEY, '0')
       setReminders(false)
       return
     }
@@ -154,11 +155,11 @@ export function NotificationBell({ align = 'end' }: { align?: 'start' | 'end' } 
     const granted = (await requestPermission('notifications')) === 'granted'
     if (!granted && typeof window !== 'undefined' && !('Notification' in window)) {
       // No notification API at all: keep the in-app list only.
-      localStorage.setItem(REMINDERS_KEY, '1')
+      writeDeviceStorage(REMINDERS_KEY, '1')
       setReminders(true)
       return
     }
-    localStorage.setItem(REMINDERS_KEY, granted ? '1' : '0')
+    writeDeviceStorage(REMINDERS_KEY, granted ? '1' : '0')
     setReminders(granted)
     if (granted)
       void deliverLocalNotification('Learning HUB', 'Reminders are on — see you at review time.')

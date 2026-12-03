@@ -4,6 +4,7 @@ import { createTranslator } from '@learning-hub/core/i18n/index'
 import type { Page } from '@learning-hub/core/pages/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import type { PinRow } from './usePins'
+import { writeDeviceStorage } from '@/lib/device-storage'
 
 export interface FavoritesProps {
   pages: readonly Page[]
@@ -39,7 +40,7 @@ export function Favorites({
   }, [key])
   function toggle(next: boolean) {
     setCollapsed(next)
-    localStorage.setItem(key, next ? '1' : '0')
+    writeDeviceStorage(key, next ? '1' : '0')
   }
   const byId = useMemo(() => new Map(pages.map((p) => [p.id, p])), [pages])
   const shown = pins.filter((p) => byId.has(p.pageId))

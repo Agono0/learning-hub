@@ -9,7 +9,7 @@
  * it, the screen keeps the value it just showed, and nothing was stored.
  *
  * This module is the one place a device write is allowed to fail: it returns `false` instead of
- * throwing and records the failure. `SettingsStorageNotice` reads that record alongside the settings
+ * throwing and records the failure. `StorageFailureNotice` reads that record alongside the settings
  * store's own, so a blocked write on any screen reaches the one notice the shell mounts.
  *
  * What it does not do: it does not retry, it does not fall back to memory, and it does not make the
@@ -71,6 +71,20 @@ export function readDeviceStorage(key: string): string | null {
   } catch (error) {
     record(key, 'read', reasonOf(error))
     return null
+  }
+}
+
+/**
+ * Writes one value to `sessionStorage`. Same contract as `writeDeviceStorage`: false on refusal,
+ * never a throw. Session storage fails for the same reasons (blocked in private mode, a full disk).
+ */
+export function writeSessionStorage(key: string, raw: string): boolean {
+  try {
+    window.sessionStorage.setItem(key, raw)
+    return true
+  } catch (error) {
+    record(key, 'write', reasonOf(error))
+    return false
   }
 }
 

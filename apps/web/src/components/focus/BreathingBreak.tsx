@@ -33,6 +33,7 @@ import {
 } from '@learning-hub/core'
 import { playChime } from '@/lib/audio-engine'
 import { isSpeechAvailable, speak, stopSpeaking } from '@/lib/speech'
+import { writeDeviceStorage } from '@/lib/device-storage'
 
 type CueMode = 'silent' | 'tones' | 'voice'
 
@@ -120,7 +121,7 @@ export function BreathingBreak({
     setSnap(ex.tick())
     setMode('running')
     if (noteSeen === false) {
-      window.localStorage.setItem(NOTE_SEEN_KEY, '1')
+      writeDeviceStorage(NOTE_SEEN_KEY, '1')
       setNoteSeen(true)
     }
   }
@@ -358,7 +359,7 @@ export function BreathingBreak({
             }
             setCustomError(false)
             setCustom(built)
-            window.localStorage.setItem(CUSTOM_KEY, JSON.stringify(input))
+            writeDeviceStorage(CUSTOM_KEY, JSON.stringify(input))
             setPatternId('custom')
             setCustomOpen(false)
           }}

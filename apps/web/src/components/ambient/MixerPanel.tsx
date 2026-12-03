@@ -163,7 +163,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
     if (next > 0) {
       const base = profiles.current ?? { headphones: next, speakers: null }
       profiles.current = rememberOutputVolume(base, outputKind, next)
-      saveOutputProfiles(profiles.current)
+      if (!saveOutputProfiles(profiles.current)) setSaveNote(t('storage.failure.write'))
     }
   }
 

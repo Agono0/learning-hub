@@ -11,6 +11,7 @@
 
 import type { InstalledPackRecord } from '@learning-hub/core'
 import type { PackImportAdapters } from './pack-import'
+import { writeDeviceStorage } from '@/lib/device-storage'
 
 export const PACKS_KEY = 'ambient.packs.v1'
 
@@ -28,8 +29,8 @@ export function readInstalledPacks(): InstalledPackRecord[] {
   }
 }
 
-export function writeInstalledPacks(records: InstalledPackRecord[]): void {
-  window.localStorage.setItem(PACKS_KEY, JSON.stringify(records))
+export function writeInstalledPacks(records: InstalledPackRecord[]): boolean {
+  return writeDeviceStorage(PACKS_KEY, JSON.stringify(records))
 }
 
 /** Lazily shared AudioContext; decodeAudioData works while suspended. */

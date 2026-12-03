@@ -286,7 +286,7 @@ export function DatabaseWorkspace() {
   function carryPageScope(event: React.MouseEvent<HTMLElement>) {
     const target = event.target instanceof Element ? event.target.closest('a[href]') : null
     if (scope && target?.getAttribute('href')?.startsWith('/p?pageId='))
-      localStorage.setItem('pages-active-workspace', scope)
+      writeDeviceStorage('pages-active-workspace', scope)
   }
 
   return (
