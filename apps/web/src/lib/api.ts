@@ -12,6 +12,10 @@
  * `{ error: string, detail?: unknown }` JSON shape.
  */
 import { z, ZodError } from 'zod'
+// Catalogs are synchronous on the server: an Arabic response must not come back English. Every
+// handler goes through this module, so registering the rest of the catalogs here is the one place
+// that covers all of them without putting them back in the browser graph (i18n/catalogs/eager.ts).
+import '@learning-hub/core/i18n/catalogs/eager'
 import { errorCode, logLine } from '@learning-hub/core/vault/logs'
 import {
   CardNotFoundError,

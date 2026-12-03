@@ -30,6 +30,7 @@ export default defineConfig({
   },
   test: {
     include: ['tests/dom/**/*.test.tsx'],
+    setupFiles: ['./tests/setup/i18n-catalogs.ts'],
     globals: true,
     environment: 'happy-dom',
     testTimeout: 120000,

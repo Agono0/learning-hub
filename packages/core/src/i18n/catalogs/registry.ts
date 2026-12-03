@@ -1,0 +1,67 @@
+/**
+ * The live catalog registry: which locales are in the bundle, and how the rest arrive.
+ *
+ * English ships with the app because it is the fallback every screen resolves against on first
+ * paint. Every other locale is a chunk of its own, loaded by {@link ensureCatalog} when a reader
+ * needs it, so a screen pays for the language it reads and not for the other one. Measured with the
+ * route-bytes gate on 688e0ba9c: the Arabic half of the merged catalog was 1,786,382 bytes inside
+ * every route that translates, which is 1,745 KB of the median route's static eager reach.
+ *
+ * The object identity never changes: `CATALOGS` is built once and {@link registerCatalog} fills a
+ * locale in place. A translator created before a locale lands therefore resolves that locale's keys
+ * as soon as it does, which is what lets the client load a catalog after first paint without
+ * rebuilding every translator on the page.
+ *
+ * A locale that is not loaded yet resolves as `{}`, so the existing fallback chain (requested
+ * locale, base language, English, the key itself) carries the words until the chunk lands. It never
+ * throws and never shows an empty string.
+ *
+ * Server code and tests need every catalog synchronously, because an Arabic API response must not
+ * come back English. They import `./eager`, which registers the rest up front. That module is
+ * deliberately not exported from `i18n/index` or the core barrel: an import there would put every
+ * catalog back into the browser graph and undo the split.
+ */
+import { en } from './en'
+
+export type Catalog = Record<string, string>
+
+/** Catalogs available to `createTranslator`, live and filled in place. */
+export const CATALOGS: Record<string, Catalog> = { en, ar: {} }
+
+/** Locales whose catalog is in memory. English is always here; the rest are not until loaded. */
+const loaded = new Set<string>(['en'])
+
+/** Base language subtag, lowercased: "ar-EG" becomes "ar". */
+function base(locale: string): string {
+  return locale.split('-')[0]!.toLowerCase()
+}
+
+/** Fills a locale's catalog in place. Called by `./eager` and by `ensureCatalog`. */
+export function registerCatalog(locale: string, catalog: Catalog): void {
+  const tag = base(locale)
+  CATALOGS[tag] = catalog
+  loaded.add(tag)
+}
+
+/** True when the locale's catalog is in memory, so a caller can tell a miss from a load. */
+export function isCatalogLoaded(locale: string): boolean {
+  return loaded.has(base(locale))
+}
+
+/**
+ * Loads a locale's catalog chunk if it is not in memory yet. Resolves true when the locale is
+ * available afterwards, false when no catalog ships for it.
+ *
+ * The branches are written out one per locale rather than built from a template so a bundler can
+ * see each chunk: `import('./ar')` is a split point, `import(`./${locale}`)` is a directory glob.
+ */
+export async function ensureCatalog(locale: string): Promise<boolean> {
+  const tag = base(locale)
+  if (loaded.has(tag)) return true
+  if (tag === 'ar') {
+    const module = await import('./ar')
+    registerCatalog('ar', module.ar)
+    return true
+  }
+  return false
+}

@@ -12,8 +12,7 @@
  * Direction is derived from the locale, not stored, so a language switch
  * flips layout without a second setting (LAN-002).
  */
-import { ar } from './catalogs/ar'
-import { en } from './catalogs/en'
+import { CATALOGS, ensureCatalog, isCatalogLoaded, registerCatalog } from './catalogs/registry'
 import { withNumberingSystem, type NumeralPreference } from './format-options'
 import { formatMessage, hasPlural } from './plural'
 import { localeChain } from './fallback'
@@ -32,8 +31,12 @@ export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number]
 
 export const DEFAULT_LOCALE: SupportedLocale = 'en'
 
-/** Bundled catalogs. */
-export const CATALOGS: Record<SupportedLocale, Record<string, string>> = { en, ar }
+/**
+ * Bundled catalogs, live: English ships with the app, and every other locale is a chunk that
+ * `ensureCatalog` loads on demand and `registerCatalog` fills in place (catalogs/registry.ts).
+ * Server code and tests register all of them up front through catalogs/eager.
+ */
+export { CATALOGS, ensureCatalog, isCatalogLoaded, registerCatalog }
 
 /** True when the locale's catalog exists. */
 export function isSupportedLocale(locale: string): locale is SupportedLocale {
