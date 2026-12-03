@@ -6,7 +6,9 @@
  * These fields identify a person's money and their tax identity, so they are vault class: the form
  * writes them through the private vault controller, sealed with the vault key, and the screen says
  * where they live rather than implying a table somewhere. A locked vault is a stated state, not a
- * form that silently fails on save. It is a panel on /billing, not a second billing screen.
+ * form that silently fails on save. No vault at all is its own state with its own words, because
+ * telling someone their vault is locked when they have never made one is simply false. It is a panel
+ * on /billing, not a second billing screen.
  *
  * Nothing is invented here: a country whose format we do not check is accepted and marked, a
  * malformed identifier is refused with the shape it should have had, and leaving the set empty is
@@ -171,7 +173,19 @@ export function BillingTaxPanel() {
           {t('tax.where.body')}
         </Callout>
 
-        {locked ? (
+        {status === 'none' ? (
+          <section className="rounded-2xl border border-neutral-200 bg-neutral-50/60 p-5 dark:border-(--hub-border) dark:bg-(--hub-panel)/40">
+            <p className="text-sm text-secondary">{t('tax.none.body')}</p>
+            <div className="mt-3">
+              <a
+                className="text-sm font-medium text-accent underline-offset-2 hover:underline"
+                href="/private-vault"
+              >
+                {t('tax.none.action')}
+              </a>
+            </div>
+          </section>
+        ) : locked ? (
           <section className="rounded-2xl border border-neutral-200 bg-neutral-50/60 p-5 dark:border-(--hub-border) dark:bg-(--hub-panel)/40">
             <p className="text-sm text-secondary">{t('tax.locked.body')}</p>
             <div className="mt-3">
