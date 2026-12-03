@@ -92,7 +92,16 @@ describe('hub handler registry', () => {
     }
     walk(HANDLERS_DIR)
 
-    const neverImported = handlers.filter((h) => !importedPaths.has(h))
+    // A handler with no app/api route cannot be registered without becoming a route the browser
+    // cannot reach, so scripts/hub-registry-exemptions.json names it with a reason and
+    // scripts/check-hub-registry.mjs accepts it. This test reads the same file so the two agree;
+    // an exemption with no reason, or for a handler that no longer exists, still fails there.
+    const exemptions: Record<string, string> = JSON.parse(
+      readFileSync(resolve(__dirname, '../../../scripts/hub-registry-exemptions.json'), 'utf8'),
+    )
+    const exempt = (h: string): boolean =>
+      h in exemptions || h.replace(/\/route$/, '') in exemptions
+    const neverImported = handlers.filter((h) => !importedPaths.has(h) && !exempt(h))
     expect(neverImported).toEqual([])
 
     const neverAdded = imports

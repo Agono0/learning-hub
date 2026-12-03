@@ -1,1 +1,3 @@
-{}
+{
+  "planner/day-store": "No app/api route exists for this handler: it is a planner day-state store whose GET and PUT were written before any HTTP surface. Registering it would create a handler nothing can reach, and building the route is the planner unit's work (one of the seven no-route rows handed to main on 2026-12-03), so it stays exempt until that route lands."
+}
