@@ -320,6 +320,7 @@ export * from './saved-selections'
 // ==== lane 11 / spec 11: workspace access revision (append-only region) ======================
 export * from './workspace-access'
 // ==== end lane 11b / spec 10.99 additions ===================================================
+export * from './deck-presets'
 
 export * from './one-time-secrets'
 export * from './prep-plan-versions'

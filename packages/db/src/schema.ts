@@ -131,6 +131,8 @@ export const decks = table(
      * start of the next session. Off by default.
      */
     delayedFeedback: integer('delayed_feedback', { mode: 'boolean' }).notNull().default(false),
+    // The preset this deck follows, or null when it carries its own values (RSD-001).
+    presetId: integer('preset_id'),
     /** Optional per-deck 21-parameter FSRS-6 weight vector; null inherits global weights. */
     fsrsWeights: text('fsrs_weights', { mode: 'json' }).$type<number[]>(),
     /** Deck options (spec 10, migration 094). See core deck-options for each rule. */
@@ -176,6 +178,26 @@ export const savedSelections = table(
   },
   (t) => [uniqueIndex('saved_selections_name_idx').on(t.name)],
 )
+
+/**
+ * A named set of deck options a deck can point at (spec 10.101 RSD-001, DKC-002). One row is the
+ * default, seeded by migration 456; a deck that points at a preset follows its later edits.
+ */
+export const deckPresets = table('deck_presets', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  name: text('name').notNull(),
+  isDefault: integer('is_default', { mode: 'boolean' }).notNull().default(false),
+  maxReviewsPerDay: integer('max_reviews_per_day'),
+  newCardsIgnoreReviewCap: integer('new_cards_ignore_review_cap', { mode: 'boolean' })
+    .notNull()
+    .default(false),
+  maxIntervalDays: integer('max_interval_days'),
+  newCardOrder: text('new_card_order').notNull().default('added'),
+  siblingHoldDays: integer('sibling_hold_days').notNull().default(1),
+  easyWeekdays: integer('easy_weekdays').notNull().default(0),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+})
 
 /**
  * What a card used to say (spec 10.106 CVH-001): the content an edit replaced, its format, who

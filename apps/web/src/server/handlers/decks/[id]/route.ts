@@ -32,6 +32,7 @@ const patchDeckSchema = z.object({
   color: z.string().nullable().optional(),
   /** Whether the deck may leave the app as a file (spec PRK-002). */
   exportable: z.boolean().optional(),
+  presetId: z.number().int().positive().nullable().optional(),
 })
 
 function parseId(id: string): number {
@@ -89,6 +90,8 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
       fsrsWeights,
       color,
       exportable,
+      presetId:
+        body.presetId === undefined ? (body.options ? null : existing.presetId) : body.presetId,
       ...optionColumns,
     })
     .where(eq(decks.id, deckId))
