@@ -70,7 +70,9 @@ export function SecurityPolicyPanel({ locale = 'en' }: { locale?: string }) {
     queryKey: [...SETTINGS_KEY, workspaceId],
     enabled: workspaceId !== null,
     queryFn: () =>
-      apiGet<SettingsPayload>(`/api/admin/settings?workspaceId=${encodeURIComponent(workspaceId!)}`),
+      apiGet<SettingsPayload>(
+        `/api/admin/settings?workspaceId=${encodeURIComponent(workspaceId!)}`,
+      ),
   })
 
   const save = useMutation({
@@ -114,17 +116,26 @@ export function SecurityPolicyPanel({ locale = 'en' }: { locale?: string }) {
     )
   }
 
-  const twoFactor = current<TwoFactor>('security.twoFactor', defaults('security.twoFactor', {
-    required: false,
-    graceDays: 14,
-  }))
-  const sso = current<Sso>('security.sso', defaults('security.sso', {
-    protocol: 'saml',
-    active: false,
-  }))
-  const allowlist = current<IpAllowlist>('security.ipAllowlist', defaults('security.ipAllowlist', {
-    entries: [],
-  }))
+  const twoFactor = current<TwoFactor>(
+    'security.twoFactor',
+    defaults('security.twoFactor', {
+      required: false,
+      graceDays: 14,
+    }),
+  )
+  const sso = current<Sso>(
+    'security.sso',
+    defaults('security.sso', {
+      protocol: 'saml',
+      active: false,
+    }),
+  )
+  const allowlist = current<IpAllowlist>(
+    'security.ipAllowlist',
+    defaults('security.ipAllowlist', {
+      entries: [],
+    }),
+  )
   const session = current<SessionPolicyValue>(
     'security.session',
     defaults('security.session', { maxAgeHours: 168 }),
@@ -135,7 +146,7 @@ export function SecurityPolicyPanel({ locale = 'en' }: { locale?: string }) {
   )
 
   const section = (title: string, body: string, children: React.ReactNode) => (
-    <section className="space-y-3 rounded-lg border border-[var(--border)] p-4">
+    <section className="space-y-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) p-4">
       <h2 className="text-base font-semibold">{title}</h2>
       <p className="text-sm text-tertiary">{body}</p>
       {children}
@@ -264,9 +275,7 @@ export function SecurityPolicyPanel({ locale = 'en' }: { locale?: string }) {
         >
           {TIMEOUT_OPTIONS_HOURS.map((hours) => (
             <option key={hours} value={hours}>
-              {hours === 0
-                ? t('security.session.browser')
-                : t('security.session.hours', { hours })}
+              {hours === 0 ? t('security.session.browser') : t('security.session.hours', { hours })}
             </option>
           ))}
         </SelectField>,

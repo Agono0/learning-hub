@@ -38,7 +38,7 @@ export function PerformanceSection() {
   }, [])
 
   return (
-    <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
+    <div className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-[var(--surface)] p-4">
       <SectionHeader title="Slow requests" />
       <p className="mt-1 text-sm text-[var(--muted)]">
         Calls that took over a second, or failed. Kept for this session only.
@@ -61,7 +61,10 @@ export function PerformanceSection() {
             </thead>
             <tbody>
               {rows.map((row) => (
-                <tr key={row.path} className="border-t border-[var(--border)]">
+                <tr
+                  key={row.path}
+                  className="border-t border-neutral-200 dark:border-(--hub-border)"
+                >
                   <td className="py-1 font-mono text-xs">{row.path}</td>
                   <td className="py-1 text-end">{row.count}</td>
                   <td className="py-1 text-end">{formatMs(row.medianMs)}</td>
