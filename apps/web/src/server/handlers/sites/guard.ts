@@ -37,11 +37,15 @@ const STATUS: Record<string, number> = {
   not_published: 409,
   already_published: 409,
   conflict: 409,
+  nav_cycle: 409,
+  nav_depth: 409,
+  redirect_loop: 409,
+  query_short: 400,
   limit: 409,
   not_editor: 403,
 }
 
-export function guardSiteError(run: () => Response): Response {
+export function guardSiteError<T>(run: () => T): T {
   try {
     return run()
   } catch (error) {

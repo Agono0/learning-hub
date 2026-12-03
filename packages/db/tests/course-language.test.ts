@@ -61,7 +61,7 @@ describe('course language', () => {
   it('reports the language in the catalogue and the track list', () => {
     const id = make('catalog-lang')
     life.setCourseLanguage(id, 'es')
-    expect(learning.listCourses().find((c) => c.id === id)?.language).toBe('es')
+    expect(learning.listCourses('me').find((c) => c.id === id)?.language).toBe('es')
     expect(life.trackLanguages(trackId)).toContain('es')
     const other = client
       .insert(schema.tracks)

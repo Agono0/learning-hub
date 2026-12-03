@@ -16,6 +16,9 @@ export const en: Record<string, string> = {
   'deletions.error.title': 'Deletion log unavailable',
   'deletions.error.body': 'The deletion log could not be loaded. Try again.',
   'deletions.permanent': 'Deleted permanently',
+  'deletions.daysLeft': '{n} days left',
+  'deletions.retention':
+    'Newest first. Each restorable item shows the days left in its 30-day window.',
   'deletions.restorable': 'Restorable',
   'deletions.type.page': 'Page',
   'deletions.type.deck': 'Deck',
@@ -48,6 +51,21 @@ export const en: Record<string, string> = {
   'nearby.pair.cancel': 'Cancel',
   'nearby.pair.error': 'The pairing did not go through. Try again.',
   'nearby.pair.confirmed': 'Paired with {name}.',
+  'pairing.failed.expired': 'The code expired before it was entered.',
+  'pairing.failed.locked': 'Too many wrong entries.',
+  'pairing.failed.mismatch': 'That code is not right.',
+  'pairing.failed.peerLeft': 'The other device stopped waiting.',
+  'pairing.failed.unsupportedVersion':
+    'These two versions cannot pair. Update the older app first.',
+  'pairing.failed.permissionDenied':
+    'This device is not allowed to pair right now. Check the device key settings.',
+  'pairing.failed.cancelled': 'Pairing was cancelled.',
+  'pairing.failed.generic': 'Pairing did not go through. Nothing was paired.',
+  'pairing.retry.sameCode': 'The code still works. Try it again.',
+  'pairing.retry.newCode': 'Show a new code to start again.',
+  'pairing.fallback.qr': 'If typing is the problem, scan the code from the other device instead.',
+  'pairing.failed.help':
+    'Still not working? Check that both devices are on the same network, then try again.',
   'nearby.devices.title': 'Trusted devices',
   'nearby.devices.empty.title': 'No paired devices yet',
   'nearby.devices.empty.body': 'Pair a device to see it here and sync with it.',
@@ -87,6 +105,9 @@ export const en: Record<string, string> = {
   'nearby.session.failedNoRetry':
     'Sync with {name} stopped while {stage}. Check the sync log before trying again.',
   'nearby.session.alreadyActive': 'A sync with {name} is already running.',
+  'nearby.session.queued': 'Waiting to sync with {name}. Place {n} in the queue.',
+  'nearby.session.limited':
+    'That device tried again too soon after the last sync. Try again in a minute.',
   'nearby.session.startError': 'The sync could not start. Try again.',
   'nearby.session.error': 'The sync did not go through. Try again.',
 }
@@ -104,6 +125,9 @@ export const ar: Record<string, string> = {
   'deletions.error.title': 'سجل الحذف غير متاح',
   'deletions.error.body': 'تعذّر تحميل سجل الحذف. حاول مرة أخرى.',
   'deletions.permanent': 'حُذف نهائيًا',
+  'deletions.daysLeft': 'بقي {n} يومًا',
+  'deletions.retention':
+    'الأحدث أولًا. كل عنصر قابل للاستعادة يبيّن الأيام المتبقية في نافذة الثلاثين يومًا.',
   'deletions.restorable': 'قابل للاستعادة',
   'deletions.type.page': 'صفحة',
   'deletions.type.deck': 'مجموعة',
@@ -136,6 +160,20 @@ export const ar: Record<string, string> = {
   'nearby.pair.cancel': 'إلغاء',
   'nearby.pair.error': 'لم يتم الاقتران. حاول مرة أخرى.',
   'nearby.pair.confirmed': 'تم الاقتران مع {name}.',
+  'pairing.failed.expired': 'انتهى الرمز قبل إدخاله.',
+  'pairing.failed.locked': 'محاولات خاطئة أكثر من اللازم.',
+  'pairing.failed.mismatch': 'هذا الرمز غير صحيح.',
+  'pairing.failed.peerLeft': 'الجهاز الآخر توقف عن الانتظار.',
+  'pairing.failed.unsupportedVersion':
+    'هاتان النسختان لا تستطيعان الاقتران. حدّث التطبيق الأقدم أولاً.',
+  'pairing.failed.permissionDenied':
+    'هذا الجهاز غير مسموح له بالاقتران الآن. تحقق من إعدادات مفتاح الجهاز.',
+  'pairing.failed.cancelled': 'أُلغي الاقتران.',
+  'pairing.failed.generic': 'لم يتم الاقتران. لم يقترن شيء.',
+  'pairing.retry.sameCode': 'الرمز ما زال صالحاً. جرّبه مرة أخرى.',
+  'pairing.retry.newCode': 'اعرض رمزاً جديداً للبدء من جديد.',
+  'pairing.fallback.qr': 'إذا كانت الكتابة هي المشكلة، فامسح الرمز من الجهاز الآخر بدلاً منها.',
+  'pairing.failed.help': 'ما زال لا يعمل؟ تحقق من أن الجهازين على الشبكة نفسها، ثم حاول مرة أخرى.',
   'nearby.devices.title': 'الأجهزة الموثوقة',
   'nearby.devices.empty.title': 'لا توجد أجهزة مقترنة بعد',
   'nearby.devices.empty.body': 'اقرن جهازًا ليظهر هنا وتتم المزامنة معه.',
@@ -175,6 +213,9 @@ export const ar: Record<string, string> = {
   'nearby.session.failedNoRetry':
     'توقفت المزامنة مع {name} أثناء {stage}. راجع سجل المزامنة قبل إعادة المحاولة.',
   'nearby.session.alreadyActive': 'توجد مزامنة جارية بالفعل مع {name}.',
+  'nearby.session.queued': 'في انتظار المزامنة مع {name}. الترتيب {n} في الصف.',
+  'nearby.session.limited':
+    'حاول ذلك الجهاز مرة أخرى بعد المزامنة الأخيرة بوقت قصير. حاول بعد دقيقة.',
   'nearby.session.startError': 'تعذر بدء المزامنة. حاول مرة أخرى.',
   'nearby.session.error': 'لم تتم المزامنة. حاول مرة أخرى.',
 }

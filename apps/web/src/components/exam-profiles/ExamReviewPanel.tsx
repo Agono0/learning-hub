@@ -1,0 +1,111 @@
+'use client'
+
+/**
+ * Review of a closed sitting (spec 24/04, 24/31): every question, what the
+ * learner answered and what the grader accepted. The answer key comes from the
+ * server only after the sitting closed (a running one answers 409). Marks are
+ * words as well as colour, so the state never rests on colour alone.
+ */
+import React, { useMemo } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { createTranslator } from '@learning-hub/core'
+import type { AttemptReview, ReviewLine } from '@learning-hub/core/exam-profiles'
+import { apiGet } from '@/lib/transport'
+import { useStoredSetting } from '@/lib/settings-store'
+import { Callout, EmptyState, Panel, Skeleton } from '@/ui'
+
+export function ReviewLineView({
+  line,
+  index,
+  t,
+}: {
+  line: ReviewLine
+  index: number
+  t: (key: string, vars?: Record<string, string | number>) => string
+}) {
+  const state = !line.answered ? 'blank' : line.correct ? 'right' : 'wrong'
+  return (
+    <li
+      className="space-y-2 rounded-lg border border-subtle p-3"
+      data-testid="exam-review-line"
+      data-state={state}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <p className="text-sm font-medium" dir="auto">
+          {index}. {line.prompt}
+        </p>
+        <span className="shrink-0 text-xs font-semibold">{t(`exam.review.${state}`)}</span>
+      </div>
+      {line.options ? (
+        <ol className="space-y-1 text-sm">
+          {line.options.map((option, i) => {
+            const picked = Number(line.given) === i && line.given !== null
+            const key = i === line.correctIndex
+            return (
+              <li key={i} className="flex items-center gap-2" dir="auto">
+                <span className="w-24 shrink-0 text-xs text-tertiary">
+                  {[
+                    picked ? t('exam.review.yourAnswer') : '',
+                    key ? t('exam.review.correctAnswer') : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </span>
+                <span className={key ? 'font-semibold' : 'text-secondary'}>{option}</span>
+              </li>
+            )
+          })}
+        </ol>
+      ) : (
+        <dl className="space-y-1 text-sm">
+          <div className="flex gap-2">
+            <dt className="w-24 shrink-0 text-xs text-tertiary">{t('exam.review.yourAnswer')}</dt>
+            <dd dir="auto">{line.answered ? String(line.given) : t('exam.review.noAnswer')}</dd>
+          </div>
+          <div className="flex gap-2">
+            <dt className="w-24 shrink-0 text-xs text-tertiary">{t('exam.review.accepted')}</dt>
+            <dd dir="auto" className="font-semibold">
+              {line.accepted.join(' / ')}
+            </dd>
+          </div>
+        </dl>
+      )}
+      {line.excluded && <p className="text-xs text-tertiary">{t('exam.review.late')}</p>}
+    </li>
+  )
+}
+
+export function ExamReviewPanel({ attemptId }: { attemptId: number }) {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const q = useQuery({
+    queryKey: ['exam-attempt-review', attemptId],
+    queryFn: () => apiGet<{ review: AttemptReview }>(`/api/exam-attempts?id=${attemptId}&review=1`),
+    refetchOnWindowFocus: false,
+  })
+
+  if (q.isLoading) return <Skeleton className="h-40" />
+  if (q.isError || !q.data) {
+    return <Callout tone="warning">{t('exam.review.failed')}</Callout>
+  }
+  const { review } = q.data
+  if (review.total === 0) return <EmptyState title={t('exam.review.empty')} />
+  let n = 0
+  return (
+    <Panel className="space-y-4 p-5" data-testid="exam-review">
+      <h2 className="text-sm font-semibold">
+        {t('exam.review.title')} ·{' '}
+        {t('exam.review.summary', { correct: review.correct, total: review.total })}
+      </h2>
+      {review.sections.map((section) => (
+        <section key={section.id} className="space-y-2">
+          <ul className="space-y-2">
+            {section.lines.map((line) => (
+              <ReviewLineView key={line.cardId} line={line} index={++n} t={t} />
+            ))}
+          </ul>
+        </section>
+      ))}
+    </Panel>
+  )
+}

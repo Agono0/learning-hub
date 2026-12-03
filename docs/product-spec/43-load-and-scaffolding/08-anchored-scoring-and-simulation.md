@@ -26,7 +26,7 @@ Existing coverage: DISC-609, DISC-949 and PLAT-1077 state the engine, route and 
   - [ ] A justification of constraint keywords with no sentence structure does not reach full CPR (proposed; fails today).
 - **Test plan:** Engine tests for the three checks; the second and third pin a decision when changed.
 - **Sources:** `packages/core/src/anchored/anchored-engine.ts` (read, lines 173 to 378), `packages/core/src/anchored/content.ts` (read, case ids and constraint ids only).
-- **Baseline:** [~] scoring works as coded in `anchored-engine.ts`; the decision is never compared with the case's best decision.
+- **Baseline:** [x] corrected Dec 2: `packages/core/src/anchored/anchored-engine.ts:356` compares the submission with the case's best decision through `decisionAgreesWithCase` (`:190`), so a wrong `finalDecisionChoice` is not approved.
 - **Arabic and RTL:** The keyword match splits constraint names on whitespace and lowercases them, and requires the English constraint words to appear in the justification, so an Arabic justification scores 0 on the constraint part.
 
 ### CLO-113 AS-BUILT: the sensitivity simulation is real for one case and invented for the other four
@@ -40,6 +40,7 @@ Existing coverage: DISC-609, DISC-949 and PLAT-1077 state the engine, route and 
   4. `originalValue` is the case data value of the parameter, or 0 for an unknown id, which gives `originalValue: 0` with no error.
   5. The route's defaults (`data-headwind`, 30) apply on a bare call; the route does not check that the parameter exists in the case.
   6. The route-level input schema `anchoredSensitivityInputSchema` requires `caseId`, `parameterId` and `variedValue`; the web route uses its own looser schema with defaults. Not verified: the first half of this rule was not checked against the core schema.
+  7. The web route bounds every field it accepts: `caseId` and `parameterId` 120 characters, `extractedDataValues` and `calculatedSubGoalOutputs` 200 keys, `subGoalSequence` 40 entries of 200 characters, `finalDecisionChoice` 200 and `decisionJustification` 5000. Anything larger is a 400 before the engine runs. `variedValue` is a plain number with no bound, so rule 2's negative or huge headwind still reaches `simulateAnchoredSensitivity`.
 - **Data:** None stored.
 - **API and events:** `simulate_sensitivity` in `POST /api/anchored`.
 - **UI:** No page call to this action was confirmed.

@@ -1,0 +1,324 @@
+'use client'
+
+/**
+ * The book reader (18/25 EPB-002, 18/30 RDM-005/006, 18/37 VRT-001..005).
+ *
+ * What a person gets: an imported EPUB opened as a book, with its own spine and table of contents, laid out in the
+ * direction the book is written in. An Arabic book opens right to left, the forward control sits on the left, the left
+ * arrow goes forward and a rightward drag turns the page, the way the paper moves. Each line is cut into bidi runs so a
+ * number or a Latin name inside an Arabic sentence keeps its own direction instead of reversing or jumping to the other
+ * end. The reader can set the font, the size, the line height and the direction, and the place they left off is saved
+ * per book, not per screen size.
+ *
+ * The page is not a scroll of one long string: chapters come from the server one at a time, so a long book opens at the
+ * page the reader left off rather than loading everything first.
+ */
+import Link from 'next/link'
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { useMutation, useQuery } from '@tanstack/react-query'
+import { BookOpen, List, Settings2, X } from 'lucide-react'
+import {
+  applyType,
+  createTranslator,
+  pageStyle,
+  renderChapter,
+  swipeTurn,
+  turnEdge,
+  turnForKey,
+  DEFAULT_READER_SETTINGS,
+  type Book,
+  type DirectionPreference,
+  type ReaderSettings,
+  type TurnAction,
+  type TurnKey,
+} from '@learning-hub/core'
+import { apiGet, apiSend } from '@/lib/transport'
+import { Badge, Button, PageHeader } from '@/ui'
+import { ARABIC_FONTS } from '@learning-hub/core/reading/arabic-fonts'
+import { ReaderContentsSheet, ReaderSettingsSheet, ReaderTurnControls } from '@/components/reading/ReaderChrome'
+
+interface ReaderBookPayload {
+  sourceId: number
+  book: Book & {
+    direction: 'rtl' | 'ltr'
+    detectedDirection: 'rtl' | 'ltr'
+    directionPreference: DirectionPreference
+  }
+  position: {
+    ordinal: number
+    charOffset: number
+    percent: number
+    device: string | null
+    updatedAt: string
+  } | null
+  settings: ReaderSettings
+}
+
+/** The locale the app is rendering in, read once on the client so the reader speaks the interface's language. */
+function useTranslator() {
+  const [locale, setLocale] = useState('en')
+  useEffect(() => {
+    const lang = document.documentElement.lang
+    if (lang) setLocale(lang)
+  }, [])
+  return useMemo(() => createTranslator(locale).t, [locale])
+}
+
+export function ReaderBook({ sourceId }: { sourceId: number }) {
+  const t = useTranslator()
+  const bookQuery = useQuery({
+    queryKey: ['reading-book', sourceId],
+    queryFn: () => apiGet<ReaderBookPayload>(`/api/reading/${sourceId}/book`),
+  })
+
+  const [ordinal, setOrdinal] = useState(0)
+  const [resumed, setResumed] = useState(false)
+  const [tocOpen, setTocOpen] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [settings, setSettings] = useState<ReaderSettings | null>(null)
+  const [directionPreference, setDirectionPreference] = useState<DirectionPreference>('auto')
+  const dragStart = useRef<number | null>(null)
+
+  const payload = bookQuery.data
+  const book = payload?.book
+
+  // Open where the reader left off, once. A resumed book says so instead of silently jumping.
+  useEffect(() => {
+    if (!payload || resumed) return
+    const stored = payload.position
+    if (stored && !(stored.ordinal === 0 && stored.charOffset === 0)) {
+      setOrdinal(stored.ordinal)
+      setResumed(true)
+    }
+    if (!settings) setSettings(payload.settings)
+    setDirectionPreference(payload.book.directionPreference)
+  }, [payload, resumed, settings])
+
+  const direction = book?.direction ?? 'ltr'
+  const chapter = book?.chapters[ordinal] ?? null
+  const type = useMemo(
+    () => applyType(settings ?? payload?.settings ?? DEFAULT_READER_SETTINGS, direction),
+    [settings, payload?.settings, direction],
+  )
+  const lines = useMemo(
+    () => (chapter ? renderChapter(chapter.markdown, direction) : []),
+    [chapter, direction],
+  )
+
+  const savePosition = useMutation({
+    mutationFn: (stop: { ordinal: number; charOffset: number }) =>
+      apiSend(`/api/reading/${sourceId}/position`, 'PUT', {
+        ...stop,
+        device: typeof navigator === 'undefined' ? undefined : 'web',
+      }),
+  })
+
+  const saveSettings = useMutation({
+    mutationFn: (change: Partial<ReaderSettings>) =>
+      apiSend<{ settings: ReaderSettings }>('/api/reading/prefs', 'PUT', change),
+    onSuccess: (data) => setSettings(data.settings),
+  })
+
+  const saveDirection = useMutation({
+    mutationFn: (preference: DirectionPreference) =>
+      apiSend(`/api/reading/${sourceId}/book`, 'PATCH', { direction: preference }),
+    onSuccess: () => void bookQuery.refetch(),
+  })
+
+  const go = useCallback(
+    (action: TurnAction) => {
+      if (!book) return
+      const next = action === 'next' ? ordinal + 1 : ordinal - 1
+      if (next < 0 || next >= book.chapters.length) return
+      setOrdinal(next)
+      savePosition.mutate({ ordinal: next, charOffset: 0 })
+    },
+    [book, ordinal, savePosition],
+  )
+
+  // Keyboard: the arrow that points at the next page is the one that goes there.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (settingsOpen || tocOpen) return
+      const target = event.target as HTMLElement | null
+      if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return
+      const action = turnForKey(direction, event.key as TurnKey)
+      if (!action) return
+      event.preventDefault()
+      go(action)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [direction, go, settingsOpen, tocOpen])
+
+  const onPointerDown = (event: ReactPointerEvent) => {
+    dragStart.current = event.clientX
+  }
+  const onPointerUp = (event: ReactPointerEvent) => {
+    if (dragStart.current === null) return
+    const dx = event.clientX - dragStart.current
+    dragStart.current = null
+    const action = swipeTurn(direction, dx)
+    if (action) go(action)
+  }
+
+  if (bookQuery.isPending) return <p role="status">{t('l6.reader.loading')}</p>
+  if (bookQuery.isError || !book) {
+    return (
+      <div role="alert" className="panel">
+        <p>{t('l6.reader.notBook')}</p>
+        <Link className="underline" href="/reading">
+          {t('l6.reader.backToLibrary')}
+        </Link>
+      </div>
+    )
+  }
+
+  const percent = book.chapters.length
+    ? Math.round(((ordinal + 1) / book.chapters.length) * 1000) / 10
+    : 0
+
+  return (
+    <div className="space-y-4">
+      <PageHeader
+        icon={<BookOpen className="h-6 w-6" />}
+        title={book.title}
+        subtitle={
+          book.author
+            ? `${book.author} · ${t('l6.reader.chapterCount', { count: book.chapters.length })}`
+            : t('l6.reader.chapterCount', { count: book.chapters.length })
+        }
+        actions={
+          <>
+            <Badge>{direction === 'rtl' ? t('l6.reader.direction.rtl') : t('l6.reader.direction.ltr')}</Badge>
+            <Button variant="ghost" className="text-sm" onClick={() => setTocOpen(true)}>
+              <List className="h-4 w-4" /> {t('l6.reader.contents')}
+            </Button>
+            <Button variant="ghost" className="text-sm" onClick={() => setSettingsOpen(true)}>
+              <Settings2 className="h-4 w-4" /> {t('l6.reader.settings')}
+            </Button>
+          </>
+        }
+      />
+
+      {resumed && (
+        <p className="text-xs text-secondary" role="note">
+          {t('l6.reader.resumed')}
+        </p>
+      )}
+
+      <div className="panel" dir={direction} data-reader-direction={direction}>
+        <div className="mb-3 flex items-center justify-between gap-2 text-xs text-secondary">
+          <span>
+            {chapter ? chapter.title : ''}
+          </span>
+          <span>{t('l6.reader.percent', { percent })}</span>
+        </div>
+        <div className="h-1 w-full overflow-hidden rounded bg-black/10 dark:bg-white/10">
+          <div
+            className="h-full rounded bg-ac-text/70 transition-[width]"
+            style={{ width: `${percent}%` }}
+            role="progressbar"
+            aria-valuenow={percent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+          />
+        </div>
+
+        <article
+          className="mx-auto mt-5 max-w-[68ch]"
+          style={pageStyle(type)}
+          onPointerDown={onPointerDown}
+          onPointerUp={onPointerUp}
+          data-font={type.font.id}
+        >
+          {lines.map((line, index) => {
+            if (line.kind === 'blank') return <div key={index} className="h-[0.9em]" aria-hidden />
+            if (line.kind === 'heading') {
+              const Tag = line.level === 1 ? 'h2' : line.level === 2 ? 'h3' : 'h4'
+              return (
+                <Tag key={index} className="mt-6 mb-2 font-bold text-strong" style={{ fontSize: '1.25em' }}>
+                  {line.runs.map((run, runIndex) => (
+                    <span key={runIndex} dir={run.dir}>
+                      {run.text}
+                    </span>
+                  ))}
+                </Tag>
+              )
+            }
+            return (
+              <p key={index} className="my-2">
+                {line.runs.map((run, runIndex) => (
+                  <span key={runIndex} dir={run.dir} data-run={run.kind}>
+                    {run.text}
+                  </span>
+                ))}
+              </p>
+            )
+          })}
+          {type.noticeKey && (
+            <p className="mt-4 text-xs text-secondary" role="note">
+              {t(type.noticeKey)}
+            </p>
+          )}
+        </article>
+
+        <ReaderTurnControls
+          direction={direction}
+          canPrevious={ordinal > 0}
+          canNext={ordinal < book.chapters.length - 1}
+          labels={{ next: t('l6.reader.next'), previous: t('l6.reader.previous') }}
+          onTurn={go}
+        />
+      </div>
+
+      <ReaderContentsSheet
+        open={tocOpen}
+        onClose={() => setTocOpen(false)}
+        direction={direction}
+        entries={book.toc}
+        currentOrdinal={ordinal}
+        onJump={(target) => {
+          setOrdinal(target)
+          setTocOpen(false)
+          savePosition.mutate({ ordinal: target, charOffset: 0 })
+        }}
+        labels={{ title: t('l6.reader.contents') }}
+      />
+
+      <ReaderSettingsSheet
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        direction={direction}
+        settings={settings ?? payload.settings}
+        directionPreference={directionPreference}
+        fonts={ARABIC_FONTS.map((font) => ({ id: font.id, label: t(font.labelKey) }))}
+        onFont={(fontId) => saveSettings.mutate({ fontId })}
+        onSize={(sizeLevel) => saveSettings.mutate({ sizeLevel })}
+        onLineHeight={(lineHeight) => saveSettings.mutate({ lineHeight })}
+        onDirection={(preference) => {
+          setDirectionPreference(preference)
+          saveDirection.mutate(preference)
+        }}
+        labels={{
+          title: t('l6.reader.settings'),
+          font: t('l6.reader.font'),
+          size: t('l6.reader.size'),
+          lineHeight: (value) => t('l6.reader.lineHeight', { value }),
+          direction: t('l6.reader.direction'),
+          directionChoices: {
+            auto: t('l6.reader.directionChoice.auto'),
+            rtl: t('l6.reader.directionChoice.rtl'),
+            ltr: t('l6.reader.directionChoice.ltr'),
+          },
+          directionNote: t('l6.reader.directionNote'),
+          savedEverywhere: t('l6.reader.savedEverywhere'),
+        }}
+      />
+
+      <Link className="inline-flex items-center gap-1 text-sm underline" href="/reading">
+        <X className="h-3.5 w-3.5" /> {t('l6.reader.backToLibrary')}
+      </Link>
+    </div>
+  )
+}
