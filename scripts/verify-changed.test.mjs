@@ -539,7 +539,7 @@ test('end to end: a failed partition shows the compiler errors, not the tail of 
   rmSync('/tmp/part-core_src_observability.log', { force: true })
 })
 
-test('end to end: errors from an older run of the same partition are never shown', () => {
+test('end to end: errors from an older run of the same partition are never shown (stale log, different name)', () => {
   const log = '/tmp/part-core_src_observability.log'
   writeFileSync(log, 'src/old.ts(1,1): error TS9999: from an earlier run\n')
   const old = new Date(Date.now() - 3600_000)
@@ -554,4 +554,16 @@ test('end to end: errors from an older run of the same partition are never shown
   }
   assert.doesNotMatch(stdout, /TS9999/)
   rmSync(log, { force: true })
+})
+
+test('end to end: each run names its partition log differently, so two runs cannot share one', () => {
+  const seen = join(mkdtempSync(join(tmpdir(), 'verify-changed-names-')), 'names.txt')
+  const fake = fakeScript(`echo "$2" >> ${seen}\necho '${FITTED}'\necho '${UNION}'`)
+  const args = ['--files', 'packages/core/src/observability/spec-honesty.ts', '--tsc-script', fake.file, '--skip-tests', '--no-uncommitted']
+  runCli(args)
+  runCli(args)
+  const names = readFileSync(seen, 'utf8').trim().split('\n').map((line) => line.split('=')[0])
+  assert.equal(names.length, 2)
+  assert.notEqual(names[0], names[1])
+  assert.match(names[0], /^core_src_observability-\d+-\d+$/)
 })
