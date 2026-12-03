@@ -5,12 +5,16 @@ import {
   setCell,
   setRowDeleted,
   queryDatabase,
+  isIdProperty,
+  nextAutoNumber,
+  assertRowValid,
+  type WriteSurface,
   type ViewConfig,
   dbAssert,
   type CellValue,
 } from '@learning-hub/core/databases/index'
 import { getDb, type LearningHubDB } from '../index'
-import { databaseRows, databaseValues } from '../schema'
+import { databaseRows, databaseValues, dbAutoCounters } from '../schema'
 import { withTransaction } from '../transaction'
 import { createStoredPage, updateStoredPage, changeStoredPageTree } from './pages'
 import { getStoredDatabase, assertDatabaseEditable } from './databases'
@@ -45,7 +49,18 @@ export function databaseIdOfRow(rowId: string, db: LearningHubDB = getDb()): str
 export function createStoredDatabaseRow(
   id: string,
   workspaceId: string,
-  input: { title?: string; values?: Record<string, CellValue>; markdown?: string },
+  input: {
+    title?: string
+    values?: Record<string, CellValue>
+    markdown?: string
+    /** The grid drafts and may save an incomplete row; forms and the API commit (DBS-464 rule 1). */
+    surface?: WriteSurface
+    /**
+     * The form that created this row (DBS-298). It rides on the row page's json `properties` bag,
+     * which no database code reads, so the channel marker costs no column and no migration.
+     */
+    viaForm?: string
+  },
   db: LearningHubDB = getDb(),
 ) {
   return withTransaction((tx) => {
@@ -59,16 +74,39 @@ export function createStoredDatabaseRow(
         kind: 'row',
         title: input.title ?? '',
         markdown: input.markdown,
+        properties: input.viaForm ? { viaForm: input.viaForm } : undefined,
       },
       handle,
     )
     const rowId = newBlockId()
+    // Auto-number and unique-id cells are assigned here, inside the transaction, so a failed
+    // insert never consumes a number (DBS-191 rule 2) and a deleted row keeps its number (rule 3).
+    // A client-supplied value for these types is ignored, never trusted.
+    const values = { ...input.values }
+    for (const property of state.properties) {
+      if (property.deletedAt !== null || !isIdProperty(property.type)) continue
+      const counter = handle
+        .select()
+        .from(dbAutoCounters)
+        .where(eq(dbAutoCounters.databaseId, id))
+        .get()
+      const value = nextAutoNumber(counter?.lastValue ?? 0)
+      values[property.id] = value
+      handle
+        .insert(dbAutoCounters)
+        .values({ databaseId: id, lastValue: value })
+        .onConflictDoUpdate({ target: dbAutoCounters.databaseId, set: { lastValue: value } })
+        .run()
+    }
     const after = addRow(
       state,
-      { id: rowId, pageId: page.id, title: page.title, values: input.values },
+      { id: rowId, pageId: page.id, title: page.title, values },
       page.createdAt,
     )
     const row = after.rows.find((r) => r.id === rowId)!
+    // Required cells and per-property rules are a policy at the edge: a draft surface saves the
+    // row and the grid marks it incomplete, a commit surface refuses it inside the transaction.
+    assertRowValid(state.properties, row, input.surface ?? 'draft', after.rows)
     handle
       .insert(databaseRows)
       .values({ id: row.id, databaseId: id, pageId: row.pageId, position: row.position })
