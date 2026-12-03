@@ -157,6 +157,11 @@ export const MOTION_SURFACES = {
     purpose: 'static',
     note: 'Dense data grid. Only a removed row may collapse.',
   },
+  'forms.timed-countdown': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A countdown is read at a glance and must never move: the number updates in place with no pulse, no sweep and no colour until the final minute, when a single static warning appears.',
+  },
   'exam.in-progress': {
     archetype: 'static',
     purpose: 'static',

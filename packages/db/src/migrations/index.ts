@@ -274,6 +274,7 @@ import { publishToWebMigration } from './427-publish-to-web'
 import { calendarFeedTokensMigration } from './428-calendar-feed-tokens'
 import { deckPauseMigration } from './429-deck-pause'
 import { vacationMigration } from './430-vacation-mode'
+import { formAttemptsMigration } from './494-form-attempts'
 import { workspaceMemberActorMigration } from './431-workspace-member-actor'
 import { coursePassMarksMigration } from './441-course-pass-marks'
 import { courseTeachersMigration } from './442-course-teachers'
@@ -568,6 +569,7 @@ export const MIGRATIONS: readonly Migration[] = [
   calendarFeedTokensMigration,
   deckPauseMigration,
   vacationMigration,
+  formAttemptsMigration,
   workspaceMemberActorMigration,
   inviteStatesAndCountersMigration,
   // Lane L12 (spec 20 courses, LMS-205). Reserved block 441-448; 441 is the pass mark and

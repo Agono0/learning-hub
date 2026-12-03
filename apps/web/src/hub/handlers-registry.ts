@@ -69,6 +69,7 @@ import * as formsIdPublish from '../server/handlers/forms/[id]/publish/route'
 import * as formsIdCopy from '../server/handlers/forms/[id]/copy/route'
 import * as formsIdRotateLink from '../server/handlers/forms/[id]/rotate-link/route'
 import * as formsIdExportCsv from '../server/handlers/forms/[id]/export.csv/route'
+import * as publicStart from '../server/handlers/f/[publicId]/start/route'
 import * as formsIdRestore from '../server/handlers/forms/[id]/versions/[versionId]/restore/route'
 import * as formsIdPurgeBurst from '../server/handlers/forms/[id]/purge-burst/route'
 import * as formsIdAbuse from '../server/handlers/forms/[id]/abuse/route'
@@ -703,6 +704,7 @@ add('forms/[id]/publish', formsIdPublish)
 add('forms/[id]/copy', formsIdCopy)
 add('forms/[id]/rotate-link', formsIdRotateLink)
 add('forms/[id]/export.csv', formsIdExportCsv)
+add('f/[publicId]/start', publicStart)
 add('forms/[id]/versions', formsIdVersions)
 add('forms/[id]/versions/[versionId]/restore', formsIdRestore)
 add('forms/[id]/purge-burst', formsIdPurgeBurst)
