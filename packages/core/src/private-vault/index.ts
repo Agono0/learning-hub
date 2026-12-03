@@ -135,6 +135,8 @@ export { destroyVersion } from './secret-field'
 // that compiled before changes meaning; the other module's version stays reachable through its own
 // module path. Three test files imported a name from this barrel but used the other module's shape;
 // they now import it from that module directly.
+export type { LockReason } from './relock'
+export type { Verdict } from './notifications'
 export { emptyIndex } from './links'
 export { crashReport } from './vault-log'
 export { exportBundle } from './search-tokens'
