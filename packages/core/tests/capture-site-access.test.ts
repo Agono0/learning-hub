@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { refusalMessage } from '../src/capture/access'
 import {
   APP_ORIGIN,
   CAPABILITY_AUDIT,
@@ -27,7 +28,6 @@ import {
   missingRows,
   permissionJustifications,
   privatePolicy,
-  refusalMessage,
   releaseCheck,
   rememberSite,
   removableWithDates,

@@ -81,6 +81,13 @@ export * from './audio-retention'
 export * from './audio-share'
 export * from './dictation'
 
+// Two modules in this family export the same name, so the barrel names the one that had it first and
+// leaves the other reachable through its own module path. `AuditRow` is the contrast audit row
+// (spec 17.10) rather than the capability audit row (spec 17.11); `refusalMessage` is the draft
+// refusal (spec 17.01-17.04) rather than the site-access verdict message (spec 17.11).
+export { type AuditRow } from './a11y/contrast-audit'
+export { refusalMessage } from './card-draft'
+
 /**
  * The ways something gets into capture, as one list (spec 17.01 to 17.05).
  *
