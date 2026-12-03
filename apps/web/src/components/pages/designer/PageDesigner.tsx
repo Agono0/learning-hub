@@ -52,6 +52,7 @@ import { ChecklistBlock } from './ChecklistBlock'
 import { CodeBlock } from './CodeBlock'
 import { CounterBlock } from './CounterBlock'
 import { DesignerPageMenu } from './DesignerPageMenu'
+import { DesignerPrintSheet } from './DesignerPrintSheet'
 import { DividerBlock } from './DividerBlock'
 import { HiddenBlocksBar } from './HiddenBlocksBar'
 import { LinkListBlock } from './LinkListBlock'
@@ -198,6 +199,17 @@ export function PageDesigner() {
     },
     [save],
   )
+
+  /**
+   * The address on the sheet's foot: where the same page can be printed again. It is the print
+   * route rather than the designer's own URL, so a reader holding the paper can reach the page.
+   */
+  const printAddress = useMemo(() => {
+    if (!pageId) return ''
+    const query = new URLSearchParams({ pageId, workspaceId })
+    const origin = typeof window === 'undefined' ? '' : window.location.origin
+    return `${origin}/p/print?${query.toString()}`
+  }, [pageId, workspaceId])
 
   const rows = useMemo(() => designerRows(blocks), [blocks])
   const hidden = useMemo(() => hiddenSummary(blocks), [blocks])
@@ -509,6 +521,16 @@ export function PageDesigner() {
           {t('designer.outline.title')}
         </button>
         {page ? (
+          <button
+            type="button"
+            className={btn}
+            title={t('designer.print.help')}
+            onClick={() => window.print()}
+          >
+            {t('designer.print.button')}
+          </button>
+        ) : null}
+        {page ? (
           <DesignerPageMenu
             pageName={page.title || t('vault.untitled')}
             actions={{
@@ -669,6 +691,20 @@ export function PageDesigner() {
         <span role="status" className="sr-only">
           {t(arrows.announcement.key, arrows.announcement.params)}
         </span>
+      ) : null}
+
+      {/*
+        The designer's own sheet (DSG-9500..9504). It stands in a portal under <body>, hidden on
+        screen, and the stylesheet draws it for the browser's print and hides the editing surface,
+        so pressing Print above (or Ctrl+P) puts the page's words on paper, not its controls.
+      */}
+      {page ? (
+        <DesignerPrintSheet
+          title={page.title || t('vault.untitled')}
+          address={printAddress}
+          blocks={blocks}
+          dir={dir}
+        />
       ) : null}
 
       {editable ? (
