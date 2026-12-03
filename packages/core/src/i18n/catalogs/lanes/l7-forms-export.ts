@@ -27,6 +27,12 @@ export const en: Record<string, string> = {
   'l7.sites.mode.view.banner': 'Read only',
   'l7.sites.mode.play.banner': 'Your changes are not saved',
   'l7.sites.mode.edit.banner': 'You are editing this site',
+  'l7.sites.mode.switch.warn':
+    'Switching to view stops saving at once. A visitor with an unsaved edit will lose it.',
+  'l7.sites.mode.switch.confirm': 'Switch to view',
+  'l7.sites.mode.switch.cancel': 'Keep editing',
+  'l7.sites.editors.format': 'Account ids, separated by commas.',
+  'l7.sites.editors.save': 'Save editors',
   'l7.sites.pages.label': 'Published pages',
   'l7.sites.pages.hint':
     'Nothing outside this list is readable, even when a published page links to it.',
@@ -812,7 +818,8 @@ export const en: Record<string, string> = {
   // Forms list search and sort (FLS-001, spec 14.113)
   'l7.forms.list.search.label': 'Search forms',
   'l7.forms.list.search.placeholder': 'Form name or page name',
-  'l7.forms.list.search.hint': 'Searches the form name and the page it lives on, never the responses.',
+  'l7.forms.list.search.hint':
+    'Searches the form name and the page it lives on, never the responses.',
   'l7.forms.list.count': 'Showing {shown} of {total}',
   'l7.forms.list.sort.label': 'Sort by',
   'l7.forms.list.sort.activity': 'Latest activity',
@@ -831,7 +838,8 @@ export const en: Record<string, string> = {
   'l7.forms.list.responses.none': 'No responses',
   'l7.forms.list.responses.one': '{count} response',
   'l7.forms.list.responses.other': '{count} responses',
-  'l7.forms.list.state.hint': 'Each form shows its state, so a closed or archived form never looks open.',
+  'l7.forms.list.state.hint':
+    'Each form shows its state, so a closed or archived form never looks open.',
 }
 
 export const ar: Record<string, string> = {
@@ -857,6 +865,12 @@ export const ar: Record<string, string> = {
   'l7.sites.mode.view.banner': 'قراءة فقط',
   'l7.sites.mode.play.banner': 'تغييراتك لا تُحفظ',
   'l7.sites.mode.edit.banner': 'أنت تحرر هذا الموقع',
+  'l7.sites.mode.switch.warn':
+    'التحويل إلى القراءة يوقف الحفظ فورًا. زائر لديه تعديل غير محفوظ سيفقده.',
+  'l7.sites.mode.switch.confirm': 'التحويل إلى القراءة',
+  'l7.sites.mode.switch.cancel': 'متابعة التحرير',
+  'l7.sites.editors.format': 'معرّفات الحسابات مفصولة بفواصل.',
+  'l7.sites.editors.save': 'حفظ المحررين',
   'l7.sites.pages.label': 'الصفحات المنشورة',
   'l7.sites.pages.hint': 'لا شيء خارج هذه القائمة يمكن قراءته، حتى لو ربطت به صفحة منشورة.',
   'l7.sites.pages.new': 'صفحات أُضيفت بعد آخر نشر ولم تُضم بعد',
@@ -1615,7 +1629,8 @@ export const ar: Record<string, string> = {
   'l7.sites.waiting.page': '{title}: {have} من {need} موافقات',
   'l7.forms.list.search.label': 'ابحث في النماذج',
   'l7.forms.list.search.placeholder': 'اسم النموذج أو اسم الصفحة',
-  'l7.forms.list.search.hint': 'يبحث في اسم النموذج واسم الصفحة التي يوجد فيها، ولا يقرأ الردود أبدًا.',
+  'l7.forms.list.search.hint':
+    'يبحث في اسم النموذج واسم الصفحة التي يوجد فيها، ولا يقرأ الردود أبدًا.',
   'l7.forms.list.count': 'يُعرض {shown} من {total}',
   'l7.forms.list.sort.label': 'الترتيب حسب',
   'l7.forms.list.sort.activity': 'آخر نشاط',
@@ -1634,5 +1649,6 @@ export const ar: Record<string, string> = {
   'l7.forms.list.responses.none': 'لا ردود',
   'l7.forms.list.responses.one': '{count} رد',
   'l7.forms.list.responses.other': '{count} ردود',
-  'l7.forms.list.state.hint': 'يظهر وضع كل نموذج بجانبه، فلا يبدو النموذج المغلق أو المؤرشف مفتوحًا.',
+  'l7.forms.list.state.hint':
+    'يظهر وضع كل نموذج بجانبه، فلا يبدو النموذج المغلق أو المؤرشف مفتوحًا.',
 }
