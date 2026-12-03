@@ -54,15 +54,33 @@ export function deckPresetById(id: number, db: Db = getDb()): DeckPresetRow | nu
   return db.select().from(deckPresets).where(eq(deckPresets.id, id)).get() ?? null
 }
 
+/**
+ * The identity a sync recognises for a named preset (migration 533). The name is what the learner
+ * sees, so it is what two devices agree on; the seeded default uses the `default` sentinel instead.
+ */
+export function presetKeyFor(name: string): string {
+  return `name:${name.trim().toLowerCase()}`
+}
+
 export function createDeckPreset(
   name: string,
   options: DeckOptions,
   db: Db = getDb(),
 ): DeckPresetRow {
   const now = new Date().toISOString()
+  const presetKey = presetKeyFor(name)
+  // A second preset with the same name is already a defect, and the key is unique (migration 533),
+  // so creating one returns the row that holds the name instead of throwing at the caller.
+  const existing = db
+    .select()
+    .from(deckPresets)
+    .where(eq(deckPresets.presetKey, presetKey))
+    .get()
+  if (existing) return existing
   return db
     .insert(deckPresets)
     .values({
+      presetKey,
       name,
       isDefault: false,
       maxReviewsPerDay: options.maxReviewsPerDay,
@@ -108,7 +126,7 @@ export function updateDeckPreset(
   return (
     db
       .update(deckPresets)
-      .set({ name, ...options, updatedAt: new Date().toISOString() })
+      .set({ name, presetKey: presetKeyFor(name), ...options, updatedAt: new Date().toISOString() })
       .where(eq(deckPresets.id, id))
       .returning()
       .all()[0] ?? null
