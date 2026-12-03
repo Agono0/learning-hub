@@ -58,7 +58,7 @@ export function SiteBlockList() {
   const [pattern, setPattern] = useState('')
   const [note, setNote] = useState('')
   const [error, setError] = useState<string | null>(null)
-  const [pendingRemoval, setPendingRemoval] = useState<{ id: string; pattern: string } | null>(null)
+  const [pendingRemoval, setPendingRemoval] = useState<{ id: number; pattern: string } | null>(null)
 
   const list = useQuery({
     queryKey: ['focus-blocklist'],

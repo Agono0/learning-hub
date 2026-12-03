@@ -174,6 +174,18 @@
   --text-tertiary: color-mix(in oklab, var(--n-600) 66%, black 34%);
   --text-faint: color-mix(in oklab, var(--n-600) 60%, black 40%);
 
+  /* ── Names the newer surfaces migrated to ────────────────────────────────────────────────────
+     ComplexProblemSolvingStudio, ModelInquiryStudio, SecurityPolicyPanel and the settings
+     sections were written against --border, --border-subtle, --bg-subtle and --text-muted, which
+     nothing defined, so every one of those borders and surfaces painted nothing. They are aliases
+     of the ramp here and of the hub set in .dark, not new colours: one border, one sunken surface,
+     one muted ink for every palette and both modes. apps/web/tests/design-laws.test.ts fails on a
+     var() name that neither this app's CSS nor the Tailwind theme defines. */
+  --border: var(--n-300);
+  --border-subtle: var(--n-200);
+  --bg-subtle: var(--n-100);
+  --text-muted: var(--text-tertiary);
+
   /* Accent/status text — LIGHT steps (600/700-level so they pass on white).
      --ac-text mixes a little black into the palette accent so every palette
      clears 4.5:1 on the tinted --n-50 page background. */
@@ -385,6 +397,9 @@
   --text-secondary: var(--n-300);
   --text-tertiary: var(--n-400);
   --text-faint: var(--n-500);
+  --border: var(--hub-border-strong);
+  --border-subtle: var(--hub-border);
+  --bg-subtle: var(--hub-sunken);
   --ac-text: var(--ac-soft);
   --status-success-text: #34d399; /* emerald-400 */
   --status-warning-text: #fbbf24; /* amber-400 */

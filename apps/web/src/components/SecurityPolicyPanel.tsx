@@ -311,7 +311,7 @@ export function SecurityPolicyPanel({ locale = 'en' }: { locale?: string }) {
   }
 
   const section = (title: string, body: string, children: React.ReactNode) => (
-    <section className="space-y-3 rounded-lg border border-[var(--border)] p-4">
+    <section className="space-y-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) p-4">
       <h2 className="text-base font-semibold">{title}</h2>
       <p className="text-sm text-tertiary">{body}</p>
       {children}

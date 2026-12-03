@@ -99,7 +99,7 @@ function AuthoringOutlines() {
               {data.health.rows.map((row) => (
                 <li
                   key={row.courseId}
-                  className="rounded border border-[var(--border-subtle)] p-3"
+                  className="rounded border border-[var(--hub-border)] p-3"
                   data-testid={`health-row-${row.courseId}`}
                 >
                   <div className="flex flex-wrap items-baseline justify-between gap-2">

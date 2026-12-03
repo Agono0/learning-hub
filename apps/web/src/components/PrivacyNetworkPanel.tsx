@@ -73,7 +73,7 @@ export function PrivacyNetworkPanel({ locale = 'en' }: { locale?: string }) {
             {rows.map((row) => {
               const off = blocked.includes(row.category)
               return (
-                <tr key={row.domain} className="border-t border-[var(--border-subtle)]">
+                <tr key={row.domain} className="border-t border-[var(--hub-border)]">
                   <td className="py-2 pe-3">
                     <code dir="ltr" className="text-xs text-strong">
                       {row.domain}

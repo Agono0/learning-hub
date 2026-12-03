@@ -34,6 +34,7 @@ export function OfflineBanner() {
   const { title, body, dismiss, dir } = offlineBannerTexts(
     useStoredSetting<string>('language.locale'),
     banner === 'server' ? 'server' : 'offline',
+    useStoredSetting<string>('language.numerals'),
   )
   const [dismissed, setDismissed] = useState(false)
   const [mounted, setMounted] = useState(false)

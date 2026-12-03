@@ -58,8 +58,9 @@ export interface OfflineBannerTexts {
 export function offlineBannerTexts(
   locale: string,
   kind: OfflineBannerKind = 'offline',
+  numerals = 'latn',
 ): OfflineBannerTexts {
-  const { t, dir } = offlineBannerTranslator(locale)
+  const { t, dir } = offlineBannerTranslator(locale, numerals)
   const title = kind === 'server' ? 'offlineBanner.serverTitle' : 'offlineBanner.title'
   const body = kind === 'server' ? 'offlineBanner.serverBody' : 'offlineBanner.body'
   const dismiss = kind === 'server' ? 'offlineBanner.serverDismiss' : 'offlineBanner.dismiss'

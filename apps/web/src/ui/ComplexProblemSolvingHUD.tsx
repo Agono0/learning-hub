@@ -82,7 +82,7 @@ export function ComplexProblemSolvingHUD({
                 Complex Problem Solving Index (CPSI)
               </span>
               {currentCycle !== undefined && (
-                <span className="text-xs px-2 py-0.5 rounded bg-[var(--bg-subtle)] text-secondary border border-[var(--border-subtle)]">
+                <span className="text-xs px-2 py-0.5 rounded bg-[var(--hub-sunken)] text-secondary border border-[var(--hub-border)]">
                   Cycle #{currentCycle}
                 </span>
               )}
@@ -109,7 +109,7 @@ export function ComplexProblemSolvingHUD({
         {/* 4 Quantitative Dimensions */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
           {/* 1. Dynamic Control Efficiency */}
-          <div className="p-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-1.5">
+          <div className="p-3 rounded-lg border border-[var(--hub-border)] bg-[var(--hub-panel)] space-y-1.5">
             <div className="flex items-center justify-between text-xs font-medium text-secondary">
               <span className="flex items-center gap-1.5">
                 <Activity className="h-3.5 w-3.5 text-emerald-500" />
@@ -122,7 +122,7 @@ export function ComplexProblemSolvingHUD({
           </div>
 
           {/* 2. Side-Effect Anticipation Index */}
-          <div className="p-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-1.5">
+          <div className="p-3 rounded-lg border border-[var(--hub-border)] bg-[var(--hub-panel)] space-y-1.5">
             <div className="flex items-center justify-between text-xs font-medium text-secondary">
               <span className="flex items-center gap-1.5">
                 <GitPullRequest className="h-3.5 w-3.5 text-ac-text" />
@@ -135,7 +135,7 @@ export function ComplexProblemSolvingHUD({
           </div>
 
           {/* 3. Thematic Focus Score */}
-          <div className="p-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-1.5">
+          <div className="p-3 rounded-lg border border-[var(--hub-border)] bg-[var(--hub-panel)] space-y-1.5">
             <div className="flex items-center justify-between text-xs font-medium text-secondary">
               <span className="flex items-center gap-1.5">
                 <Compass className="h-3.5 w-3.5 text-purple-500" />
@@ -148,7 +148,7 @@ export function ComplexProblemSolvingHUD({
           </div>
 
           {/* 4. Feedback Monitoring Ratio */}
-          <div className="p-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-1.5">
+          <div className="p-3 rounded-lg border border-[var(--hub-border)] bg-[var(--hub-panel)] space-y-1.5">
             <div className="flex items-center justify-between text-xs font-medium text-secondary">
               <span className="flex items-center gap-1.5">
                 <Eye className="h-3.5 w-3.5 text-sky-500" />
@@ -162,14 +162,14 @@ export function ComplexProblemSolvingHUD({
         </div>
 
         {/* Qualitative Maturity Summary */}
-        <div className="p-3 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-subtle)] text-xs text-secondary leading-relaxed">
+        <div className="p-3 rounded-lg bg-[var(--hub-sunken)] border border-[var(--hub-border)] text-xs text-secondary leading-relaxed">
           <span className="font-semibold text-strong">Diagnostic Profile: </span>
           {tierConfig.description}
         </div>
 
         {/* Detected Dörner Pathologies */}
         {evaluation.detectedPathologies.length > 0 && (
-          <div className="pt-2 border-t border-[var(--border-subtle)] space-y-2">
+          <div className="pt-2 border-t border-[var(--hub-border)] space-y-2">
             <div className="text-xs font-semibold uppercase tracking-wider text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
               <AlertTriangle className="h-3.5 w-3.5" />
               Diagnosed Failure Pathologies (Dörner 1996)
