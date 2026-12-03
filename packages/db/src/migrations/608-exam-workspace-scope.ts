@@ -11,7 +11,7 @@
 import type { Migration } from './runner'
 
 export const examWorkspaceScopeMigration: Migration = {
-  id: 607,
+  id: 608,
   name: 'exam-workspace-scope',
   up(ctx) {
     ctx.addColumn('exam_profiles', 'workspace_id', "TEXT NOT NULL DEFAULT 'local'")

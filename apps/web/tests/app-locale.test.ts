@@ -67,3 +67,43 @@ describe('an unreadable moment shows nothing, never the word Invalid Date', () =
     expect(formatMoment(moment.getTime(), 'en', 'date', { timeZone: 'UTC' })).toContain('March')
   })
 })
+
+describe('a screen that already decided its shape gets exactly that shape', () => {
+  it('prints a weekday alone, with no date around it', () => {
+    const weekday = formatMoment(moment, 'en', 'date', {
+      timeZone: 'UTC',
+      format: { weekday: 'long', year: undefined, month: undefined, day: undefined },
+    })
+    expect(weekday).toBe('Tuesday')
+  })
+
+  it('prints a clock alone, with no date in front of it', () => {
+    const clock = formatMoment(moment, 'en', 'time', {
+      timeZone: 'UTC',
+      format: { hour: '2-digit', minute: '2-digit' },
+    })
+    expect(clock).toBe('06:30 PM')
+  })
+
+  it('takes a date and a clock in one line when the shape carries both', () => {
+    const stamp = formatMoment(moment, 'en', 'date', {
+      timeZone: 'UTC',
+      format: {
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        year: undefined,
+      },
+    })
+    expect(stamp).toBe('Mar 10, 06:30 PM')
+  })
+
+  it('names the weekday in Arabic when the page is Arabic', () => {
+    const weekday = formatMoment(moment, 'ar', 'date', {
+      timeZone: 'UTC',
+      format: { weekday: 'long', year: undefined, month: undefined, day: undefined },
+    })
+    expect(weekday).not.toBe('Tuesday')
+  })
+})

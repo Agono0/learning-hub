@@ -1,0 +1,170 @@
+#!/usr/bin/env node
+/**
+ * A squash merge can quietly undo main-side work.
+ *
+ * When a PR branch is stale or stacked, its squash carries the branch's version
+ * of every file it touches. If another PR landed on main after the branch
+ * point, that landing is reverted in the same commit, and no other gate notices:
+ * the removed modules simply have no importers left, so parse, duplicate-export,
+ * barrel and tsc all stay green.
+ *
+ * 59a9661f9 (#542) reverted three merges that had landed 2-5 minutes earlier,
+ * 200 files and 3545 lines, and nothing went red. This gate exists so the next
+ * one does not have to be found by hand.
+ *
+ * Two modes:
+ *   (default) branch mode - would merging this branch into the base delete work
+ *             the base gained after the branch point? Run it on a PR branch.
+ *   --range   history mode - audit squashes that already landed, e.g.
+ *             `--range origin/main~40..origin/main`.
+ *
+ * A deletion is reported with the commit that added the file, and a line-level
+ * revert is reported with the commit whose change it undoes. Both are proven
+ * with `git diff <add>^ <squash> -- <file>` being empty, which means the squash
+ * restored exactly the pre-add version.
+ */
+import { execFileSync } from 'node:child_process'
+
+const args = process.argv.slice(2)
+const opt = (name, fallback) => {
+  const i = args.indexOf(name)
+  return i === -1 ? fallback : args[i + 1]
+}
+const BASE = opt('--base', 'origin/main')
+const RANGE = opt('--range', null)
+const LIMIT = Number(opt('--limit', '40'))
+const MIN_LINE = 12
+const MIN_LINES = 3
+
+const git = (...a) => {
+  try {
+    return execFileSync('git', a, { encoding: 'utf8' })
+  } catch {
+    return ''
+  }
+}
+const lines = (s) => s.split('\n').filter(Boolean)
+
+function addedLines(from, to, file) {
+  const out = new Set()
+  for (const l of git('diff', '-U0', from, to, '--', file).split('\n')) {
+    if (l.startsWith('+') && !l.startsWith('+++')) out.add(l.slice(1).trim())
+  }
+  return out
+}
+
+function removedLines(from, to, file) {
+  const out = new Set()
+  for (const l of git('diff', '-U0', from, to, '--', file).split('\n')) {
+    if (l.startsWith('-') && !l.startsWith('---')) out.add(l.slice(1).trim())
+  }
+  return out
+}
+
+const short = (sha) => (sha ? sha.slice(0, 9) : '?')
+const subject = (sha) => git('log', '-1', '--format=%s', sha).trim().slice(0, 80)
+const isFullRevert = (add, squash, file) => git('diff', '--stat', `${add}^`, squash, '--', file).trim() === ''
+
+const findings = []
+
+function report({ kind, squash, file, add, lostLines }) {
+  findings.push({ kind, squash, file, add, lostLines })
+}
+
+/** Branch mode: what would this branch's merge delete that the base gained? */
+function branchMode() {
+  const mb = git('merge-base', BASE, 'HEAD').trim()
+  if (!mb) {
+    console.error(`merge-reverts: no merge base between ${BASE} and HEAD`)
+    process.exit(2)
+  }
+  const exists = (ref, file) => {
+    try {
+      execFileSync('git', ['cat-file', '-e', `${ref}:${file}`], { stdio: 'ignore' })
+      return true
+    } catch {
+      return false
+    }
+  }
+  // Files the base gained after this branch was cut: a stale branch tree loses them at merge.
+  for (const file of lines(git('diff', '--diff-filter=A', '--name-only', mb, BASE))) {
+    if (exists('HEAD', file)) continue
+    const add = git('log', '-1', '--diff-filter=A', '--format=%H', `${mb}..${BASE}`, '--', file).trim()
+    report({ kind: 'deleted', squash: 'this branch, at merge', file, add, lostLines: 0 })
+  }
+  // Lines the branch drops that the base added since the branch point.
+  const deleted = lines(git('diff', '--diff-filter=D', '--name-only', mb, 'HEAD'))
+  for (const file of lines(git('diff', '--name-only', mb, 'HEAD'))) {
+    if (deleted.includes(file)) continue
+    const removed = removedLines(mb, 'HEAD', file)
+    if (!removed.size) continue
+    const baseAdded = addedLines(mb, BASE, file)
+    const lost = [...removed].filter((l) => l.length > MIN_LINE && baseAdded.has(l))
+    if (lost.length < MIN_LINES) continue
+    const add = git('log', '-1', '--format=%H', `${mb}..${BASE}`, '--', file).trim().split('\n')[0]
+    report({ kind: 'lines', squash: 'this branch, at merge', file, add, lostLines: lost.length })
+  }
+  return `${BASE} (merge base ${short(mb)})`
+}
+
+/** History mode: audit squashes that already landed. */
+function rangeMode() {
+  const range = RANGE.includes('..') ? RANGE : `${RANGE}~${LIMIT}..${RANGE}`
+  const squashes = lines(git('log', '--first-parent', '--format=%H', range))
+  const recent = new Set(squashes)
+  for (const S of squashes) {
+    const P = git('rev-parse', `${S}^`).trim()
+    if (!P) continue
+    const files = lines(git('diff', '--name-status', P, S))
+    for (const entry of files) {
+      const [status, file] = entry.split('\t')
+      if (status.startsWith('D')) {
+        const add = git('log', '-1', '--diff-filter=A', '--format=%H', P, '--', file).trim()
+        if (add && recent.has(add) && isFullRevert(add, S, file)) {
+          report({ kind: 'deleted', squash: S, file, add, lostLines: 0 })
+        }
+      } else if (status.startsWith('M') || status.startsWith('A')) {
+        const removed = removedLines(P, S, file)
+        if (!removed.size) continue
+        const windowStart = git('rev-parse', `${P}~12`).trim() || git('rev-list', '--max-parents=0', 'HEAD').trim().split('\n').pop() || P
+        const recentAdded = addedLines(windowStart, P, file)
+        const lost = [...removed].filter((l) => l.length > MIN_LINE && recentAdded.has(l))
+        if (lost.length < MIN_LINES) continue
+        const add = git('log', '-1', '--format=%H', `${windowStart}..${P}`, '--', file).trim().split('\n')[0]
+        report({ kind: 'lines', squash: S, file, add, lostLines: lost.length })
+      }
+    }
+  }
+  return range
+}
+
+const scope = RANGE ? rangeMode() : branchMode()
+
+if (findings.length === 0) {
+  console.log(`merge-reverts: clean across ${scope}`)
+  process.exit(0)
+}
+
+const deleted = findings.filter((f) => f.kind === 'deleted')
+const lineReverts = findings.filter((f) => f.kind === 'lines')
+
+console.error(`merge-reverts: ${findings.length} finding(s) across ${scope}`)
+if (deleted.length) {
+  console.error(`\nFiles deleted that another merge added (${deleted.length}):`)
+  for (const f of deleted) {
+    console.error(`  ${f.file}`)
+    console.error(`    added by ${short(f.add)} ${subject(f.add)}, removed by ${f.squash}`)
+  }
+}
+if (lineReverts.length) {
+  console.error(`\nRecently-added lines removed (${lineReverts.length}):`)
+  for (const f of lineReverts) {
+    console.error(`  ${f.file}: ${f.lostLines} line(s) from ${short(f.add)} ${subject(f.add)}`)
+  }
+}
+console.error(`
+What to do: the branch is carrying an old version of files main has moved on.
+Merge ${BASE} into the branch, resolve by keeping main's version plus the
+branch's change, then re-run the gates on the merged tree and push. Do not
+squash a branch that is behind ${BASE}: that is how the work above was lost.`)
+process.exit(1)

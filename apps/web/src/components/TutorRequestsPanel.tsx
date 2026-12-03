@@ -114,8 +114,8 @@ export function IncomingRow({
       <p className="text-sm font-medium">{request.course}</p>
       {request.topic ? <p className="text-sm text-faint">{request.topic}</p> : null}
       <p className="text-xs text-faint">
-        {new Date(request.rangeStart).toLocaleString()} -{' '}
-        {new Date(request.rangeEnd).toLocaleString()}
+        {formatMoment(new Date(request.rangeStart), currentAppLocale(), 'date-time') ?? ''} -{' '}
+        {formatMoment(new Date(request.rangeEnd), currentAppLocale(), 'date-time') ?? ''}
       </p>
       <label className="block space-y-1 text-xs text-faint">
         {t.t('l9.ask.reason')}

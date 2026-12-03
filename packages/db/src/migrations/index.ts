@@ -11,6 +11,7 @@
  * See AGENTS.md → "Change the database".
  */
 import { examAttemptDiacriticsPolicyMigration } from './528-exam-attempt-diacritics-policy'
+import { learnerStudyStateMigration } from './607-learner-study-state'
 import { featureFlagsMigration } from './535-feature-flags'
 import { baseline } from './001-baseline'
 import { curriculumV2 } from './002-curriculum-v2'
@@ -376,7 +377,7 @@ import { channelAudienceMigration } from './550-channel-audience'
 import { deckChangeLogMigration } from './551-deck-change-log'
 import { subscriptionEndMigration } from './552-subscription-end'
 import { planHistoryMigration } from './553-plan-history'
-import { examWorkspaceScopeMigration } from './607-exam-workspace-scope'
+import { examWorkspaceScopeMigration } from './608-exam-workspace-scope'
 
 export const MIGRATIONS: readonly Migration[] = [
   // stood for every learner on the course. Reserved number 503 (docs/migrations/reserved.md).
@@ -786,8 +787,9 @@ export const MIGRATIONS: readonly Migration[] = [
   // attempt diacritics policy.
   reminderCatchupAcksMigration,
   pageWorkspaceGuestSessionsMigration,
-  // The workspace an exam profile, its sittings and its packs belong to. Renumbered 543 -> 607 at
-  // merge: 543 is main's session-notes-followups.
+  learnerStudyStateMigration,
+  // The workspace an exam profile, its sittings and its packs belong to. Renumbered 543 -> 608 at
+  // merge: 543 is main's session-notes-followups and 607 is main's learner-study-state.
   examWorkspaceScopeMigration,
 ]
 

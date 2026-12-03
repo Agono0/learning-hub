@@ -3070,6 +3070,21 @@ export const cardReports = table(
   ],
 )
 
+/** One person's digest settings (spec 09 COL-039 rule 1); migration 477 creates the table. */
+export const digestSettings = table('digest_settings', {
+  userId: text('user_id').primaryKey(),
+  /** hourly, daily, or null when this person gets no digest. */
+  frequency: text('frequency'),
+  /** The local hour a daily digest lands on. */
+  localHour: integer('local_hour').notNull().default(8),
+  emailEnabled: integer('email_enabled').notNull().default(0),
+  /** Minutes from midnight, the quiet window a digest may not land in. */
+  quietStart: integer('quiet_start'),
+  quietEnd: integer('quiet_end'),
+  updatedAt: integer('updated_at').notNull(),
+})
+export type DigestSettingsRow = typeof digestSettings.$inferSelect
+
 export const shareChannelSubscriptions = table('share_channel_subscriptions', {
   channelId: text('channel_id').primaryKey(),
   localVersion: integer('local_version').notNull().default(0),
@@ -11471,8 +11486,11 @@ export const terms = table(
     term: text('term').notNull(),
     definition: text('definition').notNull().default(''),
     tags: text('tags', { mode: 'json' }).$type<string[]>().notNull().default([]),
-    anchor: text('anchor', { mode: 'json' })
-      .$type<{ start: number; end: number; quote?: string } | null>(),
+    anchor: text('anchor', { mode: 'json' }).$type<{
+      start: number
+      end: number
+      quote?: string
+    } | null>(),
     links: text('links', { mode: 'json' }).$type<string[]>().notNull().default([]),
     createdAt: text('created_at').notNull(),
     updatedAt: text('updated_at').notNull(),
@@ -11533,3 +11551,20 @@ export const invoiceLines = table(
   (t) => [primaryKey({ columns: [t.invoiceId, t.position] })],
 )
 export type TermRow = typeof terms.$inferSelect
+
+/**
+ * A learner's study-surface state (Chunks, Resurface): one JSON record per learner and surface, with a
+ * revision a write must name so two devices cannot overwrite each other. Migration 607.
+ */
+export const learnerStudyState = table(
+  'learner_study_state',
+  {
+    actorId: text('actor_id').notNull(),
+    surface: text('surface').$type<'chunks' | 'resurface'>().notNull(),
+    stateJson: text('state_json').notNull(),
+    revision: integer('revision').notNull(),
+    updatedAt: text('updated_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.actorId, t.surface] })],
+)
+export type LearnerStudyStateRow = typeof learnerStudyState.$inferSelect

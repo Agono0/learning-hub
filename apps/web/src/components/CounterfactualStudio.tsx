@@ -170,7 +170,7 @@ export function CounterfactualStudio() {
                 </p>
               </div>
               <Button onClick={handleRunCounterfactual}>
-                <Play className="h-4 w-4 mr-1.5" />
+                <Play className="h-4 w-4 me-1.5" />
                 Compute Counterfactual
               </Button>
             </div>
@@ -391,7 +391,7 @@ export function CounterfactualStudio() {
                 variant="secondary"
                 onClick={() => setInterventions({ StudyTechnique: 80, SleepRest: 85 })}
               >
-                <RotateCcw className="h-3.5 w-3.5 mr-1" />
+                <RotateCcw className="h-3.5 w-3.5 me-1" />
                 Reset Defaults
               </Button>
             </div>
@@ -474,7 +474,7 @@ export function CounterfactualStudio() {
                         {`${baselineValues.ExamScore} pts`}
                       </div>
                     </div>
-                    <ArrowRight className="h-4 w-4 text-secondary" />
+                    <ArrowRight className="h-4 w-4 text-secondary rtl:-scale-x-100" />
                     <div>
                       <div className="text-xs font-medium text-secondary">
                         Interventional Score P(Y|do(X))
@@ -636,7 +636,7 @@ export function CounterfactualStudio() {
                 </p>
               </div>
               <Button onClick={handleGradeAssessment}>
-                <CheckCircle2 className="h-4 w-4 mr-1.5" />
+                <CheckCircle2 className="h-4 w-4 me-1.5" />
                 Grade Assessment
               </Button>
             </div>

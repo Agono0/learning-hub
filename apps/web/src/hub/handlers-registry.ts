@@ -282,6 +282,8 @@ import * as ideasId from '../server/handlers/ideas/[id]/route'
 import * as ideasLinks from '../server/handlers/ideas/links/route'
 import * as ideasProjects from '../server/handlers/ideas/projects/route'
 import * as ideasResurface from '../server/handlers/ideas/resurface/route'
+import * as chunksState from '../server/handlers/chunks/route'
+import * as resurfaceState from '../server/handlers/resurface/route'
 import * as ideas from '../server/handlers/ideas/route'
 import * as imagesId from '../server/handlers/images/[id]/route'
 import * as images from '../server/handlers/images/route'
@@ -599,7 +601,6 @@ import * as skills from '../server/handlers/skills/route'
 import * as practiceSuccessiveRelearning from '../server/handlers/practice/successive-relearning/route'
 import * as epistemic from '../server/handlers/epistemic/route'
 import * as causal from '../server/handlers/causal/route'
-import * as threshold from '../server/handlers/threshold/route'
 import * as zpd from '../server/handlers/zpd/route'
 import * as productiveFailure from '../server/handlers/productive-failure/route'
 import * as peerInstruction from '../server/handlers/peer-instruction/route'
@@ -960,6 +961,8 @@ add('ideas/evolve', ideasEvolve)
 add('ideas/links', ideasLinks)
 add('ideas/projects', ideasProjects)
 add('ideas/resurface', ideasResurface)
+add('chunks', chunksState)
+add('resurface', resurfaceState)
 add('images', images)
 add('images/[id]', imagesId)
 add('import', importRoute)
@@ -1270,7 +1273,6 @@ add('skills', skills)
 add('practice/successive-relearning', practiceSuccessiveRelearning)
 add('epistemic', epistemic)
 add('causal', causal)
-add('threshold', threshold)
 add('zpd', zpd)
 add('productive-failure', productiveFailure)
 add('peer-instruction', peerInstruction)
