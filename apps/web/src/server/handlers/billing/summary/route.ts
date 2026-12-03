@@ -20,6 +20,7 @@ import { workspaceSettingDef } from '@learning-hub/core/workspace/settings'
 import {
   asSummaryInvoice,
   getWorkspaceSettings,
+  handSettledDays,
   listInvoicesForWorkspace,
   listMembers,
   resolveWorkspaceEntitlements,
@@ -70,9 +71,14 @@ export const GET = withRoute(async (req: Request) => {
   let due = 0
   let overdue = 0
   let nextDueOn: string | null = null
+  const handSettled = handSettledDays(workspaceId)
   for (const row of rows) {
     const state = paymentState(
-      { dueAt: row.dueAt ?? row.issuedAt, paidAt: row.paidAt, timeZone },
+      {
+        dueAt: row.dueAt ?? row.issuedAt,
+        paidAt: row.paidAt ?? handSettled.get(row.id) ?? null,
+        timeZone,
+      },
       now,
     )
     if (state.state === 'paid') paid += 1

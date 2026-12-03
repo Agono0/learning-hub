@@ -347,6 +347,7 @@ import * as terms from '../server/handlers/terms/route'
 import * as billingInvoices from '../server/handlers/billing/invoices/route'
 import * as billingSummary from '../server/handlers/billing/summary/route'
 import * as billingSettings from '../server/handlers/billing/settings/route'
+import * as billingSettlements from '../server/handlers/billing/settlements/route'
 import * as vaultShred from '../server/handlers/vault/shred/route'
 import * as blocksIdDirection from '../server/handlers/blocks/[id]/route'
 import * as pagesIdUnread from '../server/handlers/pages/[id]/unread/route'
@@ -1445,6 +1446,7 @@ add('terms', terms)
 add('billing/invoices', billingInvoices)
 add('billing/summary', billingSummary)
 add('billing/settings', billingSettings)
+add('billing/settlements', billingSettlements)
 add('vault/shred', vaultShred)
 add('blocks/[id]', blocksIdDirection)
 add('pages/[id]/unread', pagesIdUnread)
