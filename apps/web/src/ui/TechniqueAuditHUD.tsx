@@ -4,6 +4,7 @@ import React from 'react'
 import { AlertTriangle, CheckCircle2, Gauge, Layers, Shuffle, TrendingUp } from 'lucide-react'
 import type { DifficultyAuditReport } from '@learning-hub/core'
 import { cx } from './cx'
+import { MotionSurface } from '@/motion'
 
 export interface TechniqueAuditHUDProps {
   report: DifficultyAuditReport
@@ -60,7 +61,7 @@ export function TechniqueAuditHUD({ report, className }: TechniqueAuditHUDProps)
   return (
     <div
       className={cx(
-        'relative flex flex-col overflow-hidden rounded-2xl border bg-slate-900/90 shadow-2xl backdrop-blur-xl transition-all',
+        'relative flex flex-col overflow-hidden rounded-2xl border bg-slate-900/90 shadow-2xl backdrop-blur-xl transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
         compositeIndex >= 50
           ? 'border-emerald-500/30 shadow-emerald-950/20'
           : 'border-amber-500/40 shadow-amber-950/20',
@@ -68,159 +69,159 @@ export function TechniqueAuditHUD({ report, className }: TechniqueAuditHUDProps)
       )}
       data-testid="technique-audit-hud"
     >
-      {/* Top banner */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-slate-950/50 px-5 py-3.5">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/20 text-status-success-text">
-            <Gauge className="h-4 w-4" />
-          </span>
-          <div>
-            <span className="block text-[10px] font-bold uppercase tracking-wider text-faint">
-              Dunlosky et al. (2013) Technique Audit
+      <MotionSurface id="hud.technique-audit" className="flex flex-col">
+        {/* Top banner */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-slate-950/50 px-5 py-3.5">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/20 text-status-success-text">
+              <Gauge className="h-4 w-4" />
             </span>
-            <span className="text-xs font-bold text-white">
-              Difficulty Dividend • {mix.totalMinutes} min self-reported
+            <div>
+              <span className="block text-10 font-bold uppercase tracking-wider text-faint">
+                Dunlosky et al. (2013) Technique Audit
+              </span>
+              <span className="text-xs font-bold text-white">
+                Difficulty Dividend • {mix.totalMinutes} min self-reported
+              </span>
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            {mix.status === 'fluency_trap' ? (
+              <span className="inline-flex animate-pulse items-center gap-1 rounded-full border border-rose-500/40 bg-rose-500/15 px-2.5 py-1 text-11 font-extrabold text-danger-text">
+                <AlertTriangle className="h-3.5 w-3.5" /> Fluency trap
+              </span>
+            ) : mix.status === 'difficulty_healthy' ? (
+              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-11 font-extrabold text-status-success-text">
+                <CheckCircle2 className="h-3.5 w-3.5" /> Difficulty-healthy
+              </span>
+            ) : null}
+            <div className="flex items-center gap-1.5">
+              <span className={cx('font-mono text-lg font-black', indexTone)}>
+                {Math.round(compositeIndex)}
+              </span>
+              <span className="text-10 font-mono text-faint">/100</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Telemetry grid */}
+        <div className="grid grid-cols-2 divide-x divide-white/5 border-b border-white/5 bg-slate-900/50 text-center text-xs sm:grid-cols-4">
+          <div className="p-3">
+            <span className="mb-0.5 block text-10 font-semibold uppercase text-faint">
+              Difficulty Dividend
+            </span>
+            <span
+              className={cx(
+                'font-mono text-base font-black',
+                dividendPct >= 70
+                  ? 'text-status-success-text'
+                  : dividendPct >= 45
+                    ? 'text-status-info-text'
+                    : 'text-status-warning-text',
+              )}
+            >
+              {mix.totalMinutes > 0 ? dividendPct : '—'}
+            </span>
+            <div className="mt-1.5 flex h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+              <div
+                className="bg-emerald-400"
+                style={{
+                  width: `${mix.totalMinutes > 0 ? (mix.highUtilityMinutes / mix.totalMinutes) * 100 : 0}%`,
+                }}
+              />
+              <div
+                className="bg-slate-500"
+                style={{
+                  width: `${mix.totalMinutes > 0 ? ((mix.totalMinutes - mix.highUtilityMinutes - mix.lowUtilityMinutes) / mix.totalMinutes) * 100 : 0}%`,
+                }}
+              />
+              <div
+                className="bg-rose-400"
+                style={{
+                  width: `${mix.totalMinutes > 0 ? (mix.lowUtilityMinutes / mix.totalMinutes) * 100 : 0}%`,
+                }}
+              />
+            </div>
+            <span className="mt-0.5 block text-10 text-tertiary">green = high-utility minutes</span>
+          </div>
+
+          <div className="p-3">
+            <span className="mb-0.5 block text-10 font-semibold uppercase text-faint">
+              Fluency-Illusion Risk
+            </span>
+            <span
+              className={cx(
+                'font-mono text-base font-black',
+                risk.risk >= 0.65
+                  ? 'text-danger-text'
+                  : risk.risk >= 0.45
+                    ? 'text-status-warning-text'
+                    : 'text-status-success-text',
+              )}
+            >
+              {Math.round(risk.risk * 100)}%
+            </span>
+            <span
+              className={cx(
+                'mt-1 inline-block rounded-full border px-2 py-0.5 text-10 font-bold',
+                tone(risk.label),
+              )}
+            >
+              {badge(risk.label)}
+            </span>
+          </div>
+
+          <div className="p-3">
+            <span className="mb-0.5 flex items-center justify-center gap-1 text-10 font-semibold uppercase text-faint">
+              <TrendingUp className="h-3 w-3" /> Spacing
+            </span>
+            <span
+              className={cx(
+                'mt-0.5 inline-block rounded-full border px-2 py-0.5 text-10 font-bold',
+                tone(spacing.verdict),
+              )}
+            >
+              {badge(spacing.verdict)}
+            </span>
+            <span className="mt-1 block text-10 text-tertiary">
+              {spacing.totalMinutes} min · {Math.round(spacing.activeDayRatio * 100)}% days active
+            </span>
+          </div>
+
+          <div className="p-3">
+            <span className="mb-0.5 flex items-center justify-center gap-1 text-10 font-semibold uppercase text-faint">
+              <Shuffle className="h-3 w-3" /> Interleaving
+            </span>
+            <span
+              className={cx(
+                'mt-0.5 inline-block rounded-full border px-2 py-0.5 text-10 font-bold',
+                tone(interleaving.verdict),
+              )}
+            >
+              {badge(interleaving.verdict)}
+            </span>
+            <span className="mt-1 block text-10 text-tertiary">
+              {Math.round(interleaving.switchRate * 100)}% deck switches
             </span>
           </div>
         </div>
-        <div className="flex items-center gap-3">
-          {mix.status === 'fluency_trap' ? (
-            <span className="inline-flex animate-pulse items-center gap-1 rounded-full border border-rose-500/40 bg-rose-500/15 px-2.5 py-1 text-[11px] font-extrabold text-danger-text">
-              <AlertTriangle className="h-3.5 w-3.5" /> Fluency trap
+
+        {/* Substitution footer */}
+        <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-950/70 px-5 py-2.5 text-xs">
+          <div className="flex items-center gap-2 text-secondary">
+            <Layers className="h-3.5 w-3.5 text-status-success-text" />
+            <span>
+              Next: <strong className="text-white">{nextBestAction}</strong>
             </span>
-          ) : mix.status === 'difficulty_healthy' ? (
-            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-extrabold text-status-success-text">
-              <CheckCircle2 className="h-3.5 w-3.5" /> Difficulty-healthy
-            </span>
-          ) : null}
-          <div className="flex items-center gap-1.5">
-            <span className={cx('font-mono text-lg font-black', indexTone)}>
-              {Math.round(compositeIndex)}
-            </span>
-            <span className="text-[10px] font-mono text-faint">/100</span>
           </div>
+          {report.substitutions.length > 0 && (
+            <span className="rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-0.5 text-11 font-bold text-status-success-text">
+              +{report.substitutions.reduce((a, s) => a + s.dividendDelta, 0).toFixed(0)} dividend
+              points available
+            </span>
+          )}
         </div>
-      </div>
-
-      {/* Telemetry grid */}
-      <div className="grid grid-cols-2 divide-x divide-white/5 border-b border-white/5 bg-slate-900/50 text-center text-xs sm:grid-cols-4">
-        <div className="p-3">
-          <span className="mb-0.5 block text-[10px] font-semibold uppercase text-faint">
-            Difficulty Dividend
-          </span>
-          <span
-            className={cx(
-              'font-mono text-base font-black',
-              dividendPct >= 70
-                ? 'text-status-success-text'
-                : dividendPct >= 45
-                  ? 'text-status-info-text'
-                  : 'text-status-warning-text',
-            )}
-          >
-            {mix.totalMinutes > 0 ? dividendPct : '—'}
-          </span>
-          <div className="mt-1.5 flex h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
-            <div
-              className="bg-emerald-400"
-              style={{
-                width: `${mix.totalMinutes > 0 ? (mix.highUtilityMinutes / mix.totalMinutes) * 100 : 0}%`,
-              }}
-            />
-            <div
-              className="bg-slate-500"
-              style={{
-                width: `${mix.totalMinutes > 0 ? ((mix.totalMinutes - mix.highUtilityMinutes - mix.lowUtilityMinutes) / mix.totalMinutes) * 100 : 0}%`,
-              }}
-            />
-            <div
-              className="bg-rose-400"
-              style={{
-                width: `${mix.totalMinutes > 0 ? (mix.lowUtilityMinutes / mix.totalMinutes) * 100 : 0}%`,
-              }}
-            />
-          </div>
-          <span className="mt-0.5 block text-[10px] text-tertiary">
-            green = high-utility minutes
-          </span>
-        </div>
-
-        <div className="p-3">
-          <span className="mb-0.5 block text-[10px] font-semibold uppercase text-faint">
-            Fluency-Illusion Risk
-          </span>
-          <span
-            className={cx(
-              'font-mono text-base font-black',
-              risk.risk >= 0.65
-                ? 'text-danger-text'
-                : risk.risk >= 0.45
-                  ? 'text-status-warning-text'
-                  : 'text-status-success-text',
-            )}
-          >
-            {Math.round(risk.risk * 100)}%
-          </span>
-          <span
-            className={cx(
-              'mt-1 inline-block rounded-full border px-2 py-0.5 text-[10px] font-bold',
-              tone(risk.label),
-            )}
-          >
-            {badge(risk.label)}
-          </span>
-        </div>
-
-        <div className="p-3">
-          <span className="mb-0.5 flex items-center justify-center gap-1 text-[10px] font-semibold uppercase text-faint">
-            <TrendingUp className="h-3 w-3" /> Spacing
-          </span>
-          <span
-            className={cx(
-              'mt-0.5 inline-block rounded-full border px-2 py-0.5 text-[10px] font-bold',
-              tone(spacing.verdict),
-            )}
-          >
-            {badge(spacing.verdict)}
-          </span>
-          <span className="mt-1 block text-[10px] text-tertiary">
-            {spacing.totalMinutes} min · {Math.round(spacing.activeDayRatio * 100)}% days active
-          </span>
-        </div>
-
-        <div className="p-3">
-          <span className="mb-0.5 flex items-center justify-center gap-1 text-[10px] font-semibold uppercase text-faint">
-            <Shuffle className="h-3 w-3" /> Interleaving
-          </span>
-          <span
-            className={cx(
-              'mt-0.5 inline-block rounded-full border px-2 py-0.5 text-[10px] font-bold',
-              tone(interleaving.verdict),
-            )}
-          >
-            {badge(interleaving.verdict)}
-          </span>
-          <span className="mt-1 block text-[10px] text-tertiary">
-            {Math.round(interleaving.switchRate * 100)}% deck switches
-          </span>
-        </div>
-      </div>
-
-      {/* Substitution footer */}
-      <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-950/70 px-5 py-2.5 text-xs">
-        <div className="flex items-center gap-2 text-secondary">
-          <Layers className="h-3.5 w-3.5 text-status-success-text" />
-          <span>
-            Next: <strong className="text-white">{nextBestAction}</strong>
-          </span>
-        </div>
-        {report.substitutions.length > 0 && (
-          <span className="rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-bold text-status-success-text">
-            +{report.substitutions.reduce((a, s) => a + s.dividendDelta, 0).toFixed(0)} dividend
-            points available
-          </span>
-        )}
-      </div>
+      </MotionSurface>
     </div>
   )
 }

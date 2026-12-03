@@ -61,9 +61,10 @@ export interface TaskRowProps {
   onDuplicate: (id: number) => void
   onDelete: (id: number) => void
   onMove: (id: number, direction: -1 | 1) => void
-  onDragStart: (id: number) => void
-  onDropOnto: (targetId: number) => void
-  dragging: boolean
+  /** Drag-reorder handlers; absent in views where the shown order is not the stored order. */
+  onDragStart?: (id: number) => void
+  onDropOnto?: (targetId: number) => void
+  dragging?: boolean
   /** Present only for sectioned tasks — removes the section assignment. */
   onUnsection?: (id: number) => void
   /** S3-73: the keyboard cursor rests on this row (calm background tint). */
@@ -144,10 +145,10 @@ export function TaskRow({
 
   return (
     <li
-      draggable
-      onDragStart={() => onDragStart(task.id)}
-      onDragOver={(e) => e.preventDefault()}
-      onDrop={() => onDropOnto(task.id)}
+      draggable={onDragStart !== undefined}
+      onDragStart={onDragStart ? () => onDragStart(task.id) : undefined}
+      onDragOver={onDragStart ? (e) => e.preventDefault() : undefined}
+      onDrop={onDropOnto ? () => onDropOnto(task.id) : undefined}
       className={cx(
         'panel flex items-center gap-1 rounded-xl px-2 py-1.5',
         dragging && 'opacity-50',
@@ -182,7 +183,7 @@ export function TaskRow({
       <button
         type="button"
         onClick={() => onOpen(task.id)}
-        className="min-w-0 flex-1 rounded-lg px-1 py-2 text-left"
+        className="min-w-0 flex-1 rounded-lg px-1 py-2 text-start"
       >
         <span className="block truncate text-sm font-medium text-strong">{task.title}</span>
         <span className="mt-0.5 flex flex-wrap items-center gap-1">

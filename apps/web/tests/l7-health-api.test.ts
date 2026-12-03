@@ -3,7 +3,8 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, expect, it } from 'vitest'
-import { ownerHeaders } from './helpers/principal'
+import { ownerActorId, ownerHeaders } from './helpers/principal'
+import { OwnerRequest as Request } from './helpers/principal'
 
 const Req = (u: string | URL, init: RequestInit = {}) =>
   new Request(u, {
@@ -39,10 +40,24 @@ it('an empty workspace has an empty index', async () => {
 })
 
 it('lists rules with state and the no-runs flag, scoped to the viewer on request', async () => {
+  const { automationsRepo } = await import('@learning-hub/db')
+  const me = ownerActorId()
+  // Another person's rule is made at the service level: a route call can only act as the session.
+  const other = automationsRepo.createRule({
+    workspaceId: 'w',
+    ownerId: 'u2',
+    draft: rule('Theirs') as never,
+  })
   for (const [owner, name] of [
-    ['u1', 'Mine'],
+    [me, 'Mine'],
     ['u2', 'Theirs'],
   ]) {
+    if (owner === 'u2') {
+      await H.enable.POST(req('x', 'POST', { workspaceId: 'w', enabled: true }), {
+        params: Promise.resolve({ id: other.id }),
+      })
+      continue
+    }
     const res = await H.auto.POST(
       req('automations', 'POST', { workspaceId: 'w', actorId: owner, rule: rule(name!) }),
     )
@@ -54,15 +69,19 @@ it('lists rules with state and the no-runs flag, scoped to the viewer on request
   const all = (await (await H.index.GET(req('automation-index?workspaceId=w'))).json()).rules
   expect(all).toHaveLength(2)
   expect(all[0]).toMatchObject({ state: 'active', flags: ['no_runs_yet'], missedTriggers: 0 })
-  const mine = (await (await H.index.GET(req('automation-index?workspaceId=w&viewerId=u1'))).json())
-    .rules
+  const mine = (
+    await (await H.index.GET(req(`automation-index?workspaceId=w&viewerId=${me}`))).json()
+  ).rules
   expect(mine.map((r: { name: string }) => r.name)).toEqual(['Mine'])
 })
 
 it('lists no notices for a quiet owner and refuses to dismiss one that is not theirs', async () => {
-  expect(
-    (await (await H.notices.GET(req('automation-notices?ownerId=u1'))).json()).notices,
-  ).toEqual([])
-  const res = await H.notices.POST(req('automation-notices', 'POST', { id: 'nope', ownerId: 'u1' }))
+  expect((await (await H.notices.GET(req('automation-notices'))).json()).notices).toEqual([])
+  const res = await H.notices.POST(req('automation-notices', 'POST', { id: 'nope' }))
   expect((await res.json()).dismissed).toBe(false)
+})
+
+it('takes the owner from the session: another ownerId is a 403', async () => {
+  const res = await H.notices.GET(req('automation-notices?ownerId=u1'))
+  expect(res.status).toBe(403)
 })

@@ -45,6 +45,7 @@ import {
   Type,
   Zap,
 } from 'lucide-react'
+import { MotionSurface } from '@/motion'
 
 export interface DualCodingStudioProps {
   initialSchemata?: Record<string, DualCodingSchemaItem>
@@ -241,7 +242,7 @@ export function DualCodingStudio({
     )
 
   return (
-    <div className="flex flex-col gap-6">
+    <MotionSurface id="studio.dual-coding" className="flex flex-col gap-6">
       {/* Top HUD */}
       <DualCodingHUD
         metrics={metrics}
@@ -333,7 +334,7 @@ export function DualCodingStudio({
                 <Badge tone="cyan">{currentSchema.domain.replace('_', ' ')}</Badge>
               </div>
 
-              <p dir="auto" className="text-[11px] text-tertiary leading-tight">
+              <p dir="auto" className="text-11 text-tertiary leading-tight">
                 {t('studios.dual.click_any_proposition_to')}
               </p>
 
@@ -349,7 +350,7 @@ export function DualCodingStudio({
                     <div
                       key={logogen.id}
                       onClick={() => handleSelectLogogen(logogen.id)}
-                      className={`cursor-pointer rounded-xl border p-3 transition-all ${
+                      className={`cursor-pointer rounded-xl border p-3 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                         isSelected
                           ? 'border-(--ac-strong) bg-indigo-600/10 shadow-sm ring-1 ring-(--ac-strong)/40'
                           : 'border-neutral-200/60 dark:border-(--hub-border)/60 bg-white dark:bg-(--hub-panel) hover:border-(--ac-strong)/50 bg-neutral-100/30 dark:bg-(--hub-panel-2)/30'
@@ -362,7 +363,7 @@ export function DualCodingStudio({
                         {hasLink && (
                           <span
                             dir="auto"
-                            className="flex items-center gap-1 text-[10px] font-mono font-medium text-status-success-text"
+                            className="flex items-center gap-1 text-10 font-mono font-medium text-status-success-text"
                           >
                             <LinkIcon className="h-3 w-3" /> {t('studios.dual.grounded')}
                           </span>
@@ -379,7 +380,7 @@ export function DualCodingStudio({
                             <span
                               dir="auto"
                               key={t}
-                              className="rounded bg-neutral-100 dark:bg-(--hub-panel-2) px-1.5 py-0.5 text-[9px] font-mono text-tertiary"
+                              className="rounded bg-neutral-100 dark:bg-(--hub-panel-2) px-1.5 py-0.5 text-9 font-mono text-tertiary"
                             >
                               {t}
                             </span>
@@ -437,7 +438,7 @@ export function DualCodingStudio({
                           key={rel}
                           type="button"
                           onClick={() => setNewRelation(rel)}
-                          className={`rounded border px-2 py-1 text-[11px] font-medium ${
+                          className={`rounded border px-2 py-1 text-11 font-medium ${
                             newRelation === rel
                               ? 'border-(--ac-strong) bg-indigo-600 text-white font-semibold'
                               : 'border-neutral-200/60 dark:border-(--hub-border)/60 bg-white dark:bg-(--hub-panel) bg-neutral-100 dark:bg-(--hub-panel-2)'
@@ -508,7 +509,7 @@ export function DualCodingStudio({
                       onClick={() => handleSelectImagen(imagen.id)}
                       onMouseEnter={() => setHoveredNodeId(imagen.id)}
                       onMouseLeave={() => setHoveredNodeId(null)}
-                      className="relative sm:absolute sm:left-(--node-x) sm:top-(--node-y) sm:w-(--node-width) sm:-translate-x-1/2 sm:-translate-y-1/2 cursor-pointer transition-all duration-300"
+                      className="relative sm:absolute sm:left-(--node-x) sm:top-(--node-y) sm:w-(--node-width) sm:-translate-x-1/2 sm:-translate-y-1/2 cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
                       style={
                         {
                           '--node-x': `${imagen.x}%`,
@@ -518,7 +519,7 @@ export function DualCodingStudio({
                       }
                     >
                       <div
-                        className={`group relative rounded-xl border p-3 text-center transition-all ${
+                        className={`group relative rounded-xl border p-3 text-center transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                           isSelected
                             ? 'border-sky-500 bg-sky-500/20 shadow-md ring-2 ring-sky-500/60 scale-105'
                             : isSignaled
@@ -540,7 +541,7 @@ export function DualCodingStudio({
                           </span>
                         )}
 
-                        <div className="text-[10px] font-bold uppercase tracking-wider text-tertiary truncate">
+                        <div className="text-10 font-bold uppercase tracking-wider text-tertiary truncate">
                           {imagen.shape.replace('_', ' ')}
                         </div>
                         <div className="mt-0.5 text-xs font-bold text-strong truncate">
@@ -549,7 +550,7 @@ export function DualCodingStudio({
 
                         {/* Hover Details Popover */}
                         {isHovered && (
-                          <div className="absolute top-full left-1/2 -translate-x-1/2 mt-1.5 z-20 whitespace-nowrap rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel-2) px-2.5 py-1 text-[10px] text-tertiary shadow-lg">
+                          <div className="absolute top-full left-1/2 -translate-x-1/2 mt-1.5 z-20 whitespace-nowrap rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel-2) px-2.5 py-1 text-10 text-tertiary shadow-lg">
                             <span dir="auto">
                               Coords: ({imagen.x}, {imagen.y}) • Shape: {imagen.shape}
                             </span>
@@ -652,7 +653,7 @@ export function DualCodingStudio({
                     <div className="flex items-center justify-between text-xs">
                       <div className="font-semibold text-strong flex items-center gap-2">
                         <span dir="auto">{item.name}</span>
-                        <span dir="auto" className="text-[11px] font-normal text-tertiary">
+                        <span dir="auto" className="text-11 font-normal text-tertiary">
                           ({item.rule})
                         </span>
                       </div>
@@ -660,7 +661,7 @@ export function DualCodingStudio({
                         {item.score}%
                       </Badge>
                     </div>
-                    <p dir="auto" className="text-[11px] text-tertiary leading-relaxed">
+                    <p dir="auto" className="text-11 text-tertiary leading-relaxed">
                       {item.details}
                     </p>
                   </div>
@@ -749,7 +750,7 @@ export function DualCodingStudio({
 
               {/* Active Step Hero Card */}
               <div className="rounded-2xl border border-(--ac-strong)/40 bg-indigo-600/5 p-5 space-y-3">
-                <div className="text-[10px] font-bold uppercase text-ac-text tracking-wider">
+                <div className="text-10 font-bold uppercase text-ac-text tracking-wider">
                   {t('studios.dual.active_operational_phase')}
                 </div>
                 <h3 dir="auto" className="text-base font-bold text-strong leading-snug">
@@ -774,7 +775,7 @@ export function DualCodingStudio({
                         hapticLight()
                         setCurrentStepIdx(idx)
                       }}
-                      className={`h-2.5 rounded-lg transition-all ${
+                      className={`h-2.5 rounded-lg transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                         idx === currentStepIdx
                           ? 'w-6 bg-indigo-600'
                           : 'w-2.5 bg-neutral-100 dark:bg-(--hub-panel-2)-foreground/30 bg-neutral-100 dark:bg-(--hub-panel-2)-foreground/50'
@@ -809,7 +810,7 @@ export function DualCodingStudio({
                       hapticLight()
                       setCurrentStepIdx(idx)
                     }}
-                    className={`cursor-pointer rounded-lg border p-2.5 text-xs transition-all ${
+                    className={`cursor-pointer rounded-lg border p-2.5 text-xs transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       idx === currentStepIdx
                         ? 'border-(--ac-strong) bg-indigo-600/10 font-semibold text-strong shadow-xs'
                         : 'border-neutral-200/50 dark:border-(--hub-border)/50 bg-white dark:bg-(--hub-panel) text-tertiary bg-neutral-100/30 dark:bg-(--hub-panel-2)/30'
@@ -870,7 +871,7 @@ export function DualCodingStudio({
               {fsrsCards.map((card) => (
                 <div
                   key={card.id}
-                  className="flex flex-col justify-between rounded-xl border border-neutral-200/70 dark:border-(--hub-border)/70 bg-white dark:bg-(--hub-panel) p-4 shadow-2xs hover:border-(--ac-strong)/50 transition-all"
+                  className="flex flex-col justify-between rounded-xl border border-neutral-200/70 dark:border-(--hub-border)/70 bg-white dark:bg-(--hub-panel) p-4 shadow-2xs hover:border-(--ac-strong)/50 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between border-b border-neutral-200/40 dark:border-(--hub-border)/40 pb-2">
@@ -884,7 +885,7 @@ export function DualCodingStudio({
                     </div>
 
                     <div className="space-y-1">
-                      <div className="text-[10px] font-bold uppercase text-tertiary tracking-wider">
+                      <div className="text-10 font-bold uppercase text-tertiary tracking-wider">
                         {t('studios.dual.front_dual_coded_stimulus')}
                       </div>
                       <div className="text-xs text-body font-medium">
@@ -893,7 +894,7 @@ export function DualCodingStudio({
                     </div>
 
                     <div className="space-y-1 pt-2 border-t border-neutral-200/30 dark:border-(--hub-border)/30">
-                      <div className="text-[10px] font-bold uppercase text-tertiary tracking-wider">
+                      <div className="text-10 font-bold uppercase text-tertiary tracking-wider">
                         {t('studios.dual.back_referential_synthesis')}
                       </div>
                       <div className="text-xs text-body">
@@ -902,7 +903,7 @@ export function DualCodingStudio({
                     </div>
                   </div>
 
-                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-neutral-200/40 dark:border-(--hub-border)/40 text-[10px] text-tertiary">
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-neutral-200/40 dark:border-(--hub-border)/40 text-10 text-tertiary">
                     <div className="flex flex-wrap gap-1">
                       {card.tags.map((t) => (
                         <span
@@ -924,6 +925,6 @@ export function DualCodingStudio({
           </Panel>
         </div>
       )}
-    </div>
+    </MotionSurface>
   )
 }

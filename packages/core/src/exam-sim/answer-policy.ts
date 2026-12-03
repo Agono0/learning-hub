@@ -12,6 +12,7 @@
  * Tasks that are about the marks themselves always grade strict, whatever the
  * deck default says, so normalization never hides the error being tested.
  */
+import { matchText, type TextMatch } from '../practice/text'
 
 export const DIACRITICS_POLICIES = [
   'strict',
@@ -95,4 +96,23 @@ export function gradeTypedAnswer(
   if (given === '') return { correct: false, policyApplied }
   const correct = accepted.some((a) => normalizeArabicAnswer(a, policyApplied) === given)
   return { correct, policyApplied }
+}
+
+/**
+ * Compare a typed answer after this policy's normalisation, then the shared text
+ * match (ARE-041). The same fold has to happen before any comparison, or an
+ * answer that is right but unvocalised is marked wrong for the marks it omitted.
+ * `fuzzy` keeps the shared typo budget; the MCQ branch does not use it.
+ */
+export function matchTypedAnswer(
+  answer: string,
+  accepted: readonly string[],
+  policy: DiacriticsPolicy = 'ignore-diacritics',
+  fuzzy = true,
+): TextMatch {
+  return matchText(
+    normalizeArabicAnswer(answer, policy),
+    accepted.map((candidate) => normalizeArabicAnswer(candidate, policy)),
+    fuzzy,
+  )
 }

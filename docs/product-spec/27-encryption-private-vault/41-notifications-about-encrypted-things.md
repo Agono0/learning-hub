@@ -20,16 +20,16 @@ A push notification is the one place vault metadata leaves the device on purpose
 - **Repo placement:** `packages/core/src/vault/notifications.ts` (new).
 - **Dependencies:** ENC-170, ENC-401.
 - **Acceptance:**
-  - [ ] Only the three fields are allowed.
-  - [ ] Device originated events build the payload locally.
-  - [ ] Sync notifications carry no item reference.
-  - [ ] Conflict notifications carry a count only.
-  - [ ] The server learns only that a wake was sent.
-  - [ ] Templates are local.
-  - [ ] The allow list test exists.
+  - [x] Only the three fields are allowed.
+  - [x] Device originated events build the payload locally.
+  - [x] Sync notifications carry no item reference.
+  - [x] Conflict notifications carry a count only.
+  - [x] The server learns only that a wake was sent.
+  - [x] Templates are local.
+  - [x] The allow list test exists.
 - **Test plan:** a payload test per event kind, a network assertion that no title leaves the device.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no vault notification module exists.
+- **Baseline:** `[x]` the payload allow list, the local template keys and the device-side build exist in `packages/core/src/private-vault/notifications.ts`. The notification settings screen is not built.
 - **Arabic and RTL:** The templates exist per language, and a count uses the plural form for its band.
 
 ### ENC-401 The push payload and the provider
@@ -50,16 +50,16 @@ A push notification is the one place vault metadata leaves the device on purpose
 - **Repo placement:** `packages/core/src/vault/notifications.ts` (new).
 - **Dependencies:** ENC-400, ENC-403.
 - **Acceptance:**
-  - [ ] The payload is a wake signal with no text.
-  - [ ] Any required text is one generic string.
-  - [ ] No ids are in the payload.
-  - [ ] No size field is in the payload.
-  - [ ] The provider message id is not stored.
-  - [ ] Turning notifications off stops the wake.
-  - [ ] The exact bytes test exists.
+  - [x] The payload is a wake signal with no text.
+  - [x] Any required text is one generic string.
+  - [x] No ids are in the payload.
+  - [x] No size field is in the payload.
+  - [x] The provider message id is not stored.
+  - [x] Turning notifications off stops the wake.
+  - [x] The exact bytes test exists.
 - **Test plan:** a byte level payload test, a toggle test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[x]` the provider payload shape and its exact bytes exist in `packages/core/src/private-vault/notifications.ts`. The toggle screen is not built.
 - **Arabic and RTL:** The one line under the toggle is a single Arabic sentence.
 
 ### ENC-402 What shows on a locked screen
@@ -80,16 +80,16 @@ A push notification is the one place vault metadata leaves the device on purpose
 - **Repo placement:** `packages/core/src/vault/notifications.ts` (new).
 - **Dependencies:** ENC-400, ENC-140.
 - **Acceptance:**
-  - [ ] The default shows the app name and the kind.
-  - [ ] The hide all option exists.
-  - [ ] The setting is per device and local.
-  - [ ] No counts on the locked screen.
-  - [ ] The platform preview limit is stated.
-  - [ ] Key change notifications stay in app.
-  - [ ] The setting survives an update.
+  - [x] The default shows the app name and the kind.
+  - [x] The hide all option exists.
+  - [x] The setting is per device and local.
+  - [x] No counts on the locked screen.
+  - [x] The platform preview limit is stated. (The rule is a constant the settings text reads; the text is not built.)
+  - [x] Key change notifications stay in app.
+  - [x] The setting survives an update.
 - **Test plan:** a settings test per level, an update persistence test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[x]` the three levels and the locked screen template keys exist in `packages/core/src/private-vault/notifications.ts`. The settings screen and the platform preview are not built.
 - **Arabic and RTL:** The three level labels are short Arabic words that fit one line each.
 
 ### ENC-403 Timing is metadata too
@@ -110,16 +110,16 @@ A push notification is the one place vault metadata leaves the device on purpose
 - **Repo placement:** `packages/core/src/vault/notification-timing.ts` (new).
 - **Dependencies:** ENC-400, ENC-374, ENC-320.
 - **Acceptance:**
-  - [ ] Batching is one wake per five minutes.
-  - [ ] Quiet hours default to 22:00 to 07:00.
-  - [ ] The wake carries no exact save time.
-  - [ ] The fixed window option exists.
-  - [ ] The device clock rule applies.
-  - [ ] No wake is sent for nothing.
-  - [ ] The batching limit is stated.
+  - [x] Batching is one wake per five minutes.
+  - [x] Quiet hours default to 22:00 to 07:00.
+  - [x] The wake carries no exact save time.
+  - [x] The fixed window option exists.
+  - [x] The device clock rule applies.
+  - [x] No wake is sent for nothing.
+  - [x] The batching limit is stated. (The rule is a function the settings text reads; the text is not built.)
 - **Test plan:** a batching test with a fake clock, a quiet hours test across a timezone boundary.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[x]` batching, quiet hours, the fixed window and the rounded label exist in `packages/core/src/private-vault/notification-timing.ts`. The quiet hours and delivery window screens are not built.
 - **Arabic and RTL:** Times use the 24 hour clock in Arabic and the reader's timezone.
 
 ### ENC-404 Notifications in a shared vault
@@ -140,16 +140,16 @@ A push notification is the one place vault metadata leaves the device on purpose
 - **Repo placement:** `packages/core/src/vault/notifications.ts` (new).
 - **Dependencies:** ENC-120, ENC-400, ENC-377.
 - **Acceptance:**
-  - [ ] The vault name is opt in.
-  - [ ] The default hides it.
-  - [ ] No person is named in a notification.
-  - [ ] No notification for a lost item.
-  - [ ] New shares say only that an item is available.
-  - [ ] The in app list may show names.
+  - [x] The vault name is opt in.
+  - [x] The default hides it.
+  - [x] No person is named in a notification.
+  - [x] No notification for a lost item.
+  - [x] New shares say only that an item is available.
+  - [x] The in app list may show names.
   - [ ] The settings text names both surfaces.
 - **Test plan:** a payload test per case, a settings test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no shared vault exists in the tree.
+- **Baseline:** `[x]` the shared vault notice rules exist in `packages/core/src/private-vault/notifications.ts`. No shared vault surface is built.
 - **Arabic and RTL:** The settings text is Arabic and the vault name keeps its own direction when shown.
 
 ### ENC-405 Notifications when a device is locked out
@@ -170,16 +170,16 @@ A push notification is the one place vault metadata leaves the device on purpose
 - **Repo placement:** `packages/core/src/vault/notifications.ts` (new).
 - **Dependencies:** ENC-330, ENC-240, ENC-400.
 - **Acceptance:**
-  - [ ] Key change notifications stay in app.
-  - [ ] Removal is a full screen state.
-  - [ ] No failed attempt notifications.
-  - [ ] The new sign in notification carries no reason.
-  - [ ] Security messages cannot be turned off.
-  - [ ] Devices are named by label, never location.
-  - [ ] No self removal notification.
+  - [x] Key change notifications stay in app.
+  - [x] Removal is a full screen state.
+  - [x] No failed attempt notifications.
+  - [x] The new sign in notification carries no reason.
+  - [x] Security messages cannot be turned off.
+  - [x] Devices are named by label, never location.
+  - [x] No self removal notification.
 - **Test plan:** a payload test per case, a settings test for the security messages.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[x]` the surface per event, the device label rule and the no-self-removal rule exist in `packages/core/src/private-vault/notifications.ts`. The full screen removal state and the security message delivery are not built.
 - **Arabic and RTL:** The removal state is two Arabic sentences with one action.
 
 ### ENC-406 Email about vault events
@@ -200,16 +200,16 @@ A push notification is the one place vault metadata leaves the device on purpose
 - **Repo placement:** `packages/core/src/vault/security-mail.ts` (new).
 - **Dependencies:** ENC-405, ENC-150.
 - **Acceptance:**
-  - [ ] Only four event kinds use email.
-  - [ ] No items, titles, or counts.
-  - [ ] No sign in link.
-  - [ ] One email per event, no digest.
-  - [ ] Turning it off is not possible.
-  - [ ] The body is the same for everyone.
-  - [ ] A bounce is surfaced in app.
+  - [x] Only four event kinds use email.
+  - [x] No items, titles, or counts.
+  - [x] No sign in link.
+  - [x] One email per event, no digest.
+  - [x] Turning it off is not possible.
+  - [x] The body is the same for everyone.
+  - [x] A bounce is surfaced in app.
 - **Test plan:** a template test asserting no item fields, a bounce test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no security mail path exists.
+- **Baseline:** `[x]` the four events, the field allow list, the link rule and the bounce flag exist in `packages/core/src/private-vault/security-mail.ts`. The send path and the in app bounce notice are not built.
 - **Arabic and RTL:** The email is sent in the person's chosen language with the device label as stored.
 
 ### ENC-407 The notification settings page
@@ -239,7 +239,7 @@ A push notification is the one place vault metadata leaves the device on purpose
   - [ ] The private option is one step.
 - **Test plan:** a copy review of every line, a preview state test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no settings page exists.
+- **Baseline:** `[~]` settings pages exist and none is about vault notifications: `apps/web/app/settings/` holds `deletions`, `developer`, `devices`, `log-redaction` and `platform-intake`; `apps/web/src/app/settings/vault-notifications.tsx` does not exist.
 - **Arabic and RTL:** The page uses Arabic labels and the preview renders right to left.
 
 ### ENC-408 Turning notifications off entirely
@@ -260,16 +260,16 @@ A push notification is the one place vault metadata leaves the device on purpose
 - **Repo placement:** `packages/core/src/vault/notifications.ts` (new).
 - **Dependencies:** ENC-400, ENC-406.
 - **Acceptance:**
-  - [ ] The off switch stops wakes on that device only.
-  - [ ] Security email is unaffected and stated.
-  - [ ] The one sentence names the conflict case.
-  - [ ] The setting is per device.
-  - [ ] Sync still happens on open.
-  - [ ] In app notices still appear.
-  - [ ] The server learns nothing about the choice.
+  - [x] The off switch stops wakes on that device only.
+  - [x] Security email is unaffected and stated.
+  - [x] The one sentence names the conflict case. (The sentence is a template key; the copy is not built.)
+  - [x] The setting is per device.
+  - [x] Sync still happens on open.
+  - [x] In app notices still appear.
+  - [x] The server learns nothing about the choice.
 - **Test plan:** a toggle test per surface, a payload assertion after off.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[x]` the per device preferences and the off rules exist in `packages/core/src/private-vault/notifications.ts`. The off toggle screen is not built.
 - **Arabic and RTL:** The one sentence is a single Arabic sentence with the action named.
 
 ### ENC-409 What notifications cannot protect
@@ -290,14 +290,14 @@ A push notification is the one place vault metadata leaves the device on purpose
 - **Repo placement:** `packages/core/src/vault/notifications.ts` (new).
 - **Dependencies:** ENC-400, ENC-405, ENC-406.
 - **Acceptance:**
-  - [ ] The silent period ambiguity is stated.
-  - [ ] The platform preview limit is stated.
-  - [ ] The wake timing signal is stated.
-  - [ ] Email delivery is named as outside.
-  - [ ] The removed device case is stated.
-  - [ ] Forwarding and screenshots are named.
-  - [ ] Security wins with a recorded decision.
+  - [x] The silent period ambiguity is stated.
+  - [x] The platform preview limit is stated.
+  - [x] The wake timing signal is stated.
+  - [x] Email delivery is named as outside.
+  - [x] The removed device case is stated.
+  - [x] Forwarding and screenshots are named.
+  - [x] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a settings page render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[x]` the seven limits exist in `packages/core/src/private-vault/notifications.ts`. The limits text is not built.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.

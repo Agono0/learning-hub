@@ -89,3 +89,37 @@ with their hotkeys. Typing `>` first switches to commands-only mode.
 
 The catalog test fails when a title is missing, an id is malformed or duplicated,
 a default hotkey is not canonical, reserved, or collides with another default.
+
+## The app-wide keyboard map
+
+The catalog above is the map for commands that go through the bus. The rest of the app's keys used
+to exist only as thirty-odd `keydown` listeners, one per component, with no list of them anywhere.
+`apps/web/src/lib/app-shortcuts.ts` is now that list: every shortcut and every key-handling surface,
+with the chord, the scope, the file that answers it, and whether the bus routes it or the file owns a
+raw listener.
+
+The map is an inventory, not a router. It does not move a listener onto the bus; that is a change per
+surface. What it does is make the set countable and keep it from growing silently:
+`apps/web/tests/app-shortcuts.test.ts` fails when a file registers a `keydown` listener and is not in
+the map, when a mapped file does not exist, or when two handlers answer the same non-surface chord
+without the duplicate being declared.
+
+The shortcuts a learner is most likely to look for:
+
+| Keys          | Where         | What it does                                          | Answered by                          |
+| ------------- | ------------- | ----------------------------------------------------- | ------------------------------------ |
+| `mod+k`       | anywhere      | Opens the command palette                             | `components/CommandPalette.tsx`      |
+| `mod+shift+x` | focus session | Quick exit: leaves the session and clears the screen  | `app/focus/page.tsx`                 |
+| `?`           | on a page     | Opens the shortcut reference                          | `components/pages/PageWorkspace.tsx` |
+| space, enter  | review        | Reveals the answer                                    | `app/review/keymap.ts`               |
+| `1` to `4`    | review        | Grades the card                                       | `app/review/keymap.ts`               |
+| `z`           | review        | Undoes the last grade                                 | `app/review/keymap.ts`               |
+| `escape`      | any dialog    | Closes the dialog and returns focus to what opened it | `ui/FocusTrap.tsx`                   |
+
+Two handlers answer `mod+k`: the palette's own listener toggles it, and the on-demand mount listens
+for the first press to mount the palette at all. The duplication is declared in
+`KNOWN_DUPLICATE_CHORDS` rather than left for someone to find.
+
+The review session keeps its own resolver (`app/review/keymap.ts`) so the keys and the buttons cannot
+drift apart; that resolver is covered by its own tests and is listed in the map rather than duplicated
+into it.

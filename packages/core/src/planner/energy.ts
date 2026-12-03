@@ -1,189 +1,345 @@
 /**
- * Energy fit for the daily plan (spec 08 AMB-501). Pure rules: the default
- * curve, the weight of a task, the fitted adjustment once the user has rated
- * enough sessions, and the one thing the curve is allowed to touch - the order
- * of flexible items.
+ * Energy fit by time of day (spec 08.05, AMB-501).
  *
- * The default is a default and says so (rule 1): a morning peak and an early
- * afternoon dip, not a fact about this user. Nothing here makes a medical or
- * clinical claim (rule 7); it is a scheduling heuristic from the user's own
- * ratings.
+ * The plan should put demanding work where the learner's attention is highest. This module owns the
+ * default curve, the fit built from the learner's own focus ratings, and the ordering of flexible
+ * items inside a day. It is a scheduling heuristic and nothing more: `ENERGY_FIT_DISCLAIMER_KEY`
+ * names the one sentence the UI must show next to the curve, and no function here claims a health,
+ * sleep or clinical basis (rule 7).
+ *
+ * Two invariants the tests hold:
+ * - Until the learner has MIN_RATED_SESSIONS_FOR_FIT rated sessions, the curve is the default and
+ *   says so (`isDefault: true`). A fit never starts on fewer ratings (rule 3).
+ * - An ordering pass never moves a fixed item. Events and meals keep their minutes; only flexible
+ *   items are placed around them (rule 4).
  */
 
-/** One point of the curve: local minutes from midnight, level from 0 to 1. */
+/** One point of the curve: the hour it starts and how much attention it holds, 0 to 1. */
 export interface EnergyPoint {
-  minute: number
-  level: number
+  hour: number
+  value: number
 }
 
 /**
- * Rule 1: the default curve, labelled as a default wherever it is shown.
- * Morning peak, early afternoon dip, a smaller late-afternoon rise, and an
- * evening that fades.
+ * A curve plus what stands behind it. `sessions` is the number of rated sessions the fit used, so a
+ * stored curve can say "fit from 14 sessions" instead of implying a measurement (rule 6).
  */
-export const DEFAULT_ENERGY_CURVE: readonly EnergyPoint[] = [
-  { minute: 6 * 60, level: 0.35 },
-  { minute: 9 * 60, level: 0.9 },
-  { minute: 13 * 60, level: 0.5 },
-  { minute: 17 * 60, level: 0.8 },
-  { minute: 21 * 60, level: 0.55 },
-  { minute: 23 * 60, level: 0.3 },
-]
-
-/** Rule 3: the fit starts only after ten rated sessions. */
-export const MIN_FIT_SESSIONS = 10
-
-/** The kinds the plan can weigh (rule 2). */
-export const TASK_KINDS = ['new-material', 'problem-solving', 'review', 'reading'] as const
-export type TaskKind = (typeof TASK_KINDS)[number]
-
-export type TaskWeight = 'heavy' | 'light'
-
-/**
- * Rule 2: new material and problem solving are heavy, review and reading are
- * light. A kind the plan does not know is treated as heavy, because putting
- * unknown work in a dip is the safer mistake.
- */
-export function taskWeightFor(kind: string): TaskWeight {
-  return kind === 'review' || kind === 'reading' ? 'light' : 'heavy'
-}
-
-/** Clamps a level into the 0 to 1 the curve is stated in. */
-function clampLevel(level: number): number {
-  if (!Number.isFinite(level)) return 0
-  return Math.max(0, Math.min(1, level))
-}
-
-/**
- * The curve's level at a minute, interpolated between the points around it. The
- * first point's level holds before it and the last point's level holds after it,
- * so an early start or a late night has an answer instead of a hole.
- */
-export function energyAt(curve: readonly EnergyPoint[], minute: number): number {
-  if (curve.length === 0) return 0
-  const points = [...curve].sort((a, b) => a.minute - b.minute)
-  const at = ((minute % 1440) + 1440) % 1440
-  if (at <= points[0].minute) return clampLevel(points[0].level)
-  const last = points[points.length - 1]
-  if (at >= last.minute) return clampLevel(last.level)
-  for (let i = 1; i < points.length; i += 1) {
-    const right = points[i]
-    if (at > right.minute) continue
-    const left = points[i - 1]
-    const span = right.minute - left.minute
-    if (span <= 0) return clampLevel(right.level)
-    const share = (at - left.minute) / span
-    return clampLevel(left.level + (right.level - left.level) * share)
-  }
-  return clampLevel(last.level)
-}
-
-/** One rated session: the local minute it started and the rating the user gave. */
-export interface EnergyRating {
-  minute: number
-  /** 1 to 5, the same scale the session record uses. */
-  rating: number
-}
-
-export interface FittedCurve {
-  fitted: true
+export interface EnergyCurve {
   points: EnergyPoint[]
-  sessionsCount: number
-  /** Rule 3: what changed, in words the screen can show. */
-  changes: string[]
+  sessions: number
+  /** True when these points are the default, not a fit. The UI labels it as a default (rule 1). */
+  isDefault: boolean
 }
 
-export interface NotFitted {
-  fitted: false
-  sessionsCount: number
-  /** How many more rated sessions the fit needs. */
-  needed: number
+/** The learner's rating of one session: 1 (scattered) to 5 (sharp), with the hour it started. */
+export interface FocusRating {
+  hour: number
+  rating: 1 | 2 | 3 | 4 | 5
+}
+
+/** One hour the fit moved, with the ratings behind it, so the UI can say what changed and why. */
+export interface EnergyAdjustment {
+  hour: number
+  from: number
+  to: number
+  delta: number
+  ratings: number
+}
+
+export interface EnergyFit {
+  curve: EnergyCurve
+  /** Only the hours that had at least one rating, strongest change first. */
+  adjustments: EnergyAdjustment[]
+}
+
+/** Rated sessions needed before a fit replaces the default (rule 3). */
+export const MIN_RATED_SESSIONS_FOR_FIT = 10
+
+/** Largest change one hour may take from a fit, so a handful of odd days cannot flatten the day. */
+export const MAX_FIT_DELTA = 0.15
+
+/** Catalog key for the one sentence that must sit beside the curve (rule 7). */
+export const ENERGY_FIT_DISCLAIMER_KEY = 'planner.energy.disclaimer'
+
+/**
+ * The default: a morning peak around 10, an early afternoon dip around 14, a smaller evening rise.
+ * Stated as a default of ours, never as a fact about the person reading it (rule 1).
+ */
+const DEFAULT_VALUES = [
+  0.1, 0.06, 0.05, 0.05, 0.08, 0.15, 0.28, 0.45, 0.65, 0.85, 0.95, 0.9, 0.72, 0.55, 0.4, 0.45,
+  0.6, 0.7, 0.62, 0.55, 0.45, 0.34, 0.24, 0.16,
+] as const
+
+export function defaultEnergyCurve(): EnergyCurve {
+  return {
+    points: DEFAULT_VALUES.map((value, hour) => ({ hour, value })),
+    sessions: 0,
+    isDefault: true,
+  }
+}
+
+/** The curve a learner gets after clearing their learning data: the default, with no fit behind it. */
+export function resetEnergyFit(): EnergyCurve {
+  return defaultEnergyCurve()
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value))
 }
 
 /**
- * Rule 3: a simple adjustment from the user's own ratings. Each rated session
- * pulls the curve at its own minute toward the rating it got, halfway, so a
- * handful of good mornings do not flip an evening. Below ten rated sessions
- * nothing is fitted and the app says how many more it needs.
+ * Attention at a minute of the day, interpolated between the two hours it falls between, so a block
+ * starting at 09:30 sits between the 09:00 and 10:00 points rather than snapping to one.
  */
-export function fitEnergyCurve(
-  ratings: readonly EnergyRating[],
-  base: readonly EnergyPoint[] = DEFAULT_ENERGY_CURVE,
-): FittedCurve | NotFitted {
-  const usable = ratings.filter((r) => Number.isFinite(r.minute) && Number.isFinite(r.rating))
-  const sessionsCount = usable.length
-  if (sessionsCount < MIN_FIT_SESSIONS) {
-    return { fitted: false, sessionsCount, needed: MIN_FIT_SESSIONS - sessionsCount }
-  }
-  const points = [...base]
-    .sort((a, b) => a.minute - b.minute)
-    .map((point) => {
-      const near = usable.filter((r) => Math.abs(r.minute - point.minute) <= 120)
-      if (near.length === 0) return { ...point, level: clampLevel(point.level) }
-      const target = near.reduce((sum, r) => sum + clampLevel((r.rating - 1) / 4), 0) / near.length
-      const pulled = point.level + (target - point.level) * 0.5
-      return { ...point, level: clampLevel(pulled) }
-    })
-  const changes: string[] = []
-  for (let i = 0; i < points.length; i += 1) {
-    const before = clampLevel(base[i]?.level ?? 0)
-    const after = points[i].level
-    if (Math.abs(after - before) < 0.05) continue
-    const hour = Math.floor(points[i].minute / 60)
-    changes.push(after > before ? `${hour}:00 rose` : `${hour}:00 dipped`)
-  }
-  return { fitted: true, points, sessionsCount, changes }
+export function energyAt(curve: EnergyCurve, minuteOfDay: number): number {
+  const minute = clamp(minuteOfDay, 0, 24 * 60)
+  const hour = Math.min(23, Math.floor(minute / 60))
+  const next = (hour + 1) % 24
+  const fraction = (minute - hour * 60) / 60
+  const from = curve.points[hour]?.value ?? 0
+  const to = curve.points[next]?.value ?? from
+  return from + (to - from) * fraction
 }
 
-/** Rule 5: with the fit off, the plan keeps due order and nothing is reordered. */
-export interface FlexibleItem {
-  id: string
-  minute: number
-  kind: string
-  /** A fixed item is never moved by the curve (rule 4). */
-  fixed?: boolean
-  /** Rule 2: the user can override the weight per task. */
-  weightOverride?: TaskWeight
+/** Ratings are 1 to 5; -1 is a scattered session and +1 a sharp one, so the midpoint is neutral. */
+function normalized(rating: number): number {
+  return (clamp(rating, 1, 5) - 3) / 2
 }
 
 /**
- * Rule 4: the curve orders flexible items and moves nothing else. Fixed items
- * keep their places and flexible ones are dealt back into the free slots, heavy
- * work where the curve is highest. With `enabled` false the list comes back
- * unchanged, in due order.
+ * Fit the default curve to the learner's own ratings (rules 2 and 3). Fewer than
+ * MIN_RATED_SESSIONS_FOR_FIT ratings returns the default unchanged with `isDefault: true`; there is
+ * no partial fit, because a curve drawn from three afternoons would move real work on a guess.
+ *
+ * The fit is deliberately small: each hour moves by at most MAX_FIT_DELTA, and the per-hour change is
+ * smoothed with its neighbours so one odd rating cannot carve a spike into the day.
  */
-export function orderFlexibleItems(
-  items: readonly FlexibleItem[],
-  curve: readonly EnergyPoint[] = DEFAULT_ENERGY_CURVE,
-  enabled = true,
-): FlexibleItem[] {
-  const sorted = [...items].sort((a, b) => a.minute - b.minute)
-  if (!enabled) return sorted
-  const fixed = sorted.filter((item) => item.fixed)
-  const flexible = sorted.filter((item) => !item.fixed)
-  if (flexible.length === 0) return sorted
-  const weight = (item: FlexibleItem) => item.weightOverride ?? taskWeightFor(item.kind)
-  // The slots stay where they are; only which item sits in which slot changes.
-  const slots = flexible.map((item) => item.minute)
-  const byEnergy = [...slots].sort((a, b) => energyAt(curve, b) - energyAt(curve, a) || a - b)
-  const heavy = [...flexible]
-    .filter((item) => weight(item) === 'heavy')
-    .sort((a, b) => a.id.localeCompare(b.id))
-  const light = [...flexible]
-    .filter((item) => weight(item) === 'light')
-    .sort((a, b) => a.id.localeCompare(b.id))
-  const minuteFor = new Map<string, number>()
-  for (const [index, item] of [...heavy, ...light].entries()) {
-    minuteFor.set(item.id, byEnergy[index])
+export function fitEnergyCurve(ratings: readonly FocusRating[]): EnergyFit {
+  const usable = ratings.filter((r) => Number.isFinite(r.hour) && r.hour >= 0 && r.hour <= 23)
+  if (usable.length < MIN_RATED_SESSIONS_FOR_FIT) {
+    return { curve: defaultEnergyCurve(), adjustments: [] }
   }
-  const placed = flexible.map((item) => ({
-    ...item,
-    minute: minuteFor.get(item.id) ?? item.minute,
+
+  const perHour = new Map<number, number[]>()
+  for (const r of usable) {
+    const hour = Math.floor(r.hour)
+    const list = perHour.get(hour) ?? []
+    list.push(normalized(r.rating))
+    perHour.set(hour, list)
+  }
+
+  const meanOf = (list: number[]) => list.reduce((sum, v) => sum + v, 0) / list.length
+  const rawDelta = new Array<number>(24).fill(0)
+  for (const [hour, list] of perHour) rawDelta[hour] = meanOf(list)
+
+  // Smooth: the hour's own signal plus both neighbours, so the curve stays a curve.
+  const smoothed = rawDelta.map((value, hour) => {
+    const prev = rawDelta[(hour + 23) % 24]
+    const next = rawDelta[(hour + 1) % 24]
+    return (value + prev + next) / 3
+  })
+
+  const base = defaultEnergyCurve().points
+  const points = base.map((point, hour) => ({
+    hour,
+    value: clamp(point.value + clamp(smoothed[hour], -1, 1) * MAX_FIT_DELTA, 0.02, 1),
   }))
-  return [...fixed, ...placed].sort((a, b) => a.minute - b.minute)
+
+  const adjustments: EnergyAdjustment[] = [...perHour.keys()]
+    .map((hour) => ({
+      hour,
+      from: base[hour].value,
+      to: points[hour].value,
+      delta: points[hour].value - base[hour].value,
+      ratings: perHour.get(hour)!.length,
+    }))
+    .sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta) || a.hour - b.hour)
+
+  return { curve: { points, sessions: usable.length, isDefault: false }, adjustments }
 }
 
-/** Rule 6: clearing learning data puts the default curve back and drops the fit. */
-export function resetEnergyCurve(): { points: EnergyPoint[]; sessionsCount: number } {
-  return { points: [...DEFAULT_ENERGY_CURVE], sessionsCount: 0 }
+/** How much attention a kind of work asks for. Heavy work goes in the high hours first. */
+export type TaskDemand = 'heavy' | 'light'
+
+/** The task kinds the planner knows, mapped to the demand the spec states (rule 2). */
+export const TASK_DEMAND: Record<string, TaskDemand> = {
+  'new-material': 'heavy',
+  'problem-solving': 'heavy',
+  practice: 'heavy',
+  writing: 'heavy',
+  review: 'light',
+  reading: 'light',
+  admin: 'light',
+}
+
+/**
+ * Demand for one item: the user's own override when there is one, otherwise the kind's demand. An
+ * unknown kind is light rather than heavy, so an unclassified task cannot push real work out of a peak.
+ */
+export function demandOf(kind: string, override?: TaskDemand | null): TaskDemand {
+  if (override === 'heavy' || override === 'light') return override
+  return TASK_DEMAND[kind] ?? 'light'
+}
+
+/** One item a day may hold. A fixed item has its minutes already and is never moved. */
+export interface PlanItemInput {
+  id: string
+  minutes: number
+  demand: TaskDemand
+  /** Set for events and meals: the item keeps these minutes (rule 4). */
+  fixed?: { startMinute: number; endMinute: number } | null
+  /** Lower is more due. Used to break ties and as the whole order when fit is off (rule 5). */
+  dueRank?: number
+}
+
+export interface EnergyPlacement {
+  id: string
+  startMinute: number
+  endMinute: number
+}
+
+export interface EnergyOrder {
+  /** Item ids in the order the day reads: by start minute, then id. */
+  order: string[]
+  placements: EnergyPlacement[]
+  /** Flexible items that did not fit in the free minutes, in the order they were tried. */
+  unplaced: string[]
+  /** Items whose start a fit moved away from where a due-order day would have put them. */
+  moved: { id: string; fromStartMinute: number; toStartMinute: number }[]
+}
+
+export interface EnergyOrderOptions {
+  /** When false the day keeps due order and nothing is moved (rule 5). */
+  enabled?: boolean
+  dayStartMinute?: number
+  dayEndMinute?: number
+}
+
+function freeIntervals(
+  fixed: readonly { startMinute: number; endMinute: number }[],
+  dayStart: number,
+  dayEnd: number,
+): { startMinute: number; endMinute: number }[] {
+  const sorted = [...fixed]
+    .filter((f) => f.endMinute > dayStart && f.startMinute < dayEnd)
+    .sort((a, b) => a.startMinute - b.startMinute || a.endMinute - b.endMinute)
+  const gaps: { startMinute: number; endMinute: number }[] = []
+  let cursor = dayStart
+  for (const f of sorted) {
+    const start = Math.max(dayStart, f.startMinute)
+    if (start > cursor) gaps.push({ startMinute: cursor, endMinute: start })
+    cursor = Math.max(cursor, Math.min(dayEnd, f.endMinute))
+  }
+  if (cursor < dayEnd) gaps.push({ startMinute: cursor, endMinute: dayEnd })
+  return gaps
+}
+
+/**
+ * Order one day (rules 2, 4 and 5). Fixed items are placed at their own minutes and are never moved.
+ * Flexible items are tried heaviest first, then most due, then by id, and each one takes the free
+ * stretch where the curve is highest at its start; ties go to the earlier start so the same inputs
+ * always produce the same day. An item that fits nowhere comes back in `unplaced` instead of being
+ * squeezed over a fixed item.
+ *
+ * `enabled: false` returns due order with the fixed items placed and flexible items left for the
+ * page to lay out as it already does; that is the shape a learner gets when they turn fit off.
+ */
+export function orderByEnergy(
+  items: readonly PlanItemInput[],
+  curve: EnergyCurve,
+  options: EnergyOrderOptions = {},
+): EnergyOrder {
+  const enabled = options.enabled ?? true
+  const dayStart = options.dayStartMinute ?? 0
+  const dayEnd = options.dayEndMinute ?? 24 * 60
+
+  const fixedItems = items
+    .filter((i) => i.fixed)
+    .map((i) => ({ id: i.id, fixed: i.fixed!, dueRank: i.dueRank ?? 0 }))
+    .sort((a, b) => a.fixed.startMinute - b.fixed.startMinute || a.id.localeCompare(b.id))
+  const flexible = items
+    .filter((i) => !i.fixed)
+    .map((i) => ({ ...i, minutes: Math.max(1, Math.round(i.minutes)), dueRank: i.dueRank ?? 0 }))
+
+  const fixedPlacements: EnergyPlacement[] = fixedItems.map((i) => ({
+    id: i.id,
+    startMinute: i.fixed.startMinute,
+    endMinute: i.fixed.endMinute,
+  }))
+
+  if (!enabled) {
+    const dueSorted = [...flexible]
+      .sort((a, b) => a.dueRank - b.dueRank || a.id.localeCompare(b.id))
+      .map((i) => i.id)
+    return {
+      order: [...fixedPlacements.map((p) => p.id), ...dueSorted],
+      placements: fixedPlacements,
+      unplaced: [],
+      moved: [],
+    }
+  }
+
+  const gaps = freeIntervals(
+    fixedItems.map((i) => i.fixed),
+    dayStart,
+    dayEnd,
+  )
+  // Working copy of the gaps: a placed item takes minutes out of the middle of one.
+  const open = gaps.map((g) => ({ ...g }))
+
+  const queue = [...flexible].sort(
+    (a, b) =>
+      (a.demand === b.demand ? 0 : a.demand === 'heavy' ? -1 : 1) ||
+      a.dueRank - b.dueRank ||
+      a.id.localeCompare(b.id),
+  )
+
+  const placements: EnergyPlacement[] = [...fixedPlacements]
+  const unplaced: string[] = []
+
+  for (const item of queue) {
+    let best: { gapIndex: number; startMinute: number; score: number } | null = null
+    open.forEach((gap, gapIndex) => {
+      if (gap.endMinute - gap.startMinute < item.minutes) return
+      // Walk the starts a block could take inside this gap and keep the highest attention.
+      for (let start = gap.startMinute; start + item.minutes <= gap.endMinute; start += 5) {
+        const score = energyAt(curve, start)
+        if (
+          !best ||
+          score > best.score + 1e-9 ||
+          (Math.abs(score - best.score) <= 1e-9 && start < best.startMinute)
+        ) {
+          best = { gapIndex, startMinute: start, score }
+        }
+      }
+    })
+    if (!best) {
+      unplaced.push(item.id)
+      continue
+    }
+    const chosen = best as { gapIndex: number; startMinute: number; score: number }
+    const gap = open[chosen.gapIndex]
+    placements.push({
+      id: item.id,
+      startMinute: chosen.startMinute,
+      endMinute: chosen.startMinute + item.minutes,
+    })
+    // The rest of the gap stays usable, split around the placed block.
+    const before = { startMinute: gap.startMinute, endMinute: chosen.startMinute }
+    const after = { startMinute: chosen.startMinute + item.minutes, endMinute: gap.endMinute }
+    open.splice(chosen.gapIndex, 1, ...[before, after].filter((g) => g.endMinute > g.startMinute))
+  }
+
+  const order = [...placements]
+    .sort((a, b) => a.startMinute - b.startMinute || a.id.localeCompare(b.id))
+    .map((p) => p.id)
+
+  // "What changed": compare each flexible item's start with a due-order day, so the UI can name it.
+  const dueOnly = orderByEnergy(items, curve, { ...options, enabled: false })
+  const dueStart = new Map(dueOnly.placements.map((p) => [p.id, p.startMinute]))
+  const moved = placements
+    .filter((p) => dueStart.has(p.id) && dueStart.get(p.id) !== p.startMinute)
+    .map((p) => ({ id: p.id, fromStartMinute: dueStart.get(p.id)!, toStartMinute: p.startMinute }))
+
+  return { order, placements, unplaced, moved }
 }
