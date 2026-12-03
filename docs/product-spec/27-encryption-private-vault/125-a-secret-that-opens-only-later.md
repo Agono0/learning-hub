@@ -29,7 +29,7 @@ Some secrets should not be readable until a time. These entries say what a time 
   - [ ] The tools limit is stated.
 - **Test plan:** a date test, a clock test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has DEFAULT_PBKDF2_ITERATIONS at 210,000 and AES-256-GCM, and nothing else here exists.
+- **Baseline:** `[ ]` nothing exists: no time lock and nothing hides an item until a date. The nearest time gate is unrelated (`opensAt` in `packages/core/src/tutoring/attendance.ts:28`).
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1197 Releasing at the date
@@ -57,7 +57,7 @@ Some secrets should not be readable until a time. These entries say what a time 
   - [ ] The late limit is stated.
 - **Test plan:** a release test, a notice test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no function, no caller and no screen releases an item at a date.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1198 Cancelling a time lock
@@ -85,7 +85,7 @@ Some secrets should not be readable until a time. These entries say what a time 
   - [ ] The inconvenience limit is stated.
 - **Test plan:** a wait test, a stop test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no cancel path and no wait to tell members about.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1199 A lock for someone else
@@ -113,7 +113,7 @@ Some secrets should not be readable until a time. These entries say what a time 
   - [ ] The bypass limit is stated.
 - **Test plan:** a recipient test, a cancel test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no wrap to another person at a date.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1200 A dead drop for a person who may lose access
@@ -141,7 +141,7 @@ Some secrets should not be readable until a time. These entries say what a time 
   - [ ] The mistake limit is stated.
 - **Test plan:** a period test, a warning test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no inactivity tracking for a vault owner and no dead drop.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1201 Clocks and time zones
@@ -169,7 +169,7 @@ Some secrets should not be readable until a time. These entries say what a time 
   - [ ] The misread limit is stated.
 - **Test plan:** a zone test, a DST test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no stored zone with a date for a vault item.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1202 Showing that a lock exists
@@ -197,7 +197,7 @@ Some secrets should not be readable until a time. These entries say what a time 
   - [ ] The waiting limit is stated.
 - **Test plan:** an icon test, a search test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no lock icon or date badge on an item.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1203 What this cannot promise
@@ -227,5 +227,5 @@ Some secrets should not be readable until a time. These entries say what a time 
   - [ ] Arabic is reviewed.
 - **Test plan:** a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no limits text for this area.
 - **Arabic and RTL:** The limits text is Arabic.

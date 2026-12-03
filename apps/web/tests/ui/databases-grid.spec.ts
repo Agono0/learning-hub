@@ -1,5 +1,8 @@
 import { expect, test } from '@playwright/test'
 import { activateCell } from './cell-helpers'
+
+/** Owner-session writes must look same-origin; the API request context sends neither Origin nor Sec-Fetch-Site. */
+const SAME_ORIGIN = { Origin: `http://localhost:${process.env.UI_SMOKE_PORT ?? 3100}` }
 /** DBS-228 range paste, fill and undo in the table, and import as a new database. */
 test('range paste, fill handle, undo, and import as a new database', async ({ page }) => {
   test.setTimeout(120000)
@@ -15,13 +18,18 @@ test('range paste, fill handle, undo, and import as a new database', async ({ pa
     path = `/api/databases/${did}`,
     scope = `?workspaceId=${wid}`
   const added = await page.request.post(path + '/properties' + scope, {
+    headers: SAME_ORIGIN,
     data: { action: 'add', name: 'Qty', type: 'number' },
   })
   const qty = (await added.json()).database.properties.find(
     (p: { name: string }) => p.name === 'Qty',
   ).id
   for (const title of ['A', 'B', 'C'])
-    expect((await page.request.post(path + '/rows' + scope, { data: { title } })).ok()).toBe(true)
+    expect(
+      (
+        await page.request.post(path + '/rows' + scope, { headers: SAME_ORIGIN, data: { title } })
+      ).ok(),
+    ).toBe(true)
   await page.reload({ waitUntil: 'domcontentloaded' })
   const rows = page.getByTestId('database-table-viewport').locator('tr[data-row-id]')
   await expect(rows).toHaveCount(3)

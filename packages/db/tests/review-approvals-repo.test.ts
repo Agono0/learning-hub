@@ -1,4 +1,4 @@
-/** Migration 474 and the approval repo (spec 09 COL-038). */
+/** Migration 527 and the approval repo (spec 09 COL-038). */
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -40,10 +40,10 @@ const rule = (over: { requiredApprovals?: number; reviewerIds?: string[] } = {})
     { db, now: 1_000 },
   )
 
-describe('474 review approvals', () => {
+describe('527 review approvals', () => {
   it('is registered once and in numeric order', () => {
     expect(() => assertMigrationOrder(MIGRATIONS)).not.toThrow()
-    expect(MIGRATIONS.filter((m) => m.id === 474)).toHaveLength(1)
+    expect(MIGRATIONS.filter((m) => m.id === 527)).toHaveLength(1)
   })
 
   it('saves one rule per page and replaces it on a second save', () => {

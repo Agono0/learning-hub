@@ -2,7 +2,7 @@
 
 import { useStoredSetting } from '@/lib/settings-store'
 import { CourseLanguageFilter } from '@/components/CourseLanguageFilter'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
 import { filterByLanguage, trackLanguageState } from '@learning-hub/core/courses'
 import React from 'react'
 
@@ -63,9 +63,13 @@ interface StarterStatusResponse {
   courses: StarterCourseItem[]
 }
 
-function CourseCard({ course }: { course: CatalogCourse }) {
+function CourseCard({ course, t }: { course: CatalogCourse; t: Translator }) {
   return (
     <Link
+      // One card per course in a catalog that can run to dozens: prefetching every card would
+      // fetch a route per row for a visitor who opens one. The card is still a link, so a click
+      // works and hover-triggered prefetch is what the browser does anyway.
+      prefetch={false}
       href={`/courses/course?id=${course.id}`}
       className="panel flex min-w-0 items-center gap-3 overflow-hidden transition-colors hover:border-indigo-400/60"
     >
@@ -89,6 +93,8 @@ function CourseCard({ course }: { course: CatalogCourse }) {
               <Award className="h-3 w-3" /> Certified
             </Badge>
           )}
+          {/* No teacher is left: the card says so and the course takes no new learner (LMS-205). */}
+          {course.unstaffed && <Badge tone="warning">{t.t('l9.teach.badge')}</Badge>}
         </div>
       </div>
       <ProgressRing
@@ -417,7 +423,7 @@ export default function CoursesPage() {
           <Stagger className="grid gap-2 md:grid-cols-2">
             {list.map((c, ci) => (
               <StaggerItem key={c.id} index={ci} className="grid">
-                <CourseCard course={c} />
+                <CourseCard course={c} t={t} />
               </StaggerItem>
             ))}
           </Stagger>

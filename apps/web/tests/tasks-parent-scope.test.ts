@@ -8,18 +8,20 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-tasks-scope-')), 'tasks.db')
 
 type Modules = { tasks: typeof import('../app/api/tasks/route') }
 let M: Modules
 
-const get = (qs: string) => M.tasks.GET(new Request(`http://localhost/api/tasks${qs}`))
+const get = (qs: string) =>
+  M.tasks.GET(new Request(`http://localhost/api/tasks${qs}`, { headers: ownerHeaders() }))
 const post = (body: unknown) =>
   M.tasks.POST(
     new Request('http://localhost/api/tasks', {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', ...ownerHeaders() },
       body: JSON.stringify(body),
     }),
   )

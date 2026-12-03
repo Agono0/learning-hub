@@ -560,6 +560,23 @@ export function evaluateReciprocalSession(
 // ============================================================================
 
 /**
+ * The peer turn is a script, not a person and not a model call, so the screen has to say so.
+ * Kept here so the badge, an export and a transcript all read the same words.
+ */
+export const SIMULATED_PEER_LABEL = 'Simulated peer'
+
+/**
+ * The line a peer turn carries: the badge text and the sentence that explains it.
+ */
+export function simulatedPeerNotice(): { label: string; explanation: string } {
+  return {
+    label: SIMULATED_PEER_LABEL,
+    explanation:
+      'This reply comes from a script that follows the role you took. It is not a person and not a model call, so it can repeat itself.',
+  }
+}
+
+/**
  * Generates an authentic Socratic peer dialogic turn responsive to the user's latest entry,
  * modeling Palincsar & Brown's reciprocal dialogue scaffolding.
  */
@@ -602,27 +619,42 @@ export function generatePeerDialogicTurn(
 
   switch (role) {
     case 'questioner': {
-      const stem = passage.stems.find((s) => s.role === 'questioner') || passage.stems[0]
-      stemId = stem.id
-      text = `Building on what you said, let's probe deeper into the causal core: ${stem.stem} Because if we cannot explain that mechanism, our thesis remains vulnerable.`
+      const stem = passage.stems.find((s) => s.role === 'questioner') ?? passage.stems[0]
+      if (stem) {
+        stemId = stem.id
+        text = `Building on what you said, let's probe deeper into the causal core: ${stem.stem} Because if we cannot explain that mechanism, our thesis remains vulnerable.`
+      } else {
+        // A passage with no stems still gets a question, so the peer never goes silent.
+        text =
+          'Building on what you said, explain the mechanism in your own words. Because if we cannot explain it, our thesis remains vulnerable.'
+      }
       break
     }
     case 'clarifier': {
       const misc = passage.commonMisconceptions[0]
-      if (lastUserTurn) {
+      if (misc && lastUserTurn) {
         text = `I agree with your point about "${lastUserTurn.text.slice(0, 45)}...", but consider this potential misconception: some argue that ${misc.misconception}. How does the text's evidence—specifically that ${misc.evidence}—refute that claim?`
-      } else {
+      } else if (misc) {
         text = `To clarify the text: an intuitive pitfall is believing ${misc.misconception}. In contrast, the factual mechanism is that ${misc.clarification}.`
+      } else if (lastUserTurn) {
+        text = `I agree with your point about "${lastUserTurn.text.slice(0, 45)}...", but which part of the text carries the strongest evidence for it?`
+      } else {
+        text = `To clarify the text: what is the factual mechanism here, stated in one sentence?`
       }
       break
     }
     case 'summarizer': {
-      text = `To synthesize our dialogue so far: the overarching thesis is that ${passage.coreThesis} Crucially, this hinges on key mechanisms: ${passage.keyMechanisms.slice(0, 2).join(' and ')}. Does this capture the essence of what you were proposing?`
+      const mechanisms = passage.keyMechanisms.slice(0, 2).join(' and ')
+      text = mechanisms
+        ? `To synthesize our dialogue so far: the overarching thesis is that ${passage.coreThesis} Crucially, this hinges on key mechanisms: ${mechanisms}. Does this capture the essence of what you were proposing?`
+        : `To synthesize our dialogue so far: the overarching thesis is that ${passage.coreThesis} Does this capture the essence of what you were proposing?`
       break
     }
     case 'predictor': {
       const pred = passage.predictivePrompts[0]
-      text = `Taking our conclusion to its logical next step: ${pred.prompt} If this hypothesis is sound, what would happen in the falsification scenario where ${pred.falsificationScenario}?`
+      text = pred
+        ? `Taking our conclusion to its logical next step: ${pred.prompt} If this hypothesis is sound, what would happen in the falsification scenario where ${pred.falsificationScenario}?`
+        : 'Taking our conclusion to its logical next step: what would have to be true for this claim to be false?'
       break
     }
   }

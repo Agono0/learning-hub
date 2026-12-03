@@ -1,0 +1,204 @@
+/**
+ * The reader's book: the spine of an imported EPUB, where the reader left off, and the reader's own settings
+ * (18/25 EPB-002, 18/30 RDM-005/006, 18/37 VRT-001).
+ *
+ * Chapters are stored one row each, in spine order, so opening a chapter does not load the whole book and a re-import
+ * replaces chapters without rewriting one enormous row. The position is a spine ordinal plus a character offset, never
+ * a scroll pixel: pixels depend on the window, the font and the line height, so a pixel saved on a phone lands in the
+ * middle of a sentence on a desktop. `updated_at` on both the position and the settings is what the sync merge
+ * compares, which is how the later write wins across devices.
+ */
+import { asc, eq } from 'drizzle-orm'
+import {
+  DEFAULT_READER_SETTINGS,
+  parseReaderSettings,
+  serializeReaderSettings,
+  type ReaderSettings,
+} from '@learning-hub/core'
+import { getDb, type LearningHubDB } from '../index'
+import { readingBookChapters, readingBooks, readingOffsets, readingPrefs } from '../schema'
+
+export type ReadingBookRow = typeof readingBooks.$inferSelect
+export type ReadingChapterRow = typeof readingBookChapters.$inferSelect
+export type ReadingOffsetRow = typeof readingOffsets.$inferSelect
+
+export interface ChapterToStore {
+  /** The spine item id from the package document. */
+  id: string
+  title: string
+  markdown: string
+}
+
+export interface StoredBook {
+  book: ReadingBookRow
+  chapters: ReadingChapterRow[]
+}
+
+export interface StoreBookInput {
+  sourceId: number
+  chapters: readonly ChapterToStore[]
+  /** The direction the book's own text asks for, stored as the initial value only when the reader has not chosen. */
+  detectedDirection: 'rtl' | 'ltr'
+  now?: Date
+}
+
+/**
+ * Write a book's spine, replacing whatever this source held before. A re-import of the same file produces the same
+ * chapters in the same order, so the reader's stored position keeps pointing at the page it pointed at; a re-import of
+ * a different file is a different book and the position is left to the reader to move.
+ */
+export function storeBook(input: StoreBookInput, opts: { db?: LearningHubDB } = {}): StoredBook {
+  const db = opts.db ?? getDb()
+  const at = (input.now ?? new Date()).toISOString()
+
+  const existing = db
+    .select()
+    .from(readingBooks)
+    .where(eq(readingBooks.sourceId, input.sourceId))
+    .all()[0]
+
+  if (existing) {
+    db.update(readingBooks)
+      .set({ updatedAt: at })
+      .where(eq(readingBooks.sourceId, input.sourceId))
+      .run()
+  } else {
+    db.insert(readingBooks)
+      .values({
+        sourceId: input.sourceId,
+        direction: null,
+        importedAt: at,
+        updatedAt: at,
+      })
+      .run()
+  }
+
+  db.delete(readingBookChapters).where(eq(readingBookChapters.sourceId, input.sourceId)).run()
+  if (input.chapters.length > 0) {
+    db.insert(readingBookChapters)
+      .values(
+        input.chapters.map((chapter, ordinal) => ({
+          sourceId: input.sourceId,
+          ordinal,
+          spineId: chapter.id,
+          title: chapter.title,
+          markdown: chapter.markdown,
+        })),
+      )
+      .run()
+  }
+
+  const stored = getBook(input.sourceId, { db })
+  if (!stored) throw new Error('reading book row missing right after it was written')
+  return stored
+}
+
+/** The book and its spine in reading order, or null when this source was never imported as a book. */
+export function getBook(sourceId: number, opts: { db?: LearningHubDB } = {}): StoredBook | null {
+  const db = opts.db ?? getDb()
+  const book = db
+    .select()
+    .from(readingBooks)
+    .where(eq(readingBooks.sourceId, sourceId))
+    .all()[0]
+  if (!book) return null
+  const chapters = db
+    .select()
+    .from(readingBookChapters)
+    .where(eq(readingBookChapters.sourceId, sourceId))
+    .orderBy(asc(readingBookChapters.ordinal))
+    .all()
+  return { book, chapters }
+}
+
+/** The reader's direction override for one book: null means follow the text. */
+export function setBookDirection(
+  sourceId: number,
+  direction: 'rtl' | 'ltr' | null,
+  opts: { db?: LearningHubDB; now?: Date } = {},
+): ReadingBookRow | null {
+  const db = opts.db ?? getDb()
+  const at = (opts.now ?? new Date()).toISOString()
+  const updated = db
+    .update(readingBooks)
+    .set({ direction, updatedAt: at })
+    .where(eq(readingBooks.sourceId, sourceId))
+    .returning()
+    .all()[0]
+  return updated ?? null
+}
+
+export interface SavePositionInput {
+  sourceId: number
+  ordinal: number
+  charOffset: number
+  percent: number
+  device?: string | null
+  now?: Date
+}
+
+/** Where the reader left off. One row per source: the latest write wins, and its timestamp is what a sync compares. */
+export function saveReadingPosition(
+  input: SavePositionInput,
+  opts: { db?: LearningHubDB } = {},
+): ReadingOffsetRow {
+  const db = opts.db ?? getDb()
+  const at = (input.now ?? new Date()).toISOString()
+  const values = {
+    sourceId: input.sourceId,
+    ordinal: Math.max(0, Math.trunc(input.ordinal) || 0),
+    charOffset: Math.max(0, Math.trunc(input.charOffset) || 0),
+    percent: Math.max(0, Math.min(100, input.percent)),
+    device: input.device ?? null,
+    updatedAt: at,
+  }
+  db.insert(readingOffsets)
+    .values(values)
+    .onConflictDoUpdate({
+      target: readingOffsets.sourceId,
+      set: {
+        ordinal: values.ordinal,
+        charOffset: values.charOffset,
+        percent: values.percent,
+        device: values.device,
+        updatedAt: values.updatedAt,
+      },
+    })
+    .run()
+  return values
+}
+
+export function getReadingPosition(
+  sourceId: number,
+  opts: { db?: LearningHubDB } = {},
+): ReadingOffsetRow | null {
+  const db = opts.db ?? getDb()
+  return (
+    db.select().from(readingOffsets).where(eq(readingOffsets.sourceId, sourceId)).all()[0] ?? null
+  )
+}
+
+/** The reader's settings, tolerant of a row written by an older build: a bad field falls back on its own. */
+export function getReaderSettings(opts: { db?: LearningHubDB } = {}): ReaderSettings {
+  const db = opts.db ?? getDb()
+  const row = db.select().from(readingPrefs).where(eq(readingPrefs.id, 'default')).all()[0]
+  if (!row) return { ...DEFAULT_READER_SETTINGS }
+  return parseReaderSettings(row.settings)
+}
+
+export function saveReaderSettings(
+  settings: ReaderSettings,
+  opts: { db?: LearningHubDB; now?: Date } = {},
+): ReaderSettings {
+  const db = opts.db ?? getDb()
+  const at = (opts.now ?? new Date()).toISOString()
+  const stored = parseReaderSettings(settings)
+  db.insert(readingPrefs)
+    .values({ id: 'default', settings: serializeReaderSettings(stored), updatedAt: at })
+    .onConflictDoUpdate({
+      target: readingPrefs.id,
+      set: { settings: serializeReaderSettings(stored), updatedAt: at },
+    })
+    .run()
+  return stored
+}
