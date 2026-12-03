@@ -1,55 +1,84 @@
 /**
- * The page's collaboration status wired to the op log: a quiet log renders nothing at all, a refused
- * read shows the taxonomy's sentence and its one action, and the retry action asks the log again.
- * `fetch` is stubbed, so the real transport path runs without a server.
+ * The page's collaboration status reads the session the editor already runs, and opens none of its
+ * own. These tests publish into the status store the way `useCollabSession` does and check what the
+ * status line shows. `fetch` is stubbed in every test to prove this component never touches the op
+ * log itself: the second-session defect the merger flagged cannot come back unnoticed.
  */
 import React from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { createTranslator } from '@learning-hub/core/i18n'
+import type { Op } from '@learning-hub/core/collab-merge'
 import { PageCollabStatus } from '../../src/components/collab/PageCollabStatus'
+import { pageStatusKey, publishCollabStatus } from '../../src/components/collab/collab-status-store'
 
 const t = createTranslator('en').t
+const key = pageStatusKey('w1', 'p1')
 
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { 'content-type': 'application/json' },
+const textOp = (block: string, replica: string) =>
+  ({ k: 'ti', block, id: { c: 1, r: replica, s: 0 }, at: 0, text: 'x' }) as unknown as Op
+
+const quiet = () =>
+  publishCollabStatus(key, {
+    status: 'off',
+    localOps: [],
+    remoteOps: [],
+    seq: 0,
+    report: null,
+    errorCode: null,
+    retry: null,
   })
-
-const quietPage = { ok: true, ops: [], lastSeq: 0, nextAfter: 0, hasMore: false }
 
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
+  quiet()
 })
 
 describe('PageCollabStatus', () => {
-  it('renders nothing at all when the op log is empty', async () => {
-    const fetchMock = vi.fn(async () => json(quietPage))
+  it('renders nothing and never reads the op log on a quiet page', () => {
+    const fetchMock = vi.fn()
     vi.stubGlobal('fetch', fetchMock)
     const { container } = render(<PageCollabStatus workspaceId="w1" pageId="p1" t={t} />)
-    await waitFor(() => expect(fetchMock).toHaveBeenCalled())
     expect(screen.queryByTestId('collab-status')).toBeNull()
     expect(container.innerHTML).toBe('')
+    expect(fetchMock).not.toHaveBeenCalled()
   })
 
-  it('shows the taxonomy sentence and action when the read is refused', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => json({ code: 'page_forbidden' }, 403)))
+  it("shows the taxonomy sentence and action for the session's failed sync", () => {
+    vi.stubGlobal('fetch', vi.fn())
     render(<PageCollabStatus workspaceId="w1" pageId="p1" t={t} />)
-    const notice = await screen.findByTestId('collab-error-notice')
+    act(() => {
+      publishCollabStatus(key, { status: 'failed', errorCode: 'page_forbidden' })
+    })
+    const notice = screen.getByTestId('collab-error-notice')
     expect(notice.textContent).toContain('You no longer have access to this page.')
     expect(notice.textContent).toContain('Leave this page')
   })
 
-  it('asks the log again when the person retries', async () => {
-    const fetchMock = vi.fn(async () => json({ code: 'op_too_large' }, 413))
-    vi.stubGlobal('fetch', fetchMock)
+  it('asks the session to sync again when the person retries', () => {
+    vi.stubGlobal('fetch', vi.fn())
+    const retry = vi.fn()
     render(<PageCollabStatus workspaceId="w1" pageId="p1" t={t} />)
-    const notice = await screen.findByTestId('collab-error-notice')
-    expect(notice.textContent).toContain('Try again')
-    const before = fetchMock.mock.calls.length
+    act(() => {
+      publishCollabStatus(key, { status: 'failed', errorCode: 'op_too_large', retry })
+    })
     fireEvent.click(screen.getByText('Try again'))
-    await waitFor(() => expect(fetchMock.mock.calls.length).toBeGreaterThan(before))
+    expect(retry).toHaveBeenCalledTimes(1)
+  })
+
+  it('shows the merge notice when one sync both sent and received ops', () => {
+    vi.stubGlobal('fetch', vi.fn())
+    render(<PageCollabStatus workspaceId="w1" pageId="p1" t={t} />)
+    act(() => {
+      publishCollabStatus(key, {
+        status: 'live',
+        localOps: [textOp('b1', 'r1')],
+        remoteOps: [textOp('b2', 'r2')],
+        seq: 7,
+        report: { pushed: 1, pulled: 1, pending: 0 },
+      })
+    })
+    expect(screen.getByTestId('collab-merge-notice')).toBeTruthy()
   })
 })
