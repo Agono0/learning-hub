@@ -32,6 +32,7 @@ const body = z
 type Context = { params: Promise<{ id: string }> }
 
 export const POST = withRoute(async (req: Request, ctx: Context) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const workspaceId = pageScope(req)
   requirePrincipal(req, { capability: 'content.edit', workspaceId })

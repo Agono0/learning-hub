@@ -1,4 +1,4 @@
-import { between } from '../blocks/order'
+import { between, compareSiblings } from '../blocks/order'
 /** Device-local archive metadata inside page properties. No body/share/collection is touched. */
 import { PageError, type Page, type PageMap } from './types'
 import { pageInWorkspace } from './tree'
@@ -50,7 +50,7 @@ export function setPageArchived(
         other.parentId === page.parentId &&
         other.deletedAt === null,
     )
-    .sort((a, b) => a.position.localeCompare(b.position))
+    .sort(compareSiblings)
   const position = occupied
     ? between(siblings.at(-1)?.position ?? page.position, null)
     : !archived && prior

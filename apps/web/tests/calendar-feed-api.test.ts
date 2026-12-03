@@ -185,3 +185,63 @@ describe('scopes', () => {
     expect(planBody).not.toContain('Biology')
   })
 })
+
+describe('a day is the reader’s day, not UTC', () => {
+  it('dates a review due after local midnight on the reader’s day', async () => {
+    const { cards, decks, getDb } = await import('@learning-hub/db')
+    const { buildCalendarEvents } = await import('@/server/calendar-feed-events')
+    const deckId = getDb().insert(decks).values({ name: 'Feed day deck' }).returning().all()[0]!.id
+    getDb()
+      .insert(cards)
+      .values({
+        deckId,
+        type: 'basic',
+        content: { basic: { front: 'q', back: 'a' } },
+        due: '2026-12-02T23:30:00.000Z',
+        state: 2,
+      })
+      .run()
+
+    // 23:30Z is 01:30 on 2026-12-03 for a reader at UTC+2, and still 2026-12-02 at UTC.
+    const evening = new Date('2026-12-02T20:00:00.000Z')
+    expect(buildCalendarEvents(['due'], -120, evening)).toEqual([
+      expect.objectContaining({ date: '2026-12-03', title: '1 card due' }),
+    ])
+    expect(buildCalendarEvents(['due'], 0, evening)).toEqual([
+      expect.objectContaining({ date: '2026-12-02', title: '1 card due' }),
+    ])
+  })
+
+  it('drops an exam that is already yesterday for the reader', async () => {
+    const { examDates, getDb } = await import('@learning-hub/db')
+    const { buildCalendarEvents } = await import('@/server/calendar-feed-events')
+    getDb().insert(examDates).values({ title: 'Feed day past exam', date: '2026-12-02' }).run()
+
+    // 01:30 on 2026-12-03 in Cairo: the exam is over for the reader, not still upcoming.
+    const lateNight = new Date('2026-12-02T23:30:00.000Z')
+    const titles = (offset: number) =>
+      buildCalendarEvents(['exams'], offset, lateNight).map((e) => e.title)
+    expect(titles(-120)).not.toContain('Exam: Feed day past exam')
+    expect(titles(0)).toContain('Exam: Feed day past exam')
+  })
+
+  it('writes every plan block on the weekday it belongs to', async () => {
+    const { getDb, studyPlans } = await import('@learning-hub/db')
+    const { buildCalendarEvents } = await import('@/server/calendar-feed-events')
+    getDb()
+      .insert(studyPlans)
+      .values({
+        weeklyMinutes: 120,
+        plan: { blocks: [{ day: 4, minutes: 30, label: 'Feed Thursday' }] },
+      })
+      .run()
+
+    const evening = new Date('2026-12-02T20:00:00.000Z') // a Wednesday
+    const blocks = buildCalendarEvents(['plan'], -120, evening).filter(
+      (e) => e.title === 'Study: Feed Thursday',
+    )
+    expect(blocks.length).toBeGreaterThan(0)
+    expect(blocks[0]?.date).toBe('2026-12-03')
+    for (const b of blocks) expect(new Date(`${b.date}T12:00:00.000Z`).getUTCDay()).toBe(4)
+  })
+})

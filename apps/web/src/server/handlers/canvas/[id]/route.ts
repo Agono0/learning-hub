@@ -36,12 +36,13 @@ function parseId(id: string): number {
   return canvasId
 }
 
-export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {
+export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const canvas = getCanvas(Number(id))
   if (!canvas) return Response.json({ error: 'not found' }, { status: 404 })
   return Response.json({ canvas })
-}
+})
 
 export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   requirePrincipal(req)
@@ -53,7 +54,8 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
   return Response.json({ ok: true })
 })
 
-export const DELETE = withRoute(async (_req: Request, ctx: { params: Promise<{ id: string }> }) => {
+export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const canvasId = parseId(id)
   // HIS-073: canvas deletes are hard deletes with no trash entry, so the row is permanent.

@@ -12,6 +12,11 @@ export type SiteErrorCode =
   | 'already_published'
   | 'not_editor'
   | 'conflict'
+  | 'nav_cycle'
+  | 'nav_depth'
+  | 'redirect_loop'
+  | 'query_short'
+  | 'confirm_required'
 
 export class SiteError extends Error {
   constructor(
