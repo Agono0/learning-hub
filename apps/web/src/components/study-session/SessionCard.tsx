@@ -1,5 +1,6 @@
 import React from 'react'
 import { Badge } from '@/ui'
+import { MathText } from '@/ui/MathText'
 import { STATE_NAMES, dueLabel, pct, type SessionCardDto } from './types'
 
 /** One picked card: its label, deck, state, lapses, due and estimated recall. */
@@ -10,7 +11,7 @@ export function SessionCard({ card }: { card: SessionCardDto }) {
       data-testid="session-card"
     >
       <span className="min-w-0 break-words">
-        {card.label}
+        <MathText text={card.label} />
         <span className="ms-2 text-xs opacity-60">{card.deck}</span>
         {card.tags.length > 0 && (
           <span className="ms-2 text-xs opacity-60">{card.tags.map((t) => `#${t}`).join(' ')}</span>

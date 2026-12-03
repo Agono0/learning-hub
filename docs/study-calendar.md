@@ -53,6 +53,19 @@ change instead of drifting by an hour.
 
 A past day is never "running", whatever the clock says.
 
+## Where missed work goes
+
+`planBacklog` proposes a day for each session that did not happen. The budget is
+the learner's study hours (`userSettings.studyHours`): a day takes what its
+window still holds after the minutes already booked on it, a weekday with no
+study hours takes nothing, and two sessions moved in one plan never land on the
+same free minutes. The hour is kept, so a 10:00 session stays 10:00. Nothing is
+dropped silently: a session with no room inside the horizon comes back as
+left-over with the sentence that says so.
+
+The read returns the plan; the page shows the sentence and a button that applies
+the moves through the existing task update. A read never writes.
+
 ## Cards due
 
 Due counts are bucketed by the learner's study day, so a card due at 23:30Z
@@ -89,6 +102,8 @@ for `lookback=1`, which is why it shows yesterday above today.
   tomorrow" action that keeps the session's own hour.
 - The overdue chips carry how many days late they are and a "Move to today"
   action, which uses the existing task update.
+- Above the timeline, one line and one button move the missed sessions to the
+  days that still have room, when the plan found any.
 
 ## Not covered
 

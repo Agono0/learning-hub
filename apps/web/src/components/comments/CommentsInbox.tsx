@@ -12,13 +12,13 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { Check, MessageSquare } from 'lucide-react'
 import { INBOX_FILTERS, inboxCountBadge, type InboxFilter } from '@learning-hub/core/comments/index'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { MotionItem, MotionSurface } from '@/motion'
 import { apiGet, apiSend } from '@/lib/transport'
 import { pagesRequest } from '@/lib/pages-api'
 import { pageLink } from '@/lib/page-navigation'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, EmptyState, PageHeader, Panel, Skeleton } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface InboxRow {
   threadId: string
@@ -50,14 +50,14 @@ async function activeWorkspaceId(): Promise<string | null> {
   return r.workspaces[0]?.id ?? null
 }
 
-function inboxPath(workspaceId: string, filter: InboxFilter, offset: number): string {
+function inboxQuery(workspaceId: string, filter: InboxFilter, offset: number): string {
   const params = new URLSearchParams({ workspaceId, filter, offset: String(offset) })
-  return `comments/inbox?${params}`
+  return params.toString()
 }
 
 export function CommentsInbox() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const [workspaceId, setWorkspaceId] = useState<string | null>(null)
   const [filter, setFilter] = useState<InboxFilter>('all')
   const [rows, setRows] = useState<InboxRow[]>([])
@@ -72,7 +72,7 @@ export function CommentsInbox() {
     async (ws: string, nextFilter: InboxFilter, offset: number, append: boolean) => {
       setFailed(false)
       try {
-        const r = await apiGet<InboxResponse>(`api/${inboxPath(ws, nextFilter, offset)}`)
+        const r = await apiGet<InboxResponse>(`/api/comments/inbox?${inboxQuery(ws, nextFilter, offset)}`)
         setRows((prev) => (append ? [...prev, ...r.entries] : r.entries))
         setCounts(r.counts)
         setUnread(r.unread)
@@ -112,7 +112,7 @@ export function CommentsInbox() {
     if (!row.unread || !workspaceId) return
     setRows((prev) => prev.map((r) => (r.threadId === row.threadId ? { ...r, unread: false } : r)))
     setUnread((n) => Math.max(0, n - 1))
-    void apiSend(`api/comments/inbox/read?workspaceId=${workspaceId}`, 'POST', {
+    void apiSend(`/api/comments/inbox/read?workspaceId=${workspaceId}`, 'POST', {
       threadIds: [row.threadId],
     }).catch(() => undefined)
   }
@@ -121,7 +121,7 @@ export function CommentsInbox() {
     if (!workspaceId) return
     setRows((prev) => prev.map((r) => ({ ...r, unread: false })))
     setUnread(0)
-    void apiSend(`api/comments/inbox/read?workspaceId=${workspaceId}`, 'POST', {
+    void apiSend(`/api/comments/inbox/read?workspaceId=${workspaceId}`, 'POST', {
       all: true,
     }).catch(() => undefined)
   }

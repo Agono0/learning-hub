@@ -9,6 +9,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { Sparkles } from 'lucide-react'
 import { apiSend } from '@/lib/transport'
+import { writeDeviceStorage } from '@/lib/device-storage'
 import { EmptyState, PageHeader, Panel } from '@/ui'
 import type {
   CalibrationPoint,
@@ -64,7 +65,7 @@ export default function ElaborativeInterrogationPage() {
 
   useEffect(() => {
     if (!ready) return
-    localStorage.setItem(KEY, JSON.stringify(saved))
+    writeDeviceStorage(KEY, JSON.stringify(saved))
     if (saved.facts.length === 0) {
       setQueue([])
       setSummary(null)

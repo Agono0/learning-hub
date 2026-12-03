@@ -53,12 +53,7 @@ export interface NightGuardInput {
 }
 
 export type NightGuardReason =
-  | 'off'
-  | 'before-stop'
-  | 'already-asked'
-  | 'session-running'
-  | 'quiet'
-  | 'after-stop'
+  'off' | 'before-stop' | 'already-asked' | 'session-running' | 'quiet' | 'after-stop'
 
 export interface NightGuardDecision {
   show: boolean
@@ -77,7 +72,7 @@ export function parseClock(value: string): number | null {
 }
 
 /** Minutes back to `HH:MM`. */
-export function formatClock(minutes: number): string {
+export function formatPlanClock(minutes: number): string {
   const wrapped = ((Math.round(minutes) % 1440) + 1440) % 1440
   return `${String(Math.floor(wrapped / 60)).padStart(2, '0')}:${String(wrapped % 60).padStart(2, '0')}`
 }
@@ -112,7 +107,7 @@ export function stopTimeFor(prefs: NightGuardPrefs, today: string): number {
  */
 export function nightGuardDecision(input: NightGuardInput): NightGuardDecision {
   const stopMinute = stopTimeFor(input.prefs, input.today)
-  const stopTime = formatClock(stopMinute)
+  const stopTime = formatPlanClock(stopMinute)
   const nextCommitment = input.nextCommitment ?? null
   const base = { stopTime, nextCommitment }
 
@@ -122,7 +117,8 @@ export function nightGuardDecision(input: NightGuardInput): NightGuardDecision {
     return { ...base, show: false, reason: 'quiet' }
   }
   if (input.askedTonight) return { ...base, show: false, reason: 'already-asked' }
-  if (!isAfterStop(input.nowMinute, stopMinute)) return { ...base, show: false, reason: 'before-stop' }
+  if (!isAfterStop(input.nowMinute, stopMinute))
+    return { ...base, show: false, reason: 'before-stop' }
   return { ...base, show: true, reason: 'after-stop' }
 }
 
@@ -134,7 +130,7 @@ export function afterOverride(prefs: NightGuardPrefs, today: string): NightGuard
   const overridesInARow = (prefs.overridesInARow ?? 0) + 1
   const next: NightGuardPrefs = { ...prefs, overridesInARow }
   if (overridesInARow >= OVERRIDE_STREAK_LIMIT) {
-    next.quietUntil = addDays(today, OVERRIDE_QUIET_DAYS)
+    next.quietUntil = addPlanDays(today, OVERRIDE_QUIET_DAYS)
   }
   return next
 }
@@ -145,7 +141,7 @@ export function afterAccept(prefs: NightGuardPrefs): NightGuardPrefs {
 }
 
 /** YYYY-MM-DD plus days, in UTC so a month end cannot skip a day. */
-export function addDays(date: string, days: number): string {
+export function addPlanDays(date: string, days: number): string {
   const [y, m, d] = date.split('-').map(Number)
   const at = new Date(Date.UTC(y, m - 1, d + days))
   return at.toISOString().slice(0, 10)
@@ -164,28 +160,21 @@ export interface ScheduleForTomorrowResult {
   closeTonight: { date: string; closed: true }
 }
 
-export function scheduleForTomorrow(
-  block: BlockToMove,
-  today: string,
-): ScheduleForTomorrowResult {
+export function scheduleForTomorrow(block: BlockToMove, today: string): ScheduleForTomorrowResult {
   return {
-    block: { id: block.id, date: addDays(today, 1), minutes: block.minutes },
+    block: { id: block.id, date: addPlanDays(today, 1), minutes: block.minutes },
     closeTonight: { date: today, closed: true },
   }
 }
 
 /** Extend the stop time for a date range, which is what an exam window asks for (rule 5). */
-export function extendForDates(
-  prefs: NightGuardPrefs,
-  from: string,
-  to: string,
-): NightGuardPrefs {
+export function extendForDates(prefs: NightGuardPrefs, from: string, to: string): NightGuardPrefs {
   const dates = new Set(prefs.extendedDates ?? [])
   let cursor = from
   // A range is inclusive and bounded, so a bad input cannot fill the list.
   for (let i = 0; i < 366 && cursor <= to; i += 1) {
     dates.add(cursor)
-    cursor = addDays(cursor, 1)
+    cursor = addPlanDays(cursor, 1)
   }
   return { ...prefs, extendedDates: [...dates].sort() }
 }

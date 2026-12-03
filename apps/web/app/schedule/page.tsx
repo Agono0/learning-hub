@@ -32,7 +32,9 @@ import {
   type SessionState,
 } from '@learning-hub/core/study-calendar/index'
 import { Badge, EmptyState, LoadFailure, PageHeader, Skeleton } from '@/ui'
+import { NextSessionCard } from '@/components/schedule/NextSessionCard'
 import { cx } from '@/ui/cx'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 /** One timed session on a day, as the server places it (minutes from the study-day start). */
 interface DaySession {
@@ -86,6 +88,14 @@ interface ScheduleTotals {
   overlaps: number
   plannedMinutes: number
 }
+/** Where the sessions that never happened could go next, as the read proposes it. */
+interface BacklogPlan {
+  message: string
+  hitHorizon: boolean
+  moves: Array<{ taskId: number; title: string; toDay: string; due: string; time: string }>
+  leftOver: Array<{ taskId: number; title: string }>
+}
+
 interface ScheduleResponse {
   today: string
   zone: string
@@ -93,6 +103,7 @@ interface ScheduleResponse {
   nowMinute: number
   totals: ScheduleTotals
   days: ScheduleDay[]
+  backlog: BacklogPlan
   overdue: Array<{
     id: number
     title: string
@@ -173,6 +184,7 @@ export default function SchedulePage() {
   }
 
   const scheduleM = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your schedule change'),
     mutationFn: (args: { id: number; due: string }) =>
       apiSend(`/api/tasks/${args.id}`, 'PATCH', { due: args.due, dueWithTime: false }),
     onSuccess: invalidate,
@@ -180,7 +192,20 @@ export default function SchedulePage() {
 
   // The repair for an overlap: the later of the two sessions goes to the next day
   // at its own wall time, so a 10:00 session stays a 10:00 session.
+  // The plan for the sessions that never happened. Sequential on purpose: it is a
+  // handful of task updates, and firing them together buys nothing.
+  const applyBacklogM = useMutation({
+    onError: (err) => reportWriteFailure(err, 'that schedule change'),
+    mutationFn: async (moves: Array<{ id: number; due: string }>) => {
+      for (const move of moves) {
+        await apiSend(`/api/tasks/${move.id}`, 'PATCH', { due: move.due, dueWithTime: true })
+      }
+    },
+    onSuccess: invalidate,
+  })
+
   const moveSessionM = useMutation({
+    onError: (err) => reportWriteFailure(err, 'that schedule change'),
     mutationFn: (args: { id: number; due: string }) =>
       apiSend(`/api/tasks/${args.id}`, 'PATCH', { due: args.due, dueWithTime: true }),
     onSuccess: invalidate,
@@ -190,6 +215,7 @@ export default function SchedulePage() {
   const overdue = scheduleQ.data?.overdue ?? []
   const today = scheduleQ.data?.today ?? ''
   const totals = scheduleQ.data?.totals
+  const backlog = scheduleQ.data?.backlog
   const dayStartHour = scheduleQ.data?.dayStartHour ?? prefs.dayStartHour
   const tray = useMemo(
     () => (tasksQ.data?.tasks ?? []).filter((t) => t.due === null),
@@ -233,6 +259,9 @@ export default function SchedulePage() {
         {totals && totals.overlaps > 0 ? ` · ${totals.overlaps} overlapping` : ''}
       </p>
 
+      {/* What to do next, sized from the learner's own review history (T1 done table). */}
+      <NextSessionCard />
+
       {/* Tray mode — unscheduled tasks collapse into a drag source. */}
       <div className="panel mb-4 rounded-xl">
         <button
@@ -271,6 +300,26 @@ export default function SchedulePage() {
           </ul>
         )}
       </div>
+
+      {backlog && backlog.moves.length > 0 && (
+        // The sessions that never happened still have to fit somewhere. The read
+        // proposes the days with room; this is the learner accepting it.
+        <div className="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2">
+          <p className="min-w-0 flex-1 text-sm text-status-warning-text">{backlog.message}</p>
+          <button
+            type="button"
+            onClick={() =>
+              applyBacklogM.mutate(backlog.moves.map((m) => ({ id: m.taskId, due: m.due })))
+            }
+            disabled={applyBacklogM.isPending}
+            className="shrink-0 rounded-full bg-amber-500/20 px-3 py-1 text-sm font-medium text-status-warning-text disabled:opacity-60"
+          >
+            {applyBacklogM.isPending
+              ? 'Moving…'
+              : `Move ${backlog.moves.length} to the days with room`}
+          </button>
+        </div>
+      )}
 
       {overdue.length > 0 && (
         <div className="mb-4 rounded-xl border border-danger-text/40 bg-rose-600/10 px-3 py-2">
@@ -354,12 +403,8 @@ export default function SchedulePage() {
                       {d.day === today && <span className="text-tertiary"> · today</span>}
                     </p>
                     <div className="flex flex-wrap items-center justify-end gap-1">
-                      {d.dueCount > 0 && (
-                        <Badge tone="accent">{d.dueCount} due</Badge>
-                      )}
-                      {d.missedCount > 0 && (
-                        <Badge tone="danger">{d.missedCount} missed</Badge>
-                      )}
+                      {d.dueCount > 0 && <Badge tone="accent">{d.dueCount} due</Badge>}
+                      {d.missedCount > 0 && <Badge tone="danger">{d.missedCount} missed</Badge>}
                       {d.overlaps.length > 0 && (
                         <Badge tone="warning">{d.overlaps.length} overlap</Badge>
                       )}
@@ -412,7 +457,7 @@ export default function SchedulePage() {
                           <span className="shrink-0 text-tertiary">{s.minutes}m</span>
                           <span
                             className={cx(
-                              'shrink-0 text-[10px] font-semibold uppercase tracking-wide',
+                              'shrink-0 text-10 font-semibold uppercase tracking-wide',
                               STATE_CLASS[d.states[s.id] ?? 'upcoming'],
                             )}
                           >

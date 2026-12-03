@@ -10,16 +10,17 @@
  * and never reorders the sentence around it.
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
 import { Button, Callout, TextField } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import { MotionSurface } from '@/motion'
 
 type HandleState = 'idle' | 'checking' | 'available' | 'taken'
 
 export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   // The page is a server component with no session read, so the section asks
   // for the caller's first workspace the way the admin studios do.
   const [resolvedWorkspaceId, setResolvedWorkspaceId] = useState(workspaceId ?? '')
@@ -100,7 +101,7 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
           : t('principal.handle.help')
 
   return (
-    <section data-motion-surface="account.principal" className="grid gap-6">
+    <MotionSurface id="account.principal" as="section" className="grid gap-6">
       <div className="grid gap-2">
         <TextField
           label={t('principal.handle.label')}
@@ -145,6 +146,6 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
         </div>
       </div>
       {error ? <Callout tone="warning">{error}</Callout> : null}
-    </section>
+    </MotionSurface>
   )
 }

@@ -223,7 +223,7 @@ function BranchGroup({
           <summary className="[@media(pointer:coarse)]:min-h-11 mb-0.5 flex cursor-pointer list-none items-center justify-between rounded-lg px-2 py-1.5 text-sm text-tertiary transition-colors hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2) [&::-webkit-details-marker]:hidden">
             <span>{t('shell.learn.more')}</span>
             <span className="flex items-center gap-1">
-              <span className="rounded-full bg-neutral-200/70 px-1.5 text-[9px] tabular-nums dark:bg-(--hub-border)">
+              <span className="rounded-full bg-neutral-200/70 px-1.5 text-9 tabular-nums dark:bg-(--hub-border)">
                 {fold.items.length}
               </span>
               <ChevronDown className="h-3 w-3 transition-transform group-open/more:rotate-180" />
@@ -329,7 +329,7 @@ export function BranchedNav({
         return (
           <div key={section.group} className="flex flex-col">
             {variant === 'sheet' ? (
-              <div className="pt-2 pb-1 text-[11px] font-semibold uppercase tracking-widest text-faint rtl:tracking-normal">
+              <div className="pt-2 pb-1 text-11 font-semibold uppercase tracking-widest text-faint rtl:tracking-normal">
                 {navGroupLabel(section.group, t)}
               </div>
             ) : (
@@ -346,7 +346,7 @@ export function BranchedNav({
                 <span>{navGroupLabel(section.group, t)}</span>
                 <span className="flex items-center gap-1">
                   {!open && (
-                    <span className="rounded-full bg-neutral-200/70 px-1.5 text-[9px] tabular-nums text-tertiary dark:bg-(--hub-border)">
+                    <span className="rounded-full bg-neutral-200/70 px-1.5 text-9 tabular-nums text-tertiary dark:bg-(--hub-border)">
                       {section.items.length}
                     </span>
                   )}

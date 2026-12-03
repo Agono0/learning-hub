@@ -6,11 +6,12 @@
  * the session see it. Logical CSS properties mirror it in Arabic.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { type Translator } from '@learning-hub/core/i18n/index'
 import { MISSED_WINDOW_MS } from '@learning-hub/core/tutoring'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { StatementList } from '@/components/TutorStatementsNote'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface SessionView {
   id: string
@@ -20,7 +21,8 @@ export interface SessionView {
   topic: string | null
   startsAt: number
   endsAt: number
-  state: 'scheduled' | 'held' | 'missed'
+  state: 'scheduled' | 'held' | 'missed' | 'cancelled'
+  cancelledBy?: string | null
   reportFiled: boolean
 }
 
@@ -35,7 +37,7 @@ export function sessionErrorKey(code: unknown): string {
 
 /** A missed session can only be marked just after it was due, so the button follows that rule. */
 export function canOfferMissed(session: SessionView, now: number, windowMs: number): boolean {
-  return session.state !== 'missed' && now >= session.endsAt && now - session.endsAt <= windowMs
+  return session.state === 'scheduled' && now >= session.endsAt && now - session.endsAt <= windowMs
 }
 
 function whenLabel(ms: number, locale: string): string {
@@ -94,6 +96,11 @@ export function SessionRow({
           </p>
         </div>
         <span className="text-xs text-faint">{t.t(`l9.sessions.state.${session.state}`)}</span>
+        {session.cancelledBy === 'tutor' ? (
+          <span className="text-xs text-faint" data-testid="session-cancelled-by-tutor">
+            {t.t('l9.sessions.cancelledByTutor')}
+          </span>
+        ) : null}
       </div>
       {session.reportFiled ? (
         <p className="text-xs text-faint">{t.t('l9.sessions.reportFiled')}</p>
@@ -160,7 +167,7 @@ export function SessionRow({
 }
 
 export function TutorSessionsPanel({ alias, locale = 'en' }: { alias: string; locale?: string }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const [rows, setRows] = useState<SessionView[] | null>(null)
   const [state, setState] = useState<'loading' | 'error' | 'ok'>('loading')
   const [note, setNote] = useState<string | null>(null)

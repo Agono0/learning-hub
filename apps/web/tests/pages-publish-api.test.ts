@@ -217,6 +217,84 @@ it('publishes a page, serves it, and takes it down', async () => {
   expect(await expired.text()).toBe(await missing.text())
 })
 
+it('serves a member and refuses a stranger when the owner turns guest sessions off', async () => {
+  const pages = await import('@/server/handlers/pages/route')
+  const linkAccess = await import('@/server/handlers/pages/[id]/link-access/route')
+  const publish = await import('@/server/handlers/pages/[id]/publish/route')
+  const publicPages = await import('@/server/handlers/public/pages/[token]/route')
+  const workspaces = await import('@/server/handlers/workspaces/route')
+  const workspace = await import('@/server/handlers/workspaces/[id]/route')
+
+  const w = await (
+    await workspaces.POST(req('workspaces', 'POST', { action: 'create', name: 'Guestless' }))
+  ).json()
+  const scope = `workspaceId=${w.workspace.id}`
+  const doc = (
+    await (
+      await pages.POST(
+        req(`pages?${scope}`, 'POST', {
+          title: 'Handbook',
+          markdown: '# Handbook\n\nPublic line\n',
+        }),
+      )
+    ).json()
+  ).page
+  await linkAccess.POST(
+    req(`pages/${doc.id}/link-access?${scope}`, 'POST', { state: 'anyone' }),
+    ctx(doc.id),
+  )
+  const state = (
+    await (
+      await publish.POST(req(`pages/${doc.id}/publish?${scope}`, 'POST', {}), ctx(doc.id))
+    ).json()
+  ).publish
+  const token = state.token as string
+
+  // 1. A fresh workspace serves its links (the switch starts on, so existing links keep working).
+  // The owner turns it off: a reader with no seat then gets the neutral 404, and it is the same
+  // answer, byte for byte, that a wrong address gets.
+  const open = await publicPages.GET(publicReq(`public/pages/${token}`), tokenCtx(token))
+  expect(open.status).toBe(200)
+  const off = await workspace.PATCH(
+    req(`workspaces/${w.workspace.id}`, 'PATCH', { guestSessions: false }),
+    ctx(w.workspace.id),
+  )
+  expect(off.status).toBe(200)
+  const stranger = await publicPages.GET(publicReq(`public/pages/${token}`), tokenCtx(token))
+  expect(stranger.status).toBe(404)
+  const strangerBody = await stranger.text()
+  const unknown = await publicPages.GET(
+    publicReq('public/pages/aaaaaaaaaaaaaaaaaaaaaaaaaa'),
+    tokenCtx('aaaaaaaaaaaaaaaaaaaaaaaaaa'),
+  )
+  expect(unknown.status).toBe(stranger.status)
+  expect(await unknown.text()).toBe(strangerBody)
+  for (const header of ['x-robots-tag', 'cache-control', 'referrer-policy'])
+    expect(unknown.headers.get(header)).toBe(stranger.headers.get(header))
+
+  // 2. The workspace owner holds a seat, so the same link is served to them: no guest session, no
+  // banner, and nothing ephemeral, because the switch is about readers with no seat.
+  const member = await publicPages.GET(req(`public/pages/${token}`), tokenCtx(token))
+  expect(member.status).toBe(200)
+  const memberPayload = await member.json()
+  expect(memberPayload.member).toBe(true)
+  expect(memberPayload.guest.allows).toBe(false)
+  expect(JSON.stringify(memberPayload.page)).toContain('Public line')
+
+  // 3. Turning the switch back on serves the stranger as a guest, and the payload says so.
+  const on = await workspace.PATCH(
+    req(`workspaces/${w.workspace.id}`, 'PATCH', { guestSessions: true }),
+    ctx(w.workspace.id),
+  )
+  expect(on.status).toBe(200)
+  const guest = await publicPages.GET(publicReq(`public/pages/${token}`), tokenCtx(token))
+  expect(guest.status).toBe(200)
+  const guestPayload = await guest.json()
+  expect(guestPayload.member).toBe(false)
+  expect(guestPayload.guest.allows).toBe(true)
+  expect(JSON.stringify(guestPayload.page)).toContain('Public line')
+})
+
 it('answers the same 404 for an address that never existed', async () => {
   const publicPages = await import('@/server/handlers/public/pages/[token]/route')
   const unknown = await publicPages.GET(

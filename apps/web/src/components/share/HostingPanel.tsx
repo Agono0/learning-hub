@@ -8,7 +8,9 @@
  * subscribers pick it up on their next check. The merge rules never touch a
  * subscriber's notes, progress or schedule.
  */
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, Panel, TextField } from '@/ui'
 import { shareAction } from './api'
 import { DeckPicker } from './DeckPicker'
@@ -41,9 +43,11 @@ interface AnalyticsView {
   }
 }
 
-type Mode = 'invites' | 'proposals' | 'analytics' | 'update' | null
+type Mode = 'invites' | 'proposals' | 'analytics' | 'update' | 'close' | null
 
 export function HostingPanel() {
+  const locale = useStoredSetting<string>('language.locale')
+  const t = useMemo(() => createTranslator(locale), [locale])
   const [hosted, setHosted] = useState<HostedChannelView[] | null>(null)
   const [openId, setOpenId] = useState<string | null>(null)
   const [mode, setMode] = useState<Mode>(null)
@@ -51,6 +55,8 @@ export function HostingPanel() {
   const [analytics, setAnalytics] = useState<AnalyticsView | null>(null)
   const [deck, setDeck] = useState<DeckOptionView | null>(null)
   const [changelog, setChangelog] = useState('')
+  const [audience, setAudience] = useState<{ subscriberCount: number; asOf: string } | null>(null)
+  const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -79,8 +85,22 @@ export function HostingPanel() {
     setAnalytics(null)
     setDeck(null)
     setChangelog('')
+    setAudience(null)
+    if (next === 'close') void loadAudience(channelId)
     if (next === 'proposals') void loadProposals(channelId)
     if (next === 'analytics') void loadAnalytics(channelId)
+  }
+
+  async function loadAudience(channelId: string) {
+    const res = await shareAction<{ ok: boolean; subscriberCount?: number; asOf?: string }>({
+      action: 'host-close-preview',
+      channelId,
+    })
+    setAudience(
+      res.ok && typeof res.subscriberCount === 'number'
+        ? { subscriberCount: res.subscriberCount, asOf: res.asOf ?? '' }
+        : null,
+    )
   }
 
   async function loadProposals(channelId: string) {
@@ -119,6 +139,29 @@ export function HostingPanel() {
       )
       if (openId) await loadProposals(openId)
       await load()
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function closeShare(channelId: string) {
+    setBusy(true)
+    setError(null)
+    setNotice(null)
+    try {
+      const res = await shareAction<{ ok: boolean; error?: string }>({
+        action: 'host-close',
+        channelId,
+      })
+      if (!res.ok) {
+        setError(res.error ?? 'The share could not be closed.')
+        return
+      }
+      setNotice(t.t('l11b.close.mark'))
+      setMode(null)
+      await load()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
     } finally {
       setBusy(false)
     }
@@ -165,6 +208,7 @@ export function HostingPanel() {
         visibility: hostedCopy.manifest.visibility,
         manifest: hostedCopy.manifest,
         changelog: changelog.trim() === '' ? 'Update' : changelog.trim(),
+        ...(note.trim() === '' ? {} : { note: note.trim() }),
       })
       if (!res.ok || !res.manifest) {
         setError(res.error ?? 'The update could not be published.')
@@ -179,6 +223,7 @@ export function HostingPanel() {
       )
       setDeck(null)
       setChangelog('')
+      setNote('')
       await load()
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
@@ -217,6 +262,7 @@ export function HostingPanel() {
                   {channel.type}
                 </Badge>
                 <Badge tone="neutral">v{channel.currentVersion}</Badge>
+                {channel.closedAt && <Badge tone="warning">{t.t('l11b.close.closed')}</Badge>}
                 <span className="text-xs text-tertiary">
                   updated {channel.updatedAt.slice(0, 16).replace('T', ' ')}
                 </span>
@@ -224,15 +270,22 @@ export function HostingPanel() {
                   <Button variant="secondary" onClick={() => open(channel.channelId, 'invites')}>
                     Invites
                   </Button>
-                  <Button variant="secondary" onClick={() => open(channel.channelId, 'update')}>
-                    Publish update
-                  </Button>
+                  {!channel.closedAt && (
+                    <Button variant="secondary" onClick={() => open(channel.channelId, 'update')}>
+                      Publish update
+                    </Button>
+                  )}
                   <Button variant="secondary" onClick={() => open(channel.channelId, 'proposals')}>
                     Proposals
                   </Button>
                   <Button variant="secondary" onClick={() => open(channel.channelId, 'analytics')}>
                     Analytics
                   </Button>
+                  {!channel.closedAt && (
+                    <Button variant="secondary" onClick={() => open(channel.channelId, 'close')}>
+                      {t.t('l11b.close.action')}
+                    </Button>
+                  )}
                   <Button
                     variant="danger"
                     disabled={busy}
@@ -258,8 +311,39 @@ export function HostingPanel() {
                     onChange={(e) => setChangelog(e.target.value)}
                     placeholder="What changed?"
                   />
+                  {/* The one line a subscriber's log shows above the counts (UPN-001): optional,
+                      capped, and refused at publish when it carries a link. */}
+                  <TextField
+                    label="Note for subscribers (optional, one line)"
+                    hint="Up to 140 characters, no links. It shows in their update log above the counts."
+                    value={note}
+                    maxLength={140}
+                    onChange={(e) => setNote(e.target.value)}
+                    placeholder="Fixed twelve typos in the Spanish deck"
+                  />
                   <Button disabled={!deck || busy} onClick={() => void publishUpdate(channel)}>
                     {busy ? 'Publishing…' : 'Publish next version'}
+                  </Button>
+                </div>
+              )}
+
+              {openHere && mode === 'close' && (
+                <div className="space-y-2">
+                  <p className="text-sm text-secondary">
+                    {audience
+                      ? t.t('l11b.close.count', { count: audience.subscriberCount })
+                      : 'Counting who this reaches…'}{' '}
+                    <span className="text-xs text-tertiary">{t.t('l11b.close.countAsOf')}</span>
+                  </p>
+                  <p className="text-sm text-secondary">{t.t('l11b.close.linkDies')}</p>
+                  <p className="text-sm text-secondary">{t.t('l11b.close.copiesStay')}</p>
+                  <p className="text-sm text-secondary">{t.t('l11b.close.oneWay')}</p>
+                  <Button
+                    variant="danger"
+                    disabled={busy}
+                    onClick={() => void closeShare(channel.channelId)}
+                  >
+                    {t.t('l11b.close.confirm')}
                   </Button>
                 </div>
               )}

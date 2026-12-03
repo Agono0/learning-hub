@@ -3,7 +3,7 @@
  *
  * The course syllabus as one object: modules in order, lessons numbered across the whole course,
  * card and minute counts summed from the lessons, plus the structural checks an author would fix
- * next. `?format=markdown` returns the same outline as a downloadable file.
+ * next. `?format=markdown`, `html`, `csv` or `text` return the same outline as a downloadable file.
  *
  * Read-only. The caller's identity comes from the session (`requirePrincipal`); nothing here takes
  * a learner id from the request, and nothing here decides who may open a lesson — the overview's
@@ -17,6 +17,7 @@ import {
   outlineToCsv,
   outlineToHtml,
   outlineToMarkdown,
+  outlineToPlainText,
   summariseOutlineProgress,
   summariseOutlineStats,
 } from '@learning-hub/core/courses'
@@ -64,6 +65,14 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
       headers: {
         'content-type': 'text/csv; charset=utf-8',
         'content-disposition': `attachment; filename="course-${overview.course.id}-outline.csv"`,
+      },
+    })
+  }
+  if (format === 'text') {
+    return new Response(outlineToPlainText(outline, findings), {
+      headers: {
+        'content-type': 'text/plain; charset=utf-8',
+        'content-disposition': `attachment; filename="course-${overview.course.id}-outline.txt"`,
       },
     })
   }

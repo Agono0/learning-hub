@@ -12,27 +12,17 @@
  */
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { createTranslator } from '@learning-hub/core'
 import type { ImportRowResult } from '@learning-hub/core/admin/member-import'
 import { Button, Callout, Panel, Skeleton, TextArea } from '@/ui'
 import { formatMoment } from '@/lib/app-locale'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useConsoleWorkspace } from '@/lib/console-workspace'
 import { SecurityPolicyPanel } from './SecurityPolicyPanel'
+import { RestorePointsPanel } from './admin/RestorePointsPanel'
+import { StoragePanel } from './admin/StoragePanel'
+import { ManagedPolicyPanel } from './admin/ManagedPolicyPanel'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
-const WORKSPACES_KEY = ['admin-console', 'workspaces'] as const
-
-interface WorkspaceList {
-  workspaces: { id: string }[]
-}
-
-/** The workspace every panel acts on: the first one the viewer belongs to. */
-function useConsoleWorkspace() {
-  const query = useQuery<WorkspaceList>({
-    queryKey: WORKSPACES_KEY,
-    queryFn: () => apiGet<WorkspaceList>('/api/workspaces'),
-  })
-  return { query, workspaceId: query.data?.workspaces[0]?.id ?? null }
-}
 
 function Pending({ dir }: { dir: 'ltr' | 'rtl' }) {
   return (
@@ -68,12 +58,12 @@ interface HealthPayload {
 const STATE_TONE: Record<HealthRow['state'], string> = {
   healthy: 'text-emerald-700 dark:text-emerald-300',
   attention: 'text-amber-700 dark:text-amber-300',
-  unavailable: 'text-neutral-500 dark:text-neutral-400',
+  unavailable: 'text-tertiary',
 }
 
 /** RPT-001 rules 1 to 9: one row per source, computed on read, linked to its detail screen. */
 export function AdminHealthPanel({ locale = 'en' }: { locale?: string }) {
-  const { t, dir } = createTranslator(locale)
+  const { t, dir } = useAppTranslator(locale)
   const { query: workspace, workspaceId } = useConsoleWorkspace()
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
   const health = useQuery<HealthPayload>({
@@ -157,14 +147,16 @@ export function AdminHealthPanel({ locale = 'en' }: { locale?: string }) {
           </p>
         </div>
         {moment ? (
-          <p className="text-xs text-neutral-500 text-start dark:text-neutral-400">
+          <p className="text-xs text-tertiary text-start">
             {t('admin.health.computedAt')} {moment}
           </p>
         ) : null}
         {unreadSources.length > 0 ? (
-          <Callout tone="info">
+          <Callout tone="warning">
             {t('admin.health.unread')}{' '}
-            {unreadSources.map((key) => t(`admin.health.row.${key}`)).join(dir === 'rtl' ? '، ' : ', ')}
+            {unreadSources
+              .map((key) => t(`admin.health.row.${key}`))
+              .join(dir === 'rtl' ? '، ' : ', ')}
           </Callout>
         ) : null}
       </div>
@@ -182,13 +174,15 @@ interface RegionPayload {
 
 /** DRS-001: where the workspace's content lives, and the two facts a reader needs with it. */
 export function AdminResidencyPanel({ locale = 'en' }: { locale?: string }) {
-  const { t, dir } = createTranslator(locale)
+  const { t, dir } = useAppTranslator(locale)
   const { query: workspace, workspaceId } = useConsoleWorkspace()
   const region = useQuery<RegionPayload>({
     queryKey: ['admin-console', 'region', workspaceId],
     enabled: workspaceId !== null,
     queryFn: () =>
-      apiGet<RegionPayload>(`/api/workspace/region?workspaceId=${encodeURIComponent(workspaceId!)}`),
+      apiGet<RegionPayload>(
+        `/api/workspace/region?workspaceId=${encodeURIComponent(workspaceId!)}`,
+      ),
   })
 
   if (workspace.isPending || region.isPending) return <Pending dir={dir} />
@@ -215,11 +209,10 @@ export function AdminResidencyPanel({ locale = 'en' }: { locale?: string }) {
             </li>
           ))}
         </ul>
+        {/* One sentence, because two said opposite things: "the region is fixed" followed by
+            "a move path exists" left the reader to guess which was true. */}
         <p className="text-sm text-neutral-600 text-start dark:text-neutral-300">
-          {t('admin.residency.fixed')}
-        </p>
-        <p className="text-sm text-neutral-600 text-start dark:text-neutral-300">
-          {data.movePath ? t('admin.residency.movePath') : t('admin.residency.noMovePath')}
+          {data.movePath ? t('admin.residency.changeable') : t('admin.residency.fixed')}
         </p>
       </div>
     </Panel>
@@ -240,7 +233,7 @@ interface AgreementPayload {
 
 /** DPA-001 and DPA-002: the accepted version, its history, and the signed copy. */
 export function AdminAgreementsPanel({ locale = 'en' }: { locale?: string }) {
-  const { t, dir } = createTranslator(locale)
+  const { t, dir } = useAppTranslator(locale)
   const client = useQueryClient()
   const { query: workspace, workspaceId } = useConsoleWorkspace()
   const [refusal, setRefusal] = useState<string | null>(null)
@@ -341,7 +334,7 @@ interface CommitPayload {
 
 /** CSV-001 and CSV-002: check the file, read every row's verdict, then send. */
 export function AdminMemberImportPanel({ locale = 'en' }: { locale?: string }) {
-  const { t, dir } = createTranslator(locale)
+  const { t, dir } = useAppTranslator(locale)
   const { query: workspace, workspaceId } = useConsoleWorkspace()
   const [csv, setCsv] = useState('')
   const [refusal, setRefusal] = useState<string | null>(null)
@@ -384,15 +377,15 @@ export function AdminMemberImportPanel({ locale = 'en' }: { locale?: string }) {
         <p className="text-sm text-neutral-600 text-start dark:text-neutral-300">
           {t('admin.import.body')}
         </p>
-        <Callout tone="info">{t('admin.import.noEmail')}</Callout>
-        <p className="text-xs text-neutral-500 text-start dark:text-neutral-400">
+        <Callout tone="accent">{t('admin.import.noEmail')}</Callout>
+        <p className="text-xs text-tertiary text-start">
           {t('admin.import.example')} <code>address,role</code>
         </p>
         <TextArea
+          label={t('admin.import.address')}
           value={csv}
           onChange={(event) => setCsv(event.target.value)}
           rows={6}
-          aria-label={t('admin.import.title')}
           placeholder={'sam@example.com,member\nada@example.com,viewer'}
         />
         <div className="flex flex-wrap items-center gap-2">
@@ -411,6 +404,14 @@ export function AdminMemberImportPanel({ locale = 'en' }: { locale?: string }) {
           >
             {t('admin.import.create')}
           </Button>
+          {/* A disabled button with no reason is a dead end: the reader cannot tell whether they
+              need to check the file first, whether the addresses are wrong, or whether they lack a
+              permission. The copy above says to check the file; this says it at the button. */}
+          {(!dryRun || dryRun.wouldInvite === 0) && (
+            <span className="text-xs text-neutral-700 dark:text-neutral-300">
+              {t('admin.import.createNeedsCheck')}
+            </span>
+          )}
         </div>
         {dryRun ? (
           <div className="space-y-2">
@@ -423,7 +424,7 @@ export function AdminMemberImportPanel({ locale = 'en' }: { locale?: string }) {
               ))}
             </ul>
             <p className="text-sm text-start">{dryRun.seatNote}</p>
-            <p className="text-xs text-neutral-500 text-start dark:text-neutral-400">
+            <p className="text-xs text-tertiary text-start">
               {t('admin.import.createsNothing')}
             </p>
             <table className="w-full text-sm">
@@ -443,7 +444,10 @@ export function AdminMemberImportPanel({ locale = 'en' }: { locale?: string }) {
               </thead>
               <tbody>
                 {dryRun.rows.map((row) => (
-                  <tr key={row.line} className="border-t border-neutral-200 dark:border-neutral-800">
+                  <tr
+                    key={row.line}
+                    className="border-t border-neutral-200 dark:border-neutral-800"
+                  >
                     <td className="px-2 py-1 text-start">{row.line}</td>
                     <td className="border-s border-neutral-200 px-2 py-1 text-start dark:border-neutral-800">
                       <bdi dir="ltr">{row.address}</bdi>
@@ -503,22 +507,245 @@ export function AdminMemberImportPanel({ locale = 'en' }: { locale?: string }) {
   )
 }
 
+
+interface SessionSummaryRow {
+  memberId: string
+  displayName: string
+  role: string
+  activeCount: number
+  lastActiveAt: string | null
+}
+
+interface SessionSummaryPayload {
+  members: SessionSummaryRow[]
+  viewer: { canEndSessions: boolean }
+}
+
+/**
+ * Ending one member's sessions (DVC-003 rules 1, 3, 4 and 5).
+ *
+ * The control is shown to everyone and refused in words next to it when the viewer is neither an
+ * owner nor an admin: a control that vanishes teaches a person nothing, and the gate is the route
+ * either way. The confirmation names the member, because ending the wrong person's sessions looks
+ * exactly like ending the right one until somebody complains, and the result says how many
+ * sessions ended and for whom so the actor is not left guessing whether it landed.
+ */
+function EndSessionsControl({
+  locale,
+  workspaceId,
+  member,
+  canEnd,
+}: {
+  locale: string
+  workspaceId: string
+  member: SessionSummaryRow
+  canEnd: boolean
+}) {
+  const { t, dir } = createTranslator(locale)
+  const client = useQueryClient()
+  const [confirming, setConfirming] = useState(false)
+  const [reason, setReason] = useState('')
+  const [done, setDone] = useState<string | null>(null)
+  const [refusal, setRefusal] = useState<string | null>(null)
+  const end = useMutation({
+    mutationFn: () =>
+      apiSend<{ endedCount: number; displayName: string }>(
+        `/api/workspaces/session-summary/end?workspaceId=${encodeURIComponent(workspaceId)}`,
+        'POST',
+        { memberId: member.memberId, reason },
+      ),
+    onSuccess: (payload) => {
+      setRefusal(null)
+      setConfirming(false)
+      setReason('')
+      setDone(t('admin.sessions.ended', { count: payload.endedCount, name: payload.displayName }))
+      void client.invalidateQueries({ queryKey: ['admin-console', 'session-summary'] })
+    },
+    onError: (error: unknown) => {
+      setRefusal(error instanceof Error ? error.message : String(error))
+    },
+  })
+  return (
+    <div className="space-y-2" dir={dir}>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          variant="secondary"
+          disabled={!canEnd || end.isPending}
+          onClick={() => {
+            setConfirming(true)
+            setDone(null)
+          }}
+        >
+          {t('admin.sessions.end')}
+        </Button>
+        {!canEnd && (
+          <span className="text-xs text-neutral-600 dark:text-neutral-300">
+            {t('admin.sessions.endNotAllowed')}
+          </span>
+        )}
+        {done && (
+          <span className="text-xs text-neutral-600 dark:text-neutral-300">{done}</span>
+        )}
+      </div>
+      {confirming && canEnd && (
+        <div className="space-y-2 rounded border border-amber-500/60 p-2">
+          <p className="text-xs text-start">
+            {t('admin.sessions.endConfirm', { name: member.displayName })}
+          </p>
+          <TextArea
+            label={t('admin.sessions.endReason')}
+            rows={2}
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
+          />
+          <div className="flex flex-wrap gap-2">
+            <Button
+              disabled={end.isPending || reason.trim() === ''}
+              onClick={() => end.mutate()}
+            >
+              {t('admin.sessions.endGo', { name: member.displayName })}
+            </Button>
+            <Button variant="ghost" onClick={() => setConfirming(false)}>
+              {t('admin.sessions.endCancel')}
+            </Button>
+          </div>
+        </div>
+      )}
+      {refusal && <Callout tone="warning">{refusal}</Callout>}
+    </div>
+  )
+}
+
+/**
+ * Member sessions (DVC-003 rule 2). Counts and times only: the route never sends an actor id, a
+ * place or a device, so this panel cannot show one even by accident.
+ */
+function AdminSessionSummaryPanel({ locale }: { locale: string }) {
+  const { t, dir } = createTranslator(locale)
+  const { query: workspace, workspaceId } = useConsoleWorkspace()
+  const sessions = useQuery<SessionSummaryPayload>({
+    queryKey: ['admin-console', 'session-summary', workspaceId],
+    enabled: workspaceId !== null,
+    queryFn: () =>
+      apiGet<SessionSummaryPayload>(
+        `/api/workspaces/session-summary?workspaceId=${encodeURIComponent(workspaceId!)}`,
+      ),
+  })
+
+  if (workspace.isPending || sessions.isPending) return <Pending dir={dir} />
+  if (workspace.isError || sessions.isError || !sessions.data)
+    return (
+      <div dir={dir}>
+        <Callout tone="warning">{t('admin.sessions.refused')}</Callout>
+      </div>
+    )
+
+  const rows = sessions.data.members
+  return (
+    <Panel>
+      <div className="space-y-3" dir={dir}>
+        <h2 className="text-lg font-semibold text-start">{t('admin.sessions.title')}</h2>
+        <p className="text-sm text-neutral-600 text-start dark:text-neutral-300">
+          {t('admin.sessions.body')}
+        </p>
+        {rows.length === 0 ? (
+          <Callout>{t('admin.sessions.none')}</Callout>
+        ) : (
+          <ul className="space-y-2">
+            {rows.map((row) => (
+              <li
+                key={row.memberId}
+                className="space-y-2 border-t border-neutral-200 pt-2 first:border-t-0 first:pt-0 dark:border-(--hub-border)"
+              >
+                <div className="flex items-center justify-between gap-3 text-sm">
+                  <span className="text-start">{row.displayName}</span>
+                  <span className="text-neutral-600 dark:text-neutral-300">
+                    {t('admin.sessions.active')}: {row.activeCount} ·{' '}
+                    {t('admin.sessions.lastActive')}:{' '}
+                    {row.lastActiveAt
+                      ? formatMoment(row.lastActiveAt, locale, 'date-time', { numerals: 'latn' })
+                      : '—'}
+                  </span>
+                </div>
+                <EndSessionsControl
+                  locale={locale}
+                  workspaceId={workspaceId!}
+                  member={row}
+                  canEnd={sessions.data.viewer?.canEndSessions === true}
+                />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </Panel>
+  )
+}
+
 /** The console: health, residency, agreement, member import, then the five security policies. */
 export function AdminConsolePanel({ locale = 'en' }: { locale?: string }) {
   const { t, dir } = createTranslator(locale)
+  const [tab, setTab] = useState<'overview' | 'workspace'>('overview')
+  const { workspaceId } = useConsoleWorkspace()
+
+  const tabs = [
+    { id: 'overview' as const, label: t('c8.tab.overview') },
+    { id: 'workspace' as const, label: t('c8.tab.workspace') },
+  ]
+
   return (
     <div className="space-y-6" dir={dir}>
-      <AdminHealthPanel locale={locale} />
-      <AdminResidencyPanel locale={locale} />
-      <AdminAgreementsPanel locale={locale} />
-      <AdminMemberImportPanel locale={locale} />
-      <section className="space-y-3">
-        <h2 className="text-lg font-semibold text-start">{t('admin.security.title')}</h2>
-        <p className="text-sm text-neutral-600 text-start dark:text-neutral-300">
-          {t('admin.security.body')}
-        </p>
-        <SecurityPolicyPanel locale={locale} />
-      </section>
+      <div role="tablist" aria-label={t('c8.tab.list')} className="flex gap-1 border-b border-neutral-200 dark:border-neutral-800">
+        {tabs.map((entry) => (
+          <button
+            key={entry.id}
+            role="tab"
+            type="button"
+            aria-selected={tab === entry.id}
+            onClick={() => setTab(entry.id)}
+            className={
+              tab === entry.id
+                ? 'border-b-2 border-neutral-900 px-3 py-2 text-sm font-semibold text-neutral-900 dark:border-neutral-100 dark:text-neutral-100'
+                : 'border-b-2 border-transparent px-3 py-2 text-sm text-neutral-600 hover:text-neutral-900 dark:text-neutral-300 dark:hover:text-neutral-100'
+            }
+          >
+            {entry.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'overview' ? (
+        <div role="tabpanel" className="space-y-6">
+          <AdminHealthPanel locale={locale} />
+          <AdminSessionSummaryPanel locale={locale} />
+          <AdminResidencyPanel locale={locale} />
+          <AdminAgreementsPanel locale={locale} />
+          <AdminMemberImportPanel locale={locale} />
+          <section className="space-y-3">
+            <h2 className="text-lg font-semibold text-start">{t('admin.security.title')}</h2>
+            <p className="text-sm text-neutral-600 text-start dark:text-neutral-300">
+              {t('admin.security.body')}
+            </p>
+            <SecurityPolicyPanel locale={locale} />
+          </section>
+        </div>
+      ) : (
+        <div role="tabpanel" className="space-y-6">
+          {workspaceId === null ? (
+            <Panel>
+              <p className="text-sm text-neutral-600 text-start dark:text-neutral-300">
+                {t('c8.tab.noWorkspace')}
+              </p>
+            </Panel>
+          ) : (
+            <>
+              <RestorePointsPanel workspaceId={workspaceId} t={t} />
+              <StoragePanel workspaceId={workspaceId} t={t} />
+              <ManagedPolicyPanel workspaceId={workspaceId} t={t} />
+            </>
+          )}
+        </div>
+      )}
     </div>
   )
 }

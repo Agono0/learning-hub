@@ -12,7 +12,7 @@
  * Companion tests: `scripts/check-package-scripts.test.mjs`.
  */
 import { execFileSync } from 'node:child_process'
-import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs'
+import { readFileSync, readdirSync, existsSync, statSync, writeFileSync } from 'node:fs'
 import { join, dirname, relative } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
@@ -218,6 +218,126 @@ export function absolutePathConfigErrorsIn(root, files) {
   return errors
 }
 
+/**
+ * The number of MCP tools, counted from the code: the arrays spread into the
+ * registry in `apps/mcp/src/index.ts`, each counted from the module it is
+ * imported from. Null when there is no MCP index, so a fixture tree without one
+ * is not a finding.
+ */
+export async function mcpToolCount(root) {
+  const ts = await import('typescript')
+  const parse = (path) =>
+    ts.createSourceFile(
+      path,
+      readFileSync(path, 'utf8'),
+      ts.ScriptTarget.Latest,
+      true,
+      ts.ScriptKind.TS,
+    )
+  const mcpIndex = join(root, 'apps/mcp/src/index.ts')
+  if (!existsSync(mcpIndex)) return null
+  const ast = parse(mcpIndex)
+  const imports = new Map()
+  for (const statement of ast.statements) {
+    if (
+      !ts.isImportDeclaration(statement) ||
+      !statement.importClause ||
+      !ts.isStringLiteral(statement.moduleSpecifier)
+    )
+      continue
+    const bindings = statement.importClause.namedBindings
+    if (bindings && ts.isNamedImports(bindings))
+      for (const item of bindings.elements)
+        imports.set(item.name.text, join(dirname(mcpIndex), `${statement.moduleSpecifier.text}.ts`))
+  }
+  const registryNames = new Set()
+  function visit(node) {
+    if (
+      ts.isForOfStatement(node) &&
+      ts.isAsExpression(node.expression) &&
+      ts.isArrayLiteralExpression(node.expression.expression)
+    ) {
+      for (const item of node.expression.expression.elements)
+        if (ts.isSpreadElement(item) && ts.isIdentifier(item.expression))
+          registryNames.add(item.expression.text)
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(ast)
+  let count = 0
+  for (const name of registryNames) {
+    const path = imports.get(name)
+    if (!path || !existsSync(path)) continue
+    const group = parse(path)
+    for (const statement of group.statements) {
+      if (
+        !ts.isVariableStatement(statement) ||
+        !statement.modifiers?.some((mod) => mod.kind === ts.SyntaxKind.ExportKeyword)
+      )
+        continue
+      for (const declaration of statement.declarationList.declarations)
+        if (
+          ts.isIdentifier(declaration.name) &&
+          declaration.name.text === name &&
+          ts.isArrayLiteralExpression(declaration.initializer)
+        )
+          count += declaration.initializer.elements.length
+    }
+  }
+  return count
+}
+
+/**
+ * Every place a README states the MCP tool count, in the four shapes this repo
+ * uses: the badge (`MCP-273%20tools`, URL-encoded), "273 built-in MCP tools",
+ * "273 built-in tools", and a diagram label "273 tools" on a line that names
+ * MCP. The old guard looked for "273 MCP tools" and matched none of them, which
+ * is why it passed while the README said 273 and the code registered 274.
+ */
+export function mcpCountClaims(text) {
+  const claims = []
+  const rules = [
+    { kind: 'badge', re: /MCP-(\d+)(?:%20|\s)tools/gi },
+    { kind: 'prose', re: /(?:^|[^\w])(\d+)\s+(?:built-in\s+)?MCP\s+tools?\b/gi },
+    { kind: 'prose', re: /(?:^|[^\w])(\d+)\s+built-in\s+tools?\b/gi },
+  ]
+  for (const [index, line] of text.split('\n').entries()) {
+    for (const rule of rules)
+      for (const match of line.matchAll(rule.re))
+        claims.push({ value: Number(match[1]), kind: rule.kind, line: index + 1, at: match.index })
+    if (/MCP/.test(line))
+      for (const match of line.matchAll(/(?:^|[^\w])(\d+)\s+tools?\b/gi))
+        claims.push({ value: Number(match[1]), kind: 'diagram', line: index + 1, at: match.index })
+  }
+  return claims
+}
+
+/**
+ * Write `count` into every claim shape, so the number in the docs comes from the
+ * code rather than from whoever last edited the paragraph.
+ */
+export function rewriteMcpCount(text, count) {
+  const n = String(count)
+  let out = text
+  out = out.replace(/MCP-(\d+)(%20|\s)tools/gi, (_m, _digits, sep) => `MCP-${n}${sep}tools`)
+  out = out.replace(
+    /(^|[^\w])(\d+)(\s+(?:built-in\s+)?MCP\s+tools?\b)/gi,
+    (_m, pre, _digits, tail) => `${pre}${n}${tail}`,
+  )
+  out = out.replace(
+    /(^|[^\w])(\d+)(\s+built-in\s+tools?\b)/gi,
+    (_m, pre, _digits, tail) => `${pre}${n}${tail}`,
+  )
+  return out
+    .split('\n')
+    .map((line) =>
+      /MCP/.test(line)
+        ? line.replace(/(^|[^\w])(\d+)(\s+tools?\b)/gi, (_m, pre, _digits, tail) => `${pre}${n}${tail}`)
+        : line,
+    )
+    .join('\n')
+}
+
 export async function countDriftErrors(root) {
   const errors = []
   const ts = await import('typescript')
@@ -255,68 +375,17 @@ export async function countDriftErrors(root) {
       )
   }
 
-  const mcpIndex = join(root, 'apps/mcp/src/index.ts')
-  if (existsSync(mcpIndex)) {
-    const ast = parse(mcpIndex)
-    const imports = new Map()
-    for (const statement of ast.statements) {
-      if (
-        !ts.isImportDeclaration(statement) ||
-        !statement.importClause ||
-        !ts.isStringLiteral(statement.moduleSpecifier)
-      )
-        continue
-      const bindings = statement.importClause.namedBindings
-      if (bindings && ts.isNamedImports(bindings))
-        for (const item of bindings.elements)
-          imports.set(
-            item.name.text,
-            join(dirname(mcpIndex), `${statement.moduleSpecifier.text}.ts`),
-          )
-    }
-    const registryNames = new Set()
-    function visit(node) {
-      if (
-        ts.isForOfStatement(node) &&
-        ts.isAsExpression(node.expression) &&
-        ts.isArrayLiteralExpression(node.expression.expression)
-      ) {
-        for (const item of node.expression.expression.elements)
-          if (ts.isSpreadElement(item) && ts.isIdentifier(item.expression))
-            registryNames.add(item.expression.text)
-      }
-      ts.forEachChild(node, visit)
-    }
-    visit(ast)
-    let count = 0
-    for (const name of registryNames) {
-      const path = imports.get(name)
-      if (!path || !existsSync(path)) continue
-      const group = parse(path)
-      for (const statement of group.statements) {
-        if (
-          !ts.isVariableStatement(statement) ||
-          !statement.modifiers?.some((mod) => mod.kind === ts.SyntaxKind.ExportKeyword)
-        )
-          continue
-        for (const declaration of statement.declarationList.declarations)
-          if (
-            ts.isIdentifier(declaration.name) &&
-            declaration.name.text === name &&
-            ts.isArrayLiteralExpression(declaration.initializer)
-          )
-            count += declaration.initializer.elements.length
-      }
-    }
+  const mcpCount = await mcpToolCount(root)
+  if (mcpCount !== null) {
     for (const path of [join(root, 'README.md'), join(root, 'docs/ARCHITECTURE_NOTES.md')]) {
       if (!existsSync(path)) continue
-      const text = readFileSync(path, 'utf8')
-      const claims = [...text.matchAll(/(?:^|[^\w])(\d+)\s+MCP\s+tools?\b/gi)].map((match) =>
-        Number(match[1]),
-      )
-      if (claims.some((claim) => claim !== count))
+      const claims = mcpCountClaims(readFileSync(path, 'utf8'))
+      const wrong = claims.filter((claim) => claim.value !== mcpCount)
+      if (wrong.length)
         errors.push(
-          `${relative(root, path)} MCP tool count is stale (${claims.join(', ')} claimed; ${count} registered)`,
+          `${relative(root, path)} MCP tool count is stale (${wrong
+            .map((claim) => `${claim.value} at line ${claim.line}`)
+            .join(', ')}; ${mcpCount} registered)`,
         )
     }
   }
@@ -325,6 +394,28 @@ export async function countDriftErrors(root) {
 
 async function main() {
   const root = dirname(dirname(fileURLToPath(import.meta.url)))
+  if (process.argv.includes('--write-mcp-count')) {
+    const count = await mcpToolCount(root)
+    if (count === null) {
+      console.error('no apps/mcp/src/index.ts to count')
+      process.exitCode = 1
+      return
+    }
+    for (const path of [join(root, 'README.md'), join(root, 'docs/ARCHITECTURE_NOTES.md')]) {
+      if (!existsSync(path)) continue
+      const before = readFileSync(path, 'utf8')
+      const after = rewriteMcpCount(before, count)
+      if (after === before) {
+        console.log(`${relative(root, path)}: already ${count}`)
+        continue
+      }
+      writeFileSync(path, after)
+      const changed = before
+        .split('\n')
+        .filter((line, index) => line !== after.split('\n')[index]).length
+      console.log(`${relative(root, path)}: wrote ${count} into ${changed} line(s)`)
+    }
+  }
   const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
   const warnings = orphanScriptWarnings(root, pkg)
   const errors = [

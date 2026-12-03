@@ -49,6 +49,9 @@ export interface FieldRules {
   markup?: 'strip' | 'refuse'
   /** Visibility condition (FFM-005), validated by conditions.ts. */
   visibleWhen?: VisibilityCondition
+  /** Prefill allow-list (FPF-001 rule 1): only a field marked here may be
+   * filled from a link, and a parameter for any other field is ignored. */
+  prefill?: boolean
 }
 
 export interface FormField {
@@ -114,16 +117,16 @@ export function assertValidField(
 /** Rule keys each property type supports; anything else is refused so a
  * stale or mistyped rule never silently applies. */
 const RULE_KEYS_BY_TYPE: Record<string, (keyof FieldRules)[]> = {
-  title: ['maxChars', 'pattern', 'markup', 'visibleWhen'],
-  text: ['maxChars', 'pattern', 'markup', 'visibleWhen'],
-  number: ['min', 'max', 'scale', 'shape', 'lowLabel', 'highLabel', 'visibleWhen'],
-  select: ['visibleWhen'],
-  multi_select: ['maxOptions', 'visibleWhen'],
-  date: ['visibleWhen'],
+  title: ['maxChars', 'pattern', 'markup', 'visibleWhen', 'prefill'],
+  text: ['maxChars', 'pattern', 'markup', 'visibleWhen', 'prefill'],
+  number: ['min', 'max', 'scale', 'shape', 'lowLabel', 'highLabel', 'visibleWhen', 'prefill'],
+  select: ['visibleWhen', 'prefill'],
+  multi_select: ['maxOptions', 'visibleWhen', 'prefill'],
+  date: ['visibleWhen', 'prefill'],
   // The link rules own the length and the shape (databases/link-values.ts), so no maxChars or pattern.
   url: ['visibleWhen'],
   email: ['visibleWhen'],
-  checkbox: ['visibleWhen'],
+  checkbox: ['visibleWhen', 'prefill'],
   file: ['maxFileBytes', 'maxFiles', 'acceptedMimes', 'visibleWhen'],
 }
 

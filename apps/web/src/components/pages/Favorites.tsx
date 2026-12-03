@@ -1,9 +1,10 @@
 'use client'
 import React, { useEffect, useMemo, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import type { Page } from '@learning-hub/core/pages/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import type { PinRow } from './usePins'
+import { writeDeviceStorage } from '@/lib/device-storage'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface FavoritesProps {
   pages: readonly Page[]
@@ -31,7 +32,7 @@ export function Favorites({
   onMove,
 }: FavoritesProps) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const key = `pages-favorites-collapsed:${workspaceId}`
   const [collapsed, setCollapsed] = useState(false)
   useEffect(() => {
@@ -39,7 +40,7 @@ export function Favorites({
   }, [key])
   function toggle(next: boolean) {
     setCollapsed(next)
-    localStorage.setItem(key, next ? '1' : '0')
+    writeDeviceStorage(key, next ? '1' : '0')
   }
   const byId = useMemo(() => new Map(pages.map((p) => [p.id, p])), [pages])
   const shown = pins.filter((p) => byId.has(p.pageId))

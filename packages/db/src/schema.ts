@@ -32,12 +32,15 @@ import type {
   QuestItem,
   SourceKind,
   SpatialLocus,
+  SyncMode,
   TmrEarcon,
   XPSource,
 } from '@learning-hub/core'
 import type { LhcfCourse, LhcfLesson } from '@learning-hub/core/curriculum'
 import type { MergeRecord } from '@learning-hub/core/capture/merge'
 import type { RememberedColumn } from '@learning-hub/core/databases/import-mapping-memory'
+import type { ExamQuestionSource } from '@learning-hub/core/exam-attribution'
+import type { ExamBlueprintProvenance } from '@learning-hub/core/exam-blueprints'
 import type {
   ExamPassageAtVersion,
   ExamPassageFootnote,
@@ -156,6 +159,11 @@ export const decks = table(
      * deck has none. Aspirational: it never raises the day's work and missing it changes nothing.
      */
     dailyGoal: integer('daily_goal'),
+    /**
+     * The deck's weekly pattern of normal, lighter and rest days (spec 10.84 LWD-001), as seven JSON
+     * marks, or null for the default (every day normal). Pacing only: no card row changes.
+     */
+    weeklyPattern: text('weekly_pattern'),
     /** A palette id from `@learning-hub/core/decks/color`, or null for none (spec 10.100 DCL-001). */
     color: text('color'),
     createdAt: text('created_at')
@@ -1018,11 +1026,17 @@ export const certificates = table(
     reissuedAt: text('reissued_at'),
     /** Fixed at issue from the course's validity period; null means it does not expire. */
     expiresAt: text('expires_at'),
-    /** A name the holder chose to show; null means the check hides it. */
+    /** A name the holder chose to show; null means the check hides it. Never an identity. */
     holderName: text('holder_name'),
+    /**
+     * The learner this certificate is for (22.9 REL-1003). Plain text with no foreign key, the same
+     * shape `enrollments.user_id` and `lesson_progress.user_id` use; `default` is the one learner of a
+     * single-learner database, which is also what every row that existed before this column carries.
+     */
+    userId: text('user_id').notNull().default('default'),
   },
   (t) => [
-    uniqueIndex('certificates_course_idx').on(t.courseId),
+    uniqueIndex('certificates_course_user_idx').on(t.courseId, t.userId),
     uniqueIndex('certificates_code_idx').on(t.code),
   ],
 )
@@ -3019,6 +3033,17 @@ export const shareChannelManifests = table('share_channel_manifests', {
   updatedAt: text('updated_at')
     .notNull()
     .$defaultFn(() => new Date().toISOString()),
+  /**
+   * When the publisher closed the channel (spec 10.109). Kept beside the
+   * manifest JSON so a listing can say "closed" without parsing every manifest.
+   */
+  closedAt: text('closed_at'),
+  /**
+   * The library deck this channel was published from, when it was published
+   * from one (spec 10.109 rule 6). Deleting that deck closes its channels
+   * first, so no channel outlives its deck as a zombie.
+   */
+  sourceDeckId: integer('source_deck_id'),
 })
 
 /**
@@ -3066,6 +3091,31 @@ export const shareChannelSubscriptions = table('share_channel_subscriptions', {
    * the token, the host only ever stores its hash.
    */
   inviteToken: text('invite_token'),
+  /**
+   * This subscription's opaque install id (spec 10.109 WDN-002). Sent to the
+   * host on every fetch so it can count reach; it identifies a copy, not a
+   * person, and the host never sees a handle alongside it.
+   */
+  subscriberId: text('subscriber_id'),
+  /**
+   * Set when a sync found the channel closed. The subscriber's copy stays
+   * exactly as it is; this only drives the "the publisher ended this share"
+   * mark, because a deck that silently stops updating reads as broken sync.
+   */
+  closedAt: text('closed_at'),
+  /**
+   * Set when the learner unsubscribed (spec 10.70 USB-001 rule 4). The row stays, with when it ended
+   * and what they chose for the cards, because a hard delete would make "did I ever follow that
+   * deck" unanswerable.
+   */
+  endedAt: text('ended_at'),
+  /** 'keep' (frozen local copy) or 'remove' (the imported cards were deleted, with undo). */
+  endOutcome: text('end_outcome').$type<'keep' | 'remove'>(),
+  /**
+   * JSON rows of the cards "remove" took, kept only for the undo window (30 seconds). Null once the
+   * window closes or the removal is undone; never read after that.
+   */
+  removedCards: text('removed_cards'),
 })
 
 export const shareChannelItems = table(
@@ -3874,6 +3924,15 @@ export const pageWorkspaces = table('page_workspaces', {
   icon: text('icon'),
   createdAt: integer('created_at').notNull(),
   deletedAt: integer('deleted_at'),
+  /**
+   * Whether a shared page link in this workspace may open a guest session for a reader with no seat
+   * (PRO-002). It lives here because the pages and their public links live here: the admin
+   * `workspace_settings` table is keyed by the admin workspace, and a page workspace is not one.
+   * On by default, so existing links keep working; an owner turns it off.
+   */
+  guestSessionsEnabled: integer('guest_sessions_enabled', { mode: 'boolean' })
+    .notNull()
+    .default(true),
 })
 export const workspacePages = table(
   'workspace_pages',
@@ -3969,6 +4028,8 @@ export const workspaceBlocks = table(
     props: text('props', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
     text: text('text', { mode: 'json' }).$type<unknown[]>().notNull(),
     position: text('position').notNull(),
+    /** The block's text direction (spec 09 COL-1210); null reads as auto. */
+    dir: text('dir').$type<'auto' | 'ltr' | 'rtl' | null>(),
     createdAt: integer('created_at').notNull(),
     updatedAt: integer('updated_at').notNull(),
     deletedAt: integer('deleted_at'),
@@ -4337,7 +4398,10 @@ export const workspaceMembers = table(
     handle: text('handle'),
     /** PRM-101 rule 1: when the address was verified; null until then. */
     emailVerifiedAt: text('email_verified_at'),
-    /** PRM-108: set when the principal is suspended or deleted; `state` says which. */
+    /**
+     * PRM-108 and DAC-001: set when the principal is suspended or deleted; `state` says which.
+     * One column for both, because a member is either active or deactivated, never both.
+     */
     deactivatedAt: text('deactivated_at'),
     lastActivityDate: text('last_activity_date'),
     joinedAt: text('joined_at'),
@@ -4345,6 +4409,16 @@ export const workspaceMembers = table(
     removedAt: text('removed_at'),
     /** 'transfer' | 'archive' | 'delete' once removed (ADX-003). */
     removalBranch: text('removal_branch'),
+    /** Set while the member is deactivated (DAC-001): state is 'suspended' and these say why and by whom. */
+    deactivatedBy: text('deactivated_by'),
+    deactivationReason: text('deactivation_reason'),
+
+    /**
+     * MXP-001 (spec 15.107): the day this member's access lapses on its own, `YYYY-MM-DD` in the
+     * workspace's timezone. Null means access does not end by date. The rules live in
+     * `core/src/workspace/membership-end-date.ts`; this column only remembers the date.
+     */
+    endsAt: text('ends_at'),
     /**
      * The account actor this member row may be assumed by. NULL means no session can act as the
      * row (identity lane, migration 431).
@@ -4849,6 +4923,9 @@ export const formSubmissions = table(
     startedAt: text('started_at'),
     submittedBy: text('submitted_by').$type<'person' | 'timeout'>(),
     extensionMinutes: integer('extension_minutes'),
+    /** FPF-002 rule 3: which prefilled fields the person changed. Marks only; the
+     * prefilled original is never stored (rule 6). Null when nothing was prefilled. */
+    prefill: text('prefill', { mode: 'json' }).$type<Record<string, { changed: boolean }> | null>(),
     createdAt: text('created_at').notNull(),
   },
   (t) => [
@@ -5971,6 +6048,12 @@ export const trustedPeers = table(
     pairedAt: integer('paired_at').notNull(),
     lastSyncAt: integer('last_sync_at'),
     revokedAt: integer('revoked_at'),
+    /**
+     * How this peer syncs: manual, on meeting, or scheduled (LSYN-026, migration
+     * 423). Defaults to manual and an unrecognised stored value resolves to
+     * manual, so a corrupt row can never start a session on its own.
+     */
+    syncMode: text('sync_mode').$type<SyncMode>().notNull().default('manual'),
   },
   (t) => [uniqueIndex('trusted_peers_device_uq').on(t.deviceId)],
 )
@@ -6902,11 +6985,85 @@ export const tutorSessions = table(
     endedForSafeguarding: integer('ended_for_safeguarding', { mode: 'boolean' })
       .notNull()
       .default(false),
+    /** A stop by the tutor marks the future session cancelled, with no penalty attached. */
+    cancelledBy: text('cancelled_by'),
+    cancelledAt: integer('cancelled_at'),
+    /**
+     * Each side rates the other 1 to 5 with an optional comment (SOC-403 rule 5). The pair of
+     * columns is read only through `aggregateRating`, and only from the minimum count up; no read
+     * hands out one side's score, its author or a count below that minimum.
+     */
+    tutorRating: integer('tutor_rating'),
+    tutorRatingComment: text('tutor_rating_comment'),
+    tutorRatedAt: integer('tutor_rated_at'),
+    learnerRating: integer('learner_rating'),
+    learnerRatingComment: text('learner_rating_comment'),
+    learnerRatedAt: integer('learner_rated_at'),
     createdAt: integer('created_at').notNull(),
   },
   (t) => [
     index('tutor_sessions_tutor_idx').on(t.tutor, t.startsAt),
     index('tutor_sessions_learner_idx').on(t.learner, t.startsAt),
+  ],
+)
+
+/**
+ * The record that a learner was told once that a tutor stopped (spec SOC-1106 rule 2). Narrow on
+ * purpose: the stop, the learner, the session and the time it was sent. Nothing about delivery
+ * state, because a notice is written in the same transaction that cancels the session.
+ */
+export const tutorStopNotices = table(
+  'tutor_stop_notices',
+  {
+    id: text('id').primaryKey(),
+    stopId: text('stop_id').notNull(),
+    learner: text('learner').notNull(),
+    sessionId: text('session_id').notNull(),
+    sentAt: integer('sent_at').notNull(),
+  },
+  (t) => [index('tutor_stop_notices_learner_idx').on(t.learner, t.sentAt)],
+)
+
+/**
+ * A note a tutor leaves after a session (spec SOC-404 rule 1). Readable by the two sides of the
+ * session and nobody else; it is never inserted into a shared deck or course (rule 8).
+ */
+export const sessionNotes = table(
+  'session_notes',
+  {
+    id: text('id').primaryKey(),
+    sessionId: text('session_id').notNull(),
+    author: text('author').notNull(),
+    body: text('body').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [index('session_notes_session_idx').on(t.sessionId, t.createdAt)],
+)
+
+/**
+ * A follow-up a tutor proposes after a session (spec SOC-404). `state` is visible to both sides and
+ * `declined` is a state of its own: folding it into "never proposed" would lose the record that
+ * stops a tutor proposing the same follow-up again. `task_id` is set only by an acceptance, so the
+ * planner holds nothing before the learner agrees (rule 3).
+ */
+export const sessionFollowups = table(
+  'session_followups',
+  {
+    id: text('id').primaryKey(),
+    sessionId: text('session_id').notNull(),
+    tutor: text('tutor').notNull(),
+    learner: text('learner').notNull(),
+    title: text('title').notNull(),
+    dueAt: integer('due_at'),
+    link: text('link'),
+    state: text('state').notNull().default('proposed'),
+    taskId: integer('task_id'),
+    createdAt: integer('created_at').notNull(),
+    decidedAt: integer('decided_at'),
+  },
+  (t) => [
+    index('session_followups_session_idx').on(t.sessionId, t.createdAt),
+    index('session_followups_learner_idx').on(t.learner, t.state),
   ],
 )
 
@@ -7179,6 +7336,39 @@ export const communityItems = table(
 )
 export type CommunityItemRow = typeof communityItems.$inferSelect
 
+/** Party raids (SOC-1404): the raid state as validated JSON, with its event, target and end time. */
+export const partyRaids = table(
+  'party_raids',
+  {
+    id: text('id').primaryKey(),
+    eventId: text('event_id'),
+    /** Validated by partyRaidStateSchema in @learning-hub/core/online before it is written or read. */
+    stateJson: text('state_json').notNull(),
+    target: integer('target').notNull(),
+    endsAt: text('ends_at'),
+    createdAt: text('created_at').notNull(),
+    updatedAt: text('updated_at').notNull(),
+  },
+  (t) => [index('party_raids_event_idx').on(t.eventId)],
+)
+export type PartyRaidRow = typeof partyRaids.$inferSelect
+
+/**
+ * An event's result (SOC-1406), written once when it ends. There is no member column and no member
+ * table: the result cannot rank people because there is nowhere to put them.
+ */
+export const eventResults = table('event_results', {
+  eventId: text('event_id').primaryKey(),
+  total: integer('total').notNull(),
+  goal: integer('goal').notNull(),
+  met: integer('met').notNull(),
+  membersJoined: integer('members_joined').notNull(),
+  milestoneLevel: integer('milestone_level'),
+  bonusPercent: integer('bonus_percent').notNull(),
+  computedAt: text('computed_at').notNull(),
+})
+export type EventResultRow = typeof eventResults.$inferSelect
+
 /** One recorded listing decision with the automated results that preceded it (SOC-702). */
 export const communityReviews = table(
   'community_reviews',
@@ -7248,6 +7438,57 @@ export const groupMessages = table(
   (t) => [index('group_messages_guild_idx').on(t.guildId, t.createdAt)],
 )
 export type GroupMessageRow = typeof groupMessages.$inferSelect
+
+/**
+ * A link preview on a group message (SOC-1707). One row per message at most. Only filtered text is
+ * stored, never the raw page, and the row can be removed without touching the message.
+ */
+export const groupLinkPreviews = table('group_link_previews', {
+  messageId: text('message_id').primaryKey(),
+  guildId: integer('guild_id').notNull(),
+  url: text('url').notNull(),
+  host: text('host'),
+  title: text('title'),
+  description: text('description'),
+  state: text('state').$type<'ready' | 'pending' | 'refused'>().notNull(),
+  refusal: text('refusal'),
+  filtered: integer('filtered').notNull().default(0),
+  fetchedAt: text('fetched_at'),
+})
+export type GroupLinkPreviewRow = typeof groupLinkPreviews.$inferSelect
+
+/** A shareable course link (LMS-147). Withdrawing sets a date; the row stays so enrolment history stands. */
+export const courseShareLinks = table(
+  'course_share_links',
+  {
+    token: text('token').primaryKey(),
+    courseId: integer('course_id').notNull(),
+    sharedBy: text('shared_by').notNull(),
+    visibility: text('visibility').$type<'link' | 'invite'>().notNull(),
+    createdAt: text('created_at').notNull(),
+    withdrawnAt: text('withdrawn_at'),
+  },
+  (t) => [index('course_share_links_course_idx').on(t.courseId)],
+)
+export type CourseShareLinkRow = typeof courseShareLinks.$inferSelect
+
+/** A theme collection (MKT-1400): 2 to 20 themes in a manual order, owned by a person or a team. */
+export const themeCollections = table(
+  'theme_collections',
+  {
+    id: text('id').primaryKey(),
+    title: text('title').notNull(),
+    description: text('description'),
+    ownerKind: text('owner_kind').$type<'user' | 'team'>().notNull(),
+    ownerId: text('owner_id').notNull(),
+    itemsJson: text('items_json').notNull(),
+    installs: integer('installs').notNull().default(0),
+    createdAt: text('created_at').notNull(),
+    updatedAt: text('updated_at').notNull(),
+  },
+  (t) => [index('theme_collections_owner_idx').on(t.ownerKind, t.ownerId)],
+)
+export type ThemeCollectionRow = typeof themeCollections.$inferSelect
 
 /** A resolved mention: one row per person per message, so a repeat never doubles it (SOC-1701). */
 export const messageMentions = table(
@@ -8504,6 +8745,12 @@ export const examAttempts = table(
     startedAt: text('started_at').notNull(),
     endsAt: text('ends_at').notNull(),
     submittedAt: text('submitted_at'),
+    /** Grading lifecycle (ARE-040): submitted, grading, graded, grading_failed. */
+    gradingState: text('grading_state').notNull().default('submitted'),
+    /** When the newest result version was written; null until a run finished. */
+    gradedAt: text('graded_at'),
+    /** The failure that left the attempt regradeable, for the retry path. */
+    gradingError: text('grading_error'),
     /** The diacritics policy the sitting was graded under; null for sittings closed before it was stored. */
     diacriticsPolicy: text('diacritics_policy').$type<ExamDiacriticsPolicy>(),
     score: text('score', { mode: 'json' }).$type<PaperScore | null>(),
@@ -9274,6 +9521,9 @@ export const vaultShredLog = table(
     at: text('at').notNull(),
     result: text('result').notNull(),
     failedStep: text('failed_step'),
+    // Which vault a run destroyed, and the name the person saw at the time (migration 509).
+    vaultId: text('vault_id'),
+    vaultName: text('vault_name'),
   },
   (t) => [index('vault_shred_log_at_idx').on(t.at)],
 )
@@ -9745,6 +9995,13 @@ export const plannedBlocks = table(
     id: integer('id').primaryKey({ autoIncrement: true }),
     /** Local day key, YYYY-MM-DD, in the learner's calendar zone. */
     date: text('date').notNull(),
+    /**
+     * The zone that produced `date` (spec 19, PLN-275). Recorded so a block is self-describing:
+     * two devices that disagree about the day can be told apart without guessing.
+     */
+    planningZone: text('planning_zone'),
+    /** The device's own offset when the block was made, in minutes east of UTC. Diagnostic only. */
+    deviceOffsetMinutes: integer('device_offset_minutes'),
     startMinute: integer('start_minute').notNull(),
     endMinute: integer('end_minute').notNull(),
     minutes: integer('minutes').notNull(),
@@ -9863,6 +10120,13 @@ export const examQuestions = table(
     payload: text('payload', { mode: 'json' }).$type<ExamQuestionPayload>().notNull(),
     /** The passage this question reads from, by stable id (ARE-129). */
     passageStableId: text('passage_stable_id'),
+    /** Where it came from (ARE-186); `unknown` on rows written before this. */
+    provenanceSource: text('provenance_source')
+      .$type<ExamQuestionSource>()
+      .notNull()
+      .default('unknown'),
+    provenanceRef: text('provenance_ref'),
+    licenseNote: text('license_note').notNull().default(''),
     /** Shown only after grading (ARE-128 rule 1). */
     explanation: text('explanation').notNull().default(''),
     /** Newest revision; matches the last row written for this question. */
@@ -9957,6 +10221,35 @@ export const examPassages = table(
   ],
 )
 export type ExamPassageRow = typeof examPassages.$inferSelect
+
+/**
+ * A reusable exam blueprint (spec 24/22 ARE-222): the structure of an exam
+ * without its questions, stored as the same config the simulator assembles
+ * from so applying one can never produce a format the assembly does not
+ * understand. `provenance` records where it was saved from (ARE-186) and
+ * `authorCredit` is the line shown when it is shared (ARE-195).
+ */
+export const examBlueprints = table(
+  'exam_blueprints',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    nameEn: text('name_en').notNull(),
+    nameAr: text('name_ar').notNull(),
+    /** Sections, timing and scoring exactly as the profile config holds them. */
+    config: text('config', { mode: 'json' }).$type<ExamProfileConfig>().notNull(),
+    provenance: text('provenance', { mode: 'json' }).$type<ExamBlueprintProvenance | null>(),
+    authorCredit: text('author_credit').notNull().default(''),
+    retiredAt: text('retired_at'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [index('exam_blueprints_name_idx').on(t.nameEn)],
+)
+export type ExamBlueprintRow = typeof examBlueprints.$inferSelect
 
 // ==== end lane A17 / spec 24 corpus additions ==================================
 
@@ -10871,3 +11164,372 @@ export const syncListenerCursors = table('sync_listener_cursors', {
 })
 export type SyncListenerCursorRow = typeof syncListenerCursors.$inferSelect
 // ==== end lane L26 / spec 26 discovery additions ===============================
+
+/**
+ * Feature flags and the surfaces they gate (spec FFL-001 / FFL-002, unit T6). The rows are the
+ * store `@learning-hub/core/flags/evaluate` reads a snapshot from; migration 535 creates the table
+ * on an existing database.
+ */
+export const featureFlags = table('feature_flags', {
+  name: text('name').primaryKey(),
+  gates: text('gates').notNull().default(''),
+  ownerId: text('owner_id').notNull(),
+  createdAt: text('created_at').notNull(),
+  surfaces: text('surfaces').notNull().default(''),
+  rolloutPercent: integer('rollout_percent').notNull().default(0),
+})
+
+/**
+ * Reading order per page (migration 412, spec 18/07 RAX-003). One row per change: the current order is the
+ * highest `version`, and `kind` records whether the row is a correction or the undo of one. `blockIds` is the
+ * JSON array of block ids in reading order, empty when the page is back to its detected order, so the
+ * extracted text is never stored twice. Append-only, so it syncs without tombstones and a second device sees
+ * the same history.
+ */
+export const pdfReadingOrder = table(
+  'pdf_reading_order',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    documentId: text('document_id').notNull(),
+    page: integer('page').notNull(),
+    version: integer('version').notNull(),
+    blockIds: text('block_ids').notNull(),
+    kind: text('kind').notNull().default('correct'),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [uniqueIndex('pdf_reading_order_version_uq').on(t.documentId, t.page, t.version)],
+)
+export type PdfReadingOrderRow = typeof pdfReadingOrder.$inferSelect
+
+/**
+ * One stored result version of an attempt (ARE-053). Grading writes version 1;
+ * every later correction is a new version beside it, so a learner who saw a
+ * score keeps seeing it as history with the reason it changed.
+ */
+export const examResultVersions = table(
+  'exam_result_versions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    attemptId: integer('attempt_id')
+      .notNull()
+      .references(() => examAttempts.id, { onDelete: 'cascade' }),
+    version: integer('version').notNull(),
+    /** initial, answer_key_corrected or teacher_override. */
+    reason: text('reason').notNull(),
+    score: text('score', { mode: 'json' }).notNull(),
+    /** Per-question outcomes frozen with this version. */
+    questions: text('questions', { mode: 'json' }).notNull(),
+    /** The line the learner reads when a score changed. */
+    note: text('note').notNull().default(''),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [uniqueIndex('exam_result_versions_attempt_version_uq').on(t.attemptId, t.version)],
+)
+export type ExamResultVersionRow = typeof examResultVersions.$inferSelect
+
+/**
+ * A teacher's judgement on one question of an attempt (ARE-054). The reason is
+ * required, and the row belongs to the result version it produced, so the
+ * learner can always read why a mark differs from the machine grade.
+ */
+export const examScoreOverrides = table(
+  'exam_score_overrides',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    attemptId: integer('attempt_id')
+      .notNull()
+      .references(() => examAttempts.id, { onDelete: 'cascade' }),
+    resultVersion: integer('result_version').notNull(),
+    /** The question's stable id, so an override survives a re-edit. */
+    stableId: text('stable_id').notNull(),
+    /** correct, wrong, or a fraction of the question's credit from 0 to 1. */
+    credit: text('credit').notNull(),
+    reason: text('reason').notNull(),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [index('exam_score_overrides_attempt_idx').on(t.attemptId)],
+)
+export type ExamScoreOverrideRow = typeof examScoreOverrides.$inferSelect
+
+/**
+ * Append-only log of everything grading-relevant that happened to an attempt
+ * (ARE-058): start, saves, submit, expiry, grading runs, regrades, overrides.
+ * Server timestamps only, and the rows go with the attempt when it is deleted.
+ */
+export const examAttemptLog = table(
+  'exam_attempt_log',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    attemptId: integer('attempt_id')
+      .notNull()
+      .references(() => examAttempts.id, { onDelete: 'cascade' }),
+    /** started, saved, submitted, expired, grading_started, graded, failed, regraded, overridden. */
+    event: text('event').notNull(),
+    /** Free-form detail: the answer count saved, the version written, the reason. */
+    detail: text('detail').notNull().default(''),
+    at: text('at').notNull(),
+  },
+  (t) => [index('exam_attempt_log_attempt_idx').on(t.attemptId)],
+)
+export type ExamAttemptLogRow = typeof examAttemptLog.$inferSelect
+
+/** A comment, block or page handed to one person to check (spec 09 COL-036). */
+export const reviewRequests = table(
+  'review_requests',
+  {
+    id: text('id').primaryKey(),
+    /** comment, block or page. */
+    targetKind: text('target_kind').notNull(),
+    targetId: text('target_id').notNull(),
+    pageId: text('page_id')
+      .notNull()
+      .references(() => workspacePages.id),
+    assigneeId: text('assignee_id').notNull(),
+    assignerId: text('assigner_id').notNull(),
+    dueAt: integer('due_at'),
+    /** requested, accepted, done or declined. */
+    state: text('state').notNull(),
+    declineReason: text('decline_reason'),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [
+    index('review_requests_page_idx').on(t.pageId, t.state),
+    index('review_requests_assignee_idx').on(t.assigneeId, t.state),
+  ],
+)
+export type ReviewRequestRow = typeof reviewRequests.$inferSelect
+
+/**
+ * A deck's change log (spec 10.52 CHS-001): one row per change to the deck's shape, written in
+ * plain words at the moment it happened. Append-only, and it deletes with its deck. No row here
+ * records a review, a grade or any per-card study state: the log answers what changed in the deck,
+ * never who studied what.
+ */
+export const deckChangeLog = table(
+  'deck_change_log',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    deckId: integer('deck_id')
+      .notNull()
+      .references(() => decks.id, { onDelete: 'cascade' }),
+    kind: text('kind').notNull(),
+    /** Rendered plain words, frozen at write time: the reader's line, not an event name. */
+    summary: text('summary').notNull(),
+    count: integer('count').notNull().default(0),
+    /** Null for a solo learner's workspace; the view hides the column entirely (CHS-001 rule 3). */
+    actorId: text('actor_id'),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [index('deck_change_log_deck_idx').on(t.deckId, t.createdAt)],
+)
+
+/**
+ * Host-side reach record (spec 10.109 WDN-002): one row per opaque subscriber
+ * id a host has served, so a publisher can be told how many people a takedown
+ * affects without ever being told who they are. No handle, no name, no address.
+ */
+export const shareChannelHostSubscribers = table(
+  'share_channel_host_subscribers',
+  {
+    channelId: text('channel_id').notNull(),
+    /** Opaque install id generated by the subscriber; never a handle. */
+    subscriberId: text('subscriber_id').notNull(),
+    firstSeenAt: text('first_seen_at').notNull(),
+    lastSeenAt: text('last_seen_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.channelId, t.subscriberId] })],
+)
+
+/**
+ * A peer review round on a shared page (spec 09 COL-1070 to COL-1075): one author, one to five
+ * reviewers, one rubric. The assignment rows themselves are main's `review_requests` (one per
+ * reviewer, state machine and inbox included); this table holds only what that model has no place
+ * for - the rubric, the named/anonymous mode, the due date and the round's own cancellation.
+ */
+export const peerReviewRounds = table(
+  'peer_review_rounds',
+  {
+    id: text('id').primaryKey(),
+    pageId: text('page_id').notNull(),
+    workspaceId: text('workspace_id').notNull(),
+    authorId: text('author_id').notNull(),
+    mode: text('mode').$type<'named' | 'anonymous'>().notNull().default('named'),
+    dueAt: integer('due_at'),
+    /** The rubric as JSON, fixed once the first review lands (spec 09 COL-1071). */
+    rubric: text('rubric', { mode: 'json' })
+      .$type<{ name: string; comment?: string }[]>()
+      .notNull(),
+    /**
+     * The reviewers, each with the `review_requests` row that carries them into main's review
+     * inbox. The round owns the rubric; the request owns the assignment, its state and its due date.
+     */
+    reviewers: text('reviewers', { mode: 'json' })
+      .$type<{ reviewerId: string; requestId: string }[]>()
+      .notNull()
+      .default([]),
+    cancelledAt: integer('cancelled_at'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [index('peer_review_rounds_page_idx').on(t.pageId, t.createdAt)],
+)
+export type PeerReviewRoundRow = typeof peerReviewRounds.$inferSelect
+
+/**
+ * One reviewer's answer to a round: a draft until submitted, editable for fifteen minutes after,
+ * hidden from the author until the author opens it (COL-1072 to COL-1075).
+ */
+export const peerReviewScores = table(
+  'peer_review_scores',
+  {
+    id: text('id').primaryKey(),
+    roundId: text('round_id').notNull(),
+    reviewerId: text('reviewer_id').notNull(),
+    status: text('status').$type<'draft' | 'submitted' | 'withdrawn'>().notNull().default('draft'),
+    scores: text('scores', { mode: 'json' })
+      .$type<{ index: number; score: number; comment?: string }[]>()
+      .notNull(),
+    versionId: text('version_id'),
+    submittedAt: integer('submitted_at'),
+    openedAt: integer('opened_at'),
+    withdrawnAt: integer('withdrawn_at'),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [index('peer_review_scores_round_idx').on(t.roundId, t.status)],
+)
+export type PeerReviewScoreRow = typeof peerReviewScores.$inferSelect
+
+/** A turn in of a shared page (spec 09 COL-1080 to COL-1085): the frozen copy plus its history. */
+export const pageTurnIns = table('page_turn_ins', {
+  id: text('id').primaryKey(),
+  assignmentId: text('assignment_id').notNull(),
+  pageId: text('page_id').notNull(),
+  workspaceId: text('workspace_id').notNull(),
+  submittedBy: text('submitted_by').notNull(),
+  /** The members the turn in counts for: everyone on the page at that moment. */
+  memberIds: text('member_ids', { mode: 'json' }).$type<string[]>().notNull().default([]),
+  /** The class's teachers, who read the frozen copy and may split the credit. */
+  teacherIds: text('teacher_ids', { mode: 'json' }).$type<string[]>().notNull().default([]),
+  /** The page as it read at turn in; the teacher reads this, never the live page. */
+  frozen: text('frozen', { mode: 'json' })
+    .$type<{
+      pageId: string
+      versionId: string
+      title: string
+      markdown: string
+      frozenAtMs: number
+    }>()
+    .notNull(),
+  versionId: text('version_id').notNull(),
+  state: text('state').$type<'turned_in' | 'withdrawn'>().notNull().default('turned_in'),
+  attemptNo: integer('attempt_no').notNull().default(1),
+  dueAt: integer('due_at'),
+  closesAt: integer('closes_at'),
+  zone: text('zone'),
+  late: integer('late', { mode: 'boolean' }).notNull().default(false),
+  /** A teacher's hand split of the credit, when they made one. */
+  credit: text('credit', { mode: 'json' }).$type<{ memberId: string; share: number }[] | null>(),
+  submittedAt: integer('submitted_at').notNull(),
+  openedAt: integer('opened_at'),
+  withdrawnAt: integer('withdrawn_at'),
+  reopenedAt: integer('reopened_at'),
+})
+export type PageTurnInRow = typeof pageTurnIns.$inferSelect
+
+/** A member's name and color in one page workspace (spec 09 COL-1110 to COL-1115). */
+export const pageWorkspacePresence = table(
+  'page_workspace_presence',
+  {
+    workspaceId: text('workspace_id').notNull(),
+    memberId: text('member_id').notNull(),
+    displayName: text('display_name'),
+    colorIndex: integer('color_index'),
+    young: integer('young', { mode: 'boolean' }).notNull().default(false),
+    joinedAt: integer('joined_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+    removedAt: integer('removed_at'),
+  },
+  (t) => [primaryKey({ columns: [t.workspaceId, t.memberId] })],
+)
+
+/**
+ * The glossary's terms (spec 18.57, TXM-001 to TXM-008): one row per term in a workspace, keyed by
+ * the id the core derives from the document and the folded spelling. The definition, tags, anchor
+ * and two-way links are the reader's own words.
+ */
+export const terms = table(
+  'terms',
+  {
+    workspaceId: text('workspace_id').notNull(),
+    id: text('id').notNull(),
+    documentId: text('document_id'),
+    courseId: text('course_id'),
+    term: text('term').notNull(),
+    definition: text('definition').notNull().default(''),
+    tags: text('tags', { mode: 'json' }).$type<string[]>().notNull().default([]),
+    anchor: text('anchor', { mode: 'json' })
+      .$type<{ start: number; end: number; quote?: string } | null>(),
+    links: text('links', { mode: 'json' }).$type<string[]>().notNull().default([]),
+    createdAt: text('created_at').notNull(),
+    updatedAt: text('updated_at').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.workspaceId, t.id] }),
+    index('terms_workspace_idx').on(t.workspaceId, t.updatedAt),
+    index('terms_document_idx').on(t.workspaceId, t.documentId),
+    index('terms_course_idx').on(t.workspaceId, t.courseId),
+  ],
+)
+
+/**
+ * The billing screen's stored invoices (spec 15, BIL-001, BIL-003, YBS-001). Rows only: this tree has
+ * no payment provider, so a row is a record of a charge and never a charge made from the product.
+ * Amounts are minor units with the row's currency named (BIL-003 rule 2).
+ */
+export const invoices = table(
+  'invoices',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    number: text('number').notNull(),
+    kind: text('kind').notNull().default('invoice'),
+    periodStart: text('period_start').notNull(),
+    periodEnd: text('period_end').notNull(),
+    currency: text('currency').notNull(),
+    netMinor: integer('net_minor').notNull().default(0),
+    taxMinor: integer('tax_minor').notNull().default(0),
+    totalMinor: integer('total_minor').notNull().default(0),
+    status: text('status').notNull().default('open'),
+    issuedAt: text('issued_at').notNull(),
+    dueAt: text('due_at'),
+    paidAt: text('paid_at'),
+    buyerReference: text('buyer_reference'),
+    disputeOpen: integer('dispute_open', { mode: 'boolean' }).notNull().default(false),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('invoices_number_idx').on(t.workspaceId, t.number),
+    index('invoices_workspace_idx').on(t.workspaceId, t.issuedAt),
+  ],
+)
+
+/** One line of a stored invoice (BIL-001): what the charge says it is for. */
+export const invoiceLines = table(
+  'invoice_lines',
+  {
+    invoiceId: text('invoice_id')
+      .notNull()
+      .references(() => invoices.id),
+    position: integer('position').notNull(),
+    description: text('description').notNull(),
+    quantity: integer('quantity').notNull().default(1),
+    unitMinor: integer('unit_minor').notNull().default(0),
+    amountMinor: integer('amount_minor').notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.invoiceId, t.position] })],
+)
+export type TermRow = typeof terms.$inferSelect

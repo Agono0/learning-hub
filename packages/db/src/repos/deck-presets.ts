@@ -8,13 +8,13 @@
 import { asc, eq } from 'drizzle-orm'
 import { DEFAULT_DECK_OPTIONS, type DeckOptions } from '@learning-hub/core/deck-options/index'
 import { getDb, type LearningHubDB } from '../index'
-import { deckPresets, decks } from '../schema'
 import type { Transaction } from '../transaction'
+import { deckPresets, decks } from '../schema'
+
+export type DeckPresetRow = typeof deckPresets.$inferSelect
 
 /** Every function here accepts the shared handle or an open transaction. */
 type Db = LearningHubDB | Transaction
-
-export type DeckPresetRow = typeof deckPresets.$inferSelect
 
 /** The option record a preset row carries, in the shape the scheduler and the diff use. */
 export function presetOptions(row: DeckPresetRow): DeckOptions {
@@ -54,33 +54,15 @@ export function deckPresetById(id: number, db: Db = getDb()): DeckPresetRow | nu
   return db.select().from(deckPresets).where(eq(deckPresets.id, id)).get() ?? null
 }
 
-/**
- * The identity a sync recognises for a named preset (migration 533). The name is what the learner
- * sees, so it is what two devices agree on; the seeded default uses the `default` sentinel instead.
- */
-export function presetKeyFor(name: string): string {
-  return `name:${name.trim().toLowerCase()}`
-}
-
 export function createDeckPreset(
   name: string,
   options: DeckOptions,
   db: Db = getDb(),
 ): DeckPresetRow {
   const now = new Date().toISOString()
-  const presetKey = presetKeyFor(name)
-  // A second preset with the same name is already a defect, and the key is unique (migration 533),
-  // so creating one returns the row that holds the name instead of throwing at the caller.
-  const existing = db
-    .select()
-    .from(deckPresets)
-    .where(eq(deckPresets.presetKey, presetKey))
-    .get()
-  if (existing) return existing
   return db
     .insert(deckPresets)
     .values({
-      presetKey,
       name,
       isDefault: false,
       maxReviewsPerDay: options.maxReviewsPerDay,
@@ -112,23 +94,4 @@ export function effectiveDeckOptions(
 ): DeckOptions {
   const preset = row.presetId == null ? null : deckPresetById(row.presetId, db)
   return preset ? presetOptions(preset) : (deckOwnOptions(row) ?? DEFAULT_DECK_OPTIONS)
-}
-
-/** Update a named preset; the seeded default cannot be renamed or edited. */
-export function updateDeckPreset(
-  id: number,
-  name: string,
-  options: DeckOptions,
-  db: Db = getDb(),
-): DeckPresetRow | null {
-  const existing = deckPresetById(id, db)
-  if (!existing || existing.isDefault) return null
-  return (
-    db
-      .update(deckPresets)
-      .set({ name, presetKey: presetKeyFor(name), ...options, updatedAt: new Date().toISOString() })
-      .where(eq(deckPresets.id, id))
-      .returning()
-      .all()[0] ?? null
-  )
 }

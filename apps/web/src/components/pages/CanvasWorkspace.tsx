@@ -39,8 +39,6 @@ import {
   type CanvasDoc,
   type CanvasNode,
 } from '@learning-hub/core/vault/index'
-import { createTranslator } from '@learning-hub/core/i18n/index'
-import { useStoredSetting } from '@/lib/settings-store'
 import { useConfirm } from '@/components/ui/use-confirm'
 import { pagesRequest } from '@/lib/pages-api'
 import {
@@ -55,6 +53,7 @@ import {
   type VaultCanvas,
   type VaultFile,
 } from '@/lib/vault-api'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const btn = 'min-h-11 rounded-lg border border-neutral-300 px-3 py-2 dark:border-neutral-600'
 const field =
@@ -64,7 +63,7 @@ type T = (key: string, params?: Record<string, string | number>) => string
 
 export function CanvasWorkspace() {
   const { ask, confirmDialog } = useConfirm()
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t } = useAppTranslator()
   const [workspaceId, setWorkspaceId] = useState('')
   const [pages, setPages] = useState<Page[]>([])
   const [files, setFiles] = useState<VaultFile[]>([])

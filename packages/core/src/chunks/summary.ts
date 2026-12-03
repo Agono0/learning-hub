@@ -60,3 +60,14 @@ export function summariesInOrder(
     text: list.find((entry) => entry.id === part.id)?.text ?? null,
   }))
 }
+
+/**
+ * The prompt template with the part's own name and pages filled in, so the same sentence works in
+ * both languages: `{name}`, `{start}` and `{end}` are the only placeholders.
+ */
+export function fillTemplate(template: string, part: PageRange): string {
+  return template
+    .replaceAll('{name}', part.name)
+    .replaceAll('{start}', String(part.start))
+    .replaceAll('{end}', String(part.end))
+}

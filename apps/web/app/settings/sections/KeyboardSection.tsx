@@ -1,12 +1,4 @@
 'use client'
-
-/**
- * Settings > Keyboard shortcuts (SET-033). The master switch and the one rule that survives it.
- *
- * These two rows used to sit in Study defaults, where a panel about how many cards a session serves
- * also switched the keyboard off. They belong beside the shortcut map, not beside the card counts.
- */
-import { createTranslator } from '@learning-hub/core'
 import { SectionHeader } from '@/components/ui/section-header'
 import { SETTINGS_REGISTRY, type SettingDef } from '@learning-hub/core'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
@@ -29,10 +21,11 @@ function ToggleRow({ id, t, disabled }: { id: string; t: T; disabled?: boolean }
   )
 }
 import { ToggleFrame } from './rows'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function KeyboardSection() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const shortcuts = useStoredSetting<boolean>('shortcuts.enabled')
 
   return (

@@ -19,9 +19,9 @@ import {
   readWelcomeScreen,
   type TimeEstimateBucket,
 } from '@learning-hub/core/forms'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { apiSend } from '@/lib/transport'
 import { Button, Callout, SelectField, TextArea, TextField, Toggle } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function FormWelcomePanel({
   formId,
@@ -35,7 +35,7 @@ export function FormWelcomePanel({
   /** The reader's locale for the copy; English until the workspace is. */
   locale?: string
 }) {
-  const tr = createTranslator(locale)
+  const tr = useAppTranslator(locale)
   const screen = readWelcomeScreen(settings)
   const [on, setOn] = useState(screen.enabled)
   const [title, setTitle] = useState(screen.title)

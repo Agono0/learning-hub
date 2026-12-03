@@ -15,11 +15,11 @@
 import React from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { FileWarning, ListChecks, ShieldQuestion } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
 import { apiGet } from '@/lib/transport'
 import { measuredAtText } from '@/lib/measurement-time'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface SpecHonesty {
   measuredAt: string
@@ -61,7 +61,7 @@ function CitationLink({ path, line, id }: { path: string; line: number; id: stri
 
 export default function SpecHonestyPage() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const { data, isLoading, isError } = useQuery({
     queryKey: ['diagnostics', 'spec-honesty'],
     queryFn: () => apiGet<SpecHonesty>('/api/diagnostics/spec-honesty'),

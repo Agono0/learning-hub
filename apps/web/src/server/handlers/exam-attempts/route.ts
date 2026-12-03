@@ -18,6 +18,11 @@
  * POST  /api/exam-attempts?id=N - submit: grade on the server with the profile
  *       snapshot the sitting was opened under, then close it.
  *
+ * The review also carries `timeUse` (where the clock went, ARE-145/ARE-407),
+ * `changes` (how the changed answers ended, ARE-409), `trend` (this paper's
+ * sittings, ARE-146/ARE-408) and `drill` (the pool a one-section drill should
+ * draw on, ARE-316).
+ *
  * The review of a closed sitting also carries `practice`: the questions the
  * learner missed, resolved against the live cards so a practice link only names
  * cards the review queue will accept. The queue rejects a whole `cardIds`
@@ -27,7 +32,10 @@
 import { cards, db, examDatesRepo, examProfilesRepo } from '@learning-hub/db'
 import { inArray } from 'drizzle-orm'
 import {
+  buildAnswerChangeSummary,
   buildAttemptReview,
+  buildAttemptTimeUse,
+  buildAttemptTrend,
   buildExamHeatmap,
   buildExamTimeline,
   buildResumeOffers,
@@ -135,15 +143,55 @@ export const GET = withRoute(async (req: Request) => {
     if (attempt.status === 'running') {
       return Response.json({ error: 'Sitting is still open' }, { status: 409 })
     }
+    const endsAtMs = new Date(attempt.endsAt).getTime()
     const review = buildAttemptReview({
       status: attempt.status,
       config: attempt.configSnapshot,
       paper: attempt.paper,
       answers: attempt.answers,
-      endsAtMs: new Date(attempt.endsAt).getTime(),
+      endsAtMs,
       ...(attempt.diacriticsPolicy ? { deckPolicy: attempt.diacriticsPolicy } : {}),
     })
-    return Response.json({ review, practice: await practiceFromReview(review) })
+    // An expired sitting closed at its end instant; a submitted one at the moment
+    // it was submitted. Both are server instants, so the elapsed time is the real
+    // length of the sitting and not a client's idea of it.
+    const closedAtMs =
+      attempt.status === 'expired'
+        ? endsAtMs
+        : new Date(attempt.submittedAt ?? attempt.endsAt).getTime()
+    const timeUse = buildAttemptTimeUse({
+      review,
+      config: attempt.configSnapshot,
+      paper: attempt.paper,
+      answers: attempt.answers,
+      startedAtMs: new Date(attempt.startedAt).getTime(),
+      closedAtMs,
+    })
+    const changes = buildAnswerChangeSummary(attempt.answers, review)
+    // The paper's own series, up to and including this sitting. Drills are counted
+    // and left out, so a short practice run never shows up as a jump in the paper.
+    const trend = buildAttemptTrend(
+      examProfilesRepo.listExamAttempts(attempt.profileId).map((a) => ({
+        id: a.id,
+        startedAt: a.startedAt,
+        status: a.status,
+        config: a.configSnapshot,
+        fraction: a.score?.fraction ?? null,
+        passed: a.passed,
+        perSection: (a.score?.perSection ?? []).map((s) => ({ id: s.id, fraction: s.fraction })),
+        answers: a.answers,
+      })),
+    )
+    return Response.json({
+      review,
+      practice: await practiceFromReview(review),
+      timeUse,
+      changes,
+      trend,
+      // The decks this sitting drew on, so a drill of one section uses the same
+      // pool without asking. Null on sittings stored before the decks were kept.
+      drill: { poolDeckIds: attempt.paper.sourceDeckIds ?? null },
+    })
   }
   // The sitting screen labels sections by name and honours `lockOnLeave`, so it
   // needs the profile's section list; the answer key stays behind (publicPaper).

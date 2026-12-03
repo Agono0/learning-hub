@@ -150,13 +150,25 @@ function addDays(parts: DayParts, delta: number): DayParts | null {
  * Down move a month keeping the day where that month has it. A move past the supported years stays
  * where it was, so the cursor never leaves the calendar.
  */
-export function moveDay(day: string, key: DayKey, weekStart: number): string {
+export function moveDay(
+  day: string,
+  key: DayKey,
+  weekStart: number,
+  direction: 'ltr' | 'rtl' = 'ltr',
+): string {
   const parts = parseDay(day)
   if (!parts) return day
+  // An Arabic week runs right to left, so the arrow that walks forward is the left one.
+  const physical: DayKey =
+    direction === 'rtl' && key === 'ArrowLeft'
+      ? 'ArrowRight'
+      : direction === 'rtl' && key === 'ArrowRight'
+        ? 'ArrowLeft'
+        : key
   const column =
     (new Date(Date.UTC(parts.year, parts.month - 1, parts.day)).getUTCDay() - weekStart + 7) % 7
   let next: DayParts | null = parts
-  switch (key) {
+  switch (physical) {
     case 'ArrowLeft':
       next = addDays(parts, -1)
       break

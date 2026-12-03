@@ -6,13 +6,13 @@
  * look suppressed, why, and how to rescue them. Data flows through
  * @/lib/transport only; nothing here changes a card or a schedule.
  */
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { ShieldAlert } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { EmptyState, PageHeader, Panel } from '@/ui'
 import type { RescueItem, RifAudit, RifReport } from '@learning-hub/core/retrieval-forgetting'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const API = '/api/retrieval-forgetting'
 
@@ -37,7 +37,7 @@ export default function RetrievalForgettingPage() {
   // RFG-101 rule 4: a failed deck list is shown, not swallowed, and can be retried.
   const [decksFailed, setDecksFailed] = useState(false)
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const [deckId, setDeckId] = useState<number | ''>('')
   const [probe, setProbe] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)

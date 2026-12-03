@@ -13,6 +13,7 @@
  */
 
 export * from './note-card-links'
+export * from './orphan-blobs'
 
 export interface OrphanFinding {
   readonly kind: 'orphan'
@@ -226,3 +227,4 @@ export const INTEGRITY_POLICY = {
   emptyResultIsNotAPass: true,
   neverDeletesOutsideATransaction: true,
 } as const
+export * from './data-integrity'

@@ -32,6 +32,7 @@ import { withTransaction, type Transaction } from './transaction'
 import { applySkillResponse } from './mastery-service'
 import { cards, decks, revlog, streaks, userSettings } from './schema'
 import { awardXp } from './repos/xp'
+import { effectiveDeckOptions } from './repos/deck-presets'
 
 /** One card grade to process (all fields optional except cardId and grade). */
 export interface ReviewPayload {

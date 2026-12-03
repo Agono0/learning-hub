@@ -1,0 +1,201 @@
+'use client'
+
+/**
+ * The course catalogue (?level=&language=&hours=&lang=): the filters are the fields the courses actually
+ * store, the order is course order and the page says so, and an empty result names the filter that
+ * emptied it instead of showing an empty grid.
+ *
+ * The filters live in the URL, so a filtered view can be shared. The link carries no learner id: the
+ * catalogue is the same for everyone and nobody's progress reorders it.
+ */
+import React, { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
+import Link from 'next/link'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import type {
+  CatalogueFilters,
+  CatalogueResult,
+  CourseLevel,
+  HoursBandId,
+} from '@learning-hub/core/course-path'
+import { apiGet } from '@/lib/transport'
+
+interface CatalogueResponse extends CatalogueResult {
+  levels: readonly CourseLevel[]
+  bands: readonly { id: HoursBandId; label: string }[]
+  languages: string[]
+}
+
+function Catalogue() {
+  const router = useRouter()
+  const params = useSearchParams()
+  const lang = params.get('lang') === 'ar' ? 'ar' : 'en'
+  const t = createTranslator(lang)
+  const filters = useMemo(
+    () => ({
+      level: (params.get('level') as CourseLevel | null) ?? undefined,
+      language: params.get('language') ?? undefined,
+      hours: (params.get('hours') as HoursBandId | null) ?? undefined,
+    }),
+    [params],
+  )
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
+  const [data, setData] = useState<CatalogueResponse | null>(null)
+
+  useEffect(() => {
+    let alive = true
+    setStatus('loading')
+    const query: Record<string, string> = {}
+    if (filters.level) query.level = filters.level
+    if (filters.language) query.language = filters.language
+    if (filters.hours) query.hours = filters.hours
+    apiGet<CatalogueResponse>('/api/curriculum/courses/catalogue', query)
+      .then((res) => {
+        if (!alive) return
+        setData(res)
+        setStatus('ready')
+      })
+      .catch(() => {
+        if (alive) setStatus('error')
+      })
+    return () => {
+      alive = false
+    }
+  }, [filters])
+
+  const setFilter = useCallback(
+    (key: keyof CatalogueFilters, value: string) => {
+      const next = new URLSearchParams(params.toString())
+      if (value === '') next.delete(key)
+      else next.set(key, value)
+      const query = next.toString()
+      router.replace(`/courses/catalogue${query ? `?${query}` : ''}`)
+    },
+    [params, router],
+  )
+
+  const emptyMessage = () => {
+    if (!data?.emptyReason) return t.t('l9.catalogue.empty')
+    const reason = data.emptyReason
+    if (reason.kind === 'level') return t.t('l9.catalogue.empty.level', { level: reason.level })
+    if (reason.kind === 'language')
+      return t.t('l9.catalogue.empty.language', { language: reason.language })
+    if (reason.kind === 'hours') return t.t('l9.catalogue.empty.hours', { band: reason.hours })
+    return t.t('l9.catalogue.empty.combination')
+  }
+
+  return (
+    <main className="mx-auto max-w-4xl space-y-4 p-6" dir={t.dir}>
+      <header className="space-y-1">
+        <h1 className="text-xl font-semibold">{t.t('l9.catalogue.title')}</h1>
+        <p className="text-sm text-tertiary">{t.t('l9.catalogue.order')}</p>
+      </header>
+
+      <div className="flex flex-wrap items-end gap-3" data-testid="catalogue-filters">
+        <label className="text-sm">
+          {t.t('l9.catalogue.level')}
+          <select
+            className="input ms-2"
+            value={filters.level ?? ''}
+            onChange={(event) => setFilter('level', event.target.value)}
+          >
+            <option value="">{t.t('l9.catalogue.any')}</option>
+            {(data?.levels ?? []).map((level) => (
+              <option key={level} value={level}>
+                {t.t(`l9.catalogue.level.${level}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="text-sm">
+          {t.t('l9.catalogue.language')}
+          <select
+            className="input ms-2"
+            value={filters.language ?? ''}
+            onChange={(event) => setFilter('language', event.target.value)}
+          >
+            <option value="">{t.t('l9.catalogue.any')}</option>
+            {(data?.languages ?? []).map((language) => (
+              <option key={language} value={language}>
+                {language}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="text-sm">
+          {t.t('l9.catalogue.hours')}
+          <select
+            className="input ms-2"
+            value={filters.hours ?? ''}
+            onChange={(event) => setFilter('hours', event.target.value)}
+          >
+            <option value="">{t.t('l9.catalogue.any')}</option>
+            {(data?.bands ?? []).map((band) => (
+              <option key={band.id} value={band.id}>
+                {t.t(`l9.catalogue.band.${band.id}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      {status === 'loading' ? (
+        <p className="text-sm text-tertiary" data-testid="catalogue-loading">
+          {t.t('l9.catalogue.loading')}
+        </p>
+      ) : null}
+      {status === 'error' ? (
+        <p className="text-sm text-secondary" data-testid="catalogue-error">
+          {t.t('l9.catalogue.error')}
+        </p>
+      ) : null}
+
+      {status === 'ready' && data ? (
+        data.count === 0 ? (
+          <p className="text-sm text-secondary" data-testid="catalogue-empty">
+            {emptyMessage()}
+          </p>
+        ) : (
+          <>
+            <p className="text-sm text-secondary" data-testid="catalogue-count">
+              {t.t('l9.catalogue.count', { count: String(data.count) })}
+            </p>
+            <ol className="space-y-2" data-testid="catalogue-rows">
+              {data.rows.map((row) => (
+                <li key={row.id} className="rounded border border-[var(--border-subtle)] p-3">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <Link
+                      className="text-sm font-medium underline"
+                      href={`/courses/course?id=${row.id}`}
+                    >
+                      {row.title}
+                    </Link>
+                    <span className="text-xs text-tertiary">
+                      {row.level
+                        ? t.t(`l9.catalogue.level.${row.level}`)
+                        : t.t('l9.catalogue.level.none')}
+                      {' · '}
+                      {row.languageNotStated ? t.t('l9.catalogue.language.none') : row.language}
+                      {' · '}
+                      {row.noEstimate
+                        ? t.t('l9.catalogue.hours.none')
+                        : t.t('l9.catalogue.hours.estimate', { hours: String(row.estHours) })}
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </>
+        )
+      ) : null}
+    </main>
+  )
+}
+
+export default function CataloguePage() {
+  return (
+    <Suspense fallback={null}>
+      <Catalogue />
+    </Suspense>
+  )
+}

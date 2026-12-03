@@ -43,12 +43,12 @@ import {
   type HistoryState,
   type TriggerMatch,
 } from '@learning-hub/core/blocks/index'
-import { createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import { caretRect } from './caret'
 import { SegmentView } from './SegmentView'
 import { RefHandlersContext } from './RefHandlersContext'
 import type { LivePreviewEditorProps, LocalUndoStep, TriggerEvent } from './contract'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const FORWARDED_KEYS = new Set(['ArrowUp', 'ArrowDown', 'Enter', 'Tab', 'Escape'])
 /** Typing inside this window, in one segment, folds into a single undo step. */
@@ -74,7 +74,7 @@ export function LivePreviewEditor(props: LivePreviewEditorProps) {
 function LivePreviewEditorInner(props: LivePreviewEditorProps) {
   const { value, onChange, readOnly = false, renderers, id, label } = props
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const segments = useMemo(() => splitSegments(value), [value])
   const [caret, setCaret] = useState(0)
   const composing = useRef(false)
@@ -214,8 +214,7 @@ function LivePreviewEditorInner(props: LivePreviewEditorProps) {
     const afterSegments = splitSegments(next)
     const here = segmentIndexAt(currentSegments, Math.min(caret, currentDoc.length))
     const there = segmentIndexAt(afterSegments, at)
-    const folds =
-      now - historyAt.current < COALESCE_MS && here === there && stepId.current !== null
+    const folds = now - historyAt.current < COALESCE_MS && here === there && stepId.current !== null
     // A folded burst reports the document as it stood before the burst began, not the keystroke
     // before this one, so the host always has the pair it needs to describe one local edit.
     const priorState = folds ? stepsBefore.current.get(stepId.current ?? '') : undefined
@@ -457,7 +456,7 @@ function LivePreviewEditorInner(props: LivePreviewEditorProps) {
               rows={1}
               spellCheck
               placeholder={value === '' ? t('editor.core.placeholder') : undefined}
-              className="block w-full resize-none overflow-hidden bg-transparent font-mono text-sm leading-6 outline-none"
+              className="block w-full resize-none overflow-hidden bg-transparent font-mono text-sm leading-6 outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
               value={s.text}
               onChange={(e) => commitSegment(e.target.value, e.target.selectionStart)}
               onKeyDown={onKeyDown}

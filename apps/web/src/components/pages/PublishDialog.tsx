@@ -233,7 +233,7 @@ export function PublishDialog({
         {error ? (
           <p
             role="alert"
-            className="mb-3 rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-700 dark:text-red-300"
+            className="mb-3 rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger-text"
           >
             {error}
           </p>
@@ -262,12 +262,12 @@ export function PublishDialog({
                     ? void run('DELETE', {})
                     : void run('POST', { includeChildren: page?.hasChildren ? true : undefined })
                 }
-                className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${
+                className={`relative h-7 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-12 shrink-0 rounded-full transition-colors ${
                   live ? 'bg-emerald-500' : 'bg-neutral-300 dark:bg-neutral-700'
                 } disabled:opacity-50`}
               >
                 <span
-                  className={`absolute top-1 h-5 w-5 rounded-full bg-white transition-all ${
+                  className={`absolute top-1 h-5 w-5 rounded-full bg-white transition-[transform,opacity,box-shadow] ${
                     live ? 'start-6' : 'start-1'
                   }`}
                 />

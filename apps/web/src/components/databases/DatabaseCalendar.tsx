@@ -1,6 +1,5 @@
 'use client'
 import React, { useEffect, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import type { DatabaseState, DatabaseView, DateValue } from '@learning-hub/core/databases/index'
 import {
   addCalendarDays,
@@ -16,6 +15,7 @@ import { queryDatabaseCalendar } from '@/lib/databases-api'
 import { useAppFormatters } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** Core's week-start names to the grid's day index (0 Sunday, 1 Monday, 6 Saturday). */
 const weekStartIndex = (start: string): 0 | 1 | 6 => (start === 'sat' ? 6 : start === 'sun' ? 0 : 1)
@@ -43,7 +43,7 @@ export function DatabaseCalendar({
   const locale = useStoredSetting<string>('language.locale'),
     calendar = useStoredSetting<string>('language.calendar'),
     fmt = useAppFormatters(),
-    { t } = createTranslator(locale)
+    { t } = useAppTranslator(locale)
   const [zone, setZone] = useState(() => Intl.DateTimeFormat().resolvedOptions().timeZone)
   const [focus, setFocus] = useState(() =>
     calendarToday(Intl.DateTimeFormat().resolvedOptions().timeZone, Date.now()),

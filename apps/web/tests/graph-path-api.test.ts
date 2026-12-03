@@ -1,7 +1,8 @@
 /**
  * The path between two pages (spec 05 KNW-202): the route names the chain, says when a step was
  * followed against its direction, carries the link type when the link has one, and answers the
- * same-page and not-connected pairs in words rather than an empty list.
+ * same-page and not-connected pairs in words rather than an empty list. It also refuses a
+ * workspace the caller is not in, before it reads a single row.
  */
 import { ownerHeaders } from './helpers/principal'
 import { mkdtempSync } from 'node:fs'
@@ -15,7 +16,7 @@ let H: {
   pages: typeof import('@/server/handlers/pages/route')
   detail: typeof import('@/server/handlers/pages/[id]/route')
   workspaces: typeof import('@/server/handlers/workspaces/route')
-  path: typeof import('@/server/handlers/pages/graph/shortest-path/route')
+  path: typeof import('@/server/handlers/pages/graph/path/route')
   annotations: typeof import('@/server/handlers/pages/[id]/link-annotations/route')
 }
 const req = (path: string, method = 'GET', body?: unknown) =>
@@ -34,7 +35,7 @@ beforeAll(async () => {
     pages: await import('@/server/handlers/pages/route'),
     detail: await import('@/server/handlers/pages/[id]/route'),
     workspaces: await import('@/server/handlers/workspaces/route'),
-    path: await import('@/server/handlers/pages/graph/shortest-path/route'),
+    path: await import('@/server/handlers/pages/graph/path/route'),
     annotations: await import('@/server/handlers/pages/[id]/link-annotations/route'),
   }
 })
@@ -129,4 +130,14 @@ it('answers 404 when one end is not a page in this workspace', async () => {
   const { scope, a } = await setup('Missing')
   const res = await H.path.GET(req(`pages/graph/path?${scope}&from=${a.id}&to=page-nope`))
   expect(res.status).toBe(404)
+})
+
+it('refuses a workspace the caller is not in, and one it never named', async () => {
+  const { a, c } = await setup('Outside')
+  const outside = await H.path.GET(
+    req(`pages/graph/path?workspaceId=00000000000000000000000009&from=${a.id}&to=${c.id}`),
+  )
+  expect(outside.status).toBe(403)
+  const unscoped = await H.path.GET(req(`pages/graph/path?from=${a.id}&to=${c.id}`))
+  expect(unscoped.status).toBe(400)
 })

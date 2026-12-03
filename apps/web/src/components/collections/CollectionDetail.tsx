@@ -14,7 +14,6 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ArrowLeft, FileText, GripVertical, Plus, Trash2, Users } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { COLLECTION_LIMITS } from '@learning-hub/core/knowledge/collections'
 import { apiGet, apiSend } from '@/lib/transport'
 import { pagesRequest } from '@/lib/pages-api'
@@ -22,6 +21,7 @@ import { pageLink } from '@/lib/page-navigation'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Callout, EmptyState, IconButton, PageHeader, Panel, Skeleton } from '@/ui'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface ItemRow {
   id: string
@@ -67,7 +67,7 @@ async function activeWorkspaceId(): Promise<string | null> {
 export function CollectionDetail({ id }: { id: string }) {
   const router = useRouter()
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
 
   const [workspaceId, setWorkspaceId] = useState<string | null>(null)
   const [data, setData] = useState<CollectionDetailResponse | null>(null)
@@ -251,7 +251,7 @@ export function CollectionDetail({ id }: { id: string }) {
             ))}
           </ul>
         ) : null}
-        {noteError ? <p className="mt-2 text-sm text-red-600">{noteError}</p> : null}
+        {noteError ? <p className="mt-2 text-sm text-danger-text">{noteError}</p> : null}
       </Panel>
 
       {data.items.length === 0 ? (
@@ -388,7 +388,7 @@ export function CollectionDetail({ id }: { id: string }) {
                       'DELETE',
                     )
                   }
-                  className="text-xs font-medium text-red-600"
+                  className="text-xs font-medium text-danger-text"
                 >
                   {t('collections.share.revoke')}
                 </button>
@@ -405,7 +405,7 @@ export function CollectionDetail({ id }: { id: string }) {
             await send(`/api/collections/${encodeURIComponent(id)}`, 'DELETE')
             router.push('/collections')
           }}
-          className="text-sm font-medium text-red-600"
+          className="text-sm font-medium text-danger-text"
         >
           {t('collections.delete')}
         </button>

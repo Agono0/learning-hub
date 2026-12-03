@@ -83,7 +83,7 @@ describe('channel sync', () => {
 
   it('records a failed sync when the host has no such channel', async () => {
     const base = v1()
-    await post({ action: 'unsubscribe', channelId: 'ch-sync' })
+    await post({ action: 'unsubscribe', channelId: 'ch-sync', outcome: 'keep' })
     await post({
       action: 'subscribe',
       manifest: createChannel({

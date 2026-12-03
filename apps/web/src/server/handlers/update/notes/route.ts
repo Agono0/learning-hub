@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { remoteFetch } from '@/server/net'
+import { requirePrincipal } from '@/lib/auth'
 
 /**
  * GET /api/update/notes?channel=nightly|beta|stable (O1-26).

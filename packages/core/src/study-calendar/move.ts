@@ -38,6 +38,32 @@ function hhmm(wallMinute: number): string {
 }
 
 /**
+ * The same session on `toDay` at the same wall time (rule 1). A day that cannot
+ * be read is refused rather than guessed.
+ */
+export function moveSessionToDay(
+  session: TimedSession,
+  toDay: string,
+  zone: string,
+  dayStartHour = 0,
+): SessionMove {
+  const start = clampDayStartHour(dayStartHour) * 60
+  const raw = session.startMinute + start
+  const wall = ((raw % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY
+  const parts = parseDayKey(toDay)
+  if (!parts) throw new RangeError(`bad day key: ${toDay}`)
+  const at = instantFromWall(
+    zone,
+    parts.year,
+    parts.month,
+    parts.day,
+    Math.floor(wall / 60),
+    wall % 60,
+  )
+  return { due: at.toISOString(), day: toDay, time: hhmm(wall) }
+}
+
+/**
  * The next day's session with the same wall time (rules 1 and 2). A session with
  * an unreadable day is refused rather than moved to a guessed one.
  */
@@ -46,12 +72,5 @@ export function moveSessionToNextDay(
   zone: string,
   dayStartHour = 0,
 ): SessionMove {
-  const start = clampDayStartHour(dayStartHour) * 60
-  const raw = session.startMinute + start
-  const wall = ((raw % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY
-  const day = addDaysToDayKey(session.day, 1)
-  const parts = parseDayKey(day)
-  if (!parts) throw new RangeError(`bad day key: ${session.day}`)
-  const at = instantFromWall(zone, parts.year, parts.month, parts.day, Math.floor(wall / 60), wall % 60)
-  return { due: at.toISOString(), day, time: hhmm(wall) }
+  return moveSessionToDay(session, addDaysToDayKey(session.day, 1), zone, dayStartHour)
 }

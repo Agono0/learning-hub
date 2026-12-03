@@ -15,12 +15,13 @@
  *   network background (video/YouTube/stream - never fetched otherwise).
  */
 
-import { SETTINGS_REGISTRY, createTranslator } from '@learning-hub/core'
+import { SETTINGS_REGISTRY } from '@learning-hub/core'
 import Link from 'next/link'
 import { Toggle } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { getDuckController } from '@/lib/audio-duck'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** Percent display for the 0.1-0.8 volume limit slider. */
 function capPercent(v: number): number {
@@ -29,7 +30,7 @@ function capPercent(v: number): number {
 
 export function AmbientSection() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
 
   const onlineScenes = useStoredSetting<boolean>('ambient.online-scenes')
   const backgroundAudio = useStoredSetting<boolean>('ambient.background-audio')

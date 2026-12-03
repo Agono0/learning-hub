@@ -46,8 +46,8 @@ import {
   User,
   Vibrate,
   Wand2,
+  Clock,
 } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
 import type { AIProvider } from '@learning-hub/core/types'
 import { FSRS6_DEFAULT_WEIGHTS } from '@learning-hub/core/fsrs-optimizer'
 import {
@@ -82,7 +82,6 @@ import { AddDevicePanel } from '@/components/settings/AddDevicePanel'
 import { ShortcutsSection } from '@/components/settings/ShortcutsSection'
 import { UpdatesSettingsSection } from '@/components/UpdatesSettingsSection'
 import { apiGet, apiSend } from '@/lib/transport'
-import { useStoredSetting } from '@/lib/settings-store'
 import {
   Badge,
   Button,
@@ -106,6 +105,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion'
+import { PaletteContrastMarks } from '@/components/settings/PaletteContrastMarks'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import {
   AlertDialog,
@@ -129,6 +129,7 @@ import { OfflineQueueSection } from './sections/OfflineQueueSection'
 import { PerformanceSection } from './sections/PerformanceSection'
 import { CachedReadsSection } from './sections/CachedReadsSection'
 import { PlaybackSection } from './sections/PlaybackSection'
+import { MotionSection } from './sections/MotionSection'
 import { CalendarSection } from './sections/CalendarSection'
 import { AppearanceSection } from './sections/AppearanceSection'
 import { InAppNotices } from '@/components/settings/InAppNotices'
@@ -143,6 +144,8 @@ import { SettingsSearchBar } from '@/components/settings/SettingsSearchBar'
 import { HistoryRetentionSection } from '@/components/settings/HistoryRetentionSection'
 import { DetoxWizard } from '@/components/DetoxWizard'
 import { queryKeys } from '@/lib/query-keys'
+import { reportWriteFailure } from '@/lib/write-failure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** One-line live summary of device permission status (linked center holds the detail). */
 function PermissionSummaryLine() {
@@ -337,7 +340,7 @@ const ADVANCED_SECTION_IDS = [
  * page's one primary action (Save).
  */
 function SectionJumpNav({ onJump }: { onJump: (id: string) => void }) {
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t } = useAppTranslator()
   // GSAP reveal on the chip row (mandate: GSAP owns inner grids the framer
   // pass does not cover; the chips are plain buttons, no framer conflict).
   const chipsRef = useGsapReveal<HTMLDivElement>({ y: 8, stagger: 0.03 })
@@ -422,7 +425,7 @@ interface FsrsStatusResponse {
 }
 
 export default function SettingsPage() {
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t } = useAppTranslator()
   const qc = useQueryClient()
   const { toast } = useToast()
   const { data } = useQuery<{ settings: SettingsRow }>({
@@ -614,6 +617,7 @@ export default function SettingsPage() {
   })
 
   const test = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your settings'),
     mutationFn: () =>
       apiSend<{ ok: boolean; reply?: string; error?: string; latencyMs?: number }>(
         '/api/settings',
@@ -892,6 +896,7 @@ export default function SettingsPage() {
                   { key: 'light', label: t('settings.theme.light'), icon: Sun },
                   { key: 'system', label: t('settings.theme.system'), icon: Monitor },
                   { key: 'e-ink', label: t('settings.theme.eink'), icon: BookOpen },
+                  { key: 'schedule', label: t('settings.theme.schedule'), icon: Clock },
                 ] as const
               ).map((opt) => {
                 const Icon = opt.icon
@@ -946,8 +951,11 @@ export default function SettingsPage() {
                 ),
               }))}
             />
+            <PaletteContrastMarks />
           </div>
         </section>
+
+        <MotionSection />
       </Reveal>
 
       <Reveal>
@@ -1375,7 +1383,7 @@ const TRAIT_BARS = [
  * desiredRetention) and refreshes the dashboard undo record.
  */
 function LearnerProfileSection() {
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t } = useAppTranslator()
   const qc = useQueryClient()
   const { toast } = useToast()
   const { data } = useQuery<{ settings: SettingsRow }>({
@@ -1649,7 +1657,7 @@ const ANKI_MODES = ['live_loopback', 'apkg_export', 'mirror_readonly'] as const
 type AnkiSyncMode = (typeof ANKI_MODES)[number]
 
 function OnlineIdentitySection() {
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t } = useAppTranslator()
   const qc = useQueryClient()
   const { toast } = useToast()
   const identityQuery = useQuery({
@@ -1802,7 +1810,7 @@ function OnlineIdentitySection() {
 }
 
 function PowerToolsSection() {
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t } = useAppTranslator()
   // Audit L7a: the Quick-HUD style used to live only in component state and
   // was lost on reload. It now hydrates from localStorage after mount and
   // writes through on change. Device-local scope (see QUICKHUD_STYLE_KEY).
@@ -1885,7 +1893,7 @@ function PowerToolsSection() {
 }
 
 function AnkiConnectSection() {
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t } = useAppTranslator()
   // Audit L7a: sync mode persisted device-locally (see ANKI_MODE_KEY) instead
   // of evaporating with component state; still feeds the test POST below.
   const [syncMode, setSyncMode] = useState<AnkiSyncMode>('live_loopback')
@@ -2004,7 +2012,7 @@ type WorldSoundscape = 'birds' | 'rain' | 'fire' | 'wind' | 'none'
  * toast (the old 2-second "saved" span was easy to miss below the fold).
  */
 function WorldSettingsSection() {
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t } = useAppTranslator()
   const { toast } = useToast()
   const [viewMode, setViewMode] = useState<WorldViewMode>('hybrid')
   const [timerTheme, setTimerTheme] = useState<WorldTimerTheme>('tree')

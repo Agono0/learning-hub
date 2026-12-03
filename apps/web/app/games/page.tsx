@@ -65,6 +65,7 @@ import {
 } from '@/components/ui/alert-dialog'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { queryKeys } from '@/lib/query-keys'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 type GameTab = 'matching' | 'generation' | 'boss' | 'duels' | 'social'
 
@@ -376,6 +377,7 @@ function BossBattleSection() {
   })
 
   const startMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your game result'),
     mutationFn: (bossKey: string) =>
       apiSend('/api/games/boss', 'POST', { action: 'start', bossKey }),
     onSuccess: () => {
@@ -384,6 +386,7 @@ function BossBattleSection() {
   })
 
   const syncMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your game result'),
     mutationFn: () => apiSend('/api/games/boss', 'POST', { action: 'sync' }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['boss-battle'] })
@@ -606,6 +609,7 @@ function SocialLeaderboardSection() {
   })
 
   const addFriendMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your game result'),
     mutationFn: (data: { alias: string; gistUrl: string }) =>
       apiSend('/api/social/leaderboard', 'POST', data),
     onSuccess: () => {
@@ -616,6 +620,7 @@ function SocialLeaderboardSection() {
   })
 
   const deleteFriendMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your game result'),
     mutationFn: (id: number) => apiSend(`/api/social/leaderboard?id=${id}`, 'DELETE'),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['social-leaderboard'] })
@@ -623,6 +628,7 @@ function SocialLeaderboardSection() {
   })
 
   const syncFriendsMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your game result'),
     mutationFn: () =>
       apiSend<{ ok: boolean; synced: number; failed: { alias: string; reason: string }[] }>(
         '/api/social/leaderboard/sync',
@@ -920,6 +926,7 @@ function DuelsArenaSection() {
   })
 
   const submitDuelMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your game result'),
     mutationFn: (data: {
       player1Alias: string
       player2Alias: string

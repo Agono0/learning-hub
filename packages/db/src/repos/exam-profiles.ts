@@ -10,12 +10,16 @@
  * - an attempt stores the config snapshot and the assembled paper, so history
  *   never changes when the profile does.
  */
-import { and, asc, desc, eq, inArray, isNull } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm'
 import {
   buildPaper,
+  canHardDelete,
   configHash,
+  draftFromAttempt,
+  type ProfileReferenceCounts,
   snapshotFor,
   validateExamProfile,
+  type DrillPlan,
   type ExamAnswerRecord,
   type ExamPaper,
   type ExamPoolCard,
@@ -26,7 +30,16 @@ import {
 } from '@learning-hub/core/exam-profiles'
 import { getDb, type LearningHubDB } from '../index'
 import { ValidationError } from '../review-service'
-import { cards, examAttempts, examProfileVersions, examProfiles } from '../schema'
+import {
+  cards,
+  examAttempts,
+  examDates,
+  examPacks,
+  examPassages,
+  examProfileVersions,
+  examProfiles,
+  examQuestions,
+} from '../schema'
 
 export interface ExamProfileOptions {
   db?: LearningHubDB
@@ -78,20 +91,26 @@ function assertValid(draft: ExamProfileDraft): void {
   }
 }
 
-/** Active profiles newest first, or every profile when `includeArchived`. */
+/**
+ * Active profiles newest first, or every profile when `includeArchived`, or
+ * only the archived ones when `archivedOnly` (the archived view, ARE-019 rule 3).
+ */
 export function listExamProfiles(
-  opts: ExamWorkspaceOptions & { includeArchived?: boolean },
+  opts: ExamWorkspaceOptions & { includeArchived?: boolean; archivedOnly?: boolean },
 ): ExamProfile[] {
   const db = opts.db ?? getDb()
   const inWorkspace = eq(examProfiles.workspaceId, opts.workspaceId)
-  const rows = opts.includeArchived
-    ? db.select().from(examProfiles).where(inWorkspace).orderBy(desc(examProfiles.updatedAt)).all()
-    : db
-        .select()
-        .from(examProfiles)
-        .where(and(inWorkspace, isNull(examProfiles.archivedAt)))
-        .orderBy(desc(examProfiles.updatedAt))
-        .all()
+  const where = opts.archivedOnly
+    ? and(inWorkspace, sql`${examProfiles.archivedAt} is not null`)
+    : opts.includeArchived
+      ? inWorkspace
+      : and(inWorkspace, isNull(examProfiles.archivedAt))
+  const rows = db
+    .select()
+    .from(examProfiles)
+    .where(where)
+    .orderBy(desc(examProfiles.updatedAt))
+    .all()
   return rows.map(toProfile)
 }
 
@@ -228,6 +247,109 @@ export function restoreExamProfile(id: number, opts: ExamWorkspaceOptions): bool
   return changed.length > 0
 }
 
+/** Count of rows pointing at a profile, per kind (ARE-019 rule 1). */
+export function examProfileReferenceCounts(
+  id: number,
+  opts: ExamProfileOptions = {},
+): ProfileReferenceCounts {
+  const db = opts.db ?? getDb()
+  const attempts = db
+    .select({ n: sql<number>`count(*)` })
+    .from(examAttempts)
+    .where(eq(examAttempts.profileId, id))
+    .get()
+  const packs = db
+    .select({ n: sql<number>`count(*)` })
+    .from(examPacks)
+    .where(eq(examPacks.profileId, id))
+    .get()
+  const dates = db
+    .select({ n: sql<number>`count(*)` })
+    .from(examDates)
+    .where(eq(examDates.profileId, id))
+    .get()
+  const questions = db
+    .select({ n: sql<number>`count(*)` })
+    .from(examQuestions)
+    .where(eq(examQuestions.profileId, id))
+    .get()
+  const passages = db
+    .select({ n: sql<number>`count(*)` })
+    .from(examPassages)
+    .where(eq(examPassages.profileId, id))
+    .get()
+  return {
+    attempts: attempts?.n ?? 0,
+    packs: packs?.n ?? 0,
+    examDates: dates?.n ?? 0,
+    questions: questions?.n ?? 0,
+    passages: passages?.n ?? 0,
+  }
+}
+
+/** Whether a profile may be hard-deleted right now (no references at all). */
+export function examProfileCanHardDelete(id: number, opts: ExamProfileOptions = {}): boolean {
+  return canHardDelete(examProfileReferenceCounts(id, opts))
+}
+
+export type HardDeleteOutcome =
+  | { deleted: true }
+  | { deleted: false; reason: 'not_found' }
+  | { deleted: false; reason: 'referenced'; counts: ProfileReferenceCounts }
+
+/**
+ * Remove a profile and its version snapshots in one transaction, only when
+ * nothing references it (ARE-019 rule 4). The check runs inside the same
+ * transaction as the delete, so a sitting started in between cannot be left
+ * pointing at a missing profile.
+ */
+export function deleteExamProfileIfUnreferenced(
+  id: number,
+  opts: ExamProfileOptions = {},
+): HardDeleteOutcome {
+  const db = opts.db ?? getDb()
+  return db.transaction((tx) => {
+    const exists = tx
+      .select({ id: examProfiles.id })
+      .from(examProfiles)
+      .where(eq(examProfiles.id, id))
+      .get()
+    if (!exists) return { deleted: false, reason: 'not_found' }
+    const counts = examProfileReferenceCounts(id, { db: tx as unknown as LearningHubDB })
+    if (!canHardDelete(counts)) return { deleted: false, reason: 'referenced', counts }
+    tx.delete(examProfileVersions).where(eq(examProfileVersions.profileId, id)).run()
+    tx.delete(examProfiles).where(eq(examProfiles.id, id)).run()
+    return { deleted: true }
+  })
+}
+
+/**
+ * A new profile from a past sitting (ARE-018 rule 2): the config is the
+ * sitting's own snapshot, never the live profile. Null when the sitting or its
+ * profile is gone.
+ */
+export function createExamProfileFromAttempt(
+  attemptId: number,
+  opts: ExamProfileOptions = {},
+): ExamProfile | null {
+  const db = opts.db ?? getDb()
+  const attempt = getExamAttempt(attemptId, { db })
+  if (!attempt) return null
+  const source = getExamProfile(attempt.profileId, { db })
+  if (!source) return null
+  const draft = draftFromAttempt({
+    attemptId: attempt.id,
+    profileVersion: attempt.profileVersion,
+    configSnapshot: attempt.configSnapshot,
+    profileNameEn: source.nameEn,
+    profileNameAr: source.nameAr,
+    regionTag: source.regionTag,
+    language: source.language,
+  })
+  return createExamProfile(draft, { db, now: opts.now })
+}
+
+/** Every stored version of a profile, oldest first. */
 /** Every stored version of a profile in the caller's workspace, oldest first. */
 export function listExamProfileVersions(
   profileId: number,
@@ -367,7 +489,9 @@ export function startExamAttempt(
       profileId: profile.id,
       profileVersion: profile.version,
       configSnapshot: profile.config,
-      paper,
+      // The decks are recorded with the paper so a drill of one section can use
+      // the same pool the sitting drew on (ARE-316).
+      paper: { ...paper, sourceDeckIds: [...input.deckIds] },
       answers: [],
       status: 'running',
       startedAt: at,
@@ -439,6 +563,121 @@ export function submitExamAttempt(
     .returning({ id: examAttempts.id })
     .all()
   return changed.length > 0
+}
+
+/** What a drill needs: the sitting it practises, the section, and the pool. */
+export interface StartDrillInput {
+  /** The closed sitting whose section is drilled. */
+  fromAttemptId: number
+  sectionId: string
+  /** The decks to draw the drill from. Empty is refused, never filled in. */
+  deckIds: readonly number[]
+  seed: number
+  /** A clock the learner picked; the plan's own clock is used when absent. */
+  minutes?: number
+}
+
+export type DrillStartFailure =
+  | 'source_not_found'
+  | 'source_running'
+  | 'decks_required'
+  | 'pool_empty'
+  | 'section_unknown'
+  | 'section_empty'
+  | 'assembly_failed'
+
+export type StartDrillResult =
+  | { ok: true; attempt: typeof examAttempts.$inferSelect; paper: ExamPaper; plan: DrillPlan }
+  | { ok: false; code: DrillStartFailure; message: string }
+
+/**
+ * Open a timed drill on one section of a closed sitting (ARE-316, ARE-230).
+ *
+ * The drill is stored as an ordinary attempt whose config snapshot is the
+ * single-section plan, marked with `drill`, so the sitting screen, the clock,
+ * grading, the review and the resume offer all work on it unchanged. Nothing
+ * is created when the pool cannot fill the section: the refusal names why.
+ */
+export function startDrillAttempt(
+  input: StartDrillInput,
+  opts: ExamProfileOptions = {},
+): StartDrillResult {
+  const db = opts.db ?? getDb()
+  const source = db.select().from(examAttempts).where(eq(examAttempts.id, input.fromAttemptId)).get()
+  if (!source) {
+    return { ok: false, code: 'source_not_found', message: 'That sitting is not here any more.' }
+  }
+  if (source.status === 'running') {
+    return {
+      ok: false,
+      code: 'source_running',
+      message: 'That sitting is still open. Finish it before drilling a section.',
+    }
+  }
+  const planned = deriveDrillPlan({
+    config: source.configSnapshot,
+    paper: source.paper,
+    sectionId: input.sectionId,
+    ...(typeof input.minutes === 'number' ? { minutes: input.minutes } : {}),
+  })
+  if (!planned.ok) {
+    return { ok: false, code: planned.refusal.code, message: planned.refusal.message }
+  }
+  if (input.deckIds.length === 0) {
+    return {
+      ok: false,
+      code: 'decks_required',
+      message: 'Choose the decks to drill from: the sitting did not record its own.',
+    }
+  }
+  const pool = examPoolForDecks(input.deckIds, { db })
+  if (pool.length === 0) {
+    return {
+      ok: false,
+      code: 'pool_empty',
+      message: 'Those decks have no questions this paper can grade.',
+    }
+  }
+  const plan = planned.plan
+  const config: ExamProfileConfig = {
+    ...plan.config,
+    drill: { sectionId: plan.sectionId, fromAttemptId: source.id },
+  }
+  let paper: ExamPaper
+  try {
+    paper = buildPaper(config, pool, {
+      seed: input.seed,
+      sourceCount: input.deckIds.length,
+      // A short pool shrinks the drill instead of refusing it: a drill of twelve
+      // questions is still a drill, and the assembly report says it shrank.
+      smallPool: 'scale',
+    })
+  } catch (err) {
+    return {
+      ok: false,
+      code: 'assembly_failed',
+      message: err instanceof Error ? err.message : 'The drill could not be assembled.',
+    }
+  }
+  const at = nowIso(opts)
+  const endsAtMs = (opts.now ?? new Date()).getTime() + plan.minutes * 60_000
+  const attempt = db
+    .insert(examAttempts)
+    .values({
+      profileId: source.profileId,
+      profileVersion: source.profileVersion,
+      configSnapshot: config,
+      paper: { ...paper, sourceDeckIds: [...input.deckIds] },
+      answers: [],
+      status: 'running',
+      startedAt: at,
+      endsAt: new Date(endsAtMs).toISOString(),
+      createdAt: at,
+      updatedAt: at,
+    })
+    .returning()
+    .get()
+  return { ok: true, attempt, paper, plan }
 }
 
 /** One attempt by id, within the caller's workspace. */

@@ -66,11 +66,7 @@ export interface SessionOverlap {
  * The day a task sits on (rule 5), or null when it has no day at all or its due
  * value cannot be read.
  */
-export function taskDayKey(
-  task: DueTaskLike,
-  zone: string,
-  dayStartHour = 0,
-): string | null {
+export function taskDayKey(task: DueTaskLike, zone: string, dayStartHour = 0): string | null {
   if (task.due === null) return task.deadline ?? null
   if (!task.dueWithTime) return task.due.slice(0, 10)
   const at = new Date(task.due)
