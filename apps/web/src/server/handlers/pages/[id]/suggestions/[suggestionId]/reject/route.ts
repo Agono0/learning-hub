@@ -5,13 +5,15 @@
 import { decidePageSuggestion, listPageSuggestions } from '@learning-hub/db'
 import { rejectSuggestion } from '@learning-hub/core/comments/suggestions'
 import { withRoute } from '@/lib/api'
-import { LOCAL_ACTOR_ID, conflict, notFound, pageAction, pageScope } from '../../../../_collab'
+import { requirePrincipal } from '@/lib/auth'
+import { conflict, notFound, pageAction, pageScope } from '../../../../_collab'
 
 type Context = { params: Promise<{ id: string; suggestionId: string }> }
 
 export const POST = withRoute(async (req: Request, ctx: Context) => {
+  const principal = requirePrincipal(req, { allowMember: true })
   const { id: pageId, suggestionId } = await ctx.params
-  pageScope(req)
+  pageScope(req, 'content.edit')
   return pageAction(() => {
     const record = listPageSuggestions(pageId).find((row) => row.id === suggestionId)
     if (!record) notFound('Suggestion')
@@ -30,15 +32,15 @@ export const POST = withRoute(async (req: Request, ctx: Context) => {
         decidedAt: record.decidedAt,
         baseRevision: record.baseRevision,
       },
-      actorId: LOCAL_ACTOR_ID,
+      actorId: principal.actorId,
       at: Date.now(),
-      pageOwnerId: LOCAL_ACTOR_ID,
+      pageOwnerId: principal.actorId,
       allowOwnerSelfAccept: true,
     })
     if (!rejected.ok) conflict(rejected.key)
     const saved = decidePageSuggestion({
       id: suggestionId,
-      actorId: LOCAL_ACTOR_ID,
+      actorId: principal.actorId,
       action: 'reject',
     })
     if (!saved) conflict('suggestions.decided')

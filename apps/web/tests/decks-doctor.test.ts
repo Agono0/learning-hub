@@ -10,6 +10,7 @@ import { eq } from 'drizzle-orm'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerInit } from './helpers/principal'
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-doctor-')), 'doctor.db')
 process.env.LEARNING_HUB_DB = tempDbFile
@@ -27,13 +28,16 @@ let dupeCard2Id: number
 let clozeCardId: number
 
 const BASE = 'http://localhost'
-const get = (path: string) => new Request(`${BASE}${path}`)
+const get = (path: string) => new Request(`${BASE}${path}`, ownerInit())
 const post = (path: string, body: unknown) =>
-  new Request(`${BASE}${path}`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(body),
-  })
+  new Request(
+    `${BASE}${path}`,
+    ownerInit({
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    }),
+  )
 
 beforeAll(async () => {
   const dbMod = await import('@learning-hub/db')

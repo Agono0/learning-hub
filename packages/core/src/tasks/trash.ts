@@ -11,11 +11,21 @@
  * table — the shape here is storage-agnostic).
  */
 import { z } from 'zod'
+import {
+  TRASH_RETENTION_DAYS,
+  daysLeft as retentionDaysLeft,
+  isExpired as retentionIsExpired,
+} from '../trash/retention'
 
-/** How long a deleted task stays restorable (SP's 30 days). */
-export const TRASH_TTL_DAYS = 30
+/**
+ * How long a deleted task stays restorable.
+ *
+ * Kept as a name because callers import it, but it is no longer a second
+ * constant: the window lives in `trash/retention.ts` for every deletable type
+ * (HIS-004 rule 1).
+ */
+export const TRASH_TTL_DAYS = TRASH_RETENTION_DAYS
 
-const DAY_MS = 86_400_000
 
 /**
  * One trash entry: the task snapshot as it was at deletion, plus when it
@@ -32,6 +42,20 @@ export const trashEntrySchema = z.object({
   deletedAt: z.string().min(1),
   /** Which surface deleted it (undo context). */
   deletedVia: z.enum(['task-row', 'bulk', 'context-menu', 'finish-day']),
+  /**
+   * The rows as the table held them, captured at deletion. A restore that rebuilds a task from the
+   * domain snapshot has to map every field by hand and silently drops whatever the mapping forgot;
+   * these rows are the exact thing that was removed, so restoring them puts back what was there.
+   * Optional because an entry written before this block existed can still be listed and purged.
+   */
+  raw: z
+    .object({
+      task: z.record(z.string(), z.unknown()),
+      subtasks: z.array(z.record(z.string(), z.unknown())),
+      attachments: z.array(z.record(z.string(), z.unknown())),
+      tagIds: z.array(z.number().int().positive()),
+    })
+    .optional(),
 })
 
 /** The parsed {@link trashEntrySchema} shape. */
@@ -42,21 +66,12 @@ export const createTrashEntryInputSchema = trashEntrySchema.omit({ deletedAt: tr
 
 /** Days until an entry expires (from deletion), rounded up; expired entries purge. */
 export function daysUntilExpiry(entry: Pick<TrashEntry, 'deletedAt'>, now: string): number {
-  const deletedMs = Date.parse(entry.deletedAt)
-  const nowMs = Date.parse(now)
-  if (Number.isNaN(deletedMs) || Number.isNaN(nowMs)) return 0
-  return Math.max(0, Math.ceil((deletedMs + TRASH_TTL_DAYS * DAY_MS - nowMs) / DAY_MS))
+  return retentionDaysLeft(entry.deletedAt, now)
 }
 
 /** True when the entry is past its TTL and should be purged. */
 export function isExpired(entry: Pick<TrashEntry, 'deletedAt'>, now: string): boolean {
-  const deletedMs = Date.parse(entry.deletedAt)
-  // Fail CLOSED on a corrupt stamp: an unparseable deletedAt counts as
-  // expired so the view never renders rot and the purge reclaims it.
-  if (Number.isNaN(deletedMs)) return true
-  const nowMs = Date.parse(now)
-  if (Number.isNaN(nowMs)) return false // unmeasurable now: nothing is provably past TTL
-  return deletedMs + TRASH_TTL_DAYS * DAY_MS <= nowMs
+  return retentionIsExpired(entry.deletedAt, now)
 }
 
 /** Create an entry from a deletion event (`now` stamps the TTL anchor). */

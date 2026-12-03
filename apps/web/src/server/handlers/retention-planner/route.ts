@@ -21,6 +21,7 @@ import {
 } from '@learning-hub/core'
 import { loadRetentionPlannerData } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const bodySchema = z
   .object({
@@ -41,6 +42,7 @@ const bodySchema = z
   .strict()
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, bodySchema)
   const data = loadRetentionPlannerData({ deckId: body.deckId })
   try {
@@ -58,8 +60,9 @@ export const POST = withRoute(async (req: Request) => {
   }
 })
 
-export const GET = withRoute(async () =>
-  Response.json({
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
+  return Response.json({
     ok: true,
     bounds: {
       retention: [MIN_RETENTION, MAX_RETENTION],
@@ -69,5 +72,5 @@ export const GET = withRoute(async () =>
       maxCards: MAX_SIMULATED_CARDS,
       maxCalls: MAX_SCHEDULER_CALLS,
     },
-  }),
-)
+  })
+})

@@ -10,18 +10,20 @@
  *   comment when no thread id is given. A reply to a resolved thread reopens it.
  */
 import { z } from 'zod'
+import { aggregateReactions } from '@learning-hub/core/comments/index'
 import {
   addThreadComment,
   countPageComments,
   ensureFooterThread,
+  listCommentReactions,
   listCommentThreads,
   listMentionedThreadIds,
   listPageDiscussion,
   listThreadComments,
 } from '@learning-hub/db'
 import { readJson, readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import {
-  LOCAL_ACTOR_ID,
   newId,
   notFound,
   pageAction,
@@ -40,6 +42,9 @@ const querySchema = z
   .strict()
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
+  // LH-AUTH: a commenter reads the discussion; pageScope's seat and page role decide, and the
+  // viewer id is the principal so "mine" and the reaction state belong to whoever asked.
+  const principal = requirePrincipal(req, { allowMember: true })
   const pageId = await routeId(ctx)
   const workspaceId = pageScope(req)
   const query = readQuery(req, querySchema)
@@ -53,8 +58,8 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
               pageId,
               scope: 'inline',
               filter: query.filter,
-              viewerId: LOCAL_ACTOR_ID,
-              mentionedThreadIds: listMentionedThreadIds(LOCAL_ACTOR_ID, pageId),
+              viewerId: principal.actorId,
+              mentionedThreadIds: listMentionedThreadIds(principal.actorId, pageId),
             },
             {},
           )
@@ -70,12 +75,22 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
             deletedAt: comment.deletedAt,
             replyToId: comment.replyToId,
           }))
+    const reactionRows = listCommentReactions(
+      threads.flatMap((thread) => listThreadComments(thread.id, {}).map((comment) => comment.id)),
+    )
     return Response.json({
       count: countPageComments(pageId),
       discussion,
       threads: threads.map((thread) => ({
         ...thread,
-        comments: listThreadComments(thread.id, {}),
+        comments: listThreadComments(thread.id, {}).map((comment) => ({
+          ...comment,
+          reactions: aggregateReactions({
+            rows: reactionRows,
+            commentId: comment.id,
+            viewerId: principal.actorId,
+          }),
+        })),
       })),
     })
   })
@@ -92,8 +107,12 @@ const bodySchema = z
   .strict()
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
+  // LH-AUTH: a commenter may write, and the comment carries the person who wrote it. The author is
+  // the verified principal, never the local-user constant: a member's comment recorded as the
+  // owner's is a false record of who said what, and it would outlive every later audit.
+  const principal = requirePrincipal(req, { allowMember: true })
   const pageId = await routeId(ctx)
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.comment')
   const input = await readJson(req, bodySchema)
   return pageAction(() => {
     scopedPage(pageId, workspaceId)
@@ -104,7 +123,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
           id: `footer-${pageId}`,
           workspaceId,
           pageId,
-          createdBy: LOCAL_ACTOR_ID,
+          createdBy: principal.actorId,
         },
         {},
       ).id
@@ -119,7 +138,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
         id: input.commentId ?? newId('c'),
         threadId,
         body: input.body,
-        authorId: LOCAL_ACTOR_ID,
+        authorId: principal.actorId,
         replyToId: input.replyToId ?? null,
         mentionedUserIds: input.mentions,
       },

@@ -5,6 +5,7 @@ import {
   PIN_PBKDF2_ITERATIONS,
   pinSchema,
   pinVaultSchema,
+  toAsciiDigits,
   verifyPin,
   verifySecurityAnswer,
 } from '../src/focus-lock/pin.js'
@@ -149,5 +150,26 @@ describe('constantTimeEqual', () => {
     const b = new Uint8Array(4096).fill(7)
     b[4095] = 8
     expect(constantTimeEqual(a, b)).toBe(false)
+  })
+})
+
+describe('toAsciiDigits', () => {
+  it('turns Arabic-Indic and Persian digits into ASCII ones', () => {
+    expect(toAsciiDigits('\u0661\u0662\u0663\u0664')).toBe('1234')
+    expect(toAsciiDigits('\u06f1\u06f2\u06f3\u06f4')).toBe('1234')
+  })
+
+  it('drops everything that is not a digit, in any script', () => {
+    expect(toAsciiDigits(' \u0661\u0662 3\u0664 ')).toBe('1234')
+    expect(toAsciiDigits('12-34')).toBe('1234')
+    expect(toAsciiDigits('\u0661\u0662ab\u0663\u0664')).toBe('1234')
+    expect(toAsciiDigits('')).toBe('')
+    // Devanagari digits are not PIN input and do not become ASCII.
+    expect(toAsciiDigits('\u0967\u0968\u0969\u096a')).toBe('')
+  })
+
+  it('leaves an ASCII PIN unchanged, so a typed PIN and a pasted one agree', () => {
+    expect(toAsciiDigits('0451')).toBe('0451')
+    expect(pinSchema.safeParse(toAsciiDigits('\u0664\u0665\u0666\u0667')).success).toBe(true)
   })
 })

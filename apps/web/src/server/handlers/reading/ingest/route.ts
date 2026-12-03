@@ -15,7 +15,9 @@ import {
 } from '@learning-hub/core'
 import { createSource } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { boundedFetchText, BoundedFetchError } from '@/server/bounded-fetch'
+import { persistImportedBook, persistImportedFixedBook, refuseOversizedPagePlan } from '@/server/reading-book'
 
 /** Article HTML cap: real pages are well under 5 MB; larger bodies are refused, not truncated. */
 const MAX_ARTICLE_BYTES = 5 * 1024 * 1024
@@ -89,6 +91,7 @@ function youtubeFetchFailure(err: unknown, what: 'page' | 'captions'): Response 
 }
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, ingestSchema)
   const priority = body.priority ?? 50
 
@@ -246,16 +249,34 @@ export const POST = withRoute(async (req: Request) => {
         new ApiError(400, err instanceof Error ? err.message : 'Invalid EPUB')
       )
     }
+    // An over-bound page plan is refused before anything is written, so a refused book leaves no half-import behind.
+    refuseOversizedPagePlan(extracted)
     const source = createSource({
       kind: 'epub',
       title: body.title || extracted.title,
       content: extracted.content,
       priority,
     })
+    if (extracted.layout === 'fixed' && extracted.pages.ok) {
+      const fixed = persistImportedFixedBook(source, extracted)
+      return Response.json({
+        ok: true,
+        source,
+        layout: 'fixed',
+        pages: fixed.pages,
+        pageBytes: fixed.bytes,
+        direction: fixed.direction,
+        noticeKey: extracted.pages.noticeKey,
+        characters: extracted.content.length,
+      })
+    }
+    const persisted = persistImportedBook(source, extracted)
     return Response.json({
       ok: true,
       source,
-      chapters: extracted.chapters.length,
+      chapters: persisted.chapters,
+      direction: persisted.direction,
+      skippedSections: extracted.skippedSections,
       characters: extracted.content.length,
     })
   }

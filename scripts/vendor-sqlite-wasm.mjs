@@ -1,22 +1,38 @@
 #!/usr/bin/env node
 /**
- * Copy the @sqlite.org/sqlite-wasm browser build into apps/web/public so the
- * Tauri target can load it as a static asset (see
- * apps/web/src/platform/shims/sqlite-wasm.ts). Runs before every Tauri build;
- * the output directory is gitignored.
+ * Copy the sqlite-wasm browser build into apps/web/public for the Tauri target.
+ * Output is generated under the gitignored public/vendor directory.
  */
-import { copyFileSync, mkdirSync } from 'node:fs'
+import { copyFileSync, mkdirSync, statSync, existsSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const require = createRequire(join(root, 'apps/web/package.json'))
-const dist = join(dirname(require.resolve('@sqlite.org/sqlite-wasm/package.json')), 'dist')
-const out = join(root, 'apps/web/public/vendor/sqlite-wasm')
+export const FILES = ['index.mjs', 'sqlite3.wasm', 'sqlite3-opfs-async-proxy.js']
 
-mkdirSync(out, { recursive: true })
-for (const file of ['index.mjs', 'sqlite3.wasm', 'sqlite3-opfs-async-proxy.js']) {
-  copyFileSync(join(dist, file), join(out, file))
+export function copySqliteWasm(root, { requireFromApp = createRequire(join(root, 'apps/web/package.json')) } = {}) {
+  const packageJson = requireFromApp.resolve('@sqlite.org/sqlite-wasm/package.json')
+  const dist = join(dirname(packageJson), 'dist')
+  const out = join(root, 'apps/web/public/vendor/sqlite-wasm')
+  const sources = FILES.map((file) => join(dist, file))
+  for (const source of sources) {
+    if (!existsSync(source) || !statSync(source).isFile()) throw new Error(`sqlite-wasm vendor input is not a file: ${source}`)
+  }
+  mkdirSync(out, { recursive: true })
+  for (const file of FILES) copyFileSync(join(dist, file), join(out, file))
+  return { out, files: FILES.map((file) => join(out, file)) }
 }
-console.log(`[vendor-sqlite-wasm] copied to ${out}`)
+
+export function runCli() {
+  const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+  try {
+    const { out, files } = copySqliteWasm(root)
+    console.log(`[vendor-sqlite-wasm] copied ${files.length} files to ${out}`)
+    return 0
+  } catch (error) {
+    console.error(`[vendor-sqlite-wasm] failed: ${error instanceof Error ? error.message : String(error)}`)
+    return 1
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) process.exitCode = runCli()

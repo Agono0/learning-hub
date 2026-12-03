@@ -31,12 +31,32 @@ describe('Headless REST Server Cognitive Routes', () => {
     })
   })
 
-  it('GET /health returns 200 with server info', async () => {
+  it('GET /health returns the liveness payload and leaks no path', async () => {
+    // /health answers liveness only (REL-2608, REL-2612): status, version, build,
+    // channel and uptime. It used to return { ok, name }; the name was dropped and
+    // nothing path-like may come back, because a path names a home directory.
+    // /healthz is the probe that answers exactly { ok: true }, asserted below.
     const res = await fetch(`${baseUrl}/health`)
     expect(res.status).toBe(200)
     const data = await res.json()
-    expect(data.ok).toBe(true)
-    expect(data.name).toBe('learning-hub-server')
+    expect(data.status).toBe('ok')
+    expect(typeof data.version).toBe('string')
+    expect(data.version.length).toBeGreaterThan(0)
+    expect(Number.isInteger(data.build)).toBe(true)
+    expect(data.build).toBeGreaterThanOrEqual(0)
+    expect(typeof data.channel).toBe('string')
+    expect(data.channel.length).toBeGreaterThan(0)
+    expect(typeof data.uptimeSeconds).toBe('number')
+    expect(data.uptimeSeconds).toBeGreaterThanOrEqual(0)
+    expect(data.name).toBeUndefined()
+    expect(data.ok).toBeUndefined()
+    expect(JSON.stringify(data)).not.toContain(process.cwd())
+  })
+
+  it('GET /healthz answers exactly {"ok":true}', async () => {
+    const res = await fetch(`${baseUrl}/healthz`)
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ ok: true })
   })
 
   it('POST /cognitive/generation/challenge creates a 4-tier generation ladder', async () => {
@@ -183,7 +203,7 @@ describe('Headless REST Server Cognitive Routes', () => {
         suiteKey: 'convergence_radiation_oncology',
         attempt: {
           suiteId: 'convergence_radiation_oncology',
-          selectedBaseAnalogId: 'military_raids',
+          selectedBaseAnalogId: 'base_general_fortress',
           entityMappings: [],
           predicateMappings: [],
           articulatedConvergenceSchema: 'Multiple weak rays converge on a hard target.',
@@ -199,6 +219,31 @@ describe('Headless REST Server Cognitive Routes', () => {
     expect(typeof data.telemetry.systematicityScore).toBe('number')
     expect(typeof data.telemetry.spontaneousTransferProbability).toBe('number')
     expect(typeof data.telemetry.feedbackMessage).toBe('string')
+  })
+
+  it('POST /cognitive/analogy rejects a base analog id the suite does not have', async () => {
+    // APT-802: an unknown base id used to score against base 0 and return 200.
+    const res = await fetch(`${baseUrl}/cognitive/analogy`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        attempt: {
+          suiteId: 'convergence_radiation_oncology',
+          selectedBaseAnalogId: 'military_raids',
+          entityMappings: [],
+          predicateMappings: [],
+          articulatedConvergenceSchema: 'Multiple weak rays converge on a hard target.',
+          confidenceScore: 3,
+          timeSpentMs: 60000,
+        },
+      }),
+    })
+    expect(res.status).toBe(404)
+    const data = await res.json()
+    // The route's 404 body is the server error envelope ({ error }), not an ok-shaped payload.
+    expect(typeof data.error).toBe('string')
+    expect(data.error).toContain('military_raids')
+    expect(data.telemetry).toBeUndefined()
   })
 
   it('POST /cognitive/flexibility evaluates criss-cross attempts', async () => {

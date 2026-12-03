@@ -2,6 +2,7 @@
 
 import React, { useId } from 'react'
 import { cx } from './cx'
+import { nextSliderValue } from '@/lib/slider-value'
 
 /**
  * Labelled range input for numeric settings — replaces the 29 raw
@@ -18,6 +19,8 @@ export function Slider({
   format,
   disabled,
   className,
+  allowTyping,
+  numberLabel,
   ...rest
 }: {
   label: React.ReactNode
@@ -31,6 +34,14 @@ export function Slider({
   format?: (value: number) => React.ReactNode
   disabled?: boolean
   className?: string
+  /**
+   * Shows a number field beside the track so a value can be typed exactly, for anyone who cannot
+   * drag precisely. Both controls read the same value; a typed value is clamped and snapped to the
+   * step, and text that cannot be read leaves the setting as it was (see lib/slider-value.ts).
+   */
+  allowTyping?: boolean
+  /** Accessible name for the number field; pass a translated string. */
+  numberLabel?: string
 } & Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
   'type' | 'min' | 'max' | 'step' | 'value' | 'onChange'
@@ -42,8 +53,29 @@ export function Slider({
         <label htmlFor={id} className="text-sm font-medium">
           {label}
         </label>
-        <span className="text-sm font-semibold tabular-nums text-secondary">
-          {format ? format(value) : value}
+        <span className="flex items-center gap-2">
+          {allowTyping ? (
+            <input
+              type="number"
+              inputMode="numeric"
+              min={min}
+              max={max}
+              step={step}
+              value={value}
+              disabled={disabled}
+              aria-label={numberLabel}
+              onChange={(e) => onChange(nextSliderValue(e.target.value, value, { min, max, step }))}
+              className={cx(
+                'w-20 rounded-md border border-neutral-300 bg-transparent px-2 py-1 text-sm tabular-nums text-secondary',
+                'focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:outline-none',
+                'disabled:opacity-50 dark:border-neutral-700',
+              )}
+            />
+          ) : (
+            <span className="text-sm font-semibold tabular-nums text-secondary">
+              {format ? format(value) : value}
+            </span>
+          )}
         </span>
       </div>
       <input
