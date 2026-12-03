@@ -492,6 +492,7 @@ export const NAV: NavGroup[] = [
     defaultCollapsed: true,
     items: [
       { href: '/focus', label: 'Focus', icon: Timer, primary: true },
+      { href: '/focus/goals', label: 'Focus goal', icon: Target },
       { href: '/tasks', label: 'Tasks', icon: ListTodo, shortLabel: 'Tasks' },
       { href: '/schedule', label: 'Schedule', icon: CalendarRange, shortLabel: 'Schedule' },
       { href: '/tasks/projects', label: 'Projects', icon: FolderKanban, shortLabel: 'Projects' },

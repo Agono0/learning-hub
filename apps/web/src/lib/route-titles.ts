@@ -83,6 +83,7 @@ export const ROUTE_TITLE_KEYS: Readonly<Record<string, string>> = {
   '/file-quarantine': 'shell.nav.file-quarantine',
   '/flexibility': 'shell.nav.flexibility',
   '/focus': 'shell.nav.focus',
+  '/focus/goals': 'focusGoal.title',
   '/forms': 'route.title.forms',
   '/free-recall': 'shell.nav.free-recall',
   '/games': 'shell.nav.games',
@@ -214,6 +215,7 @@ export const EXCLUDED_ROUTES: Readonly<Record<string, string>> = {
 
 /** Routes that export their own Next.js `metadata` and keep it. */
 export const OWN_METADATA_ROUTES: readonly string[] = [
+  '/review-ahead',
   '/anchored',
   '/argumentation',
   '/inquiry',
