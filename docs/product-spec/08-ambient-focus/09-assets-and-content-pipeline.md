@@ -80,6 +80,16 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Search works across languages.
 - **Test plan:** unit (catalogue validation), UI (search in both languages), manual script (add a generator without an entry).
 - **Sources:** our design.
+- **Baseline:** `[~]` the catalogue rules are built in `packages/core/src/audio/catalogue.ts`,
+  the entries are not. Built there: the entry shape (`id`, `nameEn`, `nameAr`, `family`,
+  `description`, `cost`, `headphoneHint`, `licenseRef`), `validateCatalogue` refusing a missing
+  name or description, a sampled sound with no license reference and a duplicate name in the same
+  language, `missingCatalogueEntries` for a generator with no entry, `searchCatalogue` matching
+  both names and the description in either language, and `groupByFamily` in the declared family
+  order. `CATALOGUE_FAMILIES` extends the generator families with `mechanical`, and
+  `COST_NODE_BUDGET` maps each cost hint to a node count capped by `MAX_GENERATOR_NODES`, so the
+  two definitions cannot drift. Tests: `packages/core/tests/audio-catalogue.test.ts`. Open: the
+  reviewed Arabic names for every bundled sound and the picker that groups and searches them.
 - **Baseline:** `[x]` corrected 2026-12-02: sound presets exist in `packages/core/src/audio/generators/` with families and ids but without the catalogue metadata this entry asks for.
 - **Arabic and RTL:** Arabic names are written by reviewers, not transliterated; the picker mirrors and the hint has a text label.
 
