@@ -26,7 +26,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] One live region announces the state.
 - **Test plan:** unit on the state machine with a fake fetch, manual airplane mode, manual throttled network.
 - **Sources:** `apps/web/public/sw.js` (verified), `research/gap7-platform-accessibility-performance.md` (verified).
-- **Baseline:** `[~]` an offline page exists; there is no connection state.
+- **Baseline:** `[~]` the state rule is core's (`connectivityFrom` in `packages/core/src/platform-network/network.ts`, verified) and `apps/web/src/platform/connectivity.ts` is now the web owner that holds it: `observeConnection` takes the platform signal, the probe and our own API answer, holds the visible state through a flap, and returns the state, whether it changed and the banner to show. `apps/web/tests/connectivity.test.ts` covers it with 9 cases (verified by running). Still open: `OfflineBanner` still reads `navigator.onLine` directly, so no surface calls `observeConnection` yet.
 - **Arabic and RTL:** the banner follows interface direction.
 
 ### ODN-002 The banner that does not nag
@@ -53,7 +53,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] No toolbar overlaps it.
 - **Test plan:** UI test on the three states, visual check at 320 px, manual dismiss and reconnect.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no banner exists.
+- **Baseline:** `[~]` the banner decision exists as `bannerFor` and `keepsQueuedWrites` in `apps/web/src/platform/connectivity.ts` (verified by running, 9 cases): offline, a server problem and online read differently, and a state that is not online keeps a queued write rather than failing it. Still open: the visible banner component and its one action, which is the part a person sees.
 - **Arabic and RTL:** the banner mirrors in RTL and its icon sits on the leading edge.
 
 ### ODN-003 What works offline, and what says it cannot
@@ -80,7 +80,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Nothing fails with a generic error offline.
 - **Test plan:** manual airplane mode run through all six features, check of each disabled action.
 - **Sources:** our design.
-- **Baseline:** `[~]` the offline page exists; per feature behaviour is undefined.
+- **Baseline:** `[~]` per feature behaviour is now stated once, in `packages/core/src/offline/capabilities.ts` with `packages/core/tests/offline-capabilities.test.ts` (11 cases, verified by running): nine features, each marked as working, queueing, read-only or blocked, with a catalog key for the line a blocked or read-only one shows and whether the action returns on reconnect. A feature nobody listed is blocked with its own reason rather than assumed to work. Still open: no screen reads the table yet, so the six features are not verified with the network off, and the disabled states with their reason line are unbuilt.
 - **Arabic and RTL:** reason lines follow interface language.
 
 ### ODN-004 The write queue and its visible state
@@ -107,7 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The queue survives a restart.
 - **Test plan:** unit on ordering, collapsing and retry, manual offline edit and reconnect, restart with a non-empty queue.
 - **Sources:** our design; idempotency per CRL-001.
-- **Baseline:** `[ ]` no write queue exists.
+- **Baseline:** `[~]` the queue itself is built in `packages/core/src/offline/queue.ts` with `packages/core/tests/write-queue.test.ts` (17 cases, verified by running): order follows the reader's actions, a second edit to the same field of the same item collapses into the last one and keeps the first write's id and idempotency key so a retry cannot duplicate it, a write the server refuses is kept with its reason, and a write older than thirty days is reported once and still kept. Nothing here sends or stores anything: it is pure functions over an immutable array. Still open: no persistence, so rule 6 (survives a restart) is not met; no fetch wrapper enqueues into it; and the pending mark and the settings queue section do not exist yet.
 - **Arabic and RTL:** marks and counts follow interface direction.
 
 ### ODN-005 Reconnect that drains calmly
@@ -134,7 +134,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] A second reconnect does not double drain.
 - **Test plan:** unit with a mixed success and failure queue, manual reconnect with thirty queued writes.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no drain exists.
+- **Baseline:** `[~]` the drain's decisions are now owned by `packages/core/src/offline/drain.ts` (verified by running, 15 cases in `packages/core/tests/queue-drain.test.ts`): `nextBatch` sends the oldest pending writes, never more than `DRAIN_CONCURRENCY` (3); `drainProgressText` is a count rather than a spinner; `recordDrainOutcomes` counts a refusal and keeps going; `pauseDrain`/`resumeDrain` stop and restart the batches while the app is in the background; `canStartDrain` refuses a second drain while one runs; and `drainSummary` is the one line, announced politely and dismissible, with `queue.drain_started` and `queue.drain_finished` as the events. Still open: nothing calls it, so no reconnect actually drains, and no surface shows the count or the summary line yet.
 - **Arabic and RTL:** the summary follows interface language and counts format per locale.
 
 ### ODN-006 Slow network mode
@@ -161,7 +161,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Recovery needs no reload.
 - **Test plan:** manual throttled network run through the reader and shelf, unit on the loading decisions.
 - **Sources:** `research/gap7-platform-accessibility-performance.md` (verified).
-- **Baseline:** `[ ]` no slow network mode exists.
+- **Baseline:** `[~]` the loading decisions are now owned by `apps/web/src/platform/connectivity.ts` (verified by running, 11 cases in `apps/web/tests/slow-network.test.ts`): `loadingModeFor` calls a link reduced when the reader asked to save data, when the browser reports `slow-2g`/`2g`/`3g`, when a round trip passes `SLOW_RTT_MS` (2000 ms), or when the connection is not online; and `thumbnailWidth`, `usesLocalFonts`, `defersDocumentImages`, `pausesBackgroundWork` and `offersCancelForLongRequests` say what changes once it is reduced. Still open: nothing reads the mode yet, so no shelf, reader or banner surface actually loads lighter, and rule 6 (stated once in the banner) and rule 7 (restoring without a reload) are unbuilt.
 - **Arabic and RTL:** font fallback uses a stack that includes an Arabic capable face.
 
 ### ODN-007 A network that lies: captive portals
@@ -215,5 +215,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] No write is replayed from cache.
 - **Test plan:** unit on the source field, manual offline view of a cached screen, check of the seven day line.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no cache marking exists.
+- **Baseline:** `[~]` the marking is now owned by `apps/web/src/platform/cache.ts` (verified by running, 9 cases in `apps/web/tests/stale-data.test.ts`): `staleNotice` returns the one line with the age in relative words and nothing at all for a live read, `ageWords` builds that phrase with `Intl.RelativeTimeFormat` in the reader's language, `markedCount` marks a cached count instead of showing it as current, `refreshEnabled` offers refresh only while the connection is online, `documentCopy` dates a downloaded copy, `mayReplayWrite` is false for every source because writes belong to the offline queue (ODN-004), and past `STALE_AFTER_DAYS` (7) the line gets stronger. The wording is catalog keys in `packages/core/src/i18n/catalogs/lanes/a16-offline-stale.ts`, English and Arabic. Still open: the read paths do not set a source yet, so no screen shows the line, the refresh action or the stale count mark.
 - **Arabic and RTL:** relative times use locale wording and the line follows interface direction.

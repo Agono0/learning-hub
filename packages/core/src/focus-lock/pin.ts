@@ -182,6 +182,25 @@ export async function createPinVault(
 }
 
 /**
+ * Digits typed on any keyboard as ASCII digits, with everything else dropped
+ * (37.02 / LOK-202). An Arabic keyboard sends U+0660..U+0669 and a Persian one
+ * U+06F0..U+06F9; `\d` is ASCII-only, so a PIN typed on either used to be
+ * emptied by the field's filter and could never be entered at all. The PIN
+ * itself stays ASCII, because hashing compares bytes: the conversion happens
+ * once, at input, and the vault never sees a localized digit.
+ */
+export function toAsciiDigits(input: string): string {
+  let out = ''
+  for (const ch of input) {
+    const code = ch.codePointAt(0)!
+    if (code >= 0x30 && code <= 0x39) out += ch
+    else if (code >= 0x0660 && code <= 0x0669) out += String.fromCharCode(code - 0x0660 + 0x30)
+    else if (code >= 0x06f0 && code <= 0x06f9) out += String.fromCharCode(code - 0x06f0 + 0x30)
+  }
+  return out
+}
+
+/**
  * Verify a PIN attempt against the vault record. Invalid input (wrong length,
  * wrong charset) returns `false` — guessing is cheap to reject and every
  * attempt is rate-limited at the handler layer (M2-04), not here.

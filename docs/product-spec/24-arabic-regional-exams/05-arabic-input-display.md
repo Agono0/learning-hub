@@ -22,7 +22,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] The graded payload contains Arabic, never Latin (handler test).
 - **Test plan:** Unit engine fixtures; UI; manual.
 - **Sources:** Research `diacritics-keyboard-inventory-09.md` (Yamli behavior documented, terms restrict integration; re-implementation note).
-- **Baseline:** [ ] not built.
+- **Baseline:** `[~]` not built before this change. Built in `packages/core/src/exam-arabic/transliterate.ts:47` with `packages/core/tests/exam-arabic.test.ts`: longest-key-first mapping, ranked candidates (exact, hamza, taa marbuta, alef maqsura), and an Arabic run left untouched. Real Arabic output asserted, no Latin stand-in. Not built: `apps/web/src/components/ArabicInput.tsx`.
 - **Arabic and RTL:** Core Arabic requirement.
 
 ### ARE-061 Keyboard layout detection and hints
@@ -44,7 +44,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] Dismissal persists per deck (test).
 - **Test plan:** UI; manual.
 - **Sources:** Our design.
-- **Baseline:** [ ] not built.
+- **Baseline:** `[~]` not built. Built in `packages/core/src/exam-arabic/input-mode.ts:9` with `packages/core/tests/exam-arabic.test.ts`: a three-letter Latin run in an Arabic field offers transliteration, one letter does not, and an English field never offers it. Not built: the field-level hint UI.
 - **Arabic and RTL:** Hint strings are catalog entries.
 
 ### ARE-062 On-screen Arabic keyboard option
@@ -65,7 +65,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] Every key inserts its character including the diacritics layer (UI test).
 - **Test plan:** UI; manual on a touch device.
 - **Sources:** Our design.
-- **Baseline:** [ ] not built.
+- **Baseline:** `[~]` not built. Built in `packages/core/src/exam-arabic/input-mode.ts` with `packages/core/tests/exam-arabic.test.ts`: the on-screen keyboard is offered on touch and never opens by itself, and a mode switch keeps the typed answer. Not built: the on-screen keyboard component.
 - **Arabic and RTL:** Core Arabic requirement.
 
 ### ARE-063 RTL exam layout
@@ -86,7 +86,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] Visual snapshots: Arabic exam in English UI and Arabic UI both lay out RTL.
 - **Test plan:** Visual snapshots; manual.
 - **Sources:** Research `cldr-arabic-numbers-dates-bidi-04.md` (base direction rules).
-- **Baseline:** [ ] not built; app chrome is LTR-only today (`lang='en'` hardcoded, verified).
+- **Baseline:** `[~]` not built. Built in `packages/core/src/exam-arabic/bidi.ts:8` with `packages/core/tests/exam-arabic.test.ts`: direction and alignment come from the exam language, not the interface locale, with mirrored navigation. Not built: the exam-sim page layout (the app chrome is still `lang='en'`).
 - **Arabic and RTL:** Core Arabic requirement.
 
 ### ARE-064 Mixed-direction question rendering
@@ -107,7 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] The research's restaurant-name failure case renders correctly in our fixture (visual test).
 - **Test plan:** Visual bidi fixtures.
 - **Sources:** Research `cldr-arabic-numbers-dates-bidi-04.md` (W3C isolation rules and the named failure example).
-- **Baseline:** [ ] not built.
+- **Baseline:** `[~]` not built. Built in `packages/core/src/exam-arabic/bidi.ts:20` with `packages/core/tests/exam-arabic.test.ts`: a Latin run inside Arabic text is wrapped in an isolate, first strong character decides the paragraph, and mixed parts render part by part without reversing the whole. Not built: the renderers.
 - **Arabic and RTL:** Core Arabic requirement.
 
 ### ARE-065 Numerals inside exams
@@ -128,7 +128,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] The same score renders in both digit families correctly inside an RTL sentence (visual test).
 - **Test plan:** Unit format tests; visual.
 - **Sources:** Research `cldr-arabic-numbers-dates-bidi-04.md` (separators, AN/EN class difference).
-- **Baseline:** [ ] not built.
+- **Baseline:** `[~]` not built. Built in `packages/core/src/exam-arabic/numerals.ts:10` with `packages/core/tests/exam-arabic.test.ts`: profile choice beats user choice, digits convert one by one with the separator kept, and option markers and timers share the system. Not built: the exam-sim formatters that call it.
 - **Arabic and RTL:** Core Arabic requirement.
 
 ### ARE-066 Tashkeel display toggle for passages
@@ -149,7 +149,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] Toggling changes display only; the stored text is byte-identical after (test).
 - **Test plan:** Unit display transform; UI.
 - **Sources:** Research `diacritics-keyboard-inventory-09.md` (Mishkal GPL, ideas only).
-- **Baseline:** [ ] not built.
+- **Baseline:** `[~]` not built. Built in `packages/core/src/exam-arabic/tashkeel.ts:10` with `packages/core/tests/exam-arabic.test.ts`: diacritics strip without touching letters, and the toggle is a view that never edits the stored passage. Not built: the passage renderer toggle.
 - **Arabic and RTL:** Core Arabic requirement.
 
 ### ARE-067 Question bank search in Arabic
@@ -170,7 +170,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] A query without diacritics finds vowelled questions (test).
 - **Test plan:** Unit; UI.
 - **Sources:** Research `diacritics-keyboard-inventory-09.md` (normalized search default).
-- **Baseline:** [ ] not built.
+- **Baseline:** `[~]` not built. Built in `packages/core/src/exam-arabic/search.ts:6` with `packages/core/tests/exam-arabic.test.ts`: folding for tatweel, diacritics, hamza forms, taa marbuta and alef maqsura, with a real Arabic search over a question bank. Not built: wiring into the profile editor.
 - **Arabic and RTL:** Core Arabic requirement.
 
 ### ARE-068 Arabic exam fonts and readability
@@ -191,7 +191,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] No font swap after exam start (loading test).
 - **Test plan:** Visual; loading waterfall check.
 - **Sources:** Repo fonts verified; sizing is a proposal.
-- **Baseline:** [ ] not built.
+- **Baseline:** `[~]` not built. Built in `packages/core/src/exam-arabic/fonts.ts:5` with `packages/core/tests/exam-arabic.test.ts`: an Arabic-capable stack ending in a generic family, and Arabic exam sizing above the interface default. Not built: font loading in the exam-sim page.
 - **Arabic and RTL:** Core Arabic requirement.
 
 ### ARE-069 Handwritten input note (scope boundary)
@@ -211,5 +211,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] No exam UI offers handwriting input (code check).
 - **Test plan:** Code review check.
 - **Sources:** Lane rules; quarantine ledger `../QUARANTINE.md`.
-- **Baseline:** [ ] absent, as intended.
+- **Baseline:** `[~]` absent, as intended. Nothing built, and nothing should be: `packages/core/src/exam-arabic/` records the boundary by omission.
 - **Arabic and RTL:** Noted as a future Arabic-relevant area, not a commitment.
