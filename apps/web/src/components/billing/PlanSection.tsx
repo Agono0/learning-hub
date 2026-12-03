@@ -63,20 +63,13 @@ interface PlansPayload {
   plans: string[]
 }
 
-export function PlanSection({
-  locale: fixedLocale,
-  initial,
-}: {
-  locale?: string
-  /** Fixed payload, so a behaviour test mounts the section with the props the page passes. */
-  initial?: PlansPayload
-}) {
+export function PlanSection({ locale: fixedLocale }: { locale?: string }) {
   const stored = useStoredSetting<string>('language.locale')
   const locale = fixedLocale ?? stored
   const { t } = createTranslator(locale)
   const { workspaceId, error: workspaceError } = useBillingWorkspace()
 
-  const [data, setData] = useState<PlansPayload | null>(initial ?? null)
+  const [data, setData] = useState<PlansPayload | null>(null)
   const [failed, setFailed] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -88,7 +81,7 @@ export function PlanSection({
   const [note, setNote] = useState('')
 
   const load = useCallback(() => {
-    if (initial || !workspaceId) return
+    if (!workspaceId) return
     apiGet<PlansPayload>('/api/billing/plans', {
       workspaceId,
       locale: locale === 'ar' ? 'ar' : 'en',

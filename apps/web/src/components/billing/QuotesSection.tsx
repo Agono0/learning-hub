@@ -30,20 +30,13 @@ interface QuoteRow {
   statement: string
 }
 
-export function QuotesSection({
-  locale: fixedLocale,
-  initial,
-}: {
-  locale?: string
-  /** Fixed payload, so a behaviour test mounts the section with the props the page passes. */
-  initial?: QuoteRow[]
-}) {
+export function QuotesSection({ locale: fixedLocale }: { locale?: string }) {
   const stored = useStoredSetting<string>('language.locale')
   const locale = fixedLocale ?? stored
   const { t } = createTranslator(locale)
   const { workspaceId } = useBillingWorkspace()
 
-  const [quotes, setQuotes] = useState<QuoteRow[] | null>(initial ?? null)
+  const [quotes, setQuotes] = useState<QuoteRow[] | null>(null)
   const [failed, setFailed] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -58,7 +51,7 @@ export function QuotesSection({
   const [pricedOn, setPricedOn] = useState(new Date().toISOString().slice(0, 10))
 
   const load = useCallback(() => {
-    if (initial || !workspaceId) return
+    if (!workspaceId) return
     apiGet<{ quotes: QuoteRow[] }>('/api/billing/quotes', { workspaceId })
       .then((body) => {
         setQuotes(body.quotes)

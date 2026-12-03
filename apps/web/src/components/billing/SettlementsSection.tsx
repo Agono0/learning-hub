@@ -26,20 +26,13 @@ interface InvoiceRow {
 
 const METHODS = ['bank-transfer', 'cash', 'cheque', 'other'] as const
 
-export function SettlementsSection({
-  locale: fixedLocale,
-  initial,
-}: {
-  locale?: string
-  /** Fixed payload, so a behaviour test mounts the section with the props the page passes. */
-  initial?: InvoiceRow[]
-}) {
+export function SettlementsSection({ locale: fixedLocale }: { locale?: string }) {
   const stored = useStoredSetting<string>('language.locale')
   const locale = fixedLocale ?? stored
   const { t } = createTranslator(locale)
   const { workspaceId } = useBillingWorkspace()
 
-  const [invoices, setInvoices] = useState<InvoiceRow[] | null>(initial ?? null)
+  const [invoices, setInvoices] = useState<InvoiceRow[] | null>(null)
   const [failed, setFailed] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -54,7 +47,7 @@ export function SettlementsSection({
   const [payState, setPayState] = useState<string | null>(null)
 
   const load = useCallback(() => {
-    if (initial || !workspaceId) return
+    if (!workspaceId) return
     apiGet<{ invoices: InvoiceRow[] }>('/api/billing/invoices', { workspaceId })
       .then((body) => {
         const unpaid = body.invoices.filter((i) => i.status === 'issued')
