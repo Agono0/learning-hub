@@ -32,6 +32,7 @@ import {
   type BlockMenuItem,
 } from '@learning-hub/core/blocks/index'
 import { codePointOffset, diffText, mapOffset, utf16Offset } from '@learning-hub/core/collab-merge'
+import { OVERLAP_MS } from '@learning-hub/core/collaborative'
 import { RowCursors } from '../../collab/RowCursors'
 import { EditHintChip } from '../../collab/EditHint'
 import { hintsByBlock } from '../../collab/edit-hints-view'
@@ -159,6 +160,11 @@ export function BlockEditor({
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [focusId, setFocusId] = useState<string | null>(null)
+  /**
+   * The row the local user last typed into, and when. It turns a hint on that row into the overlap
+   * form for 5 s (COL-006 rule 5), and it is only ever read while a hint is already there.
+   */
+  const [typedRow, setTypedRow] = useState<{ blockId: string; at: number } | null>(null)
   /**
    * The block that grew out of the first row of an empty page. That row keeps its textarea when the
    * insert lands, so the caret, the focus and anything typed while the request was on the wire stay
@@ -759,7 +765,14 @@ export function BlockEditor({
     selfUserId: cursors.self,
     now: Date.now(),
     visibleBlockIds: new Set(live.map((b) => b.id)),
+    typedBlockId: typedRow?.blockId,
+    typedAt: typedRow?.at,
   })
+  useEffect(() => {
+    if (!typedRow) return
+    const timer = window.setTimeout(() => setTypedRow(null), OVERLAP_MS)
+    return () => window.clearTimeout(timer)
+  }, [typedRow])
   useEffect(
     () => () => {
       Object.values(persistTimers.current).forEach((id) => window.clearTimeout(id))
@@ -923,6 +936,7 @@ export function BlockEditor({
             if (block) {
               onInput(event, block)
               collab.localEdit(block.id, event.currentTarget.value)
+              setTypedRow({ blockId: block.id, at: Date.now() })
             } else fit(event.currentTarget)
           }}
           onSelect={(event) => {
