@@ -11105,3 +11105,30 @@ export const examAttemptLog = table(
   (t) => [index('exam_attempt_log_attempt_idx').on(t.attemptId)],
 )
 export type ExamAttemptLogRow = typeof examAttemptLog.$inferSelect
+
+/** A comment, block or page handed to one person to check (spec 09 COL-036). */
+export const reviewRequests = table(
+  'review_requests',
+  {
+    id: text('id').primaryKey(),
+    /** comment, block or page. */
+    targetKind: text('target_kind').notNull(),
+    targetId: text('target_id').notNull(),
+    pageId: text('page_id')
+      .notNull()
+      .references(() => workspacePages.id),
+    assigneeId: text('assignee_id').notNull(),
+    assignerId: text('assigner_id').notNull(),
+    dueAt: integer('due_at'),
+    /** requested, accepted, done or declined. */
+    state: text('state').notNull(),
+    declineReason: text('decline_reason'),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [
+    index('review_requests_page_idx').on(t.pageId, t.state),
+    index('review_requests_assignee_idx').on(t.assigneeId, t.state),
+  ],
+)
+export type ReviewRequestRow = typeof reviewRequests.$inferSelect

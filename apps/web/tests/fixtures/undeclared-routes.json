@@ -651,6 +651,8 @@
     "api/review/search-session",
     "api/review/stats",
     "api/review/undo",
+    "api/reviews",
+    "api/reviews/[id]",
     "api/reviews/approvals",
     "api/reviews/rules",
     "api/saved-searches",

@@ -621,6 +621,11 @@ export const en: Record<string, string> = {
   'approvals.ui.selfField': 'The author’s own approval counts',
   'approvals.ui.saveRule': 'Save rule',
   'approvals.ui.addMe': 'Add me',
+  'reviews.forbidden': 'Only the person a review is assigned to can answer it',
+  'reviews.decline.reason': 'Pick a reason for declining',
+  'reviews.state': 'That review request is already closed',
+  'reviews.assignee.self': 'Pick someone else to review this',
+  'storage.freed': 'This frees {size}.',
 }
 
 export const ar: Record<string, string> = {
@@ -1226,4 +1231,9 @@ export const ar: Record<string, string> = {
   'approvals.ui.selfField': 'تُحتسب موافقة المؤلف نفسه',
   'approvals.ui.saveRule': 'حفظ القاعدة',
   'approvals.ui.addMe': 'أضفني',
+  'reviews.forbidden': 'لا يمكن الرد على طلب المراجعة إلا من الشخص المكلّف به',
+  'reviews.decline.reason': 'اختر سببًا للرفض',
+  'reviews.state': 'طلب المراجعة هذا مغلق بالفعل',
+  'reviews.assignee.self': 'اختر شخصًا آخر لمراجعة هذا',
+  'storage.freed': 'هذا يوفر {size}.',
 }

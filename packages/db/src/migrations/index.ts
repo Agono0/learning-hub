@@ -350,6 +350,7 @@ import { deckExportableMigration } from './518-deck-exportable'
 import { grantExpiryMigration } from './478-grant-expiry'
 import { pageUnreadMigration } from './479-page-unread'
 import { pageOwnershipMigration } from './435-page-ownership'
+import { reviewRequestsMigration } from './473-review-requests'
 import { formPrefillMigration } from './544-form-prefill'
 import { memberEndDateMigration } from './545-member-end-date'
 
@@ -658,6 +659,7 @@ export const MIGRATIONS: readonly Migration[] = [
   siteLanguagesMigration,
   formEmbedsMigration,
   embedSingleQuestionMigration,
+  reviewRequestsMigration,
   grantExpiryMigration,
   pageUnreadMigration,
   revlogZoneMigration,
