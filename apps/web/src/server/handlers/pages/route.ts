@@ -117,7 +117,7 @@ export const PAGES_LITERAL_SEGMENTS: ReadonlySet<string> = new Set([
  * `need` is the capability the request itself requires: a read, a comment, or a write. A role the
  * resolver returns is only a seat; whether that seat may do this is `roleCan`'s answer.
  */
-function requirePageAccess(
+export function requirePageAccess(
   actorId: string,
   workspaceId: string,
   pageId: string | null,
