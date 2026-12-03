@@ -121,6 +121,8 @@ describe('the page canvas column', () => {
     expect(layoutWidth(1100, 900)).toBe(900)
     expect(layoutWidth(1100, 1400)).toBe(1100)
     expect(layoutWidth(800, 0)).toBe(800)
+    // A window width is not always a whole number; the page still never exceeds it.
+    expect(layoutWidth(800, 640.5)).toBe(640)
   })
 
   it('marks the step the width is on and leaves a custom width unmarked', () => {
@@ -147,6 +149,8 @@ describe('the direction a page resolves to', () => {
   it('switches to RTL only when most letters are Arabic script', () => {
     expect(detectDirection('مرحبا hello there friend')).toBe('ltr')
     expect(detectDirection('مرحبا بكم في هذه الصفحة')).toBe('rtl')
+    // Exactly at the line: three Arabic letters out of five is sixty percent, and the rule is "at least".
+    expect(detectDirection('ابج de')).toBe('rtl')
   })
 
   it('mirrors geometry instead of rewriting stored positions', () => {
