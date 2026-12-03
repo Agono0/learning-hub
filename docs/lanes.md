@@ -46,40 +46,47 @@ branch. A thin row that reads as solid is the same failure as a guessed row.
 
 ## Gate shapes we have found
 
-Seven ways a check has been green tonight while the thing it was supposed to protect was broken.
-Each one cost real time, and each one is worth recognising before writing the next gate.
+Seven ways a check was green tonight while the thing it was supposed to protect was broken, ordered
+by what each one cost. Every shape names the instance it came from; a shape with no instance is a
+rumour.
 
-1. **A gate that only runs in a hook.** `lint-staged` and `commitlint` live in `.husky/`, and hooks do
-   not run here: `GIT_CONFIG_PARAMETERS` sets `core.hooksPath=/dev/null`, and CI is paused. A gate
-   that only exists as a hook runs nowhere. Ask: what runs this when nobody runs it by hand?
-2. **A gate that runs and nobody reads.** `design-laws` failed on main and three lanes stepped around
-   it. A red nobody owns is a green with extra steps.
-3. **A gate that constructs its own input.** A test that builds the condition the code is meant to
-   build, or that holds a copy of the string it is testing, cannot catch the real path. Ask: does the
-   red still fire on the exact failure, or only on the input the test wrote?
-4. **A gate that cannot see a second implementation of a law.** The design gate checks for
-   `window.confirm` and for hand-rolled dialogs; it could not see `use-confirm.tsx` and
-   `ConfirmDialog` being two confirm surfaces at once, and would not have seen them after the fix
-   either. Ask: what does this law forbid that this gate has no matcher for?
-5. **A gate whose scope excludes the failing thing.** `tsc -p apps/web/tsconfig.json` cannot finish
-   on this box, and the partition gate covers package programs, so four type errors sat in
-   `AdminConsolePanel.tsx` behind a green check. The check ran, passed, and could never have seen the
-   failure. Ask of every gate: which files does its scope actually contain, and are those the files
-   most likely to break?
-6. **A comment that describes work which never happened.** The design gate's own comment listed three
-   files as migrated when two were. Nobody had to fail to read it; it was simply false, in the place a
-   reader goes to learn what is covered. Ask: is every sentence in this comment something the tree can
-   be checked against?
-7. **A component with a passing test and no importer.** 178 symbols across 145 modules have tests and
-   no production caller, so they are green everywhere and unreachable to a person. Ask: does anything
-   mount this?
+1. **A gate whose scope excludes the failing thing.** `tsc -p apps/web/tsconfig.json` cannot finish on
+   this box, and the partition gate covers package programs, so four type errors sat in
+   `apps/web/src/components/AdminConsolePanel.tsx` behind a green check - three of them on main from
+   #1655. The check ran, passed, and could never have seen the failure. The fix is not a louder gate;
+   it is asking what files a gate's scope contains.
+2. **A component with a passing test and no importer.** 178 symbols across 145 modules have tests and
+   no production caller. `RecoveryKeyDialog` and `VaultAtRestPanel` are the vault's recovery and
+   at-rest surfaces and nothing mounts them; `sendOrQueue` (`apps/web/src/lib/offline-writes.ts:45`)
+   is the only enqueue path for the write queue and nothing calls it, while the settings page renders
+   the queue. Green everywhere, unreachable to a person.
+3. **A gate that only runs in a hook.** `lint-staged` and `commitlint` live in `.husky/`, hooks do not
+   run here (`GIT_CONFIG_PARAMETERS` sets `core.hooksPath=/dev/null`) and CI is paused, so both run
+   nowhere and every "checked" claim in a report tonight was about a check that never executed.
+4. **A gate that runs and nobody reads.** `apps/web/tests/design-laws.test.ts` was red on
+   `origin/main` at `13a7b0d84` (4 of 5 tests, ghost utility classes) and lanes stepped around it for
+   hours. A red nobody owns is a green with extra steps.
+5. **A gate that constructs its own input, or holds the copy it tests.** 779 test literals equal a
+   live catalog string exactly, so they assert today's copy and cannot see a copy change; the
+   ConfirmDialog dom test asserted the literal "Keep page", which is `designer.delete.cancel`. The
+   new copy-literal gate caught that one in the branch that shipped it (#1808).
+6. **A gate that cannot see a second implementation of a law.** The design gate checks for
+   `window.confirm` and for hand-rolled dialogs; it could not see
+   `apps/web/src/components/ui/use-confirm.tsx` and `src/ui/ConfirmDialog.tsx` being two confirm
+   surfaces at once, and would not have seen them after the consolidation either.
+7. **A comment that describes work which never happened.** The design gate's own comment listed three
+   files as migrated onto ConfirmDialog when two were, and `DeletePageDialog` - named in a commit
+   message among "converted dialogs" - has no importer on any ref. Nobody had to fail to read it; it
+   was false in the place a reader goes to learn what is covered.
 
-Two mechanisms in the push path, both found tonight, both now in the rules above: a sha reported as
-pushed when it was not, and a push that reported "Everything up-to-date" because the refspec named a
+Two mechanisms in the push path, both found tonight and both now rules above: a sha reported as
+pushed when it was not, and a push reporting "Everything up-to-date" because the refspec named a
 branch instead of `HEAD`. A push is done when `rev-parse HEAD` and `ls-remote` agree.
 
-The question that catches most of these is one sentence: **what would this gate do if the thing it
-protects were broken right now?** If the answer is anything but "go red", it is not protecting it.
+The general lesson is shape 1, because every other shape is a special case of it: **a gate should be
+able to say which files it can see, and whether those include the ones most likely to break.** The
+question that catches the rest: what would this gate do if the thing it protects were broken right
+now? If the answer is anything but "go red", it is not protecting it.
 
 ## Rows we hold
 
