@@ -159,8 +159,10 @@ describe('the page panel backlink list', () => {
     const detail = getStoredPage(TARGET, WS, db, { readerId: MEMBER })
     expect(detail.backlinks.map((row) => row.title)).toEqual(['Alpha note', 'Beta note'])
     expect(JSON.stringify(detail.backlinks)).not.toContain('Salary review')
-    // Without a reader the stored rows are returned, so an export is not narrowed by a seat.
-    expect(getStoredPage(TARGET, WS, db).backlinks).toHaveLength(3)
+    // No reader and no opt-in: the list is empty, never the raw rows.
+    expect(getStoredPage(TARGET, WS, db).backlinks).toEqual([])
+    // An export that answers nobody opts in to the stored rows.
+    expect(getStoredPage(TARGET, WS, db, { unfilteredBacklinks: true }).backlinks).toHaveLength(3)
   })
 })
 
