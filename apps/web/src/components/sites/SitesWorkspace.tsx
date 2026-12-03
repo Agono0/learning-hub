@@ -13,11 +13,29 @@ import { Badge, Button, Callout, EmptyState, SelectField, Sheet, TextField, Togg
 import { SiteNavPanel } from './SiteNavPanel'
 import { sitesApi, type SiteSummaryView, type SiteView } from '@/lib/sites-api'
 import { SiteLanguagesPanel } from './SiteLanguagesPanel'
+import { HubApiError } from '@/lib/transport'
+
+/** A page that still needs approval before its site can publish (spec 09 COL-038 rule 5). */
+export interface WaitingPage {
+  pageId: string
+  title: string
+  required: number
+  approved: number
+}
+
+/** The pages a refused publish names, or null when the refusal was for another reason. */
+export function waitingPages(err: unknown): WaitingPage[] | null {
+  if (!(err instanceof HubApiError) || err.status !== 409) return null
+  const detail = err.detail as { messageId?: string; pages?: WaitingPage[] } | undefined
+  if (detail?.messageId !== 'approvals.publish.blocked' || !Array.isArray(detail.pages)) return null
+  return detail.pages
+}
 
 export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspaceId: string }) {
   const [list, setList] = useState<SiteSummaryView[] | null>(null)
   const [error, setError] = useState(false)
   const [open, setOpen] = useState<SiteView | null>(null)
+  const [waiting, setWaiting] = useState<WaitingPage[] | null>(null)
   const [creating, setCreating] = useState(false)
   const [rootPageId, setRootPageId] = useState('')
   const [title, setTitle] = useState('')
@@ -101,13 +119,28 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
 
       <Sheet
         open={open !== null}
-        onClose={() => setOpen(null)}
+        onClose={() => {
+          setOpen(null)
+          setWaiting(null)
+        }}
         title={open?.title ?? ''}
         footer={
           open ? (
             <div className="flex flex-wrap gap-2">
               {open.publicId === null ? (
-                <Button onClick={() => sitesApi.publish(open.id).then((r) => refresh(r.site))}>
+                <Button
+                  onClick={() => {
+                    setWaiting(null)
+                    sitesApi.publish(open.id).then(
+                      (r) => refresh(r.site),
+                      (err: unknown) => {
+                        const pages = waitingPages(err)
+                        if (pages) setWaiting(pages)
+                        else setError(true)
+                      },
+                    )
+                  }}
+                >
                   {t('l7.sites.publish')}
                 </Button>
               ) : (
@@ -130,6 +163,22 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
         {open && (
           <div className="space-y-4">
             {open.publicId && <p className="text-xs text-tertiary">/s/{open.publicId}</p>}
+            {waiting && waiting.length > 0 && (
+              <Callout tone="warning" title={t('l7.sites.waiting.title')}>
+                <p>{t('l7.sites.waiting.body')}</p>
+                <ul className="mt-1 list-disc ps-5">
+                  {waiting.map((page) => (
+                    <li key={page.pageId}>
+                      {t('l7.sites.waiting.page', {
+                        title: page.title,
+                        have: page.approved,
+                        need: page.required,
+                      })}
+                    </li>
+                  ))}
+                </ul>
+              </Callout>
+            )}
             <SelectField
               label={t('l7.sites.mode.label')}
               value={open.mode}

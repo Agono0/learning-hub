@@ -24,6 +24,11 @@ export const SAMPLE_VALUES: Record<string, string> = {
 export const PREVIEW_DEBOUNCE_MS = 200
 export const PREVIEW_CHAR_LIMIT = 2000
 
+/** The values the cut note names, so the limit is not written into the sentence. */
+export function previewCutParams(): { count: number } {
+  return { count: PREVIEW_CHAR_LIMIT }
+}
+
 /** The preview body: samples for the known variables, the name in brackets for anything else. */
 export function previewBody(body: string): { text: string; cut: boolean; note: string | null } {
   const rendered = renderTemplate(body, SAMPLE_VALUES)

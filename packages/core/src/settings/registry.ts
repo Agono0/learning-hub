@@ -20,6 +20,7 @@
 /** Setting sections with stable route ids (SET-001). */
 import { PRACTICE_CITIES, PRACTICE_METHODS } from '../practices/prayer'
 import { L3_SETTING_DEFS } from './l3-definitions'
+import { LOCAL_SYNC_SETTING_DEFS } from './local-sync-defaults'
 import { STUDY_DEFAULT_DEFS } from './study-defaults'
 
 export const SETTINGS_SECTIONS = [
@@ -565,4 +566,7 @@ export const SETTINGS_REGISTRY = defineRegistry([
   },
   ...L3_SETTING_DEFS,
   ...STUDY_DEFAULT_DEFS,
+  // Lane L12: discovery and local sync (spec 26, LSYN-021 to LSYN-028). Declared in
+  // local-sync-defaults.ts, and spread here so the ids the settings page reads are registered.
+  ...LOCAL_SYNC_SETTING_DEFS,
 ])

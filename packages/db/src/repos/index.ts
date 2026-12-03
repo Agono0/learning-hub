@@ -131,12 +131,14 @@ export * from './page-suggestions'
 export * from './page-permissions'
 export * from './page-access'
 export * from './page-workspace-members'
+export * from './member-sessions'
 export * from './access-requests'
 export * from './page-guests'
 export * from './link-index'
 export * from './session-regions'
 export * from './vault-health'
 export * from './workspace-audit-read'
+export * from './workspace-audit-trail'
 export * from './auth-sessions'
 export * from './step-up'
 export * from './file-scans'
@@ -239,6 +241,7 @@ export * from './journal-reflections'
 export * from './insights'
 export * from './journal-ai-consent'
 // ==== end lane B3 / spec 33 additions ==========================================
+export * from './access-grants'
 export * as vaultKeysRepo from './vault-keys'
 // ==== lane A9 / spec 15 additions ================================================
 export * as memberUsageRepo from './member-usage'
@@ -291,14 +294,17 @@ export * as pagePresenceRepo from './page-presence'
 export * as collabOpsRepo from './collab-ops'
 export * from './page-template-applications'
 export * from './link-ambiguity'
+export * from './review-approvals'
+export * from './digest-runs'
+export * from './digest-deliveries'
+export * from './digest-feed'
 export * as collabSeedRepo from './collab-seed'
 export * as collabFlagRepo from './collab-flag'
 export * from './comment-inbox'
 export * from './page-relations'
 export * from './invites'
 
-// ==== lane 11b / spec 10.47: a personal note on a card (append-only region) ==================
-export * from './card-note'
+// ==== lane 11b / spec 10.47: a personal note on a card (append-only region) ===========export * from './card-note'
 // ==== end lane 11b / spec 10.47 additions ===================================================
 export * from './comment-moderation'
 export * from './page-workflow'
@@ -319,6 +325,7 @@ export * from './saved-selections'
 // ==== lane 11 / spec 11: workspace access revision (append-only region) ======================
 export * from './workspace-access'
 // ==== end lane 11b / spec 10.99 additions ===================================================
+export * from './deck-presets'
 
 export * from './one-time-secrets'
 export * from './prep-plan-versions'
@@ -326,6 +333,7 @@ export * from './prep-plan-versions'
 export * as weaknessSnapshotsRepo from './weakness-snapshots'
 export * from './card-reports'
 export * from './search-index'
+export * as captureOrganizeRepo from './capture-organize'
 export * as savedSearchScopeRepo from './saved-search-scope'
 export * as pageNoCopyRepo from './page-no-copy'
 
@@ -333,3 +341,8 @@ export * as pageNoCopyRepo from './page-no-copy'
 export * from './card-history'
 // ==== end L6 lane / spec 10.14 additions ===================================================
 export * from './share-links'
+
+// ==== lane L26 / spec 26 discovery additions (append-only region) ================
+export * as discoveredPeersRepo from './discovered-peers'
+export * as peerIdentityRepo from './peer-identity'
+// ==== end lane L26 / spec 26 discovery additions ================================

@@ -134,11 +134,12 @@ export function setValidity(
 
 function snapshotNow(
   courseId: number,
+  learner: string,
   db: LearningHubDB,
   ruleVersion: number,
   contentVersion: number,
 ) {
-  const overview = getCourseOverview(courseId, db)
+  const overview = getCourseOverview(courseId, learner, db)
   if (!overview) return null
   return {
     title: overview.course.title,
@@ -251,7 +252,7 @@ export function reissue(
   if ((row.snapshot as { contentVersion?: number }).contentVersion === gate.contentVersion) {
     return { ok: false, error: { code: 'nothing_changed' } }
   }
-  const snapshot = snapshotNow(courseId, db, gate.ruleVersion, gate.contentVersion)
+  const snapshot = snapshotNow(courseId, actor.id, db, gate.ruleVersion, gate.contentVersion)
   if (!snapshot) return { ok: false, error: { code: 'unknown_course' } }
   const issuedAt = new Date(now).toISOString()
   db.$client.transaction(() => {
@@ -324,7 +325,7 @@ export function recertify(
   }
   const gate = auditGate(courseId, db)
   if (!gate.ok) return gate
-  const snapshot = snapshotNow(courseId, db, gate.ruleVersion, gate.contentVersion)
+  const snapshot = snapshotNow(courseId, actor.id, db, gate.ruleVersion, gate.contentVersion)
   if (!snapshot) return { ok: false, error: { code: 'unknown_course' } }
   const issuedAt = new Date(now).toISOString()
   const expiresAt = expiryFrom(issuedAt, validityFor(courseId, db))

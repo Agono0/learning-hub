@@ -8,6 +8,14 @@
  */
 import { isJournalSearchEnabled } from './journal-privacy'
 import { sql } from 'drizzle-orm'
+import {
+  MARK_END,
+  MARK_START,
+  SNIPPET_TOKEN_WINDOW,
+  buildSnippet,
+  parseMarkedSnippet,
+  type SnippetRange,
+} from '@learning-hub/core/search/snippet'
 import type { LearningHubDB } from '../index'
 
 export type SearchKind =
@@ -53,7 +61,12 @@ export interface SearchHit {
   kind: SearchKind
   id: number
   title: string
+  /** Plain text: the engine's window with its markers removed (QRY-005 rule 6). */
   snippet: string
+  /** Where the engine's matches sit inside `snippet`, so a client marks without re-matching. */
+  snippetRanges: SnippetRange[]
+  /** Matches the engine marked in its window; the row says '3 matches' when this is 3. */
+  matchCount: number
   /** deep link for the palette (query params included; static-export safe) */
   href: string
 }
@@ -61,6 +74,11 @@ export interface SearchHit {
 export interface ScopedSearchOptions {
   /** Optional: a caller may pass options for `matchExpression`/`idClause` alone, which is not a scope. */
   kind?: SearchKind
+  /**
+   * A scope's kinds (QRY-006): several kinds searched as one page of 25, with
+   * `offset` paging. Takes precedence over `kind` when both are given.
+   */
+  kinds?: readonly SearchKind[]
   offset?: number
   /**
    * Pre-built FTS5 MATCH expression (PGS-041): lets a caller that already
@@ -284,11 +302,18 @@ export function searchAll(
   options?: ScopedSearchOptions,
 ): SearchResult {
   // A caller may pass options for `matchExpression` alone, which is not a scope.
-  const scoped = options?.kind !== undefined
-  // Journal text is searchable only after the person turned it on (spec 33.05 JRA-503).
+  // Journal text is searchable only after the person turned it on (spec 33.05 JRA-503). The gate is
+  // applied first, so a caller asking for every kind still never sees journal rows it may not read.
   const journalOn = isJournalSearchEnabled(db)
   const visible = journalOn ? SPECS : SPECS.filter((spec) => spec.kind !== 'journal')
-  const specs = scoped ? visible.filter((spec) => spec.kind === options!.kind) : visible
+  const kindList =
+    options?.kinds && options.kinds.length > 0
+      ? options.kinds
+      : options?.kind !== undefined
+        ? [options.kind]
+        : null
+  const scoped = kindList !== null
+  const specs = kindList === null ? visible : visible.filter((spec) => kindList.includes(spec.kind))
   const boundedLimit = Number.isFinite(limit) ? Math.max(1, Math.min(100, Math.floor(limit))) : 24
   const offset =
     scoped && Number.isFinite(options!.offset)
@@ -332,9 +357,11 @@ export function searchAll(
       )
       if (exists.length === 0) continue
       const clause = options?.idClause?.(spec, 's')
-      const rows = db.all<{ id: number; title: string; snippet: string }>(
+      // QRY-005 rule 6/7: the engine marks what it matched with private-use markers over a
+      // 24-token window; the 160-character cut happens in code, on word boundaries.
+      const rows = db.all<{ id: number; title: string; marked: string }>(
         sql`SELECT s.id AS id, s.title AS title,
-              snippet(${sql.raw(spec.fts)}, 1, '', '', '…', 12) AS snippet
+              snippet(${sql.raw(spec.fts)}, 1, ${MARK_START}, ${MARK_END}, '…', ${SNIPPET_TOKEN_WINDOW}) AS marked
             FROM ${sql.raw(spec.fts)} f
             JOIN (${spec.title}) s ON s.id = f.ref
             WHERE ${sql.raw(spec.fts)} MATCH ${match}
@@ -342,14 +369,18 @@ export function searchAll(
             ORDER BY bm25(${sql.raw(spec.fts)}) ASC, f.rowid ASC
             LIMIT ${take} OFFSET ${offset}`,
       )
-      for (const r of rows)
+      for (const r of rows) {
+        const marked = parseMarkedSnippet(r.marked ?? '')
         hits.push({
           kind: spec.kind,
           id: r.id,
           title: r.title,
-          snippet: r.snippet,
+          snippet: marked?.text ?? '',
+          snippetRanges: marked?.ranges ?? [],
+          matchCount: marked?.matchCount ?? 0,
           href: spec.href(r.id),
         })
+      }
     }
     return page(hits, 'fts5')
   }
@@ -362,16 +393,73 @@ export function searchAll(
     const rows = db.all<{ id: number; title: string }>(
       sql`SELECT * FROM (${spec.like(like)}) x ${clause ? sql`WHERE ${clause}` : sql``} ORDER BY id ASC LIMIT ${scoped ? take : boundedLimit} OFFSET ${offset}`,
     )
-    for (const r of rows)
+    for (const r of rows) {
+      // No FTS, so no engine marks: the title is the snippet and the shared builder marks the
+      // substring the LIKE found. Documented fallback, never the FTS path.
+      const built = buildSnippet({ text: r.title ?? '', query: q })
       hits.push({
         kind: spec.kind,
         id: r.id,
         title: r.title,
-        snippet: r.title,
+        snippet: r.title ?? '',
+        snippetRanges: built?.ranges ?? [],
+        matchCount: built ? built.ranges.length : 0,
         href: spec.href(r.id),
       })
+    }
   }
   return page(hits, 'like')
+}
+
+/**
+ * How many hits each kind holds for `query` (QRY-006 rule 7: an `All` overview shows a count per
+ * group, and 'See all N in Notes' needs N). Same MATCH expression and same LIKE fallback as
+ * {@link searchAll}, one count per kind, so the number a group shows is the number the scope will
+ * return. Kinds whose shadow table is missing count zero rather than throwing.
+ */
+export function countAll(
+  db: LearningHubDB,
+  query: string,
+  options?: { matchExpression?: string; limitPerKind?: number },
+): Record<SearchKind, number> {
+  const counts = Object.fromEntries(SEARCH_KINDS.map((kind) => [kind, 0])) as Record<
+    SearchKind,
+    number
+  >
+  const q = query.replace(/[\u0000-\u001f\u007f]/g, ' ').trim()
+  if (!q) return counts
+  let ftsAvailable = false
+  try {
+    ftsAvailable = db.all<{ name: string }>(
+      sql`SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'fts_notes'`,
+    ).length > 0
+  } catch {
+    ftsAvailable = false
+  }
+  const match = ftsAvailable ? (options?.matchExpression ?? ftsExpression(q)) : ''
+  const like = `%${q.replace(/[%_]/g, '')}%`
+  for (const spec of SPECS) {
+    try {
+      if (ftsAvailable && match) {
+        const exists = db.all<{ name: string }>(
+          sql`SELECT name FROM sqlite_master WHERE type = 'table' AND name = ${spec.fts}`,
+        )
+        if (exists.length === 0) continue
+        const [row] = db.all<{ n: number }>(
+          sql`SELECT count(*) AS n FROM ${sql.raw(spec.fts)} WHERE ${sql.raw(spec.fts)} MATCH ${match}`,
+        )
+        counts[spec.kind] = Number(row?.n ?? 0)
+      } else {
+        const [row] = db.all<{ n: number }>(
+          sql`SELECT count(*) AS n FROM (${spec.like(like)}) x`,
+        )
+        counts[spec.kind] = Number(row?.n ?? 0)
+      }
+    } catch {
+      counts[spec.kind] = 0
+    }
+  }
+  return counts
 }
 
 /**

@@ -36,9 +36,13 @@ on:
 permissions:
   contents: read
 
+# A run on main is the only place the shell is ever compiled, and main takes a merge every few
+# seconds on a busy night: with cancel-in-progress the run died eight seconds in, every time, and
+# the Rust was never built by anyone. Let the running one finish and let the pending one be replaced
+# by the next push, so the tree that lands is the tree that gets checked.
 concurrency:
   group: native-check-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   rust-tests:

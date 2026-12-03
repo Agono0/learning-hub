@@ -23,6 +23,7 @@ import {
   type RuleInputs,
   type SnapshotProperty,
 } from '@/lib/form-editor'
+import { createTranslator } from '@learning-hub/core/i18n/index'
 import { Badge, Button, Callout, SelectField, TextArea, TextField, Toggle } from '@/ui'
 
 export function FormFieldsEditor({
@@ -34,6 +35,7 @@ export function FormFieldsEditor({
   formId: string
   properties: SnapshotProperty[]
   changed: () => void
+  /** The reader's locale for the field copy; English until the workspace is. */
   /** The reader's locale for the catalog copy; English until the workspace is. */
   locale?: string
 }) {
@@ -287,6 +289,46 @@ export function FormFieldsEditor({
                         value={inputs.max}
                         onChange={(e) => setInputs({ ...inputs, max: e.target.value })}
                       />
+                      {/* RSF-001: a number field with a scale is a rating. */}
+                      <TextField
+                        label={tr.t('l7.forms.rating.scale.label')}
+                        type="number"
+                        inputMode="numeric"
+                        min={3}
+                        max={10}
+                        value={inputs.scale}
+                        onChange={(e) => setInputs({ ...inputs, scale: e.target.value })}
+                        hint={tr.t('l7.forms.rating.scale.hint')}
+                      />
+                      {inputs.scale.trim() !== '' ? (
+                        <>
+                          <SelectField
+                            label={tr.t('l7.forms.rating.shape.label')}
+                            value={inputs.shape || 'stars'}
+                            onChange={(e) => setInputs({ ...inputs, shape: e.target.value })}
+                          >
+                            <option value="stars">{tr.t('l7.forms.rating.shape.stars')}</option>
+                            <option value="numbers">{tr.t('l7.forms.rating.shape.numbers')}</option>
+                            <option value="bar">{tr.t('l7.forms.rating.shape.bar')}</option>
+                          </SelectField>
+                          <TextField
+                            label={tr.t('l7.forms.rating.low.label')}
+                            maxLength={40}
+                            value={inputs.lowLabel}
+                            onChange={(e) => setInputs({ ...inputs, lowLabel: e.target.value })}
+                          />
+                          <TextField
+                            label={tr.t('l7.forms.rating.high.label')}
+                            maxLength={40}
+                            value={inputs.highLabel}
+                            onChange={(e) => setInputs({ ...inputs, highLabel: e.target.value })}
+                          />
+                          {/* RSF-002 rule 1: what this field is not. */}
+                          <p className="text-xs text-tertiary">
+                            {tr.t('l7.forms.rating.not.recommend')}
+                          </p>
+                        </>
+                      ) : null}
                     </>
                   ) : null}
                   {f.propertyType === 'multi_select' ? (

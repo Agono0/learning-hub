@@ -10,6 +10,7 @@
  *
  * See AGENTS.md → "Change the database".
  */
+import { examAttemptDiacriticsPolicyMigration } from './528-exam-attempt-diacritics-policy'
 import { baseline } from './001-baseline'
 import { curriculumV2 } from './002-curriculum-v2'
 import { ftsSearch } from './003-fts-search'
@@ -275,11 +276,17 @@ import { examPassagesMigration } from './369-exam-passages'
 import { examProfileVersionPassagesMigration } from './370-exam-profile-version-passages'
 import { publishToWebMigration } from './427-publish-to-web'
 import { calendarFeedTokensMigration } from './428-calendar-feed-tokens'
+import { discoveredPeersMigration } from './421-discovered-peers'
+import { peerIdentityMigration } from './422-peer-identity'
 import { deckPauseMigration } from './429-deck-pause'
 import { vacationMigration } from './430-vacation-mode'
 import { siteLanguagesMigration } from './467-site-languages'
 import { formEmbedsMigration } from './468-form-embeds'
 import { embedSingleQuestionMigration } from './469-embed-single-question'
+import { reviewApprovalsMigration } from './527-review-approvals'
+import { digestRunsMigration } from './526-digest-runs'
+import { digestDeliveriesMigration } from './529-digest-deliveries'
+import { oneResponsePerMigration } from './493-one-response-per'
 import { sitePageLanguagesMigration } from './466-site-page-languages'
 import { formAttemptsMigration } from './494-form-attempts'
 import { workspaceMemberActorMigration } from './431-workspace-member-actor'
@@ -296,6 +303,7 @@ import { siteSearchNotFoundMigration } from './520-site-search-not-found'
 import { savedSelectionsMigration } from './453-saved-selections'
 import { inviteStatesAndCountersMigration } from './433-invite-states-and-counters'
 import { deckColorMigration } from './454-deck-color'
+import { deckPresetsMigration } from './456-deck-presets'
 
 import { annotationLogMigration } from './511-annotation-log'
 import { highlightTrashMigration } from './512-highlight-trash'
@@ -303,12 +311,15 @@ import { highlightShownSnoozeMigration } from './513-highlight-shown-snooze'
 import { sourcePositionWordMigration } from './514-source-position-word'
 import { revlogZoneMigration } from './486-revlog-zone'
 import { peerSyncModeMigration } from './490-peer-sync-mode'
+import { auditChainMigration } from './491-audit-chain'
+import { accessGrantsMigration } from './492-access-grants'
 import { accessRevisionMigration } from './495-access-revision'
 import { cardReportsMigration } from './501-card-reports'
 import { lessonProgressLearnerMigration } from './503-lesson-progress-learner'
 import { marketplaceModeratorsMigration } from './504-marketplace-moderators'
 // Renumbered 504 -> 505 -> 515: main took 504, 505 is chain B's reservation, 511-514 are #1072's.
 import { pageGrantsAndMembersMigration } from './515-page-grants-and-members'
+import { captureOrganizeMigration } from './524-capture-organize'
 import { plannerDayStoreMigration } from './525-planner-day-store'
 import { savedSearchScopeMigration } from './507-saved-search-scope'
 import { pagesNoCopyMigration } from './508-pages-no-copy'
@@ -575,6 +586,8 @@ export const MIGRATIONS: readonly Migration[] = [
   platformIntakeLogMigration,
   importManifestsMigration,
   pdfOutlineMigration,
+  discoveredPeersMigration,
+  peerIdentityMigration,
   publishToWebMigration,
   calendarFeedTokensMigration,
   deckPauseMigration,
@@ -594,6 +607,7 @@ export const MIGRATIONS: readonly Migration[] = [
   cardContentVersionsMigration,
   savedSelectionsMigration,
   deckColorMigration,
+  deckPresetsMigration,
   formOpeningScheduleMigration,
 
   sitePageLanguagesMigration,
@@ -602,6 +616,9 @@ export const MIGRATIONS: readonly Migration[] = [
   embedSingleQuestionMigration,
   revlogZoneMigration,
   peerSyncModeMigration,
+  auditChainMigration,
+  accessGrantsMigration,
+  oneResponsePerMigration,
   formAttemptsMigration,
   accessRevisionMigration,
   // Lane 11b (spec 10.108, RCE-001/RCE-002): reports a subscriber files against a shared card.
@@ -628,8 +645,18 @@ export const MIGRATIONS: readonly Migration[] = [
   deckExportableMigration,
   siteNavRedirectsMigration,
   siteSearchNotFoundMigration,
+  // Capture organize (spec 17.26 and 17.29): folders, merge record, source library.
+  captureOrganizeMigration,
   // AMB-501/504/506 planner day store, claimed as 525 in #1456.
   plannerDayStoreMigration,
+  // Collaboration digest runs (spec 09 COL-039), number 526.
+  digestRunsMigration,
+  // Review rules and version-bound approvals (spec 09 COL-038), number 527.
+  reviewApprovalsMigration,
+  // Exam sitting diacritics policy (spec 24 ARE-041), renumbered 526 -> 528 at merge: 526 is digest runs.
+  examAttemptDiacriticsPolicyMigration,
+  // Digest deliveries (spec 09 COL-039 rule 5), number 529.
+  digestDeliveriesMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

@@ -364,6 +364,18 @@ export const en: Record<string, string> = {
   'l7.rules.action.front': 'Card front',
   'l7.rules.action.back': 'Card back',
   'l7.run.step.skipped': 'not run',
+  // ORP-001/ORP-002 (spec 14.118): one response per respondent, and what the
+  // limit honestly does not stop.
+  'l7.forms.oneResponse.label': 'Who may answer',
+  'l7.forms.oneResponse.off': 'Anyone, as often as they like',
+  'l7.forms.oneResponse.account': 'One response per signed-in account',
+  'l7.forms.oneResponse.email': 'One response per verified email address',
+  'l7.forms.oneResponse.help':
+    'The limit is only as strong as the identity behind it. A determined person with a second email address can answer twice, and no rule at the response level stops that without collecting more about every respondent, which this product refuses to collect. For one answer per person, publish the form to a signed-in member audience instead.',
+  'l7.forms.oneResponse.already':
+    'You have already answered this form. Your earlier answers are not shown here, because this page cannot prove who is reading it.',
+  'l7.forms.oneResponse.turnedOn':
+    'Turning this on never deletes an existing response, and a respondent who already answered is held to the limit from now on.',
   // PMK-001/PMK-002 (spec 14.115): the platform mark's state, told plainly.
   'l7.forms.mark.title': 'Platform credit',
   'l7.forms.mark.free':
@@ -457,6 +469,23 @@ export const en: Record<string, string> = {
   'l7.embed.q.refused.file':
     'It asks for a file, and a file upload does not work reliably inside a frame on another site.',
   'l7.run.step.open': 'Open',
+  'l7.forms.rating.scale.label': 'Show as a rating scale (leave empty for a plain number)',
+  'l7.forms.rating.scale.hint':
+    'Three to ten whole points. One answer is one point: no zero, no halves.',
+  'l7.forms.rating.shape.label': 'How the points look',
+  'l7.forms.rating.shape.stars': 'Stars',
+  'l7.forms.rating.shape.numbers': 'Numbers',
+  'l7.forms.rating.shape.bar': 'A bar with labeled ends',
+  'l7.forms.rating.low.label': 'Low end label (optional)',
+  'l7.forms.rating.high.label': 'High end label (optional)',
+  'l7.forms.rating.not.recommend':
+    'This is a rating, not a recommend score. For a 0-to-10 recommend question use a number field with limits, because that score is a method with its own arithmetic, not a scale.',
+  'l7.forms.rating.summary.title': 'Ratings',
+  'l7.forms.rating.summary.line': '{average} average from {count} answers',
+  'l7.forms.rating.summary.empty': 'No rating answers yet.',
+  'l7.forms.rating.summary.loaded': 'Over the responses loaded here. Load more to widen the count.',
+  'l7.forms.rating.summary.scale': 'Out of {scale}',
+  'l7.forms.rating.summary.point': '{point}: {count}',
   'l7.forms.timed.title': 'Time limit',
   'l7.forms.timed.toggle': 'Limit how long one response may take',
   'l7.forms.timed.toggle.hint':
@@ -510,7 +539,7 @@ export const en: Record<string, string> = {
   'l7.wmg.never': 'Never delivered',
   'l7.wmg.rotate': 'Rotate secret',
   'l7.wmg.rotate.confirm':
-    'Rotate now? The current secret keeps verifying for 24 hours so you can update the receiver without downtime.',
+    'Rotate now? The current secret keeps verifying for {hours} hours so you can update the receiver without downtime.',
   'l7.wmg.rotate.yes': 'Yes, rotate',
   'l7.wmg.disable': 'Disable',
   'l7.wmg.disable.warn':
@@ -529,7 +558,7 @@ export const en: Record<string, string> = {
   'l7.wmg.delivery.replay': 'Replay',
   'l7.wmg.delivery.replayed': 'Queued again as',
   'l7.wmg.delivery.trimmed':
-    'The stored payload was trimmed after 7 days; only metadata is kept, so it cannot be replayed.',
+    'The stored payload was trimmed after {days} days; only metadata is kept, so it cannot be replayed.',
   'l7.wmg.delivery.test': 'test',
   'l7.wmg.error': 'Something went wrong. Try again.',
   'l7.forms.publish.action': 'Publish form',
@@ -749,6 +778,33 @@ export const en: Record<string, string> = {
   'l7.forms.estimate.five.ar': 'حوالي ٥ دقائق',
   'l7.forms.estimate.ten.ar': 'حوالي ١٠ دقائق',
   'l7.forms.estimate.over15.ar': 'أكثر من ١٥ دقيقة',
+  'l7.sites.waiting.title': 'Waiting for approval',
+  'l7.sites.waiting.body':
+    'This site cannot publish yet. These pages need approval first. Editing is not blocked.',
+  'l7.sites.waiting.page': '{title}: {have} of {need} approvals',
+  // Forms list search and sort (FLS-001, spec 14.113)
+  'l7.forms.list.search.label': 'Search forms',
+  'l7.forms.list.search.placeholder': 'Form name or page name',
+  'l7.forms.list.search.hint': 'Searches the form name and the page it lives on, never the responses.',
+  'l7.forms.list.count': 'Showing {shown} of {total}',
+  'l7.forms.list.sort.label': 'Sort by',
+  'l7.forms.list.sort.activity': 'Latest activity',
+  'l7.forms.list.sort.name': 'Name',
+  'l7.forms.list.sort.created': 'Newest first',
+  'l7.forms.list.sort.responses': 'Most responses',
+  'l7.forms.list.empty.title': 'No form matches "{query}"',
+  'l7.forms.list.empty.body': 'Check the spelling, or search for part of the form or page name.',
+  'l7.forms.list.empty.clear': 'Clear search',
+  'l7.forms.list.none.title': 'No forms yet',
+  'l7.forms.list.none.body': 'Forms you create will appear here.',
+  'l7.forms.list.open.here': 'Open',
+  'l7.forms.list.page': 'Page: {page}',
+  'l7.forms.list.no.page': 'No page',
+  'l7.forms.list.activity': 'Last activity {when}',
+  'l7.forms.list.responses.none': 'No responses',
+  'l7.forms.list.responses.one': '{count} response',
+  'l7.forms.list.responses.other': '{count} responses',
+  'l7.forms.list.state.hint': 'Each form shows its state, so a closed or archived form never looks open.',
 }
 
 export const ar: Record<string, string> = {
@@ -1105,6 +1161,17 @@ export const ar: Record<string, string> = {
   'l7.rules.action.front': 'وجه البطاقة',
   'l7.rules.action.back': 'ظهر البطاقة',
   'l7.run.step.skipped': 'لم يُنفَّذ',
+  // ORP-001/ORP-002 (spec 14.118): رد واحد لكل مجيب، وما لا يمنعه الحد بصراحة.
+  'l7.forms.oneResponse.label': 'من يمكنه الإجابة',
+  'l7.forms.oneResponse.off': 'أي شخص، بأي عدد من المرات',
+  'l7.forms.oneResponse.account': 'رد واحد لكل حساب مسجّل الدخول',
+  'l7.forms.oneResponse.email': 'رد واحد لكل بريد موثّق',
+  'l7.forms.oneResponse.help':
+    'الحد بقوة الهوية التي تقف خلفه فقط. شخص مصمّم ولديه بريد ثانٍ يستطيع أن يجيب مرتين، ولا قاعدة على مستوى الرد تمنع ذلك دون جمع المزيد عن كل مجيب، وهو ما يرفض هذا المنتج جمعه. لرد واحد لكل شخص، انشر النموذج لجمهور من الأعضاء المسجّلين.',
+  'l7.forms.oneResponse.already':
+    'لقد أجبت على هذا النموذج من قبل. لا تظهر إجاباتك السابقة هنا، لأن هذه الصفحة لا تستطيع إثبات من يقرأها.',
+  'l7.forms.oneResponse.turnedOn':
+    'تفعيل هذا لا يحذف أي رد موجود، ومن أجاب من قبل يلزمه الحد من الآن.',
   // PMK-001/PMK-002 (spec 14.115): حالة علامة المنصة، مقالة بوضوح.
   'l7.forms.mark.title': 'الإشارة إلى المنصة',
   'l7.forms.mark.free':
@@ -1192,6 +1259,22 @@ export const ar: Record<string, string> = {
     'لا يظهر إلا عندما يستدعيه جواب سابق، لذا قد لا يجد المُضمِّن ما يسأله في بعض الأحيان.',
   'l7.embed.q.refused.file': 'إنه يطلب ملفًا، ورفع الملفات لا يعمل بثقة داخل إطار على موقع آخر.',
   'l7.run.step.open': 'فتح',
+  'l7.forms.rating.scale.label': 'اعرضه كمقياس تقييم (اتركه فارغًا لرقم عادي)',
+  'l7.forms.rating.scale.hint': 'من ثلاث إلى عشر نقاط كاملة. الإجابة نقطة واحدة: لا صفر ولا أنصاف.',
+  'l7.forms.rating.shape.label': 'شكل النقاط',
+  'l7.forms.rating.shape.stars': 'نجوم',
+  'l7.forms.rating.shape.numbers': 'أرقام',
+  'l7.forms.rating.shape.bar': 'شريط بنهايتين مسمّاتين',
+  'l7.forms.rating.low.label': 'تسمية الطرف الأدنى (اختياري)',
+  'l7.forms.rating.high.label': 'تسمية الطرف الأعلى (اختياري)',
+  'l7.forms.rating.not.recommend':
+    'هذا تقييم، وليس درجة توصية. لسؤال توصية من ٠ إلى ١٠ استخدم حقل رقم بحدود، لأن تلك الدرجة طريقة حسابية لها حسابها الخاص وليست مقياسًا.',
+  'l7.forms.rating.summary.title': 'التقييمات',
+  'l7.forms.rating.summary.line': 'متوسط {average} من {count} إجابة',
+  'l7.forms.rating.summary.empty': 'لا إجابات تقييم بعد.',
+  'l7.forms.rating.summary.loaded': 'على الردود المحمّلة هنا. حمّل المزيد لتوسيع العدد.',
+  'l7.forms.rating.summary.scale': 'من أصل {scale}',
+  'l7.forms.rating.summary.point': '{point}: {count}',
   'l7.forms.timed.title': 'الحد الزمني',
   'l7.forms.timed.toggle': 'تحديد المدة التي قد يستغرقها الرد الواحد',
   'l7.forms.timed.toggle.hint':
@@ -1243,7 +1326,7 @@ export const ar: Record<string, string> = {
   'l7.wmg.never': 'لم يُسلَّم قط',
   'l7.wmg.rotate': 'تدوير السر',
   'l7.wmg.rotate.confirm':
-    'التدوير الآن؟ يستمر السر الحالي في التحقق لمدة 24 ساعة لتتمكن من تحديث المستقبِل دون انقطاع.',
+    'التدوير الآن؟ يستمر السر الحالي في التحقق لمدة {hours} ساعة لتتمكن من تحديث المستقبِل دون انقطاع.',
   'l7.wmg.rotate.yes': 'نعم، دوّر',
   'l7.wmg.disable': 'تعطيل',
   'l7.wmg.disable.warn':
@@ -1262,7 +1345,7 @@ export const ar: Record<string, string> = {
   'l7.wmg.delivery.replay': 'إعادة الإرسال',
   'l7.wmg.delivery.replayed': 'أُدرج في الطابور من جديد كـ',
   'l7.wmg.delivery.trimmed':
-    'حُذف نص الحمولة المخزّن بعد 7 أيام؛ تُحفظ البيانات الوصفية فقط، لذا لا يمكن إعادة الإرسال.',
+    'حُذف نص الحمولة المخزّن بعد {days} أيام؛ تُحفظ البيانات الوصفية فقط، لذا لا يمكن إعادة الإرسال.',
   'l7.wmg.delivery.test': 'اختباري',
   'l7.wmg.error': 'حدث خطأ ما. حاول مجددًا.',
   'l7.forms.publish.action': 'نشر النموذج',
@@ -1472,4 +1555,30 @@ export const ar: Record<string, string> = {
   'l7.forms.estimate.five.ar': 'حوالي ٥ دقائق',
   'l7.forms.estimate.ten.ar': 'حوالي ١٠ دقائق',
   'l7.forms.estimate.over15.ar': 'أكثر من ١٥ دقيقة',
+  'l7.sites.waiting.title': 'بانتظار الموافقة',
+  'l7.sites.waiting.body':
+    'لا يمكن نشر هذا الموقع بعد. تحتاج هذه الصفحات إلى موافقة أولًا. التعديل غير متوقف.',
+  'l7.sites.waiting.page': '{title}: {have} من {need} موافقات',
+  'l7.forms.list.search.label': 'ابحث في النماذج',
+  'l7.forms.list.search.placeholder': 'اسم النموذج أو اسم الصفحة',
+  'l7.forms.list.search.hint': 'يبحث في اسم النموذج واسم الصفحة التي يوجد فيها، ولا يقرأ الردود أبدًا.',
+  'l7.forms.list.count': 'يُعرض {shown} من {total}',
+  'l7.forms.list.sort.label': 'الترتيب حسب',
+  'l7.forms.list.sort.activity': 'آخر نشاط',
+  'l7.forms.list.sort.name': 'الاسم',
+  'l7.forms.list.sort.created': 'الأحدث أولًا',
+  'l7.forms.list.sort.responses': 'الأكثر ردودًا',
+  'l7.forms.list.empty.title': 'لا نموذج يطابق "{query}"',
+  'l7.forms.list.empty.body': 'راجع الإملاء، أو ابحث بجزء من اسم النموذج أو الصفحة.',
+  'l7.forms.list.empty.clear': 'مسح البحث',
+  'l7.forms.list.none.title': 'لا نماذج بعد',
+  'l7.forms.list.none.body': 'النماذج التي تنشئها تظهر هنا.',
+  'l7.forms.list.open.here': 'مفتوح',
+  'l7.forms.list.page': 'الصفحة: {page}',
+  'l7.forms.list.no.page': 'بلا صفحة',
+  'l7.forms.list.activity': 'آخر نشاط {when}',
+  'l7.forms.list.responses.none': 'لا ردود',
+  'l7.forms.list.responses.one': '{count} رد',
+  'l7.forms.list.responses.other': '{count} ردود',
+  'l7.forms.list.state.hint': 'يظهر وضع كل نموذج بجانبه، فلا يبدو النموذج المغلق أو المؤرشف مفتوحًا.',
 }

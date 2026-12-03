@@ -18,20 +18,25 @@ import {
   dispatchFormSubmission,
   claimUploads,
   countSubmissions,
+  findResponseByIdentity,
   findStagedUploads,
   deleteFormDraft,
   getFormByPublicId,
   latestFormVersionId,
   listFormFields,
   mirrorSubmissionToDatabase,
+  recordResponseIdentity,
   recordSubmission,
   updateForm,
 } from '@learning-hub/db'
 import {
   attemptState,
   bodyKey,
-  formPhase,
+  identityKey,
+  identityVerdict,
   issueChallenge,
+  parseOneResponseMode,
+  formPhase,
   submittedBy as sentBy,
   validateSubmission,
   verifyChallenge,
@@ -112,6 +117,43 @@ export const POST = withRoute(async (req: Request) => {
       { status: 410 },
     )
   }
+
+  // ORP-001: one response per respondent, checked before anything is written.
+  // The closure check above ran first, so a closed form's message wins over
+  // "you already answered" (rule 4). A second attempt hears the fact and
+  // nothing else: no copy of the old answers goes back at this door (rule 2).
+  const oneResponsePer = parseOneResponseMode((form as { oneResponsePer?: string }).oneResponsePer)
+  // `account` is the strength this path can honour today: the surface carries
+  // the signed-in account. `email` needs the verification link, so an attempt
+  // without a proven identity is refused as needing one rather than accepted
+  // unrecorded.
+  // The verified address of an email-mode form lives in the form's settings
+  // until the verification flow stores it per attempt.
+  const formSettings = form.settings as { verifiedRespondentEmail?: string | null }
+  const respondentIdentity =
+    oneResponsePer === 'account'
+      ? (body.submitterAccountId ?? null)
+      : oneResponsePer === 'email'
+        ? (formSettings.verifiedRespondentEmail ?? null)
+        : null
+  const identityVerdictResult = identityVerdict({
+    mode: oneResponsePer,
+    identity: respondentIdentity,
+    alreadyAnswered:
+      oneResponsePer === 'off' || !respondentIdentity
+        ? false
+        : findResponseByIdentity(form.id, identityKey(oneResponsePer, respondentIdentity)) !== null,
+  })
+  if (identityVerdictResult.kind === 'refuse_identity_required')
+    return Response.json(
+      { error: 'This form accepts one response per respondent', reason: 'identity_required' },
+      { status: 401 },
+    )
+  if (identityVerdictResult.kind === 'refuse_already_answered')
+    return Response.json(
+      { error: 'You have already answered this form', reason: 'already_answered' },
+      { status: 409 },
+    )
 
   // FRS-005 rules 2 to 6 and 10: per-link and per-client limits, a duplicate
   // burst rule, and a local challenge offered BEFORE the hard limit. Generic
@@ -237,6 +279,14 @@ export const POST = withRoute(async (req: Request) => {
     return Response.json(
       { error: 'This submission conflicts with an earlier one' },
       { status: 409 },
+    )
+  if (outcome.kind === 'created' && respondentIdentity)
+    // Only a written response claims the identity, so a refused or failed
+    // submit never locks the respondent out of their one chance.
+    recordResponseIdentity(
+      form.id,
+      identityKey(oneResponsePer, respondentIdentity),
+      outcome.submission.id,
     )
   if (body.draftToken) deleteFormDraft(body.draftToken)
   if (outcome.kind === 'created' && uploadIds.length > 0)

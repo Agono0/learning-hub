@@ -492,6 +492,71 @@ export function PublishedForm({
                 onChange={(e) => set(f.id, e.target.value)}
               />
             )
+          // RSF-001: a number field with a stated scale is a rating, and the
+          // respondent taps one point. One point, no zero, no halves.
+          if (f.type === 'number' && f.rules.scale) {
+            const scale = f.rules.scale
+            const shape = f.rules.shape ?? 'stars'
+            const chosen = Number(answers[f.id] ?? 0)
+            const points = Array.from({ length: scale }, (_, i) => i + 1)
+            return (
+              <fieldset
+                key={f.id}
+                className="space-y-2"
+                aria-describedby={f.help ? `${id}-hint` : undefined}
+                aria-invalid={error ? true : undefined}
+              >
+                <legend className="label">
+                  {f.label}
+                  {f.required ? ` (${t.required})` : ''}
+                </legend>
+                {f.help ? (
+                  <p id={`${id}-hint`} dir="auto" className="text-xs text-tertiary">
+                    {f.help}
+                  </p>
+                ) : null}
+                {/* The row runs low to high from the reading edge, so in Arabic
+                    the high end sits at the reading start. Native radios give
+                    one tap and arrow keys for free. */}
+                <div
+                  dir="ltr"
+                  role="radiogroup"
+                  aria-label={f.label}
+                  className="flex flex-col gap-1 sm:flex-row sm:flex-wrap"
+                >
+                  {points.map((point) => (
+                    <label
+                      key={point}
+                      className="flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-[12px] border border-neutral-200 px-2 dark:border-(--hub-panel-2)"
+                    >
+                      <input
+                        type="radio"
+                        name={id}
+                        value={point}
+                        checked={chosen === point}
+                        disabled={f.readOnly}
+                        aria-label={t.ratingPoint(point, scale)}
+                        onChange={() => set(f.id, point)}
+                      />
+                      <span aria-hidden="true">{shape === 'stars' ? '★' : t.num(point)}</span>
+                    </label>
+                  ))}
+                </div>
+                {shape === 'bar' && (f.rules.lowLabel || f.rules.highLabel) ? (
+                  <div dir="ltr" className="flex justify-between text-xs text-tertiary">
+                    <span dir="auto">{f.rules.lowLabel}</span>
+                    <span dir="auto">{f.rules.highLabel}</span>
+                  </div>
+                ) : null}
+                <p className="text-xs text-tertiary">{t.ratingScale(scale)}</p>
+                {error ? (
+                  <p id={`${id}-error`} dir="auto" className="text-xs text-danger-text">
+                    {t.errorPrefix}: {error}
+                  </p>
+                ) : null}
+              </fieldset>
+            )
+          }
           if (f.type === 'number')
             return (
               <TextField

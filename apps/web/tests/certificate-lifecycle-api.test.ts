@@ -12,6 +12,7 @@ let L: typeof import('../src/server/handlers/curriculum/certificate-lifecycle/ro
 let C: typeof import('../src/server/handlers/curriculum/certificate-check/route')
 let courseId = 0
 let code = ''
+let ownerId = ''
 const post = (body: Record<string, unknown>) =>
   new Request('http://x/api/curriculum/certificate-lifecycle', {
     method: 'POST',
@@ -32,6 +33,7 @@ const check = async (c: string) =>
   }
 
 beforeAll(async () => {
+  ownerId = await (await import('./helpers/owner-auth')).testOwnerId()
   const db = await import('@learning-hub/db')
   const client = db.getDb()
   const track = client.insert(db.tracks).values({ title: 'Art' }).returning().all()[0]!
@@ -50,6 +52,7 @@ beforeAll(async () => {
     .insert(db.lessonProgress)
     .values({
       lessonId: lesson.id,
+      userId: ownerId,
       status: 'completed',
       startedAt: 'x',
       completedAt: 'x',
@@ -62,7 +65,7 @@ beforeAll(async () => {
     { minLessonCompletion: 1, requireFinalExam: false, examPassScore: 0.7, requireProjects: false },
     { id: 'x', role: 'publisher' },
   )
-  code = db.issueCertificate(courseId).issued!.code
+  code = db.issueCertificate(courseId, ownerId).issued!.code
   L = await import('../src/server/handlers/curriculum/certificate-lifecycle/route')
   C = await import('../src/server/handlers/curriculum/certificate-check/route')
 })
