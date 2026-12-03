@@ -1,31 +1,32 @@
-import { describe, expect, it } from 'vitest'
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
 import { hasPythonShebang, strayPython } from './check-stray-python.mjs'
 
 describe('strayPython', () => {
   it('flags a one-off patch script at the repo root', () => {
-    expect(strayPython(['package.json', 'patch_118e.py'])).toEqual(['patch_118e.py'])
+    assert.deepEqual(strayPython(['package.json', 'patch_118e.py']), ['patch_118e.py'])
   })
   it('flags python in a scripts or package directory', () => {
-    expect(strayPython(['scripts/fix_x.py', 'packages/core/tmp.py'])).toHaveLength(2)
+    assert.equal(strayPython(['scripts/fix_x.py', 'packages/core/tmp.py']).length, 2)
   })
   it('allows the vendored skills tree', () => {
-    expect(strayPython(['.claude/skills/ui-ux-pro-max/scripts/core.py'])).toEqual([])
+    assert.deepEqual(strayPython(['.claude/skills/ui-ux-pro-max/scripts/core.py']), [])
   })
   it('does not flag non-python files', () => {
-    expect(strayPython(['scripts/check-stray-python.mjs', 'README.md'])).toEqual([])
+    assert.deepEqual(strayPython(['scripts/check-stray-python.mjs', 'README.md']), [])
   })
   it('flags python extensions in any case and the stub and windowed variants', () => {
-    expect(strayPython(['tools/PATCH.PY', 'x.pyw', 'docs/patch.pyi'])).toHaveLength(3)
+    assert.equal(strayPython(['tools/PATCH.PY', 'x.pyw', 'docs/patch.pyi']).length, 3)
   })
   it('flags a lane script name inside the vendored tree but not real vendored code', () => {
-    expect(strayPython(['.claude/skills/ui-ux-pro-max/patch_x.py'])).toHaveLength(1)
-    expect(strayPython(['.claude/skills/ui-ux-pro-max/scripts/core.py'])).toEqual([])
+    assert.equal(strayPython(['.claude/skills/ui-ux-pro-max/patch_x.py']).length, 1)
+    assert.deepEqual(strayPython(['.claude/skills/ui-ux-pro-max/scripts/core.py']), [])
   })
   it('does not treat a lookalike directory as the vendored tree', () => {
-    expect(strayPython(['.claude/skills/ui-ux-pro-max-evil/x.py'])).toHaveLength(1)
+    assert.equal(strayPython(['.claude/skills/ui-ux-pro-max-evil/x.py']).length, 1)
   })
   it('reads a python shebang', () => {
-    expect(hasPythonShebang('#!/usr/bin/env python3')).toBe(true)
-    expect(hasPythonShebang('#!/bin/bash')).toBe(false)
+    assert.equal(hasPythonShebang('#!/usr/bin/env python3'), true)
+    assert.equal(hasPythonShebang('#!/bin/bash'), false)
   })
 })

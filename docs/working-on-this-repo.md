@@ -68,14 +68,16 @@ It is built to refuse a false green, which is the part to read before quoting it
   `timed-out`; a test command that could not start is `not-run`. None of those exits 0, and the
   report carries `verified: false`.
 - It does not trust the partition script's exit code. A changed-file run is always a partial run,
-  and that script exits 1 on a partial run by design, because its union line reports the project
+  and that script exits 3 on a partial run by design, because its union line reports the project
   files no partition covered. The per-partition `exit=` lines are the verdict.
 
 ### The scoped typecheck, and how to report it
 
 `scripts/project-partition-tsc.sh` builds a files-only config from the project's own
 `tsc --showConfig` list, runs one program per partition, and then reports coverage: files in two
-partitions, and project files no partition matched, both make it exit non-zero. Read its header
+partitions, and project files no partition matched, are reported. Exit codes: 0 clean, 1 type errors,
+2 usage or setup error, 3 coverage shortfall, 4 a cell was killed (did-not-fit, not a verdict on the
+code). Read its header
 before using it — it is the measured record, and it is longer than this page for a reason.
 
 ```bash
