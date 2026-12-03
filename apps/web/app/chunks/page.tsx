@@ -114,6 +114,14 @@ function save(state: Saved): void {
   }
 }
 
+/** `YYYY-MM-DD` plus n days, in UTC so a DST edge cannot shift the plan by one. */
+function addDays(day: string, n: number): string {
+  const [y, m, d] = day.split('-').map(Number)
+  const at = new Date(Date.UTC(y, (m ?? 1) - 1, d ?? 1))
+  at.setUTCDate(at.getUTCDate() + n)
+  return at.toISOString().slice(0, 10)
+}
+
 /** An even cut: `count` parts over `pages`, with the last part taking any remainder. */
 function evenRanges(pageCount: number, count: number): PageRange[] {
   const n = Math.max(1, Math.min(count, pageCount))
@@ -152,8 +160,12 @@ export default function ChunksPage() {
 
   const parts = state.parts
   const progress = useMemo(
-    () => (parts.length ? partProgress(parts, state.done, state.page) : null),
-    [parts, state.done, state.page],
+    () => (parts.length ? partProgress(parts, state.page, state.pageCount) : null),
+    [parts, state.page, state.pageCount],
+  )
+  const doneCount = useMemo(
+    () => parts.filter((part) => partState(part, state.page, state.done) === 'done').length,
+    [parts, state.page, state.done],
   )
   const current = useMemo(() => (parts.length ? currentPart(parts, state.page, state.done) : null), [parts, state.page, state.done])
   const gapsFound = useMemo(() => (parts.length ? gaps(parts, state.pageCount) : []), [parts, state.pageCount])
@@ -183,7 +195,7 @@ export default function ChunksPage() {
       parts: result.parts,
       done: emptyDone(result.parts),
       summaries: [],
-      goals: spreadEvenly(result.parts, dayStart, 6),
+      goals: spreadEvenly(result.parts, dayStart, addDays(dayStart, 6)),
       page: 1,
     })
   }
@@ -300,9 +312,7 @@ export default function ChunksPage() {
                 </h2>
                 {progress && (
                   <p className="mt-1 text-sm text-secondary">
-                    {progress.done} of {progress.total} parts done
-                    {progress.current ? ` · reading ${progress.current.name}` : ''}
-                    {progress.percent !== undefined ? ` · ${Math.round(progress.percent)}%` : ''}
+                    {doneCount} of {parts.length} parts done · {progress.total.percent}% of the pages read
                   </p>
                 )}
                 {current && (
@@ -498,7 +508,7 @@ export default function ChunksPage() {
                     onChange={(e) => {
                       const day = e.target.value
                       setDayStart(day)
-                      update({ goals: spreadEvenly(parts, day, 6) })
+                      update({ goals: spreadEvenly(parts, day, addDays(day, 6)) })
                     }}
                   />
                 </label>
