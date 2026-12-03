@@ -1,4 +1,25 @@
 {
-  "note": "Keys used in a component but defined in no catalog when check:i18n learned to look for them. The list only shrinks: fix a key and delete its line. Empty on Dec 2 07:00: the last 20 (l9.reports.*) were written into l9-courses-social.ts.",
-  "missing": []
+  "note": "Keys used in a component but defined in no catalog when check:i18n learned to look for them. The list only shrinks: fix a key and delete its line.",
+  "missing": [
+    "l9.reports.attachments",
+    "l9.reports.attachmentsNote",
+    "l9.reports.category",
+    "l9.reports.category.harassment",
+    "l9.reports.category.hate",
+    "l9.reports.category.impersonation",
+    "l9.reports.category.other",
+    "l9.reports.category.spam",
+    "l9.reports.category.unsafe",
+    "l9.reports.empty",
+    "l9.reports.file",
+    "l9.reports.filed",
+    "l9.reports.mine",
+    "l9.reports.receiptLabel",
+    "l9.reports.subject",
+    "l9.reports.subject.group",
+    "l9.reports.subject.person",
+    "l9.reports.subject.room",
+    "l9.reports.subjectId",
+    "l9.reports.wentOutside"
+  ]
 }

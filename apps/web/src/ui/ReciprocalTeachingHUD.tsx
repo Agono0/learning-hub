@@ -216,7 +216,7 @@ export function ReciprocalTeachingHUD({
             <CheckCircle2 className="h-3.5 w-3.5 text-(--hub-success,#10b981)" />
             Formative Cognitive Feedback
           </div>
-          <ul className="list-disc pl-4 space-y-0.5 text-secondary">
+          <ul className="list-disc ps-4 space-y-0.5 text-secondary">
             {evaluation.feedback.map((item, idx) => (
               <li key={`fb-${idx}`}>{item}</li>
             ))}

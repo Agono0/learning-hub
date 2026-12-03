@@ -20,7 +20,9 @@ import {
 } from '@/ui'
 import { REPORT_REASONS, REPORT_REASON_LABEL_KEY } from '@learning-hub/core/online/reports'
 import { apiGet, apiSend } from '@/lib/transport'
+import { removalBodyKey } from '@/lib/marketplace-client'
 import type { DetailResponse } from '@/lib/marketplace-client'
+import { formatNumber } from '@learning-hub/core'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 
@@ -51,8 +53,10 @@ function PreviewRoot({
   const style = tokens as React.CSSProperties
   const page = mode === 'light' ? 'var(--n-50)' : 'var(--hub-bg)'
   const card = mode === 'light' ? '#ffffff' : 'var(--hub-panel)'
+  // The preview's digit switch goes through the one formatter, so the marketplace
+  // stops carrying a second copy of the numeral rule (LAN-006, FMT-001).
   const num = (n: number) =>
-    new Intl.NumberFormat(digits === 'arab' ? 'ar-EG-u-nu-arab' : 'en-US-u-nu-latn').format(n)
+    formatNumber(n, digits === 'arab' ? 'ar-EG' : 'en-US', undefined, digits)
   return (
     <div
       dir={dir}
@@ -464,7 +468,7 @@ export function MarketplaceDetail({ id, t, onBack }: { id: string; t: T; onBack:
           </>
         }
       >
-        <p className="text-sm text-secondary">{t('marketplace.remove.body')}</p>
+        <p className="text-sm text-secondary">{t(removalBodyKey(withdrawn))}</p>
       </Modal>
 
       <Modal

@@ -119,7 +119,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Parent / sub-features:** LMS-141, LMS-161.
 - **What it does:** The slug is the course's stable address, and changing it is refused while the course is published rather than silently breaking links.
 - **Rules and edge cases:**
-  - 1. The slug is unique, per `courses_slug_idx` in `packages/db/src/schema.ts` line 378, and a duplicate is refused with the existing course named.
+  - 1. The slug is unique, per `courses_slug_idx` in `packages/db/src/schema.ts` line 503, and a duplicate is refused with the existing course named.
   - 2. The slug is set once when the course is first published and is read-only afterwards.
   - 3. A draft may propose a different slug, and publishing it is refused while the course has learners, with the reason stated.
   - 4. An unpublished course with no enrolments may change its slug, and the old slug returns not-found afterwards with no redirect in this release.
@@ -130,7 +130,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Data:** the existing `courses.slug` column and its unique index; no new table.
 - **API and events:** `PATCH /api/courses/:id/slug` (unpublished only). Events: `course.slug.changed` (`new`).
 - **UI:** slug field with the rule line, read-only once published.
-- **Repo placement:** `packages/core/src/authoring/slug.ts` (`new`).
+- **Repo placement:** Real: `slugify` and `uniqueSlugger` in `packages/core/src/curriculum/lhcf/slug.ts`, applied in `packages/core/src/curriculum/lhcf/normalize.ts`; the unique index `courses_slug_idx` is at `packages/db/src/schema.ts` line 503. Not built: a publish-time refusal to change a published slug.
 - **Dependencies:** LMS-161, LMS-141.
 - **Acceptance:**
   - [ ] A duplicate slug is refused and the existing course is named.
@@ -138,7 +138,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] Re-import with the same slug updates one row.
   - [ ] A reserved path is refused with the list stated.
 - **Test plan:** a duplicate-slug test; a re-import single-row test; a reserved-path test.
-- **Sources:** the slug's upsert role, the unique index and the comment are read from `packages/db/src/schema.ts` lines 355 to 378.
+- **Sources:** the slug's upsert role, the unique index and the comment are read from `packages/db/src/schema.ts` lines 446 to 504.
 - **Baseline:** `[x]` the slug column and unique index exist. `[ ]` no immutability rule and no reserved list.
 - **Arabic and RTL:** The slug field stays left-to-right inside a mirrored form; the rule line is translated.
 
