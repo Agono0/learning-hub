@@ -10,6 +10,8 @@ export const en: Record<string, string> = {
   'collab.presence.more': '+{count}',
   'collab.presence.devices': '{count} devices',
   'collab.presence.tabs': '{count} tabs',
+  'collab.presence.device.now': 'now',
+  'collab.presence.device.seen': '{seconds}s ago',
   'collab.presence.state.active': 'Active',
   'collab.presence.state.idle': 'Idle',
   'collab.presence.state.away': 'Away',
@@ -121,8 +123,7 @@ export const en: Record<string, string> = {
   'collab.presence.privacy.visible': 'Show me in the people list',
   'collab.presence.privacy.cursor': 'Share my cursor position',
   'collab.presence.privacy.block': 'Share the block I am working in',
-  'collab.presence.privacy.readonly':
-    'A read-only page never shares your cursor or current block.',
+  'collab.presence.privacy.readonly': 'A read-only page never shares your cursor or current block.',
   'collab.presence.hidden-note': 'Your presence is hidden on this page.',
 }
 
@@ -134,6 +135,8 @@ export const ar: Record<string, string> = {
   'collab.presence.more': '+{count}',
   'collab.presence.devices': '{count} أجهزة',
   'collab.presence.tabs': '{count} علامات تبويب',
+  'collab.presence.device.now': 'الآن',
+  'collab.presence.device.seen': 'قبل {seconds} ث',
   'collab.presence.state.active': 'نشط',
   'collab.presence.state.idle': 'خامل',
   'collab.presence.state.away': 'بعيد',
@@ -241,7 +244,6 @@ export const ar: Record<string, string> = {
   'collab.presence.privacy.visible': 'أظهرني في قائمة الموجودين',
   'collab.presence.privacy.cursor': 'شارك موضع المؤشر',
   'collab.presence.privacy.block': 'شارك الفقرة التي أعمل فيها',
-  'collab.presence.privacy.readonly':
-    'الصفحة للقراءة فقط، فلا يُشارك مؤشرك ولا فقرتك الحالية.',
+  'collab.presence.privacy.readonly': 'الصفحة للقراءة فقط، فلا يُشارك مؤشرك ولا فقرتك الحالية.',
   'collab.presence.hidden-note': 'وجودك مخفي في هذه الصفحة.',
 }
