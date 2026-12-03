@@ -298,6 +298,7 @@ export * as reminderSchedule from './reminders/schedule'
 export * as localeNegotiation from './i18n/locale-negotiation'
 export * as messageLint from './i18n/message-lint'
 
+export * as bridgeRoutes from './bridge/routes'
 export * as mediaCaptions from './media/captions'
 export * as widgetSnapshot from './widgets/snapshot'
 export * as lessonContent from './content'
