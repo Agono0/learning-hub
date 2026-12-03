@@ -2,15 +2,20 @@
 
 import React, { useEffect, useRef, type ReactNode } from 'react'
 import { ownFocusTrap } from '../lib/overlay-lifecycle'
-export interface FocusTrapProps {
+export interface FocusTrapProps extends React.HTMLAttributes<HTMLElement> {
   children?: ReactNode
   active?: boolean
   onEscape?: () => void
   initialFocusRef?: React.RefObject<HTMLElement | null>
   restoreFocus?: boolean
-  className?: string
-  style?: React.CSSProperties
   as?: React.ElementType
+  /**
+   * Receives the trap's own element. A dialog whose root *is* the trap passes its ref here, so the
+   * same node can carry `role="dialog"` and be handed to `useModalOverlay` for the scroll lock and
+   * the inert background, instead of wrapping the dialog in a second element that would re-indent
+   * every line of it.
+   */
+  nodeRef?: React.RefObject<HTMLElement | null>
 }
 const SELECTOR =
   'a[href], area[href], input:not([type="hidden"]), select, textarea, button, iframe, object, embed, [contenteditable="true"], [tabindex]'
@@ -35,6 +40,8 @@ export function FocusTrap({
   className,
   style,
   as: Component = 'div',
+  nodeRef,
+  ...rest
 }: FocusTrapProps) {
   const ref = useRef<HTMLElement | null>(null)
   const latest = useRef({ onEscape, initialFocusRef, restoreFocus })
@@ -114,8 +121,15 @@ export function FocusTrap({
         opener.focus()
     }
   }, [active])
+  // Hand the element to the caller. Child effects run before the parent's, so a parent's
+  // `useModalOverlay(nodeRef, open)` sees the node in the same commit that mounted the trap.
+  useEffect(() => {
+    if (nodeRef) nodeRef.current = ref.current
+  }, [nodeRef])
+  // The rest of the props (role, aria-modal, aria-labelledby, data-*) land on the trap element
+  // itself, so a dialog can make the trap its root. Nothing else changes for callers that pass none.
   return (
-    <Component ref={ref} className={className} style={style}>
+    <Component ref={ref} className={className} style={style} {...rest}>
       {children}
     </Component>
   )

@@ -7,7 +7,7 @@
  * type expected. A good paste shows the keys it would change before the person applies it, and the
  * apply is a single step the caller can undo. The code areas stay left to right in Arabic.
  */
-import React, { useMemo, useState } from 'react'
+import React, { useMemo, useRef, useState } from 'react'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import type { SettingFieldSpec } from '@learning-hub/core/designer/forms'
 import {
@@ -19,6 +19,7 @@ import {
 import { useStoredSetting } from '@/lib/settings-store'
 import { cx } from '@/ui/cx'
 import { FocusTrap } from '@/ui/FocusTrap'
+import { useModalOverlay } from '@/lib/modal-overlay'
 
 export function ConfigInspector({
   config,
@@ -60,8 +61,11 @@ export function ConfigInspector({
     URL.revokeObjectURL(url)
   }
 
+  const rootRef = useRef<HTMLDivElement | null>(null)
+  useModalOverlay(rootRef, true)
   return (
     <div
+      ref={rootRef}
       dir={dir}
       role="dialog"
       aria-modal="true"

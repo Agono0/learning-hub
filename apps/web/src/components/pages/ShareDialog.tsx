@@ -1,7 +1,8 @@
 'use client'
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { pagesRequest } from '@/lib/pages-api'
 import { FocusTrap } from '@/ui/FocusTrap'
+import { useModalOverlay } from '@/lib/modal-overlay'
 
 export type ShareLevel = 'full' | 'edit' | 'comment' | 'view'
 export type LinkState = 'off' | 'workspace' | 'anyone'
@@ -76,10 +77,15 @@ export function ShareDialogView({
 }) {
   const [adding, setAdding] = useState('')
   const [newLevel, setNewLevel] = useState<ShareLevel>('comment')
+  const rootRef = useRef<HTMLDivElement | null>(null)
+  useModalOverlay(rootRef, true)
   if (!open) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-900/20 p-4 backdrop-blur-sm">
+    <div
+      ref={rootRef}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-900/20 p-4 backdrop-blur-sm"
+    >
       <div
         role="dialog"
         aria-modal="true"
