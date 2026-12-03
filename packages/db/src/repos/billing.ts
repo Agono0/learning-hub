@@ -49,7 +49,7 @@ import {
   type InvoiceRow,
   type YearSummary,
 } from '@learning-hub/core/billing/year-summary'
-import { assertDay } from '../day'
+import { assertDay, assertDayOrNull } from '../day'
 import { getDb, type LearningHubDB } from '../index'
 import { ValidationError } from '../review-service'
 import { appendAuditEvent } from './workspace-audit-trail'
@@ -233,8 +233,8 @@ export function saveBillingProfile(
       payment: next.payment,
       providerSupportsPause: next.providerSupportsPause,
       providerMaxPauseDays: next.providerMaxPauseDays,
-      pausedUntil: next.pausedUntil,
-      lastCurrencyChangeOn: next.lastCurrencyChangeOn,
+      pausedUntil: assertDayOrNull(next.pausedUntil, 'paused_until'),
+      lastCurrencyChangeOn: assertDayOrNull(next.lastCurrencyChangeOn, 'last_currency_change_on'),
       retentionYears: next.retentionYears,
       retentionSourceNote: next.retentionSourceNote,
       updatedAt: now,

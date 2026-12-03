@@ -239,7 +239,7 @@ export function acceptBillingQuote(
       .get()
     if (!row) throw new ValidationError('no such quote')
     t.update(billingQuotes)
-      .set({ state: 'accepted', acceptedOn: today })
+      .set({ state: 'accepted', acceptedOn: assertDay(today, 'accepted_on') })
       .where(eq(billingQuotes.id, row.id))
       .run()
     appendAuditEvent(t, {

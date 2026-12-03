@@ -179,6 +179,25 @@ describe('quotes', () => {
   })
 })
 
+describe('the day guard on the profile columns', () => {
+  it('refuses an instant where a day belongs, on both of the profile day columns', () => {
+    expect(() =>
+      dbm.saveBillingProfile({
+        workspaceId: ws,
+        actorId: 'owner-1',
+        patch: { lastCurrencyChangeOn: '2026-02-01T09:00:00.000Z' },
+      }),
+    ).toThrow(/last_currency_change_on must be YYYY-MM-DD/)
+    expect(() =>
+      dbm.saveBillingProfile({
+        workspaceId: ws,
+        actorId: 'owner-1',
+        patch: { pausedUntil: '2026-02-01T09:00:00.000Z' },
+      }),
+    ).toThrow(/paused_until must be YYYY-MM-DD/)
+  })
+})
+
 describe('settlement by hand', () => {
   let invoiceId = ''
 

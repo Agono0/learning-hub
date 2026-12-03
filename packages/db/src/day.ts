@@ -24,6 +24,11 @@ export function assertDay(value: string, field: string): string {
   return value
 }
 
+/** The value when it is present, and `null` when it is not; a present value must be a day. */
+export function assertDayOrNull(value: string | null, field: string): string | null {
+  return value === null ? null : assertDay(value, field)
+}
+
 /** The day part of an ISO instant, for a column that stores a day and a caller holding `now`. */
 export function dayOf(instant: string): string {
   return assertDay(instant.slice(0, 10), 'day')
