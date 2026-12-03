@@ -53,7 +53,25 @@ Tests: `reachability.test.ts`.
 
 ## The offline write queue
 
-A write made while the server is unreachable is queued, not refused and not silently dropped.
+**Read this first: nothing in the app enqueues a write today.** This section used to open by saying
+that a write made while the server is unreachable is "queued, not refused and not silently
+dropped". That was false, and a reader who was told the app keeps their work needs to see that it
+does not:
+
+- `sendOrQueue` (`src/lib/offline-writes.ts:45`) has no production caller. It is referenced by this
+  file and nowhere else in the tree.
+- `apiSend` sends and throws. It persists nothing, and roughly sixty components call it directly,
+  so a save attempted with the server down is refused at the call site and lost.
+
+The two durable queues that do work are the capture outbox (`src/lib/capture-outbox-store.ts`,
+SWK-002) and marketplace installs. Neither of them carries an ordinary edit.
+
+What exists below is the storage and the rules for the queue, and the surfaces that read it: the
+settings section `OfflineQueueSection` and the count in `ReachabilityBanner`. They are real, and
+they show an empty queue because nothing fills it. Wiring `sendOrQueue` into the write path is the
+change that would make the rest of this section true; until then, treat it as a description of a
+component rather than of the app's behaviour.
+
 `src/lib/offline-queue.ts` owns the storage and the rules:
 
 - 50 entries maximum, oldest dropped first; 512 KB of stored bodies maximum, oldest dropped
@@ -73,8 +91,10 @@ A write made while the server is unreachable is queued, not refused and not sile
   a server that is still dead gives up quickly instead of holding the button.
 
 `src/lib/offline-writes.ts` wraps this as `sendOrQueue`, `flushQueuedWrites` and
-`usePendingWrites`. The settings section `OfflineQueueSection` lists what is waiting, lets the
-user send it now or discard it, and shows the path with ids scrubbed.
+`usePendingWrites`. Of the three, only the last two are called: `flushQueuedWrites` and
+`usePendingWrites` from the settings section `OfflineQueueSection`, which lists what is waiting,
+lets the user send it now or discard it, and shows the path with ids scrubbed, and
+`usePendingWrites` again from `ReachabilityBanner` for its count.
 
 Tests: `offline-queue.test.ts`.
 
