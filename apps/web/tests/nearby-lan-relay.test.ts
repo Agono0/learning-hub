@@ -157,11 +157,11 @@ type Raw = import('@learning-hub/db').RawSqliteHandle
 async function freshDb(name: string): Promise<Raw> {
   return (await db.initDb({ path: join(workDir, `${name}.db`) })).$client
 }
-function seedNote(client: Raw, title: string, content: string): void {
+function seedNote(client: Raw, title: string, content: string, id: number): void {
   const now = new Date().toISOString()
   client
-    .prepare('INSERT INTO notes (title, content, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?)')
-    .run(title, content, 'inbox', now, now)
+    .prepare('INSERT INTO notes (id, title, content, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)')
+    .run(id, title, content, 'inbox', now, now)
 }
 function notes(client: Raw): { title: string; len: number }[] {
   return (client.prepare('SELECT title, length(content) AS len FROM notes ORDER BY title').all() as {
@@ -188,8 +188,8 @@ describe('hosted session through the LAN relay', () => {
     const hostDb = await freshDb('relay-host')
     const guestDb = await freshDb('relay-guest')
     const big = 'x'.repeat(300_000)
-    seedNote(hostDb, 'Host note', 'small')
-    seedNote(guestDb, 'Guest note', big)
+    seedNote(hostDb, 'Host note', 'small', 1)
+    seedNote(guestDb, 'Guest note', big, 2)
 
     const sessionId = 'sess-relay-a'
     const mk = (role: 'host' | 'guest') =>
@@ -251,7 +251,7 @@ describe('hosted session through the LAN relay', () => {
 
   it('refuses a wrong proof and keeps no slot', async () => {
     const hostDb = await freshDb('relay-host-b')
-    seedNote(hostDb, 'Private', 'secret')
+    seedNote(hostDb, 'Private', 'secret', 1)
     const guestDb = await freshDb('relay-guest-b')
     const sessionId = 'sess-relay-b'
     const hostSession = new core.SyncSession({
