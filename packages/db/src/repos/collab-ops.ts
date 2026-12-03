@@ -16,6 +16,12 @@ export interface StoredOp {
   replica: string
   /** The op as JSON text. The caller has already validated it. */
   opJson: string
+  /**
+   * The settled principal that wrote the op (COL-010 rule 5). Null or absent when the caller has no
+   * settled identity - an older client, or a local edit with no session - and the row then reads back
+   * as an unknown actor instead of borrowing the replica id, which names a browser and not a person.
+   */
+  actorId?: string | null
 }
 
 /** Append a batch in one transaction. Returns how many were new and the page's last sequence number. */
@@ -31,7 +37,14 @@ export function appendOps(
     for (const op of ops) {
       const res = tx
         .insert(collabOps)
-        .values({ pageId, opKey: op.opKey, replica: op.replica, opJson: op.opJson, createdAt: now })
+        .values({
+          pageId,
+          opKey: op.opKey,
+          replica: op.replica,
+          opJson: op.opJson,
+          actorId: op.actorId ?? null,
+          createdAt: now,
+        })
         .onConflictDoNothing()
         .run()
       added += res.changes

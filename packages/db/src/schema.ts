@@ -10296,6 +10296,8 @@ export const collabOps = table(
     opKey: text('op_key').notNull(),
     replica: text('replica').notNull(),
     opJson: text('op_json').notNull(),
+    /** The settled principal that wrote the op (migration 540); null on rows written before it. */
+    actorId: text('actor_id'),
     createdAt: integer('created_at').notNull(),
   },
   (t) => [

@@ -1,5 +1,6 @@
 import { communityItemTitleVersionMigration } from './538-community-item-title-version'
 import { billingTablesMigration } from './539-billing-tables'
+import { collabOpsActorMigration } from './540-collab-ops-actor'
 import { readingBookMigration } from './541-reading-book'
 /**
  * A migration and its registry entry are one change. An entry counts only when a test runs the runner
@@ -709,6 +710,9 @@ export const MIGRATIONS: readonly Migration[] = [
   // runtime create the same shape. Written on feat/unit-c5; registered here because index.ts has one
   // writer, and a migration with no entry here never runs.
   billingTablesMigration,
+  // Who wrote a collaboration op (spec 09 COL-010 rule 5): the activity entry needs a person and the
+  // replica id is a browser. Nullable, so old rows read as unknown rather than guessed.
+  collabOpsActorMigration,
   // The book an imported EPUB becomes, its position and reader settings (18/25 EPB-002, 18/30 RDM-005/006),
   // number 541 (arrived unnumbered from feat/unit-t6; 539 billing tables and 540 collab_ops actor_id came first).
   readingBookMigration,
