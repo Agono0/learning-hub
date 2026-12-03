@@ -14,6 +14,10 @@ Rules for every implementation PR:
 
 Status values: `open`, `claimed by <who>`, `in PR #N`, `merged <sha>`.
 
+## Claims from implementer H (lh-impl-8), 2026-12-03
+
+- ANL-002 Analytics data retention window (folder 51, rule 1 and the rollup part of rule 2): claimed by implementer H (lh-impl-8), in a draft PR. Scope: the pure retention module `packages/core/src/analytics-retention.ts` (window cutoffs, monthly rollup, plan with counts) and its unit tests. Not in scope and still open: the retention picker UI, the cleanup action, the settings store entry, and wiring into the metrics module. The entry's Baseline stays `not built` until those land.
+
 ## Bundles
 
 Each bundle is roughly a tenth of the spec by feature count and groups folders that share code. Folder `23-brainstorm-original-ideas` is ideas only and is never implemented as written. Folders 28 to 30 (bro's lane, in review) join bundle 10 when merged into the spec.
