@@ -15,6 +15,7 @@ import { join } from 'node:path'
 import {
   createWorkspace,
   getDb,
+  apiKeysRepo,
   planRequestsRepo,
   saveBillingProfile,
   workspaceMembers,
@@ -151,9 +152,9 @@ describe('/api/billing/plan-change', () => {
     expect(body.request.decisionFacts.priceDifferenceMinor).toBe(1200)
   })
 
-  it('refuses a session that names a workspace it holds no seat in', async () => {
-    // A second workspace this owner never joined: the read is a membership rule, so the seat is the
-    // check, not the workspace id the caller typed.
+  it('refuses a key pinned to one workspace that names another', async () => {
+    // The seat check is the thing that fires here: a key is pinned to its workspace, so a request that
+    // names a different one is refused before any read happens, and the answer is 403 wrong_workspace.
     const other = createWorkspace({
       name: 'Not my workspace',
       slug: `billing-c5bpc-other-${Math.random().toString(36).slice(2, 8)}`,
@@ -161,12 +162,36 @@ describe('/api/billing/plan-change', () => {
       creatorEmail: 'other@plan-change.test',
       creatorLanguage: 'en',
     })
+    const { value } = apiKeysRepo.createApiKey({
+      workspaceId,
+      principalId: owner.actorId,
+      label: 'plan-change test',
+      scopes: ['page:read'],
+    })
+    const res = await planChange.GET(
+      new Request(
+        `http://localhost/api/billing/plan-change?workspaceId=${other.workspaceId}`,
+        { headers: owner.bearer(value) },
+      ),
+    )
+    expect(res.status).toBe(403)
+  })
+
+  it('refuses a member who holds no active row in the workspace it names', async () => {
+    // A different path and a different refusal: a session that names a workspace it does not belong
+    // to passes the seat check only if the lookup says it belongs, and the store then refuses for the
+    // missing member row. 400, and only 400.
+    const other = createWorkspace({
+      name: 'Also not mine',
+      slug: `billing-c5bpc-other2-${Math.random().toString(36).slice(2, 8)}`,
+      creatorId: 'someone-else-2',
+      creatorEmail: 'other2@plan-change.test',
+      creatorLanguage: 'en',
+    })
     const res = await planChange.GET(
       owner.request(`/api/billing/plan-change?workspaceId=${other.workspaceId}`),
     )
-    // Refused, not read: the seat check refuses a session naming a workspace it does not belong to,
-    // and the store refuses again because there is no active member row for this actor there.
-    expect([400, 403]).toContain(res.status)
+    expect(res.status).toBe(400)
   })
 
   it('registers the route for the hub runtime', () => {
