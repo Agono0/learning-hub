@@ -60,6 +60,7 @@
     "api/admin/workspace/delete",
     "api/admin/workspace/delete/cancel",
     "api/admin/workspace/delete/confirm",
+    "api/admin/workspace/identity",
     "api/admin/workspaces",
     "api/ai/ask",
     "api/ai/chat",

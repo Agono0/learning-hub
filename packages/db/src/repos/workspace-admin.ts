@@ -2066,6 +2066,42 @@ export function workspaceForAdmin(workspaceId: string, opts: { db?: LearningHubD
 }
 
 /**
+ * Rename the workspace (WIC-001 rules 1, 2 and 5). The name is the face and the slug is the
+ * address, so this writes `name` and nothing else: a rename that leaves the address alone is the
+ * rule, held by what this function does not write rather than by who is allowed to call it.
+ *
+ * Audited with the name before and after, because a rename entry that carries only the new value
+ * cannot answer the one question the log exists for.
+ */
+export function setWorkspaceName(input: {
+  workspaceId: string
+  actorId: string
+  name: string
+  at?: string
+}): { id: string; name: string; slug: string } {
+  const db = getDb()
+  return db.transaction((tx) => {
+    const row = tx.select().from(workspaces).where(eq(workspaces.id, input.workspaceId)).get()
+    if (!row) throw new ValidationError('no such workspace')
+    if (row.deletedAt !== null) throw new ValidationError('workspace is unavailable')
+    tx.update(workspaces)
+      .set({ name: input.name })
+      .where(eq(workspaces.id, input.workspaceId))
+      .run()
+    writeAudit(tx as unknown as LearningHubDB, {
+      workspaceId: input.workspaceId,
+      actor: input.actorId,
+      action: 'workspace.settings.changed',
+      target: input.workspaceId,
+      oldValue: { name: row.name },
+      newValue: { name: input.name },
+      at: input.at,
+    })
+    return { id: row.id, name: input.name, slug: row.slug }
+  })
+}
+
+/**
  * The delete that is still running its grace period (ADX-006), so the danger zone can show the
  * date and offer cancel instead of offering to schedule a second one.
  */
