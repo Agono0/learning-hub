@@ -333,11 +333,14 @@ import * as threadsIdResolve from '../server/handlers/threads/[id]/resolve/route
 import * as threadsIdReopen from '../server/handlers/threads/[id]/reopen/route'
 import * as pagesIdPermissions from '../server/handlers/pages/[id]/permissions/route'
 import * as pagesIdGrants from '../server/handlers/pages/[id]/grants/route'
+import * as pagesIdUnread from '../server/handlers/pages/[id]/unread/route'
+import * as pagesIdSeen from '../server/handlers/pages/[id]/seen/route'
 import * as linkIndexDiagnostics from '../server/handlers/link-index/diagnostics/route'
 // L8c: diagnostics screens read a written measurement (22.10, 22.22).
 import * as diagnosticsSpecHonesty from '../server/handlers/diagnostics/spec-honesty/route'
 import * as diagnosticsCapacity from '../server/handlers/diagnostics/capacity/route'
 import * as diagnosticsVerify from '../server/handlers/diagnostics/verify/route'
+import * as diagnosticsNoteCardLinks from '../server/handlers/diagnostics/note-card-links/route'
 // L2: saved page templates (spec 04 PGS-006, PGS-123).
 import * as pagesNewSettings from '../server/handlers/pages/new-settings/route'
 import * as pagesGraphPath from '../server/handlers/pages/graph/shortest-path/route'
@@ -1393,10 +1396,13 @@ add('pages/[id]/suggestions', pagesIdSuggestions)
 add('pages/[id]/suggestions/[suggestionId]/accept', pagesIdSuggestionAccept)
 add('pages/[id]/suggestions/[suggestionId]/reject', pagesIdSuggestionReject)
 add('pages/[id]/grants', pagesIdGrants)
+add('pages/[id]/unread', pagesIdUnread)
+add('pages/[id]/seen', pagesIdSeen)
 add('link-index/diagnostics', linkIndexDiagnostics)
 add('diagnostics/spec-honesty', diagnosticsSpecHonesty)
 add('diagnostics/capacity', diagnosticsCapacity)
 add('diagnostics/verify', diagnosticsVerify)
+add('diagnostics/note-card-links', diagnosticsNoteCardLinks)
 add('pages/new-settings', pagesNewSettings)
 add('pages/graph/path', pagesGraphPath)
 add('pages/graph/common', pagesGraphCommon)
@@ -1614,6 +1620,7 @@ import * as sitesIdPagesRoute from '../server/handlers/sites/[id]/pages/route'
 import * as sitesIdPublishRoute from '../server/handlers/sites/[id]/publish/route'
 import * as sitesIdUnpublishRoute from '../server/handlers/sites/[id]/unpublish/route'
 import * as sitesIdRotateRoute from '../server/handlers/sites/[id]/rotate/route'
+import * as sitesIdModeRoute from '../server/handlers/sites/[id]/mode/route'
 import * as sitesPageVerifyRoute from '../server/handlers/sites/[id]/pages/[pageId]/verify/route'
 import * as sitesIdNavRoute from '../server/handlers/sites/[id]/nav/route'
 import * as sitesIdSearchRoute from '../server/handlers/sites/[id]/search/route'
@@ -1635,6 +1642,7 @@ add('s/[publicId]/search', publicSearchRoute)
 add('sites/[id]/publish', sitesIdPublishRoute)
 add('sites/[id]/unpublish', sitesIdUnpublishRoute)
 add('sites/[id]/rotate', sitesIdRotateRoute)
+add('sites/[id]/mode', sitesIdModeRoute)
 add('sites/[id]/pages/[pageId]/verify', sitesPageVerifyRoute)
 add('sites/[id]/languages', sitesIdLanguagesRoute)
 add('sites/[id]/search', sitesIdSearchRoute)

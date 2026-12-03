@@ -331,6 +331,8 @@ import { savedSearchScopeMigration } from './507-saved-search-scope'
 import { pagesNoCopyMigration } from './508-pages-no-copy'
 import { shareLinksMigration } from './517-share-links'
 import { deckExportableMigration } from './518-deck-exportable'
+import { grantExpiryMigration } from './478-grant-expiry'
+import { pageUnreadMigration } from './479-page-unread'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -625,6 +627,8 @@ export const MIGRATIONS: readonly Migration[] = [
   siteLanguagesMigration,
   formEmbedsMigration,
   embedSingleQuestionMigration,
+  grantExpiryMigration,
+  pageUnreadMigration,
   revlogZoneMigration,
   // UPN-001 publisher update note (spec 10.112), number 488, free on main.
   manifestUpdateNotesMigration,
