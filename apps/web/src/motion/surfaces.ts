@@ -209,6 +209,11 @@ export const MOTION_SURFACES = {
     purpose: 'confirm interaction',
     note: 'The phone "All sections" sheet list: rows are already inside a drawer transition, so the list itself stays still and only confirms a tap.',
   },
+  'forms.publish-bar': {
+    archetype: 'press',
+    purpose: 'confirm interaction',
+    note: 'Publish, close and reopen: one button per state, no entrance. The confirmation dialog carries the only motion.',
+  },
   'practice.session': {
     archetype: 'static',
     purpose: 'static',

@@ -144,6 +144,14 @@ export function FormsWorkspace() {
               </span>
             ) : null}
           </div>
+          <FormPublishBar
+            formId={form.id}
+            state={form.state}
+            opensAt={form.opensAt ?? null}
+            ownerId={form.ownerId}
+            settings={form.settings}
+            changed={loadForms}
+          />
           <Tabs<Tab>
             label="Form tools"
             value={tab}
