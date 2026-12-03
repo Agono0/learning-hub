@@ -96,6 +96,9 @@ interface PluginWidgetDef {
  */
 const TILE_LIFT: TargetAndTransition = { y: -2, transition: claySpring }
 
+/** How many days the timeline widget asks for and names in its empty message. */
+const TIMELINE_DAYS = 7
+
 /**
  * Root `<section>` for the half-width dashboard tiles with a shared hover
  * micro-interaction: a 2px lift on the clay spring ({@link TILE_LIFT}).
@@ -533,7 +536,7 @@ function ActivityTimelineWidget(_props: WidgetProps) {
   const [expanded, setExpanded] = React.useState(false)
   const { data, isLoading, isError, error } = useQuery<{ entries: TimelineEntry[] }>({
     queryKey: ['timeline', 7],
-    queryFn: () => apiGet('/api/timeline?days=7'),
+    queryFn: () => apiGet(`/api/timeline?days=${TIMELINE_DAYS}`),
     staleTime: 30_000,
   })
   const entries = data?.entries ?? []
@@ -573,7 +576,8 @@ function ActivityTimelineWidget(_props: WidgetProps) {
         <p className="mt-3 text-sm text-tertiary">
           {c(
             'dash.timeline.empty',
-            'Nothing logged in the last 7 days — your reviews, focus sessions and planted trees will appear here.',
+            `Nothing logged in the last ${TIMELINE_DAYS} days — your reviews, focus sessions and planted trees will appear here.`,
+            { days: TIMELINE_DAYS },
           )}
         </p>
       ) : (

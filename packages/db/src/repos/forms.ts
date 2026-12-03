@@ -8,7 +8,12 @@
  * stores outcomes and never re-implements a rule.
  */
 import { and, asc, desc, eq, gt, gte, inArray, isNull, lte, lt, notInArray, sql } from 'drizzle-orm'
-import { planRestore, selectBurst, type VersionDefinition } from '@learning-hub/core/forms'
+import {
+  planRestore,
+  readRatingAnswer,
+  selectBurst,
+  type VersionDefinition,
+} from '@learning-hub/core/forms'
 import { randomBytes, createHash } from 'node:crypto'
 import type { CellValue } from '@learning-hub/core/databases/index'
 import { getDb, type LearningHubDB } from '../index'
@@ -18,6 +23,7 @@ import {
   formAbuseEvents,
   formAttempts,
   formAuditLog,
+  formEmbeds,
   formUploadBlobs,
   formUploads,
   formDeletionRequests,
@@ -30,14 +36,64 @@ import {
   formVersions,
   forms,
   type FormAttemptRow,
+  workspacePages,
   type FormDeletionRequestRow,
+  type FormEmbedRow,
   type FormFieldRow,
   type FormRow,
   type FormSubmissionRow,
   type FormVersionRow,
 } from '../schema'
 
-export type { FormFieldRow, FormRow, FormSubmissionRow, FormVersionRow }
+export type { FormEmbedRow, FormFieldRow, FormRow, FormSubmissionRow, FormVersionRow }
+
+/**
+ * The form's embed settings (EMB-001), or null when the owner never touched
+ * them — which means the default: restricted, nobody may frame the form.
+ */
+export function readFormEmbed(formId: string, db: LearningHubDB = getDb()): FormEmbedRow | null {
+  return db.select().from(formEmbeds).where(eq(formEmbeds.formId, formId)).get() ?? null
+}
+
+/**
+ * Store the form's embed settings (EMB-001 rule 10). The audit row is written
+ * by the caller through `logFormAction` with `embed.settings.changed`, because
+ * the actor is the route's business, not the repo's.
+ */
+export function upsertFormEmbed(
+  formId: string,
+  input: {
+    mode: 'restricted' | 'anyone'
+    allowedOrigins: string[]
+    /** EMB-004 rule 4: whether a single-question embed links to the full form. */
+    singleQuestionFullLink?: boolean
+  },
+  db: LearningHubDB = getDb(),
+): FormEmbedRow {
+  const now = nowIso()
+  const link = input.singleQuestionFullLink === false ? 0 : 1
+  db.insert(formEmbeds)
+    .values({
+      formId,
+      mode: input.mode,
+      allowedOrigins: input.allowedOrigins,
+      singleQuestionFullLink: link,
+      createdAt: now,
+      updatedAt: now,
+    })
+    .onConflictDoUpdate({
+      target: formEmbeds.formId,
+      set: {
+        mode: input.mode,
+        allowedOrigins: input.allowedOrigins,
+        // Omitted means unchanged, so an older caller never resets the switch.
+        ...(input.singleQuestionFullLink === undefined ? {} : { singleQuestionFullLink: link }),
+        updatedAt: now,
+      },
+    })
+    .run()
+  return readFormEmbed(formId, db)!
+}
 
 const newId = (prefix: string) => `${prefix}_${randomBytes(12).toString('hex')}`
 const nowIso = () => new Date().toISOString()
@@ -110,6 +166,92 @@ export function listFormsByDatabase(databaseId: string, db: LearningHubDB = getD
     .where(eq(forms.databaseId, databaseId))
     .orderBy(asc(forms.createdAt))
     .all()
+}
+
+/**
+ * The forms list, with the three facts a list needs and the form row does not
+ * carry (FLS-001, spec 14.113): the name of the page the form lives on, when
+ * it last moved, and how many real responses it holds.
+ *
+ * The page name comes from the database's own page, so "the form on the
+ * onboarding page" is findable by the page's words (FLS-002 rule 2), which is
+ * how owners actually remember forms. A form whose database row or page is
+ * gone keeps its place in the list with an empty page name rather than
+ * disappearing, because a broken form is exactly the one an owner is hunting.
+ *
+ * Activity is the latest of three facts (rule 4): the last response, the last
+ * edit (`updated_at`) and the last publish (the newest version). The three are
+ * computed here rather than stored, so a fact can never fall out of date.
+ */
+export interface FormListRow extends FormRow {
+  /** The database page's title; empty when the page is gone. */
+  pageName: string
+  /** Newest submitted response, or null. */
+  lastResponseAt: string | null
+  /** Newest published version, or null. */
+  lastPublishedAt: string | null
+  /** The latest of the three; never empty, because a form has a created time. */
+  lastActivityAt: string
+  /** Submitted responses only. Spec 14.81's junk flag is not in the schema
+   * yet; when it lands its count subtracts here and nowhere else. */
+  responseCount: number
+}
+
+export function listFormsForList(databaseId: string, db: LearningHubDB = getDb()): FormListRow[] {
+  const rows = db
+    .select({ form: forms, pageName: workspacePages.title })
+    .from(forms)
+    .leftJoin(databases, eq(databases.id, forms.databaseId))
+    .leftJoin(workspacePages, eq(workspacePages.id, databases.pageId))
+    .where(eq(forms.databaseId, databaseId))
+    .orderBy(asc(forms.createdAt))
+    .all()
+  if (rows.length === 0) return []
+  const ids = rows.map((r) => r.form.id)
+
+  // Two grouped reads rather than one per form: the list is bounded by a
+  // workspace, but a query per row is how a list of forty forms becomes forty
+  // round trips.
+  const responseStats = db
+    .select({
+      formId: formSubmissions.formId,
+      count: sql<number>`count(*)`,
+      last: sql<string | null>`max(${formSubmissions.createdAt})`,
+    })
+    .from(formSubmissions)
+    .where(inArray(formSubmissions.formId, ids))
+    .groupBy(formSubmissions.formId)
+    .all()
+  const publishStats = db
+    .select({
+      formId: formVersions.formId,
+      last: sql<string | null>`max(${formVersions.createdAt})`,
+    })
+    .from(formVersions)
+    .where(inArray(formVersions.formId, ids))
+    .groupBy(formVersions.formId)
+    .all()
+
+  const responses = new Map(responseStats.map((s) => [s.formId, s]))
+  const publishes = new Map(publishStats.map((s) => [s.formId, s.last]))
+  return rows.map(({ form, pageName }) => {
+    const response = responses.get(form.id)
+    const lastResponseAt = response?.last ?? null
+    const lastPublishedAt = publishes.get(form.id) ?? null
+    const lastActivityAt =
+      [form.updatedAt, lastResponseAt, lastPublishedAt]
+        .filter((v): v is string => typeof v === 'string' && v.length > 0)
+        .sort()
+        .at(-1) ?? form.createdAt
+    return {
+      ...form,
+      pageName: pageName ?? '',
+      lastResponseAt,
+      lastPublishedAt,
+      lastActivityAt,
+      responseCount: response?.count ?? 0,
+    }
+  })
 }
 
 export function updateForm(
@@ -345,6 +487,10 @@ export interface SubmitInput {
   startedAt?: string | null
   submittedBy?: 'person' | 'timeout' | null
   extensionMinutes?: number | null
+  /** EMB-004 rule 2: a single-question embed's answer. The row keeps the same
+   * shape as a full submission and only this marker differs, so analytics can
+   * count it apart and the inbox can say which questions were not asked. */
+  partial?: boolean
 }
 
 export type SubmitOutcome =
@@ -409,6 +555,7 @@ function insertSubmission(input: SubmitInput, now: string, db: LearningHubDB): F
     values: input.values,
     status: 'new',
     submitterAccountId: input.submitterAccountId ?? null,
+    partial: input.partial ? 1 : 0,
     editedAt: null,
     editPrevious: null,
     startedAt: input.startedAt ?? null,
@@ -491,12 +638,22 @@ export function getSubmission(
 /** Inbox listing (FRS-002 rules 1, 5 and 6): cursor paginated, bounded. */
 export function listSubmissions(
   formId: string,
-  opts: { status?: 'new' | 'read' | 'archived'; cursor?: string; limit?: number } = {},
+  opts: {
+    status?: 'new' | 'read' | 'archived'
+    cursor?: string
+    limit?: number
+    /** EMB-004 rule 9: `exclude` leaves single-question answers out (the CSV
+     * export and the completion rate), `only` reads just them (the count the
+     * inbox shows beside the complete ones). */
+    partial?: 'only' | 'exclude'
+  } = {},
   db: LearningHubDB = getDb(),
 ): { rows: FormSubmissionRow[]; nextCursor: string | null } {
   const limit = Math.min(Math.max(opts.limit ?? 50, 1), 200)
   const conditions = [eq(formSubmissions.formId, formId)]
   if (opts.status) conditions.push(eq(formSubmissions.status, opts.status))
+  if (opts.partial === 'only') conditions.push(eq(formSubmissions.partial, 1))
+  if (opts.partial === 'exclude') conditions.push(eq(formSubmissions.partial, 0))
   // Keyset pagination (API-003): the cursor is `createdAt|id` of the last
   // row, and the next page is everything strictly older in the (createdAt,
   // id) descending order, so ties on the timestamp never skip or repeat.
@@ -528,12 +685,26 @@ export function setSubmissionStatus(
     db.update(formSubmissions).set({ status }).where(eq(formSubmissions.id, id)).run()
 }
 
-export function countSubmissions(formId: string, db: LearningHubDB = getDb()): number {
+/**
+ * How many responses a form has. The default counts every row, which is what
+ * a response cap means (FRS-008): a single-question answer is still an answer
+ * that arrived. `partial: 'exclude'` is the analytics and export reading
+ * (EMB-004 rule 9): only whole-form submissions, so a completion rate is not
+ * diluted by someone who answered one question on someone else's site.
+ */
+export function countSubmissions(
+  formId: string,
+  opts: { partial?: 'only' | 'exclude' } = {},
+  db: LearningHubDB = getDb(),
+): number {
+  const conditions = [eq(formSubmissions.formId, formId)]
+  if (opts.partial === 'only') conditions.push(eq(formSubmissions.partial, 1))
+  if (opts.partial === 'exclude') conditions.push(eq(formSubmissions.partial, 0))
   return (
     db
       .select({ n: sql<number>`count(*)` })
       .from(formSubmissions)
-      .where(eq(formSubmissions.formId, formId))
+      .where(and(...conditions))
       .get()?.n ?? 0
   )
 }
@@ -662,7 +833,10 @@ export function mirrorSubmissionToDatabase(
         if (!title && typeof value === 'string') title = value
         continue
       }
-      cells[field.propertyId] = value as CellValue
+      // RSF-001 rule 4: a rating answer carries its scale, but the database
+      // column holds the point itself, so the row reads as a number.
+      const rating = readRatingAnswer(value)
+      cells[field.propertyId] = (rating ? rating.rating : value) as CellValue
     }
     const row = createStoredDatabaseRow(
       databaseId,

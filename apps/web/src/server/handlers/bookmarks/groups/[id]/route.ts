@@ -10,16 +10,14 @@ import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../../pages/route'
 
-const LOCAL_ACTOR_ID = 'local'
-
 type IdContext = { params: Promise<{ id: string }> }
 
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
   const workspaceId = pageScope(req)
-  requirePrincipal(req, { workspaceId })
+  const principal = requirePrincipal(req, { workspaceId })
   const id = (await ctx.params).id
   const keep = new URL(req.url).searchParams.get('keep') !== '0'
-  const result = bookmarksRepo.deleteGroup({ workspaceId, userId: LOCAL_ACTOR_ID }, id, { keep })
+  const result = bookmarksRepo.deleteGroup({ workspaceId, userId: principal.actorId }, id, { keep })
   if (!result.ok) return Response.json({ ok: false, error: result.error }, { status: 404 })
   return Response.json({ ok: true })
 })

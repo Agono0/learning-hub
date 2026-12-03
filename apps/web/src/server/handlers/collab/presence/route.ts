@@ -29,7 +29,6 @@ import { pageAction, pageScope } from '../../pages/route'
 import { scopedPage } from '../../pages/_collab'
 
 /** Held by the owner's session (`*`); a scoped key holds it only if its scopes name it. */
-const PRESENCE_CAPABILITY = 'collab.presence'
 /** Without this a caller is a read-only viewer: counted, never shown as editing. */
 const EDIT_CAPABILITY = 'collab.edit'
 
@@ -44,8 +43,13 @@ const postQuerySchema = z.object({ workspaceId: z.string() }).strict()
 
 type Caller = ReturnType<typeof requirePrincipal>
 
-function scoped(req: Request, principal: Caller, pageId: string): string {
-  const workspaceId = pageScope(req)
+function scoped(
+  req: Request,
+  principal: Caller,
+  pageId: string,
+  need: 'content.read' | 'content.edit' = 'content.read',
+): string {
+  const workspaceId = pageScope(req, need)
   if (principal.workspaceId !== null && principal.workspaceId !== workspaceId) {
     throw new ApiError(403, 'Not allowed', undefined, 'wrong_workspace')
   }
@@ -90,8 +94,9 @@ function snapshot(pageId: string, selfId: string) {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
-  const principal = requirePrincipal(req, { capability: PRESENCE_CAPABILITY })
+  const principal = requirePrincipal(req, { allowMember: true })
+  // LH-AUTH: presence is a page read; a member's own page role admits them. The edit capability
+  // below still decides whether their state is shown as editing, which a member never is.
   const query = readQuery(req, readQuerySchema)
   return pageAction(() => {
     scoped(req, principal, query.pageId)
@@ -100,8 +105,9 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
-  const principal = requirePrincipal(req, { capability: PRESENCE_CAPABILITY })
+  const principal = requirePrincipal(req, { allowMember: true })
+  // LH-AUTH: presence is a page read; a member's own page role admits them. The edit capability
+  // below still decides whether their state is shown as editing, which a member never is.
   readQuery(req, postQuerySchema)
   const body = await readJson(req, heartbeatSchema)
   return pageAction(() => {
@@ -122,8 +128,9 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req)
-  const principal = requirePrincipal(req, { capability: PRESENCE_CAPABILITY })
+  const principal = requirePrincipal(req, { allowMember: true })
+  // LH-AUTH: presence is a page read; a member's own page role admits them. The edit capability
+  // below still decides whether their state is shown as editing, which a member never is.
   const query = readQuery(req, closeQuerySchema)
   return pageAction(() => {
     scoped(req, principal, query.pageId)

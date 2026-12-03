@@ -3,7 +3,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { ownerHeaders } from './helpers/principal'
+import { ownerActorId, ownerHeaders } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-digest-')), 'api.db')
 
@@ -117,7 +117,7 @@ describe('digest api', () => {
       ctx(page.id),
     )
     const thread = (await t.json()).thread
-    // Someone else comments and mentions the reader, so the thread is unread for them.
+    // Someone else comments and mentions the reader.
     const { getDb, commentComments, commentMentions } = await import('@learning-hub/db')
     const at = Date.now() - 1000
     getDb()
@@ -132,7 +132,8 @@ describe('digest api', () => {
       .run()
     getDb()
       .insert(commentMentions)
-      .values({ commentId: 'c-other', userId: 'local', createdAt: at })
+      // LH-AUTH: the mention names the signed-in owner, which is the id the digest reads for.
+      .values({ commentId: 'c-other', userId: ownerActorId(), createdAt: at })
       .run()
     await choose('hourly')
     const before = await status(scope)
@@ -144,5 +145,24 @@ describe('digest api', () => {
     expect(first.eventCount).toBeGreaterThan(0)
     const second = (await (await send()).json()) as { delivered: boolean }
     expect(second.delivered).toBe(false)
+
+    // A later comment is carried by the next digest, and only that one: nothing repeats.
+    await new Promise((r) => setTimeout(r, 25))
+    getDb()
+      .insert(commentComments)
+      .values({
+        id: 'c-later',
+        threadId: thread.id,
+        body: 'one more',
+        authorId: 'someone',
+        createdAt: Date.now(),
+      })
+      .run()
+    await new Promise((r) => setTimeout(r, 5))
+    const third = (await (await send()).json()) as { delivered: boolean; eventCount: number }
+    expect(third.delivered).toBe(true)
+    expect(third.eventCount).toBe(1)
+    const fourth = (await (await send()).json()) as { delivered: boolean }
+    expect(fourth.delivered).toBe(false)
   })
 })

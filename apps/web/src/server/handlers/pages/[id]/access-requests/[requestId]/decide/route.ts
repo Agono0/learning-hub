@@ -7,7 +7,7 @@ import { z } from 'zod'
 import { decideAccessRequest, getAccessRequest, setPageGrant } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { LOCAL_ACTOR_ID, conflict, notFound, pageAction, pageScope } from '../../../../_collab'
+import { conflict, notFound, pageAction, pageScope } from '../../../../_collab'
 
 type Context = { params: Promise<{ id: string; requestId: string }> }
 
@@ -19,7 +19,7 @@ const bodySchema = z
   .strict()
 
 export const POST = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req, { allowMember: true })
   const { id: pageId, requestId } = await ctx.params
   pageScope(req)
   const input = await readJson(req, bodySchema)
@@ -28,7 +28,7 @@ export const POST = withRoute(async (req: Request, ctx: Context) => {
     if (!request || request.pageId !== pageId) notFound('Access request')
     const decided = decideAccessRequest({
       id: requestId,
-      approverId: LOCAL_ACTOR_ID,
+      approverId: principal.actorId,
       approve: input.approve,
     })
     if (!decided) conflict('access.request.closed')

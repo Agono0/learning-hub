@@ -217,56 +217,6 @@ export function digestDue(input: {
   return { due: !input.held && input.now >= nextAt, nextAt }
 }
 
-/** One comment-inbox entry, reduced to what the digest needs. */
-export interface DigestInboxEntry {
-  threadId: string
-  pageId: string
-  pageTitle: string
-  commentCount: number
-  resolved: boolean
-  unread: boolean
-  lastActivityAt: number
-  memberships: readonly string[]
-  preview: string
-}
-
-/**
- * Turn the reader's comment inbox into digest events. Only threads the reader has
- * not read count. A resolved thread is a settled resolution, a mention is a
- * mention, and any other thread the reader is in is a reply.
- */
-export function inboxToDigestEvents(entries: readonly DigestInboxEntry[]): DigestEvent[] {
-  const events: DigestEvent[] = []
-  for (const entry of entries) {
-    if (!entry.unread) continue
-    const id = `${entry.threadId}:${entry.lastActivityAt}`
-    const base = { id, pageId: entry.pageId, at: entry.lastActivityAt }
-    if (entry.resolved) {
-      events.push({
-        ...base,
-        section: 'resolutions',
-        summary: `Resolved on ${entry.pageTitle}`,
-        settled: true,
-      })
-    } else if (entry.memberships.includes('mentions')) {
-      events.push({
-        ...base,
-        section: 'mentions',
-        summary: `You were mentioned on ${entry.pageTitle}`,
-        preview: entry.preview,
-      })
-    } else if (entry.memberships.includes('replies')) {
-      events.push({
-        ...base,
-        section: 'replies',
-        summary: `New reply on ${entry.pageTitle}`,
-        preview: entry.preview,
-      })
-    }
-  }
-  return events
-}
-
 /** The notice a delivered digest shows: a count line and the first lines of the digest. */
 export function digestNotice(view: DigestView): { title: string; body: string } {
   const total = view.sections.reduce((sum, s) => sum + s.total + (s.settledLine ? 1 : 0), 0)
