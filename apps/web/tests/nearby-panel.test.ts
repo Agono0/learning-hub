@@ -8,10 +8,13 @@ import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createTranslator } from '@learning-hub/core'
 import {
+  HostingList,
   NearbyPanel,
+  RecentSyncsList,
   SyncSessionCard,
   TrustedDevicesList,
   type PeerRow,
+  type SessionRecordView,
   type SessionView,
 } from '../src/components/NearbyPanel'
 
@@ -153,5 +156,79 @@ describe('sync session card', () => {
     expect(html).toContain('Desk Mac')
     expect(html).toContain('جارٍ تبادل التغييرات')
     expect(html).toContain('إلغاء المزامنة')
+  })
+})
+
+describe('hosting and history', () => {
+  it('shows what this device is serving and offers to stop it', () => {
+    const { t } = createTranslator('en')
+    let stopped: string | null = null
+    const html = renderToStaticMarkup(
+      React.createElement(HostingList, {
+        hosting: [{ sessionId: 'sess-1', peerLabel: 'Desk Mac', port: 51234 }],
+        t,
+        onStop: (id: string) => {
+          stopped = id
+        },
+        busy: false,
+      }),
+    )
+    expect(html).toContain('Serving Desk Mac on port 51234')
+    expect(html).toContain('Stop hosting')
+    expect(stopped).toBeNull()
+  })
+
+  it('renders nothing while this device is not hosting', () => {
+    const { t } = createTranslator('en')
+    const html = renderToStaticMarkup(
+      React.createElement(HostingList, {
+        hosting: [],
+        t,
+        onStop: () => undefined,
+        busy: false,
+      }),
+    )
+    expect(html).toBe('')
+  })
+
+  it('lists what the last exchanges did, newest first, and stays quiet when empty', () => {
+    const { t } = createTranslator('en')
+    const records: SessionRecordView[] = [
+      {
+        id: 'sess-2',
+        pairId: 'pair-a',
+        peerLabel: 'Desk Mac',
+        state: 'done',
+        startedAt: 1_800_000_000_000,
+        endedAt: 1_800_000_060_000,
+        lastError: null,
+        summary: { inserted: 2, updated: 1, tombstoned: 0 },
+      },
+      {
+        id: 'sess-1',
+        pairId: 'pair-b',
+        peerLabel: 'Hallway tablet',
+        state: 'failed',
+        startedAt: 1_800_000_000_000,
+        endedAt: 1_800_000_030_000,
+        lastError: { code: 'network' },
+      },
+    ]
+    const html = renderToStaticMarkup(
+      React.createElement(RecentSyncsList, {
+        records,
+        t,
+        formatTime: (at: number) => `time:${at}`,
+      }),
+    )
+    expect(html).toContain('Recent syncs')
+    expect(html).toContain('Desk Mac')
+    expect(html).toContain('3 changes')
+    expect(html).toContain('Did not finish')
+    expect(html.indexOf('Desk Mac')).toBeLessThan(html.indexOf('Hallway tablet'))
+    const empty = renderToStaticMarkup(
+      React.createElement(RecentSyncsList, { records: [], t, formatTime: () => '' }),
+    )
+    expect(empty).toBe('')
   })
 })

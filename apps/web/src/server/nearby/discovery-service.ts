@@ -17,7 +17,7 @@ import {
   type DiscoveryPacketTransport,
   type DiscoveryState,
 } from '@learning-hub/core'
-import { discoveredPeersRepo } from '@learning-hub/db'
+import { discoveredPeersRepo, peerIdentityRepo } from '@learning-hub/db'
 import { SERVICE_TYPE } from '@learning-hub/core'
 import { createMdnsTransport } from './mdns-transport'
 
@@ -43,6 +43,17 @@ export interface DiscoveryServiceOptions {
 }
 
 const ADVERTISING_UNAVAILABLE = 'no LAN listener is running to advertise'
+
+/** A lost peer's row is kept this long, so the sheet can show it went away, then it is pruned. */
+const LOST_PEER_RETENTION_MS = 7 * 24 * 60 * 60_000
+
+function advertisedDeviceId(): string {
+  try {
+    return peerIdentityRepo.getPeerIdentity()?.deviceId ?? 'unadvertised'
+  } catch {
+    return 'unadvertised'
+  }
+}
 
 export interface DiscoveryService {
   view(): DiscoveryView
@@ -100,18 +111,22 @@ export function createDiscoveryService(options: DiscoveryServiceOptions = {}): D
           },
         })
 
+    // Our own stable id goes in the TXT record, so a peer can match this advertisement to the
+    // device it paired with (DISC-034 rule 2). Best effort: a process without a database still
+    // scans, it just cannot be recognised yet.
+    const deviceId = advertisedDeviceId()
     const service: AdvertisedService = {
       instanceName: instanceName.trim().slice(0, 30) || 'this device',
       // No listener is bound yet, so the port is a placeholder that advertising never publishes.
       port: 0,
       hostName: 'this-device.local.',
       addresses: [],
-      txt: { version: 1, capabilities: [], deviceId: 'unadvertised' },
+      txt: { version: 1, capabilities: [], deviceId },
     }
 
     const next = new DiscoveryController({
       service,
-      deviceId: 'unadvertised',
+      deviceId,
       transport,
       interfaces: () => ['wifi'],
       now: options.now,
@@ -142,6 +157,13 @@ export function createDiscoveryService(options: DiscoveryServiceOptions = {}): D
         for (const [key, peer] of peers) {
           if (peer.instanceName === event.instanceName) peers.delete(key)
         }
+        // The stored sighting stays, marked lost, so a cached address is never mistaken for a live
+        // one and the row can be pruned later (DISC-004 rule 3, DISC-005 rule 4).
+        try {
+          discoveredPeersRepo.markPeerLost(SERVICE_TYPE, event.instanceName)
+        } catch {
+          // A storage failure must not stop a scan.
+        }
       }
       state = next.currentState
     })
@@ -152,6 +174,12 @@ export function createDiscoveryService(options: DiscoveryServiceOptions = {}): D
     view,
     async start(instanceName: string): Promise<DiscoveryView> {
       error = null
+      // Scans write sightings, so they also clear the ones that went away long ago.
+      try {
+        discoveredPeersRepo.pruneLostPeers(Date.now() - LOST_PEER_RETENTION_MS)
+      } catch {
+        // Pruning is housekeeping: a failure here must not stop the scan.
+      }
       if (!controller) controller = build(instanceName)
       controller.start('continuous')
       // A transport that could not open a socket leaves its message here: that is the honest state.

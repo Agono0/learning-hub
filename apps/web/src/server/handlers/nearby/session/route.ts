@@ -28,23 +28,35 @@
  *                                        still on screen (idempotent on a terminal session).
  */
 import { z } from 'zod'
-import { LanSessionServer, SessionRegistry, SyncSession, peerLabel } from '@learning-hub/core'
+import {
+  LanSessionServer,
+  SessionRegistry,
+  SyncSession,
+  negotiateProtocol,
+  peerLabel,
+} from '@learning-hub/core'
 import type {
   LocalSyncSessionEvent,
   SessionRecorder,
   SessionSummary,
   SyncSessionRecord,
 } from '@learning-hub/core'
-import { createMergeBackupExecutor, backupAll, trustedPeersRepo } from '@learning-hub/db'
+import {
+  backupAll,
+  createMergeBackupExecutor,
+  syncSessionsRepo,
+  trustedPeersRepo,
+} from '@learning-hub/db'
 import { createLanBridge, type LanBridge } from '@/server/nearby/lan-bridge'
 import {
   createHostSession,
   runGuestSession,
+  type ChunkCache,
   type HostSession,
   type ObservedConflict,
 } from '@/server/nearby/session-runner'
 import { pairProofFor } from '@/server/nearby/pair-keys'
-import { lastAddressForDevice } from '@/server/nearby/peer-address'
+import { lastAddressForDevice, type PeerAddress } from '@/server/nearby/peer-address'
 import { discoveryService } from '@/server/nearby/discovery-singleton'
 import { ApiError, jsonError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '../access'
@@ -59,12 +71,9 @@ const registry = new SessionRegistry()
 const sessionsById = new Map<string, SyncSession>()
 const TERMINAL_SESSION_GRACE_MS = 10 * 60_000
 
-/**
- * Terminal records, newest first. The `sync_sessions` table (migration 220) replaces this
- * ring; the read shape below already matches the row shape so the UI does not change.
- */
-const recentRecords: PresentedRecord[] = []
+/** How much history the sheet reads back, and how long records are kept. */
 const RECENT_RECORDS_LIMIT = 50
+const RECORD_RETENTION_MS = 30 * 24 * 60 * 60_000
 
 /** Completion counts from the `done` event, kept for the success notice (LSYN-037 rule 1). */
 const doneSummaries = new Map<string, SessionSummary>()
@@ -79,17 +88,67 @@ interface PresentedRecord extends SyncSessionRecord {
   summary?: SessionSummary
 }
 
+/** Terminal records, newest first, from the `sync_sessions` table (migration 423). */
+function recentRecords(): PresentedRecord[] {
+  syncSessionsRepo.pruneSyncSessions({ before: Date.now() - RECORD_RETENTION_MS })
+  return syncSessionsRepo.listSyncSessions({ limit: RECENT_RECORDS_LIMIT }).map((row) => ({
+    id: row.id,
+    peerId: row.peerId,
+    transport: row.transport,
+    role: row.role,
+    state: row.state,
+    startedAt: row.startedAt,
+    endedAt: row.endedAt,
+    bytesIn: row.bytesIn,
+    bytesOut: row.bytesOut,
+    lastAckedChunk: row.lastAckedChunk,
+    lastError: row.lastErrorCode
+      ? {
+          code: row.lastErrorCode as NonNullable<SyncSessionRecord['lastError']>['code'],
+          message: row.lastErrorMessage ?? undefined,
+        }
+      : null,
+    peerLabel: labelFor(row.peerId),
+    summary:
+      row.state === 'done'
+        ? {
+            inserted: row.inserted,
+            updated: row.updated,
+            tombstoned: row.tombstoned,
+            cardsToReplay: row.cardsToReplay,
+            bytesIn: row.bytesIn,
+            bytesOut: row.bytesOut,
+          }
+        : undefined,
+  }))
+}
+
 const recorder: SessionRecorder = {
   record(entry) {
     if (entry.state === 'done') {
       // A finished sync updates the device list's "last synced" line immediately.
       trustedPeersRepo.markPeerSynced(entry.peerId, entry.endedAt)
     }
-    const presented: PresentedRecord = { ...entry, peerLabel: labelFor(entry.peerId) }
+    // One row per terminal session, so the history outlives this process (LSYN-002 rule 2).
     const summary = doneSummaries.get(entry.id)
-    if (summary) presented.summary = summary
-    recentRecords.unshift(presented)
-    if (recentRecords.length > RECENT_RECORDS_LIMIT) recentRecords.pop()
+    syncSessionsRepo.recordSyncSession({
+      id: entry.id,
+      peerId: entry.peerId,
+      transport: entry.transport,
+      role: entry.role,
+      state: entry.state,
+      startedAt: entry.startedAt,
+      endedAt: entry.endedAt,
+      bytesIn: entry.bytesIn,
+      bytesOut: entry.bytesOut,
+      lastAckedChunk: entry.lastAckedChunk,
+      lastErrorCode: entry.lastError?.code ?? null,
+      lastErrorMessage: entry.lastError?.message ?? null,
+      inserted: summary?.inserted ?? 0,
+      updated: summary?.updated ?? 0,
+      tombstoned: summary?.tombstoned ?? 0,
+      cardsToReplay: summary?.cardsToReplay ?? 0,
+    })
   },
 }
 
@@ -166,11 +225,55 @@ const bodySchema = z.discriminatedUnion('action', [
   cancelSchema,
 ])
 
-/** Hosted sessions by id: the listener, the bridge and the host-side handlers. */
+/**
+ * Chunks this device already verified for a peer whose last transfer broke (LSYN-004 rule 4). The
+ * next run against the same device asks only for what is missing. In memory on purpose: a restart
+ * loses the cache and the transfer simply starts over, which is always correct.
+ */
+const resumeCaches = new Map<string, { cache: ChunkCache; at: number }>()
+
+/** A resume cache that has sat this long is dropped: the peer may have changed since. */
+const RESUME_CACHE_TTL_MS = 10 * 60_000
+
+function pruneResumeCaches(now: number): void {
+  for (const [pairId, entry] of resumeCaches) {
+    if (now - entry.at > RESUME_CACHE_TTL_MS) resumeCaches.delete(pairId)
+  }
+}
+
+/** Hosted sessions by id: the listener, the bridge, the handlers and the port it took. */
 const serving = new Map<
   string,
-  { bridge: LanBridge; server: LanSessionServer; host: HostSession }
+  { bridge: LanBridge; server: LanSessionServer; host: HostSession; port: number; peerId: string }
 >()
+
+/**
+ * Tears a hosted session down in the order the spec asks for (DISC-004 rule 2, LSYN-017 rule 5):
+ * goodbye first, then the listener, then the port stays out of circulation. Idempotent, so the
+ * session's own end and an explicit stop cannot close the same listener twice.
+ */
+function closeHosted(sessionId: string): boolean {
+  const entry = serving.get(sessionId)
+  if (!entry) return false
+  serving.delete(sessionId)
+  discoveryService.stopServing()
+  entry.server.stop()
+  void entry.bridge.close()
+  return true
+}
+
+/** What the sheet shows while this device is hosting: which device, and on what port. */
+function hostingView() {
+  return [...serving.entries()].map(([sessionId, entry]) => ({
+    sessionId,
+    peerId: entry.peerId,
+    peerLabel: labelFor(entry.peerId),
+    port: entry.port,
+  }))
+}
+
+/** The protocol versions this build speaks (DISC-054). A range, so a newer peer can still agree. */
+const LOCAL_PROTOCOL_RANGE = { min: 1, max: 1 } as const
 
 /** A session dials the local network only (DISC-009): loopback, RFC 1918 or link-local. */
 function isLocalNetworkHost(host: string): boolean {
@@ -190,7 +293,12 @@ function isLocalNetworkHost(host: string): boolean {
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
   pruneTerminal(Date.now())
-  return Response.json({ ok: true, sessions: activeSessions(), records: recentRecords })
+  return Response.json({
+    ok: true,
+    sessions: activeSessions(),
+    hosting: hostingView(),
+    records: recentRecords(),
+  })
 })
 
 export const POST = withRoute(async (req: Request) => {
@@ -231,12 +339,7 @@ export const POST = withRoute(async (req: Request) => {
   }
 
   if (body.action === 'stop') {
-    const hosted = serving.get(body.sessionId)
-    if (!hosted) throw new ApiError(404, 'no hosted session with that id')
-    discoveryService.stopServing()
-    hosted.server.stop()
-    await hosted.bridge.close()
-    serving.delete(body.sessionId)
+    if (!closeHosted(body.sessionId)) throw new ApiError(404, 'no hosted session with that id')
     const stopped = sessionsById.get(body.sessionId)
     if (stopped && !stopped.isTerminal) stopped.cancel()
     return Response.json({ ok: true, session: stopped ? present(stopped) : null })
@@ -253,9 +356,9 @@ export const POST = withRoute(async (req: Request) => {
         'peer_revoked',
       )
     }
-    const address =
+    const address: PeerAddress | null =
       body.host && body.port
-        ? { host: body.host, port: body.port, source: 'given' as const }
+        ? { host: body.host, port: body.port, source: 'given' }
         : lastAddressForDevice(peer.deviceId)
     if (!address) {
       // No scan has ever seen this device: say so plainly instead of dialing nothing.
@@ -268,6 +371,21 @@ export const POST = withRoute(async (req: Request) => {
     }
     if (!isLocalNetworkHost(address.host)) {
       throw new ApiError(422, 'host is not on the local network')
+    }
+    // Version first, before a byte moves (DISC-054): an older peer would otherwise fail deep in
+    // the manifest with an error that tells nobody which side is behind.
+    if (address.version !== undefined) {
+      const negotiation = negotiateProtocol(LOCAL_PROTOCOL_RANGE, address.version)
+      if (!negotiation.ok) {
+        return jsonError(
+          409,
+          negotiation.behind === 'remote'
+            ? 'that device runs an older version; update it to sync'
+            : 'this device runs an older version than that one; update this app to sync',
+          { pairId: body.pairId, behind: negotiation.behind, version: address.version },
+          'version_mismatch',
+        )
+      }
     }
     const proof = pairProofFor(body.pairId)
     if (!proof) {
@@ -298,8 +416,12 @@ export const POST = withRoute(async (req: Request) => {
     }
     track(session)
     const conflicts: ObservedConflict[] = []
+    const nowMs = Date.now()
+    pruneResumeCaches(nowMs)
+    const resume = resumeCaches.get(peer.pairId)?.cache ?? new Map<string, Uint8Array>()
     const result = await runGuestSession({
       session,
+      resume,
       endpoint: {
         host: address.host,
         port: address.port,
@@ -310,8 +432,11 @@ export const POST = withRoute(async (req: Request) => {
       localChangeSet: backupAll(),
       observedConflicts: () => conflicts,
     })
+    if (result.ok) resumeCaches.delete(peer.pairId)
+    else resumeCaches.set(peer.pairId, { cache: resume, at: nowMs })
     return Response.json({
       ok: result.ok,
+      resumedChunks: result.resumedChunks ?? 0,
       session: present(session),
       counts: result.counts,
       surfaced: result.surfaced ?? [],
@@ -373,7 +498,23 @@ export const POST = withRoute(async (req: Request) => {
     })
     held.server = server
     server.start()
-    serving.set(proof.sessionId, { bridge, server, host })
+    serving.set(proof.sessionId, {
+      bridge,
+      server,
+      host,
+      port,
+      peerId: peer.pairId,
+    })
+    // The session's own end closes the listener: a host that answered one exchange must not keep
+    // a port open afterwards (LSYN-017 rule 5).
+    session.onEvent((event) => {
+      if (event.type === 'state_change' && (event.state === 'done' || event.state === 'failed')) {
+        // The terminal event fires inside the handler that is still answering the peer, so the
+        // listener closes on the next turn of the loop: closing here would kill the response the
+        // peer is waiting for.
+        setImmediate(() => closeHosted(proof.sessionId))
+      }
+    })
     // Bind first, advertise second: the SRV record can only carry a port that answers
     // (DISC-009 rule 5).
     const discovery = discoveryService.serveOn(port, body.instanceName)

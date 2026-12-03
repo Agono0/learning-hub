@@ -11,6 +11,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
+import type { LanBridge } from '../src/server/nearby/lan-bridge'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -87,7 +88,7 @@ function recordsIntoSink(): {
 interface HostHarness {
   port: number
   server: import('@learning-hub/core').LanSessionServer
-  bridge: BridgeModule['LanBridge']
+  bridge: LanBridge
   close(): Promise<void>
 }
 
@@ -392,6 +393,84 @@ describe('local sync session over loopback', () => {
       // `content` is not a prose field in LSYN-033, so it resolves without surfacing.
       expect(result.surfaced?.some((entry) => entry.field === 'content')).toBe(false)
       expect(result.surfaced?.[0]?.history.kind).toBe('conflict_loser')
+    } finally {
+      await listener.close()
+    }
+  })
+
+  it('resumes a broken transfer and asks only for the chunks it is missing', async () => {
+    const hostDb = await freshDb('host-f')
+    const now = new Date().toISOString()
+    hostDb
+      .prepare(
+        'INSERT INTO notes (title, content, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?)',
+      )
+      .run('Long note', 'x'.repeat(4000), 'inbox', now, now)
+    const guestDb = await freshDb('guest-f')
+
+    const sessionId = 'sess-loopback-f'
+    const built = await core.buildSessionManifest(
+      sessionId,
+      [runner.encodeChangeSet(db.backupAll(hostDb))],
+      { targetBytes: 400 },
+    )
+    expect(built.manifest.chunks.length).toBeGreaterThan(2)
+
+    let failOnSecond = true
+    const fetched: number[] = []
+    const handlers: import('@learning-hub/core').LanSessionHandlers = {
+      manifest: () => ({
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+        body: new TextEncoder().encode(JSON.stringify(built.manifest)),
+      }),
+      fetchChunk: (chunkId) => {
+        const index = Number.parseInt(chunkId, 10)
+        fetched.push(index)
+        if (failOnSecond && index === 1) return { status: 503, body: new Uint8Array(0) }
+        return { status: 200, body: built.payloads[index] as Uint8Array }
+      },
+      pushChunk: () => ({ status: 200, body: new Uint8Array(0) }),
+      ack: () => ({ status: 200, body: new Uint8Array(0) }),
+    }
+    const listener = await startListener(sessionId, TOKEN, handlers)
+    const endpoint = { host: '127.0.0.1', port: listener.port, sessionId, token: TOKEN }
+    const resume = new Map<string, Uint8Array>()
+    const mkGuest = () =>
+      new core.SyncSession({
+        id: sessionId,
+        peerId: 'peer-guest-f',
+        transport: 'lan',
+        role: 'guest',
+        recorder: recordsIntoSink().recorder,
+      })
+
+    try {
+      const first = await runner.runGuestSession({
+        session: mkGuest(),
+        endpoint,
+        executor: db.createMergeBackupExecutor(guestDb),
+        resume,
+      })
+      expect(first.ok).toBe(false)
+      expect(first.error?.code).toBe('http')
+      expect(resume.size).toBe(1)
+      expect(noteTitles(guestDb)).toEqual([])
+
+      // Second attempt: the chunk that already landed is not asked for again.
+      failOnSecond = false
+      fetched.length = 0
+      const second = await runner.runGuestSession({
+        session: mkGuest(),
+        endpoint,
+        executor: db.createMergeBackupExecutor(guestDb),
+        resume,
+      })
+      expect(second.ok).toBe(true)
+      expect(second.resumedChunks).toBe(1)
+      expect(fetched.length).toBe(built.manifest.chunks.length - 1)
+      expect(fetched).not.toContain(0)
+      expect(noteTitles(guestDb)).toEqual(['Long note'])
     } finally {
       await listener.close()
     }

@@ -24,6 +24,7 @@ import {
   reassembleRecord,
   validateSessionManifest,
   verifyAndDecodeChunk,
+  diffManifestForResume,
   LAN_SESSION_ID_HEADER,
   LAN_SESSION_TOKEN_HEADER,
   type LanResponse,
@@ -32,6 +33,7 @@ import {
   type SessionMergeExecutor,
   type SyncSession,
   type ChunkHeader,
+  type ChunkManifestEntry,
   decideFieldConflict,
   keepBothHistoryEntry,
   type ConflictHistoryEntry,
@@ -109,6 +111,8 @@ export interface SessionRunResult {
   error?: SessionRunFailure
   /** Same-window prose conflicts the user should hear about (LSYN-033). */
   surfaced?: SurfacedConflict[]
+  /** Chunks that came from the resume cache instead of the peer (LSYN-004 rule 4). */
+  resumedChunks?: number
 }
 
 const EMPTY_COUNTS: SessionDoneCounts = { inserted: 0, updated: 0, tombstoned: 0, cardsToReplay: 0 }
@@ -124,6 +128,23 @@ function sessionHeaders(endpoint: SessionEndpoint): Record<string, string> {
   }
 }
 
+/**
+ * The manifest carries the chunk fields without the session id; the chunk utilities key on it
+ * (LSYN-069). One place builds the header so the two shapes cannot drift.
+ */
+function headerFor(sessionId: string, entry: ChunkManifestEntry): ChunkHeader {
+  return {
+    sessionId,
+    index: entry.index,
+    recordIndex: entry.recordIndex,
+    recordOffset: entry.recordOffset,
+    plainLength: entry.plainLength,
+    encoding: entry.encoding,
+    byteLength: entry.byteLength,
+    sha256: entry.sha256,
+  }
+}
+
 /** One record is one JSON document: the change set envelope the merge engine already accepts. */
 export function encodeChangeSet(changeSet: unknown): Uint8Array {
   return new TextEncoder().encode(JSON.stringify(changeSet))
@@ -133,6 +154,13 @@ export function decodeChangeSet(bytes: Uint8Array): unknown {
   return JSON.parse(new TextDecoder().decode(bytes)) as unknown
 }
 
+/**
+ * Chunks already verified in an earlier attempt, keyed by the manifest checksum (LSYN-004 rule 4).
+ * The caller owns the cache for as long as the transfer may be retried; a chunk whose checksum no
+ * longer appears in the new manifest is simply not reused.
+ */
+export type ChunkCache = Map<string, Uint8Array>
+
 export interface GuestSessionOptions {
   session: SyncSession
   endpoint: SessionEndpoint
@@ -140,6 +168,8 @@ export interface GuestSessionOptions {
   executor: SessionMergeExecutor
   /** This device's own change set, offered back to the host. Omit to receive only. */
   localChangeSet?: unknown
+  /** Chunks verified in an earlier attempt; reused when the new manifest asks for the same ones. */
+  resume?: ChunkCache
   /** Conflicts the executor observed during the merge; read once after it finishes. */
   observedConflicts?: () => ObservedConflict[]
   fetchImpl?: typeof fetch
@@ -199,14 +229,22 @@ export async function runGuestSession(options: GuestSessionOptions): Promise<Ses
       })
     }
 
-    // 2. Every chunk, verified against its header, then reassembled per record.
+    // 2. Every chunk the peer still owes us, verified against its header, then reassembled.
     const slicesByRecord = new Map<number, { header: ChunkHeader; plain: Uint8Array }[]>()
+    const cache = options.resume
+    const stillToSend = cache
+      ? new Set(diffManifestForResume(manifest, new Set(cache.keys())).map((chunk) => chunk.sha256))
+      : null
+    let resumedChunks = 0
     for (const chunk of manifest.chunks) {
-      const payload = await request(`/sync/chunks/${chunk.index}`)
-      session.addProgress({ bytesIn: payload.byteLength })
+      const cached = cache?.get(chunk.sha256)
+      const reuse = cached !== undefined && !stillToSend?.has(chunk.sha256)
+      const payload = reuse ? cached : await request(`/sync/chunks/${chunk.index}`)
+      if (reuse) resumedChunks += 1
+      else session.addProgress({ bytesIn: payload.byteLength })
       let plain: Uint8Array
       try {
-        plain = await verifyAndDecodeChunk(chunk, payload)
+        plain = await verifyAndDecodeChunk(headerFor(manifest.sessionId, chunk), payload)
       } catch (err) {
         return fail(session, {
           stage: 'transfer',
@@ -214,8 +252,9 @@ export async function runGuestSession(options: GuestSessionOptions): Promise<Ses
           message: err instanceof Error ? err.message : String(err),
         })
       }
+      cache?.set(chunk.sha256, payload)
       const slices = slicesByRecord.get(chunk.recordIndex) ?? []
-      slices.push({ header: chunk, plain })
+      slices.push({ header: headerFor(manifest.sessionId, chunk), plain })
       slicesByRecord.set(chunk.recordIndex, slices)
       session.ackChunk(chunk.index)
     }
@@ -272,6 +311,7 @@ export async function runGuestSession(options: GuestSessionOptions): Promise<Ses
       bytesIn: snapshot.bytesIn,
       bytesOut: snapshot.bytesOut,
       lastAckedChunk: snapshot.lastAckedChunk,
+      resumedChunks,
       surfaced: surfaceConflicts(options.observedConflicts?.() ?? [], {
         local: 'this-device',
         peer: session.peerId,
@@ -420,9 +460,9 @@ export function createHostSession(options: HostSessionOptions): HostSession {
             )
             return json({ error: 'invalid-manifest', message: 'chunk missing' }, 400)
           }
-          const plain = await verifyAndDecodeChunk(chunk, payload)
+          const plain = await verifyAndDecodeChunk(headerFor(manifest.sessionId, chunk), payload)
           const slices = slicesByRecord.get(chunk.recordIndex) ?? []
-          slices.push({ header: chunk, plain })
+          slices.push({ header: headerFor(manifest.sessionId, chunk), plain })
           slicesByRecord.set(chunk.recordIndex, slices)
         }
 

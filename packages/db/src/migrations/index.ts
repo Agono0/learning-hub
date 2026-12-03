@@ -242,6 +242,7 @@ import { calendarFeedTokensMigration } from './428-calendar-feed-tokens'
 
 import { discoveredPeersMigration } from './421-discovered-peers'
 import { peerIdentityMigration } from './422-peer-identity'
+import { syncSessionsMigration } from './423-sync-sessions'
 import { deckPauseMigration } from './429-deck-pause'
 import { vacationMigration } from './430-vacation-mode'
 import { workspaceMemberActorMigration } from './431-workspace-member-actor'
@@ -485,6 +486,7 @@ export const MIGRATIONS: readonly Migration[] = [
   importManifestsMigration,
   discoveredPeersMigration,
   peerIdentityMigration,
+  syncSessionsMigration,
   calendarFeedTokensMigration,
   deckPauseMigration,
   vacationMigration,

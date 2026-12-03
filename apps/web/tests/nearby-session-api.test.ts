@@ -212,6 +212,24 @@ describe('GET /api/nearby/session', () => {
       expect(res.status).toBe(200)
       expect(body.ok).toBe(true)
       expect(body.session.state).toBe('done')
+
+      // The record outlives the process: it is a row now, not a ring entry (LSYN-002 rule 2).
+      const listed = await H.GET(new Request(URL_BASE))
+      const records = (await listed.json()) as {
+        records: { id: string; state: string; summary?: { inserted: number } }[]
+      }
+      const record = records.records.find((entry) => entry.id === proof.sessionId)
+      expect(record?.state).toBe('done')
+      expect(record?.summary).toBeDefined()
+
+      // The device list can say what the last exchange did, from the same records.
+      const peersRoute = await import('@/server/handlers/nearby/peers/route')
+      const peerList = await peersRoute.GET(new Request('http://localhost/api/nearby/peers'))
+      const peersBody = (await peerList.json()) as {
+        peers: { pairId: string; lastSession: { state: string } | null }[]
+      }
+      const peer = peersBody.peers.find((entry) => entry.pairId === 'pair-dev-run')
+      expect(peer?.lastSession?.state).toBe('done')
     } finally {
       held.server.stop()
       await bridge.close()
@@ -232,6 +250,15 @@ describe('GET /api/nearby/session', () => {
     expect(body.port).toBeGreaterThan(1024)
     expect(body.session.role).toBe('host')
     expect(body.discovery.advertising).toBe(true)
+
+    // The sheet can see what this device is serving and on what port.
+    const listed = await H.GET(new Request(URL_BASE))
+    const state = (await listed.json()) as {
+      hosting: { sessionId: string; peerLabel: string; port: number }[]
+    }
+    const entry = state.hosting.find((item) => item.sessionId === body.session.id)
+    expect(entry?.port).toBe(body.port)
+    expect(entry?.peerLabel).toBe('Host phone')
     const stop = await post({ action: 'stop', sessionId: body.session.id })
     expect(stop.status).toBe(200)
   })
@@ -291,5 +318,85 @@ describe('GET /api/nearby/session', () => {
     expect(body.ok).toBe(false)
     expect(body.address).toEqual({ host: '127.0.0.1', port: 4599, source: 'cache' })
     expect(body.error?.code).toBe('network')
+  })
+
+  it('refuses a session with a peer whose advertised version cannot be met (DISC-054)', async () => {
+    const { storePairKey } = await import('@/server/nearby/pair-keys')
+    const { discoveredPeersRepo } = await import('@learning-hub/db')
+    const { SERVICE_TYPE } = await import('@learning-hub/core')
+    pairDevice('dev-old', 'Old phone')
+    storePairKey('key-dev-old', 'pair-passphrase-for-the-old-one')
+    discoveredPeersRepo.upsertDiscoveredPeer({
+      instanceName: 'old-phone',
+      serviceType: SERVICE_TYPE,
+      transport: 'lan',
+      host: '127.0.0.1',
+      port: 4598,
+      txt: JSON.stringify({ did: 'dev-old', version: 0 }),
+      firstSeen: Date.now() - 60_000,
+      lastSeen: Date.now() - 30_000,
+      state: 'resolved',
+    })
+    const res = await post({ action: 'run', pairId: 'pair-dev-old' })
+    expect(res.status).toBe(409)
+    const body = (await res.json()) as { code?: string; detail?: { behind?: string } }
+    expect(body.code).toBe('version_mismatch')
+    expect(body.detail?.behind).toBe('remote')
+  })
+
+  it('closes the listener when the hosted session ends, without anyone pressing stop', async () => {
+    const core = await import('@learning-hub/core')
+    const db = await import('@learning-hub/db')
+    const { storePairKey, localDeviceId } = await import('@/server/nearby/pair-keys')
+    pairDevice('dev-host-close', 'Host that closes')
+    const pairKey = 'pair-passphrase-for-closing'
+    storePairKey('key-dev-host-close', pairKey)
+    const served = await post({
+      action: 'serve',
+      pairId: 'pair-dev-host-close',
+      instanceName: 'closer',
+    })
+    const hosted = (await served.json()) as {
+      port: number
+      session: { id: string }
+      discovery?: { advertising: boolean; state: string }
+    }
+    const proof = core.deriveSessionProof({
+      pairKey,
+      localDeviceId: 'dev-host-close',
+      peerDeviceId: localDeviceId(),
+    })
+
+    // A guest that is not this route: it pushes one change set and acknowledges it, which is what
+    // drives the host session to done (LSYN-017 rule 5: that end closes the listener).
+    const built = await core.buildSessionManifest(proof.sessionId, [
+      new TextEncoder().encode(JSON.stringify(db.backupAll())),
+    ])
+    const headers = {
+      [core.LAN_SESSION_ID_HEADER]: proof.sessionId,
+      [core.LAN_SESSION_TOKEN_HEADER]: proof.token,
+    }
+    const base = `http://127.0.0.1:${hosted.port}`
+    for (let index = 0; index < built.manifest.chunks.length; index++) {
+      const res = await fetch(`${base}/sync/chunks/${index}`, {
+        method: 'PUT',
+        headers,
+        body: built.payloads[index] as Uint8Array,
+      })
+      expect(res.ok).toBe(true)
+    }
+    const ack = await fetch(`${base}/sync/ack`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ sessionId: proof.sessionId, manifest: built.manifest }),
+    })
+    expect(ack.ok).toBe(true)
+
+    const listed = await H.GET(new Request(URL_BASE))
+    const state = (await listed.json()) as { hosting: { sessionId: string }[] }
+    expect(state.hosting.some((entry) => entry.sessionId === hosted.session.id)).toBe(false)
+
+    // The port is closed, not just unlisted.
+    await expect(fetch(`${base}/sync/session/manifest`, { headers })).rejects.toBeTruthy()
   })
 })
