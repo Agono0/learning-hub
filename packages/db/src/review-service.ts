@@ -11,6 +11,7 @@
  * - Unified XP rewards and Elo/BKT skill tree progression (DEF-005)
  * - 100% atomic synchronous transactions with rollback on failure
  */
+import { effectiveDeckOptions } from './repos/deck-presets'
 import { eq, inArray, sql } from 'drizzle-orm'
 import { DefaultScheduler, type Grade as FsrsGrade } from 'ts-fsrs'
 import {
@@ -40,6 +41,8 @@ export interface ReviewPayload {
   confidence?: Confidence // 0 (Uncertain) | 1 (Confident) - defaults to 1
   timeMs?: number // Milliseconds spent on review - defaults to 5000
   today?: string | Date // Review timestamp - defaults to new Date()
+  /** `new Date().getTimezoneOffset()` at review time; recorded so the day is auditable (TZX-001.6). */
+  zoneOffsetMinutes?: number
   desiredRetention?: number // Override deck/user setting (0.9)
   fsrsWeights?: readonly number[] | null // Override deck/user FSRS-6 weights
 }
@@ -260,6 +263,10 @@ function executeReviewInTx(
     confidence,
     retrievability,
     reviewedAt: now.toISOString(),
+    zoneOffsetMinutes:
+      typeof payload.zoneOffsetMinutes === 'number' && Number.isFinite(payload.zoneOffsetMinutes)
+        ? Math.trunc(payload.zoneOffsetMinutes)
+        : null,
   }
   const [revlogEntry] = tx.insert(revlog).values(revlogValues).returning().all()
 

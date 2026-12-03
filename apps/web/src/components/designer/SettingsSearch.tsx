@@ -8,7 +8,6 @@
  */
 import React, { useMemo, useRef, useState } from 'react'
 import { Search } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import {
   canJump,
   groupMatches,
@@ -19,6 +18,7 @@ import {
 } from '@learning-hub/core/designer/settings-index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { cx } from '@/ui/cx'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function SettingsSearch({
   entries,
@@ -30,7 +30,7 @@ export function SettingsSearch({
   onJump?: (match: SettingMatch) => void
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
@@ -91,7 +91,7 @@ export function SettingsSearch({
           <ul id="settings-search-results" role="listbox" aria-label={t('designer.search.results')}>
             {groups.map((group) => (
               <li key={group.widgetId}>
-                <p className="px-2 py-1 text-[11px] font-medium tracking-wide text-tertiary uppercase">
+                <p className="px-2 py-1 text-11 font-medium tracking-wide text-tertiary uppercase">
                   {group.widgetTitle}
                 </p>
                 <ul>
@@ -115,13 +115,13 @@ export function SettingsSearch({
                         <span className="min-w-0 flex-1 truncate">
                           {match.entry.label}
                           {match.entry.section && (
-                            <span className="ms-1 text-[11px] text-tertiary">
+                            <span className="ms-1 text-11 text-tertiary">
                               {match.entry.section}
                             </span>
                           )}
                         </span>
                         {readOnly && (
-                          <span className="shrink-0 text-[11px] text-tertiary">
+                          <span className="shrink-0 text-11 text-tertiary">
                             {t('designer.search.readOnly')}
                           </span>
                         )}

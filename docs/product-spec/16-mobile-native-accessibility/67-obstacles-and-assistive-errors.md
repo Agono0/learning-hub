@@ -21,7 +21,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Budget met on core tasks.
 - **Test plan:** Manual count.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the budget is now owned by `packages/core/src/cognitive/budget.ts` (verified by running, 5 cases in `packages/core/tests/budget.test.ts`): `STEP_BUDGETS` holds the proposed budget per core task (capture in 2, file in 3), `budgetFor` separates a task with no budget from a budget of zero, `checkSteps` measures a task and reports how many steps over it is, `stepRegressions` flags the tasks that gained a step between two measurements, and `BUDGET_EXCEPTIONS` lists the tasks allowed to exceed theirs with the reason beside each. Still open: nothing measures real screens, so no build has been checked against the table yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OBS-002 Consistent placement
@@ -43,7 +43,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Table followed.
 - **Test plan:** Review.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the placement table is now owned by `packages/core/src/cognitive/placement.ts` (verified by running, 5 cases in `packages/core/tests/placement.test.ts`): `ACTION_PLACEMENTS` puts back at the leading edge, save and cancel at the trailing edge and the primary action in the primary slot; `isPlacedCorrectly` checks a screen against it; `physicalSide` mirrors the slot for a right to left language rather than moving it by hand; and `sameSlot` catches two actions that would share a place. Still open: no screen reads the table, so nothing enforces it yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OBS-003 Progress in multi step flows
@@ -65,7 +65,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Back keeps data.
 - **Test plan:** UI test.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the flow state is now owned by `packages/core/src/cognitive/steps.ts` (verified by running, 4 cases in `packages/core/tests/steps.test.ts`): `stepText` is the step line in the reader's language, `goBack` and `goForward` stop at both ends and never touch the answers, which is what makes going back lossless, `exitNeedsConfirm` asks only when there is something to lose, and `shouldSaveDraft` keeps the draft under the same condition. The wording is catalog keys in `packages/core/src/i18n/catalogs/lanes/a16-cognitive.ts`, English and Arabic. Still open: no flow uses it, so no screen shows the step line or keeps answers on the way back.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OBS-004 Defaults and recognition over recall
@@ -87,7 +87,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Recent values prefilled.
 - **Test plan:** UI test.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the recent-value memory is now owned by `packages/core/src/cognitive/defaults.ts` (verified by running, 7 cases in `packages/core/tests/defaults.test.ts`): `recordRecentValue` keeps one entry per value, folded so `Cairo` and `  cairo ` are the same entry, newest first and capped at `RECENT_VALUES_PER_FIELD` (5); `prefillField` and `prefillForm` fill a form from it and report `source: 'recent'`; `choiceOptions` lists past values ahead of the caller's suggestions so the field offers a list instead of a blank box; `clearFieldDefaults` forgets one field and `resetDefaults` forgets everything. Still open: no form in the app calls it yet, so no screen prefills today.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OBS-005 Distraction control
@@ -109,7 +109,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] One banner max.
 - **Test plan:** UI test.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the in-app budget is now owned by `packages/core/src/cognitive/distraction.ts` (verified by running, 6 cases in `packages/core/tests/distraction.test.ts`): `planSurfaces` allows one banner (`MAX_BANNERS_PER_SCREEN`), shows one toast (`MAX_TOASTS_VISIBLE`) and queues up to three (`MAX_TOASTS_QUEUED`) before dropping the rest, keeps a badge only when it carries a positive count and suppresses the rest with a reason, and while focus mode is on suppresses every surface as `focus-mode`. OS-level delivery is untouched and stays with `notification-center/`. Still open: no screen renders through `planSurfaces` yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OBS-006 Undo and forgiving input
@@ -131,7 +131,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Trim works.
 - **Test plan:** Unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` forgiving input is now owned by `packages/core/src/cognitive/forgiving.ts` (verified by running, 8 cases in `packages/core/tests/forgiving.test.ts`): `cleanInput` trims, collapses whitespace and removes the zero-width characters copied text carries; `cleanTagInput` folds a tag through `tags/normalize`, so it compares the way the registry compares; `suggestTagFix` ranks near misses by edit distance inside `maxTypoDistance` (one slip up to four letters, two above) and leaves an exact match out; `UNDO_ACTIONS` and `UNDO_WINDOW_SECONDS` declare a window per action (10 to 60 seconds) and `undoOffer` answers whether it is still open; `preserveDraft` and `restoreDraft` keep a draft whole. Still open: the delete paths still carry their own undo, and nothing reads `UNDO_WINDOW_SECONDS` yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OBS-007 Help in context
@@ -153,7 +153,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Help beside settings.
 - **Test plan:** Review.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` contextual help is now owned by `packages/core/src/cognitive/help.ts` (verified by running, 6 cases in `packages/core/tests/help.test.ts`): `HELP_TOPICS` carries four topics, each a catalog line key plus an in-app page; `helpForSetting` returns both for a setting; `isTooltipOnly` rejects a tooltip with no page or a page with no sentence; `searchHelp` matches English and Arabic keywords and the line text; `missingHelpTranslations` returns nothing missing in English or Arabic. The words are catalog keys in `packages/core/src/i18n/catalogs/lanes/a16b-cognitive-forms.ts`. Still open: no settings row renders the line or the link yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OBS-008 Simple mode
@@ -175,5 +175,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Advanced hidden.
 - **Test plan:** UI test.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` simple mode is now owned by `packages/core/src/cognitive/simple.ts` (verified by running, 3 cases in `packages/core/tests/simple.test.ts`): `SIMPLE_MODE_SETTING` is a device-scope boolean declared beside its policy and registered in `SETTINGS_REGISTRY`, so it is stored and loaded like every other setting; `visibleSettings` hides the advanced section while it is on and `hiddenSettings` reports how many it hid; `searchInSimpleMode` searches the full index and marks a hidden hit `hidden: true` rather than dropping it. Still open: the settings screen does not filter through `visibleSettings` yet, so the switch hides nothing on screen today.
 - **Arabic and RTL:** no direction-specific behavior.

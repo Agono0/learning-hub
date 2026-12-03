@@ -5,27 +5,27 @@ Header: code read on branch docs/product-spec-1 (head 001cacf429b46026bbbd65e1d3
 ### JRA-701 No way to delete a journal entry
 
 - **Parent / sub-features:** area 33. Siblings JRA-702, JRA-703, JRA-704.
-- **What it does:** AS-BUILT: a journal entry cannot be deleted or cleared as a whole from any surface. This differs from PLN-253 rule 5 (an entry can be deleted at any time, immediately) and PLN-257 rule 3 (deleting all reflection records is one action). The divergence stays open for reconciliation.
+- **What it does:** AS-BUILT: one day's entry can now be deleted from the daily journal panel, and the delete is real at every layer. `deleteJournalEntry` (`packages/db/src/repos/journal.ts:162`) removes the row and records the sync tombstone in the same transaction (`recordDeletionTombstone`, same file, line 169). `DELETE /api/journal?date=` (`apps/web/src/server/handlers/journal/route.ts:77`) answers `200 {deleted, date}`, `404` when the day holds no entry, and `400` for a missing or malformed date, behind `requirePrincipal`. The page's control is "Delete entry" on the daily panel (`apps/web/app/journal/page.tsx:516`), behind an in-place confirm whose rules live in `apps/web/src/lib/journal-delete.ts` (`canDeleteDay` line 23, `journalDeletePath` line 28). This meets PLN-253 rule 5 for a single day. PLN-257 rule 3, all reflection records removed in one action, is still open.
 - **Rules and edge cases:**
-  - 1. `packages/db/src/repos/journal.ts` exports list, get, search, upsert and insight functions. It has no delete function.
-  - 2. The route file `apps/web/src/server/handlers/journal/route.ts` exports `GET` and `POST` only. There is no `DELETE` or `PATCH`.
-  - 3. The MCP tools are `journal_write` and `journal_search`. The CLI has `journal write` and `journal show`. None removes an entry.
-  - 4. A person can empty each text field by saving blanks, but the web route refuses a save with no mood and no text, so the last field cannot be cleared that way. A row with a mood only can be left behind.
-  - 5. The stored AI insight cannot be cleared from the page at all, since no route writes `null` to it.
-  - 6. The only delete in the repository's tests is a table wipe in the test setup of `packages/db/tests/notes-journal-repo.test.ts`.
-  - 7. A backup restore replaces the whole table (JRA-703), which is the only shipped path I found that removes entries.
+  - 1. `packages/db/src/repos/journal.ts` exports list, get, search, upsert and insight functions, and `deleteJournalEntry` (line 162), which keeps the earned XP and writes the tombstone that makes a rewrite of the same day pay 0.
+  - 2. The route file `apps/web/src/server/handlers/journal/route.ts` exports `GET` (line 9), `POST` (line 31) and `DELETE` (line 77). There is no `PATCH`, so an entry cannot be edited field by field without a save.
+  - 3. The MCP tools are `journal_write` and `journal_search`. The CLI has `journal write` and `journal show`. None of them removes an entry, so a delete is web-only.
+  - 4. A person can empty each text field by saving blanks, but the web route refuses a save with no mood and no text, so the last field cannot be cleared that way. A row with a mood only can be left behind, and the delete control now offers to remove exactly that row (`canDeleteDay`, `apps/web/src/lib/journal-delete.ts:23`).
+  - 5. Deleting the day removes the stored AI insight with it, because the insight is a column on the same row (`setJournalAiInsight`, `packages/db/src/repos/journal.ts:181`). No route writes `null` to the insight alone, so it cannot be cleared while the day's text stays.
+  - 6. The delete is pinned by tests at both layers: `packages/db/tests/notes-journal-repo.test.ts:186` (row gone, XP kept, tombstone recorded) and line 198 (a rewrite pays 0), and `apps/web/tests/journal-route.test.ts:90` for the route's 200, 404 and rewrite cases. The page's own rules are in `apps/web/tests/journal-delete.test.ts`.
+  - 7. A backup restore replaces the whole table (JRA-703), which remains the only path that removes every entry at once.
 - **Data:** none.
 - **API and events:** none for deletion.
-- **UI:** no delete or clear control in any journal view at the docs head. The history tab that exists only on `main` also has none.
+- **UI:** "Delete entry" sits beside "Save entry" on the daily panel (`apps/web/app/journal/page.tsx:516`). It appears only when the server holds a row for the day the form belongs to, asks once in place with the day named and the XP said to survive (`deleteConfirmCopy`), refuses a second ask while one is pending, and cannot be cancelled once the request is on the wire. The history tab stays read-only by design (`apps/web/src/components/journal/JournalHistoryPanel.tsx:41`), so a past day is deleted from the daily panel, not from history.
 - **Repo placement:** `packages/db/src/repos/journal.ts`, `apps/web/src/server/handlers/journal/route.ts`, `apps/mcp/src/tools/lifestyle.ts`, `apps/cli/src/commands/lifestyle.ts`.
 - **Dependencies:** PLN-253, PLN-257, JRA-201.
 - **Acceptance:**
-  - [ ] A person can delete one day's entry and the insight with it.
-  - [ ] Deleting a day writes a sync tombstone so another device does not restore it.
-  - [ ] Deleting does not change XP already earned.
+  - [x] A person can delete one day's entry and the insight with it.
+  - [x] Deleting a day writes a sync tombstone so another device does not restore it.
+  - [x] Deleting does not change XP already earned.
 - **Test plan:** repo test for delete, handler test for `DELETE /api/journal?date=`, a sync test that a tombstone beats an older row.
 - **Sources:** `packages/db/src/repos/journal.ts` (verified), `apps/web/src/server/handlers/journal/route.ts` (verified), `apps/mcp/src/tools/lifestyle.ts` (verified), `apps/cli/src/commands/lifestyle.ts` (verified), `../19-study-planning/16-session-review-and-journal.md` (verified).
-- **Baseline:** `[ ]` not built: no delete exists in `packages/db/src/repos/journal.ts`.
+- **Baseline:** `[x]` built for one day: `packages/db/src/repos/journal.ts:162`, `apps/web/src/server/handlers/journal/route.ts:77`, `apps/web/app/journal/page.tsx:516`, rules in `apps/web/src/lib/journal-delete.ts:23`. Still open: PLN-257 rule 3, removing every reflection record in one action.
 - **Arabic and RTL:** no direction-specific behavior; the confirmation copy needs catalog entries.
 
 ### JRA-702 How a journal day merges when two devices wrote it
@@ -37,7 +37,7 @@ Header: code read on branch docs/product-spec-1 (head 001cacf429b46026bbbd65e1d3
   - 2. The generic mutable-row merge compares `rowTimestamp` of the incoming and local rows and overwrites the local row when the incoming one is later. `rowTimestamp` falls back through `updated_at` and several other columns to `created_at`, and `journal_entries` only has `created_at`.
   - 3. Edits do not change `created_at`, so the comparison is about who first created the date, not who last edited it. A late edit on the device that created the date first loses to the other device's earlier-typed but later-created row.
   - 4. The overwrite replaces all non-id columns, so small wins from one device and a worry dump from the other do not combine.
-  - 5. Without a delete path (JRA-701) there are no journal tombstones to carry.
+  - 5. A delete now leaves a journal tombstone (`recordDeletionTombstone`, `packages/db/src/repos/journal.ts:169`), so the merge has one to carry: the tombstone is what stops another device from restoring a day that was removed.
   - 6. Insight text and the typed fields travel together, so an insight generated from old text can arrive with newer text.
 - **Data:** `sync_tombstones` is unused for this table today; adding `updated_at` needs migration 040 or later.
 - **API and events:** the sync routes and `packages/db/src/sync.ts`.
@@ -101,5 +101,5 @@ Header: code read on branch docs/product-spec-1 (head 001cacf429b46026bbbd65e1d3
   - [ ] The MCP search honors the journal's privacy setting once one exists.
 - **Test plan:** a CLI test with a fixed clock near local midnight; an MCP tool test for result shape.
 - **Sources:** `apps/cli/src/commands/lifestyle.ts` (verified), `apps/mcp/src/tools/lifestyle.ts` (verified).
-- **Baseline:** `[x]` terminal and MCP readouts ship: `apps/cli/src/commands/lifestyle.ts`. `[ ]` no privacy gate.
+- **Baseline:** `[x]` terminal and MCP readouts ship: `apps/cli/src/commands/lifestyle.ts`; `journal show` and `journal show week` now use the local day and exactly seven local days; MCP `journal_search` returns nothing while journal search is off. `[ ]` the CLI still prints no mood label and `journal write` still defaults to the UTC day.
 - **Arabic and RTL:** a terminal prints Arabic in logical order, and many terminals shape it poorly. The CLI adds no direction marks around Arabic text.

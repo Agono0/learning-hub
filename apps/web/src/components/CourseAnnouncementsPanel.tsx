@@ -7,7 +7,7 @@
  * reaction: one link points to the course discussion, which is where a question belongs.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { type Translator } from '@learning-hub/core/i18n/index'
 import {
   ANNOUNCEMENT_BODY_MAX,
   ANNOUNCEMENT_TITLE_MAX,
@@ -15,6 +15,7 @@ import {
 } from '@learning-hub/core/courses'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface AnnouncementRow {
   id: number
@@ -64,12 +65,16 @@ export function AnnouncementList({
       {announcements.map((a) => (
         <li key={a.id} className="space-y-1 rounded-2xl border border-white/10 p-3">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h3 className="text-sm font-semibold">{a.title}</h3>
+            <h3 className="text-sm font-semibold" dir="auto">
+              {a.title}
+            </h3>
             <time className="text-xs text-faint" dateTime={new Date(a.postedAt).toISOString()}>
               {new Date(a.postedAt).toLocaleDateString(locale)}
             </time>
           </div>
-          <p className="whitespace-pre-line text-sm">{a.body}</p>
+          <p className="whitespace-pre-line text-sm" dir="auto">
+            {a.body}
+          </p>
           <div className="flex flex-wrap items-center gap-3 text-xs text-faint">
             <a href={discussionHref} className="underline">
               {t.t('l9.ann.askInDiscussion')}
@@ -97,7 +102,7 @@ export function CourseAnnouncementsPanel({
   courseId: number
   locale?: string
 }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const [rows, setRows] = useState<AnnouncementRow[]>([])
   const [staff, setStaff] = useState(false)
   const [recipients, setRecipients] = useState<number | null>(null)

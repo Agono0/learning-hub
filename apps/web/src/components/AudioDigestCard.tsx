@@ -142,7 +142,7 @@ export function AudioDigestCard({ className }: AudioDigestCardProps) {
             )}
           </div>
           {!isSpeechAvailable() && (
-            <p className="text-[11px] text-tertiary">
+            <p className="text-11 text-tertiary">
               Speech is unavailable here — read the script below, or open the full commute studio.
             </p>
           )}
@@ -156,9 +156,7 @@ export function AudioDigestCard({ className }: AudioDigestCardProps) {
                   playing && i === cursor && 'border-indigo-400 bg-indigo-500/5',
                 )}
               >
-                <span className="mr-1.5 font-mono text-[10px] uppercase text-faint">
-                  {cue.phase}
-                </span>
+                <span className="me-1.5 font-mono text-10 uppercase text-faint">{cue.phase}</span>
                 {cue.text}
               </li>
             ))}

@@ -14,10 +14,9 @@ import Link from 'next/link'
 import { useState } from 'react'
 import { ShieldOff } from 'lucide-react'
 import { PERMISSION_CATALOG, isSettled, type PermissionId } from '@learning-hub/core/permissions'
-import { createTranslator } from '@learning-hub/core'
-import { useStoredSetting } from '@/lib/settings-store'
 import { Button } from '@/ui/Button'
 import { usePermissionSnapshot, useRequestPermission } from '@/lib/use-permissions'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function PermissionGate({
   permission,
@@ -30,7 +29,7 @@ export function PermissionGate({
   children?: React.ReactNode
   reason?: string
 }) {
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t } = useAppTranslator()
   const snapshot = usePermissionSnapshot()
   const requestPermission = useRequestPermission()
   const [busy, setBusy] = useState(false)

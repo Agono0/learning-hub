@@ -7,12 +7,13 @@
  * and dir mirror it in Arabic.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { type Translator } from '@learning-hub/core/i18n/index'
 import { SESSION_MINUTES } from '@learning-hub/core/tutoring'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import type { RequestView, RequestsView } from '@/components/TutorRequestsPanel'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface CounterShown {
   id: string
@@ -161,7 +162,7 @@ export function CounterRow({
 export function TutorCounterPanel({ alias, locale }: { alias: string; locale?: string }) {
   const stored = useStoredSetting<string>('language.locale')
   const loc = locale ?? stored ?? 'en'
-  const t = createTranslator(loc)
+  const t = useAppTranslator(loc)
   const [rows, setRows] = useState<{ request: RequestView; counters: CounterShown[] }[] | null>(
     null,
   )
@@ -173,14 +174,12 @@ export function TutorCounterPanel({ alias, locale }: { alias: string; locale?: s
 
   const load = useCallback(async () => {
     try {
-      const view = await apiGet<RequestsView>(
-        `/api/social/tutor-requests?alias=${encodeURIComponent(alias)}`,
-      )
+      const view = await apiGet<RequestsView>('/api/social/tutor-requests')
       const pending = [...view.incoming, ...view.mine].filter((r) => r.state === 'pending')
       const withCounters = await Promise.all(
         pending.map(async (request) => {
           const res = await apiGet<{ counters: CounterShown[] }>(
-            `/api/social/tutor-negotiation?alias=${encodeURIComponent(alias)}&requestId=${encodeURIComponent(request.id)}`,
+            `/api/social/tutor-negotiation?requestId=${encodeURIComponent(request.id)}`,
           )
           return { request, counters: res.counters }
         }),

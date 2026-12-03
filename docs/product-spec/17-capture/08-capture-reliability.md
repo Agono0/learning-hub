@@ -24,7 +24,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] A retry after a timeout reuses the id.
 - **Test plan:** handler test with a duplicated request, unit on expiry, manual retry.
 - **Sources:** our design; the existing sync model uses natural keys, which this entry follows.
-- **Baseline:** `[ ]` no idempotency exists.
+- **Baseline:** `[~]` no idempotency record in the database; the id shape, the repeat, conflict and expiry rules and the retry id rule are in `packages/core/src/capture/idempotency.ts` with tests in `packages/core/tests/capture-reliability.test.ts`; the unique index, the expiry column and the migration are `[ ]`.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CRL-002 No partial writes when a stage fails
@@ -49,7 +49,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The failure message names the stage.
 - **Test plan:** fault injection per stage, item count assertions, manual.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no transaction boundary exists.
+- **Baseline:** `[~]` no database transaction; the stage boundary that decides zero items, one pending item or one complete item and names the failing stage is in `packages/core/src/capture/transaction.ts` with tests in `packages/core/tests/capture-reliability.test.ts`; the real transaction and the fault injection per stage are `[ ]`.
 - **Arabic and RTL:** stage names are translated in the message.
 
 ### CRL-003 Extension and server version skew
@@ -74,7 +74,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] A held item stays queued until update.
 - **Test plan:** handler tests with three version headers, manual with an old build.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no version handling exists.
+- **Baseline:** `[~]` no version handling on the server; parsing, the two minor window, the 426 with its minimum, the defaulted field record and the held queue line are in `packages/core/src/capture/version.ts` with tests in `packages/core/tests/capture-reliability.test.ts`; the extension version header and the update banner are `[ ]`.
 - **Arabic and RTL:** the update message is translated.
 
 ### CRL-004 Conflict between two devices capturing the same page
@@ -99,7 +99,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Merge is reversible for 24 hours.
 - **Test plan:** two device simulation, unit on the merge rule, manual.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no merge exists.
+- **Baseline:** `[~]` no merge across devices; the ten minute window, the tag union, the kept first body with the second quoted, the note as a comment and the 24 hour undo are in `packages/core/src/capture/merge.ts` with tests in `packages/core/tests/capture-reliability.test.ts`; the merge log table and the two device sync are `[ ]`.
 - **Arabic and RTL:** both bodies keep their own direction when appended.
 
 ### CRL-005 Storage full during a capture
@@ -124,7 +124,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] A blocked item retries when space returns.
 - **Test plan:** unit with a mocked storage, manual on a full device profile.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no storage guard exists.
+- **Baseline:** `[~]` no storage guard; the free-cache-first order, the refusal with both numbers, the blocked storage state and the retry above the 200 MB floor are in `packages/core/src/capture/storage-guard.ts` with tests in `packages/core/tests/capture-reliability.test.ts`; the real storage probe and the free space action are `[ ]`.
 - **Arabic and RTL:** sizes use locale units and the message mirrors.
 
 ### CRL-006 Capture error taxonomy in plain words
@@ -149,7 +149,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] No two codes share a sentence.
 - **Test plan:** unit over the table, manual per code with injected failures.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no error taxonomy exists.
+- **Baseline:** `[~]` no error taxonomy; the nine codes with a sentence key, an action key and a retryable flag, the missing sentence check and the duplicate sentence check are in `packages/core/src/capture/failure-taxonomy.ts` with tests in `packages/core/tests/capture-reliability.test.ts`; mapping the existing `AppErrorCode` responses onto these nine is `[ ]`.
 - **Arabic and RTL:** sentences are translated with correct Arabic plural forms.
 
 ### CRL-007 Queue ordering under retry and priority
@@ -174,7 +174,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The drain rate is capped.
 - **Test plan:** unit on ordering, manual retry, rate test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no queue ordering exists.
+- **Baseline:** `[~]` no queue ordering; the park-last order, automatic retry keeping its position, manual retry to the front, parking on the fifth failure and the twenty a minute drain are in `packages/core/src/capture/queue-order.ts` with tests in `packages/core/tests/capture-reliability.test.ts`; the queue table and the retry route are `[ ]`.
 - **Arabic and RTL:** the console mirrors and the counts use locale digits.
 
 ### CRL-008 Capture after a long offline period
@@ -199,5 +199,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Reconciliation runs before new captures.
 - **Test plan:** unit with a fake clock, two device test, manual.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no reconciliation exists.
+- **Baseline:** `[~]` no reconciliation; the in-order pass, the four counts, the inbox fallback, the lost access park and the 90 day prompt are in `packages/core/src/capture/reconcile.ts` with tests in `packages/core/tests/capture-reliability.test.ts`; the reconcile route and the summary sheet are `[ ]`.
 - **Arabic and RTL:** the summary sheet is translated and mirrors.

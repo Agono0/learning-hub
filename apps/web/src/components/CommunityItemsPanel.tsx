@@ -7,9 +7,10 @@
  * The panel states each state plainly and mirrors under logical CSS.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface ItemCardView {
   prompt: string
@@ -217,7 +218,7 @@ export function CommunityItemsPanel({
   canModerate: boolean
   locale?: string
 }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const [kind, setKind] = useState<CommunityItemView['kind']>('deck')
   const [language, setLanguage] = useState('en')
   const [licence, setLicence] = useState('')

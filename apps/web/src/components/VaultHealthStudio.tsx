@@ -12,7 +12,6 @@
  * marks API, and the copy in the lane's catalog.
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
 import {
   DEFAULT_AGE_DAYS,
   MIN_SECRET_LENGTH,
@@ -33,6 +32,7 @@ import {
   reasonTone,
   summary,
 } from '@/lib/vault-health-controller'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface WorkspaceRow {
   id: string
@@ -48,7 +48,7 @@ interface Mark {
 
 export function VaultHealthStudio() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
 
   const [workspaces, setWorkspaces] = useState<WorkspaceRow[] | null>(null)
   const [workspaceId, setWorkspaceId] = useState('')

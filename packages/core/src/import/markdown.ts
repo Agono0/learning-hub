@@ -17,6 +17,7 @@
  * The output is the exact input of the dry run, so the report a user confirms
  * describes the same objects the writer will create.
  */
+import { EXPORT_FRONTMATTER_KEYS } from '../export/markdown'
 import { decodeUtf8 } from './encoding'
 import { frontmatterIssue, parseFrontmatter } from './frontmatter'
 import { issue, type ImportIssue } from './types'
@@ -56,6 +57,62 @@ export interface ImportedPage {
   properties: Record<string, string>
   links: ImportedLink[]
   embeds: ImportedEmbed[]
+  /**
+   * Values a page written by our own Markdown export carries in frontmatter.
+   *
+   * Only set for an exported page (`learninghub_id` present); undefined for a
+   * page from someone else's vault, whose frontmatter is all page properties.
+   */
+  metadata?: ExportPageMetadata
+}
+
+/** What our export writes about a note itself, rather than about its content. */
+export interface ExportPageMetadata {
+  status?: string
+  supertag?: string
+  createdAt?: string
+  updatedAt?: string
+}
+
+/**
+ * True when this frontmatter came from our own export rather than from the
+ * user's vault.
+ *
+ * The marker has to be a key no other tool writes: `learninghub_id` is ours
+ * alone, and `exported_at` together with `app_version` is close enough. Without
+ * this test a user's own `status:` or `title:` property would be stolen by the
+ * mapping below, which is why the split is conditional and not global.
+ */
+export function isExportedPage(properties: Record<string, string>): boolean {
+  if (properties['learninghub_id'] !== undefined) return true
+  return properties['exported_at'] !== undefined && properties['app_version'] !== undefined
+}
+
+/**
+ * Split our export's frontmatter into the note's own values and the page
+ * properties that remain.
+ *
+ * `deck_id` and `linked_cards` are dropped rather than carried: a deck id means
+ * nothing outside the workspace it came from, and the card list is derived from
+ * the body's bullets, so keeping it would freeze a stale copy.
+ */
+export function splitExportedFrontmatter(properties: Record<string, string>): {
+  metadata: ExportPageMetadata
+  properties: Record<string, string>
+  dropped: string[]
+} {
+  const metadata: ExportPageMetadata = {}
+  const kept: Record<string, string> = {}
+  const dropped: string[] = []
+  for (const [key, value] of Object.entries(properties)) {
+    if (key === 'status') metadata.status = value
+    else if (key === 'supertag') metadata.supertag = value
+    else if (key === 'created') metadata.createdAt = value
+    else if (key === 'updated') metadata.updatedAt = value
+    else if ((EXPORT_FRONTMATTER_KEYS as readonly string[]).includes(key)) dropped.push(key)
+    else kept[key] = value
+  }
+  return { metadata, properties: kept, dropped }
 }
 
 export interface ImportedAttachmentFile {
@@ -216,8 +273,10 @@ export function importMarkdownFolder(
     title: string
     body: string
     properties: Record<string, string>
+    metadata?: ExportPageMetadata
   }
   const drafts: Draft[] = []
+  let exportedPages = 0
   for (const file of usable) {
     totalBytes += file.bytes.byteLength
     const lower = file.path.toLowerCase()
@@ -239,22 +298,35 @@ export function importMarkdownFolder(
     const parsed = parseFrontmatter(decoded.text)
     const frontmatterProblem = frontmatterIssue(file.path, parsed)
     if (frontmatterProblem) issues.push(frontmatterProblem)
-    if (parsed.structuredKeys.length > 0) {
+    const structuredKeys = parsed.structuredKeys.filter(
+      (key) => !(EXPORT_FRONTMATTER_KEYS as readonly string[]).includes(key),
+    )
+    if (structuredKeys.length > 0) {
       issues.push(
         issue(
           'info',
           'frontmatter-structured',
           file.path,
-          `kept ${parsed.structuredKeys.join(', ')} as JSON text: page properties are flat values`,
+          `kept ${structuredKeys.join(', ')} as JSON text: page properties are flat values`,
         ),
       )
     }
+    const title = deriveTitle(file.path, parsed.properties, parsed.body)
+    // Our own export carries the note's own values in frontmatter. Reading them
+    // as page properties is what made an export/import round trip lose the
+    // status, the supertag and both timestamps (see the round-trip test).
+    const exported = isExportedPage(parsed.properties)
+    const split = exported
+      ? splitExportedFrontmatter(parsed.properties)
+      : { metadata: undefined, properties: parsed.properties, dropped: [] }
+    if (exported) exportedPages += 1
     drafts.push({
       path: file.path,
       folderPath: dirName(file.path),
-      title: deriveTitle(file.path, parsed.properties, parsed.body),
+      title,
       body: parsed.body,
-      properties: parsed.properties,
+      properties: split.properties,
+      ...(split.metadata ? { metadata: split.metadata } : {}),
     })
   }
 
@@ -321,7 +393,19 @@ export function importMarkdownFolder(
       properties: draft.properties,
       links,
       embeds,
+      ...(draft.metadata ? { metadata: draft.metadata } : {}),
     })
+  }
+
+  if (exportedPages > 0) {
+    issues.push(
+      issue(
+        'info',
+        'notes-export',
+        '',
+        `${exportedPages} page(s) came from a Learning HUB export: status, supertag and both timestamps are restored to the note. deck_id and linked_cards are not carried - a deck id means nothing outside the workspace it came from, and the card list is rebuilt from the page's bullets.`,
+      ),
+    )
   }
 
   return { pages, attachments, issues, skipped, totalBytes, attachmentBytes }

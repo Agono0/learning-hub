@@ -4,6 +4,8 @@ import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { LANE_AR, LANE_EN } from '@learning-hub/core/i18n/catalogs/lanes'
 import { STATEMENT_KEYS, TutorStatements } from '../src/components/TutorStatementsNote'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+const en = createTranslator('en').t
 
 const html = (el: React.ReactElement) => renderToString(el).replace(/<!-- -->/g, '')
 
@@ -19,7 +21,7 @@ describe('TutorStatements', () => {
     expect(out).toContain('self-declared')
     expect(out).toContain('does not verify')
     expect(out).toContain('No payment is taken')
-    expect(out).toContain('cannot make a session safe')
+    expect(out).toContain(en('l9.statement.safeguarding'))
     expect(out).toContain('dir="ltr"')
   })
   it('renders right to left in Arabic', () => {

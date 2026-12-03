@@ -6,11 +6,12 @@
  * a week. Attendance is the join the room recorded. Logical CSS properties and dir mirror it in Arabic.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import type { SessionView } from '@/components/TutorSessionsPanel'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export const ATTEND_ERROR_KEYS: Record<string, string> = {
   not_party: 'l9.attend.err.notParty',
@@ -100,7 +101,7 @@ export function AttendanceRow({
 export function TutorAttendancePanel({ alias, locale }: { alias: string; locale?: string }) {
   const stored = useStoredSetting<string>('language.locale')
   const loc = locale ?? stored ?? 'en'
-  const t = createTranslator(loc)
+  const t = useAppTranslator(loc)
   const [rows, setRows] = useState<SessionView[] | null>(null)
   const [state, setState] = useState<'loading' | 'error' | 'ok'>('loading')
   const [note, setNote] = useState<string | null>(null)
@@ -110,9 +111,7 @@ export function TutorAttendancePanel({ alias, locale }: { alias: string; locale?
 
   const load = useCallback(async () => {
     try {
-      const res = await apiGet<{ sessions: SessionView[] }>(
-        `/api/social/tutor-sessions?alias=${encodeURIComponent(alias)}`,
-      )
+      const res = await apiGet<{ sessions: SessionView[] }>('/api/social/tutor-sessions')
       setRows(res.sessions)
       setState('ok')
     } catch {
@@ -123,7 +122,7 @@ export function TutorAttendancePanel({ alias, locale }: { alias: string; locale?
   const loadCap = useCallback(async () => {
     try {
       const res = await apiGet<{ cap: number | null; slotsLeft: number | null }>(
-        `/api/social/tutor-negotiation?alias=${encodeURIComponent(alias)}&tutor=${encodeURIComponent(alias)}`,
+        `/api/social/tutor-negotiation?tutor=${encodeURIComponent(alias)}`,
       )
       setCapText(res.cap === null ? '' : String(res.cap))
       setCapLine(
@@ -151,7 +150,7 @@ export function TutorAttendancePanel({ alias, locale }: { alias: string; locale?
       const res = await apiSend<{ late?: boolean; kind?: string }>(
         '/api/social/tutor-attendance',
         'POST',
-        { ...body, alias },
+        body,
       )
       setNote(t.t(done(res)))
       await load()
@@ -172,7 +171,6 @@ export function TutorAttendancePanel({ alias, locale }: { alias: string; locale?
     try {
       await apiSend('/api/social/tutor-negotiation', 'POST', {
         action: 'cap',
-        alias,
         cap: parsed.cap,
       })
       setNote(t.t('l9.cap.saved'))

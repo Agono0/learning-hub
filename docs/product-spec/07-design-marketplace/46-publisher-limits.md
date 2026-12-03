@@ -34,7 +34,7 @@ Repo checked at commit 004f0399. Template: `../00-entry-template.md`. Baseline r
 - **Parent / sub-features:** child of MKT-4500, children MKT-4501.1 (sizes), MKT-4501.2 (refusal), MKT-4501.3 (limits)
 - **What it does:** Sets the size ceilings per kind, so a download stays reasonable on a phone.
 - **Rules and edge cases:**
-  - 1. The ceilings are: a block 2 MB, a page template 2 MB, a scene 8 MB and a sound pack 25 MB (AMB-3700 rule 3 is the ambient side).
+  - 1. The ceilings are: a block 2 MB, a page template 2 MB, a scene 8 MB and a sound pack 8 MB, the number the import path enforces (`PACK_MAX_BYTES`, AMB-1904 rule 1), since a ceiling above the gate that admits a pack would approve packs that can never install. The ambient side is AMB-3700 rule 3, which states the same numbers: a sound pack 8 MB and a scene pack's assets 8 MB.
   - 2. An upload that would cross the ceiling is refused before it starts, with the ceiling and the current total named.
   - 3. The total counts every file the item ships, including artwork and the description's images if any.
   - 4. A version may not raise an item above its kind's ceiling, even if the previous version was under it.

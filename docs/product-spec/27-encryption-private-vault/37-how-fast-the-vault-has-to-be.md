@@ -28,7 +28,7 @@ A private vault is judged on speed as much as on secrecy, because a slow vault g
   - [ ] The numbers are marked as proposals.
 - **Test plan:** a benchmark script that writes the percentile to a file the release job reads.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` fixes the key derivation iterations at 210,000 and the PIN module at 600,000 in `packages/core/src/focus-lock/pin.ts`; no timing budget exists.
+- **Baseline:** `[~]` the two KDF costs are fixed (`packages/core/src/sync-crypto.ts:19` at 210,000 iterations, `packages/core/src/focus-lock/pin.ts:32` at 600,000) and no timing budget exists: `packages/core/src/vault/budgets.ts` is absent and nothing in `packages/core/src/vault` measures how long an action takes.
 - **Arabic and RTL:** The warning gives the time in Arabic numerals with the unit spelled out.
 
 ### ENC-361 Opening one item
@@ -55,7 +55,7 @@ A private vault is judged on speed as much as on secrecy, because a slow vault g
   - [ ] The error state replaces a blank page.
 - **Test plan:** a trace based test over a recorded run, plus a manual stopwatch check on the reference device.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no vault item view exists.
+- **Baseline:** `[~]` an item view exists inside the vault screen: `apps/web/src/components/PrivateVaultStudio.tsx` (940 lines) loads the item list at `:406` and draws each row at `:473`, and `apps/web/src/components/vault/item-view.tsx` does not exist. No budget is attached to opening one, and nothing records how long it took.
 - **Arabic and RTL:** The skeleton uses the same line height as Arabic body text so the jump is measured the same way.
 
 ### ENC-362 Saving an edit
@@ -85,7 +85,7 @@ A private vault is judged on speed as much as on secrecy, because a slow vault g
   - [ ] A failed flush never shows saved.
 - **Test plan:** a test that kills the process after confirmation and asserts the content survives.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no save path exists.
+- **Baseline:** `[ ]` no save path and no measurement: `packages/core/src/vault/save.ts` is absent.
 - **Arabic and RTL:** The saving and saved words are short Arabic words that fit the same width so the layout does not shift.
 
 ### ENC-363 Syncing a change
@@ -113,7 +113,7 @@ A private vault is judged on speed as much as on secrecy, because a slow vault g
   - [ ] The debug log is device only and expires at seven days.
 - **Test plan:** a two device harness test in CI with the synthetic clock.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no timing instrumentation exists.
+- **Baseline:** `[~]` batching exists and instrumentation does not: `packages/core/src/vault/sync.ts` decides when to send (`shouldSendBatch` at `:34`, `onReconnect` at `:50`) with the intervals at `:14` to `:16`, and records no duration for a sync.
 - **Arabic and RTL:** The delayed label is one Arabic word plus the reason in a tooltip.
 
 ### ENC-364 Searching the encrypted index
@@ -142,7 +142,7 @@ A private vault is judged on speed as much as on secrecy, because a slow vault g
   - [ ] Search is off the main thread.
 - **Test plan:** a benchmark over the generated corpus, run in CI nightly.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no vault search exists.
+- **Baseline:** `[ ]` no vault search exists: `packages/core/src/vault/search-timing.ts` is absent and no module in `packages/core/src/vault` searches item content.
 - **Arabic and RTL:** Search results highlight the matched Arabic term without changing letter joining.
 
 ### ENC-365 Memory ceiling on a small device
@@ -201,7 +201,7 @@ A private vault is judged on speed as much as on secrecy, because a slow vault g
   - [ ] Scripts run without network.
 - **Test plan:** a CI job that runs the scripts and fails on a missing line.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no benchmark scripts exist.
+- **Baseline:** `[ ]` no benchmark scripts exist: `scripts/vault-bench/` is absent, and the checks in `scripts/` (`check-i18n-parity.mjs`, `check-logical-direction.mjs`) measure copy and layout, not the vault.
 - **Arabic and RTL:** The report is developer facing and English only; the rule is noted so nobody translates it by mistake.
 
 ### ENC-367 What happens when a budget is missed
@@ -290,5 +290,5 @@ A private vault is judged on speed as much as on secrecy, because a slow vault g
   - [ ] The support bundle carries numbers and no content.
 - **Test plan:** a copy review of the limits text, a test that each wait state is set.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no budget is stated anywhere, so none is qualified.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.

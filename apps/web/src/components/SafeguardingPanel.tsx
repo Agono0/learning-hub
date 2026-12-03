@@ -6,10 +6,10 @@
  * says so. Logical CSS properties mirror it in Arabic, and every state is a real, announced state.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { TUTOR_CHECKS } from '@learning-hub/core/safeguarding'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface CheckView {
   completedAt: number
@@ -40,7 +40,7 @@ export function checkStateKey(state: 'done' | 'expired' | 'missing'): string {
 }
 
 export function SafeguardingPanel({ alias, locale = 'en' }: { alias: string; locale?: string }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const [view, setView] = useState<SafetyView | null>(null)
   const [state, setState] = useState<'loading' | 'error' | 'ok'>('loading')
   const [note, setNote] = useState<string | null>(null)

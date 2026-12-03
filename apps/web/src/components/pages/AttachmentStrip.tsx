@@ -8,9 +8,8 @@
 import React, { useEffect, useState } from 'react'
 import { embedKindForName } from '@learning-hub/core/vault/mime'
 import { findFileEmbeds } from '@learning-hub/core/vault/embeds'
-import { createTranslator } from '@learning-hub/core/i18n/index'
-import { useStoredSetting } from '@/lib/settings-store'
 import { readFile } from '@/lib/vault-api'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface Loaded {
   name: string
@@ -33,7 +32,7 @@ export function AttachmentStrip({
   workspaceId: string
   markdown: string
 }) {
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t } = useAppTranslator()
   const embeds = findFileEmbeds(markdown)
   const key = embeds.map((e) => e.fileId).join(',')
   const [files, setFiles] = useState<Record<string, Loaded | 'missing'>>({})
