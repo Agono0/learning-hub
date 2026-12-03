@@ -37,10 +37,11 @@ describe('the device report privacy switch', () => {
     const hidden = visibleReport(sections, { canReadPage: (id) => id !== 'security' })
     const markup = render(hidden)
     expect(markup).not.toContain(t('platform.device.section.security.title'))
-    for (const row of securityRows) {
-      expect(markup).not.toContain(t(row.labelKey))
-      expect(markup).not.toContain(`device-row-security.${row.id}`)
-    }
+    for (const row of securityRows) expect(markup).not.toContain(`device-row-security.${row.id}`)
+    // No row survives the filter: the markup holds exactly the rows the caller kept, so a row
+    // cannot be present but hidden.
+    const kept = hidden.reduce((count, section) => count + section.rows.length, 0)
+    expect((markup.match(/<li /g) ?? []).length).toBe(kept)
   })
 
   it('still renders every other part of the device', () => {

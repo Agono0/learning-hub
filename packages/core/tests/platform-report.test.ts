@@ -34,6 +34,7 @@ describe('device report shape', () => {
       'browser',
       'security',
       'automation',
+      'floor',
     ])
     expect(deviceReportRowCount(sections)).toBeGreaterThan(150)
     expect(deviceReportRowIds(sections)).toHaveLength(deviceReportRowCount(sections))
