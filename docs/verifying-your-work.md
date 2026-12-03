@@ -32,23 +32,28 @@ suites: `test:dom` (`vitest run --config vitest.dom.config.ts`) and `test:ui` (`
 
 ## 2. Typechecking: what the command is, and what is possible here
 
-`npm run typecheck` is not one compiler run. It is a workspaces loop over nine package `tsconfig`s,
-each `tsc -p tsconfig.json --noEmit`, and then `tsc -p tests/e2e/tsconfig.json`. So "the whole-repo
-run" is the loop finishing, and reporting that it did not complete means the loop had not finished
-when the window closed - not that one compiler hit a ceiling. Say it that way.
+`npm run typecheck` is not one compiler run and has no single verdict to give. It is a workspaces
+loop over nine package `tsconfig`s, each `tsc -p tsconfig.json --noEmit`, plus a
+`tsc -p tests/e2e/tsconfig.json` tail. So record the exit code of each of the nine and of the e2e
+step, and report the set that completed against the set that did not:
 
-On this box, package- or partition-scoped is the ceiling of what fits: 1993 MB of RAM and one core.
-A body should say that plainly, with the numbers it measured, and should not imply a wider run was
-tried and failed for some other reason. Where nothing typechecked a file, say so before the merge
-decision rather than in a footnote.
+> Eight of nine workspaces typechecked; `apps/web` was killed, exit 137, peak 1802 MB.
+
+Use your own run's peak in place of the one there: the number is what makes the sentence evidence.
+
+That is a true sentence. "Typecheck passed" over a partial loop is not, and neither is "typecheck
+died". Quote the compiler per package, because they differ: `apps/web`, `apps/extension` and
+`apps/worker` run the native 7.0.2, which replaces the process image so `NODE_OPTIONS` never reaches
+it; the e2e tail runs the JavaScript compiler, which is the only place a heap setting matters. Do not
+reach for a large heap - this box is 1993 MB in total.
+
+A run that hit the wall has no verdict. `apps/web` dying just under the box's total memory, on a
+single core, is a capacity wall rather than a code problem, so do not keep buying time against it:
+run what fits, report what did not fit with its memory figure, and say plainly that the missing
+verdict is left to the owner's side.
 
 A run has to finish inside one bash call: a detached child is killed when the call returns, and the
 per-call cap is 120 seconds. A long typecheck cannot be backgrounded and checked later.
-
-The compiler is the native one - `bin/tsc` is a small launcher that replaces the process image with
-a Go binary (7.0.2) - so what bounds a run is the box's memory, not a flag. The one exception is the
-tail of `npm run typecheck`, `tsc -p tests/e2e/tsconfig.json`, which runs the JavaScript compiler and
-does read `NODE_OPTIONS`.
 
 For a scoped run, use the repo's own partition script: name the project and a pattern, and it
 narrows what the compiler has to read.
