@@ -44,6 +44,11 @@ the clone afterwards.
 
 ## 2. What verifies your work now
 
+The traps that make a verification step silently not run - a test command that never loads the
+file, a typecheck the box kills, a timing quoted as a budget - are in
+[`verifying-your-work.md`](verifying-your-work.md). This section is what to run; that page is what
+goes wrong when you run it the plausible way.
+
 | Command                                                        | What it covers                                                          | Notes                                                                                      |
 | -------------------------------------------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | `npm run verify:changed`                                       | the typecheck and the tests that cover what the branch changed          | The one command to run before a PR body. See below for what it refuses to call green.      |
@@ -282,6 +287,11 @@ they are, because they are written as owner rules and editing them is not a lane
   flag is `LH_CI_TYPE_CHECK_ONLY` in `.github/workflows/ci.yml`, and setting it to false restores
   every job. Nothing below it is deleted: the other jobs are gated, not removed. Nobody on our side
   touches the workflow file or the flag.
+
+  No workflow in this repo produces a check run for a pull request: `ci.yml` and `native-check.yml`
+  fire on pushes to `main`, `native.yml` on `v*` tags, and `nightly.yml`, `promote.yml` and
+  `readme-screenshots.yml` only on manual dispatch. So a pull request's checks list stays empty
+  rather than pending.
 
 - **`AGENTS.md` rule 15** says "Before merging any pull request, wait for all GitHub Actions CI
   checks to finish". With no `pull_request` trigger a PR has no checks to wait for; the first run
