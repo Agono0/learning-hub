@@ -19,6 +19,7 @@ import { CameraScanPanel } from './CameraScanPanel'
 import { ClipPlanPanel } from './ClipPlanPanel'
 import { DropZonePanel } from './DropZonePanel'
 import { FolderImportPanel } from './FolderImportPanel'
+import { MailForwardPanel } from './MailForwardPanel'
 
 type SourceId = CaptureIntakeSource['id']
 
@@ -45,9 +46,8 @@ export function IntakeHub({ onCaptured }: { onCaptured?: () => void }) {
       {source === 'camera' && <CameraScanPanel onCaptured={onCaptured} />}
       {source === 'clip' && <ClipPlanPanel onCaptured={onCaptured} />}
       {source === 'files' && <FolderImportPanel onCaptured={onCaptured} />}
-      {(source === 'mail' || source === 'audio') && (
-        <Callout tone="neutral">{t('capture.intake.notYet')}</Callout>
-      )}
+      {source === 'mail' && <MailForwardPanel onCaptured={onCaptured} />}
+      {source === 'audio' && <Callout tone="neutral">{t('capture.intake.notYet')}</Callout>}
 
       <DropZonePanel onCaptured={onCaptured} />
     </Panel>
