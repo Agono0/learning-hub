@@ -63,7 +63,10 @@ const toolButtonOn = 'border-neutral-900 dark:border-neutral-100'
 
 export default function PrintPage() {
   const locale = useStoredSetting<string>('language.locale')
-  const t = useMemo(() => createTranslator(locale), [locale])
+  // The sheet's numbers go through the app's number formatter with the reader's numeral preference
+  // (DSG-2803 rule 4), so the sheet follows the digit convention instead of deciding one.
+  const numerals = useStoredSetting<string>('language.numerals')
+  const t = useMemo(() => createTranslator(locale, undefined, { numerals }), [locale, numerals])
   const [cards, setCards] = useState<CardRow[] | null>(null)
   const [deckName, setDeckName] = useState<string | null>(null)
   const [layout, setLayout] = useState<PrintLayout>('pairs')
