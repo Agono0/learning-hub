@@ -223,6 +223,11 @@ import { captureClientIdMigration } from './379-capture-client-id'
 import { collabSeedsMigration } from './393-collab-seeds'
 import { collabFlagsMigration } from './394-collab-flags'
 import { searchIndexMigration } from './506-search-index'
+import { partyRaidsMigration } from './561-party-raids'
+import { eventResultsMigration } from './562-event-results'
+import { groupLinkPreviewsMigration } from './563-group-link-previews'
+import { courseShareLinksMigration } from './564-course-share-links'
+import { themeCollectionsMigration } from './565-theme-collections'
 import { vaultShredLogVaultMigration } from './509-vault-shred-log-vault'
 import { plannedBlockZoneMigration } from './516-planned-block-zone'
 import { searchIndexScopeMigration } from './510-search-index-scope'
@@ -741,6 +746,14 @@ export const MIGRATIONS: readonly Migration[] = [
   memberEndDateMigration,
   // Deck weekly pattern of normal, lighter and rest days (spec 10.84 LWD-001), number 547.
   deckWeeklyPatternMigration,
+  // Batch community-catalogue (spec 21 SOC-1404, SOC-1406, SOC-1707, LMS-147, MKT-1400).
+  // Renumbered 518-522 -> 561-565 at merge: 518 is deck export, 519 and 520 are the site nav and
+  // search-not-found pair, and the ceiling on main is 547. Numbers from the 561-575 block.
+  partyRaidsMigration,
+  eventResultsMigration,
+  groupLinkPreviewsMigration,
+  courseShareLinksMigration,
+  themeCollectionsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
