@@ -9,6 +9,7 @@
 import { and, desc, eq, isNull } from 'drizzle-orm'
 import {
   SESSION_ABSOLUTE_DAYS,
+  adminEndMemberSessions,
   adminSessionSummary,
   canEndSession,
   membershipEffect,
