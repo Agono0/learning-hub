@@ -5,6 +5,7 @@ import {
   addRow,
   validateFilter,
   matchesFilter,
+  DATABASE_LIMITS,
   type Filter,
 } from '../src/databases/index'
 const id = (n: number) => `0000000000000000000000${String(n).padStart(4, '0')}`
@@ -100,6 +101,24 @@ describe('typed filters', () => {
       }),
     ).toThrow('limit')
   })
+  it('holds the depth and clause boundaries exactly, not approximately', () => {
+    const s = seed()
+    const leaf = { propertyId: id(6), operator: 'empty' as const }
+    // The root sits at depth 0, so a leaf wrapped in filterDepth groups sits exactly on the limit.
+    let atLimit: Filter = leaf
+    for (let i = 0; i < DATABASE_LIMITS.filterDepth; i++) atLimit = { op: 'and', items: [atLimit] }
+    expect(() => validateFilter(s, atLimit)).not.toThrow()
+    expect(() => validateFilter(s, { op: 'and', items: [atLimit] })).toThrow('limit')
+
+    // Every node counts, the group included, so a group holds one fewer clause than the cap.
+    const clauses = (n: number): Filter => ({
+      op: 'and',
+      items: Array.from({ length: n }, () => leaf),
+    })
+    expect(() => validateFilter(s, clauses(DATABASE_LIMITS.filterConditions - 1))).not.toThrow()
+    expect(() => validateFilter(s, clauses(DATABASE_LIMITS.filterConditions))).toThrow('limit')
+  })
+
   it('defines empty conjunction/disjunction without dropping rows silently', () => {
     const s = seed()
     expect(matchesFilter(s, s.rows[0], { op: 'and', items: [] })).toBe(true)

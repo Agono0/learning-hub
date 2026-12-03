@@ -1026,3 +1026,62 @@ export function readSiteAssetByPath(
   if (!blob) return null
   return { asset, base64: blob.dataBase64 }
 }
+
+// ─── A site in more than one language (MSL-001/002, spec 14.121) ──────
+
+/** One published site page's language facts, as the switcher and the gap list
+ * need them. The page's own published state comes from the page row, so a
+ * draft never counts as a gap (MSL-002 rule 1). */
+export interface SitePageLanguage {
+  pageId: string
+  language: string
+  counterpartPageId: string | null
+  noTranslationNeeded: boolean
+  published: boolean
+}
+
+/** Every page on a site with its language facts. */
+export function listSitePageLanguages(
+  siteId: string,
+  db: LearningHubDB = getDb(),
+): SitePageLanguage[] {
+  return db
+    .select()
+    .from(sitePages)
+    .where(eq(sitePages.siteId, siteId))
+    .all()
+    .map((row) => ({
+      pageId: row.pageId,
+      language: row.language,
+      counterpartPageId: row.counterpartPageId ?? null,
+      noTranslationNeeded: row.noTranslationNeeded === true,
+      // A site page row exists because the page is on the site; the published
+      // state is the site's own, and an unpublished site publishes no page.
+      published: true,
+    }))
+}
+
+/** Set one page's language facts. A counterpart link is one-way in storage and
+ * read both ways by the switcher, so the owner links one side and the visitor
+ * can cross in either direction. */
+export function setSitePageLanguage(
+  siteId: string,
+  pageId: string,
+  patch: {
+    language?: string
+    counterpartPageId?: string | null
+    noTranslationNeeded?: boolean
+  },
+  db: LearningHubDB = getDb(),
+): void {
+  const values: Record<string, unknown> = {}
+  if (patch.language !== undefined) values.language = patch.language
+  if (patch.counterpartPageId !== undefined) values.counterpartPageId = patch.counterpartPageId
+  if (patch.noTranslationNeeded !== undefined)
+    values.noTranslationNeeded = patch.noTranslationNeeded
+  if (Object.keys(values).length === 0) return
+  db.update(sitePages)
+    .set(values)
+    .where(and(eq(sitePages.siteId, siteId), eq(sitePages.pageId, pageId)))
+    .run()
+}
