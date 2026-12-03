@@ -147,7 +147,7 @@ export function AccessOverviewView({
         <EmptyState
           title={t('access.overview.empty.title')}
           action={
-            <a className="underline" href={t('access.overview.empty.requestPath')}>
+            <a className="underline" href={t('access.overview.empty.requestPath', undefined, { isolate: false })}>
               {t('access.overview.empty.request')}
             </a>
           }

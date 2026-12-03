@@ -92,7 +92,7 @@ export function InquiryHUD({ metrics, activeLabTitle, className = '' }: InquiryH
 
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone={currentBand.tone} className="text-xs font-medium">
-            <Award className="w-3.5 h-3.5 mr-1" />
+            <Award className="w-3.5 h-3.5 me-1" />
             {currentBand.label}
           </Badge>
         </div>

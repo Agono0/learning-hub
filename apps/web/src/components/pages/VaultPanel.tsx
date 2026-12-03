@@ -5,6 +5,7 @@
  * manage attachments. Canvases have their own page, linked from here.
  */
 import React, { useCallback, useEffect, useState } from 'react'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import type { Page } from '@learning-hub/core/pages/index'
 import { useConfirm } from '@/components/ui/use-confirm'
 import { FileField } from '@/components/ui/file-field'
@@ -254,7 +255,7 @@ export function VaultPanel({
             {runs.map((r) => (
               <li key={r.id} className="flex flex-wrap items-center justify-between gap-2">
                 <span className="min-w-0 break-words">
-                  {new Date(r.createdAt).toLocaleString()}:{' '}
+                  {formatMoment(new Date(r.createdAt), currentAppLocale(), 'date-time') ?? ''}:{' '}
                   {t('vault.history.row', { pages: r.pages, files: r.files })}
                   {r.undone ? ` ${t('vault.history.undone')}` : ''}
                 </span>

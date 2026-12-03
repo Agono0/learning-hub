@@ -191,7 +191,7 @@ export function ReflectiveEquilibriumHUD({
                 key={tier}
                 type="button"
                 onClick={() => onSelectTier?.(tier)}
-                className={`flex flex-col gap-1 rounded-lg border p-3 text-left transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
+                className={`flex flex-col gap-1 rounded-lg border p-3 text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                   isSelected
                     ? 'border-sky-500/50 bg-sky-950/30 ring-2 ring-sky-400/40 shadow-md'
                     : 'border-slate-800 bg-slate-950/40 hover:border-slate-700'
