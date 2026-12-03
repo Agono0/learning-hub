@@ -11,6 +11,7 @@
  * See AGENTS.md → "Change the database".
  */
 import { examAttemptDiacriticsPolicyMigration } from './528-exam-attempt-diacritics-policy'
+import { featureFlagsMigration } from './535-feature-flags'
 import { baseline } from './001-baseline'
 import { curriculumV2 } from './002-curriculum-v2'
 import { ftsSearch } from './003-fts-search'
@@ -103,6 +104,7 @@ import { exportBundlesMigration } from './106-export-bundles'
 import { exportSchedulesMigration } from './107-export-schedules'
 import { exportScheduleRunsMigration } from './108-export-schedule-runs'
 import { pageWidthMigration } from './109-page-width'
+import { pageFooterHeaderDateMigration } from './534-page-footer-header-date'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
 import { focusPinAttemptsMigration } from './124-focus-pin-attempts'
@@ -197,6 +199,8 @@ import { inkPagesMigration } from './385-ink-pages'
 import { inkPresetsMigration } from './386-ink-presets'
 import { readerHighlightsMigration } from './387-reader-highlights'
 import { readingPositionsMigration } from './388-reading-positions'
+import { readingDocPositionsMigration } from './530-reading-doc-positions'
+import { deckSettingsUndosMigration } from './531-deck-settings-undos'
 import { readingBookmarksMigration } from './389-reading-bookmarks'
 import { pdfPagesMigration } from './390-pdf-pages'
 import { sitesMigration } from './397-sites'
@@ -282,6 +286,8 @@ import { discoveredPeersMigration } from './421-discovered-peers'
 import { peerIdentityMigration } from './422-peer-identity'
 import { syncSessionsMigration } from './423-sync-sessions'
 import { syncEventsMigration } from './424-sync-events'
+import { syncListenerCursorsMigration } from './425-sync-listener-cursors'
+import { syncConflictsMigration } from './426-sync-conflicts'
 import { deckPauseMigration } from './429-deck-pause'
 import { vacationMigration } from './430-vacation-mode'
 import { siteLanguagesMigration } from './467-site-languages'
@@ -290,6 +296,7 @@ import { embedSingleQuestionMigration } from './469-embed-single-question'
 import { reviewApprovalsMigration } from './527-review-approvals'
 import { digestRunsMigration } from './526-digest-runs'
 import { digestDeliveriesMigration } from './529-digest-deliveries'
+import { readingBookPagesMigration } from './532-reading-book-pages'
 import { oneResponsePerMigration } from './493-one-response-per'
 import { sitePageLanguagesMigration } from './466-site-page-languages'
 import { formAttemptsMigration } from './494-form-attempts'
@@ -309,6 +316,7 @@ import { inviteStatesAndCountersMigration } from './433-invite-states-and-counte
 import { principalStatesAndLimitsMigration } from './434-principal-states-and-limits'
 import { deckColorMigration } from './454-deck-color'
 import { deckPresetsMigration } from './456-deck-presets'
+import { deckPresetIdentityMigration } from './533-deck-preset-identity'
 
 import { annotationLogMigration } from './511-annotation-log'
 import { highlightTrashMigration } from './512-highlight-trash'
@@ -331,6 +339,9 @@ import { savedSearchScopeMigration } from './507-saved-search-scope'
 import { pagesNoCopyMigration } from './508-pages-no-copy'
 import { shareLinksMigration } from './517-share-links'
 import { deckExportableMigration } from './518-deck-exportable'
+import { grantExpiryMigration } from './478-grant-expiry'
+import { pageUnreadMigration } from './479-page-unread'
+import { pageOwnershipMigration } from './435-page-ownership'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -598,6 +609,8 @@ export const MIGRATIONS: readonly Migration[] = [
   peerIdentityMigration,
   syncSessionsMigration,
   syncEventsMigration,
+  syncListenerCursorsMigration,
+  syncConflictsMigration,
   publishToWebMigration,
   calendarFeedTokensMigration,
   deckPauseMigration,
@@ -605,6 +618,7 @@ export const MIGRATIONS: readonly Migration[] = [
   workspaceMemberActorMigration,
   inviteStatesAndCountersMigration,
   principalStatesAndLimitsMigration,
+  pageOwnershipMigration,
   // Lane L12 (spec 20 courses, LMS-205). Reserved block 441-448; 441 is the pass mark and
   // 442 the teaching roster.
   coursePassMarksMigration,
@@ -625,6 +639,8 @@ export const MIGRATIONS: readonly Migration[] = [
   siteLanguagesMigration,
   formEmbedsMigration,
   embedSingleQuestionMigration,
+  grantExpiryMigration,
+  pageUnreadMigration,
   revlogZoneMigration,
   // UPN-001 publisher update note (spec 10.112), number 488, free on main.
   manifestUpdateNotesMigration,
@@ -670,6 +686,18 @@ export const MIGRATIONS: readonly Migration[] = [
   examAttemptDiacriticsPolicyMigration,
   // Digest deliveries (spec 09 COL-039 rule 5), number 529.
   digestDeliveriesMigration,
+  // Document positions (main), number 530.
+  readingDocPositionsMigration,
+  // The way back from a deck settings reset (spec 10.101 RSD-001.7), number 531.
+  deckSettingsUndosMigration,
+  // A fixed-layout book's pages (18/25 EPB-004), number 532 (renumbered from 531 on merge: main took 531).
+  readingBookPagesMigration,
+  // Deck presets get an identity a sync recognises, number 533.
+  deckPresetIdentityMigration,
+  // A page's own footer line and header date (spec 06 DSG-14600, DSG-14201), number 534 (renumbered from 533 on merge: main took 533).
+  pageFooterHeaderDateMigration,
+  featureFlagsMigration,
+  // A certificate names its learner (22.9 REL-1003), number 536: 535 is the feature flags migration.
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

@@ -313,7 +313,10 @@ function handleWorkerMessage(worker: Worker, message: HubFromWorker): void {
   }
 
   // Complete response (no `type` field — the protocol's bare reply shape).
-  if ('status' in message) {
+  // `'status' in message` is not enough: a `lan-write` frame carries status, headers and
+  // body too, and it is an outbound request rather than a reply. The bare reply shape is
+  // the only one without a `type` discriminant.
+  if (!('type' in message) && 'status' in message) {
     const res: HubResponseMessage = message
     const entry = pending.get(res.id)
     if (!entry) return

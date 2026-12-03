@@ -11,6 +11,13 @@ export const MAX_CO_HOSTS = 2
 export const HOST_AWAY_MS = 5 * 60_000
 export const ADMISSION_MS = 10 * 60_000
 
+/**
+ * The smallest and largest capacity a room may hold. The ceiling is the worker's own participant
+ * cap (`ROOM_MAX_PARTICIPANTS`), so a host cannot set a number the room could never seat.
+ */
+export const MIN_ROOM_CAPACITY = 2
+export const MAX_ROOM_CAPACITY = 50
+
 export type RoomRole = 'host' | 'co_host' | 'participant'
 
 export interface RoomParticipant {
@@ -96,6 +103,14 @@ export type HostError =
   | { code: 'co_host_limit'; max: number }
   | { code: 'not_a_participant' }
   | { code: 'cannot_target_host' }
+  /** A capacity outside the range the room can actually seat. The numbers are the whole answer. */
+  | { code: 'capacity_out_of_range'; min: number; max: number }
+  /** Nothing to do: the person is not muted, or no seat offer is open to them. */
+  | { code: 'no_change' }
+  /** Every seat is taken, so there is nothing to let this person into. */
+  | { code: 'room_full' }
+  /** The host removed this person earlier, so the room will not let them back in. */
+  | { code: 'removed_by_host' }
 
 function find(room: RoomSnapshot, userId: string) {
   return room.participants.find((p) => p.userId === userId)
@@ -155,10 +170,73 @@ export function setCapacity(
   capacity: number,
 ): { ok: true; room: RoomSnapshot } | { ok: false; error: HostError } {
   const a = find(room, actor)
-  if (!a || !mayDo(a.role, 'capacity') || !Number.isInteger(capacity) || capacity < 1) {
-    return { ok: false, error: { code: 'not_allowed' } }
+  if (!a || !mayDo(a.role, 'capacity')) return { ok: false, error: { code: 'not_allowed' } }
+  // Out of range is refused with the range, not clamped silently: the host typed a number and
+  // the room says which numbers it can seat.
+  if (
+    !Number.isInteger(capacity) ||
+    capacity < MIN_ROOM_CAPACITY ||
+    capacity > MAX_ROOM_CAPACITY
+  ) {
+    return {
+      ok: false,
+      error: { code: 'capacity_out_of_range', min: MIN_ROOM_CAPACITY, max: MAX_ROOM_CAPACITY },
+    }
   }
   return { ok: true, room: { ...room, capacity } }
+}
+
+/** Lifts a mute the host set. The person stayed in the room the whole time. */
+export function unmuteParticipant(
+  room: RoomSnapshot,
+  actor: string,
+  target: string,
+): { ok: true; room: RoomSnapshot } | { ok: false; error: HostError } {
+  const a = find(room, actor)
+  if (!a || !mayDo(a.role, 'mute')) return { ok: false, error: { code: 'not_allowed' } }
+  const t = find(room, target)
+  if (!t) return { ok: false, error: { code: 'not_a_participant' } }
+  if (!t.muted) return { ok: false, error: { code: 'no_change' } }
+  return {
+    ok: true,
+    room: {
+      ...room,
+      participants: room.participants.map((p) => (p.userId === target ? { ...p, muted: false } : p)),
+    },
+  }
+}
+
+/** Takes a person back off the host list. The host stays host. */
+export function removeCoHost(
+  room: RoomSnapshot,
+  actor: string,
+  target: string,
+): { ok: true; room: RoomSnapshot } | { ok: false; error: HostError } {
+  const a = find(room, actor)
+  if (!a || !mayDo(a.role, 'co_host')) return { ok: false, error: { code: 'not_allowed' } }
+  const t = find(room, target)
+  if (!t) return { ok: false, error: { code: 'not_a_participant' } }
+  if (t.role !== 'co_host') return { ok: false, error: { code: 'no_change' } }
+  return {
+    ok: true,
+    room: {
+      ...room,
+      participants: room.participants.map((p) =>
+        p.userId === target ? { ...p, role: 'participant' } : p,
+      ),
+    },
+  }
+}
+
+/** The waiting person leaves the queue in one action (spec SOC-1301 rule 5). */
+export function leaveQueue(room: RoomSnapshot, userId: string): RoomSnapshot {
+  if (!room.queue.some((q) => q.userId === userId)) return room
+  return { ...room, queue: room.queue.filter((q) => q.userId !== userId) }
+}
+
+/** How many people are ahead of this person, or -1 when they are not waiting at all. */
+export function queuePosition(room: RoomSnapshot, userId: string): number {
+  return room.queue.findIndex((q) => q.userId === userId)
 }
 
 /** Mute stops messages for the session; the person stays. Remove ends it and bars the next join. */
@@ -230,6 +308,45 @@ export function offerSeat(
   return {
     room: { ...room, queue: queue.map((q) => (q === first ? { ...q, offeredAt: now } : q)) },
     offeredTo: first.userId,
+  }
+}
+
+/**
+ * Admits one named person, so the control the host presses always changes something.
+ *
+ * Someone already waiting is offered a free seat out of queue order, because the host picked them;
+ * their own socket hears the offer and they take it. Anyone else gets a single-use admission that
+ * lets their next join through the lock. With no seat free the room says so instead of granting
+ * something that cannot be used.
+ */
+export function admitWaiting(
+  room: RoomSnapshot,
+  actor: string,
+  userId: string,
+  now: number,
+): { ok: true; room: RoomSnapshot; offered: boolean } | { ok: false; error: HostError } {
+  const a = find(room, actor)
+  if (!a || !mayDo(a.role, 'lock')) return { ok: false, error: { code: 'not_allowed' } }
+  const lapsed = room.queue.filter(
+    (q) => q.offeredAt !== null && now - q.offeredAt >= SEAT_OFFER_MS,
+  )
+  const queue = room.queue.filter((q) => !lapsed.includes(q))
+  const entry = queue.find((q) => q.userId === userId)
+  if (!entry) {
+    if (room.removed.includes(userId)) return { ok: false, error: { code: 'removed_by_host' } }
+    const granted = admitOne(room, actor, userId, now)
+    if (!granted.ok) return granted
+    return { ok: true, room: { ...granted.room, queue }, offered: false }
+  }
+  if (entry.offeredAt !== null) return { ok: true, room: { ...room, queue }, offered: false }
+  const held = queue.filter((q) => q.offeredAt !== null).length
+  if (room.capacity - room.participants.length - held <= 0) {
+    return { ok: false, error: { code: 'room_full' } }
+  }
+  return {
+    ok: true,
+    room: { ...room, queue: queue.map((q) => (q === entry ? { ...q, offeredAt: now } : q)) },
+    offered: true,
   }
 }
 

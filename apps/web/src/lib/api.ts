@@ -11,7 +11,7 @@
  * everything else must go through {@link withRoute} so failures share the
  * `{ error: string, detail?: unknown }` JSON shape.
  */
-import { z } from 'zod'
+import { z, ZodError } from 'zod'
 import { errorCode, logLine } from '@learning-hub/core/vault/logs'
 import {
   CardNotFoundError,
@@ -23,6 +23,7 @@ import {
   ValidationError,
 } from '@learning-hub/db'
 import { recordRouteTiming } from '@/server/route-timing'
+import { INVALID_BODY_MESSAGE, INVALID_JSON_MESSAGE, INVALID_QUERY_MESSAGE } from '@learning-hub/core/platform-server/http'
 
 /**
  * Timezone offset in `Date#getTimezoneOffset()` semantics — the client sends
@@ -159,13 +160,13 @@ export async function readJson<T>(
   try {
     raw = JSON.parse(text)
   } catch {
-    throw new ApiError(400, 'Request body must be valid JSON')
+    throw new ApiError(400, INVALID_JSON_MESSAGE)
   }
   const parsed = schema.safeParse(raw)
   if (!parsed.success) {
     throw new ApiError(
       400,
-      'Invalid request body',
+      INVALID_BODY_MESSAGE,
       parsed.error.issues.map((issue) => ({
         path: issue.path.map(String).join('.'),
         message: issue.message,
@@ -190,7 +191,7 @@ export function readQuery<T>(req: Request, schema: z.ZodType<T>): T {
   if (!parsed.success) {
     throw new ApiError(
       400,
-      'Invalid query parameters',
+      INVALID_QUERY_MESSAGE,
       parsed.error.issues.map((issue) => ({
         path: issue.path.map(String).join('.'),
         message: issue.message,
@@ -281,6 +282,9 @@ export function withRoute<C = unknown>(
         return finish(jsonError(err.status, err.message, err.detail, err.code))
       if (err instanceof CardNotFoundError) return finish(jsonError(404, err.message))
       if (err instanceof ValidationError) return finish(jsonError(400, err.message))
+      // A handler that parses a query with `schema.parse` throws this. It is the caller's input,
+      // not a fault, so it answers 400 like `readJson` does (the message names fields, not values).
+      if (err instanceof ZodError) return finish(jsonError(400, 'Invalid request'))
       // PRM-025 rule 3 / PRM-029 rule 5: the invite guards answer in their own codes.
       if (err instanceof RateLimitedError) {
         return finish(jsonError(429, err.message, { retryAfterSeconds: err.retryAfterSeconds }))

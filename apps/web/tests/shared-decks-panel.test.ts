@@ -9,6 +9,7 @@ import {
   deckErrorKey,
   type SharedDeckView,
 } from '../src/components/SharedDecksPanel'
+const en = createTranslator('en').t
 
 const html = (el: React.ReactElement) => renderToString(el).replace(/<!-- -->/g, '')
 const t = createTranslator('en')
@@ -72,7 +73,7 @@ describe('SharedDecksPanel', () => {
     const out = html(
       React.createElement(SharedDecksPanel, { guildId: 1, alias: 'a', canModerate: false }),
     )
-    expect(out).toContain('Your answers and schedule stay yours')
+    expect(out).toContain(en('l9.decks.intro'))
     expect(out).toContain('Loading shared decks')
     expect(
       html(

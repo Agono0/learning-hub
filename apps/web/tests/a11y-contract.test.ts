@@ -139,7 +139,11 @@ describe('skip-to-content link (AppShell)', () => {
     expect(shell).toContain('href="#main-content"')
     expect(shell).toContain("t('shell.skip')")
     // The link comes before any navigation chrome in the shell.
-    expect(shell.indexOf('href="#main-content"')).toBeLessThan(shell.indexOf('<Sidebar'))
+    const skipLink = shell.indexOf('href="#main-content"')
+    const sidebar = shell.indexOf('<Sidebar')
+    expect(skipLink).toBeGreaterThan(-1)
+    expect(sidebar).toBeGreaterThan(-1)
+    expect(skipLink).toBeLessThan(sidebar)
   })
 
   it('hides the link until focused, then shows it with the focus-visible ring', () => {

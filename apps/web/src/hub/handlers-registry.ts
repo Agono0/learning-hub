@@ -98,6 +98,7 @@ import * as aiGenerate from '../server/handlers/ai/generate/route'
 import * as aiRubric from '../server/handlers/ai/rubric/route'
 import * as aiTransport from '../server/handlers/ai/transport/route'
 import * as analytics from '../server/handlers/analytics/route'
+import * as analyticsConsistencyRoute from '../server/handlers/analytics/consistency/route'
 import * as arenaHistoryId from '../server/handlers/arena/history/[id]/route'
 import * as arenaHistory from '../server/handlers/arena/history/route'
 import * as arenaCardId from '../server/handlers/arena/card/[id]/route'
@@ -111,6 +112,8 @@ import * as audioGrade from '../server/handlers/audio/grade/route'
 import * as backup from '../server/handlers/backup/route'
 import * as canvasId from '../server/handlers/canvas/[id]/route'
 import * as canvas from '../server/handlers/canvas/route'
+import * as cardsBrowser from '../server/handlers/cards/browser/route'
+import * as cardsBulk from '../server/handlers/cards/bulk/route'
 import * as cardsBullet from '../server/handlers/cards/bullet/route'
 import * as cardsFromText from '../server/handlers/cards/from-text/route'
 import * as cardsId from '../server/handlers/cards/[id]/route'
@@ -333,10 +336,15 @@ import * as threadsIdResolve from '../server/handlers/threads/[id]/resolve/route
 import * as threadsIdReopen from '../server/handlers/threads/[id]/reopen/route'
 import * as pagesIdPermissions from '../server/handlers/pages/[id]/permissions/route'
 import * as pagesIdGrants from '../server/handlers/pages/[id]/grants/route'
+import * as pagesIdUnread from '../server/handlers/pages/[id]/unread/route'
+import * as pagesIdSeen from '../server/handlers/pages/[id]/seen/route'
 import * as linkIndexDiagnostics from '../server/handlers/link-index/diagnostics/route'
 // L8c: diagnostics screens read a written measurement (22.10, 22.22).
 import * as diagnosticsSpecHonesty from '../server/handlers/diagnostics/spec-honesty/route'
 import * as diagnosticsCapacity from '../server/handlers/diagnostics/capacity/route'
+import * as diagnosticsVerify from '../server/handlers/diagnostics/verify/route'
+import * as diagnosticsNoteCardLinks from '../server/handlers/diagnostics/note-card-links/route'
+import * as diagnosticsDuplicates from '../server/handlers/diagnostics/duplicates/route'
 // L2: saved page templates (spec 04 PGS-006, PGS-123).
 import * as pagesNewSettings from '../server/handlers/pages/new-settings/route'
 import * as pagesGraphPath from '../server/handlers/pages/graph/shortest-path/route'
@@ -611,6 +619,10 @@ import * as workspacesDomainsJoinSwitchRoute from '../server/handlers/workspaces
 import * as workspacesDomainsJoinRoute from '../server/handlers/workspaces/domains/join/route'
 import * as invitesAcceptRoute from '../server/handlers/invites/accept/route'
 import * as adminMembersRoute from '../server/handlers/admin/members/route'
+import * as adminConsoleHealthRoute from '../server/handlers/admin/health/route'
+import * as adminConsoleAgreementsRoute from '../server/handlers/admin/agreements/route'
+import * as adminConsoleImportRoute from '../server/handlers/admin/members/import/route'
+import * as adminConsoleImportCommitRoute from '../server/handlers/admin/members/import/commit/route'
 import * as adminMembersRoleRoute from '../server/handlers/admin/members/role/route'
 import * as adminMembersRemoveRoute from '../server/handlers/admin/members/remove/route'
 import * as meAccessRoute from '../server/handlers/me/access/route'
@@ -762,6 +774,7 @@ add('ai/generate', aiGenerate)
 add('ai/rubric', aiRubric)
 add('ai/transport', aiTransport)
 add('analytics', analytics)
+add('analytics/consistency', analyticsConsistencyRoute)
 add('arena', arena)
 add('arena/history', arenaHistory)
 add('arena/history/[id]', arenaHistoryId)
@@ -778,6 +791,8 @@ add('canvas/[id]', canvasId)
 add('cards', cards)
 add('cards/[id]', cardsId)
 add('cards/[id]/explanation', cardsIdExplanation)
+add('cards/browser', cardsBrowser)
+add('cards/bulk', cardsBulk)
 add('cards/bullet', cardsBullet)
 add('cards/from-text', cardsFromText)
 add('cards/occlusion', cardsOcclusion)
@@ -1070,7 +1085,7 @@ add('highlights/search', highlightsSearch)
 add('reading/ingest', readingIngest)
 add('reading/[id]/book', readingBook)
 add('reading/[id]/position', readingPosition)
-add('reading/[id]/prefs', readingPrefs)
+add('reading/prefs', readingPrefs)
 add('reading/sq3r', readingSq3r)
 add('reminders/click', remindersClick)
 add('reminders/log', remindersLog)
@@ -1287,6 +1302,10 @@ add('invites/accept', invitesAcceptRoute)
 add('admin/members', adminMembersRoute)
 add('admin/members/role', adminMembersRoleRoute)
 add('admin/members/remove', adminMembersRemoveRoute)
+add('admin/health', adminConsoleHealthRoute)
+add('admin/agreements', adminConsoleAgreementsRoute)
+add('admin/members/import', adminConsoleImportRoute)
+add('admin/members/import/commit', adminConsoleImportCommitRoute)
 add('me/access', meAccessRoute)
 add('admin/roles', adminRolesRoute)
 add('admin/ownership/transfer', adminOwnershipTransferRoute)
@@ -1392,9 +1411,14 @@ add('pages/[id]/suggestions', pagesIdSuggestions)
 add('pages/[id]/suggestions/[suggestionId]/accept', pagesIdSuggestionAccept)
 add('pages/[id]/suggestions/[suggestionId]/reject', pagesIdSuggestionReject)
 add('pages/[id]/grants', pagesIdGrants)
+add('pages/[id]/unread', pagesIdUnread)
+add('pages/[id]/seen', pagesIdSeen)
 add('link-index/diagnostics', linkIndexDiagnostics)
 add('diagnostics/spec-honesty', diagnosticsSpecHonesty)
 add('diagnostics/capacity', diagnosticsCapacity)
+add('diagnostics/verify', diagnosticsVerify)
+add('diagnostics/note-card-links', diagnosticsNoteCardLinks)
+add('diagnostics/duplicates', diagnosticsDuplicates)
 add('pages/new-settings', pagesNewSettings)
 add('pages/graph/path', pagesGraphPath)
 add('pages/graph/common', pagesGraphCommon)
@@ -1553,9 +1577,11 @@ add('devices/pairing/relay', devicesPairingRelay)
 // L4: nearby pairing and trusted devices (spec 26-local-sync DISC-031..035, LSYN-002).
 import * as nearbyPairingRoute from '../server/handlers/nearby/pairing/route'
 import * as nearbyPeersRoute from '../server/handlers/nearby/peers/route'
+import * as nearbyDiscoveryRoute from '../server/handlers/nearby/discovery/route'
 import * as nearbySessionRoute from '../server/handlers/nearby/session/route'
 add('nearby/pairing', nearbyPairingRoute)
 add('nearby/peers', nearbyPeersRoute)
+add('nearby/discovery', nearbyDiscoveryRoute)
 // L5c: audit trail integrity, retention, saved filters, self views (spec 11 PRM-039, 043, 045, 046, 047).
 import * as l5cAuditVerify from '../server/handlers/admin/audit/verify/route'
 import * as l5cAuditRetention from '../server/handlers/admin/audit/retention/route'
@@ -1570,9 +1596,7 @@ add('admin/audit/summary', l5cAuditSummary)
 add('me/audit', l5cMeAudit)
 add('me/reads', l5cMeReads)
 // L5c: page grants and share links (spec 11 PRM-004 to PRM-011, PRM-107).
-import * as l5cAccessGrants from '../server/handlers/access/grants/route'
 import * as l5cAccessLinks from '../server/handlers/access/links/route'
-add('access/grants', l5cAccessGrants)
 add('access/links', l5cAccessLinks)
 add('nearby/session', nearbySessionRoute)
 
@@ -1612,6 +1636,7 @@ import * as sitesIdPagesRoute from '../server/handlers/sites/[id]/pages/route'
 import * as sitesIdPublishRoute from '../server/handlers/sites/[id]/publish/route'
 import * as sitesIdUnpublishRoute from '../server/handlers/sites/[id]/unpublish/route'
 import * as sitesIdRotateRoute from '../server/handlers/sites/[id]/rotate/route'
+import * as sitesIdModeRoute from '../server/handlers/sites/[id]/mode/route'
 import * as sitesPageVerifyRoute from '../server/handlers/sites/[id]/pages/[pageId]/verify/route'
 import * as sitesIdNavRoute from '../server/handlers/sites/[id]/nav/route'
 import * as sitesIdSearchRoute from '../server/handlers/sites/[id]/search/route'
@@ -1633,6 +1658,7 @@ add('s/[publicId]/search', publicSearchRoute)
 add('sites/[id]/publish', sitesIdPublishRoute)
 add('sites/[id]/unpublish', sitesIdUnpublishRoute)
 add('sites/[id]/rotate', sitesIdRotateRoute)
+add('sites/[id]/mode', sitesIdModeRoute)
 add('sites/[id]/pages/[pageId]/verify', sitesPageVerifyRoute)
 add('sites/[id]/languages', sitesIdLanguagesRoute)
 add('sites/[id]/search', sitesIdSearchRoute)
@@ -1823,3 +1849,107 @@ add('share/[token]', shareTokenRoute)
 // First-run lane: the welcome list's five counts (no spec entry id; see the PR body).
 import * as firstRunRoute from '../server/handlers/first-run/route'
 add('first-run', firstRunRoute)
+
+// Unit C6: the platform server's rules, applied to this machine (spec PLAT-1770..PLAT-1779).
+import * as diagnosticsPlatformServerRoute from '../server/handlers/diagnostics/platform-server/route'
+add('diagnostics/platform-server', diagnosticsPlatformServerRoute)
+
+// Unit C6 lane A: the digest run, its delivery ledger, and the server summary (spec PLAT-1772..1774).
+import * as platformDigestRoute from '../server/handlers/platform/digest/route'
+add('platform/digest', platformDigestRoute)
+import * as platformDeliveriesRoute from '../server/handlers/platform/deliveries/route'
+add('platform/deliveries', platformDeliveriesRoute)
+import * as platformServerSurfaceRoute from '../server/handlers/platform/server-surface/route'
+add('platform/server-surface', platformServerSurfaceRoute)
+
+// ─── Routes whose handler and Next.js shim existed, but whose registry line
+// was missing ──────────────────────────────────────────────────────────────
+// Each of these already had a module under `src/server/handlers/**` and a
+// re-exporting shim under `app/api/**`, so the web target served them while the
+// hub-worker target answered 404 for the same path. They were found by
+// `apps/web/tests/route-safety.test.ts`, which reported the UI calls to them as
+// "do not match any registered API route" - the calls were right and the table
+// was short. Registering them is the fix; the calls were not touched.
+import * as meRoute from '../server/handlers/me/route'
+add('me', meRoute)
+import * as nearbyHistoryRoute from '../server/handlers/nearby/history/route'
+add('nearby/history', nearbyHistoryRoute)
+import * as nearbyConflictsRoute from '../server/handlers/nearby/conflicts/route'
+add('nearby/conflicts', nearbyConflictsRoute)
+import * as platformRuntimeRoute from '../server/handlers/platform/runtime/route'
+add('platform/runtime', platformRuntimeRoute)
+import * as scenesIdRoute from '../server/handlers/scenes/[id]/route'
+add('scenes/[id]', scenesIdRoute)
+import * as cardsIdHistoryRoute from '../server/handlers/cards/[id]/history/route'
+add('cards/[id]/history', cardsIdHistoryRoute)
+import * as decksIdResetSettingsRoute from '../server/handlers/decks/[id]/reset-settings/route'
+add('decks/[id]/reset-settings', decksIdResetSettingsRoute)
+import * as decksIdResetSettingsUndoRoute from '../server/handlers/decks/[id]/reset-settings/undo/route'
+add('decks/[id]/reset-settings/undo', decksIdResetSettingsUndoRoute)
+import * as publicPagesTokenReportRoute from '../server/handlers/public/pages/[token]/report/route'
+add('public/pages/[token]/report', publicPagesTokenReportRoute)
+import * as databasesIdRelationsRoute from '../server/handlers/databases/[id]/relations/route'
+add('databases/[id]/relations', databasesIdRelationsRoute)
+import * as readingIdSearchRoute from '../server/handlers/reading/search/route'
+add('reading/[id]/search', readingIdSearchRoute)
+import * as workspacePrincipalsRoute from '../server/handlers/workspace/principals/route'
+add('workspace/principals', workspacePrincipalsRoute)
+import * as workspacePrincipalsMergeRoute from '../server/handlers/workspace/principals/merge/route'
+add('workspace/principals/merge', workspacePrincipalsMergeRoute)
+import * as workspacePrincipalsRestoreRoute from '../server/handlers/workspace/principals/restore/route'
+add('workspace/principals/restore', workspacePrincipalsRestoreRoute)
+import * as workspacePrincipalsSuspendRoute from '../server/handlers/workspace/principals/suspend/route'
+add('workspace/principals/suspend', workspacePrincipalsSuspendRoute)
+
+// ─── The rest of the handler tree, registered at the path its Next.js shim
+// actually serves ───────────────────────────────────────────────────────────
+import * as captureItemsBulk from '../server/handlers/capture/items/bulk/route'
+add('capture/items/bulk', captureItemsBulk)
+import * as channelsIdReports from '../server/handlers/channels/[id]/reports/route'
+add('channels/[id]/reports', channelsIdReports)
+import * as databasesIdMerge from '../server/handlers/databases/[id]/merge/route'
+add('databases/[id]/merge', databasesIdMerge)
+import * as meHandleAvailable from '../server/handlers/me/handle-available/route'
+add('me/handle-available', meHandleAvailable)
+import * as nearbyEvents from '../server/handlers/nearby/events/route'
+add('nearby/events', nearbyEvents)
+import * as nearbyHistorySearch from '../server/handlers/nearby/history/search/route'
+add('nearby/history/search', nearbyHistorySearch)
+import * as nearbyPreview from '../server/handlers/nearby/preview/route'
+add('nearby/preview', nearbyPreview)
+import * as oneTimeIdOpen from '../server/handlers/one-time/[id]/open/route'
+add('one-time/[id]/open', oneTimeIdOpen)
+import * as oneTimeId from '../server/handlers/one-time/[id]/route'
+add('one-time/[id]', oneTimeId)
+import * as oneTime from '../server/handlers/one-time/route'
+add('one-time', oneTime)
+import * as pagesIdPublish from '../server/handlers/pages/[id]/publish/route'
+add('pages/[id]/publish', pagesIdPublish)
+import * as plannerBusy from '../server/handlers/planner/busy/route'
+add('planner/busy', plannerBusy)
+import * as publicPagesToken from '../server/handlers/public/pages/[token]/route'
+add('public/pages/[token]', publicPagesToken)
+import * as readingPageOrdinal from '../server/handlers/reading/page/route'
+add('reading/[id]/page/[ordinal]', readingPageOrdinal)
+import * as reportsIdDismiss from '../server/handlers/reports/[id]/dismiss/route'
+add('reports/[id]/dismiss', reportsIdDismiss)
+import * as sessionsCustom from '../server/handlers/sessions/custom/route'
+add('sessions/custom', sessionsCustom)
+// Unit-t6's data/ops/diagnostics handlers and the session-summary pair: each had a route shim and no
+// registry entry, so the native webview worker never saw them (check:route-wiring, notRegistered).
+import * as adminFlagsRoute from '../server/handlers/admin/flags/route'
+import * as adminRuntimeRoute from '../server/handlers/admin/runtime/route'
+import * as diagnosticsOutboundRoute from '../server/handlers/diagnostics/outbound/route'
+import * as diagnosticsPlatformEdgesRoute from '../server/handlers/diagnostics/platform-edges/route'
+import * as legalSubProcessorsRoute from '../server/handlers/legal/sub-processors/route'
+import * as workspacesSessionSummaryRoute from '../server/handlers/workspaces/session-summary/route'
+import * as workspacesSessionSummaryEndRoute from '../server/handlers/workspaces/session-summary/end/route'
+add('admin/flags', adminFlagsRoute)
+add('admin/runtime', adminRuntimeRoute)
+add('diagnostics/outbound', diagnosticsOutboundRoute)
+add('diagnostics/platform-edges', diagnosticsPlatformEdgesRoute)
+add('legal/sub-processors', legalSubProcessorsRoute)
+add('workspaces/session-summary', workspacesSessionSummaryRoute)
+add('workspaces/session-summary/end', workspacesSessionSummaryEndRoute)
+import * as captureLinkRoute from '../server/handlers/capture/link/route'
+add('capture/link', captureLinkRoute)

@@ -100,7 +100,7 @@ export default function ExamProfilesPage() {
   })
 
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-6">
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-6">
       <PageHeader
         title="Exam profiles"
         subtitle="One description of a paper's sections, clocks and scoring, used by the simulator, the planner and the countdowns."
@@ -199,6 +199,6 @@ export default function ExamProfilesPage() {
           }}
         />
       </Panel>
-    </main>
+    </div>
   )
 }

@@ -92,7 +92,7 @@ describe('CardHistoryList', () => {
   })
 
   it('says the list is a record, not a control', () => {
-    expect(html(page(false))).toContain('an undo happens in the session, not here')
+    expect(html(page(false))).toContain(en('l6.cardHistory.note'))
   })
 
   it('mirrors for Arabic, with the arrow pointing the way the interval moved', () => {
