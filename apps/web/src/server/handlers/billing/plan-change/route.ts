@@ -29,11 +29,7 @@ import {
   decideAsk,
 } from '@learning-hub/core/billing/plan-change-request'
 import { ownerPriceNotice, type PriceFacts } from '@learning-hub/core/billing/plan-requests'
-import {
-  getBillingProfile,
-  planRequestsRepo,
-  resolveWorkspaceEntitlements,
-} from '@learning-hub/db'
+import { getBillingProfile, planRequestsRepo, resolveWorkspaceEntitlements } from '@learning-hub/db'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
@@ -53,6 +49,7 @@ function priceFacts(workspaceId: string, planTo: string): PriceFacts {
   const currentAmount = current === 'paid' ? paidAmount : 0
   return {
     currency: profile.currency,
+    currencyExponent: profile.currencyExponent,
     priceDifferenceMinor: targetAmount - currentAmount,
     prorationMinor: null,
     nextInvoiceDate: null,
@@ -121,7 +118,10 @@ export const POST = withRoute(async (req: Request) => {
     const facts = priceFacts(body.workspaceId, body.planTo)
     const open = planRequestsRepo
       .listPlanRequests({ workspaceId: body.workspaceId, viewerId: principal.actorId })
-      .some((r) => r.state === 'open' && r.limitKey === body.limitKey && r.memberId === principal.actorId)
+      .some(
+        (r) =>
+          r.state === 'open' && r.limitKey === body.limitKey && r.memberId === principal.actorId,
+      )
     const verdict = askForPlanChange({
       actorRole: coreRole(body.workspaceId, principal.actorId),
       actorId: principal.actorId,

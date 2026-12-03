@@ -104,6 +104,8 @@ export interface InvoiceRecord {
   periodStart: string | null
   periodEnd: string | null
   currency: string
+  /** Decimal places the amounts are stored in (2 for USD, 0 for JPY): frozen on the document. */
+  currencyExponent: number
   subtotalMinor: number
   taxMinor: number
   totalMinor: number
@@ -155,6 +157,7 @@ function invoiceFromRow(row: typeof billingInvoices.$inferSelect): InvoiceRecord
     periodStart: row.periodStart,
     periodEnd: row.periodEnd,
     currency: row.currency,
+    currencyExponent: row.currencyExponent,
     subtotalMinor: row.subtotalMinor,
     taxMinor: row.taxAmountMinor,
     totalMinor: row.subtotalMinor + row.taxAmountMinor,
@@ -356,6 +359,7 @@ export function issueInvoice(
       periodStart: input.period?.start ?? null,
       periodEnd: input.period?.end ?? null,
       currency: profile.currency,
+      currencyExponent: profile.currencyExponent,
       subtotalMinor,
       taxRatePercent: tax.assessed ? tax.ratePercent : null,
       taxBaseMinor: tax.assessed ? tax.baseMinor : null,

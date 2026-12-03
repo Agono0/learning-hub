@@ -11,6 +11,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { createTranslator } from '@learning-hub/core'
 import { Badge, Button, Callout, EmptyState, SelectField, Skeleton, TextField } from '@/ui'
+import { formatAppMoney } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useBillingWorkspace } from './useBillingWorkspace'
@@ -21,6 +22,7 @@ interface InvoiceRow {
   status: 'issued' | 'void'
   totalMinor: number
   currency: string
+  currencyExponent: number
   issuedAt: string
 }
 
@@ -129,7 +131,7 @@ export function SettlementsSection({ locale: fixedLocale }: { locale?: string })
           >
             {invoices.map((i) => (
               <option key={i.id} value={i.id}>
-                {i.number} · {(i.totalMinor / 100).toFixed(2)} {i.currency}
+                {i.number} · {formatAppMoney(i.totalMinor, i.currency, i.currencyExponent)}
               </option>
             ))}
           </SelectField>
