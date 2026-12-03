@@ -20,6 +20,9 @@
  *     ],
  *   }
  *
+ * Environment: BROWSER_RENDER_CHROME=/path/to/chrome overrides the browser binary; unset, the
+ * Playwright-managed Chromium is used.
+ *
  * `check(condition, message)` records a failure and keeps going, so one run reports every broken
  * assertion instead of the first. Screenshots land in <out>/<spec>/<step>.png (default out:
  * .artifacts/browser-render) whether the step passed or failed.
@@ -70,6 +73,13 @@ async function serve(entry) {
       res.end(html)
       return
     }
+    // Chromium asks every origin for /favicon.ico and logs a console error on a 404. Measured:
+    // that request was the only 404 any spec produced. A 204 answers it without hiding anything,
+    // because every other missing file still 404s and still fails the run.
+    if (name === '/favicon.ico') {
+      res.writeHead(204).end()
+      return
+    }
     const file = path.join(dir, path.basename(name))
     if (!existsSync(file)) {
       res.writeHead(404).end()
@@ -86,7 +96,10 @@ async function serve(entry) {
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60)
 let failures = 0
 
-const browser = await chromium.launch({ headless: !headed })
+// BROWSER_RENDER_CHROME: path to a Chromium/Chrome binary. Unset, Playwright uses its own download
+// (`npx playwright install chromium`). Set it on a machine that has Chrome but not that download.
+const executablePath = process.env.BROWSER_RENDER_CHROME || undefined
+const browser = await chromium.launch({ headless: !headed, executablePath })
 try {
   for (const specPath of specs) {
     const spec = (await import(pathToFileURL(path.resolve(repoRoot, specPath)).href)).default
