@@ -350,6 +350,10 @@ export * as peerIdentityRepo from './peer-identity'
 export * as syncSessionsRepo from './sync-sessions'
 export * as syncEventsRepo from './sync-events'
 export * as syncCursorsRepo from './sync-cursors'
+export * as syncRetentionRepo from './sync-retention'
+export * as peerHealthRepo from './peer-health'
+export * as syncConflictsRepo from './sync-conflicts'
+export * as syncHistorySearchRepo from './sync-history-search'
 // ==== end lane L26 / spec 26 discovery additions ================================
 
 // ==== lane L5e / spec 11 principal additions ====================================
@@ -358,3 +362,6 @@ export * from './principals'
 
 // ==== AHMED-L36: note <-> card links that outlived the deleted side (22.9 REL-1001) ====
 export * from './note-card-links'
+
+// ==== AHMED-L36: duplicate rows that should not exist (22.9 REL-1003) ====
+export * from './duplicates'
