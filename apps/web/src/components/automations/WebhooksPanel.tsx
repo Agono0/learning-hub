@@ -131,8 +131,9 @@ export function WebhooksPanel({ t }: { t: Translator['t'] }) {
                   <li className="text-tertiary">{t('l7.hooks.deliveries.none')}</li>
                 )}
                 {deliveries[e.id]!.map((d) => (
-                  <li key={d.id} className="flex items-center gap-2" dir="ltr">
+                  <li key={d.id} className="flex items-center gap-2">
                     <Badge
+                      dir="auto"
                       tone={
                         d.status === 'succeeded'
                           ? 'success'
@@ -144,8 +145,10 @@ export function WebhooksPanel({ t }: { t: Translator['t'] }) {
                       {d.responseStatus ?? '-'}
                     </Badge>
                     <span className="text-tertiary">
-                      #{d.attempt}{' '}
-                      {formatMoment(new Date(d.createdAt), currentAppLocale(), 'date-time') ?? ''}
+                      <bdi dir="ltr">#{d.attempt}</bdi>{' '}
+                      <bdi dir="ltr">
+                        {formatMoment(new Date(d.createdAt), currentAppLocale(), 'date-time') ?? ''}
+                      </bdi>
                     </span>
                   </li>
                 ))}

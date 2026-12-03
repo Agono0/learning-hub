@@ -145,8 +145,8 @@ function DeliveryLog({
         </ul>
       )}
       {replayed ? (
-        <p role="status" dir="ltr" className="mt-1 text-xs opacity-80">
-          {t('l7.wmg.delivery.replayed')} {replayed}
+        <p role="status" dir="auto" className="mt-1 text-xs opacity-80">
+          {t('l7.wmg.delivery.replayed')} <bdi dir="ltr">{replayed}</bdi>
         </p>
       ) : null}
     </MotionSurface>
