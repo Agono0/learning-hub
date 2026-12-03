@@ -10,6 +10,12 @@ export * from './recovery-key'
 export * from './key-ring'
 export * from './shred'
 export * from './at-rest'
+export * from './one-time-secret'
+export * from './weak-device'
+export * from './crash-journal'
+export * from './remote-wipe'
+export * from './key-destruction'
+export * from './backup-restore-guard'
 export * from './shared-device-setting'
 export * from './paste-out'
 export * from './offline-vault'
@@ -36,7 +42,6 @@ export * from './offline'
 export * from './mobile-input'
 export * from './files'
 export * from './binary-content'
-
 // Two modules here carry the same vocabulary: the inbox and the form response were written from the
 // same spec language and each declares its own copy of these names. The barrel exposes the inbox's
 // versions, which are the older ones; the form response's stay reachable from its own subpath.
@@ -59,7 +64,6 @@ export * from './chain'
 export * from './conflicts'
 export * from './never-store'
 export * from './payload-version'
-
 // The key-cost and history-chain modules carry their own copies of two names the barrel already
 // exposes. Main's versions keep the package-level names (ReadResult from the payload version rules,
 // enqueue from the offline module); the chain's versions stay reachable from './kdf-cost' and
@@ -72,7 +76,6 @@ export * from './data-export'
 export * from './account-deletion'
 export * from './transfer'
 export * from './backup-code'
-
 // The destruction, export and transfer modules repeat a few names the barrel already exposes. The
 // names that were here first keep their meaning (Tombstone from the conflicts module, the export
 // record names from the form response, resumeFrom from the offline queue, destroyVersion from the
