@@ -41,6 +41,8 @@ export const PROPERTY_TYPES = [
   'unique_id',
   'auto_number',
   'button',
+  'url',
+  'email',
 ] as const
 export type PropertyType = (typeof PROPERTY_TYPES)[number]
 /** What a button property does when a reader presses it (DBS-190 rule 1). */

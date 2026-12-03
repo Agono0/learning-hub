@@ -412,3 +412,110 @@ export function separatePrerequisiteLists(
     courses: prerequisites.filter((p) => p.courseId !== trackId),
   }
 }
+
+// ── LMS-213: importing a course whose dependencies are missing ───────────────
+// An imported course that names a prerequisite course or a question bank the app does not have
+// still imports: the dependency is listed as unresolved by kind and name, the course stays a
+// draft, publishing is refused with the missing dependency named, and a bank or deck reference
+// becomes a copy instead of a broken link. The import never creates a placeholder course.
+
+export type ImportDependencyKind = 'course' | 'bank'
+
+export interface ImportDependencyRef {
+  kind: ImportDependencyKind
+  /** The slug for a course, the bank's name for a bank. */
+  name: string
+}
+
+export interface UnresolvedDependency {
+  kind: ImportDependencyKind
+  name: string
+  /** One line the import report shows, naming the kind and the thing. */
+  message: string
+}
+
+/** Every dependency an imported document names, in report order: courses first, then banks. */
+export function importDependencyRefs(course: {
+  requiresCourses?: string[]
+  questionBankRef?: string
+}): ImportDependencyRef[] {
+  const refs: ImportDependencyRef[] = []
+  for (const slug of course.requiresCourses ?? []) refs.push({ kind: 'course', name: slug })
+  if (course.questionBankRef) refs.push({ kind: 'bank', name: course.questionBankRef })
+  return refs
+}
+
+/**
+ * The dependencies the app cannot satisfy, each by kind and name (rule 1). `known` holds the
+ * slugs and bank names the app has; anything absent from it is unresolved.
+ */
+export function unresolvedDependencies(
+  refs: ImportDependencyRef[],
+  known: { courses: string[]; banks: string[] },
+): UnresolvedDependency[] {
+  const courses = new Set(known.courses)
+  const banks = new Set(known.banks)
+  const out: UnresolvedDependency[] = []
+  for (const ref of refs) {
+    const have = ref.kind === 'course' ? courses.has(ref.name) : banks.has(ref.name)
+    if (have) continue
+    out.push({
+      kind: ref.kind,
+      name: ref.name,
+      message:
+        ref.kind === 'course'
+          ? `This course needs "${ref.name}", which this app does not have.`
+          : `The question bank "${ref.name}" is not in this app; the document's exercises were copied instead.`,
+    })
+  }
+  return out
+}
+
+export interface ImportDraftState {
+  /** Rule 2: a course with an unresolved prerequisite imports as a draft. */
+  draft: boolean
+  /** The refusal a publish attempt gets, naming the missing prerequisite, or null when clear. */
+  publishRefusal: string | null
+}
+
+/**
+ * Rule 2: the course stays a draft while a prerequisite is unresolved, and publishing is refused
+ * with the missing dependency named. A missing bank never blocks publishing: its exercises were
+ * copied, so the course is usable (rule 3).
+ */
+export function importDraftState(unresolved: UnresolvedDependency[]): ImportDraftState {
+  const missingCourses = unresolved.filter((u) => u.kind === 'course')
+  if (missingCourses.length === 0) return { draft: false, publishRefusal: null }
+  const names = missingCourses.map((u) => `"${u.name}"`).join(', ')
+  return {
+    draft: true,
+    publishRefusal: `This course cannot be published until it is linked to ${names}.`,
+  }
+}
+
+/**
+ * Rules 3 and 4: an unresolved reference is copied rather than left dangling. A bank copies the
+ * document's exercises; a deck creates a new deck from the document's cards (LMS-177).
+ */
+export function unresolvedReferenceCopy(kind: 'bank' | 'deck'): 'copy_items' | 'new_deck' {
+  return kind === 'bank' ? 'copy_items' : 'new_deck'
+}
+
+/** Rule 6: the import never invents a course to satisfy a prerequisite, and says so. */
+export const IMPORT_NEVER_CREATES_PLACEHOLDER = {
+  createsPlaceholderCourse: false,
+  statementKey: 'l9.deps.import.noPlaceholder',
+} as const
+
+/**
+ * The whole LMS-213 report for one imported document, given the course slugs the app already
+ * has. The import path calls this once and shows the result; nothing here touches the database.
+ */
+export function importDependencyReport(
+  course: { requiresCourses?: string[]; questionBankRef?: string },
+  known: { courses: string[]; banks: string[] },
+): { unresolved: UnresolvedDependency[]; draft: boolean; publishRefusal: string | null } {
+  const unresolved = unresolvedDependencies(importDependencyRefs(course), known)
+  const state = importDraftState(unresolved)
+  return { unresolved, draft: state.draft, publishRefusal: state.publishRefusal }
+}

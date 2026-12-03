@@ -12,7 +12,7 @@
 import { z } from 'zod'
 import { listSessionRecords } from '@learning-hub/db'
 import {
-  computeStreak,
+  computeDayStreak,
   dayKey,
   weeklyGoalProgress,
   STREAK_MINIMUM_MINUTES_DEFAULT,
@@ -47,7 +47,7 @@ export const GET = withRoute(async (req: Request) => {
   const restDays = q.restDays ? q.restDays.split(',').map((d) => Number(d)) : []
   const records = listSessionRecords()
   return Response.json({
-    streak: computeStreak(records, {
+    streak: computeDayStreak(records, {
       todayKey,
       minimumMinutes: q.minimumMinutes ?? STREAK_MINIMUM_MINUTES_DEFAULT,
       restDays,

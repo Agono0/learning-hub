@@ -17,7 +17,9 @@ const patchSchema = z.object({
 })
 const rotateSchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
-  actorId: z.string().trim().min(1).max(200),
+  // A claim, not a field: the owner is the verified principal. Sent only by callers that
+  // still assert it; absent means the route uses the session's actor.
+  actorId: z.string().trim().min(1).max(200).optional(),
 })
 
 export const PATCH = withRoute(async (req: Request, ctx: Ctx) => {
@@ -37,7 +39,8 @@ export const POST = withRoute(async (req: Request, ctx: Ctx) => {
   const { id } = await ctx.params
   const b = await readJson(req, rotateSchema)
   assertClaim(principal, b.actorId)
-  const out = l7Guard(() => apiKeysRepo.rotateApiKey(id, b.workspaceId, b.actorId))
+  const actorId = principal.actorId
+  const out = l7Guard(() => apiKeysRepo.rotateApiKey(id, b.workspaceId, actorId))
   if (!out) throw new ApiError(404, 'Key not found')
   return Response.json(out, { status: 201 })
 })

@@ -107,7 +107,7 @@ export const en: Record<string, string> = {
   'settings.discovery.advertise.blockedByStealth': 'Stealth mode keeps advertising off.',
   'settings.discovery.instanceName.label': 'Device name on this network',
   'settings.discovery.instanceName.description':
-    'The name other devices show for this one. Up to 30 characters, and the same limit in every script.',
+    'The name other devices show for this one. Up to {max} characters, and the same limit in every script.',
   'settings.discovery.instanceName.placeholder': 'Use this device label',
   'settings.discovery.instanceName.saved': 'Saved.',
   'settings.discovery.instanceName.tooLong': 'Too long: {chars} characters, and the limit is {max}.',
@@ -245,7 +245,7 @@ export const ar: Record<string, string> = {
   'settings.discovery.advertise.blockedByStealth': 'وضع التخفي يبقي الإعلان متوقفاً.',
   'settings.discovery.instanceName.label': 'اسم الجهاز على هذه الشبكة',
   'settings.discovery.instanceName.description':
-    'الاسم الذي تعرضه الأجهزة الأخرى لهذا الجهاز. حتى 30 حرفاً، والحد نفسه في كل كتابة.',
+    'الاسم الذي تعرضه الأجهزة الأخرى لهذا الجهاز. حتى {max} حرفًا، والحد نفسه في كل كتابة.',
   'settings.discovery.instanceName.placeholder': 'استخدم اسم هذا الجهاز',
   'settings.discovery.instanceName.saved': 'تم الحفظ.',
   'settings.discovery.instanceName.tooLong': 'طويل جداً: {chars} حرفاً والحد {max}.',

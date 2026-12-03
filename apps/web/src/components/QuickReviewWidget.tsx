@@ -51,6 +51,9 @@ function frontOf(card: QuickCard, cardLabel: (id: number) => string): string {
   return cardLabel(card.id)
 }
 
+/** The length the widget names in its title. */
+const QUICK_REVIEW_SECONDS = 60
+
 /**
  * Dashboard micro-review. Grades go through the SAME `/api/review` pipeline
  * as the full session (one grading path — AGENTS.md rule 7), with a 0/1
@@ -110,7 +113,9 @@ export function QuickReviewWidget({ className }: QuickReviewWidgetProps) {
       <div className="flex items-center justify-between">
         <h3 className="flex items-center gap-2 text-sm font-semibold text-neutral-800 dark:text-neutral-100">
           <Timer className="h-4 w-4 text-ac-text" />
-          {c('dash.quick.title', '60-second review')}
+          {c('dash.quick.title', `${QUICK_REVIEW_SECONDS}-second review`, {
+            seconds: QUICK_REVIEW_SECONDS,
+          })}
         </h3>
         {done > 0 && (
           <span className="text-xs font-bold text-status-success-text dark:text-status-success-text">

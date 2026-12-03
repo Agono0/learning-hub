@@ -31,9 +31,7 @@ const PATTERNS = [
 
 /** Strip comments before counting: prose that says "left-to-right" is not a utility. */
 export function stripComments(text) {
-  return text
-    .replace(/\/\*[\s\S]*?\*\//g, ' ')
-    .replace(/(^|[^:])\/\/[^\n]*/g, '$1')
+  return text.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:])\/\/[^\n]*/g, '$1')
 }
 
 /** Per-file physical-direction counts, keyed by repo-relative path. */
@@ -62,6 +60,18 @@ export function regressions(current, baseline) {
     .map(([f, n]) => ({ file: f, count: n, allowed: baseline[f] ?? 0 }))
 }
 
+/** The two totals a reader must not confuse: what the tree has now, and what the baseline allows. */
+export function totals(current, baseline) {
+  const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0)
+  return { found: sum(current), allowed: sum(baseline) }
+}
+
+/** The one summary line, printed for a clean tree and a red one: found vs allowed, spelled out. */
+export function summaryLine(current, baseline, ok) {
+  const { found, allowed } = totals(current, baseline)
+  return `direction: ${ok ? 'ok' : 'FAIL'}: found ${found} physical utilities now in ${Object.keys(current).length} files; the baseline allows ${allowed} in ${Object.keys(baseline).length} files`
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const current = countPhysical()
   if (process.argv.includes('--update')) {
@@ -76,12 +86,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     if (bad.length) {
       for (const b of bad)
         console.error(`direction: ${b.file} has ${b.count}, allowed ${b.allowed}`)
+      console.error(summaryLine(current, baseline, false))
       console.error('Use logical utilities (ms-/me-/ps-/pe-, text-start/end, start-/end-).')
       process.exit(1)
     }
-    const total = Object.values(current).reduce((a, b) => a + b, 0)
-    console.log(
-      `direction: ok (${total} physical utilities in ${Object.keys(current).length} files, none above baseline)`,
-    )
+    console.log(`${summaryLine(current, baseline, true)}; no file is above its allowance`)
   }
 }

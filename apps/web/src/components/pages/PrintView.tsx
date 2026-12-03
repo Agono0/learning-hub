@@ -94,7 +94,7 @@ export function PrintView() {
   )
 
   return (
-    <main className="mx-auto max-w-3xl p-4 print:max-w-none print:p-0">
+    <div className="mx-auto max-w-3xl p-4 print:max-w-none print:p-0">
       <style>{sheetCss}</style>
       <div className="mb-4 flex flex-wrap items-center gap-2 print:hidden">
         <h1 className="w-full text-2xl font-semibold">{t('vault.print.title')}</h1>
@@ -149,6 +149,6 @@ export function PrintView() {
           />
         ))}
       </div>
-    </main>
+    </div>
   )
 }

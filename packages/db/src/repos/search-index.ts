@@ -7,6 +7,7 @@
 import { and, asc, eq, notInArray } from 'drizzle-orm'
 import { toPlainText, type Runs } from '@learning-hub/core/blocks/text'
 import { readPageBlocks } from './blocks'
+import { attachmentTextByBlock } from './attachment-text'
 import { listStoredPages } from './pages'
 import { getDb, type LearningHubDB } from '../index'
 import { pageSearchIndex, searchIndexState } from '../schema'
@@ -251,19 +252,31 @@ export function indexablePageIds(workspaceId: string, db: LearningHubDB = getDb(
  * Write one page's index rows from its stored blocks, dropping rows for blocks that are gone. This
  * is what the page write path calls after content lands, and what a trash restore calls so the
  * restored page is findable again at restore time.
+ *
+ * A block that embeds an attachment also gets an `attachment` row holding the text inside that
+ * file (COL-120): the kind was already declared and the result labels already name it, but nothing
+ * wrote one, so an attached handout was invisible to search. The row keeps the embedding block's
+ * id, so opening the result lands on the place the file is shown.
  */
 export function reindexPage(
   input: { pageId: string; workspaceId: string; nowMs: number },
   db: LearningHubDB = getDb(),
 ): { ok: true; written: number } | { ok: false; error: string } {
-  const entries: IndexEntry[] = readPageBlocks(input.pageId, db)
-    .filter((block) => block.deletedAt === null)
+  const blocks = readPageBlocks(input.pageId, db).filter((block) => block.deletedAt === null)
+  const entries: IndexEntry[] = blocks
     .map((block) => ({
       blockId: block.id,
       kind: 'block' as const,
       text: toPlainText(block.text as Runs),
     }))
     .filter((entry) => entry.text.trim().length > 0)
+  const attached = attachmentTextByBlock({
+    pageId: input.pageId,
+    workspaceId: input.workspaceId,
+    blocks,
+    db,
+  })
+  for (const [blockId, text] of attached) entries.push({ blockId, kind: 'attachment', text })
   const result = indexPage({ ...input, entries }, db)
   if (!result.ok) return result
   const keep = entries.map((entry) => entry.blockId)
@@ -272,6 +285,19 @@ export function reindexPage(
       and(
         eq(pageSearchIndex.pageId, input.pageId),
         keep.length > 0 ? notInArray(pageSearchIndex.blockId, keep) : undefined,
+      ),
+    )
+    .run()
+  // A block that stays on the page can stop embedding its file, or the file can be deleted. Its
+  // attachment row is not covered by the delete above, because the block id is still kept, so the
+  // rows for files this page no longer carries go here.
+  const attachedIds = [...attached.keys()]
+  db.delete(pageSearchIndex)
+    .where(
+      and(
+        eq(pageSearchIndex.pageId, input.pageId),
+        eq(pageSearchIndex.kind, 'attachment'),
+        attachedIds.length > 0 ? notInArray(pageSearchIndex.blockId, attachedIds) : undefined,
       ),
     )
     .run()
