@@ -19,8 +19,7 @@ import {
   resolveWorkspaceId,
 } from '@/lib/notes-actions'
 import { PERIODIC_KINDS } from '@learning-hub/core/note-system/index'
-import { openCommandPalette } from '../CommandPalette'
-import { QuickSwitcher } from './QuickSwitcher'
+import { openCommandPalette, requestSwitcher } from '@/lib/on-demand-dialogs'
 import { ChordIndicator } from './ChordIndicator'
 
 const WORKSPACE_KEY = 'pages-active-workspace'
@@ -62,6 +61,7 @@ export function NotesCommandHost() {
           else return false
         }),
       ),
+      commandBus.register('notes.quick-switcher.open', () => requestSwitcher()),
       commandBus.register('notes.graph.open', () => router.push('/notes/graph')),
       commandBus.register('notes.search.vault', () => openCommandPalette()),
       commandBus.register('notes.hotkeys.open', () => router.push('/settings#hotkeys')),
@@ -73,7 +73,6 @@ export function NotesCommandHost() {
 
   return (
     <>
-      <QuickSwitcher />
       <ChordIndicator />
     </>
   )

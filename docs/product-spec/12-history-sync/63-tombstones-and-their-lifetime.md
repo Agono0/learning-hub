@@ -13,7 +13,7 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` (`mergeBa
   4. A newer edit after the tombstone creates a conflict kept for the member (HIS-040), not a silent revival.
   5. Restore from trash removes the tombstone and writes a restore event.
   6. A test asserts that older edits lose.
-- **Data:** tombstone rows; new migration, number assigned at implementation.
+- **Data:** tombstone rows; migration: created at merge; number assigned then as main max+1; file name, object id and array position set then; no number stated here. number assigned at merge as main max+1; file name, object id and array position set then; no number stated here.
 - **API and events:** sync path.
 - **UI:** none.
 - **Repo placement:** `packages/core/src/sync/tombstone.ts` (new).

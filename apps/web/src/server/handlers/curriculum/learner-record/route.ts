@@ -30,8 +30,8 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const body = await readJson(req, bodySchema)
   const actor = await courseActor(req)
+  const body = await readJson(req, bodySchema)
   const res = acknowledgeWarning(body.courseId, actor.actorId)
   if (res.ok) return Response.json({ ok: true })
   return Response.json(

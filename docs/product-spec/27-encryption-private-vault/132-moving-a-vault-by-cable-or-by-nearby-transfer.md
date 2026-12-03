@@ -29,7 +29,7 @@ A person may move a vault to a new phone without the network. These entries say 
   - [ ] The wrong code limit is stated.
 - **Test plan:** a wrap test, a code test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has DEFAULT_PBKDF2_ITERATIONS at 210,000 and AES-256-GCM, and nothing else here exists.
+- **Baseline:** `[~]` device pairing exists and moves no vault key: `PAIRING_CODE_ALPHABET` (`packages/core/src/device-discovery/types.ts:75`), `PAIRING_CODE_LENGTH = 8` (76), `DEFAULT_PAIRING_TTL_MS` (89), `MAX_PAIRING_ATTEMPTS = 5` (90), with the code drawn from the platform source at `packages/core/src/device-discovery/pairing-code.ts:20`. What the entry adds is wrapping the vault key to the new device's key.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1253 The short code
@@ -57,7 +57,7 @@ A person may move a vault to a new phone without the network. These entries say 
   - [ ] The luck limit is stated.
 - **Test plan:** a code test, an expiry test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` a short code with a time limit exists and its numbers differ from the entry's: 8 characters, 5 minutes, 5 attempts (`packages/core/src/device-discovery/types.ts:76`, 89, 90). The 6 digits, 2 minutes and one try are new numbers with that precedent beside them.
 - **Arabic and RTL:** The digits show in the app locale.
 
 ### ENC-1254 Transfer by cable
@@ -85,7 +85,7 @@ A person may move a vault to a new phone without the network. These entries say 
   - [ ] The tap limit is stated.
 - **Test plan:** a cable test, an interrupt test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no cable transfer path.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1255 What moves and what does not
@@ -113,7 +113,7 @@ A person may move a vault to a new phone without the network. These entries say 
   - [ ] The old device limit is stated.
 - **Test plan:** a cache test, a list test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: nothing defines what a transfer moves.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1256 Offline transfer
@@ -141,7 +141,7 @@ A person may move a vault to a new phone without the network. These entries say 
   - [ ] The appear limit is stated.
 - **Test plan:** an offline test, a sync test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no offline transfer.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1257 A transfer that is a trap
@@ -169,7 +169,7 @@ A person may move a vault to a new phone without the network. These entries say 
   - [ ] The mistake limit is stated.
 - **Test plan:** a refusal test, a pause test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no refusal path for an unexpected key request.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1258 Ending the old device
@@ -197,7 +197,7 @@ A person may move a vault to a new phone without the network. These entries say 
   - [ ] The contact limit is stated.
 - **Test plan:** an end test, an offline test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no end-the-old-device path.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1259 What this cannot promise
@@ -227,5 +227,5 @@ A person may move a vault to a new phone without the network. These entries say 
   - [ ] Arabic is reviewed.
 - **Test plan:** a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no limits text for this area.
 - **Arabic and RTL:** The limits text is Arabic.

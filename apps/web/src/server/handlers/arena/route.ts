@@ -37,7 +37,7 @@
  * normal review queue.
  */
 import { queryInt } from '@/lib/query-params'
-import { and, desc, eq, inArray, lte, sql } from 'drizzle-orm'
+import { and, desc, eq, inArray, lte } from 'drizzle-orm'
 import {
   awardXp,
   cardEmbeddings,
@@ -57,6 +57,7 @@ import {
   recordCoinTransactionInTx,
   releaseArenaClaim,
   studyCoinLedger,
+  latestActiveRevlogByCard,
   userSettings,
   type ReviewPayload,
   type ReviewResult,
@@ -80,11 +81,11 @@ import {
   summarizeGradeLog,
   type ArenaGradeEvent,
   type ArenaModifier,
-  type Confidence,
   type Grade,
   type GuardianArchetype,
 } from '@learning-hub/core'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const DAY_MS = 86_400_000
 
@@ -135,6 +136,8 @@ function toPreviewRecord(items: { grade: Grade; label: string }[]): Record<Grade
 }
 
 export const GET = withRoute(async function GET(req: Request) {
+  // The queue is built from this person's due cards and the run is issued under their owner id.
+  requirePrincipal(req)
   const url = new URL(req.url)
   const deckIdsParam = url.searchParams.get('deckIds')
   const rematchParam = url.searchParams.get('rematch')
@@ -217,22 +220,9 @@ export const GET = withRoute(async function GET(req: Request) {
     )
     .limit(1000)
 
-  const recent = await db.all<{
-    card_id: number
-    rating: number
-    confidence: Confidence
-    reviewed_at: string
-  }>(sql`
-    SELECT r.card_id, r.rating, r.confidence, r.reviewed_at
-    FROM revlog r
-    JOIN (
-      SELECT max(id) AS id
-      FROM revlog
-      WHERE NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = revlog.id)
-      GROUP BY card_id
-    ) latest ON latest.id = r.id
-  `)
-  const recentByCard = new Map(recent.map((r) => [r.card_id, r]))
+  // Scoped to the candidates: an unscoped aggregate walks the whole review history on
+  // every session open, so the cost would follow history instead of the queue.
+  const recentByCard = latestActiveRevlogByCard(candidateRows.map((row) => row.id))
 
   // Drills bypass the due window at BOTH levels: the SQL filter above and
   // buildSession's own asOf cutoff (graded weak cards are usually due
@@ -352,6 +342,7 @@ export const GET = withRoute(async function GET(req: Request) {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, arenaSettlementSchema)
   const runId = body.runId
 
