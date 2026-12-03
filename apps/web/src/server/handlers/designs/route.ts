@@ -23,6 +23,7 @@ import {
   fixDesign,
   type DesignSystem,
 } from '@learning-hub/core/design-systems'
+import { resolvePrintSet } from '@learning-hub/core/design-tokens/print'
 import { requirePrincipal } from '@/lib/auth'
 import {
   DesignConflictError,
@@ -50,14 +51,31 @@ const builtinSummaries = BUILTIN_DESIGNS.map((d) => ({
   builtin: true as const,
 }))
 
-/** GET /api/designs — built-ins, the user's designs, and which design is applied. */
+/**
+ * GET /api/designs — built-ins, the user's designs, which design is applied, and the print
+ * set exports will judge (MKT-600 rule 5).
+ *
+ * The print set is read from the applied design's own document, never derived here: a set
+ * derived at request time would be darkened until it cleared the print minimum, so the
+ * export check could never fail. A design with no stored set resolves as the neutral set
+ * and says so in `note`, so the screen never shows a checked set it does not have.
+ */
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const active = getActiveDesign()
+  const resolved = resolvePrintSet(active ?? undefined)
   return Response.json({
     builtins: builtinSummaries,
     designs: listDesigns(),
     active: active ? { source: 'user', id: active.id } : null,
+    print: {
+      designId: active?.id ?? null,
+      designName: active?.name ?? null,
+      print: resolved.print,
+      inherited: resolved.inherited,
+      note: resolved.note,
+      printVersion: resolved.printVersion,
+    },
   })
 })
 

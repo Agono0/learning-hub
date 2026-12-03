@@ -27,6 +27,7 @@ import {
 } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { PublishPreviewPanel, type PublishPreviewFacts } from './PublishPreviewPanel'
+import { PrintSetPanel, type PrintSetFacts } from './PrintSetPanel'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 
@@ -41,6 +42,8 @@ interface ListResponse {
   builtins: Summary[]
   designs: Summary[]
   active: { id: string } | null
+  /** The print set exports will judge, read from the applied design (MKT-600 rule 5). */
+  print: PrintSetFacts | null
 }
 interface PreviewResponse {
   pass: boolean
@@ -327,6 +330,8 @@ export function DesignEditor({ t }: { t: T }) {
           </Button>
         </div>
       </Panel>
+
+      <PrintSetPanel t={t} facts={list?.print ?? null} />
 
       {!doc ? (
         <Panel>
