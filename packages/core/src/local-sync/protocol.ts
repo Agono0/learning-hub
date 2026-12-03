@@ -23,6 +23,8 @@ export const WIRE_ERROR_CODES = [
   'version_mismatch',
   'busy',
   'cancelled',
+  // DISC-035: the handshake result that tells a peer the pair was revoked on the other side.
+  'pair_revoked',
 ] as const
 
 export type WireErrorCode = (typeof WIRE_ERROR_CODES)[number]

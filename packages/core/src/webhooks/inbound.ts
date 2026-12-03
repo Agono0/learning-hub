@@ -121,3 +121,48 @@ export function parseInboundBody(text: string): unknown {
     throw new InboundWebhookError('bad_json', 'Request body must be valid JSON')
   }
 }
+
+/**
+ * Flood control for the public inbound address (WHK-007 rule 7). Two windows, both counted per
+ * process: one per token, so a single endpoint cannot be flooded into costing the workspace its
+ * whole budget, and one overall, so a flood spread over many tokens still stops. The key is the
+ * token hash, never the token itself: this map is never a set of credentials.
+ *
+ * Pure and clock-injected, like the form rate limiter: the route owns the single tracker and
+ * passes `Date.now()`.
+ */
+export const INBOUND_RATE = {
+  /** Per endpoint token, per minute. [unverified] */
+  perTokenPerMinute: 120,
+  /** Per process, across every token, per minute. [unverified] */
+  overallPerMinute: 600,
+} as const
+
+export type InboundRateVerdict = 'allow' | 'refuse'
+
+const RATE_WINDOW_MS = 60_000
+
+export function createInboundRateTracker(
+  limits: { perTokenPerMinute: number; overallPerMinute: number } = INBOUND_RATE,
+) {
+  const perToken = new Map<string, number[]>()
+  let overall: number[] = []
+  const recent = (times: number[], nowMs: number) =>
+    times.filter((t) => nowMs - t < RATE_WINDOW_MS)
+  return {
+    /**
+     * Decide and record one call. A refused call is not recorded, so a flood cannot keep the
+     * window full by refusing forever; only accepted calls count against the minute.
+     */
+    check(tokenHash: string, nowMs: number): InboundRateVerdict {
+      overall = recent(overall, nowMs)
+      const mine = recent(perToken.get(tokenHash) ?? [], nowMs)
+      perToken.set(tokenHash, mine)
+      if (overall.length >= limits.overallPerMinute) return 'refuse'
+      if (mine.length >= limits.perTokenPerMinute) return 'refuse'
+      mine.push(nowMs)
+      overall.push(nowMs)
+      return 'allow'
+    },
+  }
+}

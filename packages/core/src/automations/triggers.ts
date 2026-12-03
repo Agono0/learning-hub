@@ -21,6 +21,10 @@ export const CATALOG_EVENTS = [
   'habit.checked',
   'achievement.unlocked',
   'webhook.received',
+  'webhook.secret.rotated',
+  'webhook.disabled',
+  'webhook.enabled',
+  'webhook.delivery.replayed',
 ] as const satisfies readonly (keyof HubEventMap)[]
 
 /** Prefixes never offered to rules or webhooks: money, who-you-are, and the audit trail. */

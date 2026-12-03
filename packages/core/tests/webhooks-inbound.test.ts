@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest'
 import { SIGNED_REQUEST_WINDOW_MS } from '../src/identity-crypto'
 import { signDelivery } from '../src/webhooks/sign'
 import {
+  createInboundRateTracker,
   generatePathToken,
   hashPathToken,
   InboundWebhookError,
@@ -132,5 +133,38 @@ describe('validateLabel', () => {
     expect(() => validateLabel('   ')).toThrowError(
       expect.objectContaining({ code: 'label_empty' }) as Error,
     )
+  })
+})
+
+describe('inbound rate limits', () => {
+  it('refuses past the per-token limit and keeps other tokens separate', () => {
+    const tracker = createInboundRateTracker({ perTokenPerMinute: 2, overallPerMinute: 10 })
+    const now = 1_800_000_000_000
+    expect(tracker.check('token-a', now)).toBe('allow')
+    expect(tracker.check('token-a', now)).toBe('allow')
+    expect(tracker.check('token-a', now)).toBe('refuse')
+    expect(tracker.check('token-b', now)).toBe('allow')
+  })
+
+  it('refuses past the overall limit even when every call uses a different token', () => {
+    const tracker = createInboundRateTracker({ perTokenPerMinute: 5, overallPerMinute: 2 })
+    const now = 1_800_000_000_000
+    expect(tracker.check('token-a', now)).toBe('allow')
+    expect(tracker.check('token-b', now)).toBe('allow')
+    expect(tracker.check('token-c', now)).toBe('refuse')
+  })
+
+  it('forgets calls older than the minute', () => {
+    const tracker = createInboundRateTracker({ perTokenPerMinute: 1, overallPerMinute: 10 })
+    expect(tracker.check('token-a', 0)).toBe('allow')
+    expect(tracker.check('token-a', 30_000)).toBe('refuse')
+    expect(tracker.check('token-a', 61_000)).toBe('allow')
+  })
+
+  it('a refused call does not extend the window', () => {
+    const tracker = createInboundRateTracker({ perTokenPerMinute: 1, overallPerMinute: 10 })
+    expect(tracker.check('token-a', 0)).toBe('allow')
+    for (let t = 1; t < 60; t += 1) expect(tracker.check('token-a', t * 1000)).toBe('refuse')
+    expect(tracker.check('token-a', 60_001)).toBe('allow')
   })
 })

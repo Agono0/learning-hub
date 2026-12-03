@@ -1,0 +1,52 @@
+/**
+ * /api/reading/[id]/position — where the reader left off (18/30 RDM-006).
+ *
+ * The client sends a spine ordinal and a character offset, never a scroll pixel. The percent is computed here from the
+ * stored spine, so two devices with different windows and fonts still agree on where the reader is, and a stale client
+ * cannot write a percent that disagrees with the book it is reading.
+ */
+import { z } from 'zod'
+import { buildBook, makePosition } from '@learning-hub/core'
+import { getBook, saveReadingPosition } from '@learning-hub/db'
+import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
+
+const positionSchema = z.object({
+  ordinal: z.number().int().min(0),
+  charOffset: z.number().int().min(0),
+  device: z.string().trim().max(80).optional(),
+})
+
+function parseId(id: string): number {
+  const sourceId = Number(id)
+  if (!Number.isInteger(sourceId) || sourceId <= 0) throw new ApiError(400, 'invalid id')
+  return sourceId
+}
+
+export const PUT = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  requirePrincipal(req)
+  const { id } = await ctx.params
+  const sourceId = parseId(id)
+  const body = await readJson(req, positionSchema)
+
+  const stored = getBook(sourceId)
+  if (!stored) return Response.json({ error: 'not a book' }, { status: 404 })
+
+  const book = buildBook({
+    title: 'book',
+    chapters: stored.chapters.map((chapter) => ({
+      id: chapter.spineId,
+      title: chapter.title,
+      content: chapter.markdown,
+    })),
+  })
+  const position = makePosition(book, body, body.device ?? null)
+  saveReadingPosition({
+    sourceId,
+    ordinal: position.ordinal,
+    charOffset: position.charOffset,
+    percent: position.percent,
+    device: position.device,
+  })
+  return Response.json({ ok: true, position })
+})

@@ -6,6 +6,7 @@
 import { z } from 'zod'
 import { decideAccessRequest, getAccessRequest, setPageGrant } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { LOCAL_ACTOR_ID, conflict, notFound, pageAction, pageScope } from '../../../../_collab'
 
 type Context = { params: Promise<{ id: string; requestId: string }> }
@@ -18,6 +19,7 @@ const bodySchema = z
   .strict()
 
 export const POST = withRoute(async (req: Request, ctx: Context) => {
+  requirePrincipal(req)
   const { id: pageId, requestId } = await ctx.params
   pageScope(req)
   const input = await readJson(req, bodySchema)

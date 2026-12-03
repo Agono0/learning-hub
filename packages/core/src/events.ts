@@ -44,6 +44,29 @@ export type HubEventMap = {
   'achievement.unlocked': { achievementId: string }
   /** An inbound webhook call was verified and accepted (WHK-007 rule 4). */
   'webhook.received': { endpointId: string; receivedAt: number; payload: unknown }
+  /** An outbound subscription's signing secret rotated; the old one verifies for the overlap. */
+  'webhook.secret.rotated': { endpointId: string }
+  /** An owner disabled a subscription: deliveries stop at once, the log is kept. */
+  'webhook.disabled': { endpointId: string }
+  /** A disabled subscription was enabled again; counters cleared, nothing replayed. */
+  'webhook.enabled': { endpointId: string }
+  /** A stored delivery was queued again with a derived key (WMG-002 rule 5). */
+  'webhook.delivery.replayed': { endpointId: string; deliveryId: string; replayDeliveryId: string }
+  /** The last teacher left a course: it stays listed and readable, new enrolments pause (LMS-205). */
+  'course.unstaffed': { courseId: number }
+  /** A teacher was added back to a course that had none, through the ordinary co-teacher path. */
+  'course.staffed': { courseId: number }
+
+  /** A damaged page history chain was repaired: unreadable versions were dropped (HIS-024). */
+  'history.repaired': { pageId: string; baseVersion: number | null; removedCount: number }
+  /** A retention sweep purged versions of a page, with the count and bytes it freed (HIS-022). */
+  'history.purged': {
+    workspaceId: string
+    pageId: string
+    removedCount: number
+    bytesFreed: number
+    cause: 'sweep' | 'settings'
+  }
 }
 
 /** Constraint for an event map: string event names → payload objects. */

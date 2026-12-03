@@ -24,6 +24,8 @@ import {
   INBOUND_MAX_BODY_BYTES,
   INBOUND_SIGNATURE_HEADERS,
   InboundWebhookError,
+  createInboundRateTracker,
+  hashPathToken,
   parseInboundBody,
   verifyInboundCall,
 } from '@learning-hub/core/webhooks/inbound'
@@ -62,8 +64,18 @@ function refuse(status: number, code: string, text: string): never {
   throw new ApiError(status, text, { code }, code)
 }
 
+/** One tracker per process, shared by every call this worker answers. */
+const inboundRate = createInboundRateTracker()
+
 export const POST = withRoute(async (req: Request) => {
-  const endpoint = inboundWebhooksRepo.endpointByPathToken(pathTokenParam(req))
+  const pathToken = pathTokenParam(req)
+
+  // Rule 7: the address is public, so the flood control comes before any lookup. The refusal is
+  // the same plain 429 whether or not the token exists, so it is not an oracle for guessing.
+  if (inboundRate.check(hashPathToken(pathToken), Date.now()) === 'refuse')
+    return Response.json({ error: 'Too many requests' }, { status: 429 })
+
+  const endpoint = inboundWebhooksRepo.endpointByPathToken(pathToken)
   if (!endpoint) return Response.json({ error: 'Not found' }, { status: 404 })
 
   // Rule 3: the body is read through the bounded request reader; over the cap is a 413 before
