@@ -11,7 +11,8 @@ export const en: Record<string, string> = {
     'What this week’s summary says, who it goes to, and what happened to last week’s.',
   'c6.digest.plan': 'Run plan',
   'c6.digest.plan.silent': 'No route configured: this run only logs.',
-  'c6.digest.plan.routes': '{webhooks} webhook target(s), push {push}',
+  'c6.digest.plan.routes':
+    '{webhooks, plural, =0 {no webhook targets} one {# webhook target} other {# webhook targets}}, push {push}',
   'c6.digest.window': 'Window: {since} to {until}',
   'c6.digest.week': 'This week',
   'c6.digest.week.reviews': 'Reviews',
@@ -24,8 +25,10 @@ export const en: Record<string, string> = {
   'c6.digest.subscribers.none': 'No webhook targets are configured.',
   'c6.digest.subscriber.targets': 'reaches',
   'c6.digest.subscriber.skipped': 'skipped: {reason}',
-  'c6.digest.retry': 'If a delivery fails: {attempts} attempts, waits {schedule} ms',
-  'c6.digest.ledger': 'Ledger: {records} record(s), {delivered} delivered, {givenUp} given up',
+  'c6.digest.retry':
+    'If a delivery fails: {attempts, plural, one {# attempt} other {# attempts}}, waits {schedule} ms',
+  'c6.digest.ledger':
+    'Ledger: {records, plural, =0 {no records} one {# record} other {# records}}, {delivered} delivered, {givenUp} given up',
   'c6.digest.ledger.lastRun': 'Last run: {at}',
   'c6.digest.ledger.never': 'No run has been recorded yet.',
   'c6.digest.run': 'Run now',
@@ -38,6 +41,7 @@ export const en: Record<string, string> = {
   'c6.delivery.subtitle': 'Every webhook attempt the digest made, with the verdict it got.',
   'c6.delivery.empty': 'Nothing has been delivered yet.',
   'c6.delivery.attempt': 'Attempt {attempt}',
+  'c6.delivery.attemptHeader': 'Attempt',
   'c6.delivery.status': 'Status',
   'c6.delivery.outcome': 'Outcome',
   'c6.delivery.reason': 'Reason',
@@ -51,17 +55,20 @@ export const en: Record<string, string> = {
   'c6.server.exposed': 'This bind is reachable beyond this machine.',
   'c6.server.loopback': 'This bind only accepts connections from this machine.',
   'c6.server.more': 'Open the full server surface',
-  'c6.server.areas': '{areas} route area(s), {shadows} shadow(s)',
+  'c6.server.areas':
+    '{areas, plural, one {# route area} other {# route areas}}, {shadows, plural, =0 {no shadows} one {# shadow} other {# shadows}}',
   'c6.server.guard': 'Guard ladder',
   'c6.server.guard.allow': 'allow',
   'c6.server.routes': 'System routes',
   'c6.server.routes.tier': 'auth',
-  'c6.server.manifest': '{count} route(s) in the manifest, {matcher} matcher route(s)',
+  'c6.server.manifest':
+    '{count, plural, one {# route} other {# routes}} in the manifest, {matcher, plural, =0 {no matcher routes} one {# matcher route} other {# matcher routes}}',
   'c6.server.duplicates': 'Duplicate keys: {count}',
   'c6.server.composition': 'Composition root: {line}',
-  'c6.server.parity': 'Host parity: {gaps} gap(s), {unique} entry only one host declares',
+  'c6.server.parity':
+    'Host parity: {gaps, plural, =0 {no gaps} one {# gap} other {# gaps}}, {unique, plural, one {# entry only one host declares} other {# entries only one host declares}}',
   'c6.server.policy':
-    'Managed policy: {keys} key(s), update channel {channel}, install allowed {install}',
+    'Managed policy: {keys, plural, one {# key} other {# keys}}, update channel {channel}, install allowed {install}',
   'c6.server.db': 'Database: {path}',
   'c6.server.health': 'Liveness payload is exactly {ok}',
 }
@@ -98,6 +105,7 @@ export const ar: Record<string, string> = {
   'c6.delivery.subtitle': 'كل محاولة ويب هوك أجراها الملخّص، مع الحكم الذي نالته.',
   'c6.delivery.empty': 'لم يُرسل شيء بعد.',
   'c6.delivery.attempt': 'المحاولة {attempt}',
+  'c6.delivery.attemptHeader': 'المحاولة',
   'c6.delivery.status': 'الحالة',
   'c6.delivery.outcome': 'النتيجة',
   'c6.delivery.reason': 'السبب',

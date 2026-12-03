@@ -13,6 +13,7 @@ import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { createTranslator } from '@learning-hub/core'
 import { apiGet } from '@/lib/transport'
+import { useAppFormatters } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Callout } from '@/ui'
 
@@ -44,10 +45,9 @@ interface DeliveriesResponse {
   }
 }
 
-const when = (iso: string): string => new Date(iso).toLocaleString()
-
 export function PlatformDeliveryPanel() {
   const locale = useStoredSetting<string>('language.locale')
+  const format = useAppFormatters()
   const { t } = useMemo(() => createTranslator(locale), [locale])
   const deliveries = useQuery({
     queryKey: ['platform-deliveries'],
@@ -74,7 +74,7 @@ export function PlatformDeliveryPanel() {
             <ul className="space-y-0.5">
               {data.push.endpoints.map((endpoint) => (
                 <li key={endpoint}>
-                  <code>{endpoint}</code>
+                  <code className="break-all">{endpoint}</code>
                 </li>
               ))}
             </ul>
@@ -83,33 +83,42 @@ export function PlatformDeliveryPanel() {
           {data.records.length === 0 ? (
             <p className="opacity-70">{t('c6.delivery.empty')}</p>
           ) : (
-            <table className="w-full text-left">
-              <thead className="opacity-60">
-                <tr>
-                  <th className="py-1">{t('c6.delivery.outcome')}</th>
-                  <th>{t('c6.delivery.status')}</th>
-                  <th>{t('c6.delivery.attempt', { attempt: '' })}</th>
-                  <th>{t('c6.delivery.reason')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.records.map((record) => (
-                  <tr key={record.id} className="border-t border-black/5 dark:border-white/10">
-                    <td className="py-1">{record.outcome}</td>
-                    <td>{record.status ?? '—'}</td>
-                    <td>{record.attempt}</td>
-                    <td className="opacity-70">
-                      {record.reason ?? record.message ?? record.redirectHost ?? '—'}
-                      {record.nextAttemptAt
-                        ? ` · ${t('c6.delivery.nextRetry', {
-                            at: when(new Date(record.nextAttemptAt).toISOString()),
-                          })}`
-                        : ''}
-                    </td>
+            <div className="-mx-1 overflow-x-auto">
+              <table className="w-full text-start">
+                <thead className="opacity-60">
+                  <tr>
+                    <th className="whitespace-nowrap px-1 py-1 text-start">
+                      {t('c6.delivery.outcome')}
+                    </th>
+                    <th className="whitespace-nowrap px-1 text-start">{t('c6.delivery.status')}</th>
+                    <th className="whitespace-nowrap px-1 text-start">
+                      {t('c6.delivery.attemptHeader')}
+                    </th>
+                    <th className="px-1 text-start">{t('c6.delivery.reason')}</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {data.records.map((record) => (
+                    <tr key={record.id} className="border-t border-black/5 dark:border-white/10">
+                      <td className="whitespace-nowrap px-1 py-1">{record.outcome}</td>
+                      <td className="whitespace-nowrap px-1">{record.status ?? '—'}</td>
+                      <td className="whitespace-nowrap px-1">{record.attempt}</td>
+                      <td className="break-words px-1 opacity-70">
+                        {record.reason ?? record.message ?? record.redirectHost ?? '—'}
+                        {record.nextAttemptAt
+                          ? ` · ${t('c6.delivery.nextRetry', {
+                              at: format.date(new Date(record.nextAttemptAt), {
+                                dateStyle: 'short',
+                                timeStyle: 'short',
+                              }),
+                            })}`
+                          : ''}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
 
           <div>

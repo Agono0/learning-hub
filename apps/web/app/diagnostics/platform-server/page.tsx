@@ -231,9 +231,11 @@ export default function PlatformServerDiagnosticsPage() {
                 key={outcome.status}
                 label={`Endpoint answers ${outcome.status}`}
                 value={
-                  outcome.decision.kind === 'retry'
-                    ? `retry after ${outcome.decision.delayMs} ms`
-                    : `give up (${outcome.decision.reason ?? outcome.decision.kind})`
+                  outcome.decision.kind === 'delivered'
+                    ? 'delivered'
+                    : outcome.decision.kind === 'retry'
+                      ? `retry after ${outcome.decision.delayMs} ms`
+                      : `give up (${outcome.decision.reason ?? outcome.decision.kind})`
                 }
               />
             ))}
@@ -305,7 +307,9 @@ export default function PlatformServerDiagnosticsPage() {
             <Row
               label="Example error"
               value={
-                <span className="font-mono text-xs">{JSON.stringify(data.http.exampleError)}</span>
+                <span className="break-all font-mono text-xs">
+                  {JSON.stringify(data.http.exampleError)}
+                </span>
               }
             />
           </Section>

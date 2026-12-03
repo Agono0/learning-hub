@@ -12,6 +12,7 @@ import { useMemo, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { createTranslator } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppFormatters } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, useToast } from '@/ui'
 
@@ -51,11 +52,12 @@ interface RunResponse {
   givenUp: number
 }
 
-const when = (iso: string | null): string => (iso ? new Date(iso).toLocaleString() : '—')
-
 export function PlatformDigestPanel() {
   const locale = useStoredSetting<string>('language.locale')
+  const format = useAppFormatters()
   const { t } = useMemo(() => createTranslator(locale), [locale])
+  const when = (iso: string | null): string =>
+    iso ? format.date(new Date(iso), { dateStyle: 'short', timeStyle: 'short' }) : '—'
   const { toast } = useToast()
   const client = useQueryClient()
   const [running, setRunning] = useState<'run' | 'retry' | null>(null)
@@ -88,7 +90,7 @@ export function PlatformDigestPanel() {
   const data = status.data
   const week = data?.plan.summary.week ?? {}
   const number = (value: number | null | undefined) =>
-    typeof value === 'number' ? String(Math.round(value * 100) / 100) : '—'
+    typeof value === 'number' ? format.number(value, { maximumFractionDigits: 2 }) : '—'
 
   return (
     <section className={`${GLASS} p-4`} aria-labelledby="platform-digest-title">
@@ -155,7 +157,7 @@ export function PlatformDigestPanel() {
             {data.plan.subscribers.length === 0 ? (
               <p className="opacity-70">{t('c6.digest.subscribers.none')}</p>
             ) : (
-              <ul className="space-y-1">
+              <ul className="max-w-md space-y-1">
                 {data.plan.subscribers.map((subscriber) => {
                   const reaches = data.plan.delivery.targets.includes(subscriber.id)
                   const skipped = data.plan.delivery.skipped.find((s) => s.id === subscriber.id)
