@@ -9,7 +9,8 @@ name: CI
 #                           Playwright shards, share/a11y dev suites, prod checks and
 #                           the native bundle wait until the PR is marked Ready.
 #   docs only            -> nothing (commitlint on PRs, the gate passes)
-#   native shell only    -> typecheck/lint of what changed, native-check.yml owns Rust
+#   native shell only    -> typecheck/lint of what changed; the Rust tests are native-check.yml's,
+#                           which runs on the main push that lands the change, not on the PR
 #   one workspace        -> that workspace plus its dependents, vitest --changed
 #   web app code         -> production build + browser suites (4 shards)
 #   new/changed spec     -> only those Playwright specs, one shard
@@ -193,6 +194,9 @@ jobs:
         if: needs.changes.outputs.check_api == 'true'
         run: npm run check:api
 
+      - name: Rule modules reach a reader surface (ratchet, shrink-only)
+        if: needs.changes.outputs.code == 'true'
+        run: npm run check:callers
       # The Arabic quality ratchet earns its keep on full runs, and a manual run is never a
       # merge gate, so a finding here is visible on every full run without blocking anyone.
       # Push runs stay exactly as they were. A ref that predates the script skips instead of
@@ -205,6 +209,19 @@ jobs:
           else
             echo "check:arabic is not defined on this ref; skipping the ratchet"
           fi
+      # The ratchet already existed and was already failing; nothing ran it, so the failure was
+      # invisible. It belongs in CI so a new physical-direction utility is red where a run can see
+      # it rather than only on the box of whoever happens to run it.
+      - name: Logical direction (no new physical left/right utilities)
+        if: needs.changes.outputs.code == 'true'
+        run: npm run check:direction
+
+      # A name imported from a workspace barrel that the barrel does not export is a compile error
+      # nothing here could see: no compiler finishes apps/web on these boxes. This reads the barrel
+      # and the import, so it runs in seconds and needs no build.
+      - name: Barrel imports (every named import from a workspace barrel resolves)
+        if: needs.changes.outputs.code == 'true'
+        run: npm run check:barrel-imports
 
       # Only the squash subject (the PR title) reaches main, so the title is the
       # required gate. Per-commit headers are linted by the non-blocking

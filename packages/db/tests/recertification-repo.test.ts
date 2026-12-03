@@ -29,6 +29,7 @@ async function seedCourse(title: string) {
   db.insert(S.lessonProgress)
     .values({
       lessonId: lesson.id,
+      userId: 'staff',
       status: 'completed',
       startedAt: 'x',
       completedAt: 'x',
@@ -41,7 +42,7 @@ async function seedCourse(title: string) {
     { minLessonCompletion: 1, requireFinalExam: false, examPassScore: 0.7, requireProjects: false },
     staff,
   )
-  R.issueCertificate(courseId)
+  R.issueCertificate(courseId, 'staff')
   return { courseId, unitId: unit.id }
 }
 

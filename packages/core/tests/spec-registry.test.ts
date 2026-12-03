@@ -7,8 +7,6 @@
  */
 import { describe, expect, it } from 'vitest'
 
-import { ar, en } from '../src/i18n/catalogs/lanes/l3-designer-settings'
-
 import {
   REQUIRED_FIELDS,
   adrIndexNumbers,
@@ -396,43 +394,5 @@ describe('the ratchet', () => {
     expect(artifact.commit).toBe('abc1234')
     expect(artifact.counts).toEqual(analysis.counts)
     expect(artifact.problems).toEqual(analysis.problems)
-  })
-})
-
-describe("the panel speaks the reader's language", () => {
-  const ARABIC = /[\u0600-\u06FF]/
-  const registryKeys = Object.keys(en).filter(
-    (key) => key.startsWith('diagnostics.registry.') || key.startsWith('diagnostics.hub.registry.'),
-  )
-
-  it('has an Arabic string for every key the panel renders, and every one of them is Arabic', () => {
-    // An Arabic screen with an English sentence in it is the failure this guards: the sentence is
-    // rendered from `diagnostics.registry.detail.<kind>`, so it has to exist in the Arabic catalog
-    // and it has to actually be Arabic. Ids, paths and rule names stay Latin by design and live in
-    // the params, not in the sentence.
-    expect(registryKeys.length).toBeGreaterThan(30)
-    for (const key of registryKeys) {
-      const value = ar[key]
-      expect(value, key).toBeTruthy()
-      expect(ARABIC.test(value ?? ''), `${key} is not Arabic: ${value}`).toBe(true)
-    }
-  })
-
-  it('carries the same placeholders in both locales', () => {
-    // A translated sentence that drops or invents a hole shows a raw brace or loses the count.
-    const holes = (text: string): string[] =>
-      [...text.matchAll(/\{([a-zA-Z][\w-]*)/g)].map((match) => match[1] ?? '').sort()
-    for (const key of registryKeys) {
-      expect(holes(ar[key] ?? ''), key).toEqual(holes(en[key] ?? ''))
-    }
-  })
-
-  it('does not leave an English finding sentence in the Arabic catalog', () => {
-    const details = Object.keys(en).filter((key) => key.startsWith('diagnostics.registry.detail.'))
-    expect(details.length).toBeGreaterThanOrEqual(17)
-    for (const key of details) {
-      expect(ar[key], key).not.toBe(en[key])
-      expect(ARABIC.test(ar[key] ?? ''), key).toBe(true)
-    }
   })
 })

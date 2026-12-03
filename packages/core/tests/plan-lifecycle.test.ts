@@ -33,7 +33,7 @@ import {
   waysOut,
 } from '../src/entitlements'
 import { resolveEntitlements } from '../src/plans'
-import { decideWarnings, warningSentence, warningVisibleFor } from '../src/usage'
+import { limitWarnings, resetThresholds, warningSentence, warningVisibleFor } from '../src/usage'
 
 const NOW = '2026-11-29T05:00:00.000Z'
 
@@ -288,49 +288,36 @@ describe('downgrade preview (DGL-002)', () => {
 })
 
 describe('approaching warnings (LMT-001/002)', () => {
+  const reading = (count: number, limit: number | null = 100) => ({
+    limitKey: 'ai_requests_monthly',
+    count,
+    limit,
+  })
+
   it('fires once at a threshold, only the higher on a double crossing (rules 1, 3)', () => {
-    const decision = decideWarnings({
-      limitKey: 'ai_requests_monthly',
-      usage: 105,
-      limitValue: 100,
-      alreadyFired: [],
+    const fired = limitWarnings({ reading: reading(105), periodId: 'c', alreadyFired: [] })
+    expect(fired).toHaveLength(1)
+    expect(fired[0]?.threshold).toBe(0.95)
+    const second = limitWarnings({
+      reading: reading(110),
+      periodId: 'c',
+      alreadyFired: [{ periodId: 'c', limitKey: 'ai_requests_monthly', threshold: 0.95 }],
     })
-    expect(decision.fire?.threshold.share).toBe(1)
-    expect(decision.fire?.usage).toBe(105)
-    const second = decideWarnings({
-      limitKey: 'ai_requests_monthly',
-      usage: 110,
-      limitValue: 100,
-      alreadyFired: [1],
-    })
-    expect(second.fire).toBeNull()
+    expect(second).toEqual([])
   })
 
   it('resets a threshold when usage drops back below it (rule 4)', () => {
-    const decision = decideWarnings({
-      limitKey: 'ai_requests_monthly',
-      usage: 50,
-      limitValue: 100,
-      alreadyFired: [0.8],
-    })
-    expect(decision.resetShares).toEqual([0.8])
-    const refire = decideWarnings({
-      limitKey: 'ai_requests_monthly',
-      usage: 85,
-      limitValue: 100,
-      alreadyFired: [],
-    })
-    expect(refire.fire?.threshold.share).toBe(0.8)
+    const fired = [{ periodId: 'c', limitKey: 'ai_requests_monthly', threshold: 0.8 }]
+    expect(resetThresholds({ reading: reading(50), periodId: 'c', fired })).toEqual([])
+    expect(resetThresholds({ reading: reading(85), periodId: 'c', fired })).toEqual(fired)
+    const refire = limitWarnings({ reading: reading(85), periodId: 'c', alreadyFired: [] })
+    expect(refire[0]?.threshold).toBe(0.8)
   })
 
   it('never warns on an unlimited limit (rule 3)', () => {
-    const decision = decideWarnings({
-      limitKey: 'published_pages',
-      usage: 10_000,
-      limitValue: UNLIMITED,
-      alreadyFired: [],
-    })
-    expect(decision.fire).toBeNull()
+    expect(
+      limitWarnings({ reading: reading(10_000, null), periodId: 'c', alreadyFired: [] }),
+    ).toEqual([])
   })
 
   it('builds the sentence once with limit, count, limit and share (rule 5)', () => {
@@ -340,13 +327,7 @@ describe('approaching warnings (LMT-001/002)', () => {
   })
 
   it('hides a dismissed threshold but shows a higher one; the wall is not a banner', () => {
-    const fire = {
-      limitKey: 'ai_requests_monthly',
-      threshold: { share: 0.8 },
-      usage: 80,
-      limit: 100,
-      sentence: 's',
-    }
+    const fire = { limitKey: 'ai_requests_monthly', threshold: 0.8 }
     const dismissal = {
       workspaceId: 'local',
       memberId: 'm1',
@@ -356,9 +337,7 @@ describe('approaching warnings (LMT-001/002)', () => {
       dismissedAt: NOW,
     }
     expect(warningVisibleFor(fire, [dismissal], 'm1', 'c')).toBe(false)
-    expect(warningVisibleFor({ ...fire, threshold: { share: 0.9 } }, [dismissal], 'm1', 'c')).toBe(
-      true,
-    )
-    expect(warningVisibleFor({ ...fire, threshold: { share: 1 } }, [], 'm1', 'c')).toBe(false)
+    expect(warningVisibleFor({ ...fire, threshold: 0.9 }, [dismissal], 'm1', 'c')).toBe(true)
+    expect(warningVisibleFor({ ...fire, threshold: 1 }, [], 'm1', 'c')).toBe(false)
   })
 })

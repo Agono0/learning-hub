@@ -9,6 +9,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { createTranslator, formatNumber } from '@learning-hub/core'
 import { Link2 } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
+import { MotionSurface } from '@/motion'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
@@ -98,7 +99,8 @@ export function PlatformIntakePanel({ locale: localeProp }: { locale?: string })
   const open = state?.unfinishedImport ?? null
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6">
+      <MotionSurface id="platform.intake" className="flex flex-col gap-6">
       <PageHeader
         title={t('platform.intake.title')}
         subtitle={t('platform.intake.subtitle')}
@@ -231,6 +233,7 @@ export function PlatformIntakePanel({ locale: localeProp }: { locale?: string })
           </section>
         </>
       )}
-    </main>
+      </MotionSurface>
+    </div>
   )
 }
