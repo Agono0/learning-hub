@@ -712,6 +712,10 @@ export const en: Record<string, string> = {
   'l7.forms.estimate.five.ar': 'حوالي ٥ دقائق',
   'l7.forms.estimate.ten.ar': 'حوالي ١٠ دقائق',
   'l7.forms.estimate.over15.ar': 'أكثر من ١٥ دقيقة',
+  'l7.sites.waiting.title': 'Waiting for approval',
+  'l7.sites.waiting.body':
+    'This site cannot publish yet. These pages need approval first. Editing is not blocked.',
+  'l7.sites.waiting.page': '{title}: {have} of {need} approvals',
 }
 
 export const ar: Record<string, string> = {
@@ -1401,4 +1405,8 @@ export const ar: Record<string, string> = {
   'l7.forms.estimate.five.ar': 'حوالي ٥ دقائق',
   'l7.forms.estimate.ten.ar': 'حوالي ١٠ دقائق',
   'l7.forms.estimate.over15.ar': 'أكثر من ١٥ دقيقة',
+  'l7.sites.waiting.title': 'بانتظار الموافقة',
+  'l7.sites.waiting.body':
+    'لا يمكن نشر هذا الموقع بعد. تحتاج هذه الصفحات إلى موافقة أولًا. التعديل غير متوقف.',
+  'l7.sites.waiting.page': '{title}: {have} من {need} موافقات',
 }
