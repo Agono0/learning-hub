@@ -6,6 +6,20 @@
  * answers are a refusal or an empty result: 400 for input it cannot read, 404 for a missing thing,
  * 200 for an empty read. A 500 means a fault was reported as an answer, and a 403 on a GET of a
  * missing row would say the row exists. Nothing here reads source text: every check is a request.
+ *
+ * What a green run proves: every non-public route, on every method it exports, answers a refusal or
+ * an empty result rather than a 500 when given a non-existent id and an empty body, and every
+ * handler module the sweep imports still resolves. It does not prove that any public route works,
+ * that any route behaves for a real id or a valid body, or that a handler module it never imported
+ * still resolves. The 31 public routes are the named gap, and they are the same kind of surface - a
+ * live route over a stale import - as the one that bit us.
+ *
+ * Measured on main at 22ffd6c14, of 846 route files: 31 skipped as public (all 31 do have a
+ * `@/server/handlers/...` import, so all 31 would be exercised if they were not skipped), 0 skipped
+ * for an unresolvable handler import, 815 exercised, 0 route files exporting a method directly, and
+ * 0 exporting HEAD or OPTIONS. Every route file imports exactly one module and it is always the
+ * handler, so a dead import in the route file itself is caught by this sweep; a dead import in a
+ * public route's handler is not.
  */
 import { mkdtempSync, readdirSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
