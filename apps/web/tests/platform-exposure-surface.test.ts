@@ -26,15 +26,19 @@ afterEach(() => {
   process.env = { ...saved }
 })
 
-const call = async () => {
+const call = async (query = '') => {
   const res = await route.GET(
-    new Request('http://localhost/api/diagnostics/platform-server', { headers: ownerHeaders() }),
+    new Request(`http://localhost/api/diagnostics/platform-server${query}`, {
+      headers: ownerHeaders(),
+    }),
   )
   return (await res.json()) as {
     probes: {
       exposure: { exposed: boolean; warning: string | null; hasToken: boolean }
       boot: { dbPath: string; line: string }
       digest: { filter: { subscriber: string | null; reason: string | null; matched: number } }
+      systemRoute: { method: string; path: string; isSystem: boolean; publicWithoutToken: boolean }
+      push: { logLine: string }
     }
   }
 }
@@ -66,6 +70,16 @@ describe('the process questions on the diagnostics surface', () => {
     expect(body.probes.digest.filter.reason).toBe('rejected-by-filter')
     expect(body.probes.digest.filter.matched).toBe(0)
     expect(body.probes.digest.filter.subscriber).toContain('critical')
+  })
+
+  it('answers whether the asked path is a system route, and writes the push log line', async () => {
+    const api = await call()
+    expect(api.probes.systemRoute.isSystem).toBe(false)
+    expect(api.probes.push.logLine).toBe('[digest] push sent to 1 device(s)')
+
+    const healthz = await call('?path=/healthz&method=GET')
+    expect(healthz.probes.systemRoute.isSystem).toBe(true)
+    expect(healthz.probes.systemRoute.publicWithoutToken).toBe(true)
   })
 
   it('names the database the process opened', async () => {

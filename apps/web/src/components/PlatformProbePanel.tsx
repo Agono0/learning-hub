@@ -54,7 +54,9 @@ interface ProbePayload {
     totalWaitMs: number
   }
   refusals: Array<{ case: string; status: number; envelope: Record<string, unknown>; overLimit: boolean }>
+  systemRoute: { method: string; path: string; isSystem: boolean; publicWithoutToken: boolean }
   push: {
+    logLine: string
     rows: Array<{ status: number; action: string; reason: string }>
     payload: Record<string, string>
     mixedRun: { sent: number; pruned: number; kept: number; attempted: number }
@@ -222,7 +224,17 @@ export function PlatformProbePanel() {
                   label="Why this one"
                   value="the first entry whose method matches, which is the order the dispatcher scans"
                 />
-                {probes.routeTable ? (
+                <Row
+              label="Is it one of the server's system routes?"
+              value={
+                probes.systemRoute.isSystem
+                  ? probes.systemRoute.publicWithoutToken
+                    ? 'yes, and it answers without a token'
+                    : 'yes, and it needs one'
+                  : 'no, so it goes through the normal guard'
+              }
+            />
+            {probes.routeTable ? (
                   <Row
                     label="Table"
                     value={`${probes.routeTable.entries} entries from ${probes.routeTable.files} route files, ${probes.routeTable.dynamic} of them dynamic`}
@@ -320,6 +332,10 @@ export function PlatformProbePanel() {
               label="A run of three: one sent, one pruned, one that failed"
               value={`${probes.push.mixedRun.sent} sent, ${probes.push.mixedRun.pruned} pruned, ${probes.push.mixedRun.kept} kept after a failure`}
             />
+            <div className="border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)">
+              <span className="text-tertiary">The line that run writes to the log</span>
+              <Body text={probes.push.logLine} />
+            </div>
             <Row
               label="A run with no VAPID pair"
               value={`${probes.push.unconfigured.sent} sent, ${probes.push.unconfigured.pruned} pruned — nothing attempted`}

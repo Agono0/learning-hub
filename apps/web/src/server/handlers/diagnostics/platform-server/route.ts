@@ -62,6 +62,7 @@ import {
   DEFAULT_RETRY_POLICY,
 } from '@learning-hub/core/platform-server/retry'
 import { digestWindow, DIGEST_WINDOW_MS } from '@learning-hub/core/platform-server/digest'
+import { pushLogLine } from '@learning-hub/core/platform-server/delivery-run'
 import { checkRequest, type GuardRequestLike } from '@learning-hub/core/platform-server/verdict'
 import { readGuardConfig } from '@learning-hub/core/platform-server/guard'
 import {
@@ -72,7 +73,11 @@ import {
   SERVER_NAME,
   SERVER_VERSION,
 } from '@learning-hub/core/platform-server/entry'
-import { SYSTEM_ROUTES, publicSystemRoutes } from '@learning-hub/core/platform-server/system'
+import {
+  SYSTEM_ROUTES,
+  isSystemRoute,
+  publicSystemRoutes,
+} from '@learning-hub/core/platform-server/system'
 import {
   duplicateRouteKeys,
   routeCounts,
@@ -343,7 +348,15 @@ export const GET = withRoute(async (req: Request) => {
       origin: probeOrigin(probeOriginValue, guardHost),
       retry: probeRetry(probeStatus),
       refusals: refusalRows(),
-      push: probePush(),
+      push: { ...probePush(), logLine: pushLogLine(probePush().mixedRun.sent) },
+      systemRoute: {
+        method: probeMethod,
+        path: probePath,
+        isSystem: isSystemRoute(probeMethod, probePath),
+        publicWithoutToken: publicSystemRoutes().some(
+          (route) => route.method === probeMethod && route.path === probePath,
+        ),
+      },
       policy: probePolicy(),
     },
     redaction: {
