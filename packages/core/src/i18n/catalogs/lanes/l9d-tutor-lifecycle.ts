@@ -63,7 +63,8 @@ export const en: Record<string, string> = {
   'l9.ask.nudge':
     'Five tutors declined in the last seven days. The course material and the discussion search may answer faster than another ask.',
   'l9.ask.nudgeDismiss': 'Dismiss',
-  'l9.tutor.find.window': '{mine} your time, {theirs} tutor time ({zone}).',}
+  'l9.tutor.find.window': '{mine} your time, {theirs} tutor time ({zone}).',
+}
 
 export const ar: Record<string, string> = {
   'l9.lifecycle.title': 'توفّر التدريس',
@@ -122,4 +123,5 @@ export const ar: Record<string, string> = {
   'l9.ask.nudge':
     'رفض خمسة معلمين خلال آخر سبعة أيام. قد تجيبك مادة الدورة والبحث في النقاشات أسرع من طلب آخر.',
   'l9.ask.nudgeDismiss': 'تجاهل',
-  'l9.tutor.find.window': '{mine} بتوقيتك، {theirs} بتوقيت المدرّس ({zone}).',}
+  'l9.tutor.find.window': '{mine} بتوقيتك، {theirs} بتوقيت المدرّس ({zone}).',
+}
