@@ -29,6 +29,15 @@ const MAX_API = 200
 // checked, so it is dropped instead of served.
 const MAX_API_AGE_MS = 24 * 60 * 60 * 1000
 
+// An API GET with one of these query parameters is a search or a typed query; each keystroke would
+// add an entry, so it is never cached (spec 17.65 SWK-001 rule 4).
+const UNCACHED_QUERY_PARAMS = ['q', 'search']
+
+/** True when the request URL carries a query parameter that must not be cached. */
+function hasUncachedQuery(url) {
+  return UNCACHED_QUERY_PARAMS.some((name) => url.searchParams.has(name))
+}
+
 /** True when a cached API copy is too old to present as saved data. */
 function isStaleCopy(cachedAtHeader, now) {
   const cachedAt = Number(cachedAtHeader)
@@ -50,6 +59,23 @@ async function trimCache(cache, max) {
     await cache.delete(keys[i])
   }
 }
+
+/** Deletes every cache this worker owns (Clear offline data, sign out). */
+async function clearOwnedCaches() {
+  const keys = await caches.keys()
+  await Promise.all(keys.filter((k) => k.startsWith('lh-sw-')).map((k) => caches.delete(k)))
+}
+
+self.addEventListener('message', (event) => {
+  const type = event.data && event.data.type
+  if (type === 'lh-clear-caches') {
+    event.waitUntil(
+      clearOwnedCaches().then(() => {
+        if (event.ports && event.ports[0]) event.ports[0].postMessage({ ok: true })
+      }),
+    )
+  }
+})
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -127,6 +153,8 @@ self.addEventListener('fetch', (event) => {
 
   // Same-origin API GETs — network first, cached copy when offline.
   if (url.pathname.startsWith('/api/')) {
+    // A search or typed query is a different URL on every keystroke; leave it to the network.
+    if (hasUncachedQuery(url)) return
     event.respondWith(
       (async () => {
         try {

@@ -32,12 +32,19 @@ import type {
   QuestItem,
   SourceKind,
   SpatialLocus,
+  SyncMode,
   TmrEarcon,
   XPSource,
 } from '@learning-hub/core'
 import type { LhcfCourse, LhcfLesson } from '@learning-hub/core/curriculum'
+import type { MergeRecord } from '@learning-hub/core/capture/merge'
 import type { RememberedColumn } from '@learning-hub/core/databases/import-mapping-memory'
+import type { ExamQuestionSource } from '@learning-hub/core/exam-attribution'
+import type { ExamBlueprintProvenance } from '@learning-hub/core/exam-blueprints'
 import type {
+  ExamPassageAtVersion,
+  ExamPassageFootnote,
+  ExamPassageLanguage,
   ExamQuestionAtVersion,
   ExamQuestionLevel,
   ExamQuestionPayload,
@@ -51,6 +58,7 @@ import type {
   ExamProfileConfig,
   PaperScore,
 } from '@learning-hub/core/exam-profiles'
+import type { DiacriticsPolicy as ExamDiacriticsPolicy } from '@learning-hub/core/exam-sim/answer-policy'
 import type { ExamPackState } from '@learning-hub/core/exam-packs'
 import type { AcademicPeriodDraft } from '@learning-hub/core/exam-dates'
 
@@ -116,6 +124,8 @@ export const decks = table(
     name: text('name').notNull(),
     description: text('description'),
     emoji: text('emoji').default('📚'),
+    /** Whether the deck may leave the app as a file (spec PRK-002); defaults to allowed. */
+    exportable: integer('exportable', { mode: 'boolean' }).notNull().default(true),
     /** Optional per-deck retention override in [0.5, 0.97]; null inherits global setting. */
     desiredRetention: real('desired_retention'),
     /**
@@ -126,6 +136,8 @@ export const decks = table(
      * start of the next session. Off by default.
      */
     delayedFeedback: integer('delayed_feedback', { mode: 'boolean' }).notNull().default(false),
+    // The preset this deck follows, or null when it carries its own values (RSD-001).
+    presetId: integer('preset_id'),
     /** Optional per-deck 21-parameter FSRS-6 weight vector; null inherits global weights. */
     fsrsWeights: text('fsrs_weights', { mode: 'json' }).$type<number[]>(),
     /** Deck options (spec 10, migration 094). See core deck-options for each rule. */
@@ -147,6 +159,11 @@ export const decks = table(
      * deck has none. Aspirational: it never raises the day's work and missing it changes nothing.
      */
     dailyGoal: integer('daily_goal'),
+    /**
+     * The deck's weekly pattern of normal, lighter and rest days (spec 10.84 LWD-001), as seven JSON
+     * marks, or null for the default (every day normal). Pacing only: no card row changes.
+     */
+    weeklyPattern: text('weekly_pattern'),
     /** A palette id from `@learning-hub/core/decks/color`, or null for none (spec 10.100 DCL-001). */
     color: text('color'),
     createdAt: text('created_at')
@@ -171,6 +188,42 @@ export const savedSelections = table(
   },
   (t) => [uniqueIndex('saved_selections_name_idx').on(t.name)],
 )
+
+/**
+ * A named set of deck options a deck can point at (spec 10.101 RSD-001, DKC-002). One row is the
+ * default, seeded by migration 456; a deck that points at a preset follows its later edits.
+ */
+/**
+ * The way back from a settings reset (spec 10.101 RSD-001.7): the option values and preset pointer a
+ * deck had before the reset, so the undo restores the prior detached state. Deletes with the deck.
+ */
+export const deckSettingsUndos = table('deck_settings_undos', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  deckId: integer('deck_id')
+    .notNull()
+    .references(() => decks.id, { onDelete: 'cascade' }),
+  previous: text('previous', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+  presetIdBefore: integer('preset_id_before'),
+  createdAt: text('created_at').notNull(),
+})
+
+export const deckPresets = table('deck_presets', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  /** Identity a sync recognises: `default` for the seeded row, `name:<normalized>` otherwise. */
+  presetKey: text('preset_key'),
+  name: text('name').notNull(),
+  isDefault: integer('is_default', { mode: 'boolean' }).notNull().default(false),
+  maxReviewsPerDay: integer('max_reviews_per_day'),
+  newCardsIgnoreReviewCap: integer('new_cards_ignore_review_cap', { mode: 'boolean' })
+    .notNull()
+    .default(false),
+  maxIntervalDays: integer('max_interval_days'),
+  newCardOrder: text('new_card_order').notNull().default('added'),
+  siblingHoldDays: integer('sibling_hold_days').notNull().default(1),
+  easyWeekdays: integer('easy_weekdays').notNull().default(0),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+})
 
 /**
  * What a card used to say (spec 10.106 CVH-001): the content an edit replaced, its format, who
@@ -209,6 +262,11 @@ export const cards = table(
     skillId: integer('skill_id'), // curriculum link
     /** Stable origin key, e.g. `lhcf:<course>/<lesson>/<n>` — re-imports update the card in place (keeping FSRS state). */
     sourceKey: text('source_key'),
+    /**
+     * The learner's own note on this card (spec 10.47 PNT-001), or null. A margin, not content: it
+     * never enters `content`, so no format renderer, computation or share reads it.
+     */
+    note: text('note'),
     suspended: integer('suspended', { mode: 'boolean' }).notNull().default(false),
     buryUntil: text('bury_until'), // sibling burying
     // ── FSRS-6 memory state (ts-fsrs Card serialized) ──
@@ -358,6 +416,8 @@ export const sources = table(
     content: text('content').notNull(), // extracted full text
     priority: real('priority').notNull().default(50), // SuperMemo-style 0-100
     position: integer('position').notNull().default(0), // reading position %
+    // Exact word offset the next chunk starts at (migration 514); null on older rows.
+    positionWord: integer('position_word'),
     status: text('status').notNull().default('queued'), // queued|reading|done
     addedAt: text('added_at')
       .notNull()
@@ -381,12 +441,49 @@ export const highlights = table(
     cardId: integer('card_id'),
     strength: real('strength').notNull().default(0.5), // Readwise-style resurfacing
     lastReviewedAt: text('last_reviewed_at'),
+    // UTC day last shown in the daily list, and the UTC day a snooze ends (migration 513).
+    lastShownOn: text('last_shown_on'),
+    snoozedUntil: text('snoozed_until'),
     createdAt: text('created_at')
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
   },
   (t) => [index('highlights_source_idx').on(t.sourceId)],
 )
+
+/** Annotation change log, one line per highlight event (migration 511, spec 18.51 VRS-001). Device-local. */
+export const annotationLog = table(
+  'annotation_log',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    annotationId: integer('annotation_id').notNull(),
+    sourceId: integer('source_id').notNull(),
+    at: text('at').notNull(),
+    field: text('field').notNull(),
+    before: text('before'),
+    after: text('after'),
+    size: integer('size').notNull().default(0),
+  },
+  (t) => [
+    index('annotation_log_annotation_idx').on(t.annotationId, t.id),
+    index('annotation_log_source_idx').on(t.sourceId, t.id),
+  ],
+)
+export type AnnotationLogRow = typeof annotationLog.$inferSelect
+
+/** Deleted highlights kept for 30 days so they can be restored (migration 512, VRS-002). Device-local. */
+export const highlightTrash = table(
+  'highlight_trash',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    sourceId: integer('source_id').notNull(),
+    rowJson: text('row_json').notNull(),
+    deletedAt: text('deleted_at').notNull(),
+    expiresAt: text('expires_at').notNull(),
+  },
+  (t) => [index('highlight_trash_expires_idx').on(t.expiresAt)],
+)
+export type HighlightTrashRow = typeof highlightTrash.$inferSelect
 
 export interface Sq3rQuestionItem {
   id: string
@@ -472,11 +569,43 @@ export const readingBookChapters = table(
 )
 
 /**
- * Where the reader left off, one row per source (18/30 RDM-006). A spine ordinal plus a character offset, never a
- * scroll pixel: pixels depend on the window, the font and the line height, so a pixel saved on a phone lands mid
- * sentence on a desktop. `updated_at` is what the sync merge compares, so the later write wins across devices.
+ * A fixed-layout book's pages (18/25 EPB-004): the image a person sees, one row each, in reading order.
+ *
+ * A page is stored whole rather than as a link to the file it came from, because the file is not kept: an import that
+ * only remembered the path would have nothing to serve on the next visit. The bytes are bounded before they arrive
+ * here (`planPages`: 400 pages, 8 MB each, 200 MB in total), so this table cannot be filled by a book that should have
+ * been refused, and `text_layer` keeps whatever text the page document carried so search and listening still have
+ * words. The bytes are base64 text for the reason `workspace_file_blobs` is: the schema has no blob column type, and a
+ * row that sync and backup serialise as JSON has to survive the round trip.
  */
-export const readingPositions = table(
+export const readingBookPages = table(
+  'reading_book_pages',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    sourceId: integer('source_id')
+      .notNull()
+      .references(() => sources.id, { onDelete: 'cascade' }),
+    /** Position in reading order, from 0. A turn moves this number, never a scroll position. */
+    ordinal: integer('ordinal').notNull(),
+    /** The page's path inside the archive, kept so a re-import can match pages. */
+    href: text('href').notNull(),
+    mediaType: text('media_type').notNull(),
+    byteLength: integer('byte_length').notNull(),
+    /** The page image, exactly as the archive held it, base64. */
+    dataBase64: text('data_base64').notNull(),
+    textLayer: text('text_layer'),
+  },
+  (t) => [uniqueIndex('reading_book_pages_ordinal_idx').on(t.sourceId, t.ordinal)],
+)
+export type ReadingBookPageRow = typeof readingBookPages.$inferSelect
+
+/**
+ * Where the reader left off in a *source*, one row per source (18/30 RDM-006): a spine ordinal plus a
+ * character offset, never a scroll pixel. Distinct accessor from the document-based `readingPositions`
+ * above (migration 388): the two lanes wrote the same table name with different shapes, and this one is
+ * the older contract still used by `repos/reading-book.ts`. Its lane has to move onto the document shape.
+ */
+export const readingOffsets = table(
   'reading_positions',
   {
     sourceId: integer('source_id')
@@ -490,7 +619,7 @@ export const readingPositions = table(
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
   },
-  (t) => [index('reading_positions_updated_idx').on(t.updatedAt)],
+  (t) => [index('reading_positions_source_updated_idx').on(t.updatedAt)],
 )
 
 /**
@@ -897,11 +1026,17 @@ export const certificates = table(
     reissuedAt: text('reissued_at'),
     /** Fixed at issue from the course's validity period; null means it does not expire. */
     expiresAt: text('expires_at'),
-    /** A name the holder chose to show; null means the check hides it. */
+    /** A name the holder chose to show; null means the check hides it. Never an identity. */
     holderName: text('holder_name'),
+    /**
+     * The learner this certificate is for (22.9 REL-1003). Plain text with no foreign key, the same
+     * shape `enrollments.user_id` and `lesson_progress.user_id` use; `default` is the one learner of a
+     * single-learner database, which is also what every row that existed before this column carries.
+     */
+    userId: text('user_id').notNull().default('default'),
   },
   (t) => [
-    uniqueIndex('certificates_course_idx').on(t.courseId),
+    uniqueIndex('certificates_course_user_idx').on(t.courseId, t.userId),
     uniqueIndex('certificates_code_idx').on(t.code),
   ],
 )
@@ -1688,6 +1823,24 @@ export const userSettings = table('user_settings', {
   /** Optional personalized 21-parameter FSRS-6 weight vector; null uses FSRS-6 defaults. */
   fsrsWeights: text('fsrs_weights', { mode: 'json' }).$type<number[]>(),
   sessionMinutes: integer('session_minutes').notNull().default(25),
+  /**
+   * Study capacity per weekday (migration 353, PLN-126): seven entries, Sunday first, each a
+   * wall-clock `{startMinute, endMinute}` or null for a day with no capacity.
+   */
+  studyHours: text('study_hours', { mode: 'json' })
+    .$type<({ startMinute: number; endMinute: number } | null)[]>()
+    .notNull()
+    .default([
+      { startMinute: 540, endMinute: 1260 },
+      { startMinute: 540, endMinute: 1260 },
+      { startMinute: 540, endMinute: 1260 },
+      { startMinute: 540, endMinute: 1260 },
+      { startMinute: 540, endMinute: 1260 },
+      { startMinute: 540, endMinute: 1260 },
+      { startMinute: 540, endMinute: 1260 },
+    ]),
+  /** Exam-prep reviews per day: a separate budget from study hours (PLN-126 rule 3). */
+  reviewCeiling: integer('review_ceiling').notNull().default(30),
   theme: text('theme').notNull().default('dark'),
   /** Tactile feedback (grading, session boundaries). Sensory features must be opt-out — calm by default. */
   hapticsEnabled: integer('haptics_enabled', { mode: 'boolean' }).notNull().default(true),
@@ -2060,12 +2213,21 @@ export const quickCaptures = table(
     pinned: integer('pinned', { mode: 'boolean' }).default(false),
     /** Inbox rules (migration 230): set by a `file-to-course` action. */
     course: text('course'),
+    /** Capture organize (migration 524): slash path such as `bio/unit 1`, null = unfiled. */
+    folder: text('folder'),
+    /** Capture organize (migration 524): set by the bulk archive of stale captures; null = in the inbox. */
+    archivedAt: text('archived_at'),
+    /** Offline capture outbox (migration 379): the idempotency key a client sends so a retry stores the capture once. Null for captures made without one. */
+    clientId: text('client_id'),
     /** Auto tags (migration 328): which of `tags` a pattern added (shown marked auto). Nullable, no NOT NULL, so an older device's merged row does not fail. */
     autoTags: text('auto_tags', { mode: 'json' }).$type<string[]>(),
     /** Auto tags (migration 328): tags the person removed from this capture, which no pattern adds back. */
     removedTags: text('removed_tags', { mode: 'json' }).$type<string[]>(),
   },
-  (t) => [index('quick_captures_processed_idx').on(t.processed)],
+  (t) => [
+    index('quick_captures_processed_idx').on(t.processed),
+    index('quick_captures_client_idx').on(t.clientId),
+  ],
 )
 
 export const cardEmbeddings = table(
@@ -2863,6 +3025,8 @@ export const shareChannelManifests = table('share_channel_manifests', {
   channelId: text('channel_id').primaryKey(),
   /** JSON-encoded ChannelManifest (validated on read). */
   manifestJson: text('manifest_json').notNull(),
+  /** 1 = written before publisher update notes existed, 2 = may carry them (spec 10.112). */
+  manifestVersion: integer('manifest_version').notNull().default(1),
   hostedAt: text('hosted_at')
     .notNull()
     .$defaultFn(() => new Date().toISOString()),
@@ -2953,23 +3117,6 @@ export const shareChannelSubscriptions = table('share_channel_subscriptions', {
    */
   removedCards: text('removed_cards'),
 })
-
-/**
- * Host-side reach record (spec 10.109 WDN-002): one row per opaque subscriber
- * id a host has served, so a publisher can be told how many people a takedown
- * affects without ever being told who they are. No handle, no name, no address.
- */
-export const shareChannelHostSubscribers = table(
-  'share_channel_host_subscribers',
-  {
-    channelId: text('channel_id').notNull(),
-    /** Opaque install id generated by the subscriber; never a handle. */
-    subscriberId: text('subscriber_id').notNull(),
-    firstSeenAt: text('first_seen_at').notNull(),
-    lastSeenAt: text('last_seen_at').notNull(),
-  },
-  (t) => [primaryKey({ columns: [t.channelId, t.subscriberId] })],
-)
 
 export const shareChannelItems = table(
   'share_channel_items',
@@ -3795,12 +3942,21 @@ export const workspacePages = table(
     locked: integer('locked', { mode: 'boolean' }).notNull().default(false),
     /** Chosen page width in px, 480 to 1200 (DSG-13500). Null means the default width. */
     width: integer('width'),
+    /** The page's own footer line, at most 140 characters; null when none (DSG-14600). */
+    footer: text('footer'),
+    /** The day under the header line, YYYY-MM-DD; null when none (DSG-14201). */
+    headerDate: text('header_date'),
     /**
      * An owner has marked this page no-copy (spec 09 COL-431 rule 4). Whole-page copy is blocked;
      * copying a search snippet of it stays allowed, because a snippet is what the search already
      * showed the reader.
      */
     noCopy: integer('no_copy', { mode: 'boolean' }).notNull().default(false),
+    /**
+     * PRM-103: the principal a page belongs to, so a member removal has somewhere
+     * to move it. Null means the page belongs to the workspace, not to a person.
+     */
+    ownerPrincipalId: text('owner_principal_id'),
     createdAt: integer('created_at').notNull(),
     updatedAt: integer('updated_at').notNull(),
     deletedAt: integer('deleted_at'),
@@ -3808,6 +3964,30 @@ export const workspacePages = table(
   },
   (t) => [index('workspace_pages_tree_idx').on(t.workspaceId, t.parentId, t.position)],
 )
+/**
+ * Share links (spec 11 PRM-010, PRM-100). The token itself is never stored: only its
+ * sha256, so the table cannot be read back into a working address. `last_used_at` is
+ * sampled by the reader route, not written on every request.
+ */
+export const shareLinks = table(
+  'share_links',
+  {
+    id: text('id').primaryKey(),
+    pageId: text('page_id').notNull(),
+    tokenHash: text('token_hash').notNull(),
+    role: text('role').$type<'viewer' | 'commenter'>().notNull(),
+    expiresAt: integer('expires_at'),
+    createdBy: text('created_by').notNull(),
+    createdAt: integer('created_at').notNull(),
+    revokedAt: integer('revoked_at'),
+    lastUsedAt: integer('last_used_at'),
+  },
+  (t) => [
+    uniqueIndex('share_links_token_idx').on(t.tokenHash),
+    index('share_links_page_idx').on(t.pageId),
+  ],
+)
+
 export const workspacePageBodies = table('workspace_page_bodies', {
   pageId: text('page_id')
     .primaryKey()
@@ -3839,6 +4019,8 @@ export const workspaceBlocks = table(
     props: text('props', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
     text: text('text', { mode: 'json' }).$type<unknown[]>().notNull(),
     position: text('position').notNull(),
+    /** The block's text direction (spec 09 COL-1210); null reads as auto. */
+    dir: text('dir').$type<'auto' | 'ltr' | 'rtl' | null>(),
     createdAt: integer('created_at').notNull(),
     updatedAt: integer('updated_at').notNull(),
     deletedAt: integer('deleted_at'),
@@ -4085,6 +4267,17 @@ export const databaseValues = table(
   },
   (t) => [primaryKey({ columns: [t.rowId, t.propertyId] })],
 )
+/**
+ * Auto-number counters (DBS-191 rule 2): one row per database holding the last number handed out.
+ * A number is allocated inside the row-insert transaction, so a failed insert never consumes one and
+ * a deleted row keeps its number. A missing row means 0, so no backfill is needed.
+ */
+export const dbAutoCounters = table('db_auto_counters', {
+  databaseId: text('database_id')
+    .primaryKey()
+    .references(() => databases.id),
+  lastValue: integer('last_value').notNull().default(0),
+})
 export const databaseViews = table(
   'db_views',
   {
@@ -4134,6 +4327,9 @@ export const workspaces = table(
     /** The defaults snapshot the workspace was created with (WCR-003 rule 8). */
     createdWith: text('created_with', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
     slugChangeCount: integer('slug_change_count').notNull().default(0),
+    /** PRM-106 rule 1: proposed seat caps (`proposal`, no vendor number adopted). */
+    memberLimit: integer('member_limit').notNull().default(5),
+    guestLimit: integer('guest_limit').notNull().default(5),
     /** 'active' | 'held-for-support' (ADX-004 rule 5) | 'read-only-deleting' (ADX-006 rule 2). */
     state: text('state')
       .$type<'active' | 'held-for-support' | 'read-only-deleting'>()
@@ -4177,14 +4373,43 @@ export const workspaceMembers = table(
     displayName: text('display_name').notNull(),
     /** Built-in role name or the id of a row in workspace_roles (ADX-002). */
     role: text('role').notNull(),
-    /** 'active' | 'invited' | 'suspended' (ADX-001 rule 1). */
-    state: text('state').$type<'active' | 'invited' | 'suspended'>().notNull().default('active'),
+    /**
+     * 'active' | 'invited' | 'suspended' | 'deleted' (ADX-001 rule 1, extended by
+     * PRM-108). A row is never hard-deleted: 'deleted' keeps the history and the
+     * id a re-invite reuses.
+     */
+    state: text('state')
+      .$type<'active' | 'invited' | 'suspended' | 'deleted'>()
+      .notNull()
+      .default('active'),
+    /**
+     * PRM-101 rule 2: the workspace-unique handle, stored lowercase so the plain
+     * unique index below IS the case-insensitive uniqueness rule.
+     */
+    handle: text('handle'),
+    /** PRM-101 rule 1: when the address was verified; null until then. */
+    emailVerifiedAt: text('email_verified_at'),
+    /**
+     * PRM-108 and DAC-001: set when the principal is suspended or deleted; `state` says which.
+     * One column for both, because a member is either active or deactivated, never both.
+     */
+    deactivatedAt: text('deactivated_at'),
     lastActivityDate: text('last_activity_date'),
     joinedAt: text('joined_at'),
     invitedBy: text('invited_by'),
     removedAt: text('removed_at'),
     /** 'transfer' | 'archive' | 'delete' once removed (ADX-003). */
     removalBranch: text('removal_branch'),
+    /** Set while the member is deactivated (DAC-001): state is 'suspended' and these say why and by whom. */
+    deactivatedBy: text('deactivated_by'),
+    deactivationReason: text('deactivation_reason'),
+
+    /**
+     * MXP-001 (spec 15.107): the day this member's access lapses on its own, `YYYY-MM-DD` in the
+     * workspace's timezone. Null means access does not end by date. The rules live in
+     * `core/src/workspace/membership-end-date.ts`; this column only remembers the date.
+     */
+    endsAt: text('ends_at'),
     /**
      * The account actor this member row may be assumed by. NULL means no session can act as the
      * row (identity lane, migration 431).
@@ -4200,6 +4425,9 @@ export const workspaceMembers = table(
   (t) => [
     uniqueIndex('workspace_members_ws_email_idx').on(t.workspaceId, t.email),
     index('workspace_members_ws_idx').on(t.workspaceId),
+    // PRM-101 rule 2. SQLite treats NULLs as distinct, so members without a
+    // handle yet never collide on this index.
+    uniqueIndex('workspace_members_ws_handle_idx').on(t.workspaceId, t.handle),
     index('workspace_members_actor_idx').on(t.workspaceId, t.actorId),
   ],
 )
@@ -4245,6 +4473,8 @@ export const workspaceInvites = table(
     revokedAt: text('revoked_at'),
     resendCount: integer('resend_count').notNull().default(0),
     lastSentAt: text('last_sent_at'),
+    /** PRM-024 rule 3: set once the invite's only +7 day extension is used. */
+    extendedAt: text('extended_at'),
     createdAt: text('created_at')
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
@@ -4253,6 +4483,22 @@ export const workspaceInvites = table(
     uniqueIndex('workspace_invites_token_idx').on(t.tokenHash),
     index('workspace_invites_ws_email_idx').on(t.workspaceId, t.email),
   ],
+)
+
+/**
+ * Invite creation rate counters (PRM-025 rule 4): attempts, not successes
+ * (rule 2), counted in the database so a restart never resets them. One row
+ * per scope and window; `scope` is 'principal_hour' or 'workspace_day'.
+ */
+export const inviteRateCounters = table(
+  'invite_rate_counters',
+  {
+    scope: text('scope').notNull(),
+    scopeId: text('scope_id').notNull(),
+    windowStart: text('window_start').notNull(),
+    count: integer('count').notNull().default(0),
+  },
+  (t) => [uniqueIndex('invite_rate_counters_pk').on(t.scope, t.scopeId, t.windowStart)],
 )
 
 /** Typed workspace settings (ADX-005); one row per changed key, defaults live in the core registry. */
@@ -4327,8 +4573,80 @@ export const workspaceAuditLog = table(
     oldValue: text('old_value', { mode: 'json' }).$type<unknown>(),
     newValue: text('new_value', { mode: 'json' }).$type<unknown>(),
     at: text('at').notNull(),
+    // 415 (PRM-040, PRM-042, PRM-043, PRM-044, PRM-047). Added columns; rows written before them keep
+    // the defaults, and a null `prev_hash` marks a legacy row the chain walk skips.
+    actorType: text('actor_type').notNull().default('principal'),
+    actorTokenId: text('actor_token_id'),
+    onBehalfOf: text('on_behalf_of'),
+    surface: text('surface').notNull().default('web'),
+    surfaceDetail: text('surface_detail'),
+    targetTitle: text('target_title'),
+    capabilityId: text('capability_id'),
+    prevHash: text('prev_hash'),
+    clientMetaJson: text('client_meta_json'),
   },
-  (t) => [index('workspace_audit_log_ws_at_idx').on(t.workspaceId, t.at)],
+  (t) => [
+    index('workspace_audit_log_ws_at_idx').on(t.workspaceId, t.at),
+    index('workspace_audit_log_ws_action_idx').on(t.workspaceId, t.action, t.at),
+  ],
+)
+/** Saved audit filters (PRM-045 rule 5): a named query per principal, never its results. */
+export const auditSavedFilters = table(
+  'audit_saved_filters',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    principalId: text('principal_id').notNull(),
+    name: text('name').notNull(),
+    filterJson: text('filter_json', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [uniqueIndex('audit_saved_filters_name_uq').on(t.workspaceId, t.principalId, t.name)],
+)
+/** Page access grants (PRM-004 to PRM-008): who holds which role on a page or its tree. */
+export const accessGrants = table(
+  'access_grants',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    pageId: text('page_id').notNull(),
+    scope: text('scope').notNull().default('page'),
+    principalKind: text('principal_kind').notNull().default('user'),
+    principalId: text('principal_id').notNull(),
+    role: text('role').notNull(),
+    effect: text('effect').notNull().default('allow'),
+    expiresAtMs: integer('expires_at_ms'),
+    createdBy: text('created_by').notNull(),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('access_grants_principal_uq').on(
+      t.workspaceId,
+      t.pageId,
+      t.principalKind,
+      t.principalId,
+    ),
+    index('access_grants_page_idx').on(t.workspaceId, t.pageId),
+  ],
+)
+/** Share links (PRM-010): the token is never stored, only its SHA-256. */
+export const accessLinks = table(
+  'access_links',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    pageId: text('page_id').notNull(),
+    tokenHash: text('token_hash').notNull(),
+    role: text('role').notNull(),
+    expiresAtMs: integer('expires_at_ms'),
+    revokedAtMs: integer('revoked_at_ms'),
+    createdBy: text('created_by').notNull(),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('access_links_hash_uq').on(t.tokenHash),
+    index('access_links_page_idx').on(t.workspaceId, t.pageId),
+  ],
 )
 // ─── Forms (bundle 9 slice 9b) ──────────────────────────────────────────────
 
@@ -4356,9 +4674,25 @@ export const forms = table(
       .default('draft'),
     publicId: text('public_id'),
     publicIdRotatedAt: text('public_id_rotated_at'),
+    /** Scheduled opening (SOP-001, spec 14.50): the instant the form starts
+     * accepting responses, ISO UTC, and the zone the owner stated so the
+     * moment reads back in the zone they chose. Null means it opens on
+     * publish, which is the behaviour every existing form keeps. */
+    opensAt: text('opens_at'),
+    opensAtTz: text('opens_at_tz'),
     closesAt: text('closes_at'),
+    /** A stated window per attempt (TMF-001, spec 14.127), in whole minutes.
+     * Null means an untimed form. The attempt copies it at start, so
+     * changing this never moves the finish line of a running attempt. */
+    timeLimitMinutes: integer('time_limit_minutes'),
     maxResponses: integer('max_responses'),
     closedReason: text('closed_reason').$type<'switch' | 'date' | 'count'>(),
+    /** ORP-001 (spec 14.118): off, one per account, or one per verified
+     * address. A form property, so every surface is held to the same limit. */
+    oneResponsePer: text('one_response_per')
+      .$type<'off' | 'account' | 'email'>()
+      .notNull()
+      .default('off'),
     settings: text('settings', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
     createdAt: text('created_at').notNull(),
     updatedAt: text('updated_at').notNull(),
@@ -4370,6 +4704,25 @@ export const forms = table(
   ],
 )
 export type FormRow = typeof forms.$inferSelect
+
+/**
+ * Who answered, for the one-response-per-respondent limit (ORP-001). The key is
+ * a hash of the normalized identity, never the address itself: a leaked table
+ * must not be a list of who answered what (RRM's stance). No IP, no
+ * fingerprint, no user agent, because the metadata stance refuses them.
+ */
+export const formResponseIdentities = table(
+  'form_response_identities',
+  {
+    formId: text('form_id').notNull(),
+    /** sha256 of `<mode>:<normalized identity>`. */
+    identityKey: text('identity_key').notNull(),
+    responseId: text('response_id').notNull(),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [index('form_response_identities_key_idx').on(t.formId, t.identityKey)],
+)
+export type FormResponseIdentityRow = typeof formResponseIdentities.$inferSelect
 
 /**
  * Form fields (FFM-002): one per mapped property, with the form's own
@@ -4550,8 +4903,20 @@ export const formSubmissions = table(
     values: text('values', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
     status: text('status').$type<'new' | 'read' | 'archived'>().notNull().default('new'),
     submitterAccountId: text('submitter_account_id'),
+    // EMB-004 rule 2: a single-question embed answers one question and marks
+    // the response partial, so analytics can count it apart (rule 9).
+    partial: integer('partial').notNull().default(0),
     editedAt: text('edited_at'),
     editPrevious: text('edit_previous', { mode: 'json' }).$type<Record<string, unknown> | null>(),
+    /** TMF-001 rule 4: when the attempt's clock started, and whether the person
+     * or the clock sent this response. Stored, never inferred later, so the
+     * inbox can tell an expired response from a deliberate one. */
+    startedAt: text('started_at'),
+    submittedBy: text('submitted_by').$type<'person' | 'timeout'>(),
+    extensionMinutes: integer('extension_minutes'),
+    /** FPF-002 rule 3: which prefilled fields the person changed. Marks only; the
+     * prefilled original is never stored (rule 6). Null when nothing was prefilled. */
+    prefill: text('prefill', { mode: 'json' }).$type<Record<string, { changed: boolean }> | null>(),
     createdAt: text('created_at').notNull(),
   },
   (t) => [
@@ -4560,6 +4925,28 @@ export const formSubmissions = table(
   ],
 )
 export type FormSubmissionRow = typeof formSubmissions.$inferSelect
+
+/**
+ * Attempts on a timed form (TMF-001, spec 14.127). One row per respondent's
+ * run: the token hash (never the token), the minutes granted at start, any
+ * extension, and when it was submitted. The clock is server state, so a
+ * refresh or a second tab finds the same start and buys no time.
+ */
+export const formAttempts = table(
+  'form_attempts',
+  {
+    tokenHash: text('token_hash').primaryKey(),
+    formId: text('form_id')
+      .notNull()
+      .references(() => forms.id),
+    startedAt: text('started_at').notNull(),
+    minutes: integer('minutes').notNull(),
+    extensionMinutes: integer('extension_minutes').notNull().default(0),
+    submittedAt: text('submitted_at'),
+  },
+  (t) => [index('form_attempts_form_idx').on(t.formId, t.startedAt)],
+)
+export type FormAttemptRow = typeof formAttempts.$inferSelect
 
 /**
  * Deletion requests (FRS-006 rule 10): a submitter cannot delete their own
@@ -4600,6 +4987,26 @@ export const formAuditLog = table(
   (t) => [index('form_audit_log_form_idx').on(t.formId, t.createdAt)],
 )
 export type FormAuditLogRow = typeof formAuditLog.$inferSelect
+
+/**
+ * Embed settings (EMB-001): one row per form that may be framed. `mode` is
+ * 'restricted' (only these origins) or 'anyone' (every HTTPS origin); an empty
+ * `allowedOrigins` in restricted mode means nobody may embed. Stored per form
+ * and audited, because it decides who can show someone else's form (rule 10).
+ */
+export const formEmbeds = table('form_embeds', {
+  formId: text('form_id')
+    .primaryKey()
+    .references(() => forms.id),
+  mode: text('mode').$type<'restricted' | 'anyone'>().notNull().default('restricted'),
+  allowedOrigins: text('allowed_origins', { mode: 'json' }).$type<string[]>().notNull(),
+  // EMB-004 rule 4: the owner may turn off the "open the full form" link a
+  // single-question embed offers after submission. On unless turned off.
+  singleQuestionFullLink: integer('single_question_full_link').notNull().default(1),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+})
+export type FormEmbedRow = typeof formEmbeds.$inferSelect
 
 /**
  * Upload bytes by content hash (FFM-006 rule 4): the same file uploaded twice
@@ -4842,6 +5249,117 @@ export const commentMentions = table(
 )
 export type CommentMentionRow = typeof commentMentions.$inferSelect
 
+/** One approval rule per page (spec 09 COL-038). */
+export const reviewRules = table(
+  'review_rules',
+  {
+    id: text('id').primaryKey(),
+    pageId: text('page_id')
+      .notNull()
+      .references(() => workspacePages.id),
+    requiredApprovals: integer('required_approvals').notNull(),
+    /** JSON array of reviewer ids. */
+    reviewerIds: text('reviewer_ids').notNull(),
+    selfApproval: integer('self_approval').notNull().default(0),
+    createdBy: text('created_by').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [index('review_rules_page_idx').on(t.pageId)],
+)
+
+export type ReviewRuleRow = typeof reviewRules.$inferSelect
+
+/** One decision on one page version (spec 09 COL-038). */
+export const reviewApprovals = table(
+  'review_approvals',
+  {
+    id: text('id').primaryKey(),
+    ruleId: text('rule_id')
+      .notNull()
+      .references(() => reviewRules.id),
+    pageId: text('page_id')
+      .notNull()
+      .references(() => workspacePages.id),
+    versionHash: text('version_hash').notNull(),
+    reviewerId: text('reviewer_id').notNull(),
+    /** approved or rejected. */
+    decision: text('decision').notNull(),
+    comment: text('comment'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    index('review_approvals_page_idx').on(t.pageId, t.versionHash),
+    index('review_approvals_rule_idx').on(t.ruleId, t.reviewerId),
+  ],
+)
+
+export type ReviewApprovalRow = typeof reviewApprovals.$inferSelect
+/** One collaboration digest that went out (spec 09 COL-039). */
+export const digestRuns = table(
+  'digest_runs',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    periodStart: integer('period_start').notNull(),
+    periodEnd: integer('period_end').notNull(),
+    eventCount: integer('event_count').notNull(),
+    sentAt: integer('sent_at').notNull(),
+  },
+  (t) => [index('digest_runs_user_idx').on(t.userId, t.periodEnd)],
+)
+
+export type DigestRunRow = typeof digestRuns.$inferSelect
+
+/** One collaboration event a digest carried (spec 09 COL-039 rule 5). */
+export const digestDeliveries = table(
+  'digest_deliveries',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    /** The feed's key for the event, so any source table can supply one. */
+    eventKey: text('event_key').notNull(),
+    runId: text('run_id').notNull(),
+    deliveredAt: integer('delivered_at').notNull(),
+  },
+  (t) => [index('digest_deliveries_user_idx').on(t.userId, t.eventKey)],
+)
+
+export type DigestDeliveryRow = typeof digestDeliveries.$inferSelect
+/** A reader's mark on a thread: the newest activity they have seen (spec 09 COL-029). */
+export const commentInboxState = table(
+  'comment_inbox_state',
+  {
+    userId: text('user_id').notNull(),
+    threadId: text('thread_id')
+      .notNull()
+      .references(() => commentThreads.id, { onDelete: 'cascade' }),
+    /** Null means marked read before any activity, which the unread rule reads as time zero. */
+    readAt: integer('read_at'),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.threadId] }),
+    index('comment_inbox_state_thread_idx').on(t.threadId),
+  ],
+)
+export type CommentInboxStateRow = typeof commentInboxState.$inferSelect
+
+/** A watched page's new threads join the reader's inbox without a mention. */
+export const commentPageWatches = table(
+  'comment_page_watches',
+  {
+    userId: text('user_id').notNull(),
+    pageId: text('page_id')
+      .notNull()
+      .references(() => workspacePages.id),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.pageId] }),
+    index('comment_page_watches_page_idx').on(t.pageId),
+  ],
+)
+export type CommentPageWatchRow = typeof commentPageWatches.$inferSelect
+
 /** One suggestion: an insert or a delete proposed against a block range. */
 export const pageSuggestions = table(
   'page_suggestions',
@@ -4852,9 +5370,11 @@ export const pageSuggestions = table(
       .notNull()
       .references(() => workspacePages.id),
     blockId: text('block_id').notNull(),
-    kind: text('kind').$type<'insert' | 'delete'>().notNull(),
+    // The suggestion model (core `collaboration/suggesting`) carries a replace as well as an
+    // insert and a delete, and a replace names the text that takes the struck range's place.
+    kind: text('kind').$type<'insert' | 'delete' | 'replace'>().notNull(),
     payload: text('payload', { mode: 'json' })
-      .$type<{ startOffset: number; endOffset: number; text: string }>()
+      .$type<{ startOffset: number; endOffset: number; text: string; replacement?: string }>()
       .notNull(),
     createdBy: text('created_by').notNull(),
     createdAt: integer('created_at').notNull(),
@@ -4867,6 +5387,67 @@ export const pageSuggestions = table(
   (t) => [index('page_suggestions_page_idx').on(t.pageId, t.state)],
 )
 export type PageSuggestionRow = typeof pageSuggestions.$inferSelect
+
+// ─── Publishing a page to the web (PGS-290 to PGS-295, migration 427) ───────
+
+/**
+ * One row per page that has ever been published. A taken down row keeps its token hash, so
+ * turning publish back on restores the same address and an address is never handed to a second
+ * page. `parentPublication` records the page whose "children publish too" created this row.
+ */
+export const publishedPages = table(
+  'published_pages',
+  {
+    pageId: text('page_id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    tokenHash: text('token_hash').notNull(),
+    includeChildren: integer('include_children', { mode: 'boolean' }).notNull().default(false),
+    searchIndex: integer('search_index', { mode: 'boolean' }).notNull().default(false),
+    visibleProperties: text('visible_properties', { mode: 'json' })
+      .$type<string[]>()
+      .notNull()
+      .default([]),
+    parentPublication: text('parent_publication'),
+    publishedBy: text('published_by').notNull(),
+    publishedAt: integer('published_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+    expiresAt: integer('expires_at'),
+    revokedAt: integer('revoked_at'),
+    revokedBy: text('revoked_by'),
+    revokedReason: text('revoked_reason'),
+    reminderSentAt: integer('reminder_sent_at'),
+  },
+  (t) => [
+    uniqueIndex('published_pages_token_hash_uq').on(t.tokenHash),
+    index('published_pages_workspace_idx').on(t.workspaceId, t.revokedAt),
+    index('published_pages_parent_idx').on(t.parentPublication),
+  ],
+)
+
+/** The addresses this install has retired; a token can never come back on another page. */
+export const publishedPageTokens = table('published_page_tokens', {
+  tokenHash: text('token_hash').primaryKey(),
+  pageId: text('page_id').notNull(),
+  retiredAt: integer('retired_at').notNull(),
+})
+
+/** What a visitor reported about a published page, keyed by a reporter key, never an address. */
+export const pageReports = table(
+  'page_reports',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    pageId: text('page_id').notNull(),
+    tokenHash: text('token_hash').notNull(),
+    reason: text('reason').notNull(),
+    detail: text('detail'),
+    reporterKey: text('reporter_key').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    index('page_reports_token_time_idx').on(t.tokenHash, t.createdAt),
+    index('page_reports_page_idx').on(t.pageId),
+  ],
+)
 
 /** A request to open a page, with the level asked for and the note that came with it. */
 export const accessRequests = table(
@@ -5017,10 +5598,18 @@ export const pageSearchIndex = table(
     kind: text('kind').$type<'block' | 'comment' | 'attachment'>().notNull(),
     text: text('text').notNull(),
     updatedAt: integer('updated_at').notNull(),
+    /** Whether the row is the learner's own content or shared content (COL-120). */
+    visibilityScope: text('visibility_scope')
+      .$type<'shared' | 'mine'>()
+      .notNull()
+      .default('shared'),
+    /** Set when the row is in the trash: searched only when the toggle includes it. */
+    trashed: integer('trashed', { mode: 'boolean' }).notNull().default(false),
   },
   (t) => [
     primaryKey({ columns: [t.pageId, t.blockId, t.kind] }),
     index('page_search_index_workspace_idx').on(t.workspaceId, t.pageId),
+    index('page_search_index_scope_idx').on(t.workspaceId, t.visibilityScope, t.trashed),
   ],
 )
 export type PageSearchIndexRow = typeof pageSearchIndex.$inferSelect
@@ -5034,6 +5623,45 @@ export const searchIndexState = table('search_index_state', {
   lastError: text('last_error'),
 })
 export type SearchIndexStateRow = typeof searchIndexState.$inferSelect
+export const pageGrantChanges = table('page_grant_changes', {
+  id: text('id').primaryKey(),
+  pageId: text('page_id').notNull(),
+  principalId: text('principal_id').notNull(),
+  actorId: text('actor_id').notNull(),
+  kind: text('kind').$type<'extended' | 'ended'>().notNull(),
+  oldEnd: integer('old_end'),
+  newEnd: integer('new_end'),
+  at: integer('at').notNull(),
+})
+
+export type PageGrantChangeRow = typeof pageGrantChanges.$inferSelect
+
+export const pageSeenState = table(
+  'page_seen_state',
+  {
+    pageId: text('page_id').notNull(),
+    principalId: text('principal_id').notNull(),
+    seenAt: integer('seen_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.pageId, t.principalId] })],
+)
+
+export type PageSeenStateRow = typeof pageSeenState.$inferSelect
+
+export const pageBlockEdits = table(
+  'page_block_edits',
+  {
+    id: text('id').primaryKey(),
+    pageId: text('page_id').notNull(),
+    blockId: text('block_id').notNull(),
+    principalId: text('principal_id').notNull(),
+    at: integer('at').notNull(),
+  },
+  (t) => [index('page_block_edits_page_idx').on(t.pageId, t.at)],
+)
+
+export type PageBlockEditRow = typeof pageBlockEdits.$inferSelect
 
 export const pageShareGrants = table(
   'page_share_grants',
@@ -5054,7 +5682,10 @@ export const pageShareGrants = table(
     effect: text('effect').$type<'allow' | 'deny'>().notNull().default('allow'),
     /** 'user' or 'group'. Only 'user' is written today; PRM-008 has no group table yet. */
     principalKind: text('principal_kind').$type<'user' | 'group'>().notNull().default('user'),
-    /** Absolute epoch ms, or null for no expiry. An expired row is ignored at read (PRM-004 rule 6). */
+    /**
+     * Absolute epoch ms, or null for a permanent grant. An expired row is ignored at read
+     * (PRM-004 rule 6); a grant that ends on its own carries the epoch ms it ends at (COL-1170).
+     */
     expiresAt: integer('expires_at'),
     createdAt: integer('created_at').notNull(),
   },
@@ -5408,6 +6039,12 @@ export const trustedPeers = table(
     pairedAt: integer('paired_at').notNull(),
     lastSyncAt: integer('last_sync_at'),
     revokedAt: integer('revoked_at'),
+    /**
+     * How this peer syncs: manual, on meeting, or scheduled (LSYN-026, migration
+     * 423). Defaults to manual and an unrecognised stored value resolves to
+     * manual, so a corrupt row can never start a session on its own.
+     */
+    syncMode: text('sync_mode').$type<SyncMode>().notNull().default('manual'),
   },
   (t) => [uniqueIndex('trusted_peers_device_uq').on(t.deviceId)],
 )
@@ -6339,11 +6976,85 @@ export const tutorSessions = table(
     endedForSafeguarding: integer('ended_for_safeguarding', { mode: 'boolean' })
       .notNull()
       .default(false),
+    /** A stop by the tutor marks the future session cancelled, with no penalty attached. */
+    cancelledBy: text('cancelled_by'),
+    cancelledAt: integer('cancelled_at'),
+    /**
+     * Each side rates the other 1 to 5 with an optional comment (SOC-403 rule 5). The pair of
+     * columns is read only through `aggregateRating`, and only from the minimum count up; no read
+     * hands out one side's score, its author or a count below that minimum.
+     */
+    tutorRating: integer('tutor_rating'),
+    tutorRatingComment: text('tutor_rating_comment'),
+    tutorRatedAt: integer('tutor_rated_at'),
+    learnerRating: integer('learner_rating'),
+    learnerRatingComment: text('learner_rating_comment'),
+    learnerRatedAt: integer('learner_rated_at'),
     createdAt: integer('created_at').notNull(),
   },
   (t) => [
     index('tutor_sessions_tutor_idx').on(t.tutor, t.startsAt),
     index('tutor_sessions_learner_idx').on(t.learner, t.startsAt),
+  ],
+)
+
+/**
+ * The record that a learner was told once that a tutor stopped (spec SOC-1106 rule 2). Narrow on
+ * purpose: the stop, the learner, the session and the time it was sent. Nothing about delivery
+ * state, because a notice is written in the same transaction that cancels the session.
+ */
+export const tutorStopNotices = table(
+  'tutor_stop_notices',
+  {
+    id: text('id').primaryKey(),
+    stopId: text('stop_id').notNull(),
+    learner: text('learner').notNull(),
+    sessionId: text('session_id').notNull(),
+    sentAt: integer('sent_at').notNull(),
+  },
+  (t) => [index('tutor_stop_notices_learner_idx').on(t.learner, t.sentAt)],
+)
+
+/**
+ * A note a tutor leaves after a session (spec SOC-404 rule 1). Readable by the two sides of the
+ * session and nobody else; it is never inserted into a shared deck or course (rule 8).
+ */
+export const sessionNotes = table(
+  'session_notes',
+  {
+    id: text('id').primaryKey(),
+    sessionId: text('session_id').notNull(),
+    author: text('author').notNull(),
+    body: text('body').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [index('session_notes_session_idx').on(t.sessionId, t.createdAt)],
+)
+
+/**
+ * A follow-up a tutor proposes after a session (spec SOC-404). `state` is visible to both sides and
+ * `declined` is a state of its own: folding it into "never proposed" would lose the record that
+ * stops a tutor proposing the same follow-up again. `task_id` is set only by an acceptance, so the
+ * planner holds nothing before the learner agrees (rule 3).
+ */
+export const sessionFollowups = table(
+  'session_followups',
+  {
+    id: text('id').primaryKey(),
+    sessionId: text('session_id').notNull(),
+    tutor: text('tutor').notNull(),
+    learner: text('learner').notNull(),
+    title: text('title').notNull(),
+    dueAt: integer('due_at'),
+    link: text('link'),
+    state: text('state').notNull().default('proposed'),
+    taskId: integer('task_id'),
+    createdAt: integer('created_at').notNull(),
+    decidedAt: integer('decided_at'),
+  },
+  (t) => [
+    index('session_followups_session_idx').on(t.sessionId, t.createdAt),
+    index('session_followups_learner_idx').on(t.learner, t.state),
   ],
 )
 
@@ -7894,6 +8605,11 @@ export const examProfileVersions = table(
       .$type<readonly ExamQuestionAtVersion[]>()
       .notNull()
       .default([]),
+    /** The passages those questions read from, as they stood (ARE-129 rule 4). */
+    passages: text('passages', { mode: 'json' })
+      .$type<readonly ExamPassageAtVersion[]>()
+      .notNull()
+      .default([]),
     /** The author's line for this publish; empty is allowed (ARE-210 rule 2). */
     changelog: text('changelog').notNull().default(''),
     createdAt: text('created_at')
@@ -7929,6 +8645,14 @@ export const examAttempts = table(
     startedAt: text('started_at').notNull(),
     endsAt: text('ends_at').notNull(),
     submittedAt: text('submitted_at'),
+    /** Grading lifecycle (ARE-040): submitted, grading, graded, grading_failed. */
+    gradingState: text('grading_state').notNull().default('submitted'),
+    /** When the newest result version was written; null until a run finished. */
+    gradedAt: text('graded_at'),
+    /** The failure that left the attempt regradeable, for the retry path. */
+    gradingError: text('grading_error'),
+    /** The diacritics policy the sitting was graded under; null for sittings closed before it was stored. */
+    diacriticsPolicy: text('diacritics_policy').$type<ExamDiacriticsPolicy>(),
     score: text('score', { mode: 'json' }).$type<PaperScore | null>(),
     passed: integer('passed', { mode: 'boolean' }),
     bandNameEn: text('band_name_en'),
@@ -8109,6 +8833,53 @@ export const captureRuleLog = table(
   (t) => [index('capture_rule_log_capture_idx').on(t.captureId)],
 )
 export type CaptureRuleLogRow = typeof captureRuleLog.$inferSelect
+
+/**
+ * Source library (migration 524, spec 17.29 REF-001). One row per document, link or book that
+ * captures come from. `urlKey` is the core `urlKey` of `url`, kept for duplicate detection.
+ */
+export const captureSources = table('capture_sources', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  kind: text('kind').notNull().default('web'), // 'web' | 'book' | 'article' | 'document'
+  title: text('title').notNull(),
+  authors: text('authors', { mode: 'json' }).$type<string[]>(),
+  year: integer('year'),
+  url: text('url'),
+  urlKey: text('url_key'),
+  publisher: text('publisher'),
+  container: text('container'),
+  doi: text('doi'),
+  isbn: text('isbn'),
+  pages: text('pages'),
+  captureIds: text('capture_ids', { mode: 'json' }).$type<number[]>(),
+  createdAt: text('created_at')
+    .notNull()
+    .$defaultFn(() => new Date().toISOString()),
+  updatedAt: text('updated_at')
+    .notNull()
+    .$defaultFn(() => new Date().toISOString()),
+  /** Tombstone so sync carries the deletion. */
+  deletedAt: text('deleted_at'),
+})
+export type CaptureSourceRow = typeof captureSources.$inferSelect
+
+/** Merge audit (migration 524, spec 17.26 MSC-001): the core MergeRecord as JSON, so undo needs nothing else. */
+export const captureMerges = table(
+  'capture_merges',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    mergeKey: text('merge_key').notNull(),
+    record: text('record', { mode: 'json' }).$type<MergeRecord>().notNull(),
+    /** The note the merge produced; undo removes it. */
+    noteId: integer('note_id'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    undoneAt: text('undone_at'),
+  },
+  (t) => [uniqueIndex('capture_merges_key_uq').on(t.mergeKey)],
+)
+export type CaptureMergeRow = typeof captureMerges.$inferSelect
 /**
  * Saved graph filters (spec 05.22 KNW-360 data). Scope is personal or workspace; the filter model
  * itself lives in `@learning-hub/core/knowledge-graph/filter`. Added by lane 7, migration 193.
@@ -8387,6 +9158,179 @@ export const linkEvents = table(
 )
 export type LinkEventRow = typeof linkEvents.$inferSelect
 
+// ─── Ink: vector pages, strokes and pen presets (L6d, spec 18/01, migrations 385-386) ───
+
+/** One ink page per owner and page number. `pageKey` is `<ownerType>:<ownerId>:<pageNo>`, the sync key. */
+export const inkPages = table(
+  'ink_pages',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    pageKey: text('page_key').notNull(),
+    ownerType: text('owner_type').notNull(),
+    ownerId: text('owner_id').notNull(),
+    pageNo: integer('page_no').notNull().default(0),
+    width: real('width').notNull(),
+    height: real('height').notNull(),
+    background: text('background').notNull().default('blank'),
+    createdAt: text('created_at').notNull(),
+    updatedAt: text('updated_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('ink_pages_key_uq').on(t.pageKey),
+    index('ink_pages_owner_idx').on(t.ownerType, t.ownerId),
+  ],
+)
+export type InkPageRow = typeof inkPages.$inferSelect
+
+/** One stroke per row, compact core payload. `deletedAt` is a tombstone so sync carries erasure and redo can restore. */
+export const inkStrokes = table(
+  'ink_strokes',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    pageKey: text('page_key').notNull(),
+    strokeKey: text('stroke_key').notNull(),
+    seq: integer('seq').notNull(),
+    payloadJson: text('payload_json').notNull(),
+    authorId: text('author_id').notNull(),
+    createdAt: text('created_at').notNull(),
+    deletedAt: text('deleted_at'),
+  },
+  (t) => [
+    uniqueIndex('ink_strokes_key_uq').on(t.pageKey, t.strokeKey),
+    index('ink_strokes_page_seq_idx').on(t.pageKey, t.seq),
+  ],
+)
+export type InkStrokeRow = typeof inkStrokes.$inferSelect
+
+/** Per-user pen presets, synced by `presetKey`. */
+export const inkPresets = table(
+  'ink_presets',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    presetKey: text('preset_key').notNull(),
+    userId: text('user_id').notNull(),
+    name: text('name').notNull(),
+    tool: text('tool').notNull().default('pen'),
+    pattern: text('pattern').notNull().default('solid'),
+    width: real('width').notNull(),
+    colorSlots: text('color_slots', { mode: 'json' }).$type<string[]>().notNull(),
+    pressureEnabled: integer('pressure_enabled', { mode: 'boolean' }).notNull().default(false),
+    pressureFloor: real('pressure_floor').notNull().default(0.4),
+    sort: integer('sort').notNull().default(0),
+    createdAt: text('created_at').notNull(),
+    updatedAt: text('updated_at').notNull(),
+    deletedAt: text('deleted_at'),
+  },
+  (t) => [
+    uniqueIndex('ink_presets_key_uq')
+      .on(t.userId, t.presetKey)
+      .where(sql`"deleted_at" IS NULL`),
+  ],
+)
+export type InkPresetRow = typeof inkPresets.$inferSelect
+
+/** Reader highlights (migration 387, spec 18/03): anchored highlights on PDF pages and text blocks, synced by `highlightKey`. */
+export const readerHighlights = table(
+  'reader_highlights',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    highlightKey: text('highlight_key').notNull(),
+    sourceId: integer('source_id').notNull(),
+    blockPath: text('block_path').notNull(),
+    blockHash: text('block_hash').notNull(),
+    quote: text('quote').notNull(),
+    anchorJson: text('anchor_json').notNull(),
+    color: text('color').notNull().default('yellow'),
+    note: text('note'),
+    page: integer('page'),
+    rectsJson: text('rects_json'),
+    status: text('status').notNull().default('ok'),
+    authorId: text('author_id').notNull(),
+    createdAt: text('created_at').notNull(),
+    updatedAt: text('updated_at').notNull(),
+    deletedAt: text('deleted_at'),
+    mergedInto: text('merged_into'),
+  },
+  (t) => [
+    uniqueIndex('reader_highlights_key_uq').on(t.highlightKey),
+    index('reader_highlights_source_idx').on(t.sourceId, t.blockPath),
+  ],
+)
+export type ReaderHighlightRow = typeof readerHighlights.$inferSelect
+
+/** Reading positions (migration 530; 388 assumed a table 155 had already made differently, spec 18/02): where each reader stopped in a document, page plus fraction. */
+export const readingPositions = table(
+  'reading_doc_positions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    documentId: integer('document_id').notNull(),
+    actorId: text('actor_id').notNull(),
+    page: integer('page').notNull(),
+    fraction: real('fraction').notNull().default(0),
+    pageCount: integer('page_count'),
+    mode: text('mode').notNull().default('scroll'),
+    updatedAt: text('updated_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('reading_doc_positions_doc_actor_uq').on(t.documentId, t.actorId),
+    index('reading_doc_positions_actor_updated_idx').on(t.actorId, t.updatedAt),
+  ],
+)
+export type ReadingPositionRow = typeof readingPositions.$inferSelect
+
+/** Reading bookmarks (migration 389, spec 18/02): the reader's own marks, synced by `bookmarkKey`. */
+export const readingBookmarks = table(
+  'reading_bookmarks',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    bookmarkKey: text('bookmark_key').notNull(),
+    documentId: integer('document_id').notNull(),
+    page: integer('page').notNull(),
+    fraction: real('fraction').notNull().default(0),
+    label: text('label'),
+    authorId: text('author_id').notNull(),
+    createdAt: text('created_at').notNull(),
+    deletedAt: text('deleted_at'),
+  },
+  (t) => [
+    uniqueIndex('reading_bookmarks_key_uq').on(t.bookmarkKey),
+    index('reading_bookmarks_doc_idx').on(t.documentId, t.page),
+  ],
+)
+export type ReadingBookmarkRow = typeof readingBookmarks.$inferSelect
+
+/** PDF page text (migration 390, spec 18/02): the extracted text layer with word boxes, one row per page. */
+export const pdfPages = table(
+  'pdf_pages',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    documentId: integer('document_id').notNull(),
+    page: integer('page').notNull(),
+    text: text('text').notNull().default(''),
+    boxesJson: text('boxes_json'),
+    hasText: integer('has_text').notNull().default(1),
+    confidence: real('confidence').notNull().default(1),
+    state: text('state').notNull().default('text'),
+    updatedAt: text('updated_at').notNull(),
+  },
+  (t) => [uniqueIndex('pdf_pages_doc_page_uq').on(t.documentId, t.page)],
+)
+export type PdfPageRow = typeof pdfPages.$inferSelect
+
+/** PDF document outline (migration 411, spec 18/02 PDF-004): the file's own tree, copied in at ingest. */
+export const pdfOutline = table(
+  'pdf_outline',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    documentId: integer('document_id').notNull(),
+    nodesJson: text('nodes_json').notNull().default('[]'),
+    pageCount: integer('page_count'),
+    extractedAt: text('extracted_at').notNull(),
+  },
+  (t) => [uniqueIndex('pdf_outline_doc_uq').on(t.documentId)],
+)
+export type PdfOutlineRow = typeof pdfOutline.$inferSelect
+
 // ==== lane B3 / spec 33 additions (append-only region) ==========================
 // Kept at the tail on purpose: additive only, no edits above this line, so a
 // forward merge of main never conflicts with other lanes' schema work.
@@ -8475,6 +9419,9 @@ export const vaultShredLog = table(
     at: text('at').notNull(),
     result: text('result').notNull(),
     failedStep: text('failed_step'),
+    // Which vault a run destroyed, and the name the person saw at the time (migration 509).
+    vaultId: text('vault_id'),
+    vaultName: text('vault_name'),
   },
   (t) => [index('vault_shred_log_at_idx').on(t.at)],
 )
@@ -8854,6 +9801,52 @@ export const bookmarks = table(
 export type BookmarkRow = typeof bookmarks.$inferSelect
 
 /**
+ * Study sessions (migration 325, PLN-132). One row per sitting. `blockId` is the planner block it
+ * started from (no foreign key, blocks live in another lane), null for a queue or unlinked start.
+ * `minutes` is tracked work time only, breaks never count. `corrected` marks a time correction.
+ * Soft delete through `deletedAt` so the audit rows stay readable. Device-local (sync.ts SKIP_TABLES).
+ */
+export const studySessions = table(
+  'study_sessions',
+  {
+    id: text('id').primaryKey(),
+    blockId: text('block_id'),
+    courseId: integer('course_id'),
+    deckId: integer('deck_id'),
+    startedAt: text('started_at').notNull(),
+    endedAt: text('ended_at'),
+    plannedMinutes: integer('planned_minutes').notNull().default(0),
+    minutes: integer('minutes').notNull().default(0),
+    cardsDone: integer('cards_done').notNull().default(0),
+    intervalCount: integer('interval_count').notNull().default(0),
+    corrected: integer('corrected', { mode: 'boolean' }).notNull().default(false),
+    createdAt: text('created_at').notNull(),
+    deletedAt: text('deleted_at'),
+  },
+  (t) => [
+    index('study_sessions_started_idx').on(t.startedAt),
+    index('study_sessions_block_idx').on(t.blockId),
+  ],
+)
+export type StudySessionRow = typeof studySessions.$inferSelect
+
+/** Audit row for a study time correction (migration 326, PLN-133). Append-only. Device-local. */
+export const studySessionEdits = table(
+  'study_session_edits',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    sessionId: text('session_id').notNull(),
+    beforeJson: text('before_json').notNull(),
+    afterJson: text('after_json').notNull(),
+    reason: text('reason').notNull(),
+    note: text('note').notNull().default(''),
+    at: text('at').notNull(),
+  },
+  (t) => [index('study_session_edits_session_idx').on(t.sessionId)],
+)
+export type StudySessionEditRow = typeof studySessionEdits.$inferSelect
+
+/**
  * Course import runs (migration 349, spec 20.6 LMS-070): one row per confirmed bundle import.
  * It records which manifest was read, which course it became, how many units and lessons were
  * created, how many files the manifest did not name, the bundle's size and who confirmed it. The
@@ -9013,6 +10006,15 @@ export const examQuestions = table(
     prompt: text('prompt').notNull(),
     promptDirection: text('prompt_direction').$type<ExamTextDirection>().notNull().default('auto'),
     payload: text('payload', { mode: 'json' }).$type<ExamQuestionPayload>().notNull(),
+    /** The passage this question reads from, by stable id (ARE-129). */
+    passageStableId: text('passage_stable_id'),
+    /** Where it came from (ARE-186); `unknown` on rows written before this. */
+    provenanceSource: text('provenance_source')
+      .$type<ExamQuestionSource>()
+      .notNull()
+      .default('unknown'),
+    provenanceRef: text('provenance_ref'),
+    licenseNote: text('license_note').notNull().default(''),
     /** Shown only after grading (ARE-128 rule 1). */
     explanation: text('explanation').notNull().default(''),
     /** Newest revision; matches the last row written for this question. */
@@ -9063,6 +10065,80 @@ export const examQuestionRevisions = table(
   (t) => [uniqueIndex('exam_question_revisions_q_rev_uq').on(t.questionId, t.revision)],
 )
 export type ExamQuestionRevisionRow = typeof examQuestionRevisions.$inferSelect
+/**
+ * An authored exam passage (spec 24/09 ARE-129): the text a set of questions
+ * reads from, with its declared language and direction and its glossary
+ * footnotes. A passage a running exam reads from is locked for edits until the
+ * attempt closes (rule 4), so publishing freezes the passages into the version
+ * beside the questions that point at them.
+ */
+export const examPassages = table(
+  'exam_passages',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    profileId: integer('profile_id')
+      .notNull()
+      .references(() => examProfiles.id, { onDelete: 'cascade' }),
+    /** Stable across every edit and never reused, like a question's (ARE-211). */
+    stableId: text('stable_id').notNull(),
+    title: text('title').notNull(),
+    body: text('body').notNull(),
+    language: text('language').$type<ExamPassageLanguage>().notNull(),
+    /** Declared, not derived: `auto` follows the language (LAN-003). */
+    direction: text('direction').$type<ExamTextDirection>().notNull().default('auto'),
+    /** Glossary footnotes, each anchored to a span of the body (rule 2). */
+    footnotes: text('footnotes', { mode: 'json' })
+      .$type<readonly ExamPassageFootnote[]>()
+      .notNull()
+      .default([]),
+    /** Words in the body, counted with Arabic marks stripped (rule 3). */
+    wordCount: integer('word_count').notNull().default(0),
+    /** Reading speed for the estimate; null falls back to the profile's. */
+    wordsPerMinute: integer('words_per_minute'),
+    retiredAt: text('retired_at'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [
+    uniqueIndex('exam_passages_profile_stable_uq').on(t.profileId, t.stableId),
+    index('exam_passages_profile_idx').on(t.profileId),
+  ],
+)
+export type ExamPassageRow = typeof examPassages.$inferSelect
+
+/**
+ * A reusable exam blueprint (spec 24/22 ARE-222): the structure of an exam
+ * without its questions, stored as the same config the simulator assembles
+ * from so applying one can never produce a format the assembly does not
+ * understand. `provenance` records where it was saved from (ARE-186) and
+ * `authorCredit` is the line shown when it is shared (ARE-195).
+ */
+export const examBlueprints = table(
+  'exam_blueprints',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    nameEn: text('name_en').notNull(),
+    nameAr: text('name_ar').notNull(),
+    /** Sections, timing and scoring exactly as the profile config holds them. */
+    config: text('config', { mode: 'json' }).$type<ExamProfileConfig>().notNull(),
+    provenance: text('provenance', { mode: 'json' }).$type<ExamBlueprintProvenance | null>(),
+    authorCredit: text('author_credit').notNull().default(''),
+    retiredAt: text('retired_at'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [index('exam_blueprints_name_idx').on(t.nameEn)],
+)
+export type ExamBlueprintRow = typeof examBlueprints.$inferSelect
+
 // ==== end lane A17 / spec 24 corpus additions ==================================
 
 /**
@@ -9118,6 +10194,15 @@ export const sites = table(
     /** Review markers on the pages, which is what makes a site a wiki (SIT-008). */
     wiki: integer('wiki', { mode: 'boolean' }).notNull().default(false),
     theme: text('theme', { mode: 'json' }).$type<Record<string, unknown> | null>(),
+    /** Third-party origins the owner opted into, as JSON string[] (SIT-004 rule 5, migration 398). */
+    embedDomains: text('embed_domains', { mode: 'json' }).$type<string[] | null>(),
+    /** MSL-001 (spec 14.121): the languages this site publishes in, primary
+     * first. Empty means the owner never declared any, and the site reads as
+     * its single theme language. */
+    languages: text('languages', { mode: 'json' }).$type<string[]>().notNull().default([]),
+    /** The language served when a page exists in no other one: the honest
+     * fallback, never a redirect. */
+    primaryLanguage: text('primary_language').notNull().default(''),
     publicId: text('public_id'),
     publishedAt: integer('published_at'),
     unpublishedAt: integer('unpublished_at'),
@@ -9154,6 +10239,17 @@ export const sitePages = table(
     verifiedAt: integer('verified_at'),
     verifiedBy: text('verified_by'),
     reviewIntervalDays: integer('review_interval_days').notNull().default(180),
+    /** MSL-001 (spec 14.121): the page's one language. Empty until the owner
+     * declares the site's languages; a bilingual page is two pages linked as
+     * counterparts, never one half-and-half page. */
+    language: text('language').notNull().default(''),
+    /** The page in another language that answers the same question. */
+    counterpartPageId: text('counterpart_page_id'),
+    /** MSL-002: a photo page or a map needs no translation, so it leaves the
+     * owner's gap list instead of nagging there forever. */
+    noTranslationNeeded: integer('no_translation_needed', { mode: 'boolean' })
+      .notNull()
+      .default(false),
   },
   (t) => [primaryKey({ columns: [t.siteId, t.pageId] })],
 )
@@ -9172,6 +10268,166 @@ export const siteEditors = table(
   (t) => [primaryKey({ columns: [t.siteId, t.principalId] })],
 )
 export type SiteEditorRow = typeof siteEditors.$inferSelect
+
+/**
+ * Manual collections (spec 05.39 KNW-520/521/522, migration 198): a named,
+ * ordered, hand-picked list of notes, separate from saved queries and tags.
+ * `nameKey` is the case-folded name the uniqueness check uses, so "Reading"
+ * and "reading" are the same list (rule 1) while `name` keeps the user's
+ * characters. `position` is a fractional key, so a drag reorder writes one row
+ * and syncs as-is. Deleting a collection never touches a note (rule 6).
+ * All three tables sync: text ids, tombstones, `updatedAt` last-write-wins,
+ * partial unique natural keys over live rows — see migration 198.
+ */
+export const collections = table(
+  'collections',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    ownerId: text('owner_id').notNull(),
+    name: text('name').notNull(),
+    /** Case-folded name: the uniqueness key, never shown. */
+    nameKey: text('name_key').notNull(),
+    icon: text('icon'),
+    /** Up to 300 characters (rule 7). */
+    description: text('description'),
+    position: text('position').notNull(),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    deletedAt: text('deleted_at'),
+  },
+  (t) => [uniqueIndex('collections_natural_uq').on(t.workspaceId, t.ownerId, t.nameKey)],
+)
+export type CollectionRow = typeof collections.$inferSelect
+
+/**
+ * One note's place in one collection (migration 198). `noteId` is a page id,
+ * never a path, so a rename or move does not break the list. A note appears at
+ * most once per list (rule 5) and in as many lists as it likes (rule 4).
+ */
+export const collectionItems = table(
+  'collection_items',
+  {
+    id: text('id').primaryKey(),
+    collectionId: text('collection_id').notNull(),
+    noteId: text('note_id').notNull(),
+    position: text('position').notNull(),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    deletedAt: text('deleted_at'),
+  },
+  (t) => [
+    uniqueIndex('collection_items_natural_uq').on(t.collectionId, t.noteId),
+    index('collection_items_note_idx').on(t.noteId),
+  ],
+)
+export type CollectionItemRow = typeof collectionItems.$inferSelect
+
+/**
+ * A role on a collection LIST (migration 198, KNW-522): `view` or `edit` the
+ * list only. Neither grants access to the notes in it (rule 1), so a viewer
+ * sees the items they can already read and a count of the rest.
+ */
+export const collectionShares = table(
+  'collection_shares',
+  {
+    id: text('id').primaryKey(),
+    collectionId: text('collection_id').notNull(),
+    /** user | link */
+    principalKind: text('principal_kind').notNull(),
+    principalId: text('principal_id').notNull(),
+    /** view | edit — a list role, never note access. */
+    role: text('role').notNull(),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    deletedAt: text('deleted_at'),
+  },
+  (t) => [
+    uniqueIndex('collection_shares_natural_uq').on(t.collectionId, t.principalKind, t.principalId),
+    index('collection_shares_collection_idx').on(t.collectionId),
+  ],
+)
+export type CollectionShareRow = typeof collectionShares.$inferSelect
+
+/**
+ * The owner-ordered public menu (NAV-001): per site and per language, so an Arabic menu orders
+ * itself independently. An item points at a page, an external URL or a group and nothing else;
+ * depth is capped at two in core, and `position` is stored rather than inferred.
+ */
+export const siteNavItems = table(
+  'site_nav_items',
+  {
+    id: text('id').primaryKey(),
+    siteId: text('site_id')
+      .notNull()
+      .references(() => sites.id),
+    parentId: text('parent_id'),
+    kind: text('kind').$type<'page' | 'external' | 'group'>().notNull(),
+    /** Page id, URL, or null for a group. */
+    target: text('target'),
+    label: text('label').notNull(),
+    position: integer('position').notNull(),
+    language: text('language').notNull().default('en'),
+  },
+  (t) => [index('site_nav_items_site_idx').on(t.siteId, t.language, t.position)],
+)
+export type SiteNavItemRow = typeof siteNavItems.$inferSelect
+
+/** One row per old path (NAV-003): a second rename retargets the row, so a chain stays one hop. */
+export const siteRedirects = table(
+  'site_redirects',
+  {
+    siteId: text('site_id')
+      .notNull()
+      .references(() => sites.id),
+    fromPath: text('from_path').notNull(),
+    toPath: text('to_path').notNull(),
+    createdAt: integer('created_at').notNull(),
+    reason: text('reason').notNull().default('rename'),
+  },
+  (t) => [primaryKey({ columns: [t.siteId, t.fromPath] })],
+)
+export type SiteRedirectRow = typeof siteRedirects.$inferSelect
+
+/** The published-page search index (NAV-002), rebuilt at publish from published pages only. */
+export const siteSearchDocs = table(
+  'site_search_docs',
+  {
+    siteId: text('site_id')
+      .notNull()
+      .references(() => sites.id),
+    slug: text('slug').notNull(),
+    title: text('title').notNull(),
+    body: text('body').notNull(),
+    /** Null when the page is open; a rule id when the page is behind one. */
+    accessRule: text('access_rule'),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.siteId, t.slug] })],
+)
+export type SiteSearchDocRow = typeof siteSearchDocs.$inferSelect
+
+/** The owner-written text a missing path shows (NAV-004), one row per site. */
+export const siteNotFoundPages = table('site_not_found_pages', {
+  siteId: text('site_id')
+    .primaryKey()
+    .references(() => sites.id),
+  body: text('body').notNull(),
+  updatedAt: integer('updated_at').notNull(),
+})
+export type SiteNotFoundPageRow = typeof siteNotFoundPages.$inferSelect
 
 /**
  * Subscribable calendar feed addresses (spec 10.54, token signed). Only the address's sha256 is
@@ -9237,6 +10493,219 @@ export const collabOps = table(
   ],
 )
 export type CollabOpRow = typeof collabOps.$inferSelect
+
+/**
+ * One published database on a site (migration 398, spec 14.4 SIT-003): the view the owner named
+ * (one per database, rule 1), the ticked column ids as JSON, and the row cap. The public read
+ * applies the view's filter and sort before any column leaves the server, and an unticked column
+ * is never sent (rule 3).
+ */
+export const siteDatabases = table(
+  'site_databases',
+  {
+    siteId: text('site_id')
+      .notNull()
+      .references(() => sites.id),
+    databaseId: text('database_id').notNull(),
+    viewId: text('view_id').notNull(),
+    columns: text('columns', { mode: 'json' }).$type<string[]>().notNull(),
+    maxRows: integer('max_rows').notNull().default(5000),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.siteId, t.databaseId] })],
+)
+export type SiteDatabaseRow = typeof siteDatabases.$inferSelect
+
+/**
+ * One file a site serves from its own address (migration 399, spec 14.4 SIT-004). `path` carries
+ * the content hash, so the cache header can allow a year (rule 1); `licence` is the line a font
+ * must carry (rule 3); `source` records where the bytes came from (an upload or a workspace
+ * image id), for the asset list in the settings.
+ */
+export const siteAssets = table(
+  'site_assets',
+  {
+    siteId: text('site_id')
+      .notNull()
+      .references(() => sites.id),
+    assetId: text('asset_id').notNull(),
+    kind: text('kind').$type<'image' | 'font' | 'media'>().notNull(),
+    path: text('path').notNull(),
+    filename: text('filename').notNull(),
+    mime: text('mime').notNull(),
+    bytes: integer('bytes').notNull(),
+    hash: text('hash').notNull(),
+    licence: text('licence'),
+    source: text('source'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.siteId, t.assetId] }),
+    uniqueIndex('site_assets_path_uq').on(t.siteId, t.path),
+  ],
+)
+export type SiteAssetRow = typeof siteAssets.$inferSelect
+
+/** Asset bytes by content hash: an asset used by two sites is stored once (rule 9). */
+export const siteAssetBlobs = table('site_asset_blobs', {
+  hash: text('hash').primaryKey(),
+  mime: text('mime').notNull(),
+  bytes: integer('bytes').notNull(),
+  dataBase64: text('data_base64').notNull(),
+  createdAt: integer('created_at').notNull(),
+})
+export type SiteAssetBlobRow = typeof siteAssetBlobs.$inferSelect
+
+/**
+ * Collab seed marker (migration 393, spec 09 COL-001). One row per page whose blocks were turned into
+ * the first ops of its log. On the sync skip list.
+ */
+export const collabSeeds = table('collab_seeds', {
+  pageId: text('page_id').primaryKey(),
+  seededAt: integer('seeded_at').notNull(),
+  blockCount: integer('block_count').notNull(),
+  opCount: integer('op_count').notNull(),
+})
+export type CollabSeedRow = typeof collabSeeds.$inferSelect
+
+/** Live editing switch per page workspace (migration 394). No row means off. On the sync skip list. */
+export const collabFlags = table('collab_flags', {
+  workspaceId: text('workspace_id').primaryKey(),
+  live: integer('live', { mode: 'boolean' }).notNull().default(false),
+  updatedAt: integer('updated_at').notNull(),
+})
+export type CollabFlagRow = typeof collabFlags.$inferSelect
+
+/**
+ * An inbound webhook endpoint (migration 400, spec 14.6 WHK-007): the workspace's receiver for
+ * another service's call. The path token is stored only as its SHA-256 hash; the signature
+ * secret is sealed like an outbound secret and no read path returns it.
+ */
+export const inboundEndpoints = table(
+  'inbound_endpoints',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    label: text('label').notNull(),
+    scheme: text('scheme').notNull().default('path'),
+    pathTokenHash: text('path_token_hash').notNull(),
+    secretEnc: text('secret_enc'),
+    enabled: integer('enabled', { mode: 'boolean' }).notNull(),
+    lastCalledAt: integer('last_called_at'),
+    lastStatus: text('last_status'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('inbound_endpoints_token_idx').on(t.pathTokenHash),
+    index('inbound_endpoints_workspace_idx').on(t.workspaceId),
+  ],
+)
+export type InboundEndpointRow = typeof inboundEndpoints.$inferSelect
+
+/**
+ * One accepted inbound call per (endpoint, idempotency key) (migration 400, WHK-007 rule 6):
+ * the idempotency ledger. The row records the event the call produced, so a retry answers with
+ * the first call's result and emits nothing twice.
+ */
+export const inboundCalls = table(
+  'inbound_calls',
+  {
+    endpointId: text('endpoint_id').notNull(),
+    idemKey: text('idem_key').notNull(),
+    eventId: text('event_id').notNull(),
+    calledAt: integer('called_at').notNull(),
+    status: text('status').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.endpointId, t.idemKey] })],
+)
+export type InboundCallRow = typeof inboundCalls.$inferSelect
+
+/**
+ * A pinned relation between two pages (spec 04.36 PGS-473, migration 203). One row per pair:
+ * symmetric unless `oneWay`, in which case it reads from `pageId` to `otherId` only. Device-local
+ * and workspace-scoped; no page text lives here.
+ */
+export const pageRelations = table(
+  'page_relations',
+  {
+    workspaceId: text('workspace_id').notNull(),
+    pageId: text('page_id').notNull(),
+    otherId: text('other_id').notNull(),
+    oneWay: integer('one_way', { mode: 'boolean' }).notNull().default(false),
+    createdBy: text('created_by').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.pageId, t.otherId] }),
+    index('page_relations_other_idx').on(t.otherId),
+  ],
+)
+export type PageRelationRow = typeof pageRelations.$inferSelect
+
+/** A related-panel row one person hid (spec 04.36 PGS-471 rule 5, migration 203). */
+export const relatedHidden = table(
+  'related_hidden',
+  {
+    workspaceId: text('workspace_id').notNull(),
+    userId: text('user_id').notNull(),
+    pageId: text('page_id').notNull(),
+    otherId: text('other_id').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.pageId, t.otherId] })],
+)
+export type RelatedHiddenRow = typeof relatedHidden.$inferSelect
+/**
+
+
+/**
+ * One time secrets (migration 325, specs 27.55 and 27.99, ENC-540 to ENC-549). One row per secret:
+ * its read limit and count, its expiry, and when it was revoked, used or last read. `ciphertext` is
+ * opaque to the service because the item key lives in the link fragment, and `owner_id` is the verified
+ * principal's actor id, set by the route and never read from a request body.
+ */
+export const oneTimeSecrets = table('one_time_secrets', {
+  id: text('id').primaryKey(),
+  ownerId: text('owner_id').notNull(),
+  title: text('title'),
+  readLimit: text('read_limit').notNull(),
+  readCount: integer('read_count').notNull().default(0),
+  ciphertext: text('ciphertext').notNull(),
+  expiresAt: integer('expires_at').notNull(),
+  createdAt: integer('created_at').notNull(),
+  revokedAt: integer('revoked_at'),
+  usedAt: integer('used_at'),
+  lastReadAt: integer('last_read_at'),
+})
+
+export type OneTimeSecretRow = typeof oneTimeSecrets.$inferSelect
+
+/**
+ * Exam plan versions (migration 354, spec 19/03 PLN-125): every regenerated plan, with the inputs it
+ * was made from and the plan itself, so the previous version stays readable for comparison. The
+ * newest three are kept per exam; older ones are pruned with a note. A version whose exam row is
+ * gone is orphaned and is never offered for regeneration.
+ */
+export const prepPlanVersions = table(
+  'prep_plan_versions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    examId: integer('exam_id').notNull(),
+    /** When this version was computed. */
+    createdAt: text('created_at').notNull(),
+    /** What produced it: 'exam-prep' for the review planner. */
+    mode: text('mode').notNull(),
+    /** Hash of the inputs, so two regenerations from the same state are recognisable. */
+    inputsHash: text('inputs_hash').notNull(),
+    /** The inputs themselves, as JSON: seen cards, mean recall, days left, per-day limit. */
+    inputsJson: text('inputs_json').notNull(),
+    /** The plan, as JSON. */
+    planJson: text('plan_json').notNull(),
+  },
+  (t) => [index('prep_plan_versions_exam_idx').on(t.examId, t.createdAt)],
+)
+export type PrepPlanVersionRow = typeof prepPlanVersions.$inferSelect
 
 /** A workspace's page status values (spec 04.35 PGS-460, migration 204). Keys are fixed; label and color are the workspace's. */
 export const workspaceStatuses = table(
@@ -9370,28 +10839,26 @@ export const authoringLog = table(
 )
 
 /**
- * A deck's change log (spec 10.52 CHS-001): one row per change to the deck's shape, written in
- * plain words at the moment it happened. Append-only, and it deletes with its deck. No row here
- * records a review, a grade or any per-card study state: the log answers what changed in the deck,
- * never who studied what.
+ * Weakness snapshots (migration 334, spec 46.06 MTC-605). One row per owner per calendar day with the
+ * counts the weakness page derives, so a trend can be read back. `owner_id` is the verified principal's
+ * actor id, set by the route and never read from a request body; a second snapshot on the same day
+ * replaces the first (`weakness_snapshots_owner_day_idx`).
  */
-export const deckChangeLog = table(
-  'deck_change_log',
+export const weaknessSnapshots = table(
+  'weakness_snapshots',
   {
-    id: integer('id').primaryKey({ autoIncrement: true }),
-    deckId: integer('deck_id')
-      .notNull()
-      .references(() => decks.id, { onDelete: 'cascade' }),
-    kind: text('kind').notNull(),
-    /** Rendered plain words, frozen at write time: the reader's line, not an event name. */
-    summary: text('summary').notNull(),
-    count: integer('count').notNull().default(0),
-    /** Null for a solo learner's workspace; the view hides the column entirely (CHS-001 rule 3). */
-    actorId: text('actor_id'),
-    createdAt: text('created_at').notNull(),
+    id: text('id').primaryKey(),
+    ownerId: text('owner_id').notNull(),
+    day: text('day').notNull(),
+    takenAt: text('taken_at').notNull(),
+    totalCards: integer('total_cards').notNull(),
+    leechCount: integer('leech_count').notNull(),
+    overconfidentCards: integer('overconfident_cards').notNull(),
+    leechThreshold: integer('leech_threshold').notNull(),
   },
-  (t) => [index('deck_change_log_deck_idx').on(t.deckId, t.createdAt)],
+  (t) => [uniqueIndex('weakness_snapshots_owner_day_idx').on(t.ownerId, t.day)],
 )
+export type WeaknessSnapshotRow = typeof weaknessSnapshots.$inferSelect
 
 /**
  * Per-device settings the planner day surfaces keep for the owner (spec 08.05, AMB-501/504/506).
@@ -9436,3 +10903,332 @@ export const srlSessions = table(
   (t) => [index('srl_sessions_owner_started_idx').on(t.ownerId, t.startedAt)],
 )
 export type SrlSessionRow = typeof srlSessions.$inferSelect
+// ==== lane L26 / spec 26 discovery additions (append-only region) ===============
+// Kept at the tail on purpose: additive only, no edits above this line, so a
+// forward merge of main never conflicts with other lanes' schema work.
+/**
+ * Discovered peers (migration 421, spec 26 DISC-001/DISC-005): one row per service instance seen
+ * on the local network. A row is a candidate and nothing more: it never proves identity and never
+ * authorizes a session (DISC-073 rule 3). Device-local: what this device can see on its own
+ * network says nothing about another device's network, so the table is on the sync skip list.
+ */
+export const discoveredPeers = table(
+  'discovered_peers',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    /** The service instance label, as advertised. Renames create a new instance name. */
+    instanceName: text('instance_name').notNull(),
+    /** The DNS-SD service type, e.g. `_learninghub-sync._tcp` (DISC-008). */
+    serviceType: text('service_type').notNull(),
+    /** The transport that saw the peer, e.g. `lan`. */
+    transport: text('transport').notNull(),
+    /** Resolved host name, absent until an SRV record arrives. */
+    host: text('host'),
+    /** Resolved port, absent until an SRV record arrives. */
+    port: integer('port'),
+    /** The TXT record as a JSON object of key/value strings; no content ever goes here. */
+    txt: text('txt').notNull().default('{}'),
+    /** First sighting, epoch ms. */
+    firstSeen: integer('first_seen').notNull(),
+    /** Last live response, epoch ms; a cache read never moves it (DISC-005 rule 5). */
+    lastSeen: integer('last_seen').notNull(),
+    /** found on a PTR, resolved on SRV and TXT, lost on expiry or goodbye (DISC-005). */
+    state: text('state').$type<'found' | 'resolved' | 'lost'>().notNull().default('found'),
+  },
+  (t) => [
+    uniqueIndex('discovered_peers_instance_uq').on(t.serviceType, t.instanceName),
+    index('discovered_peers_last_seen_idx').on(t.lastSeen),
+  ],
+)
+export type DiscoveredPeerRow = typeof discoveredPeers.$inferSelect
+
+/**
+ * This device's discovery identity (migration 422, spec 26 DISC-003/DISC-007/DISC-008): one row per
+ * install, and its absence means the default name has never been stored. `device_id` is the opaque
+ * stable id hash advertised as `did`, never a serial or MAC (DISC-008 rule 5); a rename changes the
+ * display name and the conflict suffix and leaves `device_id` alone (DISC-003 rule 7).
+ */
+export const peerIdentity = table('peer_identity', {
+  id: text('id').primaryKey().default('default'),
+  /** Opaque stable device id hash (hex). Survives every rename; a reinstall rotates it. */
+  deviceId: text('device_id').notNull(),
+  /** The name advertised and shown on peers (DISC-007); validated in core before it is saved. */
+  displayName: text('display_name').notNull(),
+  /** 0 for the name as chosen, N for the Nth conflict suffix granted (DISC-003). */
+  nameConflictSuffix: integer('name_conflict_suffix').notNull().default(0),
+  updatedAt: text('updated_at')
+    .notNull()
+    .$defaultFn(() => new Date().toISOString()),
+})
+export type PeerIdentityRow = typeof peerIdentity.$inferSelect
+
+/**
+ * Local sync session records (migration 423, spec 26 LSYN-002 rule 2): one row per terminal
+ * session, with the bytes each way, the last acknowledged chunk, the failure code and the merge
+ * counts. Device-local: it is this device's own account of one exchange.
+ */
+export const syncConflicts = table(
+  'sync_conflicts',
+  {
+    id: text('id').primaryKey(),
+    sessionId: text('session_id').notNull(),
+    peerId: text('peer_id').notNull(),
+    subjectTable: text('subject_table').notNull(),
+    subjectId: text('subject_id').notNull(),
+    field: text('field').notNull(),
+    winner: text('winner').$type<'incoming' | 'local'>().notNull(),
+    localValue: text('local_value'),
+    remoteValue: text('remote_value'),
+    createdAt: integer('created_at').notNull(),
+    resolvedAt: integer('resolved_at'),
+    resolution: text('resolution').$type<'keep_local' | 'keep_remote' | 'kept_both'>(),
+  },
+  (t) => [index('sync_conflicts_unresolved_idx').on(t.resolvedAt, t.createdAt)],
+)
+export type SyncConflictRow = typeof syncConflicts.$inferSelect
+
+export const syncSessions = table(
+  'sync_sessions',
+  {
+    id: text('id').primaryKey(),
+    peerId: text('peer_id').notNull(),
+    transport: text('transport').notNull(),
+    role: text('role').$type<'host' | 'guest'>().notNull(),
+    state: text('state').$type<'done' | 'failed'>().notNull(),
+    startedAt: integer('started_at').notNull(),
+    endedAt: integer('ended_at').notNull(),
+    bytesIn: integer('bytes_in').notNull().default(0),
+    bytesOut: integer('bytes_out').notNull().default(0),
+    lastAckedChunk: integer('last_acked_chunk'),
+    lastErrorCode: text('last_error_code'),
+    lastErrorMessage: text('last_error_message'),
+    inserted: integer('inserted').notNull().default(0),
+    updated: integer('updated').notNull().default(0),
+    tombstoned: integer('tombstoned').notNull().default(0),
+    cardsToReplay: integer('cards_to_replay').notNull().default(0),
+  },
+  (t) => [
+    index('sync_sessions_peer_ended_idx').on(t.peerId, t.endedAt),
+    index('sync_sessions_ended_idx').on(t.endedAt),
+  ],
+)
+export type SyncSessionRow = typeof syncSessions.$inferSelect
+
+/**
+ * The local sync history-event stream (migration 424, spec 26 LSYN-030): an append-only log of
+ * what changed, read with a cursor. It names the table, the row and the columns; the record stays
+ * the only source of truth for the values.
+ */
+export const syncEvents = table(
+  'sync_events',
+  {
+    seq: integer('seq').primaryKey({ autoIncrement: true }),
+    id: text('id').notNull().unique(),
+    kind: text('kind').notNull(),
+    subjectTable: text('subject_table').notNull(),
+    subjectId: text('subject_id').notNull(),
+    /** JSON array of the column names that changed; empty when the event is "this row arrived". */
+    changed: text('changed').notNull().default('[]'),
+    peerId: text('peer_id'),
+    hlc: integer('hlc').notNull(),
+    at: integer('at').notNull(),
+  },
+  (t) => [
+    index('sync_events_at_idx').on(t.at),
+    index('sync_events_subject_idx').on(t.subjectTable, t.subjectId),
+  ],
+)
+export type SyncEventRow = typeof syncEvents.$inferSelect
+
+/**
+ * Where each event-stream listener has read up to (migration 425, spec 26 LSYN-030): one row per
+ * listener name, so a listener that misses events can report the cursor it lost rather than
+ * silently starting again from the beginning.
+ */
+export const syncListenerCursors = table('sync_listener_cursors', {
+  listener: text('listener').primaryKey(),
+  cursor: text('cursor').notNull(),
+  updatedAt: integer('updated_at').notNull(),
+})
+export type SyncListenerCursorRow = typeof syncListenerCursors.$inferSelect
+// ==== end lane L26 / spec 26 discovery additions ===============================
+
+/**
+ * Feature flags and the surfaces they gate (spec FFL-001 / FFL-002, unit T6). The rows are the
+ * store `@learning-hub/core/flags/evaluate` reads a snapshot from; migration 535 creates the table
+ * on an existing database.
+ */
+export const featureFlags = table('feature_flags', {
+  name: text('name').primaryKey(),
+  gates: text('gates').notNull().default(''),
+  ownerId: text('owner_id').notNull(),
+  createdAt: text('created_at').notNull(),
+  surfaces: text('surfaces').notNull().default(''),
+  rolloutPercent: integer('rollout_percent').notNull().default(0),
+})
+
+/**
+ * Reading order per page (migration 412, spec 18/07 RAX-003). One row per change: the current order is the
+ * highest `version`, and `kind` records whether the row is a correction or the undo of one. `blockIds` is the
+ * JSON array of block ids in reading order, empty when the page is back to its detected order, so the
+ * extracted text is never stored twice. Append-only, so it syncs without tombstones and a second device sees
+ * the same history.
+ */
+export const pdfReadingOrder = table(
+  'pdf_reading_order',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    documentId: text('document_id').notNull(),
+    page: integer('page').notNull(),
+    version: integer('version').notNull(),
+    blockIds: text('block_ids').notNull(),
+    kind: text('kind').notNull().default('correct'),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [uniqueIndex('pdf_reading_order_version_uq').on(t.documentId, t.page, t.version)],
+)
+export type PdfReadingOrderRow = typeof pdfReadingOrder.$inferSelect
+
+/**
+ * One stored result version of an attempt (ARE-053). Grading writes version 1;
+ * every later correction is a new version beside it, so a learner who saw a
+ * score keeps seeing it as history with the reason it changed.
+ */
+export const examResultVersions = table(
+  'exam_result_versions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    attemptId: integer('attempt_id')
+      .notNull()
+      .references(() => examAttempts.id, { onDelete: 'cascade' }),
+    version: integer('version').notNull(),
+    /** initial, answer_key_corrected or teacher_override. */
+    reason: text('reason').notNull(),
+    score: text('score', { mode: 'json' }).notNull(),
+    /** Per-question outcomes frozen with this version. */
+    questions: text('questions', { mode: 'json' }).notNull(),
+    /** The line the learner reads when a score changed. */
+    note: text('note').notNull().default(''),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [uniqueIndex('exam_result_versions_attempt_version_uq').on(t.attemptId, t.version)],
+)
+export type ExamResultVersionRow = typeof examResultVersions.$inferSelect
+
+/**
+ * A teacher's judgement on one question of an attempt (ARE-054). The reason is
+ * required, and the row belongs to the result version it produced, so the
+ * learner can always read why a mark differs from the machine grade.
+ */
+export const examScoreOverrides = table(
+  'exam_score_overrides',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    attemptId: integer('attempt_id')
+      .notNull()
+      .references(() => examAttempts.id, { onDelete: 'cascade' }),
+    resultVersion: integer('result_version').notNull(),
+    /** The question's stable id, so an override survives a re-edit. */
+    stableId: text('stable_id').notNull(),
+    /** correct, wrong, or a fraction of the question's credit from 0 to 1. */
+    credit: text('credit').notNull(),
+    reason: text('reason').notNull(),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [index('exam_score_overrides_attempt_idx').on(t.attemptId)],
+)
+export type ExamScoreOverrideRow = typeof examScoreOverrides.$inferSelect
+
+/**
+ * Append-only log of everything grading-relevant that happened to an attempt
+ * (ARE-058): start, saves, submit, expiry, grading runs, regrades, overrides.
+ * Server timestamps only, and the rows go with the attempt when it is deleted.
+ */
+export const examAttemptLog = table(
+  'exam_attempt_log',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    attemptId: integer('attempt_id')
+      .notNull()
+      .references(() => examAttempts.id, { onDelete: 'cascade' }),
+    /** started, saved, submitted, expired, grading_started, graded, failed, regraded, overridden. */
+    event: text('event').notNull(),
+    /** Free-form detail: the answer count saved, the version written, the reason. */
+    detail: text('detail').notNull().default(''),
+    at: text('at').notNull(),
+  },
+  (t) => [index('exam_attempt_log_attempt_idx').on(t.attemptId)],
+)
+export type ExamAttemptLogRow = typeof examAttemptLog.$inferSelect
+
+/** A comment, block or page handed to one person to check (spec 09 COL-036). */
+export const reviewRequests = table(
+  'review_requests',
+  {
+    id: text('id').primaryKey(),
+    /** comment, block or page. */
+    targetKind: text('target_kind').notNull(),
+    targetId: text('target_id').notNull(),
+    pageId: text('page_id')
+      .notNull()
+      .references(() => workspacePages.id),
+    assigneeId: text('assignee_id').notNull(),
+    assignerId: text('assigner_id').notNull(),
+    dueAt: integer('due_at'),
+    /** requested, accepted, done or declined. */
+    state: text('state').notNull(),
+    declineReason: text('decline_reason'),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [
+    index('review_requests_page_idx').on(t.pageId, t.state),
+    index('review_requests_assignee_idx').on(t.assigneeId, t.state),
+  ],
+)
+export type ReviewRequestRow = typeof reviewRequests.$inferSelect
+
+/**
+ * A deck's change log (spec 10.52 CHS-001): one row per change to the deck's shape, written in
+ * plain words at the moment it happened. Append-only, and it deletes with its deck. No row here
+ * records a review, a grade or any per-card study state: the log answers what changed in the deck,
+ * never who studied what.
+ */
+export const deckChangeLog = table(
+  'deck_change_log',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    deckId: integer('deck_id')
+      .notNull()
+      .references(() => decks.id, { onDelete: 'cascade' }),
+    kind: text('kind').notNull(),
+    /** Rendered plain words, frozen at write time: the reader's line, not an event name. */
+    summary: text('summary').notNull(),
+    count: integer('count').notNull().default(0),
+    /** Null for a solo learner's workspace; the view hides the column entirely (CHS-001 rule 3). */
+    actorId: text('actor_id'),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [index('deck_change_log_deck_idx').on(t.deckId, t.createdAt)],
+)
+
+/**
+ * Host-side reach record (spec 10.109 WDN-002): one row per opaque subscriber
+ * id a host has served, so a publisher can be told how many people a takedown
+ * affects without ever being told who they are. No handle, no name, no address.
+ */
+export const shareChannelHostSubscribers = table(
+  'share_channel_host_subscribers',
+  {
+    channelId: text('channel_id').notNull(),
+    /** Opaque install id generated by the subscriber; never a handle. */
+    subscriberId: text('subscriber_id').notNull(),
+    firstSeenAt: text('first_seen_at').notNull(),
+    lastSeenAt: text('last_seen_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.channelId, t.subscriberId] })],
+)

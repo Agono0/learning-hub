@@ -29,6 +29,7 @@ import {
 import Link from 'next/link'
 import { GenerationPracticeModal } from '@/components/GenerationPracticeModal'
 import { DualCodingCanvasStudio } from '@/components/DualCodingCanvasStudio'
+import { WeaknessHistoryPanel } from '@/components/WeaknessHistoryPanel'
 import { ClayIn, Stagger, StaggerItem, staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 
@@ -476,6 +477,11 @@ export default function WeaknessRadarPage() {
           )}
         </div>
       )}
+
+      {/* History of the counts above, one row a day (spec 46.06 MTC-605). Reads and records only. */}
+      <ClayIn delayS={staggerDelay(2)}>
+        <WeaknessHistoryPanel />
+      </ClayIn>
 
       {generationTarget && (
         <GenerationPracticeModal

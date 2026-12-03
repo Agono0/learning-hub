@@ -18,7 +18,6 @@ import {
   scamperPrompt,
 } from '@learning-hub/core/ideas'
 import type { IdeaStage } from '@learning-hub/core/types'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { TransportPanel, useAiStatus } from '@/components/TransportPanel'
 import { apiGet, apiSend } from '@/lib/transport'
@@ -30,6 +29,7 @@ import { useConfirm } from '@/components/ui/use-confirm'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { IdeaLinksPanel } from '@/components/ideas/IdeaLinksPanel'
 import { PromotedProjects, type PromotedProjectView } from '@/components/ideas/PromotedProjects'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface Idea {
   id: number
@@ -65,7 +65,7 @@ export default function IdeasPage() {
   // The board's own copy goes through the lane catalog so an Arabic interface
   // reads Arabic here too (AGD-115 pattern, spec folder 32).
   const locale = useStoredSetting<string>('language.locale')
-  const { t: tr } = createTranslator(locale)
+  const { t: tr } = useAppTranslator(locale)
   const { ask, confirmDialog } = useConfirm()
   const { data: aiStatus } = useAiStatus()
   const manual = aiStatus?.configured === false
@@ -387,9 +387,20 @@ export default function IdeasPage() {
                   <div
                     key={idea.id}
                     className={`panel cursor-pointer transition-colors ${selected.includes(idea.id) ? 'border-indigo-500' : ''}`}
+                    data-a11y-pointer-shortcut="the title button below is the keyboard and screen reader control"
                     onClick={() => toggleSelect(idea.id)}
                   >
-                    <div className="text-sm font-medium">{idea.title}</div>
+                    <button
+                      type="button"
+                      aria-pressed={selected.includes(idea.id)}
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        toggleSelect(idea.id)
+                      }}
+                      className="block w-full text-start text-sm font-medium"
+                    >
+                      {idea.title}
+                    </button>
                     {idea.content && (
                       <div className="mt-1 line-clamp-2 text-xs text-tertiary">{idea.content}</div>
                     )}
@@ -398,7 +409,7 @@ export default function IdeasPage() {
                         {idea.tags.map((t) => (
                           <button
                             key={t}
-                            className="btn-ghost text-[10px]"
+                            className="btn-ghost text-10"
                             onClick={(e) => {
                               e.stopPropagation()
                               setTag(t)

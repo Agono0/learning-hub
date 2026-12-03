@@ -8,6 +8,7 @@ import { z } from 'zod'
 import { getReaderSettings, saveReaderSettings } from '@learning-hub/db'
 import { withSetting, type ReaderSettings } from '@learning-hub/core'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const prefsSchema = z.object({
   fontId: z.string().trim().max(60).optional(),
@@ -16,9 +17,13 @@ const prefsSchema = z.object({
   direction: z.enum(['auto', 'rtl', 'ltr']).optional(),
 })
 
-export const GET = withRoute(async () => Response.json({ settings: getReaderSettings() }))
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
+  return Response.json({ settings: getReaderSettings() })
+})
 
 export const PUT = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, prefsSchema)
   const current: ReaderSettings = getReaderSettings()
   const next = saveReaderSettings(withSetting(current, body))

@@ -7,9 +7,10 @@
  * window. Logical CSS properties mirror the panel in Arabic.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface LeavingState {
   closed: boolean
@@ -54,7 +55,7 @@ export function GuildLeavePanel({
   canModerate: boolean
   locale?: string
 }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const [state, setState] = useState<LeavingState | null>(null)
   const [closure, setClosure] = useState<ClosureView | null>(null)
   const [successor, setSuccessor] = useState('')

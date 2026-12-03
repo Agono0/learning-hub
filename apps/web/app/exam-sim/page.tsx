@@ -3,7 +3,7 @@
 import React from 'react'
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { createTranslator, timerView } from '@learning-hub/core'
+import { timerView } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import type { ReactNode } from 'react'
 import Link from 'next/link'
@@ -21,7 +21,7 @@ import {
   Timer,
   XCircle,
 } from 'lucide-react'
-import { apiGet, apiSend } from '@/lib/transport'
+import { HubApiError, apiGet, apiSend } from '@/lib/transport'
 import { hapticHeavy, hapticLight } from '@/platform/haptics'
 import { AdaptiveExamStudio } from '@/components/AdaptiveExamStudio'
 import { Button, Callout, PageHeader, Panel, Sheet, Skeleton, useToast } from '@/ui'
@@ -30,6 +30,7 @@ import { ClayIn, Stagger, StaggerItem, clayPopVariants, motionOK, staggerDelay }
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { paceHint } from '@/lib/exam-pace'
 import { examResultEffects, isNotGraded, passedScore } from '@/lib/exam-result'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /**
  * Clay pop-in for CLIENT-STATE-triggered surfaces: scale 0.96 → 1 + fade on the
@@ -102,14 +103,21 @@ interface ExamGradedResult {
     correct: boolean
     bloomLevel: 'remember' | 'understand' | 'apply'
   }>
-  missedCards: Array<{ front: string; back: string }>
+  missedCards: Array<{ cardId: number; front: string; back: string }>
+  /** The misses the review queue can still take, resolved on the server. */
+  practice: {
+    cardIds: number[]
+    total: number
+    capped: boolean
+    unavailable: Array<{ cardId: number; reason: 'missing' | 'suspended' | 'buried' }>
+  }
   feedbackSummary: string
 }
 
 export default function ExamSimulatorPage() {
   const { toast } = useToast()
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = React.useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const [viewMode, setViewMode] = useState<'studio' | 'classic'>('studio')
   // unanswered-warning confirm (replaces the old window.confirm) — null = hidden
   const [confirmUnanswered, setConfirmUnanswered] = useState<number | null>(null)
@@ -132,6 +140,15 @@ export default function ExamSimulatorPage() {
   // Graded report state
   const [gradedReport, setGradedReport] = useState<ExamGradedResult | null>(null)
   const [cardsAdded, setCardsAdded] = useState<boolean>(false)
+  /**
+   * Decks the misses came from, when they came from more than one: the result
+   * screen asks which one to use instead of picking one for the learner.
+   */
+  const [deckChoices, setDeckChoices] = useState<Array<{
+    id: number
+    name: string
+    count: number
+  }> | null>(null)
 
   const answersRef = useRef(answers)
   answersRef.current = answers
@@ -236,31 +253,50 @@ export default function ExamSimulatorPage() {
     },
   })
 
-  // Create cards from misses
+  // Create cards from misses. The deck is the learner's choice: the deck the
+  // sitting was drawn from, or - when the paper mixed decks - a deck they pick
+  // from the ones the misses came from. The server never picks one by row order,
+  // so a refusal here is a question to ask, not a failure.
   const addMissesMutation = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (chosenDeckId?: number) => {
       if (!gradedReport || gradedReport.missedCards.length === 0) return null
-      return apiSend<{ ok: boolean; createdCount: number }>(
+      const deckId = chosenDeckId ?? (selectedDeckId !== 'all' ? Number(selectedDeckId) : undefined)
+      return apiSend<{ ok: boolean; createdCount: number; deckId: number; deckName: string }>(
         '/api/curriculum/exam/simulator',
         'POST',
         {
           action: 'create_cards_from_misses',
-          misses: gradedReport.missedCards,
+          ...(deckId ? { deckId } : {}),
+          misses: gradedReport.missedCards.map((miss) => ({
+            cardId: miss.cardId,
+            front: miss.front,
+            back: miss.back,
+          })),
         },
       )
     },
     onSuccess: (res) => {
       if (!res) return
+      setDeckChoices(null)
       setCardsAdded(true)
       toast({
         title: 'Cards added to review',
-        description: `Created ${res.createdCount} new spaced repetition flashcards from your misses.`,
+        description: `Created ${res.createdCount} new flashcards from your misses in ${res.deckName}.`,
         tone: 'success',
       })
     },
     onError: (err) => {
+      const detail = err instanceof HubApiError ? err.detail : undefined
+      const decks =
+        detail && typeof detail === 'object' && Array.isArray((detail as { decks?: unknown }).decks)
+          ? ((detail as { decks: Array<{ id: number; name: string; count: number }> }).decks ?? [])
+          : []
+      if (err instanceof HubApiError && err.code === 'deck_ambiguous' && decks.length > 0) {
+        setDeckChoices(decks)
+        return
+      }
       toast({
-        title: 'Failed to create cards',
+        title: 'Choose a deck first',
         description: err instanceof Error ? err.message : String(err),
         tone: 'danger',
       })
@@ -368,6 +404,12 @@ export default function ExamSimulatorPage() {
                 <Link href="/exam-sim/packs" className="text-sm font-medium text-ac-text underline">
                   {t('exam.packs.title')}
                 </Link>
+                <Link
+                  href="/exam-sim/history"
+                  className="text-sm font-medium text-ac-text underline"
+                >
+                  {t('exam.history.title')}
+                </Link>
                 <Button
                   variant="ghost"
                   onClick={() => setViewMode((m) => (m === 'studio' ? 'classic' : 'studio'))}
@@ -471,7 +513,7 @@ export default function ExamSimulatorPage() {
                     onClick={() => startExamMutation.mutate()}
                     disabled={startExamMutation.isPending}
                   >
-                    <Timer className="h-4 w-4 mr-2" />
+                    <Timer className="h-4 w-4 me-2" />
                     Begin Timed Exam
                   </Button>
                 </div>
@@ -766,7 +808,9 @@ export default function ExamSimulatorPage() {
                     {gradedReport.correctCount} of {gradedReport.totalQuestions} Questions Correct
                   </div>
                 </div>
-                <p className="text-xs text-faint max-w-md mx-auto">{gradedReport.feedbackSummary}</p>
+                <p className="text-xs text-faint max-w-md mx-auto">
+                  {gradedReport.feedbackSummary}
+                </p>
               </>
             )}
           </Panel>
@@ -801,10 +845,21 @@ export default function ExamSimulatorPage() {
                   <p className="text-xs text-status-warning-text dark:text-status-warning-text">
                     {gradedReport.missedCards.length} missed question(s) identified. Reinforce them
                     in your daily review.
+                    {gradedReport.practice.unavailable.length > 0 &&
+                      ` ${gradedReport.practice.unavailable.length} cannot be reviewed right now (suspended or buried).`}
                   </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
+                  {gradedReport.practice.cardIds.length > 0 && (
+                    <Link
+                      href={`/review?cardIds=${gradedReport.practice.cardIds.join(',')}`}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+                    >
+                      <RefreshCw className="h-3.5 w-3.5" />
+                      Practise the {gradedReport.practice.cardIds.length} misses
+                    </Link>
+                  )}
                   <Link
                     href={`/voice-tutor?topic=${encodeURIComponent(
                       `Missed exam questions remediation: ${gradedReport.missedCards[0]?.front ?? ''}`,
@@ -820,10 +875,10 @@ export default function ExamSimulatorPage() {
                     </span>
                   ) : (
                     <Button
-                      onClick={() => addMissesMutation.mutate()}
+                      onClick={() => addMissesMutation.mutate(undefined)}
                       disabled={addMissesMutation.isPending}
                     >
-                      <PlusCircle className="h-4 w-4 mr-1.5" />
+                      <PlusCircle className="h-4 w-4 me-1.5" />
                       Add {gradedReport.missedCards.length} Misses to Review
                     </Button>
                   )}
@@ -832,6 +887,41 @@ export default function ExamSimulatorPage() {
             </Panel>
           </ClayIn>
         )}
+
+        {/* Where the new cards go when the misses came from more than one deck.
+            The server refuses instead of picking a deck, so this is the answer to
+            its question, not a retry of a failed write. */}
+        <Sheet
+          open={deckChoices !== null}
+          onClose={() => setDeckChoices(null)}
+          title="Where should the new cards go?"
+          footer={
+            <Button variant="ghost" onClick={() => setDeckChoices(null)}>
+              Cancel
+            </Button>
+          }
+        >
+          <p className="text-sm text-secondary">
+            These misses come from more than one deck. Pick the deck the new cards go into. The
+            original cards stay where they are.
+          </p>
+          <ul className="mt-3 space-y-2">
+            {(deckChoices ?? []).map((deck) => (
+              <li key={deck.id}>
+                <button
+                  type="button"
+                  onClick={() => addMissesMutation.mutate(deck.id)}
+                  className="flex w-full items-center justify-between gap-3 rounded-lg border border-neutral-200 p-3 text-start text-sm hover:bg-neutral-50 dark:border-(--hub-border) dark:hover:bg-neutral-900/40"
+                >
+                  <span className="font-medium">{deck.name}</span>
+                  <span className="text-xs text-tertiary">
+                    {deck.count} missed {deck.count === 1 ? 'question' : 'questions'}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Sheet>
 
         {/* Detailed Question Review — list cascades in (40ms steps, capped
             <300ms); StaggerItem carries the list key, Panel keeps its classes. */}
@@ -907,7 +997,7 @@ export default function ExamSimulatorPage() {
               setInExam(false)
             }}
           >
-            <RefreshCw className="h-4 w-4 mr-2" />
+            <RefreshCw className="h-4 w-4 me-2" />
             Take Another Exam
           </Button>
         </ClayIn>

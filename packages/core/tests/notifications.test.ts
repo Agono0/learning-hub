@@ -4,6 +4,7 @@ import {
   buildNotifications,
   notificationChannelFor,
   NOTIFICATION_EXAM_HORIZON_DAYS,
+  isolateBidi,
   readDismissed,
   writeDismissed,
   type NotificationsInput,
@@ -318,6 +319,86 @@ describe('channel mapping (NTI-152)', () => {
 
   it('an unknown id has no channel instead of borrowing one', () => {
     expect(notificationChannelFor('something-new')).toBeNull()
+  })
+})
+
+describe('bidi isolation of user text (NTI-162 rule 4)', () => {
+  const FSI = '\u2068'
+  const PDI = '\u2069'
+
+  it('isolates an Arabic exam title so it cannot reorder the sentence around it', () => {
+    const items = buildNotifications({
+      ...base,
+      exams: [{ title: 'امتحان الشبكات', daysLeft: 3 }],
+    })
+    expect(items[0].title).toBe(`${FSI}امتحان الشبكات${PDI}`)
+  })
+
+  it('leaves a Latin title byte-identical, so English output does not change', () => {
+    const items = buildNotifications({
+      ...base,
+      exams: [{ title: 'Networks midterm', daysLeft: 3 }],
+    })
+    expect(items[0].title).toBe('Networks midterm')
+    expect(items[0].title).not.toContain(FSI)
+  })
+
+  it('isolates the lesson title in both the fallback and the translated parameter', () => {
+    const items = buildNotifications({
+      ...base,
+      openLessons: [{ lessonId: 4, title: 'درس الفيزياء' }],
+    })
+    expect(items[0].title).toBe(`Unfinished: ${FSI}درس الفيزياء${PDI}`)
+    expect(items[0].titleParams?.title).toBe(`${FSI}درس الفيزياء${PDI}`)
+  })
+
+  it('does not wrap a title twice, and never wraps an empty one', () => {
+    const once = isolateBidi('امتحان')
+    expect(isolateBidi(once)).toBe(once)
+    expect(isolateBidi('')).toBe('')
+    expect(isolateBidi('   ')).toBe('   ')
+  })
+
+  it('keeps the dismissal id on the raw title, so isolating the display changes no id', () => {
+    const items = buildNotifications({
+      ...base,
+      exams: [{ title: 'امتحان الشبكات', daysLeft: 5 }],
+    })
+    expect(items[0].id).toBe('exam:امتحان الشبكات')
+    expect(items[0].id).not.toContain(FSI)
+  })
+})
+
+describe('NTI-141 exam ids', () => {
+  const base = {
+    dueCount: 0,
+    // lastActiveDate is required by NotificationsInput; vitest never checked that, tsc did.
+    streak: { current: 0, lastActiveDate: null, atRisk: false },
+    today: '2026-12-02',
+    isWeekendDay: false,
+    openLessons: [],
+  }
+
+  it('uses the exam row id when the fact carries one', () => {
+    const items = buildNotifications({
+      ...base,
+      exams: [
+        { id: 41, title: 'Midterm', daysLeft: 2 },
+        { id: 42, title: 'Midterm', daysLeft: 3 },
+      ],
+    })
+    expect(items.map((i) => i.id)).toEqual(['exam:41', 'exam:42'])
+  })
+
+  it('still keeps two title-only exams distinct, with a suffix', () => {
+    const items = buildNotifications({
+      ...base,
+      exams: [
+        { title: 'Midterm', daysLeft: 2 },
+        { title: 'Midterm', daysLeft: 3 },
+      ],
+    })
+    expect(items.map((i) => i.id)).toEqual(['exam:Midterm', 'exam:Midterm#2'])
   })
 })
 

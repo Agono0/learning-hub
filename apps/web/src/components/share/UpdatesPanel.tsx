@@ -11,14 +11,31 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useCallback, useEffect, useState } from 'react'
+import { updateLogLine } from '@learning-hub/core/share-channels/update-note'
 import { Badge, Button, Callout, Panel } from '@/ui'
 import { shareAction } from './api'
 import type {
   ChannelManifestView,
   SubscriptionRowView,
+  SyncPlanStepView,
   SyncPlanView,
   SyncRecordView,
 } from './types'
+
+/**
+ * One pending version's line in the subscriber's log (UPN-001.2): the publisher's own words when
+ * they wrote any, the counts otherwise, and the local-edit note that follows either way. Exported
+ * so the test can hold the wording still without mounting the panel.
+ */
+export function stepLogLine(step: SyncPlanStepView): string {
+  const counts = {
+    added: step.diff.addedIds.length,
+    changed: step.diff.changedIds.length,
+    removed: step.diff.removedIds.length,
+  }
+  return `v${step.version}: ${updateLogLine(step.note, counts)} (kept locally)`
+}
 
 export function UpdatesPanel() {
   const locale = useStoredSetting<string>('language.locale')
@@ -189,9 +206,7 @@ export function UpdatesPanel() {
                 <ul className="space-y-1 text-xs text-secondary">
                   {plan.steps.map((step) => (
                     <li key={step.version}>
-                      v{step.version}: {step.diff.addedIds.length} added,{' '}
-                      {step.diff.changedIds.length} changed, {step.diff.removedIds.length} removed
-                      (kept locally)
+                      {stepLogLine(step)}
                       {step.changelog ? ` · ${step.changelog}` : ''}
                     </li>
                   ))}

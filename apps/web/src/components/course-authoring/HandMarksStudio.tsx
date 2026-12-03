@@ -11,7 +11,7 @@
  */
 import React, { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { type Translator } from '@learning-hub/core/i18n/index'
 import type { LhcfCourse } from '@learning-hub/core/curriculum'
 import {
   BLOOM_LEVELS,
@@ -45,6 +45,7 @@ import {
   writeHandMarks,
   type HandMarksStored,
 } from './hand-marks-state'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type View =
   | { kind: 'loading' }
@@ -72,7 +73,7 @@ export function HandMarksStudio({
   initial?: View
 }): React.ReactElement {
   const stored = useStoredSetting<string>('language.locale')
-  const t = createTranslator(locale ?? stored ?? 'en')
+  const t = useAppTranslator(locale ?? stored ?? 'en')
   const [view, setView] = useState<View>(initial ?? { kind: 'loading' })
   const [marksStore, setMarksStore] = useState<HandMarksStored>({ courses: {} })
   const [saveFailed, setSaveFailed] = useState(false)
@@ -103,7 +104,7 @@ export function HandMarksStudio({
   }
 
   return (
-    <main
+    <div
       dir={t.dir}
       lang={t.locale}
       className="mx-auto max-w-4xl space-y-6 p-4"
@@ -154,7 +155,7 @@ export function HandMarksStudio({
           saveFailed={saveFailed}
         />
       )}
-    </main>
+    </div>
   )
 }
 
@@ -607,7 +608,7 @@ function PlanSection({ t, course }: { t: Translator; course: LhcfCourse }) {
               <li key={i} className="flex flex-wrap items-center gap-2 text-sm">
                 <time dir="ltr">{b.date}</time>
                 <span>{b.lessonSlug}</span>
-                <span dir="ltr">{b.minutes} min</span>
+                <span dir="auto">{t.t('a14.hand.plan.blockMinutes', { minutes: b.minutes })}</span>
                 {b.part && <Badge>{t.t('a14.hand.plan.part', b.part)}</Badge>}
                 {b.source === 'reference' && (
                   <Badge tone="accent">{t.t('a14.hand.plan.fromContent')}</Badge>

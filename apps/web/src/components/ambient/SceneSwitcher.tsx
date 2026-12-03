@@ -9,15 +9,12 @@
 
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import {
-  createTranslator,
-  hiddenScenesInOrder,
-  visibleScenes,
-  type Scene,
-} from '@learning-hub/core'
+import { hiddenScenesInOrder, visibleScenes, type Scene } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { SceneBackgroundView } from './SceneBackground'
+import { sceneLabel } from '@/lib/scene-labels'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface SceneRow {
   id: string
@@ -36,7 +33,7 @@ export function SceneSwitcher({
   className?: string
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const list = useQuery({
     queryKey: ['scenes'],
     queryFn: () => apiGet<{ scenes: SceneRow[]; hidden?: string[] }>('/api/scenes'),
@@ -76,38 +73,19 @@ export function SceneSwitcher({
             {t('ambient.scenes.empty')}
           </p>
         ) : null}
-        {shown.map((row) => {
-          const selected = row.id === currentId
-          return (
-            <button
-              key={row.id}
-              type="button"
-              role="option"
-              aria-selected={selected}
-              onClick={() => onSelect(row.document)}
-              className={`group relative overflow-hidden rounded-xl border text-start transition-colors ${
-                selected
-                  ? 'border-emerald-500 ring-2 ring-emerald-500/40'
-                  : 'border-neutral-200 hover:border-neutral-400 dark:border-neutral-700 dark:hover:border-neutral-500'
-              }`}
-            >
-              {/* Live thumbnail: the real background renderer, scaled down. */}
-              <div className="relative h-20 w-full">
-                <SceneBackgroundView background={row.document.background} />
-              </div>
-              <div className="bg-white/85 px-2.5 py-1.5 backdrop-blur dark:bg-neutral-900/85">
-                <p className="truncate text-xs font-medium text-neutral-800 dark:text-neutral-100">
-                  {row.name}
-                </p>
-                <p className="text-[10px] text-faint">
-                  {t('ambient.scenes.sounds', {
-                    count: row.document.mixer.channels.filter((c) => c.on).length,
-                  })}
-                </p>
-              </div>
-            </button>
-          )
-        })}
+        {shown.map((row) => (
+          <SceneTile
+            key={row.id}
+            scene={row.document}
+            name={row.name}
+            selected={row.id === currentId}
+            locale={locale}
+            soundsLabel={t('ambient.scenes.sounds', {
+              count: row.document.mixer.channels.filter((c) => c.on).length,
+            })}
+            onSelect={() => onSelect(row.document)}
+          />
+        ))}
       </div>
       {hidden.length > 0 ? (
         <div className="mt-2">
@@ -143,5 +121,53 @@ export function SceneSwitcher({
         </div>
       ) : null}
     </div>
+  )
+}
+
+/**
+ * One scene tile in the switcher. Presentational on purpose: it takes the labels it prints, so the
+ * name a reader sees comes from `sceneLabel` and the tile can be rendered on its own.
+ */
+export function SceneTile({
+  scene,
+  name,
+  selected,
+  locale,
+  soundsLabel,
+  onSelect,
+}: {
+  scene: Scene
+  name: string
+  selected: boolean
+  locale: string
+  soundsLabel: string
+  onSelect: () => void
+}) {
+  return (
+    <button
+      type="button"
+      role="option"
+      aria-selected={selected}
+      onClick={onSelect}
+      className={`group relative overflow-hidden rounded-xl border text-start transition-colors ${
+        selected
+          ? 'border-emerald-500 ring-2 ring-emerald-500/40'
+          : 'border-neutral-200 hover:border-neutral-400 dark:border-neutral-700 dark:hover:border-neutral-500'
+      }`}
+    >
+      {/* Live thumbnail: the real background renderer, scaled down. */}
+      <div className="relative h-20 w-full">
+        <SceneBackgroundView background={scene.background} />
+      </div>
+      <div className="bg-white/85 px-2.5 py-1.5 backdrop-blur dark:bg-neutral-900/85">
+        <p
+          dir="auto"
+          className="truncate text-xs font-medium text-neutral-800 dark:text-neutral-100"
+        >
+          {sceneLabel(scene.id, name, locale).name}
+        </p>
+        <p className="text-10 text-faint">{soundsLabel}</p>
+      </div>
+    </button>
   )
 }

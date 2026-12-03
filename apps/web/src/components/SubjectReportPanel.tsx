@@ -7,9 +7,10 @@
  * says it went outside the group. Logical CSS properties mirror the sheet in Arabic.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface SubjectReportView {
   id: string
@@ -60,7 +61,7 @@ export function SubjectReportPanel({
   alias: string
   locale?: string
 }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const [subjectKind, setSubjectKind] = useState<'group' | 'room' | 'person'>('group')
   const [subjectId, setSubjectId] = useState('')
   const [category, setCategory] = useState('harassment')
@@ -223,10 +224,16 @@ export function SubjectReportPanel({
                     <p className="text-sm">
                       {t.t(`l9.reports.subject.${report.subjectKind}`)} · {report.subjectId}
                     </p>
-                    <p className="text-xs text-faint">
-                      {t.t(STATE_KEY[report.state])}
-                      {report.closingReason ? ` · ${report.closingReason}` : ''}
-                    </p>
+                    <p className="text-xs text-faint">{t.t(STATE_KEY[report.state])}</p>
+                    {report.closingReason ? (
+                      // The closing reason is a moderator's own words, not a label: it keeps its own
+                      // direction and is named, so it reads as someone's sentence rather than as
+                      // part of the state line. The route stores free text, so there is nothing to
+                      // translate here and nothing to map.
+                      <p className="text-xs text-faint" dir="auto">
+                        {t.t('l9.reports.closingReason')}: {report.closingReason}
+                      </p>
+                    ) : null}
                     <p className="text-xs text-faint">{report.id}</p>
                   </li>
                 ))}

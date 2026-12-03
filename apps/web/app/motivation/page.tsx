@@ -32,6 +32,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
+import { formatAppNumber } from '@/lib/format'
 
 interface StreakResponse {
   streak: {
@@ -222,7 +223,7 @@ export default function MotivationPage() {
 
       {fresh.fresh && (
         <div className="celebrate rounded-xl border border-indigo-500/40 bg-indigo-500/10 px-4 py-3 text-sm text-ac-text">
-          <Sparkles className="mr-2 inline h-4 w-4" />
+          <Sparkles className="me-2 inline h-4 w-4" />
           {freshStartCopy[fresh.reason ?? 'new-week']}
         </div>
       )}
@@ -462,7 +463,7 @@ export default function MotivationPage() {
                   }}
                 />
               </div>
-              <p className="mt-1 text-right text-xs text-tertiary">
+              <p className="mt-1 text-end text-xs text-tertiary">
                 {g.progressPct}% {g.dueDate ? `· due ${g.dueDate}` : ''}
               </p>
               <GoalQuotePins goalId={g.id} />
@@ -506,7 +507,7 @@ export default function MotivationPage() {
                       style={{ width: `${Math.min(100, Math.round(a.ratio * 100))}%` }}
                     />
                   </div>
-                  <p className="mt-1 text-right text-xs tabular-nums text-faint">
+                  <p className="mt-1 text-end text-xs tabular-nums text-faint">
                     {Math.min(a.current, a.target)} / {a.target}
                   </p>
                 </div>
@@ -684,9 +685,9 @@ function SeasonalStudyPassSection() {
           </div>
         </div>
 
-        <div className="text-right">
+        <div className="text-end">
           <div className="text-sm font-bold text-status-warning-text">
-            {seasonXp.toLocaleString()} Season XP
+            {formatAppNumber(seasonXp)} Season XP
           </div>
           <div className="text-xs text-tertiary">
             {percentToNext}% toward Tier {currentTier + 1}

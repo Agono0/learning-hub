@@ -13,7 +13,6 @@ import type { ReactNode } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
   ArrowRight,
@@ -43,6 +42,8 @@ import {
   pickCardPrompt,
 } from '@learning-hub/core/cards'
 import { isSpeechAvailable, speak } from '@/lib/speech'
+import { plainMathText } from '@learning-hub/core/notation'
+import { MathText } from '@/ui/MathText'
 import {
   hapticLight,
   hapticMedium,
@@ -68,6 +69,7 @@ import {
   type SuccessiveState,
 } from '@learning-hub/core/practice'
 import { apiGet, apiSend } from '@/lib/transport'
+import { CardNoteDisclosure } from '@/components/cards/CardNote'
 import { ReviewCapNotice } from '@/components/ReviewCapNotice'
 import { ExercisePractice, type PracticeResponse } from '@/ui/exercises'
 import {
@@ -81,6 +83,7 @@ import {
   SelectField,
   LoadFailure,
   Skeleton,
+  useAnnounce,
 } from '@/ui'
 import { Dialog, DialogContent, DialogFooter } from '@/components/ui/dialog'
 import { CardExplanation } from '@/components/cards/CardExplanation'
@@ -112,6 +115,7 @@ import {
   turnOffsets,
 } from '@/motion'
 import { ClayIn, Stagger, StaggerItem, motionOK, staggerDelay } from '@/lib/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** Physics contract (blueprint §3): the signature moments read tokens, never ad-hoc numbers. */
 const settleEase: [number, number, number, number] = [...ease.settle]
@@ -306,12 +310,12 @@ export default function ReviewPage() {
 
 /** Translator bound to the stored locale, for the small components below that render copy. */
 function useT() {
-  return createTranslator(useStoredSetting<string>('language.locale')).t
+  return useAppTranslator().t
 }
 
 function ReviewPageInner() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const qc = useQueryClient()
   // ?courseId=<id> → mixed practice across the whole course (auto-starts)
   const searchParams = useSearchParams()
@@ -459,7 +463,9 @@ function ReviewPageInner() {
   // Spec 10.93: the key reference overlay, and the per-device dismissal of the on-button hints.
   const [keyReferenceOpen, setKeyReferenceOpen] = useState(false)
   const [keyHintsDismissed, setKeyHintsDismissed] = useState(false)
-  const keys = useMemo(() => createTranslator(locale ?? 'en'), [locale])
+  const keys = useAppTranslator(locale ?? 'en')
+  // A grade changes the card without a page load, so the outcome is spoken (WCAG 2.2 SC 4.1.3).
+  const announce = useAnnounce()
   // A blocking notice means the learner cannot see the card, so no key may act on it (RVK-001.7).
   const keysBlocked = showWorkloadModal || generationModalOpen || coherenceModalOpen
 
@@ -616,6 +622,10 @@ function ReviewPageInner() {
         tzOffset: new Date().getTimezoneOffset(),
       })
     },
+    onError: () => {
+      // A failed grade leaves the same card on screen, which looks like nothing happened at all.
+      announce(keys.t('l7.review.announce.failed'), 'assertive')
+    },
     onSuccess: (data, variables) => {
       if (!data.ok || !current) return
       // Haptic texture: a heavy beat for misses (attention), light for passes.
@@ -691,9 +701,26 @@ function ReviewPageInner() {
       }
       // The re-queued copy extends the queue, so a re-queue on the LAST card
       // must also extend the end check — otherwise the retry is dropped.
+      const lastCard = idx + 1 >= queue.length + (requeue ? 1 : 0)
+      const gradeLabel = keys.t(
+        GRADES.find((entry) => entry.grade === variables.grade)?.labelKey ?? 'l7.review.grade.good',
+      )
+      if (lastCard) {
+        announce(keys.t('l7.review.announce.done', { count: results.length + 1 }), 'polite')
+      } else if (requeue) {
+        announce(keys.t('l7.review.announce.gradedAgain', { grade: gradeLabel }), 'polite')
+      } else {
+        announce(
+          keys.t('l7.review.announce.graded', {
+            grade: gradeLabel,
+            count: queue.length - idx - 1,
+          }),
+          'polite',
+        )
+      }
       resetCardState()
       void qc.invalidateQueries({ queryKey: queryKeys.decks })
-      if (idx + 1 >= queue.length + (requeue ? 1 : 0)) setFinishedAt(Date.now())
+      if (lastCard) setFinishedAt(Date.now())
       else setIdx((i) => i + 1)
     },
   })
@@ -1801,6 +1828,10 @@ function ReviewPageInner() {
                     </div>
                   </div>
                 )}
+                {/* PNT-001.2: the note is on demand and only after the answer. It is not
+                    mounted at all in the question phase, so it cannot leak. */}
+                {revealed ? <CardNoteDisclosure cardId={current.id} /> : null}
+
                 <CardFront
                   card={current}
                   revealed={revealed}
@@ -1887,7 +1918,7 @@ function ReviewPageInner() {
                     onClick={() => setKeyReferenceOpen(true)}
                     aria-label={keys.t('l6.reviewKeys.open')}
                     title={keys.t('l6.reviewKeys.open')}
-                    className="rounded-md border border-subtle px-1.5 py-0.5 font-mono text-xs text-tertiary transition hover:text-primary"
+                    className="rounded-md border border-subtle px-1.5 py-0.5 font-mono text-xs text-tertiary transition hover:text-ac-text"
                   >
                     ?
                   </button>
@@ -2299,7 +2330,7 @@ function CardFront(props: {
         )}
         <div className="flex items-start justify-between gap-2">
           <div dir="auto" className="text-xl font-medium">
-            {front}
+            <MathText text={front} />
           </div>
           {isSpeechAvailable() && (
             <Button
@@ -2307,7 +2338,7 @@ function CardFront(props: {
               className="shrink-0 border p-2"
               aria-label={t('l7.review.readAloud.aria')}
               title={t('l7.review.readAloud')}
-              onClick={() => speak(front)}
+              onClick={() => speak(plainMathText(front))}
             >
               <Volume2 className="h-4 w-4" />
             </Button>
@@ -2322,7 +2353,9 @@ function CardFront(props: {
             id="review.card-reveal"
             className="border-t border-neutral-200 pt-4 text-lg text-ac-text dark:border-(--hub-border)"
           >
-            <div dir="auto">{content.basic.back}</div>
+            <div dir="auto">
+              <MathText text={content.basic.back} />
+            </div>
           </MotionSurface>
         )}
       </div>
@@ -2339,13 +2372,18 @@ function CardFront(props: {
           {/* segments are a pure function of the card's immutable content —
               they never reorder or grow, so index keys are stable per card */}
           {segments.map((seg, i) => {
-            if (seg.kind === 'text') return <span key={i}>{seg.text}</span>
+            if (seg.kind === 'text')
+              return (
+                <span key={i}>
+                  <MathText text={seg.text} />
+                </span>
+              )
             const typed = props.clozeInput[seg.index] ?? ''
             return (
               <span key={i} className="mx-1 inline-block align-baseline">
                 {revealed ? (
                   <span className="rounded bg-indigo-600/20 px-2 py-0.5 font-medium text-indigo-300">
-                    {seg.answer}
+                    <MathText text={seg.answer} />
                   </span>
                 ) : content.cloze?.mode === 'typein' ? (
                   <input
@@ -2367,14 +2405,22 @@ function CardFront(props: {
           })}
         </div>
         {content.cloze.hint && !revealed && (
-          <div className="text-xs text-tertiary">hint: {content.cloze.hint}</div>
+          <div className="text-xs text-tertiary">
+            hint: <MathText text={content.cloze.hint} />
+          </div>
         )}
         {revealed && content.cloze.mode === 'typein' && (
           // Answer lands (see ClayPop at the basic back) — one pop owner.
           <ClayPop
             className={`text-sm ${clozeCorrect ? 'text-status-success-text' : 'text-danger-text'}`}
           >
-            {clozeCorrect ? 'correct' : `answer: ${content.cloze.answers.join(', ')}`}
+            {clozeCorrect ? (
+              'correct'
+            ) : (
+              <>
+                answer: <MathText text={content.cloze.answers.join(', ')} />
+              </>
+            )}
           </ClayPop>
         )}
       </div>
@@ -2398,7 +2444,7 @@ function CardFront(props: {
           </div>
         )}
         <div dir="auto" className="text-xl font-medium">
-          {question}
+          <MathText text={question} />
         </div>
         <input
           ref={props.inputRef}
@@ -2413,9 +2459,11 @@ function CardFront(props: {
           <ClayPop
             className={`text-lg font-medium ${typeinCorrect(props.typeinValue, content) ? 'text-status-success-text' : 'text-danger-text'}`}
           >
-            {typeinCorrect(props.typeinValue, content)
-              ? 'correct'
-              : content.typein.acceptedAnswers.join(' · ')}
+            {typeinCorrect(props.typeinValue, content) ? (
+              'correct'
+            ) : (
+              <MathText text={content.typein.acceptedAnswers.join(' · ')} />
+            )}
           </ClayPop>
         )}
       </div>
@@ -2439,7 +2487,7 @@ function CardFront(props: {
           </div>
         )}
         <div dir="auto" className="text-xl font-medium">
-          {question}
+          <MathText text={question} />
         </div>
         {!revealed && <div className="text-sm text-tertiary">{t('l7.review.mcq.hint')}</div>}
         {revealed && (
@@ -2463,12 +2511,14 @@ function CardFront(props: {
                         : 'border-neutral-200 text-neutral-700 hover:bg-neutral-100 dark:border-(--hub-border) dark:text-secondary dark:hover:bg-(--hub-panel-2)'
                   }`}
                 >
-                  {String.fromCharCode(65 + i)}. {opt}
+                  {String.fromCharCode(65 + i)}. <MathText text={opt} />
                 </button>
               )
             })}
             {props.mcqPick !== null && content.mcq.rationale && (
-              <div className="text-xs text-tertiary">{content.mcq.rationale}</div>
+              <div className="text-xs text-tertiary">
+                <MathText text={content.mcq.rationale} />
+              </div>
             )}
           </ClayPop>
         )}
@@ -2490,7 +2540,9 @@ function CardFront(props: {
     const visibleCount = Math.max(1, stepsToShow(1, ps.proofSteps.length))
     return (
       <div className="space-y-3">
-        <div className="text-lg font-medium">{ps.theorem}</div>
+        <div className="text-lg font-medium">
+          <MathText text={ps.theorem} />
+        </div>
         <ol className="space-y-1.5 text-sm">
           {/* static slice of the card's immutable proof steps — items never
               reorder or drop, so index keys are safe */}
@@ -2500,7 +2552,7 @@ function CardFront(props: {
             return (
               <li key={i} className={`flex gap-2 ${isTarget ? 'font-medium text-indigo-300' : ''}`}>
                 <span className="text-tertiary">{i + 1}.</span>
-                <span>{visible ? step : '•••'}</span>
+                <span>{visible ? <MathText text={step} /> : '•••'}</span>
               </li>
             )
           })}
@@ -2508,8 +2560,13 @@ function CardFront(props: {
         <div className="text-sm text-tertiary">
           {revealed ? (
             <span className="text-base text-status-success-text">
-              {t('l7.review.proof.justified', { lemma: ps.justification })}
-              {ps.sourceLemma ? ` (lemma: ${ps.sourceLemma})` : ''}
+              <MathText text={t('l7.review.proof.justified', { lemma: ps.justification })} />
+              {ps.sourceLemma ? (
+                <>
+                  {' ('}
+                  lemma: <MathText text={ps.sourceLemma} />)
+                </>
+              ) : null}
             </span>
           ) : (
             <>{t('l7.review.proof.whatJustifies', { step: ps.stepIndex + 1 })}</>

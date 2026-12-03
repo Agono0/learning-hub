@@ -3,12 +3,7 @@
 import { SharedTimerChip } from '@/components/ambient/SharedTimerChip'
 import { timerFromRoom, timerRefusalKey } from '@/lib/shared-timer-view'
 import { canControlTimer } from '@learning-hub/core/ambient/shared-timer'
-import {
-  createTranslator,
-  formatDate,
-  formatNumber,
-  formatTime,
-} from '@learning-hub/core/i18n/index'
+import { formatDate, formatNumber, formatTime } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import React from 'react'
 
@@ -104,6 +99,7 @@ import { GuildLeavePanel } from '@/components/GuildLeavePanel'
 import { SubjectReportPanel } from '@/components/SubjectReportPanel'
 import { CopyrightPanel } from '@/components/CopyrightPanel'
 import { queryKeys } from '@/lib/query-keys'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type OnlineTab = 'rooms' | 'raids' | 'guilds' | 'library' | 'buddies'
 
@@ -210,7 +206,7 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
   const [serverOffsetMs, setServerOffsetMs] = useState(0)
   const [timerNotice, setTimerNotice] = useState<string | null>(null)
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
 
   const createRoomMutation = useMutation({
     mutationFn: (data: { title: string; pomodoroWorkMinutes: number }) =>
@@ -1199,7 +1195,7 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
   const [description, setDescription] = useState('')
   const [showCreate, setShowCreate] = useState(false)
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
 
   const guildsQuery = useQuery<{ ok: boolean; guilds: GuildItem[] }>({
     queryKey: ['guilds-list'],
@@ -1477,7 +1473,11 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
         )}
       />
 
-      <SubjectReportPanel guildId={selectedGuildId} alias={identity?.alias || 'Learner'} />
+      <SubjectReportPanel
+        guildId={selectedGuildId}
+        alias={identity?.alias || 'Learner'}
+        locale={locale}
+      />
 
       <PresencePanel
         guildId={selectedGuildId}

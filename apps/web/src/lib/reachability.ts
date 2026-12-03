@@ -93,12 +93,12 @@ export function bannerMessage(state: Reachability, pending: number): string | nu
   if (state === 'offline') {
     return waiting
       ? `You are offline. ${waiting} and will be sent when the connection comes back.`
-      : 'You are offline. Saves are kept and sent when the connection comes back.'
+      : 'You are offline. Page saves are kept and sent when the connection comes back. Anything else fails until it does.'
   }
   if (state === 'unreachable') {
     return waiting
       ? `Cannot reach the server. ${waiting}.`
-      : 'Cannot reach the server. Saves are kept until it answers.'
+      : 'Cannot reach the server. Page saves are kept until it answers. Anything else fails until it does.'
   }
   if (pending > 0) {
     return `Sending ${pending} waiting ${pending === 1 ? 'change' : 'changes'}…`

@@ -7,8 +7,7 @@
  * and End, and closes on Escape leaving the block exactly as it was. A picked day shows at once and
  * carries no time of day, no repeat and no reminder.
  */
-import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import React, { useEffect, useRef, useState } from 'react'
 import {
   DATE_LABEL_KEY,
   DATE_NEXT_MONTH_KEY,
@@ -28,6 +27,7 @@ import {
   type DayParts,
 } from '@learning-hub/core/blocks/date'
 import { cx } from '@/ui/cx'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const MOVE_KEYS: DayKey[] = [
   'ArrowLeft',
@@ -58,7 +58,7 @@ export function DateBlock({
   numerals?: string | null
   onChange: (day: string) => void
 }) {
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const view = dateBlockView({ day, locale, numerals })
   const [open, setOpen] = useState(false)
   const [month, setMonth] = useState(() => monthOf(day, todayParts()))
@@ -98,7 +98,7 @@ export function DateBlock({
     if (!cursor) return
     if (MOVE_KEYS.includes(event.key as DayKey)) {
       event.preventDefault()
-      move(moveDay(cursor, event.key as DayKey, weekStart))
+      move(moveDay(cursor, event.key as DayKey, weekStart, view.dir))
       return
     }
     if (event.key === 'Enter' || event.key === ' ') {
@@ -173,7 +173,7 @@ export function DateBlock({
               <span
                 key={`${label}-${index}`}
                 aria-hidden
-                className="whitespace-nowrap py-1 text-center text-[9px] text-tertiary"
+                className="whitespace-nowrap py-1 text-center text-9 text-tertiary"
               >
                 {label}
               </span>
@@ -199,7 +199,7 @@ export function DateBlock({
                   onClick={() => pick(value)}
                   data-date-day={value}
                   className={cx(
-                    'h-8 rounded-lg text-xs transition-colors focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none',
+                    'h-8 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 rounded-lg text-xs transition-colors focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none',
                     chosen
                       ? 'bg-neutral-900/10 font-medium text-body dark:bg-white/15'
                       : 'text-secondary hover:bg-neutral-900/5 dark:hover:bg-white/5',

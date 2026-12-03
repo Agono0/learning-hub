@@ -7,6 +7,7 @@
 import { and, asc, eq, notInArray } from 'drizzle-orm'
 import { toPlainText, type Runs } from '@learning-hub/core/blocks/text'
 import { readPageBlocks } from './blocks'
+import { attachmentTextByBlock } from './attachment-text'
 import { listStoredPages } from './pages'
 import { getDb, type LearningHubDB } from '../index'
 import { pageSearchIndex, searchIndexState } from '../schema'
@@ -35,6 +36,10 @@ export interface IndexEntry {
   blockId: string
   kind: IndexKind
   text: string
+  /** Own content or shared content; defaults to shared, which is what a page block is (COL-120). */
+  visibilityScope?: 'shared' | 'mine'
+  /** A row in the trash is searched only when the toggle includes it. */
+  trashed?: boolean
 }
 
 export interface IndexState {
@@ -91,6 +96,8 @@ export function indexPage(
         kind: entry.kind,
         text: entry.text,
         updatedAt: input.nowMs,
+        visibilityScope: entry.visibilityScope ?? 'shared',
+        trashed: entry.trashed ?? false,
       }
       db.insert(pageSearchIndex)
         .values(row)
@@ -182,17 +189,29 @@ export function readPageIndex(
 
 /** The indexed rows in one workspace, which is what a workspace-scoped search reads. */
 export function searchIndex(
-  input: { workspaceId: string; query: string },
+  input: {
+    workspaceId: string
+    query: string
+    /** all, shared or mine (COL-120). */
+    scope?: 'all' | 'shared' | 'mine'
+    /** The trash toggle: off by default, and the rows say so when on. */
+    includeTrash?: boolean
+    limit?: number
+  },
   db: LearningHubDB = getDb(),
 ): IndexDumpRow[] {
   const needle = input.query.trim().toLowerCase()
   if (needle.length === 0) return []
+  const scope = input.scope ?? 'all'
   return db
     .select()
     .from(pageSearchIndex)
-    .where(and(eq(pageSearchIndex.workspaceId, input.workspaceId)))
+    .where(eq(pageSearchIndex.workspaceId, input.workspaceId))
     .all()
+    .filter((row) => (scope === 'all' ? true : row.visibilityScope === scope))
+    .filter((row) => (input.includeTrash ? true : !row.trashed))
     .filter((row) => row.text.toLowerCase().includes(needle))
+    .slice(0, Math.max(0, input.limit ?? 200))
     .map((row) => ({
       pageId: row.pageId,
       blockId: row.blockId,
@@ -200,6 +219,26 @@ export function searchIndex(
       text: row.text,
       updatedAt: row.updatedAt,
     }))
+}
+
+/**
+ * Move a page's rows between the scopes, or into and out of the trash. Deleting a page puts its rows
+ * in the trash in the same operation as the delete; a restore clears the flag at restore time.
+ */
+export function setPageScope(
+  input: { pageId: string; scope?: 'shared' | 'mine'; trashed?: boolean },
+  db: LearningHubDB = getDb(),
+): number {
+  const patch: Partial<typeof pageSearchIndex.$inferInsert> = {}
+  if (input.scope !== undefined) patch.visibilityScope = input.scope
+  if (input.trashed !== undefined) patch.trashed = input.trashed
+  if (Object.keys(patch).length === 0) return 0
+  const result = db
+    .update(pageSearchIndex)
+    .set(patch)
+    .where(eq(pageSearchIndex.pageId, input.pageId))
+    .run()
+  return Number(result.changes ?? 0)
 }
 
 /** The live pages of a workspace, in a stable order, which is what a rebuild walks. */
@@ -213,19 +252,31 @@ export function indexablePageIds(workspaceId: string, db: LearningHubDB = getDb(
  * Write one page's index rows from its stored blocks, dropping rows for blocks that are gone. This
  * is what the page write path calls after content lands, and what a trash restore calls so the
  * restored page is findable again at restore time.
+ *
+ * A block that embeds an attachment also gets an `attachment` row holding the text inside that
+ * file (COL-120): the kind was already declared and the result labels already name it, but nothing
+ * wrote one, so an attached handout was invisible to search. The row keeps the embedding block's
+ * id, so opening the result lands on the place the file is shown.
  */
 export function reindexPage(
   input: { pageId: string; workspaceId: string; nowMs: number },
   db: LearningHubDB = getDb(),
 ): { ok: true; written: number } | { ok: false; error: string } {
-  const entries: IndexEntry[] = readPageBlocks(input.pageId, db)
-    .filter((block) => block.deletedAt === null)
+  const blocks = readPageBlocks(input.pageId, db).filter((block) => block.deletedAt === null)
+  const entries: IndexEntry[] = blocks
     .map((block) => ({
       blockId: block.id,
       kind: 'block' as const,
       text: toPlainText(block.text as Runs),
     }))
     .filter((entry) => entry.text.trim().length > 0)
+  const attached = attachmentTextByBlock({
+    pageId: input.pageId,
+    workspaceId: input.workspaceId,
+    blocks,
+    db,
+  })
+  for (const [blockId, text] of attached) entries.push({ blockId, kind: 'attachment', text })
   const result = indexPage({ ...input, entries }, db)
   if (!result.ok) return result
   const keep = entries.map((entry) => entry.blockId)
@@ -237,6 +288,19 @@ export function reindexPage(
       ),
     )
     .run()
+  // A block that stays on the page can stop embedding its file, or the file can be deleted. Its
+  // attachment row is not covered by the delete above, because the block id is still kept, so the
+  // rows for files this page no longer carries go here.
+  const attachedIds = [...attached.keys()]
+  db.delete(pageSearchIndex)
+    .where(
+      and(
+        eq(pageSearchIndex.pageId, input.pageId),
+        eq(pageSearchIndex.kind, 'attachment'),
+        attachedIds.length > 0 ? notInArray(pageSearchIndex.blockId, attachedIds) : undefined,
+      ),
+    )
+    .run()
   return result
 }
 
@@ -245,6 +309,7 @@ export function reindexOnRestore(
   input: { pageId: string; workspaceId: string; nowMs: number },
   db: LearningHubDB = getDb(),
 ): { ok: true; written: number } | { ok: false; error: string } {
+  setPageScope({ pageId: input.pageId, trashed: false }, db)
   return reindexPage(input, db)
 }
 

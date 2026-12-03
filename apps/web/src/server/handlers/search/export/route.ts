@@ -16,7 +16,7 @@
  */
 import { z } from 'zod'
 import { listPageWorkspaces } from '@learning-hub/db'
-import { createTranslator } from '@learning-hub/core/i18n'
+import { createAppTranslator } from '@/lib/app-translator'
 import {
   SEARCH_EXPORT_FORMATS,
   exportSearchResults,
@@ -58,12 +58,15 @@ function localeFor(req: Request, asked?: string): string {
   return header.split(',')[0]?.trim() || 'en'
 }
 
+/** 8 MiB: a result set at the 10,000-row cap is about 1.2 MB of JSON, so the cap answer carries its count. */
+const MAX_EXPORT_BODY_BYTES = 8 * 1024 * 1024
+
 export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req)
   // A set at the 10,000-row cap is about 1.2 MB of JSON, over the 1 MB default: without room for
   // it the cap refusal would arrive as a bare 413 with no count, which is the answer rule 5 says
   // not to give. Anything past this bound is beyond the cap anyway and still gets its 413.
-  const body = await readJson(req, postSchema, { maxBytes: 8 * 1024 * 1024 })
+  const body = await readJson(req, postSchema, { maxBytes: MAX_EXPORT_BODY_BYTES })
   scopedWorkspace(req, body.workspaceId)
   if (!(SEARCH_EXPORT_FORMATS as readonly string[]).includes(body.format))
     throw new ApiError(400, 'Unknown export format')
@@ -73,7 +76,7 @@ export const POST = withRoute(async (req: Request) => {
     query: body.query,
     filters: body.filters ?? [],
     rows: body.rows,
-    t: createTranslator(localeFor(req, body.locale)).t,
+    t: createAppTranslator(localeFor(req, body.locale), 'latn').t,
   })
   if (!out.ok) {
     return Response.json(

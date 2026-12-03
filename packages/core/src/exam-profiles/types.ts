@@ -130,6 +130,12 @@ export interface ExamProfilePreset {
   language: ExamLanguage
   /** One line saying what the preset is and that its numbers are placeholders. */
   sourceNote: string
+  /**
+   * The same line in Arabic, required. An Arabic UI must never render the
+   * English note, so a preset without one does not compile rather than falling
+   * back to English at the render site.
+   */
+  sourceNoteAr: string
   config: ExamProfileConfig
 }
 

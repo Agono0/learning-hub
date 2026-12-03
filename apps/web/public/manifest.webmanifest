@@ -2,11 +2,12 @@
   "name": "Learning HUB",
   "short_name": "Learning HUB",
   "description": "Research-backed self-learning system: FSRS-6 spaced repetition, interactive courses, active reading, and notes.",
+  "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#0a0a0b",
-  "theme_color": "#4f46e5",
+  "background_color": "#181715",
+  "theme_color": "#181715",
   "icons": [
     {
       "src": "/icon-192.png",
@@ -26,5 +27,26 @@
       "type": "image/svg+xml",
       "purpose": "any"
     }
+  ],
+  "lang": "en",
+  "dir": "ltr",
+  "shortcuts": [
+    {
+      "name": "New capture",
+      "url": "/capture/new"
+    },
+    {
+      "name": "Continue reading",
+      "url": "/reading/continue"
+    }
   ]
+  "share_target": {
+    "action": "/capture/share",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  }
 }

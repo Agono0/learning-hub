@@ -8,19 +8,19 @@
  *   400 needsSetup when no provider is configured (the app's usual AI fallback)
  *
  * The client sends the result set it is showing, and this route decides which of those pages may
- * be read by asking `pageRoleFor` for each one. A page the asker cannot open is dropped before the
+ * be read by asking `pageAccessFor` (the resolver the page routes use, deny rows included) for each one. A page the asker cannot open is dropped before the
  * assistant ever sees it, and the footer is built from the same list that was sent to the model —
  * so an answer cannot be shown without the list of what it read.
  */
 import { z } from 'zod'
-import { getStoredPage, principalLookup } from '@learning-hub/db'
+import { getStoredPage, pageAccessFor, principalLookup } from '@learning-hub/db'
 import { roleRank } from '@learning-hub/core/access'
-import { createTranslator } from '@learning-hub/core/i18n'
+import { createAppTranslator } from '@/lib/app-translator'
 import { searchContextFor, searchContextFooter } from '@learning-hub/core/ai/search-context'
 import { aiErrorResponse, readJson, withRoute } from '@/lib/api'
 import { AIUnavailableError, requireAI, type AIClient } from '@/lib/ai'
 import { requirePrincipal } from '@/lib/auth'
-import { pageRoleFor, pageScope } from '@/server/handlers/pages/_collab'
+import { pageScope } from '@/server/handlers/pages/_collab'
 
 const schema = z
   .object({
@@ -50,10 +50,10 @@ function localeFor(req: Request, asked?: string): string {
 }
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
-  const workspaceId = pageScope(req)
+  const principal = requirePrincipal(req, { allowMember: true })
+  const workspaceId = pageScope(req, 'content.edit')
   const body = await readJson(req, schema)
-  const t = createTranslator(localeFor(req, body.locale)).t
+  const t = createAppTranslator(localeFor(req, body.locale), 'latn').t
 
   // Membership first: someone who has left is told that, not given a generic failure.
   const member = principalLookup().actorOwnsOrBelongs(principal.actorId, workspaceId)
@@ -65,9 +65,13 @@ export const POST = withRoute(async (req: Request) => {
       // boundary that is simply "not readable", which is the same answer as no access.
       let readable = false
       try {
-        const role = pageRoleFor(page.pageId, workspaceId, principal.actorId)
+        const role = pageAccessFor({
+          pageId: page.pageId,
+          workspaceId,
+          principalId: principal.actorId,
+        })
         readable =
-          role !== 'ancestor_depth_exceeded' &&
+          typeof role !== 'string' &&
           role.role !== null &&
           roleRank(role.role) >= roleRank('viewer')
       } catch {

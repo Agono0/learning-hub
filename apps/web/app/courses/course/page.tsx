@@ -46,7 +46,6 @@ import { CourseEnrolmentPanel } from '@/components/CourseEnrolmentPanel'
 import { CourseLifecyclePanel } from '@/components/CourseLifecyclePanel'
 import { AuthoringLogSection } from '@/components/AuthoringLogPanel'
 import { useStoredSetting } from '@/lib/settings-store'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { languageState } from '@learning-hub/core/courses'
 import { CoveragePaceCard } from '@/components/CoveragePaceCard'
 import { apiDownload, apiGet } from '@/lib/transport'
@@ -66,6 +65,7 @@ import {
 } from '@/ui'
 import { ClayIn, Reveal, staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type Lesson = CourseOverview['modules'][number]['lessons'][number]
 
@@ -178,7 +178,7 @@ function ImproveSheet({
 function Course() {
   const id = useIdParam()
   const locale = useStoredSetting<string>('language.locale')
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const qc = useQueryClient()
   const [improveOpen, setImproveOpen] = useState(false)
   const { data, isLoading, error } = useQuery({

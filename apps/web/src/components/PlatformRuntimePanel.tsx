@@ -124,7 +124,7 @@ export function PlatformRuntimePanel() {
       </div>
 
       {unreachable ? (
-        <div className="panel space-y-2 border-l-4 border-l-(--warn-strong,var(--ac-strong)) p-4">
+        <div className="panel space-y-2 border-s-4 border-l-(--warn-strong,var(--ac-strong)) p-4">
           <p className="font-semibold">The headless server is not answering</p>
           <p className="text-sm text-tertiary">
             The web app runs without it; this page is the only place that needs it. Start it with{' '}
@@ -182,7 +182,7 @@ export function PlatformRuntimePanel() {
           </div>
 
           {runtime.data.bind.exposed ? (
-            <div className="panel border-l-4 border-l-(--warn-strong,var(--ac-strong)) p-4">
+            <div className="panel border-s-4 border-l-(--warn-strong,var(--ac-strong)) p-4">
               <p className="font-semibold">This server listens beyond loopback</p>
               {runtime.data.bind.warnings.map((warning) => (
                 <p key={warning} className="mt-1 text-sm text-tertiary">
@@ -242,18 +242,18 @@ export function PlatformRuntimePanel() {
         ) : (
           <>
             <div className="mt-3 max-h-80 overflow-auto rounded-lg border border-(--ac-soft)/60">
-              <table className="w-auto min-w-[420px] border-collapse text-left text-sm">
+              <table className="w-auto min-w-[420px] border-collapse text-start text-sm">
                 <thead>
                   <tr className="border-b border-(--ac-soft)">
                     <th
                       scope="col"
-                      className="py-2 pr-3 text-xs font-medium uppercase tracking-wider text-tertiary"
+                      className="py-2 pe-3 text-xs font-medium uppercase tracking-wider text-tertiary"
                     >
                       Method
                     </th>
                     <th
                       scope="col"
-                      className="py-2 pr-3 text-xs font-medium uppercase tracking-wider text-tertiary"
+                      className="py-2 pe-3 text-xs font-medium uppercase tracking-wider text-tertiary"
                     >
                       Path
                     </th>
@@ -268,9 +268,9 @@ export function PlatformRuntimePanel() {
                 <tbody>
                   {shownEntries.map((entry) => (
                     <tr key={entry.key} className="border-b border-(--ac-soft)/60 last:border-0">
-                      <td className="py-2 pr-3 font-mono text-xs">{entry.method}</td>
-                      <td className="py-2 pr-3 font-mono text-xs">{entry.path ?? '(matcher)'}</td>
-                      <td className="py-2 pr-3 text-right">
+                      <td className="py-2 pe-3 font-mono text-xs">{entry.method}</td>
+                      <td className="py-2 pe-3 font-mono text-xs">{entry.path ?? '(matcher)'}</td>
+                      <td className="py-2 pe-3 text-end">
                         <span
                           className={`inline-block rounded px-2 py-0.5 text-xs ${AUTH_STYLES[entry.auth]}`}
                         >

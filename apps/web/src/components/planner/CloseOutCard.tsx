@@ -12,7 +12,6 @@
  */
 import React, { useMemo, useState } from 'react'
 import { MoonStar } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
 import {
   MAX_ANSWER_LENGTH,
   nextPrompt,
@@ -22,10 +21,11 @@ import {
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, TextArea } from '@/ui'
 import { useStudyDays } from './use-study-days'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function CloseOutCard() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const { ledger, close } = useStudyDays()
   const [answer, setAnswer] = useState('')
 

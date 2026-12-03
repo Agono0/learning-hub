@@ -9,8 +9,8 @@ import { requirePrincipal } from '@/lib/auth'
 import { guard, pageScope } from '../../_shared'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
-  const workspaceId = pageScope(req)
+  requirePrincipal(req, { allowMember: true })
+  const workspaceId = pageScope(req, 'content.read')
   const refresh = new URL(req.url).searchParams.get('refresh') === '1'
   return Response.json(guard(() => storedVaultLinkStats(workspaceId, { refresh })))
 })

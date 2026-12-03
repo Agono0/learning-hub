@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   anchorFor,
   onFontChange,
+  recoverInBook,
   resolveAnchor,
   sameAnchor,
   type EpubAnchor,
@@ -36,5 +37,34 @@ describe('EPUB anchors (EPB-002)', () => {
     expect(resolveAnchor(anchor, text)).toEqual({ start: 0, end: 17, status: 'exact' })
     expect(sameAnchor(anchor, anchorFor('ch1', text, 0, 17))).toBe(true)
     expect(sameAnchor(anchor, anchorFor('ch2', text, 0, 17))).toBe(false)
+  })
+})
+
+describe('recovering a mark the block resolver could not place', () => {
+  const chapters = [
+    { id: 'c1', text: 'The cell divides. Then it grows.' },
+    { id: 'c2', text: 'See chapter 3 for the exception. Water matters.' },
+  ]
+
+  it('finds the quote in the chapter it moved to, and says where', () => {
+    const hit = recoverInBook('See chapter 3', chapters)
+    expect(hit).toEqual({ chapterId: 'c2', start: 0, end: 13 })
+  })
+
+  it('answers nothing when the quote is nowhere in this copy', () => {
+    expect(recoverInBook('a sentence from another edition', chapters)).toBeNull()
+  })
+
+  it('does not search for an empty quote', () => {
+    expect(recoverInBook('   ', chapters)).toBeNull()
+  })
+
+  it('takes the first chapter that carries the quote, in reading order', () => {
+    const repeated = [
+      { id: 'c1', text: 'nothing here' },
+      { id: 'c2', text: 'Water matters.' },
+      { id: 'c3', text: 'Water matters, again.' },
+    ]
+    expect(recoverInBook('Water matters', repeated)?.chapterId).toBe('c2')
   })
 })

@@ -47,7 +47,6 @@ import {
   Vibrate,
   Wand2,
 } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
 import type { AIProvider } from '@learning-hub/core/types'
 import { FSRS6_DEFAULT_WEIGHTS } from '@learning-hub/core/fsrs-optimizer'
 import {
@@ -82,7 +81,6 @@ import { AddDevicePanel } from '@/components/settings/AddDevicePanel'
 import { ShortcutsSection } from '@/components/settings/ShortcutsSection'
 import { UpdatesSettingsSection } from '@/components/UpdatesSettingsSection'
 import { apiGet, apiSend } from '@/lib/transport'
-import { useStoredSetting } from '@/lib/settings-store'
 import {
   Badge,
   Button,
@@ -133,9 +131,17 @@ import { CalendarSection } from './sections/CalendarSection'
 import { AppearanceSection } from './sections/AppearanceSection'
 import { InAppNotices } from '@/components/settings/InAppNotices'
 import { StudyDefaultsSection } from './sections/StudyDefaultsSection'
+import { DiscoverySyncSection } from './sections/DiscoverySyncSection'
+import { KeyboardSection } from './sections/KeyboardSection'
+import { BackupSection } from './sections/BackupSection'
+import { PrivacySection } from './sections/PrivacySection'
+import { SharedSpace } from '@/components/settings/SharedSpace'
+import { SoundControls } from '@/components/settings/SoundControls'
 import { SettingsSearchBar } from '@/components/settings/SettingsSearchBar'
+import { HistoryRetentionSection } from '@/components/settings/HistoryRetentionSection'
 import { DetoxWizard } from '@/components/DetoxWizard'
 import { queryKeys } from '@/lib/query-keys'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** One-line live summary of device permission status (linked center holds the detail). */
 function PermissionSummaryLine() {
@@ -283,7 +289,13 @@ const SECTION_ANCHORS = [
   { id: 'settings-reminders', labelKey: 'settings.section.reminders' },
   { id: 'settings-permissions', labelKey: 'settings.section.permissions' },
   { id: 'settings-updates', labelKey: 'settings.section.updates' },
+  { id: 'settings-keyboard', labelKey: 'settings.shortcuts.heading' },
   { id: 'settings-shortcuts', labelKey: 'settings.pageSection.shortcuts' },
+  { id: 'settings-discovery-sync', labelKey: 'settings.section.discoverySync' },
+  { id: 'settings-backup', labelKey: 'settings.section.backup' },
+  { id: 'settings-privacy', labelKey: 'settings.section.privacy' },
+  { id: 'settings-shared-space', labelKey: 'settings.shared.heading' },
+  { id: 'settings-sounds', labelKey: 'settings.sounds.heading' },
   { id: 'settings-online', labelKey: 'settings.section.online' },
   { id: 'settings-power-tools', labelKey: 'settings.section.powerTools' },
   { id: 'settings-anki', labelKey: 'settings.section.anki' },
@@ -324,7 +336,7 @@ const ADVANCED_SECTION_IDS = [
  * page's one primary action (Save).
  */
 function SectionJumpNav({ onJump }: { onJump: (id: string) => void }) {
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t } = useAppTranslator()
   // GSAP reveal on the chip row (mandate: GSAP owns inner grids the framer
   // pass does not cover; the chips are plain buttons, no framer conflict).
   const chipsRef = useGsapReveal<HTMLDivElement>({ y: 8, stagger: 0.03 })
@@ -359,11 +371,11 @@ function SectionJumpNav({ onJump }: { onJump: (id: string) => void }) {
           (11 chips), so a static fade is safe at every width: it dissolves
           into the surrounding surface (the pill's own white/85 in light mode,
           the body's --hub-bg in dark) and the row's trailing ghost padding
-          (pr-8) lets the final chip scroll fully clear of the fade zone.
+          (pe-8) lets the final chip scroll fully clear of the fade zone.
           pointer-events-none keeps every chip tappable beneath the overlay. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-1.5 right-px w-10 rounded-e-2xl bg-gradient-to-l from-white via-white/80 to-transparent dark:from-(--hub-sunken) dark:via-(--hub-sunken)/80 dark:to-transparent"
+        className="pointer-events-none absolute inset-y-1.5 end-px w-10 rounded-e-2xl bg-gradient-to-l from-white via-white/80 to-transparent dark:from-(--hub-sunken) dark:via-(--hub-sunken)/80 dark:to-transparent"
       />
     </nav>
   )
@@ -409,7 +421,7 @@ interface FsrsStatusResponse {
 }
 
 export default function SettingsPage() {
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t } = useAppTranslator()
   const qc = useQueryClient()
   const { toast } = useToast()
   const { data } = useQuery<{ settings: SettingsRow }>({
@@ -942,6 +954,30 @@ export default function SettingsPage() {
         <CalendarSection />
         <AppearanceSection />
         <StudyDefaultsSection />
+        <KeyboardSection />
+        <BackupSection />
+        <PrivacySection />
+        <section
+          id="settings-shared-space"
+          className="panel scroll-mt-32 space-y-4 md:scroll-mt-24"
+        >
+          <SharedSpace />
+        </section>
+        <section id="settings-sounds" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
+          <SoundControls />
+        </section>
+      </Reveal>
+
+      {/* Nearby devices and local sync (spec 26, LSYN-021 to LSYN-028). */}
+      <Reveal>
+        <DiscoverySyncSection />
+      </Reveal>
+
+      {/* Page history retention: the window, the storage each choice keeps (spec 12 HIS-022). */}
+      <Reveal>
+        <section className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
+          <HistoryRetentionSection t={t} />
+        </section>
       </Reveal>
 
       {/* Command hotkeys: remap, chords, conflicts, import/export (PR E). */}
@@ -1338,7 +1374,7 @@ const TRAIT_BARS = [
  * desiredRetention) and refreshes the dashboard undo record.
  */
 function LearnerProfileSection() {
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t } = useAppTranslator()
   const qc = useQueryClient()
   const { toast } = useToast()
   const { data } = useQuery<{ settings: SettingsRow }>({
@@ -1612,7 +1648,7 @@ const ANKI_MODES = ['live_loopback', 'apkg_export', 'mirror_readonly'] as const
 type AnkiSyncMode = (typeof ANKI_MODES)[number]
 
 function OnlineIdentitySection() {
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t } = useAppTranslator()
   const qc = useQueryClient()
   const { toast } = useToast()
   const identityQuery = useQuery({
@@ -1765,7 +1801,7 @@ function OnlineIdentitySection() {
 }
 
 function PowerToolsSection() {
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t } = useAppTranslator()
   // Audit L7a: the Quick-HUD style used to live only in component state and
   // was lost on reload. It now hydrates from localStorage after mount and
   // writes through on change. Device-local scope (see QUICKHUD_STYLE_KEY).
@@ -1848,7 +1884,7 @@ function PowerToolsSection() {
 }
 
 function AnkiConnectSection() {
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t } = useAppTranslator()
   // Audit L7a: sync mode persisted device-locally (see ANKI_MODE_KEY) instead
   // of evaporating with component state; still feeds the test POST below.
   const [syncMode, setSyncMode] = useState<AnkiSyncMode>('live_loopback')
@@ -1967,7 +2003,7 @@ type WorldSoundscape = 'birds' | 'rain' | 'fire' | 'wind' | 'none'
  * toast (the old 2-second "saved" span was easy to miss below the fold).
  */
 function WorldSettingsSection() {
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t } = useAppTranslator()
   const { toast } = useToast()
   const [viewMode, setViewMode] = useState<WorldViewMode>('hybrid')
   const [timerTheme, setTimerTheme] = useState<WorldTimerTheme>('tree')

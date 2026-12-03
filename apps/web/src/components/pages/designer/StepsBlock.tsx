@@ -6,8 +6,7 @@
  * A wrapped step lines up after its number, an empty one keeps its height, and the block never
  * nests, never becomes a task and says nothing about itself.
  */
-import React, { useEffect, useMemo, useRef } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import React, { useEffect, useRef } from 'react'
 import {
   STEPS_ADD_KEY,
   STEPS_DONE_KEY,
@@ -21,6 +20,7 @@ import {
   type Step,
 } from '@learning-hub/core/blocks/steps'
 import { cx } from '@/ui/cx'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** A step's own text, wrapping inside the block and never cut at its edge. */
 function StepField({
@@ -74,7 +74,7 @@ export function StepsBlock({
   editable?: boolean
   onChange?: (steps: Step[]) => void
 }) {
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const view = stepsView(steps, locale, numerals)
 
   return (
@@ -93,7 +93,7 @@ export function StepsBlock({
               aria-label={t(STEPS_DONE_KEY)}
               data-step-done
               className={cx(
-                'mt-0.5 h-4 w-4 shrink-0 rounded-full border text-[9px] leading-none transition-colors focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none',
+                'mt-0.5 h-4 w-4 shrink-0 rounded-full border text-9 leading-none transition-colors focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none',
                 step.done
                   ? 'border-transparent bg-neutral-900/15 text-body dark:bg-white/20'
                   : 'border-black/15 text-transparent dark:border-white/25',
@@ -132,7 +132,7 @@ export function StepsBlock({
               onClick={() => onChange?.(removeStep(steps, index))}
               aria-label={t(STEPS_REMOVE_KEY)}
               data-step-remove
-              className="mt-0.5 rounded-lg px-1 text-[11px] text-tertiary opacity-0 transition-opacity hover:bg-neutral-900/5 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none group-hover/step:opacity-100 dark:hover:bg-white/5"
+              className="mt-0.5 rounded-lg px-1 text-11 text-tertiary opacity-0 transition-opacity hover:bg-neutral-900/5 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none group-hover/step:opacity-100 dark:hover:bg-white/5"
             >
               ×
             </button>
@@ -145,7 +145,7 @@ export function StepsBlock({
             type="button"
             onClick={() => onChange?.(insertStep(steps, steps.length))}
             data-step-add
-            className="rounded-lg px-1.5 py-0.5 text-[11px] text-tertiary hover:bg-neutral-900/5 focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:hover:bg-white/5"
+            className="rounded-lg px-1.5 py-0.5 text-11 text-tertiary hover:bg-neutral-900/5 focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:hover:bg-white/5"
           >
             {t(STEPS_ADD_KEY)}
           </button>

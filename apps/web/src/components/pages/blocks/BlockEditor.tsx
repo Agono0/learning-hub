@@ -31,6 +31,11 @@ import {
   type Block,
   type BlockMenuItem,
 } from '@learning-hub/core/blocks/index'
+import { codePointOffset, diffText, mapOffset, utf16Offset } from '@learning-hub/core/collab-merge'
+import { RowCursors } from '../../collab/RowCursors'
+import { useCollabSession } from '../../collab/useCollabSession'
+import { useLiveFlag } from '../../collab/useLiveFlag'
+import { useRemoteCursors } from '../../collab/useRemoteCursors'
 import { fetchPageBlocks, sendBlockOps, type BlockOp } from '@/lib/blocks-api'
 import { EditorMenuPopup } from '../editor/menus/EditorMenuPopup'
 import { FlashcardBlock } from './FlashcardBlock'
@@ -54,10 +59,12 @@ import {
   withInsertIds,
   type History,
 } from './undo'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { blocksEditorEnabled } from './flag'
-import { intentFor, liveBlocks, opsForIntent, previousSibling, siblingIndex } from './block-editing'
+import { hiddenProps, intentFor, liveBlocks, opsForIntent, previousSibling, siblingIndex } from './block-editing'
+import { hiddenList } from '@learning-hub/core/blocks/hidden'
+import { HiddenBlocksBar } from '../designer/HiddenBlocksBar'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const ROW_TEXT: Record<string, string> = {
   paragraph: 'text-base',
@@ -88,6 +95,11 @@ const FALLS_BACK = new Set([
   'callout',
 ])
 const LIST_TYPES = new Set(['bulleted_list_item', 'numbered_list_item', 'to_do'])
+
+/** `h1`..`h3` carry their level as a placeholder, so the digit follows the reader's numeral setting. */
+function headingParams(id: string): { level: number } | undefined {
+  return /^h\d$/.test(id) ? { level: Number(id.slice(1)) } : undefined
+}
 
 function asArea(el: HTMLElement | null | undefined): HTMLTextAreaElement | null {
   return el instanceof HTMLTextAreaElement ? el : null
@@ -191,7 +203,7 @@ export function BlockEditor({
   const heldText = useRef<Record<string, string>>({})
   const enabled = blocksEditorEnabled()
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
 
   useEffect(() => {
     let live = true
@@ -215,6 +227,8 @@ export function BlockEditor({
   const live = useMemo(() => liveBlocks(blocks), [blocks])
   const shown = useMemo(() => visibleBlocks(live), [live])
   const numbers = useMemo(() => numberFor(live), [live])
+  // A hidden block stays on the page and keeps its place; the rows simply do not draw it.
+  const hidden = useMemo(() => hiddenList(live), [live])
 
   // Another page must not show this one's rows while its own tree is on the way.
   useEffect(() => {
@@ -343,11 +357,35 @@ export function BlockEditor({
     [send],
   )
 
+  /** Adding a kind appends one row of it, and only says so once the server answered with the tree. */
+  const addKind = useCallback(
+    async (type: string) => {
+      if (busy) throw new Error(t('blocks.saving'))
+      setBusy(true)
+      setError(null)
+      try {
+        const next = await sendBlockOps(pageId, workspaceId, [
+          { kind: 'insert', type, index: live.length, text: [] },
+        ])
+        setBlocks(next)
+        const added = liveBlocks(next)[live.length]
+        if (added) setFocusId(added.id)
+        setAdding(false)
+      } catch (e: unknown) {
+        setError(e instanceof Error ? e.message : t('blocks.refused'))
+        throw e
+      } finally {
+        setBusy(false)
+      }
+    },
+    [busy, live.length, pageId, workspaceId, t],
+  )
+
   const onKeyDown = useCallback(
     async (event: React.KeyboardEvent<HTMLTextAreaElement>, block: Block) => {
       const el = event.currentTarget
       const value = el.value
-      const previous = previousSibling(live, block.id)
+      const previous = previousSibling(shown, block.id)
       const intent = intentFor(event, {
         offset: el.selectionStart,
         textLength: value.length,
@@ -366,7 +404,7 @@ export function BlockEditor({
         : previous
           ? toPlainText(previous.text ?? [])
           : ''
-      const before = siblingIndex(live, block.id)
+      const before = siblingIndex(shown, block.id)
       const visible = withVisibleText(blocks, block.id, value, previous?.id ?? null, previousValue)
       const { ops, focus } = opsForIntent(intent, visible, block.id)
       if (!ops.length) {
@@ -439,7 +477,7 @@ export function BlockEditor({
   const menuItems = useMemo(() => {
     if (menu === null) return []
     return filterBlockMenu(menu.query, BLOCK_MENU_ITEMS, (item) =>
-      t(`editor.block.menu.${item.id}`),
+      t(`editor.block.menu.${item.id}`, headingParams(item.id)),
     )
   }, [menu, locale])
 
@@ -699,6 +737,65 @@ export function BlockEditor({
   const iconButton =
     'inline-flex h-7 w-7 items-center justify-center rounded text-neutral-500 hover:bg-neutral-100 disabled:opacity-30 dark:text-neutral-400 dark:hover:bg-neutral-800'
 
+  const liveFlag = useLiveFlag(workspaceId)
+  /** Pending merges from someone else's edit, one timer per row. */
+  const persistTimers = useRef<Record<string, number>>({})
+
+  /**
+   * A row's merged text changed because someone else typed. The field takes it and the caret keeps
+   * its place in the text; the merged text is then saved like any edit, so the saved page follows.
+   * Rows that are not on the screen are left to the next load.
+   */
+  const onRemoteText = useCallback(
+    ({ blockId, text }: { blockId: string; text: string }) => {
+      const el = refs.current[blockId]
+      if (!el || el.value === text) return
+      const change = diffText(el.value, text)
+      const focused = document.activeElement === el
+      const start = codePointOffset(el.value, el.selectionStart)
+      const end = codePointOffset(el.value, el.selectionEnd)
+      el.value = text
+      if (focused && change) {
+        el.setSelectionRange(
+          utf16Offset(text, mapOffset(start, change)),
+          utf16Offset(text, mapOffset(end, change)),
+        )
+      }
+      window.clearTimeout(persistTimers.current[blockId])
+      persistTimers.current[blockId] = window.setTimeout(() => {
+        const block = blocksRef.current.find((b) => b.id === blockId)
+        const field = refs.current[blockId]
+        if (!block || !field || field.value === toPlainText(block.text ?? [])) return
+        heldText.current[blockId] = field.value
+        void save([{ kind: 'update', id: blockId, text: editRuns(block.text ?? [], field.value) }])
+      }, 800)
+    },
+    [save],
+  )
+  const collab = useCollabSession({
+    workspaceId,
+    pageId,
+    enabled: liveFlag.live && loaded,
+    onRemoteText,
+  })
+  const cursors = useRemoteCursors({ workspaceId, pageId, enabled: liveFlag.live && loaded })
+  useEffect(
+    () => () => {
+      Object.values(persistTimers.current).forEach((id) => window.clearTimeout(id))
+    },
+    [],
+  )
+  const reportCaret = useCallback(
+    (blockId: string, el: HTMLTextAreaElement) => {
+      cursors.report(
+        blockId,
+        codePointOffset(el.value, el.selectionStart),
+        codePointOffset(el.value, el.selectionEnd),
+      )
+    },
+    [cursors],
+  )
+
   const renderRow = (entry: { key: string; block: Block | null }) => {
     const block = entry.block
     const text = block ? toPlainText(block.text ?? []) : ''
@@ -842,8 +939,13 @@ export function BlockEditor({
           defaultValue={block ? text : (pendingRow?.text ?? '')}
           className={`min-w-0 flex-1 resize-none bg-transparent p-1 outline-none ${textClass}`}
           onInput={(event) => {
-            if (block) onInput(event, block)
-            else fit(event.currentTarget)
+            if (block) {
+              onInput(event, block)
+              collab.localEdit(block.id, event.currentTarget.value)
+            } else fit(event.currentTarget)
+          }}
+          onSelect={(event) => {
+            if (block) reportCaret(block.id, event.currentTarget)
           }}
           onKeyDown={(event) => {
             if (block) onRowKeyDown(event, block)
@@ -898,7 +1000,7 @@ export function BlockEditor({
               aria-label={
                 props.open === true ? t('editor.block.toggle.open') : t('editor.block.toggle.close')
               }
-              className={`${iconButton} mt-0.5 h-6 w-6`}
+              className={`${iconButton} mt-0.5 h-6 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-6`}
               onClick={() => {
                 if (!block) return
                 void save([{ kind: 'update', id: block.id, props: { open: props.open !== true } }])
@@ -976,6 +1078,14 @@ export function BlockEditor({
         }}
       >
         {block ? (
+          <RowCursors
+            cursors={cursors.cursors.filter((c) => c.blockId === block.id)}
+            self={cursors.self}
+            rowWidthPx={refs.current[block.id]?.clientWidth ?? 320}
+            t={t}
+          />
+        ) : null}
+        {block ? (
           <div className="relative shrink-0">
             <button
               type="button"
@@ -1043,7 +1153,7 @@ export function BlockEditor({
                           )
                         }}
                       >
-                        {t(`editor.block.turn.${option.id}`)}
+                        {t(`editor.block.turn.${option.id}`, headingParams(option.id))}
                       </button>
                     ))}
                     <hr className="my-1 border-neutral-200 dark:border-(--hub-border)" />
@@ -1100,6 +1210,15 @@ export function BlockEditor({
           {t('blocks.saving')}
         </span>
       )}
+      {liveFlag.live && collab.status !== 'off' && (
+        <span
+          role="status"
+          data-testid="live-editing-status"
+          className="block text-xs text-neutral-600 dark:text-neutral-300"
+        >
+          {t(`collab.live.status.${collab.status}`)}
+        </span>
+      )}
       {loaded && (history.undo.length > 0 || history.redo.length > 0) ? (
         <div className="flex justify-end gap-1">
           <button
@@ -1129,6 +1248,17 @@ export function BlockEditor({
           {t('editor.block.selected', { count: selected.length })}
         </span>
       ) : null}
+      {hidden !== null && (
+        <HiddenBlocksBar
+          blocks={live}
+          locale={locale}
+          onShow={(blockId) => {
+            const target = live.find((item) => item.id === blockId)
+            if (!target) return
+            void save([{ kind: 'update', id: target.id, props: hiddenProps(target.props, false) }])
+          }}
+        />
+      )}
       <ul
         ref={listRef}
         tabIndex={selected.length > 0 ? 0 : -1}
@@ -1181,7 +1311,7 @@ export function BlockEditor({
           title={t('editor.block.menu.title')}
           rows={menuItems.map((item) => ({
             id: item.id,
-            label: t(`editor.block.menu.${item.id}`),
+            label: t(`editor.block.menu.${item.id}`, headingParams(item.id)),
           }))}
           activeIndex={menu.active}
           anchor={menuAnchor}

@@ -8,9 +8,10 @@
  * that is shown to staff only) and set the validity period. Anyone signed in can check a code.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface CertificateRow {
   courseTitle: string
@@ -157,7 +158,7 @@ export function CertificatePanel({
   courseId: number
   locale?: string
 }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const [cert, setCert] = useState<CertificateRow | null>(null)
   const [staff, setStaff] = useState(false)
   const [load, setLoad] = useState<'loading' | 'error' | 'ok'>('loading')
@@ -169,11 +170,15 @@ export function CertificatePanel({
   const [revokeNote, setRevokeNote] = useState('')
   const [typed, setTyped] = useState('')
   const [check, setCheck] = useState<CheckRow | null>(null)
+  const [learners, setLearners] = useState<string[]>([])
+  const [learner, setLearner] = useState<string | null>(null)
 
   const refresh = useCallback(async () => {
     try {
+      const q = new URLSearchParams({ courseId: String(courseId) })
+      if (learner !== null) q.set('learnerId', learner)
       const res = await apiGet<{ staff: boolean; certificate: CertificateRow | null }>(
-        `/api/curriculum/certificate-lifecycle?courseId=${courseId}`,
+        `/api/curriculum/certificate-lifecycle?${q.toString()}`,
       )
       setCert(res.certificate)
       setStaff(Boolean(res.staff))
@@ -183,12 +188,32 @@ export function CertificatePanel({
     } catch {
       setLoad('error')
     }
-  }, [courseId])
+  }, [courseId, learner])
 
   useEffect(() => {
     setLoad('loading')
     void refresh()
   }, [refresh])
+
+  // Who the course has, so staff can read and act for one learner at a time. Only staff ask: a
+  // learner sees their own certificate and no list of anyone else.
+  useEffect(() => {
+    if (!staff) return
+    let live = true
+    void (async () => {
+      try {
+        const res = await apiGet<{ learners?: { userId: string }[] }>(
+          `/api/curriculum/enrolments?courseId=${courseId}&roster=1`,
+        )
+        if (live) setLearners((res.learners ?? []).map((row) => row.userId))
+      } catch {
+        if (live) setLearners([])
+      }
+    })()
+    return () => {
+      live = false
+    }
+  }, [staff, courseId])
 
   const errText = (e: unknown) => {
     const code = e instanceof Error ? e.message : ''
@@ -200,7 +225,11 @@ export function CertificatePanel({
   const send = async (payload: Record<string, unknown>, done: string) => {
     setBusy(true)
     try {
-      await apiSend('/api/curriculum/certificate-lifecycle', 'POST', { courseId, ...payload })
+      await apiSend('/api/curriculum/certificate-lifecycle', 'POST', {
+        courseId,
+        ...(learner === null ? {} : { learnerId: learner }),
+        ...payload,
+      })
       setNote(t.t(done))
       await refresh()
     } catch (e) {
@@ -235,6 +264,24 @@ export function CertificatePanel({
       <p role="status" aria-live="polite" className="min-h-5 text-sm text-faint">
         {note}
       </p>
+      {staff && learners.length > 0 ? (
+        <label className="flex flex-wrap items-center gap-2 text-xs text-faint">
+          {t.t('l9.cert.learner')}
+          <select
+            data-testid="cert-learner"
+            className={field}
+            value={learner ?? ''}
+            onChange={(e) => setLearner(e.target.value === '' ? null : e.target.value)}
+          >
+            <option value="">{t.t('l9.cert.learnerYou')}</option>
+            {learners.map((id) => (
+              <option key={id} value={id}>
+                {id}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : null}
       {load === 'loading' ? (
         <p role="status" className="text-sm text-faint">
           {t.t('l9.cert.loading')}

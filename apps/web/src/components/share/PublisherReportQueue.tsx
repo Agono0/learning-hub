@@ -8,10 +8,9 @@
  * who, and abuse of the channel is the publisher's blocklist decision rather than a reply thread.
  */
 import { useEffect, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { Badge, Button, Callout, Panel } from '@/ui'
-import { useStoredSetting } from '@/lib/settings-store'
 import { shareAction } from './api'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface QueueReport {
   id: string
@@ -35,7 +34,7 @@ export interface PublisherReportQueueProps {
 const formatDay = (iso: string): string => (iso.length >= 10 ? iso.slice(0, 10) : iso)
 
 export function PublisherReportQueue({ channelId }: PublisherReportQueueProps) {
-  const t = createTranslator(useStoredSetting<string>('language.locale')).t
+  const t = useAppTranslator().t
   const [queue, setQueue] = useState<QueueGroup[] | null>(null)
   const [dismissed, setDismissed] = useState<string | null>(null)
 

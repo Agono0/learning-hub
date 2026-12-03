@@ -132,8 +132,8 @@ function candidatesFor(
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
-  const workspaceId = pageScope(req)
+  requirePrincipal(req, { allowMember: true })
+  const workspaceId = pageScope(req, 'content.read')
   const computedAt = Date.now()
   const facts = graphFacts(workspaceId)
   const cards: InsightCard[] = buildInsightCards({

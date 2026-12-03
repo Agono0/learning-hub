@@ -26,7 +26,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Credits are visible in the app.
 - **Test plan:** build check with a deliberately unlisted file, UI (About section), manual script (remove an asset and confirm the build fails).
 - **Sources:** our design; the project rule that shipped media must be original or carry a recorded license.
-- **Baseline:** `[ ]` no credits file exists; all current ambient sound is synthesized.
+- **Baseline:** `[x]` `packages/core/src/ambient/credits.ts` holds the credit row shape, the five license allowlist and the whole check (a file with no row, a hash mismatch, a license outside the allowlist, a row pointing at a missing file, an uncredited parent of a derived asset). No credits file and no build script exist yet, and all current ambient sound is synthesized.
 - **Arabic and RTL:** Credit text stays in the author's language with the license name untranslated; the page mirrors.
 
 ### AMB-951 Generated background presets
@@ -53,7 +53,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Low tier devices disable heavy presets.
 - **Test plan:** unit (determinism), visual (each preset in both themes), performance (each preset on a mid range phone).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no generated backgrounds.
+- **Baseline:** `[x]` `packages/core/src/ambient/presets.ts` registers the five presets with bounded parameters and no shader code, the 30 fps and 1x pixel ratio caps, a static frame per preset, seeded determinism, GPU cost tiers that disable the heavy presets on a low tier device and the scrim requirement; the renderer is not built.
 - **Arabic and RTL:** Names and descriptions are translated; tiles mirror and the sliders follow the reading side.
 
 ### AMB-952 Sound catalogue metadata
@@ -80,7 +80,17 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Search works across languages.
 - **Test plan:** unit (catalogue validation), UI (search in both languages), manual script (add a generator without an entry).
 - **Sources:** our design.
-- **Baseline:** `[~]` sound presets exist in `focus-soundscape.ts` without catalogue metadata.
+- **Baseline:** `[~]` the catalogue rules are built in `packages/core/src/audio/catalogue.ts`,
+  the entries are not. Built there: the entry shape (`id`, `nameEn`, `nameAr`, `family`,
+  `description`, `cost`, `headphoneHint`, `licenseRef`), `validateCatalogue` refusing a missing
+  name or description, a sampled sound with no license reference and a duplicate name in the same
+  language, `missingCatalogueEntries` for a generator with no entry, `searchCatalogue` matching
+  both names and the description in either language, and `groupByFamily` in the declared family
+  order. `CATALOGUE_FAMILIES` extends the generator families with `mechanical`, and
+  `COST_NODE_BUDGET` maps each cost hint to a node count capped by `MAX_GENERATOR_NODES`, so the
+  two definitions cannot drift. Tests: `packages/core/tests/audio-catalogue.test.ts`. Open: the
+  reviewed Arabic names for every bundled sound and the picker that groups and searches them.
+- **Baseline:** `[x]` corrected 2026-12-02: sound presets exist in `packages/core/src/audio/generators/` with families and ids but without the catalogue metadata this entry asks for.
 - **Arabic and RTL:** Arabic names are written by reviewers, not transliterated; the picker mirrors and the hint has a text label.
 
 ### AMB-953 User images: provenance and takedown
@@ -107,7 +117,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] No remote deletion is attempted.
 - **Test plan:** unit (metadata strip on a fixture with GPS), UI (remove and share), manual script (share without attachments and inspect the file).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no user images.
+- **Baseline:** `[x]` `packages/core/src/ambient/image-provenance.ts` holds the record (source, date, hash, no file name), the deletion of every variant with the gradient fallback, the explicit share choice that lists images first, the refusal of remote deletion and the metadata policy that never reads GPS and strips on re-encode; the image picker and the web library are not built.
 - **Arabic and RTL:** The image row and note are translated; file names keep their own direction.
 
 ### AMB-954 Scene names and descriptions review
@@ -134,7 +144,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Local scenes are unaffected.
 - **Test plan:** unit (filter fixtures in both languages), handler (publish refusal), manual script (report a scene).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no scene publishing metadata.
+- **Baseline:** `[x]` `packages/core/src/ambient/scene-meta.ts` holds the 60 and 500 character caps, the publish-only rule that leaves local scenes alone, the generic refusal that never quotes the matched word, the report reasons and the taken down state; the publish route and the character counters are not built.
 - **Arabic and RTL:** Arabic word list reviewed by a native speaker; the refusal message is neutral in both languages.
 
 ### AMB-955 Image and audio format rules
@@ -161,7 +171,15 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Animated images keep the first frame with a note.
 - **Test plan:** unit (conversion hashes on fixtures), UI (upload a HEIC), manual script (check output sizes).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no image pipeline.
+- **Baseline:** `[~]` the decision layer is built in `packages/core/src/ambient/image-rules.ts`,
+  the conversion is not. Built there: `bundledImageVerdict` accepts WebP and AVIF as they are,
+  keeps PNG only for transparency under 100 KB and converts JPEG, HEIC and TIFF into the bundle
+  format; `fitsLongEdge` enforces the 2560 px background cap; `uploadPlan` always stores WebP at
+  quality 82, keeps the first frame of an animated file with a note, and applies the size cap
+  after conversion, showing the resulting size when it refuses. `IMAGE_RULES` holds the numbers
+  once. Tests: `packages/core/tests/ambient-image-rules.test.ts`. Open:
+  `apps/web/src/lib/image-pipeline.ts`, the actual byte conversion, and the determinism hash test
+  on fixtures, which needs that pipeline to exist.
 - **Arabic and RTL:** No direction specific behavior; size text uses locale number formatting.
 
 ### AMB-956 Localizing bundled content names

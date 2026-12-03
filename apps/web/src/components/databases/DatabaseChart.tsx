@@ -1,11 +1,11 @@
 'use client'
 import React, { useEffect, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import type { DatabaseState, DatabaseView } from '@learning-hub/core/databases/index'
 import type { ChartResult, ChartSettings, ChartGroup } from '@learning-hub/core/databases/chart'
 import { queryDatabaseChart } from '@/lib/databases-api'
 import { useAppFormatters } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 const control =
   'min-h-11 min-w-0 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-600'
 const colors = [
@@ -34,7 +34,7 @@ export function DatabaseChart({
 }) {
   const locale = useStoredSetting<string>('language.locale'),
     fmt = useAppFormatters(),
-    { t } = createTranslator(locale)
+    { t } = useAppTranslator(locale)
   const settings = view.config.chart ?? {
     chartType: 'bar' as const,
     groupPropertyId: null,
@@ -359,12 +359,12 @@ export function DatabaseChart({
                                     y1={py}
                                     x2={x}
                                     y2={y}
-                                    stroke="var(--ac-strong)"
+                                    stroke="var(--ac-text)"
                                     strokeWidth="2"
                                   />
                                 )}
                               {group.value !== null && (
-                                <circle cx={x} cy={y} r="4" fill="var(--ac-strong)" />
+                                <circle cx={x} cy={y} r="4" fill="var(--ac-text)" />
                               )}
                               <text
                                 x={x}
@@ -394,7 +394,7 @@ export function DatabaseChart({
                           cy="120"
                           r="80"
                           fill="none"
-                          stroke="var(--n-200)"
+                          stroke="var(--heat-0)"
                           strokeWidth="28"
                         />
                         {(() => {

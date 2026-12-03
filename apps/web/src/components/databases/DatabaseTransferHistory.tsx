@@ -98,7 +98,7 @@ export function DatabaseTransferHistory({
                 {t('database.transfer.runLine', {
                   source: importSourceLabel(r.source),
                   rows: r.rows,
-                  date: whenLabel(r.createdAt, locale),
+                  date: whenLabel(r.createdAt),
                 })}
               </span>
               {r.status === 'available' ? (
@@ -125,7 +125,7 @@ export function DatabaseTransferHistory({
               {t('database.transfer.auditLine', {
                 format: exportFormatLabel(x.format),
                 rows: x.rowCount,
-                date: whenLabel(x.createdAt, locale),
+                date: whenLabel(x.createdAt),
               })}
             </li>
           ))}

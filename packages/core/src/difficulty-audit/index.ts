@@ -567,7 +567,7 @@ export interface Substitution {
   /** Technique to grow */
   toId: string
   toLabel: string
-  /** Minutes to move per week */
+  /** Minutes to move over the audit window */
   minutesToMove: number
   /** Expected dividend delta if the swap is executed (points of 100) */
   dividendDelta: number
@@ -595,6 +595,17 @@ export function substitutionPlan(behavior: SelfReportedBehavior): Substitution[]
     'self_explanation',
   ]
 
+  // A target that already takes most of the minutes has no room to grow, so the
+  // plan moves to the best technique that still has headroom rather than always
+  // naming practice testing.
+  const headroomOf = (id: string) => {
+    const share = mix.shares.find((s) => s.id === id)
+    return 1 - (share ? share.share : 0)
+  }
+
+  // The plan is per audit window, which is not always a week.
+  const windowLabel = `min over ${behavior.windowDays} days`
+
   const substitutions: Substitution[] = []
   let movedMinutes = 0
 
@@ -605,7 +616,16 @@ export function substitutionPlan(behavior: SelfReportedBehavior): Substitution[]
       Math.max(0, mix.totalMinutes - movedMinutes - block.minutes * 0.2),
     )
     if (move < 5) continue
-    const targetId = highTargets.find((id) => id !== block.id) ?? 'practice_testing'
+    // Practice testing stays the first answer while it has room to grow. Only when
+    // it already takes half the minutes does the plan move to the next technique
+    // with headroom, so the advice is not "do more of what you already do".
+    const practiceShare = mix.shares.find((s) => s.id === 'practice_testing')?.share ?? 0
+    const targetId =
+      practiceShare < 0.5
+        ? 'practice_testing'
+        : (highTargets
+            .filter((id) => id !== block.id && id !== 'practice_testing')
+            .sort((a, b) => headroomOf(b) - headroomOf(a))[0] ?? 'practice_testing')
     const to = profileOf(targetId)
     movedMinutes += move
     const delta = (move * (to.utilityScore - from.utilityScore)) / mix.totalMinutes
@@ -618,12 +638,12 @@ export function substitutionPlan(behavior: SelfReportedBehavior): Substitution[]
       dividendDelta: Number(delta.toFixed(1)),
       how:
         targetId === 'practice_testing'
-          ? `Replace ${Math.round(move)} min/week of ${from.label.toLowerCase()} with closed-book retrieval: same material, recall first, check after.`
+          ? `Replace ${Math.round(move)} ${windowLabel} of ${from.label.toLowerCase()} with closed-book retrieval: same material, recall first, check after.`
           : targetId === 'distributed_practice'
-            ? `Re-cut ${Math.round(move)} min/week of ${from.label.toLowerCase()} into 3+ short spaced sessions across different days.`
+            ? `Re-cut ${Math.round(move)} ${windowLabel} of ${from.label.toLowerCase()} into 3+ short spaced sessions across different days.`
             : targetId === 'interleaved_practice'
-              ? `Shuffle ${Math.round(move)} min/week of ${from.label.toLowerCase()} across topics instead of single-topic blocks.`
-              : `Convert ${Math.round(move)} min/week of ${from.label.toLowerCase()} into why-questions and self-explanations of the same material.`,
+              ? `Shuffle ${Math.round(move)} ${windowLabel} of ${from.label.toLowerCase()} across topics instead of single-topic blocks.`
+              : `Convert ${Math.round(move)} ${windowLabel} of ${from.label.toLowerCase()} into why-questions and self-explanations of the same material.`,
     })
   }
 

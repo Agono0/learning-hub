@@ -6,9 +6,10 @@
  * Nothing on this panel takes a person's id, the file is always your own.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface ExportInfo {
   format: string
@@ -41,7 +42,7 @@ export function ExportInfoBody({ info, t }: { info: ExportInfo; t: Translator })
 }
 
 export function LearnerExportPanel({ locale = 'en' }: { locale?: string }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const [info, setInfo] = useState<ExportInfo | null>(null)
   const [load, setLoad] = useState<'loading' | 'error' | 'ok'>('loading')
   const [busy, setBusy] = useState(false)

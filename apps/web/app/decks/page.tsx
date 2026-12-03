@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react'
+import Link from 'next/link'
 
 /**
  * Decks & Cards: deck management, card browser with filters, a
@@ -11,16 +12,19 @@ import React from 'react'
  * CLIENT component — core imports via SUBPATHS only (never the barrel: it
  * drags ai.ts/better-sqlite3 into the client bundle).
  */
+import { DeckExportToggle } from '@/components/decks/DeckExportToggle'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
 import type { DeckOptions } from '@learning-hub/core/deck-options/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { VacationSwitch } from '@/components/decks/VacationSwitch'
+import { CardNoteEditor, CardNoteMark } from '@/components/cards/CardNote'
 import { BulkReplaceDialog } from '@/components/cards/BulkReplaceDialog'
 import { CardVersions } from '@/components/cards/CardVersions'
+import { DeckResetSettings } from '@/components/decks/DeckResetSettings'
 import { CardDraftBar } from '@/components/cards/CardDraftBar'
 import { CardHistory } from '@/components/cards/CardHistory'
 import { DeckColorPicker } from '@/components/decks/DeckColorPicker'
+import { DeckPresetControls } from '@/components/decks/DeckPresetControls'
 import { GoalRing } from '@/components/decks/GoalRing'
 import { clearDraft, draftKey, draftOffer, saveDraft, type CardDraft } from '@/lib/card-draft'
 import { deckColorChip } from '@learning-hub/core/decks/color'
@@ -81,6 +85,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface DeckInfo {
   id: number
@@ -98,6 +103,7 @@ interface DeckInfo {
   newCardOrder?: string | null
   siblingHoldDays?: number | null
   easyWeekdays?: number | null
+  presetId?: number | null
   /** The day a pause ends (spec 10.35): null or absent means the deck is not paused. */
   pausedUntil?: string | null
   total: number
@@ -125,6 +131,8 @@ interface CardRow {
   type: CardFormat
   content: CardContent
   tags: string[]
+  /** The learner's private note (spec 10.47 PNT-001); the list marks cards that have one. */
+  note?: string | null
   source: string | null
   state: number
   reps: number
@@ -175,7 +183,7 @@ function BoxChip({ box }: { box: 1 | 2 | 3 | 4 | 5 }) {
 
 /** Translator bound to the stored locale, for the editor components below that render copy. */
 function useT() {
-  return createTranslator(useStoredSetting<string>('language.locale')).t
+  return useAppTranslator().t
 }
 
 export default function DecksPage() {
@@ -309,7 +317,7 @@ export default function DecksPage() {
   const [pauseFor, setPauseFor] = useState<{ id: number; name: string } | null>(null)
   const [pauseUntil, setPauseUntil] = useState('')
   const [pauseNote, setPauseNote] = useState<string | null>(null)
-  const optionsLabel = useMemo(() => createTranslator(locale).t('l6.deckOptions.button'), [locale])
+  const optionsLabel = useAppTranslator(locale).t('l6.deckOptions.button')
   const optionsDeck = decks.data?.decks.find((d) => d.id === optionsDeckId) ?? null
   const patchDeck = useMutation({
     mutationFn: (payload: {
@@ -442,6 +450,13 @@ export default function DecksPage() {
           title={t('l7.decks.title')}
           actions={
             <div className="flex flex-wrap items-center gap-2">
+              {/* The card browser (spec 10.17) is reached from here, not from the nav. */}
+              <Link
+                className="btn-ghost border border-neutral-700 px-3 py-2 text-sm rounded-lg"
+                href="/cards"
+              >
+                {t('cards.browser.title')}
+              </Link>
               <Button
                 variant="primary"
                 onClick={() => setEditing('new')}
@@ -580,6 +595,7 @@ export default function DecksPage() {
                 {d.dailyGoal ? (
                   <span
                     className="ml-1.5 rounded bg-amber-500/15 px-1.5 py-0.5 text-xs text-status-warning-text"
+                    className="ms-1.5 rounded bg-amber-500/15 px-1.5 py-0.5 text-xs text-status-warning-text"
                     title={t('l11b.goal.rowTitle')}
                   >
                     <GoalRing
@@ -644,6 +660,11 @@ export default function DecksPage() {
 
         {selectedDeckObj && (
           <div className="flex flex-wrap items-center gap-3 rounded-lg border border-neutral-200 p-2.5 text-xs dark:border-(--hub-border)">
+            <DeckExportToggle
+              deckId={selectedDeckObj.id}
+              exportable={(selectedDeckObj as { exportable?: boolean }).exportable !== false}
+              onChanged={() => void decks.refetch()}
+            />
             <span className="font-medium text-secondary">{t('l7.decks.fsrsPreset')}</span>
             <SelectField
               label={t('l7.decks.retention')}
@@ -669,11 +690,19 @@ export default function DecksPage() {
                 </option>
               ))}
             </SelectField>
+            <DeckResetSettings deckId={selectedDeckObj.id} onChanged={invalidate} />
             <DeckColorPicker
               deckId={selectedDeckObj.id}
               color={selectedDeckObj.color ?? null}
               onChanged={invalidate}
             />
+            <DeckPresetControls
+              deckId={selectedDeckObj.id}
+              deckOptions={deckOptionsOf(selectedDeckObj)}
+              presetId={selectedDeckObj.presetId ?? null}
+              onChanged={invalidate}
+            />
+            <DeckResetSettings deckId={selectedDeckObj.id} onChanged={() => void decks.refetch()} />
             <Button variant="secondary" onClick={() => setOptionsDeckId(selectedDeckObj.id)}>
               <SlidersHorizontal className="h-4 w-4" aria-hidden /> {optionsLabel}
             </Button>
@@ -799,6 +828,7 @@ export default function DecksPage() {
                 <span className="rounded bg-neutral-100 px-1.5 py-0.5 text-xs uppercase tracking-wide text-tertiary dark:bg-(--hub-panel-2)">
                   {card.type}
                 </span>
+                <CardNoteMark has={Boolean(card.note)} />
                 <span className="text-xs text-tertiary sm:hidden">
                   {card.suspended ? 'suspended' : `due ${card.due.slice(0, 10)}`}
                 </span>
@@ -1199,6 +1229,8 @@ function CardEditorModal({
             {t('l7.decks.incomplete', { reason: clientValidation.errors[0] })}
           </div>
         )}
+
+        {existing ? <CardNoteEditor cardId={existing.id} /> : null}
 
         {lint && <LintPanel lint={lint} />}
 
