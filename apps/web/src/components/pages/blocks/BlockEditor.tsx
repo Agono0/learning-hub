@@ -36,6 +36,7 @@ import { OVERLAP_MS } from '@learning-hub/core/collaborative'
 import { RowCursors } from '../../collab/RowCursors'
 import { EditHintChip } from '../../collab/EditHint'
 import { hintsByBlock } from '../../collab/edit-hints-view'
+import { BlockCompositionGate } from '../../collab/composition-gate'
 import { useCollabSession } from '../../collab/useCollabSession'
 import { useLiveFlag } from '../../collab/useLiveFlag'
 import { useRemoteCursors } from '../../collab/useRemoteCursors'
@@ -752,11 +753,22 @@ export function BlockEditor({
     },
     [save],
   )
+  /**
+   * Remote text waits while the local user is mid-composition in that row (COL-006 rule 6): writing
+   * into the field under an active IME composition cancels the composition and loses their input.
+   */
+  const compositionGate = useRef(new BlockCompositionGate<{ blockId: string; text: string }>())
+  const receiveRemoteText = useCallback(
+    (change: { blockId: string; text: string }) => {
+      for (const ready of compositionGate.current.push(change.blockId, change)) onRemoteText(ready)
+    },
+    [onRemoteText],
+  )
   const collab = useCollabSession({
     workspaceId,
     pageId,
     enabled: liveFlag.live && loaded,
-    onRemoteText,
+    onRemoteText: receiveRemoteText,
   })
   const cursors = useRemoteCursors({ workspaceId, pageId, enabled: liveFlag.live && loaded })
   // Who else is in a row right now, as the soft hint COL-006 asks for. Advisory: it never blocks a
@@ -926,6 +938,13 @@ export function BlockEditor({
           }}
           aria-label={t('blocks.editor.blockLabel', { type })}
           aria-controls={menu !== null && block && menu.id === block.id ? 'block-menu' : undefined}
+          onCompositionStart={() => {
+            if (block) compositionGate.current.begin(block.id)
+          }}
+          onCompositionEnd={() => {
+            if (!block) return
+            for (const held of compositionGate.current.end(block.id)) onRemoteText(held)
+          }}
           rows={1}
           dir="auto"
           wrap={type === 'code' && props.wrap !== true ? 'off' : 'soft'}
