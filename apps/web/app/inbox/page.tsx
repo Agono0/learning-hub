@@ -6,7 +6,7 @@
  * no default), deferred up to 30 days, or discarded. A discard can be undone right away, and stays
  * restorable from the Discarded tab.
  */
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Inbox as InboxIcon } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
@@ -26,6 +26,8 @@ import {
 } from '@/ui'
 import { ClayIn } from '@/lib/motion'
 import { InboxEmpty } from '@/components/capture/InboxEmpty'
+import { QuickCapturePanel, captureEntryFromUrl } from '@/components/capture/QuickCapturePanel'
+import { captureMode, type CaptureEntry } from '@learning-hub/core/capture/lock-capture'
 import { inboxEmptyState, type InboxCounts } from '@learning-hub/core/capture/inbox-empty'
 import { bulkSummary } from '@learning-hub/core/capture/bulk'
 
@@ -243,6 +245,11 @@ export default function InboxPage() {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useMemo(() => createTranslator(locale), [locale])
   const [tab, setTab] = useState<State>('new')
+  // The entry point this page was opened from (QCP-007): a lock screen action or a widget opens the
+  // same box, and neither may show what is already captured.
+  const [entry, setEntry] = useState<CaptureEntry>('app')
+  useEffect(() => setEntry(captureEntryFromUrl(window.location.search)), [])
+  const showsExisting = captureMode(entry, true).showsExistingContent
   const [undoId, setUndoId] = useState<number | null>(null)
   /** Ids picked for a batch (ITG-006); cleared whenever the tab changes or a batch runs. */
   const [selected, setSelected] = useState<Set<number>>(() => new Set())
@@ -318,6 +325,9 @@ export default function InboxPage() {
         subtitle="Captures waiting for a decision: make a note or a card, bring them back later, or let them go."
         icon={<InboxIcon className="h-5 w-5" />}
       />
+      <QuickCapturePanel entry={entry} lockScreenSupported onSaved={refresh} />
+      {!showsExisting ? null : (
+      <>
       <Tabs<State>
         label="Capture state"
         value={tab}
@@ -409,6 +419,8 @@ export default function InboxPage() {
             nextDeferred,
           })}
         />
+      )}
+      </>
       )}
     </ClayIn>
   )
