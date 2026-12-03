@@ -22,8 +22,10 @@ const defaultRoot = resolve(here, '..')
 /**
  * Who owns a finding. A finding with no owner becomes permanent, so every entry in the baseline carries one: the
  * unit whose module table names that area. The registry and the route shims are one unit's table (unit-t4); the
- * reading area is unit-c2's. A handler with no route is never a deletion candidate: the owner's standing instruction
- * is that nothing is deleted, so it gets a route or a written reason why it has none.
+ * reading area is unit-c2's. A handler with no route is never a deletion candidate: the rule this repo works
+ * under, as relayed on 2026-12-03, is wire or ship and never delete, so a handler with no route gets a route or a
+ * written reason why it has none. This file records that rule; it is not the rule's source, and a comment cannot
+ * stand in for the person who set it.
  */
 const AREA_OWNERS = {
   reading: 'unit-c2',

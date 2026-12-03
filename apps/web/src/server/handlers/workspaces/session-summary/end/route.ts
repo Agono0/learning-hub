@@ -21,8 +21,10 @@ const bodySchema = z
   .strict()
 
 export const POST = withRoute(async (req: Request) => {
+  /* Anonymous first, for the same reason as the GET: a validation error is not a refusal. */
+  const principal = requirePrincipal(req, { allowMember: true })
   const q = readQuery(req, querySchema)
-  const principal = requirePrincipal(req, { allowMember: true, workspaceId: q.workspaceId })
+  requirePrincipal(req, { allowMember: true, workspaceId: q.workspaceId })
   requireWorkspaceMember(principal, q.workspaceId)
   const input = await readJson(req, bodySchema)
   const outcome = endMemberSessions({

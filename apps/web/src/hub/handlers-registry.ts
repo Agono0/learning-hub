@@ -1933,3 +1933,21 @@ import * as reportsIdDismiss from '../server/handlers/reports/[id]/dismiss/route
 add('reports/[id]/dismiss', reportsIdDismiss)
 import * as sessionsCustom from '../server/handlers/sessions/custom/route'
 add('sessions/custom', sessionsCustom)
+// Unit-t6's data/ops/diagnostics handlers and the session-summary pair: each had a route shim and no
+// registry entry, so the native webview worker never saw them (check:route-wiring, notRegistered).
+import * as adminFlagsRoute from '../server/handlers/admin/flags/route'
+import * as adminRuntimeRoute from '../server/handlers/admin/runtime/route'
+import * as diagnosticsOutboundRoute from '../server/handlers/diagnostics/outbound/route'
+import * as diagnosticsPlatformEdgesRoute from '../server/handlers/diagnostics/platform-edges/route'
+import * as legalSubProcessorsRoute from '../server/handlers/legal/sub-processors/route'
+import * as workspacesSessionSummaryRoute from '../server/handlers/workspaces/session-summary/route'
+import * as workspacesSessionSummaryEndRoute from '../server/handlers/workspaces/session-summary/end/route'
+add('admin/flags', adminFlagsRoute)
+add('admin/runtime', adminRuntimeRoute)
+add('diagnostics/outbound', diagnosticsOutboundRoute)
+add('diagnostics/platform-edges', diagnosticsPlatformEdgesRoute)
+add('legal/sub-processors', legalSubProcessorsRoute)
+add('workspaces/session-summary', workspacesSessionSummaryRoute)
+add('workspaces/session-summary/end', workspacesSessionSummaryEndRoute)
+import * as captureLinkRoute from '../server/handlers/capture/link/route'
+add('capture/link', captureLinkRoute)
