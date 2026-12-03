@@ -16,6 +16,7 @@ import { apiGet } from '@/lib/transport'
 import { measuredAtText } from '@/lib/measurement-time'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
+import { CapacityFeatureFlags } from '@/components/CapacityFeatureFlags'
 
 interface Capacity {
   measuredAt: string
@@ -320,6 +321,7 @@ export default function CapacityPage() {
               </table>
             </div>
           </section>
+          <CapacityFeatureFlags />
         </>
       )}
     </div>

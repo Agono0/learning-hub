@@ -69,6 +69,14 @@ export function digestPushLogLine(sent: number): string {
 /** The line a run logs when no webhook target is configured. */
 export const NO_TARGETS_LINE = '[digest] no LEARNING_HUB_WEBHOOKS targets configured — nothing sent'
 
+/**
+ * The line a run logs when it has no webhook target but will still push. `NO_TARGETS_LINE` says
+ * "nothing sent", which is a false record of a run that then pushes, so the push-only run gets its
+ * own line.
+ */
+export const NO_WEBHOOK_TARGETS_PUSH_LINE =
+  '[digest] no LEARNING_HUB_WEBHOOKS targets configured — web push only'
+
 export interface DigestPlanInput {
   /** Number of configured webhook targets, already parsed. */
   webhookTargets: number
@@ -98,4 +106,17 @@ export function planDigest(input: DigestPlanInput): DigestPlan {
     push: input.pushConfigured,
     silent: input.webhookTargets === 0 && !input.pushConfigured,
   }
+}
+
+/**
+ * The notice lines a run logs before it delivers anything, given its plan.
+ *
+ * One rule, because a run must never describe itself as sending nothing while it sends: a plan with
+ * no route at all says nothing was sent, a push-only plan says push only, and a plan with webhook
+ * targets says neither.
+ */
+export function digestNoticeLines(plan: DigestPlan): string[] {
+  if (plan.silent) return [NO_TARGETS_LINE]
+  if (plan.webhookDeliveries === 0) return [NO_WEBHOOK_TARGETS_PUSH_LINE]
+  return []
 }
