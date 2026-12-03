@@ -5,7 +5,9 @@
  * The grid keeps its own copy while a cell is being typed in and hands the block's props to
  * `onChange` when a cell is left or a row, column or header changes. Tab and Enter move between
  * cells, and Tab past the last cell adds a row; a pasted spreadsheet fills the grid from the cell
- * that took the paste, growing the table up to its limits.
+ * that took the paste, growing the table up to its limits. A horizontal arrow leaves a cell only
+ * from the edge the reader sees, and which cell sits on that side follows the direction the
+ * columns run - two directions that are not always the same, because each cell runs its own text.
  */
 
 import React, { useEffect, useRef, useState } from 'react'
@@ -28,6 +30,47 @@ import {
 } from '@learning-hub/core/blocks/index'
 
 type T = (key: string, params?: Record<string, string | number>) => string
+
+type Axis = 'ltr' | 'rtl'
+
+/** Where the caret sits inside the cell, as the input reports it. */
+export interface CaretEdges {
+  atStart: boolean
+  atEnd: boolean
+}
+
+/**
+ * The cell a horizontal arrow should move to, or null to leave the key to the browser and the
+ * caret inside the cell.
+ *
+ * `caret` is the direction the cell's own text runs: the inputs are `dir="auto"`, so a cell of
+ * Arabic text runs right to left even inside a left-to-right table, and an English cell runs left
+ * to right inside an Arabic one. `table` is the direction the columns run. A key leaves the cell
+ * only from the edge the reader sees, and the neighbour on that side is a data move that flips
+ * with the columns.
+ */
+export function edgeMove(
+  key: string,
+  edges: CaretEdges,
+  caret: Axis,
+  table: Axis,
+): 'left' | 'right' | null {
+  const atVisualLeft = caret === 'rtl' ? edges.atEnd : edges.atStart
+  const atVisualRight = caret === 'rtl' ? edges.atStart : edges.atEnd
+  if (key === 'ArrowLeft' && atVisualLeft) return table === 'rtl' ? 'right' : 'left'
+  if (key === 'ArrowRight' && atVisualRight) return table === 'rtl' ? 'left' : 'right'
+  return null
+}
+
+/** The direction the cell's own text runs, resolved from `dir="auto"`. */
+function caretDirection(el: HTMLInputElement): Axis {
+  return getComputedStyle(el).direction === 'rtl' ? 'rtl' : 'ltr'
+}
+
+/** The direction the columns run, which the table inherits from the page around it. */
+function tableDirection(el: HTMLInputElement): Axis {
+  return getComputedStyle(el.closest('table') ?? el).direction === 'rtl' ? 'rtl' : 'ltr'
+}
 
 export function TableBlock({
   props,
@@ -150,10 +193,12 @@ export function TableBlock({
                         }}
                         onKeyDown={(e) => {
                           const el = e.currentTarget
-                          const atStart = el.selectionStart === 0 && el.selectionEnd === 0
-                          const atEnd =
-                            el.selectionStart === el.value.length &&
-                            el.selectionEnd === el.value.length
+                          const edges = {
+                            atStart: el.selectionStart === 0 && el.selectionEnd === 0,
+                            atEnd:
+                              el.selectionStart === el.value.length &&
+                              el.selectionEnd === el.value.length,
+                          }
                           const key = e.key
                           if (key === 'Tab') {
                             e.preventDefault()
@@ -164,12 +209,16 @@ export function TableBlock({
                           } else if (key === 'ArrowDown' || key === 'ArrowUp') {
                             e.preventDefault()
                             move(key === 'ArrowDown' ? 'down' : 'up', { row: r, col: c })
-                          } else if (key === 'ArrowRight' && atEnd) {
+                          } else {
+                            const next = edgeMove(
+                              key,
+                              edges,
+                              caretDirection(el),
+                              tableDirection(el),
+                            )
+                            if (!next) return
                             e.preventDefault()
-                            move('right', { row: r, col: c })
-                          } else if (key === 'ArrowLeft' && atStart) {
-                            e.preventDefault()
-                            move('left', { row: r, col: c })
+                            move(next, { row: r, col: c })
                           }
                         }}
                       />
