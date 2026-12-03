@@ -1100,6 +1100,7 @@ export function setOneResponsePer(
 ): void {
   updateForm(formId, { oneResponsePer: mode }, db)
 }
+
 // ─── Timed attempts (TMF-001, spec 14.127) ──────────────────────────────────
 
 /**
@@ -1110,6 +1111,7 @@ export function setOneResponsePer(
  */
 export function createAttempt(
   input: { formId: string; token: string; minutes: number; now: string },
+  db: LearningHubDB = getDb(),
 ): FormAttemptRow {
   const row: FormAttemptRow = {
     tokenHash: hashSecret(input.token),
@@ -1121,19 +1123,24 @@ export function createAttempt(
   }
   db.insert(formAttempts).values(row).run()
   return row
+}
 
 /** The attempt behind a token, or null when it is unknown or already spent. */
 export function getAttempt(token: string, db: LearningHubDB = getDb()): FormAttemptRow | null {
+  const row = db
     .select()
     .from(formAttempts)
     .where(eq(formAttempts.tokenHash, hashSecret(token)))
+    .get()
   if (!row || row.submittedAt !== null) return null
   return row
+}
 
 /** Grant more minutes to one attempt (rule 5). Returns the new total. */
 export function extendAttemptRow(
   token: string,
   minutes: number,
+  db: LearningHubDB = getDb(),
 ): FormAttemptRow | null {
   const row = getAttempt(token, db)
   if (!row) return null
@@ -1141,7 +1148,9 @@ export function extendAttemptRow(
   db.update(formAttempts)
     .set({ extensionMinutes })
     .where(eq(formAttempts.tokenHash, row.tokenHash))
+    .run()
   return { ...row, extensionMinutes }
+}
 
 /**
  * Spend an attempt. A submitted attempt can never be reused, which is what
@@ -1151,6 +1160,10 @@ export function extendAttemptRow(
 export function markAttemptSubmitted(
   token: string,
   now: string,
+  db: LearningHubDB = getDb(),
+): void {
   db.update(formAttempts)
     .set({ submittedAt: now })
     .where(eq(formAttempts.tokenHash, hashSecret(token)))
+    .run()
+}
