@@ -181,6 +181,7 @@ export function FormsWorkspace() {
                 formId={form.id}
                 properties={propertiesOf(form)}
                 changed={loadForms}
+                publicId={form.publicId}
               />
             </>
           ) : null}

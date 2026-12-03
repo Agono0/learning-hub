@@ -25,6 +25,8 @@ interface Row {
   status: 'new' | 'read' | 'archived'
   values: Record<string, unknown>
   createdAt: string
+  /** FPF-002: the fields a link filled, and whether the person changed them. */
+  prefill?: Record<string, { changed: boolean }> | null
 }
 
 type Filter = 'all' | 'new' | 'read' | 'archived'
@@ -274,6 +276,18 @@ export function FormResponses({
                   <div key={f.id}>
                     <dt className="text-sm text-tertiary" dir="auto">
                       {f.label}
+                      {r.prefill?.[f.id] ? (
+                        <>
+                          {' '}
+                          <Badge tone="cyan">
+                            {tr.t(
+                              r.prefill[f.id].changed
+                                ? 'fpf.response.changed'
+                                : 'fpf.response.prefilled',
+                            )}
+                          </Badge>
+                        </>
+                      ) : null}
                     </dt>
                     <dd dir="auto" className="break-words">
                       {text}
