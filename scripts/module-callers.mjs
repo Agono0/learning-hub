@@ -98,6 +98,14 @@ const isTest = (f) =>
   /(^|\/)tests?\//.test(relative(ROOT, f)) || /\.test\.(ts|tsx)$/.test(relative(ROOT, f))
 const isRoute = (f) => /\/route\.ts$/.test(f)
 const isPage = (f) => /\/page\.tsx$/.test(f)
+/**
+ * Next.js special files that render and can import a module: layout, template, loading, error,
+ * global-error, not-found and default. Leaving them out of the entry set hid a real path - a module
+ * imported only by a layout was reported as having no reader - so they count as readers.
+ */
+const SPECIAL_ENTRY = /\/(?:layout|template|loading|error|global-error|not-found|default)\.tsx$/
+const isSpecialEntry = (f) => SPECIAL_ENTRY.test(f)
+const isEntry = (f) => isRoute(f) || isPage(f) || isSpecialEntry(f)
 
 // Re-export closure: packages/core/src/workspace.ts re-exports ./workspace/removal, so a repo
 // importing decideMemberRemoval from '@learning-hub/core/workspace' is calling removal.ts.
@@ -274,10 +282,10 @@ if (process.env.DEBUG_CALLERS)
     'nameEdges files:',
     nameEdges.size,
     'routes:',
-    files.filter((f) => isRoute(f) || isPage(f)).length,
+    files.filter((f) => isEntry(f)).length,
   )
 {
-  const queue = files.filter((f) => isRoute(f) || isPage(f))
+  const queue = files.filter((f) => isEntry(f))
   for (const f of queue) readerReachable.add(f)
   while (queue.length) {
     const cur = queue.pop()
@@ -292,7 +300,7 @@ if (process.env.DEBUG_CALLERS)
 if (process.env.DEBUG_CALLERS) console.error('readerReachable:', readerReachable.size)
 const unusedFile = new Set(
   files
-    .filter((f) => !isRoute(f) && !isPage(f) && !isTest(f) && !calledBy.get(f)?.size)
+    .filter((f) => !isEntry(f) && !isTest(f) && !calledBy.get(f)?.size)
     .map((f) => relative(ROOT, f)),
 )
 
@@ -327,7 +335,7 @@ function readerPath(target) {
       }
       if (!hit) continue
       const next = [...path, f]
-      if (isRoute(f) || isPage(f)) return next.map((x) => relative(ROOT, x)).reverse()
+      if (isEntry(f)) return next.map((x) => relative(ROOT, x)).reverse()
       seen.add(f)
       queue.push(next)
     }
