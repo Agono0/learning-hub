@@ -24,13 +24,7 @@ export const GET = withRoute(async (req: Request) => {
     for (const fire of listWarningFires('local', cycle)) {
       const sentence = warningSentence(fire.limitKey, fire.usage, fire.limitValue, fire.share)
       const visible = warningVisibleFor(
-        {
-          limitKey: fire.limitKey,
-          threshold: { share: fire.share },
-          usage: fire.usage,
-          limit: fire.limitValue,
-          sentence,
-        },
+        { limitKey: fire.limitKey, threshold: fire.share },
         dismissals,
         'local',
         cycle,
