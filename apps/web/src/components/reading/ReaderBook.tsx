@@ -82,6 +82,7 @@ import { ReaderToolsSheet } from '@/components/reading/ReaderToolsSheet'
 import { ReaderNavigator } from '@/components/reading/ReaderNavigator'
 import { ReaderShareDialog } from '@/components/reading/ReaderShareDialog'
 import { ReaderSelectionBar } from '@/components/reading/ReaderSelectionBar'
+import { ReaderLostMarks, type LostMark } from '@/components/reading/ReaderLostMarks'
 import { ReaderNotes } from '@/components/reading/ReaderNotes'
 import { ReaderResumeMarker } from '@/components/reading/ReaderResumeMarker'
 import { ReaderPaceLine } from '@/components/reading/ReaderPaceLine'
@@ -505,6 +506,12 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
     queryKey: ['reading-marks', sourceId],
     queryFn: () =>
       apiGet<{ highlights?: { id: number; text: string }[] }>('/api/highlights', { sourceId }),
+  })
+  // 18/25 EPB-002: the anchored marks, whose stored anchor either lands, moved, or did not survive a re-import.
+  const anchoredQuery = useQuery({
+    queryKey: ['reading-anchored-marks', sourceId],
+    queryFn: () =>
+      apiGet<{ highlights?: LostMark[] }>('/api/reader/highlights', { sourceId }),
   })
   const marks = useMemo(
     () =>
@@ -975,6 +982,23 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
               )}
             </div>
           )}
+
+          <ReaderLostMarks
+            marks={anchoredQuery.data?.highlights ?? []}
+            chapters={(book?.chapters ?? []).map((entry) => ({
+              id: entry.id,
+              title: entry.title,
+              markdown: entry.markdown,
+            }))}
+            onJump={landOn}
+            labels={{
+              title: t('l6.reader.lostMarks'),
+              find: t('l6.reader.findMark'),
+              found: t('l6.reader.markFound'),
+              missing: t('l6.reader.markMissing'),
+              jump: t('l6.reader.jump'),
+            }}
+          />
 
           <ReaderNotes
             markdown={chapter?.markdown ?? ''}
