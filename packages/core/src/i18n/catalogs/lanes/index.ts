@@ -71,6 +71,7 @@ import * as p1dp from './p1-designer-panels'
 import * as l11bn from './l11b-card-note'
 import * as a16m from './a16-maint'
 import * as l11br from './l11b-card-replace'
+import * as cap from './cap-capture-organize'
 import * as l7cn from './l7c-site-nav'
 import * as l11cap from './l11c-ambient-presets'
 import * as l11sr from './l11-share-reader'
@@ -157,6 +158,7 @@ export const LANE_FILES = {
   'a16-offline-stale': a16,
   'l7-review-flow': l7rf,
   'l11b-calendar-feed': l11b,
+  'cap-capture-organize': cap,
   'l7c-site-nav': l7cn,
   'a11-weakness-history': a11w,
   'l11c-ambient-presets': l11cap,
