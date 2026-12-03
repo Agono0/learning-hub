@@ -27,7 +27,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] Card answers never appear in results.
 - **Test plan:** a matrix test of viewer against kind asserting the same visibility as the direct read; a test that an unlisted kind is refused; a fixture test with answers in the store asserting they never surface.
 - **Sources:** our design; the allow list approach follows SOC-603 and the observation-side text search shape was read in the repo.
-- **Baseline:** `[~]` Postgres text search is used in places; a single search contract is `[ ]`.
+- **Baseline:** `[x]` `SCOPE_PREDICATES`, `SEARCHABLE_KINDS`, `assertSearchableKind` in `packages/core/src/search-policy`. `[ ]` the direct reads do not import these predicates yet and no index exists.
 - **Arabic and RTL:** Results read right to left; matched terms are highlighted without changing direction; Arabic matching ignores diacritics.
 
 ### REL-902 Index freshness, stated rather than assumed
@@ -55,7 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] A job stalled for 15 minutes raises an alert.
 - **Test plan:** a constant equality test; a job test with an injected failure asserting the gap row; a fake clock test for the stall alert.
 - **Sources:** our design; the alert path restates REL-501.
-- **Baseline:** `[ ]` no index job exists.
+- **Baseline:** `[x]` `freshnessCopy`, `orderBatch`, `nextIndexAttempt`, `indexStalled` in `packages/core/src/search-policy`. `[ ]` no indexing job exists.
 - **Arabic and RTL:** The freshness line is translated; the delay is shown as a duration in words, not only as digits.
 
 ### REL-903 Rebuilding the index without taking search down
@@ -83,7 +83,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] A failed rebuild leaves the live index untouched.
 - **Test plan:** a rebuild test against a fixture dataset with a mapping change; a test that the comparison blocks a bad switch; a test that writes reach both indexes.
 - **Sources:** our design; the batching rule restates REL-608.
-- **Baseline:** `[ ]` no rebuild path exists.
+- **Baseline:** `[x]` `compareIndexes`, `writeTargets`, `liveAfterRebuild` in `packages/core/src/search-policy`. `[ ]` no rebuild job or console exists.
 - **Arabic and RTL:** Internal only, English.
 
 ### REL-904 Search quality checked with fixed queries
@@ -111,7 +111,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] Arabic queries are included.
 - **Test plan:** the suite itself; a fixture change that moves a result out of the top three asserting the failure message; a test that the empty case is asserted.
 - **Sources:** our design; the job names and timeouts are read from `.github/workflows/ci.yml`.
-- **Baseline:** `[ ]` no search quality suite exists.
+- **Baseline:** `[x]` `evaluateQuality` and `reviewQuerySet` in `packages/core/src/search-policy`. `[ ]` the 30 query set and fixture dataset are not written.
 - **Arabic and RTL:** Arabic queries are part of the set, and the empty and typo cases are checked in Arabic as well as English.
 
 ### REL-905 Deleted content leaves the index
@@ -139,7 +139,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The index keeps no copy of deleted content.
 - **Test plan:** the six delete tests above against a fixture index; a test for the removal message; a fake clock test for the one hour alert.
 - **Sources:** our design; the delete paths restate SOC-701 and REL-604.
-- **Baseline:** `[ ]` no indexer exists.
+- **Baseline:** `[x]` `DELETE_PATHS`, `uncoveredDeletePaths`, `deleteGapAlert` in `packages/core/src/search-policy`. `[ ]` no delete path publishes an event yet.
 - **Arabic and RTL:** The removal message is translated; a result that vanishes does not change the layout direction.
 
 ### REL-906 Search results respect who is looking
@@ -167,7 +167,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] A snippet never quotes an inaccessible field.
 - **Test plan:** the matrix test; a test with a private item that would rank first asserting it is absent; a snippet test with a match in a private field.
 - **Sources:** our design; the grant rule restates REL-508 and the visibility rule restates SOC-603.
-- **Baseline:** `[ ]` no access matrix exists.
+- **Baseline:** `[x]` `visibleTo`, `snippetFor`, `cacheKey` in `packages/core/src/search-policy`, with a viewer matrix test. `[ ]` no search entry point applies them yet.
 - **Arabic and RTL:** The matrix includes Arabic fixture content so a direction bug is caught alongside an access bug.
 
 ### REL-907 A search time budget
@@ -195,7 +195,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] Deep paging beyond 5 pages is refused.
 - **Test plan:** the perf suite on a fixture dataset with the size recorded; a test that a forced slow query returns a simplification line; a test that the log row has no text field.
 - **Sources:** our design; the perf suite shape follows REL-202.
-- **Baseline:** `[ ]` no budget exists.
+- **Baseline:** `[x]` `budgetReport`, `pageAllowed`, `simplifyQuery`, `slowQueryLog` in `packages/core/src/search-policy`. `[ ]` no perf suite measures a real index.
 - **Arabic and RTL:** The simplification line is translated; the result count uses locale digits.
 
 ### REL-908 When search is unavailable
@@ -223,5 +223,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] Search is listed as an affected feature during an incident.
 - **Test plan:** flow tests with the index disabled for each listed flow; a test that the message differs from an empty result; a test that only one retry happens.
 - **Sources:** our design; the incident surface restates REL-502.
-- **Baseline:** `[ ]` no availability state exists.
+- **Baseline:** `[x]` `searchOutcome`, `timedOut`, `mayRetry` in `packages/core/src/search-policy`. `[ ]` no search entry point or console exists.
 - **Arabic and RTL:** The unavailable line is translated and reads right to left; the incident banner follows REL-502.

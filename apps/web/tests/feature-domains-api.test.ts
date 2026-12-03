@@ -11,8 +11,10 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { ownerHeaders } from './helpers/principal'
+import { ownerInit } from './helpers/principal'
+import { OwnerRequest as Request } from './helpers/principal'
 const authed = (url: string, init?: RequestInit) =>
-  new Request(url, { ...init, headers: { ...ownerHeaders(), ...(init?.headers ?? {}) } })
+  new Request(url, ownerInit({ ...init, headers: { ...ownerHeaders(), ...(init?.headers ?? {}) } }))
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-features-test-')), 'features.db')
 process.env.LEARNING_HUB_DB = tempDbFile
@@ -111,7 +113,7 @@ describe('Feature Domains Handlers Integration', () => {
       expect(data.canvas.id).toBeDefined()
       createdCanvasId = data.canvas.id
 
-      const listRes = await M.canvas.GET()
+      const listRes = await M.canvas.GET(authed('http://localhost/api/canvas'))
       expect(listRes.status).toBe(200)
       const listData = (await listRes.json()) as { canvases: Array<{ id: number; title: string }> }
       expect(listData.canvases.some((c) => c.id === createdCanvasId)).toBe(true)
@@ -166,7 +168,7 @@ describe('Feature Domains Handlers Integration', () => {
       expect(data.distraction.id).toBeDefined()
       distractionId = data.distraction.id
 
-      const listRes = await M.distractions.GET()
+      const listRes = await M.distractions.GET(authed('http://localhost/api/distractions'))
       expect(listRes.status).toBe(200)
       const listData = (await listRes.json()) as {
         distractions: Array<{ id: number; name: string }>
@@ -202,7 +204,7 @@ describe('Feature Domains Handlers Integration', () => {
       const goodRes = await M.friction.POST(goodReq)
       expect(goodRes.status).toBe(201)
 
-      const listRes = await M.friction.GET()
+      const listRes = await M.friction.GET(authed('http://localhost/api/friction'))
       expect(listRes.status).toBe(200)
       const listData = (await listRes.json()) as {
         events: Array<{ trigger: string; proceeded: boolean }>
@@ -234,7 +236,7 @@ describe('Feature Domains Handlers Integration', () => {
       expect(data.ok).toBe(true)
       expect(data.palace.name).toBe('Method of Loci Library')
 
-      const listRes = await M.palace.GET()
+      const listRes = await M.palace.GET(authed('http://localhost/api/palace'))
       expect(listRes.status).toBe(200)
       const listData = (await listRes.json()) as {
         palaces: Array<{ palace: { id: number; name: string }; items: unknown[] }>

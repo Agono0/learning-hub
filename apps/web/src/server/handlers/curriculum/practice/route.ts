@@ -16,6 +16,7 @@ import { cards, executeReview, lessonIdForCard, recordLessonAttempt } from '@lea
 import { db } from '@/lib/db'
 import { readJson, withRoute } from '@/lib/api'
 import { notFound } from '../_shared'
+import { requirePrincipal } from '@/lib/auth'
 
 const practiceSchema = z.object({
   cardId: z.number().int().positive(),
@@ -26,6 +27,7 @@ const practiceSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
+  const { actorId } = requirePrincipal(req)
   const body = await readJson(req, practiceSchema)
   const card = db.select().from(cards).where(eq(cards.id, body.cardId)).get()
   const exercise = card?.content.exercise
@@ -53,7 +55,7 @@ export const POST = withRoute(async (req: Request) => {
     timeMs: body.timeMs,
   })
   const lessonId = lessonIdForCard(card.id)
-  if (lessonId !== null) recordLessonAttempt(lessonId, result.correct)
+  if (lessonId !== null) recordLessonAttempt(lessonId, result.correct, actorId)
 
   return Response.json({
     result,

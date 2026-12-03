@@ -51,7 +51,12 @@ export function parseImportCell(
   locale: ImportLocale,
 ): CellValue {
   if (raw.length > 10000) throw new DatabaseError('too_long', 'Cell exceeds 10000 characters')
-  if (raw === '') return property.type === 'title' || property.type === 'text' ? '' : null
+  if (raw === '') return property.type === 'title' ||
+      property.type === 'text' ||
+      property.type === 'url' ||
+      property.type === 'email'
+      ? ''
+      : null
   let value: CellValue
   switch (property.type) {
     case 'title':
@@ -60,6 +65,8 @@ export function parseImportCell(
       value = raw
       break
     case 'text':
+    case 'url':
+    case 'email':
       value = raw
       break
     case 'number':
@@ -77,6 +84,8 @@ export function parseImportCell(
       break
     case 'select':
     case 'multi_select': {
+      if (!property.config)
+        throw new DatabaseError('property_config', 'Select property has no options configured')
       const labels = property.type === 'select' ? [raw] : raw.split('; ').filter(Boolean)
       value = labels.map((label) => {
         const matches = property.config.options?.filter((o) => o.label === label) ?? []

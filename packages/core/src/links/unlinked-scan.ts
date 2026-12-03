@@ -12,6 +12,7 @@
  *   6. a name shared by two pages lists both candidates for each match;
  *   ignored matches (KNW-311 rules 4 and 5) are dropped and counted.
  */
+import { compareSiblings } from '../blocks/order'
 import type { Block } from '../blocks/tree'
 
 export const MIN_MENTION_NAME = 3
@@ -130,9 +131,7 @@ export function scanUnlinkedMentions(
   let ignored = 0
   const sorted = [...blocks].sort(
     (a, b) =>
-      a.pageId.localeCompare(b.pageId) ||
-      a.position.localeCompare(b.position) ||
-      a.id.localeCompare(b.id),
+      a.pageId.localeCompare(b.pageId) || compareSiblings(a, b),
   )
   for (const block of sorted) {
     if (block.deletedAt !== null || SKIP_TYPES.has(block.type)) continue

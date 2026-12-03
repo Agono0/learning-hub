@@ -490,7 +490,7 @@ export function DualProcessStudio() {
             setStage('stage_1_system1')
             setActiveMindSystem('autonomous_mind')
           }}
-          className={`p-3 rounded-xl border text-left transition-all ${
+          className={`p-3 rounded-xl border text-start transition-all ${
             stage === 'stage_1_system1'
               ? 'border-amber-500 bg-amber-50/40 dark:bg-amber-950/20 ring-1 ring-amber-500/40'
               : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel)'
@@ -509,7 +509,7 @@ export function DualProcessStudio() {
             setStage('stage_2_forcing')
             setActiveMindSystem('algorithmic_mind')
           }}
-          className={`p-3 rounded-xl border text-left transition-all ${
+          className={`p-3 rounded-xl border text-start transition-all ${
             stage === 'stage_2_forcing'
               ? 'border-sky-500 bg-sky-50/40 dark:bg-sky-950/20 ring-1 ring-sky-500/40'
               : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel)'
@@ -530,7 +530,7 @@ export function DualProcessStudio() {
             setStage('stage_3_reflective')
             setActiveMindSystem('reflective_mind')
           }}
-          className={`p-3 rounded-xl border text-left transition-all ${
+          className={`p-3 rounded-xl border text-start transition-all ${
             stage === 'stage_3_reflective'
               ? 'border-violet-500 bg-violet-50/40 dark:bg-violet-950/20 ring-1 ring-violet-500/40'
               : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel)'
@@ -546,7 +546,7 @@ export function DualProcessStudio() {
         <button
           type="button"
           onClick={() => setStage('stage_4_deck')}
-          className={`p-3 rounded-xl border text-left transition-all ${
+          className={`p-3 rounded-xl border text-start transition-all ${
             stage === 'stage_4_deck'
               ? 'border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/20 ring-1 ring-emerald-500/40'
               : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel)'
@@ -619,7 +619,7 @@ export function DualProcessStudio() {
                     key={hyp.id}
                     type="button"
                     onClick={() => handleSystem1Submit(hyp.id)}
-                    className={`p-4 rounded-xl border text-left transition-all ${
+                    className={`p-4 rounded-xl border text-start transition-all ${
                       isSelected
                         ? 'border-amber-500 bg-amber-50/50 dark:bg-amber-950/30 ring-1 ring-amber-500/40'
                         : 'border-neutral-200 dark:border-(--hub-border) bg-neutral-50 dark:bg-(--hub-panel-2) hover:border-neutral-300 dark:hover:border-neutral-700'
@@ -685,7 +685,7 @@ export function DualProcessStudio() {
               <div className="flex justify-end pt-2">
                 <Button variant="primary" onClick={handleProceedToForcing}>
                   Engage Cognitive Forcing (Stage 2)
-                  <ArrowRight className="w-4 h-4 ml-1.5 inline" />
+                  <ArrowRight className="w-4 h-4 ms-1.5 inline" />
                 </Button>
               </div>
             </div>
@@ -724,7 +724,7 @@ export function DualProcessStudio() {
                 onClick={handleProceedToReflective}
               >
                 Proceed to Reflective Audit
-                <ChevronRight className="w-4 h-4 ml-1 inline" />
+                <ChevronRight className="w-4 h-4 ms-1 inline" />
               </Button>
             </div>
           </div>
@@ -776,7 +776,7 @@ export function DualProcessStudio() {
                       >
                         {isCompleted ? (
                           <>
-                            <CheckCircle2 className="w-3.5 h-3.5 mr-1 text-status-success-text" />
+                            <CheckCircle2 className="w-3.5 h-3.5 me-1 text-status-success-text" />
                             Completed
                           </>
                         ) : (
@@ -830,7 +830,7 @@ export function DualProcessStudio() {
                     key={idx}
                     type="button"
                     onClick={() => handleToggleAnomaly(anom)}
-                    className={`w-full p-3.5 rounded-xl border text-left transition-all flex items-start gap-3 ${
+                    className={`w-full p-3.5 rounded-xl border text-start transition-all flex items-start gap-3 ${
                       isDiscovered
                         ? 'border-rose-400/60 bg-rose-50/30 dark:bg-rose-950/20 text-strong'
                         : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) text-secondary hover:border-neutral-300 dark:hover:border-neutral-700'
@@ -888,7 +888,7 @@ export function DualProcessStudio() {
               </Button>
               <Button variant="primary" onClick={() => setStage('stage_4_deck')}>
                 View Spaced Debiasing Deck
-                <ChevronRight className="w-4 h-4 ml-1 inline" />
+                <ChevronRight className="w-4 h-4 ms-1 inline" />
               </Button>
             </div>
           </div>
@@ -907,7 +907,7 @@ export function DualProcessStudio() {
                     key={hyp.id}
                     type="button"
                     onClick={() => handleSelectSystem2Choice(hyp.id)}
-                    className={`p-4 rounded-xl border text-left transition-all ${
+                    className={`p-4 rounded-xl border text-start transition-all ${
                       isSelected
                         ? hyp.isTargetOptimalSolution
                           ? 'border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/20 ring-1 ring-emerald-500/40'
@@ -1018,7 +1018,7 @@ export function DualProcessStudio() {
 
             <div className="flex items-center gap-2">
               <Button variant="secondary" onClick={handleCopyDeck}>
-                <Copy className="w-3.5 h-3.5 mr-1.5 inline" />
+                <Copy className="w-3.5 h-3.5 me-1.5 inline" />
                 {isDeckCopied ? 'Deck Copied!' : 'Copy Cards'}
               </Button>
               <Button
@@ -1033,7 +1033,7 @@ export function DualProcessStudio() {
                 }}
               >
                 Next Challenge Scenario
-                <ArrowRight className="w-4 h-4 ml-1 inline" />
+                <ArrowRight className="w-4 h-4 ms-1 inline" />
               </Button>
             </div>
           </div>

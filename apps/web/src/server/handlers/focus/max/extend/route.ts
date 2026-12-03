@@ -10,8 +10,10 @@
 import { maxSessionExtendSchema } from '@learning-hub/core/focus-lock'
 import { extendMaxFocusSession } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, maxSessionExtendSchema)
   try {
     const result = extendMaxFocusSession(body.extraMinutes)
