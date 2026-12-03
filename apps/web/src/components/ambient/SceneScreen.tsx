@@ -32,6 +32,7 @@ import {
 import { formatDocumentTitle, routeTitleKey, shouldWriteTitle } from '@/lib/route-titles'
 import { ambientEngine } from '@/lib/ambient-engine'
 import { SceneAudioControl } from '@/components/ambient/SceneAudioControl'
+import { SceneTaskStrip } from '@/components/ambient/SceneTaskStrip'
 import { useStoredSetting } from '@/lib/settings-store'
 import { SceneBackgroundView } from './SceneBackground'
 import { SceneOverlays } from './SceneOverlays'
@@ -210,6 +211,16 @@ export function SceneScreen({
           {String(remaining % 60).padStart(2, '0')}
         </p>
         <p className="mt-1 text-xs uppercase tracking-widest text-white/70">{sceneLabel}</p>
+      </div>
+
+      {/* Task strip (AMB-040): the task system's own list, one tap to tick off.
+          It fades with the controls so the scene stays the picture. */}
+      <div
+        className={`absolute bottom-24 start-4 hidden transition-opacity duration-500 sm:block ${
+          controlsVisible ? 'opacity-100' : 'pointer-events-none opacity-0'
+        }`}
+      >
+        <SceneTaskStrip />
       </div>
 
       {/* Screen reader announcements without scene noise (acceptance 3). */}

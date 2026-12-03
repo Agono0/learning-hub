@@ -91,6 +91,7 @@ export const MOTION_SURFACES = {
     archetype: 'static',
     purpose: 'static',
     note: 'The menu, redirect and not-found editor. Editing a list should not be animated.',
+  },
   'cards.note': {
     archetype: 'static',
     purpose: 'static',
@@ -146,6 +147,11 @@ export const MOTION_SURFACES = {
     purpose: 'static',
     note: 'A form must not move while it is being filled.',
   },
+  'settings.shortcuts': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A key table is read row by row; a reveal would move the combo the user is comparing.',
+  },
   'databases.table': {
     archetype: 'static',
     purpose: 'static',
@@ -155,6 +161,32 @@ export const MOTION_SURFACES = {
     archetype: 'static',
     purpose: 'static',
     note: 'Assessment in progress: nothing moves while the timer runs.',
+  },
+  'forms.pre-open': {
+    archetype: 'entrance',
+    purpose: 'guide attention',
+    note: 'The pre-opening answer (SOP-002) settles once: one title, one moment, nothing to fill in yet.',
+    reduced: 'fade',
+  },
+  'forms.opening-schedule': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Owner settings with a live countdown. Dense controls and a ticking number: no entrance, no motion.',
+  },
+  'platform.intake': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Intake totals and reason codes are read as a table; rows and counts must not move.',
+  },
+  'reading.reader': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Long-form reading: the text, the outline and the marks never move; only a layer toggle swaps.',
+  },
+  'ink.canvas': {
+    archetype: 'press',
+    purpose: 'confirm interaction',
+    note: 'The drawing page carries press feedback on its controls only; a stroke never moves once drawn.',
   },
   'invite.accept': {
     archetype: 'entrance',
@@ -176,6 +208,11 @@ export const MOTION_SURFACES = {
     archetype: 'press',
     purpose: 'confirm interaction',
     note: 'The phone "All sections" sheet list: rows are already inside a drawer transition, so the list itself stays still and only confirms a tap.',
+  },
+  'forms.publish-bar': {
+    archetype: 'press',
+    purpose: 'confirm interaction',
+    note: 'Publish, close and reopen: one button per state, no entrance. The confirmation dialog carries the only motion.',
   },
   'practice.session': {
     archetype: 'static',
@@ -217,6 +254,37 @@ export const MOTION_SURFACES = {
     purpose: 'explain hierarchy',
     note: 'Hero storytelling: scroll-scrubbed, GPU-only, off under reduced motion and below the high tier.',
     tier: 'high-only',
+  },
+  'webhooks.manage-list': {
+    archetype: 'list-stagger',
+    purpose: 'explain hierarchy',
+    note: 'Subscription cards stagger once on first paint so the failing-first order reads as ranking, not layout noise.',
+  },
+  'webhooks.delivery-log': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A dense per-endpoint delivery log: rows, payloads and replay controls stay still like any ops table.',
+  },
+  'comments.inbox': {
+    archetype: 'list-stagger',
+    purpose: 'explain hierarchy',
+    note: 'Inbox rows land once on first paint; a re-filter or a new reply does not replay it.',
+  },
+  'related.panel': {
+    archetype: 'entrance',
+    purpose: 'guide attention',
+    note: 'The related panel settles in once after the page body, so it never competes with the text being read.',
+    reduced: 'fade',
+  },
+  'collections.index': {
+    archetype: 'entrance',
+    purpose: 'guide attention',
+    note: 'The collection list settles in once as a block; rows are draggable, so they never animate individually.',
+  },
+  'collections.detail': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'An ordered list the user reorders by hand: it stays still so a drop target never moves under the pointer.',
   },
   'workflow.bar': {
     archetype: 'entrance',

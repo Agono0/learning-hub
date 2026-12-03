@@ -553,6 +553,16 @@ export const SETTINGS_REGISTRY = defineRegistry([
     keywords: { en: ['digits', 'numbers', 'arabic-indic'], ar: ['ارقام', 'أرقام'] },
   },
   // Lane L3: calendar, region and appearance settings (see l3-definitions.ts).
+  {
+    id: 'platform.shortcuts.global-capture',
+    section: 'advanced',
+    labelKey: 'platform.shortcuts.global.label',
+    descriptionKey: 'platform.shortcuts.global.description',
+    type: 'boolean',
+    default: false,
+    scope: 'device',
+    apply: 'live',
+  },
   ...L3_SETTING_DEFS,
   ...STUDY_DEFAULT_DEFS,
 ])

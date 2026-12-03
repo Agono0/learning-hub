@@ -395,7 +395,7 @@ export default function Palace3dPage() {
             <>
               <div className="relative overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-950 dark:border-(--hub-border)">
                 <div ref={mountRef} className="h-[340px] w-full md:h-[460px]" />
-                <div className="absolute left-2 top-2 flex items-center gap-2 rounded-lg bg-black/60 px-2.5 py-1.5 font-mono text-xs text-neutral-300">
+                <div className="absolute start-2 top-2 flex items-center gap-2 rounded-lg bg-black/60 px-2.5 py-1.5 font-mono text-xs text-neutral-300">
                   <Compass className="h-3.5 w-3.5 text-status-info-text" />
                   <span>
                     ({cameraPos[0]}, {cameraPos[2]}) ·{' '}
@@ -403,7 +403,7 @@ export default function Palace3dPage() {
                   </span>
                 </div>
                 {attenuation ? (
-                  <div className="absolute right-2 top-2 flex max-w-[60%] items-center gap-2 rounded-lg bg-black/60 px-2.5 py-1.5 font-mono text-xs text-status-success-text">
+                  <div className="absolute end-2 top-2 flex max-w-[60%] items-center gap-2 rounded-lg bg-black/60 px-2.5 py-1.5 font-mono text-xs text-status-success-text">
                     <Volume2 className="h-3.5 w-3.5 shrink-0" />
                     <span>
                       {attenuation.distance} m · gain {Math.round(attenuation.gain * 100)}% · pan{' '}
@@ -412,7 +412,7 @@ export default function Palace3dPage() {
                   </div>
                 ) : null}
                 <div
-                  className="absolute bottom-2 right-2 grid grid-cols-3 gap-1 rounded-xl bg-black/50 p-1.5"
+                  className="absolute bottom-2 end-2 grid grid-cols-3 gap-1 rounded-xl bg-black/50 p-1.5"
                   aria-label="Movement controls"
                 >
                   <IconButton label="Turn left (Q)" onClick={() => turn(1)} className={padBtn}>
