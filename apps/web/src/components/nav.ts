@@ -132,6 +132,12 @@ export const NAV: NavGroup[] = [
         icon: GraduationCap,
         primary: true,
       },
+      {
+        href: '/course-path',
+        label: 'Course path',
+        icon: Route,
+        shortLabel: 'Path',
+      },
       { href: '/reading', label: 'Reading', icon: BookOpen },
       { href: '/chunks', label: 'Chunks', icon: ListOrdered },
       { href: '/resurface', label: 'Resurface', icon: Repeat },
