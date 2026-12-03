@@ -189,3 +189,7 @@ Spec boxes are ticked in the spec branch (`docs/product-spec-1`) when an impleme
 ## Spec entry claim: SCH-003 (implementer D, lh-impl-4, PR #1492)
 
 - SCH-003 Desired retention setting per deck (spec 10, file 02-scheduling-comparison): claimed by implementer D (lh-impl-4), PR #1492, branch feat/sch-003-deck-retention-setting. Status `[~]`: the range, default and validation rules are pure and tested, and an invalid stored deck value is reported (`invalidDeckValue`) instead of silently falling back; the deck route, settings form and EN/AR screen are not done. SCH-003.2 (workload preview) and SCH-003.3 (planner) are untouched.
+
+## Spec entry claim: VTB-435 and VTB-440 (lane 5, lh-big-5, draft PR)
+
+- VTB-435 (recipient levels, view, install, remix; spec 49, file 04-publishing-and-distribution) and VTB-440 (install, licence and remove, same file): claimed by the lane 5 worker (lh-big-5), branch feat/vtb-recipient-install, draft PR. Built: level rules, leveled `lh3.` invite tokens, licence line, install rules, install sheet with idle, saving, error and duplicate states in EN and AR, and the install route refusing view-only, bad levels, bad licences and duplicates. Not built: the removal sheet (VTB-440.4) and the licence picker on releases.

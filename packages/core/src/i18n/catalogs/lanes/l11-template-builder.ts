@@ -375,6 +375,7 @@ export const en: Record<string, string> = {
   'template.install.refused':
     'This template could not be installed. Check the licence and try again.',
   'template.install.saveFailed': 'Could not save on this device. Free some space and try again.',
+  'template.install.close': 'Close',
   'template.licence.all-rights-reserved': 'All rights reserved',
   'template.licence.share-with-credit': 'Free to share with credit',
   'template.licence.share-alike-with-credit': 'Free to share and change, with credit',
@@ -796,6 +797,7 @@ export const ar: Record<string, string> = {
   'template.install.openExisting': 'افتح النسخة الموجودة',
   'template.install.refused': 'تعذّر تثبيت هذا القالب. راجع الترخيص وحاول مرة أخرى.',
   'template.install.saveFailed': 'تعذّر الحفظ على هذا الجهاز. حرّر بعض المساحة وحاول مرة أخرى.',
+  'template.install.close': 'إغلاق',
   'template.licence.all-rights-reserved': 'جميع الحقوق محفوظة',
   'template.licence.share-with-credit': 'مسموح بمشاركته مع ذكر المصدر',
   'template.licence.share-alike-with-credit': 'مسموح بمشاركته وتعديله مع ذكر المصدر',
