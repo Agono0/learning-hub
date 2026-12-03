@@ -83,7 +83,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** Existing `notificationPrefs {masterEnabled, channels, quietHours{enabled,start,end}, dailyCap, doNotDisturbUntil}` (verified schema). New channel entry `capture` and a history row `{channel, decision, at}`.
 - **API and events:** Client: `evaluateDelivery`, `deliverViaOs`, `nextDndUntil`, `dndRemainingMs` (verified). Event `notification.suppressed {decision}`.
 - **UI:** Notification center with the history feed showing the reason, a DND quick action with the three presets and a countdown, and a daily cap slider from 1 to 30.
-- **Repo placement:** `packages/core/src/notify/group.ts` (new), tests `packages/core/tests/group.test.ts` (new)
+- **Repo placement:** `evaluateDelivery`, `dailyCap` and `isQuietHours` in `packages/core/src/notification-center/gate.ts`, with `NOTIFICATION_CHANNELS` and `deliverViaOs` in `packages/core/src/notification-center/index.ts`. Nothing at `packages/core/src/notify/group.ts`. Not built: the capture channel and summary grouping.
 - **Dependencies:** PSH-001
 - **Acceptance:**
   - [ ] With master off every channel returns `suppress_master`.

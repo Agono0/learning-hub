@@ -41,6 +41,8 @@ const STATUS: Record<string, number> = {
   already_requested: 409,
   not_active: 409,
   not_requested: 409,
+  // No teacher is left: the course is still listed and readable, and takes no new learner (LMS-205).
+  unstaffed: 409,
 }
 
 export const GET = withRoute(async (req: Request) => {
