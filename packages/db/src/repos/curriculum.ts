@@ -531,6 +531,9 @@ export function exportCurriculum(courseId: number, database?: LearningHubDB): Lh
       tags: [],
       outcomes: [],
       prerequisites: [],
+      // A course rebuilt from stored rows names no prerequisites by slug and no bank reference
+      // (LMS-213); those live on the imported document, not on the rebuilt one.
+      requiresCourses: [],
       skills: [],
       modules: modules.length ? modules : [{ slug: 'lessons', title: 'Lessons', lessons: [] }],
       projects: [],

@@ -34,6 +34,7 @@ import {
 } from '@learning-hub/core/srl'
 import { Badge, Button, Panel, SelfRegulatedLearningHUD } from '@/ui'
 import { getSharedAudioContext } from '@/lib/audio-graph'
+import { buildSrlRegulatoryCards, copySrlDeck } from '@/lib/srl-regulatory-cards'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
 import {
   ArrowRight,
@@ -217,41 +218,21 @@ export function SelfRegulatedLearningStudio() {
     triggerToast('Self-regulated learning session reset.')
   }
 
-  // FSRS Flashcard export
-  const exportedCards: readonly FSRSRegulatoryCard[] = useMemo(() => {
-    const mult = 1.0 + metrics.cyclicalMaturityIndex * 0.75
-    return [
-      {
-        id: `fsrs_srl_${challenge.id}_forethought`,
-        challengeId: challenge.id,
-        challengeTitle: challenge.title,
-        forethoughtPrompt: `[Zimmerman Forethought: ${challenge.title}]\nStrategic Heuristic: ${challenge.expertForethoughtHeuristic}\nTarget Goal: ${goalStatement}`,
-        volitionalTacticRule:
-          'Before executing complex proofs or code, specify COPES conditions, operations, and objective standards.',
-        attributionCalibrationInsight:
-          'Mastery approach goal orientations buffer against premature cognitive defeat.',
-        zimmermanCyclePhase: 'forethought',
-        recommendedStabilityMultiplier: mult,
-      },
-      {
-        id: `fsrs_srl_${challenge.id}_reflection`,
-        challengeId: challenge.id,
-        challengeTitle: challenge.title,
-        forethoughtPrompt: `[Zimmerman Self-Reflection: ${challenge.title}]\nReflection Prompt: ${challenge.expertSelfReflectionPrompt}`,
-        volitionalTacticRule:
-          'Weiner (1986): Always attribute impasses to internal, controllable factors (strategy adaptation, specific tactical effort).',
-        attributionCalibrationInsight:
-          'Externalizing failure as bad luck or innate lack of genius destroys self-regulatory agency.',
-        zimmermanCyclePhase: 'self_reflection',
-        recommendedStabilityMultiplier: mult,
-      },
-    ]
-  }, [challenge, goalStatement, metrics.cyclicalMaturityIndex])
+  // FSRS Flashcard export — built by the tested helper, not inline (MTC-106).
+  const exportedCards: readonly FSRSRegulatoryCard[] = useMemo(
+    () => buildSrlRegulatoryCards(challenge, goalStatement, metrics.cyclicalMaturityIndex),
+    [challenge, goalStatement, metrics.cyclicalMaturityIndex],
+  )
 
-  const handleCopyDeck = () => {
+  const handleCopyDeck = async () => {
     hapticLight()
-    navigator.clipboard.writeText(JSON.stringify(exportedCards, null, 2))
-    triggerToast('Copied FSRS Regulatory Flashcards to clipboard!')
+    // copySrlDeck reports the clipboard outcome, so a refusal cannot claim success.
+    const { ok } = await copySrlDeck((text) => navigator.clipboard.writeText(text), exportedCards)
+    triggerToast(
+      ok
+        ? 'Copied FSRS Regulatory Flashcards to clipboard!'
+        : 'Could not copy to the clipboard. Select the JSON and copy it by hand.',
+    )
   }
 
   // Active phase mapping for HUD
@@ -266,7 +247,7 @@ export function SelfRegulatedLearningStudio() {
     <div className="space-y-6">
       {/* Toast Alert */}
       {toastMessage && (
-        <div className="fixed bottom-5 right-5 z-50 rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 px-4 py-2.5 text-xs shadow-lg transition-all animate-fade-in">
+        <div className="fixed bottom-5 end-5 z-50 rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 px-4 py-2.5 text-xs shadow-lg transition-all animate-fade-in">
           {toastMessage}
         </div>
       )}
@@ -437,7 +418,7 @@ export function SelfRegulatedLearningStudio() {
                     key={opt.id}
                     type="button"
                     onClick={() => setGoalOrientation(opt.id)}
-                    className={`text-left rounded-xl p-3 border transition-all ${
+                    className={`text-start rounded-xl p-3 border transition-all ${
                       goalOrientation === opt.id
                         ? 'border-indigo-500/50 bg-indigo-500/10 shadow-sm'
                         : 'border-neutral-200/80 dark:border-(--hub-border)/80 bg-white dark:bg-(--hub-panel) hover:bg-neutral-50 dark:hover:bg-(--hub-panel-2)'
@@ -529,7 +510,7 @@ export function SelfRegulatedLearningStudio() {
                 className="px-3.5 py-1.5 text-xs"
               >
                 Advance to Performance Phase
-                <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+                <ArrowRight className="ms-1.5 h-3.5 w-3.5" />
               </Button>
             </div>
           </Panel>
@@ -645,7 +626,7 @@ export function SelfRegulatedLearningStudio() {
                 className="px-3.5 py-1.5 text-xs"
               >
                 Advance to Self-Reflection Phase
-                <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+                <ArrowRight className="ms-1.5 h-3.5 w-3.5" />
               </Button>
             </div>
           </Panel>
@@ -714,7 +695,7 @@ export function SelfRegulatedLearningStudio() {
                       key={attr.id}
                       type="button"
                       onClick={() => handleSelectAttribution(attr.id)}
-                      className={`text-left rounded-xl p-4 border transition-all ${
+                      className={`text-start rounded-xl p-4 border transition-all ${
                         isSelected
                           ? isAdaptive
                             ? 'border-emerald-500/50 bg-emerald-500/10 shadow-sm'
@@ -793,8 +774,12 @@ export function SelfRegulatedLearningStudio() {
               </p>
             </div>
 
-            <Button variant="secondary" onClick={handleCopyDeck} className="px-2.5 py-1 text-xs">
-              <Copy className="mr-1.5 h-3.5 w-3.5" />
+            <Button
+              variant="secondary"
+              onClick={() => void handleCopyDeck()}
+              className="px-2.5 py-1 text-xs"
+            >
+              <Copy className="me-1.5 h-3.5 w-3.5" />
               Copy Deck JSON
             </Button>
           </div>

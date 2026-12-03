@@ -29,6 +29,7 @@ import {
 import Link from 'next/link'
 import { GenerationPracticeModal } from '@/components/GenerationPracticeModal'
 import { DualCodingCanvasStudio } from '@/components/DualCodingCanvasStudio'
+import { WeaknessHistoryPanel } from '@/components/WeaknessHistoryPanel'
 import { ClayIn, Stagger, StaggerItem, staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 
@@ -415,7 +416,7 @@ export default function WeaknessRadarPage() {
                             className="px-2 py-1 text-xs rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-ac-text dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 transition"
                             title="Generate 4-tier ladder"
                           >
-                            <Sparkles className="h-3 w-3 inline mr-1" />
+                            <Sparkles className="h-3 w-3 inline me-1" />
                             Ladder
                           </button>
                           <button
@@ -430,7 +431,7 @@ export default function WeaknessRadarPage() {
                             className="px-2 py-1 text-xs rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-ac-text dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 transition"
                             title="Create visual anchor sketch"
                           >
-                            <Layers className="h-3 w-3 inline mr-1" />
+                            <Layers className="h-3 w-3 inline me-1" />
                             Dual-Code
                           </button>
                           {isDone ? (
@@ -447,7 +448,7 @@ export default function WeaknessRadarPage() {
                               }
                               disabled={applyDecompMutation.isPending}
                             >
-                              <GitFork className="h-3.5 w-3.5 mr-1" />
+                              <GitFork className="h-3.5 w-3.5 me-1" />
                               Apply Split ({leech.candidates.length} Cards)
                             </Button>
                           )}
@@ -476,6 +477,11 @@ export default function WeaknessRadarPage() {
           )}
         </div>
       )}
+
+      {/* History of the counts above, one row a day (spec 46.06 MTC-605). Reads and records only. */}
+      <ClayIn delayS={staggerDelay(2)}>
+        <WeaknessHistoryPanel />
+      </ClayIn>
 
       {generationTarget && (
         <GenerationPracticeModal

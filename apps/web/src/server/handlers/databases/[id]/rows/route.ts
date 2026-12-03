@@ -34,6 +34,8 @@ export const POST = withRoute(async (req: Request, ctx: DatabaseContext) => {
         title: z.string().max(4096).optional(),
         values: z.record(entityId, cell).optional(),
         markdown: z.string().max(500000).optional(),
+        // The grid names itself a draft surface; every other caller commits and is validated.
+        surface: z.enum(['draft', 'commit']).default('commit'),
       })
       .strict(),
   )

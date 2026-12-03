@@ -31,6 +31,10 @@ export interface TutorCandidateView {
   tutorId: string
   earliestStart: number
   taughtBefore: boolean
+  /** The tutor's zone, so the learner's line can name it (SOC-1101 rule 2). */
+  tutorZone?: string
+  /** The next few windows as instants; the panel formats them in the reader's zone. */
+  windows?: { startsAt: number; endsAt: number }[]
 }
 
 /** One plain line for an API refusal. The server names the rule, the panel words it. */
@@ -100,6 +104,19 @@ function localZone(): string {
   }
 }
 
+function whenLabelIn(ms: number, locale: string, zone: string): string {
+  try {
+    return new Intl.DateTimeFormat(locale === 'ar' ? 'ar' : 'en', {
+      weekday: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: zone,
+    }).format(new Date(ms))
+  } catch {
+    return new Date(ms).toISOString().slice(0, 16).replace('T', ' ')
+  }
+}
+
 function whenLabel(ms: number, locale: string): string {
   try {
     return new Intl.DateTimeFormat(locale === 'ar' ? 'ar' : 'en', {
@@ -157,6 +174,19 @@ export function TutorCandidateRow({
       </p>
       {candidate.taughtBefore ? (
         <p className="text-xs text-faint">{t.t('l9.tutor.find.taught')}</p>
+      ) : null}
+      {candidate.tutorZone && candidate.windows?.length ? (
+        <ul className="space-y-0.5" data-testid="tutor-candidate-windows">
+          {candidate.windows.map((w) => (
+            <li key={w.startsAt} className="text-xs text-faint">
+              {t.t('l9.tutor.find.window', {
+                mine: whenLabel(w.startsAt, locale),
+                theirs: whenLabelIn(w.startsAt, locale, candidate.tutorZone!),
+                zone: candidate.tutorZone!,
+              })}
+            </li>
+          ))}
+        </ul>
       ) : null}
     </li>
   )

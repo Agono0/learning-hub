@@ -29,7 +29,7 @@ Surfaces outside the app can show text without the vault open. These entries say
   - [ ] The happened limit is stated.
 - **Test plan:** a payload test, a label test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has DEFAULT_PBKDF2_ITERATIONS at 210,000 and AES-256-GCM, and nothing else here exists.
+- **Baseline:** `[~]` the product already suppresses output on a shared device (`focus/session-notices.ts:113,124`; `habits/scene-link.ts:123`) and the vault has no surface gate of its own.
 - **Arabic and RTL:** The fixed label is Arabic.
 
 ### ENC-1029 Widgets
@@ -57,7 +57,7 @@ Surfaces outside the app can show text without the vault open. These entries say
   - [ ] The nearby limit is stated.
 - **Test plan:** a cache test, a refresh test, a copy review.
 - **Sources:** our design, marked proposal.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; no widget reads a vault item.
 - **Arabic and RTL:** The widget text is Arabic.
 
 ### ENC-1030 Share sheet and suggestions
@@ -85,7 +85,7 @@ Surfaces outside the app can show text without the vault open. These entries say
   - [ ] The earlier version limit is stated.
 - **Test plan:** a donation test, an index test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` incoming shares have an intake (`packages/core/src/platform-intake/share-intake.ts`) and nothing controls an outgoing suggestion.
 - **Arabic and RTL:** The refusal is Arabic.
 
 ### ENC-1031 Notification actions
@@ -113,7 +113,7 @@ Surfaces outside the app can show text without the vault open. These entries say
   - [ ] The device limit is stated.
 - **Test plan:** an action test, a tap test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` a notifications log route exists (`apps/web/src/server/handlers/notifications/log/route.ts`) and no notification action touches a vault item.
 - **Arabic and RTL:** The label is Arabic.
 
 ### ENC-1032 Screen recording and previews of the app
@@ -141,7 +141,7 @@ Surfaces outside the app can show text without the vault open. These entries say
   - [ ] The platform limit is stated.
 - **Test plan:** a transition test, a platform test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` a watermark exists for a revealed value and is off by default (`private-vault/watermark.ts:9,32,37`), print masking exists (`private-vault/capture-note.ts:33,38,41`), and nothing detects a recording.
 - **Arabic and RTL:** The cover name is Arabic.
 
 ### ENC-1033 Clipboard and drag
@@ -169,7 +169,7 @@ Surfaces outside the app can show text without the vault open. These entries say
   - [ ] The manager limit is stated.
 - **Test plan:** a timer test, a drag test, a copy review.
 - **Sources:** our design, marked proposal.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` a secret clipboard clears after thirty seconds (`private-vault/clipboard.ts:17`) and drag is not handled anywhere.
 - **Arabic and RTL:** The toast is Arabic.
 
 ### ENC-1034 Voice and accessibility readers
@@ -197,7 +197,7 @@ Surfaces outside the app can show text without the vault open. These entries say
   - [ ] The room limit is stated.
 - **Test plan:** a tree test, a voice test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; no reader or voice path is gated.
 - **Arabic and RTL:** The label is Arabic and reads in order.
 
 ### ENC-1035 What this cannot promise
@@ -227,5 +227,5 @@ Surfaces outside the app can show text without the vault open. These entries say
   - [ ] Arabic is reviewed.
 - **Test plan:** a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` no limits copy for an outside surface.
 - **Arabic and RTL:** The limits text is Arabic.
