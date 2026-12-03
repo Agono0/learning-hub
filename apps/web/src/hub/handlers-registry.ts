@@ -1082,7 +1082,7 @@ add('highlights/search', highlightsSearch)
 add('reading/ingest', readingIngest)
 add('reading/[id]/book', readingBook)
 add('reading/[id]/position', readingPosition)
-add('reading/[id]/prefs', readingPrefs)
+add('reading/prefs', readingPrefs)
 add('reading/sq3r', readingSq3r)
 add('reminders/click', remindersClick)
 add('reminders/log', remindersLog)
@@ -1896,3 +1896,38 @@ import * as workspacePrincipalsRestoreRoute from '../server/handlers/workspace/p
 add('workspace/principals/restore', workspacePrincipalsRestoreRoute)
 import * as workspacePrincipalsSuspendRoute from '../server/handlers/workspace/principals/suspend/route'
 add('workspace/principals/suspend', workspacePrincipalsSuspendRoute)
+
+// ─── The rest of the handler tree, registered at the path its Next.js shim
+// actually serves ───────────────────────────────────────────────────────────
+import * as captureItemsBulk from '../server/handlers/capture/items/bulk/route'
+add('capture/items/bulk', captureItemsBulk)
+import * as channelsIdReports from '../server/handlers/channels/[id]/reports/route'
+add('channels/[id]/reports', channelsIdReports)
+import * as databasesIdMerge from '../server/handlers/databases/[id]/merge/route'
+add('databases/[id]/merge', databasesIdMerge)
+import * as meHandleAvailable from '../server/handlers/me/handle-available/route'
+add('me/handle-available', meHandleAvailable)
+import * as nearbyEvents from '../server/handlers/nearby/events/route'
+add('nearby/events', nearbyEvents)
+import * as nearbyHistorySearch from '../server/handlers/nearby/history/search/route'
+add('nearby/history/search', nearbyHistorySearch)
+import * as nearbyPreview from '../server/handlers/nearby/preview/route'
+add('nearby/preview', nearbyPreview)
+import * as oneTimeIdOpen from '../server/handlers/one-time/[id]/open/route'
+add('one-time/[id]/open', oneTimeIdOpen)
+import * as oneTimeId from '../server/handlers/one-time/[id]/route'
+add('one-time/[id]', oneTimeId)
+import * as oneTime from '../server/handlers/one-time/route'
+add('one-time', oneTime)
+import * as pagesIdPublish from '../server/handlers/pages/[id]/publish/route'
+add('pages/[id]/publish', pagesIdPublish)
+import * as plannerBusy from '../server/handlers/planner/busy/route'
+add('planner/busy', plannerBusy)
+import * as publicPagesToken from '../server/handlers/public/pages/[token]/route'
+add('public/pages/[token]', publicPagesToken)
+import * as readingPageOrdinal from '../server/handlers/reading/page/route'
+add('reading/[id]/page/[ordinal]', readingPageOrdinal)
+import * as reportsIdDismiss from '../server/handlers/reports/[id]/dismiss/route'
+add('reports/[id]/dismiss', reportsIdDismiss)
+import * as sessionsCustom from '../server/handlers/sessions/custom/route'
+add('sessions/custom', sessionsCustom)
