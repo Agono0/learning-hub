@@ -91,7 +91,7 @@ export function CollabStatusNotice({
         <div
           data-testid="collab-error-notice"
           role="alert"
-          className="flex items-start justify-between gap-3 rounded-xl border border-red-300/70 bg-red-50 px-3 py-2 text-xs text-red-900 dark:border-red-500/40 dark:bg-red-500/10 dark:text-red-200"
+          className="flex items-start justify-between gap-3 rounded-xl border border-danger-strong/40 bg-danger-soft px-3 py-2 text-xs text-danger-text"
         >
           <p>{rtl ? error.ar : error.en}</p>
           <button
