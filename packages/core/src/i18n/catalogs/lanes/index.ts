@@ -58,6 +58,7 @@ import * as a15n from './a15-announce'
 import * as a17 from './a17-shell-mobile'
 import * as a4d from './a4-link-display'
 import * as a15f from './a15-route-focus'
+import * as a4h from './a4-heading-anchors'
 import * as a4p from './a4-passage-links'
 import * as a6 from './a6-ambient-blocklist'
 import * as l11bg from './l11b-daily-goal'
@@ -186,6 +187,7 @@ export const LANE_FILES = {
   'a15-announce': a15n,
   'a4-link-display': a4d,
   'a15-route-focus': a15f,
+  'a4-heading-anchors': a4h,
   'a4-passage-links': a4p,
   'a6-ambient-blocklist': a6,
   'l11b-card-note': l11bn,
