@@ -7,6 +7,7 @@ import { eq } from 'drizzle-orm'
 import { dismissReport, type CardReport } from '@learning-hub/core/share/card-reports'
 import { cardReports, db } from '@learning-hub/db'
 import { withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const asReport = (row: typeof cardReports.$inferSelect): CardReport => ({
   id: row.id,
@@ -20,7 +21,10 @@ const asReport = (row: typeof cardReports.$inferSelect): CardReport => ({
   resolvedAt: row.resolvedAt,
 })
 
-export const POST = withRoute(async (_req: Request, ctx: { params: Promise<{ id: string }> }) => {
+export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  // The principal comes first: a lookup before it answers 404 to a stranger and tells them nothing
+  // true about the report, and an ungated POST closes anyone's report.
+  requirePrincipal(req)
   const { id } = await ctx.params
   const row = db.select().from(cardReports).where(eq(cardReports.id, id)).get()
   if (!row) return Response.json({ error: 'not found' }, { status: 404 })
