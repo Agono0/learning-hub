@@ -52,7 +52,7 @@ Header: code read at `docs/product-spec-1` head `22dcf9ba780b4ae7d0fa0e9ffe48427
   - [ ] A failed telemetry post leaves grading untouched.
 - **Test plan:** Component test of `commit` with a mocked `apiSend` returning the real route shape; today's mismatch makes the first check fail.
 - **Sources:** `apps/web/app/review/page.tsx` (read, lines 700 to 730 and `flowAlert`), `apps/web/src/server/handlers/cognitive/load/route.ts` (read), `packages/core/src/cognitive-load/index.ts` (read, return shape).
-- **Baseline:** [~] caller and route exist; the contract between them is broken in `apps/web/app/review/page.tsx`.
+- **Baseline:** [x] corrected Dec 2: `apps/web/src/server/handlers/cognitive/load/route.ts:80` adds `interventionSuggestion` from `INTERVENTION_SUGGESTION`, the plain-words banner text declared at `:33`, so the review page's overload alert can fire.
 - **Arabic and RTL:** The banner text must be a translatable string; layout uses block flow and mirrors.
 
 ### CLO-103 AS-BUILT: two load evaluators give different indexes for the same trace
@@ -76,5 +76,5 @@ Header: code read at `docs/product-spec-1` head `22dcf9ba780b4ae7d0fa0e9ffe48427
   - [ ] Exactly one function is named as the source of `estimatedCli` in the stored column description.
 - **Test plan:** Add a parity test with the fixed trace; today it pins two values.
 - **Sources:** `packages/core/src/cognitive-load/index.ts` (read), `packages/core/src/cognitive-load/intrinsic-load-engine.ts` (read, lines 299 to 540), `apps/cli/src/commands/cognitive-load.ts` (read, header).
-- **Baseline:** [~] both implemented; not reconciled, per the two files above.
+- **Baseline:** [x] corrected Dec 2: `packages/core/src/cognitive-load/index.ts:58` and `packages/core/src/cognitive-load/intrinsic-load-engine.ts:525` both call `computeCognitiveLoadIndex` (`:326` in the same file), so the two evaluators no longer diverge on the same trace.
 - **Arabic and RTL:** No direction-specific behavior.

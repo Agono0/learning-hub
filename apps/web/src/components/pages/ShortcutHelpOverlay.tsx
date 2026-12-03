@@ -12,6 +12,8 @@ import type { CommandContext } from '@learning-hub/core/commands/registry'
 import type { HotkeyPlatform } from '@learning-hub/core'
 import type { Translate } from './SuggestionPanel'
 import { detectPlatform } from '@/lib/platform'
+import { FocusTrap } from '@/ui/FocusTrap'
+import { useModalOverlay } from '@/lib/modal-overlay'
 import { chordWords } from '@learning-hub/core/pages/index'
 
 const FALLBACK: Record<string, string> = {
@@ -99,8 +101,14 @@ export function ShortcutHelpOverlayView({
       .filter((group) => group.entries.length > 0)
   }, [overlay])
 
+  const rootRef = useRef<HTMLDivElement | null>(null)
+  useModalOverlay(rootRef, true)
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-900/20 p-4 backdrop-blur-sm">
+    <FocusTrap
+      nodeRef={rootRef}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-900/20 p-4 backdrop-blur-sm"
+      onEscape={onClose}
+    >
       <div
         ref={panel}
         role="dialog"
@@ -108,12 +116,6 @@ export function ShortcutHelpOverlayView({
         aria-label={t('help.overlay.title')}
         tabIndex={-1}
         data-testid="shortcut-help-overlay"
-        onKeyDown={(event) => {
-          if (event.key === 'Escape') {
-            event.preventDefault()
-            onClose()
-          }
-        }}
         className="flex max-h-[80vh] w-full max-w-2xl flex-col rounded-2xl border border-white/60 bg-white/90 p-5 shadow-xl outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/30 dark:focus-visible:ring-white/30 backdrop-blur dark:border-neutral-700/60 dark:bg-neutral-900/90"
       >
         <div className="flex items-start justify-between gap-3">
@@ -206,7 +208,7 @@ export function ShortcutHelpOverlayView({
           {t('help.overlay.hint')}
         </p>
       </div>
-    </div>
+    </FocusTrap>
   )
 }
 
