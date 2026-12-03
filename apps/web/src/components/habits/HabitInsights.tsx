@@ -18,8 +18,9 @@
  */
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { createTranslator, formatNumber } from '@learning-hub/core'
+import { formatNumber } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface Window {
   windowDays: number
@@ -45,7 +46,7 @@ interface Insights {
 }
 
 export function HabitInsights({ habitId, locale }: { habitId: number; locale: string }) {
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const qc = useQueryClient()
   const [failed, setFailed] = useState(false)
   const tz = new Date().getTimezoneOffset()
@@ -152,7 +153,7 @@ export function HabitInsights({ habitId, locale }: { habitId: number; locale: st
               role="listitem"
               title={`${d.date}: ${m.label}`}
               aria-label={`${d.date}: ${m.label}`}
-              className={`flex h-5 w-5 items-center justify-center rounded-[3px] border border-neutral-300/60 text-[10px] ${m.cls}`}
+              className={`flex h-5 w-5 items-center justify-center rounded-[3px] border border-neutral-300/60 text-10 ${m.cls}`}
             >
               {m.letter}
             </span>

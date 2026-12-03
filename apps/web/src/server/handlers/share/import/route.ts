@@ -16,7 +16,14 @@ import {
 import { isCardFormat, validateCardContent } from '@learning-hub/core'
 import { parseCurriculum } from '@learning-hub/core/curriculum'
 import type { CardContent, CardFormat } from '@learning-hub/core/types'
-import { cards, db, decks, importCurriculum, withTransaction } from '@learning-hub/db'
+import {
+  cards,
+  db,
+  decks,
+  importCurriculum,
+  recordDeckChange,
+  withTransaction,
+} from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -65,7 +72,10 @@ export const POST = withRoute(async (req: Request) => {
       return Response.json({ ok: false, error: 'Invalid cards in share', errors }, { status: 422 })
     }
 
-    return withTransaction((tx) => {
+    // Filled inside the transaction, read after it commits: a rolled-back import leaves no line
+    // claiming it happened. A holder object, so the binding is never reassigned.
+    const landed: { deckId?: number; count?: number; source?: string } = {}
+    const response = withTransaction((tx) => {
       let targetDeckId = body.targetDeckId
       let finalDeckName = envelope.metadata.title
       if (!targetDeckId) {
@@ -116,6 +126,10 @@ export const POST = withRoute(async (req: Request) => {
         count++
       }
 
+      landed.deckId = targetDeckId
+      landed.count = count
+      landed.source = envelope.metadata.title
+
       return Response.json({
         ok: true,
         type: 'deck',
@@ -124,6 +138,18 @@ export const POST = withRoute(async (req: Request) => {
         importedCount: count,
       })
     }, db)
+
+    // A shared deck's history never travels with the share (CHS-003 rule 3): the receiving deck
+    // starts its own log, with the import line and nothing of the sender's past. Written after the
+    // transaction commits, so a rolled-back import leaves no line claiming it happened.
+    if (landed.deckId !== undefined && landed.count !== undefined) {
+      recordDeckChange({
+        deckId: landed.deckId,
+        kind: 'import',
+        facts: { count: landed.count, source: landed.source ?? '' },
+      })
+    }
+    return response
   }
 
   // Course import

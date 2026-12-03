@@ -15,18 +15,104 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { editRuns, toPlainText, textToRuns, type Block } from '@learning-hub/core/blocks/index'
+import { ChevronRight, GripVertical, Redo2, Undo2 } from 'lucide-react'
+import {
+  BLOCK_MENU_ITEMS,
+  CALLOUT_KINDS,
+  detectAutoformat,
+  newBlockId,
+  detectBlockMenu,
+  editRuns,
+  filterBlockMenu,
+  toPlainText,
+  textToRuns,
+  turnIntoOptions,
+  turnIntoProps,
+  type Block,
+  type BlockMenuItem,
+} from '@learning-hub/core/blocks/index'
+import { codePointOffset, diffText, mapOffset, utf16Offset } from '@learning-hub/core/collab-merge'
+import { RowCursors } from '../../collab/RowCursors'
+import { useCollabSession } from '../../collab/useCollabSession'
+import { useLiveFlag } from '../../collab/useLiveFlag'
+import { useRemoteCursors } from '../../collab/useRemoteCursors'
 import { fetchPageBlocks, sendBlockOps, type BlockOp } from '@/lib/blocks-api'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import { EditorMenuPopup } from '../editor/menus/EditorMenuPopup'
+import { FlashcardBlock } from './FlashcardBlock'
+import { TableBlock } from './TableBlock'
+import {
+  deleteSelectionOps,
+  depthOf,
+  dropOps,
+  dropPlace,
+  duplicateOps,
+  numberFor,
+  rangeBetween,
+  visibleBlocks,
+} from './block-view'
+import {
+  emptyHistory,
+  invertOps,
+  recordStep,
+  settleStep,
+  takeStep,
+  withInsertIds,
+  type History,
+} from './undo'
 import { useStoredSetting } from '@/lib/settings-store'
 import { blocksEditorEnabled } from './flag'
-import { intentFor, liveBlocks, opsForIntent, previousSibling, siblingIndex } from './block-editing'
+import { hiddenProps, intentFor, liveBlocks, opsForIntent, previousSibling, siblingIndex } from './block-editing'
+import { hiddenList } from '@learning-hub/core/blocks/hidden'
+import { HiddenBlocksBar } from '../designer/HiddenBlocksBar'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const ROW_TEXT: Record<string, string> = {
   paragraph: 'text-base',
   heading: 'text-xl font-semibold',
   bulleted_list_item: 'text-base',
+  numbered_list_item: 'text-base',
   to_do: 'text-base',
+  toggle: 'text-base font-medium',
+  quote: 'text-base italic',
+  callout: 'text-base',
+  code: 'font-mono text-sm',
+}
+const HEADING_TEXT: Record<number, string> = {
+  1: 'text-3xl font-bold',
+  2: 'text-2xl font-semibold',
+  3: 'text-xl font-semibold',
+}
+/** Types with no words of their own: the row shows their own editor instead of a text box. */
+const NON_TEXT = new Set(['divider', 'equation', 'image', 'table', 'flashcard'])
+/** Types that Backspace at the start turns back into plain text before it merges. */
+const FALLS_BACK = new Set([
+  'heading',
+  'bulleted_list_item',
+  'numbered_list_item',
+  'to_do',
+  'toggle',
+  'quote',
+  'callout',
+])
+const LIST_TYPES = new Set(['bulleted_list_item', 'numbered_list_item', 'to_do'])
+
+/** `h1`..`h3` carry their level as a placeholder, so the digit follows the reader's numeral setting. */
+function headingParams(id: string): { level: number } | undefined {
+  return /^h\d$/.test(id) ? { level: Number(id.slice(1)) } : undefined
+}
+
+function asArea(el: HTMLElement | null | undefined): HTMLTextAreaElement | null {
+  return el instanceof HTMLTextAreaElement ? el : null
+}
+
+function fit(el: HTMLTextAreaElement | null) {
+  if (!el) return
+  el.style.height = 'auto'
+  el.style.height = `${el.scrollHeight}px`
+}
+
+function propsOf(block: Block): Record<string, unknown> {
+  return (block.props as Record<string, unknown> | null) ?? {}
 }
 
 /**
@@ -91,14 +177,33 @@ export function BlockEditor({
    */
   const [localKeys, setLocalKeys] = useState<Record<string, string>>({})
   const [loaded, setLoaded] = useState(false)
-  const refs = useRef<Record<string, HTMLTextAreaElement | null>>({})
+  const refs = useRef<Record<string, HTMLElement | null>>({})
+  const blocksRef = useRef<Block[]>([])
+  const [history, setHistory] = useState<History>(emptyHistory)
+  const historyRef = useRef<History>(history)
+  historyRef.current = history
+  /** After an undo the rows take the tree's words even where the caret is. */
+  const syncAll = useRef(false)
+  /** The words each row's block had in the last tree, so the sync only follows real changes. */
+  const treeText = useRef<Record<string, string>>({})
+  const listRef = useRef<HTMLUListElement | null>(null)
+  const [menu, setMenu] = useState<{ id: string; query: string; active: number } | null>(null)
+  const [menuAnchor, setMenuAnchor] = useState({ left: 0, top: 0, bottom: 0 })
+  const [handleMenu, setHandleMenu] = useState<string | null>(null)
+  const [selected, setSelected] = useState<string[]>([])
+  const [anchorId, setAnchorId] = useState<string | null>(null)
+  const [drag, setDrag] = useState<{
+    id: string
+    over: string | null
+    place: 'before' | 'after'
+  } | null>(null)
   const firstRow = useRef<HTMLTextAreaElement | null>(null)
   const rowSeq = useRef(0)
   /** Text a key press already put on the wire, so the row it came from does not send it again. */
   const heldText = useRef<Record<string, string>>({})
   const enabled = blocksEditorEnabled()
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
 
   useEffect(() => {
     let live = true
@@ -118,7 +223,12 @@ export function BlockEditor({
     // t is stable per locale; re-running on it would refetch for a language change.
   }, [pageId, workspaceId, revision])
 
+  blocksRef.current = blocks
   const live = useMemo(() => liveBlocks(blocks), [blocks])
+  const shown = useMemo(() => visibleBlocks(live), [live])
+  const numbers = useMemo(() => numberFor(live), [live])
+  // A hidden block stays on the page and keeps its place; the rows simply do not draw it.
+  const hidden = useMemo(() => hiddenList(live), [live])
 
   // Another page must not show this one's rows while its own tree is on the way.
   useEffect(() => {
@@ -128,6 +238,11 @@ export function BlockEditor({
     setPendingRow(null)
     setLocalKeys({})
     heldText.current = {}
+    treeText.current = {}
+    setHistory(emptyHistory())
+    setSelected([])
+    setMenu(null)
+    setHandleMenu(null)
   }, [pageId])
 
   // The row that was block one is a draft again when that block is deleted: it starts empty rather
@@ -144,25 +259,81 @@ export function BlockEditor({
     if (!el) return
     // Only take the caret when it is somewhere else: an answer that lands while the user is typing
     // in this row must not move their caret to the end.
-    if (document.activeElement === el) return
+    // A table or card block holds its own focus in a cell inside it, so that counts too.
+    if (el.contains(document.activeElement)) return
     el.focus()
-    el.setSelectionRange(el.value.length, el.value.length)
+    if (el instanceof HTMLTextAreaElement) el.setSelectionRange(el.value.length, el.value.length)
   }, [focusId, live])
 
+  // The rows follow the tree after an answer the typing did not make (an undo, a turn-into): a row
+  // the caret is not in takes the tree's words, and after an undo so does the one it is in.
+  useEffect(() => {
+    const force = syncAll.current
+    syncAll.current = false
+    for (const block of live) {
+      const el = refs.current[block.id]
+      if (!(el instanceof HTMLTextAreaElement) || NON_TEXT.has(block.type)) continue
+      const text = toPlainText(block.text ?? [])
+      const was = treeText.current[block.id]
+      treeText.current[block.id] = text
+      // Only a row the tree itself changed follows it; an answer about other rows leaves this one be.
+      if (!force && was === text) continue
+      if (el.value === text || heldText.current[block.id] !== undefined) continue
+      if (document.activeElement === el && !force) continue
+      el.value = text
+      fit(el)
+    }
+  }, [live])
+
+  /** One write: ids for inserts, the answer as the tree, and the step that undoes it on the stack. */
+  const send = useCallback(
+    async (rawOps: BlockOp[], record = true): Promise<Block[]> => {
+      const ops = withInsertIds(rawOps)
+      const step = record ? invertOps(blocksRef.current, ops) : []
+      const next = await sendBlockOps(pageId, workspaceId, ops)
+      setBlocks(next)
+      if (record) setHistory((h) => recordStep(h, step))
+      return next
+    },
+    [pageId, workspaceId],
+  )
+
   const save = useCallback(
-    async (ops: BlockOp[]) => {
+    async (ops: BlockOp[], focus?: string | null) => {
       if (!ops.length) return
       setBusy(true)
       setError(null)
       try {
-        setBlocks(await sendBlockOps(pageId, workspaceId, ops))
+        await send(ops)
+        if (focus) setFocusId(focus)
       } catch (e: unknown) {
         setError(e instanceof Error ? e.message : 'The change was refused')
       } finally {
         setBusy(false)
       }
     },
-    [pageId, workspaceId],
+    [send],
+  )
+
+  const runHistory = useCallback(
+    async (direction: 'undo' | 'redo') => {
+      const taken = takeStep(historyRef.current, direction)
+      if (!taken || busy) return
+      const reverse = invertOps(blocksRef.current, taken.step)
+      setBusy(true)
+      setError(null)
+      try {
+        syncAll.current = true
+        await send(taken.step, false)
+        setHistory(settleStep(taken.rest, direction, reverse))
+      } catch (e: unknown) {
+        syncAll.current = false
+        setError(e instanceof Error ? e.message : t('blocks.refused'))
+      } finally {
+        setBusy(false)
+      }
+    },
+    [busy, send],
   )
 
   const start = useCallback(
@@ -170,10 +341,9 @@ export function BlockEditor({
       setBusy(true)
       setError(null)
       try {
-        const next = await sendBlockOps(pageId, workspaceId, [
+        const next = await send([
           { kind: 'insert', type: 'paragraph', index: 0, text: textToRuns(text) },
         ])
-        setBlocks(next)
         const first = liveBlocks(next)[0]
         // Adopt the row in place rather than clearing it and focusing a new one: no remount, so the
         // caret does not jump and a keystroke that arrives after the response is not dropped.
@@ -184,14 +354,38 @@ export function BlockEditor({
         setBusy(false)
       }
     },
-    [pageId, workspaceId],
+    [send],
+  )
+
+  /** Adding a kind appends one row of it, and only says so once the server answered with the tree. */
+  const addKind = useCallback(
+    async (type: string) => {
+      if (busy) throw new Error(t('blocks.saving'))
+      setBusy(true)
+      setError(null)
+      try {
+        const next = await sendBlockOps(pageId, workspaceId, [
+          { kind: 'insert', type, index: live.length, text: [] },
+        ])
+        setBlocks(next)
+        const added = liveBlocks(next)[live.length]
+        if (added) setFocusId(added.id)
+        setAdding(false)
+      } catch (e: unknown) {
+        setError(e instanceof Error ? e.message : t('blocks.refused'))
+        throw e
+      } finally {
+        setBusy(false)
+      }
+    },
+    [busy, live.length, pageId, workspaceId, t],
   )
 
   const onKeyDown = useCallback(
     async (event: React.KeyboardEvent<HTMLTextAreaElement>, block: Block) => {
       const el = event.currentTarget
       const value = el.value
-      const previous = previousSibling(live, block.id)
+      const previous = previousSibling(shown, block.id)
       const intent = intentFor(event, {
         offset: el.selectionStart,
         textLength: value.length,
@@ -204,13 +398,13 @@ export function BlockEditor({
       // One write at a time, and the surface says so while it waits. The caret keeps its row, so
       // ordinary typing is never dropped; a structural key pressed in this window is not applied.
       if (busy) return
-      const previousEl = previous ? refs.current[previous.id] : null
+      const previousEl = previous ? asArea(refs.current[previous.id]) : null
       const previousValue = previousEl
         ? previousEl.value
         : previous
           ? toPlainText(previous.text ?? [])
           : ''
-      const before = siblingIndex(live, block.id)
+      const before = siblingIndex(shown, block.id)
       const visible = withVisibleText(blocks, block.id, value, previous?.id ?? null, previousValue)
       const { ops, focus } = opsForIntent(intent, visible, block.id)
       if (!ops.length) {
@@ -242,8 +436,7 @@ export function BlockEditor({
       setBusy(true)
       setError(null)
       try {
-        const next = await sendBlockOps(pageId, workspaceId, ops)
-        setBlocks(next)
+        const next = await send(ops)
         const after = liveBlocks(next)
         const target =
           focus ??
@@ -261,7 +454,7 @@ export function BlockEditor({
         // whatever was typed into the local row meanwhile so nothing typed is thrown away.
         delete heldText.current[block.id]
         if (intent.kind === 'split') {
-          const localEl = refs.current[key]
+          const localEl = asArea(refs.current[key])
           const rest = localEl ? localEl.value : value.slice(intent.offset)
           el.value = value.slice(0, intent.offset) + rest
           setPendingRow((row) => (row?.key === key ? null : row))
@@ -278,13 +471,252 @@ export function BlockEditor({
         setBusy(false)
       }
     },
-    [blocks, busy, live, pageId, workspaceId],
+    [blocks, busy, live, send],
   )
+
+  const menuItems = useMemo(() => {
+    if (menu === null) return []
+    return filterBlockMenu(menu.query, BLOCK_MENU_ITEMS, (item) =>
+      t(`editor.block.menu.${item.id}`, headingParams(item.id)),
+    )
+  }, [menu, locale])
+
+  /** A block with no words of its own gets an empty paragraph after it when it is last, so the caret can go on. */
+  const nextParagraphOps = (block: Block): BlockOp[] => {
+    const siblings = live.filter((b) => (b.parentId ?? null) === (block.parentId ?? null))
+    const last = siblings[siblings.length - 1]
+    if (last && last.id !== block.id) return []
+    return [
+      {
+        kind: 'insert',
+        id: newBlockId(),
+        parentId: block.parentId ?? null,
+        index: siblings.length,
+        type: 'paragraph',
+      },
+    ]
+  }
+
+  const pickMenuItem = (item: BlockMenuItem, block: Block) => {
+    const el = refs.current[block.id]
+    if (el instanceof HTMLTextAreaElement) {
+      el.value = ''
+      fit(el)
+    }
+    setMenu(null)
+    const ops: BlockOp[] = [{ kind: 'update', id: block.id, text: textToRuns('') }]
+    if (block.type !== item.type || item.type === 'heading') {
+      ops.push({ kind: 'convert', id: block.id, type: item.type, props: item.props })
+    }
+    let focus: string | null = block.id
+    if (NON_TEXT.has(item.type)) {
+      for (const op of nextParagraphOps({ ...block, type: item.type })) {
+        ops.push(op)
+        if (op.kind === 'insert') focus = op.id ?? focus
+      }
+    }
+    void save(ops, focus)
+  }
+
+  const applyAutoformat = (block: Block, el: HTMLTextAreaElement): boolean => {
+    if (busy || block.type === 'code') return false
+    const found = detectAutoformat(block.type, el.value, el.selectionStart)
+    if (!found) return false
+    el.value = found.text
+    fit(el)
+    const ops: BlockOp[] = [
+      { kind: 'update', id: block.id, text: textToRuns(found.text) },
+      { kind: 'convert', id: block.id, type: found.type, props: found.props },
+    ]
+    let focus: string | null = block.id
+    if (found.followWithParagraph) {
+      const parentId = block.parentId ?? null
+      const index = live
+        .filter((b) => (b.parentId ?? null) === parentId)
+        .findIndex((b) => b.id === block.id)
+      const id = newBlockId()
+      ops.push({ kind: 'insert', id, parentId, index: index + 1, type: 'paragraph' })
+      focus = id
+    }
+    void save(ops, focus)
+    return true
+  }
+
+  const onInput = (event: React.FormEvent<HTMLTextAreaElement>, block: Block) => {
+    const el = event.currentTarget
+    fit(el)
+    if (block.type !== 'code') {
+      const trigger = detectBlockMenu(el.value, el.selectionStart)
+      if (trigger) {
+        const rect = el.getBoundingClientRect()
+        setMenuAnchor({ left: rect.left, top: rect.top, bottom: rect.bottom })
+        setMenu((m) => ({
+          id: block.id,
+          query: trigger.query,
+          active: m?.id === block.id ? Math.min(m.active, 0) : 0,
+        }))
+        return
+      }
+    }
+    if (menu?.id === block.id) setMenu(null)
+    applyAutoformat(block, el)
+  }
+
+  const moveSibling = (block: Block, delta: -1 | 1) => {
+    const parentId = block.parentId ?? null
+    const siblings = live.filter((b) => (b.parentId ?? null) === parentId)
+    const at = siblings.findIndex((b) => b.id === block.id)
+    const to = at + delta
+    if (at < 0 || to < 0 || to >= siblings.length) return
+    void save([{ kind: 'move', id: block.id, parentId, index: to }], block.id)
+  }
+
+  const clearSelection = () => {
+    setSelected([])
+    setAnchorId(null)
+  }
+
+  const selectOnly = (id: string) => {
+    setSelected([id])
+    setAnchorId(id)
+    setMenu(null)
+    setHandleMenu(null)
+    window.setTimeout(() => listRef.current?.focus(), 0)
+  }
+
+  const onRowKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>, block: Block) => {
+    const el = event.currentTarget
+    const mod = event.metaKey || event.ctrlKey
+    if (menu !== null && menu.id === block.id) {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault()
+        const count = Math.max(1, menuItems.length)
+        const step = event.key === 'ArrowDown' ? 1 : -1
+        setMenu({ ...menu, active: (menu.active + step + count) % count })
+        return
+      }
+      if (event.key === 'Enter' || event.key === 'Tab') {
+        const item = menuItems[menu.active]
+        if (item) {
+          event.preventDefault()
+          pickMenuItem(item, block)
+          return
+        }
+      }
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        setMenu(null)
+        return
+      }
+    }
+    if (
+      mod &&
+      !event.altKey &&
+      (event.key.toLowerCase() === 'z' || event.key.toLowerCase() === 'y')
+    ) {
+      const dirty = el.value !== toPlainText(block.text ?? [])
+      const redo = event.key.toLowerCase() === 'y' || event.shiftKey
+      const stack = redo ? historyRef.current.redo : historyRef.current.undo
+      // Words typed since the row was last saved belong to the text box's own undo.
+      if (dirty || stack.length === 0) return
+      event.preventDefault()
+      void runHistory(redo ? 'redo' : 'undo')
+      return
+    }
+    if (event.altKey && !mod && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+      event.preventDefault()
+      moveSibling(block, event.key === 'ArrowUp' ? -1 : 1)
+      return
+    }
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      el.blur()
+      selectOnly(block.id)
+      return
+    }
+    if (block.type === 'code' && event.key === 'Enter' && !mod) return
+    if (
+      (event.key === 'ArrowUp' && el.value.slice(0, el.selectionStart).includes('\n')) ||
+      (event.key === 'ArrowDown' && el.value.slice(el.selectionEnd).includes('\n'))
+    )
+      return
+    if (
+      event.key === 'Enter' &&
+      !mod &&
+      !event.shiftKey &&
+      el.value === '' &&
+      LIST_TYPES.has(block.type)
+    ) {
+      event.preventDefault()
+      void save([{ kind: 'convert', id: block.id, type: 'paragraph', props: {} }], block.id)
+      return
+    }
+    if (
+      event.key === 'Backspace' &&
+      el.selectionStart === 0 &&
+      el.selectionEnd === 0 &&
+      FALLS_BACK.has(block.type)
+    ) {
+      event.preventDefault()
+      void save(
+        [
+          { kind: 'update', id: block.id, text: editRuns(block.text ?? [], el.value) },
+          { kind: 'convert', id: block.id, type: 'paragraph', props: {} },
+        ],
+        block.id,
+      )
+      return
+    }
+    void onKeyDown(event, block)
+  }
+
+  const onListKeyDown = (event: React.KeyboardEvent<HTMLUListElement>) => {
+    if (event.target !== event.currentTarget || selected.length === 0) return
+    const ids = shown.map((b) => b.id)
+    const first = selected[0]!
+    const last = selected[selected.length - 1]!
+    const head = selected.length === 1 || anchorId === first ? last : first
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault()
+      const at = ids.indexOf(head)
+      const to =
+        ids[Math.max(0, Math.min(ids.length - 1, at + (event.key === 'ArrowDown' ? 1 : -1)))]
+      if (!to) return
+      if (event.shiftKey && anchorId) setSelected(rangeBetween(shown, anchorId, to))
+      else {
+        setSelected([to])
+        setAnchorId(to)
+      }
+    } else if (event.key === 'Delete' || event.key === 'Backspace') {
+      event.preventDefault()
+      const ops = deleteSelectionOps(live, selected)
+      clearSelection()
+      void save(ops)
+    } else if (event.key === 'Enter') {
+      event.preventDefault()
+      const target = selected[0]
+      clearSelection()
+      if (target) setFocusId(target)
+    } else if (event.key === 'Escape') {
+      event.preventDefault()
+      clearSelection()
+    } else if (
+      (event.metaKey || event.ctrlKey) &&
+      event.key.toLowerCase() === 'd' &&
+      selected.length === 1
+    ) {
+      event.preventDefault()
+      void save(duplicateOps(live, first))
+    } else if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'z') {
+      event.preventDefault()
+      void runHistory(event.shiftKey ? 'redo' : 'undo')
+    }
+  }
 
   const adopted = live[0] !== undefined && live[0].id === draftBlockId ? live[0] : null
   const adoptedText = adopted ? toPlainText(adopted.text ?? []) : ''
   const entries: { key: string; block: Block | null }[] = []
-  for (const block of live) {
+  for (const block of shown) {
     if (adopted === null || block.id !== adopted.id) {
       entries.push({ key: localKeys[block.id] ?? block.id, block })
     }
@@ -299,6 +731,466 @@ export function BlockEditor({
         {t('blocks.off')}
       </p>
     )
+
+  const dir: 'ltr' | 'rtl' =
+    typeof document !== 'undefined' && document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr'
+  const iconButton =
+    'inline-flex h-7 w-7 items-center justify-center rounded text-neutral-500 hover:bg-neutral-100 disabled:opacity-30 dark:text-neutral-400 dark:hover:bg-neutral-800'
+
+  const liveFlag = useLiveFlag(workspaceId)
+  /** Pending merges from someone else's edit, one timer per row. */
+  const persistTimers = useRef<Record<string, number>>({})
+
+  /**
+   * A row's merged text changed because someone else typed. The field takes it and the caret keeps
+   * its place in the text; the merged text is then saved like any edit, so the saved page follows.
+   * Rows that are not on the screen are left to the next load.
+   */
+  const onRemoteText = useCallback(
+    ({ blockId, text }: { blockId: string; text: string }) => {
+      const el = refs.current[blockId]
+      if (!el || el.value === text) return
+      const change = diffText(el.value, text)
+      const focused = document.activeElement === el
+      const start = codePointOffset(el.value, el.selectionStart)
+      const end = codePointOffset(el.value, el.selectionEnd)
+      el.value = text
+      if (focused && change) {
+        el.setSelectionRange(
+          utf16Offset(text, mapOffset(start, change)),
+          utf16Offset(text, mapOffset(end, change)),
+        )
+      }
+      window.clearTimeout(persistTimers.current[blockId])
+      persistTimers.current[blockId] = window.setTimeout(() => {
+        const block = blocksRef.current.find((b) => b.id === blockId)
+        const field = refs.current[blockId]
+        if (!block || !field || field.value === toPlainText(block.text ?? [])) return
+        heldText.current[blockId] = field.value
+        void save([{ kind: 'update', id: blockId, text: editRuns(block.text ?? [], field.value) }])
+      }, 800)
+    },
+    [save],
+  )
+  const collab = useCollabSession({
+    workspaceId,
+    pageId,
+    enabled: liveFlag.live && loaded,
+    onRemoteText,
+  })
+  const cursors = useRemoteCursors({ workspaceId, pageId, enabled: liveFlag.live && loaded })
+  useEffect(
+    () => () => {
+      Object.values(persistTimers.current).forEach((id) => window.clearTimeout(id))
+    },
+    [],
+  )
+  const reportCaret = useCallback(
+    (blockId: string, el: HTMLTextAreaElement) => {
+      cursors.report(
+        blockId,
+        codePointOffset(el.value, el.selectionStart),
+        codePointOffset(el.value, el.selectionEnd),
+      )
+    },
+    [cursors],
+  )
+
+  const renderRow = (entry: { key: string; block: Block | null }) => {
+    const block = entry.block
+    const text = block ? toPlainText(block.text ?? []) : ''
+    const type = block ? block.type : (pendingRow?.type ?? 'paragraph')
+    const props = block ? propsOf(block) : {}
+    const checked = block ? props.checked === true : (pendingRow?.checked ?? false)
+    const depth = block ? depthOf(live, block.id) : 0
+    const isSelected = block !== null && selected.includes(block.id)
+    const dropLine =
+      block !== null && drag !== null && drag.over === block.id && drag.id !== block.id
+        ? drag.place
+        : null
+    const hasChildren = block !== null && live.some((b) => (b.parentId ?? null) === block.id)
+    const register = (el: HTMLElement | null) => {
+      if (block) refs.current[block.id] = el
+    }
+
+    let body: React.ReactNode
+    if (block && type === 'divider') {
+      body = (
+        <div
+          ref={register}
+          tabIndex={0}
+          role="separator"
+          aria-label={t('editor.block.divider.label')}
+          className="flex-1 py-3 outline-none focus:ring-2 focus:ring-indigo-400"
+          onKeyDown={(event) => {
+            if (event.key === 'Backspace' || event.key === 'Delete') {
+              event.preventDefault()
+              void save([{ kind: 'delete', id: block.id }])
+            } else if (event.key === 'Escape') selectOnly(block.id)
+          }}
+        >
+          <hr className="border-neutral-300 dark:border-(--hub-border)" />
+        </div>
+      )
+    } else if (block && type === 'table') {
+      body = (
+        <TableBlock
+          props={block.props}
+          t={t}
+          registerFocus={register}
+          onChange={(next) => void save([{ kind: 'update', id: block.id, props: next }])}
+        />
+      )
+    } else if (block && type === 'flashcard') {
+      body = (
+        <FlashcardBlock
+          props={block.props}
+          t={t}
+          registerFocus={register}
+          onChange={(cards) => void save([{ kind: 'update', id: block.id, props: { cards } }])}
+        />
+      )
+    } else if (block && type === 'equation') {
+      body = (
+        <textarea
+          ref={(el) => {
+            register(el)
+            fit(el)
+          }}
+          dir="ltr"
+          rows={1}
+          spellCheck={false}
+          aria-label={t('editor.block.equation.label')}
+          defaultValue={typeof props.tex === 'string' ? props.tex : ''}
+          className="min-w-0 flex-1 resize-none rounded bg-neutral-100 p-2 font-mono text-sm outline-none dark:bg-neutral-800/60"
+          onInput={(event) => fit(event.currentTarget)}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') {
+              event.preventDefault()
+              event.currentTarget.blur()
+              selectOnly(block.id)
+            }
+          }}
+          onBlur={(event) => {
+            if (event.currentTarget.value === (props.tex ?? '')) return
+            void save([{ kind: 'update', id: block.id, props: { tex: event.currentTarget.value } }])
+          }}
+        />
+      )
+    } else if (block && type === 'image') {
+      const src = typeof props.src === 'string' ? props.src : ''
+      const safe = /^(https?:|data:image\/)/i.test(src)
+      body = (
+        <div ref={register} tabIndex={-1} className="min-w-0 flex-1 space-y-1.5">
+          <input
+            dir="ltr"
+            defaultValue={src}
+            placeholder={t('editor.block.image.empty')}
+            aria-label={t('editor.block.image.src')}
+            className="w-full rounded border border-neutral-200 bg-transparent px-2 py-1 text-sm dark:border-(--hub-border)"
+            onBlur={(event) => {
+              if (event.currentTarget.value === src) return
+              void save([
+                { kind: 'update', id: block.id, props: { src: event.currentTarget.value } },
+              ])
+            }}
+          />
+          <input
+            dir="auto"
+            defaultValue={typeof props.alt === 'string' ? props.alt : ''}
+            placeholder={t('editor.block.image.alt')}
+            aria-label={t('editor.block.image.alt')}
+            className="w-full rounded border border-neutral-200 bg-transparent px-2 py-1 text-sm dark:border-(--hub-border)"
+            onBlur={(event) => {
+              if (event.currentTarget.value === (props.alt ?? '')) return
+              void save([
+                { kind: 'update', id: block.id, props: { alt: event.currentTarget.value } },
+              ])
+            }}
+          />
+          {safe ? (
+            <img
+              src={src}
+              alt={typeof props.alt === 'string' ? props.alt : ''}
+              className="max-h-72 max-w-full rounded"
+            />
+          ) : null}
+        </div>
+      )
+    } else {
+      const level = typeof props.level === 'number' ? props.level : 1
+      const textClass =
+        type === 'heading'
+          ? (HEADING_TEXT[level] ?? ROW_TEXT.heading)
+          : (ROW_TEXT[type] ?? 'text-base')
+      const area = (
+        <textarea
+          ref={(el) => {
+            if (block) refs.current[block.id] = el
+            else if (pendingRow) refs.current[pendingRow.key] = el
+            fit(el)
+          }}
+          aria-label={t('blocks.editor.blockLabel', { type })}
+          aria-controls={menu !== null && block && menu.id === block.id ? 'block-menu' : undefined}
+          rows={1}
+          dir="auto"
+          wrap={type === 'code' && props.wrap !== true ? 'off' : 'soft'}
+          spellCheck={type !== 'code'}
+          defaultValue={block ? text : (pendingRow?.text ?? '')}
+          className={`min-w-0 flex-1 resize-none bg-transparent p-1 outline-none ${textClass}`}
+          onInput={(event) => {
+            if (block) {
+              onInput(event, block)
+              collab.localEdit(block.id, event.currentTarget.value)
+            } else fit(event.currentTarget)
+          }}
+          onSelect={(event) => {
+            if (block) reportCaret(block.id, event.currentTarget)
+          }}
+          onKeyDown={(event) => {
+            if (block) onRowKeyDown(event, block)
+          }}
+          onBlur={(event) => {
+            if (!block) return
+            if (menu?.id === block.id) setMenu(null)
+            const next = event.currentTarget.value
+            // A split already sent the text before the caret; do not send it twice.
+            if (next === text || next === heldText.current[block.id]) return
+            // The row's runs survive the edit; only the text that changed is new.
+            void save([{ kind: 'update', id: block.id, text: editRuns(block.text ?? [], next) }])
+          }}
+        />
+      )
+      const kind = typeof props.kind === 'string' ? props.kind : 'note'
+      body = (
+        <div
+          className={`flex min-w-0 flex-1 items-start gap-2 ${
+            type === 'quote' ? 'border-s-4 border-neutral-300 ps-3 dark:border-(--hub-border)' : ''
+          } ${
+            type === 'callout'
+              ? 'rounded-lg border border-neutral-300 bg-neutral-50/70 p-2 dark:border-(--hub-border) dark:bg-neutral-800/40'
+              : ''
+          } ${type === 'code' ? 'overflow-x-auto rounded bg-neutral-100 p-2 dark:bg-neutral-800/60' : ''}`}
+        >
+          {type === 'to_do' ? (
+            <input
+              type="checkbox"
+              checked={checked}
+              aria-label={t('blocks.editor.label')}
+              className="mt-2"
+              onChange={() => {
+                if (!block) return
+                void save([
+                  { kind: 'update', id: block.id, props: { ...props, checked: !checked } },
+                ])
+              }}
+            />
+          ) : type === 'bulleted_list_item' ? (
+            <span aria-hidden className="mt-2 select-none">
+              •
+            </span>
+          ) : type === 'numbered_list_item' ? (
+            <span aria-hidden className="mt-1 min-w-5 select-none text-end tabular-nums">
+              {block ? (numbers.get(block.id) ?? 1) : ''}.
+            </span>
+          ) : type === 'toggle' ? (
+            <button
+              type="button"
+              aria-expanded={props.open === true}
+              aria-label={
+                props.open === true ? t('editor.block.toggle.open') : t('editor.block.toggle.close')
+              }
+              className={`${iconButton} mt-0.5 h-6 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-6`}
+              onClick={() => {
+                if (!block) return
+                void save([{ kind: 'update', id: block.id, props: { open: props.open !== true } }])
+              }}
+            >
+              <ChevronRight
+                size={14}
+                aria-hidden
+                className={`transition-transform rtl:-scale-x-100 ${props.open === true ? 'rotate-90 rtl:rotate-90' : ''}`}
+              />
+            </button>
+          ) : type === 'callout' ? (
+            <select
+              value={kind}
+              aria-label={t('editor.block.callout.kind')}
+              className="mt-1 rounded border border-neutral-200 bg-transparent px-1 py-0.5 text-xs dark:border-(--hub-border)"
+              onChange={(event) => {
+                if (!block) return
+                void save([{ kind: 'update', id: block.id, props: { kind: event.target.value } }])
+              }}
+            >
+              {CALLOUT_KINDS.map((k) => (
+                <option key={k} value={k}>
+                  {t(`editor.block.callout.${k}`)}
+                </option>
+              ))}
+            </select>
+          ) : null}
+          {area}
+          {type === 'code' && block ? (
+            <input
+              dir="ltr"
+              defaultValue={typeof props.language === 'string' ? props.language : ''}
+              placeholder={t('editor.block.code.language')}
+              aria-label={t('editor.block.code.language')}
+              className="w-24 shrink-0 rounded border border-neutral-200 bg-transparent px-1 py-0.5 text-xs dark:border-(--hub-border)"
+              onBlur={(event) => {
+                if (event.currentTarget.value === (props.language ?? '')) return
+                void save([
+                  { kind: 'update', id: block.id, props: { language: event.currentTarget.value } },
+                ])
+              }}
+            />
+          ) : null}
+        </div>
+      )
+    }
+
+    const options = block ? turnIntoOptions({ type, props }, { hasChildren }) : []
+    return (
+      <li
+        key={entry.key}
+        data-block-type={type}
+        aria-selected={block ? isSelected : undefined}
+        style={{ paddingInlineStart: depth * 24 }}
+        className={`group relative flex min-w-0 items-start gap-1 rounded ${
+          isSelected ? 'bg-indigo-100/70 dark:bg-indigo-500/20' : ''
+        } ${dropLine === 'before' ? 'shadow-[0_-2px_0_0_var(--color-indigo-500,#6366f1)]' : ''} ${
+          dropLine === 'after' ? 'shadow-[0_2px_0_0_var(--color-indigo-500,#6366f1)]' : ''
+        }`}
+        onDragOver={(event) => {
+          if (!drag || !block) return
+          event.preventDefault()
+          const rect = event.currentTarget.getBoundingClientRect()
+          const place = dropPlace(event.clientY - rect.top, rect.height)
+          if (drag.over !== block.id || drag.place !== place)
+            setDrag({ ...drag, over: block.id, place })
+        }}
+        onDrop={(event) => {
+          if (!drag || !block) return
+          event.preventDefault()
+          const ops = dropOps(live, drag.id, block.id, drag.place)
+          setDrag(null)
+          void save(ops, drag.id)
+        }}
+      >
+        {block ? (
+          <RowCursors
+            cursors={cursors.cursors.filter((c) => c.blockId === block.id)}
+            self={cursors.self}
+            rowWidthPx={refs.current[block.id]?.clientWidth ?? 320}
+            t={t}
+          />
+        ) : null}
+        {block ? (
+          <div className="relative shrink-0">
+            <button
+              type="button"
+              draggable
+              aria-label={t('editor.block.handle')}
+              aria-haspopup="menu"
+              aria-expanded={handleMenu === block.id}
+              title={t('editor.block.drag')}
+              className={`${iconButton} cursor-grab opacity-0 focus:opacity-100 group-hover:opacity-100 group-focus-within:opacity-100`}
+              onDragStart={(event) => {
+                event.dataTransfer.setData('text/plain', block.id)
+                event.dataTransfer.effectAllowed = 'move'
+                setHandleMenu(null)
+                setDrag({ id: block.id, over: null, place: 'after' })
+              }}
+              onDragEnd={() => setDrag(null)}
+              onClick={(event) => {
+                if (event.shiftKey && anchorId) {
+                  setSelected(rangeBetween(shown, anchorId, block.id))
+                  return
+                }
+                setHandleMenu((open) => (open === block.id ? null : block.id))
+              }}
+            >
+              <GripVertical size={14} aria-hidden />
+            </button>
+            {handleMenu === block.id ? (
+              <div
+                role="menu"
+                aria-label={t('editor.block.handle')}
+                className="absolute start-0 top-8 z-40 w-48 rounded-lg border border-neutral-200 bg-white p-1 text-sm shadow-lg dark:border-(--hub-border) dark:bg-neutral-900"
+                onKeyDown={(event) => {
+                  if (event.key === 'Escape') setHandleMenu(null)
+                }}
+              >
+                {options.length > 0 ? (
+                  <>
+                    <p className="px-2 py-1 text-xs font-medium text-neutral-500 dark:text-neutral-400">
+                      {t('editor.block.turnInto')}
+                    </p>
+                    {options.map((option) => (
+                      <button
+                        key={option.id}
+                        type="button"
+                        role="menuitem"
+                        className="block w-full rounded-md px-2 py-1.5 text-start hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                        onClick={() => {
+                          setHandleMenu(null)
+                          const live1 = refs.current[block.id]
+                          const words =
+                            live1 instanceof HTMLTextAreaElement
+                              ? editRuns(block.text ?? [], live1.value)
+                              : block.text
+                          void save(
+                            [
+                              { kind: 'update', id: block.id, text: words as { t: string }[] },
+                              {
+                                kind: 'convert',
+                                id: block.id,
+                                type: option.type,
+                                props: turnIntoProps({ type, props }, option),
+                              },
+                            ],
+                            block.id,
+                          )
+                        }}
+                      >
+                        {t(`editor.block.turn.${option.id}`, headingParams(option.id))}
+                      </button>
+                    ))}
+                    <hr className="my-1 border-neutral-200 dark:border-(--hub-border)" />
+                  </>
+                ) : null}
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="block w-full rounded-md px-2 py-1.5 text-start hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                  onClick={() => {
+                    setHandleMenu(null)
+                    void save(duplicateOps(live, block.id))
+                  }}
+                >
+                  {t('editor.block.duplicate')}
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="block w-full rounded-md px-2 py-1.5 text-start text-rose-600 hover:bg-neutral-100 dark:text-danger-text dark:hover:bg-neutral-800"
+                  onClick={() => {
+                    setHandleMenu(null)
+                    void save([{ kind: 'delete', id: block.id }])
+                  }}
+                >
+                  {t('editor.block.delete')}
+                </button>
+              </div>
+            ) : null}
+          </div>
+        ) : (
+          <span className="w-7 shrink-0" />
+        )}
+        {body}
+      </li>
+    )
+  }
 
   return (
     <section aria-label={t('blocks.section')} aria-busy={busy} className="min-w-0 space-y-1">
@@ -318,7 +1210,64 @@ export function BlockEditor({
           {t('blocks.saving')}
         </span>
       )}
-      <ul className="min-w-0 space-y-1">
+      {liveFlag.live && collab.status !== 'off' && (
+        <span
+          role="status"
+          data-testid="live-editing-status"
+          className="block text-xs text-neutral-600 dark:text-neutral-300"
+        >
+          {t(`collab.live.status.${collab.status}`)}
+        </span>
+      )}
+      {loaded && (history.undo.length > 0 || history.redo.length > 0) ? (
+        <div className="flex justify-end gap-1">
+          <button
+            type="button"
+            className={iconButton}
+            aria-label={t('editor.block.undo')}
+            title={t('editor.block.undo')}
+            disabled={history.undo.length === 0 || busy}
+            onClick={() => void runHistory('undo')}
+          >
+            <Undo2 size={14} aria-hidden className="rtl:-scale-x-100" />
+          </button>
+          <button
+            type="button"
+            className={iconButton}
+            aria-label={t('editor.block.redo')}
+            title={t('editor.block.redo')}
+            disabled={history.redo.length === 0 || busy}
+            onClick={() => void runHistory('redo')}
+          >
+            <Redo2 size={14} aria-hidden className="rtl:-scale-x-100" />
+          </button>
+        </div>
+      ) : null}
+      {selected.length > 1 ? (
+        <span role="status" className="block text-xs opacity-70">
+          {t('editor.block.selected', { count: selected.length })}
+        </span>
+      ) : null}
+      {hidden !== null && (
+        <HiddenBlocksBar
+          blocks={live}
+          locale={locale}
+          onShow={(blockId) => {
+            const target = live.find((item) => item.id === blockId)
+            if (!target) return
+            void save([{ kind: 'update', id: target.id, props: hiddenProps(target.props, false) }])
+          }}
+        />
+      )}
+      <ul
+        ref={listRef}
+        tabIndex={selected.length > 0 ? 0 : -1}
+        className="min-w-0 space-y-1 outline-none"
+        onKeyDown={onListKeyDown}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) clearSelection()
+        }}
+      >
         {loaded && (adopted !== null || live.length === 0) && (
           <li className="flex min-w-0 items-start gap-2">
             <textarea
@@ -330,7 +1279,7 @@ export function BlockEditor({
               rows={1}
               defaultValue={adoptedText}
               placeholder={adopted ? undefined : t('blocks.start')}
-              className="min-w-0 flex-1 resize-none bg-transparent p-1 text-base outline-none"
+              className="min-w-0 flex-1 resize-none bg-transparent p-1 text-base outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
               onKeyDown={(event) => {
                 if (event.key !== 'Enter') return
                 event.preventDefault()
@@ -354,67 +1303,28 @@ export function BlockEditor({
             />
           </li>
         )}
-        {entries.map((entry) => {
-          const block = entry.block
-          const text = block ? toPlainText(block.text ?? []) : ''
-          const type = block ? block.type : (pendingRow?.type ?? 'paragraph')
-          const checked = block
-            ? block.props !== null && (block.props as { checked?: boolean }).checked === true
-            : (pendingRow?.checked ?? false)
-          return (
-            <li key={entry.key} className="flex min-w-0 items-start gap-2">
-              {type === 'to_do' ? (
-                <input
-                  type="checkbox"
-                  checked={checked}
-                  aria-label={t('blocks.editor.label')}
-                  className="mt-2"
-                  onChange={() => {
-                    if (!block) return
-                    save([
-                      {
-                        kind: 'update',
-                        id: block.id,
-                        props: {
-                          ...((block.props as Record<string, unknown>) ?? {}),
-                          checked: !checked,
-                        },
-                      },
-                    ])
-                  }}
-                />
-              ) : type === 'bulleted_list_item' ? (
-                <span aria-hidden className="mt-2 select-none">
-                  •
-                </span>
-              ) : null}
-              <textarea
-                ref={(el) => {
-                  if (block) refs.current[block.id] = el
-                  else if (pendingRow) refs.current[pendingRow.key] = el
-                }}
-                aria-label={t('blocks.editor.blockLabel', { type })}
-                rows={1}
-                defaultValue={block ? text : (pendingRow?.text ?? '')}
-                className={`min-w-0 flex-1 resize-none bg-transparent p-1 outline-none ${ROW_TEXT[type] ?? 'text-base'}`}
-                onKeyDown={(event) => {
-                  if (block) void onKeyDown(event, block)
-                }}
-                onBlur={(event) => {
-                  if (!block) return
-                  const next = event.currentTarget.value
-                  // A split already sent the text before the caret; do not send it twice.
-                  if (next === text || next === heldText.current[block.id]) return
-                  // The row's runs survive the edit; only the text that changed is new.
-                  void save([
-                    { kind: 'update', id: block.id, text: editRuns(block.text ?? [], next) },
-                  ])
-                }}
-              />
-            </li>
-          )
-        })}
+        {entries.map(renderRow)}
       </ul>
+      {menu !== null ? (
+        <EditorMenuPopup
+          listId="block-menu"
+          title={t('editor.block.menu.title')}
+          rows={menuItems.map((item) => ({
+            id: item.id,
+            label: t(`editor.block.menu.${item.id}`, headingParams(item.id)),
+          }))}
+          activeIndex={menu.active}
+          anchor={menuAnchor}
+          dir={dir}
+          status={menuItems.length === 0 ? t('editor.block.menu.empty') : undefined}
+          onPick={(index) => {
+            const item = menuItems[index]
+            const block = live.find((b) => b.id === menu.id)
+            if (item && block) pickMenuItem(item, block)
+          }}
+          onHover={(index) => setMenu((m) => (m ? { ...m, active: index } : m))}
+        />
+      ) : null}
     </section>
   )
 }

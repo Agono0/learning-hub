@@ -8,13 +8,15 @@
  * (rule 6). A failing color is refused with the measured ratio (rule 7).
  * All rules are enforced server-side by the registry; this pane only asks.
  */
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { ChevronDown, ChevronUp, Plus, Tag as TagIcon } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { hubFetch } from '@/lib/transport'
 import { Button } from '@/ui'
+import { FocusTrap } from '@/ui/FocusTrap'
+import { useModalOverlay } from '@/lib/modal-overlay'
 import { cx } from '@/ui/cx'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type TagRecord = {
   id: string
@@ -33,7 +35,7 @@ async function api(path: string, init?: RequestInit) {
 
 export function TagPane() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const [tags, setTags] = useState<TagRecord[]>([])
   const [name, setName] = useState('')
   const [color, setColor] = useState('')
@@ -179,6 +181,8 @@ export function TagPane() {
     </React.Fragment>
   )
 
+  const rootRef = useRef<HTMLDivElement | null>(null)
+  useModalOverlay(rootRef, dialog !== null)
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-4 p-4" data-testid="tag-pane">
       <h1 className="flex items-center gap-2 text-lg font-semibold text-strong">
@@ -266,74 +270,77 @@ export function TagPane() {
 
       {dialog ? (
         <div
+          ref={rootRef}
           role="dialog"
           aria-modal="true"
           className="fixed inset-0 z-50 grid place-items-center bg-black/40"
         >
-          <div className="w-96 rounded-lg border border-border bg-surface p-4 shadow-lg">
-            {dialog.kind === 'rename' ? (
-              <>
-                <p className="mb-2 text-sm text-strong">
-                  {t('tags.rename.prompt', { name: dialog.tag.name })}
+          <FocusTrap className="contents" onEscape={() => setDialog(null)}>
+            <div className="w-96 rounded-lg border border-border bg-surface p-4 shadow-lg">
+              {dialog.kind === 'rename' ? (
+                <>
+                  <p className="mb-2 text-sm text-strong">
+                    {t('tags.rename.prompt', { name: dialog.tag.name })}
+                  </p>
+                  <input
+                    className="mb-3 w-full rounded-md border border-border bg-surface px-2 py-1.5 text-sm text-strong"
+                    value={dialog.value}
+                    onChange={(event) => setDialog({ ...dialog, value: event.target.value })}
+                    aria-label={t('tags.rename')}
+                  />
+                </>
+              ) : null}
+              {dialog.kind === 'merge' ? (
+                <>
+                  <p className="mb-2 text-sm text-strong">
+                    {t('tags.merge.prompt', { name: dialog.tag.name })}
+                  </p>
+                  <p className="mb-2 text-xs text-tertiary">
+                    {t('tags.merge.preview', { name: dialog.tag.name })}
+                  </p>
+                  <select
+                    className="mb-3 w-full rounded-md border border-border bg-surface px-2 py-1.5 text-sm text-strong"
+                    value={dialog.value}
+                    onChange={(event) => setDialog({ ...dialog, value: event.target.value })}
+                    aria-label={t('tags.merge')}
+                  >
+                    <option value="">—</option>
+                    {tags
+                      .filter((tag) => tag.id !== dialog.tag.id)
+                      .map((tag) => (
+                        <option key={tag.id} value={tag.id}>
+                          {tag.name}
+                        </option>
+                      ))}
+                  </select>
+                </>
+              ) : null}
+              {dialog.kind === 'delete' ? (
+                <p className="mb-3 text-sm text-strong">
+                  {dialog.children
+                    ? t('tags.delete.has-children', {
+                        name: dialog.tag.name,
+                        children: dialog.children.join(', '),
+                      })
+                    : t('tags.delete.confirm', { name: dialog.tag.name })}
                 </p>
-                <input
-                  className="mb-3 w-full rounded-md border border-border bg-surface px-2 py-1.5 text-sm text-strong"
-                  value={dialog.value}
-                  onChange={(event) => setDialog({ ...dialog, value: event.target.value })}
-                  aria-label={t('tags.rename')}
-                />
-              </>
-            ) : null}
-            {dialog.kind === 'merge' ? (
-              <>
-                <p className="mb-2 text-sm text-strong">
-                  {t('tags.merge.prompt', { name: dialog.tag.name })}
-                </p>
-                <p className="mb-2 text-xs text-tertiary">
-                  {t('tags.merge.preview', { name: dialog.tag.name })}
-                </p>
-                <select
-                  className="mb-3 w-full rounded-md border border-border bg-surface px-2 py-1.5 text-sm text-strong"
-                  value={dialog.value}
-                  onChange={(event) => setDialog({ ...dialog, value: event.target.value })}
-                  aria-label={t('tags.merge')}
+              ) : null}
+              <div className="flex justify-end gap-2">
+                <Button variant="ghost" onClick={() => setDialog(null)}>
+                  {t('tags.cancel')}
+                </Button>
+                <Button
+                  onClick={() => void act()}
+                  disabled={
+                    (dialog.kind === 'rename' && !dialog.value.trim()) ||
+                    (dialog.kind === 'merge' && !dialog.value)
+                  }
                 >
-                  <option value="">—</option>
-                  {tags
-                    .filter((tag) => tag.id !== dialog.tag.id)
-                    .map((tag) => (
-                      <option key={tag.id} value={tag.id}>
-                        {tag.name}
-                      </option>
-                    ))}
-                </select>
-              </>
-            ) : null}
-            {dialog.kind === 'delete' ? (
-              <p className="mb-3 text-sm text-strong">
-                {dialog.children
-                  ? t('tags.delete.has-children', {
-                      name: dialog.tag.name,
-                      children: dialog.children.join(', '),
-                    })
-                  : t('tags.delete.confirm', { name: dialog.tag.name })}
-              </p>
-            ) : null}
-            <div className="flex justify-end gap-2">
-              <Button variant="ghost" onClick={() => setDialog(null)}>
-                {t('tags.cancel')}
-              </Button>
-              <Button
-                onClick={() => void act()}
-                disabled={
-                  (dialog.kind === 'rename' && !dialog.value.trim()) ||
-                  (dialog.kind === 'merge' && !dialog.value)
-                }
-              >
-                {t('tags.confirm')}
-              </Button>
+                  {t('tags.confirm')}
+                </Button>
+              </div>
             </div>
-          </div>
+          </FocusTrap>
         </div>
       ) : null}
     </div>

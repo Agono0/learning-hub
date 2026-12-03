@@ -207,10 +207,51 @@ describe('views', () => {
       }),
     )
     expect(out).toContain(
-      'Base: 2 later lesson(s) depend on it, but no lesson in this course teaches it.',
+      'Base: 2 later lesson(s) depend on it, but no lesson left in this course teaches it.',
     )
     expect(out).toContain('A: 1 later lesson(s) depend on it, about 30 min to train.')
     expect(out).not.toContain('about 0 min')
+  })
+
+  it('says when no lesson left can train a blocking skill', () => {
+    // 'adv' needs 'base', and the only lesson trains 'adv' alone: nothing left raises 'base'
+    const gated = {
+      lhcf: 1,
+      slug: 'gated',
+      title: 'Gated',
+      skills: [
+        { slug: 'base', name: 'Base', requires: [] },
+        { slug: 'adv', name: 'Advanced', requires: ['base'] },
+      ],
+      modules: [
+        {
+          slug: 'm',
+          title: 'M',
+          lessons: [
+            {
+              slug: 'adv-only',
+              title: 'Advanced only',
+              objective: 'Explain advanced',
+              skills: ['adv'],
+            },
+          ],
+        },
+      ],
+    }
+    const r = analyze(prefs({ source: JSON.stringify(gated) }), '2026-12-01')
+    if (!r.ok) throw new Error('parse')
+    const out = html(
+      React.createElement(LessonList, { analysis: r.value, onStatus: () => undefined }),
+    )
+    expect(out).toContain('Needs Base first.')
+    expect(out).toContain('No lesson left in this course trains Base.')
+    expect(out).not.toContain('Start with Base.')
+    expect(out).toContain('You can still open it.')
+  })
+
+  it('does not claim a blocker is untrainable while the example course still trains it', () => {
+    const out = html(React.createElement(LessonList, { analysis: ok(), onStatus: () => undefined }))
+    expect(out).not.toContain('No lesson left in this course trains')
   })
 
   it('renders parse issues and lint findings', () => {

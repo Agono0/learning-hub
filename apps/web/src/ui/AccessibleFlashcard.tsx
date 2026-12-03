@@ -7,8 +7,10 @@ import {
   getFlashcardA11yAttributes,
 } from '@learning-hub/core/a11y'
 import { useReducedMotion } from '@/lib/useReducedMotion'
+import { cardLangAttributes, flipButtonLabel } from '@/lib/flashcard-a11y'
 import { useAnnounce } from './LiveAnnouncer'
 import { cx } from './cx'
+import { MathText } from '@/ui/MathText'
 
 export interface AccessibleFlashcardProps {
   id: string
@@ -34,6 +36,8 @@ export interface AccessibleFlashcardProps {
   onFlip?: (isFlipped: boolean) => void
   /** Additional container classes. */
   className?: string
+  /** The card's own language (for example 'ar'), applied to both faces so a reader switches voice. */
+  lang?: string
 }
 
 /**
@@ -61,6 +65,7 @@ export function AccessibleFlashcard({
   isFlipped: controlledFlipped,
   onFlip,
   className,
+  lang,
 }: AccessibleFlashcardProps) {
   const reducedMotion = useReducedMotion()
   const announce = useAnnounce()
@@ -88,11 +93,16 @@ export function AccessibleFlashcard({
   }
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
+    // The flip button handles its own Space and Enter; the region only flips when it is itself
+    // focused, so a press on the button never flips twice.
+    if (e.target !== e.currentTarget) return
     if (e.key === ' ' || e.key === 'Enter') {
       e.preventDefault()
       handleFlip()
     }
   }
+
+  const langAttributes = cardLangAttributes(lang)
 
   const attrs = getFlashcardA11yAttributes({
     ...internalState,
@@ -108,7 +118,7 @@ export function AccessibleFlashcard({
       onKeyDown={handleKeyDown}
       onClick={handleFlip}
       className={cx(
-        'group relative w-full cursor-pointer select-none rounded-2xl outline-none perspective-1000',
+        'group relative w-full cursor-pointer select-none rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) perspective-1000',
         'focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)',
         className,
       )}
@@ -134,18 +144,20 @@ export function AccessibleFlashcard({
               {attrs.regionLabel}
             </span>
             <span className="text-xs text-faint flex items-center gap-1">
-              <kbd className="rounded bg-neutral-100 px-1.5 py-0.5 text-[10px] font-semibold text-secondary dark:bg-(--hub-panel-2)">
+              <kbd className="rounded bg-neutral-100 px-1.5 py-0.5 text-10 font-semibold text-secondary dark:bg-(--hub-panel-2)">
                 Space
               </kbd>
               <span>to flip</span>
             </span>
           </div>
 
-          <div className="py-8 text-lg font-medium text-strong">{front}</div>
+          <div className="py-8 text-lg font-medium text-strong" {...langAttributes}>
+            <MathText text={front} />
+          </div>
 
           {hint && !isFlipped && (
             <div className="panel-inset mt-4 p-3 text-xs text-secondary">
-              <span className="font-semibold text-tertiary mr-1">Hint:</span>
+              <span className="font-semibold text-tertiary me-1">Hint:</span>
               {hint}
             </div>
           )}
@@ -165,15 +177,32 @@ export function AccessibleFlashcard({
               Answer Face
             </span>
             <span className="text-xs text-faint flex items-center gap-1">
-              <kbd className="rounded bg-neutral-100 px-1.5 py-0.5 text-[10px] font-semibold text-secondary dark:bg-(--hub-panel-2)">
+              <kbd className="rounded bg-neutral-100 px-1.5 py-0.5 text-10 font-semibold text-secondary dark:bg-(--hub-panel-2)">
                 Space
               </kbd>
               <span>to flip back</span>
             </span>
           </div>
 
-          <div className="py-8 text-lg font-medium text-strong">{back}</div>
+          <div className="py-8 text-lg font-medium text-strong" {...langAttributes}>
+            <MathText text={back} />
+          </div>
         </div>
+      </div>
+
+      {/* A real control: the region itself is a region, and this is the button that flips it. */}
+      <div className="mt-2 flex justify-end">
+        <button
+          type="button"
+          aria-expanded={isFlipped}
+          onClick={(e) => {
+            e.stopPropagation()
+            handleFlip()
+          }}
+          className="rounded-lg border border-neutral-300 px-3 py-2 text-xs font-medium text-secondary focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 dark:border-(--hub-border)"
+        >
+          {flipButtonLabel(isFlipped)}
+        </button>
       </div>
     </div>
   )

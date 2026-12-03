@@ -5,9 +5,7 @@
  * an orphan when no page body and no canvas card points at it, so deleting it breaks nothing.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { embedMarkdown } from '@learning-hub/core/vault/embeds'
-import { useStoredSetting } from '@/lib/settings-store'
 import { useConfirm } from '@/components/ui/use-confirm'
 import { FileField } from '@/components/ui/file-field'
 import { Button } from '@/ui'
@@ -19,6 +17,7 @@ import {
   type VaultFile,
   type VaultFileUsage,
 } from '@/lib/vault-api'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** Human size: 1.5 KB, 3.2 MB. Plain math, no locale dependence in the unit. */
 export function formatBytes(n: number): string {
@@ -37,7 +36,7 @@ export function AttachmentManager({
   onChanged?: () => void
 }) {
   const { ask, confirmDialog } = useConfirm()
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t } = useAppTranslator()
   const [files, setFiles] = useState<VaultFile[]>([])
   const [usage, setUsage] = useState<Map<string, VaultFileUsage>>(new Map())
   const [busy, setBusy] = useState(false)

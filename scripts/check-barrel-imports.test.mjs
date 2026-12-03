@@ -1,0 +1,121 @@
+/**
+ * The barrel-import gate has to be right in both directions: loud on a name the barrel does not
+ * export (the way main broke on 2026-12-03) and quiet on every shape that is fine, including the
+ * one it cannot follow, which it must count rather than guess.
+ */
+import assert from 'node:assert/strict'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import test from 'node:test'
+import { checkImports, workspaceBarrels } from './check-barrel-imports.mjs'
+
+/** A fake workspace: `packages/core` named @learning-hub/core, and files to import from it. */
+function workspace(files) {
+  const root = mkdtempSync(join(tmpdir(), 'barrel-imports-'))
+  const all = {
+    'packages/core/package.json': JSON.stringify({ name: '@learning-hub/core' }),
+    'packages/core/src/index.ts': "export * from './thing'\n",
+    'packages/core/src/thing.ts': 'export const present = 1\nexport type PresentType = 1\n',
+    ...files,
+  }
+  const written = []
+  for (const [name, source] of Object.entries(all)) {
+    const full = join(root, name)
+    mkdirSync(join(full, '..'), { recursive: true })
+    writeFileSync(full, source)
+    if (name.endsWith('.ts') && name.startsWith('apps/')) written.push(full)
+  }
+  return { root, files: written, cleanup: () => rmSync(root, { recursive: true, force: true }) }
+}
+
+test('a name the barrel exports passes', () => {
+  const w = workspace({ 'apps/web/src/a.ts': "import { present } from '@learning-hub/core'\n" })
+  try {
+    const result = checkImports(w.files, workspaceBarrels(w.root), { root: w.root })
+    assert.deepEqual(result.missing, [])
+    assert.equal(result.names, 1)
+  } finally {
+    w.cleanup()
+  }
+})
+
+test('a name the barrel does not export fails, with file, line and column', () => {
+  const w = workspace({
+    'apps/web/src/a.ts': "// header\nimport { absent } from '@learning-hub/core'\n",
+  })
+  try {
+    const { missing } = checkImports(w.files, workspaceBarrels(w.root), { root: w.root })
+    assert.equal(missing.length, 1)
+    assert.equal(missing[0].name, 'absent')
+    assert.equal(missing[0].line, 2)
+    assert.equal(missing[0].from, '@learning-hub/core')
+    assert.match(missing[0].file, /apps\/web\/src\/a\.ts$/)
+  } finally {
+    w.cleanup()
+  }
+})
+
+test('a type-only import of an exported type passes', () => {
+  const w = workspace({
+    'apps/web/src/a.ts': "import type { PresentType } from '@learning-hub/core'\n",
+  })
+  try {
+    assert.deepEqual(checkImports(w.files, workspaceBarrels(w.root), { root: w.root }).missing, [])
+  } finally {
+    w.cleanup()
+  }
+})
+
+test('a name that arrives through a star chain in the barrel passes', () => {
+  const w = workspace({
+    'packages/core/src/index.ts': "export * from './nested'\n",
+    'packages/core/src/nested.ts': "export * from './thing'\n",
+    'apps/web/src/a.ts': "import { present } from '@learning-hub/core'\n",
+  })
+  try {
+    assert.deepEqual(checkImports(w.files, workspaceBarrels(w.root), { root: w.root }).missing, [])
+  } finally {
+    w.cleanup()
+  }
+})
+
+test('a star source it cannot follow is counted, and its names are not called missing', () => {
+  const w = workspace({
+    'packages/core/src/index.ts': "export * from './thing'\nexport * from 'some-package'\n",
+    'apps/web/src/a.ts': "import { anythingAtAll } from '@learning-hub/core'\n",
+  })
+  try {
+    const result = checkImports(w.files, workspaceBarrels(w.root), { root: w.root })
+    assert.deepEqual(result.missing, [])
+    assert.equal(result.unfollowed, 1)
+  } finally {
+    w.cleanup()
+  }
+})
+
+test('a subpath import is counted and not judged by the barrel', () => {
+  const w = workspace({
+    'packages/core/src/reading/arabic-fonts.ts': 'export const ARABIC_FONTS = 1\n',
+    'apps/web/src/a.ts': "import { ARABIC_FONTS } from '@learning-hub/core/reading/arabic-fonts'\n",
+  })
+  try {
+    const result = checkImports(w.files, workspaceBarrels(w.root), { root: w.root })
+    assert.deepEqual(result.missing, [])
+    assert.equal(result.subpaths, 1)
+    assert.equal(result.names, 0)
+  } finally {
+    w.cleanup()
+  }
+})
+
+test('a re-export from the barrel is checked the same way as an import', () => {
+  const w = workspace({ 'apps/web/src/a.ts': "export { absent } from '@learning-hub/core'\n" })
+  try {
+    const { missing } = checkImports(w.files, workspaceBarrels(w.root), { root: w.root })
+    assert.equal(missing.length, 1)
+    assert.equal(missing[0].name, 'absent')
+  } finally {
+    w.cleanup()
+  }
+})

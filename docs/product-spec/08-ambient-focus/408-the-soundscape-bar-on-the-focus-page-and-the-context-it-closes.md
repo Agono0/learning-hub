@@ -101,7 +101,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The bar is 
 - **Data:** a flag for the shown line (proposal).
 - **API and events:** none.
 - **UI:** the tone pills and the one time line.
-- **Repo placement:** `apps/web/src/components/SoundscapeBar.tsx`.
+- **Repo placement:** the tones are `oscL` and `oscR` in `apps/web/src/components/CircadianAlertnessStudio.tsx` (`carrierLeft` and `carrierRight` set with `setValueAtTime`; gamma 200/240, alpha 210/220, third preset `delta_2hz`), on the graph in `apps/web/src/lib/audio-graph.ts`. No `SoundscapeBar.tsx` exists anywhere, and the shipped alpha pair and third preset differ from the numbers this entry states.
 - **Dependencies:** AMB-40801.
 - **Acceptance:**
   - [ ] Tones fade in and out in 40 ms or more.
@@ -113,6 +113,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The bar is 
 - **Sources:** `apps/web/src/components/SoundscapeBar.tsx`, `packages/core/src/focus-soundscape.ts`.
 - **Baseline:** `[x]` the three frequency pairs, the sine type, the start with no ramp, the effect claims in the catalog and the percent of 0.5 as read; `[ ]` ramps, the headphones line and neutral text. No click was heard or measured.
 - **Arabic and RTL:** The headphones line is translated and short. Hz stays as written.
+- **Against the current surface (2026-12-02):** The component this entry reads, `SoundscapeBar.tsx`, is deleted; the surface is now `components/ambient/MixerPanel.tsx` over `lib/ambient-engine.ts`. Of the acceptance items, ramps hold: `MIXER_LIMITS` sets start 1000 ms, toggle 80 ms, crossfade 400 ms, so a tone never starts or stops at full level. The headphones line exists as `TONAL_DISCLOSURE_KEYS.headphonesRecommended`, rendered in the tonal section of MixerPanel. Still open: whether that line shows once and is stored as a setting (the render is not gated by a setting I could see), and the effect-claim text in the catalog, which this lane did not edit. Nothing here was listened to.
 
 ### AMB-40804 Races, a choice that is forgotten and a visualizer that is drawn
 
@@ -129,7 +130,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The bar is 
 - **Data:** the last preset and volume (proposal, a device setting).
 - **API and events:** none.
 - **UI:** the meter, the badge and the pills.
-- **Repo placement:** `apps/web/src/components/SoundscapeBar.tsx`.
+- **Repo placement:** `registerAudioSource` and `stopAllAudio` in `apps/web/src/lib/audio-graph.ts`, and `startSoundscape` in `apps/web/src/lib/three/SceneManager.ts`. Not built: a start queue, a saved choice and a real meter.
 - **Dependencies:** AMB-40800.
 - **Acceptance:**
   - [ ] A start waits for the previous start.
@@ -141,3 +142,4 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The bar is 
 - **Sources:** `apps/web/src/components/SoundscapeBar.tsx`, `apps/web/src/lib/audio-graph.ts`.
 - **Baseline:** `[x]` the await after the stop, the register call with no unregister, the state held in the component and the sine drawn bars as read; `[ ]` a start queue, a saved choice and a real meter. The double sound is a reading, not run.
 - **Arabic and RTL:** The meter has no text. The bar order flips in RTL, and the meter does not mirror, since it carries no direction.
+- **Against the current surface (2026-12-02):** Rules 2 and 3 were real and are now fixed. `registerAudioSource` had zero callers in `apps/web`, so nothing ambient was stoppable by a global stop; every channel now registers on both the fresh and the reseed path and unregisters inside dispose, and the registered stop also removes the channel from the engine map and clears the remembered state, so a stopped channel cannot read active over silence and restarts on the next apply. Rule 4 holds: mixer state persists under `ambient.mixer.v1`. Rule 5 no longer applies as written, since the sine-bar meter went with the deleted component; the decorative canvas that remains is `aria-hidden`. Still open: rule 1, the start race, which is read and not run (the engine reconciles against state rather than queueing starts), and any test that counts live sources.

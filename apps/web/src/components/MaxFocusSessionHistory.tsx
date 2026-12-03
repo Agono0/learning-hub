@@ -1,12 +1,14 @@
 'use client'
 
-import React, { useMemo } from 'react'
+import React from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { History } from 'lucide-react'
 import { Badge, Callout, EmptyState, Skeleton } from '@/ui'
 import { apiGet } from '@/lib/transport'
-import { createTranslator } from '@learning-hub/core'
+import { formatDatePref, formatTimePref } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /**
  * Row shape of GET /api/focus/max/history (subset the UI renders).
@@ -57,8 +59,14 @@ export const EXIT_REASON_TONES: Record<string, 'success' | 'warning' | 'danger' 
  */
 export function MaxFocusSessionHistory() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
-  const tag = locale === 'ar' ? 'ar' : undefined
+  const { t } = useAppTranslator(locale)
+  // The clock cycle and the date order are the person's, not the browser's.
+  const prefs = useCalendarPrefs()
+  const stamp = (iso: string) => {
+    const at = new Date(iso)
+    if (Number.isNaN(at.getTime())) return iso
+    return `${formatDatePref(at, prefs, locale)} ${formatTimePref(at, prefs, locale)}`
+  }
   const reasonLabel = (reason: string) => {
     const key = `maxfocus.history.reason.${reason}`
     const text = t(key)
@@ -109,7 +117,7 @@ export function MaxFocusSessionHistory() {
                       {s.task ?? t('maxfocus.history.sessionFallback')}
                     </p>
                     <p className="text-xs text-tertiary">
-                      {new Date(s.startedAt).toLocaleString(tag)} ·{' '}
+                      {stamp(s.startedAt)} ·{' '}
                       {t('maxfocus.history.planned', { minutes: s.plannedMinutes })}
                       {s.actualMinutes != null
                         ? ` · ${t('maxfocus.history.actual', { minutes: s.actualMinutes })}`
@@ -139,9 +147,7 @@ export function MaxFocusSessionHistory() {
               <ul className="space-y-1">
                 {exits.map((e) => (
                   <li key={e.id} className="text-xs text-tertiary">
-                    <span className="text-secondary">
-                      {new Date(e.createdAt).toLocaleDateString(tag)}:
-                    </span>{' '}
+                    <span className="text-secondary">{stamp(e.createdAt)}:</span>{' '}
                     {e.reflection ?? t('maxfocus.history.noReflection')}
                   </li>
                 ))}

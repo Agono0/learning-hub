@@ -34,6 +34,24 @@ const get = async (query: string) => {
 }
 
 describe('snippet ranges', () => {
+  it('carries a match count and marks only what the engine matched (QRY-005)', async () => {
+    const db = await import('@learning-hub/db')
+    db.db
+      .insert(db.notes)
+      .values({ title: 'Repetition note', content: 'alpha beta alpha gamma alpha delta' })
+      .run()
+    const { body } = await get('q=alpha&kind=note')
+    const hit = body.hits.find((h: { title: string }) => h.title === 'Repetition note')
+    expect(hit.matchCount).toBe(3)
+    expect(hit.snippet.length).toBeLessThanOrEqual(160)
+    const marks = hit.snippetRanges.map((r: { start: number; end: number }) =>
+      hit.snippet.slice(r.start, r.end),
+    )
+    expect(marks).toEqual(['alpha', 'alpha', 'alpha'])
+    // No engine marker characters reach the client.
+    expect(hit.snippet).not.toMatch(/[\uE000\uE001]/u)
+  })
+
   it('marks the match inside the snippet without changing the text', async () => {
     const { status, body } = await get(`q=${marker}`)
     expect(status).toBe(200)

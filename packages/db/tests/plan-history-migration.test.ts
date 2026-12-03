@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { planHistoryMigration } from '../src/migrations/527-plan-history'
+import { planHistoryMigration } from '../src/migrations/553-plan-history'
 
-describe('migration 527 plan history', () => {
+describe('migration 553 plan history', () => {
   it('has the claimed id and name', () => {
-    expect(planHistoryMigration.id).toBe(527)
+    expect(planHistoryMigration.id).toBe(553)
     expect(planHistoryMigration.name).toBe('plan-history')
   })
 

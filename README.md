@@ -14,7 +14,7 @@ so any AI agent can run your study session.
 [![CI](https://github.com/Agono0/learning-hub/actions/workflows/ci.yml/badge.svg 'CI status')](https://github.com/Agono0/learning-hub/actions/workflows/ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/License-Proprietary-red.svg 'Proprietary, all rights reserved')](./LICENSE)
 [![Node](https://img.shields.io/badge/node-%E2%89%A524-blue 'Node 24+')](https://nodejs.org)
-[![MCP](https://img.shields.io/badge/MCP-128%20tools-8a2be2 'Model Context Protocol server')](#connect-any-ai-agent-mcp)
+[![MCP](https://img.shields.io/badge/MCP-274%20tools-8a2be2 'Model Context Protocol server')](#connect-any-ai-agent-mcp)
 
 [Quickstart](#quick-start) · [Screenshots](#-see-it) · [Learning science](#-built-on-learning-science) ·
 [For AI agents](#connect-any-ai-agent-mcp) · [Contributing](#-contributing) · [Docs](#-documentation)
@@ -35,7 +35,7 @@ idempotent migrations) powers every surface: the web app, Windows/Android native
 REST server, and the MCP server. No accounts, no cloud, no telemetry. (Optional end-to-end-encrypted sync is a
 module you can turn on.)
 
-**Agent-native.** 128 MCP tools mean Claude, Cursor, Cline or any MCP client can list what's due, run a review
+**Agent-native.** 274 built-in MCP tools mean Claude, Cursor, Cline or any MCP client can list what's due, run a review
 session, grade it, plan your curriculum, or audit your calibration — the same engine, the same DB, the same
 canonical grading path as the UI.
 
@@ -127,7 +127,7 @@ your clone of this repo:
 
 (On Windows never spawn bare `npx` — use `node --import tsx <abs path>`.)
 
-128 built-in tools across 15 knowledge, review, focus, and cognitive domains + dynamic plugin contributions ·
+274 built-in tools across 15 knowledge, review, focus, and cognitive domains + dynamic plugin contributions · (counted from the arrays registered in `apps/mcp/src/index.ts`)
 Resources: `idea://{id}`, `note://{id}`, `graph://overview`. Inspect with
 `npx @modelcontextprotocol/inspector node --import tsx apps/mcp/src/index.ts`.
 
@@ -207,7 +207,7 @@ flowchart LR
     subgraph surfaces ["Surfaces — one brain, many doors"]
         WEB["apps/web<br/>Next.js 16 · React 19<br/>Tailwind 4"]
         SERVE["apps/server<br/>headless REST<br/>(node:http)"]
-        MCP["apps/mcp<br/>MCP stdio server<br/>128 tools"]
+        MCP["apps/mcp<br/>MCP stdio server<br/>274 tools"]
         CLI["apps/cli<br/>terminal adapter<br/>58 commands"]
     end
 

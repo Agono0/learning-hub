@@ -18,6 +18,7 @@ import {
   CalendarRange,
   CalendarClock,
   ListFilter,
+  ListOrdered,
   Columns3,
   Compass,
   Cpu,
@@ -70,6 +71,7 @@ import {
   Scale,
   Search as SearchIcon,
   Share2,
+  ServerCog,
   Settings,
   Shapes,
   ShieldCheck,
@@ -87,6 +89,7 @@ import {
   Zap,
   MapPin,
   HeartPulse,
+  Building2,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
@@ -129,7 +132,22 @@ export const NAV: NavGroup[] = [
         icon: GraduationCap,
         primary: true,
       },
+      {
+        href: '/course-path',
+        label: 'Course path',
+        icon: Route,
+        shortLabel: 'Path',
+      },
       { href: '/reading', label: 'Reading', icon: BookOpen },
+      { href: '/chunks', label: 'Chunks', icon: ListOrdered },
+      { href: '/resurface', label: 'Resurface', icon: Repeat },
+      {
+        href: '/notes/transfer',
+        label: 'Notes transfer',
+        icon: Import,
+        shortLabel: 'Transfer',
+      },
+
       {
         href: '/decks',
         label: 'Decks & Cards',
@@ -188,6 +206,7 @@ export const NAV: NavGroup[] = [
       { href: '/readiness', label: 'Exam readiness', icon: Target, shortLabel: 'Readiness' },
       { href: '/exam-prep', label: 'Exam prep', icon: CalendarClock, shortLabel: 'Prep' },
       { href: '/study-session', label: 'Study session', icon: ListFilter, shortLabel: 'Session' },
+      { href: '/study-session/timer', label: 'Study timer', icon: ListFilter, shortLabel: 'Timer' },
       { href: '/elaborative-interrogation', label: 'Elaborative Interrogation', icon: Sparkles },
       { href: '/free-recall', label: 'Free Recall', icon: Sparkles },
     ],
@@ -401,9 +420,21 @@ export const NAV: NavGroup[] = [
     defaultCollapsed: true,
     items: [
       { href: '/search', label: 'Search', icon: SearchIcon },
+      { href: '/collections', label: 'Collections', icon: ListOrdered },
       { href: '/notes', label: 'Notes', icon: PenTool },
+      { href: '/notes/paths', label: 'Note paths', icon: ListOrdered },
       { href: '/inbox', label: 'Inbox', icon: Inbox },
       { href: '/inbox/rules', label: 'Inbox rules', icon: ListFilter },
+      {
+        href: '/inbox/organize',
+        label: 'Organize captures',
+        icon: FolderKanban,
+        shortLabel: 'Organize',
+      },
+      { href: '/inbox/digest', label: 'Capture digest', icon: BarChart3, shortLabel: 'Digest' },
+      { href: '/sources', label: 'Source library', icon: BookOpen, shortLabel: 'Sources' },
+      { href: '/capture/share', label: 'Share and scan', icon: Share2 },
+      { href: '/inbox/automation', label: 'Inbox automation', icon: ListFilter },
       { href: '/ink', label: 'Ink', icon: PenTool },
       { href: '/shared', label: 'Shared Materials', icon: Share2, shortLabel: 'Shared' },
       { href: '/graph', label: 'Graph', icon: Network },
@@ -466,6 +497,9 @@ export const NAV: NavGroup[] = [
         icon: Shapes,
         shortLabel: 'Exemplar',
       },
+      // Filed with the discovery screens rather than the create/analyze tools. Both groups collapse,
+      // so this is about where a maintainer looks for it, not about reaching it in one click.
+      { href: '/diagnostics', label: 'Diagnostics', icon: FileWarning, shortLabel: 'Diag' },
     ],
   },
   {
@@ -474,6 +508,7 @@ export const NAV: NavGroup[] = [
     defaultCollapsed: true,
     items: [
       { href: '/focus', label: 'Focus', icon: Timer, primary: true },
+      { href: '/focus/goals', label: 'Focus goal', icon: Target },
       { href: '/tasks', label: 'Tasks', icon: ListTodo, shortLabel: 'Tasks' },
       { href: '/schedule', label: 'Schedule', icon: CalendarRange, shortLabel: 'Schedule' },
       { href: '/tasks/projects', label: 'Projects', icon: FolderKanban, shortLabel: 'Projects' },
@@ -514,22 +549,38 @@ export const NAV: NavGroup[] = [
       { href: '/automations', label: 'Automations', icon: Zap, shortLabel: 'Automate' },
       { href: '/sites', label: 'Sites', icon: Globe, shortLabel: 'Sites' },
       { href: '/exports', label: 'Exports', icon: FileDown },
+      {
+        href: '/courses/authoring/import',
+        label: 'Syllabus check',
+        icon: FileCheck,
+        shortLabel: 'Syllabus',
+      },
       { href: '/backup', label: 'Backup', icon: DatabaseBackup },
       { href: '/notifications', label: 'Notifications', icon: BellRing },
       { href: '/permissions', label: 'Permissions', icon: LockKeyhole },
       { href: '/session-regions', label: 'Session regions', icon: MapPin },
-      // One entry point for the diagnostics screens, so a maintainer does not have to know URLs.
-      { href: '/diagnostics', label: 'Diagnostics', icon: FileWarning, shortLabel: 'Diag' },
       { href: '/vault-health', label: 'Secrets health', icon: HeartPulse },
       { href: '/private-vault', label: 'Private vault', icon: KeyRound },
       { href: '/workspace-audit', label: 'Audit log', icon: ScrollText },
+      // MXP-001 and 15.09: the members screen and the settings admin console were reachable only
+      // by typing the path. Both are entries now, and AppShell expands the group that holds the
+      // active route, so neither is behind a collapsed group when a person is on it.
+      { href: '/workspace-members', label: 'Members', icon: Users },
       { href: '/workspace-roles', label: 'Roles', icon: UserCog },
+      { href: '/workspace-admin', label: 'Workspace admin', icon: Building2 },
+      { href: '/access', label: 'What I can reach', icon: ShieldCheck },
+      { href: '/settings/admin', label: 'Admin settings', icon: ShieldCheck },
       { href: '/sessions', label: 'Sessions', icon: MonitorSmartphone },
       { href: '/step-up', label: 'Proof of identity', icon: KeyRound },
       { href: '/file-quarantine', label: 'Held files', icon: FileWarning },
       { href: '/settings', label: 'Settings', icon: Settings },
       { href: '/settings/developer', label: 'API tokens', icon: KeyRound },
+      { href: '/settings/platform-runtime', label: 'Platform runtime', icon: ServerCog },
+      { href: '/settings/device', label: 'This device', icon: MonitorSmartphone },
       { href: '/settings/residency', label: 'Data residency', icon: Globe2 },
+      // The sub-processor list is public to every member, and until this entry existed nothing
+      // in the app linked to it, so the page was unreachable however finished it was.
+      { href: '/settings/sub-processors', label: 'Sub-processors', icon: ServerCog },
       { href: '/settings/log-redaction', label: 'Log contents', icon: ScrollText },
       { href: '/settings/vault-metadata', label: 'Vault metadata', icon: Eye },
       { href: '/settings/telemetry', label: 'Telemetry', icon: Radio },
@@ -547,6 +598,25 @@ export const NAV: NavGroup[] = [
 export const DEFAULT_COLLAPSED_GROUPS: string[] = NAV.filter((g) => g.defaultCollapsed).map(
   (g) => g.group,
 )
+
+/** The group whose item is the route a person is on, if any. */
+export function activeNavGroup(pathname: string | null): NavGroup | undefined {
+  return NAV.find((group) => group.items.some((item) => isActive(pathname, item.href)))
+}
+
+/**
+ * `collapsed` with the active route's group taken out of it.
+ *
+ * A group can be collapsed by default and still hold the screen a person is looking at - the
+ * workspace admin console sat inside "Create & Analyze" that way. The nav should never hide the
+ * page it is showing, so the group that holds the active route is expanded on arrival. Pure, so
+ * the rule can be tested without a DOM; `AppShell` calls it for the sidebar and the rail.
+ */
+export function expandActiveGroup(collapsed: string[], pathname: string | null): string[] {
+  const active = activeNavGroup(pathname)
+  if (!active || !collapsed.includes(active.group)) return collapsed
+  return collapsed.filter((group) => group !== active.group)
+}
 
 export const ALL_NAV_ITEMS: NavItem[] = NAV.flatMap((g) => g.items)
 export const PRIMARY_NAV_ITEMS: NavItem[] = ALL_NAV_ITEMS.filter((i) => i.primary)

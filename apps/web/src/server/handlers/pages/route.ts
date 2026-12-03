@@ -6,6 +6,8 @@ import {
   getStoredPage,
   listStoredPages,
   pageAccessFor,
+  readablePageIds,
+  pageWorkspaceRole,
   resolvePageId,
   searchStoredPages,
 } from '@learning-hub/db'
@@ -15,9 +17,22 @@ import {
   planNewPage,
   type NewPageSettings,
 } from '@learning-hub/core/pages/new-page'
-import { createTranslator } from '@learning-hub/core/i18n'
+import { renderBuiltInTemplate } from '@learning-hub/core/templates/builtins/index'
+import { createAppTranslator } from '@/lib/app-translator'
+import { roleCan } from '@learning-hub/core/workspace/capabilities'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
+
+/**
+ * LH-AUTH: what a caller must be allowed to DO on the page, not merely that they hold a role on it.
+ *
+ * `pageAccessFor` answers a role; a role is a capability set (`BUILTIN_ROLE_CAPABILITIES`), and a
+ * viewer's set is `content.read` alone. Before this, `requirePageAccess` accepted any non-null role,
+ * so a viewer could PATCH a page title and markdown: the check proved a seat, not a permission.
+ * A refusal is the same 404 an unavailable page answers with, so a probe still cannot map a
+ * workspace by status (PRM-085).
+ */
+export type PageNeed = 'content.read' | 'content.comment' | 'content.edit' | 'content.delete'
 
 /** Page contracts fail closed and do not reveal targets outside the requested scope. */
 export async function pageAction<T>(fn: () => T | Promise<T>): Promise<T> {
@@ -45,13 +60,16 @@ export async function pageAction<T>(fn: () => T | Promise<T>): Promise<T> {
  * (401, before the parameter is judged), then the ULID shape (400), then a real seat in that
  * workspace (403 `wrong_workspace`). A key pinned elsewhere is refused by `requirePrincipal`.
  *
+ * `need` is the capability this route requires of the caller on that page (`content.read` unless
+ * the route says otherwise), so a viewer cannot reach a route that writes.
+ *
  * The last step is the page itself. A seat in the workspace is not access to a page in it: the
  * effective role comes from `pageAccessFor`, which is the resolver in
  * `@learning-hub/core/access/effective-role` fed from the grant table, so a share row and a deny
  * row decide what a person can open. A refusal is the same 404 the missing page already answers
  * with (PRM-085: a refusal never confirms that the target exists).
  */
-export function pageScope(req: Request): string {
+export function pageScope(req: Request, need: PageNeed = 'content.read'): string {
   // A member may reach this far: the seat check below and the page check after it are what decide,
   // which is the whole point of the grant table.
   const principal = requirePrincipal(req, { allowMember: true })
@@ -60,7 +78,7 @@ export function pageScope(req: Request): string {
   if (!id || !/^[0-9A-HJKMNP-TV-Z]{26}$/.test(id))
     throw new ApiError(400, 'A valid workspaceId is required')
   requireWorkspaceMember(principal, id)
-  requirePageAccess(principal.actorId, id, pageIdFromPath(url.pathname))
+  requirePageAccess(principal.actorId, id, pageIdFromPath(url.pathname), need)
   return id
 }
 
@@ -89,17 +107,63 @@ export const PAGES_LITERAL_SEGMENTS: ReadonlySet<string> = new Set([
   'graph',
   'learning-path',
   'new-settings',
+  'outdated',
+  'reviews',
   'slugs',
+  'statuses',
 ])
 
-/** Refuse a page the principal cannot open, in the shape a missing page already uses. */
-function requirePageAccess(actorId: string, workspaceId: string, pageId: string | null): void {
-  if (pageId === null) return
+/**
+ * Refuse a page the principal cannot open, in the shape a missing page already uses.
+ *
+ * `need` is the capability the request itself requires: a read, a comment, or a write. A role the
+ * resolver returns is only a seat; whether that seat may do this is `roleCan`'s answer.
+ */
+export function requirePageAccess(
+  actorId: string,
+  workspaceId: string,
+  pageId: string | null,
+  need: PageNeed = 'content.read',
+): void {
+  // A collection route (`/api/pages`) names no page, so there is no page role to read: the
+  // workspace role is the seat that decides, and a viewer still may not create.
+  if (pageId === null) {
+    const workspaceRole = pageWorkspaceRole({ workspaceId, principalId: actorId })
+    if (workspaceRole === null || !roleCan({ baseRole: workspaceRole }, need))
+      throw pageUnavailable()
+    return
+  }
   // An alias resolves to the page it names, so an old link is judged on that page.
   const resolved = resolvePageId(pageId, workspaceId)
   if (resolved === null) throw pageUnavailable()
   const access = pageAccessFor({ pageId: resolved, workspaceId, principalId: actorId })
   if (typeof access === 'string' || access.role === null) throw pageUnavailable()
+  if (!roleCan({ baseRole: access.role }, need)) throw pageUnavailable()
+}
+
+/**
+ * The pages of a workspace this caller may open, by the same resolver the page routes use, so a list,
+ * a search, a graph or an export never shows a page the page route would answer 404 for.
+ */
+export function readableForCaller(
+  req: Request,
+  workspaceId: string,
+  pageIds: readonly string[],
+): Set<string> {
+  const principal = requirePrincipal(req, { allowMember: true })
+  return readablePageIds({ workspaceId, pageIds, principalId: principal.actorId })
+}
+
+/**
+ * Whole-workspace reads (the audit log, the backup zip, the vault export) are for the workspace
+ * owner. A seat that may read every page is not enough: those routes hand out every body, or every
+ * actor and action, in one response. Answered here, in the handler, so the gate does not depend on
+ * the UI hiding a button. Refused as 403 `not_owner`, the same answer a member gets elsewhere.
+ */
+export function requireWorkspaceOwner(req: Request, workspaceId: string): void {
+  const principal = requirePrincipal(req, { allowMember: true })
+  if (pageWorkspaceRole({ workspaceId, principalId: principal.actorId }) !== 'owner')
+    throw new ApiError(403, 'Not allowed', undefined, 'not_owner')
 }
 
 /**
@@ -118,6 +182,12 @@ const schema = z
     title: z.string().max(4096).default(''),
     parentId: z.string().nullable().optional(),
     markdown: z.string().max(500000).optional(),
+    /**
+     * A built-in starter to fill the body with (spec 04 PGS-124 rule 5): one action from an empty
+     * workspace to a page with sections instead of a title with no body. The workspace's new page
+     * rules still decide the parent and the title, and an explicit `markdown` still wins over it.
+     */
+    starterId: z.string().min(1).max(80).optional(),
     /**
      * The workspace's new page rules (spec 04 PGS-122). The settings surface stores them; the
      * server applies them, so a client that forgets a rule cannot bypass it.
@@ -148,13 +218,18 @@ const schema = z
   .strict()
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req, { allowMember: true })
-  return pageAction(() =>
-    Response.json({
-      pages: new URL(req.url).searchParams.has('q')
-        ? searchStoredPages(pageScope(req), new URL(req.url).searchParams.get('q') ?? '')
-        : listStoredPages(pageScope(req), new URL(req.url).searchParams.get('trash') === '1'),
-    }),
-  )
+  return pageAction(() => {
+    const workspaceId = pageScope(req)
+    const found = new URL(req.url).searchParams.has('q')
+      ? searchStoredPages(workspaceId, new URL(req.url).searchParams.get('q') ?? '')
+      : listStoredPages(workspaceId, new URL(req.url).searchParams.get('trash') === '1')
+    const readable = readableForCaller(
+      req,
+      workspaceId,
+      found.map((p) => p.id),
+    )
+    return Response.json({ pages: found.filter((p) => readable.has(p.id)) })
+  })
 })
 /** The Inbox page a new page falls back to: a live page at the root named Inbox. */
 function inboxPageId(
@@ -172,17 +247,23 @@ function inboxPageId(
  * client that forgets them cannot bypass them. The locale query picks the localized Untitled word.
  */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { allowMember: true })
+  const principal = requirePrincipal(req, { allowMember: true })
   const body = await readJson(req, schema)
   return pageAction(() => {
-    const workspaceId = pageScope(req)
+    const workspaceId = pageScope(req, 'content.edit')
     const locale = new URL(req.url).searchParams.get('locale') ?? 'en'
+    // A starter fills the body and names the page. An id that names no starter is refused rather
+    // than silently creating an empty page, because the caller asked for content and would not get it.
+    const starter = body.starterId ? renderBuiltInTemplate(body.starterId, { locale }) : null
+    if (body.starterId && !starter)
+      throw new ApiError(400, 'That starter does not exist', undefined, 'unknown_starter')
     // A page made from an unresolved link is created and linked in one transaction; the new page
     // rules above do not apply, because the title is the text the user already wrote.
     if (body.fromLink) {
       const { page, sourcePageId } = createStoredPageFromLink(workspaceId, {
         title: body.title,
         parentId: body.parentId ?? null,
+        ownerPrincipalId: principal.actorId,
         ...body.fromLink,
       })
       return Response.json(
@@ -221,23 +302,28 @@ export const POST = withRoute(async (req: Request) => {
         : null
     const plan = planNewPage({
       requestedParentId: body.parentId ?? null,
-      requestedTitle: body.title,
+      requestedTitle: body.title?.trim().length ? body.title : (starter?.title ?? body.title),
       settings,
       liveIds,
       editableIds,
       inboxId: inboxPageId(pages),
       takenTitles: pages.map((page) => page.title),
-      untitled: createTranslator(locale).t('pages.new.untitled'),
+      untitled: createAppTranslator(locale, 'latn').t('pages.new.untitled'),
       now: Date.now(),
       locale,
       template,
     })
-    const markdown = body.markdown ?? (template ? (templateStored?.markdown ?? '') : undefined)
+    const markdown =
+      body.markdown ??
+      starter?.render.body ??
+      (template ? (templateStored?.markdown ?? '') : undefined)
     const page = createStoredPage({
       workspaceId,
       title: plan.title,
       parentId: plan.parentId,
       markdown,
+      // New pages are owned by whoever created them; ownership never starts out unset.
+      ownerPrincipalId: principal.actorId,
     })
     return Response.json(
       {

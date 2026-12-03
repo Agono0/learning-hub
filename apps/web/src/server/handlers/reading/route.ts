@@ -6,10 +6,18 @@
 import { queryId } from '@/lib/query-params'
 import { z } from 'zod'
 import { extractEpubBytes } from '@learning-hub/core'
-import { createSource, deleteSource, listSourceLibrary, listSources } from '@learning-hub/db'
+import {
+  createSource,
+  deleteSource,
+  listSourceLibrary,
+  listSources,
+  readingStateRepo,
+} from '@learning-hub/db'
 import { htmlLimitError } from '@/lib/html-limit'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { outlineFromPdf, type PdfOutlineSource } from '@/server/pdf-outline'
+import { persistImportedBook } from '@/server/reading-book'
 
 /** Upload cap per file, matching the 50 MB apkg import contract. */
 const MAX_UPLOAD_BYTES = 50 * 1024 * 1024
@@ -74,9 +82,37 @@ export const POST = withRoute(async (req: Request) => {
       const { extractText, getDocumentProxy } = await import('unpdf')
       const buffer = new Uint8Array(await file.arrayBuffer())
       const pdf = await getDocumentProxy(buffer)
-      const { text } = await extractText(pdf, { mergePages: true })
+      const merged = await extractText(pdf, { mergePages: true })
+      const text = merged.text
       const source = createSource({ kind: 'pdf', title, content: text, priority })
-      return Response.json({ ok: true, source, characters: text.length })
+      // Page by page as well, so the reader can navigate, search and remember a position in this file. A
+      // page whose layer is empty is stored as image only, which is what the reader offers OCR for.
+      const perPage = await extractText(pdf, { mergePages: false })
+      const pages = Array.isArray(perPage.text) ? perPage.text : []
+      const saved =
+        pages.length > 0
+          ? readingStateRepo.savePages(
+              source.id,
+              pages.map((pageText, i) => ({ page: i + 1, text: pageText, words: null })),
+            )
+          : 0
+      // The file's own outline, copied in once so the panel can show it above the reader's own bookmarks.
+      const outlineNodes = await outlineFromPdf(pdf as unknown as PdfOutlineSource)
+      if (outlineNodes.length > 0) {
+        readingStateRepo.saveOutline({
+          documentId: source.id,
+          nodes: outlineNodes,
+          pageCount: merged.totalPages,
+        })
+      }
+      return Response.json({
+        ok: true,
+        source,
+        characters: text.length,
+        pages: saved,
+        pageCount: merged.totalPages,
+        outlineNodes: outlineNodes.length,
+      })
     }
 
     if (rawName.endsWith('.epub')) {
@@ -97,10 +133,13 @@ export const POST = withRoute(async (req: Request) => {
         content: extracted.content,
         priority,
       })
+      // The book is stored chapter by chapter so the reader can be opened again without re-parsing the file.
+      const persisted = persistImportedBook(source, extracted)
       return Response.json({
         ok: true,
         source,
-        chapters: extracted.chapters.length,
+        chapters: persisted.chapters,
+        direction: persisted.direction,
         characters: extracted.content.length,
       })
     }

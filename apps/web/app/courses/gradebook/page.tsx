@@ -1,7 +1,6 @@
 'use client'
 
 import { Suspense } from 'react'
-import { createTranslator } from '@learning-hub/core'
 import { useIdParam } from '@/lib/use-id-param'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Skeleton } from '@/ui'
@@ -9,11 +8,12 @@ import { CourseStaffPage } from '@/components/CourseStaffPage'
 import { CourseGradebookPanel } from '@/components/CourseGradebookPanel'
 import { CourseAccommodationsPanel } from '@/components/CourseAccommodationsPanel'
 import { CourseResultPanel } from '@/components/CourseResultPanel'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** The gradebook desk: category weights, the course total, and the accommodations that apply to it. */
 function Desk() {
   const locale = useStoredSetting<string>('language.locale')
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const assignmentId = useIdParam('assignmentId')
   const submissionId = useIdParam('submissionId')
   return (

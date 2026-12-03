@@ -46,8 +46,8 @@ import {
   User,
   Vibrate,
   Wand2,
+  Clock,
 } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
 import type { AIProvider } from '@learning-hub/core/types'
 import { FSRS6_DEFAULT_WEIGHTS } from '@learning-hub/core/fsrs-optimizer'
 import {
@@ -78,9 +78,10 @@ import { effectiveIntegrationMode } from '@learning-hub/core/world'
 import Link from 'next/link'
 import { SemanticIndexPanel } from '@/components/SemanticIndexPanel'
 import { PushSettingsPanel } from '@/components/PushSettingsPanel'
+import { AddDevicePanel } from '@/components/settings/AddDevicePanel'
+import { ShortcutsSection } from '@/components/settings/ShortcutsSection'
 import { UpdatesSettingsSection } from '@/components/UpdatesSettingsSection'
 import { apiGet, apiSend } from '@/lib/transport'
-import { useStoredSetting } from '@/lib/settings-store'
 import {
   Badge,
   Button,
@@ -104,6 +105,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion'
+import { PaletteContrastMarks } from '@/components/settings/PaletteContrastMarks'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import {
   AlertDialog,
@@ -123,12 +125,26 @@ import { LanguageSection } from './sections/LanguageSection'
 import { HotkeysSection } from '@/components/settings/HotkeysSection'
 import { DiagnosticsSection } from '@/components/settings/DiagnosticsSection'
 import { PracticeSection } from './sections/PracticeSection'
+import { OfflineQueueSection } from './sections/OfflineQueueSection'
+import { PerformanceSection } from './sections/PerformanceSection'
+import { CachedReadsSection } from './sections/CachedReadsSection'
 import { PlaybackSection } from './sections/PlaybackSection'
+import { MotionSection } from './sections/MotionSection'
 import { CalendarSection } from './sections/CalendarSection'
 import { AppearanceSection } from './sections/AppearanceSection'
+import { InAppNotices } from '@/components/settings/InAppNotices'
 import { StudyDefaultsSection } from './sections/StudyDefaultsSection'
+import { DiscoverySyncSection } from './sections/DiscoverySyncSection'
+import { KeyboardSection } from './sections/KeyboardSection'
+import { BackupSection } from './sections/BackupSection'
+import { PrivacySection } from './sections/PrivacySection'
+import { SharedSpace } from '@/components/settings/SharedSpace'
+import { SoundControls } from '@/components/settings/SoundControls'
+import { SettingsSearchBar } from '@/components/settings/SettingsSearchBar'
+import { HistoryRetentionSection } from '@/components/settings/HistoryRetentionSection'
 import { DetoxWizard } from '@/components/DetoxWizard'
 import { queryKeys } from '@/lib/query-keys'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** One-line live summary of device permission status (linked center holds the detail). */
 function PermissionSummaryLine() {
@@ -276,11 +292,36 @@ const SECTION_ANCHORS = [
   { id: 'settings-reminders', labelKey: 'settings.section.reminders' },
   { id: 'settings-permissions', labelKey: 'settings.section.permissions' },
   { id: 'settings-updates', labelKey: 'settings.section.updates' },
+  { id: 'settings-keyboard', labelKey: 'settings.shortcuts.heading' },
+  { id: 'settings-shortcuts', labelKey: 'settings.pageSection.shortcuts' },
+  { id: 'settings-discovery-sync', labelKey: 'settings.section.discoverySync' },
+  { id: 'settings-backup', labelKey: 'settings.section.backup' },
+  { id: 'settings-privacy', labelKey: 'settings.section.privacy' },
+  { id: 'settings-shared-space', labelKey: 'settings.shared.heading' },
+  { id: 'settings-sounds', labelKey: 'settings.sounds.heading' },
   { id: 'settings-online', labelKey: 'settings.section.online' },
   { id: 'settings-power-tools', labelKey: 'settings.section.powerTools' },
   { id: 'settings-anki', labelKey: 'settings.section.anki' },
   { id: 'settings-world', labelKey: 'settings.section.world' },
 ] as const
+
+/**
+ * Registry section to page anchor (SET-002). Registry sections and page
+ * anchors are named differently, so a search result whose row is not mounted
+ * still lands on the right part of the page.
+ */
+const SETTINGS_ANCHOR_FOR_SECTION: Record<string, string> = {
+  account: 'settings-profile',
+  appearance: 'settings-appearance',
+  language: 'settings-language',
+  study: 'settings-study-defaults',
+  notifications: 'settings-reminders',
+  sync: 'settings-updates',
+  integrations: 'settings-anki',
+  ai: 'settings-ai',
+  privacy: 'settings-permissions',
+  advanced: 'settings-power-tools',
+}
 
 /** Accordion item values for the low-frequency sections (collapsed by default). */
 const ADVANCED_SECTION_IDS = [
@@ -298,7 +339,7 @@ const ADVANCED_SECTION_IDS = [
  * page's one primary action (Save).
  */
 function SectionJumpNav({ onJump }: { onJump: (id: string) => void }) {
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t } = useAppTranslator()
   // GSAP reveal on the chip row (mandate: GSAP owns inner grids the framer
   // pass does not cover; the chips are plain buttons, no framer conflict).
   const chipsRef = useGsapReveal<HTMLDivElement>({ y: 8, stagger: 0.03 })
@@ -309,7 +350,7 @@ function SectionJumpNav({ onJump }: { onJump: (id: string) => void }) {
     >
       <div
         ref={chipsRef}
-        className="flex gap-1.5 overflow-x-auto rounded-2xl border border-neutral-200 bg-white p-1.5 pr-10 dark:border-(--hub-border) dark:bg-(--hub-sunken)"
+        className="flex gap-1.5 overflow-x-auto rounded-2xl border border-neutral-200 bg-white p-1.5 pe-10 dark:border-(--hub-border) dark:bg-(--hub-sunken)"
       >
         {SECTION_ANCHORS.map((anchor) => (
           <button
@@ -333,11 +374,11 @@ function SectionJumpNav({ onJump }: { onJump: (id: string) => void }) {
           (11 chips), so a static fade is safe at every width: it dissolves
           into the surrounding surface (the pill's own white/85 in light mode,
           the body's --hub-bg in dark) and the row's trailing ghost padding
-          (pr-8) lets the final chip scroll fully clear of the fade zone.
+          (pe-8) lets the final chip scroll fully clear of the fade zone.
           pointer-events-none keeps every chip tappable beneath the overlay. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-1.5 right-px w-10 rounded-r-2xl bg-gradient-to-l from-white via-white/80 to-transparent dark:from-(--hub-sunken) dark:via-(--hub-sunken)/80 dark:to-transparent"
+        className="pointer-events-none absolute inset-y-1.5 end-px w-10 rounded-e-2xl bg-gradient-to-l from-white via-white/80 to-transparent dark:from-(--hub-sunken) dark:via-(--hub-sunken)/80 dark:to-transparent"
       />
     </nav>
   )
@@ -383,7 +424,7 @@ interface FsrsStatusResponse {
 }
 
 export default function SettingsPage() {
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t } = useAppTranslator()
   const qc = useQueryClient()
   const { toast } = useToast()
   const { data } = useQuery<{ settings: SettingsRow }>({
@@ -609,6 +650,17 @@ export default function SettingsPage() {
    * expand first (they are collapsed by default) so the anchor lands on real
    * content; the scroll itself is smooth only when motion is allowed.
    */
+  /**
+   * A search jump may land in a collapsed advanced section, so it expands
+   * first; the bar scrolls and highlights on the next frame.
+   */
+  const prepareSearchJump = (target: { id: string; section: string }) => {
+    const anchor = SETTINGS_ANCHOR_FOR_SECTION[target.section]
+    if (anchor && (ADVANCED_SECTION_IDS as readonly string[]).includes(anchor)) {
+      setOpenAdvanced((prev) => (prev.includes(anchor) ? prev : [...prev, anchor]))
+    }
+  }
+
   const jumpToSection = (id: string) => {
     if ((ADVANCED_SECTION_IDS as readonly string[]).includes(id)) {
       setOpenAdvanced((prev) => (prev.includes(id) ? prev : [...prev, id]))
@@ -628,6 +680,10 @@ export default function SettingsPage() {
       </ClayIn>
 
       <SectionJumpNav onJump={jumpToSection} />
+      <SettingsSearchBar
+        anchorForSection={SETTINGS_ANCHOR_FOR_SECTION}
+        onJump={prepareSearchJump}
+      />
 
       <Reveal>
         <section id="settings-ai" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
@@ -756,6 +812,11 @@ export default function SettingsPage() {
         <PushSettingsPanel />
       </Reveal>
 
+      {/* ── Add a device (lane L5): one-time code that signs another browser in ── */}
+      <Reveal>
+        <AddDevicePanel />
+      </Reveal>
+
       {/* ── Learner profile (onboarding engine; tunes the knobs below) ── */}
       <Reveal>
         <LearnerProfileSection />
@@ -803,6 +864,9 @@ export default function SettingsPage() {
       <Reveal>
         <AmbientSection />
         <PracticeSection />
+        <OfflineQueueSection />
+        <PerformanceSection />
+        <CachedReadsSection />
       </Reveal>
 
       {/* Playback and per-surface volumes (spec 13.46, 13.81). */}
@@ -830,6 +894,7 @@ export default function SettingsPage() {
                   { key: 'light', label: t('settings.theme.light'), icon: Sun },
                   { key: 'system', label: t('settings.theme.system'), icon: Monitor },
                   { key: 'e-ink', label: t('settings.theme.eink'), icon: BookOpen },
+                  { key: 'schedule', label: t('settings.theme.schedule'), icon: Clock },
                 ] as const
               ).map((opt) => {
                 const Icon = opt.icon
@@ -884,8 +949,11 @@ export default function SettingsPage() {
                 ),
               }))}
             />
+            <PaletteContrastMarks />
           </div>
         </section>
+
+        <MotionSection />
       </Reveal>
 
       <Reveal>
@@ -893,6 +961,30 @@ export default function SettingsPage() {
         <CalendarSection />
         <AppearanceSection />
         <StudyDefaultsSection />
+        <KeyboardSection />
+        <BackupSection />
+        <PrivacySection />
+        <section
+          id="settings-shared-space"
+          className="panel scroll-mt-32 space-y-4 md:scroll-mt-24"
+        >
+          <SharedSpace />
+        </section>
+        <section id="settings-sounds" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
+          <SoundControls />
+        </section>
+      </Reveal>
+
+      {/* Nearby devices and local sync (spec 26, LSYN-021 to LSYN-028). */}
+      <Reveal>
+        <DiscoverySyncSection />
+      </Reveal>
+
+      {/* Page history retention: the window, the storage each choice keeps (spec 12 HIS-022). */}
+      <Reveal>
+        <section className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
+          <HistoryRetentionSection t={t} />
+        </section>
       </Reveal>
 
       {/* Command hotkeys: remap, chords, conflicts, import/export (PR E). */}
@@ -1168,6 +1260,12 @@ export default function SettingsPage() {
         </section>
       </Reveal>
 
+      {/* ── While the app is open (SET-006 follow-up): the in-app notice channel,
+          deliberately separate from the reminder controls above it. ── */}
+      <Reveal>
+        <InAppNotices />
+      </Reveal>
+
       {/* ── Device Permissions (summary → Permission Center) ── */}
       <Reveal>
         <section id="settings-permissions" className="panel scroll-mt-32 space-y-3 md:scroll-mt-24">
@@ -1191,6 +1289,11 @@ export default function SettingsPage() {
       {/* ── Updates (O1-14): channel + cadence, device-local (audit L7a) ── */}
       <Reveal>
         <UpdatesSettingsSection />
+      </Reveal>
+
+      {/* ── Keyboard shortcuts (S3-35): the task-shortcut map, per device ── */}
+      <Reveal>
+        <ShortcutsSection />
       </Reveal>
 
       {/* ── Low-frequency sections (audit L6): collapsed accordion so the page
@@ -1278,7 +1381,7 @@ const TRAIT_BARS = [
  * desiredRetention) and refreshes the dashboard undo record.
  */
 function LearnerProfileSection() {
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t } = useAppTranslator()
   const qc = useQueryClient()
   const { toast } = useToast()
   const { data } = useQuery<{ settings: SettingsRow }>({
@@ -1373,7 +1476,7 @@ function LearnerProfileSection() {
               onClick={() => applyPreset.mutate(preset.id)}
               aria-pressed={active}
               disabled={applyPreset.isPending}
-              className={`min-h-[44px] rounded-xl border p-3 text-left transition-colors ${
+              className={`min-h-[44px] rounded-xl border p-3 text-start transition-colors ${
                 active
                   ? 'border-transparent bg-hub-accent/10 text-ac-text ring-2 ring-(--ac-strong)'
                   : 'border-(--glass-border) text-secondary hover:bg-hub-accent/5'
@@ -1552,7 +1655,7 @@ const ANKI_MODES = ['live_loopback', 'apkg_export', 'mirror_readonly'] as const
 type AnkiSyncMode = (typeof ANKI_MODES)[number]
 
 function OnlineIdentitySection() {
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t } = useAppTranslator()
   const qc = useQueryClient()
   const { toast } = useToast()
   const identityQuery = useQuery({
@@ -1705,7 +1808,7 @@ function OnlineIdentitySection() {
 }
 
 function PowerToolsSection() {
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t } = useAppTranslator()
   // Audit L7a: the Quick-HUD style used to live only in component state and
   // was lost on reload. It now hydrates from localStorage after mount and
   // writes through on change. Device-local scope (see QUICKHUD_STYLE_KEY).
@@ -1788,7 +1891,7 @@ function PowerToolsSection() {
 }
 
 function AnkiConnectSection() {
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t } = useAppTranslator()
   // Audit L7a: sync mode persisted device-locally (see ANKI_MODE_KEY) instead
   // of evaporating with component state; still feeds the test POST below.
   const [syncMode, setSyncMode] = useState<AnkiSyncMode>('live_loopback')
@@ -1907,7 +2010,7 @@ type WorldSoundscape = 'birds' | 'rain' | 'fire' | 'wind' | 'none'
  * toast (the old 2-second "saved" span was easy to miss below the fold).
  */
 function WorldSettingsSection() {
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t } = useAppTranslator()
   const { toast } = useToast()
   const [viewMode, setViewMode] = useState<WorldViewMode>('hybrid')
   const [timerTheme, setTimerTheme] = useState<WorldTimerTheme>('tree')

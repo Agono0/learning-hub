@@ -1,6 +1,6 @@
 'use client'
-import { createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /**
  * Translator for the note system panels. The locale comes from the stored language setting, so the
@@ -9,6 +9,6 @@ import { useStoredSetting } from '@/lib/settings-store'
  */
 export function useNotesText() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = createTranslator(locale)
+  const { t, dir } = useAppTranslator(locale)
   return { t, dir, locale }
 }

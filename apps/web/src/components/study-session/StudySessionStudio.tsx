@@ -14,7 +14,6 @@ import { SavedSelections } from './SavedSelections'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Check } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { Badge, Button, Callout, Panel, SelectField, TextField } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { SessionCard } from './SessionCard'
@@ -29,6 +28,7 @@ import {
   type SessionForm,
   type StudySessionDto,
 } from './types'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const ENDPOINT = '/api/study-session/preview'
 
@@ -54,7 +54,7 @@ const STATE_KEY = [
 
 export function StudySessionStudio() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const qc = useQueryClient()
   const [form, setForm] = useState<SessionForm>(EMPTY_FORM)
   const [applied, setApplied] = useState<Record<string, string> | null>(null)

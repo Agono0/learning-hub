@@ -27,6 +27,7 @@ import {
 import { apiSend } from '@/lib/transport'
 import { ArgumentationHUD, Badge, Button, Panel, Tabs } from '@/ui'
 import { FileCheck, Flame, Layers, RotateCcw, Scale, Sparkles, Swords, Target } from 'lucide-react'
+import { MotionSurface } from '@/motion'
 
 /**
  * Every case opens the same way (DIA-920): its first claim selected with the
@@ -178,7 +179,7 @@ export function ArgumentationStudio() {
   }
 
   return (
-    <div className="space-y-6">
+    <MotionSurface id="studio.argumentation" className="space-y-6">
       {/* Telemetry HUD */}
       <ArgumentationHUD evaluation={evaluation} activeDebateTitle={currentDebate.title} />
 
@@ -295,7 +296,7 @@ export function ArgumentationStudio() {
                           setSelectedClaimId(claim.id)
                           setClaimStatement(claim.claim)
                         }}
-                        className={`cursor-pointer rounded-lg border p-3.5 space-y-2 transition-all ${
+                        className={`cursor-pointer rounded-lg border p-3.5 space-y-2 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                           isSelected
                             ? 'border-(--hub-primary,#2563eb) bg-(--hub-primary-soft,rgba(59,130,246,0.06)) ring-1 ring-(--hub-primary)'
                             : 'border-neutral-200 dark:border-(--hub-border) bg-surface hover:bg-surface-elevated'
@@ -306,7 +307,7 @@ export function ArgumentationStudio() {
                           {isSelected && <Badge tone="accent">Selected</Badge>}
                         </div>
                         <p className="text-xs text-strong leading-snug">"{claim.claim}"</p>
-                        <p className="text-[11px] text-secondary">{claim.summary}</p>
+                        <p className="text-11 text-secondary">{claim.summary}</p>
                       </div>
                     )
                   })}
@@ -383,7 +384,7 @@ export function ArgumentationStudio() {
                   <div
                     key={ev.id}
                     onClick={() => toggleEvidence(ev.id)}
-                    className={`cursor-pointer rounded-lg border p-3.5 space-y-2.5 transition-all flex flex-col justify-between ${
+                    className={`cursor-pointer rounded-lg border p-3.5 space-y-2.5 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] flex flex-col justify-between ${
                       isSelected
                         ? 'border-(--hub-primary,#2563eb) bg-(--hub-primary-soft,rgba(59,130,246,0.06)) ring-1 ring-(--hub-primary)'
                         : 'border-neutral-200 dark:border-(--hub-border) bg-surface hover:bg-surface-elevated'
@@ -403,17 +404,17 @@ export function ArgumentationStudio() {
                         >
                           {ev.type.replace('_', ' ')}
                         </Badge>
-                        <span className="font-mono text-[11px] text-secondary">
+                        <span className="font-mono text-11 text-secondary">
                           Reliability: {ev.reliabilityScore}%
                         </span>
                       </div>
                       <p className="text-xs text-strong leading-snug">{ev.description}</p>
-                      <p className="text-[11px] text-secondary italic">
+                      <p className="text-11 text-secondary italic">
                         Methodology: {ev.methodologicalNote}
                       </p>
                     </div>
 
-                    <div className="flex items-center justify-between pt-2 border-t border-neutral-200 dark:border-(--hub-border) text-[11px]">
+                    <div className="flex items-center justify-between pt-2 border-t border-neutral-200 dark:border-(--hub-border) text-11">
                       <span
                         className={
                           ev.isGenuine
@@ -488,7 +489,7 @@ export function ArgumentationStudio() {
                     <div
                       key={pr.id}
                       onClick={() => togglePrinciple(pr.id)}
-                      className={`cursor-pointer rounded-lg border p-3.5 space-y-1.5 transition-all ${
+                      className={`cursor-pointer rounded-lg border p-3.5 space-y-1.5 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                         isSelected
                           ? 'border-(--hub-primary,#2563eb) bg-(--hub-primary-soft,rgba(59,130,246,0.06)) ring-1 ring-(--hub-primary)'
                           : 'border-neutral-200 dark:border-(--hub-border) bg-surface hover:bg-surface-elevated'
@@ -499,7 +500,7 @@ export function ArgumentationStudio() {
                         {isSelected && <Badge tone="accent">Active Warrant</Badge>}
                       </div>
                       <p className="text-xs text-secondary font-mono">{pr.domainAxiom}</p>
-                      <p className="text-[11px] text-secondary">
+                      <p className="text-11 text-secondary">
                         <span className="font-medium text-strong">Mechanism: </span>
                         {pr.connectsMechanism}
                       </p>
@@ -513,7 +514,7 @@ export function ArgumentationStudio() {
             <div className="space-y-2 pt-2 border-t border-neutral-200 dark:border-(--hub-border)">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-medium text-strong">Causal Connectors:</span>
-                <span className="text-secondary text-[11px]">
+                <span className="text-secondary text-11">
                   Click to insert into your reasoning statement
                 </span>
               </div>
@@ -531,7 +532,7 @@ export function ArgumentationStudio() {
                     key={conn}
                     type="button"
                     onClick={() => insertConnector(conn)}
-                    className="rounded bg-neutral-100 dark:bg-neutral-800 px-2.5 py-1 text-xs text-secondary hover:text-strong hover:bg-neutral-200 dark:hover:bg-neutral-700 transition-all font-mono"
+                    className="rounded bg-neutral-100 dark:bg-neutral-800 px-2.5 py-1 text-xs text-secondary hover:text-strong hover:bg-neutral-200 dark:hover:bg-neutral-700 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] font-mono"
                   >
                     +{conn}
                   </button>
@@ -638,21 +639,21 @@ export function ArgumentationStudio() {
                         <Badge tone="accent" className="capitalize">
                           {card.cardType.replace('_', ' ')}
                         </Badge>
-                        <span className="font-mono text-[10px] text-secondary">
+                        <span className="font-mono text-10 text-secondary">
                           S: {card.fsrsParameters.stability}d • D: {card.fsrsParameters.difficulty}
                         </span>
                       </div>
 
                       <div className="rounded bg-neutral-100 dark:bg-neutral-800/50 p-2.5 text-xs text-strong font-medium whitespace-pre-line">
-                        {card.front}
+                        <MathText text={card.front} />
                       </div>
 
                       <div className="rounded bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800/40 p-2.5 text-xs text-secondary whitespace-pre-line">
-                        {card.back}
+                        <MathText text={card.back} />
                       </div>
                     </div>
 
-                    <div className="text-[11px] text-secondary italic">{card.rationale}</div>
+                    <div className="text-11 text-secondary italic">{card.rationale}</div>
                   </div>
                 ))}
               </div>
@@ -679,6 +680,6 @@ export function ArgumentationStudio() {
           </Panel>
         </div>
       )}
-    </div>
+    </MotionSurface>
   )
 }
