@@ -409,6 +409,7 @@ export const NAV: NavGroup[] = [
       { href: '/search', label: 'Search', icon: SearchIcon },
       { href: '/collections', label: 'Collections', icon: ListOrdered },
       { href: '/notes', label: 'Notes', icon: PenTool },
+      { href: '/notes/paths', label: 'Note paths', icon: ListOrdered },
       { href: '/inbox', label: 'Inbox', icon: Inbox },
       { href: '/inbox/rules', label: 'Inbox rules', icon: ListFilter },
       {

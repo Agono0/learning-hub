@@ -127,6 +127,7 @@ export const ROUTE_TITLE_KEYS: Readonly<Record<string, string>> = {
   '/nearby': 'route.title.nearby',
   '/notes': 'shell.nav.notes',
   '/notes/graph': 'route.title.notes.graph',
+  '/notes/paths': 'route.title.notes.paths',
   '/notes/graph/history': 'route.title.notes.graph.history',
   '/notifications': 'shell.nav.notifications',
   '/online': 'shell.nav.online',
