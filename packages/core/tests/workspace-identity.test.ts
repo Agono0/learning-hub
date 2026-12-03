@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import * as captureIdentity from '../src/workspace/identity'
 import {
   NAME_VERSUS_SLUG_NOTE,
   WORKSPACE_ICON_FORMATS,
@@ -14,6 +15,47 @@ import {
 } from '../src/workspaces/identity'
 
 const current: WorkspaceIdentity = { name: 'Atlas', slug: 'atlas-study', iconUrl: null }
+
+
+describe('display name (WIC-001)', () => {
+  it('accepts any script and trims and collapses spaces', () => {
+    expect(captureIdentity.captureCheckDisplayName('  مساحة   العمل ')).toEqual({ ok: true, name: 'مساحة العمل' })
+    expect(captureIdentity.captureCheckDisplayName('研究チーム')).toEqual({ ok: true, name: '研究チーム' })
+  })
+  it('refuses empty, control, forced-direction and over-long names', () => {
+    expect(captureIdentity.captureCheckDisplayName('   ').ok).toBe(false)
+    expect(captureIdentity.captureCheckDisplayName('a\u0000b').ok).toBe(false)
+    expect(captureIdentity.captureCheckDisplayName('ab\u202Ecd').ok).toBe(false)
+    expect(captureIdentity.captureCheckDisplayName('x'.repeat(captureIdentity.CAPTURE_DISPLAY_NAME_MAX)).ok).toBe(true)
+    expect(captureIdentity.captureCheckDisplayName('x'.repeat(captureIdentity.CAPTURE_DISPLAY_NAME_MAX + 1)).ok).toBe(false)
+    expect(captureIdentity.captureCheckDisplayName(42).ok).toBe(false)
+  })
+})
+
+describe('generated mark (WIC-001 rule 4)', () => {
+  it('uses the first letters of the first two words, upper-cased', () => {
+    expect(captureIdentity.captureGeneratedMark('acme learning lab')).toEqual({ text: 'AL', dir: 'ltr' })
+    expect(captureIdentity.captureGeneratedMark('Acme')).toEqual({ text: 'A', dir: 'ltr' })
+  })
+  it('follows the name script and direction', () => {
+    expect(captureIdentity.captureGeneratedMark('مساحة العمل')).toEqual({ text: 'مع', dir: 'rtl' })
+  })
+  it('skips leading punctuation and never returns an empty mark', () => {
+    expect(captureIdentity.captureGeneratedMark('(the) lab').text).toBe('TL')
+    expect(captureIdentity.captureGeneratedMark('***').text).toBe('\u2022')
+  })
+})
+
+describe('identity (WIC-001 rule 2)', () => {
+  it('keeps name and slug as separate fields with no icon', () => {
+    expect(captureIdentity.captureWorkspaceIdentity({ name: 'Acme Lab', slug: 'acme' })).toEqual({
+      displayName: 'Acme Lab',
+      slug: 'acme',
+      iconId: null,
+      mark: { text: 'AL', dir: 'ltr' },
+    })
+  })
+})
 
 describe('a workspace display name and icon (WIC-001 to WIC-003)', () => {
   it('renames the workspace and leaves the slug alone', () => {

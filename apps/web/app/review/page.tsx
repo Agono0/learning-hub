@@ -13,7 +13,6 @@ import type { ReactNode } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
   ArrowRight,
@@ -116,6 +115,7 @@ import {
   turnOffsets,
 } from '@/motion'
 import { ClayIn, Stagger, StaggerItem, motionOK, staggerDelay } from '@/lib/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** Physics contract (blueprint §3): the signature moments read tokens, never ad-hoc numbers. */
 const settleEase: [number, number, number, number] = [...ease.settle]
@@ -310,12 +310,12 @@ export default function ReviewPage() {
 
 /** Translator bound to the stored locale, for the small components below that render copy. */
 function useT() {
-  return createTranslator(useStoredSetting<string>('language.locale')).t
+  return useAppTranslator().t
 }
 
 function ReviewPageInner() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const qc = useQueryClient()
   // ?courseId=<id> → mixed practice across the whole course (auto-starts)
   const searchParams = useSearchParams()
@@ -463,7 +463,7 @@ function ReviewPageInner() {
   // Spec 10.93: the key reference overlay, and the per-device dismissal of the on-button hints.
   const [keyReferenceOpen, setKeyReferenceOpen] = useState(false)
   const [keyHintsDismissed, setKeyHintsDismissed] = useState(false)
-  const keys = useMemo(() => createTranslator(locale ?? 'en'), [locale])
+  const keys = useAppTranslator(locale ?? 'en')
   // A grade changes the card without a page load, so the outcome is spoken (WCAG 2.2 SC 4.1.3).
   const announce = useAnnounce()
   // A blocking notice means the learner cannot see the card, so no key may act on it (RVK-001.7).
@@ -1920,7 +1920,7 @@ function ReviewPageInner() {
                     onClick={() => setKeyReferenceOpen(true)}
                     aria-label={keys.t('l6.reviewKeys.open')}
                     title={keys.t('l6.reviewKeys.open')}
-                    className="rounded-md border border-subtle px-1.5 py-0.5 font-mono text-xs text-tertiary transition hover:text-primary"
+                    className="rounded-md border border-subtle px-1.5 py-0.5 font-mono text-xs text-tertiary transition hover:text-ac-text"
                   >
                     ?
                   </button>

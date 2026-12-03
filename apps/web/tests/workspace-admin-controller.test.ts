@@ -56,12 +56,19 @@ const viewer = member({ id: 'v1', role: 'viewer', displayName: 'Viewer' })
 const invited = member({ id: 'i1', role: 'viewer', state: 'invited', displayName: 'Invited' })
 
 describe('the console surface', () => {
-  it('carries the five sections the package names', () => {
+  /**
+   * Six sections, and the sixth is deliberate: `policy` arrived with the policy lane's merge, after
+   * the package named five. An owner looking at who is in the workspace should be one scroll from
+   * who is allowed in, so the surface is right and the older five-section assertion was stale. If
+   * the package's own list still says five, that list is stale by the same argument.
+   */
+  it('carries the six sections the console renders, the policy tab last but one', () => {
     expect(ADMIN_TABS.map((tab) => tab.key)).toEqual([
       'members',
       'ownership',
       'domain',
       'plan',
+      'policy',
       'danger',
     ])
   })
@@ -373,8 +380,9 @@ describe('domain join (INV-004)', () => {
 
   it('states the record for each verification method', () => {
     expect(verificationRecord('dns-txt', 'studio.example', 'abc')).toEqual({
-      name: '_learning-hub.studio.example',
+      name: '_learning-hub-join.studio.example',
       value: 'lh-verify=abc',
+      previousName: '_learning-hub.studio.example',
     })
     expect(verificationRecord('well-known-file', 'studio.example', 'abc').name).toBe(
       'https://studio.example/.well-known/learning-hub-verify.txt',

@@ -99,7 +99,7 @@ export function DatabaseMappingList({
             <li key={m.signature} className="flex min-w-0 items-center justify-between gap-2">
               <span className="min-w-0 break-words text-xs">
                 {m.columns.join(', ')} ({t('database.mapping.mapped', { count: m.mapped })},{' '}
-                {whenLabel(m.updatedAt, locale)})
+                {whenLabel(m.updatedAt)})
               </span>
               <button type="button" className={btn} onClick={() => void clear(m.signature)}>
                 {t('database.mapping.clear')}

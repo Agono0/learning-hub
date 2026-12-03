@@ -102,8 +102,18 @@ export function GrowthStats({ t, points, onExportCsv }: GrowthStatsProps) {
           role="img"
           aria-label={t('graph.stats.title')}
         >
-          <path d={path(points, (p) => p.links)} fill="none" stroke="#2563eb" strokeWidth={2} />
-          <path d={path(points, (p) => p.pages)} fill="none" stroke="#16a34a" strokeWidth={2} />
+          <path
+            d={path(points, (p) => p.links)}
+            fill="none"
+            stroke="var(--ac-text)"
+            strokeWidth={2}
+          />
+          <path
+            d={path(points, (p) => p.pages)}
+            fill="none"
+            stroke="var(--status-success-text)"
+            strokeWidth={2}
+          />
           {points.map((p, i) => {
             const max = Math.max(1, ...points.map((q) => q.links))
             const x = PAD + (i / Math.max(1, points.length - 1)) * (W - 2 * PAD)
@@ -115,8 +125,8 @@ export function GrowthStats({ t, points, onExportCsv }: GrowthStatsProps) {
                 cx={x}
                 cy={y}
                 r={3}
-                fill={p.incomplete ? 'none' : '#2563eb'}
-                stroke="#2563eb"
+                fill={p.incomplete ? 'none' : 'var(--ac-text)'}
+                stroke="var(--ac-text)"
               >
                 <title>{`${p.month}: ${p.links}`}</title>
               </circle>

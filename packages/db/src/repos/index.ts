@@ -291,6 +291,7 @@ export * as tutorPracticeSessionsRepo from './tutor-practice-sessions'
 // ==== lane A17 / spec 24 corpus additions (append-only region) ==================
 export * from './exam-corpus'
 export * from './exam-passages'
+export * from './exam-blueprints'
 // ==== end lane A17 / spec 24 corpus additions ==================================
 export * as sitesRepo from './sites'
 export * as siteNavRepo from './site-nav'
@@ -298,6 +299,15 @@ export * as pagePresenceRepo from './page-presence'
 export * as collabOpsRepo from './collab-ops'
 export * from './page-template-applications'
 export * from './link-ambiguity'
+export * from './digest-runs'
+export * from './digest-deliveries'
+export * from './digest-feed'
+export * from './digest-settings'
+export * from './digest-runner'
+export * from './reviews'
+export * as pdfReadingOrderRepo from './pdf-reading-order'
+export * from './tutor-notes'
+export * as workspaceIdentityRepo from './workspace-identity'
 export * from './review-approvals'
 export * from './digest-runs'
 export * from './digest-deliveries'
@@ -316,11 +326,10 @@ export * from './page-duplicate'
 
 // ==== lane 11b / spec 10.47: a personal note on a card (append-only region) ==================
 export * from './card-note'
-// ==== end lane 11b / spec 10.47 additions ===================================================
-
 // ==== lane 11b / spec 10.99: find and replace across cards (append-only region) ==============
 export * from './card-replace'
 export * from './deck-daily-goal'
+export * from './deck-weekly-pattern'
 export * from './card-versions'
 export * from './saved-selections'
 // ==== lane 11 / spec 11: workspace access revision (append-only region) ======================
@@ -362,3 +371,17 @@ export * from './principals'
 
 // ==== AHMED-L36: note <-> card links that outlived the deleted side (22.9 REL-1001) ====
 export * from './note-card-links'
+
+// ==== AHMED-L36: attachment bytes nothing points at (22.9 REL-1001) ====
+export * from './orphan-blobs'
+
+// ==== AHMED-L36: data integrity checks and repairs (22.9 REL-1001) ====
+export * from './data-integrity'
+// ==== AHMED-L36: duplicate rows that should not exist (22.9 REL-1003) ====
+export * from './duplicates'
+export * as accessOverviewRepo from './access-overview'
+
+
+// ==== lane A9 / spec 15 deactivation ============================================
+export * from './member-deactivation'
+// ==== end lane A9 / spec 15 deactivation ========================================

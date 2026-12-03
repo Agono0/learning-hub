@@ -3,7 +3,7 @@
 import React from 'react'
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { createTranslator, timerView } from '@learning-hub/core'
+import { timerView } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import type { ReactNode } from 'react'
 import Link from 'next/link'
@@ -30,6 +30,7 @@ import { ClayIn, Stagger, StaggerItem, clayPopVariants, motionOK, staggerDelay }
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { paceHint } from '@/lib/exam-pace'
 import { examResultEffects, isNotGraded, passedScore } from '@/lib/exam-result'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /**
  * Clay pop-in for CLIENT-STATE-triggered surfaces: scale 0.96 → 1 + fade on the
@@ -116,7 +117,7 @@ interface ExamGradedResult {
 export default function ExamSimulatorPage() {
   const { toast } = useToast()
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = React.useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const [viewMode, setViewMode] = useState<'studio' | 'classic'>('studio')
   // unanswered-warning confirm (replaces the old window.confirm) — null = hidden
   const [confirmUnanswered, setConfirmUnanswered] = useState<number | null>(null)
@@ -143,9 +144,11 @@ export default function ExamSimulatorPage() {
    * Decks the misses came from, when they came from more than one: the result
    * screen asks which one to use instead of picking one for the learner.
    */
-  const [deckChoices, setDeckChoices] = useState<
-    Array<{ id: number; name: string; count: number }> | null
-  >(null)
+  const [deckChoices, setDeckChoices] = useState<Array<{
+    id: number
+    name: string
+    count: number
+  }> | null>(null)
 
   const answersRef = useRef(answers)
   answersRef.current = answers
@@ -805,7 +808,9 @@ export default function ExamSimulatorPage() {
                     {gradedReport.correctCount} of {gradedReport.totalQuestions} Questions Correct
                   </div>
                 </div>
-                <p className="text-xs text-faint max-w-md mx-auto">{gradedReport.feedbackSummary}</p>
+                <p className="text-xs text-faint max-w-md mx-auto">
+                  {gradedReport.feedbackSummary}
+                </p>
               </>
             )}
           </Panel>
@@ -897,8 +902,8 @@ export default function ExamSimulatorPage() {
           }
         >
           <p className="text-sm text-secondary">
-            These misses come from more than one deck. Pick the deck the new cards go into.
-            The original cards stay where they are.
+            These misses come from more than one deck. Pick the deck the new cards go into. The
+            original cards stay where they are.
           </p>
           <ul className="mt-3 space-y-2">
             {(deckChoices ?? []).map((deck) => (

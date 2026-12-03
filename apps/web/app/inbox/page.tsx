@@ -6,11 +6,12 @@
  * no default), deferred up to 30 days, or discarded. A discard can be undone right away, and stays
  * restorable from the Discarded tab.
  */
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Inbox as InboxIcon } from 'lucide-react'
+import { matchesCaptureItem, type ParsedQuery } from '@learning-hub/core/capture/filter-syntax'
+import type { CaptureUndoAction } from '@learning-hub/core/capture/inbox-undo'
 import { apiGet, apiSend } from '@/lib/transport'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
   Button,
@@ -26,8 +27,14 @@ import {
 } from '@/ui'
 import { ClayIn } from '@/lib/motion'
 import { InboxEmpty } from '@/components/capture/InboxEmpty'
+import { QuickCapturePanel, captureEntryFromUrl } from '@/components/capture/QuickCapturePanel'
+import { InboxFilterBar } from '@/components/capture/inbox/InboxFilterBar'
+import { TriageKeys } from '@/components/capture/inbox/TriageKeys'
+import { UndoBar } from '@/components/capture/inbox/UndoBar'
+import { captureMode, type CaptureEntry } from '@learning-hub/core/capture/lock-capture'
 import { inboxEmptyState, type InboxCounts } from '@learning-hub/core/capture/inbox-empty'
 import { bulkSummary } from '@learning-hub/core/capture/bulk'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type State = 'new' | 'deferred' | 'accepted' | 'discarded'
 
@@ -84,7 +91,7 @@ function CaptureRow({
   onToggle?: (id: number, next: boolean) => void
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const { toast } = useToast()
   const [mode, setMode] = useState<'none' | 'card' | 'defer'>('none')
   const [deckId, setDeckId] = useState('')
@@ -241,9 +248,17 @@ function CaptureRow({
 export default function InboxPage() {
   const qc = useQueryClient()
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const [tab, setTab] = useState<State>('new')
-  const [undoId, setUndoId] = useState<number | null>(null)
+  // The entry point this page was opened from (QCP-007): a lock screen action or a widget opens the
+  // same box, and neither may show what is already captured.
+  const [entry, setEntry] = useState<CaptureEntry>('app')
+  useEffect(() => setEntry(captureEntryFromUrl(window.location.search)), [])
+  const showsExisting = captureMode(entry, true).showsExistingContent
+  /** The destructive action waiting to be undone (QCP-012); the bar decides what undo can do. */
+  const [undoAction, setUndoAction] = useState<CaptureUndoAction | null>(null)
+  /** The parsed filter (QRY-002); null when the bar is empty. */
+  const [filter, setFilter] = useState<ParsedQuery | null>(null)
   /** Ids picked for a batch (ITG-006); cleared whenever the tab changes or a batch runs. */
   const [selected, setSelected] = useState<Set<number>>(() => new Set())
   const { toast } = useToast()
@@ -277,6 +292,13 @@ export default function InboxPage() {
     queryFn: () => apiGet<{ decks: DeckOption[] }>('/api/decks'),
   })
   const refresh = () => qc.invalidateQueries({ queryKey: ['capture-items'] })
+  // The filter narrows what the tab already holds (QRY-002); it never asks the server for less.
+  const rows = (items.data?.items ?? []).filter(
+    (item) => filter === null || matchesCaptureItem(item, filter),
+  )
+  const filterActive =
+    filter !== null &&
+    (filter.terms.length > 0 || filter.phrases.length > 0 || filter.filters.length > 0)
 
   const bulk = useMutation({
     mutationFn: (vars: { action: 'discard' | 'defer'; date?: string }) =>
@@ -302,11 +324,22 @@ export default function InboxPage() {
     onError: (e: Error) => toast({ title: e.message, tone: 'danger' }),
   })
 
+  // One item, discarded from the keyboard, through the same route the row's own button uses.
+  const discardOne = useMutation({
+    mutationFn: (id: number) =>
+      apiSend(`/api/capture/items/${id}/discard`, 'POST', { today: localDate() }),
+    onSuccess: (_r, id) => {
+      setUndoAction({ kind: 'delete', itemId: String(id), at: Date.now() })
+      refresh()
+    },
+    onError: (e: Error) => toast({ title: e.message, tone: 'danger' }),
+  })
+
   const undo = useMutation({
     mutationFn: (id: number) =>
       apiSend(`/api/capture/items/${id}/restore`, 'POST', { today: localDate() }),
     onSuccess: () => {
-      setUndoId(null)
+      setUndoAction(null)
       refresh()
     },
   })
@@ -318,97 +351,115 @@ export default function InboxPage() {
         subtitle="Captures waiting for a decision: make a note or a card, bring them back later, or let them go."
         icon={<InboxIcon className="h-5 w-5" />}
       />
-      <Tabs<State>
-        label="Capture state"
-        value={tab}
-        onChange={(next) => {
-          setSelected(new Set())
-          setTab(next)
-        }}
-        items={[
-          { key: 'new', label: 'New' },
-          { key: 'deferred', label: 'Deferred' },
-          { key: 'accepted', label: 'Accepted' },
-          { key: 'discarded', label: 'Discarded' },
-        ]}
-      />
-      {undoId !== null && (
-        <Callout tone="neutral">
-          Capture discarded.{' '}
-          <Button variant="ghost" loading={undo.isPending} onClick={() => undo.mutate(undoId)}>
-            Undo
-          </Button>
-        </Callout>
-      )}
-      {selected.size > 0 && (
-        <Callout tone="neutral">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm">{selected.size} selected</span>
-            <Button
-              variant="secondary"
-              loading={bulk.isPending}
-              onClick={() => bulk.mutate({ action: 'defer', date: localDate(1) })}
-            >
-              Defer to tomorrow
-            </Button>
-            <Button
-              variant="ghost"
-              loading={bulk.isPending}
-              onClick={() => bulk.mutate({ action: 'discard' })}
-            >
-              Discard
-            </Button>
-            <Button variant="ghost" onClick={() => setSelected(new Set())}>
-              Clear
-            </Button>
-          </div>
-        </Callout>
-      )}
-      {items.isLoading ? (
-        <Skeleton className="h-32" />
-      ) : items.isError ? (
-        // An inbox that failed to load is not an empty inbox.
-        <LoadFailure error={items.error} what="your inbox" onRetry={() => void items.refetch()} />
-      ) : items.data && items.data.items.length > 0 ? (
-        <ul className="space-y-3">
-          {items.data.items.map((item) => (
-            <CaptureRow
-              key={item.id}
-              item={item}
-              decks={decks.data?.decks ?? []}
-              onChanged={refresh}
-              onDiscarded={setUndoId}
-              selectable={tab === 'new' || tab === 'deferred'}
-              selected={selected.has(item.id)}
-              onToggle={(id, next) =>
-                setSelected((prev) => {
-                  const copy = new Set(prev)
-                  if (next) copy.add(id)
-                  else copy.delete(id)
-                  return copy
-                })
-              }
+      <QuickCapturePanel entry={entry} lockScreenSupported onSaved={refresh} />
+      {!showsExisting ? null : (
+        <>
+          <Tabs<State>
+            label="Capture state"
+            value={tab}
+            onChange={(next) => {
+              setSelected(new Set())
+              setTab(next)
+            }}
+            items={[
+              { key: 'new', label: 'New' },
+              { key: 'deferred', label: 'Deferred' },
+              { key: 'accepted', label: 'Accepted' },
+              { key: 'discarded', label: 'Discarded' },
+            ]}
+          />
+          {undoAction !== null && (
+            <UndoBar
+              action={undoAction}
+              onUndo={(id) => undo.mutate(id)}
+              onOpenTrash={() => {
+                setSelected(new Set())
+                setTab('discarded')
+              }}
             />
-          ))}
-        </ul>
-      ) : (
-        <InboxEmpty
-          t={t}
-          state={inboxEmptyState({
-            loading: false,
-            // The inbox has no filter controls yet, so this variant is unreachable from the page and
-            // the rules module keeps it for the day the filters land.
-            filterActive: false,
-            counts: items.data?.counts ?? {
-              new: 0,
-              accepted: 0,
-              deferred: 0,
-              discarded: 0,
-              clearedToday: 0,
-            },
-            nextDeferred,
-          })}
-        />
+          )}
+          <InboxFilterBar onParsed={setFilter} />
+          <TriageKeys
+            rows={rows.map((row) => ({ id: String(row.id), createdAt: Date.parse(row.createdAt) }))}
+            onFocus={(id) => setSelected(new Set([Number(id)]))}
+            onDiscard={(id) => discardOne.mutate(Number(id))}
+            enabled={tab === 'new'}
+          />
+          {selected.size > 0 && (
+            <Callout tone="neutral">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-sm">{selected.size} selected</span>
+                <Button
+                  variant="secondary"
+                  loading={bulk.isPending}
+                  onClick={() => bulk.mutate({ action: 'defer', date: localDate(1) })}
+                >
+                  Defer to tomorrow
+                </Button>
+                <Button
+                  variant="ghost"
+                  loading={bulk.isPending}
+                  onClick={() => bulk.mutate({ action: 'discard' })}
+                >
+                  Discard
+                </Button>
+                <Button variant="ghost" onClick={() => setSelected(new Set())}>
+                  Clear
+                </Button>
+              </div>
+            </Callout>
+          )}
+          {items.isLoading ? (
+            <Skeleton className="h-32" />
+          ) : items.isError ? (
+            // An inbox that failed to load is not an empty inbox.
+            <LoadFailure
+              error={items.error}
+              what="your inbox"
+              onRetry={() => void items.refetch()}
+            />
+          ) : items.data && rows.length > 0 ? (
+            <ul className="space-y-3">
+              {rows.map((item) => (
+                <CaptureRow
+                  key={item.id}
+                  item={item}
+                  decks={decks.data?.decks ?? []}
+                  onChanged={refresh}
+                  onDiscarded={(id) =>
+                    setUndoAction({ kind: 'delete', itemId: String(id), at: Date.now() })
+                  }
+                  selectable={tab === 'new' || tab === 'deferred'}
+                  selected={selected.has(item.id)}
+                  onToggle={(id, next) =>
+                    setSelected((prev) => {
+                      const copy = new Set(prev)
+                      if (next) copy.add(id)
+                      else copy.delete(id)
+                      return copy
+                    })
+                  }
+                />
+              ))}
+            </ul>
+          ) : (
+            <InboxEmpty
+              t={t}
+              state={inboxEmptyState({
+                loading: false,
+                filterActive,
+                counts: items.data?.counts ?? {
+                  new: 0,
+                  accepted: 0,
+                  deferred: 0,
+                  discarded: 0,
+                  clearedToday: 0,
+                },
+                nextDeferred,
+              })}
+            />
+          )}
+        </>
       )}
     </ClayIn>
   )

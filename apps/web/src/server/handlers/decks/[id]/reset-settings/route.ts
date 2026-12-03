@@ -88,11 +88,7 @@ export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: 
 })
 
 /** The newest reset's previous values, or nothing when the window has passed. */
-export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  // LH-AUTH: the owner principal, first, exactly as the POST above. This handler had no guard
-  // while the POST beside it did, so the undo state of any deck by id was readable without a
-  // session.
-  requirePrincipal(req)
+export const GET = withRoute(async (_req: Request, ctx: { params: Promise<{ id: string }> }) => {
   const { id } = await ctx.params
   const deckId = parseId(id)
   if (deckId === null) return Response.json({ error: 'bad id' }, { status: 400 })

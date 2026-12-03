@@ -10,12 +10,12 @@
  */
 import { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
-import { createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet } from '@/lib/transport'
 import { MotionSurface } from '@/motion'
 import { EpubReader } from '@/ui/EpubReader'
 import { PdfReader } from '@/ui/PdfReader'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface SourceDetail {
   source?: { id: number; title?: string | null; kind?: string | null; content?: string | null }
@@ -25,7 +25,7 @@ interface SourceDetail {
 export function ReadingSourceView() {
   const params = useParams<{ id: string }>()
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const [title, setTitle] = useState<string | null>(null)
   const [kind, setKind] = useState<string>('pdf')
   const [content, setContent] = useState<string>('')

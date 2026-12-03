@@ -1,7 +1,7 @@
 import React from 'react'
 import Link from 'next/link'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import type { OutlineProgress } from '@learning-hub/core/courses'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /**
  * Where a learner stands, module by module, from a progress read the caller already has. Presentational
@@ -19,7 +19,7 @@ export function OutlineProgressView({
   locale?: string
   courseId?: number
 }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
 
   return (
     <section className="space-y-3" data-testid="outline-progress-view" dir={t.dir}>

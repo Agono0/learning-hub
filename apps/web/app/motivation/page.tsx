@@ -32,6 +32,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
+import { formatAppNumber } from '@/lib/format'
 
 interface StreakResponse {
   streak: {
@@ -686,7 +687,7 @@ function SeasonalStudyPassSection() {
 
         <div className="text-end">
           <div className="text-sm font-bold text-status-warning-text">
-            {seasonXp.toLocaleString()} Season XP
+            {formatAppNumber(seasonXp)} Season XP
           </div>
           <div className="text-xs text-tertiary">
             {percentToNext}% toward Tier {currentTier + 1}

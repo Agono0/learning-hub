@@ -17,12 +17,13 @@
 import React, { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Archive, Plus, RotateCcw, Trash2, Undo2 } from 'lucide-react'
-import { counterStreak, countSkippedLogs, createTranslator } from '@learning-hub/core'
+import { counterStreak, countSkippedLogs } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, EmptyState, Skeleton, TextField } from '@/ui'
 import { cx } from '@/ui/cx'
 import { SectionHeader } from '@/components/ui/section-header'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface CounterRow {
   id: number
@@ -63,7 +64,7 @@ function CounterCard({
   onChanged: () => void
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const detail = useQuery({
     queryKey: ['tasks-counters', counter.id, 'logs'],
     queryFn: () => apiGet<CounterDetailResponse>(`/api/tasks-counters/${counter.id}`),

@@ -53,6 +53,90 @@ export function normalizeDomain(input: string): NormalizedDomain {
   return { domain, normalizationShown: shown }
 }
 
+/**
+ * The two claims a domain can carry. They are separate acts with separate lifetimes: one says this
+ * workspace owns the domain, the other says a join is allowed for it. Two claims, two records, one
+ * builder, so the shapes cannot drift into near-identical names that a person cannot tell apart in
+ * a DNS panel.
+ */
+export type DomainClaim = 'workspace' | 'join'
+
+export interface DnsProof {
+  claim: DomainClaim
+  type: string
+  name: string
+  value: string
+  /**
+   * Names this claim used to be published under. Still accepted, because a record someone already
+   * published has to keep verifying; the surface says so rather than leaving them to guess.
+   */
+  previousNames: string[]
+}
+
+/** The one place a proof's name and value are built, for either claim. */
+export function dnsProof(
+  input:
+    | { claim: 'workspace'; domain: string; workspaceId: string }
+    | { claim: 'join'; domain: string; token: string },
+): DnsProof {
+  const { domain } = input
+  if (input.claim === 'workspace') {
+    return {
+      claim: 'workspace',
+      type: VERIFICATION_RECORD_TYPE,
+      name: `_learning-hub-workspace.${domain}`,
+      value: `workspace-verify=${input.workspaceId}`,
+      previousNames: [`_learning-hub-verify.${domain}`],
+    }
+  }
+  return {
+    claim: 'join',
+    type: VERIFICATION_RECORD_TYPE,
+    name: `_learning-hub-join.${domain}`,
+    value: `lh-verify=${input.token}`,
+    previousNames: [`_learning-hub.${domain}`],
+  }
+}
+
+/**
+ * Every name a proof is accepted under, current first. A verifier that reads only the current name
+ * tells a person who published the older record that their record is fine and that the domain is
+ * unverified, in the same breath. So the lookup takes this list, not the one name.
+ */
+export function proofNames(proof: DnsProof): string[] {
+  return [proof.name, ...proof.previousNames]
+}
+
+export interface PublishedRecord {
+  name: string
+  values: readonly string[]
+}
+
+/**
+ * The check itself, against the records a resolver actually found. A record published under the
+ * current name or under the name this claim used before both count: same claim, same value.
+ */
+export function checkProof(
+  proof: DnsProof,
+  published: readonly PublishedRecord[],
+  checkedAt: string,
+): CheckResult {
+  const accepted = proofNames(proof)
+  const match = published.find(
+    (record) => accepted.includes(record.name) && record.values.includes(proof.value),
+  )
+  if (match) {
+    return { state: 'verified', checkedAt, seen: `${match.name} = ${proof.value}`, mistakes: [] }
+  }
+  return checkDomain({
+    expectedValue: proof.value,
+    foundValues: published
+      .filter((record) => accepted.includes(record.name))
+      .flatMap((record) => record.values),
+    checkedAt,
+  })
+}
+
 /** VRY-001 rule 1: the exact record to add, with a value unique to this workspace. */
 export function dnsRecord(
   workspaceId: string,
@@ -62,11 +146,8 @@ export function dnsRecord(
   name: string
   value: string
 } {
-  return {
-    type: VERIFICATION_RECORD_TYPE,
-    name: `_learning-hub-verify.${domain}`,
-    value: `workspace-verify=${workspaceId}`,
-  }
+  const { type, name, value } = dnsProof({ claim: 'workspace', domain, workspaceId })
+  return { type, name, value }
 }
 
 export interface CheckResult {

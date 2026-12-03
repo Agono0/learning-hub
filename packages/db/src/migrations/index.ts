@@ -11,6 +11,7 @@
  * See AGENTS.md → "Change the database".
  */
 import { examAttemptDiacriticsPolicyMigration } from './528-exam-attempt-diacritics-policy'
+import { featureFlagsMigration } from './535-feature-flags'
 import { baseline } from './001-baseline'
 import { curriculumV2 } from './002-curriculum-v2'
 import { ftsSearch } from './003-fts-search'
@@ -104,6 +105,7 @@ import { exportSchedulesMigration } from './107-export-schedules'
 import { exportScheduleRunsMigration } from './108-export-schedule-runs'
 import { pageWidthMigration } from './109-page-width'
 import { pageFooterHeaderDateMigration } from './534-page-footer-header-date'
+import { certificateLearnerKeyMigration } from './542-certificate-learner-key'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
 import { focusPinAttemptsMigration } from './124-focus-pin-attempts'
@@ -221,6 +223,7 @@ import { captureClientIdMigration } from './379-capture-client-id'
 import { collabSeedsMigration } from './393-collab-seeds'
 import { collabFlagsMigration } from './394-collab-flags'
 import { searchIndexMigration } from './506-search-index'
+import { vaultShredLogVaultMigration } from './509-vault-shred-log-vault'
 import { searchIndexScopeMigration } from './510-search-index-scope'
 import { trustedPeersMigration } from './219-trusted-peers'
 import { tutorAttendanceMigration } from './343-tutor-attendance'
@@ -256,12 +259,14 @@ import { journalReflectionsMigration } from './259-journal-reflections'
 import { journalAiConsentMigration } from './260-journal-ai-consent'
 import { quoteSourceRotationMigration } from './261-quote-source-rotation'
 import { analogyApprenticeshipProgressMigration } from './265-analogy-apprenticeship-progress'
+import { examGradingLifecycleMigration } from './271-exam-grading-lifecycle'
 import { srlSessionsMigration } from './272-srl-sessions'
 import { databaseAutoNumberMigration } from './277-database-auto-number'
 import { widgetPresetsMigration } from './295-widget-presets'
 import { libraryReportsMigration } from './296-library-reports'
 import { libraryActionsMigration } from './297-library-actions'
 import { templatePacksMigration } from './298-template-packs'
+import { memberDeactivationMigration } from './320-member-deactivation'
 import { tutorPracticeSessionsMigration } from './333-tutor-practice-sessions'
 import { weaknessSnapshotsMigration } from './334-weakness-snapshots'
 import { quoteOfDayMigration } from './363-quote-of-day'
@@ -277,10 +282,13 @@ import { scenePrefsMigration } from './355-scene-prefs'
 import { examCorpusMigration } from './367-exam-corpus'
 import { examProfileVersionCorpusMigration } from './368-exam-profile-version-corpus'
 import { pdfOutlineMigration } from './411-pdf-outline'
+import { pdfReadingOrderMigration } from './412-pdf-reading-order'
 import { examPassagesMigration } from './369-exam-passages'
 import { examProfileVersionPassagesMigration } from './370-exam-profile-version-passages'
 import { publishToWebMigration } from './427-publish-to-web'
 import { calendarFeedTokensMigration } from './428-calendar-feed-tokens'
+import { examBlueprintsMigration } from './371-exam-blueprints'
+import { examAttributionMigration } from './372-exam-attribution'
 import { discoveredPeersMigration } from './421-discovered-peers'
 import { peerIdentityMigration } from './422-peer-identity'
 import { syncSessionsMigration } from './423-sync-sessions'
@@ -314,6 +322,9 @@ import { savedSelectionsMigration } from './453-saved-selections'
 import { inviteStatesAndCountersMigration } from './433-invite-states-and-counters'
 import { principalStatesAndLimitsMigration } from './434-principal-states-and-limits'
 import { deckColorMigration } from './454-deck-color'
+import { tutorStopNoticesMigration } from './455-tutor-stop-notices'
+import { sessionNotesFollowupsMigration } from './543-session-notes-followups'
+import { tutorSessionRatingsMigration } from './457-tutor-session-ratings'
 import { deckPresetsMigration } from './456-deck-presets'
 import { deckPresetIdentityMigration } from './533-deck-preset-identity'
 
@@ -321,6 +332,7 @@ import { annotationLogMigration } from './511-annotation-log'
 import { highlightTrashMigration } from './512-highlight-trash'
 import { highlightShownSnoozeMigration } from './513-highlight-shown-snooze'
 import { sourcePositionWordMigration } from './514-source-position-word'
+import { blockDirectionMigration } from './483-block-direction'
 import { revlogZoneMigration } from './486-revlog-zone'
 import { manifestUpdateNotesMigration } from './488-manifest-update-notes'
 import { peerSyncModeMigration } from './490-peer-sync-mode'
@@ -338,9 +350,14 @@ import { savedSearchScopeMigration } from './507-saved-search-scope'
 import { pagesNoCopyMigration } from './508-pages-no-copy'
 import { shareLinksMigration } from './517-share-links'
 import { deckExportableMigration } from './518-deck-exportable'
+import { digestSettingsMigration } from './477-digest-settings'
 import { grantExpiryMigration } from './478-grant-expiry'
 import { pageUnreadMigration } from './479-page-unread'
 import { pageOwnershipMigration } from './435-page-ownership'
+import { reviewRequestsMigration } from './473-review-requests'
+import { formPrefillMigration } from './544-form-prefill'
+import { memberEndDateMigration } from './545-member-end-date'
+import { deckWeeklyPatternMigration } from './547-deck-weekly-pattern'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -529,6 +546,8 @@ export const MIGRATIONS: readonly Migration[] = [
   journalAiConsentMigration,
   quoteSourceRotationMigration,
   analogyApprenticeshipProgressMigration,
+  // Grading lifecycle (ARE-040..054), number 271.
+  examGradingLifecycleMigration,
   srlSessionsMigration,
   databaseAutoNumberMigration,
   pageTemplateVersionsMigration,
@@ -551,6 +570,8 @@ export const MIGRATIONS: readonly Migration[] = [
   vaultSecuritySettingsMigration,
   vaultShredLogMigration,
   planChangeRequestsMigration,
+  // Deactivating a member (spec 15.55), number 320.
+  memberDeactivationMigration,
   studySessionsMigration,
   studySessionEditsMigration,
   captureAutoTagPatternsMigration,
@@ -584,6 +605,8 @@ export const MIGRATIONS: readonly Migration[] = [
   examProfileVersionCorpusMigration,
   examPassagesMigration,
   examProfileVersionPassagesMigration,
+  examBlueprintsMigration,
+  examAttributionMigration,
   captureClientIdMigration,
   inkPagesMigration,
   inkPresetsMigration,
@@ -604,6 +627,8 @@ export const MIGRATIONS: readonly Migration[] = [
   platformIntakeLogMigration,
   importManifestsMigration,
   pdfOutlineMigration,
+  // Reading order per page (spec 18/07 RAX-003), number 412.
+  pdfReadingOrderMigration,
   discoveredPeersMigration,
   peerIdentityMigration,
   syncSessionsMigration,
@@ -631,15 +656,23 @@ export const MIGRATIONS: readonly Migration[] = [
   cardContentVersionsMigration,
   savedSelectionsMigration,
   deckColorMigration,
+  tutorStopNoticesMigration,
   deckPresetsMigration,
+  tutorSessionRatingsMigration,
   formOpeningScheduleMigration,
 
   sitePageLanguagesMigration,
   siteLanguagesMigration,
   formEmbedsMigration,
   embedSingleQuestionMigration,
+  reviewRequestsMigration,
+  // Digest settings (spec 09 COL-039), number 477.
+  digestSettingsMigration,
   grantExpiryMigration,
   pageUnreadMigration,
+  // A text direction per block (spec 09 COL-1210), number 483, free on main. The column is
+  // nullable, so an upgraded database reads every existing block as auto.
+  blockDirectionMigration,
   revlogZoneMigration,
   // UPN-001 publisher update note (spec 10.112), number 488, free on main.
   manifestUpdateNotesMigration,
@@ -651,8 +684,7 @@ export const MIGRATIONS: readonly Migration[] = [
   accessRevisionMigration,
   // Lane 11b (spec 10.108, RCE-001/RCE-002): reports a subscriber files against a shared card.
   // Reserved number 501 (docs/migrations/reserved.md).
-  cardReportsMigration,
-  // Fix: a completion belongs to a learner. lesson_progress was unique on lesson_id alone, so one row
+  cardReportsMigration,  // Fix: a completion belongs to a learner. lesson_progress was unique on lesson_id alone, so one row
   // stood for every learner on the course. Reserved number 503 (docs/migrations/reserved.md).
   lessonProgressLearnerMigration,
   marketplaceModeratorsMigration,
@@ -660,6 +692,8 @@ export const MIGRATIONS: readonly Migration[] = [
   searchIndexMigration,
   savedSearchScopeMigration,
   pagesNoCopyMigration,
+  // Which vault an erase destroyed. Reserved number 509 (docs/migrations/reserved.md).
+  vaultShredLogVaultMigration,
   searchIndexScopeMigration,
   // Lane L6 (spec 18.51, 18.75). Renumbered 460-463 -> 511-514 at merge (docs/migrations/reserved.md).
   annotationLogMigration,
@@ -695,6 +729,15 @@ export const MIGRATIONS: readonly Migration[] = [
   deckPresetIdentityMigration,
   // A page's own footer line and header date (spec 06 DSG-14600, DSG-14201), number 534 (renumbered from 533 on merge: main took 533).
   pageFooterHeaderDateMigration,
+  featureFlagsMigration,
+  // A certificate names its learner (22.9 REL-1003), number 536: 535 is the feature flags migration.
+  sessionNotesFollowupsMigration,
+  // Form prefill marks (spec 14.15 FPF-002 rule 3), number 544 (renumbered from 530 on merge: 530 is document positions).
+  formPrefillMigration,
+  // A member's access that lapses on a stated date (MXP-001, spec 15.107), number 545 (renumbered from 536 on merge: 536 is certificate-learner-key).
+  memberEndDateMigration,
+  // Deck weekly pattern of normal, lighter and rest days (spec 10.84 LWD-001), number 547.
+  deckWeeklyPatternMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

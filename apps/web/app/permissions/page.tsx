@@ -13,11 +13,10 @@ import { ShieldCheck } from 'lucide-react'
 import { PermissionCenter } from '@/components/PermissionCenter'
 import { PageHeader } from '@/ui'
 import { ClayIn } from '@/lib/motion'
-import { createTranslator } from '@learning-hub/core'
-import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export default function PermissionsPage() {
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t } = useAppTranslator()
   return (
     <ClayIn as="div" className="space-y-5 pb-8">
       <PageHeader

@@ -1,5 +1,5 @@
 /** DBS-305: pasted cells become an import input; large pastes fall back to CSV. */
-import { expect, it } from 'vitest'
+import { afterEach, beforeEach, expect, it } from 'vitest'
 import type { DatabaseState } from '@learning-hub/core/databases/types'
 import { autoMapping, pasteToImport, whenLabel } from '@/lib/database-transfer-ui'
 
@@ -31,6 +31,27 @@ it('refuses a single cell and offers CSV above the row limit', () => {
   expect(out.kind).toBe('large')
   if (out.kind === 'large') expect(out.csv).toContain('Name,Status')
 })
-it('formats history dates with Latin digits in Arabic', () => {
-  expect(whenLabel(0, 'ar')).toMatch(/1970/)
+const prefs = new Map<string, string>()
+beforeEach(() => {
+  prefs.clear()
+  ;(globalThis as unknown as { window: unknown }).window = {
+    localStorage: { getItem: (k: string) => prefs.get(k) ?? null },
+  }
+})
+afterEach(() => {
+  delete (globalThis as unknown as { window?: unknown }).window
+})
+const stored = (id: string, value: string) => prefs.set(id, JSON.stringify(value))
+
+it('formats history dates with Latin digits in Arabic by default', () => {
+  stored('language.locale', 'ar')
+  expect(whenLabel(0)).toMatch(/1970/)
+  expect(whenLabel(0)).not.toMatch(/[٠-٩]/)
+})
+
+it('formats history dates with Arabic-Indic digits only under the arab preference', () => {
+  stored('language.locale', 'ar')
+  stored('language.numerals', 'arab')
+  expect(whenLabel(0)).toMatch(/١٩٧٠/)
+  expect(whenLabel(0)).not.toMatch(/[0-9]/)
 })

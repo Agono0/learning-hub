@@ -212,7 +212,7 @@ export function QuickReviewWidget({ className }: QuickReviewWidgetProps) {
               </button>
             </div>
           )}
-          <p className="text-[11px] text-faint">
+          <p className="text-11 text-faint">
             {c(
               'dash.quick.position',
               `card ${progress.position} of ${progress.total} · grades run the standard review pipeline`,

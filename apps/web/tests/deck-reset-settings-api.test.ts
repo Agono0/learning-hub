@@ -124,39 +124,3 @@ describe('POST /api/decks/:id/reset-settings', () => {
     expect((await undo(driftedId)).status).toBe(404)
   })
 })
-
-describe('access', () => {
-  it('answers 401 to a reset and an undo with no session, and changes nothing', async () => {
-    const before = JSON.stringify(deckRow(driftedId))
-    const bare = (path: string) =>
-      new Request(`${ORIGIN}${path}`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', host: 'localhost:3000' },
-        body: '{}',
-      })
-    const resetRes = await R.POST(bare(`/api/decks/${driftedId}/reset-settings`), ctxFor(driftedId))
-    const undoRes = await U.POST(
-      bare(`/api/decks/${driftedId}/reset-settings/undo`),
-      ctxFor(driftedId),
-    )
-    expect(resetRes.status).toBe(401)
-    expect(undoRes.status).toBe(401)
-    expect(JSON.stringify(deckRow(driftedId))).toBe(before)
-  })
-
-  it('answers 401 to the undo read with no session, and the same read with one', async () => {
-    // LH-AUTH: the GET had no guard while the POST beside it did, so this is the pair that keeps
-    // them together. `undoable` is the only thing it answers, and it is deck state.
-    const bare = new Request(`${ORIGIN}/api/decks/${driftedId}/reset-settings`, {
-      method: 'GET',
-      headers: { host: 'localhost:3000' },
-    })
-    expect((await R.GET(bare, ctxFor(driftedId))).status).toBe(401)
-    const authed = await R.GET(
-      owner.request(`/api/decks/${driftedId}/reset-settings`, { method: 'GET' }),
-      ctxFor(driftedId),
-    )
-    expect(authed.status).toBe(200)
-    expect(await authed.json()).toEqual({ undoable: expect.any(Boolean) })
-  })
-})

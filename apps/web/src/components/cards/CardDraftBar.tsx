@@ -8,8 +8,8 @@
  * so instead of offering a silent overwrite.
  */
 import React, { useMemo } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function CardDraftBar({
   takenAt,
@@ -23,7 +23,7 @@ export function CardDraftBar({
   onDiscard: () => void
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const t = useMemo(() => createTranslator(locale), [locale])
+  const t = useAppTranslator(locale)
   const time = useMemo(() => {
     const parsed = new Date(takenAt)
     return Number.isNaN(parsed.getTime()) ? takenAt : parsed.toLocaleString(locale)

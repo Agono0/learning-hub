@@ -38,7 +38,7 @@ import {
   Target,
   TrendingUp,
 } from 'lucide-react'
-import { MathText } from '@/ui/MathText'
+import { MotionSurface } from '@/motion'
 
 type StudioTab = 'builder' | 'projection' | 'deck'
 
@@ -215,7 +215,7 @@ function BuilderPanel() {
                 </div>
                 <div className="h-1.5 rounded-full bg-neutral-200/70 dark:bg-neutral-700/50">
                   <div
-                    className="h-full rounded-full bg-indigo-500 transition-all"
+                    className="h-full rounded-full bg-indigo-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
                     style={{ width: `${value}%` }}
                   />
                 </div>
@@ -404,7 +404,7 @@ function DeckPanel() {
 export function ImplementationIntentionsStudio() {
   const [tab, setTab] = useState<StudioTab>('builder')
   return (
-    <div className="space-y-4">
+    <MotionSurface id="studio.implementation-intentions" className="space-y-4">
       <Tabs<StudioTab>
         label="Implementation intentions sections"
         value={tab}
@@ -418,6 +418,6 @@ export function ImplementationIntentionsStudio() {
       {tab === 'builder' && <BuilderPanel />}
       {tab === 'projection' && <ProjectionPanel />}
       {tab === 'deck' && <DeckPanel />}
-    </div>
+    </MotionSurface>
   )
 }

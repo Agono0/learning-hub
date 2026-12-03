@@ -15,9 +15,10 @@
  * session feature, not here.
  */
 
-import { SETTINGS_REGISTRY, createTranslator } from '@learning-hub/core'
+import { SETTINGS_REGISTRY } from '@learning-hub/core'
 import { SectionHeader } from '@/components/ui/section-header'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** One registry number rendered as a slider with a percent/x readout. */
 function NumberRow({
@@ -89,7 +90,7 @@ const speed = (v: number) => `${v.toFixed(2).replace(/0$/, '')}x`
 
 export function PlaybackSection() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   return (
     <section id="settings-audio" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
       <SectionHeader title={t('settings.section.audio')} />

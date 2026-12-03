@@ -10,12 +10,12 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import type { Page } from '@learning-hub/core/pages/index'
 import { printOrder } from '@learning-hub/core/vault/index'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { pagesRequest, type StoredPageDetail } from '@/lib/pages-api'
 import { LivePreviewEditor } from './editor/LivePreviewEditor'
 import { editorRenderers } from './editor/renderers'
 import { PrintSheets, loadedFromStored, type Loaded } from './PrintSheets'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const btn = 'min-h-11 rounded-lg border border-neutral-300 px-3 py-2 dark:border-neutral-600'
 const field =
@@ -23,7 +23,7 @@ const field =
 
 export function PrintView() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const [workspaceId, setWorkspaceId] = useState('')
   const [pages, setPages] = useState<Page[]>([])
   const [rootId, setRootId] = useState('')

@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { HighlightList } from '@/components/reading/HighlightList'
 import { HighlightPalette } from '@/components/reading/HighlightPalette'
 import { ResurfacePanel } from '@/components/reading/ResurfacePanel'
+import { NotesExportPanel } from '@/components/reading/NotesExportPanel'
 import { useHighlightPalette } from '@/lib/highlight-palette'
 
 /** The visible names of the four slots. The page's own copy is English; the palette names come from here. */
@@ -32,6 +33,8 @@ export default function HighlightsPage() {
         className="mb-4"
       />
       <ResurfacePanel className="mb-4" />
+      {/* 18/22 ARV-008: the same highlights as a Markdown file, grouped by page. */}
+      <NotesExportPanel className="mb-4" />
       <HighlightList />
     </div>
   )

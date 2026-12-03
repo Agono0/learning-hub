@@ -11,12 +11,11 @@
  * The preferences live in localStorage through `planner-day.ts` for now; a server row is the
  * follow-up the PR names.
  */
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useState } from 'react'
 import { MoonStar } from 'lucide-react'
 import {
   afterAccept,
   afterOverride,
-  createTranslator,
   nightGuardDecision,
   scheduleForTomorrow,
   type NextCommitment,
@@ -24,7 +23,8 @@ import {
 } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button } from '@/ui'
-import { hydratePlannerDay, readGuardPrefs, writeGuardPrefs } from '@/lib/planner-day'
+import { readGuardPrefs, writeGuardPrefs } from '@/lib/planner-day'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function NightGuardSheet({
   today,
@@ -42,7 +42,7 @@ export function NightGuardSheet({
   onMovedToTomorrow?: (block: { id: string; date: string }) => void
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const [prefs, setPrefs] = useState<NightGuardPrefs>(() => readGuardPrefs())
   // A guard time set on another device arrives through the server row, not localStorage.
   useEffect(() => {
@@ -101,7 +101,9 @@ export function NightGuardSheet({
         <MoonStar aria-hidden className="h-4 w-4" />
         {t('planner.day.guardTitle')}
       </h2>
-      <p className="text-sm text-secondary">{t('planner.day.guardBody', { time: decision.stopTime })}</p>
+      <p className="text-sm text-secondary">
+        {t('planner.day.guardBody', { time: decision.stopTime })}
+      </p>
       {decision.nextCommitment ? (
         <p className="text-xs text-secondary">
           {t('planner.day.guardCommitment', {
@@ -110,7 +112,9 @@ export function NightGuardSheet({
           })}
         </p>
       ) : null}
-      {moved ? <p className="text-xs text-status-success-text">{t('planner.day.guardMoved')}</p> : null}
+      {moved ? (
+        <p className="text-xs text-status-success-text">{t('planner.day.guardMoved')}</p>
+      ) : null}
       <div className="flex flex-wrap gap-2">
         <Button variant="secondary" onClick={startAnyway}>
           {t('planner.day.guardStart')}

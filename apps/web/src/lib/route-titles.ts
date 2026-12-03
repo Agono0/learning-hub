@@ -70,7 +70,7 @@ export const ROUTE_TITLE_KEYS: Readonly<Record<string, string>> = {
   '/diagnostics/capacity': 'route.title.diagnostics.capacity',
   '/diagnostics/note-card-links': 'diagnostics.links.title',
   '/diagnostics/spec-honesty': 'route.title.diagnostics.spec-honesty',
-  '/diagnostics/verify': 'diagnostics.verify.title',
+  '/diagnostics/platform-edges': 'route.title.diagnostics.platformEdges',
   '/difficulty': 'shell.nav.difficulty',
   '/dual-coding': 'shell.nav.dual-coding',
   '/dual-process': 'shell.nav.dual-process',
@@ -92,6 +92,7 @@ export const ROUTE_TITLE_KEYS: Readonly<Record<string, string>> = {
   '/file-quarantine': 'shell.nav.file-quarantine',
   '/flexibility': 'shell.nav.flexibility',
   '/focus': 'shell.nav.focus',
+  '/focus/goals': 'focusGoal.title',
   '/forms': 'route.title.forms',
   '/free-recall': 'shell.nav.free-recall',
   '/games': 'shell.nav.games',
@@ -163,6 +164,7 @@ export const ROUTE_TITLE_KEYS: Readonly<Record<string, string>> = {
   '/sessions': 'shell.nav.sessions',
   '/settings': 'shell.nav.settings',
   '/settings/deletions': 'route.title.settings.deletions',
+  '/settings/device': 'route.title.settings.device',
   '/settings/developer': 'route.title.settings.developer',
   '/settings/devices': 'route.title.settings.devices',
   '/settings/log-redaction': 'route.title.settings.log-redaction',
@@ -234,9 +236,11 @@ export const EXCLUDED_ROUTES: Readonly<Record<string, string>> = {
 
 /** Routes that export their own Next.js `metadata` and keep it. */
 export const OWN_METADATA_ROUTES: readonly string[] = [
+  '/review-ahead',
   '/anchored',
   '/courses/dependencies',
   '/argumentation',
+  '/card-schedule',
   '/inquiry',
   '/reciprocal-teaching',
   '/settings/account',

@@ -349,6 +349,114 @@ export const en: Record<string, string> = {
     'Every card that names a note names one that exists, and every note bullet that names a card names one that exists.',
   'diagnostics.links.error': 'The check could not run, so this screen knows nothing yet.',
   'diagnostics.links.failed': 'The fix did not run. Nothing was changed.',
+  'diagnostics.hub.integrity.title': 'Data integrity',
+  'diagnostics.hub.integrity.body':
+    'What has gone silently wrong in your own data: bytes nothing names, references to things that are gone, and repairs that are bounded.',
+  'diagnostics.hub.summary.integrity':
+    '{problems, plural, zero {nothing to fix} one {# row} other {# rows}}, {repairable, plural, zero {none repairable} one {# repairable} other {# repairable}}, {bytes}',
+  'diagnostics.integrity.title': 'Data integrity',
+  'diagnostics.integrity.subtitle':
+    'Leftovers in your own data that nothing tells you about: attachment bytes nothing names, index rows for rows that are gone, and references pointing at something that is not there.',
+  'diagnostics.integrity.state.clean': 'nothing found',
+  'diagnostics.integrity.state.dirty': 'leftovers found',
+  'diagnostics.integrity.error': 'The check could not run, so this screen knows nothing yet.',
+  'diagnostics.integrity.checkedAt': 'checked {when}',
+  'diagnostics.integrity.limit': 'up to {count, plural, one {# row} other {# rows}} per repair',
+  'diagnostics.integrity.scanIncomplete':
+    'A read hit its row cap, so the attachment repair is refused: it could not see every file that is still in use. Nothing was deleted.',
+  'diagnostics.integrity.problems': 'Rows found',
+  'diagnostics.integrity.repairable': 'Can be repaired',
+  'diagnostics.integrity.reported': 'Reported only',
+  'diagnostics.integrity.bytes': 'Disk they hold',
+  'diagnostics.integrity.fix': 'Repair',
+  'diagnostics.integrity.fixing': 'Repairing',
+  'diagnostics.integrity.fixAll': 'Repair everything that can be repaired',
+  'diagnostics.integrity.recheck': 'Check again',
+  'diagnostics.integrity.failed': 'The repair did not run. Nothing was changed.',
+  'diagnostics.integrity.fixed': 'What the repair did',
+  'diagnostics.integrity.fixed.body':
+    'Changed {rows, plural, one {# row} other {# rows}} and freed {bytes}. {left, plural, zero {Nothing is left.} one {# row is left.} other {# rows are left.}}',
+  'diagnostics.integrity.reportOnly': 'reported, not repaired',
+  'diagnostics.integrity.check.count': '{count, plural, zero {none} one {# row} other {# rows}}',
+  'diagnostics.integrity.check.orphanBytes.title': 'Attachment bytes nothing names',
+  'diagnostics.integrity.check.orphanBytes.body':
+    'Deleting a file from the vault keeps its bytes, and nothing ever removes a blob. These are the bytes no live file row names: a page that shows a file needs a live row, so taking these cannot break an embed that works.',
+  'diagnostics.integrity.check.brokenEmbed.title': 'Page images whose file is gone',
+  'diagnostics.integrity.check.brokenEmbed.body':
+    'A page names a file that has no row, or that you deleted from the vault. Reported only: the page is yours, and deleting the block would be the wrong fix.',
+  'diagnostics.integrity.check.staleSearchRows.title': 'Search rows that disagree with their page',
+  'diagnostics.integrity.check.staleSearchRows.body':
+    'A search row says a page is live when it is in the trash, or the other way round, so search shows a page you deleted. The repair writes what the page says, and removes rows whose page is not there at all.',
+  'diagnostics.integrity.check.orphanEmbeddings.title': 'Vectors for rows that are gone',
+  'diagnostics.integrity.check.orphanEmbeddings.body':
+    'The related-content index has no foreign key and is a cache, so a deleted note or card leaves its vector behind. The repair deletes them; they are rebuilt when the content comes back.',
+  'diagnostics.integrity.check.orphanBullets.title': 'Bullets under a note that is gone',
+  'diagnostics.integrity.check.orphanBullets.body':
+    'A bullet points at a note that is not there. Deleting a note clears these, and nothing in the schema enforces it, so this is a guard as much as a repair.',
+  'diagnostics.integrity.check.danglingNoteLinks.title': 'Wiki links to a note that is gone',
+  'diagnostics.integrity.check.danglingNoteLinks.body':
+    'A link points at a note that is not there, or comes from one. Deleting a note clears these, and nothing in the schema enforces it, so this is a guard as much as a repair.',
+  'diagnostics.integrity.check.brokenRelationCell.title':
+    'Relation cells pointing at a row that is gone',
+  'diagnostics.integrity.check.brokenRelationCell.body':
+    'A relation cell names a row that no longer exists. Reported only here: the repair belongs to the database relation path, which writes a cell the way the grid does, with its validation and history.',
+  'diagnostics.integrity.reason.noLiveFileRow': 'no live file row names it',
+  'diagnostics.integrity.reason.noFileRow': 'no file with this id',
+  'diagnostics.integrity.reason.fileDeleted': 'the file was deleted from the vault',
+  'diagnostics.integrity.reason.noPage': 'the page is not there',
+  'diagnostics.integrity.reason.trashFlag': 'the trash flag is wrong',
+  'diagnostics.integrity.reason.rowGone': 'the row is gone',
+  'diagnostics.integrity.reason.noteGone': 'the note is gone',
+  'diagnostics.integrity.reason.targetGone': 'the target row is gone',
+  'diagnostics.integrity.reason.unknown': 'another reason',
+  'diagnostics.integrity.outcome.cleared':
+    '{count, plural, zero {nothing changed} one {# row changed} other {# rows changed}}',
+  'diagnostics.integrity.outcome.deferred':
+    '{count, plural, one {# row} other {# rows}} left for the next run',
+  'diagnostics.integrity.outcome.refused': 'refused, the scan was truncated',
+  'diagnostics.integrity.outcome.reportOnly': 'reported only, nothing is repaired',
+  'diagnostics.duplicates.title': 'Duplicate rows',
+  'diagnostics.duplicates.subtitle':
+    'Rows that break a uniqueness rule this app relies on: two certificates for one course, two enrolments for one learner, two leaders in one guild. It also says whether the index that should have prevented it is still there.',
+  'diagnostics.duplicates.state.clean': 'nothing repeated',
+  'diagnostics.duplicates.state.dirty': 'rows repeat',
+  'diagnostics.duplicates.error': 'The check could not run, so this screen knows nothing yet.',
+  'diagnostics.duplicates.checkedAt': 'checked {when}',
+  'diagnostics.duplicates.clean.title': 'No key repeats',
+  'diagnostics.duplicates.clean.body':
+    'Every uniqueness rule this screen checks holds in the data, and the indexes that enforce them are in place.',
+  'diagnostics.duplicates.set.certificate.title': 'One certificate per course',
+  'diagnostics.duplicates.set.certificate.body':
+    'A certificate is a claim to a third party, so two of them for one course is a claim problem before it is a data problem.',
+  'diagnostics.duplicates.set.enrolment.title': 'One enrolment per learner per course',
+  'diagnostics.duplicates.set.enrolment.body':
+    'Two enrolment rows for one learner on one course, whatever state they carry.',
+  'diagnostics.duplicates.set.guild.title': 'One leader per guild',
+  'diagnostics.duplicates.set.guild.body':
+    'A guild with two leaders cannot decide who speaks for it. Nothing in the schema prevents this one.',
+  'diagnostics.duplicates.group': '{count, plural, one {# row} other {# rows}}',
+  'diagnostics.duplicates.severity.s2': 'claim problem',
+  'diagnostics.duplicates.severity.ticket': 'to fix',
+  'diagnostics.duplicates.constraint.present': 'the index is in place',
+  'diagnostics.duplicates.constraint.absent': 'the index is not there',
+  'diagnostics.duplicates.constraint.none': 'nothing enforces this',
+  'diagnostics.duplicates.liveIndex': 'enforced here by {index}',
+  'diagnostics.duplicates.age': 'first {earliest}, last {latest}',
+  'diagnostics.duplicates.unchecked.title': 'Not checked',
+  'diagnostics.duplicates.unchecked.body':
+    'What this screen could not check, and why. Nothing here is a pass.',
+  'diagnostics.duplicates.unchecked.index': 'a unique index with no check behind it: {index}',
+  'diagnostics.duplicates.reachedLimit':
+    'A read hit its row cap, so a count on this screen is a floor, not a total.',
+  'diagnostics.duplicates.why':
+    'Nothing here deletes anything: which row is the real one is a decision, not a repair.',
+  'diagnostics.duplicates.recheck': 'Check again',
+  'diagnostics.hub.duplicates.title': 'Duplicate rows',
+  'diagnostics.hub.duplicates.body':
+    'Rows that break a uniqueness rule, and whether the index behind it is still there.',
+  'diagnostics.hub.outbound.title': 'Outbound requests',
+  'diagnostics.hub.outbound.body':
+    'The checks a request leaving the app passes first: refused addresses, unfollowed redirects, no fallback.',
   'shell.navShort.diagnostics': 'Diag',
   'shell.nav.vault-health': 'Secrets health',
   'shell.nav.private-vault': 'Private vault',
@@ -358,6 +466,7 @@ export const en: Record<string, string> = {
   'shell.nav.step-up': 'Proof of identity',
   'shell.nav.file-quarantine': 'Held files',
   'shell.nav.settings': 'Settings',
+  'shell.nav.settings-sub-processors': 'Sub-processors',
   'shell.nav.settings-developer': 'API tokens',
   'shell.nav.settings-residency': 'Data residency',
   'shell.nav.settings-log-redaction': 'Log contents',
@@ -1058,6 +1167,10 @@ export const en: Record<string, string> = {
   'designer.archive.empty': 'No archived pages match.',
   'designer.archive.failed': 'The page was not restored. Try again.',
   'designer.block.textPlaceholder': 'Write something',
+  'designer.block.hide': 'Hide block',
+  'designer.block.menu': 'Block actions',
+  'designer.move.upLabel': 'Move up',
+  'designer.move.downLabel': 'Move down',
   'designer.find.label': 'Find on this page',
   'designer.find.placeholder': 'Find words',
   'designer.find.count': '{n} of {total}',
@@ -1188,6 +1301,8 @@ export const en: Record<string, string> = {
   'pagesWs.untitledPage': 'Untitled page',
   'pagesWs.copied': 'Page link copied.',
   'pagesWs.saved': 'Page saved.',
+  'pagesWs.savedQueued':
+    'No connection. The page is kept on this device and sent when the server answers.',
   'pagesWs.moved': 'Page moved.',
   'pagesWs.restored': 'Page restored.',
   'pagesWs.restoredRoot': 'Restored at root because the old parent is unavailable.',
@@ -1820,7 +1935,7 @@ export const en: Record<string, string> = {
   'dash.time.hourAgo': '{count}h ago',
   'dash.time.minutesAgo': '{count, plural, one {# minute ago} other {# minutes ago}}',
   'dash.time.hoursAgo': '{count, plural, one {# hour ago} other {# hours ago}}',
-  'dash.time.daysAgo': '{count} days ago',
+  'dash.time.daysAgo': '{count, plural, one {# day ago} other {# days ago}}',
   'dash.common.tryAgainLower': 'try again',
   'dash.insights.title': 'What helps you',
   'dash.insights.all': 'all insights →',
@@ -1834,7 +1949,8 @@ export const en: Record<string, string> = {
   'dash.untested.opened': 'opened {date}',
   'dash.untested.open': 'Open',
   'dash.untested.mine': 'Mine cards',
-  'dash.untested.more': 'and {count} more read-but-untested items.',
+  'dash.untested.more':
+    'and {count, plural, one {# more read-but-untested item.} other {# more read-but-untested items.}}',
   'dash.cat.title': 'Categorization',
   'dash.cat.studio': 'studio →',
   'dash.cat.error': "Couldn't load your categorization history — {reason}",
@@ -2028,7 +2144,7 @@ export const ar: Record<string, string> = {
   'shell.navShort.model-inquiry': 'النماذج',
   'shell.nav.complex-problem-solving': 'حل المشكلات المعقدة',
   'shell.navShort.complex-problem-solving': 'الحل',
-  'shell.nav.embodied-learning': 'التعلّم المتجسّد واستوديو الإيماءات',
+  'shell.nav.embodied-learning': 'التعلّم المتجسّد',
   'shell.nav.retrieval-forgetting': 'حارس نسيان الاسترجاع',
   'shell.nav.interference': 'التداخل والمتشابهات',
   'shell.nav.context-variability': 'تنوّع السياق',
@@ -2216,9 +2332,12 @@ export const ar: Record<string, string> = {
     '{tables, plural, zero {لا جداول} one {جدول واحد} two {جدولان} few {# جداول} many {# جدولا} other {# جدول}}، {growing, plural, zero {لا شيء في نمو} one {واحد في نمو} two {اثنان في نمو} few {# في نمو} many {# في نمو} other {# في نمو}}، {when}',
   'diagnostics.hub.summary.fixture': '، أرقام تجريبية',
   'diagnostics.hub.when.justNow': 'قيس الآن',
-  'diagnostics.hub.when.minutes': 'قيس قبل {count} دقيقة',
-  'diagnostics.hub.when.hours': 'قيس قبل {count} ساعة',
-  'diagnostics.hub.when.days': 'قيس قبل {count} يوم',
+  'diagnostics.hub.when.minutes':
+    'قيس قبل {count, plural, zero {أقل من دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
+  'diagnostics.hub.when.hours':
+    'قيس قبل {count, plural, zero {أقل من ساعة} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}',
+  'diagnostics.hub.when.days':
+    'قيس قبل {count, plural, zero {أقل من يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
   'diagnostics.hub.when.never': 'لم يقس قط',
   'diagnostics.hub.links.title': 'روابط الملاحظات والبطاقات',
   'diagnostics.hub.links.body':
@@ -2255,6 +2374,114 @@ export const ar: Record<string, string> = {
     'كل بطاقة تسمي ملاحظة تسمي واحدة موجودة، وكل نقطة ملاحظة تسمي بطاقة تسمي واحدة موجودة.',
   'diagnostics.links.error': 'تعذر تشغيل الفحص، فهذه الشاشة لا تعرف شيئا بعد.',
   'diagnostics.links.failed': 'لم يعمل الإصلاح. لم يتغير شيء.',
+  'diagnostics.hub.integrity.title': 'سلامة البيانات',
+  'diagnostics.hub.integrity.body':
+    'ما اختل بصمت في بياناتك: بايتات لا يسميها شيء، وإحالات إلى أشياء ذهبت، وإصلاحات محدودة.',
+  'diagnostics.hub.summary.integrity':
+    '{problems, plural, zero {لا شيء لإصلاحه} one {صف واحد} two {صفان} few {# صفوف} many {# صفا} other {# صف}}، {repairable, plural, zero {لا شيء قابل للإصلاح} one {واحد قابل للإصلاح} two {اثنان قابلان للإصلاح} few {# قابلة للإصلاح} many {# قابلا للإصلاح} other {# قابل للإصلاح}}، {bytes}',
+  'diagnostics.integrity.title': 'سلامة البيانات',
+  'diagnostics.integrity.subtitle':
+    'بقايا في بياناتك لا يخبرك بها شيء: بايتات مرفقات لا يسميها شيء، وصفوف فهرس لأشياء ذهبت، وإحالات إلى ما ليس موجودا.',
+  'diagnostics.integrity.state.clean': 'لم يوجد شيء',
+  'diagnostics.integrity.state.dirty': 'توجد بقايا',
+  'diagnostics.integrity.error': 'تعذر تشغيل الفحص، فهذه الشاشة لا تعرف شيئا بعد.',
+  'diagnostics.integrity.checkedAt': 'فُحص {when}',
+  'diagnostics.integrity.limit':
+    'حتى {count, plural, zero {لا صفوف} one {صف واحد} two {صفان} few {# صفوف} many {# صفا} other {# صف}} في الإصلاح الواحد',
+  'diagnostics.integrity.scanIncomplete':
+    'قراءة واحدة بلغت حد الصفوف، فإصلاح المرفقات مرفوض: لم تر كل ملف ما زال مستخدما. لم يُحذف شيء.',
+  'diagnostics.integrity.problems': 'صفوف وجدت',
+  'diagnostics.integrity.repairable': 'قابلة للإصلاح',
+  'diagnostics.integrity.reported': 'تُعرض فقط',
+  'diagnostics.integrity.bytes': 'المساحة التي تشغلها',
+  'diagnostics.integrity.fix': 'أصلح',
+  'diagnostics.integrity.fixing': 'جار الإصلاح',
+  'diagnostics.integrity.fixAll': 'أصلح كل ما يمكن إصلاحه',
+  'diagnostics.integrity.recheck': 'افحص مرة أخرى',
+  'diagnostics.integrity.failed': 'لم يعمل الإصلاح. لم يتغير شيء.',
+  'diagnostics.integrity.fixed': 'ما فعله الإصلاح',
+  'diagnostics.integrity.fixed.body':
+    'تغيّر {rows, plural, zero {لا صفوف} one {صف واحد} two {صفان} few {# صفوف} many {# صفا} other {# صف}} وتحررت {bytes}. {left, plural, zero {لم يبق شيء.} one {بقي صف واحد.} two {بقي صفان.} few {بقيت # صفوف.} many {بقي # صفا.} other {بقي # صف.}}',
+  'diagnostics.integrity.reportOnly': 'يُعرض ولا يُصلح',
+  'diagnostics.integrity.check.count':
+    '{count, plural, zero {لا شيء} one {صف واحد} two {صفان} few {# صفوف} many {# صفا} other {# صف}}',
+  'diagnostics.integrity.check.orphanBytes.title': 'بايتات مرفقات لا يسميها شيء',
+  'diagnostics.integrity.check.orphanBytes.body':
+    'حذف ملف من الخزنة يبقي بايتاته، ولا شيء يحذف الكتلة أبدا. هذه بايتات لا يسميها صف ملف حي: الصفحة التي تعرض ملفا تحتاج صفا حيا، فأخذ هذه لا يكسر تضمينا يعمل.',
+  'diagnostics.integrity.check.brokenEmbed.title': 'صور صفحات ذهب ملفها',
+  'diagnostics.integrity.check.brokenEmbed.body':
+    'صفحة تسمي ملفا بلا صف، أو ملفا حذفته من الخزنة. تُعرض فقط: الصفحة صفحتك، وحذف الكتلة ليس الإصلاح الصحيح.',
+  'diagnostics.integrity.check.staleSearchRows.title': 'صفوف بحث تخالف صفحتها',
+  'diagnostics.integrity.check.staleSearchRows.body':
+    'صف بحث يقول إن الصفحة حية وهي في المهملات، أو العكس، فيظهر في البحث ما حذفته. الإصلاح يكتب ما تقوله الصفحة، ويحذف صفوف صفحة ليست موجودة.',
+  'diagnostics.integrity.check.orphanEmbeddings.title': 'متجهات لصفوف ذهبت',
+  'diagnostics.integrity.check.orphanEmbeddings.body':
+    'فهرس المحتوى المرتبط بلا مفتاح أجنبي وهو ذاكرة مؤقتة، فملاحظة أو بطاقة محذوفة تترك متجهها. الإصلاح يحذفها، وتُبنى من جديد حين يعود المحتوى.',
+  'diagnostics.integrity.check.orphanBullets.title': 'نقاط تحت ملاحظة ذهبت',
+  'diagnostics.integrity.check.orphanBullets.body':
+    'نقطة تشير إلى ملاحظة ليست موجودة. حذف الملاحظة ينظف هذه، ولا شيء في المخطط يفرضه، فهذا حارس بقدر ما هو إصلاح.',
+  'diagnostics.integrity.check.danglingNoteLinks.title': 'روابط ويكي إلى ملاحظة ذهبت',
+  'diagnostics.integrity.check.danglingNoteLinks.body':
+    'رابط يشير إلى ملاحظة ليست موجودة، أو يصدر منها. حذف الملاحظة ينظف هذه، ولا شيء في المخطط يفرضه، فهذا حارس بقدر ما هو إصلاح.',
+  'diagnostics.integrity.check.brokenRelationCell.title': 'خلايا ارتباط تشير إلى صف ذهب',
+  'diagnostics.integrity.check.brokenRelationCell.body':
+    'خلية ارتباط تسمي صفا لم يبق. تُعرض فقط هنا: الإصلاح يخص مسار ارتباطات قواعد البيانات، الذي يكتب الخلية كما تكتبها الشبكة، بتحققها وسجلها.',
+  'diagnostics.integrity.reason.noLiveFileRow': 'لا صف ملف حي يسميها',
+  'diagnostics.integrity.reason.noFileRow': 'لا ملف بهذا المعرّف',
+  'diagnostics.integrity.reason.fileDeleted': 'الملف حُذف من الخزنة',
+  'diagnostics.integrity.reason.noPage': 'الصفحة ليست موجودة',
+  'diagnostics.integrity.reason.trashFlag': 'علامة المهملات خاطئة',
+  'diagnostics.integrity.reason.rowGone': 'الصف ذهب',
+  'diagnostics.integrity.reason.noteGone': 'الملاحظة ذهبت',
+  'diagnostics.integrity.reason.targetGone': 'الصف الهدف ذهب',
+  'diagnostics.integrity.reason.unknown': 'سبب آخر',
+  'diagnostics.integrity.outcome.cleared':
+    '{count, plural, zero {لم يتغير شيء} one {تغيّر صف واحد} two {تغيّر صفان} few {تغيرت # صفوف} many {تغيّر # صفا} other {تغيّر # صف}}',
+  'diagnostics.integrity.outcome.deferred':
+    'بقي {count, plural, zero {لا صفوف} one {صف واحد} two {صفان} few {# صفوف} many {# صفا} other {# صف}} للتشغيل التالي',
+  'diagnostics.integrity.outcome.refused': 'مرفوض، القراءة كانت مقتطعة',
+  'diagnostics.integrity.outcome.reportOnly': 'يُعرض فقط، لا يُصلح شيء',
+  'diagnostics.duplicates.title': 'صفوف مكررة',
+  'diagnostics.duplicates.subtitle':
+    'صفوف تخالف قاعدة تفرد يعتمد عليها التطبيق: شهادتان لمقرر واحد، وتسجيلان لمتعلم واحد، وقائدان لنقابة واحدة. وتقول أيضا هل الفهرس الذي كان يجب أن يمنع ذلك ما زال موجودا.',
+  'diagnostics.duplicates.state.clean': 'لا تكرار',
+  'diagnostics.duplicates.state.dirty': 'توجد صفوف مكررة',
+  'diagnostics.duplicates.error': 'تعذر تشغيل الفحص، فهذه الشاشة لا تعرف شيئا بعد.',
+  'diagnostics.duplicates.checkedAt': 'فُحص {when}',
+  'diagnostics.duplicates.clean.title': 'لا مفتاح يتكرر',
+  'diagnostics.duplicates.clean.body':
+    'كل قاعدة تفرد تفحصها هذه الشاشة سليمة في البيانات، والفهارس التي تفرضها موجودة.',
+  'diagnostics.duplicates.set.certificate.title': 'شهادة واحدة لكل مقرر',
+  'diagnostics.duplicates.set.certificate.body':
+    'الشهادة ادعاء أمام طرف ثالث، فشهادتان لمقرر واحد مشكلة ادعاء قبل أن تكون مشكلة بيانات.',
+  'diagnostics.duplicates.set.enrolment.title': 'تسجيل واحد لكل متعلم في كل مقرر',
+  'diagnostics.duplicates.set.enrolment.body':
+    'صفا تسجيل لمتعلم واحد في مقرر واحد، أيا كانت حالتهما.',
+  'diagnostics.duplicates.set.guild.title': 'قائد واحد لكل نقابة',
+  'diagnostics.duplicates.set.guild.body':
+    'النقابة بقائدين لا تستطيع أن تحدد من يتحدث باسمها. ولا شيء في المخطط يمنع ذلك.',
+  'diagnostics.duplicates.group':
+    '{count, plural, zero {لا صفوف} one {صف واحد} two {صفان} few {# صفوف} many {# صفا} other {# صف}}',
+  'diagnostics.duplicates.severity.s2': 'مشكلة ادعاء',
+  'diagnostics.duplicates.severity.ticket': 'للإصلاح',
+  'diagnostics.duplicates.constraint.present': 'الفهرس موجود',
+  'diagnostics.duplicates.constraint.absent': 'الفهرس غير موجود',
+  'diagnostics.duplicates.constraint.none': 'لا شيء يفرض ذلك',
+  'diagnostics.duplicates.liveIndex': 'يفرضه هنا {index}',
+  'diagnostics.duplicates.age': 'الأول {earliest}، والأخير {latest}',
+  'diagnostics.duplicates.unchecked.title': 'لم يُفحص',
+  'diagnostics.duplicates.unchecked.body':
+    'ما لم تستطع هذه الشاشة فحصه، ولماذا. لا شيء هنا يعني النجاح.',
+  'diagnostics.duplicates.unchecked.index': 'فهرس تفرد بلا فحص خلفه: {index}',
+  'diagnostics.duplicates.reachedLimit':
+    'قراءة وصلت إلى حد الصفوف، فالعدد في هذه الشاشة حد أدنى لا مجموع.',
+  'diagnostics.duplicates.why': 'لا شيء هنا يحذف شيئا: أي صف هو الصحيح قرار، وليس إصلاحا.',
+  'diagnostics.duplicates.recheck': 'افحص مرة أخرى',
+  'diagnostics.hub.duplicates.title': 'صفوف مكررة',
+  'diagnostics.hub.duplicates.body': 'صفوف تخالف قاعدة تفرد، وهل الفهرس الذي يفرضها ما زال موجودا.',
+  'diagnostics.hub.outbound.title': 'الطلبات الصادرة',
+  'diagnostics.hub.outbound.body':
+    'الفحوص التي يجتازها أي طلب يخرج من التطبيق: عناوين مرفوضة، وإعادة توجيه لا تُتبع، ولا رجوع إلى مسار بديل.',
   'shell.navShort.diagnostics': 'تشخيص',
   'shell.nav.vault-health': 'سلامة الأسرار',
   'shell.nav.private-vault': 'الخزنة الخاصة',
@@ -2264,6 +2491,7 @@ export const ar: Record<string, string> = {
   'shell.nav.step-up': 'إثبات الهوية',
   'shell.nav.file-quarantine': 'الملفات المحتجزة',
   'shell.nav.settings': 'الإعدادات',
+  'shell.nav.settings-sub-processors': 'المعالجون الفرعيون',
   'shell.nav.settings-developer': 'رموز واجهة البرمجة',
   'shell.nav.settings-residency': 'موقع تخزين البيانات',
   'shell.nav.settings-log-redaction': 'محتوى السجلات',
@@ -2934,6 +3162,10 @@ export const ar: Record<string, string> = {
   'designer.archive.empty': 'لا توجد صفحات مؤرشفة مطابقة.',
   'designer.archive.failed': 'لم تتم استعادة الصفحة. حاول مجددًا.',
   'designer.block.textPlaceholder': 'اكتب شيئًا',
+  'designer.block.hide': 'إخفاء المربع',
+  'designer.block.menu': 'إجراءات المربع',
+  'designer.move.upLabel': 'تحريك إلى أعلى',
+  'designer.move.downLabel': 'تحريك إلى أسفل',
   'designer.find.label': 'البحث في هذه الصفحة',
   'designer.find.placeholder': 'ابحث عن كلمات',
   'designer.find.count': '{n} من {total}',
@@ -3060,6 +3292,7 @@ export const ar: Record<string, string> = {
   'pagesWs.untitledPage': 'صفحة بلا عنوان',
   'pagesWs.copied': 'تم نسخ رابط الصفحة.',
   'pagesWs.saved': 'تم حفظ الصفحة.',
+  'pagesWs.savedQueued': 'لا يوجد اتصال. الصفحة محفوظة على هذا الجهاز وستُرسل عند عودة الخادم.',
   'pagesWs.moved': 'تم نقل الصفحة.',
   'pagesWs.restored': 'تمت استعادة الصفحة.',
   'pagesWs.restoredRoot': 'تمت الاستعادة في الجذر لأن الصفحة الأصلية غير متاحة.',

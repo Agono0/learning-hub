@@ -44,6 +44,11 @@ the clone afterwards.
 
 ## 2. What verifies your work now
 
+The traps that make a verification step silently not run - a test command that never loads the
+file, a typecheck the box kills, a timing quoted as a budget - are in
+[`verifying-your-work.md`](verifying-your-work.md). This section is what to run; that page is what
+goes wrong when you run it the plausible way.
+
 | Command                                                        | What it covers                                                          | Notes                                                                                      |
 | -------------------------------------------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | `npm run verify:changed`                                       | the typecheck and the tests that cover what the branch changed          | The one command to run before a PR body. See below for what it refuses to call green.      |
@@ -68,14 +73,16 @@ It is built to refuse a false green, which is the part to read before quoting it
   `timed-out`; a test command that could not start is `not-run`. None of those exits 0, and the
   report carries `verified: false`.
 - It does not trust the partition script's exit code. A changed-file run is always a partial run,
-  and that script exits 1 on a partial run by design, because its union line reports the project
+  and that script exits 3 on a partial run by design, because its union line reports the project
   files no partition covered. The per-partition `exit=` lines are the verdict.
 
 ### The scoped typecheck, and how to report it
 
 `scripts/project-partition-tsc.sh` builds a files-only config from the project's own
 `tsc --showConfig` list, runs one program per partition, and then reports coverage: files in two
-partitions, and project files no partition matched, both make it exit non-zero. Read its header
+partitions, and project files no partition matched, are reported. Exit codes: 0 clean, 1 type errors,
+2 usage or setup error, 3 coverage shortfall, 4 a cell was killed (did-not-fit, not a verdict on the
+code). Read its header
 before using it — it is the measured record, and it is longer than this page for a reason.
 
 ```bash
@@ -102,9 +109,15 @@ The rules that follow, and they are the house standard (both recorded in `DECISI
   compiler actually read once imports were followed. Two lanes quoting different ones look like
   a contradiction and are not.
 - **The heap flag is inert on the native compiler.** `--max-old-space-size` is never read by an
-  ELF binary. If you want the flag to do anything, use the JS compiler:
+  ELF binary. The JavaScript compiler does read it, and the owner's line for that is
   `NODE_OPTIONS=--max-old-space-size=1600 node node_modules/typescript/lib/tsc.js -p <project> --noEmit`,
-  which completes the db projects in 48-60 s at 1.54 GB peak on a 2 GB box.
+  recorded here as completing the db projects in 48-60 s at 1.54 GB peak on a 2 GB box. That line
+  was tested verbatim at `main` `13a7b0d8` on this box on 2026-12-03 and did not complete:
+  `packages/db` exited -9 (SIGKILL) at 55.05 s with a 1676 MB peak and zero diagnostics, which is
+  no verdict. So treat the setting as a way to move where a run aborts, not as a way to get one.
+  Two caveats, in the other direction: this box runs node v22.23.5 against `engines: >=24`, so a
+  newer runtime may behave differently, and the run used a throwaway clone installed with
+  `npm ci --ignore-scripts` rather than the shared tree.
 - **A green run has to prove it measured your worktree.** Print
   `require.resolve('@learning-hub/core/package.json')` from inside the worktree under test, and
   plant a deliberate type error in one of its files and see the compiler name it. A worktree
@@ -117,17 +130,17 @@ with vitest's 5000 ms default and without the package's path aliases — that is
 has cost lanes an evening more than once (`DECISIONS.md`, `2026-12-02 - A bare vitest run from
 the repo root uses the 5 s default`). Always go through the package's own script.
 
-| Command                                                                   | Suite                           | Timeout |
-| ------------------------------------------------------------------------- | ------------------------------- | ------- |
-| `npm test --workspace @learning-hub/core`                                 | `packages/core/tests`           | 30 s    |
-| `npm test --workspace @learning-hub/db`                                   | `packages/db/tests`             | 30 s    |
-| `npm test --workspace @learning-hub/worker`                               | `apps/worker`                   | 30 s    |
-| `npm test --workspace @learning-hub/web`                                  | `apps/web/tests`, node env      | 120 s   |
-| `npm run test:dom --workspace @learning-hub/web`                          | `apps/web/tests/dom`, happy-dom | 120 s   |
-| `npm test --workspace @learning-hub/cli`                                  | `apps/cli`                      | 60 s    |
-| `npm test --workspace @learning-hub/mcp`                                  | `apps/mcp`                      | 60 s    |
-| `npm run test:e2e -- tests/e2e/tier1-features/api-review.test.ts`         | one E2E file                    | 30 s    |
-| `npm run test:ui --workspace @learning-hub/web -- tests/ui/smoke.spec.ts` | one Playwright spec             | —       |
+| Command                                                                   | Suite                           | Timeout                                               |
+| ------------------------------------------------------------------------- | ------------------------------- | ----------------------------------------------------- |
+| `npm test --workspace @learning-hub/core`                                 | `packages/core/tests`           | 30 s                                                  |
+| `npm test --workspace @learning-hub/db`                                   | `packages/db/tests`             | 30 s                                                  |
+| `npm test --workspace @learning-hub/worker`                               | `apps/worker`                   | 30 s                                                  |
+| `npm test --workspace @learning-hub/web`                                  | `apps/web/tests`, node env      | 120 s                                                 |
+| `npm run test:dom --workspace @learning-hub/web`                          | `apps/web/tests/dom`, happy-dom | 120 s                                                 |
+| `npm test --workspace @learning-hub/cli`                                  | `apps/cli`                      | 60 s                                                  |
+| `npm test --workspace @learning-hub/mcp`                                  | `apps/mcp`                      | 60 s                                                  |
+| `npm run test:e2e -- tests/e2e/tier1-features/api-review.test.ts`         | one E2E file                    | 30 s. Not yet shown to scope to one file on this box. |
+| `npm run test:ui --workspace @learning-hub/web -- tests/ui/smoke.spec.ts` | one Playwright spec             | —                                                     |
 
 One file, through the package script (`--` passes the path to vitest):
 
@@ -154,9 +167,20 @@ Each of these has already cost someone a red `main`, a duplicated entry, or a ro
 the browser and 404'd in the native hub. [`guards-not-in-the-merge-path.md`](guards-not-in-the-merge-path.md)
 tells that story once, properly.
 
+Every count in this section has the command that prints it beside it, so none of them has to be
+taken on trust, and none of them is worth arguing with: run the command. The values quoted are as of
+`main` `eb868b0f` and move with every merge.
+
 ### `apps/web/tests/fixtures/undeclared-routes.json` — the route-access baseline
 
-`public` (31 routes today) and `undeclared` (820 today). It is **generated: never hand-edit it.**
+`public` (31) and `undeclared` (824), from one command:
+
+```bash
+jq '{public:(.public|length), undeclared:(.undeclared|length)}' \
+  apps/web/tests/fixtures/undeclared-routes.json
+```
+
+It is **generated: never hand-edit it.**
 `npm run gen:route-baseline` rewrites it from the real route tree, using `PUBLIC_ROUTES` and
 `GUARDED_ROUTES` in `packages/core/src/permissions/guard.ts`.
 
@@ -190,9 +214,15 @@ fails here instead of at the first request.
 
 One file per migration, `NNN-name.ts`, exporting `<name>Migration`, appended to `MIGRATIONS` with
 its number in a comment. The number is **provisional until merge**: it is assigned as `main`'s
-max + 1 (532 as of this writing), and a renumber commit in your history comes out in the rebase. A
+max + 1 (534 at that sha), and a renumber commit in your history comes out in the rebase. A
 head never renumbers a migration, because a rename of a file that is already on `main` is a schema
 rollback that passes every gate. `npm run check:migration-order` checks the order.
+
+The counter is the highest-numbered file in the directory:
+
+```bash
+ls packages/db/src/migrations | grep -E '^[0-9]{3}-' | sort | tail -1
+```
 
 ### `packages/core/src/i18n/catalogs/en.ts` and `ar.ts` (plus `lanes/`) — parity is a gate
 
@@ -260,6 +290,17 @@ they are, because they are written as owner rules and editing them is not a lane
   `pull_request` trigger, and `native-check.yml` the same, so no branch has a CI run to be green.
   The PR template's first checkbox says "There is no branch CI here" and asks for a scoped
   typecheck result instead.
+
+  CI currently runs the typecheck job only, by the owner's instruction, until he resumes it. The
+  flag is `LH_CI_TYPE_CHECK_ONLY` in `.github/workflows/ci.yml`, and setting it to false restores
+  every job. Nothing below it is deleted: the other jobs are gated, not removed. Nobody on our side
+  touches the workflow file or the flag.
+
+  No workflow in this repo produces a check run for a pull request: `ci.yml` and `native-check.yml`
+  fire on pushes to `main`, `native.yml` on `v*` tags, and `nightly.yml`, `promote.yml` and
+  `readme-screenshots.yml` only on manual dispatch. So a pull request's checks list stays empty
+  rather than pending.
+
 - **`AGENTS.md` rule 15** says "Before merging any pull request, wait for all GitHub Actions CI
   checks to finish". With no `pull_request` trigger a PR has no checks to wait for; the first run
   over a merged head is `main`'s push run (`ci.yml`, `on:` block).
@@ -267,22 +308,43 @@ they are, because they are written as owner rules and editing them is not a lane
   licence MIT. Corrected here: `LICENSE` is an all-rights-reserved notice, the manifests say
   `SEE LICENSE IN LICENSE`, and `DECISIONS.md` records the change under
   `2026-12-02 - Proprietary licence`.
-- **`CONTRIBUTING.md`** said `apps/mcp` is "14 agent-accessible tools + resources". Corrected
-  here: `apps/mcp/src/tools/*` declares 274 `tool()` entries, and `README.md` advertises 273 MCP
-  tools.
+- **`CONTRIBUTING.md`** said `apps/mcp` is "14 agent-accessible tools + resources", and **`README.md`**
+  advertised 273 MCP tools in four places. Corrected here: `apps/mcp/src/tools/*` declares 274
+  `tool()` entries across 33 files, every one of them registered by `apps/mcp/src/index.ts`, so the
+  README was one behind and now says 274.
+
+  ```bash
+  grep -hoE '\btool\(' apps/mcp/src/tools/*.ts | wc -l   # 274
+  ls apps/mcp/src/tools/*.ts | wc -l                       # 33
+  ```
+
 - **`docs/ci.md`** said the planner "reads the files a push or pull request changed". Corrected
   here: `ci.yml` has no pull-request trigger.
 - **`docs/TEST_INFRA.md`** put the Playwright suite in a `ui-smoke` job. Corrected here: the jobs
   in `ci.yml` are `ui`, `ui-dev-share` and `ui-dev-a11y`.
 - **`docs/TEST_INFRA.md`** lists the `tests/e2e/` layout as if it were the suite. The listing shows
-  9 tier1 files, 4 tier2, 6 tier3 and 2 tier4; the directories hold 27, 8, 11 and 3. The tiers and
-  the harness description match the code; the file list is a sample.
+  9 tier1 files, 4 tier2, 6 tier3 and 2 tier4; the directories hold 27, 8, 11 and 3.
+
+  ```bash
+  for d in tests/e2e/*/; do echo "$d $(find "$d" -name '*.test.ts' | wc -l)"; done
+  ```
+
+  The tiers and the harness description match the code; the file list is a sample.
+
 - **`docs/known-red-baseline.md`** reads as a standing gate ("no new failures beyond this list").
   The list is one full run (2026-12-02, main `99533427c`, run 46782138836), and nothing
   re-measures it on a branch.
 - **`README.md`** says "94 tables, 29 idempotent migrations". `packages/db/src/schema.ts` declares
-  490 tables through the drizzle alias, and `packages/db/src/migrations/` holds 306 numbered files
-  with the counter at 532.
+  506 tables through the drizzle alias, and `packages/db/src/migrations/` holds 325 numbered files
+  with the counter at 534. Neither figure has to be taken on trust:
+
+  ```bash
+  grep -cE '= table\(' packages/db/src/schema.ts                  # 506
+  ls packages/db/src/migrations | grep -cE '^[0-9]{3}-.*\.ts$'    # 325
+  ```
+
+  The schema imports `sqliteTable as table`, so there is no `pgTable(` left in it to grep for.
+
 - **`docs/README.md`** said the mega-run docs "landed on `feature/mega-run`". Corrected here: that
   branch is not on `origin`, and the docs are on `main`.
 - **`docs/guards-not-in-the-merge-path.md`** leaves its fix open between "the PR template, a

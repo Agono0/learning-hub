@@ -25,7 +25,8 @@
  *                      whose member row is gone, and removal also revokes the sessions so a dead
  *                      session cannot be presented at all.
  */
-import { and, eq, isNull } from 'drizzle-orm'
+import { and, eq, gt, isNull, or } from 'drizzle-orm'
+import { todayUtc } from './owner-auth'
 import type { SessionKind } from '@learning-hub/core/auth/session'
 import { getDb, type LearningHubDB } from '../index'
 import { pageWorkspaceMembers, userSessions, workspaceMembers } from '../schema'
@@ -86,19 +87,51 @@ export function issueMemberSession(
   }
 }
 
+/**
+ * Whether this member's seat has ended by date (MXP-001 rule 4). The accept route asks before it
+ * issues a session, so a lapsed seat is refused with the invite's own refusal instead of a 500
+ * from the issuer.
+ */
+export function memberSeatLapsed(
+  input: { workspaceId: string; memberId: string },
+  opts: { db?: LearningHubDB; today?: string } = {},
+): boolean {
+  const db = opts.db ?? getDb()
+  const row = db
+    .select({ endsAt: workspaceMembers.endsAt })
+    .from(workspaceMembers)
+    .where(
+      and(
+        eq(workspaceMembers.workspaceId, input.workspaceId),
+        eq(workspaceMembers.id, input.memberId),
+      ),
+    )
+    .get()
+  if (!row || row.endsAt === null || row.endsAt === undefined) return false
+  return row.endsAt <= (opts.today ?? todayUtc())
+}
+
 function tenantMemberActor(
   db: LearningHubDB,
   workspaceId: string,
   memberId: string,
 ): string | null {
   const row = db
-    .select({ actorId: workspaceMembers.actorId, state: workspaceMembers.state })
+    .select({
+      actorId: workspaceMembers.actorId,
+      state: workspaceMembers.state,
+      endsAt: workspaceMembers.endsAt,
+    })
     .from(workspaceMembers)
     .where(
       and(
         eq(workspaceMembers.workspaceId, workspaceId),
         eq(workspaceMembers.id, memberId),
         isNull(workspaceMembers.removedAt),
+        // MXP-001 rule 4: the end date is the removal. A member whose day has arrived holds no
+        // seat, whether or not the lapse sweep has run yet - the same predicate the access gate
+        // applies, so the two doors cannot disagree about the same member on the same day.
+        or(isNull(workspaceMembers.endsAt), gt(workspaceMembers.endsAt, todayUtc())),
       ),
     )
     .get()

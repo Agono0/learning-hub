@@ -110,6 +110,22 @@ describe('ODN-008 stale data is marked, never hidden', () => {
     expect(markedCount(12, cached(0), ar).text).toContain('نسخة محفوظة')
   })
 
+  it('shows Latin digits in the Arabic relative phrase by default, Arabic-Indic only under arab', () => {
+    const prefs = new Map<string, string>()
+    ;(globalThis as unknown as { window: unknown }).window = {
+      localStorage: { getItem: (k: string) => prefs.get(k) ?? null },
+    }
+    try {
+      expect(ageWords(5 * 60_000, 'ar')).toMatch(/5/)
+      expect(ageWords(5 * 60_000, 'ar')).not.toMatch(/[٠-٩]/)
+      prefs.set('language.numerals', JSON.stringify('arab'))
+      expect(ageWords(5 * 60_000, 'ar')).toMatch(/٥/)
+      expect(ageWords(5 * 60_000, 'ar')).not.toMatch(/[0-9]/)
+    } finally {
+      delete (globalThis as unknown as { window?: unknown }).window
+    }
+  })
+
   it('has words for the ages a reader actually sees', () => {
     expect(ageWords(0)).toBe('now')
     expect(ageWords(5 * 60_000)).toBe('5 minutes ago')
