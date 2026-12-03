@@ -43,6 +43,7 @@ import {
   type VaultStatus,
 } from '@/lib/private-vault-controller'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const IDLE_CHOICES = [30_000, 60_000, 120_000, 300_000, 900_000, 1_800_000]
 const BACKGROUND_CHOICES = [0, 15_000, 60_000, 300_000]

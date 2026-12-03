@@ -12,6 +12,7 @@ import { PEER_VERDICTS, PEER_CHECK_TEXT_MAX } from '@learning-hub/core/buddies'
 import { Button, Panel, TextField } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface BuddyPairingView {
   id: string

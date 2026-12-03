@@ -32,6 +32,7 @@ import {
 } from '@learning-hub/core/notifications'
 import { writeDeviceStorage } from '@/lib/device-storage'
 import { dismissFocusIndex } from '@/lib/dismiss-focus'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const REMINDERS_KEY = 'lh-reminders-enabled'
 const DISMISSED_KEY = 'lh-notifications-dismissed'

@@ -44,6 +44,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function SpatialCognitionStudio() {
   const [activeTab, setActiveTab] = useState<

@@ -14,6 +14,7 @@ import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, EmptyState, PageHeader, TextField, useToast } from '@/ui'
 import { PlatformDigestPanel } from '@/components/PlatformDigestPanel'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface DigestGroup {
   course: string

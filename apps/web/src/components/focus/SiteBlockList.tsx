@@ -18,6 +18,7 @@ import { BLOCKLIST_LIMITS } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { ConfirmDialog } from '@/ui/ConfirmDialog'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface BlockRow {
   id: number

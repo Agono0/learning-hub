@@ -29,6 +29,7 @@ import {
 import { apiGet } from '@/lib/transport'
 import { PageHeader } from '@/ui'
 import { PlatformServerPanel } from '@/components/PlatformServerPanel'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface IntegritySummaryResponse {
   summary: {
