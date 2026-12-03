@@ -89,13 +89,13 @@ export function RoomScenePanel({
   const body = (
     <section
       aria-label={t('t7.room.title')}
-      className="mt-6 space-y-3 rounded-2xl border border-line bg-white/90 p-4 text-sm text-neutral-900 dark:bg-neutral-900/90 dark:text-neutral-100"
+      className="mt-6 grid grid-cols-[11rem_1fr] items-center gap-x-3 gap-y-3 rounded-2xl border border-line bg-white/90 p-4 text-sm text-neutral-900 dark:bg-neutral-900/90 dark:text-neutral-100"
     >
-      <h2 className="font-semibold">{t('t7.room.title')}</h2>
-      <label className="flex flex-wrap items-center gap-2">
-        {t('t7.room.hostScene')}
+      <h2 className="col-span-2 font-semibold">{t('t7.room.title')}</h2>
+      <label className="contents">
+        <span>{t('t7.room.hostScene')}</span>
         <select
-          className="input w-48"
+          className="input w-48 justify-self-start"
           value={state.room.sceneRef ?? ''}
           onChange={(e) => {
             if (!e.target.value) return
@@ -114,16 +114,17 @@ export function RoomScenePanel({
           ) : null}
         </select>
       </label>
-      <label className="flex items-center gap-2">
+      <label className="contents">
+        <span>{t('t7.room.blockRunning')}</span>
         <input
           type="checkbox"
+          className="justify-self-start"
           checked={state.blockRunning}
           onChange={(e) => setState({ ...state, blockRunning: e.target.checked })}
         />
-        {t('t7.room.blockRunning')}
       </label>
       {state.room.pendingSceneRef ? (
-        <p>
+        <p className="col-span-2">
           {t('t7.room.pending', { name: nameOf(state.room.pendingSceneRef) })}{' '}
           <Button
             variant="ghost"
@@ -133,10 +134,10 @@ export function RoomScenePanel({
           </Button>
         </p>
       ) : null}
-      <label className="flex flex-wrap items-center gap-2">
-        {t('t7.room.mine')}
+      <label className="contents">
+        <span>{t('t7.room.mine')}</span>
         <select
-          className="input w-48"
+          className="input w-48 justify-self-start"
           value={state.localOverride ?? ''}
           onChange={(e) => setState({ ...state, localOverride: e.target.value || null })}
         >
@@ -148,28 +149,29 @@ export function RoomScenePanel({
           ))}
         </select>
       </label>
-      <p role="status" data-source={view.scene.source}>
+      <p className="col-span-2" role="status" data-source={view.scene.source}>
         {view.scene.source === 'none'
           ? t('t7.room.drawsNone')
           : t(`t7.room.source.${view.scene.source}`, { name: nameOf(view.scene.sceneRef) })}
       </p>
-      <p className="text-xs opacity-70">{t('t7.room.nameOnly')}</p>
-      <div className="flex flex-wrap items-center gap-2">
-        {view.connection.action === 'manual-retry' ? (
+      <p className="col-span-2 text-xs opacity-70">{t('t7.room.nameOnly')}</p>
+      <label className="contents">
+        <span>{t('t7.room.left')}</span>
+        <input
+          type="checkbox"
+          className="justify-self-start"
+          checked={state.userLeft}
+          onChange={(e) => setState({ ...state, userLeft: e.target.checked })}
+        />
+      </label>
+      {view.connection.action === 'manual-retry' ? (
+        <div className="col-start-2">
           <Button variant="ghost" onClick={() => setState({ ...state, attempt: 0 })}>
             {t('t7.room.retryNow')}
           </Button>
-        ) : null}
-        <label className="flex items-center gap-1">
-          <input
-            type="checkbox"
-            checked={state.userLeft}
-            onChange={(e) => setState({ ...state, userLeft: e.target.checked })}
-          />
-          {t('t7.room.left')}
-        </label>
-      </div>
-      <p role="status" data-action={view.connection.action}>
+        </div>
+      ) : null}
+      <p className="col-span-2" role="status" data-action={view.connection.action}>
         {view.connection.action === 'retry'
           ? state.attempt === 0
             ? t('t7.room.connected')
@@ -178,7 +180,7 @@ export function RoomScenePanel({
             ? t('t7.room.stayOut')
             : t(view.connection.messageKey ?? 't7.room.connected')}
       </p>
-      <p className="text-xs opacity-70">{t('t7.room.personal')}</p>
+      <p className="col-span-2 text-xs opacity-70">{t('t7.room.personal')}</p>
     </section>
   )
 

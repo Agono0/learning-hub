@@ -24,10 +24,11 @@ it('scene', () => {
     'ambient.room',
     JSON.stringify({ room: { sceneRef: 'rain-pack', pendingSceneRef: null } }),
   )
+  window.localStorage.setItem('ambient.face', JSON.stringify({ showNote: true }))
   const r = dump(
     'scene',
     <>
-      <div className="relative h-[30rem] overflow-hidden rounded-2xl bg-neutral-950">
+      <div className="relative h-[36rem] overflow-hidden rounded-2xl bg-neutral-950">
         <AmbientFace
           timerText="24:10"
           sessionRunning={true}

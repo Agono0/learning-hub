@@ -163,45 +163,50 @@ export function AmbientFace({
       ) : null}
       <div
         className={`absolute inset-x-0 top-1/3 z-10 pointer-events-auto flex flex-col items-center gap-3 text-center ${''}`}
-        style={{ color: rgb(face.dim.clock), opacity: 1 - face.dim.level * 0.5 }}
         data-fallback={face.fallback ?? 'none'}
       >
-        <p
-          className="font-light tabular-nums"
-          style={{
-            fontSize: face.clockPx,
-            transition: face.clockSnap ? 'none' : `opacity ${fade}ms`,
-          }}
-          dir="ltr"
-          data-testid="ambient-clock"
+        {/* Only what the scene shows is dimmed: the dismiss and settings controls stay full strength. */}
+        <div
+          className="flex flex-col items-center gap-3"
+          style={{ color: rgb(face.dim.clock), opacity: 1 - face.dim.level * 0.5 }}
         >
-          {face.clock.time}
-        </p>
-        {face.clock.date ? <p className="text-sm opacity-80">{face.clock.date}</p> : null}
-        {timer ? <p className="text-2xl tabular-nums opacity-90">{timer.text}</p> : null}
-        {face.note ? (
           <p
-            className="max-w-xl px-6 text-lg italic opacity-90"
-            dir={face.noteDirection === 'mixed' ? 'auto' : face.noteDirection}
-            style={{ transition: `opacity ${fade}ms` }}
+            className="font-light tabular-nums"
+            style={{
+              fontSize: face.clockPx,
+              transition: face.clockSnap ? 'none' : `opacity ${fade}ms`,
+            }}
+            dir="ltr"
+            data-testid="ambient-clock"
           >
-            {face.note}
+            {face.clock.time}
           </p>
-        ) : null}
-        {empty && offlineKey && !noteFading ? (
-          <p
-            className="text-xs opacity-70"
-            style={{ transition: `opacity ${OFFLINE_NOTE_FADE_MS}ms` }}
-          >
-            {t(offlineKey)}
-          </p>
-        ) : null}
+          {face.clock.date ? <p className="text-sm opacity-80">{face.clock.date}</p> : null}
+          {timer ? <p className="text-2xl tabular-nums opacity-90">{timer.text}</p> : null}
+          {face.note ? (
+            <p
+              className="max-w-xl px-6 text-lg italic opacity-90"
+              dir={face.noteDirection === 'mixed' ? 'auto' : face.noteDirection}
+              style={{ transition: `opacity ${fade}ms` }}
+            >
+              {face.note}
+            </p>
+          ) : null}
+          {empty && offlineKey && !noteFading ? (
+            <p
+              className="text-xs opacity-70"
+              style={{ transition: `opacity ${OFFLINE_NOTE_FADE_MS}ms` }}
+            >
+              {t(offlineKey)}
+            </p>
+          ) : null}
+        </div>
         {empty && face.empty.hintKey ? (
-          <div className="flex flex-col items-center gap-1 text-xs opacity-70">
+          <div className="flex flex-col items-center gap-1 text-sm text-white">
             <p>{t(face.empty.hintKey)}</p>
             <button
               type="button"
-              className="rounded-full border border-current px-3 py-0.5"
+              className="rounded-full border border-white bg-white/10 px-3 py-0.5 text-white"
               onClick={() => setSettings({ ...settings, hintSeen: true })}
             >
               {t('t7.face.dismiss')}
@@ -210,7 +215,7 @@ export function AmbientFace({
         ) : null}
         <button
           type="button"
-          className="rounded-full bg-black/40 px-3 py-1 text-xs text-white/80"
+          className="rounded-full bg-black/40 px-3 py-1 text-xs text-white"
           onClick={() => setPanel((p) => !p)}
           aria-expanded={panel}
         >
