@@ -92,7 +92,23 @@ describe('url and email form fields', () => {
     expect(validateSubmission([website], props, { w: 5 }).errors.w?.code).toBe('not_text')
   })
 
-  it('an empty optional field is fine and an empty required one is refused', () => {
+  it.each(['', '   ', '\t\n'])(
+    'an optional url or email left as %j passes and is not reported as invalid',
+    (blank) => {
+      for (const f of [website, mail]) {
+        const r = validateSubmission([f], props, { [f.id]: blank })
+        expect(r.ok).toBe(true)
+        expect(r.errors).toEqual({})
+      }
+    },
+  )
+
+  it('an optional url or email that is absent or null passes', () => {
+    expect(validateSubmission([website, mail], props, {}).ok).toBe(true)
+    expect(validateSubmission([website, mail], props, { w: null, m: null }).ok).toBe(true)
+  })
+
+  it('an empty required one is refused', () => {
     expect(validateSubmission([website], props, {}).ok).toBe(true)
     expect(validateSubmission([field('w', 'url', { required: true })], props, {}).errors.w?.code).toBe(
       'required',
