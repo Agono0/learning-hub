@@ -12,7 +12,6 @@ import { GUEST_INVITE_TTL_MS, guestBadge, inviteGuest } from '@learning-hub/core
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import {
-  LOCAL_ACTOR_ID,
   newId,
   pageAction,
   pageScope,
@@ -23,7 +22,7 @@ import {
 } from '../../_collab'
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req, { allowMember: true })
   const pageId = await routeId(ctx)
   const workspaceId = pageScope(req)
   return pageAction(() => {
@@ -46,7 +45,7 @@ const bodySchema = z
   .strict()
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req, { allowMember: true })
   const pageId = await routeId(ctx)
   const workspaceId = pageScope(req)
   const input = await readJson(req, bodySchema)
@@ -68,7 +67,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
       email: result.invite.email,
       level: result.invite.level,
       language: result.invite.language,
-      invitedBy: LOCAL_ACTOR_ID,
+      invitedBy: principal.actorId,
       expiresAt: at + GUEST_INVITE_TTL_MS,
     })
     grantGuestPage({ guestId: guest.id, pageId })
