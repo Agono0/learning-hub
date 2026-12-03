@@ -217,5 +217,12 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Stale reports are marked.
 - **Test plan:** unit (boundary fixtures at midnight and week edges), UI (rules page), manual script (correct a session and reopen a report).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no shared rules module.
+- **Baseline:** `[~]` the shared rules module is built: `packages/core/src/focus/stats-rules.ts`
+  decides the day (rules 1 and 2), the week (rule 3), the month (rule 4), display rounding
+  (rule 5) and report staleness (rule 6), with `packages/core/tests/focus-stats-rules.test.ts`.
+  Midnight crossing reads the record's own offset, so a 23:30 to 00:20 session crosses even
+  though it lasts under an hour; records without an offset fall back to a whole-day test.
+  Still open: the hover disclosure on the day total (rule 2), the rules section in the metrics
+  details menu with its three examples (rule 7), and the non Gregorian month grouping in the
+  UI, which passes its own month function to `monthKeyFor`.
 - **Arabic and RTL:** The rules page is translated and its examples use Arabic dates and locale digits.
