@@ -56,6 +56,7 @@ import { SessionReportPanel } from '@/components/focus/SessionReportPanel'
 import { IconTile } from '@/components/ui/icon-tile'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { FocusDayTotals, FocusScenePanel } from '@/components/focus/FocusScenePanel'
+import { FocusLockPanel } from '@/components/focus/FocusLockPanel'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { MixerPanel } from '@/components/ambient/MixerPanel'
@@ -794,6 +795,10 @@ export default function FocusPage() {
       {/* Focus scene (spec 08 file 30): the clock of the day, the dimming, the
           time-of-day window, the room clock and the extensions. */}
       <FocusScenePanel session={session} secondsLeft={secondsLeft} />
+
+      {/* The locked screen (spec 08 file 13): five elements, one shown shortcut, and
+          an exit that asks a two-answer question. */}
+      <FocusLockPanel session={session} secondsLeft={secondsLeft} />
 
       {xpToast && (
         <div className="celebrate rounded-xl border border-indigo-500/40 bg-indigo-500/10 px-4 py-2 text-sm text-indigo-300">
