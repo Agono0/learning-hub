@@ -29,7 +29,7 @@ Ink holds shape and speed of a hand. These entries say how ink is kept and what 
   - [ ] The timing limit is stated.
 - **Test plan:** a stroke test, a disk test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has DEFAULT_PBKDF2_ITERATIONS at 210,000 and AES-256-GCM, and nothing else here exists.
+- **Baseline:** `[~]` stroke data exists for reading pages only: `strokesForDirection` at `packages/core/src/reading/ink-rtl.ts:67` carries a page's stroke points across a direction flip. That covers stroke arrays as page data; the entry adds encrypted stroke batches as the stored form of a vault drawing. `packages/core/src/vault/ink.ts` is absent and no ink is stored in the vault.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1149 Dropping timing data
@@ -57,7 +57,7 @@ Ink holds shape and speed of a hand. These entries say how ink is kept and what 
   - [ ] The shape limit is stated.
 - **Test plan:** a timing test, a replay test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: strokes carry no timing field today and nothing drops one.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1150 Handwriting recognition
@@ -85,7 +85,7 @@ Ink holds shape and speed of a hand. These entries say how ink is kept and what 
   - [ ] The wrong limit is stated.
 - **Test plan:** a network test, a delete test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no handwriting recognition.
 - **Arabic and RTL:** Recognition supports Arabic handwriting where the platform allows.
 
 ### ENC-1151 Exporting a drawing
@@ -113,7 +113,7 @@ Ink holds shape and speed of a hand. These entries say how ink is kept and what 
   - [ ] The hand limit is stated.
 - **Test plan:** an export test, a log test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` vault export exists: `buildVaultArchive` at `packages/core/src/vault/export.ts:130`. It covers a whole-vault archive of notes; the entry adds an image or PDF export of one drawing with timing and pressure stripped.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1152 Pen devices
@@ -141,7 +141,7 @@ Ink holds shape and speed of a hand. These entries say how ink is kept and what 
   - [ ] The driver limit is stated.
 - **Test plan:** a pen test, a log test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no pen input path and no pressure handling.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1153 Collaborating on ink
@@ -169,7 +169,7 @@ Ink holds shape and speed of a hand. These entries say how ink is kept and what 
   - [ ] The overlap limit is stated.
 - **Test plan:** a merge test, an erase test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no collaboration on vault content; the same gap is owed in file 115.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1154 Large canvases
@@ -197,7 +197,7 @@ Ink holds shape and speed of a hand. These entries say how ink is kept and what 
   - [ ] The speed limit is stated.
 - **Test plan:** a memory test, a tile test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no canvas and no tile loader.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1155 What this cannot promise
@@ -227,5 +227,5 @@ Ink holds shape and speed of a hand. These entries say how ink is kept and what 
   - [ ] Arabic is reviewed.
 - **Test plan:** a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no limits text for this area.
 - **Arabic and RTL:** The limits text is Arabic.

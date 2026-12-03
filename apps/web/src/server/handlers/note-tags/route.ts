@@ -6,6 +6,7 @@ import {
   renameWorkspaceTag,
 } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../pages/route'
 
 /**
@@ -32,10 +33,12 @@ export const GET = withRoute(async (req: Request) =>
   }),
 )
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   await readJson(req, z.object({ action: z.literal('rebuild') }).strict())
   return pageAction(() => Response.json({ indexed: rebuildWorkspaceTags(pageScope(req)) }))
 })
 export const PATCH = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(
     req,
     z.object({ from: z.string().max(200), to: z.string().max(200) }).strict(),

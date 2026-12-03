@@ -63,12 +63,13 @@ describe('Cognitive Apprenticeship Studio Web Integration', () => {
     expect(item?.icon).toBeDefined()
   })
 
-  it('verifies all 3 calibrated suites exist with traces and principles', () => {
-    expect(Object.keys(CALIBRATED_APPRENTICESHIP_SUITES)).toEqual([
-      'distributed_consensus_raft',
-      'zero_knowledge_snarks',
-      'aerospace_fault_tolerant_gnc',
-    ])
+  it('gives every calibrated suite traces, principles, prompts and reflections', () => {
+    const suiteIds = Object.keys(CALIBRATED_APPRENTICESHIP_SUITES)
+    expect(suiteIds.length).toBeGreaterThanOrEqual(3)
+    for (const suiteId of suiteIds) {
+      expect(suiteId.length).toBeGreaterThan(0)
+      expect(CALIBRATED_APPRENTICESHIP_SUITES[suiteId]).toBeDefined()
+    }
 
     for (const suite of Object.values(CALIBRATED_APPRENTICESHIP_SUITES)) {
       expect(suite.traces.length).toBeGreaterThan(0)

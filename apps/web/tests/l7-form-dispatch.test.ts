@@ -3,7 +3,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, expect, it } from 'vitest'
-import { ownerHeaders } from './helpers/principal'
+import { ownerHeaders, ownerActorId } from './helpers/principal'
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'l7-dispatch-')), 'db.sqlite')
 // Automation routes need a verified principal (#439). Every request carries the owner session;
 // the public submit route ignores it, so the same helper serves the whole file.
@@ -44,7 +44,7 @@ async function makeForm(title: string) {
   const created = await forms.POST(
     new Request(
       url('/api/forms'),
-      post({ databaseId: 'db-d', workspaceId: W, ownerId: 'u', title, properties }),
+      post({ databaseId: 'db-d', workspaceId: W, ownerId: ownerActorId(), title, properties }),
     ),
   )
   const form = (await created.json()) as { id: string }
@@ -56,7 +56,7 @@ async function makeForm(title: string) {
   )
   const field = (await f.json()) as { id: string }
   const pub = await publish.POST(
-    new Request(url(`/api/forms/${form.id}/publish`), post({ actorId: 'u' })),
+    new Request(url(`/api/forms/${form.id}/publish`), post({ actorId: ownerActorId() })),
   )
   const { publicId } = (await pub.json()) as { publicId: string }
   return { formId: form.id, publicId, fieldId: field.id }
@@ -68,7 +68,7 @@ async function makeRule(formId: string, enabled = true) {
       url('/api/automations'),
       post({
         workspaceId: W,
-        actorId: 'u',
+        actorId: ownerActorId(),
         rule: {
           name: 'On submit',
           trigger: { type: 'form_submitted', formId },
@@ -113,7 +113,7 @@ it('a recorded submission fires the form rule once; a duplicate fires nothing', 
   // The owner got the in-app message the rule's action wrote.
   expect(
     db.automationMessagesRepo
-      .listMessages('u')
+      .listMessages(ownerActorId())
       .some((m: { title: string }) => m.title === 'New response'),
   ).toBe(true)
 

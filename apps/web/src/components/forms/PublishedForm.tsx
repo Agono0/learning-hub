@@ -16,7 +16,7 @@
 import React, { useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { visibleFieldIds, type Challenge } from '@learning-hub/core/forms'
 import { apiGet, apiSend, apiSendWithProgress, HubApiError } from '@/lib/transport'
-import { formStrings } from '@/lib/form-strings'
+import { formStrings, resolveFormLanguage } from '@/lib/form-strings'
 import {
   describeUploadLimits,
   fieldDomId,
@@ -33,23 +33,44 @@ import {
   type PublicUploadRules,
   type UploadItem,
 } from '@/lib/form-fill'
+import { MotionSurface } from '@/motion'
 import { Button, Callout, ErrorSummary, TextArea, TextField, SelectField } from '@/ui'
+import { useAnnounce } from '@/ui/LiveAnnouncer'
 
 interface PublicForm {
-  state: 'published' | 'closed'
+  state: 'published' | 'closed' | 'scheduled'
   title: string
   reason?: string
+  /** SOP-002: a scheduled form answers with the moment and no questions. */
+  opensAt?: string | null
+  timezone?: string
+  openingText?: string
   description?: string
   language?: string
   consentText?: string
   sensitiveDataWarning?: boolean
   fields?: PublicField[]
   uploads?: PublicUploadRules | null
+  /** WSC-001: the screen before question one, or null when it is skipped. */
+  welcome?: {
+    title: string
+    body: string
+    imageId: string | null
+    buttonLabel: string
+  } | null
+  /** FTE-001: the owner's own words for how long the form takes. */
+  timeEstimate?: string | null
 }
 
 type Phase = 'loading' | 'missing' | 'ready' | 'sent'
 
-export function PublishedForm({ linkId }: { linkId: string }) {
+export function PublishedForm({
+  linkId,
+  languageOverride,
+}: {
+  linkId: string
+  languageOverride?: string | null
+}) {
   const [form, setForm] = useState<PublicForm | null>(null)
   const [phase, setPhase] = useState<Phase>('loading')
   const [answers, setAnswers] = useState<Answers>({})
@@ -59,10 +80,13 @@ export function PublishedForm({ linkId }: { linkId: string }) {
   const [notice, setNotice] = useState('')
   const [reference, setReference] = useState('')
   const [honeypot, setHoneypot] = useState('')
+  const [welcomeDone, setWelcomeDone] = useState(false)
   const [uploads, dispatch] = useReducer(uploadReducer, [] as UploadItem[])
   const files = useRef(new Map<string, File>())
   const idempotencyKey = useRef(globalThis.crypto.randomUUID())
   const linkBase = `/api/f/${encodeURIComponent(linkId)}`
+  const announce = useAnnounce()
+  const spoken = useRef('')
 
   useEffect(() => {
     let alive = true
@@ -114,8 +138,9 @@ export function PublishedForm({ linkId }: { linkId: string }) {
     })()
   }, [uploads, linkBase])
 
-  // The page language sets the words, the digits and the direction.
-  const t = formStrings(form?.language)
+  // The page language sets the words, the digits and the direction. A `lang` parameter on the
+  // link overrides it per visitor (DBS-304 rule 1).
+  const t = formStrings(resolveFormLanguage(form?.language, languageOverride))
   const dir = t.dir
 
   function addFiles(list: FileList | null) {
@@ -179,6 +204,11 @@ export function PublishedForm({ linkId }: { linkId: string }) {
           setErrors(list)
           setAttempt((n) => n + 1)
         } else setNotice(d.formError ?? t.checkAnswers)
+      } else if (e instanceof HubApiError && e.status === 409) {
+        // SOP-001 rule 2: the moment arrived late on this device's clock, or
+        // the owner set one while the page was open. The server is the truth.
+        const detail = e.detail as { opensAt?: string | null } | undefined
+        setForm((f) => (f ? { ...f, state: 'scheduled', opensAt: detail?.opensAt ?? null } : f))
       } else if (e instanceof HubApiError && e.status === 410) {
         setForm((f) => (f ? { ...f, state: 'closed', reason: 'switch' } : f))
       } else {
@@ -189,12 +219,37 @@ export function PublishedForm({ linkId }: { linkId: string }) {
     }
   }
 
-  if (phase === 'loading') return <p role="status">{formStrings(undefined).loading}</p>
+  // LNS-002 rule 9: a polite region that appears together with its own text is not reliably
+  // announced, so the confirmation goes through the app-level announcer as well.
+  const sentMessage = phase === 'sent' && form ? t.sentBody(form.title) : ''
+  useEffect(() => {
+    if (!sentMessage || spoken.current === sentMessage) return
+    spoken.current = sentMessage
+    announce(sentMessage)
+  }, [sentMessage, announce])
+
+  if (phase === 'loading')
+    return (
+      <p role="status">{formStrings(resolveFormLanguage(undefined, languageOverride)).loading}</p>
+    )
   if (phase === 'missing' || !form)
     return (
       <main className="mx-auto max-w-xl p-4">
         <h1 className="text-xl font-semibold">{t.notAvailable}</h1>
         <p>{t.notAvailableBody}</p>
+      </main>
+    )
+  if (form.state === 'scheduled')
+    return (
+      <main dir={dir} lang={t.lang} className="mx-auto max-w-xl p-4">
+        <MotionSurface id="forms.pre-open" as="section" className="space-y-2">
+          <h1 className="text-xl font-semibold">{form.title}</h1>
+          {form.description ? <p>{form.description}</p> : null}
+          <p role="status">
+            {t.opensAt(form.openingText || (form.opensAt ?? ''), form.timezone ?? '')}
+          </p>
+          <p className="text-sm text-tertiary">{t.opensAtHint}</p>
+        </MotionSurface>
       </main>
     )
   if (form.state === 'closed')
@@ -206,11 +261,35 @@ export function PublishedForm({ linkId }: { linkId: string }) {
         </p>
       </main>
     )
+  // WSC-001: one screen in front of the questions, with the start button as
+  // its only action (rule 6: the decline is closing the tab).
+  if (form.welcome && !welcomeDone)
+    return (
+      <main dir={dir} lang={t.lang} className="mx-auto max-w-xl space-y-4 p-4 text-center">
+        <h1 className="text-xl font-semibold" dir="auto">
+          {form.welcome.title || form.title}
+        </h1>
+        {/* FTE-001 rule 3: the estimate sits where the decision to start is
+            made, and nowhere else on the page. */}
+        {form.timeEstimate ? (
+          <p dir="auto" className="text-sm text-tertiary">
+            {form.timeEstimate}
+          </p>
+        ) : null}
+        {form.welcome.body ? (
+          <p dir="auto" className="whitespace-pre-line text-start">
+            {form.welcome.body}
+          </p>
+        ) : null}
+        <Button onClick={() => setWelcomeDone(true)}>{form.welcome.buttonLabel || t.start}</Button>
+      </main>
+    )
+
   if (phase === 'sent')
     return (
       <main dir={dir} lang={t.lang} className="mx-auto max-w-xl space-y-2 p-4">
         <h1 className="text-xl font-semibold">{t.sentTitle}</h1>
-        <p role="status">{t.sentBody(form.title)}</p>
+        <p aria-hidden="true">{t.sentBody(form.title)}</p>
         <p className="text-sm text-tertiary">
           {t.reference}: <bdi dir="ltr">{reference}</bdi>
         </p>
