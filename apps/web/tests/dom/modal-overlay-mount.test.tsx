@@ -20,6 +20,7 @@ import { FirstRunScreen } from '@/components/FirstRunGate'
 import { ShortcutHelpOverlayView } from '@/components/pages/ShortcutHelpOverlay'
 import { WorkspaceRegionDialog } from '@/components/WorkspaceRegionDialog'
 import type { HelpOverlay } from '@learning-hub/core/pages/shortcut-help'
+import { en } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
 
 const OVERLAY: HelpOverlay = {
   scopeOrder: ['global'],
@@ -92,7 +93,7 @@ describe('a converted dialog at mount', () => {
     expectBackgroundInert(page, opener)
     expectFocusInside(dialog)
     // Focus starts on Keep, not on Delete: Enter on the way in must not delete the page.
-    expect(document.activeElement?.textContent).toBe('Keep page')
+    expect(document.activeElement?.textContent).toBe(en['designer.delete.cancel'])
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(onCancel).toHaveBeenCalledTimes(1)
     view.unmount()
