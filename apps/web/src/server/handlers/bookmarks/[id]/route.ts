@@ -12,9 +12,8 @@
 import { z } from 'zod'
 import { bookmarksRepo } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../pages/route'
-
-const LOCAL_ACTOR_ID = 'local'
 
 type IdContext = { params: Promise<{ id: string }> }
 
@@ -26,17 +25,19 @@ const patchSchema = z.object({
 
 export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
   const workspaceId = pageScope(req)
+  const principal = requirePrincipal(req, { allowMember: true, workspaceId })
   const id = (await ctx.params).id
   const body = await readJson(req, patchSchema)
-  const result = bookmarksRepo.moveBookmark({ workspaceId, userId: LOCAL_ACTOR_ID }, id, body)
+  const result = bookmarksRepo.moveBookmark({ workspaceId, userId: principal.actorId }, id, body)
   if (!result.ok) return Response.json({ ok: false, error: result.error }, { status: 404 })
   return Response.json({ ok: true, bookmark: result.bookmark })
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
   const workspaceId = pageScope(req)
+  const principal = requirePrincipal(req, { allowMember: true, workspaceId })
   const id = (await ctx.params).id
-  const result = bookmarksRepo.removeBookmark({ workspaceId, userId: LOCAL_ACTOR_ID }, id)
+  const result = bookmarksRepo.removeBookmark({ workspaceId, userId: principal.actorId }, id)
   if (!result.ok) return Response.json({ ok: false, error: result.error }, { status: 404 })
   return Response.json({ ok: true })
 })

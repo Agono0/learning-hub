@@ -23,12 +23,12 @@ Read in the tree before writing:
 - **Repo placement:** core `packages/core/src/forms/submit.ts` (`new`), tests (`new`).
 - **Dependencies:** FRS-001, FFM-004, FRS-005.
 - **Acceptance:**
-  - [ ] Declared names only.
-  - [ ] Separate from answers.
-  - [ ] Capped, no steering.
+  - [x] Declared names only. (Core module `packages/core/src/forms/hidden-fields.ts`, tests in `packages/core/tests/forms-hidden-fields.test.ts`; not yet wired into the public submit path.)
+  - [x] Separate from answers. (`splitResponsePayload` keeps captured values in their own `hidden` map; the answers object is copied, never extended.)
+  - [~] Capped, no steering. Capped: length cap and truncation are tested. No steering: not tested and not enforced yet; the wiring that would let hidden values reach prefill, logic or required checks does not exist, so this stays open until a test covers it.
 - **Test plan:** a capture-drop-truncate test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no hidden fields exist; FFM-004 covers visible prefill only.
+- **Baseline:** `[ ]` no hidden fields existed before HDF-001; FFM-004 covers visible prefill only.
 - **Arabic and RTL:** The settings copy is translated; values pass through as given.
 
 ### HDF-002 The respondent is told that context rides with the link, and the owner is told what the form collects

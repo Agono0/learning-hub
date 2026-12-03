@@ -93,3 +93,80 @@ export function formatQuery(parsed: ParsedQuery): string {
   for (const e of parsed.excluded) parts.push(`-${quoteIfNeeded(e)}`)
   return parts.join(' ')
 }
+
+/**
+ * Narrow a list of captures with a parsed query (spec 17.22, QRY-002), for the surfaces that filter
+ * a list they already hold instead of running a search: `/inbox` reads one tab's rows and narrows
+ * them here, so a filter typed on the page and a filter typed into search mean the same thing.
+ *
+ * Applied: free terms and phrases (text and source title, case-insensitive), exclusions, `tag:`,
+ * `source:`, `before:` and `after:` on the capture's own date. Not applied: `kind:` and `has:` other
+ * than `has:link`, because a capture row carries no kind and no highlight flag; `ignoredFilters`
+ * names them so the surface can say so rather than drop the word silently.
+ */
+export interface CaptureFilterItem {
+  text: string
+  tags: readonly string[]
+  sourceUrl: string | null
+  sourceTitle?: string | null
+  /** ISO timestamp; only its date is compared. */
+  createdAt: string
+}
+
+const APPLIED_KEYS: readonly FilterKey[] = ['tag', 'source', 'before', 'after', 'has']
+
+/** The filters this list cannot apply, so the surface says what it ignored instead of hiding it. */
+export function ignoredFilters(parsed: ParsedQuery): SearchFilter[] {
+  return parsed.filters.filter(
+    (filter) =>
+      !APPLIED_KEYS.includes(filter.key) || (filter.key === 'has' && filter.value !== 'link'),
+  )
+}
+
+function haystack(item: CaptureFilterItem): string {
+  return `${item.text} ${item.sourceTitle ?? ''}`.toLowerCase()
+}
+
+function hostOf(url: string | null): string {
+  if (url === null) return ''
+  try {
+    return new URL(url).hostname.toLowerCase()
+  } catch {
+    return ''
+  }
+}
+
+export function matchesCaptureItem(item: CaptureFilterItem, parsed: ParsedQuery): boolean {
+  const hay = haystack(item)
+  for (const term of parsed.terms) if (!hay.includes(term.toLowerCase())) return false
+  for (const phrase of parsed.phrases) if (!hay.includes(phrase.toLowerCase())) return false
+  for (const term of parsed.excluded) if (hay.includes(term.toLowerCase())) return false
+  const day = item.createdAt.slice(0, 10)
+  for (const filter of parsed.filters) {
+    const value = filter.value.toLowerCase()
+    let hit: boolean
+    switch (filter.key) {
+      case 'tag':
+        hit = item.tags.some((tag) => tag.toLowerCase() === value)
+        break
+      case 'source':
+        hit =
+          hostOf(item.sourceUrl).includes(value) ||
+          (item.sourceTitle ?? '').toLowerCase().includes(value)
+        break
+      case 'before':
+        hit = day < filter.value
+        break
+      case 'after':
+        hit = day >= filter.value
+        break
+      case 'has':
+        hit = filter.value === 'link' ? item.sourceUrl !== null : true
+        break
+      default:
+        hit = true
+    }
+    if (filter.negated === true ? hit : !hit) return false
+  }
+  return true
+}
