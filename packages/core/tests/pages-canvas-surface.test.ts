@@ -685,13 +685,18 @@ describe('a page whose content is a list, read by a visitor', () => {
       publishedTokens: new Map(),
     })
 
+  // Each row gets its own position. A tree orders by position and then by block id (BLK-004, so two
+  // devices that pick the same key converge), so a fixture that gives every row the same key is
+  // testing the tie-break rather than the order it lists them in.
+  const POSITIONS = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p']
+  let nextPosition = 0
   const row = (type: string, props: Record<string, unknown>) => ({
     id: `b-${type}`,
     parentId: null,
     type,
     props,
     text: [],
-    position: 'a0',
+    position: POSITIONS[nextPosition++]!,
   })
 
   it('carries a table, a flashcard, a step list and a link list to the visitor', () => {
@@ -744,5 +749,18 @@ describe('a page whose content is a list, read by a visitor', () => {
   it('keeps a top level object out, the way it always has', () => {
     const page = view([row('callout', { person: { principalId: 'user_1' }, tone: 'info' })])
     expect(page.blocks[0]!.props).toEqual({ tone: 'info' })
+  })
+
+  it('orders two blocks that share a position by id, the way two devices converge', () => {
+    const shared = (id: string, text: string) => ({
+      id,
+      parentId: null,
+      type: 'paragraph',
+      props: {},
+      text: [{ t: text }],
+      position: 'a',
+    })
+    const page = view([shared('b-second', 'second'), shared('a-first', 'first')])
+    expect(page.blocks.map((block) => block.id)).toEqual(['a-first', 'b-second'])
   })
 })
