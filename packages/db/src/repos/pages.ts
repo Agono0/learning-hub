@@ -1,4 +1,5 @@
 import { setPageArchived } from '@learning-hub/core/pages/archive'
+import { toPlainText } from '@learning-hub/core/blocks/text'
 import { and, eq } from 'drizzle-orm'
 import {
   defaultRegistry,
@@ -73,10 +74,7 @@ function save(db: LearningHubDB, change: PageChange) {
  * created without one stays NULL, which means workspace-owned rather than unknown.
  */
 function setPageOwner(db: LearningHubDB, pageId: string, ownerPrincipalId: string | null) {
-  db.update(workspacePages)
-    .set({ ownerPrincipalId })
-    .where(eq(workspacePages.id, pageId))
-    .run()
+  db.update(workspacePages).set({ ownerPrincipalId }).where(eq(workspacePages.id, pageId)).run()
 }
 export function listStoredPages(
   workspaceId: string,
@@ -185,6 +183,25 @@ export function storedPageAnchors(id: string, workspaceId: string, db: LearningH
   const page = pageInWorkspace(pages, id, workspaceId, false)
   return pageAnchors(getPageTree(page.id, { db }), page.id)
 }
+/**
+ * The live text blocks of one page, in reading order, each with its id.
+ *
+ * A caller that has to name a block (the reanchor search does) cannot work from `markdown`: the
+ * offsets it finds there belong to the page's whole text and no block owns them.
+ */
+export function storedPageBlockTexts(
+  id: string,
+  workspaceId: string,
+  db: LearningHubDB = getDb(),
+): { blockId: string; text: string }[] {
+  const pages = pageMap(db, workspaceId)
+  const page = pageInWorkspace(pages, id, workspaceId, false)
+  return getPageTree(page.id, { db })
+    .filter((b) => b.pageId === page.id && b.deletedAt === null)
+    .map((b) => ({ blockId: b.id, text: toPlainText(b.text).replace(/\s+/g, ' ').trim() }))
+    .filter((b) => b.text !== '')
+}
+
 export function createStoredPage(
   input: {
     workspaceId: string

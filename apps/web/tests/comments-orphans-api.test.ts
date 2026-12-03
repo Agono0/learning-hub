@@ -179,6 +179,15 @@ describe('reanchor candidates', () => {
     expect(json.candidates[0].startOffset).toBeLessThan(json.candidates[1].startOffset)
   })
 
+  it('names the block for each range when the quote sits in two blocks', async () => {
+    const threadId = seedIn('alpha quick beta\n\nnothing here\n\ngamma quick delta', 'quick')
+    const { json } = await candidates(workspaceId, threadId)
+    expect(json.candidates.length).toBeGreaterThanOrEqual(2)
+    const blockIds = json.candidates.map((c: { blockId: string }) => c.blockId)
+    expect(new Set(blockIds).size).toBeGreaterThanOrEqual(2)
+    for (const candidate of json.candidates) expect(candidate.blockId).toBeTruthy()
+  })
+
   it('offers nothing when the quote is gone from the page', async () => {
     const threadId = seedIn('the text was rewritten entirely', 'quick')
     const { json } = await candidates(workspaceId, threadId)

@@ -1,0 +1,126 @@
+'use client'
+
+/**
+ * The orphaned-comment review on /comments, wired (spec PGS-311).
+ *
+ * The panel is presentational; this is what gives it data and what its buttons do. It resolves the
+ * workspace the same way the inbox beside it does, lists the orphans, asks for the ranges each
+ * thread's quote still appears in, and posts the one the reader picks with the block it belongs to -
+ * which is the whole reason candidates are searched block by block.
+ */
+import React, { useCallback, useEffect, useState } from 'react'
+import type {
+  BlockCandidate,
+  OrphanView,
+  ReanchorCandidate,
+} from '@learning-hub/core/comments/index'
+import { pagesRequest } from '@/lib/pages-api'
+import { apiGet, apiSend } from '@/lib/transport'
+import { OrphanReviewPanel, type OrphanPanelRow } from './OrphanReviewPanel'
+
+interface ApiOrphan {
+  threadId: string
+  pageId: string
+  pageTitle: string
+  blockId: string | null
+  view: { quote: string; actions: readonly string[] }
+}
+
+export function OrphanReviewSection() {
+  const [workspaceId, setWorkspaceId] = useState<string | null>(null)
+  const [rows, setRows] = useState<OrphanPanelRow[]>([])
+  const [busyThreadId, setBusyThreadId] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    void (async () => {
+      const res = await pagesRequest<{ workspaces: Array<{ id: string }> }>('workspaces')
+      setWorkspaceId(res.workspaces[0]?.id ?? null)
+    })()
+  }, [])
+
+  const load = useCallback(async (workspace: string) => {
+    const res = await apiGet<{ orphans: ApiOrphan[] }>('api/comments/orphans', {
+      workspaceId: workspace,
+    })
+    const withCandidates = await Promise.all(
+      res.orphans.map(async (orphan): Promise<OrphanPanelRow> => {
+        const found = await apiGet<{ candidates: BlockCandidate[] }>(
+          'api/comments/orphans/candidates',
+          { workspaceId: workspace, threadId: orphan.threadId },
+        )
+        return {
+          threadId: orphan.threadId,
+          pageId: orphan.pageId,
+          pageTitle: orphan.pageTitle,
+          view: {
+            quote: orphan.view.quote,
+            actions: orphan.view.actions as unknown as OrphanView['actions'],
+          },
+          candidates: found.candidates,
+          selected: null,
+        }
+      }),
+    )
+    setRows(withCandidates)
+  }, [])
+
+  useEffect(() => {
+    if (!workspaceId) return
+    setError(null)
+    load(workspaceId).catch(() => setError('The orphaned comments could not be loaded.'))
+  }, [workspaceId, load])
+
+  const onPick = (threadId: string, candidate: ReanchorCandidate) =>
+    setRows((current) =>
+      current.map((row) => (row.threadId === threadId ? { ...row, selected: candidate } : row)),
+    )
+
+  const onReanchor = async (threadId: string) => {
+    const row = rows.find((r) => r.threadId === threadId)
+    const picked = row?.selected as BlockCandidate | null | undefined
+    if (!row || !picked) return
+    setBusyThreadId(threadId)
+    setError(null)
+    try {
+      await apiSend('api/comments/orphans', 'POST', {
+        threadId,
+        blockId: picked.blockId,
+        startOffset: picked.startOffset,
+        endOffset: picked.endOffset,
+      })
+      setRows((current) => current.filter((r) => r.threadId !== threadId))
+    } catch {
+      setError('That thread could not be put back. Nothing changed.')
+    } finally {
+      setBusyThreadId(null)
+    }
+  }
+
+  const onDelete = async (threadId: string) => {
+    setBusyThreadId(threadId)
+    setError(null)
+    try {
+      await apiSend(`api/comments/${threadId}`, 'DELETE')
+      setRows((current) => current.filter((r) => r.threadId !== threadId))
+    } catch {
+      setError('That thread could not be deleted. Nothing changed.')
+    } finally {
+      setBusyThreadId(null)
+    }
+  }
+
+  return (
+    <section className="flex flex-col gap-3">
+      <h2 className="text-base font-semibold">Comments that lost their place</h2>
+      {error ? <p className="text-sm text-destructive">{error}</p> : null}
+      <OrphanReviewPanel
+        orphans={rows}
+        onPick={onPick}
+        onReanchor={(threadId) => void onReanchor(threadId)}
+        onDelete={(threadId) => void onDelete(threadId)}
+        busyThreadId={busyThreadId}
+      />
+    </section>
+  )
+}

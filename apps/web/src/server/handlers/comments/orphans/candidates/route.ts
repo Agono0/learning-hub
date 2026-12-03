@@ -1,13 +1,13 @@
 /**
  * Where an orphaned thread's text could go back (spec PGS-311).
  *
- * GET /api/comments/orphans/candidates?workspaceId=&threadId= searches the page for the quote the
- * thread kept and offers the first three ranges that match, each with a short preview. Reanchoring
- * is a choice the reader makes from these, so the panel never has to guess a range from the old
- * offsets: the text moved, which is why the thread is an orphan in the first place.
+ * GET /api/comments/orphans/candidates?workspaceId=&threadId= searches the page's blocks for the
+ * quote the thread kept and offers the first three ranges that match, each with its block id and a
+ * short preview. Block by block, not over the page's whole text: the reanchor route takes a block
+ * and offsets into it, so a range with no block is a candidate nobody can pick.
  */
-import { findReanchorCandidates } from '@learning-hub/core/comments/index'
-import { getCommentThread, getStoredPage } from '@learning-hub/db'
+import { findReanchorCandidatesInBlocks } from '@learning-hub/core/comments/index'
+import { getCommentThread, storedPageBlockTexts } from '@learning-hub/db'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
@@ -28,9 +28,9 @@ export const GET = withRoute(async (req: Request) => {
   if (!thread.orphanedAt)
     return Response.json({ ok: false, error: 'thread is not orphaned' }, { status: 409 })
 
-  const { markdown, bodyError } = getStoredPage(thread.pageId, workspaceId)
-  if (bodyError) return Response.json({ ok: false, error: bodyError }, { status: 409 })
-
-  const candidates = findReanchorCandidates(markdown, thread.quote ?? '')
+  const candidates = findReanchorCandidatesInBlocks(
+    storedPageBlockTexts(thread.pageId, workspaceId),
+    thread.quote ?? '',
+  )
   return Response.json({ ok: true, quote: thread.quote ?? '', candidates })
 })
