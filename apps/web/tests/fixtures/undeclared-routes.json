@@ -464,6 +464,7 @@
     "api/mindmaps/[id]/cards",
     "api/model-inquiry",
     "api/nav/pins",
+    "api/nearby/discovery",
     "api/nearby/events",
     "api/nearby/pairing",
     "api/nearby/peers",

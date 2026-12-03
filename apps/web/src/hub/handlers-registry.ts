@@ -1565,9 +1565,11 @@ add('devices/pairing/relay', devicesPairingRelay)
 // L4: nearby pairing and trusted devices (spec 26-local-sync DISC-031..035, LSYN-002).
 import * as nearbyPairingRoute from '../server/handlers/nearby/pairing/route'
 import * as nearbyPeersRoute from '../server/handlers/nearby/peers/route'
+import * as nearbyDiscoveryRoute from '../server/handlers/nearby/discovery/route'
 import * as nearbySessionRoute from '../server/handlers/nearby/session/route'
 add('nearby/pairing', nearbyPairingRoute)
 add('nearby/peers', nearbyPeersRoute)
+add('nearby/discovery', nearbyDiscoveryRoute)
 // L5c: audit trail integrity, retention, saved filters, self views (spec 11 PRM-039, 043, 045, 046, 047).
 import * as l5cAuditVerify from '../server/handlers/admin/audit/verify/route'
 import * as l5cAuditRetention from '../server/handlers/admin/audit/retention/route'
