@@ -10520,4 +10520,36 @@ export const peerIdentity = table('peer_identity', {
     .$defaultFn(() => new Date().toISOString()),
 })
 export type PeerIdentityRow = typeof peerIdentity.$inferSelect
+
+/**
+ * Local sync session records (migration 423, spec 26 LSYN-002 rule 2): one row per terminal
+ * session, with the bytes each way, the last acknowledged chunk, the failure code and the merge
+ * counts. Device-local: it is this device's own account of one exchange.
+ */
+export const syncSessions = table(
+  'sync_sessions',
+  {
+    id: text('id').primaryKey(),
+    peerId: text('peer_id').notNull(),
+    transport: text('transport').notNull(),
+    role: text('role').$type<'host' | 'guest'>().notNull(),
+    state: text('state').$type<'done' | 'failed'>().notNull(),
+    startedAt: integer('started_at').notNull(),
+    endedAt: integer('ended_at').notNull(),
+    bytesIn: integer('bytes_in').notNull().default(0),
+    bytesOut: integer('bytes_out').notNull().default(0),
+    lastAckedChunk: integer('last_acked_chunk'),
+    lastErrorCode: text('last_error_code'),
+    lastErrorMessage: text('last_error_message'),
+    inserted: integer('inserted').notNull().default(0),
+    updated: integer('updated').notNull().default(0),
+    tombstoned: integer('tombstoned').notNull().default(0),
+    cardsToReplay: integer('cards_to_replay').notNull().default(0),
+  },
+  (t) => [
+    index('sync_sessions_peer_ended_idx').on(t.peerId, t.endedAt),
+    index('sync_sessions_ended_idx').on(t.endedAt),
+  ],
+)
+export type SyncSessionRow = typeof syncSessions.$inferSelect
 // ==== end lane L26 / spec 26 discovery additions ===============================

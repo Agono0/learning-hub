@@ -101,6 +101,8 @@ export const DEVICE_LOCAL_TABLES: ReadonlySet<string> = new Set([
   'paired_devices',
   'discovered_peers',
   'peer_identity',
+  // Session records describe this device's own exchanges; another device keeps its own.
+  'sync_sessions',
   'published_pages',
   'published_page_tokens',
   'page_reports',

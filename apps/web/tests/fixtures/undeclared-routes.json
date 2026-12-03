@@ -643,6 +643,7 @@
     "api/share/import",
     "api/sites",
     "api/sites/[id]",
+    "api/sites/[id]/languages",
     "api/sites/[id]/nav",
     "api/sites/[id]/not-found",
     "api/sites/[id]/pages",
@@ -822,8 +823,7 @@
     "api/world/state",
     "api/world/verify/focus",
     "api/world/verify/review",
-    "api/zpd",
-    "api/sites/[id]/languages"
+    "api/zpd"
   ],
   "pending": []
 }

@@ -124,6 +124,9 @@ export const SKIP_TABLES = new Set([
   'api_keys',
   // Date watcher fire ledger (lane L7): server-local, composite key, no id column to merge on.
   'automation_date_fires',
+  // Local sync session records (lane L26, migration 423): this device's own account of each
+  // exchange; a peer's record of the same session is its own and must not overwrite it.
+  'sync_sessions',
   // Local page projection is not enrolled in synchronization (bundle 2b).
   'page_workspaces',
   'workspace_pages',
