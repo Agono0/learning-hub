@@ -133,6 +133,8 @@ export const NAV: NavGroup[] = [
         primary: true,
       },
       { href: '/reading', label: 'Reading', icon: BookOpen },
+      { href: '/chunks', label: 'Chunks', icon: ListOrdered },
+      { href: '/resurface', label: 'Resurface', icon: Repeat },
       {
         href: '/decks',
         label: 'Decks & Cards',
