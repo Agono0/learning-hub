@@ -156,3 +156,70 @@ describe('the answer-change summary in Arabic', () => {
     expect(out).toEqual(text)
   })
 })
+
+describe('the four counters this lane kept fixed-form until the parity fix landed', () => {
+  const SIMPLE = [
+    {
+      key: 'exam.profiles.sections',
+      text: ['لا أقسام', 'قسم واحد', 'قسمان', '3 أقسام', '11 قسما', '100 قسم'],
+    },
+    {
+      key: 'exam.cal.periods',
+      text: ['لا فترات', 'فترة واحدة', 'فترتان', '3 فترات', '11 فترة', '100 فترة'],
+    },
+  ]
+
+  for (const { key, text } of SIMPLE) {
+    it(`${key} renders all six Arabic categories`, () => {
+      const t = createTranslator('ar')
+      expect(validateMessage('ar', ar[key])).toEqual([])
+      expect(COUNTS.map((count) => t.t(key, { count }))).toEqual(text)
+    })
+  }
+
+  it('exam.packs.total keeps its KB argument in every category', () => {
+    const t = createTranslator('ar')
+    expect(validateMessage('ar', ar['exam.packs.total'])).toEqual([])
+    const text = [
+      'لا حزم، 512 كيلوبايت إجمالا',
+      'حزمة واحدة، 512 كيلوبايت إجمالا',
+      'حزمتان، 512 كيلوبايت إجمالا',
+      '3 حزم، 512 كيلوبايت إجمالا',
+      '11 حزمة، 512 كيلوبايت إجمالا',
+      '100 حزمة، 512 كيلوبايت إجمالا',
+    ]
+    expect(COUNTS.map((count) => t.t('exam.packs.total', { count, kb: 512 }))).toEqual(text)
+  })
+
+  it('exam.review.practiceCapped pluralises both its counts', () => {
+    const t = createTranslator('ar')
+    expect(validateMessage('ar', ar['exam.review.practiceCapped'])).toEqual([])
+    const head = 'قائمة المراجعة تقبل '
+    const tail = ' في المرة: هذه أول '
+    const forms: Array<[string, string]> = [
+      ['لا بطاقات', 'لا شيء'],
+      ['بطاقة واحدة', 'بطاقة واحدة'],
+      ['بطاقتين', 'بطاقتين'],
+      ['3 بطاقات', '3 بطاقات'],
+      ['11 بطاقة', '11 بطاقة'],
+      ['100 بطاقة', '100 بطاقة'],
+    ]
+    const text = forms.map(([limit, count]) => head + limit + tail + count + ' من 34.')
+    expect(
+      COUNTS.map((count) => t.t('exam.review.practiceCapped', { count, limit: count, total: 34 })),
+    ).toEqual(text)
+  })
+
+  it('the English side reads at every count', () => {
+    const t = createTranslator('en')
+    expect(t.t('exam.profiles.sections', { count: 1 })).toBe('1 section')
+    expect(t.t('exam.profiles.sections', { count: 3 })).toBe('3 sections')
+    expect(t.t('exam.cal.periods', { count: 1 })).toBe('1 period')
+    expect(t.t('exam.cal.periods', { count: 3 })).toBe('3 periods')
+    expect(t.t('exam.packs.total', { count: 1, kb: 512 })).toBe('1 pack, 512 KB in all')
+    expect(t.t('exam.packs.total', { count: 3, kb: 512 })).toBe('3 packs, 512 KB in all')
+    expect(t.t('exam.review.practiceCapped', { count: 3, limit: 20, total: 34 })).toBe(
+      'The review queue takes 20 cards at a time: this is the first 3 of 34.',
+    )
+  })
+})
