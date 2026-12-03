@@ -239,3 +239,28 @@ describe('the index follows a page edited after it was published (NAV-002 rule 8
     expect(siteNavRepo.searchIndexIsFresh(siteId, db)).toBe(true)
   })
 })
+
+describe('the index says what it holds and when it last read the pages (NAV-002 rule 8)', () => {
+  it('reports pages, files and the newest write, and reads null on a site it never indexed', () => {
+    expect(siteNavRepo.siteIndexSummary(siteId, db)).toEqual({
+      pageCount: 0,
+      attachmentCount: 0,
+      lastIndexedAt: null,
+    })
+
+    siteNavRepo.rebuildSearchIndex(siteId, 10, db)
+    expect(siteNavRepo.siteIndexSummary(siteId, db)).toEqual({
+      pageCount: 1,
+      attachmentCount: 1,
+      lastIndexedAt: 10,
+    })
+
+    // A rebuild at a later time moves the stamp without changing what it holds.
+    siteNavRepo.rebuildSearchIndex(siteId, 25, db)
+    expect(siteNavRepo.siteIndexSummary(siteId, db)).toEqual({
+      pageCount: 1,
+      attachmentCount: 1,
+      lastIndexedAt: 25,
+    })
+  })
+})

@@ -61,6 +61,9 @@ export const GET = withRoute(async (req: Request) => {
   })
   // Rule 9: the box is offered only when the site is big enough to have an index worth using.
   const row = sitesRepo.siteByPublicId(publicId)
+  // The box and the answer have to agree: the index is refreshed here too, so a page added or
+  // removed since the last publish changes whether search is offered, not only what it returns.
+  if (row) siteNavRepo.ensureSearchIndexFresh(row.id, Date.now())
   const search = {
     enabled: row !== null && searchEnabled(pageDocCount(siteNavRepo.listSearchDocs(row.id))),
   }
