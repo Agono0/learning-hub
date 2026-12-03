@@ -358,10 +358,7 @@ export function undoRecordOf(plan: BulkPlan, at: Date): BulkUndoRecord {
  * A card that changed in some other way (a tag edited elsewhere, moved to another deck) is skipped
  * rather than clobbered, and reported.
  */
-export function planUndo(
-  record: BulkUndoRecord,
-  current: readonly BulkCardRow[],
-): UndoPlan {
+export function planUndo(record: BulkUndoRecord, current: readonly BulkCardRow[]): UndoPlan {
   if (!isUndoable(record.action))
     return { refused: 'not-undoable', restore: [], skipped: [], reviewedSince: [] }
   if (record.cards.length === 0)

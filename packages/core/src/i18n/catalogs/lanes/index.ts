@@ -72,6 +72,7 @@ import * as p1dp from './p1-designer-panels'
 import * as l11bn from './l11b-card-note'
 import * as a16m from './a16-maint'
 import * as a16o from './a16-offline-use'
+import * as l34 from './l34-card-browser-bulk'
 import * as l11br from './l11b-card-replace'
 import * as cap from './cap-capture-organize'
 import * as l7cn from './l7c-site-nav'
@@ -185,6 +186,7 @@ export const LANE_FILES = {
   'a16-maint': a16m,
   'a7-history-settings': a7,
   'a16-offline-use': a16o,
+  'l34-card-browser-bulk': l34,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(

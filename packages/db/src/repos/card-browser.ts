@@ -77,7 +77,11 @@ export function readBrowserCandidates(
 
   const order =
     filter.sort === 'due'
-      ? [sql`case when ${cards.due} is null or ${cards.due} = '' then 1 else 0 end asc`, sql`${cards.due} ${direction}`, sql`${cards.id} asc`]
+      ? [
+          sql`case when ${cards.due} is null or ${cards.due} = '' then 1 else 0 end asc`,
+          sql`${cards.due} ${direction}`,
+          sql`${cards.id} asc`,
+        ]
       : filter.sort === 'created'
         ? [sql`${cards.createdAt} ${direction}`, sql`${cards.id} asc`]
         : [sql`${cards.createdAt} desc`, sql`${cards.id} asc`]
@@ -94,7 +98,10 @@ export function readBrowserCandidates(
 }
 
 /** The rows a plan is built from and an undo is checked against, by id, in batches. */
-export function browserRowsByIds(ids: readonly number[], db: LearningHubDB = getDb()): BrowserCardRow[] {
+export function browserRowsByIds(
+  ids: readonly number[],
+  db: LearningHubDB = getDb(),
+): BrowserCardRow[] {
   const unique = [...new Set(ids)]
   const out: BrowserCardRow[] = []
   for (let at = 0; at < unique.length; at += ID_BATCH) {
@@ -158,7 +165,15 @@ export function applyCardBulk(
 
     if (request.action === 'delete' && plan.changed.length > 0) {
       const deleted = rows.filter((row) => plan.changed.some((change) => change.id === row.id))
-      handle.delete(cards).where(inArray(cards.id, plan.changed.map((change) => change.id))).run()
+      handle
+        .delete(cards)
+        .where(
+          inArray(
+            cards.id,
+            plan.changed.map((change) => change.id),
+          ),
+        )
+        .run()
       for (const row of deleted) {
         // A tombstone keeps the card from coming back on the next sync from a device that still has
         // it; the natural key is the same one the single-card delete writes.
@@ -173,7 +188,12 @@ export function applyCardBulk(
         } catch {
           // Best effort: a failed tombstone must never fail the learner's delete.
         }
-        logDeletion({ itemType: 'card', itemId: String(row.id), title: cardTitle(row), permanent: true })
+        logDeletion({
+          itemType: 'card',
+          itemId: String(row.id),
+          title: cardTitle(row),
+          permanent: true,
+        })
       }
     }
 

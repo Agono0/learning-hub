@@ -39,16 +39,21 @@ describe('the count a bulk action shows is the count it changes (CBR-003 rule 2)
   })
 
   it('does not count a card that is already in the target deck', () => {
-    const plan = planBulk({ action: 'move-deck', deckId: 4 }, [card(1), card(2, { deckId: 4 })], NOW)
+    const plan = planBulk(
+      { action: 'move-deck', deckId: 4 },
+      [card(1), card(2, { deckId: 4 })],
+      NOW,
+    )
     expect(plan.changed.map((c) => c.id)).toEqual([1])
     expect(plan.unchanged).toEqual([2])
   })
 
   it('does not count a tag that is already there, and does not store it twice', () => {
-    const plan = planBulk({ action: 'add-tags', tags: ['Biology'] }, [
-      card(1, { tags: ['biology'] }),
-      card(2, { tags: ['Chemistry'] }),
-    ], NOW)
+    const plan = planBulk(
+      { action: 'add-tags', tags: ['Biology'] },
+      [card(1, { tags: ['biology'] }), card(2, { tags: ['Chemistry'] })],
+      NOW,
+    )
     expect(plan.changed.map((c) => c.id)).toEqual([2])
     expect(plan.changed[0]!.after.tags).toEqual(['Chemistry', 'Biology'])
   })
@@ -73,9 +78,11 @@ describe('bury and tag actions refuse what cannot be done rather than doing half
   })
 
   it('treats a bury that ends before the current one as no change', () => {
-    const plan = planBulk({ action: 'bury', until: '2026-12-05T00:00:00.000Z' }, [
-      card(1, { buryUntil: '2026-12-20T00:00:00.000Z' }),
-    ], NOW)
+    const plan = planBulk(
+      { action: 'bury', until: '2026-12-05T00:00:00.000Z' },
+      [card(1, { buryUntil: '2026-12-20T00:00:00.000Z' })],
+      NOW,
+    )
     expect(plan.changed).toEqual([])
     expect(plan.unchanged).toEqual([1])
   })
@@ -118,7 +125,13 @@ describe('undo is offered only where it can be honest (CBR-003 rules 6 and 7)', 
     const record: BulkUndoRecord = {
       action: 'delete',
       at: NOW.toISOString(),
-      cards: [{ id: 1, before: { deckId: 1, tags: [], suspended: false, buryUntil: null }, after: { deckId: 1, tags: [], suspended: false, buryUntil: null } }],
+      cards: [
+        {
+          id: 1,
+          before: { deckId: 1, tags: [], suspended: false, buryUntil: null },
+          after: { deckId: 1, tags: [], suspended: false, buryUntil: null },
+        },
+      ],
     }
     expect(planUndo(record, [card(1)]).refused).toBe('not-undoable')
   })
@@ -155,7 +168,10 @@ describe('undo is offered only where it can be honest (CBR-003 rules 6 and 7)', 
 
   it('skips a card that changed in another way instead of clobbering it', () => {
     const record = suspendAll()
-    const current = [card(1, { suspended: true, tags: ['edited-elsewhere'] }), card(2, { suspended: true })]
+    const current = [
+      card(1, { suspended: true, tags: ['edited-elsewhere'] }),
+      card(2, { suspended: true }),
+    ]
     const undo = planUndo(record, current)
     expect(undo.skipped).toEqual([{ id: 1, reason: 'changed-since' }])
     expect(undo.restore.map((c) => c.id)).toEqual([2])
@@ -169,7 +185,10 @@ describe('undo is offered only where it can be honest (CBR-003 rules 6 and 7)', 
   })
 
   it('has nothing to undo when the action changed nothing', () => {
-    const record = undoRecordOf(planBulk({ action: 'suspend' }, [card(1, { suspended: true })], NOW), NOW)
+    const record = undoRecordOf(
+      planBulk({ action: 'suspend' }, [card(1, { suspended: true })], NOW),
+      NOW,
+    )
     expect(planUndo(record, [card(1, { suspended: true })]).refused).toBe('nothing-to-undo')
   })
 })

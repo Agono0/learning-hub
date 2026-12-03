@@ -117,7 +117,8 @@ export function parseBrowserFilter(params: URLSearchParams): ParsedFilter | Refu
   const q = (params.get('q') ?? '').trim()
 
   const rawPage = Number(params.get('pageSize') ?? '')
-  let pageSize = Number.isFinite(rawPage) && rawPage > 0 ? Math.floor(rawPage) : BROWSER_PAGE_DEFAULT
+  let pageSize =
+    Number.isFinite(rawPage) && rawPage > 0 ? Math.floor(rawPage) : BROWSER_PAGE_DEFAULT
   if (pageSize > BROWSER_PAGE_MAX) {
     pageSize = BROWSER_PAGE_MAX
     warnings.push('pageSize')
@@ -248,11 +249,7 @@ export function pageCandidates<T extends BrowserCandidate>(
 
   const direction = filter.dir === 'asc' ? 1 : -1
   const bySort =
-    filter.sort === 'text'
-      ? compareText
-      : filter.sort === 'due'
-        ? compareDue
-        : compareCreated
+    filter.sort === 'text' ? compareText : filter.sort === 'due' ? compareDue : compareCreated
   matched.sort((a, b) => {
     // A card with no due date has nothing to compare, so it stays last in either direction rather
     // than flipping to the top when the reader reverses the order.
