@@ -289,7 +289,7 @@ export function updateCommitment(
  */
 export function deleteCommitment(id: number, opts: { db?: LearningHubDB } = {}): boolean {
   const db = opts.db ?? getDb()
-  const commit = pendingTombstone('commitments', id, Boolean(opts.db))
+  const commit = pendingTombstone('commitments', id, opts.db)
   const res = db.delete(commitments).where(eq(commitments.id, id)).run()
   if (res.changes > 0) commit()
   return res.changes > 0

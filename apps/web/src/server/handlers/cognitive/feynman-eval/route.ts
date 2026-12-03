@@ -6,8 +6,10 @@
  */
 import { evaluateFeynmanExplanation, feynmanEvaluationInputSchema } from '@learning-hub/core'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const sampleInput = {
     concept: 'Electric Current',
     explanation:
@@ -19,6 +21,7 @@ export const GET = withRoute(async () => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const input = await readJson(req, feynmanEvaluationInputSchema)
   const report = evaluateFeynmanExplanation(input)
   return Response.json({ ok: true, report })

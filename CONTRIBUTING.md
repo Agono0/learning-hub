@@ -2,6 +2,8 @@
 
 Thanks for considering a contribution! This document covers dev setup, where things live, the code standards every PR is held to, and the paths to contribute a feature, a plugin or an AI provider.
 
+This project is proprietary and all rights are reserved (see [LICENSE](./LICENSE)). Contributions are accepted only on assignment of all rights in them to the copyright holder; opening a pull request is an offer on those terms, and nothing else.
+
 ## Dev setup
 
 Requirements: **Node ≥ 24** (CI runs on Node 24), npm 11.
@@ -9,21 +11,45 @@ Requirements: **Node ≥ 24** (CI runs on Node 24), npm 11.
 > Toolchain note: the `typescript` module resolves to the TS 6 JS API (`@typescript/typescript6` — TS 7.0 ships no JS API, so linters need the 6.x API side-by-side). You don't have to do anything; this is already wired up in the root manifest.
 
 ```bash
-git clone <your fork> && cd learning-HUB
+git clone <your fork> && cd learning-hub
 npm install
 npm run db:push    # create the SQLite schema at data/learning-hub.db (optional: ensureSchema self-creates)
 npm run db:seed    # quotes + achievements + defaults (idempotent)
 npm run dev        # http://localhost:3000
 ```
 
-Before opening a PR, run the checks (the CI runs exactly these):
+Before opening a PR, verify what you can and say what you ran. **There is no CI on a pull
+request**: `ci.yml` triggers on a push to `main` and on manual dispatch only, so nothing checks
+your branch for you and `main`'s run after the merge is the first one. The commands:
 
 ```bash
-npm run check              # typecheck + unit tests across all workspaces
+npm run typecheck          # every workspace's tsc --noEmit
 npm run lint               # ESLint
-npm run test:e2e           # opaque-box E2E suite — see docs/TEST_INFRA.md
-npm run build              # production build
+npm run format:check       # Prettier
 ```
+
+Tests run per workspace and per file, not from the root:
+
+```bash
+npm run test --workspace @learning-hub/web -- tests/<file>.test.ts
+```
+
+The E2E suite has its own layout and its own per-file form; `docs/TEST_INFRA.md` and
+`docs/working-on-this-repo.md` carry both, and neither is run from the root as a whole suite.
+
+What actually verifies a change here - the per-workspace typecheck, what a killed compiler means,
+and why a root `npx vitest run` on an `apps/web` file never loads that file - is in
+[`docs/verifying-your-work.md`](docs/verifying-your-work.md).
+
+The `check` script in `package.json` chains the whole static set — typecheck, lint, the repo's guard
+scripts, spec and test hygiene, supply chain — and then the unit tests. Read it there for the current
+list rather than a copy of it here; it grows. It is not the local gate: run the static three above
+plus the per-file tests that cover your change.
+
+A whole-tree typecheck does not fit on a 2 GB machine; `bash scripts/project-partition-tsc.sh`
+runs a measured scoped one, and a compiler killed at exit 137 is `did-not-fit`, never green. The
+exact commands, the timeouts, and the generated files that fail a test after the merge are in
+[`docs/working-on-this-repo.md`](docs/working-on-this-repo.md).
 
 The E2E suite never touches your real database: each test file runs against a unique clone under `data/test-dbs/`.
 
@@ -35,7 +61,7 @@ The E2E suite never touches your real database: each test file runs against a un
 | `packages/db`          | better-sqlite3 + drizzle-orm schema, canonical review service, transaction helpers, backup                             | Owns every transaction. Writes are atomic and synchronous (`withTransaction`).                                     |
 | `packages/ai-adapters` | AI SDK factories: anthropic / openai / openai-compatible / ollama / custom-endpoint                                    | The **only** package allowed to import `ai` / `@ai-sdk/*`. Registers into core's provider registry at import time. |
 | `apps/web`             | Next.js 16 App Router UI + REST API (`app/api/**/route.ts`)                                                            | Server components query `db` directly; client islands fetch `/api/...` via TanStack Query.                         |
-| `apps/mcp`             | MCP stdio server — 14 agent-accessible tools + resources                                                               | Tools validate args with zod raw shapes.                                                                           |
+| `apps/mcp`             | MCP stdio server — the tool groups in `src/tools/`, concatenated into one registry                                     | Tools validate args with zod raw shapes.                                                                           |
 | `apps/server`          | Headless REST server over Node `node:http`                                                                             | Same brain, no web framework; zod at every boundary.                                                               |
 | `apps/cli`             | Terminal adapter                                                                                                       | Reuses core + db; no direct SQL beyond the shared services.                                                        |
 | `tests/e2e`            | Opaque-box E2E harness (API, CLI, MCP, DB)                                                                             | Helpers spawn children as `node --import tsx <path>` — never bare `npx` (Windows-safe, works on Linux CI).         |
@@ -60,7 +86,7 @@ Also: dates are ISO-8601 strings, `revlog`/`xp_events`/`friction_events`/`elo_ev
 2. Keep PRs focused; one feature or fix per PR.
 3. Add or extend tests: unit tests in `packages/core/tests` (vitest + fast-check where the logic is mathematical), E2E coverage in `tests/e2e/` for new API/CLI/MCP surfaces.
 4. Update docs when you change behavior: the README section, the relevant `docs/*.md`, and [`CHANGELOG.md`](CHANGELOG.md) under _Unreleased_.
-5. Run `npm run check && npm run lint` locally; CI (`.github/workflows/ci.yml`) runs typecheck, lint, unit tests, the E2E suite and the build on every PR — all must be green.
+5. Verify locally and put the result in the PR body. CI (`.github/workflows/ci.yml`) runs on a push to `main`, not on a pull request, so a PR head is unverified until someone runs the checks on it — see [`docs/working-on-this-repo.md`](docs/working-on-this-repo.md).
 6. Open the PR with a short description of _what changed and why_; link the issue it closes (`Closes #123`).
 
 ## Contribution paths
@@ -68,7 +94,7 @@ Also: dates are ISO-8601 strings, `revlog`/`xp_events`/`friction_events`/`elo_ev
 ### A. Regular feature / bug fix
 
 - **A learning-engine change** (scheduling, gamification math, analytics) belongs in `packages/core` as a pure function with property/unit tests; the DB layer or a route consumes it.
-- **A new API surface**: route handler in `apps/web/app/api/**` (zod boundary, `withRoute`), mirrored into `apps/server` when it is a core learning surface, plus an E2E test.
+- **A new API surface**: route handler in `apps/web/app/api/**` (zod boundary, `withRoute`), mirrored into `apps/server` when it is a core learning surface, plus an E2E test. A module under `apps/web/src/server/handlers` is only served once an `app/api` route re-exports it, so add that route in the same PR: `npm run check:handler-reachability` fails otherwise.
 - **A schema change**: update `packages/db/src/schema.ts`, then `npm run db:push`. Additive columns only for existing tables (see `ensureSchema` for the idempotent migration pattern); never mutate append-only tables.
 
 ### B. Plugin (no fork required)
@@ -89,4 +115,6 @@ Use the templates under `.github/ISSUE_TEMPLATE/`. Include reproduction steps an
 
 ## License
 
-By contributing, you agree that your contributions are licensed under the repository's [MIT License](LICENSE).
+This repository is proprietary and all rights reserved: [`LICENSE`](LICENSE) grants no licence to
+anyone. By contributing you agree to the terms in it, including the assignment of all rights in
+your contribution to the copyright holder.

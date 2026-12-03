@@ -11,8 +11,10 @@ import { getDb, type LearningHubDB } from '../index'
 import {
   libraryActions,
   libraryReports,
+  marketplaceModerators,
   type LibraryActionRow,
   type LibraryReportRow,
+  type MarketplaceModeratorRow,
 } from '../schema'
 import type { Transaction } from '../transaction'
 
@@ -131,4 +133,71 @@ export function listActions(itemId: string, db: Db = getDb()): LibraryActionRow[
     .where(eq(libraryActions.itemId, itemId))
     .orderBy(asc(libraryActions.createdAt))
     .all()
+}
+
+/** Every report, oldest first: the queue's raw evidence across all items (MKT-202). */
+export function allReports(db: Db = getDb()): LibraryReportRow[] {
+  return db.select().from(libraryReports).orderBy(asc(libraryReports.createdAt)).all()
+}
+
+/** Every review decision, oldest first, so the queue can say what was already decided. */
+export function allActions(db: Db = getDb()): LibraryActionRow[] {
+  return db.select().from(libraryActions).orderBy(asc(libraryActions.createdAt)).all()
+}
+
+/**
+ * The moderator allowlist (workspace rule 11). `marketplace.moderate` is held by nobody by default,
+ * so these four functions are the whole grant mechanism: an empty list means no one can hide,
+ * remove or take anything down, and one row is one person who can.
+ */
+export function listModerators(db: Db = getDb()): string[] {
+  return db
+    .select({ userKey: marketplaceModerators.userKey })
+    .from(marketplaceModerators)
+    .orderBy(asc(marketplaceModerators.grantedAt))
+    .all()
+    .map((row) => row.userKey)
+}
+
+/** True when this actor is on the allowlist. Never inferred from a role or a session. */
+export function isModerator(userKey: string, db: Db = getDb()): boolean {
+  if (!userKey?.trim()) return false
+  return Boolean(
+    db
+      .select({ userKey: marketplaceModerators.userKey })
+      .from(marketplaceModerators)
+      .where(eq(marketplaceModerators.userKey, userKey))
+      .get(),
+  )
+}
+
+/** Add one person. A repeat grant keeps the first row and its date instead of rewriting it. */
+export function grantModerator(
+  input: { userKey: string; note?: string; at?: string },
+  db: Db = getDb(),
+): MarketplaceModeratorRow {
+  const userKey = input.userKey?.trim()
+  if (!userKey) throw new ReportConflictError('A moderator grant needs an actor id.', 409)
+  if (!isModerator(userKey, db)) {
+    db.insert(marketplaceModerators)
+      .values({
+        userKey,
+        grantedAt: input.at ?? new Date().toISOString(),
+        note: input.note?.trim() || null,
+      })
+      .run()
+  }
+  return db
+    .select()
+    .from(marketplaceModerators)
+    .where(eq(marketplaceModerators.userKey, userKey))
+    .get()!
+}
+
+/** Take the grant back. The decisions this person already recorded stay in the log. */
+export function revokeModerator(userKey: string, db: Db = getDb()): boolean {
+  if (!userKey?.trim()) return false
+  const before = isModerator(userKey, db)
+  db.delete(marketplaceModerators).where(eq(marketplaceModerators.userKey, userKey)).run()
+  return before
 }
