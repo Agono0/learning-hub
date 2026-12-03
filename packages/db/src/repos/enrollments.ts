@@ -20,22 +20,31 @@ import {
   type EnrolmentRecord,
   type EnrolmentState,
   type LessonAccess,
+  importDependencyReport,
+  publishLanguageProblem,
 } from '@learning-hub/core/courses'
-import { importDependencyReport, publishLanguageProblem } from '@learning-hub/core/courses'
+import { itemsSinceLastPublish } from '@learning-hub/core/authoring/log'
 import { getDb, type LearningHubDB } from '../index'
+import { appendAuthoringLog, listAuthoringLog } from './authoring-log'
 import { courses, enrollments } from '../schema'
+import { courseIsUnstaffed, unstaffedCourseIds } from './course-teachers'
 
 export type EnrolmentFailure = EnrolmentErrorCode | 'unknown_course'
 
-function factsOf(row: {
-  publishedAt: number | null
-  archivedAt: number | null
-  enrollmentMode: EnrolmentMode
-}): CourseForEnrolment {
+function factsOf(
+  row: {
+    publishedAt: number | null
+    archivedAt: number | null
+    enrollmentMode: EnrolmentMode
+  },
+  unstaffed = false,
+): CourseForEnrolment {
   return {
     published: row.publishedAt !== null,
     archived: row.archivedAt !== null,
     mode: row.enrollmentMode,
+    // No teacher is left: the course stays listed and readable, and new enrolments pause (LMS-205).
+    unstaffed,
   }
 }
 
@@ -86,7 +95,7 @@ export function courseEnrolmentView(
   const db = database ?? getDb()
   const row = db.select().from(courses).where(eq(courses.id, courseId)).all()[0]
   if (!row) return null
-  const facts = factsOf(row)
+  const facts = factsOf(row, courseIsUnstaffed(courseId, db))
   const record = enrolmentOf(courseId, userId, db)
   return {
     courseId,
@@ -112,7 +121,10 @@ export function enrolInCourse(
   const db = database ?? getDb()
   const row = db.select().from(courses).where(eq(courses.id, input.courseId)).all()[0]
   if (!row) return { ok: false, error: { code: 'unknown_course' } }
-  const facts = { ...factsOf(row), invited: input.invited }
+  const facts = {
+    ...factsOf(row, courseIsUnstaffed(input.courseId, db)),
+    invited: input.invited,
+  }
   const decision = enrol(facts, enrolmentOf(input.courseId, input.userId, db), now)
   if (!decision.ok) return decision
   const values = {
@@ -262,8 +274,10 @@ export function listEnrolableCourses(database?: LearningHubDB): {
   courseId: number
   title: string
   availability: EnrolmentAvailability
+  unstaffed: boolean
 }[] {
   const db = database ?? getDb()
+  const unstaffed = unstaffedCourseIds(db)
   return db
     .select()
     .from(courses)
@@ -273,7 +287,8 @@ export function listEnrolableCourses(database?: LearningHubDB): {
     .map((row) => ({
       courseId: row.id,
       title: row.title,
-      availability: availability(factsOf(row)),
+      availability: availability(factsOf(row, unstaffed.has(row.id))),
+      unstaffed: unstaffed.has(row.id),
     }))
 }
 
@@ -335,6 +350,8 @@ export function publishCourse(
   courseId: number,
   now: number = Date.now(),
   database?: LearningHubDB,
+  /** Who published, for the change log (LMS-167). Omitted by callers that have no actor. */
+  actorId?: string,
 ): PublishResult {
   const db = database ?? getDb()
   const existing = db
@@ -369,7 +386,45 @@ export function publishCourse(
     .where(eq(courses.id, courseId))
     .returning({ id: courses.id })
     .all()[0]
-  return row ? { ok: true, publishedAt: now } : { ok: false, code: 'unknown_course' }
+  if (!row) return { ok: false, code: 'unknown_course' }
+  // LMS-167 rule 8: a successful publish writes exactly one row, and a refused publish writes
+  // none, because this runs after the update and after every refusal above.
+  if (actorId) {
+    const version = existing.spec?.version ?? null
+    const at = new Date(now).toISOString()
+    // Read before the publish row is written: after it, "since the last publish" would be empty.
+    const items = itemsSinceLastPublish(listAuthoringLog(courseId, db))
+    appendAuthoringLog(
+      {
+        courseId,
+        version,
+        actorId,
+        action: 'published',
+        targetKind: 'course',
+        targetId: String(courseId),
+        at,
+      },
+      db,
+    )
+    // Rule 8: the publish names the items it put live. They are the ones the log recorded since
+    // the previous publish, each named once, so the publish row and the item rows under it read as
+    // one event. A publish with nothing logged since the last one writes only its own row.
+    for (const item of items) {
+      appendAuthoringLog(
+        {
+          courseId,
+          version,
+          actorId,
+          action: 'published_item',
+          targetKind: item.kind,
+          targetId: item.id,
+          at,
+        },
+        db,
+      )
+    }
+  }
+  return { ok: true, publishedAt: now }
 }
 
 /** Archiving keeps enrolled learners' progress readable and opens no new lesson. */

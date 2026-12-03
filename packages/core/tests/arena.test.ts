@@ -3,7 +3,10 @@
  * real SRS grade scale. No randomness anywhere: every expectation is exact.
  */
 import { describe, expect, it } from 'vitest'
+import { ACHIEVEMENTS } from '../src/motivation'
+import { ar, en } from '../src/i18n/catalogs/lanes/l10a-arena-economy'
 import {
+  ARENA_ACHIEVEMENT_LABEL_KEYS,
   ARENA_DEFAULTS,
   ARENA_FORMAT_INFO,
   ARENA_MODIFIER_INFO,
@@ -15,6 +18,7 @@ import {
   arenaConfig,
   arenaGradeEventSchema,
   arenaModifierForDate,
+  arenaAchievementLabelKey,
   arenaSettlementSchema,
   buildArenaSummary,
   createArenaSession,
@@ -734,5 +738,30 @@ describe('summarizeGradeLog queue sizing', () => {
     const a = summarizeGradeLog(log(3))
     const b = summarizeGradeLog(log(3), ARENA_DEFAULTS, 'warden', null, undefined, 3)
     expect(b).toEqual(a)
+  })
+})
+
+describe('arena achievement labels', () => {
+  it('labels every arena achievement the catalog defines, and nothing else', () => {
+    const ids = ACHIEVEMENTS.map((a) => a.key).filter((k) => k.startsWith('arena_'))
+    // Positive control: the catalog has arena achievements to label.
+    expect(ids.length).toBeGreaterThan(0)
+    for (const id of ids) expect(ARENA_ACHIEVEMENT_LABEL_KEYS[id], id).toBeTruthy()
+    expect(Object.keys(ARENA_ACHIEVEMENT_LABEL_KEYS).sort()).toEqual([...ids].sort())
+  })
+
+  it('resolves a known id to a catalog key and an unknown id to null', () => {
+    expect(arenaAchievementLabelKey('arena_first')).toBe('arena.achievement.first')
+    expect(arenaAchievementLabelKey('arena_not_in_this_build')).toBeNull()
+  })
+
+  it('has every label in both locales', () => {
+    for (const key of [
+      ...Object.values(ARENA_ACHIEVEMENT_LABEL_KEYS),
+      'arena.achievement.generic',
+    ]) {
+      expect(en[key], key).toBeTruthy()
+      expect(ar[key], key).toBeTruthy()
+    }
   })
 })

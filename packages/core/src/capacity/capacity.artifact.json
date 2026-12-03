@@ -1,0 +1,77 @@
+{
+  "measuredAt": "2026-12-02T02:24:25.362Z",
+  "commit": "1bac52385",
+  "source": "fixture",
+  "measurements": [
+    {
+      "table": "cards",
+      "rowEstimate": 1400,
+      "sizeBytes": 980000,
+      "measuredAt": "2026-12-02T00:00:00.000Z"
+    },
+    {
+      "table": "revlog",
+      "rowEstimate": 520000,
+      "sizeBytes": 15500000,
+      "measuredAt": "2026-12-02T00:00:00.000Z"
+    },
+    {
+      "table": "deck",
+      "rowEstimate": 41,
+      "sizeBytes": 20500,
+      "measuredAt": "2026-12-02T00:00:00.000Z"
+    }
+  ],
+  "missing": ["notification_log"],
+  "flags": [
+    {
+      "table": "revlog",
+      "previous": {
+        "table": "revlog",
+        "rowEstimate": 400000,
+        "sizeBytes": 12000000,
+        "measuredAt": "2026-11-25T00:00:00.000Z"
+      },
+      "current": {
+        "table": "revlog",
+        "rowEstimate": 520000,
+        "sizeBytes": 15500000,
+        "measuredAt": "2026-12-02T00:00:00.000Z"
+      },
+      "share": 0.2916666666666667,
+      "detail": "revlog grew 29.2 percent, from 12000000 to 15500000 bytes"
+    }
+  ],
+  "budgets": {
+    "courseBytes": 524288000,
+    "accountBytes": 2147483648
+  },
+  "jobLimits": [
+    {
+      "kind": "review-reminder",
+      "concurrency": 1,
+      "batchSize": 200,
+      "timeoutMs": 30000
+    },
+    {
+      "kind": "streak-saver",
+      "concurrency": 1,
+      "batchSize": 200,
+      "timeoutMs": 30000
+    },
+    {
+      "kind": "capacity-measurement",
+      "concurrency": 1,
+      "batchSize": 1,
+      "timeoutMs": 60000
+    },
+    {
+      "kind": "notification-digest",
+      "concurrency": 1,
+      "batchSize": 500,
+      "timeoutMs": 45000
+    }
+  ],
+  "retentionDays": 90,
+  "backlogAlertDepth": 500
+}

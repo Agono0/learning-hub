@@ -1,6 +1,6 @@
 # 12.46 Sync of read and unread state
 
-Repo facts checked at commit 37105ab against `apps/web/src/server/handlers/notifications/log/route.ts` (log paging with `queryLimit(url.searchParams, 50, 200)`), `packages/db/src/sync.ts` (merge rules), COL-029 (comment inbox and filters), COL-093 (notification log retention and paging), HIS-451 (two devices change the same setting). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
+Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against `notificationLog` (`packages/db/src/schema.ts:1713`: channel, title, body, actionUrl, decision, createdAt, and no read column), `groupReadPositions` (`:6321`: guildId, reader, lastReadMessageId, lastReadAt), the notification log route (`apps/web/src/server/handlers/notifications/log/route.ts`, which says in its header that the ledger is append-only with no update or delete path, and pages with `queryLimit(url.searchParams, 50, 200)`), `packages/db/src/sync.ts` (merge rules), COL-029 (comment inbox and filters), COL-093 (notification log retention and paging), HIS-451 (two devices change the same setting). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 A member reads a thread on a phone and expects the laptop to show it as read. Read state is small but touches the inbox, badges and catch-up. These entries state how it syncs.
 
@@ -15,7 +15,7 @@ A member reads a thread on a phone and expects the laptop to show it as read. Re
   4. New entries after that position mark the item unread again.
   5. Marking unread by hand sets the position to just before the newest entry.
   6. A test asserts the position rule and the unread-again rule.
-- **Data:** read marker rows; new migration, number assigned at implementation.
+- **Data:** read marker rows; migration: created at merge; number assigned then as main max+1; file name, object id and array position set then; no number stated here. number assigned at merge as main max+1; file name, object id and array position set then; no number stated here.
 - **API and events:** `PUT /api/read-state`; no new event.
 - **UI:** unread dots and a mark-unread action.
 - **Repo placement:** `packages/core/src/read-state/model.ts` (new).
@@ -27,7 +27,7 @@ A member reads a thread on a phone and expects the laptop to show it as read. Re
   - [ ] Mark-unread works.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external.
-- **Baseline:** [~] A notification log exists with paging; no stored read position exists.
+- **Baseline:** [~] A notification log exists with paging and no read state, and one read position exists elsewhere. `notificationLog` (`packages/db/src/schema.ts:1713`) stores channel, title, body, actionUrl, decision and createdAt, and its route (`apps/web/src/server/handlers/notifications/log/route.ts`) states that the ledger is append-only with no update or delete path, so nothing in it can be marked read. A read position does exist for group chat: `groupReadPositions` (`:6321`) holds `guildId`, `reader`, `lastReadMessageId` and `lastReadAt`, which the schema comment describes as what the unread count comes from.
 - **Arabic and RTL:** Unread dots sit on the start side.
 
 ### HIS-521 Two devices read the same thread
@@ -53,7 +53,7 @@ A member reads a thread on a phone and expects the laptop to show it as read. Re
   - [ ] Counts are unchanged.
 - **Test plan:** unit tests per rule; a two-device test.
 - **Sources:** none external; the 5-second window is our proposal.
-- **Baseline:** [ ] No merge rule exists for read state.
+- **Baseline:** [ ] No merge rule exists for read state: `packages/db/src/sync.ts` never names `group_read_positions` (grep for `group_read_positions|groupReadPositions` in that file returns nothing, control: the same file names `user_settings` at :896), so a read position does not travel through `mergeBackup` at all.
 - **Arabic and RTL:** None.
 
 ### HIS-522 Read state offline
@@ -79,7 +79,7 @@ A member reads a thread on a phone and expects the laptop to show it as read. Re
   - [ ] Pending badges say so.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external.
-- **Baseline:** [ ] Read state is not queued.
+- **Baseline:** [ ] Read state is not queued, and there is nothing to queue it into: no outbox or queue module exists under `packages/db/src`, and the only read position in the tree (`groupReadPositions`, `packages/db/src/schema.ts:6321`) is written locally.
 - **Arabic and RTL:** The pending note is Arabic-ready.
 
 ### HIS-523 Marking everything read
@@ -105,7 +105,7 @@ A member reads a thread on a phone and expects the laptop to show it as read. Re
   - [ ] Nothing is deleted.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; the 10-second undo is our proposal.
-- **Baseline:** [ ] No bulk read exists.
+- **Baseline:** [ ] No bulk read exists: a grep for `markAllRead|markAllAsRead|markRead|setReadPosition` function declarations over `packages/db/src` returns nothing (control: the same shape finds `listNotificationLog`), and the notification ledger's own rule forbids updating a row, so "mark everything read" has no path even in principle.
 - **Arabic and RTL:** The toast is Arabic-ready.
 
 ### HIS-524 Read state after access changes
@@ -131,7 +131,7 @@ A member reads a thread on a phone and expects the laptop to show it as read. Re
   - [ ] Rejoining shows no flood.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; the 30-day clear is our proposal.
-- **Baseline:** [ ] No marker lifecycle exists.
+- **Baseline:** [ ] No marker lifecycle exists: `groupReadPositions` (`packages/db/src/schema.ts:6321`) has no expiry column and no cleanup function, and nothing deletes a position when a member leaves a group.
 - **Arabic and RTL:** None.
 
 ### HIS-525 Read state in backup and export
@@ -157,5 +157,5 @@ A member reads a thread on a phone and expects the laptop to show it as read. Re
   - [ ] Same-account restores clamp positions.
 - **Test plan:** unit tests per path.
 - **Sources:** none external.
-- **Baseline:** [ ] Read state is not stored, so nothing travels.
+- **Baseline:** [~] Read state is stored for one surface and travels nowhere. `groupReadPositions` (`packages/db/src/schema.ts:6321`) keeps the position, and `packages/db/src/sync.ts` does not name the table, so neither a backup restore nor a merge carries it; the notification log (`:1713`) has no read state to carry in the first place.
 - **Arabic and RTL:** None.

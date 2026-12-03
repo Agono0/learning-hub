@@ -3,7 +3,11 @@ import { useConfirm } from '@/components/ui/use-confirm'
 import React, { useEffect, useRef, useState } from 'react'
 import {
   PROPERTY_TYPES,
+  findDuplicates,
+  loadViewConfig,
+  supportsUnique,
   validateView,
+  type DuplicateGroup,
   type ViewConfig,
   type CellValue,
   type DatabaseState,
@@ -34,6 +38,7 @@ import { DatabaseTransfer } from './DatabaseTransfer'
 import { DatabaseImportNew } from './DatabaseImportNew'
 import { DatabaseBulkActions } from './DatabaseBulkActions'
 import { DatabaseTrash } from './DatabaseTrash'
+import { DatabaseMergePanel } from './DatabaseMergePanel'
 import {
   toggleRowSelection,
   selectVisibleRows,
@@ -62,6 +67,7 @@ export function DatabaseWorkspace() {
     [error, setError] = useState(''),
     [loading, setLoading] = useState(false),
     [busy, setBusy] = useState(false)
+  const [mergeGroups, setMergeGroups] = useState<DuplicateGroup[] | null>(null)
   const [propertyType, setPropertyType] = useState<PropertyType>('text'),
     [propertyName, setPropertyName] = useState('')
   const [draft, setDraft] = useState<ViewDraft | null>(null),
@@ -185,12 +191,35 @@ export function DatabaseWorkspace() {
     }
   }
   /** Create a row, optionally already in a group (DBS-331); the title is asked first. */
+  async function applyMerge(
+    survivorId: string,
+    absorbedIds: string[],
+    picks: Record<string, string>,
+  ) {
+    if (!id) return
+    setBusy(true)
+    setError('')
+    try {
+      await databaseRequest(`databases/${id}/merge`, scope, 'POST', {
+        survivorId,
+        absorbedIds,
+        picks,
+      })
+      setMergeGroups(null)
+      setRevision((n) => n + 1)
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : String(failure))
+    } finally {
+      setBusy(false)
+    }
+  }
   async function addRow(group: { propertyId: string; value: CellValue } | null) {
     const title = window.prompt(t('database.workspace.rowTitle'))
     if (title === null) return
     await action(async () => {
       await databaseRequest(`databases/${id}/rows`, scope, 'POST', {
         title,
+        surface: 'draft',
         ...(group ? { values: { [group.propertyId]: group.value } } : {}),
       })
       setOffset(0)
@@ -212,7 +241,11 @@ export function DatabaseWorkspace() {
     await databaseRequest(`databases/${id}/views`, scope, 'POST', payload)
   }
   const view = database?.views.find((v) => v.id === viewId)
-  const effectiveConfig = draft?.config ?? view?.config
+  // Every stored view is read through the repair pass (DBS-278): a clause, sort or group that
+  // names a property the database no longer has is dropped, and a config that cannot be read at all
+  // comes back as the default grid with the raw value kept.
+  const loaded = database && view ? loadViewConfig(database, view) : null
+  const effectiveConfig = draft?.config ?? loaded?.config ?? view?.config
   const effectiveDatabase =
     database && view && effectiveConfig
       ? {
@@ -465,6 +498,13 @@ export function DatabaseWorkspace() {
             >
               {t('database.workspace.deleteView')}
             </button>
+            {loaded && (loaded.reset || loaded.repairs.length > 0) && (
+              <p role="status" className="text-xs text-amber-700 dark:text-amber-300">
+                {loaded.reset
+                  ? t('database.views.configReset')
+                  : t('database.views.configRepaired')}
+              </p>
+            )}
             <label className="flex flex-wrap items-center gap-2">
               {t('database.workspace.layout')}
               <select
@@ -519,7 +559,46 @@ export function DatabaseWorkspace() {
             <button className={control} disabled={busy} onClick={() => void addRow(null)}>
               {t('database.workspace.newRow')}
             </button>
+            <button
+              className={control}
+              disabled={busy || !database}
+              onClick={() => setMergeGroups(findDuplicates(database!, {}))}
+            >
+              {t('database.merge.find')}
+            </button>
           </div>
+          {search.trim() !== '' && (
+            <div className="mb-4 flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-2 rounded-full border border-neutral-300 px-3 py-1 text-sm dark:border-neutral-600">
+                <span className="opacity-70">{t('database.workspace.searchChip')}</span>
+                <span dir="auto" className="max-w-64 truncate">
+                  {search.trim()}
+                </span>
+                <button
+                  type="button"
+                  aria-label={t('database.workspace.clearSearch')}
+                  onClick={() => {
+                    setSearch('')
+                    setOffset(0)
+                  }}
+                >
+                  {'×'}
+                </button>
+              </span>
+            </div>
+          )}
+          {mergeGroups && database && (
+            <DatabaseMergePanel
+              state={database}
+              groups={mergeGroups}
+              busy={busy}
+              t={t}
+              onClose={() => setMergeGroups(null)}
+              onMerge={(survivorId, absorbedIds, picks) =>
+                void applyMerge(survivorId, absorbedIds, picks)
+              }
+            />
+          )}
           {effectiveConfig && (
             <DatabaseViewSettings
               state={database}
@@ -624,6 +703,7 @@ export function DatabaseWorkspace() {
                 await databaseRequest(`databases/${id}/rows`, scope, 'POST', {
                   title,
                   values: { [propertyId]: value },
+                  surface: 'draft',
                 })
                 setRevision((r) => r + 1)
               }}
@@ -674,7 +754,11 @@ export function DatabaseWorkspace() {
               database={effectiveDatabase!}
               view={{ ...view, config: effectiveConfig! }}
               submit={async (title, values) => {
-                await databaseRequest(`databases/${id}/rows`, scope, 'POST', { title, values })
+                await databaseRequest(`databases/${id}/rows`, scope, 'POST', {
+                  title,
+                  values,
+                  surface: 'commit',
+                })
                 setOffset(0)
                 setRevision((r) => r + 1)
               }}
@@ -960,7 +1044,44 @@ export function DatabaseWorkspace() {
                     {t('database.workspace.editFormula')}
                   </button>
                 )}
-                {['select', 'multi_select', 'number'].includes(p.type) && (
+                {p.type !== 'title' &&
+                  !['formula', 'rollup', 'created_time', 'edited_time'].includes(p.type) && (
+                    <button
+                      className={control}
+                      disabled={busy || p.deletedAt !== null}
+                      aria-pressed={p.config.required === true}
+                      onClick={() =>
+                        void action(async () => {
+                          await databaseRequest(`databases/${id}/properties`, scope, 'POST', {
+                            action: 'configure',
+                            id: p.id,
+                            config: { ...p.config, required: p.config.required !== true },
+                          })
+                        })
+                      }
+                    >
+                      {t('database.workspace.required')}
+                    </button>
+                  )}
+                {supportsUnique(p.type) && (
+                  <button
+                    className={control}
+                    disabled={busy || p.deletedAt !== null}
+                    aria-pressed={p.config.unique === true}
+                    onClick={() =>
+                      void action(async () => {
+                        await databaseRequest(`databases/${id}/properties`, scope, 'POST', {
+                          action: 'configure',
+                          id: p.id,
+                          config: { ...p.config, unique: p.config.unique !== true },
+                        })
+                      })
+                    }
+                  >
+                    {t('database.workspace.unique')}
+                  </button>
+                )}
+                {['select', 'multi_select', 'number', 'text'].includes(p.type) && (
                   <button
                     className={control}
                     disabled={busy || p.deletedAt !== null}

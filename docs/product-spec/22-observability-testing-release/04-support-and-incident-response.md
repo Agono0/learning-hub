@@ -27,7 +27,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] A duplicate page for the same incident is suppressed by id.
 - **Test plan:** unit tests on the ladder for each severity and for the security override; a test that paging stops at three; a test that suppression is by incident id.
 - **Sources:** our design; the severity ladder is compared with common practice and is marked unverified against any published standard, since none was fetched.
-- **Baseline:** `[ ]` no incident record or paging exists.
+- **Baseline:** `[x]` `SEVERITY_LADDER`, `suggestSeverity`, `decidePage`, `changeSeverity`, `handOver` in `packages/core/src/incident-response`. `[ ]` no paging integration or incident table exists.
 - **Arabic and RTL:** The console is English only, like the rest of the internal surface; no RTL work is claimed.
 
 ### REL-502 Status page and the words users see during an incident
@@ -55,7 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] A resolved incident stays visible for 24 hours and then goes.
 - **Test plan:** unit tests for feature matching and the 24 hour window; a test that both surfaces read one record; a copy review checklist applied to fixture lines.
 - **Sources:** our design; the status page idea is compared with `../research/moodle-inventory-02.md` (official docs, not tested).
-- **Baseline:** `[ ]` no status surface exists.
+- **Baseline:** `[x]` `reviewStatusLine`, `statusFor`, `resolvedLineVisible` in `packages/core/src/incident-response`. `[ ]` no status page or banner exists.
 - **Arabic and RTL:** The banner reads right to left in Arabic; the time uses locale digits; the English fallback is marked with its language.
 
 ### REL-503 In-app support report with a diagnostics bundle
@@ -83,7 +83,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] A failed send keeps the text for retry.
 - **Test plan:** unit tests for the caps and the rate limit; a test that the bundle is absent unless opted in; a test that a failed post leaves a local draft.
 - **Sources:** our design; the sanitiser is reused from `apps/web/src/lib/telemetry.ts`, which was read in the repo.
-- **Baseline:** `[~]` a telemetry sanitiser and crash payload exist; the report form and its storage are `[ ]`.
+- **Baseline:** `[x]` `validateReport`, `reportRateLimited`, `caseReference` in `packages/core/src/incident-response`. `[ ]` no report form, route or local retry queue exists.
 - **Arabic and RTL:** The form reads right to left; free text keeps direction; the case reference is shown in Latin characters so it can be quoted by voice.
 
 ### REL-504 What the diagnostics bundle contains, and what it never does
@@ -111,7 +111,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The preview is readable text.
 - **Test plan:** a key set equality test; a fixture test with card text in the store asserting it is absent; a size cap test; a test that the 60 second window is applied.
 - **Sources:** the sanitiser and the 60 second dedupe are read from `apps/web/src/lib/telemetry.ts` and `apps/worker/src/telemetry.ts`; the doctor checks are read from `packages/core/src/doctor.ts`.
-- **Baseline:** `[~]` sanitising and dedupe exist for crash reports; the bundle builder is `[ ]`.
+- **Baseline:** `[x]` `BUNDLE_FIELDS`, `buildBundle`, `renderBundle`, `bundleUploadDeduped` in `packages/core/src/incident-response`. `[ ]` the bundle is not wired to the app or to the existing telemetry sanitiser.
 - **Arabic and RTL:** The preview keeps technical values left to right inside an Arabic page; the list reads right to left.
 
 ### REL-505 Runbooks and the post-incident record
@@ -139,7 +139,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] Each change links a tracked item with an owner.
 - **Test plan:** unit tests for the due date and the open-until-filed rule; a test that the timeline reads the event table; a schema test for the four sections.
 - **Sources:** our design; the review shape is our own and is not claimed to match any published template.
-- **Baseline:** `[ ]` no review or runbook record exists.
+- **Baseline:** `[x]` `reviewPostIncident`, `timelineFrom`, `canCloseIncident` in `packages/core/src/incident-response`. `[ ]` no record store or runbook pages exist.
 - **Arabic and RTL:** Internal only, English; no RTL work is claimed.
 
 ### REL-506 Kill switch and flag discipline during an incident
@@ -167,7 +167,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] Flags on for 30 days are listed for removal.
 - **Test plan:** unit tests for the flag read path and the reason requirement; a staging check recorded in the release checklist; a test that the removal list uses the 30 day rule.
 - **Sources:** our design; the flag and release relationship restates REL-404 in this folder, and the update channels in `docs/updates.md` were read in the repo.
-- **Baseline:** `[ ]` no flag system exists in the repo.
+- **Baseline:** `[x]` `validateFlagChange`, `flagsDueForRemoval`, `flagAfterIncidentClose` in `packages/core/src/incident-response`. `[ ]` no console or per-request flag read exists.
 - **Arabic and RTL:** The unavailable message is translated; the console is English only.
 
 ### REL-507 Restore request and what the user is told
@@ -195,7 +195,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The recorded counts equal the counts told to the user.
 - **Test plan:** unit tests for the merge rule and the marker; a test that a restore cannot write another user's rows; a test that the recorded and told counts come from one value.
 - **Sources:** our design; no backup job exists in the repo, so the window and the recovery point objective are marked unverified.
-- **Baseline:** `[ ]` no restore path and no backup job exist.
+- **Baseline:** `[x]` `restoreAnswer` and `planRestore` in `packages/core/src/incident-response`. `[ ]` no restore job exists, and the backup window stays unverified.
 - **Arabic and RTL:** The reply is written in the user's language; counts use locale digits; the marker label is translated.
 
 ### REL-508 Support access to a user's data, with consent and an audit line
@@ -223,5 +223,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] Card text is never returned to a support view.
 - **Test plan:** a matrix test of support read against grant states (none, live, expired, revoked); a test that a card body is filtered from the support response; a test that the user can read their own access log.
 - **Sources:** our design; the consent shape follows SOC-605 in this spec and the audit rule follows REL-101.
-- **Baseline:** `[ ]` no support access path exists.
+- **Baseline:** `[x]` `createGrant`, `grantActive`, `supportMayView`, `extendGrant` in `packages/core/src/incident-response`. `[ ]` no grant screen, audit table or support console exists.
 - **Arabic and RTL:** The grant screen reads right to left and states the purpose in the user's language; the access log reads right to left with times in locale digits.

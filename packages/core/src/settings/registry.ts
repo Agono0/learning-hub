@@ -20,6 +20,7 @@
 /** Setting sections with stable route ids (SET-001). */
 import { PRACTICE_CITIES, PRACTICE_METHODS } from '../practices/prayer'
 import { L3_SETTING_DEFS } from './l3-definitions'
+import { LOCAL_SYNC_SETTING_DEFS } from './local-sync-defaults'
 import { STUDY_DEFAULT_DEFS } from './study-defaults'
 
 export const SETTINGS_SECTIONS = [
@@ -49,6 +50,8 @@ export interface SettingDef {
   labelKey: string
   /** Catalog key for the description. */
   descriptionKey: string
+  /** Values the description names (a limit, a count), so the number is not written into the sentence. */
+  descriptionParams?: Record<string, string | number>
   type: 'boolean' | 'number' | 'string' | 'enum' | 'string-list'
   /** Every setting must declare a default (build fails otherwise). */
   default: SettingValue
@@ -64,6 +67,13 @@ export interface SettingDef {
   /** Min/max for type 'number'. */
   min?: number
   max?: number
+  /**
+   * The value lives in a server column and its control is written by hand on the
+   * page, not generated from this entry. Declared so the settings search can
+   * find the row; the wiring ratchet skips it, because there is no registry
+   * renderer or writer to look for.
+   */
+  serverBacked?: boolean
   /** Extra search keywords per locale (SET-002). */
   keywords?: { en?: string[]; ar?: string[] }
 }
@@ -124,6 +134,14 @@ function isValidValue(def: SettingDef, value: unknown): value is SettingValue {
     case 'string-list':
       return Array.isArray(value) && value.every((v) => typeof v === 'string')
   }
+}
+
+/** The description a row shows: the catalog text with this setting's `descriptionParams` filled in. */
+export function settingDescription(
+  def: SettingDef,
+  t: (key: string, params?: Record<string, string | number>) => string,
+): string {
+  return t(def.descriptionKey, def.descriptionParams)
 }
 
 /**
@@ -229,16 +247,10 @@ export const SETTINGS_REGISTRY = defineRegistry([
     scope: 'account',
     apply: 'live',
   },
-  {
-    id: 'notice.sync-failure',
-    section: 'notifications',
-    labelKey: 'settings.notice.syncFailure.label',
-    descriptionKey: 'settings.notice.syncFailure.description',
-    type: 'boolean',
-    default: true,
-    scope: 'account',
-    apply: 'live',
-  },
+  // `notice.sync-failure` was declared here, rendered nowhere and read by nothing;
+  // it comes back with the code that sends a sync-failure notice. Same for
+  // `focus.shared.lock-screen-title`: the shared-display rules take a lock-screen
+  // opt-in argument and no caller ever passes this value.
   {
     id: 'notice.quiet-enabled',
     section: 'notifications',
@@ -336,6 +348,7 @@ export const SETTINGS_REGISTRY = defineRegistry([
     section: 'study',
     labelKey: 'settings.focus.shared.enabled.label',
     descriptionKey: 'settings.focus.shared.enabled.description',
+    audienceNote: 'settings.focus.shared.enabled.audienceNote',
     type: 'boolean',
     default: false,
     scope: 'device',
@@ -346,16 +359,7 @@ export const SETTINGS_REGISTRY = defineRegistry([
     section: 'study',
     labelKey: 'settings.focus.shared.hideTitle.label',
     descriptionKey: 'settings.focus.shared.hideTitle.description',
-    type: 'boolean',
-    default: false,
-    scope: 'device',
-    apply: 'live',
-  },
-  {
-    id: 'focus.shared.lock-screen-title',
-    section: 'study',
-    labelKey: 'settings.focus.shared.lockScreenTitle.label',
-    descriptionKey: 'settings.focus.shared.lockScreenTitle.description',
+    audienceNote: 'settings.focus.shared.hide-title.audienceNote',
     type: 'boolean',
     default: false,
     scope: 'device',
@@ -420,6 +424,9 @@ export const SETTINGS_REGISTRY = defineRegistry([
     section: 'account',
     labelKey: 'settings.privacy.networkBlocked.label',
     descriptionKey: 'settings.privacy.networkBlocked.description',
+    // Blocking a category changes what other people and services can send to
+    // this learner, so the row says who it affects (SET-007).
+    audienceNote: 'settings.privacy.networkBlocked.audienceNote',
     type: 'string',
     default: '',
     scope: 'account',
@@ -557,6 +564,19 @@ export const SETTINGS_REGISTRY = defineRegistry([
     keywords: { en: ['digits', 'numbers', 'arabic-indic'], ar: ['ارقام', 'أرقام'] },
   },
   // Lane L3: calendar, region and appearance settings (see l3-definitions.ts).
+  {
+    id: 'platform.shortcuts.global-capture',
+    section: 'advanced',
+    labelKey: 'platform.shortcuts.global.label',
+    descriptionKey: 'platform.shortcuts.global.description',
+    type: 'boolean',
+    default: false,
+    scope: 'device',
+    apply: 'live',
+  },
   ...L3_SETTING_DEFS,
   ...STUDY_DEFAULT_DEFS,
+  // Lane L12: discovery and local sync (spec 26, LSYN-021 to LSYN-028). Declared in
+  // local-sync-defaults.ts, and spread here so the ids the settings page reads are registered.
+  ...LOCAL_SYNC_SETTING_DEFS,
 ])

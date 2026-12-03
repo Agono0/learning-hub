@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import 'katex/dist/katex.min.css';
+@import './theme-palettes.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -116,95 +117,11 @@
 
 /* Default palette: Calm — sage-tinted warm gray. */
 :root,
-[data-theme='calm'] {
-  /* clay default: vibrant indigo + energetic orange (ui-ux-pro-max
-     "Educational App" palette), lavender-white light surfaces, deep
-     indigo-night dark surfaces */
-  --tint: #6366f1;
-  /* Shadow ink as space-separated RGB so palettes can tint depth (atelier is warm). */
-  --shadow-rgb: 30 27 75;
-  --shadow-accent-rgb: 79 70 229;
-  --ac-strong: #4f46e5;
-  --ac-mid: #6366f1;
-  --ac-soft: #c7d2fe;
-  --ac-deep: #312e81;
-  --hub-bg: #0c0d1b;
-  --hub-panel: #141530;
-  --hub-panel-2: #1b1c3c;
-  --hub-sunken: #090a16;
-  --hub-border: #262858;
-  --hub-border-strong: #3d3f7e;
-}
 
-[data-theme='forest'] {
-  --tint: #10b981;
-  --ac-strong: #047857;
-  --ac-mid: #10b981;
-  --ac-soft: #a7f3d0;
-  --ac-deep: #064e3b;
-  --hub-bg: #0c1512;
-  --hub-panel: #122019;
-  --hub-panel-2: #182a21;
-  --hub-sunken: #0e1813;
-  --hub-border: #1f3b2e;
-  --hub-border-strong: #2f5a45;
-}
 
-[data-theme='ocean'] {
-  --tint: #38bdf8;
-  --ac-strong: #0369a1;
-  --ac-mid: #0ea5e9;
-  --ac-soft: #bae6fd;
-  --ac-deep: #0c4a6e;
-  --hub-bg: #0a1220;
-  --hub-panel: #0f1b30;
-  --hub-panel-2: #16233c;
-  --hub-sunken: #0c1524;
-  --hub-border: #1e3355;
-  --hub-border-strong: #2f4f80;
-}
 
-[data-theme='sunset'] {
-  --tint: #fb923c;
-  --ac-strong: #c2410c;
-  --ac-mid: #f97316;
-  --ac-soft: #fed7aa;
-  --ac-deep: #7c2d12;
-  --hub-bg: #1c1208;
-  --hub-panel: #2a1a0d;
-  --hub-panel-2: #362213;
-  --hub-sunken: #1e130a;
-  --hub-border: #46280f;
-  --hub-border-strong: #6d3f18;
-}
 
-[data-theme='blossom'] {
-  --tint: #f472b6;
-  --ac-strong: #db2777;
-  --ac-mid: #ec4899;
-  --ac-soft: #fbcfe8;
-  --ac-deep: #831843;
-  --hub-bg: #1d0d17;
-  --hub-panel: #2a1220;
-  --hub-panel-2: #371829;
-  --hub-sunken: #1e0e17;
-  --hub-border: #471c33;
-  --hub-border-strong: #6d2c4f;
-}
 
-[data-theme='midnight'] {
-  --tint: #a78bfa;
-  --ac-strong: #7c3aed;
-  --ac-mid: #8b5cf6;
-  --ac-soft: #ddd6fe;
-  --ac-deep: #4c1d95;
-  --hub-bg: #14122b;
-  --hub-panel: #1c1940;
-  --hub-panel-2: #242050;
-  --hub-sunken: #100e24;
-  --hub-border: #2e2960;
-  --hub-border-strong: #453f8f;
-}
 
 /* Perceived-lightness ramp derived from the palette tint (one source of truth).
    The ramp is mode-independent and stays for SURFACES; muted TEXT is
@@ -313,92 +230,11 @@
 
 /* Default palette: Calm — sage-tinted warm gray. */
 :root,
-[data-theme='calm'] {
-  /* clay default: vibrant indigo + energetic orange (ui-ux-pro-max
-     "Educational App" palette), lavender-white light surfaces, deep
-     indigo-night dark surfaces */
-  --tint: #6366f1;
-  --ac-strong: #4f46e5;
-  --ac-mid: #6366f1;
-  --ac-soft: #c7d2fe;
-  --ac-deep: #312e81;
-  --hub-bg: #0c0d1b;
-  --hub-panel: #141530;
-  --hub-panel-2: #1b1c3c;
-  --hub-sunken: #090a16;
-  --hub-border: #262858;
-  --hub-border-strong: #3d3f7e;
-}
 
-[data-theme='forest'] {
-  --tint: #10b981;
-  --ac-strong: #047857;
-  --ac-mid: #10b981;
-  --ac-soft: #a7f3d0;
-  --ac-deep: #064e3b;
-  --hub-bg: #0c1512;
-  --hub-panel: #122019;
-  --hub-panel-2: #182a21;
-  --hub-sunken: #0e1813;
-  --hub-border: #1f3b2e;
-  --hub-border-strong: #2f5a45;
-}
 
-[data-theme='ocean'] {
-  --tint: #38bdf8;
-  --ac-strong: #0369a1;
-  --ac-mid: #0ea5e9;
-  --ac-soft: #bae6fd;
-  --ac-deep: #0c4a6e;
-  --hub-bg: #0a1220;
-  --hub-panel: #0f1b30;
-  --hub-panel-2: #16233c;
-  --hub-sunken: #0c1524;
-  --hub-border: #1e3355;
-  --hub-border-strong: #2f4f80;
-}
 
-[data-theme='sunset'] {
-  --tint: #fb923c;
-  --ac-strong: #c2410c;
-  --ac-mid: #f97316;
-  --ac-soft: #fed7aa;
-  --ac-deep: #7c2d12;
-  --hub-bg: #1c1208;
-  --hub-panel: #2a1a0d;
-  --hub-panel-2: #362213;
-  --hub-sunken: #1e130a;
-  --hub-border: #46280f;
-  --hub-border-strong: #6d3f18;
-}
 
-[data-theme='blossom'] {
-  --tint: #f472b6;
-  --ac-strong: #db2777;
-  --ac-mid: #ec4899;
-  --ac-soft: #fbcfe8;
-  --ac-deep: #831843;
-  --hub-bg: #1d0d17;
-  --hub-panel: #2a1220;
-  --hub-panel-2: #371829;
-  --hub-sunken: #1e0e17;
-  --hub-border: #471c33;
-  --hub-border-strong: #6d2c4f;
-}
 
-[data-theme='midnight'] {
-  --tint: #a78bfa;
-  --ac-strong: #7c3aed;
-  --ac-mid: #8b5cf6;
-  --ac-soft: #ddd6fe;
-  --ac-deep: #4c1d95;
-  --hub-bg: #14122b;
-  --hub-panel: #1c1940;
-  --hub-panel-2: #242050;
-  --hub-sunken: #100e24;
-  --hub-border: #2e2960;
-  --hub-border-strong: #453f8f;
-}
 
 /* Atelier: warm cream canvas, clay-coral accent, ink-warm dark surfaces.
    Mapped from the supplied editorial design reference (cream canvas, coral
@@ -406,26 +242,6 @@
    olive-gold chosen so the derived neutral ramp lands on cream (page ~#faf9f5,
    fills ~#f5f0e8, cards ~#efe9de) instead of a cool grey. Dark mode keeps the
    same warmth: ink #181715 canvas with #1f1e1b / #252320 raised surfaces. */
-[data-theme='atelier'] {
-  --tint: #9b8737;
-  --shadow-rgb: 52 38 26;
-  --shadow-accent-rgb: 169 88 62;
-  --ac-strong: #a9583e;
-  --ac-mid: #cc785c;
-  --ac-soft: #f0c0ad;
-  --ac-deep: #4a2a1f;
-  --hub-bg: #181715;
-  --hub-panel: #1f1e1b;
-  --hub-panel-2: #252320;
-  --hub-sunken: #141311;
-  --hub-border: #302d29;
-  --hub-border-strong: #4a453e;
-  /* Editorial display face (serif) for h1/h2; humanist sans stays for the rest. */
-  --theme-display: var(--font-serif);
-  /* Tighter radii than the clay default: 12px cards, 8px controls. */
-  --clay-radius: 14px;
-  --clay-radius-sm: 8px;
-}
 
 /* Perceived-lightness ramp derived from the palette tint (one source of truth).
    The ramp is mode-independent and stays for SURFACES; muted TEXT is
@@ -649,73 +465,110 @@ html.theme-e-ink .panel-solid {
   background-color: var(--hub-panel);
 }
 
-.btn {
-  @apply inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white
-    bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:pointer-events-none;
-  border-radius: var(--clay-radius-sm);
-  border: 1px solid color-mix(in oklab, white 22%, transparent);
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0));
-  box-shadow: var(--clay-shadow-sm);
-  transition-property: background-color, box-shadow, transform, border-color;
-  transition-duration: var(--duration-fast);
-  transition-timing-function: var(--ease-clay);
-}
-.btn:hover {
-  transform: translateY(-1px);
-}
-.btn:active {
-  transform: translateY(0);
-  box-shadow: var(--clay-pressed);
-}
+/* The button and field family lives in the components layer, so a utility can override it.
+   Unlayered CSS beats every Tailwind utility (layered rules always lose to unlayered ones), which
+   made every variant override on a `.btn` a no-op: `variant="danger"` rendered indigo, and any
+   `rounded-*` or `text-*` passed with a button was ignored. In `components` these rules sit before
+   `utilities`, which is the order Tailwind's own layers expect. */
+@layer components {
+  .btn {
+    @apply inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white
+      bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:pointer-events-none;
+    border-radius: var(--clay-radius-sm);
+    border: 1px solid color-mix(in oklab, white 22%, transparent);
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0));
+    box-shadow: var(--clay-shadow-sm);
+    transition-property: background-color, box-shadow, transform, border-color;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-clay);
+  }
+  .btn:hover {
+    transform: translateY(var(--state-hover-lift));
+  }
+  .btn:active {
+    transform: translateY(0);
+    box-shadow: var(--clay-pressed);
+  }
 
-.btn-ghost {
-  @apply inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold transition-all
-    text-neutral-700 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-(--hub-panel-2) disabled:opacity-50;
-  border-radius: var(--clay-radius-sm);
-  transition-property: background-color, color, transform;
-  transition-duration: var(--duration-fast);
-  transition-timing-function: var(--ease-clay);
-}
-.btn-ghost:active {
-  transform: scale(0.97);
-}
+  .btn-ghost {
+    @apply inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold transition-all
+      text-neutral-700 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-(--hub-panel-2) disabled:opacity-50;
+    border-radius: var(--clay-radius-sm);
+    transition-property: background-color, color, transform;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-clay);
+  }
+  .btn-ghost:active {
+    transform: scale(0.97);
+  }
 
-/* DESIGN.md §6 "secondary": subdued fill + hairline, for the 2nd..nth action. */
-.btn-secondary {
-  @apply inline-flex items-center gap-2 px-4 py-2 text-sm font-bold transition-all
-    border-neutral-200 bg-neutral-100 text-neutral-800 hover:bg-neutral-200
-    dark:border-(--hub-border) dark:bg-(--hub-panel-2) dark:text-neutral-200 dark:hover:bg-(--hub-border);
-  border-radius: var(--clay-radius-sm);
-  border-width: 1px;
-  box-shadow: var(--clay-shadow-sm);
-  transition-property: background-color, border-color, transform, box-shadow;
-  transition-duration: var(--duration-fast);
-  transition-timing-function: var(--ease-clay);
-}
-.btn-secondary:hover {
-  transform: translateY(-1px);
-}
-.btn-secondary:active {
-  transform: translateY(1px) scale(0.98);
-  box-shadow: var(--clay-pressed);
-}
+  /* Disabled is one rule for the family. The secondary variant had none, so a
+     disabled secondary button looked exactly like an enabled one; the other two
+     only carried the Tailwind opacity utility, which `variant="bare"` (no `.btn`
+     class) never got. */
+  .btn:disabled,
+  .btn-secondary:disabled,
+  .btn-ghost:disabled,
+  .btn[aria-disabled='true'],
+  .btn-secondary[aria-disabled='true'],
+  .btn-ghost[aria-disabled='true'] {
+    opacity: var(--state-disabled-opacity);
+    pointer-events: none;
+    transform: none;
+    box-shadow: var(--clay-shadow-sm);
+  }
 
-.input {
-  @apply w-full border-neutral-300/70 bg-white/70 px-3 py-2 text-sm outline-none
-    focus:ring-2 focus:ring-indigo-500/40 dark:border-(--hub-border) dark:bg-(--hub-sunken) dark:text-neutral-100;
-  border-radius: var(--clay-radius-sm);
-  border-width: 1px;
-  font-family: inherit;
-}
+  /* DESIGN.md §6 "secondary": subdued fill + hairline, for the 2nd..nth action. */
+  .btn-secondary {
+    @apply inline-flex items-center gap-2 px-4 py-2 text-sm font-bold transition-all
+      border-neutral-200 bg-neutral-100 text-neutral-800 hover:bg-neutral-200
+      dark:border-(--hub-border) dark:bg-(--hub-panel-2) dark:text-neutral-200 dark:hover:bg-(--hub-border);
+    border-radius: var(--clay-radius-sm);
+    border-width: 1px;
+    box-shadow: var(--clay-shadow-sm);
+    transition-property: background-color, border-color, transform, box-shadow;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-clay);
+  }
+  .btn-secondary:hover {
+    transform: translateY(var(--state-hover-lift));
+  }
+  .btn-secondary:active {
+    transform: translateY(1px) scale(0.98);
+    box-shadow: var(--clay-pressed);
+  }
 
-/* A text input with a leading icon: placed after .input so its padding wins (logical, RTL-safe). */
-.input-icon-start {
-  padding-inline-start: 2.25rem;
-  padding-inline-end: 2.25rem;
+  .input {
+    @apply w-full border-neutral-300/70 bg-white/70 px-3 py-2 text-sm outline-none
+      focus:ring-2 focus:ring-indigo-500/40 dark:border-(--hub-border) dark:bg-(--hub-sunken) dark:text-neutral-100;
+    border-radius: var(--clay-radius-sm);
+    border-width: 1px;
+    font-family: inherit;
+  }
+
+  /* A text input with a leading icon: placed after .input so its padding wins (logical, RTL-safe). */
+  .input-icon-start {
+    padding-inline-start: 2.25rem;
+    padding-inline-end: 2.25rem;
+  }
 }
 
 .label {
   @apply text-xs font-medium uppercase tracking-wide text-tertiary;
+}
+
+/* Component state tokens. One place for the numbers every interactive component
+   shares, so a disabled control or a focus ring cannot be right in one family and
+   wrong in the next: the button family used to carry its own opacity, the
+   secondary variant carried none at all, and the ring was two literals. The
+   colours these multiply are already mode- and palette-aware, so these stay
+   plain numbers. */
+:root {
+  --state-disabled-opacity: 0.5;
+  --state-hover-lift: -1px;
+  --state-press-scale: 0.98;
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
 }
 
 /* Focus-visible standard (ui-design-signature §4): one rule for every
@@ -725,8 +578,8 @@ html.theme-e-ink .panel-solid {
    accent-filled controls. `outline` (not box-shadow) so it can't collide with
    existing ring/shadow utilities and never affects layout. */
 :where(a, button, [role='button'], input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 2px solid var(--ac-text);
-  outline-offset: 2px;
+  outline: var(--focus-ring-width) solid var(--ac-text);
+  outline-offset: var(--focus-ring-offset);
 }
 
 /* celebration animation (tiny habits / streak milestones) */
@@ -1031,6 +884,24 @@ button.panel:not(:has(> .card-aura)),
 }
 .prose-hub td {
   @apply border border-neutral-200 px-2.5 py-1.5 dark:border-(--hub-border);
+}
+/* MTH-003: a table scrolls inside its own box, and the header row stays visible while it does.
+   The box, not the table, is the scroll container, so `position: sticky` has something to stick to;
+   the 70vh cap is what gives a long table a vertical scroll to stay inside. */
+.table-scroll {
+  max-height: 70vh;
+  overflow: auto;
+}
+.table-scroll > table {
+  display: table;
+  width: 100%;
+  border-collapse: collapse;
+  overflow: visible;
+}
+.table-scroll thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
 }
 .prose-hub ul:has(> li > input[type='checkbox']) {
   @apply list-none pl-1;
@@ -1880,4 +1751,66 @@ html[data-lh-contrast='more'] :focus-visible {
   .lh-motion-countUp {
     animation: none;
   }
+}
+
+/*
+ * Settings search hit (SET-002): the row a search result lands on keeps a ring
+ * for two seconds. The fade is a transition, so reduced-motion users get the
+ * ring without the fade; the jump itself is already instant for them.
+ */
+.settings-search-hit {
+  outline: 2px solid var(--ac-strong, currentColor);
+  outline-offset: 3px;
+  transition: outline-color var(--duration-fast, 150ms) ease-out;
+  scroll-margin-block: 6rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .settings-search-hit {
+    transition: none;
+  }
+}
+
+/* ---- Arabic and RTL typography -------------------------------------------
+   Arabic is a joined script. Letter-spacing, positive or negative, pulls the
+   joins apart or crowds them together, and it needs more leading than Latin
+   because of its marks and ascenders. Nothing below touches Latin text: every
+   rule is scoped to :lang(ar) or [dir='rtl'].
+
+   The face is bundled in app/layout.tsx (IBM Plex Sans Arabic, 400-700), so
+   Arabic no longer renders in whatever the device happens to have. The family
+   rule is :where()-scoped so it stays at one class worth of specificity and
+   still wins over the Tailwind utilities it has to replace; code and mono stay
+   Latin because a code sample is not prose. */
+:lang(ar) :where(:not(code, pre, kbd, samp)) {
+  /* --lh-arabic-face is written on <html> by the appearance applier from the
+     per-device font choice (THM-004): Plex Sans Arabic, Noto Naskh Arabic, or
+     system-ui for the device stack. The fallback keeps Arabic in a bundled face
+     even before the applier runs (server render, first paint). */
+  font-family: var(--lh-arabic-face, var(--font-arabic)), var(--font-body), ui-sans-serif,
+    system-ui, sans-serif;
+}
+
+/* Tracking is a Latin habit. In an RTL document every element gets none. */
+[dir='rtl'] * {
+  letter-spacing: 0;
+}
+
+/* Body copy and headings lead differently in Arabic: the marks sit above and
+   below the baseline, so the same 1.5 that reads well in English crowds the
+   lines. Headings lead tighter than body, but not as tight as the Latin 1.15. */
+:lang(ar) :where(p, li, dd, dt, blockquote, figcaption, td, th) {
+  /* Leading follows the chosen face's metrics, not a single number: Naskh needs
+     more room for its marks than Plex does (THM-004 rule 3). */
+  line-height: var(--lh-arabic-leading, 1.75);
+}
+:lang(ar) :where(h1, h2, h3, h4, h5, h6) {
+  line-height: var(--lh-arabic-heading, 1.35);
+  letter-spacing: 0;
+}
+
+/* Marks sit outside the em box, so a tight container clips them even when the
+   leading is right. Arabic runs get a little block padding of their own; the
+   preview in Settings > Appearance renders at 150% text size to prove it. */
+:lang(ar) :where(p, li, dd, dt, blockquote, figcaption, td, th) {
+  padding-block: 0.08em;
 }

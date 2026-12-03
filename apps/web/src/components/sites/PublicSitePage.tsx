@@ -14,7 +14,9 @@ import { useParams } from 'next/navigation'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { Button, Callout, Markdown, Skeleton } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
-import { sitesApi, type PublicSiteView } from '@/lib/sites-api'
+import { sitesApi, type PublicMissView, type PublicSiteView } from '@/lib/sites-api'
+import { SiteNotFound } from './SiteNotFound'
+import { SiteSearch } from './SiteSearch'
 import { readSnapshot, saveSnapshot, type SiteSnapshot } from '@/lib/site-snapshots'
 import '../../../app/s/[publicId]/print.css'
 
@@ -23,7 +25,10 @@ export function PublicSitePage() {
   const publicId = String(params?.publicId ?? '')
   const slug = Array.isArray(params?.path) ? params.path.join('/') : undefined
   const { t, dir } = createTranslator(useStoredSetting<string>('language.locale'))
-  const [data, setData] = useState<PublicSiteView | null>(null)
+  const [data, setData] = useState<(PublicSiteView & { search?: { enabled: boolean } }) | null>(
+    null,
+  )
+  const [miss, setMiss] = useState<PublicMissView | null>(null)
   const [missing, setMissing] = useState(false)
   const [saved, setSaved] = useState<SiteSnapshot | null>(null)
   const [saveFailed, setSaveFailed] = useState(false)
@@ -33,16 +38,43 @@ export function PublicSitePage() {
     if (!publicId) return
     // A saved copy is read first, so a page that is gone still shows what the reader kept.
     setSaved(readSnapshot(publicId, slug ?? null))
-    sitesApi.publicPage(publicId, slug).then(setData, () => setMissing(true))
+    sitesApi.publicPageOrMiss(publicId, slug).then(
+      (result) => {
+        if ('page' in result) setData(result.page)
+        else if ('miss' in result) setMiss(result.miss)
+        else setMissing(true)
+      },
+      () => setMissing(true),
+    )
   }, [publicId, slug])
 
+  if (miss && !saved)
+    return (
+      <main className="mx-auto max-w-3xl p-6">
+        <SiteNotFound t={t} publicId={publicId} text={miss.text} menu={miss.menu} />
+      </main>
+    )
   if (missing && !saved)
     return (
       <main className="mx-auto max-w-3xl p-6">
         <Callout tone="danger">{t('l7.sites.not.found')}</Callout>
       </main>
     )
-  if (!data && !saved) return <Skeleton className="m-6 h-64" />
+  if (!data && !saved)
+    return (
+      <>
+        {/* With scripts off this first render is all a visitor ever sees, so it
+            points at the server-rendered page that needs none (NJS-002). */}
+        <noscript>
+          <p className="m-6">
+            <a href={`/api/s/${publicId}/plain${slug ? `?path=${encodeURIComponent(slug)}` : ''}`}>
+              {t('l7.noscript.link')}
+            </a>
+          </p>
+        </noscript>
+        <Skeleton className="m-6 h-64" />
+      </>
+    )
 
   // A page that no longer loads renders its saved copy, marked as a snapshot with its date.
   if (!data && saved)
@@ -104,6 +136,65 @@ export function PublicSitePage() {
           </a>
         ))}
       </nav>
+      {/* The switcher offers only what this page really has (spec 14.121): a
+          language with a counterpart leads to it, and one without is shown as
+          not available instead of sending the visitor somewhere else. */}
+      {site.languages.length > 1 && (
+        <div
+          aria-label={t('l7.sites.lang.switcher')}
+          className="site-langs flex flex-wrap items-center gap-2 text-sm"
+        >
+          {site.languages.map((option) =>
+            option.state === 'current' ? (
+              <span
+                key={option.language}
+                aria-current="true"
+                className="rounded border border-subtle px-2 py-1 font-medium"
+              >
+                {option.name}
+              </span>
+            ) : option.state === 'available' && option.slug ? (
+              <a
+                key={option.language}
+                className="rounded px-2 py-1 text-secondary hover:underline"
+                href={`/s/${site.publicId}/${option.slug}`}
+                lang={option.language}
+              >
+                {option.name}
+              </a>
+            ) : (
+              <span
+                key={option.language}
+                className="rounded px-2 py-1 text-tertiary"
+                lang={option.language}
+              >
+                {option.name} ({t('l7.sites.lang.unavailable')})
+              </span>
+            ),
+          )}
+        </div>
+      )}
+      {site.languageFallback && (
+        <Callout tone="warning">
+          {t('l7.sites.lang.fallback', {
+            language: site.languages.find((option) => option.state === 'current')?.name ?? '',
+          })}
+        </Callout>
+      )}
+      {data!.search?.enabled && (
+        <SiteSearch
+          t={t}
+          publicId={site.publicId}
+          menu={site.nav.map((item) => ({
+            id: item.pageId,
+            kind: 'page' as const,
+            label: item.title,
+            href: item.slug,
+            hidden: false,
+            children: [],
+          }))}
+        />
+      )}
       <div className="site-actions flex flex-wrap gap-2">
         <Button variant="ghost" onClick={() => window.print()}>
           {t('l7.sites.print')}
