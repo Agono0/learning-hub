@@ -284,6 +284,15 @@ async function selfTest() {
     writeFileSync(join(fixture, 'node_modules', '.bin', 'tsc'), `#!/bin/sh\necho "Version ${version}"\n`, { mode: 0o755 })
   }
   bin('6.0.3')
+  writeFileSync(
+    join(fixture, 'package.json'),
+    JSON.stringify({ devDependencies: { typescript: 'npm:@typescript/typescript6@^6.0.2' } }),
+  )
+  mkdirSync(join(fixture, 'apps', 'extension'), { recursive: true })
+  writeFileSync(
+    join(fixture, 'apps', 'extension', 'package.json'),
+    JSON.stringify({ devDependencies: { typescript: '^7.0.2' } }),
+  )
   mkdirSync(join(fixture, 'apps', 'extension', 'node_modules', '.bin'), { recursive: true })
   writeFileSync(
     join(fixture, 'apps', 'extension', 'node_modules', '.bin', 'tsc'),
@@ -299,6 +308,12 @@ async function selfTest() {
     'a workspace without one resolves the root tsc',
     rows[0].from === 'root' && rows[0].version === 'Version 6.0.3',
   )
+  check(
+    'the declared spec is printed beside the resolved version, and an alias is named as one',
+    rows[0].declared === 'npm:@typescript/typescript6@^6.0.2' && rows[0].alias === true,
+  )
+  check('a plain version spec is not called an alias', rows[1].alias === false)
+
   const empty = mkdtempSync(join(tmpdir(), 'measure-compilers-empty-'))
   check(
     'a workspace with no tsc anywhere is missing rather than guessed',
@@ -377,17 +392,49 @@ export function resolveCompilers(root, workspaces = DEFAULT_WORKSPACES) {
     const shared = join(root, 'node_modules', '.bin', 'tsc')
     const chosen = existsSync(own) ? own : existsSync(shared) ? shared : null
     if (chosen === null) {
-      return { workspace, path: null, from: 'missing', kind: 'unknown', version: null }
+      const declared = declaredTypescript(join(root, workspace)) ?? declaredTypescript(root)
+      return {
+        workspace,
+        path: null,
+        from: 'missing',
+        kind: 'unknown',
+        version: null,
+        declared: declared?.spec ?? null,
+        alias: declared?.alias ?? false,
+      }
     }
     const info = probeCompiler(chosen)
+    // A caret range is not a version: the root manifest declares one and the install resolves
+    // another. Print both, and say when the dependency is an npm alias, because in this repo
+    // `typescript` at the root is an alias to a different package entirely.
+    const manifestDir = chosen === own ? join(root, workspace) : root
+    const declared = declaredTypescript(manifestDir)
     return {
       workspace,
       path: chosen,
       from: chosen === own ? 'own' : 'root',
       kind: info?.kind ?? 'unknown',
       version: info?.version ?? null,
+      declared: declared?.spec ?? null,
+      alias: declared?.alias ?? false,
     }
   })
+}
+
+/** The `typescript` spec a manifest declares, and whether it is an npm alias to another package. */
+export function declaredTypescript(dir) {
+  try {
+    const manifest = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'))
+    const spec =
+      manifest.dependencies?.typescript ??
+      manifest.devDependencies?.typescript ??
+      manifest.optionalDependencies?.typescript ??
+      null
+    if (typeof spec !== 'string') return null
+    return { spec, alias: spec.startsWith('npm:') }
+  } catch {
+    return null
+  }
 }
 
 /** One line per workspace: which compiler, where from, and which failure mode to expect. */
@@ -402,7 +449,8 @@ export function formatCompilers(rows) {
           : row.kind === 'javascript'
             ? 'V8 heap abort first'
             : 'unknown'
-      return `${row.workspace.padEnd(width)}  ${String(row.version ?? '-').padEnd(8)}  ${row.kind.padEnd(10)}  ${where}  (${expects})`
+      const declared = row.declared === null ? 'no declared spec' : `declared ${row.declared}${row.alias ? ' (npm alias)' : ''}`
+      return `${row.workspace.padEnd(width)}  ${String(row.version ?? '-').padEnd(8)}  ${row.kind.padEnd(10)}  ${declared.padEnd(34)}  ${where}  (${expects})`
     })
     .join('\n')
 }
