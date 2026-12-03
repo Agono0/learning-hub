@@ -1,6 +1,7 @@
 import React from 'react'
 import { Network, GitGraph, Compass, Activity, CheckCircle2, Layers } from 'lucide-react'
 import { Badge } from './Feedback'
+import { MotionSurface } from '@/motion'
 
 export interface EpistemicNetworkHUDProps {
   networkDensity: number // 0 to 1.0 (or percentage 0-100)
@@ -38,7 +39,7 @@ export function EpistemicNetworkHUD({
   }
 
   return (
-    <div className="panel p-4">
+    <MotionSurface id="hud.epistemic-network" className="panel p-4">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-100 dark:border-(--hub-border) pb-3 mb-4">
         <div className="flex items-center gap-2">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-ac-text dark:text-indigo-400">
@@ -76,7 +77,7 @@ export function EpistemicNetworkHUD({
           </div>
           <div className="h-1.5 w-full rounded-full bg-neutral-200 dark:bg-(--hub-surface) overflow-hidden">
             <div
-              className="h-full rounded-full bg-blue-500 transition-all duration-300"
+              className="h-full rounded-full bg-blue-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
               style={{ width: `${Math.min(100, Math.max(0, densityPercent))}%` }}
             />
           </div>
@@ -96,7 +97,7 @@ export function EpistemicNetworkHUD({
           </div>
           <div className="h-1.5 w-full rounded-full bg-neutral-200 dark:bg-(--hub-surface) overflow-hidden">
             <div
-              className="h-full rounded-full bg-emerald-500 transition-all duration-300"
+              className="h-full rounded-full bg-emerald-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
               style={{ width: `${Math.min(100, Math.max(10, (dimension1Coord + 1) * 50))}%` }}
             />
           </div>
@@ -147,6 +148,6 @@ export function EpistemicNetworkHUD({
           </div>
         </div>
       </div>
-    </div>
+    </MotionSurface>
   )
 }

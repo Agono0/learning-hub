@@ -10,8 +10,8 @@ import { z } from 'zod'
 import { countGuestPages, createPageGuest, grantGuestPage, listPageGuests } from '@learning-hub/db'
 import { GUEST_INVITE_TTL_MS, guestBadge, inviteGuest } from '@learning-hub/core/pages/guests'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import {
-  LOCAL_ACTOR_ID,
   newId,
   pageAction,
   pageScope,
@@ -22,8 +22,12 @@ import {
 } from '../../_collab'
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
+  // LH-AUTH: the guest list describes the page's access state, so it is gated at the capability
+  // that governs granting access to the page, not at a read. Whoever can share the page can see
+  // who is on it; a viewer or commenter cannot, and the list is not theirs to read.
+  requirePrincipal(req, { allowMember: true })
   const pageId = await routeId(ctx)
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'sharing.invite')
   return pageAction(() => {
     scopedPage(pageId, workspaceId)
     return Response.json({
@@ -44,6 +48,7 @@ const bodySchema = z
   .strict()
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
+  const principal = requirePrincipal(req, { allowMember: true })
   const pageId = await routeId(ctx)
   const workspaceId = pageScope(req)
   const input = await readJson(req, bodySchema)
@@ -65,7 +70,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
       email: result.invite.email,
       level: result.invite.level,
       language: result.invite.language,
-      invitedBy: LOCAL_ACTOR_ID,
+      invitedBy: principal.actorId,
       expiresAt: at + GUEST_INVITE_TTL_MS,
     })
     grantGuestPage({ guestId: guest.id, pageId })

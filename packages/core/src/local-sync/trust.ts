@@ -40,6 +40,31 @@ export function canOpenSession(
   return peer != null && isPeerActive(peer)
 }
 
+/**
+ * Why a session may not open, in the terms the handshake carries (DISC-035). `pair_revoked` tells
+ * the peer that this side revoked the pair, so its own copy goes inert on that same contact; a
+ * device that was never paired gets `no_pair` instead.
+ */
+export type SessionRefusal = { ok: true } | { ok: false; code: 'pair_revoked' | 'no_pair' }
+
+/** The single answer both the session gate and the handshake use, so they cannot disagree. */
+export function sessionRefusal(
+  peer: Pick<TrustedPeerLike, 'revokedAt'> | null | undefined,
+): SessionRefusal {
+  if (peer == null) return { ok: false, code: 'no_pair' }
+  return isPeerActive(peer) ? { ok: true } : { ok: false, code: 'pair_revoked' }
+}
+
+/**
+ * Applies a revocation learned from the other device on contact (DISC-035 rule 2). The record stays
+ * listed so the user can see what was revoked and when; only the key reference and future sessions
+ * are gone. Idempotent: an already revoked pair keeps its first timestamp.
+ */
+export function applyRemoteRevocation<T extends TrustedPeerLike>(peer: T, at: number): T {
+  if (peer.revokedAt !== null) return peer
+  return { ...peer, revokedAt: at }
+}
+
 /** Finds a peer by its stable device id, so a rename never breaks the lookup. */
 export function findPeerByDevice<T extends Pick<TrustedPeerLike, 'deviceId'>>(
   peers: readonly T[],

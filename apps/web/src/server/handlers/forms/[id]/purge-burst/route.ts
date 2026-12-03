@@ -8,7 +8,7 @@ import { z } from 'zod'
 import { getForm, listSubmissions, previewBurst, purgeBurst } from '@learning-hub/db'
 import { suggestBursts } from '@learning-hub/core/forms'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { assertClaim, requirePrincipal } from '@/lib/auth'
 import { formParams, notFound } from '../../guard'
 
 const bodySchema = z.object({
@@ -20,10 +20,11 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const { id } = formParams(req)
   if (!getForm(id)) return notFound()
   const body = await readJson(req, bodySchema)
+  assertClaim(principal, body.actorId)
   const window = { since: body.since, until: body.until }
   if (!body.confirm) {
     const ids = previewBurst(id, body.sampleId, window)

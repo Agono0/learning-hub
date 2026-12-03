@@ -8,7 +8,7 @@ import { dayKey } from '@learning-hub/core/src/streaks'
 import { AROUSAL_UNRATED_ADVICE } from '@learning-hub/core/src/physio'
 import { useConfirm } from '@/components/ui/use-confirm'
 import { apiGet, apiSend } from '@/lib/transport'
-import { CardiacCoherenceHUD, PageHeader } from '@/ui'
+import { CardiacCoherenceHUD, PageHeader, LoadFailure } from '@/ui'
 import { ClayIn } from '@/lib/motion'
 import { BreathingCoherenceStudio } from '@/components/BreathingCoherenceStudio'
 import { CircadianAlertnessStudio } from '@/components/CircadianAlertnessStudio'
@@ -146,6 +146,16 @@ export default function PhysiologyPage() {
         title="Physiology & Autonomic Resonance"
         subtitle="Cardiac coherence, 0.1 Hz baroreflex breathing, sleep, and physiological readiness."
       />
+
+      {/* A log that failed to load is not an empty log: every panel below would read
+          "nothing logged yet" about data we never received. */}
+      {data.isError ? (
+        <LoadFailure
+          error={data.error}
+          what="your physiology log"
+          onRetry={() => void data.refetch()}
+        />
+      ) : null}
 
       {/* View Mode Switcher */}
       <div
@@ -367,16 +377,16 @@ export default function PhysiologyPage() {
               <p className="text-sm text-tertiary">No logs yet — save today&apos;s numbers.</p>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
+                <table className="w-full text-start text-xs">
                   <thead className="text-tertiary">
                     <tr>
-                      <th className="py-1 pr-3">date</th>
-                      <th className="py-1 pr-3">sleep</th>
-                      <th className="py-1 pr-3">quality</th>
-                      <th className="py-1 pr-3">exercise</th>
-                      <th className="py-1 pr-3">T+</th>
-                      <th className="py-1 pr-3">arousal</th>
-                      <th className="py-1 pr-3">notes</th>
+                      <th className="py-1 pe-3">date</th>
+                      <th className="py-1 pe-3">sleep</th>
+                      <th className="py-1 pe-3">quality</th>
+                      <th className="py-1 pe-3">exercise</th>
+                      <th className="py-1 pe-3">T+</th>
+                      <th className="py-1 pe-3">arousal</th>
+                      <th className="py-1 pe-3">notes</th>
                       <th className="py-1">
                         <span className="sr-only">actions</span>
                       </th>
@@ -388,17 +398,17 @@ export default function PhysiologyPage() {
                         key={h.id}
                         className="border-t border-neutral-200 dark:border-(--hub-border)"
                       >
-                        <td className="py-1.5 pr-3">{h.date}</td>
-                        <td className="py-1.5 pr-3">{h.sleepHours ?? '—'}</td>
-                        <td className="py-1.5 pr-3">{h.sleepQuality ?? '—'}</td>
-                        <td className="py-1.5 pr-3">{h.exerciseMinutes ?? '—'}</td>
-                        <td className="py-1.5 pr-3">
+                        <td className="py-1.5 pe-3">{h.date}</td>
+                        <td className="py-1.5 pe-3">{h.sleepHours ?? '—'}</td>
+                        <td className="py-1.5 pe-3">{h.sleepQuality ?? '—'}</td>
+                        <td className="py-1.5 pe-3">{h.exerciseMinutes ?? '—'}</td>
+                        <td className="py-1.5 pe-3">
                           {h.exerciseHoursAfterLearning != null
                             ? `+${h.exerciseHoursAfterLearning}h`
                             : '—'}
                         </td>
-                        <td className="py-1.5 pr-3">{h.arousal ?? '—'}</td>
-                        <td className="py-1.5 pr-3 max-w-40 truncate">{h.notes ?? ''}</td>
+                        <td className="py-1.5 pe-3">{h.arousal ?? '—'}</td>
+                        <td className="py-1.5 pe-3 max-w-40 truncate">{h.notes ?? ''}</td>
                         <td className="py-1.5">
                           <button
                             type="button"

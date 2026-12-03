@@ -46,7 +46,7 @@
   - [ ] With no exam and 5 due cards, both surfaces lead with the review.
 - **Test plan:** Unit test on `nextAction` with a fixture payload, compared with `data.agenda[0]`.
 - **Sources:** `apps/web/src/components/dashboard/TodayHero.tsx` (read, `nextAction`), `apps/web/src/components/dashboard/NextUpCard.tsx` (read), `packages/core/src/agenda.ts` (read).
-- **Baseline:** [~] both exist in code; they disagree on exam versus review as shown in `TodayHero.tsx`.
+- **Baseline:** [x] `nextAction` in `TodayHero.tsx` sorts the agenda and shows the review copy only when the top row is a review; `today-hero-next-action.test.ts` covers it.
 - **Arabic and RTL:** No direction-specific behavior.
 
 ### AGD-121 Next up card anatomy and its progress dots
