@@ -18,7 +18,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { useAppFormatters } from '@/lib/format'
 import { apiGet, apiSend } from '@/lib/transport'
 import {
-  PLACE_DERIVATION,
+  SESSION_RULE_KEYS,
   canEnd,
   capNoteKey,
   endAllChoiceLines,
@@ -258,9 +258,9 @@ export function SessionsStudio() {
           {/* The two choices and their consequences come from the core session rules (DVC-002
               rule 2), so the screen cannot drift from what ending all actually does. */}
           <ul className="mt-2 space-y-1 text-xs">
-            {endAllChoiceLines().map((choice) => (
-              <li key={choice.choice}>
-                <span className="font-medium">{choice.choice}</span> — {choice.consequence}
+            {SESSION_RULE_KEYS.endAll.map((entry) => (
+              <li key={entry.choice}>
+                <span className="font-medium">{t(entry.choice)}</span> — {t(entry.consequence)}
               </li>
             ))}
           </ul>
@@ -297,7 +297,7 @@ export function SessionsStudio() {
             {capNoteKey(list?.capped ?? false) && (
               <p className="text-xs text-faint">{t('sessions.capped', { n: list?.total ?? 0 })}</p>
             )}
-            <p className="text-xs text-faint">{PLACE_DERIVATION}</p>
+            <p className="text-xs text-faint">{t(SESSION_RULE_KEYS.place)}</p>
             <ul className="space-y-2">
               {rows.map((row) => {
                 const badge = rowBadge(row)
@@ -342,7 +342,7 @@ export function SessionsStudio() {
                       <p className="mt-2 text-xs text-faint">{t(ended.key, ended.params)}</p>
                     )}
                     {unusableReason(row) && (
-                      <p className="mt-2 text-xs text-faint">{unusableReason(row)}</p>
+                      <p className="mt-2 text-xs text-faint">{t(SESSION_RULE_KEYS.ended)}</p>
                     )}
                     {warn && (
                       <p className="mt-2 flex items-center gap-1 text-xs text-warning">

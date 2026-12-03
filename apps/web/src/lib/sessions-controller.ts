@@ -36,6 +36,26 @@ export function unusableReason(row: AuthSessionRow): string | null {
   return answer.usable ? null : (answer.reason ?? null)
 }
 
+/**
+ * Catalog keys for the module's own sentences (spec 13.05). The module stays the source: the test
+ * asserts each key's English value equals what the module returns, so a reworded rule fails a test
+ * rather than silently leaving the screen saying the old thing.
+ */
+export const SESSION_RULE_KEYS = {
+  ended: 'sessions.ended.reason',
+  place: 'sessions.place.note',
+  endAll: [
+    {
+      choice: 'sessions.endAll.keep.choice',
+      consequence: 'sessions.endAll.keep.consequence',
+    },
+    {
+      choice: 'sessions.endAll.everywhere.choice',
+      consequence: 'sessions.endAll.everywhere.consequence',
+    },
+  ],
+} as const
+
 /** The end-all choices with the module's consequences, so the screen cannot restate them. */
 export function endAllChoiceLines(): readonly { choice: string; consequence: string }[] {
   return endAllChoices()

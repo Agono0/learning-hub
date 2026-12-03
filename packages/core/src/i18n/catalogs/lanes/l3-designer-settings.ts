@@ -2319,8 +2319,7 @@ export const ar: Record<string, string> = {
   'diagnostics.duplicates.why': 'لا شيء هنا يحذف شيئا: أي صف هو الصحيح قرار، وليس إصلاحا.',
   'diagnostics.duplicates.recheck': 'افحص مرة أخرى',
   'diagnostics.hub.duplicates.title': 'صفوف مكررة',
-  'diagnostics.hub.duplicates.body':
-    'صفوف تخالف قاعدة تفرد، وهل الفهرس الذي يفرضها ما زال موجودا.',
+  'diagnostics.hub.duplicates.body': 'صفوف تخالف قاعدة تفرد، وهل الفهرس الذي يفرضها ما زال موجودا.',
   'shell.navShort.diagnostics': 'تشخيص',
   'shell.nav.vault-health': 'سلامة الأسرار',
   'shell.nav.private-vault': 'الخزنة الخاصة',
