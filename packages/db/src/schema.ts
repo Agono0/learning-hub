@@ -9377,6 +9377,9 @@ export const vaultShredLog = table(
     at: text('at').notNull(),
     result: text('result').notNull(),
     failedStep: text('failed_step'),
+    // Which vault a run destroyed, and the name the person saw at the time (migration 509).
+    vaultId: text('vault_id'),
+    vaultName: text('vault_name'),
   },
   (t) => [index('vault_shred_log_at_idx').on(t.at)],
 )
