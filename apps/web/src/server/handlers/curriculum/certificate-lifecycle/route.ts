@@ -70,9 +70,11 @@ export const GET = withRoute(async (req: Request) => {
     return Response.json({ ok: false, error: 'pass courseId' }, { status: 400 })
   }
   const staff = actor.role === 'publisher'
+  // Strict equality on the raw parameter: no trimming, no prefix match, no coercion. A caller who is
+  // neither staff nor this learner gets the refusal this route has always given for another id.
   const named = url.searchParams.get('learnerId')
   if (named !== null && named !== actor.actorId && !staff) {
-    throw new ApiError(403, 'The certificate is read as you', undefined, 'actor_mismatch')
+    throw new ApiError(403, 'The certificate is always read as you', undefined, 'actor_mismatch')
   }
   const certificate = getCertificateView(id, named ?? actor.actorId, staff)
   return Response.json({ ok: true, staff, certificate })
@@ -86,11 +88,13 @@ export const POST = withRoute(async (req: Request) => {
   if (staffOnly && actor.role !== 'publisher') {
     throw new ApiError(403, 'Only course staff can do that', undefined, 'staff_only')
   }
+  // The check comes before the learner is resolved, so a handler that is not allowed to act for
+  // someone else never holds their id, not even for one statement.
   const named = 'learnerId' in body ? body.learnerId : undefined
-  const learner = named ?? actor.actorId
-  if (learner !== actor.actorId && actor.role !== 'publisher') {
-    throw new ApiError(403, 'Only course staff can act for another learner', undefined, 'staff_only')
+  if (named !== undefined && named !== actor.actorId && actor.role !== 'publisher') {
+    throw new ApiError(403, 'The certificate is always read as you', undefined, 'actor_mismatch')
   }
+  const learner = named ?? actor.actorId
   const res =
     body.action === 'reissue'
       ? reissue(body.courseId, who, Date.now(), undefined, learner)
