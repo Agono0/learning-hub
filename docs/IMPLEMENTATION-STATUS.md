@@ -189,3 +189,7 @@ Spec boxes are ticked in the spec branch (`docs/product-spec-1`) when an impleme
 ## Claims from lane 2 (forms, big-lane worker), 2026-12-03
 
 - FPF-001, FPF-002, FPF-003 (folder 14, entry 15, prefill from a link): claimed and in PR #1651 (draft). Built: allow-list and key rule in core, prefill marks on responses and the CSV, the public-page reader, the field editor switch and link builder (loading, empty, error, unpublished states, EN and AR), the inbox marker, and the no-referrer meta. Still open: the analytics-property and server access-log rules of FPF-003. Tests written, not run locally (AGENTS rule 17).
+
+## Spec entry claim: SCH-003 (implementer D, lh-impl-4, PR #1492)
+
+- SCH-003 Desired retention setting per deck (spec 10, file 02-scheduling-comparison): claimed by implementer D (lh-impl-4), PR #1492, branch feat/sch-003-deck-retention-setting. Status `[~]`: the range, default and validation rules are pure and tested, and an invalid stored deck value is reported (`invalidDeckValue`) instead of silently falling back; the deck route, settings form and EN/AR screen are not done. SCH-003.2 (workload preview) and SCH-003.3 (planner) are untouched.

@@ -319,7 +319,7 @@ describe('import validation (ARE-009 rule 2)', () => {
     expect(r.ok).toBe(false)
     if (r.ok) return
     expect(r.violations.map((v) => v.code)).toEqual(['section_minutes_not_total'])
-    expect(r.violations[0].messageKey).toBe('exam.profile.error.section_minutes_not_total')
+    expect(r.violations[0].messageKey).toBe('exam.error.section_minutes_not_total')
   })
 
   it('returns every violation, not the first, and imports nothing', () => {

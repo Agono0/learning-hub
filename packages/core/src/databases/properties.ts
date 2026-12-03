@@ -207,7 +207,16 @@ export function propertySpec(type: PropertyType): PropertySpec {
   if (!found) throw new DatabaseError('unknown_type', 'Unknown database property type')
   return { ...found, operators: [...found.operators] }
 }
-export function validatePropertyConfig(type: PropertyType, config: PropertyConfig): void {
+export interface PropertyConfigOptions {
+  /** A stored config can name an aggregation this build does not know; loading tolerates it. */
+  tolerateUnknownAggregation?: boolean
+}
+
+export function validatePropertyConfig(
+  type: PropertyType,
+  config: PropertyConfig,
+  options: PropertyConfigOptions = {},
+): void {
   propertySpec(type)
   if (!config || typeof config !== 'object' || Array.isArray(config))
     invalid('Property config must be an object')
@@ -265,9 +274,10 @@ export function validatePropertyConfig(type: PropertyType, config: PropertyConfi
   if (type === 'rollup') {
     if (typeof config.relationId !== 'string' || !config.relationId)
       invalid('A rollup needs a relation property')
-    if (config.aggregation === undefined || !ROLLUP_AGGREGATIONS.includes(config.aggregation))
-      invalid('Unknown aggregation')
-    if (config.aggregation !== 'count_all' && typeof config.targetPropertyId !== 'string')
+    if (config.aggregation === undefined) invalid('Unknown aggregation')
+    if (!ROLLUP_AGGREGATIONS.includes(config.aggregation)) {
+      if (!options.tolerateUnknownAggregation) invalid('Unknown aggregation')
+    } else if (config.aggregation !== 'count_all' && typeof config.targetPropertyId !== 'string')
       invalid('This aggregation needs a target property')
   }
   if (type === 'number') {

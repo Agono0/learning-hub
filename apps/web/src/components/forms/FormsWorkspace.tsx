@@ -19,6 +19,7 @@ import { FormOpeningPanel } from './FormOpeningPanel'
 import { FormWelcomePanel } from './FormWelcomePanel'
 import { FormResponses } from './FormResponses'
 import { FormSettingsPanel } from './FormSettingsPanel'
+import { FormEmbedPanel } from './FormEmbedPanel'
 import { FormVersions } from './FormVersions'
 
 interface FormSummary {
@@ -35,7 +36,7 @@ interface FormSummary {
   timeLimitMinutes: number | null
 }
 
-type Tab = 'fields' | 'responses' | 'versions' | 'abuse' | 'settings'
+type Tab = 'fields' | 'responses' | 'versions' | 'abuse' | 'settings' | 'embed'
 const TABS: Tab[] = ['fields', 'responses', 'versions', 'abuse', 'settings']
 
 /** The database property snapshot the form was built against. */
@@ -164,6 +165,7 @@ export function FormsWorkspace() {
               { key: 'versions', label: 'Versions' },
               { key: 'abuse', label: 'Abuse and storage' },
               { key: 'settings', label: 'Settings' },
+              { key: 'embed', label: 'Embed' },
             ]}
           />
           {tab === 'fields' ? (
@@ -211,6 +213,7 @@ export function FormsWorkspace() {
               />
             </>
           ) : null}
+          {tab === 'embed' ? <FormEmbedPanel key={form.id} formId={form.id} /> : null}
         </>
       )}
     </div>

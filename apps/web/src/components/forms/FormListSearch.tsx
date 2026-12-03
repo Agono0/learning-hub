@@ -14,6 +14,7 @@
  * what the reader typed a moment earlier.
  */
 import React from 'react'
+import { formatDate, formatNumber } from '@learning-hub/core'
 import type { Translator } from '@learning-hub/core/i18n/index'
 import { formStateKey, formStateTone, type FormListSort } from '@learning-hub/core/forms'
 import { Badge, Button, EmptyState, SelectField, TextField } from '@/ui'
@@ -36,7 +37,7 @@ function whenText(value: string | undefined, locale: string): string {
   if (!value) return ''
   const at = new Date(value)
   if (Number.isNaN(at.getTime())) return ''
-  return new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(at)
+  return formatDate(at, locale, { dateStyle: 'medium' })
 }
 
 export function FormListSearch({
@@ -166,7 +167,7 @@ export function FormListSearch({
                               ? 'l7.forms.list.responses.one'
                               : 'l7.forms.list.responses.other',
                             {
-                              count: new Intl.NumberFormat(locale).format(responses),
+                              count: formatNumber(responses, locale),
                             },
                           )}
                     </span>
