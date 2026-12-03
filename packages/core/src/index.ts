@@ -292,6 +292,8 @@ export * as reminderSchedule from './reminders/schedule'
 export * as localeNegotiation from './i18n/locale-negotiation'
 export * as messageLint from './i18n/message-lint'
 
+export * as embedHosts from './embeds/hosts'
+export * as skillGraph from './knowledge-space/skill-graph'
 export * as captureRules from './capture-rules'
 export * as historyRules from './history-rules'
 export * as examRules from './exam-rules'
