@@ -62,13 +62,16 @@ describe('layout follows the width it is given', () => {
     ).toContain('three-pane')
   })
 
-  it('flips the row swipe edge and the tab order in Arabic', () => {
+  it('flips the row swipe edge in Arabic and keeps the tab order logical', () => {
     const ltr = buildDeviceReport(snapshot({ rtl: false }))
     const rtl = buildDeviceReport(snapshot({ rtl: true }))
     expect(valueOf(ltr, 'input.swipe-edge')).toContain('leading')
     expect(valueOf(rtl, 'input.swipe-edge')).toContain('trailing')
+    // The stored x is counted from the inline start, so the reading order does not change with the
+    // direction: only the geometry mirrors. Ordering by physical x would reverse Arabic reading.
     expect(valueOf(ltr, 'layout.focus-order')).toBe('primary → secondary → footer')
-    expect(valueOf(rtl, 'layout.focus-order')).toBe('secondary → primary → footer')
+    expect(valueOf(rtl, 'layout.focus-order')).toBe('primary → secondary → footer')
+    expect(valueOf(rtl, 'layout.rtl')).toContain('mirrors=true')
   })
 
   it('renders counts in the digits the locale asks for', () => {

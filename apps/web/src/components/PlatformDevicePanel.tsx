@@ -26,6 +26,7 @@ import {
 import { navigationDecision } from '@learning-hub/core/platform-webview'
 import { MotionSurface } from '@/motion'
 import { Badge, PageHeader, Panel, TextField, Toggle } from '@/ui'
+import { DeviceReportView } from '@/components/DeviceReportView'
 import { readStoredSetting } from '@/lib/settings-store'
 
 const VISITS_KEY = 'platform.device.visits'
@@ -233,30 +234,7 @@ export function PlatformDevicePanel({ locale: localeProp }: { locale?: string })
           </div>
         </Panel>
 
-        {filtered.map((section) => (
-          <Panel
-            key={section.id}
-            title={t(section.titleKey)}
-            actions={
-              <Badge tone="neutral">
-                {t('platform.device.section.rows', { count: section.rows.length })}
-              </Badge>
-            }
-          >
-            <p className="text-sm text-tertiary">{t(section.subtitleKey)}</p>
-            <ul className="mt-2 divide-y divide-(--ac-soft)">
-              {section.rows.map((row) => (
-                <li
-                  key={row.id}
-                  className="flex flex-wrap items-baseline justify-between gap-2 py-2"
-                >
-                  <span className="text-sm">{t(row.labelKey)}</span>
-                  <code className="max-w-full break-words text-xs text-tertiary">{row.value}</code>
-                </li>
-              ))}
-            </ul>
-          </Panel>
-        ))}
+        <DeviceReportView sections={filtered} locale={locale} />
       </MotionSurface>
     </div>
   )

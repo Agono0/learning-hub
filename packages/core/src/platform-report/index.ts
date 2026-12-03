@@ -805,6 +805,22 @@ function securitySection(s: DeviceSnapshot): DeviceSection {
   const session = createPairingSession({
     sessionId: 'pair-session-0001',
     code: generatePairingCode((length) => new Uint8Array(length).fill(3)),
+    initiator: {
+      deviceId: 'report-device-0001',
+      name: 'This device',
+      platform:
+        s.shell === 'web'
+          ? 'web'
+          : s.shell === 'ios'
+            ? 'ios'
+            : s.shell === 'android'
+              ? 'android'
+              : 'windows',
+      appVersion: '0.0.0-report',
+      protocolVersion: 1,
+      minProtocolVersion: 1,
+      capabilities: [],
+    },
     nowMs: s.nowMs,
   })
   return {
@@ -848,41 +864,53 @@ function securitySection(s: DeviceSnapshot): DeviceSection {
         canPrompt('notifications') ? ASK_CONTEXT.notifications : 'manual',
       ),
       row('security.exact-alarms', 'platform.device.row.exactAlarms', reminderScheduling(false)),
-      row('security.vault-surface', 'platform.device.row.vaultSurface', surfaceLabel()),
+      row(
+        'security.vault-surface',
+        'platform.device.row.vaultSurface',
+        `${surfaceLabel().labelKey} · fixed`,
+      ),
       row(
         'security.vault-clipboard',
         'platform.device.row.vaultClipboard',
-        appSwitcherCover({ itemOpen: true, backgrounded: true }),
+        appSwitcherCover({ itemOpen: true, backgrounded: true }).appliedBeforeTheSnapshot
+          ? 'covered-before-snapshot'
+          : 'not-needed',
       ),
       row(
         'security.vault-notify',
         'platform.device.row.vaultNotify',
-        notificationAction({ vaultThread: true }),
+        notificationAction({ vaultThread: true }).actionRegistered
+          ? 'action-registered'
+          : 'not-registered · tap-opens-lock',
       ),
       row(
         'security.backup-code',
         'platform.device.row.backupCode',
-        backupCode({ unlocked: false }),
+        backupCode({ unlocked: false }).generated ? 'generated' : 'locked · not-generated',
       ),
       row(
         'security.agent-access',
         'platform.device.row.agentAccess',
-        agentAccess({ agentRequestedUnlock: true }),
+        agentAccess({ agentRequestedUnlock: true }).unlockRefused ? 'unlock-refused' : 'unlocked',
       ),
       row(
         'security.script-secret',
         'platform.device.row.scriptSecret',
-        leaverRotation({ personLeft: true, consumers: 2 }),
+        leaverRotation({ personLeft: true, consumers: 2 }).rotationDue
+          ? 'rotation-due · names-consumers'
+          : 'no-rotation',
       ),
       row(
         'security.backup-readable',
         'platform.device.row.backupReadable',
-        backupReadable({ hasUnlockSecret: false }),
+        backupReadable({ hasUnlockSecret: false }).readable ? 'readable' : 'unreadable',
       ),
       row(
         'security.restore',
         'platform.device.row.restore',
-        restoreFromBackup({ keySurvived: false }),
+        restoreFromBackup({ keySurvived: false }).path === 'sameDevice'
+          ? 'same-device · identity-kept'
+          : 'missing-key · offers join/recovery',
       ),
       row(
         'security.pairing',
