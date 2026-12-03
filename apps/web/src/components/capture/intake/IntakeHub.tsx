@@ -29,7 +29,6 @@ export function IntakeHub({ onCaptured }: { onCaptured?: () => void }) {
   const { t } = useMemo(() => createTranslator(locale), [locale])
   const [source, setSource] = useState<SourceId>('camera')
   const sources = CAPTURE_INTAKE_SOURCES
-  const active = sources.find((entry) => entry.id === source)
 
   return (
     <Panel title={t('capture.intake.heading')}>
@@ -41,8 +40,6 @@ export function IntakeHub({ onCaptured }: { onCaptured?: () => void }) {
         onChange={setSource}
         items={sources.map((entry) => ({ key: entry.id, label: t(entry.labelKey) }))}
       />
-
-      {active !== undefined && <p className="text-xs opacity-60">{active.rules}</p>}
 
       {source === 'camera' && <CameraScanPanel onCaptured={onCaptured} />}
       {source === 'clip' && <ClipPlanPanel onCaptured={onCaptured} />}
