@@ -31,7 +31,7 @@ import {
   duePrompt,
   promptsDefaultOn,
 } from '../src/focus/long/health-prompts'
-import { CSV_COLUMNS, toCsv, toJson } from '../src/focus/session-export'
+import { CSV_COLUMNS, toCsv, toJson } from '../src/focus/session-journal-export'
 
 /** A fixed instant, so the split is the same on every machine. */
 const at = (iso: string) => Date.parse(iso)
