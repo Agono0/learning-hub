@@ -1842,6 +1842,9 @@ add('cards/[id]/forget', fcCardsIdForget)
 add('cards/[id]/set-due', fcCardsIdSetDue)
 add('cards/[id]/schedule-undo', fcCardsIdScheduleUndo)
 
+// Lane L5 access overview: a person's own "what can I reach" view (spec 11.103, PRM-1070..1079).
+import * as l5AccessOverviewRoute from '../server/handlers/access/overview/route'
+add('access/overview', l5AccessOverviewRoute)
 // A14 follow-up: study capacity settings and the plan drift/regenerate routes
 // (spec 19.03 PLN-125/PLN-126).
 import * as settingsCapacityRoute from '../server/handlers/settings/capacity/route'
