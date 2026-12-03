@@ -3,6 +3,7 @@
  * action is never asked, and three failures lock that action while other actions keep working.
  */
 import { beforeAll, describe, expect, it } from 'vitest'
+import { OwnerRequest as Request } from './helpers/principal'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
