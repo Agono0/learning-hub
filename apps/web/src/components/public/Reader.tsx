@@ -13,6 +13,8 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { HubApiError, apiGet, apiSend } from '@/lib/transport'
+import { GuestBanner } from './GuestBanner'
+import { GUEST_THEME_KEY, useGuestSession } from './use-guest-session'
 
 export interface ReaderSpan {
   t: string
@@ -51,10 +53,11 @@ export interface ReaderPayload {
   children: { title: string; address: string }[]
   searchIndex: boolean
   updatedAt: number
+  /** Whether this link allows a guest session; the publisher's toggle will arrive here. */
+  guest?: { allows: boolean }
 }
 
 type Theme = 'light' | 'dark'
-const THEME_KEY = 'lh-public-theme'
 
 function blockText(block: ReaderBlock): string {
   return block.spans.map((span) => span.t).join('')
@@ -254,10 +257,12 @@ export function PublicReader({
   const [reported, setReported] = useState<'sent' | 'limited' | null>(null)
   const address = `/p/${token}`
   const article = useRef<HTMLElement | null>(null)
+  // A shared link opens a guest session unless the publisher says otherwise (PRO-002, rule 1).
+  const guest = useGuestSession(data?.guest?.allows ?? true)
 
   useEffect(() => {
     try {
-      const stored = window.localStorage.getItem(THEME_KEY)
+      const stored = window.sessionStorage.getItem(GUEST_THEME_KEY)
       if (stored === 'light' || stored === 'dark') setTheme(stored)
       else setTheme(window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
     } catch {
@@ -267,7 +272,8 @@ export function PublicReader({
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(THEME_KEY, theme)
+      // In the tab only: a guest leaves nothing behind on a device that is not theirs (PRO-002).
+      window.sessionStorage.setItem(GUEST_THEME_KEY, theme)
     } catch {
       /* nothing to remember, and nothing breaks */
     }
@@ -380,8 +386,18 @@ export function PublicReader({
     )
 
   return (
-    <div className={themeClass} lang={locale} data-public-reader="true">
+    <div
+      className={themeClass}
+      lang={locale}
+      data-public-reader="true"
+      data-guest-session={guest.view?.state ?? 'none'}
+    >
       <div className="min-h-dvh bg-neutral-50 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
+        {guest.view ? (
+          <div className="px-4 pt-4">
+            <GuestBanner view={guest.view} t={t} onRestart={guest.restart} />
+          </div>
+        ) : null}
         <div className="flex items-center justify-end gap-2 px-4 pt-4 print:hidden">
           <button
             type="button"

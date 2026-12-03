@@ -140,6 +140,11 @@ export const GET = withRoute(async (req: Request, ctx: TokenContext) => {
       meta,
       children,
       searchIndex: record.searchIndex,
+      // A reader here has no principal: the address is the whole credential, so the link opens a
+      // guest session (spec 16.46 PRO-002). The publisher-side toggle being built on
+      // /settings/privacy arrives as a field on the publication row, and this is the one place that
+      // reads it; until then a shared link allows guests, which is what this route can honour.
+      guest: { allows: true },
     },
     {
       headers: {

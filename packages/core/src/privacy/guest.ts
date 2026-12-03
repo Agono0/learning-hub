@@ -56,3 +56,64 @@ export function guestClearsOnExit(): boolean {
 export function guestBanner(t: Translator): string {
   return t.t('privacy.guest.banner')
 }
+
+/**
+ * What a guest surface draws for one session: which state it is in, which line says so, how long the
+ * session lasts, and the two rules that are enforced rather than described - capture never happens
+ * and leaving always clears. One call, so no surface can state one rule and enforce another.
+ */
+export interface GuestView {
+  state: 'active' | 'expired'
+  /** The catalog key for the line that says which state this is. */
+  bannerKey: string
+  /** The session's length in hours, for the line that says how long it lasts. */
+  hours: number
+  canCapture: boolean
+  clearsOnExit: boolean
+}
+
+export function guestView(
+  session: GuestSession,
+  nowMs: number,
+  windowMs: number = GUEST_SESSION_MS,
+): GuestView {
+  const expired = guestExpired(session, nowMs, windowMs)
+  return {
+    state: expired ? 'expired' : 'active',
+    bannerKey: expired ? 'privacy.guest.expired' : 'privacy.guest.banner',
+    hours: Math.max(1, Math.round(windowMs / 3_600_000)),
+    canCapture: guestCanCapture(),
+    clearsOnExit: guestClearsOnExit(),
+  }
+}
+
+/**
+ * What happens when a reader arrives at a shared link: resume the session this tab remembers, start
+ * one, or find the remembered one over and start nothing. The caller owns the storage, so the rule
+ * lives here where it can be read and tested without a browser.
+ */
+export interface GuestArrival {
+  /** The session the surface draws, or null when the link does not allow guests. */
+  session: GuestSession | null
+  /** True when the caller should write this start time into the tab. */
+  persist: boolean
+  /** True when the remembered session is over and the tab's copy should go. */
+  expired: boolean
+}
+
+export function guestArrival(input: {
+  storedStartedAt: number | null
+  nowMs: number
+  allowsGuests: boolean
+  windowMs?: number
+}): GuestArrival {
+  if (!canStartGuest({ allowsGuests: input.allowsGuests })) {
+    return { session: null, persist: false, expired: false }
+  }
+  const stored = input.storedStartedAt
+  if (stored !== null && Number.isFinite(stored) && stored > 0) {
+    const session = startGuest(stored)
+    return { session, persist: false, expired: guestExpired(session, input.nowMs, input.windowMs) }
+  }
+  return { session: startGuest(input.nowMs), persist: true, expired: false }
+}
