@@ -348,6 +348,12 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                   .then(() => sitesApi.detail(open.id).then(refresh))
                   .catch(() => setError(true))
               }
+              onSetInterval={(pageId, days) =>
+                sitesApi
+                  .setReviewInterval(open.id, pageId, days)
+                  .then(() => sitesApi.detail(open.id).then(refresh))
+                  .catch(() => setError(true))
+              }
             />
             <SiteLanguagesPanel t={t} siteId={open.id} />
             <section className="space-y-2">

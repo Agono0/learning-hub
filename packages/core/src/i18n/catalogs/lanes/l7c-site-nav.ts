@@ -52,6 +52,8 @@ export const en: Record<string, string> = {
   'l7.siteReview.age': 'checked {days} days ago',
   'l7.siteReview.never': 'no check yet',
   'l7.siteReview.verify': 'Mark as checked',
+  'l7.siteReview.interval': 'Check every (days)',
+  'l7.siteReview.intervalSave': 'Save days',
 }
 
 export const ar: Record<string, string> = {
@@ -104,4 +106,6 @@ export const ar: Record<string, string> = {
   'l7.siteReview.age': 'رُوجعت قبل {days} يومًا',
   'l7.siteReview.never': 'لا مراجعة بعد',
   'l7.siteReview.verify': 'تعليم كمُراجَع',
+  'l7.siteReview.interval': 'راجع كل (أيام)',
+  'l7.siteReview.intervalSave': 'احفظ المدة',
 }

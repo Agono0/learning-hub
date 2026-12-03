@@ -50,6 +50,7 @@ let siteId = ''
 let rootId = ''
 let setupId = ''
 let billingId = ''
+let intervalId = ''
 
 const queue = async (): Promise<SiteReviewRowView[]> => {
   const res = await H.site.GET(owner(`/api/sites/${siteId}`))
@@ -88,6 +89,12 @@ beforeAll(async () => {
     markdown: 'Invoices and receipts.',
     parentId: rootId,
   }).id
+  intervalId = store.createStoredPage({
+    workspaceId: workspace.id,
+    title: 'Shipping',
+    markdown: 'Packing and postage.',
+    parentId: rootId,
+  }).id
   const created = await H.sites.POST(
     owner('/api/sites', {
       method: 'POST',
@@ -103,6 +110,7 @@ beforeAll(async () => {
           { pageId: rootId, position: 0, includeChildren: false },
           { pageId: setupId, position: 1, includeChildren: false },
           { pageId: billingId, position: 2, includeChildren: false },
+          { pageId: intervalId, position: 3, includeChildren: false },
         ],
       }),
     }),
@@ -119,6 +127,15 @@ beforeAll(async () => {
     .run()
   // Checked long enough ago that the default 180-day interval has passed: stale, not verified.
   store.sitesRepo.verifySitePage(siteId, setupId, ownerActorId(), Date.now() - 200 * DAY)
+  // Shipping was written before its check and checked 40 days ago: inside the 180-day default, so
+  // it is not in the queue until its own interval is set to something shorter.
+  store
+    .getDb()
+    .update(store.workspacePages)
+    .set({ updatedAt: Date.now() - 100 * DAY })
+    .where(eq(store.workspacePages.id, intervalId))
+    .run()
+  store.sitesRepo.verifySitePage(siteId, intervalId, ownerActorId(), Date.now() - 40 * DAY)
 })
 
 describe('the review queue the site answer carries (SIT-008)', () => {
@@ -141,7 +158,14 @@ describe('the review queue the site answer carries (SIT-008)', () => {
 
   it('shows each owed page with its state, its age and the check itself', async () => {
     const rows = await queue()
-    const page = html(React.createElement(SiteReviewQueue, { rows, t, onVerify: () => {} }))
+    const page = html(
+      React.createElement(SiteReviewQueue, {
+        rows,
+        t,
+        onVerify: () => {},
+        onSetInterval: () => {},
+      }),
+    )
     expect(page).toContain('Pages needing a check')
     expect(page).toContain('2 pages are waiting')
     expect(page).toContain('Setup')
@@ -164,13 +188,65 @@ describe('the review queue the site answer carries (SIT-008)', () => {
     const rows = await queue()
     const billing = rows.find((row) => row.pageId === billingId)
     expect(billing).toMatchObject({ title: 'Billing', state: 'needs_review' })
-    const page = html(React.createElement(SiteReviewQueue, { rows, t, onVerify: () => {} }))
+    const page = html(
+      React.createElement(SiteReviewQueue, {
+        rows,
+        t,
+        onVerify: () => {},
+        onSetInterval: () => {},
+      }),
+    )
     expect(page).toContain('Changed since its check')
     expect(page).toContain('Changing the words, a block, the title, the icon or the cover')
   })
 
+  it('ages a page against the interval the owner sets, not the site default', async () => {
+    // Inside the 180-day default, so nothing is owed yet.
+    expect((await queue()).map((row) => row.pageId)).not.toContain(intervalId)
+    const saved = await H.verify.PATCH(
+      owner(`/api/sites/${siteId}/pages/${intervalId}/verify`, {
+        method: 'PATCH',
+        ...json({ intervalDays: 30 }),
+      }),
+    )
+    expect(saved.status).toBe(200)
+    const rows = await queue()
+    const shipping = rows.find((row) => row.pageId === intervalId)
+    expect(shipping).toMatchObject({ title: 'Shipping', state: 'stale', ageDays: 40 })
+    expect(shipping?.intervalDays).toBe(30)
+    const page = html(
+      React.createElement(SiteReviewQueue, {
+        rows,
+        t,
+        onVerify: () => {},
+        onSetInterval: () => {},
+      }),
+    )
+    expect(page).toContain('Check every (days)')
+    expect(page).toContain('value="30"')
+  })
+
+  it('refuses an interval that is not a real number of days and keeps the stored one', async () => {
+    const refused = await H.verify.PATCH(
+      owner(`/api/sites/${siteId}/pages/${intervalId}/verify`, {
+        method: 'PATCH',
+        ...json({ intervalDays: 0 }),
+      }),
+    )
+    expect(refused.status).toBe(422)
+    const shipping = (await queue()).find((row) => row.pageId === intervalId)
+    expect(shipping?.intervalDays).toBe(30)
+  })
+
   it('says so plainly when nothing is owed', () => {
-    const page = html(React.createElement(SiteReviewQueue, { rows: [], t, onVerify: () => {} }))
+    const page = html(
+      React.createElement(SiteReviewQueue, {
+        rows: [],
+        t,
+        onVerify: () => {},
+        onSetInterval: () => {},
+      }),
+    )
     expect(page).toContain('Every published page has been checked')
     expect(page).not.toContain('Mark as checked')
   })
