@@ -14,7 +14,7 @@
  * The extension disclosure at the bottom is the table the install screen shows, with the clip-only
  * mode that needs no all-sites access.
  */
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link2 } from 'lucide-react'
 import {
   CLIP_MAX_BYTES,
@@ -55,6 +55,7 @@ import {
   clipOnlyMode,
   hasPreviewPermissions,
 } from '@learning-hub/core/capture/permissions'
+import { isSameCaptureUrl, normalizeCaptureUrl } from '@learning-hub/core/capture/url-normalize'
 import { HubApiError, apiSend } from '@/lib/transport'
 import { Button } from '@/ui/Button'
 import { Badge, Callout } from '@/ui/Feedback'
@@ -62,6 +63,8 @@ import { TextArea, TextField } from '@/ui/Field'
 import { Panel } from '@/ui/Panel'
 
 const INGEST_PATH = '/api/reading/ingest'
+/** The same list the clip queue reads, so the two tabs cannot disagree about what is saved. */
+const SAVED_KEY = 'lh.clip.saved.v1'
 const EXISTING_TAGS = ['reading', 'lecture', 'exam', 'biology']
 const PROPERTIES: ClipProperty[] = [
   { id: 'p1', name: 'Author', type: 'text' },
@@ -69,6 +72,15 @@ const PROPERTIES: ClipProperty[] = [
   { id: 'p3', name: 'Pages', type: 'number' },
   { id: 'p4', name: 'Topic', type: 'select', options: ['Biology', 'History', 'Physics'] },
 ]
+
+function readSavedUrls(): string[] {
+  try {
+    const raw = window.localStorage.getItem(SAVED_KEY)
+    return raw === null ? [] : (JSON.parse(raw) as string[])
+  } catch {
+    return []
+  }
+}
 
 /** The fragment the reply carried, as nodes the sanitizer can filter. */
 function nodesFromHtml(html: string): ClipNode[] {
@@ -108,6 +120,8 @@ export function CaptureClipStudio() {
   const [topic, setTopic] = useState('')
   const [noarchive, setNoarchive] = useState(false)
   const [noindex, setNoindex] = useState(false)
+  const [savedUrls, setSavedUrls] = useState<string[]>([])
+  const [forceDuplicate, setForceDuplicate] = useState(false)
 
   const ingest = useMemo(() => readerIngestFor(url, title), [url, title])
   const request = useMemo(
@@ -115,6 +129,14 @@ export function CaptureClipStudio() {
     [ingest],
   )
   const clean = requestIsClean({ mode: request.mode, url: request.url, title: request.title })
+  // CLP-007: the address is stored in its canonical form - lowercase host, no default port, no
+  // credentials, no tracking parameters, the rest sorted - so the same page cannot be saved twice
+  // under two spellings.
+  const cleaned = normalizeCaptureUrl(url)
+  const alreadySaved =
+    !forceDuplicate &&
+    cleaned !== null &&
+    savedUrls.some((saved) => isSameCaptureUrl(saved, cleaned))
   const wall = pageText === '' ? null : partialLabel(pageText)
   const archive = archiveNote({ noarchive, noindex })
   const sanitized = useMemo(
@@ -123,6 +145,10 @@ export function CaptureClipStudio() {
   )
   const keptProperties = visibleProperties('page', PROPERTIES)
   const siteTags = offeredTags({ bySite: { 'example.com': ['reading', 'biology'] } }, 'example.com')
+
+  useEffect(() => {
+    setSavedUrls(readSavedUrls())
+  }, [])
 
   const runClip = async () => {
     setMessage(null)
@@ -139,9 +165,10 @@ export function CaptureClipStudio() {
       return
     }
     try {
+      const target = cleaned ?? ingest.url
       const reply = await apiSend<Record<string, unknown>>(INGEST_PATH, 'POST', {
         mode: 'url',
-        url: ingest.url,
+        url: target,
         title: ingest.title,
       })
       const decided = outcomeForReply(200, ingest.title !== undefined)
@@ -154,6 +181,12 @@ export function CaptureClipStudio() {
             : ''
       setPageText(text)
       if (typeof reply.html === 'string') setFragment(reply.html)
+      // Record it where the queue already looks, so a second clip of the same page is caught in
+      // both tabs rather than only in the one that made it.
+      const savedNow = [...readSavedUrls(), target].slice(-100)
+      window.localStorage.setItem(SAVED_KEY, JSON.stringify(savedNow))
+      setSavedUrls(savedNow)
+      setForceDuplicate(false)
       setMessage(
         decided.offerBookmark
           ? 'The page could not be read, so the bookmark fallback is offered.'
@@ -199,8 +232,24 @@ export function CaptureClipStudio() {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
           />
-          <Button onClick={() => void runClip()}>Clip it</Button>
+          <Button disabled={alreadySaved} onClick={() => void runClip()}>
+            Clip it
+          </Button>
         </div>
+        {cleaned !== null && cleaned !== url.trim() && (
+          <Callout tone="neutral">
+            The address is cleaned before it is sent: {cleaned}. A default port, anything before the
+            @ and the tracking parameters are dropped, and the rest is sorted.
+          </Callout>
+        )}
+        {alreadySaved && (
+          <Callout tone="warning">
+            This page is already saved, so clipping it again would make a second item.{' '}
+            <Button variant="ghost" onClick={() => setForceDuplicate(true)}>
+              Clip it anyway
+            </Button>
+          </Callout>
+        )}
         {ingest !== null && (
           <p className="text-xs text-tertiary">
             The server fetches {placeholderPreview(ingest.url, ingest.title ?? null).url} as an
