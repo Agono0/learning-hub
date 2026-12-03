@@ -19,12 +19,17 @@
  *   - a cloze card is checked against the same excerpt the model saw (`excerptCut`,
  *     `verifyClozeAnswers`, `countText`), and a card whose answer is not in the text is dropped.
  *
- * Per device (localStorage): this is the reader's own excerpt queue, and the queue is per day.
+ * The excerpts and the day's queue belong to the learner, not to the browser: they are saved to the
+ * server (`/api/resurface`) and follow the learner to another device and through a cleared browser.
+ * This device keeps a cache so the screen opens at once and keeps working offline; it is reconciled
+ * against the server on every open and is never the record. The line under the title says honestly
+ * which state the queue is in (saving, saved, waiting on a connection, signed out). Because the
+ * queue is fixed for the day, an item decided on one device is gone from the other's queue too.
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Check, RotateCcw, Sparkles, X } from 'lucide-react'
 import type { HighlightRow } from '@learning-hub/core/reading'
-import { buildDailyQueue, explain, type DailyQueue } from '@learning-hub/core/resurface/queue'
+import { buildDailyQueue, explain } from '@learning-hub/core/resurface/queue'
 import {
   clozeAvailable,
   countText,
@@ -53,14 +58,29 @@ import {
   undoDiscard,
   type UndoOffer,
 } from '@learning-hub/core/resurface/undo'
-import { Button, Callout, EmptyState, PageHeader } from '@/ui'
+import {
+  EMPTY_RESURFACE,
+  parseResurface,
+  reconcileResurface,
+  type ResurfaceState as Saved,
+} from '@learning-hub/core/study-sync/resurface-state'
+import { Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
+import { MotionSurface } from '@/motion'
+import { SyncStatusLine } from '@/components/study-sync/SyncStatusLine'
+import { useSurfaceSync } from '@/lib/use-surface-sync'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
-const STORE = 'lh.resurface.v1'
+/** The key this screen kept its state under before it was saved to the server. */
+const LEGACY_STORE = 'lh.resurface.v1'
+const CACHE_KEY = 'lh.resurface.cache.v2'
 
-interface Saved {
-  rows: HighlightRow[]
-  queue: DailyQueue | null
-  day: string
+const SYNC = {
+  path: '/api/resurface',
+  cacheKey: CACHE_KEY,
+  legacyKey: LEGACY_STORE,
+  empty: EMPTY_RESURFACE as Saved,
+  parse: parseResurface,
+  reconcile: reconcileResurface,
 }
 
 function todayKey(): string {
@@ -68,23 +88,14 @@ function todayKey(): string {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
 }
 
-function load(): Saved {
-  if (typeof window === 'undefined') return { rows: [], queue: null, day: todayKey() }
-  try {
-    const raw = window.localStorage.getItem(STORE)
-    if (!raw) return { rows: [], queue: null, day: todayKey() }
-    return { rows: [], queue: null, day: todayKey(), ...(JSON.parse(raw) as Partial<Saved>) }
-  } catch {
-    return { rows: [], queue: null, day: todayKey() }
-  }
-}
-
-function persist(state: Saved): void {
-  if (typeof window === 'undefined') return
-  try {
-    window.localStorage.setItem(STORE, JSON.stringify(state))
-  } catch {
-    // Blocked storage keeps the session; only the saved queue is lost.
+/**
+ * An excerpt id two devices cannot both pick. The old "highest id plus one" gave a phone and a
+ * laptop the same next id, and the later save would have replaced the other's excerpt.
+ */
+function newRowId(taken: ReadonlySet<number>): number {
+  for (;;) {
+    const id = Date.now() * 1000 + Math.floor(Math.random() * 1000)
+    if (!taken.has(id)) return id
   }
 }
 
@@ -98,8 +109,8 @@ function candidatesOf(text: string): string[] {
 }
 
 export default function ResurfacePage() {
-  const [state, setState] = useState<Saved>({ rows: [], queue: null, day: todayKey() })
-  const [hydrated, setHydrated] = useState(false)
+  const { t } = useAppTranslator()
+  const { state, status, hydrated, update, retry } = useSurfaceSync<Saved>(SYNC)
   const [draft, setDraft] = useState('')
   const [offer, setOffer] = useState<UndoOffer | null>(null)
   const [message, setMessage] = useState<string | null>(null)
@@ -108,31 +119,24 @@ export default function ResurfacePage() {
   const [check, setCheck] = useState<{ kept: number; dropped: number } | null>(null)
   const shownAt = useRef<number>(Date.now())
 
-  useEffect(() => {
-    const loaded = load()
-    setState(loaded)
-    setHydrated(true)
-  }, [])
-
-  const update = (next: Partial<Saved>) => {
-    setState((prev) => {
-      const merged = { ...prev, ...next }
-      persist(merged)
-      return merged
-    })
-  }
-
   const day = todayKey()
   const rows = state.rows
-  const queue = useMemo(() => buildDailyQueue(state.queue, day, rows, new Date(), 10), [state.queue, day, rows])
+  const queue = useMemo(
+    () => buildDailyQueue(state.queue, day, rows, new Date(), 10),
+    [state.queue, day, rows],
+  )
   const current = queue.items[0] ?? null
-  const currentRow = current ? rows.find((row) => row.id === current.id) ?? null : null
+  const currentRow = current ? (rows.find((row) => row.id === current.id) ?? null) : null
 
-  // The queue is fixed for the day: store the first build so later opens return it untouched.
+  // The queue is fixed for the day: store the first build so later opens return it untouched. Not
+  // before the server has answered: another device may already have built today's queue, and two
+  // builds of the same day would each keep a different set of items.
+  const heard = status.kind !== 'loading' && status.kind !== 'checking'
   useEffect(() => {
-    if (!hydrated) return
-    if (!state.queue || state.queue.day !== day) update({ queue, day })
-  }, [hydrated, day, queue])
+    if (!hydrated || !heard) return
+    if (!state.queue || state.queue.day !== day) update({ queue })
+    // `update` is stable; `queue` is derived from the state and day it is compared to.
+  }, [hydrated, heard, day, queue])
 
   useEffect(() => {
     shownAt.current = Date.now()
@@ -150,7 +154,9 @@ export default function ResurfacePage() {
             ...row,
             strength: result === 'keep' ? Math.min(1, row.strength + 0.2) : 0,
             triaged: (result === 'keep' ? 1 : 2) as HighlightRow['triaged'],
-            lastReviewedAt: countsAsSeen(visibleMs) ? new Date().toISOString() : row.lastReviewedAt ?? null,
+            lastReviewedAt: countsAsSeen(visibleMs)
+              ? new Date().toISOString()
+              : (row.lastReviewedAt ?? null),
             lastShownOn: day,
           }
         : row,
@@ -160,7 +166,7 @@ export default function ResurfacePage() {
       rows: nextRows,
       queue: { ...queue, items: settle(queue.items, current.id, 'ok') },
     })
-    setMessage(announced(result))
+    setMessage(t(announced(result)))
   }
 
   const undo = () => {
@@ -168,25 +174,26 @@ export default function ResurfacePage() {
     const restored = undoDiscard(offer, Date.now())
     setOffer(null)
     if (!restored) {
-      setMessage('The undo window has passed; the excerpt stays discarded.')
+      setMessage(t('resurface.undo.expired'))
       return
     }
     update({
       rows: rows.map((row) => (row.id === restored.id ? { ...row, ...restored } : row)),
     })
-    setMessage('Restored.')
+    setMessage(t('resurface.undo.restored'))
   }
 
   const saveSuggestions = () => {
     const keep = toSave(suggestionList)
     if (keep.length === 0) {
-      setMessage('Nothing ticked, so nothing was saved.')
+      setMessage(t('resurface.suggest.nothing'))
       return
     }
     const nextRows = [...rows]
-    let id = rows.reduce((max, row) => Math.max(max, row.id), 0)
+    const taken = new Set(rows.map((row) => row.id))
     for (const text of keep) {
-      id += 1
+      const id = newRowId(taken)
+      taken.add(id)
       nextRows.push({
         id,
         sourceId: currentRow?.sourceId ?? 0,
@@ -198,7 +205,7 @@ export default function ResurfacePage() {
     }
     update({ rows: nextRows })
     setSuggestionList((list) => list.map((item) => ({ ...item, checked: false })))
-    setMessage(`${keep.length} sentence${keep.length === 1 ? '' : 's'} saved at strength ${initialStrength()}.`)
+    setMessage(t('resurface.suggest.saved', { count: keep.length, strength: initialStrength() }))
   }
 
   const runCloze = () => {
@@ -209,54 +216,68 @@ export default function ResurfacePage() {
       answers: [word],
     }
     if (!clozeAvailable(current.text)) {
-      setMessage('This excerpt is too short to make a cloze card from.')
+      setMessage(t('resurface.cloze.tooShort'))
       return
     }
     const result = verifyClozeAnswers(current.text, [card])
     setCheck({ kept: result.kept.length, dropped: result.dropped })
     setMessage(
       result.kept.length
-        ? `Card kept: ${countText(result).params.n} card, ${countText(result).params.m} dropped.`
-        : 'Dropped: that word is not in the excerpt as written.',
+        ? t(countText(result).key, countText(result).params)
+        : t('resurface.cloze.dropped'),
     )
   }
 
-  return (
-    <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-4">
-      <PageHeader title="Resurface" subtitle="One queue a day, from what you kept" />
+  const field =
+    'rounded-lg border border-neutral-300 bg-transparent px-2 py-1 text-sm dark:border-(--hub-border)'
+  const why = current ? explain(currentRow ?? {}, new Date()) : null
 
-      {!hydrated && <p className="text-sm text-tertiary">Loading…</p>}
+  return (
+    <MotionSurface
+      id="resurface.queue"
+      as="div"
+      className="mx-auto w-full max-w-3xl px-4 pb-24 pt-4"
+    >
+      <PageHeader title={t('resurface.title')} subtitle={t('resurface.subtitle')} />
+
+      <SyncStatusLine status={status} t={t} onRetry={retry} />
+
+      {!hydrated && <Skeleton className="h-40 w-full rounded-xl" />}
 
       {hydrated && (
         <>
           <section className="panel mb-4 rounded-xl p-3" aria-labelledby="add-title">
             <h2 id="add-title" className="text-sm font-semibold text-strong">
-              Add an excerpt
+              {t('resurface.add.heading')}
             </h2>
             <div className="mt-2 flex gap-2">
               <input
-                className="flex-1 rounded-lg border border-neutral-300 bg-transparent px-2 py-1 text-sm dark:border-(--hub-border)"
-                placeholder="A passage worth coming back to"
+                className={`${field} flex-1`}
+                placeholder={t('resurface.add.placeholder')}
                 value={draft}
+                maxLength={10_000}
                 onChange={(e) => setDraft(e.target.value)}
               />
               <Button
                 onClick={() => {
                   const text = draft.trim()
                   if (!text) return
-                  const id = rows.reduce((max, row) => Math.max(max, row.id), 0) + 1
+                  const id = newRowId(new Set(rows.map((row) => row.id)))
                   update({
-                    rows: [...rows, { id, sourceId: 0, text, strength: 0.3, triaged: 0, lastReviewedAt: null }],
+                    rows: [
+                      ...rows,
+                      { id, sourceId: 0, text, strength: 0.3, triaged: 0, lastReviewedAt: null },
+                    ],
                     queue: null,
                   })
                   setDraft('')
                 }}
               >
-                Add
+                {t('resurface.add.action')}
               </Button>
             </div>
             <p className="mt-1 text-[11px] text-tertiary">
-              {rows.length} excerpt{rows.length === 1 ? '' : 's'} in your library. The queue is fixed for {day}.
+              {t('resurface.add.library', { count: rows.length, day })}
             </p>
           </section>
 
@@ -269,45 +290,54 @@ export default function ResurfacePage() {
           {offer && (
             <div className="panel mb-3 flex items-center justify-between rounded-xl p-3 text-sm">
               <span className="text-secondary">
-                Discarded. Undo for {Math.round(UNDO_WINDOW_MS / 1000)} seconds.
+                {t('resurface.undo.offer', { seconds: Math.round(UNDO_WINDOW_MS / 1000) })}
               </span>
               <Button variant="secondary" onClick={undo}>
-                <RotateCcw className="size-4" aria-hidden /> Undo
+                <RotateCcw className="size-4" aria-hidden /> {t('resurface.undo.action')}
               </Button>
             </div>
           )}
 
           {!current ? (
-            <EmptyState
-              title="Nothing to resurface"
-              description="Add an excerpt, or come back tomorrow: each item is shown once a day at most."
-            />
+            <EmptyState title={t('l7d.resurface.empty')} description={t('resurface.empty.body')} />
           ) : (
             <section className="panel rounded-xl p-4" aria-labelledby="item-title">
-              <h2 id="item-title" className="text-xs font-semibold uppercase tracking-wide text-tertiary">
-                Today’s item · {explain(currentRow ?? {}, new Date()).key}
+              <h2
+                id="item-title"
+                className="text-xs font-semibold uppercase tracking-wide text-tertiary"
+              >
+                {t('resurface.item.heading', { why: why ? t(why.key, why.params) : '' })}
               </h2>
               <blockquote className="mt-2 border-s-2 border-neutral-300 ps-3 text-base text-strong dark:border-(--hub-border)">
                 {excerptCut(current.text)}
               </blockquote>
               <p className="mt-1 text-[11px] text-tertiary">
-                {queue.items.length} left today · strength {(currentRow?.strength ?? 0).toFixed(2)} · counts as seen
-                after {Math.round(SEEN_MIN_MS / 1000)}s on screen
+                {t('resurface.item.line', {
+                  left: queue.items.length,
+                  strength: (currentRow?.strength ?? 0).toFixed(2),
+                  seconds: Math.round(SEEN_MIN_MS / 1000),
+                })}
               </p>
 
               <div className="mt-3 flex flex-wrap gap-2">
                 <Button onClick={() => decide('keep')}>
-                  <Check className="size-4" aria-hidden /> Keep
+                  <Check className="size-4" aria-hidden /> {t('resurface.keep')}
                 </Button>
                 <Button variant="secondary" onClick={() => decide('discard')}>
-                  <X className="size-4" aria-hidden /> Discard
+                  <X className="size-4" aria-hidden /> {t('resurface.discard')}
                 </Button>
               </div>
 
               <div className="mt-4 border-t border-neutral-200 pt-3 dark:border-(--hub-border)">
                 <p className="text-xs font-semibold text-secondary">
                   <Sparkles className="me-1 inline size-3" aria-hidden />
-                  {suggestLabel().key} · {suggestCountText(suggestionList).params.n} candidates
+                  {t('resurface.suggest.label', {
+                    label: t(suggestLabel().key),
+                    count: t(
+                      suggestCountText(suggestionList).key,
+                      suggestCountText(suggestionList).params,
+                    ),
+                  })}
                 </p>
                 <ul className="mt-1 space-y-1">
                   {suggestionList.map((item, index) => (
@@ -316,36 +346,38 @@ export default function ResurfacePage() {
                         type="checkbox"
                         checked={item.checked}
                         onChange={() => setSuggestionList((list) => toggle(list, index))}
-                        aria-label={`Keep: ${item.text}`}
+                        aria-label={t('resurface.suggest.keep', { text: item.text })}
                       />
                       <span>{item.text}</span>
                     </li>
                   ))}
                 </ul>
                 <p className="mt-1 text-[11px] text-tertiary">
-                  {selected(suggestionList).length} ticked
+                  {t('resurface.suggest.ticked', { count: selected(suggestionList).length })}
                 </p>
                 <Button variant="secondary" className="mt-1" onClick={saveSuggestions}>
-                  Save ticked
+                  {t('resurface.suggest.save')}
                 </Button>
               </div>
 
               <div className="mt-4 border-t border-neutral-200 pt-3 dark:border-(--hub-border)">
-                <p className="text-xs font-semibold text-secondary">Cloze card</p>
+                <p className="text-xs font-semibold text-secondary">
+                  {t('resurface.cloze.heading')}
+                </p>
                 <div className="mt-1 flex gap-2">
                   <input
-                    className="flex-1 rounded-lg border border-neutral-300 bg-transparent px-2 py-1 text-sm dark:border-(--hub-border)"
-                    placeholder="A word from the excerpt to blank out"
+                    className={`${field} flex-1`}
+                    placeholder={t('resurface.cloze.placeholder')}
                     value={blankWord}
                     onChange={(e) => setBlankWord(e.target.value)}
                   />
                   <Button variant="secondary" onClick={runCloze}>
-                    Make card
+                    {t('resurface.cloze.make')}
                   </Button>
                 </div>
                 {check && (
                   <p className="mt-1 text-[11px] text-tertiary">
-                    {check.kept} kept, {check.dropped} dropped against the excerpt the card was made from.
+                    {t('resurface.cloze.check', { kept: check.kept, dropped: check.dropped })}
                   </p>
                 )}
               </div>
@@ -353,6 +385,6 @@ export default function ResurfacePage() {
           )}
         </>
       )}
-    </div>
+    </MotionSurface>
   )
 }

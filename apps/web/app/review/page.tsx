@@ -1769,7 +1769,8 @@ function ReviewPageInner() {
                 />
                 {exerciseResult && (
                   <Button variant="primary" onClick={advanceAfterExercise}>
-                    {t('l7.review.session.nextCard')} <ArrowRight className="h-4 w-4" />
+                    {t('l7.review.session.nextCard')}{' '}
+                    <ArrowRight className="h-4 w-4 rtl:-scale-x-100" />
                   </Button>
                 )}
               </div>
@@ -2025,7 +2026,7 @@ function ReviewPageInner() {
             void qc.invalidateQueries({ queryKey: ['timeline', 7] })
           }}
         >
-          {t('l7.review.endSession')} <ArrowRight className="h-3.5 w-3.5" />
+          {t('l7.review.endSession')} <ArrowRight className="h-3.5 w-3.5 rtl:-scale-x-100" />
         </Button>
       </div>
 
@@ -2172,7 +2173,7 @@ function CorrectionsScreen({
           ))}
         </ul>
         <Button variant="primary" onClick={onDone}>
-          {t('l7.review.corrections.done')} <ArrowRight className="h-4 w-4" />
+          {t('l7.review.corrections.done')} <ArrowRight className="h-4 w-4 rtl:-scale-x-100" />
         </Button>
       </ClayIn>
     </div>

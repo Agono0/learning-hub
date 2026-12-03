@@ -5,6 +5,7 @@
  * Supports lecture transcripts, academic papers, syntax codebases, and markdown study notes.
  */
 import { useEffect, useState } from 'react'
+import { formatAppNumber } from '@/lib/format'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import {
   BookOpen,

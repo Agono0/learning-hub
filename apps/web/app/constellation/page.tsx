@@ -416,7 +416,7 @@ export default function ConstellationPage() {
             aria-label="Concept graph. Use the concept list below to inspect concepts with a keyboard."
             role="img"
           />
-          <div className="absolute bottom-2 left-2 flex flex-wrap items-center gap-3 rounded-lg bg-black/60 px-3 py-1.5 text-xs text-neutral-300">
+          <div className="absolute bottom-2 start-2 flex flex-wrap items-center gap-3 rounded-lg bg-black/60 px-3 py-1.5 text-xs text-neutral-300">
             <span className="flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full bg-sky-400" /> Mastered (&gt; 80%)
             </span>

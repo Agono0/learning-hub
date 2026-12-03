@@ -1,4 +1,6 @@
 import type { PlannerResult } from '@learning-hub/core'
+import { formatAppNumber } from '@/lib/format'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { pct } from './types'
 import { formatAppNumber } from '@/lib/format'
 
@@ -6,7 +8,7 @@ export function AssumptionsBlock({ r, truncated }: { r: PlannerResult; truncated
   const c = r.coverage
   const t = r.timing
   const cal = r.calibration
-  const when = new Date(r.asOf).toLocaleString()
+  const when = formatMoment(new Date(r.asOf), currentAppLocale(), 'date-time') ?? ''
   return (
     <section
       aria-labelledby="rp-assumptions"

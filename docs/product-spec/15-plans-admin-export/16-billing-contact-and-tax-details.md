@@ -4,7 +4,8 @@ Header: repo read at branch head `9e62f2cc` (`docs/product-spec-1`). Template: `
 
 Read in the tree before writing:
 
-- `packages/db/src/schema.ts` has no invoice, payment, billing-contact or tax table, and there is no billing provider integration in the tree, so every row here is `[ ]` new with a migration placeholder.
+- `packages/db/src/schema.ts` has the invoice and invoice-line tables (migration 555), no billing-contact table, and no tax table at all - tax details are vault class and never get one (see BCT-002). There is no billing provider integration in the tree. Entries that still need a table are `[ ]` new with a migration placeholder.
+- The vault rule this file follows: a fact that identifies a person's money is sealed with the vault key and lives only in the private vault item, so no query, export or support path can derive it from a row. Tax identifiers and a billing contact's address are that kind of fact.
 - No price, rate or threshold is stated anywhere in this file (PLN-005 keeps prices out of the spec); the entries describe who is told and what is recorded, not what is charged.
 - `packages/core/src/notification-center/` is the delivery path an invoice notice goes through, and it is where a billing contact's own notification settings apply.
 
@@ -22,7 +23,8 @@ Read in the tree before writing:
   - 7. A test sets an outside billing contact and asserts they receive billing notices and cannot open any workspace content.
   - 8. A test asserts a non-owner admin cannot change the contact and sees why.
   - 9. A test removes the owner and asserts the billing contact is unchanged and the no-owner flag is set.
-- **Data:** `workspace_billing_contacts(workspace_id, principal_id, kind, verified_at)` (`new`), migration number placeholder.
+- **Data:** `workspace_billing_contacts(workspace_id, principal_id, kind, verified_at)` (`new`), migration number placeholder. The row holds who is billed, not how to reach them: a contact's address and phone are vault class, sealed in the private vault item exactly as the tax fields are (BCT-002), so a leaked table cannot be a list of people's mailboxes.
+- **Access to a contact's details:** nobody reads another person's contact details from the app. The support path reaches them only through a time-boxed, revocable grant (`support_grants`, SUP-004), which records who acted, why, and when it was revoked, so a lookup is attributable rather than silent.
 - **API and events:** `PUT /api/billing/contacts` (`new`). Events `billing.contact.changed`.
 - **UI:** the billing screen's contact line and its change sheet.
 - **Repo placement:** core `packages/core/src/billing/contacts.ts` (`new`), tests (`new`).
@@ -49,24 +51,28 @@ Read in the tree before writing:
   - 4. The billing address is a structured address, not a free-text block, so a country change cannot leave a mismatched postcode format.
   - 5. The legal name defaults to the workspace name but is editable, and the invoice shows the legal name when one is set.
   - 6. A country whose format we do not validate is accepted as given and marked unvalidated on the invoice, rather than being refused or pretended to be checked.
+  - 11. The fields live in the private vault, sealed with the vault key, and never in a table: there is no `workspace_tax_details` and there is no server route that accepts them, so no query, export or backup of the database can produce a tax identifier.
+  - 12. A vault that does not exist yet and a vault that is locked are two different states, and the screen says which one it is: "no vault on this device yet" offers to create one, "locked" offers to unlock. Neither is shown as a form that fails on save.
+  - 13. What leaves the device is the invoice line, not the fields: the invoice carries the supplied legal name and the masked identifier, and the sealed body never travels.
   - 7. Tax fields are visible only to the owner and the billing contact, and are never shown to a plain member.
   - 8. A test enters a malformed identifier and asserts the refusal names the expected shape.
   - 9. A test changes the tax identifier and asserts an already-issued invoice is unchanged.
   - 10. A test asserts an unvalidated country is marked as such on the invoice.
-- **Data:** `workspace_tax_details(workspace_id, country, tax_id, legal_name, address JSON, validated)` (`new`).
-- **API and events:** `PUT /api/billing/tax` (`new`). Events `billing.tax.changed`.
-- **UI:** the tax details form and the invoice's tax block.
-- **Repo placement:** core `packages/core/src/billing/tax.ts` (`new`), tests (`new`).
+- **Data:** no table. The fields are one private-vault item, classified `vault` (`TAX_DETAILS_CLASSIFICATION` in `packages/core/src/billing/tax.ts`), whose sealed body is `{ kind: 'billing-tax', v: 1, details }`. A `workspace_tax_details` table is explicitly **not** part of this design; if one is ever proposed, it is a change to the vault classification and needs the owner's word.
+- **API and events:** no route and no event. The panel reads and writes the vault item through the private vault controller on the device; the server never sees the fields, so there is nothing to accept and nothing to announce. The invoice line is produced where the invoice is (BIL-001).
+- **UI:** the tax panel on the billing screen (`apps/web/src/components/BillingTaxPanel.tsx`, shipped), and the invoice's tax block.
+- **Repo placement:** core `packages/core/src/billing/tax.ts` (shipped: `validateTaxDetails`, `maskTaxId`, `toVaultPayload` / `fromVaultPayload`, `taxInvoiceLine`, `TAX_ID_RULES`); the panel (shipped); the panel's vault round-trip test (shipped); message keys in `packages/core/src/i18n/catalogs/lanes/l5v-billing-tax.ts` (shipped).
 - **Dependencies:** BCT-001, BIL-001, ADX-002.
 - **Acceptance:**
-  - [ ] Fields are optional as a set and their absence is stated on the invoice.
-  - [ ] A malformed identifier is refused with the expected shape.
+  - [x] Fields are optional as a set and their absence is stated on the invoice (`taxInvoiceLine`).
+  - [x] A malformed identifier is refused with the expected shape (`validateTaxDetails` returns the issue, never a bare "invalid").
   - [ ] A change never rewrites an issued invoice.
-  - [ ] An unvalidated country is marked, not refused.
+  - [x] An unvalidated country is marked, not refused.
   - [ ] Only the owner and billing contact see tax fields.
+  - [x] Nothing is written to a table: the sealed body carries no plaintext and a locked vault refuses the write (panel test).
 - **Test plan:** a format-refusal test; an issued-invoice-unchanged test; an unvalidated-country test; a visibility test.
 - **Sources:** our design. No tax rate or jurisdiction rule is stated here.
-- **Baseline:** `[ ]` no tax fields exist.
+- **Baseline:** `[x]` shipped as a vault item with a panel on the billing screen. The validation module and the panel's round trip are on main; the invoice's tax block and the owner/billing-contact visibility rule are not yet.
 - **Arabic and RTL:** Address fields follow the chosen country's order; the form mirrors and identifiers stay Latin.
 
 ### BCT-003 An invoice reaches the billing contact and the owner can always fetch it

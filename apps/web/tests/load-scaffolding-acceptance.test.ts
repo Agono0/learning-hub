@@ -8,7 +8,7 @@
 import { describe, expect, it } from 'vitest'
 import { POST as cognitiveLoadPOST } from '../src/server/handlers/cognitive-load/route'
 import { POST as scaffoldingPOST } from '../src/server/handlers/scaffolding/route'
-import { POST as thresholdPOST } from '../src/server/handlers/threshold/route'
+import { evaluateLiminalTrajectory } from '@learning-hub/core'
 import { POST as zpdPOST } from '../src/server/handlers/zpd/route'
 import { OwnerRequest as Request } from './helpers/principal'
 
@@ -64,14 +64,10 @@ describe('43 CLO-105 scaffolding snapshot protocol', () => {
 })
 
 describe('43 CLO-109 threshold trajectory defaults', () => {
-  it('returns PRE_LIMINAL and zero fluency for an empty evaluate_trajectory POST', async () => {
-    const res = await post(thresholdPOST, 'http://x/api/threshold', {})
-    const json = (await res.json()) as {
-      diagnostic: { phase: string; overallFluencyScore: number }
-    }
-    expect(res.status).toBe(200)
-    expect(json.diagnostic.phase).toBe('PRE_LIMINAL')
-    expect(json.diagnostic.overallFluencyScore).toBe(0)
+  it('returns PRE_LIMINAL and zero fluency for an empty evaluate_trajectory call', () => {
+    const diagnostic = evaluateLiminalTrajectory('tc_pointers_memory', {})
+    expect(diagnostic.phase).toBe('PRE_LIMINAL')
+    expect(diagnostic.overallFluencyScore).toBe(0)
   })
 })
 

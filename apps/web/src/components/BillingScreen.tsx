@@ -102,35 +102,38 @@ export function BillingScreen() {
 
   // `quiet` refreshes the numbers without swapping the screen for the loading state, so a panel that
   // just changed something keeps its own confirmation on screen.
-  const load = useCallback(async (quiet = false) => {
-    if (!workspaceId) {
-      setLoading(false)
-      return
-    }
-    if (!quiet) setLoading(true)
-    setError(null)
-    try {
-      const summaryPayload = await apiGet<SummaryPayload>('/api/billing/summary', {
-        workspaceId,
-        year: String(year),
-      })
-      setSummary(summaryPayload)
-      if (summaryPayload.canRead) {
-        const query: Record<string, string | undefined> = {
+  const load = useCallback(
+    async (quiet = false) => {
+      if (!workspaceId) {
+        setLoading(false)
+        return
+      }
+      if (!quiet) setLoading(true)
+      setError(null)
+      try {
+        const summaryPayload = await apiGet<SummaryPayload>('/api/billing/summary', {
           workspaceId,
           year: String(year),
-          page: String(page),
+        })
+        setSummary(summaryPayload)
+        if (summaryPayload.canRead) {
+          const query: Record<string, string | undefined> = {
+            workspaceId,
+            year: String(year),
+            page: String(page),
+          }
+          if (status) query.status = status
+          if (search) query.search = search
+          setList(await apiGet<InvoiceListPayload>('/api/billing/invoices', query))
         }
-        if (status) query.status = status
-        if (search) query.search = search
-        setList(await apiGet<InvoiceListPayload>('/api/billing/invoices', query))
+      } catch {
+        setError(t('billing.error'))
+      } finally {
+        setLoading(false)
       }
-    } catch {
-      setError(t('billing.error'))
-    } finally {
-      setLoading(false)
-    }
-  }, [workspaceId, year, status, search, page, t])
+    },
+    [workspaceId, year, status, search, page, t],
+  )
 
   useEffect(() => {
     void load()
@@ -379,51 +382,56 @@ export function BillingScreen() {
         />
       ) : (
         <Panel className="overflow-x-auto">
-          <table className="w-full min-w-[34rem] text-sm">
-            <thead>
-              <tr className="text-start text-neutral-500">
-                <th scope="col" className="py-1 text-start">
-                  {t('billing.col.number')}
-                </th>
-                <th scope="col" className="py-1 text-start">
-                  {t('billing.col.issued')}
-                </th>
-                <th scope="col" className="py-1 text-start">
-                  {t('billing.col.status')}
-                </th>
-                <th scope="col" className="py-1 text-start">
-                  {t('billing.col.due')}
-                </th>
-                <th scope="col" className="py-1 text-end">
-                  {t('billing.col.amount')}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr
-                  key={row.number}
-                  className="border-t border-neutral-100 dark:border-neutral-800"
-                >
-                  <td className="py-1">{row.number}</td>
-                  <td className="py-1">{row.issuedOn}</td>
-                  <td className="py-1">
-                    {row.paymentState
-                      ? row.paymentState.state === 'overdue'
-                        ? t('billing.payment.overdue', { days: row.paymentState.daysOverdue })
-                        : row.paymentState.state === 'paid'
-                          ? row.handSettledOn
-                            ? t('billing.settle.badge', { date: row.handSettledOn })
-                            : t('billing.payment.paid')
-                          : t('billing.payment.due')
-                      : t(`billing.status.${row.status}`)}
-                  </td>
-                  <td className="py-1">{row.dueOn ?? '—'}</td>
-                  <td className="py-1 text-end">{money(row.amountMinor, row.currency)}</td>
+          {/* The minimum width lives on this wrapper, not on the table: globals.css sets
+              `.panel table { min-width: 100% }` outside Tailwind's layers, so a min-w utility on the
+              table loses to it and the columns get crushed at 360px instead of scrolling. */}
+          <div className="min-w-[34rem]">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-start text-neutral-500">
+                  <th scope="col" className="py-1 text-start">
+                    {t('billing.col.number')}
+                  </th>
+                  <th scope="col" className="py-1 text-start">
+                    {t('billing.col.issued')}
+                  </th>
+                  <th scope="col" className="py-1 text-start">
+                    {t('billing.col.status')}
+                  </th>
+                  <th scope="col" className="py-1 text-start">
+                    {t('billing.col.due')}
+                  </th>
+                  <th scope="col" className="py-1 text-end">
+                    {t('billing.col.amount')}
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr
+                    key={row.number}
+                    className="border-t border-neutral-100 dark:border-neutral-800"
+                  >
+                    <td className="py-1">{row.number}</td>
+                    <td className="py-1">{row.issuedOn}</td>
+                    <td className="py-1">
+                      {row.paymentState
+                        ? row.paymentState.state === 'overdue'
+                          ? t('billing.payment.overdue', { days: row.paymentState.daysOverdue })
+                          : row.paymentState.state === 'paid'
+                            ? row.handSettledOn
+                              ? t('billing.settle.badge', { date: row.handSettledOn })
+                              : t('billing.payment.paid')
+                            : t('billing.payment.due')
+                        : t(`billing.status.${row.status}`)}
+                    </td>
+                    <td className="py-1">{row.dueOn ?? '—'}</td>
+                    <td className="py-1 text-end">{money(row.amountMinor, row.currency)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           {list && list.pageCount > 1 ? (
             <div className="flex items-center justify-between pt-2 text-sm">
               <Button

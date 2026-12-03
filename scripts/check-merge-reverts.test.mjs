@@ -1,0 +1,126 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+const SCRIPT = new URL('./check-merge-reverts.mjs', import.meta.url).pathname
+
+/** A throwaway repo with one commit per call; returns its dir and a git helper. */
+function repo() {
+  const dir = mkdtempSync(join(tmpdir(), 'merge-reverts-'))
+  const git = (...a) =>
+    execFileSync('git', a, { cwd: dir, encoding: 'utf8', env: { ...process.env, GIT_AUTHOR_NAME: 'T', GIT_AUTHOR_EMAIL: 't@e', GIT_COMMITTER_NAME: 'T', GIT_COMMITTER_EMAIL: 't@e' } })
+  git('init', '-q', '-b', 'main')
+  return { dir, git }
+}
+
+const write = (dir, name, body) => writeFileSync(join(dir, name), body)
+
+function commit(git, message) {
+  git('add', '-A')
+  git('commit', '-q', '-m', message)
+  return git('rev-parse', 'HEAD').trim()
+}
+
+const run = (dir, args = []) => spawnSync('node', [SCRIPT, ...args], { cwd: dir, encoding: 'utf8' })
+
+test('a squash that deletes work another merge added is reported with the adding sha', () => {
+  const { dir, git } = repo()
+  try {
+    write(dir, 'a.ts', 'export const a = 1\n')
+    const base = commit(git, 'base')
+    write(dir, 'b.ts', 'export const b = 2\n')
+    const added = commit(git, 'add b')
+    // the stale squash: b.ts disappears in a later first-parent commit
+    rmSync(join(dir, 'b.ts'))
+    commit(git, 'squash that carries a stale tree')
+    const out = run(dir, ['--range', `${base}..HEAD`])
+    assert.equal(out.status, 1, out.stderr)
+    assert.match(out.stderr, /b\.ts/)
+    assert.ok(out.stderr.includes(added.slice(0, 9)), 'the adding sha is named')
+    assert.match(out.stderr, /What to do/)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('a squash that reverts lines another merge added is reported as a line-level revert', () => {
+  const { dir, git } = repo()
+  try {
+    write(dir, 'a.ts', 'export const a = 1\n')
+    const base = commit(git, 'base')
+    write(
+      dir,
+      'a.ts',
+      'export const a = 1\n\n/** A rule that took real work to get right, kept here for the next reader. */\nexport function keptRule(): number {\n  // the answer is deliberately not obvious from the name of the function\n  return 42\n}\n',
+    )
+    const added = commit(git, 'add the rule')
+    write(dir, 'a.ts', 'export const a = 1\n')
+    commit(git, 'squash that carries a stale tree')
+    const out = run(dir, ['--range', `${base}..HEAD`])
+    assert.equal(out.status, 1, out.stderr)
+    assert.match(out.stderr, /a\.ts: \d+ line\(s\) from/)
+    assert.ok(out.stderr.includes(added.slice(0, 9)), 'the adding sha is named')
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('a range with nothing reverted is clean', () => {
+  const { dir, git } = repo()
+  try {
+    write(dir, 'a.ts', 'export const a = 1\n')
+    const base = commit(git, 'base')
+    write(dir, 'b.ts', 'export const b = 2\n')
+    commit(git, 'add b')
+    write(dir, 'c.ts', 'export const c = 3\n')
+    commit(git, 'add c')
+    const out = run(dir, ['--range', `${base}..HEAD`])
+    assert.equal(out.status, 0, out.stderr)
+    assert.match(out.stdout, /clean across/)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('branch mode flags a branch that would delete what the base gained', () => {
+  const { dir, git } = repo()
+  try {
+    write(dir, 'a.ts', 'export const a = 1\n')
+    commit(git, 'base')
+    git('checkout', '-q', '-b', 'feature')
+    write(dir, 'f.ts', 'export const f = 1\n')
+    commit(git, 'feature work')
+    git('checkout', '-q', 'main')
+    write(dir, 'b.ts', 'export const b = 2\n')
+    const added = commit(git, 'add b on main')
+    git('checkout', '-q', 'feature')
+    write(dir, 'f2.ts', 'export const f2 = 2\n')
+    commit(git, 'feature work again')
+    const out = run(dir, ['--base', 'main'])
+    assert.equal(out.status, 1, out.stderr)
+    assert.match(out.stderr, /b\.ts/)
+    assert.ok(out.stderr.includes(added.slice(0, 9)), 'the adding sha is named')
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('branch mode is clean when the branch only adds', () => {
+  const { dir, git } = repo()
+  try {
+    write(dir, 'a.ts', 'export const a = 1\n')
+    commit(git, 'base')
+    git('checkout', '-q', '-b', 'feature')
+    write(dir, 'f.ts', 'export const f = 1\n')
+    commit(git, 'feature work')
+    git('checkout', '-q', 'main')
+    const out = run(dir, ['--base', 'main'])
+    assert.equal(out.status, 0, out.stderr)
+    assert.match(out.stdout, /clean across/)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
