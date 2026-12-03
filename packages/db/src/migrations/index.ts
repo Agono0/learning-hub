@@ -1,4 +1,5 @@
 import { communityItemTitleVersionMigration } from './538-community-item-title-version'
+import { readingBookMigration } from './541-reading-book'
 /**
  * The ordered migration registry. To change the schema of EXISTING databases:
  *
@@ -699,6 +700,9 @@ export const MIGRATIONS: readonly Migration[] = [
   // A community item's title and version (SOC-701), number 538: 535 feature_flags, 536 member-end-date
   // and 537 online_themes were taken or claimed first.
   communityItemTitleVersionMigration,
+  // The book an imported EPUB becomes, its position and reader settings (18/25 EPB-002, 18/30 RDM-005/006),
+  // number 541 (arrived unnumbered from feat/unit-t6; 539 billing tables and 540 collab_ops actor_id came first).
+  readingBookMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
