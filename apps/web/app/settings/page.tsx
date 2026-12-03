@@ -133,6 +133,12 @@ import { CalendarSection } from './sections/CalendarSection'
 import { AppearanceSection } from './sections/AppearanceSection'
 import { InAppNotices } from '@/components/settings/InAppNotices'
 import { StudyDefaultsSection } from './sections/StudyDefaultsSection'
+import { DiscoverySyncSection } from './sections/DiscoverySyncSection'
+import { KeyboardSection } from './sections/KeyboardSection'
+import { BackupSection } from './sections/BackupSection'
+import { PrivacySection } from './sections/PrivacySection'
+import { SharedSpace } from '@/components/settings/SharedSpace'
+import { SoundControls } from '@/components/settings/SoundControls'
 import { SettingsSearchBar } from '@/components/settings/SettingsSearchBar'
 import { HistoryRetentionSection } from '@/components/settings/HistoryRetentionSection'
 import { DetoxWizard } from '@/components/DetoxWizard'
@@ -284,7 +290,13 @@ const SECTION_ANCHORS = [
   { id: 'settings-reminders', labelKey: 'settings.section.reminders' },
   { id: 'settings-permissions', labelKey: 'settings.section.permissions' },
   { id: 'settings-updates', labelKey: 'settings.section.updates' },
+  { id: 'settings-keyboard', labelKey: 'settings.shortcuts.heading' },
   { id: 'settings-shortcuts', labelKey: 'settings.pageSection.shortcuts' },
+  { id: 'settings-discovery-sync', labelKey: 'settings.section.discoverySync' },
+  { id: 'settings-backup', labelKey: 'settings.section.backup' },
+  { id: 'settings-privacy', labelKey: 'settings.section.privacy' },
+  { id: 'settings-shared-space', labelKey: 'settings.shared.heading' },
+  { id: 'settings-sounds', labelKey: 'settings.sounds.heading' },
   { id: 'settings-online', labelKey: 'settings.section.online' },
   { id: 'settings-power-tools', labelKey: 'settings.section.powerTools' },
   { id: 'settings-anki', labelKey: 'settings.section.anki' },
@@ -943,6 +955,23 @@ export default function SettingsPage() {
         <CalendarSection />
         <AppearanceSection />
         <StudyDefaultsSection />
+        <KeyboardSection />
+        <BackupSection />
+        <PrivacySection />
+        <section
+          id="settings-shared-space"
+          className="panel scroll-mt-32 space-y-4 md:scroll-mt-24"
+        >
+          <SharedSpace />
+        </section>
+        <section id="settings-sounds" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
+          <SoundControls />
+        </section>
+      </Reveal>
+
+      {/* Nearby devices and local sync (spec 26, LSYN-021 to LSYN-028). */}
+      <Reveal>
+        <DiscoverySyncSection />
       </Reveal>
 
       {/* Page history retention: the window, the storage each choice keeps (spec 12 HIS-022). */}

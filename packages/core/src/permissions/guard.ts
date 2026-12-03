@@ -66,12 +66,26 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
     'PUBLIC_BY_DESIGN: the same confirmation token; a submitter asks the owner to delete their submission without an account',
   'api/forms/uploads/[hash]':
     'PUBLIC_BY_DESIGN: content-addressed by the sha256 of the bytes, served as an attachment with nosniff and the stored signed mime - knowing the hash means having the bytes',
+  'api/f/[publicId]/plain':
+    'PUBLIC_BY_DESIGN: a published form opened as plain HTML when JavaScript is off, read by whoever holds the form link',
+  'api/f/[publicId]/submit-plain':
+    "PUBLIC_BY_DESIGN: a plain-HTML submission to a published form, sent by whoever holds the form link; the form's own schema decides what it accepts",
+  'api/f/[publicId]/embed':
+    'PUBLIC_BY_DESIGN: a published form inside a frame the owner allowed, read by whoever holds the form link',
+  'api/f/[publicId]/q/[fieldId]':
+    'PUBLIC_BY_DESIGN: one question of a published form, embedded alone on a site the owner allowed',
+  'api/embed/client.js':
+    'PUBLIC_BY_DESIGN: the static script an embed loads from this origin; it carries no data',
   'api/auth/pair': 'redeems a one-time pairing secret; there is no session yet',
   'api/one-time/[id]/open':
     'a one time secret, opened by whoever holds the link and never linked to an account',
   'api/s/[publicId]': 'a published site page, opened by whoever holds the site link',
   'api/share/[token]':
     'a share link is its own credential; an anonymous visitor has no session to present',
+  'api/s/[publicId]/plain':
+    'PUBLIC_BY_DESIGN: a published site page, read as plain HTML when JavaScript is off',
+  'api/s/[publicId]/plain/search':
+    'PUBLIC_BY_DESIGN: a published site search, answered as a plain page',
   'api/s/[publicId]/sitemap.xml': 'a published site sitemap, served only when indexing is on',
   'api/s/[publicId]/robots.txt': 'the crawling rule for a published site, read by any crawler',
   'api/s/[publicId]/search':
@@ -105,6 +119,10 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
 export const GUARDED_ROUTES: Readonly<Record<string, string>> = {
   'api/marketplace/moderators':
     'owner-only (workspace rule 11): the handler refuses any principal that is not the install owner with a 403 owner_required, because this route grants and revokes the moderator allowlist and the allowlist cannot bootstrap itself',
+  'api/collab/sessions':
+    'capability-gated: every method calls requirePrincipal first, collab.read to read the session and who is present and collab.edit to join, open or close it; a caller whose principal belongs to another workspace answers 403 wrong_workspace, and a page outside the caller workspace answers 404 before any session row is read',
+  'api/notifications/routes':
+    'owner-only: every method calls requirePrincipal with no capability, so a member session is refused, and the overrides are keyed to the verified principal actor id rather than to an id in the body, so a request cannot read or write routes that are not its own',
 }
 
 /** True when a route path is declared, either public or guarded with a named rule. */

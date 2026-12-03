@@ -70,7 +70,8 @@ export function AppearanceSection() {
       ))}
       {/* The sample reads the live scale, so the effect of a change is visible in place. */}
       <p className="rounded-lg border border-line p-3" data-testid="appearance-preview">
-        {t('settings.appearance.preview')}
+        <span className="label me-2">{t('settings.language.preview')}</span>
+        <span>{t('settings.appearance.preview')}</span>
       </p>
     </section>
   )

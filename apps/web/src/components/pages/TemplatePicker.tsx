@@ -1,15 +1,19 @@
 'use client'
 import React, { useEffect, useState } from 'react'
 import { insertTemplateText } from '@learning-hub/core/note-system/index'
-import { mergeTemplateProperties } from '@learning-hub/core/pages/template-apply'
+import { applyFailureKey, isBlankBody, mergeTemplateProperties } from '@learning-hub/core/pages/template-apply'
+import { applyTemplateToPage } from '@/lib/template-apply-api'
+import { HubApiError } from '@/lib/transport'
 import { noteProperties, noteTemplates, type StoredTemplateChoice } from '@/lib/notes-system-api'
 import { localDateString } from './DailyNotes'
 import { useNotesText } from './useNotesText'
 
 interface Props {
   workspaceId: string
-  /** The open page. With `onRestore` it turns on property write-through and undo after an insert. */
+  /** The open page. With `onApplied` it turns on the replace action for a blank page; with `onRestore` it turns on property write-through and undo after an insert. */
   pageId?: string
+  /** The server saved a replace; the parent reloads the page. */
+  onApplied?: (pageId: string) => void | Promise<void>
   /** Put the body back to what it was before the last insert (the parent marks the page changed). */
   onRestore?: (markdown: string) => void
   /** The template wrote or reverted page properties; the parent reloads the properties panel. */
@@ -36,6 +40,7 @@ interface Props {
 export function TemplatePicker({
   workspaceId,
   pageId,
+  onApplied,
   onRestore,
   onPropertiesChanged,
   disabled,
@@ -115,6 +120,7 @@ export function TemplatePicker({
   }
 
   async function insert(choice: StoredTemplateChoice) {
+    setRetry(null)
     try {
       const now = new Date()
       const p = (n: number) => String(n).padStart(2, '0')
@@ -134,6 +140,30 @@ export function TemplatePicker({
       )
     } catch (e) {
       onError(e instanceof Error ? e.message : String(e))
+    }
+  }
+
+  const [retry, setRetry] = useState<StoredTemplateChoice | null>(null)
+  const canReplace = Boolean(pageId && onApplied) && isBlankBody(markdown)
+
+  /** Replace a blank page with a template. The server refuses a locked or non-blank page and rolls back on failure. */
+  async function replace(choice: StoredTemplateChoice) {
+    if (!pageId || !onApplied) return
+    setRetry(null)
+    setUndo(null)
+    try {
+      await applyTemplateToPage(workspaceId, pageId, { templateId: choice.id, mode: 'replace' })
+      await onApplied(pageId)
+      setMessage(t('pagesWs.apply.applied'))
+    } catch (e) {
+      if (e instanceof HubApiError) {
+        const detail = (e.detail ?? {}) as { title?: string }
+        setMessage(t(applyFailureKey(e.status, e.code), { title: detail.title ?? '' }))
+        if (applyFailureKey(e.status, e.code) === 'pagesWs.apply.failed') setRetry(choice)
+      } else {
+        setMessage(t('pagesWs.apply.failed'))
+        setRetry(choice)
+      }
     }
   }
 
@@ -176,6 +206,15 @@ export function TemplatePicker({
                     <span className="block opacity-70">{c.variables.join(', ')}</span>
                   )}
                 </button>
+                {canReplace && (
+                  <button
+                    className="min-h-11 text-sm underline"
+                    disabled={disabled}
+                    onClick={() => void replace(c)}
+                  >
+                    {t('pagesWs.apply.replace')}
+                  </button>
+                )}
               </li>
             ))}
           </ul>
@@ -237,6 +276,11 @@ export function TemplatePicker({
           {undo && (
             <button className="ms-2 min-h-11 underline" onClick={() => void undoInsert()}>
               {t('pagesWs.apply.undo')}
+            </button>
+          )}
+          {!undo && retry && (
+            <button className="ms-2 min-h-11 underline" onClick={() => void replace(retry)}>
+              {t('pagesWs.apply.retry')}
             </button>
           )}
         </p>

@@ -36,6 +36,7 @@ import type {
   XPSource,
 } from '@learning-hub/core'
 import type { LhcfCourse, LhcfLesson } from '@learning-hub/core/curriculum'
+import type { MergeRecord } from '@learning-hub/core/capture/merge'
 import type { RememberedColumn } from '@learning-hub/core/databases/import-mapping-memory'
 import type {
   ExamPassageAtVersion,
@@ -2165,6 +2166,10 @@ export const quickCaptures = table(
     pinned: integer('pinned', { mode: 'boolean' }).default(false),
     /** Inbox rules (migration 230): set by a `file-to-course` action. */
     course: text('course'),
+    /** Capture organize (migration 524): slash path such as `bio/unit 1`, null = unfiled. */
+    folder: text('folder'),
+    /** Capture organize (migration 524): set by the bulk archive of stale captures; null = in the inbox. */
+    archivedAt: text('archived_at'),
     /** Offline capture outbox (migration 379): the idempotency key a client sends so a retry stores the capture once. Null for captures made without one. */
     clientId: text('client_id'),
     /** Auto tags (migration 328): which of `tags` a pattern added (shown marked auto). Nullable, no NOT NULL, so an older device's merged row does not fail. */
@@ -4767,6 +4772,9 @@ export const formSubmissions = table(
     values: text('values', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
     status: text('status').$type<'new' | 'read' | 'archived'>().notNull().default('new'),
     submitterAccountId: text('submitter_account_id'),
+    // EMB-004 rule 2: a single-question embed answers one question and marks
+    // the response partial, so analytics can count it apart (rule 9).
+    partial: integer('partial').notNull().default(0),
     editedAt: text('edited_at'),
     editPrevious: text('edit_previous', { mode: 'json' }).$type<Record<string, unknown> | null>(),
     /** TMF-001 rule 4: when the attempt's clock started, and whether the person
@@ -4845,6 +4853,26 @@ export const formAuditLog = table(
   (t) => [index('form_audit_log_form_idx').on(t.formId, t.createdAt)],
 )
 export type FormAuditLogRow = typeof formAuditLog.$inferSelect
+
+/**
+ * Embed settings (EMB-001): one row per form that may be framed. `mode` is
+ * 'restricted' (only these origins) or 'anyone' (every HTTPS origin); an empty
+ * `allowedOrigins` in restricted mode means nobody may embed. Stored per form
+ * and audited, because it decides who can show someone else's form (rule 10).
+ */
+export const formEmbeds = table('form_embeds', {
+  formId: text('form_id')
+    .primaryKey()
+    .references(() => forms.id),
+  mode: text('mode').$type<'restricted' | 'anyone'>().notNull().default('restricted'),
+  allowedOrigins: text('allowed_origins', { mode: 'json' }).$type<string[]>().notNull(),
+  // EMB-004 rule 4: the owner may turn off the "open the full form" link a
+  // single-question embed offers after submission. On unless turned off.
+  singleQuestionFullLink: integer('single_question_full_link').notNull().default(1),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+})
+export type FormEmbedRow = typeof formEmbeds.$inferSelect
 
 /**
  * Upload bytes by content hash (FFM-006 rule 4): the same file uploaded twice
@@ -5147,6 +5175,22 @@ export const digestRuns = table(
 )
 
 export type DigestRunRow = typeof digestRuns.$inferSelect
+
+/** One collaboration event a digest carried (spec 09 COL-039 rule 5). */
+export const digestDeliveries = table(
+  'digest_deliveries',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    /** The feed's key for the event, so any source table can supply one. */
+    eventKey: text('event_key').notNull(),
+    runId: text('run_id').notNull(),
+    deliveredAt: integer('delivered_at').notNull(),
+  },
+  (t) => [index('digest_deliveries_user_idx').on(t.userId, t.eventKey)],
+)
+
+export type DigestDeliveryRow = typeof digestDeliveries.$inferSelect
 /** A reader's mark on a thread: the newest activity they have seen (spec 09 COL-029). */
 export const commentInboxState = table(
   'comment_inbox_state',
@@ -8464,6 +8508,53 @@ export const captureRuleLog = table(
   (t) => [index('capture_rule_log_capture_idx').on(t.captureId)],
 )
 export type CaptureRuleLogRow = typeof captureRuleLog.$inferSelect
+
+/**
+ * Source library (migration 524, spec 17.29 REF-001). One row per document, link or book that
+ * captures come from. `urlKey` is the core `urlKey` of `url`, kept for duplicate detection.
+ */
+export const captureSources = table('capture_sources', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  kind: text('kind').notNull().default('web'), // 'web' | 'book' | 'article' | 'document'
+  title: text('title').notNull(),
+  authors: text('authors', { mode: 'json' }).$type<string[]>(),
+  year: integer('year'),
+  url: text('url'),
+  urlKey: text('url_key'),
+  publisher: text('publisher'),
+  container: text('container'),
+  doi: text('doi'),
+  isbn: text('isbn'),
+  pages: text('pages'),
+  captureIds: text('capture_ids', { mode: 'json' }).$type<number[]>(),
+  createdAt: text('created_at')
+    .notNull()
+    .$defaultFn(() => new Date().toISOString()),
+  updatedAt: text('updated_at')
+    .notNull()
+    .$defaultFn(() => new Date().toISOString()),
+  /** Tombstone so sync carries the deletion. */
+  deletedAt: text('deleted_at'),
+})
+export type CaptureSourceRow = typeof captureSources.$inferSelect
+
+/** Merge audit (migration 524, spec 17.26 MSC-001): the core MergeRecord as JSON, so undo needs nothing else. */
+export const captureMerges = table(
+  'capture_merges',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    mergeKey: text('merge_key').notNull(),
+    record: text('record', { mode: 'json' }).$type<MergeRecord>().notNull(),
+    /** The note the merge produced; undo removes it. */
+    noteId: integer('note_id'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    undoneAt: text('undone_at'),
+  },
+  (t) => [uniqueIndex('capture_merges_key_uq').on(t.mergeKey)],
+)
+export type CaptureMergeRow = typeof captureMerges.$inferSelect
 /**
  * Saved graph filters (spec 05.22 KNW-360 data). Scope is personal or workspace; the filter model
  * itself lives in `@learning-hub/core/knowledge-graph/filter`. Added by lane 7, migration 193.
@@ -9739,6 +9830,13 @@ export const sites = table(
     /** Review markers on the pages, which is what makes a site a wiki (SIT-008). */
     wiki: integer('wiki', { mode: 'boolean' }).notNull().default(false),
     theme: text('theme', { mode: 'json' }).$type<Record<string, unknown> | null>(),
+    /** MSL-001 (spec 14.121): the languages this site publishes in, primary
+     * first. Empty means the owner never declared any, and the site reads as
+     * its single theme language. */
+    languages: text('languages', { mode: 'json' }).$type<string[]>().notNull().default([]),
+    /** The language served when a page exists in no other one: the honest
+     * fallback, never a redirect. */
+    primaryLanguage: text('primary_language').notNull().default(''),
     publicId: text('public_id'),
     publishedAt: integer('published_at'),
     unpublishedAt: integer('unpublished_at'),
@@ -10433,6 +10531,38 @@ export const peerIdentity = table('peer_identity', {
     .$defaultFn(() => new Date().toISOString()),
 })
 export type PeerIdentityRow = typeof peerIdentity.$inferSelect
+
+/**
+ * Local sync session records (migration 423, spec 26 LSYN-002 rule 2): one row per terminal
+ * session, with the bytes each way, the last acknowledged chunk, the failure code and the merge
+ * counts. Device-local: it is this device's own account of one exchange.
+ */
+export const syncSessions = table(
+  'sync_sessions',
+  {
+    id: text('id').primaryKey(),
+    peerId: text('peer_id').notNull(),
+    transport: text('transport').notNull(),
+    role: text('role').$type<'host' | 'guest'>().notNull(),
+    state: text('state').$type<'done' | 'failed'>().notNull(),
+    startedAt: integer('started_at').notNull(),
+    endedAt: integer('ended_at').notNull(),
+    bytesIn: integer('bytes_in').notNull().default(0),
+    bytesOut: integer('bytes_out').notNull().default(0),
+    lastAckedChunk: integer('last_acked_chunk'),
+    lastErrorCode: text('last_error_code'),
+    lastErrorMessage: text('last_error_message'),
+    inserted: integer('inserted').notNull().default(0),
+    updated: integer('updated').notNull().default(0),
+    tombstoned: integer('tombstoned').notNull().default(0),
+    cardsToReplay: integer('cards_to_replay').notNull().default(0),
+  },
+  (t) => [
+    index('sync_sessions_peer_ended_idx').on(t.peerId, t.endedAt),
+    index('sync_sessions_ended_idx').on(t.endedAt),
+  ],
+)
+export type SyncSessionRow = typeof syncSessions.$inferSelect
 // ==== end lane L26 / spec 26 discovery additions ===============================
 
 /**

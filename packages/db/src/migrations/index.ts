@@ -278,10 +278,15 @@ import { publishToWebMigration } from './427-publish-to-web'
 import { calendarFeedTokensMigration } from './428-calendar-feed-tokens'
 import { discoveredPeersMigration } from './421-discovered-peers'
 import { peerIdentityMigration } from './422-peer-identity'
+import { syncSessionsMigration } from './423-sync-sessions'
 import { deckPauseMigration } from './429-deck-pause'
 import { vacationMigration } from './430-vacation-mode'
+import { siteLanguagesMigration } from './467-site-languages'
+import { formEmbedsMigration } from './468-form-embeds'
+import { embedSingleQuestionMigration } from './469-embed-single-question'
 import { reviewApprovalsMigration } from './527-review-approvals'
 import { digestRunsMigration } from './526-digest-runs'
+import { digestDeliveriesMigration } from './529-digest-deliveries'
 import { oneResponsePerMigration } from './493-one-response-per'
 import { sitePageLanguagesMigration } from './466-site-page-languages'
 import { formAttemptsMigration } from './494-form-attempts'
@@ -315,6 +320,7 @@ import { lessonProgressLearnerMigration } from './503-lesson-progress-learner'
 import { marketplaceModeratorsMigration } from './504-marketplace-moderators'
 // Renumbered 504 -> 505 -> 515: main took 504, 505 is chain B's reservation, 511-514 are #1072's.
 import { pageGrantsAndMembersMigration } from './515-page-grants-and-members'
+import { captureOrganizeMigration } from './524-capture-organize'
 import { plannerDayStoreMigration } from './525-planner-day-store'
 import { savedSearchScopeMigration } from './507-saved-search-scope'
 import { pagesNoCopyMigration } from './508-pages-no-copy'
@@ -584,6 +590,7 @@ export const MIGRATIONS: readonly Migration[] = [
   pdfOutlineMigration,
   discoveredPeersMigration,
   peerIdentityMigration,
+  syncSessionsMigration,
   publishToWebMigration,
   calendarFeedTokensMigration,
   deckPauseMigration,
@@ -607,6 +614,9 @@ export const MIGRATIONS: readonly Migration[] = [
   formOpeningScheduleMigration,
 
   sitePageLanguagesMigration,
+  siteLanguagesMigration,
+  formEmbedsMigration,
+  embedSingleQuestionMigration,
   revlogZoneMigration,
   peerSyncModeMigration,
   auditChainMigration,
@@ -638,9 +648,11 @@ export const MIGRATIONS: readonly Migration[] = [
   deckExportableMigration,
   siteNavRedirectsMigration,
   siteSearchNotFoundMigration,
-  // AMB-501/504/506 planner day store, claimed as 525 in #1456.
   // Collab sessions and per-content notification routes (spec 09), number 523.
   collabSessionsAndRoutingMigration,
+  // Capture organize (spec 17.26 and 17.29): folders, merge record, source library.
+  captureOrganizeMigration,
+  // AMB-501/504/506 planner day store, claimed as 525 in #1456.
   plannerDayStoreMigration,
   // Collaboration digest runs (spec 09 COL-039), number 526.
   digestRunsMigration,
@@ -648,8 +660,8 @@ export const MIGRATIONS: readonly Migration[] = [
   reviewApprovalsMigration,
   // Exam sitting diacritics policy (spec 24 ARE-041), renumbered 526 -> 528 at merge: 526 is digest runs.
   examAttemptDiacriticsPolicyMigration,
-  // Spec 09: collaboration session rows, per-content notification routes, and the event class and
-  // reason columns on the notification log. Reserved number 523 (docs/migrations/reserved.md).
+  // Digest deliveries (spec 09 COL-039 rule 5), number 529.
+  digestDeliveriesMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

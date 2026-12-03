@@ -103,6 +103,8 @@ export const SKIP_TABLES = new Set([
   'design_versions',
   // Inbox rules audit (lane L6): the before-state log is per device, so a remote device's undo history means nothing here.
   'capture_rule_log',
+  // Capture merge audit (migration 523): note ids are remapped per device, so a merge's undo is device-local.
+  'capture_merges',
   // Study sessions and their correction audit (lane L6, migrations 325 and 326): per-device sittings, like the practice studio.
   'study_sessions',
   'study_session_edits',
@@ -122,6 +124,9 @@ export const SKIP_TABLES = new Set([
   'api_keys',
   // Date watcher fire ledger (lane L7): server-local, composite key, no id column to merge on.
   'automation_date_fires',
+  // Local sync session records (lane L26, migration 423): this device's own account of each
+  // exchange; a peer's record of the same session is its own and must not overwrite it.
+  'sync_sessions',
   // Local page projection is not enrolled in synchronization (bundle 2b).
   'page_workspaces',
   'workspace_pages',
@@ -558,6 +563,9 @@ export function computeRecordNaturalKey(
       return `name:${str(row['name_key'])}`
     case 'capture_rules':
       return `rule:${str(row['rule_key'])}`
+    // Source library (migration 523): created_at plus the title identifies one source across devices.
+    case 'capture_sources':
+      return `created:${str(row['created_at'])}:title:${str(row['title'])}`
     // Lane L6d: ink pages by owner and page number, strokes by client id, presets by user and key.
     case 'ink_pages':
       return `page:${str(row['page_key'])}`

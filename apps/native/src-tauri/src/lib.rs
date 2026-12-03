@@ -7,7 +7,9 @@
 //! notifications, haptics, logging and window management.
 
 mod focus;
+mod discovery;
 mod idle;
+mod lan_listen;
 mod loopback_http;
 // Max Focus lock windows (M2-05, wired as commands in M2-23). WINDOWS DESKTOP
 // ONLY: the fullscreen lock windows use desktop-only window APIs
@@ -162,6 +164,9 @@ fn serve_slot_protocol(
 pub fn run() {
     let builder = tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![
+            discovery::discovery_open,
+            discovery::discovery_send,
+            discovery::discovery_close,
             focus::focus_lock_apply,
             idle::system_idle_ms,
             focus::focus_lock_release,
