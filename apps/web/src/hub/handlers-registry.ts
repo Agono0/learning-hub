@@ -425,6 +425,14 @@ import * as onboardingDetox from '../server/handlers/onboarding/detox/route'
 import * as onlineBuddies from '../server/handlers/online/buddies/route'
 import * as onlineIdentity from '../server/handlers/online/identity/route'
 import * as onlineLibrary from '../server/handlers/online/library/route'
+import * as onlineInsights from '../server/handlers/online/insights/route'
+import * as onlineLibraryBundle from '../server/handlers/online/library/bundle/route'
+import * as onlineLibraryGovernance from '../server/handlers/online/library/governance/route'
+import * as onlineLibraryManage from '../server/handlers/online/library/manage/route'
+import * as onlineLibraryRatings from '../server/handlers/online/library/ratings/route'
+import * as onlineStatus from '../server/handlers/online/status/route'
+import * as onlineThemes from '../server/handlers/online/themes/route'
+import * as onlineUsage from '../server/handlers/online/usage/route'
 import * as onlineRooms from '../server/handlers/online/rooms/route'
 import * as palaceId from '../server/handlers/palace/[id]/route'
 import * as palace from '../server/handlers/palace/route'
@@ -1088,6 +1096,14 @@ add('onboarding/detox', onboardingDetox)
 add('online/buddies', onlineBuddies)
 add('online/identity', onlineIdentity)
 add('online/library', onlineLibrary)
+add('online/insights', onlineInsights)
+add('online/library/bundle', onlineLibraryBundle)
+add('online/library/governance', onlineLibraryGovernance)
+add('online/library/manage', onlineLibraryManage)
+add('online/library/ratings', onlineLibraryRatings)
+add('online/status', onlineStatus)
+add('online/themes', onlineThemes)
+add('online/usage', onlineUsage)
 add('online/rooms', onlineRooms)
 add('palace', palace)
 add('palace/[id]', palaceId)
