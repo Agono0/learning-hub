@@ -36,10 +36,10 @@ export interface HarnessReportPanelProps {
 export function HarnessReportPanel({ report, running, onRun, t }: HarnessReportPanelProps) {
   return (
     <section className="mt-6" aria-label={t.t('l9.harness.title')}>
-      <h2 className="font-medium">{t.t('l9.harness.title')}</h2>
+      {/* The page's h1 already carries the title; the section keeps it as its accessible name. */}
       <button
         type="button"
-        className="mt-2 rounded bg-emerald-700 px-4 py-2 text-white disabled:opacity-50"
+        className="rounded bg-emerald-700 px-4 py-2 text-white disabled:opacity-50"
         onClick={onRun}
         disabled={running}
       >

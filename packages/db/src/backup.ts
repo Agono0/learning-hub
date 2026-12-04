@@ -219,7 +219,10 @@ export function topologicalOrder(database: RawSqliteHandle, tables: string[]): s
  * Dump every schema table into a backup envelope. Pass a connection to back up
  * a non-default database (tests); defaults to the app database.
  */
-export function backupAll(database: RawSqliteHandle = getRawDb()): BackupFile {
+export function backupAll(
+  database: RawSqliteHandle = getRawDb(),
+  options: { includePrivate?: boolean } = {},
+): BackupFile {
   const out: BackupFile = {
     version: BACKUP_VERSION,
     exportedAt: new Date().toISOString(),
@@ -239,6 +242,10 @@ export function backupAll(database: RawSqliteHandle = getRawDb()): BackupFile {
         ai_api_key: null,
         ai_headers: null,
       }))
+    } else if (name === 'quick_captures' && options.includePrivate !== true) {
+      // CAP-27: a clip made in a private window stays on this device. Backups, cloud sync and
+      // nearby sharing leave it out; only a same-device safety copy asks for it.
+      out.tables[name] = rows.filter((r) => Number(r['private_context']) !== 1)
     } else {
       out.tables[name] = rows
     }

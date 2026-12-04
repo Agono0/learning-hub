@@ -47,9 +47,9 @@ interface ServerSurfaceResponse {
   db: { path: string; bootLine: string }
 }
 
-export function PlatformServerPanel() {
-  const locale = useStoredSetting<string>('language.locale')
-  const { t } = useAppTranslator(locale)
+export function PlatformServerPanel({ locale }: { locale?: string } = {}) {
+  const stored = useStoredSetting<string>('language.locale')
+  const { t } = useAppTranslator(locale ?? stored)
   const surface = useQuery({
     queryKey: ['platform-server-surface'],
     queryFn: () => apiGet<ServerSurfaceResponse>('/api/platform/server-surface'),
@@ -99,14 +99,16 @@ export function PlatformServerPanel() {
           </p>
           {data.parity.lines.map((line) => (
             <p key={line} className="opacity-60">
-              {line}
+              <bdi dir="auto">{line}</bdi>
             </p>
           ))}
           <p className="opacity-70">
             {t('c6.server.policy', {
               keys: data.policy.keys.length,
               channel: data.policy.channel,
-              install: data.policy.installAllowed ? 'yes' : 'no',
+              // A Latin yes/no in the middle of an Arabic sentence is the defect this pair exists to
+              // avoid: the value is a word a person reads, so it is translated like the sentence.
+              install: t(data.policy.installAllowed ? 's40.diag.yes' : 's40.diag.no'),
             })}
           </p>
           <p className="opacity-70">{t('c6.server.db', { path: data.db.path })}</p>

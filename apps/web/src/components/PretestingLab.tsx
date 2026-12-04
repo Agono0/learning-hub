@@ -248,7 +248,10 @@ export function PretestingLab({ candidates, className }: PretestingLabProps) {
             <div className="mt-3 space-y-3">
               <div className="rounded-xl border border-sky-500/30 bg-sky-500/10 p-3.5">
                 <span className="text-10 font-bold uppercase tracking-wider text-status-info-text">
-                  Successive relearning · {active.successfulRecalls}/{active.criterionRecalls}{' '}
+                  Successive relearning ·{' '}
+                  <bdi dir="ltr">
+                    {active.successfulRecalls}/{active.criterionRecalls}
+                  </bdi>{' '}
                   consecutive recalls
                 </span>
                 <p className="mt-1.5 text-sm font-semibold text-white">{candidate.front}</p>

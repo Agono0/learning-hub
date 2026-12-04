@@ -8,6 +8,7 @@
 
 'use client'
 
+import { formatMetric } from '@/lib/studio-a11y'
 import React from 'react'
 import {
   type DeliberateEffortMetrics,
@@ -17,6 +18,7 @@ import {
 } from '@learning-hub/core/deliberate'
 import { Badge } from './Feedback'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface DeliberatePracticeHUDProps {
   readonly zpdFrontier: ZPDFrontierState
@@ -54,6 +56,7 @@ export function DeliberatePracticeHUD({
   deliberateEffort,
   onTierSelect,
 }: DeliberatePracticeHUDProps) {
+  const { t } = useAppTranslator()
   const currentTierInfo = TIER_CONFIG[zpdFrontier.currentTier]
   const gradeInfo = GRADE_CONFIG[deliberateEffort.deliberateMasteryGrade]
 
@@ -69,14 +72,14 @@ export function DeliberatePracticeHUD({
       {/* Top Header & Tiers */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold tracking-wider uppercase text-secondary">
-              Ericsson Deliberate Practice &amp; VanLehn Impasse HUD
+              {t('s4h.deliberatepracticehud.02')}
             </span>
             <Badge tone={currentTierInfo.tone}>{currentTierInfo.label}</Badge>
             <Badge tone={gradeInfo.tone}>{deliberateEffort.deliberateMasteryGrade}</Badge>
             {zpdFrontier.isOptimalZPD && (
-              <Badge tone="success">Optimal ZPD Sweet Spot (65-85%)</Badge>
+              <Badge tone="success">{t('s4h.deliberatepracticehud.03')}</Badge>
             )}
           </div>
           <h3 className="text-base font-medium text-strong">{zpdFrontier.guidanceMessage}</h3>
@@ -108,9 +111,9 @@ export function DeliberatePracticeHUD({
         {/* Panel 1: Zone of Proximal Development (ZPD) Gauge */}
         <div className="panel-inset p-4 space-y-3">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-strong">Zone of Proximal Development</span>
+            <span className="font-semibold text-strong">{t('s4h.deliberatepracticehud.04')}</span>
             <span className="font-bold text-strong">
-              {Math.round(zpdFrontier.rollingAccuracy * 100)}% Accuracy
+              <bdi dir="ltr">{Math.round(zpdFrontier.rollingAccuracy * 100)}%</bdi> Accuracy
             </span>
           </div>
 
@@ -120,7 +123,7 @@ export function DeliberatePracticeHUD({
             <div
               className="absolute top-0 h-full bg-emerald-500/20 border-x border-emerald-500/50"
               style={{ insetInlineStart: '65%', width: '20%' }}
-              title="Optimal Deliberate Zone: 65% - 85%"
+              title={t('s4h.deliberatepracticehud.01')}
             />
             {/* Current rolling accuracy */}
             <div
@@ -136,9 +139,11 @@ export function DeliberatePracticeHUD({
           </div>
 
           <div className="flex justify-between text-11 text-secondary">
-            <span>0% Struggle</span>
-            <span className="text-status-success-text font-medium">65% – 85% Sweet Spot</span>
-            <span>100% Automatic</span>
+            <span>{t('s4h.deliberatepracticehud.05')}</span>
+            <span className="text-status-success-text font-medium">
+              {t('s4h.deliberatepracticehud.06')}
+            </span>
+            <span>{t('s4h.deliberatepracticehud.07')}</span>
           </div>
 
           <div className="pt-1 text-11 text-secondary">
@@ -156,7 +161,7 @@ export function DeliberatePracticeHUD({
         {/* Panel 2: VanLehn Impasse Error Taxonomy */}
         <div className="panel-inset p-4 space-y-3">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-strong">VanLehn Error Taxonomy</span>
+            <span className="font-semibold text-strong">{t('s4h.deliberatepracticehud.08')}</span>
             <span className="text-secondary">{errorTaxonomy.totalErrors} caught errors</span>
           </div>
 
@@ -167,27 +172,29 @@ export function DeliberatePracticeHUD({
                 <div
                   className="h-full bg-rose-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
                   style={{ width: `${miscShare}%` }}
-                  title={`Misconceptions: ${errorTaxonomy.misconceptionCount}`}
+                  title={formatMetric('Misconceptions', errorTaxonomy.misconceptionCount).text}
                 />
                 <div
                   className="h-full bg-amber-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
                   style={{ width: `${procShare}%` }}
-                  title={`Procedural Lapses: ${errorTaxonomy.proceduralLapseCount}`}
+                  title={formatMetric('Procedural Lapses', errorTaxonomy.proceduralLapseCount).text}
                 />
                 <div
                   className="h-full bg-violet-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
                   style={{ width: `${boundShare}%` }}
-                  title={`Boundary Oversights: ${errorTaxonomy.boundaryOversightCount}`}
+                  title={
+                    formatMetric('Boundary Oversights', errorTaxonomy.boundaryOversightCount).text
+                  }
                 />
                 <div
                   className="h-full bg-cyan-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
                   style={{ width: `${slipShare}%` }}
-                  title={`Attentional Slips: ${errorTaxonomy.attentionalSlipCount}`}
+                  title={formatMetric('Attentional Slips', errorTaxonomy.attentionalSlipCount).text}
                 />
               </>
             ) : (
               <div className="h-full w-full bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center text-10 text-secondary">
-                Zero errors recorded
+                {t('s4h.deliberatepracticehud.09')}
               </div>
             )}
           </div>
@@ -224,7 +231,7 @@ export function DeliberatePracticeHUD({
         {/* Panel 3: Ericsson Deliberate Effort Metric */}
         <div className="panel-inset p-4 space-y-3">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-strong">Ericsson Deliberate Effort (D)</span>
+            <span className="font-semibold text-strong">{t('s4h.deliberatepracticehud.10')}</span>
             <span className="text-ac-text dark:text-indigo-400 font-bold text-sm">
               {deliberateEffort.deliberateEffortIndex}
             </span>
@@ -232,19 +239,19 @@ export function DeliberatePracticeHUD({
 
           <div className="space-y-1.5 text-xs text-secondary">
             <div className="flex justify-between">
-              <span>Focused Repetitions:</span>
+              <span>{t('s4h.deliberatepracticehud.11')}</span>
               <span className="font-semibold text-strong">
                 {deliberateEffort.totalFocusedReps} reps
               </span>
             </div>
             <div className="flex justify-between">
-              <span>Deficit Targeting Rate:</span>
+              <span>{t('s4h.deliberatepracticehud.12')}</span>
               <span className="font-semibold text-strong">
                 {Math.round(deliberateEffort.deficitTargetingRate * 100)}%
               </span>
             </div>
             <div className="flex justify-between">
-              <span>Impasse Repairs Completed:</span>
+              <span>{t('s4h.deliberatepracticehud.13')}</span>
               <span className="font-semibold text-status-success-text">
                 {deliberateEffort.impasseRepairsCompleted}
               </span>
@@ -256,11 +263,11 @@ export function DeliberatePracticeHUD({
       {/* Keith & Frese (2008) Error Management Training (EMT) Banner */}
       <div className="rounded-lg bg-cyan-500/10 border border-cyan-500/20 p-3 text-xs flex items-center justify-between gap-3 text-status-info-text dark:text-status-info-text">
         <div>
-          <strong>Keith &amp; Frese (2008) Positive Error Climate:</strong> &ldquo;Errors are
-          informative signposts, not cognitive failures. Each impasse reveals the exact boundary
-          where your current mental schema must adapt.&rdquo;
+          <strong>{t('s4h.deliberatepracticehud.14')}</strong> &ldquo;Errors are informative
+          signposts, not cognitive failures. Each impasse reveals the exact boundary where your
+          current mental schema must adapt.&rdquo;
         </div>
-        <Badge tone="cyan">EMT Grounded</Badge>
+        <Badge tone="cyan">{t('s4h.deliberatepracticehud.15')}</Badge>
       </div>
     </MotionSurface>
   )

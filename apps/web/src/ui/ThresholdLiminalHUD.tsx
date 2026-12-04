@@ -1,8 +1,11 @@
+'use client'
+
 import React from 'react'
 import { Sparkles, KeyRound, AlertTriangle, CheckCircle2, Compass, Layers } from 'lucide-react'
 import { Badge } from './Feedback'
 import type { LiminalPhase } from '@learning-hub/core'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface ThresholdLiminalHUDProps {
   phase: LiminalPhase
@@ -21,8 +24,14 @@ export function ThresholdLiminalHUD({
   oscillationStability,
   unlockedDownstreamCount,
   canCrossPortal = false,
-  remediationSummary = 'Portal crossed: Troublesome knowledge transformed into irreversible intuitive schema.',
+  remediationSummary,
 }: ThresholdLiminalHUDProps) {
+  const { t } = useAppTranslator()
+  // Only claim the portal was crossed when the diagnostic says it was; a
+  // missing summary otherwise stays blank rather than contradicting the phase.
+  const guidanceText =
+    remediationSummary ?? (canCrossPortal ? t('s57.thresholdliminalhud.16') : undefined)
+
   const getPhaseTone = (): 'success' | 'warning' | 'neutral' => {
     if (phase === 'POST_LIMINAL_TRANSFORMED') return 'success'
     if (phase === 'LIMINAL_OSCILLATING') return 'warning'
@@ -30,9 +39,9 @@ export function ThresholdLiminalHUD({
   }
 
   const getPhaseLabel = () => {
-    if (phase === 'POST_LIMINAL_TRANSFORMED') return 'PORTAL CROSSED (POST-LIMINAL)'
-    if (phase === 'LIMINAL_OSCILLATING') return 'IN LIMINAL SPACE (OSCILLATING)'
-    return 'PRE-LIMINAL (INTUITIVE)'
+    if (phase === 'POST_LIMINAL_TRANSFORMED') return t('s57.thresholdliminalhud.03')
+    if (phase === 'LIMINAL_OSCILLATING') return t('s57.thresholdliminalhud.04')
+    return t('s57.thresholdliminalhud.05')
   }
 
   return (
@@ -44,18 +53,18 @@ export function ThresholdLiminalHUD({
           </div>
           <div>
             <div className="text-xs font-semibold uppercase tracking-wider text-secondary">
-              Meyer &amp; Land (2003, 2005) Pedagogical Gateways
+              {t('s57.thresholdliminalhud.01')}
             </div>
-            <div className="text-sm font-medium text-strong">
-              Threshold Concepts &amp; Liminal Space Navigation
-            </div>
+            <div className="text-sm font-medium text-strong">{t('s57.thresholdliminalhud.02')}</div>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          <Badge tone={getPhaseTone()}>{getPhaseLabel()}</Badge>
+          <Badge tone={getPhaseTone()} className="whitespace-normal rounded-xl">
+            {getPhaseLabel()}
+          </Badge>
           <div className="panel-inset flex items-baseline gap-1 px-2.5 py-1">
-            <span className="text-xs text-secondary">Portal Fluency:</span>
+            <span className="text-xs text-secondary">{t('s57.thresholdliminalhud.06')}</span>
             <span className="text-base font-bold text-strong">{`${fluencyScore}%`}</span>
           </div>
         </div>
@@ -68,7 +77,7 @@ export function ThresholdLiminalHUD({
           <div className="flex items-center justify-between mb-1.5">
             <span className="flex items-center gap-1.5 text-xs font-medium text-secondary">
               <AlertTriangle className="h-3.5 w-3.5 text-danger-text" />
-              Ritualized Mimicry Risk
+              {t('s57.thresholdliminalhud.07')}
             </span>
             <span
               className={`text-xs font-semibold ${mimicryRiskScore > 30 ? 'text-danger-text dark:text-danger-text' : 'text-status-success-text dark:text-status-success-text'}`}
@@ -84,8 +93,8 @@ export function ThresholdLiminalHUD({
           </div>
           <div className="mt-1 text-11 text-secondary">
             {mimicryRiskScore > 0
-              ? 'Vulnerable to surface formula reproduction without insight'
-              : 'Authentic ontological transformation'}
+              ? t('s57.thresholdliminalhud.08')
+              : t('s57.thresholdliminalhud.09')}
           </div>
         </div>
 
@@ -94,7 +103,7 @@ export function ThresholdLiminalHUD({
           <div className="flex items-center justify-between mb-1.5">
             <span className="flex items-center gap-1.5 text-xs font-medium text-secondary">
               <Compass className="h-3.5 w-3.5 text-blue-500" />
-              Liminal Stability
+              {t('s57.thresholdliminalhud.10')}
             </span>
             <span className="text-xs font-semibold text-strong">{`${oscillationStability}%`}</span>
           </div>
@@ -104,9 +113,7 @@ export function ThresholdLiminalHUD({
               style={{ width: `${Math.min(100, Math.max(0, oscillationStability))}%` }}
             />
           </div>
-          <div className="mt-1 text-11 text-secondary">
-            Equilibrium between intuitive doubt and formal schema
-          </div>
+          <div className="mt-1 text-11 text-secondary">{t('s57.thresholdliminalhud.11')}</div>
         </div>
 
         {/* Metric 3: Downstream Unlocked Knowledge */}
@@ -114,10 +121,10 @@ export function ThresholdLiminalHUD({
           <div className="flex items-center justify-between mb-1.5">
             <span className="flex items-center gap-1.5 text-xs font-medium text-secondary">
               <Layers className="h-3.5 w-3.5 text-ac-text" />
-              Gateway Multiplier
+              {t('s57.thresholdliminalhud.12')}
             </span>
             <span className="text-xs font-semibold text-strong">
-              {`${unlockedDownstreamCount} Unlocked`}
+              {t('s57.thresholdliminalhud.13', { count: unlockedDownstreamCount })}
             </span>
           </div>
           <div className="h-1.5 w-full rounded-full bg-neutral-200 dark:bg-(--hub-surface) overflow-hidden">
@@ -126,26 +133,26 @@ export function ThresholdLiminalHUD({
               style={{ width: `${Math.min(100, unlockedDownstreamCount * 25)}%` }}
             />
           </div>
-          <div className="mt-1 text-11 text-secondary">
-            Downstream competencies unblocked in curriculum graph
-          </div>
+          <div className="mt-1 text-11 text-secondary">{t('s57.thresholdliminalhud.14')}</div>
         </div>
       </div>
 
       {/* Trajectory Status Banner */}
-      <div className="panel-inset flex items-center justify-between p-2.5 text-xs">
-        <div className="flex items-center gap-2 truncate">
-          {canCrossPortal ? (
-            <CheckCircle2 className="h-4 w-4 text-status-success-text shrink-0" />
-          ) : (
-            <Sparkles className="h-4 w-4 text-status-warning-text shrink-0" />
-          )}
-          <div className="truncate">
-            <div className="font-medium text-strong truncate">Liminal Navigation Guidance</div>
-            <div className="text-11 text-secondary truncate">{remediationSummary}</div>
+      {guidanceText ? (
+        <div className="panel-inset flex items-center justify-between p-2.5 text-xs">
+          <div className="flex min-w-0 items-center gap-2">
+            {canCrossPortal ? (
+              <CheckCircle2 className="h-4 w-4 text-status-success-text shrink-0" />
+            ) : (
+              <Sparkles className="h-4 w-4 text-status-warning-text shrink-0" />
+            )}
+            <div className="min-w-0">
+              <div className="font-medium text-strong">{t('s57.thresholdliminalhud.15')}</div>
+              <div className="text-11 text-secondary">{guidanceText}</div>
+            </div>
           </div>
         </div>
-      </div>
+      ) : null}
     </MotionSurface>
   )
 }

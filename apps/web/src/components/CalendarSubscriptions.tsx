@@ -217,7 +217,7 @@ export function CalendarSubscriptions(): React.ReactElement {
       </div>
 
       {error ? (
-        <p role="alert" className="text-sm text-secondary">
+        <p dir="auto" role="alert" className="text-sm text-secondary">
           {error}
         </p>
       ) : null}

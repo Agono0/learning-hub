@@ -120,7 +120,10 @@ export default function InboxOrganizePage() {
     void qc.invalidateQueries({ queryKey: ['capture-organize-stale'] })
     void qc.invalidateQueries({ queryKey: ['capture-organize-archived'] })
   }
-  const fail = (e: unknown) => setError(e instanceof Error ? e.message : t('caporg.error'))
+  // Fixed copy, never e.message: the transport builds that from the response body, which can be
+  // a fragment of the server's HTML error page. The load failure above already has its own copy
+  // and retry; this is for the writes.
+  const fail = () => setError(t('caporg.error'))
 
   const toggle = (id: number) => {
     setSelected((prev) => {

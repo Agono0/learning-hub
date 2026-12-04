@@ -240,7 +240,7 @@ export function ArgumentationStudio() {
           <div className="space-y-4 lg:col-span-2">
             <Panel className="space-y-4">
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
-                <div>
+                <div className="min-w-0 sm:flex-1 sm:basis-2/3">
                   <h3 className="text-base font-semibold text-strong">{currentDebate.title}</h3>
                   <p className="text-xs text-secondary capitalize">
                     Domain: {currentDebate.domain.replace('_', ' ')} • Difficulty:{' '}
@@ -253,7 +253,7 @@ export function ArgumentationStudio() {
                   aria-label="Select Scientific Debate Case"
                   value={selectedDebateId}
                   onChange={(e) => handleDebateChange(e.target.value)}
-                  className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface px-3 py-1.5 text-xs text-strong focus:outline-none focus:ring-2 focus:ring-(--hub-primary)"
+                  className="w-full min-w-0 sm:w-auto sm:max-w-[14rem] sm:shrink-0 truncate rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface px-3 py-1.5 text-xs text-strong focus:outline-none focus:ring-2 focus:ring-(--hub-primary)"
                 >
                   {debates.map((d) => (
                     <option key={d.id} value={d.id}>

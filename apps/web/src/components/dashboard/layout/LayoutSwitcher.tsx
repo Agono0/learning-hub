@@ -160,6 +160,7 @@ export function LayoutSwitcher({
     >
       {error ? (
         <p
+          dir="auto"
           role="alert"
           className="mb-2 rounded-lg bg-danger-soft px-2.5 py-2 text-xs text-danger-text"
         >
@@ -181,7 +182,7 @@ export function LayoutSwitcher({
               close(false)
             }}
             className={cx(
-              'flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-start text-sm transition-colors hover:bg-(--hub-panel-2)',
+              'flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-start text-sm transition-colors hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)',
               activeId === null
                 ? 'font-medium text-neutral-900 dark:text-neutral-100'
                 : 'text-secondary',
@@ -205,7 +206,7 @@ export function LayoutSwitcher({
                 close(false)
               }}
               className={cx(
-                'flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-start text-sm transition-colors hover:bg-(--hub-panel-2)',
+                'flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-start text-sm transition-colors hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)',
                 layout.id === activeId
                   ? 'font-medium text-neutral-900 dark:text-neutral-100'
                   : 'text-secondary',
@@ -237,7 +238,7 @@ export function LayoutSwitcher({
               onTemplate(template.id, duplicateName(template.label, names))
               close(false)
             }}
-            className="rounded-lg px-2.5 py-2 text-start text-sm text-secondary transition-colors hover:bg-(--hub-panel-2)"
+            className="rounded-lg px-2.5 py-2 text-start text-sm text-secondary transition-colors hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)"
           >
             {template.label}
           </button>
@@ -307,7 +308,7 @@ export function LayoutSwitcher({
                 onDuplicate(duplicateName(currentLabel, names))
                 close(false)
               }}
-              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-start text-sm text-secondary transition-colors hover:bg-(--hub-panel-2) disabled:opacity-40"
+              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-start text-sm text-secondary transition-colors hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2) disabled:opacity-40"
             >
               <Copy className="h-4 w-4 shrink-0" aria-hidden />
               {t('designer.layout.switcher.duplicate')}
@@ -319,7 +320,7 @@ export function LayoutSwitcher({
                 setDraftName(currentLabel)
                 setRenaming(true)
               }}
-              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-start text-sm text-secondary transition-colors hover:bg-(--hub-panel-2) disabled:opacity-40"
+              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-start text-sm text-secondary transition-colors hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2) disabled:opacity-40"
             >
               <Pencil className="h-4 w-4 shrink-0" aria-hidden />
               {t('designer.layout.switcher.rename')}
@@ -339,7 +340,7 @@ export function LayoutSwitcher({
                 onReset()
                 close(false)
               }}
-              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-start text-sm text-secondary transition-colors hover:bg-(--hub-panel-2)"
+              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-start text-sm text-secondary transition-colors hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)"
             >
               <RotateCcw className="h-4 w-4 shrink-0" aria-hidden />
               {t('designer.layout.switcher.reset')}

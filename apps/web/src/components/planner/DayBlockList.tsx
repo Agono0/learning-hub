@@ -71,7 +71,7 @@ export function DayBlockList({
   )
 
   return (
-    <section className="rounded-lg border border-(--hub-border) px-3 py-3">
+    <section className="rounded-lg border border-neutral-200 dark:border-(--hub-border) px-3 py-3">
       <header className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-sm font-semibold text-strong">{t('planner.day.blocksTitle')}</h2>
         {ordered.length > 0 ? (
@@ -100,7 +100,7 @@ export function DayBlockList({
             return (
               <li
                 key={block.id}
-                className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 rounded-md border border-(--hub-border) px-2.5 py-1.5"
+                className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 rounded-md border border-neutral-200 dark:border-(--hub-border) px-2.5 py-1.5"
               >
                 <span className="font-mono text-xs text-secondary" dir="ltr">
                   {t('planner.day.blocksRange', {

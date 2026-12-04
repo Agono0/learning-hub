@@ -18,6 +18,8 @@
 import React, { useEffect, useState } from 'react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Button, Callout, SelectField, TextArea, Toggle } from '@/ui'
+import { writeFailureText } from '@/lib/write-failure'
+import { loadFailureText } from '@/lib/load-failure'
 
 /** One question's own embed state, as the settings route reports it. */
 interface QuestionEmbed {
@@ -72,7 +74,7 @@ export function FormEmbedPanel({ formId }: { formId: string }) {
         setOrigins(embed.origins.join('\n'))
         setFullLink(embed.singleQuestionFullLink)
       },
-      (e) => setError(e instanceof Error ? e.message : 'The embed settings could not be loaded'),
+      (e) => setError(loadFailureText(e, 'this')),
     )
     return () => {
       live = false
@@ -103,7 +105,7 @@ export function FormEmbedPanel({ formId }: { formId: string }) {
       setFullLink(embed.singleQuestionFullLink)
       setMessage('Saved. The change takes effect on the next load of the embedded page.')
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'The embed settings could not be saved')
+      setError(writeFailureText(e, 'that change'))
     } finally {
       setBusy(false)
     }

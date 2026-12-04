@@ -139,7 +139,7 @@ export function ComparePanel({
             </p>
           ) : null}
 
-          <p className="max-h-56 overflow-auto whitespace-pre-wrap rounded-lg border border-(--hub-border) p-2 text-sm leading-relaxed">
+          <p className="max-h-56 overflow-auto whitespace-pre-wrap rounded-lg border border-neutral-200 p-2 text-sm leading-relaxed dark:border-(--hub-border)">
             {segments.map((segment, index) => (
               <span
                 key={index}

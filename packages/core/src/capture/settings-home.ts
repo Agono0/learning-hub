@@ -5,24 +5,53 @@
  * section without opening each row. A row that needs a permission shows its state and a link.
  * A change applies to the next capture and never to one in progress, and reset is scoped to the
  * section and lists what it will change before it does.
+ *
+ * A row carries its label as a catalog key (`labelKey`), never as the key it is stored under: the
+ * screen printed `destinations: 3 remembered, 1 pinned` for a whole section because the key stood in
+ * for the label (CAP-30). `row()` derives the label key from the row key, so a new row gets a
+ * catalog slot the moment it is added and the lane test fails when the sentence is missing.
  */
 
 export interface SettingRow {
   key: string
+  /** The catalog key this row's label resolves from. A raw key is never rendered as its label. */
+  labelKey: string
   value: string
   /** One line of consequence, in a message key plus its values. */
   consequence: string
   permission: { name: string; granted: boolean } | null
 }
 
-/** A row carries its value and its consequence together (rule 1). */
-export function row(key: string, value: string, consequence: string): SettingRow {
-  return { key, value, consequence, permission: null }
+/** Where the section lives, for the row that the extension popup links to (rule 5). */
+export const CAPTURE_SETTINGS_HREF = '/settings/capture'
+
+/** The one place a row's label key is spelled: `capture.settings.row.<key>.label`. */
+export function rowLabelKey(key: string): string {
+  return `capture.settings.row.${key}.label`
+}
+
+/** A row carries its value, its consequence and its label key together (rule 1). */
+export function row(
+  key: string,
+  value: string,
+  consequence: string,
+  labelKey: string = rowLabelKey(key),
+): SettingRow {
+  return { key, labelKey, value, consequence, permission: null }
 }
 
 /** A row that depends on a permission shows the state and where to fix it (rule 2). */
 export function withPermission(base: SettingRow, name: string, granted: boolean): SettingRow {
   return { ...base, permission: { name, granted } }
+}
+
+/**
+ * The line a row shows when its permission is missing, so the row reads "needs the microphone"
+ * instead of doing nothing when it is pressed. Null while the permission is granted.
+ */
+export function permissionNote(entry: SettingRow): string | null {
+  if (entry.permission === null || entry.permission.granted) return null
+  return `capture.settings.needs.${entry.permission.name}`
 }
 
 /** A change is queued for the next capture, never applied to one in flight (rule 3). */
@@ -41,7 +70,18 @@ export function resetPlan(
   return { changes, scopedTo: 'section' }
 }
 
-/** One click from the popup and reachable from app settings (rule 5). */
-export function reachableFrom(): { popup: 1; appSettings: true } {
-  return { popup: 1, appSettings: true }
+/**
+ * One click from the popup and reachable from app settings (rule 5).
+ *
+ * `from` is where the reader came from, so the row that the popup links to can say so and the
+ * extension's own screen can offer the same section. `popupClicks` is one: the popup opens the
+ * section itself, not a page that links to it.
+ */
+export function reachableFrom(from: 'popup' | 'app-settings'): {
+  from: 'popup' | 'app-settings'
+  popupClicks: 1
+  appSettings: true
+  href: string
+} {
+  return { from, popupClicks: 1, appSettings: true, href: CAPTURE_SETTINGS_HREF }
 }

@@ -19,7 +19,7 @@ import { GraduationCap, Send, Sparkles } from 'lucide-react'
 import type { FeynmanDiagnosticReport } from '@learning-hub/core'
 import { TransportPanel, useAiStatus, type ManualModeInfo } from '@/components/TransportPanel'
 import { apiGet, apiSend, apiStream } from '@/lib/transport'
-import { FeynmanExplanationCard, IconButton, PageHeader } from '@/ui'
+import { FeynmanExplanationCard, IconButton, LoadFailure, PageHeader } from '@/ui'
 import { FeynmanSocraticStudio } from '@/components/FeynmanSocraticStudio'
 import { staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
@@ -83,7 +83,15 @@ export default function FeynmanPage() {
   const { data: graderManual } = useManualMode('feynman-grader', manual && !!sessionId, sessionId)
   const [grade, setGrade] = useState<GradeResult | null>(null)
   const [gapCards, setGapCards] = useState<{ front: string; back: string }[]>([])
-  const [error, setError] = useState<string | null>(null)
+  // A failed request keeps the error itself plus the retry that can fix it, never its message:
+  // a non-JSON 5xx makes the transport build that message from the response body, so rendering
+  // it printed a fragment of the server's error page as body text. LoadFailure classifies the
+  // error and never echoes it.
+  const [failure, setFailure] = useState<{
+    error: unknown
+    what: string
+    onRetry: () => void
+  } | null>(null)
   const [grading, setGrading] = useState(false)
   // manual-mode self-assessment state
   const [selfCoverage, setSelfCoverage] = useState<number | ''>('')
@@ -160,7 +168,7 @@ export default function FeynmanPage() {
 
   const chat = async (history: Msg[]) => {
     setStreaming(true)
-    setError(null)
+    setFailure(null)
     setMessages((m) => [...m, { id: crypto.randomUUID(), role: 'assistant', content: '' }])
     try {
       await apiStream(
@@ -185,7 +193,11 @@ export default function FeynmanPage() {
       )
       setFollowUps((n) => n + 1)
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setFailure({
+        error: e,
+        what: "the student's follow-up",
+        onRetry: () => void chat(history),
+      })
     } finally {
       setStreaming(false)
     }
@@ -240,13 +252,18 @@ export default function FeynmanPage() {
       return body.created ?? 0 // the bulk route returns a count (ids are in cardIds)
     },
     onSuccess: (n) => setSavedCards(n),
-    onError: (e) => setError(e instanceof Error ? e.message : String(e)),
+    onError: (e) =>
+      setFailure({
+        error: e,
+        what: 'saving the gap cards',
+        onRetry: () => saveGapCards.mutate(),
+      }),
   })
 
   const doGrade = async () => {
     if (!sessionId) return
     setGrading(true)
-    setError(null)
+    setFailure(null)
     try {
       const body = await apiSend<{
         ok?: boolean
@@ -254,7 +271,11 @@ export default function FeynmanPage() {
         error?: string
       }>('/api/ai/feynman/grade', 'POST', { sessionId })
       if (!body.ok) {
-        setError(body.error ?? 'grading failed')
+        setFailure({
+          error: new Error(body.error ?? 'grading failed'),
+          what: 'the grade',
+          onRetry: () => void doGrade(),
+        })
         return
       }
       setGrade({
@@ -265,7 +286,7 @@ export default function FeynmanPage() {
       setGapCards(body.score!.suggestedCards ?? [])
       void runEvaluation(concept, explanation, initialConfidence)
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setFailure({ error: e, what: 'the grade', onRetry: () => void doGrade() })
     } finally {
       setGrading(false)
     }
@@ -487,11 +508,11 @@ export default function FeynmanPage() {
               </div>
             ))}
           </div>
-          {error && (
-            <div className="mt-2 rounded-lg bg-amber-500/10 px-3 py-2 text-xs text-status-warning-text">
-              {error}
+          {failure ? (
+            <div className="mt-2">
+              <LoadFailure error={failure.error} what={failure.what} onRetry={failure.onRetry} />
             </div>
-          )}
+          ) : null}
           {feynmanReport && feynmanReport.socraticProbes.length > 0 && !grade && (
             <div className="mt-2 flex flex-wrap items-center gap-1.5 border-t border-neutral-100 pt-2 dark:border-(--hub-border)">
               <span className="text-xs font-medium text-faint">Socratic probes:</span>

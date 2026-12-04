@@ -558,7 +558,9 @@ export function CognitiveApprenticeshipStudio() {
             <Brain className="h-4 w-4" />
             2. Articulation Crucible
             <Badge className="ms-1 text-10 bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary">
-              {Object.keys(articulationAnswers).length}/{suite.prompts.length}
+              <bdi dir="ltr">
+                {Object.keys(articulationAnswers).length}/{suite.prompts.length}
+              </bdi>
             </Badge>
           </button>
 
@@ -574,7 +576,9 @@ export function CognitiveApprenticeshipStudio() {
             <Compass className="h-4 w-4" />
             3. Comparative Reflection
             <Badge className="ms-1 text-10 bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary">
-              {completedReflectionIds.size}/{suite.reflectionContrasts.length}
+              <bdi dir="ltr">
+                {completedReflectionIds.size}/{suite.reflectionContrasts.length}
+              </bdi>
             </Badge>
           </button>
 

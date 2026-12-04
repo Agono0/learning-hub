@@ -173,7 +173,7 @@ export function LayoutDesigner({ layoutId }: { layoutId: string | null }) {
       <SettingsSearch entries={entries} onJump={(match) => setSelected(match.entry.widgetId)} />
 
       {error && (
-        <p role="alert" className="text-xs text-danger-text">
+        <p dir="auto" role="alert" className="text-xs text-danger-text">
           {error}
         </p>
       )}

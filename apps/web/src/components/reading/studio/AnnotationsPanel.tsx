@@ -313,7 +313,7 @@ export function AnnotationsPanel({ className }: { className?: string }) {
               {chips.map((chip) => (
                 <span
                   key={chip.name}
-                  className="rounded-full border border-(--hub-border) px-2 py-1 text-xs"
+                  className="rounded-full border border-neutral-200 px-2 py-1 text-xs dark:border-(--hub-border)"
                 >
                   {chip.labelKey === null ? chip.label : t(chip.labelKey)}
                   <button
@@ -364,11 +364,15 @@ export function AnnotationsPanel({ className }: { className?: string }) {
                     // Roving tabindex: one stop for the list, never one per highlight.
                     tabIndex={index === 0 ? 0 : -1}
                     aria-label={entry.label}
-                    className="rounded-lg border border-(--hub-border) px-2 py-1 text-sm"
+                    className="rounded-lg border border-neutral-200 px-2 py-1 text-sm dark:border-(--hub-border)"
                   >
-                    <span className="line-clamp-2">{entry.quote}</span>
+                    <span dir="auto" className="line-clamp-2">
+                      {entry.quote}
+                    </span>
                     {entry.note !== '' ? (
-                      <span className="block text-xs text-tertiary">{entry.note}</span>
+                      <span dir="auto" className="block text-xs text-tertiary">
+                        {entry.note}
+                      </span>
                     ) : null}
                     <span className="text-xs text-tertiary">
                       {t(
@@ -437,9 +441,11 @@ export function AnnotationsPanel({ className }: { className?: string }) {
             return (
               <li
                 key={source.id}
-                className="grid justify-items-start gap-1 rounded-lg border border-(--hub-border) px-2 py-1 text-xs sm:flex sm:flex-wrap sm:items-center sm:gap-2"
+                className="grid justify-items-start gap-1 rounded-lg border border-neutral-200 px-2 py-1 text-xs dark:border-(--hub-border) sm:flex sm:flex-wrap sm:items-center sm:gap-2"
               >
-                <span className="min-w-0 flex-1 truncate">{source.title}</span>
+                <span dir="auto" className="min-w-0 flex-1 truncate">
+                  {source.title}
+                </span>
                 <Badge tone={issues.length === 0 ? 'success' : 'warning'}>
                   {issues.length === 0 ? t('l6.report.ok') : t('l6.report.needsWork')}
                 </Badge>

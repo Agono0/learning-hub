@@ -333,15 +333,17 @@ export default function SchedulePage() {
                 key={t.id}
                 draggable
                 onDragStart={() => setDraggingTaskId(t.id)}
-                className="flex cursor-grab items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-sm text-danger-text dark:bg-(--hub-panel-2)"
+                className="flex max-w-full cursor-grab items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-sm text-danger-text dark:bg-(--hub-panel-2)"
               >
-                <span className="min-w-0 truncate">{t.title}</span>
+                <span dir="auto" className="min-w-0 truncate">
+                  {t.title}
+                </span>
                 <span className="shrink-0 text-xs text-tertiary">{t.daysLate}d late</span>
                 {today !== '' && (
                   <button
                     type="button"
                     onClick={() => scheduleM.mutate({ id: t.id, due: today })}
-                    className="shrink-0 rounded-full bg-(--ac-soft) px-2 py-0.5 text-xs font-medium text-(--ac-strong)"
+                    className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-(--ac-soft) px-3 text-xs font-medium text-(--ac-strong)"
                   >
                     Move to today
                   </button>
@@ -430,7 +432,9 @@ export default function SchedulePage() {
                           )}
                           title={`${b.title}${b.estimateMs !== null ? ` — ${Math.round(b.estimateMs / 60_000)}m estimate` : ''}`}
                         >
-                          <span className="truncate font-medium">{b.title}</span>
+                          <span dir="auto" className="truncate font-medium">
+                            {b.title}
+                          </span>
                           {b.estimateMs !== null && (
                             <span className="truncate text-tertiary">
                               {Math.round(b.estimateMs / 60_000)}m
@@ -453,7 +457,9 @@ export default function SchedulePage() {
                           <span className="font-medium tabular-nums text-body">
                             {hhmmOfStudyMinute(s.startMinute, dayStartHour)}
                           </span>
-                          <span className="min-w-0 flex-1 truncate text-tertiary">{s.title}</span>
+                          <span dir="auto" className="min-w-0 flex-1 truncate text-tertiary">
+                            {s.title}
+                          </span>
                           <span className="shrink-0 text-tertiary">{s.minutes}m</span>
                           <span
                             className={cx(
@@ -506,7 +512,9 @@ export default function SchedulePage() {
                         <li key={ev.uid} className="flex items-center gap-1 text-xs text-tertiary">
                           <CalendarDays className="size-3 shrink-0" aria-hidden />
                           {ev.time !== null && <span className="font-medium">{ev.time}</span>}
-                          <span className="min-w-0 flex-1 truncate">{ev.title}</span>
+                          <span dir="auto" className="min-w-0 flex-1 truncate">
+                            {ev.title}
+                          </span>
                         </li>
                       ))}
                     </ul>

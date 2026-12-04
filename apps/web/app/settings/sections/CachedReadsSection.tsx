@@ -38,7 +38,7 @@ export function CachedReadsSection() {
   }, [refresh])
 
   return (
-    <div className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-[var(--hub-panel)] p-4">
+    <div className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-white p-4 dark:bg-(--hub-panel)">
       <SectionHeader title="Saved answers" />
       <p className="mt-1 text-sm text-[var(--text-tertiary)]">
         The last answer from each screen, kept so a screen can still show something when the server

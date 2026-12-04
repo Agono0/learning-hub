@@ -8,12 +8,16 @@ import { dayKey } from '@learning-hub/core/src/streaks'
 import { AROUSAL_UNRATED_ADVICE } from '@learning-hub/core/src/physio'
 import { useConfirm } from '@/components/ui/use-confirm'
 import { apiGet, apiSend } from '@/lib/transport'
-import { CardiacCoherenceHUD, PageHeader, LoadFailure } from '@/ui'
+import { CardiacCoherenceHUD, PageHeader } from '@/ui'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { BreathingCoherenceStudio } from '@/components/BreathingCoherenceStudio'
 import { CircadianAlertnessStudio } from '@/components/CircadianAlertnessStudio'
 import { KeyMetricRow } from '@/components/ui/key-metric-row'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { MotionSurface } from '@/motion'
+import { writeFailureText } from '@/lib/write-failure'
+import { localizedFailureText } from '@/lib/localized-failure'
 
 interface PhysioLog {
   id: number
@@ -58,10 +62,11 @@ const failureText = (err: unknown): string => {
   const detail = (err as { detail?: Array<{ message?: string }> } | null)?.detail
   const first = Array.isArray(detail) ? detail[0]?.message : undefined
   if (first) return first
-  return err instanceof Error && err.message ? err.message : 'Could not save. Try again.'
+  return writeFailureText(err, 'that change')
 }
 
 export default function PhysiologyPage() {
+  const { t } = useAppTranslator()
   const qc = useQueryClient()
   const router = useRouter()
   const [activeView, setActiveView] = useState<'circadian' | 'coherence' | 'log'>('circadian')
@@ -131,6 +136,11 @@ export default function PhysiologyPage() {
   }
 
   const i = data.data?.insights
+  // A log that did not load must not read as "Loading…" forever or as "nothing logged".
+  const failed = data.isError
+  const waiting = failed
+    ? localizedFailureText('load', data.error, t('s4.failure.what.physio'), t)
+    : 'Loading…'
   const lastCutoff = data.data?.history.find(
     (h) => h.caffeineCutoffHour != null,
   )?.caffeineCutoffHour
@@ -150,9 +160,9 @@ export default function PhysiologyPage() {
       {/* A log that failed to load is not an empty log: every panel below would read
           "nothing logged yet" about data we never received. */}
       {data.isError ? (
-        <LoadFailure
+        <LocalizedLoadFailure
           error={data.error}
-          what="your physiology log"
+          what={t('s4.failure.what.physio')}
           onRetry={() => void data.refetch()}
         />
       ) : null}
@@ -324,7 +334,7 @@ export default function PhysiologyPage() {
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="panel space-y-2">
               <p className="label">Sleep vs retention</p>
-              <p className="text-sm text-body">{i?.sleep.insight ?? 'Loading…'}</p>
+              <p className="text-sm text-body">{i?.sleep.insight ?? waiting}</p>
               <KeyMetricRow
                 columns={3}
                 metrics={[
@@ -342,11 +352,13 @@ export default function PhysiologyPage() {
             </div>
             <div className="panel space-y-2">
               <p className="label">Exercise timing (van Dongen 2016)</p>
-              <p className="text-sm text-body">{i?.exercise.nudge ?? 'Loading…'}</p>
+              <p className="text-sm text-body">{i?.exercise.nudge ?? waiting}</p>
               <p className="text-xs text-tertiary">
                 {i?.exercise.hoursAfterLearning != null
                   ? `last logged: T+${i.exercise.hoursAfterLearning}h`
-                  : 'no exercise logged yet'}
+                  : failed
+                    ? '—'
+                    : 'no exercise logged yet'}
               </p>
             </div>
             <div className="panel space-y-2">
@@ -354,7 +366,9 @@ export default function PhysiologyPage() {
               <p className="text-sm text-body">
                 {lastCutoff != null
                   ? `Last logged cutoff: ${String(lastCutoff).padStart(2, '0')}:00`
-                  : 'No cutoff logged yet.'}
+                  : failed
+                    ? '—'
+                    : 'No cutoff logged yet.'}
               </p>
               <p className="text-xs text-tertiary">
                 Kept as your own record. The app does not advise on caffeine.
@@ -373,7 +387,11 @@ export default function PhysiologyPage() {
           {/* history */}
           <div className="panel min-w-0 max-w-full">
             <p className="label mb-2">History</p>
-            {(data.data?.history.length ?? 0) === 0 ? (
+            {failed ? (
+              <p className="text-sm text-tertiary">{waiting}</p>
+            ) : data.isPending ? (
+              <p className="text-sm text-tertiary">Loading…</p>
+            ) : (data.data?.history.length ?? 0) === 0 ? (
               <p className="text-sm text-tertiary">No logs yet — save today&apos;s numbers.</p>
             ) : (
               <div className="overflow-x-auto">

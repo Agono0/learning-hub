@@ -223,7 +223,7 @@ export function AddTaskBar({ todayIso, tags, projects, onCreated }: AddTaskBarPr
       setAccepted(null)
       onCreated()
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not add the task — try again.')
+      setError('Could not add the task — try again.')
     } finally {
       setBusy(false)
     }
@@ -355,7 +355,7 @@ export function AddTaskBar({ todayIso, tags, projects, onCreated }: AddTaskBarPr
             {parsed.project && <Badge tone="neutral">+{parsed.project}</Badge>}
             {parsed.tags.map((t) => (
               <Badge key={t} tone="neutral">
-                #{t}
+                <bdi dir="auto">#{t}</bdi>
               </Badge>
             ))}
             {parsed.due && <Badge tone="neutral">@{parsed.due.day}</Badge>}
@@ -418,7 +418,7 @@ export function AddTaskBar({ todayIso, tags, projects, onCreated }: AddTaskBarPr
       )}
 
       {error && (
-        <p role="alert" className="text-sm text-danger-text">
+        <p dir="auto" role="alert" className="text-sm text-danger-text">
           {error}
         </p>
       )}

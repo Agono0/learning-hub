@@ -107,7 +107,7 @@ export function ExamWindowCard({
       ) : null}
 
       {paces.length > 0 ? (
-        <div className="space-y-1 border-t border-(--hub-border) pt-2">
+        <div className="space-y-1 border-t border-neutral-200 dark:border-(--hub-border) pt-2">
           <p className="text-xs text-secondary">{t('planner.day.windowFromExam')}</p>
           <ul className="flex flex-wrap gap-2">
             {paces.map((pace) => (

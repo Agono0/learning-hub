@@ -71,7 +71,7 @@ export function HighlightLinkRow({
         </button>
       ) : null}
       {error && (
-        <span role="alert" className="text-rose-600">
+        <span dir="auto" role="alert" className="text-rose-600">
           {error}
         </span>
       )}
@@ -144,7 +144,7 @@ export function ManualHighlightForm({
         </button>
       </div>
       {error && (
-        <p role="alert" className="text-xs text-rose-600">
+        <p dir="auto" role="alert" className="text-xs text-rose-600">
           {error}
         </p>
       )}

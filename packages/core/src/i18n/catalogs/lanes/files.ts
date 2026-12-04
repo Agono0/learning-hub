@@ -31,6 +31,7 @@ import { en as en_a16_destructive } from './a16-destructive'
 import { en as en_a16_discover } from './a16-discover'
 import { en as en_a16_exam_a11y } from './a16-exam-a11y'
 import { en as en_a16_exam_grading } from './a16-exam-grading'
+import { en as en_a16_extension_screens } from './a16-extension-screens'
 import { en as en_a16_idea_inbox } from './a16-idea-inbox'
 import { en as en_a16_keyfirst } from './a16-keyfirst'
 import { en as en_a16_maint } from './a16-maint'
@@ -89,6 +90,12 @@ import { en as en_c4c_focus_movement } from './c4c-focus-movement'
 import { en as en_c4c_focus_wiring } from './c4c-focus-wiring'
 import { en as en_c6_platform_server } from './c6-platform-server'
 import { en as en_cap_capture_organize } from './cap-capture-organize'
+import { en as en_cap_consent } from './cap-consent'
+import { en as en_cap_i18n } from './cap-i18n'
+import { en as en_cap_i18n_core } from './cap-i18n-core'
+import { en as en_cap_provenance } from './cap-provenance'
+import { en as en_cap_settings } from './cap-settings'
+import { en as en_ext_render } from './ext-render'
 import { en as en_foc_block_start } from './foc-block-start'
 import { en as en_foc_end } from './foc-end'
 import { en as en_foc_notes } from './foc-notes'
@@ -210,6 +217,21 @@ import { en as en_pro_guest_reader } from './pro-guest-reader'
 import { en as en_quotes_library } from './quotes-library'
 import { en as en_remedial_panel } from './remedial-panel'
 import { en as en_rfg_retrieval_page } from './rfg-retrieval-page'
+import { en as en_s39_settings_states } from './s39-settings-states'
+import { en as en_s4_ar_leftovers } from './s4-ar-leftovers'
+import { en as en_s4_ar_studios } from './s4-ar-studios'
+import { en as en_s4_english_leftovers } from './s4-english-leftovers'
+import { en as en_s4_page_titles } from './s4-page-titles'
+import { en as en_s4_s50 } from './s4-s50'
+import { en as en_s4_studio_labels } from './s4-studio-labels'
+import { en as en_s4_system_leftovers } from './s4-system-leftovers'
+import { en as en_s40_billing_copy } from './s40-billing-copy'
+import { en as en_s40_diagnostics_copy } from './s40-diagnostics-copy'
+import { en as en_s54_hud_keys } from './s54-hud-keys'
+import { en as en_s56_tokens_removal } from './s56-tokens-removal'
+import { en as en_s57_hud_keys } from './s57-hud-keys'
+import { en as en_s58_hud_states } from './s58-hud-states'
+import { en as en_s60_metrics } from './s60-metrics'
 import { en as en_t1_study_sync } from './t1-study-sync'
 import { en as en_t4_reachability } from './t4-reachability'
 import { en as en_t5_platform_edges } from './t5-platform-edges'
@@ -243,6 +265,7 @@ import { ar as ar_a16_destructive } from './a16-destructive.ar'
 import { ar as ar_a16_discover } from './a16-discover.ar'
 import { ar as ar_a16_exam_a11y } from './a16-exam-a11y.ar'
 import { ar as ar_a16_exam_grading } from './a16-exam-grading.ar'
+import { ar as ar_a16_extension_screens } from './a16-extension-screens.ar'
 import { ar as ar_a16_idea_inbox } from './a16-idea-inbox.ar'
 import { ar as ar_a16_keyfirst } from './a16-keyfirst.ar'
 import { ar as ar_a16_maint } from './a16-maint.ar'
@@ -301,6 +324,12 @@ import { ar as ar_c4c_focus_movement } from './c4c-focus-movement.ar'
 import { ar as ar_c4c_focus_wiring } from './c4c-focus-wiring.ar'
 import { ar as ar_c6_platform_server } from './c6-platform-server.ar'
 import { ar as ar_cap_capture_organize } from './cap-capture-organize.ar'
+import { ar as ar_cap_consent } from './cap-consent.ar'
+import { ar as ar_cap_i18n } from './cap-i18n.ar'
+import { ar as ar_cap_i18n_core } from './cap-i18n-core.ar'
+import { ar as ar_cap_provenance } from './cap-provenance.ar'
+import { ar as ar_cap_settings } from './cap-settings.ar'
+import { ar as ar_ext_render } from './ext-render.ar'
 import { ar as ar_foc_block_start } from './foc-block-start.ar'
 import { ar as ar_foc_end } from './foc-end.ar'
 import { ar as ar_foc_notes } from './foc-notes.ar'
@@ -422,6 +451,21 @@ import { ar as ar_pro_guest_reader } from './pro-guest-reader.ar'
 import { ar as ar_quotes_library } from './quotes-library.ar'
 import { ar as ar_remedial_panel } from './remedial-panel.ar'
 import { ar as ar_rfg_retrieval_page } from './rfg-retrieval-page.ar'
+import { ar as ar_s39_settings_states } from './s39-settings-states.ar'
+import { ar as ar_s4_ar_leftovers } from './s4-ar-leftovers.ar'
+import { ar as ar_s4_ar_studios } from './s4-ar-studios.ar'
+import { ar as ar_s4_english_leftovers } from './s4-english-leftovers.ar'
+import { ar as ar_s4_page_titles } from './s4-page-titles.ar'
+import { ar as ar_s4_s50 } from './s4-s50.ar'
+import { ar as ar_s4_studio_labels } from './s4-studio-labels.ar'
+import { ar as ar_s4_system_leftovers } from './s4-system-leftovers.ar'
+import { ar as ar_s40_billing_copy } from './s40-billing-copy.ar'
+import { ar as ar_s40_diagnostics_copy } from './s40-diagnostics-copy.ar'
+import { ar as ar_s54_hud_keys } from './s54-hud-keys.ar'
+import { ar as ar_s56_tokens_removal } from './s56-tokens-removal.ar'
+import { ar as ar_s57_hud_keys } from './s57-hud-keys.ar'
+import { ar as ar_s58_hud_states } from './s58-hud-states.ar'
+import { ar as ar_s60_metrics } from './s60-metrics.ar'
 import { ar as ar_t1_study_sync } from './t1-study-sync.ar'
 import { ar as ar_t4_reachability } from './t4-reachability.ar'
 import { ar as ar_t5_platform_edges } from './t5-platform-edges.ar'
@@ -463,6 +507,7 @@ export const LANE_FILES: Record<
   'a16-discover': { en: en_a16_discover, ar: ar_a16_discover },
   'a16-exam-a11y': { en: en_a16_exam_a11y, ar: ar_a16_exam_a11y },
   'a16-exam-grading': { en: en_a16_exam_grading, ar: ar_a16_exam_grading },
+  'a16-extension-screens': { en: en_a16_extension_screens, ar: ar_a16_extension_screens },
   'a16-idea-inbox': { en: en_a16_idea_inbox, ar: ar_a16_idea_inbox },
   'a16-keyfirst': { en: en_a16_keyfirst, ar: ar_a16_keyfirst },
   'a16-maint': { en: en_a16_maint, ar: ar_a16_maint },
@@ -524,6 +569,12 @@ export const LANE_FILES: Record<
   'c4c-focus-wiring': { en: en_c4c_focus_wiring, ar: ar_c4c_focus_wiring },
   'c6-platform-server': { en: en_c6_platform_server, ar: ar_c6_platform_server },
   'cap-capture-organize': { en: en_cap_capture_organize, ar: ar_cap_capture_organize },
+  'cap-consent': { en: en_cap_consent, ar: ar_cap_consent },
+  'cap-i18n': { en: en_cap_i18n, ar: ar_cap_i18n },
+  'cap-i18n-core': { en: en_cap_i18n_core, ar: ar_cap_i18n_core },
+  'cap-provenance': { en: en_cap_provenance, ar: ar_cap_provenance },
+  'cap-settings': { en: en_cap_settings, ar: ar_cap_settings },
+  'ext-render': { en: en_ext_render, ar: ar_ext_render },
   'foc-block-start': { en: en_foc_block_start, ar: ar_foc_block_start },
   'foc-end': { en: en_foc_end, ar: ar_foc_end },
   'foc-notes': { en: en_foc_notes, ar: ar_foc_notes },
@@ -645,6 +696,21 @@ export const LANE_FILES: Record<
   'quotes-library': { en: en_quotes_library, ar: ar_quotes_library },
   'remedial-panel': { en: en_remedial_panel, ar: ar_remedial_panel },
   'rfg-retrieval-page': { en: en_rfg_retrieval_page, ar: ar_rfg_retrieval_page },
+  's39-settings-states': { en: en_s39_settings_states, ar: ar_s39_settings_states },
+  's4-ar-leftovers': { en: en_s4_ar_leftovers, ar: ar_s4_ar_leftovers },
+  's4-ar-studios': { en: en_s4_ar_studios, ar: ar_s4_ar_studios },
+  's4-english-leftovers': { en: en_s4_english_leftovers, ar: ar_s4_english_leftovers },
+  's4-page-titles': { en: en_s4_page_titles, ar: ar_s4_page_titles },
+  's4-s50': { en: en_s4_s50, ar: ar_s4_s50 },
+  's4-studio-labels': { en: en_s4_studio_labels, ar: ar_s4_studio_labels },
+  's4-system-leftovers': { en: en_s4_system_leftovers, ar: ar_s4_system_leftovers },
+  's40-billing-copy': { en: en_s40_billing_copy, ar: ar_s40_billing_copy },
+  's40-diagnostics-copy': { en: en_s40_diagnostics_copy, ar: ar_s40_diagnostics_copy },
+  's54-hud-keys': { en: en_s54_hud_keys, ar: ar_s54_hud_keys },
+  's56-tokens-removal': { en: en_s56_tokens_removal, ar: ar_s56_tokens_removal },
+  's57-hud-keys': { en: en_s57_hud_keys, ar: ar_s57_hud_keys },
+  's58-hud-states': { en: en_s58_hud_states, ar: ar_s58_hud_states },
+  's60-metrics': { en: en_s60_metrics, ar: ar_s60_metrics },
   't1-study-sync': { en: en_t1_study_sync, ar: ar_t1_study_sync },
   't4-reachability': { en: en_t4_reachability, ar: ar_t4_reachability },
   't5-platform-edges': { en: en_t5_platform_edges, ar: ar_t5_platform_edges },

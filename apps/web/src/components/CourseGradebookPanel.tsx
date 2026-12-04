@@ -231,7 +231,10 @@ export function CourseGradebookPanel({
                   key={score.categoryId ?? 'none'}
                   className="rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-xs"
                 >
-                  {score.label} · {score.earned}/{score.maximum}
+                  {score.label} ·{' '}
+                  <bdi dir="ltr">
+                    {score.earned}/{score.maximum}
+                  </bdi>
                   {score.percent === null ? '' : ` · ${score.percent}%`}
                   {score.skipped > 0 ? ` · ${t.t('l9.gb.skipped')} ${score.skipped}` : ''}
                 </li>

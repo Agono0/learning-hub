@@ -22,6 +22,7 @@ import {
 import { MotionSurface } from '@/motion'
 import { SiteLanguagesPanel } from './SiteLanguagesPanel'
 import { HubApiError } from '@/lib/transport'
+import { writeFailureText } from '@/lib/write-failure'
 
 /** A page that still needs approval before its site can publish (spec 09 COL-038 rule 5). */
 export interface WaitingPage {
@@ -90,7 +91,9 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
               onClick={() => sitesApi.detail(site.id).then(refresh, () => setError(true))}
             >
               <span className="space-y-1">
-                <span className="block font-medium">{site.title}</span>
+                <span dir="auto" className="block font-medium">
+                  {site.title}
+                </span>
                 <span className="block text-xs text-tertiary">
                   {site.publicId ? `/s/${site.publicId}` : t('l7.sites.unpublish')} ·{' '}
                   {site.pageCount} {t('l7.sites.pages.label')}
@@ -461,7 +464,9 @@ function DatabaseSheetEditor({
   }, [sheet])
   return (
     <div className="space-y-2 rounded-md border border-default p-3">
-      <p className="text-sm font-medium">{sheet.title}</p>
+      <p dir="auto" className="text-sm font-medium">
+        {sheet.title}
+      </p>
       <SelectField
         label={t('l7.sites.databases.view')}
         value={viewId}
@@ -554,7 +559,7 @@ function AssetsSection({ t, site, onSaved, onError }: SiteSectionProps) {
   const [licence, setLicence] = useState('')
   const [refusal, setRefusal] = useState<string | null>(null)
   const reload = () => sitesApi.detail(site.id).then(onSaved, onError)
-  const fail = (err: unknown) => setRefusal(err instanceof Error ? err.message : null)
+  const fail = (err: unknown) => setRefusal(writeFailureText(err, 'that change'))
   return (
     <section className="space-y-2">
       <h3 className="text-sm font-medium">{t('l7.sites.assets.label')}</h3>

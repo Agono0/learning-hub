@@ -17,9 +17,12 @@
  *   with the second body quoted and the tags unioned, and the answer says so quietly (CRL-004);
  * - the rate limit: the QCP-010 burst limit is enforced here too, so a client that skips the panel
  *   cannot skip it; over it the answer is 429 with Retry-After and nothing is stored (CAP-009 rule 3);
+ * - the private window rule (CAP-27, CPA-005): a clip marked `privateContext` is stored with the mark,
+ *   never merged with another item, and refused when it arrives as a sync replay;
  * - the failure taxonomy: every refusal carries one of the nine codes with its sentence, action and
  *   retryable flag (CRL-006).
  */
+import { creationProvenance } from '@learning-hub/core/capture/provenance'
 import { queryId, queryLimit } from '@/lib/query-params'
 import { z } from 'zod'
 import {
@@ -51,6 +54,7 @@ import {
 } from '@learning-hub/core/capture/version'
 import { DEDUPE_WINDOW_MS, dedupe } from '@learning-hub/core/capture/dedupe'
 import { captureLimit, waitMessage } from '@learning-hub/core/capture/limits'
+import { syncPrivateItem } from '@learning-hub/core/capture/access/private-context'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -66,8 +70,14 @@ const captureSchema = z.object({
   /** CAP-012: the kind and the payload facts the size and type table needs. Older clients omit them. */
   kind: z.enum(['text', 'link', 'image', 'file', 'voice', 'scan']).optional(),
   surface: z.enum(['clipper', 'quick', 'share', 'drop', 'mail', 'scan', 'qr']).optional(),
+  /** CAP-35: the app a share came from, read by the share sheet from the address. Stored once at creation. */
+  sourceApp: z.string().max(120).optional(),
   mimeType: z.string().max(120).optional(),
   byteSize: z.number().int().nonnegative().optional(),
+  /** CAP-27: the extension clipped this page from a private window. Older clients omit it. */
+  privateContext: z.boolean().optional(),
+  /** CAP-27: `sync` marks a replay from another device, which a private item may not take. */
+  origin: z.enum(['device', 'sync']).optional(),
   /** CRL-003: the client's own version, when it sends one in the body rather than a header. */
   clientVersion: z.string().max(20).optional(),
   /**
@@ -171,6 +181,27 @@ export const POST = withRoute(async (req: Request) => {
   }
   if (policyFor(kind) === null) return refusal('type', 415, { kind })
 
+  // CAP-27 rule 7: sync refuses a private marked item, with the message that says why. A clip posted
+  // by the device that made it is the item's one home and is accepted; a replay from sync is not.
+  const privateContext = body.privateContext === true
+  // CAP-35: where it came from, written with the row and by no update path.
+  const provenance = creationProvenance({ surface, appName: body.sourceApp ?? null })
+  const origin = body.origin ?? (req.headers.get('x-capture-origin') === 'sync' ? 'sync' : 'device')
+  if (privateContext && origin === 'sync') {
+    const verdict = syncPrivateItem(true)
+    if (!verdict.allowed)
+      return Response.json(
+        {
+          ok: false,
+          code: 'private_sync_refused',
+          template: verdict.template,
+          sentence: 'This item came from a private window and stays on the device that saved it.',
+          retryable: false,
+        },
+        { status: 403 },
+      )
+  }
+
   // CRL-001 rules 2, 3 and 4: the input id is the idempotency key. A repeat answers with the item
   // it already made, different content under the same id is a conflict, and the record expires.
   // A client that predates the input id sends its own `clientId` for the same purpose, so that is
@@ -243,7 +274,7 @@ export const POST = withRoute(async (req: Request) => {
   // CRL-004: two devices capturing the same page inside ten minutes make one item. `dedupe`
   // decides new, merge or ask from the normalized hash and the kind, and `canMerge` confirms the
   // window against the server clock, so a client with a skewed clock cannot merge late.
-  if (sourceUrl !== null) {
+  if (sourceUrl !== null && !privateContext) {
     const recent = captureIntakeRepo.recentCapturesByUrl({
       url: sourceUrl,
       since: now - DEDUPE_WINDOW_MS,
@@ -318,6 +349,8 @@ export const POST = withRoute(async (req: Request) => {
             tags: body.tags || [],
             clientId,
             conversion: body.conversion ?? null,
+            privateContext,
+            provenance,
           },
           recordFor(),
         ),
@@ -341,6 +374,8 @@ export const POST = withRoute(async (req: Request) => {
         tags: body.tags || [],
         clientId,
         conversion: body.conversion ?? null,
+        privateContext,
+        provenance,
       },
       recordFor(),
     ),

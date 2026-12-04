@@ -10,6 +10,7 @@
 import React, { useEffect, useState } from 'react'
 import { LogOut, UserCheck } from 'lucide-react'
 import { bannerKey, signInCopyKey } from '@learning-hub/core/reading/guest'
+import { guestCaptureCount, sharedDeviceNotice } from '@learning-hub/core/capture/shared-device'
 import { currentSession, enterGuest, signOutGuest } from '@/lib/reading-guest'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button } from '@/ui'
@@ -20,6 +21,8 @@ export function GuestSessionBar({ onChange }: { onChange?: (guest: boolean) => v
   const { t } = useMemoTranslator(locale)
   const [guest, setGuest] = useState(false)
   const [note, setNote] = useState<string | null>(null)
+  // The shared-device rules, stated where a session starts rather than in a settings page (CAP-34).
+  const notice = sharedDeviceNotice()
 
   useEffect(() => {
     setGuest(currentSession().kind === 'guest')
@@ -27,10 +30,20 @@ export function GuestSessionBar({ onChange }: { onChange?: (guest: boolean) => v
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-neutral-200 p-3 text-xs dark:border-(--hub-border)">
-      <p className="text-secondary">
-        {guest ? t(bannerKey()) : t(signInCopyKey())}
-        {note !== null && <span className="ms-2 text-tertiary">{note}</span>}
-      </p>
+      <div className="text-secondary">
+        <p>
+          {guest ? t(bannerKey()) : t(signInCopyKey())}
+          {note !== null && <span className="ms-2 text-tertiary">{note}</span>}
+        </p>
+        {!guest && (
+          <ul className="mt-1 space-y-0.5 text-tertiary" data-testid="shared-device-notice">
+            <li>{t(notice.template)}</li>
+            {notice.lines.map((line) => (
+              <li key={line}>{t(line)}</li>
+            ))}
+          </ul>
+        )}
+      </div>
       {guest ? (
         <Button
           variant="ghost"
@@ -38,10 +51,15 @@ export function GuestSessionBar({ onChange }: { onChange?: (guest: boolean) => v
           onClick={() => {
             void signOutGuest().then((report) => {
               setGuest(false)
+              // How many captures left with the session, named as a count, not just a total of keys
+              // (CAP-34: "sign-out removes the items and says how many").
+              const captures = guestCaptureCount(report.cleared)
+              const captureLine =
+                captures.line === null ? '' : ` ${t(captures.line, { count: captures.count })}`
               setNote(
                 report.cleared.length === 0
                   ? t(report.progressKey)
-                  : `${t(report.progressKey)} ${report.cleared.length} · ${t(report.noteKey)}`,
+                  : `${t(report.progressKey)} ${report.cleared.length} · ${t(report.noteKey)}${captureLine}`,
               )
               onChange?.(false)
             })

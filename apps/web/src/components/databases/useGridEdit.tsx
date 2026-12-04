@@ -11,6 +11,7 @@ import {
   pasteBody,
   type GridAnchor,
 } from '@/lib/database-grid-ui'
+import { writeFailureText } from '@/lib/write-failure'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 interface Status {
@@ -80,7 +81,7 @@ export function useGridEdit({
       setStatus({ message: parts.join(' '), undoToken: done.undoToken, issues: done.plan.issues })
       changed()
     } catch (e) {
-      setStatus({ message: e instanceof Error ? e.message : String(e), error: true })
+      setStatus({ message: writeFailureText(e, 'that change'), error: true })
     } finally {
       setBusy(false)
     }
@@ -93,7 +94,7 @@ export function useGridEdit({
       setStatus({ message: t('database.grid.undone') })
       changed?.()
     } catch (e) {
-      setStatus({ message: e instanceof Error ? e.message : String(e), error: true })
+      setStatus({ message: writeFailureText(e, 'that change'), error: true })
     } finally {
       setBusy(false)
     }

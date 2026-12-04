@@ -45,10 +45,11 @@ describe('bidi isolation of interpolated values', () => {
 
   it('isolates a number and a percent, so the percent cannot cross the digit', () => {
     const out = ar.t('accuracy.line', { pct: 50, name: 'سميرة' })
-    expect(out).toContain(`${FSI}50${PDI}`)
+    // The percent sign is part of the isolated run (S4-S60). Left outside, it is a neutral mark
+    // next to an isolate and the bidi algorithm drew it on the far side of the digits.
+    expect(out).toContain(`${FSI}50%${PDI}`)
     expect(out).toContain(`${FSI}سميرة${PDI}`)
-    // The percent stays outside the isolate and after it, as the template wrote it.
-    expect(out).toContain(`${PDI}%`)
+    expect(out).not.toContain(`${PDI}%`)
   })
 
   it('isolates a mixed string (Latin, digits and punctuation together)', () => {

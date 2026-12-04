@@ -61,7 +61,7 @@ export function VaultActivity({ ctl, t }: { ctl: PrivateVaultController; t: T })
             {t('privatevault.activity.empty')}
           </p>
         ) : (
-          <ul className="divide-y divide-[var(--hub-border)]">
+          <ul className="divide-y divide-neutral-200 dark:divide-[var(--hub-border)]">
             {recent.map((row, i) => (
               <li
                 key={`${row.at}-${i}`}

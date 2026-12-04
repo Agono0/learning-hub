@@ -2,6 +2,7 @@
 import React, { useRef, useState } from 'react'
 import { decodeUtf8 } from '@learning-hub/core/import/encoding'
 import { importWholeDatabase } from '@/lib/databases-api'
+import { writeFailureText } from '@/lib/write-failure'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 /** Whole-database JSON files can be larger than a CSV; the server caps them at 4M characters. */
@@ -41,7 +42,7 @@ export function DatabaseImportNew({
         parts.push(t('database.importNew.warnings', { count: r.warnings.length }))
       setMessage({ text: parts.join(' ') })
     } catch (e) {
-      setMessage({ text: e instanceof Error ? e.message : String(e), error: true })
+      setMessage({ text: writeFailureText(e, 'that change'), error: true })
     } finally {
       setBusy(false)
       if (file.current) file.current.value = ''

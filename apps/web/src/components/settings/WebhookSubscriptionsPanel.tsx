@@ -256,12 +256,14 @@ export function WebhookSubscriptionsPanel() {
           value={url}
           onChange={(e) => setUrl(e.target.value)}
           required
+          requiredLabel={t('s39.field.required')}
         />
         <TextField
           label={t('l7.wmg.create.events')}
           value={events}
           onChange={(e) => setEvents(e.target.value)}
           required
+          requiredLabel={t('s39.field.required')}
         />
         <Button type="submit" loading={busy} disabled={!workspaceId}>
           {busy ? t('l7.wmg.create.busy') : t('l7.wmg.create.submit')}

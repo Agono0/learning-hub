@@ -13,7 +13,7 @@ import { BookmarkPlus } from 'lucide-react'
 import { useMutation } from '@tanstack/react-query'
 import { apiSend } from '@/lib/transport'
 import { Button, TextField } from '@/ui'
-import { reportWriteFailure } from '@/lib/write-failure'
+import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 
 export interface SaveViewBarProps {
   /** The captured rule-chip filter (rule chips per core/boards.ts). */
@@ -93,7 +93,7 @@ export function SaveViewBar({ filter, sortBy, groupBy, onSaved }: SaveViewBarPro
           </Button>
           {save.isError && (
             <p className="w-full text-xs text-danger-text" role="alert">
-              {save.error instanceof Error ? save.error.message : 'Could not save the view.'}
+              {writeFailureText(save.error, 'that change')}
             </p>
           )}
         </>

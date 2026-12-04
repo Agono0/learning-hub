@@ -311,7 +311,10 @@ export function InterleavingStudio({
             {mode === 'interleaved' ? 'Rohrer-Taylor optimal' : 'Textbook default'}
           </Badge>
           <span className="tabular-nums">
-            {state.cursor}/{state.schedule.length} done
+            <bdi dir="ltr">
+              {state.cursor}/{state.schedule.length}
+            </bdi>{' '}
+            done
           </span>
         </div>
       </Panel>

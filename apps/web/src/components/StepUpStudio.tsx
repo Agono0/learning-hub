@@ -9,11 +9,7 @@
  * decision, and `@/lib/step-up-controller` turns that into the line under each action.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import {
-  STEP_UP_ACTIONS,
-  STEP_UP_LOCK_MINUTES,
-  type StepUpDecision,
-} from '@learning-hub/core/auth/index'
+import { STEP_UP_ACTIONS, type StepUpDecision } from '@learning-hub/core/auth/index'
 import { KeyRound, Lock, ShieldCheck, TriangleAlert } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -306,9 +302,7 @@ export function StepUpStudio() {
         </ul>
       )}
 
-      <p className="text-xs text-black/45 dark:text-white/45">
-        {t('stepup.scope.note')} {STEP_UP_LOCK_MINUTES}
-      </p>
+      <p className="text-xs text-black/45 dark:text-white/45">{t('stepup.scope.note')}</p>
     </div>
   )
 }

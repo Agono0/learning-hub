@@ -27,7 +27,7 @@ import {
   type FocusSessionRecord,
 } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
-import { reportWriteFailure } from '@/lib/write-failure'
+import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 type Row = FocusSessionRecord & { deletedAt?: string | null }
@@ -117,7 +117,7 @@ export function SessionHistory({ locale }: { locale: string }) {
     try {
       await apiSend(`/api/sessions?from=${from}&to=${to}&count=${count}`, 'DELETE')
     } catch (err) {
-      setMessage((err as Error).message)
+      setMessage(writeFailureText(err, 'that change'))
     }
     await load()
   }

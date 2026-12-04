@@ -27,6 +27,8 @@ import { MOTION_SURFACES } from '../src/motion/surfaces'
 import { SURFACE_NOTES, type MotionSurfaceNote } from '../src/motion/surface-notes'
 import { MotionSurface } from '../src/motion/MotionSurface'
 import { turnOffsets } from '../src/motion/direction'
+import { claimViolations } from '@learning-hub/core/motion/claims'
+import { surfaceCueErrors } from '../src/motion/cue-gate'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const WEB = resolve(here, '..')
@@ -179,6 +181,20 @@ describe('registry honesty', () => {
     }
     expect(missing).toEqual([])
   })
+
+  it("points a *.page surface at that route's own page.tsx", () => {
+    // `courses.certificate.page` is the route app/courses/certificate, so its motion is declared
+    // in app/courses/certificate/page.tsx and nowhere else (not a shared hook or a sibling page).
+    const wrong: string[] = []
+    for (const [id, spec] of Object.entries(SURFACE_NOTES) as [string, MotionSurfaceNote][]) {
+      if (!id.endsWith('.page') || !spec.implementedIn) continue
+      const route = id.slice(0, -'.page'.length).split('.').join('/')
+      const path = spec.implementedIn.split(' (')[0]
+      if (path !== `app/${route}/page.tsx`)
+        wrong.push(`${id} -> ${path} (expected app/${route}/page.tsx)`)
+    }
+    expect(wrong).toEqual([])
+  })
 })
 
 describe('registry bundle split', () => {
@@ -194,5 +210,53 @@ describe('registry bundle split', () => {
       )
       .map(([path]) => path)
     expect(importers).toEqual([])
+  })
+})
+
+describe('cue gate (MO-4)', () => {
+  it('pairs every moving surface with a cue that is not motion, and no static one', () => {
+    const bad: string[] = []
+    for (const [id, spec] of Object.entries(MOTION_SURFACES) as [
+      string,
+      { archetype: Parameters<typeof surfaceCueErrors>[0] },
+    ][]) {
+      const note = (SURFACE_NOTES as unknown as Record<string, MotionSurfaceNote>)[id]
+      for (const error of surfaceCueErrors(spec.archetype, note?.cue)) bad.push(`${id}: ${error}`)
+      // A surface the notes call static must not move, and the reverse.
+      if (note && (note.purpose === 'static') !== (spec.archetype === 'static')) {
+        bad.push(`${id}: purpose "${note.purpose}" disagrees with archetype "${spec.archetype}"`)
+      }
+    }
+    expect(bad).toEqual([])
+  })
+
+  it('goes red on a planted moving surface with no cue', () => {
+    expect(surfaceCueErrors('entrance', undefined)).toEqual(['moving surface has no cue'])
+    expect(surfaceCueErrors('press', 'content-in-place')).toEqual([
+      'cue "content-in-place" does not fit press',
+    ])
+    expect(surfaceCueErrors('static', 'content-in-place')).toEqual([
+      'static surface declares a cue',
+    ])
+    expect(surfaceCueErrors('entrance', 'content-in-place')).toEqual([])
+  })
+
+  it('keeps cue-gate out of app code', () => {
+    const importers = [...sources.entries()]
+      .filter(([path]) => path !== 'src/motion/cue-gate.ts')
+      .filter(([, code]) => /from\s+['"][^'"]*cue-gate['"]/.test(code))
+      .map(([path]) => path)
+    expect(importers).toEqual([])
+  })
+})
+
+describe('claims gate (MO-4)', () => {
+  it('no surface note claims an effect on the person (core/motion/claims.ts)', () => {
+    const claims: string[] = []
+    for (const [id, spec] of Object.entries(SURFACE_NOTES) as [string, MotionSurfaceNote][]) {
+      for (const term of claimViolations(`${spec.note} ${spec.cue ?? ''}`))
+        claims.push(`${id}: ${term}`)
+    }
+    expect(claims).toEqual([])
   })
 })

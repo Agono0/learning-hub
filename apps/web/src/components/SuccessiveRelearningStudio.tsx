@@ -33,6 +33,7 @@ import {
   synthesizeFSRSDeckCards,
 } from '@learning-hub/core/successive-relearning'
 import { MotionSurface } from '@/motion'
+import { writeFailureText } from '@/lib/write-failure'
 
 type TabMode = 'recall' | 'curve' | 'attrition' | 'deck'
 
@@ -164,7 +165,7 @@ export function SuccessiveRelearningStudio() {
         plan: updatedPlan,
       })
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err)
+      const msg = writeFailureText(err, 'that change')
       showToast(msg)
     }
   }, [plan, showToast])
@@ -309,7 +310,9 @@ export function SuccessiveRelearningStudio() {
                 <div className="flex items-center gap-2 text-xs text-secondary">
                   <span>Current Streak:</span>
                   <span className="font-bold text-status-success-text dark:text-status-success-text">
-                    {currentItem.sessionConsecutiveStreak} / {currentItem.acquisitionCriterion}
+                    <bdi dir="ltr">
+                      {currentItem.sessionConsecutiveStreak} / {currentItem.acquisitionCriterion}
+                    </bdi>
                   </span>
                   <span>• Trials this session: {currentItem.trialsInCurrentSession}</span>
                 </div>

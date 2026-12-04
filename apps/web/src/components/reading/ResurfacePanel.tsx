@@ -76,7 +76,7 @@ export function ResurfaceCards({
           something; let the rest go.
         </p>
         {error ? (
-          <p className="mt-2 text-xs text-danger-text" role="alert">
+          <p dir="auto" className="mt-2 text-xs text-danger-text" role="alert">
             {error}
           </p>
         ) : null}
@@ -96,7 +96,9 @@ export function ResurfaceCards({
                 key={item.id}
                 className="rounded-xl border border-neutral-200 p-3 dark:border-(--hub-border)"
               >
-                <blockquote className="text-sm">{item.text}</blockquote>
+                <blockquote dir="auto" className="text-sm">
+                  {item.text}
+                </blockquote>
                 <p className="mt-1 text-xs text-tertiary">
                   {item.sourceTitle ? `${item.sourceTitle} · ` : ''}
                   {item.ageLabel}

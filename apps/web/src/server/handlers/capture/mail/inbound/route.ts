@@ -51,6 +51,7 @@ import {
   inboundRefusal,
   type CaptureAddress,
 } from '@learning-hub/core/capture/addresses'
+import { creationProvenance } from '@learning-hub/core/capture/provenance'
 import { normalizeFolder } from '@learning-hub/core/capture/folders-tags'
 import { blockedSender } from '@learning-hub/core/capture/abuse'
 import { classifyEmail, oversizeResponse } from '@learning-hub/core/capture/email-rules'
@@ -333,6 +334,8 @@ export const POST = withRoute(async (req: Request) => {
     sourceTitle: body.subject,
     tags: filing.tags,
     clientId: `mail:${body.messageId}`.slice(0, 80),
+    // CAP-35: the sender address and nothing of the headers, written once at creation.
+    provenance: creationProvenance({ surface: 'mail', sender: body.from }),
   })
   if (!duplicate) {
     if (folder !== null && folder.ok) captureMailRepo.fileCaptureUnder(capture.id, folder.path)

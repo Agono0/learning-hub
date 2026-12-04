@@ -10,7 +10,7 @@
  */
 import React, { Component, type ErrorInfo, type ReactNode } from 'react'
 import { AlertTriangle, RefreshCw, RotateCcw } from 'lucide-react'
-import { Button, Callout } from '@/ui'
+import { Bidi, Button, Callout } from '@/ui'
 import { initGlobalErrorHandlers, reportError } from '@/lib/telemetry'
 import { appLog } from '@/lib/log'
 
@@ -116,7 +116,7 @@ export class GlobalErrorBoundary extends Component<
           {this.state.error?.message ? (
             <div className="text-start">
               <Callout tone="warning" title="Error Details">
-                {this.state.error.message}
+                <Bidi>{this.state.error.message}</Bidi>
               </Callout>
             </div>
           ) : null}

@@ -34,6 +34,11 @@ export default function BackupSafetyPage() {
   })
   return (
     <MotionSurface id="backup.safety.page" as="div" className="space-y-5 pb-8">
+      {list.isPending || list.isError ? (
+        <h1 dir={locale === 'ar' ? 'rtl' : 'ltr'} className="text-xl font-semibold">
+          {s.title}
+        </h1>
+      ) : null}
       {list.isPending ? (
         <p dir={locale === 'ar' ? 'rtl' : 'ltr'} className="text-sm">
           {s.loading}

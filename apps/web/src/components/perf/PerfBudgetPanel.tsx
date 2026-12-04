@@ -97,7 +97,7 @@ function packageSlug(pkg: string): string {
 function statusTone(status: VerdictStatus): string {
   if (status === 'over') return 'border-rose-500/40 bg-rose-500/10 text-rose-300'
   if (status === 'under') return 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
-  return 'border-hub-border bg-hub-panel-2 text-tertiary'
+  return 'border-neutral-200 dark:border-hub-border bg-neutral-100 dark:bg-hub-panel-2 text-tertiary'
 }
 
 export function PerfBudgetPanel({ model }: { model: PerfPanelModel }) {
@@ -118,9 +118,9 @@ export function PerfBudgetPanel({ model }: { model: PerfPanelModel }) {
         >
           {t('l8e.perf.thisPage.heading')}
         </h2>
-        <div className="rounded-xl border border-hub-border bg-hub-panel p-4">
+        <div className="rounded-xl border border-neutral-200 dark:border-hub-border bg-white dark:bg-hub-panel p-4">
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <code className="text-xs text-faint" dir="ltr">
+            <code className="break-all text-xs text-faint" dir="ltr">
               {route.path}
             </code>
             <span className="text-sm text-tertiary">{surfaceLabel(t, route.surface)}</span>
@@ -153,7 +153,7 @@ export function PerfBudgetPanel({ model }: { model: PerfPanelModel }) {
             </p>
           ) : null}
           {live.note === 'no-timing' ? (
-            <p className="mt-2 rounded-lg border border-hub-border bg-hub-panel-2 p-2 text-xs text-faint">
+            <p className="mt-2 rounded-lg border border-neutral-200 dark:border-hub-border bg-neutral-100 dark:bg-hub-panel-2 p-2 text-xs text-faint">
               {t('l8e.perf.thisPage.noTiming')}
             </p>
           ) : null}
@@ -178,10 +178,10 @@ export function PerfBudgetPanel({ model }: { model: PerfPanelModel }) {
         >
           {t('l8e.perf.budget.heading')}
         </h2>
-        <div className="overflow-x-auto rounded-xl border border-hub-border">
+        <div className="overflow-x-auto rounded-xl border border-neutral-200 dark:border-hub-border">
           <table className="w-full border-collapse text-sm">
             <thead>
-              <tr className="bg-hub-panel-2 text-start text-xs uppercase tracking-wide text-tertiary">
+              <tr className="bg-neutral-100 dark:bg-hub-panel-2 text-start text-xs uppercase tracking-wide text-tertiary">
                 <th scope="col" className="p-3 text-start font-medium">
                   {t('l8e.perf.budget.column.screen')}
                 </th>
@@ -239,7 +239,7 @@ export function PerfBudgetPanel({ model }: { model: PerfPanelModel }) {
               return (
                 <li
                   key={`${finding.pkg}-${finding.kind}`}
-                  className="rounded-lg border border-hub-border bg-hub-panel p-3"
+                  className="rounded-lg border border-neutral-200 dark:border-hub-border bg-white dark:bg-hub-panel p-3"
                 >
                   <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                     <code className="text-sm" dir="ltr">
@@ -267,10 +267,10 @@ export function PerfBudgetPanel({ model }: { model: PerfPanelModel }) {
         <h2 id="perf-heavy" className="text-sm font-semibold uppercase tracking-wide text-tertiary">
           {t('l8e.perf.heavy.heading')}
         </h2>
-        <div className="overflow-x-auto rounded-xl border border-hub-border">
+        <div className="overflow-x-auto rounded-xl border border-neutral-200 dark:border-hub-border">
           <table className="w-full border-collapse text-sm">
             <thead>
-              <tr className="bg-hub-panel-2 text-start text-xs uppercase tracking-wide text-tertiary">
+              <tr className="bg-neutral-100 dark:bg-hub-panel-2 text-start text-xs uppercase tracking-wide text-tertiary">
                 <th scope="col" className="p-3 text-start font-medium">
                   {t('l8e.perf.heavy.column.package')}
                 </th>

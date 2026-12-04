@@ -29,8 +29,18 @@ vi.mock('@/lib/transport', async (importOriginal) => {
 
 ;(globalThis as unknown as { React: typeof React }).React = React
 
+import { ar as mergedAr } from '@learning-hub/core/i18n/catalogs/ar'
+import { en as mergedEn } from '@learning-hub/core/i18n/catalogs/en'
+import { ar as laneAr } from '@learning-hub/core/i18n/catalogs/lanes/cap-settings.ar'
+import { en as laneEn } from '@learning-hub/core/i18n/catalogs/lanes/cap-settings'
+import { registerCatalog } from '@learning-hub/core/i18n/catalogs/registry'
 import { CaptureSettingsPanel } from '@/components/capture/CaptureSettingsPanel'
 import { pickerDestinations, readDestinationPrefs } from '@/lib/capture-destination-store'
+
+// The panel's words come from the cap-settings lane (CAP-30). The section lead registers it in the
+// catalog index; a test registers it the same way the suite registers the Arabic catalog.
+registerCatalog('en', { ...mergedEn, ...laneEn })
+registerCatalog('ar', { ...mergedAr, ...laneAr })
 
 const MAIL = {
   addresses: [],

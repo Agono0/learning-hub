@@ -1,6 +1,9 @@
+'use client'
+
 import React from 'react'
 import { Badge } from './Feedback'
 import { ProgressBar } from './Progress'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface SuccessiveRelearningHUDProps {
   currentSessionIndex: number
@@ -29,6 +32,7 @@ export function SuccessiveRelearningHUD({
   onAdvanceSession,
   canAdvanceSession,
 }: SuccessiveRelearningHUDProps) {
+  const { t } = useAppTranslator()
   const isAcquisition = currentSessionIndex === 0
   const isAllComplete = currentSessionIndex >= totalSessions
 
@@ -37,22 +41,30 @@ export function SuccessiveRelearningHUD({
       {/* Top Header & Session Wave Status */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold tracking-wider uppercase text-secondary">
-              Successive Relearning &amp; Ebbinghaus Savings HUD
+              {t('s57.successiverelearninghud.01')}
             </span>
-            <Badge tone={isAcquisition ? 'accent' : 'success'}>
+            <Badge
+              tone={isAcquisition ? 'accent' : 'success'}
+              className="shrink-0 whitespace-nowrap"
+            >
               {isAcquisition
-                ? 'Wave 0: Initial Acquisition'
-                : `Relearning Wave ${currentSessionIndex} / ${totalSessions}`}
+                ? t('s57.successiverelearninghud.02')
+                : t('s57.successiverelearninghud.03', {
+                    current: currentSessionIndex,
+                    total: totalSessions,
+                  })}
             </Badge>
-            {isAllComplete && <Badge tone="success">Mastery Schedule Complete</Badge>}
-            <Badge tone="neutral">Rawson &amp; Dunlosky (2012)</Badge>
+            {isAllComplete && <Badge tone="success">{t('s57.successiverelearninghud.04')}</Badge>}
+            <Badge tone="neutral" className="shrink-0 whitespace-nowrap">
+              Rawson &amp; Dunlosky (2012)
+            </Badge>
           </div>
           <h3 className="text-base font-medium text-strong">
             {isAcquisition
-              ? 'Acquire items to criterion. Each failed item rotates until verified.'
-              : `Distributed relearning session ${currentSessionIndex}. Testing recall & measuring Ebbinghaus savings.`}
+              ? t('s57.successiverelearninghud.05')
+              : t('s57.successiverelearninghud.06', { index: currentSessionIndex })}
           </h3>
         </div>
 
@@ -63,7 +75,7 @@ export function SuccessiveRelearningHUD({
             onClick={onAdvanceSession}
             className="rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 transition-colors"
           >
-            Advance to Next Wave →
+            {t('s57.successiverelearninghud.07')}
           </button>
         )}
       </div>
@@ -73,14 +85,14 @@ export function SuccessiveRelearningHUD({
         {/* Metric 1: Session Criterion Completion */}
         <div className="panel-inset p-4 space-y-2.5">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-strong">Dropout Criterion</span>
+            <span className="font-semibold text-strong">{t('s57.successiverelearninghud.08')}</span>
             <span className="font-bold text-strong">{sessionCriterionPercent}%</span>
           </div>
           <ProgressBar value={sessionCriterionPercent / 100} />
           <div className="flex justify-between text-11 text-secondary">
-            <span>{activeQueueCount} in active rotation</span>
+            <span>{t('s57.successiverelearninghud.09', { count: activeQueueCount })}</span>
             <span className="text-status-success-text dark:text-status-success-text font-medium">
-              {completedCount} to criterion
+              {t('s57.successiverelearninghud.10', { count: completedCount })}
             </span>
           </div>
         </div>
@@ -88,16 +100,18 @@ export function SuccessiveRelearningHUD({
         {/* Metric 2: Ebbinghaus Savings Metric */}
         <div className="panel-inset p-4 space-y-2.5">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-strong">Ebbinghaus Savings</span>
+            <span className="font-semibold text-strong">{t('s57.successiverelearninghud.11')}</span>
             <span className="font-bold text-ac-text dark:text-indigo-400 text-sm">
-              {isAcquisition ? 'Baseline' : `${ebbinghausSavingsPercent}%`}
+              {isAcquisition ? t('s57.successiverelearninghud.12') : `${ebbinghausSavingsPercent}%`}
             </span>
           </div>
           <ProgressBar value={isAcquisition ? 0.05 : ebbinghausSavingsPercent / 100} />
           <div className="flex justify-between text-11 text-secondary">
-            <span>Trials saved vs Wave 0</span>
+            <span>{t('s57.successiverelearninghud.13')}</span>
             <span className="text-secondary font-medium">
-              {isAcquisition ? 'Setting Baseline' : 'Effort Reduced'}
+              {isAcquisition
+                ? t('s57.successiverelearninghud.14')
+                : t('s57.successiverelearninghud.15')}
             </span>
           </div>
         </div>
@@ -105,16 +119,16 @@ export function SuccessiveRelearningHUD({
         {/* Metric 3: Forgetting Decay Deceleration */}
         <div className="panel-inset p-4 space-y-2.5">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-strong">Decay Constant (λ)</span>
+            <span className="font-semibold text-strong">{t('s57.successiverelearninghud.16')}</span>
             <span className="font-bold text-status-warning-text dark:text-status-warning-text">
               {retentionDecayLambda.toFixed(4)}
             </span>
           </div>
           <ProgressBar value={Math.max(0.1, 1 - retentionDecayLambda / 0.12)} />
           <div className="flex justify-between text-11 text-secondary">
-            <span>Baseline: 0.1200</span>
+            <span>{t('s57.successiverelearninghud.17')}</span>
             <span className="text-status-success-text dark:text-status-success-text font-medium">
-              Decelerating Rate
+              {t('s57.successiverelearninghud.18')}
             </span>
           </div>
         </div>
@@ -122,7 +136,7 @@ export function SuccessiveRelearningHUD({
         {/* Metric 4: Cohort Retention Confidence */}
         <div className="panel-inset p-4 space-y-2.5">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-strong">Retention Probability</span>
+            <span className="font-semibold text-strong">{t('s57.successiverelearninghud.19')}</span>
             <span className="font-bold text-status-success-text dark:text-status-success-text text-sm">
               {Math.round(estimatedRetention * 100)}%
             </span>
@@ -130,9 +144,13 @@ export function SuccessiveRelearningHUD({
           <ProgressBar value={estimatedRetention} />
           <div className="flex justify-between text-11 text-secondary">
             <span>
-              {nextSessionDueInDays !== null ? `Due in ${nextSessionDueInDays}d` : 'Mastery Locked'}
+              {nextSessionDueInDays !== null
+                ? t('s57.successiverelearninghud.20', { days: nextSessionDueInDays })
+                : t('s57.successiverelearninghud.21')}
             </span>
-            <span className="text-secondary font-medium">Dunlosky Target: &gt;85%</span>
+            <span className="text-secondary font-medium">
+              {t('s57.successiverelearninghud.22')}
+            </span>
           </div>
         </div>
       </div>
@@ -144,7 +162,9 @@ export function SuccessiveRelearningHUD({
           and durable gains in retention when items are practiced to a criterion of 1–2 correct
           recalls across spaced relearning intervals.&rdquo;
         </div>
-        <Badge tone="accent">d &gt; 1.5 Effect Size</Badge>
+        <Badge tone="accent" className="shrink-0 whitespace-nowrap">
+          {t('s57.successiverelearninghud.23')}
+        </Badge>
       </div>
     </div>
   )

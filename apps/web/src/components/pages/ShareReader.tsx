@@ -48,7 +48,7 @@ export function ShareReaderPage({
         <p className="text-xs text-tertiary">{t.t('share.reader.onlyRead')}</p>
       </header>
       {view.role === 'commenter' ? (
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-hub-panel-2 p-3">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-neutral-100 dark:bg-hub-panel-2 p-3">
           <p className="max-w-md text-sm text-secondary">{t.t('share.reader.commentHint')}</p>
           <a href="/pair" className="btn-secondary">
             {t.t('share.reader.comment')}

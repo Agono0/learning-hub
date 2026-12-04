@@ -32,6 +32,7 @@ import {
   PerspectiveLens,
   ThinkingHatType,
 } from '@learning-hub/core/flexibility/cognitive-flexibility-engine'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { Badge } from './Feedback'
 import { ProgressBar } from './Progress'
 import { MotionSurface } from '@/motion'
@@ -49,45 +50,45 @@ const HAT_CONFIG: Record<
   { label: string; icon: React.ElementType; color: string; bg: string; border: string }
 > = {
   white_hat: {
-    label: 'White: Facts & Data',
+    label: 's54.flexibility.hat-white',
     icon: HelpCircle,
-    color: 'text-slate-100',
-    bg: 'bg-slate-700/50',
+    color: 'text-neutral-900 dark:text-slate-100',
+    bg: 'bg-neutral-200/50 dark:bg-slate-700/50',
     border: 'border-slate-500/40',
   },
   red_hat: {
-    label: 'Red: Gut & Emotion',
+    label: 's54.flexibility.hat-red',
     icon: Flame,
     color: 'text-danger-text',
-    bg: 'bg-rose-950/40',
+    bg: 'bg-rose-50 dark:bg-rose-950/40',
     border: 'border-rose-500/40',
   },
   black_hat: {
-    label: 'Black: Risk & Traps',
+    label: 's54.flexibility.hat-black',
     icon: ShieldAlert,
     color: 'text-status-warning-text',
-    bg: 'bg-amber-950/40',
+    bg: 'bg-amber-50 dark:bg-amber-950/40',
     border: 'border-amber-500/40',
   },
   yellow_hat: {
-    label: 'Yellow: Upsides & Value',
+    label: 's54.flexibility.hat-yellow',
     icon: Sparkles,
-    color: 'text-yellow-400',
-    bg: 'bg-yellow-950/40',
+    color: 'text-yellow-700 dark:text-yellow-400',
+    bg: 'bg-yellow-50 dark:bg-yellow-950/40',
     border: 'border-yellow-500/40',
   },
   green_hat: {
-    label: 'Green: Lateral Moves',
+    label: 's54.flexibility.hat-green',
     icon: Lightbulb,
     color: 'text-status-success-text',
-    bg: 'bg-emerald-950/40',
+    bg: 'bg-emerald-50 dark:bg-emerald-950/40',
     border: 'border-emerald-500/40',
   },
   blue_hat: {
-    label: 'Blue: Orchestration',
+    label: 's54.flexibility.hat-blue',
     icon: Compass,
     color: 'text-status-info-text',
-    bg: 'bg-sky-950/40',
+    bg: 'bg-sky-50 dark:bg-sky-950/40',
     border: 'border-sky-500/40',
   },
 }
@@ -97,24 +98,24 @@ const LENS_CONFIG: Record<
   { label: string; icon: React.ElementType; desc: string }
 > = {
   mechanistic_technical: {
-    label: 'Mechanistic',
+    label: 's54.flexibility.lens-mechanistic',
     icon: Cpu,
-    desc: 'Throughput, algorithms & physical architectures',
+    desc: 's54.flexibility.lens-mechanistic-desc',
   },
   socio_economic: {
-    label: 'Socio-Economic',
+    label: 's54.flexibility.lens-socio-economic',
     icon: Scale,
-    desc: 'Market incentives, costs, human coordination',
+    desc: 's54.flexibility.lens-socio-economic-desc',
   },
   ecological_systemic: {
-    label: 'Ecological',
+    label: 's54.flexibility.lens-ecological',
     icon: Globe,
-    desc: 'Feedback loops, environmental resilience',
+    desc: 's54.flexibility.lens-ecological-desc',
   },
   teleological_ethical: {
-    label: 'Ethical',
+    label: 's54.flexibility.lens-ethical',
     icon: Eye,
-    desc: 'Stakeholder equity, purpose, moral alignment',
+    desc: 's54.flexibility.lens-ethical-desc',
   },
 }
 
@@ -125,22 +126,23 @@ export function CognitiveFlexibilityHUD({
   onSelectHat,
   onSelectLens,
 }: CognitiveFlexibilityHUDProps) {
+  const { t } = useAppTranslator()
   const pdiPercentage = Math.round(evaluation.perspectiveDispersionIndex * 100)
   const crissCrossPercentage = Math.round(evaluation.crissCrossDensity * 100)
 
   return (
     <MotionSurface
       id="hud.cognitive-flexibility"
-      className="flex flex-col gap-4 rounded-xl border border-slate-800 bg-slate-900/80 p-5 shadow-lg backdrop-blur-md"
+      className="flex flex-col gap-4 rounded-xl border border-neutral-200 dark:border-slate-800 bg-neutral-50 dark:bg-slate-900/80 p-5 shadow-lg backdrop-blur-md"
     >
       {/* Top Telemetry Metric Ribbons */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {/* Metric 1: Perspective Dispersion Index (Shannon Entropy) */}
-        <div className="flex flex-col gap-1.5 rounded-lg border border-slate-800/80 bg-slate-950/50 p-3">
+        <div className="flex flex-col gap-1.5 rounded-lg border border-neutral-200 dark:border-slate-800/80 bg-white dark:bg-slate-950/50 p-3">
           <div className="flex items-center justify-between text-xs font-semibold text-faint">
             <span className="flex items-center gap-1.5">
               <Brain className="h-3.5 w-3.5 text-status-info-text" />
-              Entropy (PDI)
+              {t('s4h.cognitiveflexibilityhud.01')}
             </span>
             <span className="font-mono text-status-info-text">{pdiPercentage}%</span>
           </div>
@@ -151,39 +153,41 @@ export function CognitiveFlexibilityHUD({
         </div>
 
         {/* Metric 2: Landscape Criss-Cross Density */}
-        <div className="flex flex-col gap-1.5 rounded-lg border border-slate-800/80 bg-slate-950/50 p-3">
+        <div className="flex flex-col gap-1.5 rounded-lg border border-neutral-200 dark:border-slate-800/80 bg-white dark:bg-slate-950/50 p-3">
           <div className="flex items-center justify-between text-xs font-semibold text-faint">
             <span className="flex items-center gap-1.5">
-              <Layers className="h-3.5 w-3.5 text-indigo-400" />
-              Criss-Cross
+              <Layers className="h-3.5 w-3.5 text-indigo-700 dark:text-indigo-400" />
+              {t('s4h.cognitiveflexibilityhud.02')}
             </span>
-            <span className="font-mono text-indigo-300">{crissCrossPercentage}%</span>
+            <span className="font-mono text-indigo-800 dark:text-indigo-300">
+              {crissCrossPercentage}%
+            </span>
           </div>
           <ProgressBar value={evaluation.crissCrossDensity} />
-          <span className="text-10 text-tertiary">Thematic node coverage across cases</span>
+          <span className="text-10 text-tertiary">{t('s4h.cognitiveflexibilityhud.03')}</span>
         </div>
 
         {/* Metric 3: Reductive Bias Immunity */}
-        <div className="flex flex-col gap-1.5 rounded-lg border border-slate-800/80 bg-slate-950/50 p-3">
+        <div className="flex flex-col gap-1.5 rounded-lg border border-neutral-200 dark:border-slate-800/80 bg-white dark:bg-slate-950/50 p-3">
           <div className="flex items-center justify-between text-xs font-semibold text-faint">
             <span className="flex items-center gap-1.5">
               <ShieldAlert className="h-3.5 w-3.5 text-status-warning-text" />
-              Trap Immunity
+              {t('s4h.cognitiveflexibilityhud.04')}
             </span>
             <span className="font-mono text-status-warning-text">
               {evaluation.reductiveBiasMastery}%
             </span>
           </div>
           <ProgressBar value={evaluation.reductiveBiasMastery / 100} />
-          <span className="text-10 text-tertiary">Oversimplification traps disproven</span>
+          <span className="text-10 text-tertiary">{t('s4h.cognitiveflexibilityhud.05')}</span>
         </div>
 
         {/* Metric 4: Composite Flexibility Score */}
-        <div className="flex flex-col gap-1.5 rounded-lg border border-slate-800/80 bg-slate-950/50 p-3">
+        <div className="flex flex-col gap-1.5 rounded-lg border border-neutral-200 dark:border-slate-800/80 bg-white dark:bg-slate-950/50 p-3">
           <div className="flex items-center justify-between text-xs font-semibold text-faint">
             <span className="flex items-center gap-1.5">
               <Sparkles className="h-3.5 w-3.5 text-status-success-text" />
-              CFT Score
+              {t('s4h.cognitiveflexibilityhud.06')}
             </span>
             <span className="font-mono text-status-success-text">
               {evaluation.cognitiveFlexibilityScore}/100
@@ -191,21 +195,23 @@ export function CognitiveFlexibilityHUD({
           </div>
           <ProgressBar value={evaluation.cognitiveFlexibilityScore / 100} />
           <span className="text-10 text-tertiary">
-            {evaluation.hatCoverageCount}/6 Hats · {evaluation.lensCoverageCount}/4 Lenses
+            {t('s54.flexibility.coverage', {
+              hats: evaluation.hatCoverageCount,
+              lenses: evaluation.lensCoverageCount,
+            })}
           </span>
         </div>
       </div>
 
       {/* Cognitive Rigidity Alert Banner */}
       {evaluation.cognitiveRigidityWarning && (
-        <div className="flex items-start gap-3 rounded-lg border border-rose-500/30 bg-rose-950/30 p-3 text-xs leading-relaxed text-rose-200">
+        <div className="flex items-start gap-3 rounded-lg border border-rose-500/30 bg-rose-50 dark:bg-rose-950/30 p-3 text-xs leading-relaxed text-rose-800 dark:text-rose-200">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-danger-text" />
           <div>
             <span className="font-bold uppercase tracking-wider text-danger-text">
-              Cognitive Rigidity Warning:
+              {t('s4h.cognitiveflexibilityhud.07')}
             </span>{' '}
-            You are analyzing this ill-structured problem primarily through a single mode. Activate
-            opposing hats (Yellow/Green or Black/Red) to break out of this cognitive rut.
+            {t('s54.flexibility.rigidity-body')}
           </div>
         </div>
       )}
@@ -214,10 +220,10 @@ export function CognitiveFlexibilityHUD({
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold uppercase tracking-wider text-secondary">
-            De Bono Parallel Thinking Modalities (Six Hats)
+            {t('s4h.cognitiveflexibilityhud.08')}
           </span>
           <Badge tone="neutral" className="text-10">
-            Active Hat Mode
+            {t('s4h.cognitiveflexibilityhud.09')}
           </Badge>
         </div>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-6">
@@ -234,14 +240,14 @@ export function CognitiveFlexibilityHUD({
                 className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                   isSelected
                     ? `${config.bg} ${config.border} ring-2 ring-sky-400/50 shadow-md`
-                    : 'border-slate-800 bg-slate-950/40 hover:border-slate-700'
+                    : 'border-neutral-200 dark:border-slate-800 bg-white dark:bg-slate-950/40 hover:border-neutral-300 dark:hover:border-slate-700'
                 }`}
               >
                 <Icon className={`h-4 w-4 shrink-0 ${config.color}`} />
                 <span
                   className={`text-xs font-medium truncate ${isSelected ? config.color : 'text-secondary'}`}
                 >
-                  {config.label.split(':')[0]}
+                  {t(config.label).split(':')[0]}
                 </span>
               </button>
             )
@@ -253,10 +259,10 @@ export function CognitiveFlexibilityHUD({
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold uppercase tracking-wider text-secondary">
-            Spiro CFT Interpretive Lenses
+            {t('s4h.cognitiveflexibilityhud.10')}
           </span>
           <Badge tone="neutral" className="text-10">
-            Re-Representation Lenses
+            {t('s4h.cognitiveflexibilityhud.11')}
           </Badge>
         </div>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -272,8 +278,8 @@ export function CognitiveFlexibilityHUD({
                 onClick={() => onSelectLens?.(lens)}
                 className={`flex flex-col gap-1 rounded-lg border p-2.5 text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                   isSelected
-                    ? 'border-sky-500/50 bg-sky-950/30 ring-1 ring-sky-400/40 shadow'
-                    : 'border-slate-800 bg-slate-950/30 hover:border-slate-700'
+                    ? 'border-sky-500/50 bg-sky-50 dark:bg-sky-950/30 ring-1 ring-sky-400/40 shadow'
+                    : 'border-neutral-200 dark:border-slate-800 bg-white dark:bg-slate-950/30 hover:border-neutral-300 dark:hover:border-slate-700'
                 }`}
               >
                 <div className="flex items-center gap-1.5">
@@ -281,12 +287,12 @@ export function CognitiveFlexibilityHUD({
                     className={`h-3.5 w-3.5 ${isSelected ? 'text-status-info-text' : 'text-faint'}`}
                   />
                   <span
-                    className={`text-xs font-bold ${isSelected ? 'text-status-info-text' : 'text-slate-200'}`}
+                    className={`text-xs font-bold ${isSelected ? 'text-status-info-text' : 'text-neutral-900 dark:text-slate-200'}`}
                   >
-                    {config.label}
+                    {t(config.label)}
                   </span>
                 </div>
-                <span className="text-10 leading-tight text-faint truncate">{config.desc}</span>
+                <span className="text-10 leading-tight text-faint truncate">{t(config.desc)}</span>
               </button>
             )
           })}

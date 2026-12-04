@@ -24,6 +24,7 @@ import { DatabaseMappingMemory, DatabaseMappingList } from './DatabaseMappingMem
 import { DatabaseMarkdownImport } from './DatabaseMarkdownImport'
 import { DatabaseImportResult } from './DatabaseImportResult'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { writeFailureText } from '@/lib/write-failure'
 const control =
   'min-h-11 min-w-0 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-600'
 export function DatabaseTransfer({
@@ -62,7 +63,7 @@ export function DatabaseTransfer({
     try {
       parsed = parseDatabaseDelimited(input.source, input)
     } catch (e) {
-      parseError = e instanceof Error ? e.message : 'Invalid file'
+      parseError = writeFailureText(e, 'that change')
     }
   }
   function change(next: DatabaseImportInput) {
@@ -85,7 +86,7 @@ export function DatabaseTransfer({
       if (!decoded.ok) throw new Error(t('database.transfer.encoding'))
       await startFromText(decoded.text, n)
     } catch (e) {
-      if (n === generation.current) setError(e instanceof Error ? e.message : String(e))
+      if (n === generation.current) setError(writeFailureText(e, 'that change'))
     }
   }
   function resetForNewSource() {
@@ -104,7 +105,7 @@ export function DatabaseTransfer({
         throw new Error(t('database.transfer.limits'))
       await startFromText(csv, n)
     } catch (e) {
-      if (n === generation.current) setError(e instanceof Error ? e.message : String(e))
+      if (n === generation.current) setError(writeFailureText(e, 'that change'))
     }
   }
   /** Shared by CSV files and Excel sheets: parse, guess the mapping by name, then apply any remembered one. */
@@ -152,7 +153,7 @@ export function DatabaseTransfer({
       change({ ...next, mapping: p.header.map((_, i) => next.mapping[i] ?? null) })
     } catch (e) {
       change(next)
-      setError(e instanceof Error ? e.message : String(e))
+      setError(writeFailureText(e, 'that change'))
     }
   }
   async function run(commit: boolean) {
@@ -177,7 +178,7 @@ export function DatabaseTransfer({
       }
     } catch (e) {
       if (n === generation.current) {
-        setError(e instanceof Error ? e.message : String(e))
+        setError(writeFailureText(e, 'that change'))
         setPlan(null)
       }
     } finally {
@@ -225,7 +226,7 @@ export function DatabaseTransfer({
       setVersion((v) => v + 1)
       changed()
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setError(writeFailureText(e, 'that change'))
     } finally {
       setBusy(false)
     }
@@ -244,7 +245,7 @@ export function DatabaseTransfer({
       )
       setVersion((v) => v + 1)
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setError(writeFailureText(e, 'that change'))
     } finally {
       setBusy(false)
     }

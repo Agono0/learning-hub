@@ -8,6 +8,7 @@ import { cx } from '../ui/cx'
 import { parseSpeechCommand } from '@/lib/speech-command'
 import { detectSpeechLang, spokenMatchPercent } from '@/lib/speech-text'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface SpeechRecognitionResultItem {
   transcript: string
@@ -54,6 +55,7 @@ export function AudioCommuteStudio({
   onSessionFinish,
   className,
 }: AudioCommuteStudioProps) {
+  const { t } = useAppTranslator()
   const [currentIndex, setCurrentIndex] = useState(0)
   const [isRevealed, setIsRevealed] = useState(false)
   const [isPlaying, setIsPlaying] = useState(false)
@@ -253,15 +255,14 @@ export function AudioCommuteStudio({
     return (
       <div
         className={cx(
-          'flex flex-col items-center justify-center rounded-3xl border border-white/10 bg-slate-950 p-12 text-center text-white',
+          'flex flex-col items-center justify-center rounded-3xl border border-neutral-200 bg-white p-12 text-center text-neutral-900 dark:border-white/10 dark:bg-slate-950 dark:text-white',
           className,
         )}
       >
         <Headphones className="h-12 w-12 text-indigo-400 mb-4 animate-bounce" />
-        <h3 className="text-base font-bold">Commute Audio Session Complete!</h3>
-        <p className="text-xs text-white/60 mt-1 max-w-sm">
-          You completed all queued audio commute cards hands-free. Graded {gradedCardsCount} cards
-          with voice and earcon recall.
+        <h3 className="text-base font-bold">{t('s4n.commute.done')}</h3>
+        <p className="text-xs text-neutral-600 dark:text-white/60 mt-1 max-w-sm">
+          {t('s4n.commute.doneBody', { n: gradedCardsCount })}
         </p>
       </div>
     )
@@ -271,27 +272,24 @@ export function AudioCommuteStudio({
     <MotionSurface
       id="studio.audio-commute"
       className={cx(
-        'relative flex flex-col justify-between overflow-hidden rounded-3xl border border-white/10 bg-slate-950 p-6 text-white shadow-2xl backdrop-blur-2xl min-h-[580px]',
+        'relative flex flex-col justify-between overflow-hidden rounded-3xl border border-neutral-200 bg-white p-6 text-neutral-900 shadow-xl dark:border-white/10 dark:bg-slate-950 dark:text-white dark:shadow-2xl backdrop-blur-2xl min-h-[580px]',
         className,
       )}
     >
       {/* Top Bar: Progress & Audio Rate */}
-      <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 border-b border-neutral-200 dark:border-white/10 pb-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/20 border border-indigo-500/40 text-indigo-400">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-indigo-700 dark:bg-indigo-500/20 dark:border-indigo-500/40 dark:text-indigo-400">
             <Car className="h-5 w-5" />
           </div>
           <div>
             <h2 className="text-base font-bold tracking-tight flex items-center gap-2">
-              Hands-Free Commute Audio Studio
+              {t('s4n.commute.studio')}
               <span className="rounded-full bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 text-10 font-semibold text-status-success-text">
-                Voice & Earcon Engine
+                {t('s4n.commute.engine')}
               </span>
             </h2>
-            <p className="text-xs text-white/60">
-              Speak your answers or grades: &quot;Easy&quot;, &quot;Good&quot;, &quot;Hard&quot;,
-              &quot;Repeat&quot;, &quot;Flip&quot;.
-            </p>
+            <p className="text-xs text-neutral-600 dark:text-white/60">{t('s4n.commute.speak')}</p>
           </div>
         </div>
 
@@ -308,7 +306,7 @@ export function AudioCommuteStudio({
                   'rounded-lg px-2.5 py-1 text-11 font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
                   speechRate === rate
                     ? 'bg-indigo-600 text-white'
-                    : 'text-white/50 hover:text-white',
+                    : 'text-neutral-600 hover:text-neutral-900 dark:text-white/50 dark:hover:text-white',
                 )}
               >
                 {rate}x
@@ -318,13 +316,13 @@ export function AudioCommuteStudio({
 
           {/* Voice Command Mic Indicator */}
           <IconButton
-            label={isListening ? 'Microphone Active' : 'Enable Voice Commands'}
+            label={isListening ? t('s4n.commute.micOn') : t('s4n.commute.micOff')}
             onClick={isListening ? stopListening : startListening}
             className={cx(
               'rounded-xl border',
               isListening
                 ? 'bg-rose-500/20 border-rose-500 text-danger-text animate-pulse'
-                : 'bg-white/5 border-white/10 text-white/60 hover:text-white',
+                : 'bg-neutral-100 border-neutral-200 text-neutral-600 hover:text-neutral-900 dark:bg-white/5 dark:border-white/10 dark:text-white/60 dark:hover:text-white',
             )}
           >
             {isListening ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
@@ -336,39 +334,41 @@ export function AudioCommuteStudio({
       <div className="relative z-10 my-auto flex flex-col items-center justify-center py-6 text-center">
         {/* Card Metadata */}
         <div className="flex items-center gap-2 mb-4">
-          <span className="rounded-full bg-indigo-500/10 border border-indigo-500/30 px-2.5 py-0.5 text-11 font-semibold text-indigo-400">
+          <span className="rounded-full bg-indigo-500/10 border border-indigo-500/30 px-2.5 py-0.5 text-11 font-semibold text-indigo-700 dark:text-indigo-400">
             {currentCard.deckName || 'Deck Review'}
           </span>
-          <span className="text-xs text-white/60">
+          <span className="text-xs text-neutral-600 dark:text-white/60">
             Card {currentIndex + 1} of {cards.length}
           </span>
         </div>
 
         {/* Card Front Question */}
-        <div className="rounded-2xl border border-white/10 bg-slate-900/90 p-8 shadow-xl max-w-xl w-full">
-          <p className="text-xs uppercase font-semibold text-white/50 tracking-wider mb-2">
-            Prompt (Front)
+        <div className="rounded-2xl border border-neutral-200 bg-neutral-50 dark:border-white/10 dark:bg-slate-900/90 p-8 shadow-xl max-w-xl w-full">
+          <p className="text-xs uppercase font-semibold text-neutral-600 dark:text-white/50 tracking-wider mb-2">
+            {t('s4n.commute.front')}
           </p>
-          <h3 className="text-xl sm:text-2xl font-bold text-white leading-relaxed">
+          <h3 className="text-xl sm:text-2xl font-bold text-neutral-900 dark:text-white leading-relaxed">
             {currentCard.front}
           </h3>
 
           {/* Spoken Answer Recognition Transcript */}
           {transcript && (
-            <div className="mt-4 rounded-xl border border-indigo-500/20 bg-indigo-950/40 p-3 text-start">
-              <span className="text-10 uppercase font-bold text-indigo-400 tracking-wider block mb-1">
-                Heard Voice Answer:
+            <div className="mt-4 rounded-xl border border-indigo-500/20 bg-indigo-50 dark:bg-indigo-950/40 p-3 text-start">
+              <span className="text-10 uppercase font-bold text-indigo-700 dark:text-indigo-400 tracking-wider block mb-1">
+                {t('s4n.commute.heard')}
               </span>
-              <p className="text-xs text-slate-200 italic">&ldquo;{transcript}&rdquo;</p>
+              <p className="text-xs text-neutral-700 dark:text-slate-200 italic">
+                &ldquo;{transcript}&rdquo;
+              </p>
             </div>
           )}
 
           {/* Revealed Back Answer */}
           {isRevealed && (
-            <div className="mt-6 border-t border-white/10 pt-6 animate-fade-in">
+            <div className="mt-6 border-t border-neutral-200 dark:border-white/10 pt-6 animate-fade-in">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs uppercase font-semibold text-status-success-text tracking-wider">
-                  Target Answer (Back)
+                  {t('s4n.commute.back')}
                 </span>
                 {spokenMatchPct !== null && (
                   <span className="rounded-md bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 text-10 font-semibold text-status-success-text">
@@ -385,7 +385,7 @@ export function AudioCommuteStudio({
       </div>
 
       {/* Spoken Grading & Hands-Free Action Dock */}
-      <div className="relative z-10 mt-4 border-t border-white/10 pt-4">
+      <div className="relative z-10 mt-4 border-t border-neutral-200 dark:border-white/10 pt-4">
         {isRevealed ? (
           <div className="grid grid-cols-4 gap-2 sm:gap-3">
             <button
@@ -393,7 +393,7 @@ export function AudioCommuteStudio({
               onClick={() => handleGrade(1)}
               className="flex flex-col items-center justify-center rounded-2xl border border-rose-500/30 bg-rose-500/10 py-3 text-xs font-bold text-danger-text hover:bg-rose-500/20 active:scale-95 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
             >
-              <span className="text-base font-black">Again</span>
+              <span className="text-base font-black">{t('s4n.commute.again')}</span>
               <span className="text-10 opacity-75 mt-0.5">&quot;Again&quot;</span>
             </button>
             <button
@@ -401,7 +401,7 @@ export function AudioCommuteStudio({
               onClick={() => handleGrade(2)}
               className="flex flex-col items-center justify-center rounded-2xl border border-amber-500/30 bg-amber-500/10 py-3 text-xs font-bold text-status-warning-text hover:bg-amber-500/20 active:scale-95 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
             >
-              <span className="text-base font-black">Hard</span>
+              <span className="text-base font-black">{t('s4n.commute.hard')}</span>
               <span className="text-10 opacity-75 mt-0.5">&quot;Hard&quot;</span>
             </button>
             <button
@@ -409,7 +409,7 @@ export function AudioCommuteStudio({
               onClick={() => handleGrade(3)}
               className="flex flex-col items-center justify-center rounded-2xl border border-sky-500/30 bg-sky-500/10 py-3 text-xs font-bold text-status-info-text hover:bg-sky-500/20 active:scale-95 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
             >
-              <span className="text-base font-black">Good</span>
+              <span className="text-base font-black">{t('s4n.commute.good')}</span>
               <span className="text-10 opacity-75 mt-0.5">&quot;Good&quot;</span>
             </button>
             <button
@@ -417,7 +417,7 @@ export function AudioCommuteStudio({
               onClick={() => handleGrade(4)}
               className="flex flex-col items-center justify-center rounded-2xl border border-emerald-500/30 bg-emerald-500/10 py-3 text-xs font-bold text-status-success-text hover:bg-emerald-500/20 active:scale-95 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
             >
-              <span className="text-base font-black">Easy</span>
+              <span className="text-base font-black">{t('s4n.commute.easy')}</span>
               <span className="text-10 opacity-75 mt-0.5">&quot;Easy&quot;</span>
             </button>
           </div>
@@ -428,38 +428,40 @@ export function AudioCommuteStudio({
               onClick={handleReveal}
               className="w-full sm:w-auto flex-1 flex items-center justify-center gap-2 rounded-2xl bg-indigo-600 px-6 py-4 text-sm font-bold text-white shadow-lg shadow-indigo-600/30 hover:bg-indigo-500 active:scale-95 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
             >
-              <span>Reveal Answer (Say &quot;Flip&quot;)</span>
+              <span>{t('s4n.commute.reveal')}</span>
             </button>
 
             <button
               type="button"
               onClick={handleNextCard}
-              className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-xs font-semibold text-secondary hover:bg-white/10 hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] active:scale-95"
+              className="flex items-center gap-1.5 rounded-xl border border-neutral-200 bg-neutral-100 dark:border-white/10 dark:bg-white/5 px-4 py-3 text-xs font-semibold text-secondary hover:bg-neutral-200 hover:text-neutral-900 dark:hover:bg-white/10 dark:hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] active:scale-95"
             >
               <SkipForward className="h-4 w-4" />
-              <span>Skip (&quot;Skip&quot;)</span>
+              <span>{t('s4n.commute.skip')}</span>
             </button>
           </div>
         )}
 
         {/* Bottom Status bar */}
-        <div className="mt-4 flex items-center justify-between text-xs text-white/60">
+        <div className="mt-4 flex items-center justify-between text-xs text-neutral-600 dark:text-white/60">
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={togglePlaySession}
-              className="flex items-center gap-1.5 text-indigo-400 hover:text-indigo-300 font-semibold"
+              className="flex items-center gap-1.5 text-indigo-700 hover:text-indigo-600 dark:text-indigo-400 dark:hover:text-indigo-300 font-semibold"
             >
               {isPlaying ? (
                 <Square className="h-3.5 w-3.5 fill-current" />
               ) : (
                 <Play className="h-3.5 w-3.5 fill-current" />
               )}
-              <span>{isPlaying ? 'Pause Speech' : 'Play Audio Session'}</span>
+              <span>{isPlaying ? t('s4n.commute.pause') : t('s4n.commute.playSession')}</span>
             </button>
           </div>
           <span>
-            Graded: <strong className="text-white">{gradedCardsCount}</strong> cards
+            {t('s4n.commute.graded')}{' '}
+            <strong className="text-neutral-900 dark:text-white">{gradedCardsCount}</strong>{' '}
+            {t('s4n.commute.cards')}
           </span>
         </div>
       </div>

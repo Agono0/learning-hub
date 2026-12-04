@@ -160,9 +160,11 @@ function bundle(entry, slug) {
         '--alias:next/font/google=./render-preview/sweep/stub-next.tsx',
         '--alias:next/image=./render-preview/sweep/stub-next.tsx',
         '--alias:server-only=./render-preview/sweep/stub-empty.ts',
-        args.lenient
-          ? '--alias:@/lib/transport=./render-preview/sweep/stub-transport-lenient.ts'
-          : '--alias:@/lib/transport=./render-preview/sweep/stub-transport-full.ts',
+        args.fail
+          ? '--alias:@/lib/transport=./render-preview/sweep/stub-transport-failing.ts'
+          : args.lenient
+            ? '--alias:@/lib/transport=./render-preview/sweep/stub-transport-lenient.ts'
+            : '--alias:@/lib/transport=./render-preview/sweep/stub-transport-full.ts',
         '--external:node:*',
         '--external:fs',
         '--external:path',

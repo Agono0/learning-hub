@@ -91,7 +91,7 @@ export function LeitnerProgression({
               Leitner Progression Conveyor
               {masteryPercentage >= 50 && (
                 <Badge tone="success" dot>
-                  {masteryPercentage}% Mastered
+                  <bdi dir="ltr">{masteryPercentage}%</bdi> Mastered
                 </Badge>
               )}
             </h3>
@@ -204,7 +204,7 @@ export function LeitnerProgression({
 
                 {retentionPct != null && (
                   <span className="text-faint dark:text-tertiary font-mono">
-                    {retentionPct}% ret.
+                    <bdi dir="ltr">{retentionPct}%</bdi> ret.
                   </span>
                 )}
               </div>

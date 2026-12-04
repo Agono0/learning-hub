@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
+import { loadFailureText } from '@/lib/load-failure'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   CheckCircle2,
@@ -93,7 +94,7 @@ import { SiteBlockList } from '@/components/focus/SiteBlockList'
 import { copyToClipboard } from '@/lib/share-links'
 import { MaxFocusSessionHistory } from '@/components/MaxFocusSessionHistory'
 import { MaxFocusReportCard } from '@/components/MaxFocusReportCard'
-import { reportWriteFailure } from '@/lib/write-failure'
+import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import {
   DEVICE_OWNER_ADB_COMMAND,
   deviceOwnerStatus,
@@ -282,7 +283,7 @@ function DistractionAppsPanel() {
       void qc.invalidateQueries({ queryKey: ['distractions'] })
     },
     onError: (err) => {
-      console.warn('[distractions] add failed:', err instanceof Error ? err.message : err)
+      console.warn('[distractions] add failed:', err)
     },
   })
   const remove = useMutation({
@@ -696,7 +697,7 @@ export default function FocusPage() {
       void qc.invalidateQueries({ queryKey: queryKeys.focus })
     },
     onError: (err: Error) => {
-      toast({ title: err.message, tone: 'danger' })
+      toast({ title: writeFailureText(err, 'that change'), tone: 'danger' })
     },
   })
 
@@ -1296,7 +1297,7 @@ export default function FocusPage() {
           <div className="space-y-4">
             {isMaxFocusActive && activeLock ? (
               /* Active Max Focus Screen */
-              <div className="panel space-y-6 border-indigo-500/40 bg-gradient-to-b from-indigo-950/20 to-(--hub-panel) p-6 text-center">
+              <div className="panel space-y-6 border-indigo-500/40 bg-gradient-to-b from-indigo-950/20 to-white dark:to-(--hub-panel) p-6 text-center">
                 <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3.5 py-1 text-xs font-semibold text-indigo-400">
                   <Shield className="h-4 w-4" />
                   Max Focus Lockdown Active
@@ -1314,7 +1315,7 @@ export default function FocusPage() {
                 </div>
 
                 {/* Allowlist Snapshot Notice */}
-                <div className="mx-auto max-w-lg rounded-xl border border-(--glass-border) bg-(--hub-panel-2) p-3.5 text-start text-xs">
+                <div className="mx-auto max-w-lg rounded-xl border border-(--glass-border) bg-neutral-100 dark:bg-(--hub-panel-2) p-3.5 text-start text-xs">
                   <div className="font-semibold text-secondary mb-1 flex items-center gap-1.5">
                     <Globe className="h-3.5 w-3.5 text-indigo-400" />
                     Allowed Destinations:
@@ -1334,7 +1335,7 @@ export default function FocusPage() {
                       .map((d) => (
                         <span
                           key={d}
-                          className="rounded border border-(--glass-border) bg-(--hub-panel-2) px-2 py-0.5 text-secondary"
+                          className="rounded border border-(--glass-border) bg-neutral-100 dark:bg-(--hub-panel-2) px-2 py-0.5 text-secondary"
                         >
                           {d}
                         </span>
@@ -1435,7 +1436,7 @@ export default function FocusPage() {
                         {extraDomains.map((d) => (
                           <span
                             key={d}
-                            className="inline-flex items-center gap-1 rounded border border-(--glass-border) bg-(--hub-panel-2) px-2 py-0.5 text-xs text-secondary"
+                            className="inline-flex items-center gap-1 rounded border border-(--glass-border) bg-neutral-100 dark:bg-(--hub-panel-2) px-2 py-0.5 text-xs text-secondary"
                           >
                             {d}
                             <IconButton
@@ -1473,7 +1474,7 @@ export default function FocusPage() {
                         {extraApps.map((a) => (
                           <span
                             key={a}
-                            className="inline-flex items-center gap-1 rounded border border-(--glass-border) bg-(--hub-panel-2) px-2 py-0.5 text-xs text-secondary"
+                            className="inline-flex items-center gap-1 rounded border border-(--glass-border) bg-neutral-100 dark:bg-(--hub-panel-2) px-2 py-0.5 text-xs text-secondary"
                           >
                             {a}
                             <IconButton
@@ -1535,7 +1536,7 @@ export default function FocusPage() {
                   </div>
                   <p className="text-tertiary text-xs leading-relaxed">
                     Install the Learning HUB companion extension in Chrome from{' '}
-                    <code className="text-secondary bg-(--hub-panel-2) px-1 py-0.5 rounded">
+                    <code className="text-secondary bg-neutral-100 dark:bg-(--hub-panel-2) px-1 py-0.5 rounded">
                       apps/extension/dist
                     </code>
                     . Paste this pairing token into the extension popup:
@@ -1575,7 +1576,7 @@ export default function FocusPage() {
             </div>
           ) : history.isError ? (
             <Callout tone="danger" title="Couldn't load session history">
-              {(history.error as Error | null)?.message ?? 'Please try again in a moment.'}
+              {loadFailureText(history.error, 'your history')}
             </Callout>
           ) : sessions.length === 0 ? (
             <EmptyState icon={<Timer className="h-6 w-6" aria-hidden />} title="No sessions yet">

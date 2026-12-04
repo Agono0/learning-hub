@@ -628,7 +628,9 @@ export function GenerationPracticeModal({
                       Session Generation Progress:
                     </span>
                     <span className="font-mono">
-                      {trialsHistory.filter((t) => t.isCorrect).length}/{trialsHistory.length}{' '}
+                      <bdi dir="ltr">
+                        {trialsHistory.filter((t) => t.isCorrect).length}/{trialsHistory.length}
+                      </bdi>{' '}
                       Solved
                     </span>
                   </div>

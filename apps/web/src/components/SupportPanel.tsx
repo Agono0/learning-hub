@@ -359,7 +359,7 @@ export function SupportPanel({ locale = 'en' }: { locale?: string }) {
         <p className="text-xs text-tertiary">{t('support.crash.sample')}</p>
         {crash ? (
           <pre
-            className="max-h-64 overflow-auto rounded-lg border border-hub-border bg-hub-panel p-3 text-xs"
+            className="max-h-64 overflow-auto rounded-lg border border-neutral-200 dark:border-hub-border bg-white dark:bg-hub-panel p-3 text-xs"
             data-testid="support-crash-result"
           >
             {crash.text}

@@ -28,6 +28,7 @@ import { Badge, Button, Callout, EmptyState, LoadFailure, Panel } from '@/ui'
 import { queryKeys } from '@/lib/query-keys'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface ForecastItem {
   day: string // YYYY-MM-DD
@@ -52,6 +53,7 @@ const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const FORECAST_DAY_OPTIONS = [14, 30, 60, 90]
 
 export function WorkloadStudio() {
+  const { t } = useAppTranslator()
   const qc = useQueryClient()
   const [forecastDays, setForecastDays] = useState<number>(30)
   const [selectedDeckId, setSelectedDeckId] = useState<number | 'all'>('all')
@@ -158,46 +160,51 @@ export function WorkloadStudio() {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div className="panel p-4 space-y-1">
           <span className="text-10 font-semibold uppercase text-faint flex items-center gap-1">
-            <Layers className="h-3 w-3 text-indigo-400" /> Total Active Cards
+            <Layers className="h-3 w-3 text-indigo-400" /> {t('s4m.workload.03')}
           </span>
-          <div className="text-2xl font-bold font-mono text-white">{totalCards}</div>
-          <p className="text-10 text-tertiary">Scheduled in spaced repetition</p>
+          <div className="text-2xl font-bold font-mono text-strong">{totalCards}</div>
+          <p className="text-10 text-tertiary">{t('s4m.workload.04')}</p>
         </div>
 
         <div className="panel p-4 space-y-1">
           <span className="text-10 font-semibold uppercase text-faint flex items-center gap-1">
-            <BarChart3 className="h-3 w-3 text-status-success-text" /> {forecastDays}-Day Forecast
+            <BarChart3 className="h-3 w-3 text-status-success-text" />{' '}
+            {t('s4n.workload.forecastTitle', { n: forecastDays })}
           </span>
-          <div className="text-2xl font-bold font-mono text-white">{stats.total}</div>
-          <p className="text-10 text-tertiary">~{stats.avg} reviews / day average</p>
+          <div className="text-2xl font-bold font-mono text-strong">{stats.total}</div>
+          <p className="text-10 text-tertiary">{t('s4n.workload.avg', { n: stats.avg })}</p>
         </div>
 
         <div className="panel p-4 space-y-1">
           <span className="text-10 font-semibold uppercase text-faint flex items-center gap-1">
-            <Flame className="h-3 w-3 text-status-warning-text" /> Peak Day Volume
+            <Flame className="h-3 w-3 text-status-warning-text" /> {t('s4m.workload.05')}
           </span>
           <div className="text-2xl font-bold font-mono text-status-warning-text">{stats.max}</div>
-          <p className="text-10 text-tertiary">{stats.peakDay ? `on ${stats.peakDay}` : 'None'}</p>
+          <p className="text-10 text-tertiary">
+            {stats.peakDay ? t('s4n.workload.on', { day: stats.peakDay }) : t('s4n.workload.none')}
+          </p>
         </div>
 
         <div
           className={`rounded-xl border p-4 space-y-1 transition ${
-            overdueCount > 0 ? 'border-rose-500/30 bg-rose-500/10' : 'border-white/10 bg-white/5'
+            overdueCount > 0
+              ? 'border-rose-500/30 bg-rose-500/10'
+              : 'border-neutral-200 bg-white dark:border-white/10 dark:bg-white/5'
           }`}
         >
           <span className="text-10 font-semibold uppercase text-faint flex items-center gap-1">
             <AlertTriangle
               className={`h-3 w-3 ${overdueCount > 0 ? 'text-danger-text' : 'text-tertiary'}`}
             />{' '}
-            Overdue Backlog
+            {t('s4n.workload.overdue')}
           </span>
           <div
-            className={`text-2xl font-bold font-mono ${overdueCount > 0 ? 'text-danger-text' : 'text-white'}`}
+            className={`text-2xl font-bold font-mono ${overdueCount > 0 ? 'text-danger-text' : 'text-strong'}`}
           >
             {overdueCount}
           </div>
           <p className="text-10 text-tertiary">
-            {overdueCount > 0 ? 'Urgent attention needed' : 'Zero overdue cards'}
+            {overdueCount > 0 ? t('s4n.workload.urgent') : t('s4n.workload.zeroOverdue')}
           </p>
         </div>
       </div>
@@ -218,29 +225,22 @@ export function WorkloadStudio() {
           title={
             <div className="flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 text-danger-text" />
-              <span>Overdue Backlog Recovery</span>
-              <Badge tone="danger">{overdueCount} Cards Pending</Badge>
+              <span>{t('s4m.workload.06')}</span>
+              <Badge tone="danger">{t('s4n.workload.pending', { n: overdueCount })}</Badge>
             </div>
           }
         >
           <div className="space-y-4">
-            <p className="text-xs text-secondary">
-              When reviews accumulate, cramming causes cognitive fatigue and high relapse rates. The
-              recovery engine gently spreads overdue cards across upcoming days by retrievability,
-              protecting your retention.
-            </p>
+            <p className="text-xs text-secondary">{t('s4m.workload.07')}</p>
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl border border-rose-500/20 bg-rose-500/5">
               <div className="space-y-1.5 flex-1">
                 <div className="flex justify-between items-center max-w-xs">
-                  <label
-                    htmlFor={backlogCapSliderId}
-                    className="text-xs font-semibold text-neutral-200"
-                  >
-                    Daily Catch-up Quota:
+                  <label htmlFor={backlogCapSliderId} className="text-xs font-semibold text-strong">
+                    {t('s4m.workload.08')}
                   </label>
                   <span className="text-xs font-mono font-bold text-danger-text">
-                    {dailyBacklogCap} cards/day
+                    {t('s4n.workload.perDay', { n: dailyBacklogCap })}
                   </span>
                 </div>
                 <input
@@ -254,8 +254,7 @@ export function WorkloadStudio() {
                   className="w-full max-w-xs accent-rose-400"
                 />
                 <p className="text-10 text-faint">
-                  Reschedules the backlog over approximately{' '}
-                  {Math.ceil(overdueCount / dailyBacklogCap)} days.
+                  {t('s4n.workload.resched2', { n: Math.ceil(overdueCount / dailyBacklogCap) })}
                 </p>
               </div>
 
@@ -265,7 +264,9 @@ export function WorkloadStudio() {
                 disabled={catchUpMutation.isPending}
               >
                 <Zap className="h-4 w-4 me-1.5 text-status-warning-text" />
-                {catchUpMutation.isPending ? 'Rescheduling...' : 'Reschedule Backlog Gently'}
+                {catchUpMutation.isPending
+                  ? t('s4n.workload.resched')
+                  : t('s4n.workload.reschedGo')}
               </Button>
             </div>
           </div>
@@ -278,20 +279,20 @@ export function WorkloadStudio() {
           <div className="flex items-center justify-between w-full">
             <div className="flex items-center gap-2">
               <BarChart3 className="h-4 w-4 text-indigo-400" />
-              <span>Upcoming Review Load Forecast</span>
+              <span>{t('s4m.workload.09')}</span>
             </div>
 
             <div className="flex flex-wrap items-center gap-2 max-w-full">
               {/* Deck Filter */}
               <select
-                aria-label="Filter forecast by deck"
+                aria-label={t('s4m.workload.01')}
                 value={selectedDeckId}
                 onChange={(e) =>
                   setSelectedDeckId(e.target.value === 'all' ? 'all' : Number(e.target.value))
                 }
-                className="input text-xs py-1 px-2.5 bg-neutral-900 border-white/10"
+                className="input text-xs py-1 px-2.5 bg-white text-strong border-neutral-200 dark:bg-neutral-900 dark:border-white/10"
               >
-                <option value="all">All Decks</option>
+                <option value="all">{t('s4m.workload.10')}</option>
                 {decksQ.data?.decks.map((deck) => (
                   <option key={deck.id} value={deck.id}>
                     {deck.name} ({deck.total ?? 0})
@@ -300,7 +301,7 @@ export function WorkloadStudio() {
               </select>
 
               {/* Horizon Selector */}
-              <div className="flex rounded-lg border border-white/10 bg-black/20 p-0.5">
+              <div className="flex rounded-lg border border-neutral-200 bg-neutral-100 dark:border-white/10 dark:bg-black/20 p-0.5">
                 {FORECAST_DAY_OPTIONS.map((days) => (
                   <button
                     key={days}
@@ -309,10 +310,10 @@ export function WorkloadStudio() {
                     className={`px-2 py-0.5 text-11 font-semibold rounded-md transition ${
                       forecastDays === days
                         ? 'bg-indigo-600 text-white shadow-sm'
-                        : 'text-faint hover:text-white'
+                        : 'text-faint hover:text-strong'
                     }`}
                   >
-                    {days}d
+                    {t('s4n.workload.range', { n: days })}
                   </button>
                 ))}
               </div>
@@ -350,7 +351,7 @@ export function WorkloadStudio() {
                         {/* Tooltip */}
                         <div className="absolute -top-12 z-20 hidden group-hover:flex flex-col items-center bg-neutral-900 border border-white/20 text-10 text-white px-2 py-1 rounded shadow-xl pointer-events-none whitespace-nowrap">
                           <span className="font-bold">
-                            {item.day} ({WEEKDAYS[weekday]})
+                            {item.day} ({t(`s4n.workload.wd.${weekday}`)})
                           </span>
                           <span className="text-faint">
                             {item.count} cards {isEasy ? '· Easy Day' : ''}
@@ -364,7 +365,7 @@ export function WorkloadStudio() {
                         />
 
                         {/* Date label */}
-                        <span className="text-8 mt-1 font-mono text-tertiary group-hover:text-white">
+                        <span className="text-8 mt-1 font-mono text-tertiary group-hover:text-strong">
                           {item.day.slice(8)}
                         </span>
                       </div>
@@ -376,20 +377,21 @@ export function WorkloadStudio() {
                 <div className="flex flex-wrap items-center justify-between text-xs text-faint pt-1 px-1">
                   <div className="flex items-center gap-4">
                     <span className="flex items-center gap-1.5">
-                      <span className="h-2.5 w-2.5 rounded-sm bg-emerald-400" /> Optimal Load (&lt;
-                      {maxPerDay})
+                      <span className="h-2.5 w-2.5 rounded-sm bg-emerald-400" />{' '}
+                      {t('s4n.workload.optimal', { n: maxPerDay })}
                     </span>
                     <span className="flex items-center gap-1.5">
-                      <span className="h-2.5 w-2.5 rounded-sm bg-rose-500" /> Over Capacity Spike
-                      (&gt;{maxPerDay})
+                      <span className="h-2.5 w-2.5 rounded-sm bg-rose-500" />{' '}
+                      {t('s4n.workload.over', { n: maxPerDay })}
                     </span>
                     <span className="flex items-center gap-1.5">
-                      <span className="h-2.5 w-2.5 rounded-sm bg-indigo-400/60" /> Easy Day
+                      <span className="h-2.5 w-2.5 rounded-sm bg-indigo-400/60" />{' '}
+                      {t('s4m.workload.11')}
                     </span>
                   </div>
 
                   <span className="text-11 font-mono text-tertiary">
-                    Target Cap: {maxPerDay} / day
+                    {t('s4n.workload.target', { n: maxPerDay })}
                   </span>
                 </div>
               </div>
@@ -403,7 +405,7 @@ export function WorkloadStudio() {
               onRetry={() => void workloadQ.refetch()}
             />
           ) : (
-            <EmptyState title="No workload data available">
+            <EmptyState title={t('s4m.workload.02')}>
               {workloadQ.isLoading
                 ? 'Calculating forecast...'
                 : 'Import or review cards to see workload forecasts.'}
@@ -417,7 +419,7 @@ export function WorkloadStudio() {
         title={
           <div className="flex items-center gap-2">
             <Sliders className="h-4 w-4 text-status-success-text" />
-            <span>Load Smoothing & Easy Days Configuration</span>
+            <span>{t('s4m.workload.12')}</span>
           </div>
         }
       >
@@ -425,8 +427,8 @@ export function WorkloadStudio() {
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             {/* Easy Days Selector */}
             <div className="space-y-2">
-              <label className="text-xs font-semibold text-neutral-200 block">
-                Select Easy Days (Reduced / Zero Weekend Volume):
+              <label className="text-xs font-semibold text-strong block">
+                {t('s4m.workload.13')}
               </label>
               <div className="flex flex-wrap gap-2">
                 {WEEKDAYS.map((name, i) => {
@@ -439,31 +441,25 @@ export function WorkloadStudio() {
                       className={`h-9 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-12 rounded-xl text-xs font-semibold transition ${
                         active
                           ? 'bg-indigo-600 text-white shadow-sm ring-1 ring-indigo-400'
-                          : 'bg-white/5 text-faint border border-white/10 hover:bg-white/10 hover:text-white'
+                          : 'bg-white text-faint border border-neutral-200 hover:bg-neutral-100 hover:text-strong dark:bg-white/5 dark:border-white/10 dark:hover:bg-white/10 dark:hover:text-white'
                       }`}
                     >
-                      {name}
+                      {t(`s4n.workload.wd.${i}`)}
                     </button>
                   )
                 })}
               </div>
-              <p className="text-11 text-tertiary">
-                Spaced repetition reviews will be routed into adjacent weekdays to keep designated
-                rest days calm.
-              </p>
+              <p className="text-11 text-tertiary">{t('s4m.workload.14')}</p>
             </div>
 
             {/* Daily Maximum Capacity Target */}
             <div className="space-y-2">
               <div className="flex justify-between items-center">
-                <label
-                  htmlFor={maxPerDaySliderId}
-                  className="text-xs font-semibold text-neutral-200"
-                >
-                  Target Daily Review Cap:
+                <label htmlFor={maxPerDaySliderId} className="text-xs font-semibold text-strong">
+                  {t('s4m.workload.15')}
                 </label>
                 <span className="text-xs font-mono font-bold text-status-success-text">
-                  {maxPerDay} cards/day
+                  {t('s4n.workload.perDay', { n: maxPerDay })}
                 </span>
               </div>
               <input
@@ -476,18 +472,12 @@ export function WorkloadStudio() {
                 onChange={(e) => setMaxPerDay(Number(e.target.value))}
                 className="w-full accent-(--ac-strong)"
               />
-              <p className="text-11 text-tertiary">
-                Spikes above this threshold will be smoothed within a safe +/- 5% interval fuzz
-                window.
-              </p>
+              <p className="text-11 text-tertiary">{t('s4m.workload.16')}</p>
             </div>
           </div>
 
-          <div className="pt-3 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <span className="text-xs text-faint">
-              Retention Invariant: Only shifts due dates by at most 2 days or 5% of interval (Rule 7
-              compliant).
-            </span>
+          <div className="pt-3 border-t border-neutral-200 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <span className="text-xs text-faint">{t('s4m.workload.17')}</span>
 
             <Button
               variant="primary"
@@ -495,7 +485,7 @@ export function WorkloadStudio() {
               disabled={balanceMutation.isPending || forecast.length === 0}
             >
               <Sparkles className="h-4 w-4 me-1.5 text-status-warning-text" />
-              {balanceMutation.isPending ? 'Smoothing Spikes...' : 'Smooth Review Spikes'}
+              {balanceMutation.isPending ? t('s4n.workload.smoothing') : t('s4n.workload.smooth')}
             </Button>
           </div>
         </div>

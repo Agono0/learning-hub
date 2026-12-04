@@ -22,6 +22,7 @@ const width = (html: string) => Number(/width:(\d+)%/.exec(html)?.[1])
 
 afterEach(() => {
   vi.restoreAllMocks()
+  vi.unstubAllEnvs()
 })
 
 describe('ProgressBar value scale', () => {
@@ -36,19 +37,35 @@ describe('ProgressBar value scale', () => {
     expect(valuenow(bar({ percent: 40 }))).toBe(40)
   })
 
-  it('warns and clamps when a percent is passed as value', () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    const html = bar({ value: 40 })
-    expect(valuenow(html)).toBe(100)
-    expect(warn).toHaveBeenCalledTimes(1)
-    expect(String(warn.mock.calls[0]?.[0])).toContain('fraction 0..1')
+  it('throws outside production when a percent is passed as value', () => {
+    expect(() => bar({ value: 40 })).toThrow(/fraction 0\.\.1, received 40/)
+    expect(() => bar({ value: 44 })).toThrow(RangeError)
+    expect(() => bar({ value: 1.5 })).toThrow(RangeError)
   })
 
-  it('does not warn for a fraction at or below 1', () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    bar({ value: 1 })
-    bar({ value: 0.5 })
-    expect(warn).not.toHaveBeenCalled()
+  it('clamps an out-of-range value in production instead of throwing', () => {
+    vi.stubEnv('NODE_ENV', 'production')
+    try {
+      expect(valuenow(bar({ value: 40 }))).toBe(100)
+      expect(width(bar({ value: 40 }))).toBe(100)
+    } finally {
+      vi.unstubAllEnvs()
+    }
+  })
+
+  it('accepts float noise just above 1 and clamps it', () => {
+    expect(valuenow(bar({ value: 1.0000000002 }))).toBe(100)
+  })
+
+  it('clamps percent to 0..100 and never throws for it', () => {
+    expect(valuenow(bar({ percent: 140 }))).toBe(100)
+    expect(valuenow(bar({ percent: -5 }))).toBe(0)
+    expect(valuenow(bar({ percent: 44 }))).toBe(44)
+  })
+
+  it('does not throw for a fraction at or below 1', () => {
+    expect(() => bar({ value: 1 })).not.toThrow()
+    expect(() => bar({ value: 0.5 })).not.toThrow()
   })
 
   it('treats a non-finite or negative value as zero and rounds at the edges', () => {
@@ -104,6 +121,12 @@ describe('call sites use the fraction scale', () => {
     'src/ui/InquiryHUD.tsx',
     'src/ui/CognitiveApprenticeshipHUD.tsx',
     'src/ui/InformationGapHUD.tsx',
+    'src/ui/KnowledgeSpaceHUD.tsx',
+    'src/ui/SelfRegulatedLearningHUD.tsx',
+    'src/components/KnowledgeSpaceStudio.tsx',
+    'src/components/arena/NemesisPanel.tsx',
+    'app/arena-3d/page.tsx',
+    'app/weakness/page.tsx',
     'src/ui/Progress.tsx',
   ]
 
@@ -117,5 +140,34 @@ describe('call sites use the fraction scale', () => {
         )
       expect(offenders, `${file} passes a percent to value`).toEqual([])
     }
+  })
+})
+
+describe('call sites that held a percent now pass a fraction', () => {
+  it('no ProgressBar value is named like a percent', () => {
+    const files = [
+      'src/ui/KnowledgeSpaceHUD.tsx',
+      'src/ui/SelfRegulatedLearningHUD.tsx',
+      'src/ui/InformationGapHUD.tsx',
+      'src/components/KnowledgeSpaceStudio.tsx',
+      'app/weakness/page.tsx',
+    ]
+    for (const file of files) {
+      const text = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8')
+      const offenders = text
+        .split('\n')
+        .filter((line: string) =>
+          /<ProgressBar\s+value=\{\w*(Percent|Percentage|Pct|pct|cur)\}/.test(line),
+        )
+      expect(offenders, `${file} passes a percent to value`).toEqual([])
+    }
+  })
+
+  it('ArenaProgressPanel feeds the 0-100 rank progress through percent', () => {
+    const text = readFileSync(
+      new URL('../src/components/arena/ArenaProgressPanel.tsx', import.meta.url),
+      'utf8',
+    )
+    expect(text).toContain('percent={data.rank.progressPct}')
   })
 })

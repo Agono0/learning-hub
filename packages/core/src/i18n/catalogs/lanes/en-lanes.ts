@@ -30,6 +30,7 @@ import { en as en_a16_destructive } from './a16-destructive'
 import { en as en_a16_discover } from './a16-discover'
 import { en as en_a16_exam_a11y } from './a16-exam-a11y'
 import { en as en_a16_exam_grading } from './a16-exam-grading'
+import { en as en_a16_extension_screens } from './a16-extension-screens'
 import { en as en_a16_idea_inbox } from './a16-idea-inbox'
 import { en as en_a16_keyfirst } from './a16-keyfirst'
 import { en as en_a16_maint } from './a16-maint'
@@ -88,6 +89,12 @@ import { en as en_c4c_focus_movement } from './c4c-focus-movement'
 import { en as en_c4c_focus_wiring } from './c4c-focus-wiring'
 import { en as en_c6_platform_server } from './c6-platform-server'
 import { en as en_cap_capture_organize } from './cap-capture-organize'
+import { en as en_cap_consent } from './cap-consent'
+import { en as en_cap_i18n } from './cap-i18n'
+import { en as en_cap_i18n_core } from './cap-i18n-core'
+import { en as en_cap_provenance } from './cap-provenance'
+import { en as en_cap_settings } from './cap-settings'
+import { en as en_ext_render } from './ext-render'
 import { en as en_foc_block_start } from './foc-block-start'
 import { en as en_foc_end } from './foc-end'
 import { en as en_foc_notes } from './foc-notes'
@@ -209,6 +216,21 @@ import { en as en_pro_guest_reader } from './pro-guest-reader'
 import { en as en_quotes_library } from './quotes-library'
 import { en as en_remedial_panel } from './remedial-panel'
 import { en as en_rfg_retrieval_page } from './rfg-retrieval-page'
+import { en as en_s39_settings_states } from './s39-settings-states'
+import { en as en_s4_ar_leftovers } from './s4-ar-leftovers'
+import { en as en_s4_ar_studios } from './s4-ar-studios'
+import { en as en_s4_english_leftovers } from './s4-english-leftovers'
+import { en as en_s4_page_titles } from './s4-page-titles'
+import { en as en_s4_s50 } from './s4-s50'
+import { en as en_s4_studio_labels } from './s4-studio-labels'
+import { en as en_s4_system_leftovers } from './s4-system-leftovers'
+import { en as en_s40_billing_copy } from './s40-billing-copy'
+import { en as en_s40_diagnostics_copy } from './s40-diagnostics-copy'
+import { en as en_s54_hud_keys } from './s54-hud-keys'
+import { en as en_s56_tokens_removal } from './s56-tokens-removal'
+import { en as en_s57_hud_keys } from './s57-hud-keys'
+import { en as en_s58_hud_states } from './s58-hud-states'
+import { en as en_s60_metrics } from './s60-metrics'
 import { en as en_t1_study_sync } from './t1-study-sync'
 import { en as en_t4_reachability } from './t4-reachability'
 import { en as en_t5_platform_edges } from './t5-platform-edges'
@@ -244,6 +266,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_a16_discover,
   en_a16_exam_a11y,
   en_a16_exam_grading,
+  en_a16_extension_screens,
   en_a16_idea_inbox,
   en_a16_keyfirst,
   en_a16_maint,
@@ -302,6 +325,12 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_c4c_focus_wiring,
   en_c6_platform_server,
   en_cap_capture_organize,
+  en_cap_consent,
+  en_cap_i18n,
+  en_cap_i18n_core,
+  en_cap_provenance,
+  en_cap_settings,
+  en_ext_render,
   en_foc_block_start,
   en_foc_end,
   en_foc_notes,
@@ -423,6 +452,21 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_quotes_library,
   en_remedial_panel,
   en_rfg_retrieval_page,
+  en_s39_settings_states,
+  en_s4_ar_leftovers,
+  en_s4_ar_studios,
+  en_s4_english_leftovers,
+  en_s4_page_titles,
+  en_s4_s50,
+  en_s4_studio_labels,
+  en_s4_system_leftovers,
+  en_s40_billing_copy,
+  en_s40_diagnostics_copy,
+  en_s54_hud_keys,
+  en_s56_tokens_removal,
+  en_s57_hud_keys,
+  en_s58_hud_states,
+  en_s60_metrics,
   en_t1_study_sync,
   en_t4_reachability,
   en_t5_platform_edges,

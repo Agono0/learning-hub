@@ -14,12 +14,14 @@ import React from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ClipboardList, Sparkles } from 'lucide-react'
 import { DifficultyAuditStudio, type MeasuredPayload } from '@/components/DifficultyAuditStudio'
-import { Callout, PageHeader, Panel, Skeleton } from '@/ui'
+import { PageHeader, Panel, Skeleton } from '@/ui'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { apiGet, apiSend } from '@/lib/transport'
 import { cachedPlaceholder } from '@/lib/query-cache-persist'
 import type { DifficultyAuditReport } from '@learning-hub/core'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface MeasuredAuditPayload {
   ok: boolean
@@ -40,6 +42,7 @@ interface AuditPostPayload {
 }
 
 export default function DifficultyPage() {
+  const { t } = useAppTranslator()
   const q = useQuery({
     queryKey: ['cognitive-difficulty-audit'],
     queryFn: () =>
@@ -69,24 +72,31 @@ export default function DifficultyPage() {
 
   return (
     <MotionSurface id="difficulty.page" as="div" className="space-y-4 pb-8">
-      <PageHeader
-        title="Difficulty Audit"
-        subtitle="Dunlosky et al. (2013) technique utility vs what you actually did — measured where possible, self-reported where not, and honest about the difference."
-      />
+      <PageHeader title={t('s4l.difficulty.title')} subtitle={t('s4l.difficulty.subtitle')} />
 
       {q.isPlaceholderData ? (
         <p className="text-sm text-tertiary" role="status">
-          Showing the audit from your last visit while it refreshes.
+          {t('s4l.difficulty.stale')}
         </p>
       ) : null}
 
-      {q.isError ? (
-        <Callout tone="danger" title="Could not load telemetry">
-          The measured audit failed to load. Review some cards and reload — the audit needs
-          review-log telemetry for spacing and interleaving.
-        </Callout>
-      ) : q.isLoading || !q.data ? (
-        <Panel title="Reading your review log…">
+      {q.isError || (q.data && (!q.data.measured || !q.data.spacing || !q.data.interleaving)) ? (
+        <div className="space-y-2">
+          <LocalizedLoadFailure
+            error={q.error ?? new Error('The audit answer had no measured block.')}
+            what={t('s4.failure.what.telemetry')}
+            onRetry={() => void q.refetch()}
+          />
+          <p className="text-xs text-tertiary">{t('s4l.difficulty.errBody')}</p>
+        </div>
+      ) : !q.data && q.fetchStatus === 'paused' ? (
+        <Panel title={t('s4.difficulty.offlineTitle')}>
+          <p className="text-sm text-secondary" role="status">
+            {t('s4.difficulty.offlineBody')}
+          </p>
+        </Panel>
+      ) : !q.data ? (
+        <Panel title={t('s4l.difficulty.reading')}>
           <div className="space-y-2" aria-hidden="true">
             <Skeleton className="h-6 w-full" />
             <Skeleton className="h-6 w-4/5" />
@@ -105,41 +115,29 @@ export default function DifficultyPage() {
       )}
 
       {/* Evidence reference */}
-      <section ref={revealRef} className="space-y-3" aria-label="Evidence reference">
+      <section ref={revealRef} className="space-y-3" aria-label={t('s4l.difficulty.evidence')}>
         <h2 className="flex items-center gap-2 px-1 text-sm font-bold text-neutral-700 dark:text-neutral-200">
           <ClipboardList className="h-4 w-4 text-tertiary" />
-          The evidence table this audit scores against
+          {t('s4l.difficulty.evidenceTitle')}
         </h2>
         <div className="panel space-y-2 text-xs leading-relaxed text-neutral-600 dark:text-secondary">
           <p>
-            <strong>High utility:</strong> practice testing and distributed practice — robust across
-            ages, materials, and retention intervals.
+            <strong>{t('s4l.difficulty.hi')}</strong> {t('s4l.difficulty.hiBody')}
           </p>
           <p>
-            <strong>Moderate utility:</strong> interleaving, self-explanation, elaborative
-            interrogation — strong in specific conditions.
+            <strong>{t('s4l.difficulty.mid')}</strong> {t('s4l.difficulty.midBody')}
           </p>
           <p>
-            <strong>Low utility:</strong> rereading, highlighting, summarization, keyword mnemonics,
-            imagery — the techniques that <em>feel</em> most productive while creating fluency
-            illusions (Bjork &amp; Bjork 2011).
+            <strong>{t('s4l.difficulty.lo')}</strong> {t('s4l.difficulty.loBody')}
           </p>
-          <p className="text-tertiary dark:text-faint">
-            Source: Dunlosky, Rawson, Marsh, Nathan &amp; Wegner (2013),{' '}
-            <em>Psychological Science in the Public Interest</em>. The audit maps each technique's
-            rating to a utility score and weights your logged minutes — see{' '}
-            <code>packages/core/src/difficulty-audit</code>.
-          </p>
+          <p className="text-tertiary dark:text-faint">{t('s4l.difficulty.source')}</p>
         </div>
       </section>
 
       {/* Honest data-source banner */}
       <div className="panel flex flex-wrap items-center gap-2 text-xs text-tertiary dark:text-faint">
         <Sparkles className="h-3.5 w-3.5 text-indigo-400" />
-        <span>
-          Measured: retrieval minutes, session spacing, deck interleaving (review log).
-          Self-reported: technique minutes (the studio log above).
-        </span>
+        <span>{t('s4l.difficulty.measured')}</span>
       </div>
     </MotionSurface>
   )

@@ -557,7 +557,7 @@ export function LayoutPanel({
               <li
                 key={item.id}
                 dir="auto"
-                className="rounded border border-(--hub-border) px-2 py-1"
+                className="rounded border border-neutral-200 px-2 py-1 dark:border-(--hub-border)"
               >
                 {item.label}
               </li>

@@ -25,7 +25,7 @@ import {
   Sparkles,
 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
-import { Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
+import { Callout, EmptyState, PageHeader, Skeleton, Bidi } from '@/ui'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import {
   AlertDialog,
@@ -39,7 +39,7 @@ import {
 } from '@/components/ui/alert-dialog'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { SchemaDistillationStudio } from '@/components/SchemaDistillationStudio'
-import { reportWriteFailure } from '@/lib/write-failure'
+import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 
 const ForceGraph2D = dynamic(() => import('react-force-graph-2d'), { ssr: false })
 
@@ -239,7 +239,7 @@ export default function GraphPage() {
       }
     },
     onError: (err: unknown) => {
-      setEdgeError(err instanceof Error ? err.message : 'Could not add dependency')
+      setEdgeError(writeFailureText(err, 'that change'))
     },
   })
 
@@ -292,7 +292,7 @@ export default function GraphPage() {
             <button
               type="button"
               onClick={() => router.push('/mindmap')}
-              className="flex items-center gap-1.5 rounded-lg border border-(--glass-border) bg-(--hub-panel-2) px-3 py-1.5 text-xs font-medium text-secondary transition-colors hover:text-strong"
+              className="flex items-center gap-1.5 rounded-lg border border-(--glass-border) bg-neutral-50 dark:bg-(--hub-panel-2) px-3 py-1.5 text-xs font-medium text-secondary transition-colors hover:text-strong"
             >
               <span>Mind Map Studio</span>
             </button>
@@ -323,7 +323,7 @@ export default function GraphPage() {
                   key={k}
                   className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs [@media(pointer:coarse)]:min-h-11 ${
                     filters[k]
-                      ? 'border-(--glass-border) bg-(--hub-panel-2) text-strong'
+                      ? 'border-(--glass-border) bg-neutral-50 dark:bg-(--hub-panel-2) text-strong'
                       : 'border-transparent opacity-40 text-faint'
                   }`}
                   onClick={() => setFilters((f) => ({ ...f, [k]: !f[k] }))}
@@ -390,7 +390,7 @@ export default function GraphPage() {
                   })
                 }
               }}
-              className="flex flex-wrap items-center gap-2 rounded-xl border border-(--glass-border) bg-(--hub-panel-2) p-3"
+              className="flex flex-wrap items-center gap-2 rounded-xl border border-(--glass-border) bg-neutral-50 dark:bg-(--hub-panel-2) p-3"
             >
               <div className="flex flex-1 items-center gap-2 min-w-[280px]">
                 <input
@@ -423,7 +423,7 @@ export default function GraphPage() {
 
             {edgeError && (
               <Callout tone="danger" title="Could not add dependency">
-                {edgeError}
+                <Bidi>{edgeError}</Bidi>
               </Callout>
             )}
 
@@ -447,7 +447,7 @@ export default function GraphPage() {
                   {deps.map((d) => (
                     <div
                       key={d.id}
-                      className="flex items-center justify-between rounded-lg border border-(--glass-border) bg-(--hub-panel-2) p-3 text-xs"
+                      className="flex items-center justify-between rounded-lg border border-(--glass-border) bg-neutral-50 dark:bg-(--hub-panel-2) p-3 text-xs"
                     >
                       <div className="flex items-center gap-2">
                         <span className="font-semibold text-ac-text">{d.sourceConcept}</span>

@@ -820,13 +820,15 @@ export default function Arena3DPage() {
                     {record.trial.name}
                   </span>
                   <span className="text-xs text-faint" data-testid="arena-trial-progress">
-                    {record.trial.progress} / {record.trial.target}
+                    <bdi dir="ltr">
+                      {record.trial.progress} / {record.trial.target}
+                    </bdi>
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-faint">{record.trial.description}</p>
                 <div className="mt-2">
                   <ProgressBar
-                    value={(record.trial.progress / Math.max(1, record.trial.target)) * 100}
+                    value={record.trial.progress / Math.max(1, record.trial.target)}
                     label={tr('arena.setup.trialProgressLabel')}
                   />
                 </div>
@@ -1107,7 +1109,9 @@ export default function Arena3DPage() {
                     className="flex-1"
                   />
                   <span className="text-xs font-semibold" data-testid="arena-hp">
-                    {arena.hp}/{arena.maxHp}
+                    <bdi dir="ltr">
+                      {arena.hp}/{arena.maxHp}
+                    </bdi>
                   </span>
                 </div>
               </Panel>
@@ -1255,12 +1259,17 @@ export default function Arena3DPage() {
 
             {/* Card */}
             <Panel className="p-6" data-testid="arena-card">
-              <p className="whitespace-pre-wrap text-base" data-testid="arena-card-front">
+              <p
+                className="whitespace-pre-wrap text-base"
+                dir="auto"
+                data-testid="arena-card-front"
+              >
                 {currentChallenge.prompt}
               </p>
               {revealed ? (
                 <p
                   className="mt-4 whitespace-pre-wrap border-t border-(--glass-border) pt-4 text-base text-faint"
+                  dir="auto"
                   data-testid="arena-card-back"
                 >
                   {currentChallenge.answer}

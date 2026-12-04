@@ -1,0 +1,113 @@
+/**
+ * Message keys owned by lane S35 (cap-i18n): the capture share page's tabs, quick box and share
+ * sheet. Both locales live in the pair cap-i18n.ts and cap-i18n.ar.ts.
+ */
+export const en: Record<string, string> = {
+  'capture.i18n.quick.title': 'Quick capture',
+  'capture.i18n.quick.openBudget': 'open in {ms} ms',
+  'capture.i18n.quick.captured': 'Captured',
+  'capture.i18n.quick.field': 'Capture',
+  'capture.i18n.quick.placeholder': 'Type it and press Enter. Escape keeps it as a draft.',
+  'capture.i18n.quick.save': 'Save',
+  'capture.i18n.quick.keepDraft': 'Keep as draft',
+  'capture.i18n.quick.saved': 'saved',
+  'capture.i18n.quick.failed':
+    'The local write failed ({why}). Your text is still in the box and was not cleared.',
+  'capture.i18n.quick.storageFull': 'storage is full',
+  'capture.i18n.quick.storageUnavailable': 'storage is unavailable',
+  'capture.i18n.quick.draftKept': 'Draft kept:',
+  'capture.i18n.quick.reopen': 'Reopen',
+  'capture.i18n.quick.shortcut': 'Shortcut',
+  'capture.i18n.quick.shortcutHint':
+    'A combination already in use is reported, never taken silently.',
+  'capture.i18n.quick.addShortcut': 'Add shortcut',
+  'capture.i18n.quick.conflict': 'That combination is already taken by {combo}.',
+  'capture.i18n.tools.label': 'Capture tool',
+  'capture.i18n.tools.quick': 'Quick box',
+  'capture.i18n.tools.clip': 'Clip a page',
+  'capture.i18n.tools.selection': 'From a selection',
+  'capture.i18n.tools.templates': 'Templates',
+  'capture.i18n.tools.structure': 'Template structure',
+  'capture.i18n.tools.voice': 'Voice',
+  'capture.i18n.tools.queue': 'Queue',
+  'capture.i18n.share.title': 'Share sheet',
+  'capture.i18n.share.openBudget': 'opened in {ms} ms (target {target} ms)',
+  'capture.i18n.share.nothingShared':
+    'Nothing was shared with this screen. Share a link, a text or a file from another app and it lands here.',
+  'capture.i18n.share.whatSaved': 'What will be saved',
+  'capture.i18n.share.whatSavedHint': 'Kept as it arrived: only line endings are normalised.',
+  'capture.i18n.share.mixesDirection':
+    'This text mixes Arabic and Latin letters, so each run keeps its own direction.',
+  'capture.i18n.share.titleCut':
+    'The title was cut at 300 characters; the cut never splits a character.',
+  'capture.i18n.share.lastDecks':
+    'The last decks you used. A deck gets a note unless you ask for a card.',
+  'capture.i18n.share.readOnlyChip': '(read only)',
+  'capture.i18n.share.rememberedChip': 'remembered',
+  'capture.i18n.share.makeCard': 'Make a card instead of a note',
+  'capture.i18n.share.save': 'Save',
+  'capture.i18n.share.chooseDestination': 'Choose destination',
+  'capture.i18n.share.dismiss': 'Dismiss',
+  'capture.i18n.share.keyboardRaised':
+    'The save button is raised {px} px so the keyboard cannot cover it.',
+  'capture.i18n.share.slowOpen':
+    'This sheet took longer than {limit} ms to open. Trace id {trace} is recorded so the device can be found later.',
+  'capture.i18n.share.openHeading': 'While the sheet is open',
+  'capture.i18n.share.openBody':
+    'Nothing opens behind the sheet: no database and no sync engine start here, and it is styled from design tokens alone. Language comes from {source} until the account settings arrive.',
+  'capture.i18n.share.waitingHeading': 'Waiting shares',
+  'capture.i18n.share.nothingWaiting': 'Nothing is waiting.',
+  'capture.i18n.share.waitingCount':
+    '{count, plural, one {# item is waiting to send.} other {# items are waiting to send.}}',
+  'capture.i18n.share.countOnly': 'The notification names the count and nothing about the content.',
+  'capture.i18n.share.failedLine': 'A share failed: {reason}.',
+  'capture.i18n.share.noLockPreview': 'No preview is shown on the lock screen.',
+  'capture.i18n.share.nextAttempt': 'Next automatic attempt in {seconds} s.',
+  'capture.i18n.share.attemptsSpent':
+    'The automatic attempts are spent; the item stays here as failed.',
+  'capture.i18n.share.payloadKept': 'The payload is kept for {days} days after the failure.',
+  'capture.i18n.share.payloadPassed':
+    'The payload passed its seven day window and goes with one notice.',
+  'capture.i18n.share.retry': 'Retry this share',
+  'capture.i18n.share.openInInbox': 'Open it in the inbox',
+  'capture.i18n.share.removedAfter': 'A failed share was removed after {days} days.',
+  'capture.i18n.share.sizeNeverRetried':
+    'A share refused for its size is never retried, because waiting does not shrink it.',
+  'capture.i18n.share.lockPrivacy':
+    'The lock screen privacy setting covers share notifications too.',
+  'capture.i18n.share.recovered':
+    '{count, plural, one {# share recovered from the last launch.} other {# shares recovered from the last launch.}}',
+  'capture.i18n.share.recoveredDropped':
+    '{count, plural, one {# more share was refused by the container limit.} other {# more shares were refused by the container limit.}}',
+  'capture.i18n.share.handoff':
+    'The handoff never waits for the main app: the container holds ten shares and 20 MB, and a share past either limit is refused with the count shown here. Container now: {used} of {max}.',
+  'capture.i18n.share.refuseUnsupported':
+    'This app shared a file type the capture target cannot take.',
+  'capture.i18n.share.refuseEmpty': 'The share carried nothing to save.',
+  'capture.i18n.share.refusalFull':
+    'The handoff container is full ({limit}), so this share was refused. {dropped} refused so far.',
+  'capture.i18n.share.limitItems': 'ten shares',
+  'capture.i18n.share.limitBytes': '20 MB',
+  'capture.i18n.share.fileGone':
+    'The shared file is no longer here. Share it again from the other app.',
+  'capture.i18n.share.emptyTrimmed': 'Nothing to save: the share was empty once trimmed.',
+  'capture.i18n.share.badAddress':
+    'That address is not one this app can open, so it was not saved.',
+  'capture.i18n.share.outboxFull': 'The outbox is full, so this share waits for the next launch.',
+  'capture.i18n.share.savedInbox': 'Saved to the inbox.',
+  'capture.i18n.share.savedAs.note': 'Saved as a note in {deck}.',
+  'capture.i18n.share.savedAs.card': 'Saved as a card in {deck}.',
+  'capture.i18n.share.savedAs.resource': 'Saved as a resource in {deck}.',
+  'capture.i18n.share.savedAs.inbox-item': 'Saved as an inbox item in {deck}.',
+  'capture.i18n.share.cleaned':
+    '{where} The address was cleaned to {url}, without the tracking parameters.',
+  'capture.i18n.share.toast': 'Share saved',
+  'capture.i18n.share.readOnlyStatus': '{name} is read only, so it cannot take this share.',
+  'capture.i18n.share.cannotTake': 'That destination cannot take this share.',
+  'capture.i18n.share.rememberedFor': '{name} is remembered for {app} and offered next time.',
+  'capture.i18n.share.thisApp': 'this app',
+  'capture.i18n.share.destination': 'Destination: {name}.',
+  'capture.i18n.share.choosePrompt': 'Choose where this goes. The share is kept while you pick.',
+  'capture.i18n.share.savedDone': 'Saved.',
+  'capture.i18n.share.openInbox': 'Open the inbox',
+}

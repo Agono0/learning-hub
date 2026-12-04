@@ -20,7 +20,7 @@ import { CalendarClock, UserMinus, UserCog } from 'lucide-react'
 import type { MemberListEntry, RemovalBranch } from '@learning-hub/core/workspace'
 import { REMOVAL_RESTORE_DAYS } from '@learning-hub/core/workspace'
 import { Badge, Button, Callout, EmptyState, Panel, SelectField, Sheet, TextField } from '@/ui'
-import { apiSend, HubApiError } from '@/lib/transport'
+import { apiSend } from '@/lib/transport'
 import type { PanelProps } from './WorkspaceAdminConsole'
 import {
   END_DATE_WARNING_DAYS_SHOWN,
@@ -34,6 +34,7 @@ import {
   roleChoices,
   transferRecipients,
 } from '@/lib/workspace-admin-controller'
+import { writeFailureText } from '@/lib/write-failure'
 
 export function MembersPanel({ workspaceId, members, selfMemberId, t, reload }: PanelProps) {
   const self = members.find((m) => m.id === selfMemberId) ?? null
@@ -86,7 +87,7 @@ export function MembersPanel({ workspaceId, members, selfMemberId, t, reload }: 
       })
       reload()
     } catch (error) {
-      setServerError(error instanceof HubApiError ? error.message : t('l7.admin.common.error'))
+      setServerError(writeFailureText(error, 'that change'))
     } finally {
       setBusy(null)
     }
@@ -115,7 +116,7 @@ export function MembersPanel({ workspaceId, members, selfMemberId, t, reload }: 
       })
       reload()
     } catch (error) {
-      setServerError(error instanceof HubApiError ? error.message : t('l7.admin.common.error'))
+      setServerError(writeFailureText(error, 'that change'))
     } finally {
       setBusy(null)
     }
@@ -137,7 +138,7 @@ export function MembersPanel({ workspaceId, members, selfMemberId, t, reload }: 
       closeRemoval()
       reload()
     } catch (error) {
-      setServerError(error instanceof HubApiError ? error.message : t('l7.admin.common.error'))
+      setServerError(writeFailureText(error, 'that change'))
     } finally {
       setBusy(null)
     }

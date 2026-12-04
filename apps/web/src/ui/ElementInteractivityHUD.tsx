@@ -8,6 +8,7 @@
 
 'use client'
 
+import { formatMetric } from '@/lib/studio-a11y'
 import React from 'react'
 import {
   type ElementCognitiveLoadBreakdown,
@@ -74,11 +75,11 @@ export function ElementInteractivityHUD({
   const markerY = mapCoordY(efficiency.zPerformance)
 
   return (
-    <MotionSurface id="hud.element-interactivity" className="panel-inset p-5 space-y-5">
+    <MotionSurface id="hud.element-interactivity" dir="ltr" className="panel-inset p-5 space-y-5">
       {/* Top Header & Badges */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200/60 dark:border-(--hub-border)/60 pb-3">
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold tracking-wider uppercase text-tertiary">
               Sweller Cognitive Load & Schema Chunking HUD
             </span>
@@ -131,12 +132,12 @@ export function ElementInteractivityHUD({
             <div
               className="absolute start-0 top-0 h-full bg-sky-600 dark:bg-sky-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
               style={{ width: `${intrinsicPct}%` }}
-              title={`Intrinsic: ${loadBreakdown.intrinsicLoad}`}
+              title={formatMetric('Intrinsic', loadBreakdown.intrinsicLoad).text}
             />
             <div
               className="absolute top-0 h-full bg-amber-500 dark:bg-amber-400 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
               style={{ insetInlineStart: `${intrinsicPct}%`, width: `${extraneousPct}%` }}
-              title={`Extraneous: ${loadBreakdown.extraneousLoad}`}
+              title={formatMetric('Extraneous', loadBreakdown.extraneousLoad).text}
             />
             <div
               className="absolute top-0 h-full bg-emerald-500 dark:bg-emerald-400 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
@@ -144,13 +145,13 @@ export function ElementInteractivityHUD({
                 insetInlineStart: `${intrinsicPct + extraneousPct}%`,
                 width: `${germanePct}%`,
               }}
-              title={`Germane: ${loadBreakdown.germaneLoad}`}
+              title={formatMetric('Germane', loadBreakdown.germaneLoad).text}
             />
             {/* WMC threshold indicator line */}
             <div
               className="absolute top-0 h-full w-1 bg-rose-500 z-10 shadow-sm"
               style={{ insetInlineStart: `${limitPct}%` }}
-              title={`Capacity Limit: ${loadBreakdown.workingMemoryLimit}`}
+              title={formatMetric('Capacity Limit', loadBreakdown.workingMemoryLimit).text}
             />
           </div>
 
@@ -210,7 +211,7 @@ export function ElementInteractivityHUD({
           </div>
 
           <div className="flex items-center justify-center">
-            <svg viewBox="0 0 200 200" className="w-48 h-48 select-none">
+            <svg viewBox="0 0 200 200" className="h-auto w-full max-w-72 select-none">
               {/* Quadrant backgrounds */}
               <rect x="100" y="10" width="90" height="90" className="fill-emerald-500/10" />
               <rect x="10" y="10" width="90" height="90" className="fill-sky-500/15" />
@@ -251,39 +252,53 @@ export function ElementInteractivityHUD({
                 className="text-faint"
               />
 
-              {/* Quadrant labels */}
+              {/* Quadrant labels: two short lines each, so none runs past its 90-unit quadrant
+                  or into the axis labels at 360 */}
               <text x="15" y="24" className="text-8 fill-sky-600 dark:fill-sky-400 font-medium">
-                Optimal (Low Effort, High P)
+                <tspan x="15">Optimal</tspan>
+                <tspan x="15" dy="9" className="text-7">
+                  low effort, high perf
+                </tspan>
               </text>
               <text
                 x="105"
                 y="24"
                 className="text-8 fill-emerald-600 dark:fill-emerald-400 font-medium"
               >
-                Effortful Mastery
+                <tspan x="105">Effortful mastery</tspan>
+                <tspan x="105" dy="9" className="text-7">
+                  high effort, high perf
+                </tspan>
               </text>
               <text
                 x="15"
-                y="185"
+                y="173"
                 className="text-8 fill-amber-600 dark:fill-amber-400 font-medium"
               >
-                Under-engaged
+                <tspan x="15">Under-engaged</tspan>
+                <tspan x="15" dy="9" className="text-7">
+                  low effort, low perf
+                </tspan>
               </text>
-              <text x="105" y="185" className="text-8 fill-rose-600 dark:fill-rose-400 font-medium">
-                Overload (High Effort, Low P)
+              <text x="105" y="173" className="text-8 fill-rose-600 dark:fill-rose-400 font-medium">
+                <tspan x="105">Overload</tspan>
+                <tspan x="105" dy="9" className="text-7">
+                  high effort, low perf
+                </tspan>
               </text>
 
-              {/* Axis labels */}
-              <text x="195" y="103" textAnchor="end" className="text-7 fill-tertiary">
+              {/* Axis labels sit outside the quadrants' text: above the horizontal axis and
+                  above and below the plot, never on a line */}
+              <text x="190" y="96" textAnchor="end" className="text-7 fill-tertiary">
                 Effort +
               </text>
-              <text x="5" y="103" textAnchor="start" className="text-7 fill-tertiary">
+              <text x="10" y="96" textAnchor="start" className="text-7 fill-tertiary">
                 Effort -
               </text>
-              <text x="103" y="18" textAnchor="start" className="text-7 fill-tertiary">
+              <text x="103" y="8" textAnchor="start" className="text-7 fill-tertiary">
                 Perf +
               </text>
-              <text x="103" y="195" textAnchor="start" className="text-7 fill-tertiary">
+              <text x="103" y="199" textAnchor="start" className="text-7 fill-tertiary">
                 Perf -
               </text>
 

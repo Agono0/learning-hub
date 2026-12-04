@@ -46,9 +46,9 @@ interface SceneRow {
 /** Human-readable byte size with Latin digits (spec 13.11). */
 function formatBytes(bytes: number, locale: string): string {
   if (bytes >= 1024 * 1024) {
-    return `${formatNumber(bytes / (1024 * 1024), locale, { maximumFractionDigits: 1 })} MB`
+    return `\u2066${formatNumber(bytes / (1024 * 1024), locale, { maximumFractionDigits: 1 })} MB\u2069`
   }
-  return `${formatNumber(Math.ceil(bytes / 1024), locale)} KB`
+  return `\u2066${formatNumber(Math.ceil(bytes / 1024), locale)} KB\u2069`
 }
 
 export default function StorageSettingsPage() {
@@ -177,7 +177,7 @@ export default function StorageSettingsPage() {
           type="button"
           disabled={importing}
           onClick={() => zipInput.current?.click()}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-hub-accent px-3 py-1.5 text-xs font-medium text-white hover:opacity-90 disabled:opacity-50"
+          className="[@media(pointer:coarse)]:min-h-11 inline-flex items-center gap-1.5 rounded-lg bg-hub-accent px-3 py-1.5 text-xs font-medium text-white hover:opacity-90 disabled:opacity-50"
         >
           <Upload className="h-3.5 w-3.5" aria-hidden="true" />
           {importing ? t('settings.packs.importing') : t('settings.packs.importZip')}
@@ -186,7 +186,7 @@ export default function StorageSettingsPage() {
           type="button"
           disabled={importing}
           onClick={() => manifestInput.current?.click()}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-700 disabled:opacity-50"
+          className="[@media(pointer:coarse)]:min-h-11 inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-700 disabled:opacity-50"
         >
           {t('settings.packs.importUnpacked')}
         </button>
@@ -254,7 +254,9 @@ export default function StorageSettingsPage() {
               </p>
               <ul className="list-disc ps-5 text-xs text-tertiary">
                 {report.errors.map((err) => (
-                  <li key={err}>{err}</li>
+                  <li dir="auto" key={err}>
+                    {err}
+                  </li>
                 ))}
               </ul>
             </>
@@ -294,11 +296,12 @@ export default function StorageSettingsPage() {
                   )}
                 </div>
                 <div className="text-xs text-tertiary">
-                  {formatBytes(pack.bytes, locale)} · {pack.licenses.join(', ')}
+                  {formatBytes(pack.bytes, locale)} ·{' '}
+                  <bdi dir="ltr">{pack.licenses.join(', ')}</bdi>
                   {pack.author && (
                     <>
                       {' '}
-                      · {t('settings.packs.author')}: {pack.author}
+                      · {t('settings.packs.author')}: <bdi>{pack.author}</bdi>
                     </>
                   )}
                 </div>
@@ -306,7 +309,7 @@ export default function StorageSettingsPage() {
               <button
                 type="button"
                 onClick={() => setConfirmRemove(pack.id)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300 px-3 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50 dark:border-rose-800 dark:hover:bg-rose-950/40"
+                className="[@media(pointer:coarse)]:min-h-11 inline-flex items-center gap-1.5 rounded-lg border border-rose-300 px-3 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50 dark:border-rose-800 dark:hover:bg-rose-950/40"
               >
                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                 {t('settings.packs.remove')}
@@ -335,14 +338,14 @@ export default function StorageSettingsPage() {
               type="button"
               onClick={() => remove.mutate(confirmRemove)}
               disabled={remove.isPending}
-              className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-rose-700 disabled:opacity-50"
+              className="[@media(pointer:coarse)]:min-h-11 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-rose-700 disabled:opacity-50"
             >
               {t('settings.packs.remove')}
             </button>
             <button
               type="button"
               onClick={() => setConfirmRemove(null)}
-              className="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-700"
+              className="[@media(pointer:coarse)]:min-h-11 rounded-lg border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-700"
             >
               {t('settings.packs.cancel')}
             </button>

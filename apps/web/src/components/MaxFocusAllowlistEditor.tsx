@@ -64,7 +64,7 @@ export function MaxFocusAllowlistEditor() {
       setDraft({ name: res.allowlist.name, domains: [], apps: [], isDefault: false })
       refresh()
     },
-    onError: (err) => setError(err instanceof Error ? err.message : 'Could not create the preset.'),
+    onError: (err) => setError('Could not create the preset.'),
   })
 
   const save = useMutation({
@@ -74,7 +74,7 @@ export function MaxFocusAllowlistEditor() {
       setError(null)
       refresh()
     },
-    onError: (err) => setError(err instanceof Error ? err.message : 'Could not save the preset.'),
+    onError: (err) => setError('Could not save the preset.'),
   })
 
   const remove = useMutation({
@@ -86,7 +86,7 @@ export function MaxFocusAllowlistEditor() {
       }
       refresh()
     },
-    onError: (err) => setError(err instanceof Error ? err.message : 'Could not delete the preset.'),
+    onError: (err) => setError('Could not delete the preset.'),
   })
 
   const rows = presets.data?.allowlists ?? []
@@ -128,7 +128,7 @@ export function MaxFocusAllowlistEditor() {
       </p>
 
       {error && (
-        <p className="text-xs text-danger-text" role="alert">
+        <p dir="auto" className="text-xs text-danger-text" role="alert">
           {error}
         </p>
       )}
@@ -221,7 +221,7 @@ export function MaxFocusAllowlistEditor() {
               {draft.domains.map((d) => (
                 <span
                   key={d}
-                  className="inline-flex items-center gap-1 rounded border border-(--glass-border) bg-(--hub-panel-2) px-2 py-0.5 text-xs text-secondary"
+                  className="inline-flex items-center gap-1 rounded border border-(--glass-border) bg-neutral-50 dark:bg-(--hub-panel-2) px-2 py-0.5 text-xs text-secondary"
                 >
                   {d}
                   <IconButton
@@ -260,7 +260,7 @@ export function MaxFocusAllowlistEditor() {
               {draft.apps.map((a) => (
                 <span
                   key={a}
-                  className="inline-flex items-center gap-1 rounded border border-(--glass-border) bg-(--hub-panel-2) px-2 py-0.5 text-xs text-secondary"
+                  className="inline-flex items-center gap-1 rounded border border-(--glass-border) bg-neutral-50 dark:bg-(--hub-panel-2) px-2 py-0.5 text-xs text-secondary"
                 >
                   {a}
                   <IconButton

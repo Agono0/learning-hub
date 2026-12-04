@@ -93,7 +93,7 @@ export function RelatedPanel({
               >
                 <span className="block truncate font-medium">{h.title}</span>
                 <span className="text-10 uppercase tracking-wide text-faint">
-                  {KIND_LABEL[h.kind] ?? h.kind} · {Math.round(h.score * 100)}%
+                  {KIND_LABEL[h.kind] ?? h.kind} · <bdi dir="ltr">{Math.round(h.score * 100)}%</bdi>
                 </span>
               </button>
             </li>

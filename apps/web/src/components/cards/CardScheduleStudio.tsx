@@ -81,7 +81,7 @@ export function CardScheduleList({
   onForget: (card: ScheduleCard) => void
 }): React.ReactElement {
   return (
-    <ul className="divide-y divide-(--hub-border) rounded-[20px] border border-(--hub-border)">
+    <ul className="divide-y divide-neutral-200 rounded-[20px] border border-neutral-200 dark:divide-(--hub-border) dark:border-(--hub-border)">
       {cards.map((card) => (
         <li key={card.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
           <div className="min-w-0 flex-1 basis-56">

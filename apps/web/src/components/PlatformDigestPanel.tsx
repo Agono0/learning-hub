@@ -53,10 +53,10 @@ interface RunResponse {
   givenUp: number
 }
 
-export function PlatformDigestPanel() {
-  const locale = useStoredSetting<string>('language.locale')
+export function PlatformDigestPanel({ locale }: { locale?: string } = {}) {
+  const stored = useStoredSetting<string>('language.locale')
   const format = useAppFormatters()
-  const { t } = useAppTranslator(locale)
+  const { t } = useAppTranslator(locale ?? stored)
   const when = (iso: string | null): string =>
     iso ? format.date(new Date(iso), { dateStyle: 'short', timeStyle: 'short' }) : '—'
   const { toast } = useToast()
@@ -127,7 +127,7 @@ export function PlatformDigestPanel() {
               ? t('c6.digest.plan.silent')
               : t('c6.digest.plan.routes', {
                   webhooks: data.plan.plan.webhookDeliveries,
-                  push: data.plan.plan.push ? 'on' : 'off',
+                  push: t(data.plan.plan.push ? 's40.diag.on' : 's40.diag.off'),
                 })}
           </p>
           <p className="opacity-70">
@@ -147,14 +147,18 @@ export function PlatformDigestPanel() {
             ].map(([key, value]) => (
               <div key={key} className="rounded-xl bg-black/5 p-2 dark:bg-white/5">
                 <dt className="opacity-60">{t(key as string)}</dt>
-                <dd className="text-sm font-semibold">{value}</dd>
+                <dd className="text-sm font-semibold">
+                  <bdi dir="auto">{value}</bdi>
+                </dd>
               </div>
             ))}
           </dl>
 
           <div>
             <p className="opacity-60">{t('c6.digest.pushPreview')}</p>
-            <p className="rounded-xl bg-black/5 p-2 dark:bg-white/5">{data.plan.pushBody}</p>
+            <p className="rounded-xl bg-black/5 p-2 dark:bg-white/5">
+              <bdi dir="auto">{data.plan.pushBody}</bdi>
+            </p>
           </div>
 
           <div>
@@ -181,7 +185,9 @@ export function PlatformDigestPanel() {
                         className="border-t border-black/5 dark:border-white/10"
                       >
                         <td className="whitespace-nowrap px-1 py-1">
-                          <code>{subscriber.id}</code>
+                          <code>
+                            <bdi dir="auto">{subscriber.id}</bdi>
+                          </code>
                         </td>
                         <td className="break-words px-1 opacity-70">
                           {reaches

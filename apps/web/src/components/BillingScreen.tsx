@@ -86,6 +86,38 @@ const CELL =
 
 const STATUSES = ['draft', 'open', 'paid', 'void', 'corrected', 'past-due'] as const
 
+/**
+ * The summary route writes each correction as an English sentence (`correctionLines` in core). The
+ * three shapes it writes are keyed here so an Arabic page reads Arabic; a line that matches none is
+ * shown as the route wrote it.
+ */
+function correctionText(line: string, t: (key: string, params?: Record<string, string>) => string) {
+  const m =
+    /^(\S+): (disputed, shown at its issued amounts|credit note, shown with its effect on the totals|voided invoice, shown with its effect on the totals)$/.exec(
+      line,
+    )
+  if (!m) return { text: line, keyed: false }
+  const key = m[2].startsWith('disputed')
+    ? 'billing.corrections.disputed'
+    : m[2].startsWith('credit')
+      ? 'billing.corrections.credit-note'
+      : 'billing.corrections.void'
+  return { text: t(key, { number: m[1] }), keyed: true }
+}
+
+/**
+ * A keyed line is a sentence in the page's language (the translator isolates the number), so it
+ * takes the page direction. A line shown as the route wrote it is English whatever the page is, so
+ * it is its own isolate and its full stop stays with it.
+ */
+function renderCorrection(
+  line: string,
+  t: (key: string, params?: Record<string, string>) => string,
+) {
+  const { text, keyed } = correctionText(line, t)
+  return keyed ? text : <bdi dir="auto">{text}</bdi>
+}
+
 export function BillingScreen() {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
@@ -269,7 +301,7 @@ export function BillingScreen() {
             <span className="text-neutral-500">{t('billing.year')}</span>
             <select
               aria-label={t('billing.year')}
-              className="rounded-md border border-neutral-200 px-2 py-1 text-sm dark:border-neutral-800 dark:bg-neutral-900"
+              className="input w-auto px-2 py-1"
               value={year}
               onChange={(event) => {
                 setPage(1)
@@ -287,7 +319,7 @@ export function BillingScreen() {
             <span className="text-neutral-500">{t('billing.filter.status')}</span>
             <select
               aria-label={t('billing.filter.status')}
-              className="rounded-md border border-neutral-200 px-2 py-1 text-sm dark:border-neutral-800 dark:bg-neutral-900"
+              className="input w-auto px-2 py-1"
               value={status}
               onChange={(event) => {
                 setPage(1)
@@ -306,7 +338,7 @@ export function BillingScreen() {
             <Search aria-hidden className="size-4 text-neutral-400" />
             <input
               aria-label={t('billing.search')}
-              className="w-full rounded-md border border-neutral-200 px-3 py-2 text-sm dark:border-neutral-800 dark:bg-neutral-900"
+              className="input"
               placeholder={t('billing.search.placeholder')}
               value={search}
               onChange={(event) => {
@@ -341,13 +373,13 @@ export function BillingScreen() {
                 <li key={subtotal.currency} className="flex flex-wrap gap-4">
                   <span className="text-neutral-500">{subtotal.currency}</span>
                   <span>
-                    {t('billing.totals.net')}: {subtotal.net}
+                    {t('billing.totals.net')}: <bdi dir="auto">{subtotal.net}</bdi>
                   </span>
                   <span>
-                    {t('billing.totals.tax')}: {subtotal.tax}
+                    {t('billing.totals.tax')}: <bdi dir="auto">{subtotal.tax}</bdi>
                   </span>
                   <span className="font-medium">
-                    {t('billing.totals.gross')}: {subtotal.gross}
+                    {t('billing.totals.gross')}: <bdi dir="auto">{subtotal.gross}</bdi>
                   </span>
                 </li>
               ))}
@@ -358,7 +390,7 @@ export function BillingScreen() {
               <h3 className="text-sm font-medium">{t('billing.corrections')}</h3>
               <ul className="list-disc space-y-1 ps-5 text-sm text-neutral-600 dark:text-neutral-300">
                 {summary.corrections.map((line) => (
-                  <li key={line}>{line}</li>
+                  <li key={line}>{renderCorrection(line, t)}</li>
                 ))}
               </ul>
             </div>
@@ -435,7 +467,7 @@ export function BillingScreen() {
                     <td role="cell" data-label={t('billing.col.status')} className={CELL}>
                       {row.paymentState
                         ? row.paymentState.state === 'overdue'
-                          ? t('billing.payment.overdue', { days: row.paymentState.daysOverdue })
+                          ? t('billing.payment.overdueDays', { days: row.paymentState.daysOverdue })
                           : row.paymentState.state === 'paid'
                             ? row.handSettledOn
                               ? t('billing.settle.badge', { date: row.handSettledOn })
@@ -468,7 +500,9 @@ export function BillingScreen() {
                 ‹
               </Button>
               <span>
-                {list.page} / {list.pageCount}
+                <bdi dir="ltr">
+                  {list.page} / {list.pageCount}
+                </bdi>
               </span>
               <Button
                 variant="ghost"

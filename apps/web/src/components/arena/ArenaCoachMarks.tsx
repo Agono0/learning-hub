@@ -124,7 +124,9 @@ export function ArenaCoachMarks({
           </p>
         </div>
         <Badge tone="neutral" data-testid="arena-coach-progress">
-          {step + 1} of {STEPS.length}
+          <bdi dir="ltr">
+            {step + 1} of {STEPS.length}
+          </bdi>
         </Badge>
       </div>
       <p className="mt-2 text-sm text-secondary" data-testid="arena-coach-step-body">

@@ -17,6 +17,7 @@ import {
   Tabs,
   TextArea,
   TextField,
+  Bidi,
 } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { RemoteLeaguesPanel } from '@/components/RemoteLeaguesPanel'
@@ -234,14 +235,12 @@ export default function LeaguesPage() {
           setSelected((cur) => cur ?? rows[0]!.slug)
         }
       })
-      .catch((err) => setError(err instanceof Error ? err.message : 'failed to load leagues'))
+      .catch((err) => setError('failed to load leagues'))
   }, [refreshList])
 
   useEffect(() => {
     if (selected) {
-      refreshDetail(selected).catch((err) =>
-        setError(err instanceof Error ? err.message : 'failed to load league'),
-      )
+      refreshDetail(selected).catch((err) => setError('failed to load league'))
     }
   }, [selected, refreshDetail])
 
@@ -254,7 +253,7 @@ export default function LeaguesPage() {
       await refreshList()
       if (selected) await refreshDetail(selected)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'action failed')
+      setError('action failed')
     }
   }
 
@@ -271,7 +270,7 @@ export default function LeaguesPage() {
       </Callout>
       {error && (
         <Callout tone="danger" title="Something went wrong">
-          {error}
+          <Bidi>{error}</Bidi>
         </Callout>
       )}
       {notice && <Callout tone="success">{notice}</Callout>}
@@ -599,7 +598,7 @@ function TransferPanel({
       )
       setExportJson(JSON.stringify(res.transfer, null, 2))
     } catch (err) {
-      setTransferError(err instanceof Error ? err.message : 'export failed')
+      setTransferError('export failed')
     }
   }
 
@@ -613,7 +612,7 @@ function TransferPanel({
       </p>
       {transferError && (
         <Callout tone="danger" title="Transfer failed">
-          {transferError}
+          <Bidi>{transferError}</Bidi>
         </Callout>
       )}
       <div className="space-y-3">
@@ -921,7 +920,7 @@ function PlayerProfilePanel({
       `/api/leagues?view=player&slug=${encodeURIComponent(slug)}&handle=${encodeURIComponent(handle)}`,
     )
       .then((res) => setProfile(res.profile))
-      .catch((err) => setError(err instanceof Error ? err.message : 'failed to load profile'))
+      .catch((err) => setError('failed to load profile'))
     apiGet<{
       ok: boolean
       achievements: {
@@ -940,7 +939,7 @@ function PlayerProfilePanel({
   if (error) {
     return (
       <Callout tone="danger" title="Profile failed to load">
-        {error}
+        <Bidi>{error}</Bidi>
       </Callout>
     )
   }
@@ -1081,13 +1080,13 @@ function DivisionPanel({ slug, tier, mode }: { slug: string; tier: string; mode:
       `/api/leagues?view=division&slug=${encodeURIComponent(slug)}&tier=${encodeURIComponent(tier)}`,
     )
       .then((res) => setDivision(res.division))
-      .catch((err) => setError(err instanceof Error ? err.message : 'failed to load division'))
+      .catch((err) => setError('failed to load division'))
   }, [slug, tier])
 
   if (error) {
     return (
       <Callout tone="danger" title="Division failed to load">
-        {error}
+        <Bidi>{error}</Bidi>
       </Callout>
     )
   }
@@ -1191,7 +1190,7 @@ function HeadToHeadPanel({ detail, selected }: { detail: Detail; selected: strin
       )
       setResult(res.headToHead)
     } catch (err) {
-      setH2hError(err instanceof Error ? err.message : 'head-to-head failed')
+      setH2hError('head-to-head failed')
     }
   }
 
@@ -1205,7 +1204,7 @@ function HeadToHeadPanel({ detail, selected }: { detail: Detail; selected: strin
       </p>
       {h2hError && (
         <Callout tone="danger" title="Head-to-head failed">
-          {h2hError}
+          <Bidi>{h2hError}</Bidi>
         </Callout>
       )}
       <div className="flex flex-wrap items-end gap-2">
@@ -1702,7 +1701,7 @@ function GuidedDuelPlayer({
         if (alive) setDuel(res.duel)
       })
       .catch((err) => {
-        if (alive) setLoadError(err instanceof Error ? err.message : 'failed to load duel')
+        if (alive) setLoadError('failed to load duel')
       })
     return () => {
       alive = false
@@ -1718,7 +1717,7 @@ function GuidedDuelPlayer({
   if (loadError) {
     return (
       <Callout tone="danger" title="Duel failed to load">
-        {loadError}
+        <Bidi>{loadError}</Bidi>
       </Callout>
     )
   }

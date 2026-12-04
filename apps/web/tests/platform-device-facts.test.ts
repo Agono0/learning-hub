@@ -6,6 +6,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import {
+  deviceFactParts,
   deviceFacts,
   deviceSummary,
   isLowResource,
@@ -111,5 +112,40 @@ describe('isNarrow', () => {
     expect(isNarrow(700)).toBe(true)
     expect(isNarrow(768)).toBe(false)
     expect(isNarrow(1280)).toBe(false)
+  })
+})
+
+describe('deviceFactParts', () => {
+  const variants: DeviceSignals[] = [
+    base,
+    { ...base, memoryGb: 1.5 },
+    { ...base, memoryGb: null, cores: null, freeBytes: null },
+    { ...base, freeBytes: 512 * 1024 * 1024, textScalePercent: 250, pointerFine: false },
+    { ...base, platform: 'android', imageFormatSupported: false },
+  ]
+
+  it('lists the same facts in the same order as deviceFacts, with the same rule ids', () => {
+    for (const signals of variants) {
+      const parts = deviceFactParts(signals)
+      const facts = deviceFacts(signals)
+      expect(parts.map((p) => p.key)).toEqual(facts.map((f) => f.key))
+      parts.forEach((p, i) => {
+        const text = p.rules.map((r) => (r.rule === undefined ? r.id : `${r.id} rule ${r.rule}`))
+        expect(text.join(', ')).toBe(facts[i]!.rule)
+      })
+    }
+  })
+
+  it('carries data, not English: params and token lists only', () => {
+    const shed = deviceFactParts({ ...base, memoryGb: 1.5 }).find((p) => p.key === 'shed')!
+    expect(shed.valueKey).toBe('shed')
+    expect(shed.lists.tiers).toEqual(['caches', 'background-work'])
+    const cache = deviceFactParts(base).find((p) => p.key === 'cache')!
+    expect(cache.params).toEqual({ ceiling: '0.5', free: '10.0', pct: 5 })
+    const prefetch = deviceFactParts({ ...base, freeBytes: 512 * 1024 * 1024 }).find(
+      (p) => p.key === 'prefetch',
+    )!
+    expect(prefetch.valueKey).toBe('prefetch.stopped')
+    expect(prefetch.params).toEqual({ gb: '1.0' })
   })
 })

@@ -66,8 +66,16 @@ function Raid() {
     setBusy(false)
   }
 
-  if (status === 'loading') return <p className="p-6">{t.t('l9.raid.loading')}</p>
-  if (status === 'missing' || !raid) return <p className="p-6">{t.t('l9.raid.missing')}</p>
+  if (status === 'loading' || status === 'missing' || !raid) {
+    return (
+      <div role="status" className="mx-auto flex max-w-3xl flex-col gap-2 p-6">
+        <h1 className="text-xl font-semibold">{t.t('l9.raid.title')}</h1>
+        <p className="text-sm">
+          {t.t(status === 'loading' ? 'l9.raid.loading' : 'l9.raid.missing')}
+        </p>
+      </div>
+    )
+  }
 
   return (
     <RaidPanel

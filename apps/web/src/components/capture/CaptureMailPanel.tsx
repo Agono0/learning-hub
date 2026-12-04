@@ -22,8 +22,10 @@ import {
   HELD_NOTICE_REASON_KEYS,
   heldNoticeDue,
 } from '@learning-hub/core/capture/capture-notifications'
+import { addressVisible } from '@learning-hub/core/capture/shared-device'
 import { maskAddress } from '@learning-hub/core/capture/mail-address'
 import { formatMoment } from '@/lib/app-locale'
+import { offeredDecks, useSessionKind } from '@/lib/capture-session'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { destinationEntries, useDestinationPrefs } from '@/lib/capture-destination-store'
 import { apiGet, apiSend } from '@/lib/transport'
@@ -131,6 +133,7 @@ export function CaptureMailPanel({
   now = Date.now,
 }: CaptureMailPanelProps = {}) {
   const t = useAppTranslator()
+  const sessionKind = useSessionKind()
   const [settings, setSettings] = useState<MailSettings | null>(null)
   const [copied, setCopied] = useState(false)
   const [note, setNote] = useState<string | null>(null)
@@ -151,12 +154,12 @@ export function CaptureMailPanel({
   useEffect(() => {
     let live = true
     apiGet<{ decks?: { id: number | string; name: string }[] }>('/api/decks')
-      .then((reply) => live && setDecks(reply?.decks ?? []))
+      .then((reply) => live && setDecks(offeredDecks(sessionKind, reply?.decks ?? [])))
       .catch(() => undefined)
     return () => {
       live = false
     }
-  }, [])
+  }, [sessionKind])
 
   const destinations = useMemo(() => destinationEntries(decks, prefs), [decks, prefs])
 
@@ -200,6 +203,9 @@ export function CaptureMailPanel({
     // Only a new settings read can change what is due.
   }, [settings])
 
+  // A kiosk session has no capture address to show (CAP-34, CAP-007 rule 2): the address would be
+  // handed to whoever walks up next. Read with the other hooks, above the early returns.
+  const showAddress = addressVisible(sessionKind).address
   const main = useMemo(() => settings?.addresses.find((entry) => entry.main) ?? null, [settings])
   const aliases = useMemo(
     () => (settings?.addresses ?? []).filter((entry) => !entry.main && !entry.expiresAt),
@@ -275,7 +281,11 @@ export function CaptureMailPanel({
     <Panel title={t.t('capture.mail.title')}>
       <p className="text-sm opacity-70">{t.t('capture.mail.consequence')}</p>
 
-      {settings.mailLive === false ? (
+      {showAddress === false ? (
+        <p className="mt-2 text-sm" data-testid="capture-mail-kiosk">
+          {t.t('capture.device.kioskNoAddress')}
+        </p>
+      ) : settings.mailLive === false ? (
         <p className="mt-2 text-sm">{t.t('capture.mail.off')}</p>
       ) : main === null ? (
         <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -382,7 +392,7 @@ export function CaptureMailPanel({
               aria-label={t.t('capture.mail.aliasLabel')}
               value={label}
               onChange={(event) => setLabel(event.target.value)}
-              className="ms-2 rounded border px-2 py-1"
+              className="ms-2 rounded border px-2 py-1 [@media(pointer:coarse)]:min-h-11"
             />
           </label>
           <label className="text-sm">
@@ -391,7 +401,7 @@ export function CaptureMailPanel({
               aria-label={t.t('capture.mail.aliasDestination')}
               value={destination}
               onChange={(event) => setDestination(event.target.value)}
-              className="ms-2 rounded border px-2 py-1"
+              className="ms-2 rounded border px-2 py-1 [@media(pointer:coarse)]:min-h-11"
             >
               <option value="">{t.t('capture.mail.aliasDestinationInbox')}</option>
               {destinations
@@ -410,7 +420,7 @@ export function CaptureMailPanel({
               placeholder={t.t('capture.mail.aliasTagsHint')}
               value={tagText}
               onChange={(event) => setTagText(event.target.value)}
-              className="ms-2 rounded border px-2 py-1"
+              className="ms-2 rounded border px-2 py-1 [@media(pointer:coarse)]:min-h-11"
             />
           </label>
           <Button
@@ -500,7 +510,7 @@ export function CaptureMailPanel({
                     ? setBlockInput(event.target.value)
                     : setAllowInput(event.target.value)
                 }
-                className="ms-2 rounded border px-2 py-1"
+                className="ms-2 rounded border px-2 py-1 [@media(pointer:coarse)]:min-h-11"
               />
             </label>
             <Button

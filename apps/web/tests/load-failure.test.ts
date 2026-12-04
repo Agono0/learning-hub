@@ -95,7 +95,7 @@ describe('a failed load is not an empty page', () => {
 
   it('motivation does not report level 1 and a zero streak when the streak never loaded', () => {
     const page = read('../app/motivation/page.tsx')
-    expect(page).toContain('what="your level and streak"')
+    expect(page).toContain("what={t('s4.failure.what.levelStreak')}")
     const errorBranch = page.indexOf('status.isError')
     const zeroDefault = page.indexOf('status.data?.xp.total')
     expect(errorBranch).toBeGreaterThan(0)
@@ -121,7 +121,7 @@ describe('a failed load is not an empty page', () => {
 
   it('the physiology log does not read as nothing-logged when the load failed', () => {
     const page = read('../app/physiology/page.tsx')
-    expect(page).toContain('what="your physiology log"')
+    expect(page).toContain("what={t('s4.failure.what.physio')}")
     const errorBranch = page.indexOf('data.isError')
     const nothingLogged = page.indexOf('i?.exercise.hoursAfterLearning')
     expect(errorBranch).toBeGreaterThan(0)

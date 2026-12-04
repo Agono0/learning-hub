@@ -16,6 +16,8 @@ import type {
 } from '@learning-hub/core/comments/index'
 import { pagesRequest } from '@/lib/pages-api'
 import { apiGet, apiSend } from '@/lib/transport'
+import { localizedFailureText } from '@/lib/localized-failure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { OrphanReviewPanel, type OrphanPanelRow } from './OrphanReviewPanel'
 
 interface ApiOrphan {
@@ -27,15 +29,21 @@ interface ApiOrphan {
 }
 
 export function OrphanReviewSection() {
+  const { t } = useAppTranslator()
   const [workspaceId, setWorkspaceId] = useState<string | null>(null)
   const [rows, setRows] = useState<OrphanPanelRow[]>([])
   const [busyThreadId, setBusyThreadId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [loadError, setLoadError] = useState<{ err: unknown } | null>(null)
 
   useEffect(() => {
     void (async () => {
-      const res = await pagesRequest<{ workspaces: Array<{ id: string }> }>('workspaces')
-      setWorkspaceId(res.workspaces[0]?.id ?? null)
+      try {
+        const res = await pagesRequest<{ workspaces: Array<{ id: string }> }>('workspaces')
+        setWorkspaceId(res.workspaces[0]?.id ?? null)
+      } catch (err) {
+        setLoadError({ err })
+      }
     })()
   }, [])
 
@@ -68,7 +76,8 @@ export function OrphanReviewSection() {
   useEffect(() => {
     if (!workspaceId) return
     setError(null)
-    load(workspaceId).catch(() => setError('The orphaned comments could not be loaded.'))
+    setLoadError(null)
+    load(workspaceId).catch((err: unknown) => setLoadError({ err }))
   }, [workspaceId, load])
 
   const onPick = (threadId: string, candidate: ReanchorCandidate) =>
@@ -113,14 +122,25 @@ export function OrphanReviewSection() {
   return (
     <section className="flex flex-col gap-3">
       <h2 className="text-base font-semibold">Comments that lost their place</h2>
-      {error ? <p className="text-sm text-danger-text">{error}</p> : null}
-      <OrphanReviewPanel
-        orphans={rows}
-        onPick={onPick}
-        onReanchor={(threadId) => void onReanchor(threadId)}
-        onDelete={(threadId) => void onDelete(threadId)}
-        busyThreadId={busyThreadId}
-      />
+      {error ? (
+        <p dir="auto" role="alert" className="text-sm text-danger-text">
+          {error}
+        </p>
+      ) : null}
+      {loadError ? (
+        <p role="alert" className="text-sm text-danger-text">
+          {localizedFailureText('load', loadError.err, t('s4.failure.what.orphans'), t)}
+        </p>
+      ) : null}
+      {loadError && rows.length === 0 ? null : (
+        <OrphanReviewPanel
+          orphans={rows}
+          onPick={onPick}
+          onReanchor={(threadId) => void onReanchor(threadId)}
+          onDelete={(threadId) => void onDelete(threadId)}
+          busyThreadId={busyThreadId}
+        />
+      )}
     </section>
   )
 }

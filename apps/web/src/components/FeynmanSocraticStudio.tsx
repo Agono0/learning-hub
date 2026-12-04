@@ -539,7 +539,7 @@ export function FeynmanSocraticStudio({
                           key={t}
                           className="px-1.5 py-0.5 text-10 rounded bg-neutral-200/60 dark:bg-neutral-700/60 text-neutral-600 dark:text-faint font-mono"
                         >
-                          #{t}
+                          <bdi dir="auto">#{t}</bdi>
                         </span>
                       ))}
                     </div>

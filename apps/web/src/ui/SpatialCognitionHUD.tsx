@@ -99,7 +99,9 @@ export function SpatialCognitionHUD({
           </span>
           {isCongruentStimulus !== undefined && (
             <Badge tone={isCongruentStimulus ? 'success' : 'warning'}>
-              {isCongruentStimulus ? 'Congruent (SO3)' : 'Chiral Mirror (Enantiomer)'}
+              {isCongruentStimulus
+                ? t('s57.spatialcognitionhud.01')
+                : t('s57.spatialcognitionhud.02')}
             </Badge>
           )}
         </div>
@@ -119,7 +121,7 @@ export function SpatialCognitionHUD({
             </span>
           </div>
           <ProgressBar value={metrics.overallSpatialVisualizationIndex} className="h-1.5" />
-          <span dir="auto" className="text-10 text-secondary block truncate">
+          <span dir="auto" className="text-10 text-secondary block">
             {t('studios.spatial.composite_spatial_dexterity')}
           </span>
         </div>
@@ -131,7 +133,7 @@ export function SpatialCognitionHUD({
               <RotateCw className="w-3.5 h-3.5 text-status-info-text dark:text-status-info-text" />
               {t('studios.spatial.rotation_speed')}
             </span>
-            <span dir="auto" className="font-mono font-bold text-strong">
+            <span dir="auto" className="font-mono font-bold text-strong whitespace-nowrap">
               {metrics.mentalRotationVelocityDegPerSec}{' '}
               <span dir="auto" className="text-10 text-secondary">
                 °/s
@@ -142,7 +144,7 @@ export function SpatialCognitionHUD({
             value={Math.min(1.0, metrics.mentalRotationVelocityDegPerSec / 320)}
             className="h-1.5"
           />
-          <span dir="auto" className="text-10 text-secondary block truncate">
+          <span dir="auto" className="text-10 text-secondary block">
             {t('studios.spatial.shepard_metzler_benchmark')}
           </span>
         </div>
@@ -159,7 +161,7 @@ export function SpatialCognitionHUD({
             </span>
           </div>
           <ProgressBar value={metrics.kinematicStepCoherence} className="h-1.5" />
-          <span dir="auto" className="text-10 text-secondary block truncate">
+          <span dir="auto" className="text-10 text-secondary block">
             {t('studios.spatial.hegarty_causal_coherence')}
           </span>
         </div>
@@ -176,7 +178,7 @@ export function SpatialCognitionHUD({
             </span>
           </div>
           <ProgressBar value={metrics.chiralityDiscriminationAccuracy} className="h-1.5" />
-          <span dir="auto" className="text-10 text-secondary block truncate">
+          <span dir="auto" className="text-10 text-secondary block">
             {t('studios.spatial.reflection_vs_rotation')}
           </span>
         </div>
@@ -194,7 +196,7 @@ export function SpatialCognitionHUD({
               {measuredReactionTimeMs} ms
             </span>
             <span dir="auto" className="text-secondary font-mono">
-              (Predicted: {expectedReactionTimeMs} ms)
+              {t('s57.spatialcognitionhud.03', { ms: expectedReactionTimeMs })}
             </span>
           </div>
 

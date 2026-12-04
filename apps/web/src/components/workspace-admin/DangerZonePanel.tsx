@@ -16,7 +16,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { AlertTriangle, Plus, Trash2 } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, Panel, Skeleton, TextField } from '@/ui'
-import { apiGet, apiSend, HubApiError } from '@/lib/transport'
+import { apiGet, apiSend } from '@/lib/transport'
 import type { PanelProps } from './WorkspaceAdminConsole'
 import {
   daysLeft,
@@ -85,7 +85,7 @@ export function DangerZonePanel({ workspaceId, members, selfMemberId, t, reload 
       await load()
       reload()
     } catch (caught) {
-      setError(caught instanceof HubApiError ? caught.message : t('l7.admin.common.error'))
+      setError(t('l7.admin.common.error'))
     } finally {
       setBusy(null)
     }

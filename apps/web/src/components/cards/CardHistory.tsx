@@ -69,7 +69,7 @@ export function CardHistory({ cardId }: { cardId: number }) {
             />
           )}
           {error ? (
-            <p role="alert" className="text-xs text-secondary">
+            <p dir="auto" role="alert" className="text-xs text-secondary">
               {error}
             </p>
           ) : null}

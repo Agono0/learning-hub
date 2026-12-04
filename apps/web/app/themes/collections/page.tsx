@@ -15,6 +15,7 @@ import { CollectionPanel, type CollectionRowView } from '@/components/themes/Col
 import { apiGet, apiSend } from '@/lib/transport'
 import { buildCollectionBody, type OwnerKind } from '@/lib/collection-draft'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { writeFailureText } from '@/lib/write-failure'
 
 function Collections() {
   const search = useSearchParams()
@@ -70,7 +71,7 @@ function Collections() {
     } catch (error) {
       setNotice(
         t.t('l9.collections.create.refused', {
-          reason: error instanceof Error ? error.message : String(error),
+          reason: writeFailureText(error, 'that change'),
         }),
       )
     } finally {

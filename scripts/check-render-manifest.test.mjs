@@ -1,0 +1,159 @@
+// Run: node --test scripts/check-render-manifest.test.mjs
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { test } from 'node:test'
+import { blobSha, isPageFile, run, staleRoutes } from './check-render-manifest.mjs'
+
+const ROWS = [
+  { route: '/', name: 'dashboard', sha: 'a', verdict: 'unrun' },
+  { route: 'notes', name: 'notes', sha: 'b', verdict: 'rendered' },
+  { route: 'review', name: 'review', sha: 'c', verdict: 'captured' },
+  { route: 'decks', name: 'decks', sha: 'd', verdict: 'not rendered' },
+  { route: 'tasks', name: 'tasks', sha: 'e', verdict: 'failed' },
+]
+const ROUTE_FILES = [
+  { route: '', name: 'dashboard', file: 'apps/web/app/page.tsx' },
+  { route: 'notes', name: 'notes', file: 'apps/web/app/notes/page.tsx' },
+  { route: 'review', name: 'review', file: 'apps/web/app/review/page.tsx' },
+  { route: 'decks', name: 'decks', file: 'apps/web/app/decks/page.tsx' },
+  { route: 'tasks', name: 'tasks', file: 'apps/web/app/tasks/page.tsx' },
+]
+
+test('isPageFile matches app page files only', () => {
+  assert.equal(isPageFile('apps/web/app/page.tsx'), true)
+  assert.equal(isPageFile('apps/web/app/notes/page.tsx'), true)
+  assert.equal(isPageFile('apps/web/app/(hub)/deep/nested/page.jsx'), true)
+  assert.equal(isPageFile('apps/web/app/notes/layout.tsx'), false)
+  assert.equal(isPageFile('apps/web/app/api/notes/route.ts'), false)
+  assert.equal(isPageFile('apps/web/src/ui/Menu.tsx'), false)
+  assert.equal(isPageFile('packages/core/src/x.ts'), false)
+})
+
+test('a changed page with a seen verdict passes; unrun, not rendered and failed fail', () => {
+  const stale = staleRoutes(ROWS, ROUTE_FILES, [
+    'apps/web/app/page.tsx', // unrun -> stale
+    'apps/web/app/notes/page.tsx', // rendered -> ok
+    'apps/web/app/review/page.tsx', // captured -> ok
+    'apps/web/app/decks/page.tsx', // not rendered -> stale
+    'apps/web/app/tasks/page.tsx', // failed -> stale
+  ])
+  assert.deepEqual(
+    stale.map((s) => s.route),
+    ['/', 'decks', 'tasks'],
+  )
+  assert.deepEqual(
+    stale.map((s) => s.verdict),
+    ['unrun', 'not rendered', 'failed'],
+  )
+})
+
+test('a changed page with no manifest row fails as missing', () => {
+  const stale = staleRoutes([], ROUTE_FILES, ['apps/web/app/notes/page.tsx'])
+  assert.equal(stale.length, 1)
+  assert.equal(stale[0].verdict, 'missing')
+  assert.equal(stale[0].route, 'notes')
+})
+
+test('non-page changes and unmapped pages behave', () => {
+  assert.equal(staleRoutes(ROWS, ROUTE_FILES, ['apps/web/app/notes/actions.ts']).length, 0)
+  const stale = staleRoutes(ROWS, [], ['apps/web/app/ghost/page.tsx'])
+  assert.equal(stale.length, 1)
+  assert.equal(stale[0].verdict, 'no route')
+})
+
+test('nothing changed, nothing stale', () => {
+  assert.equal(staleRoutes(ROWS, ROUTE_FILES, []).length, 0)
+})
+
+// --- git integration: a real temp repository ----------------------------
+
+function makeRepo(t) {
+  const root = mkdtempSync(join(tmpdir(), 'render-manifest-'))
+  const git = (args) => execFileSync('git', args, { cwd: root, stdio: 'ignore' })
+  git(['init', '-q'])
+  git(['config', 'user.email', 'test@example.invalid'])
+  git(['config', 'user.name', 'test'])
+  git(['config', 'commit.gpgsign', 'false'])
+  mkdirSync(join(root, 'apps/web/app/notes'), { recursive: true })
+  mkdirSync(join(root, 'docs'), { recursive: true })
+  writeFileSync(join(root, 'apps/web/app/notes/page.tsx'), 'export default () => null\n')
+  const manifest = {
+    generated: 'scripts/ux-shots.mjs',
+    commit: '',
+    shots: 4,
+    routes: [
+      {
+        route: 'notes',
+        name: 'notes',
+        sha: 'stale-sha',
+        widths: [360],
+        themes: ['dark'],
+        verdict: 'unrun',
+      },
+    ],
+  }
+  writeFileSync(join(root, 'docs/render-shots.json'), JSON.stringify(manifest, null, 2))
+  git(['add', '.'])
+  git(['commit', '-qm', 'start'])
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  return { root, git }
+}
+
+test('git mode: a page changed after the manifest commit with an unrun verdict fails', (t) => {
+  const { root, git } = makeRepo(t)
+  const before = run({ root })
+  assert.equal(before.stale.length, 0, 'nothing changed since the manifest commit')
+
+  writeFileSync(join(root, 'apps/web/app/notes/page.tsx'), 'export default () => "edited"\n')
+  git(['add', '.'])
+  git(['commit', '-qm', 'edit notes page'])
+
+  const after = run({ root })
+  assert.equal(after.mode, 'git')
+  assert.equal(after.stale.length, 1)
+  assert.equal(after.stale[0].route, 'notes')
+  assert.equal(after.stale[0].verdict, 'unrun')
+
+  // A rendered verdict for the same change passes.
+  const manifest = JSON.parse(readFileSync(join(root, 'docs/render-shots.json'), 'utf8'))
+  manifest.routes[0].verdict = 'rendered'
+  writeFileSync(join(root, 'docs/render-shots.json'), JSON.stringify(manifest, null, 2))
+  const seen = run({ root, base: after.base })
+  assert.equal(seen.stale.length, 0)
+})
+
+test('blob-sha fallback: no git history still flags a page that differs from its row', () => {
+  const root = mkdtempSync(join(tmpdir(), 'render-manifest-nogit-'))
+  mkdirSync(join(root, 'apps/web/app/notes'), { recursive: true })
+  mkdirSync(join(root, 'docs'), { recursive: true })
+  const page = join(root, 'apps/web/app/notes/page.tsx')
+  writeFileSync(page, 'export default () => null\n')
+  const manifest = {
+    routes: [
+      { route: 'notes', name: 'notes', sha: blobSha(page), verdict: 'unrun' },
+      { route: 'decks', name: 'decks', sha: 'somebody-elses-sha', verdict: 'unrun' },
+    ],
+  }
+  writeFileSync(join(root, 'docs/render-shots.json'), JSON.stringify(manifest))
+  const result = run({ root })
+  assert.equal(result.mode, 'blob-sha (no git history)')
+  // notes matches its recorded sha (unchanged): not stale even though unrun.
+  // decks has no page file under app/, so only notes is even a candidate; a
+  // row whose sha matches is left alone.
+  assert.equal(result.stale.length, 0)
+
+  writeFileSync(page, 'export default () => "edited"\n')
+  const edited = run({ root })
+  assert.equal(edited.stale.length, 1)
+  assert.equal(edited.stale[0].route, 'notes')
+  rmSync(root, { recursive: true, force: true })
+})
+
+test('a missing manifest is a check error, not a pass', () => {
+  const root = mkdtempSync(join(tmpdir(), 'render-manifest-empty-'))
+  assert.throws(() => run({ root }), /render manifest not found/)
+  rmSync(root, { recursive: true, force: true })
+})

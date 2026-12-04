@@ -182,6 +182,17 @@ test('workflow files other than ci.yml run no tests', () => {
   assert.equal(r.build, 'false')
 })
 
+test('RV-9 render sweep: app or src changes earn it, docs and packages do not', () => {
+  assert.equal(run(['apps/web/app/notes/page.tsx']).render, 'true')
+  assert.equal(run(['apps/web/src/ui/Menu.tsx']).render, 'true')
+  assert.equal(run(['apps/web/tests/ui/notes-guard.spec.ts']).render, 'false')
+  assert.equal(run(['packages/core/src/x.ts']).render, 'false')
+  assert.equal(run(['docs/product-spec/00-index.md']).render, 'false')
+  // The manifest itself is a record: refreshing it earns no render run.
+  assert.equal(run(['docs/render-shots.json']).render, 'false')
+  assert.equal(run([], { full: true }).render, 'true')
+})
+
 test('a11y behavior specs select dev without running them in production', () => {
   for (const name of ['controls', 'overlays']) {
     const r = run([`apps/web/tests/ui/accessibility-${name}.spec.ts`])

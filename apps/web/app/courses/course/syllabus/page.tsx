@@ -89,7 +89,9 @@ function PrintableSyllabus() {
       {status === 'ready' && data ? (
         <article className="space-y-3">
           <header className="space-y-1">
-            <h1 className="text-xl font-semibold">{data.outline.title}</h1>
+            <h1 dir="auto" className="text-xl font-semibold">
+              {data.outline.title}
+            </h1>
             <p className="text-sm text-tertiary" data-testid="syllabus-counts">
               {t.t('l9.outline.print.counts', {
                 modules: String(data.outline.moduleCount),

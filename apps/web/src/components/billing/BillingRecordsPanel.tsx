@@ -19,6 +19,7 @@ import { Badge, Button, Callout, EmptyState, Panel, TextField } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { useBillingFormat } from './billing-format'
+import { writeFailureText } from '@/lib/write-failure'
 
 /** The shape a core rule returns instead of a sentence: a catalog key and its values. */
 interface MessageShape {
@@ -138,7 +139,7 @@ export function BillingRecordsPanel({ workspaceId }: { workspaceId: string }) {
       setConfirmed(false)
       await load()
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('billing.records.refused'))
+      setError(writeFailureText(cause, 'that change'))
     } finally {
       setBusy(false)
     }
@@ -159,7 +160,7 @@ export function BillingRecordsPanel({ workspaceId }: { workspaceId: string }) {
       setNotice(t('billing.records.voided'))
       await load()
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('billing.records.refused'))
+      setError(writeFailureText(cause, 'that change'))
     } finally {
       setBusy(false)
     }
@@ -174,7 +175,7 @@ export function BillingRecordsPanel({ workspaceId }: { workspaceId: string }) {
     } catch (cause) {
       setError(
         t(failureKey, {
-          reason: cause instanceof Error ? cause.message : t('billing.records.refused'),
+          reason: writeFailureText(cause, 'that change'),
         }),
       )
     } finally {
@@ -206,7 +207,9 @@ export function BillingRecordsPanel({ workspaceId }: { workspaceId: string }) {
                 })}
           </Badge>
           <Badge tone="neutral">{t('billing.records.next', { number: isolate(nextNumber) })}</Badge>
-          <Badge tone="neutral">{snapshot.identity.buyer}</Badge>
+          <Badge tone="neutral">
+            <bdi dir="auto">{snapshot.identity.buyer}</bdi>
+          </Badge>
         </div>
 
         <p className="text-sm text-neutral-600 dark:text-secondary">
@@ -226,7 +229,9 @@ export function BillingRecordsPanel({ workspaceId }: { workspaceId: string }) {
                 {snapshot.mail.replyTo}
               </bdi>
             </p>
-            <p>{snapshot.mail.languageNote}</p>
+            <p>
+              <bdi dir="auto">{snapshot.mail.languageNote}</bdi>
+            </p>
           </div>
         ) : null}
 

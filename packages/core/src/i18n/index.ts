@@ -27,7 +27,7 @@ import {
 } from './format-options'
 import { formatMessage, hasPlural } from './plural'
 import { localeChain } from './fallback'
-import { isolate } from './isolate'
+import { isolate, isolateNumberRuns } from './isolate'
 
 export * from './format-options'
 export * from './plural'
@@ -147,7 +147,13 @@ export function createTranslator(
       const isolateValues = options?.isolate ?? directionFor(resolved) === 'rtl'
       if (hasPlural(template))
         return formatMessage(template, params, resolved, numerals, key, write, isolateValues)
-      return template.replace(/\{(\w+)\}/g, (m, name: string) => {
+      // A number with its sign, percent sign or ratio is one isolated run, so the mark stays on it.
+      const folded = isolateValues
+        ? isolateNumberRuns(template, (name) =>
+            params[name] === undefined ? undefined : write(params[name]),
+          )
+        : template
+      return folded.replace(/\{(\w+)\}/g, (m, name: string) => {
         if (params[name] === undefined) return m
         const written = write(params[name])
         return isolateValues ? isolate(written) : written

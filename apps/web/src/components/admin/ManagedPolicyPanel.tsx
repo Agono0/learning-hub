@@ -34,7 +34,8 @@ import {
   type UpdateChannel,
 } from '@learning-hub/core/platform-policy'
 import { Badge, Callout, Panel, SelectField, Skeleton, Toggle } from '@/ui'
-import { apiGet, apiSend, HubApiError } from '@/lib/transport'
+import { apiGet, apiSend } from '@/lib/transport'
+import { writeFailureText } from '@/lib/write-failure'
 
 type PolicyValues = Record<string, boolean | string>
 
@@ -95,7 +96,7 @@ export function ManagedPolicyPanel({
       setSaved(true)
     } catch (error) {
       setSaved(false)
-      setRefusal(error instanceof HubApiError ? error.message : String(error))
+      setRefusal(writeFailureText(error, 'that change'))
     }
   }
 

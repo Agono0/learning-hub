@@ -252,10 +252,10 @@ export function CardBrowser() {
       <PageHeader title={t('cards.browser.title')} subtitle={t('cards.browser.subtitle')} />
 
       <div className="panel flex flex-wrap items-end gap-3">
-        <label className="flex flex-col gap-1 text-sm">
+        <label className="flex w-full flex-col gap-1 text-sm sm:w-auto">
           <span>{t('cards.browser.deck')}</span>
           <select
-            className="rounded-lg border border-neutral-300 bg-transparent px-3 py-2 dark:border-neutral-600"
+            className="w-full rounded-lg border border-neutral-300 bg-transparent px-3 py-2 dark:border-neutral-600 sm:w-auto"
             value={deckId ?? ''}
             onChange={(event) => {
               setOffset(0)
@@ -271,10 +271,10 @@ export function CardBrowser() {
           </select>
         </label>
 
-        <label className="flex flex-col gap-1 text-sm">
+        <label className="flex w-full flex-col gap-1 text-sm sm:w-auto">
           <span>{t('cards.browser.state')}</span>
           <select
-            className="rounded-lg border border-neutral-300 bg-transparent px-3 py-2 dark:border-neutral-600"
+            className="w-full rounded-lg border border-neutral-300 bg-transparent px-3 py-2 dark:border-neutral-600 sm:w-auto"
             value={state ?? ''}
             onChange={(event) => {
               setOffset(0)
@@ -290,10 +290,10 @@ export function CardBrowser() {
           </select>
         </label>
 
-        <label className="flex flex-col gap-1 text-sm">
+        <label className="flex w-full flex-col gap-1 text-sm sm:w-auto">
           <span>{t('cards.browser.suspension')}</span>
           <select
-            className="rounded-lg border border-neutral-300 bg-transparent px-3 py-2 dark:border-neutral-600"
+            className="w-full rounded-lg border border-neutral-300 bg-transparent px-3 py-2 dark:border-neutral-600 sm:w-auto"
             value={suspended === null ? '' : String(suspended)}
             onChange={(event) => {
               setOffset(0)
@@ -306,10 +306,10 @@ export function CardBrowser() {
           </select>
         </label>
 
-        <label className="flex flex-col gap-1 text-sm">
+        <label className="flex w-full flex-col gap-1 text-sm sm:w-auto">
           <span>{t('cards.browser.tag')}</span>
           <input
-            className="rounded-lg border border-neutral-300 bg-transparent px-3 py-2 dark:border-neutral-600"
+            className="w-full rounded-lg border border-neutral-300 bg-transparent px-3 py-2 dark:border-neutral-600 sm:w-auto"
             value={tag}
             onChange={(event) => {
               setOffset(0)
@@ -318,10 +318,10 @@ export function CardBrowser() {
           />
         </label>
 
-        <label className="flex flex-col gap-1 text-sm">
+        <label className="flex w-full flex-col gap-1 text-sm sm:w-auto">
           <span>{t('cards.browser.search')}</span>
           <input
-            className="rounded-lg border border-neutral-300 bg-transparent px-3 py-2 dark:border-neutral-600"
+            className="w-full rounded-lg border border-neutral-300 bg-transparent px-3 py-2 dark:border-neutral-600 sm:w-auto"
             placeholder={t('cards.browser.searchPlaceholder')}
             value={q}
             onChange={(event) => {
@@ -333,10 +333,10 @@ export function CardBrowser() {
 
         {/* The size is asked for, not assumed: a request above the read's own limit comes back
             clamped, and the number under the total says so rather than quietly showing fewer. */}
-        <label className="flex flex-col gap-1 text-sm">
+        <label className="flex w-full flex-col gap-1 text-sm sm:w-auto">
           <span>{t('cards.browser.pageSize')}</span>
           <input
-            className="w-24 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 dark:border-neutral-600"
+            className="w-full sm:w-24 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 dark:border-neutral-600"
             type="number"
             min={1}
             max={500}

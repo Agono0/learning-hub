@@ -1,6 +1,8 @@
 'use client'
 
 import { useState } from 'react'
+import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import {
   canRestoreBackup,
   confirmsReplace,
@@ -15,109 +17,104 @@ interface Props {
 }
 
 export function BackupInspectionPanel({ state, busy, onInspect, onRestore }: Props) {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useAppTranslator(locale)
+  const none = t('s4.el.inspect.none')
   const [replaceOpen, setReplaceOpen] = useState(false)
   const [confirmation, setConfirmation] = useState('')
   const allowed = canRestoreBackup(state, busy)
   return (
     <div className="min-w-0 space-y-3 text-sm">
-      <p className="text-secondary">
-        Inspect first to compare table counts. Inspection never changes your data. Counts are not
-        predicted merge inserts, updates or deletes, and do not prove row or foreign-key validity.
-      </p>
+      <p className="text-secondary">{t('s4.el.inspect.intro')}</p>
       <button className="btn" disabled={busy || state.status === 'loading'} onClick={onInspect}>
-        {state.status === 'loading' ? 'Inspecting…' : 'Inspect backup'}
+        {state.status === 'loading' ? t('s4.el.inspect.inspecting') : t('s4.el.inspect.button')}
       </button>
-      {state.status === 'error' && <p role="alert">Inspection failed: {state.error}</p>}
+      {state.status === 'error' && (
+        <p role="alert">{t('s4.el.inspect.failed', { error: state.error })}</p>
+      )}
       {state.status === 'ready' && (
         <div className="space-y-3" aria-live="polite">
           <p>
-            Version {state.inspection.version}. Export timestamp (from file):{' '}
-            {state.inspection.exportedAt || 'not provided'}. {state.inspection.incomingRows}{' '}
-            incoming rows.
+            {t('s4.el.inspect.summary', {
+              version: state.inspection.version,
+              exportedAt: state.inspection.exportedAt || t('s4.el.inspect.notProvided'),
+              count: state.inspection.incomingRows,
+            })}
           </p>
           <div className="rounded-lg border border-amber-500 p-3" role="note">
-            <p className="font-semibold">
-              Full Replace clears local data, including omitted tables.
-            </p>
+            <p className="font-semibold">{t('s4.el.inspect.replaceWarn')}</p>
             <p className="break-words">
-              Omitted non-device-local tables:{' '}
-              {state.inspection.omittedLocalTables.join(', ') || 'none'}. Their local rows will be
-              cleared by Full Replace, even if absent from the file.
+              {t('s4.el.inspect.omitted', {
+                tables: state.inspection.omittedLocalTables.join(', ') || none,
+              })}
             </p>
           </div>
           {state.inspection.integrity.status === 'mismatch' && (
             <p role="alert">
-              This file failed its integrity check. Damaged or edited tables:{' '}
-              {state.inspection.integrity.mismatched.join(', ')}. Restore is disabled. Export a
-              fresh backup and try again.
+              {t('s4.el.inspect.mismatch', {
+                tables: state.inspection.integrity.mismatched.join(', '),
+              })}
             </p>
           )}
           {state.inspection.integrity.status === 'verified' && (
             <p className="text-secondary">
-              Integrity check passed for {state.inspection.integrity.checked} tables.
+              {t('s4.el.inspect.verified', { count: state.inspection.integrity.checked })}
             </p>
           )}
           {state.inspection.unavailableTables.length > 0 && (
             <p role="alert">
-              Tables with rows are unavailable in this installation:{' '}
-              {state.inspection.unavailableTables.join(', ')}. Restore is disabled here. Update the
-              installation before trying again.
+              {t('s4.el.inspect.unavailable', {
+                tables: state.inspection.unavailableTables.join(', '),
+              })}
             </p>
           )}
-          <p className="text-secondary">
-            Device-local tables stay on this device. Incoming rows for them are ignored. Local AI
-            endpoint settings and credentials also stay local. No row contents are shown here.
-          </p>
+          <p className="text-secondary">{t('s4.el.inspect.localOnly')}</p>
           <div className="max-h-56 overflow-auto rounded-lg border border-current/20" tabIndex={0}>
             <table className="w-full text-start text-xs">
-              <caption className="p-2 text-start">Table counts, not a restore simulation</caption>
+              <caption className="p-2 text-start">{t('s4.el.inspect.caption')}</caption>
               <thead>
                 <tr>
-                  <th className="p-2">Table</th>
-                  <th className="p-2">Incoming</th>
-                  <th className="p-2">Local now</th>
+                  <th className="p-2">{t('s4.el.inspect.col.table')}</th>
+                  <th className="p-2">{t('s4.el.inspect.col.incoming')}</th>
+                  <th className="p-2">{t('s4.el.inspect.col.local')}</th>
                 </tr>
               </thead>
               <tbody>
                 {state.inspection.tables.map((table) => (
                   <tr key={table.name} className="border-t border-current/10">
                     <th className="break-all p-2 font-normal" scope="row">
-                      {table.name}
+                      <bdi>{table.name}</bdi>
                       {table.protected
-                        ? ' (device-local, preserved)'
+                        ? ` ${t('s4.el.inspect.tag.protected')}`
                         : !table.included
-                          ? ' (omitted)'
+                          ? ` ${t('s4.el.inspect.tag.omitted')}`
                           : ''}
                     </th>
                     <td className="p-2">{table.incomingRows}</td>
                     <td className="p-2">
-                      {table.presentLocally ? table.localRows : 'unavailable'}
+                      {table.presentLocally ? table.localRows : t('s4.el.inspect.cell.unavailable')}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <p className="text-secondary">
-            Local counts can change after inspection. Restore revalidates the file.
-          </p>
+          <p className="text-secondary">{t('s4.el.inspect.note')}</p>
         </div>
       )}
       <div className="flex flex-wrap gap-2">
         <button className="btn" disabled={!allowed} onClick={() => onRestore('merge')}>
-          {busy ? 'Processing…' : 'Smart Merge'}
+          {busy ? t('s4.el.inspect.processing') : t('s4.el.inspect.merge')}
         </button>
         <button className="btn-ghost" disabled={!allowed} onClick={() => setReplaceOpen(true)}>
-          Full Replace…
+          {t('s4.el.inspect.replace')}
         </button>
       </div>
       {replaceOpen && allowed && (
         <div className="space-y-2 rounded-lg border border-rose-500 p-3">
-          <p>
-            Full Replace is destructive. It clears non-device-local tables before loading this file.
-          </p>
+          <p>{t('s4.el.inspect.destructive')}</p>
           <label className="block">
-            Type REPLACE to confirm
+            {t('s4.el.inspect.typeConfirm')}
             <input
               className="input mt-1 w-full"
               value={confirmation}
@@ -135,7 +132,7 @@ export function BackupInspectionPanel({ state, busy, onInspect, onRestore }: Pro
                 onRestore('replace')
               }}
             >
-              Replace all data (destructive)
+              {t('s4.el.inspect.replaceAll')}
             </button>
             <button
               className="btn-ghost"
@@ -144,7 +141,7 @@ export function BackupInspectionPanel({ state, busy, onInspect, onRestore }: Pro
                 setReplaceOpen(false)
               }}
             >
-              Keep local data
+              {t('s4.el.inspect.keepLocal')}
             </button>
           </div>
         </div>

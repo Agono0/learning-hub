@@ -272,7 +272,7 @@ export function SplitPanel({
                   event.preventDefault()
                   doc.setPercent(next)
                 }}
-                className="mx-1 w-2 shrink-0 cursor-col-resize rounded-full bg-(--hub-border) focus:outline focus:outline-2 focus:outline-primary"
+                className="mx-1 w-2 shrink-0 cursor-col-resize rounded-full bg-neutral-200 focus:outline dark:bg-(--hub-border) focus:outline-2 focus:outline-primary"
                 data-testid="split-divider"
               />
               <div className="h-full min-w-0 flex-1">{renderPane('right')}</div>

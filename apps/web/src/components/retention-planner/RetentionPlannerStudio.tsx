@@ -82,7 +82,7 @@ export function RetentionPlannerStudio() {
             {r.grid.length > 0 ? <RetentionCurve points={r.grid} budget={r.budgetMinutes} /> : null}
             {r.grid.length > 0 ? (
               <div className="overflow-x-auto">
-                <table className="w-full text-start text-sm">
+                <table className="w-full min-w-[28rem] text-start text-sm [&_th]:text-start">
                   <caption className="sr-only">Modeled load by desired retention</caption>
                   <thead>
                     <tr className="text-tertiary">

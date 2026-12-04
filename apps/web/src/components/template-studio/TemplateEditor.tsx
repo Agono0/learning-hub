@@ -265,7 +265,7 @@ function PropControl({
             <label className="flex items-center gap-1.5 text-xs text-tertiary">
               <span>{t('template.bind.add')}</span>
               <select
-                className="rounded-lg border border-(--hub-border) bg-transparent px-1.5 py-0.5 text-xs"
+                className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-transparent px-1.5 py-0.5 text-xs"
                 value=""
                 onChange={(e) => {
                   if (e.target.value) onBind(e.target.value)
@@ -766,7 +766,7 @@ export function TemplateEditor({
       </div>
       <p className="text-xs text-tertiary">{t('template.nav.hint')}</p>
       <div className="space-y-1">
-        <label className="inline-flex cursor-pointer items-center rounded-xl border border-(--hub-border) px-3 py-1 text-xs hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)">
+        <label className="inline-flex cursor-pointer items-center rounded-xl border border-neutral-200 dark:border-(--hub-border) px-3 py-1 text-xs hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)">
           <span>{t('template.tokens.import')}</span>
           <input
             type="file"
@@ -833,7 +833,7 @@ export function TemplateEditor({
           <label className="flex items-center gap-1.5 text-xs text-tertiary">
             <span>{t('template.sample.label')}</span>
             <select
-              className="rounded-lg border border-(--hub-border) bg-transparent px-1.5 py-0.5 text-xs"
+              className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-transparent px-1.5 py-0.5 text-xs"
               value={sample}
               onChange={(e) => setSample(e.target.value as SampleProfileId | 'none')}
               data-testid="sample-profile"
@@ -859,7 +859,7 @@ export function TemplateEditor({
           <label className="flex items-center gap-1.5 text-xs text-tertiary">
             <span>{t('template.canvas.zoom')}</span>
             <select
-              className="rounded-lg border border-(--hub-border) bg-transparent px-1.5 py-0.5 text-xs"
+              className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-transparent px-1.5 py-0.5 text-xs"
               value={zoom}
               onChange={(e) => setZoom(Number(e.target.value))}
               data-testid="template-canvas-zoom"
@@ -874,7 +874,7 @@ export function TemplateEditor({
           <label className="flex items-center gap-1.5 text-xs text-tertiary">
             <span>{t('template.canvas.dir')}</span>
             <select
-              className="rounded-lg border border-(--hub-border) bg-transparent px-1.5 py-0.5 text-xs"
+              className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-transparent px-1.5 py-0.5 text-xs"
               value={previewDir}
               onChange={(e) => setPreviewDir(e.target.value as 'auto' | 'ltr' | 'rtl')}
               data-testid="template-preview-direction"
@@ -978,7 +978,7 @@ export function TemplateEditor({
       ) : (
         <div className="space-y-4">
           {node.kind === 'part' && (
-            <div className="space-y-2 rounded-2xl border border-(--hub-border) p-3">
+            <div className="space-y-2 rounded-2xl border border-neutral-200 dark:border-(--hub-border) p-3">
               <p className="text-xs text-tertiary">{t('template.part.instanceNotice')}</p>
               <Button
                 variant="secondary"
@@ -1001,7 +1001,7 @@ export function TemplateEditor({
             }
             onKeyDown={(e) => e.key === 'Enter' && (e.currentTarget as HTMLInputElement).blur()}
           />
-          <div className="space-y-2 rounded-2xl border border-(--hub-border) p-3">
+          <div className="space-y-2 rounded-2xl border border-neutral-200 dark:border-(--hub-border) p-3">
             <div className="text-xs font-semibold uppercase tracking-wide text-tertiary">
               {t('template.actions.title')}
             </div>
@@ -1131,7 +1131,7 @@ export function TemplateEditor({
               {t('template.actions.add')}
             </Button>
           </div>
-          <div className="space-y-2 rounded-2xl border border-(--hub-border) p-3">
+          <div className="space-y-2 rounded-2xl border border-neutral-200 dark:border-(--hub-border) p-3">
             <div className="text-xs font-semibold uppercase tracking-wide text-tertiary">
               {t('template.motion.title')}
             </div>

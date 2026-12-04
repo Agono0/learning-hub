@@ -74,7 +74,7 @@ import {
 import { queryKeys } from '@/lib/query-keys'
 import { staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
-import { reportWriteFailure } from '@/lib/write-failure'
+import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -241,7 +241,7 @@ export default function DecksPage() {
       setTimeout(() => setShareNote(null), 6000)
     },
     onError: (err) => {
-      setShareNote(err instanceof Error ? err.message : t('l7.decks.exportFailed'))
+      setShareNote(t('l7.decks.exportFailed'))
       setTimeout(() => setShareNote(null), 6000)
     },
   })
@@ -561,7 +561,7 @@ export default function DecksPage() {
             className={`rounded-lg border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) focus-visible:outline-none [@media(pointer:coarse)]:min-h-11 ${
               activeDeck === null
                 ? 'border-indigo-500 bg-indigo-600/10 text-ac-text dark:text-indigo-300'
-                : 'border-(--glass-border) bg-(--glass-bg) text-secondary'
+                : 'border-(--glass-border) bg-white/70 dark:bg-(--glass-bg) text-secondary'
             }`}
           >
             <Layers className="h-3.5 w-3.5" aria-hidden /> All decks
@@ -573,7 +573,7 @@ export default function DecksPage() {
               className={`group flex items-center gap-2 rounded-lg border px-3 py-2 text-sm ${
                 activeDeck === d.id
                   ? 'border-indigo-500 bg-indigo-600/10 text-ac-text dark:text-indigo-300'
-                  : 'border-(--glass-border) bg-(--glass-bg) text-secondary'
+                  : 'border-(--glass-border) bg-white/70 dark:bg-(--glass-bg) text-secondary'
               }`}
             >
               <button
@@ -591,7 +591,10 @@ export default function DecksPage() {
                 ) : null}
                 {d.emoji} {d.name}
                 <span className="ms-2 text-xs text-tertiary">
-                  {d.due}/{d.total} due
+                  <bdi dir="ltr">
+                    {d.due}/{d.total}
+                  </bdi>{' '}
+                  due
                 </span>
                 {d.desiredRetention !== null && (
                   <span className="ms-1.5 rounded bg-indigo-500/15 px-1.5 py-0.5 text-xs text-ac-text dark:text-indigo-400">
@@ -608,7 +611,9 @@ export default function DecksPage() {
                       goal={d.dailyGoal}
                       label={t('l11b.goal.rowTitle')}
                     />
-                    {d.reviewsToday ?? 0}/{d.dailyGoal}
+                    <bdi dir="ltr">
+                      {d.reviewsToday ?? 0}/{d.dailyGoal}
+                    </bdi>
                   </span>
                 ) : null}
                 {d.hasCustomWeights && (
@@ -1630,7 +1635,7 @@ function OcclusionEditor({
         setUploadError(data.error ?? 'upload failed')
       }
     } catch (e) {
-      setUploadError(e instanceof Error ? e.message : 'upload failed')
+      setUploadError('upload failed')
     } finally {
       setUploading(false)
     }
@@ -1663,7 +1668,11 @@ function OcclusionEditor({
             image #{occ.imageId} — drag on the image to draw an occlusion rect
           </span>
         )}
-        {uploadError && <span className="text-xs text-danger-text">{uploadError}</span>}
+        {uploadError && (
+          <span dir="auto" className="text-xs text-danger-text">
+            {uploadError}
+          </span>
+        )}
       </div>
 
       {occ && (
@@ -1784,7 +1793,7 @@ function BasicImageAttach({
       if (data.ok && data.id) onChange(data.id)
       else setError(data.error ?? 'upload failed')
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'upload failed')
+      setError('upload failed')
     } finally {
       setUploading(false)
     }
@@ -1832,7 +1841,11 @@ function BasicImageAttach({
           className="max-h-40 rounded-lg border border-neutral-200 dark:border-(--hub-border)"
         />
       )}
-      {error && <p className="text-xs text-danger-text">{error}</p>}
+      {error && (
+        <p dir="auto" className="text-xs text-danger-text">
+          {error}
+        </p>
+      )}
     </div>
   )
 }
@@ -2002,7 +2015,7 @@ function AiGenerateModal({
       setError(null)
       onGenerated()
     },
-    onError: (e) => setError(e instanceof Error ? e.message : String(e)),
+    onError: (e) => setError(writeFailureText(e, 'that deck change')),
   })
 
   const generate = useMutation({
@@ -2073,7 +2086,10 @@ function AiGenerateModal({
         ) : (
           <>
             {error && (
-              <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-status-warning-text">
+              <div
+                dir="auto"
+                className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-status-warning-text"
+              >
                 {needsSetup ? (
                   <>
                     {error}{' '}

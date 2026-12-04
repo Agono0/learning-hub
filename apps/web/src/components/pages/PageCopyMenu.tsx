@@ -176,7 +176,7 @@ export function PageCopyMenu({
               </button>
             </div>
             {error ? (
-              <p role="alert" className="text-rose-600 dark:text-rose-400">
+              <p dir="auto" role="alert" className="text-rose-600 dark:text-rose-400">
                 {error}
               </p>
             ) : null}
