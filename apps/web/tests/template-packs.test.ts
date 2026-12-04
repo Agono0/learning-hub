@@ -48,6 +48,18 @@ async function workspace(name: string) {
   return { id: workspace.id as string, scope: `workspaceId=${workspace.id}` }
 }
 
+/**
+ * The app seeds its built-in templates into every workspace listing (ids like 'builtin:cornell-note',
+ * from packages/core/src/templates/builtins/catalog.ts). These cases are about what the test itself
+ * writes, so they read the listing without the built-ins.
+ */
+async function ownTemplates(scope: string) {
+  const list = await (await H.templates.GET(req(`templates?${scope}`))).json()
+  return (list.templates as { id: string; title: string }[]).filter(
+    (template) => !template.id.startsWith('builtin:'),
+  )
+}
+
 const manifest = (over: Record<string, unknown> = {}) =>
   JSON.stringify({
     formatVersion: 1,
@@ -80,8 +92,7 @@ it('previews a pack without writing anything', async () => {
   expect(body.preview.templates[0].title).toBe('Lecture note')
   expect(body.preview.templates[0].variables).toEqual(['course'])
   expect(body.preview.problems).toEqual([])
-  const list = await (await H.templates.GET(req(`templates?${scope}`))).json()
-  expect(list.templates).toHaveLength(0)
+  expect(await ownTemplates(scope)).toHaveLength(0)
 })
 
 it('imports the pack when the fingerprint matches, and lists what it wrote', async () => {
@@ -104,10 +115,7 @@ it('imports the pack when the fingerprint matches, and lists what it wrote', asy
   expect(body.created).toBe(1)
   expect(body.copies).toBe(0)
   expect(body.report.split('\n')[0]).toBe('Imported 1 template.')
-  const list = await (await H.templates.GET(req(`templates?${scope}`))).json()
-  expect(list.templates.map((template: { title: string }) => template.title)).toEqual([
-    'Lecture note',
-  ])
+  expect((await ownTemplates(scope)).map((template) => template.title)).toEqual(['Lecture note'])
 })
 
 it('refuses a stale fingerprint so an old preview never writes', async () => {
@@ -144,8 +152,7 @@ it('never overwrites: a taken title becomes a suffixed copy and the report says 
   ).json()
   expect(body.copies).toBe(1)
   expect(body.report).toContain('Lecture note (2) (copy)')
-  const list = await (await H.templates.GET(req(`templates?${scope}`))).json()
-  expect(list.templates.map((template: { title: string }) => template.title).sort()).toEqual([
+  expect((await ownTemplates(scope)).map((template) => template.title).sort()).toEqual([
     'Lecture note',
     'Lecture note (2)',
   ])
@@ -169,8 +176,7 @@ it('refuses a pack with a script and writes nothing', async () => {
     }),
   )
   expect(res.status).toBe(400)
-  const list = await (await H.templates.GET(req(`templates?${scope}`))).json()
-  expect(list.templates).toHaveLength(0)
+  expect(await ownTemplates(scope)).toHaveLength(0)
 })
 
 it('undoes a whole import in one step', async () => {
@@ -195,8 +201,7 @@ it('undoes a whole import in one step', async () => {
   )
   expect(res.status).toBe(200)
   expect((await res.json()).deleted).toBe(1)
-  const list = await (await H.templates.GET(req(`templates?${scope}`))).json()
-  expect(list.templates).toHaveLength(0)
+  expect(await ownTemplates(scope)).toHaveLength(0)
 })
 
 it('exports the workspace templates as a pack this build reads back', async () => {
