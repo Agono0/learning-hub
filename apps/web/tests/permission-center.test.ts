@@ -83,6 +83,8 @@ describe('catalog ↔ UI wiring contract', () => {
       push: 'granted',
       exact_alarms: 'granted',
       battery_optimization: 'granted',
+      local_network: 'granted',
+      nearby_devices: 'granted',
     }
     const r = permissionReadiness(granted)
     expect(r.blockedFeatures).toHaveLength(0)
