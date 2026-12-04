@@ -9,7 +9,7 @@ import React from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { UpdateReadyBanner } from '../../src/ui/UpdateReadyBanner'
-import type { SwRegistrationLike } from '../../src/lib/sw-update-client'
+import type { SwRegistrationLike, SwWorkerLike } from '../../src/lib/sw-update-client'
 
 afterEach(() => {
   cleanup()

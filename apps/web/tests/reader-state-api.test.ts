@@ -20,7 +20,7 @@ beforeAll(async () => {
   T = await import('@/server/handlers/reader/documents/[id]/pages/route')
 })
 
-const ctx = (documentId: string) => ({ params: Promise.resolve({ documentId }) })
+const ctx = (id: string) => ({ params: Promise.resolve({ id }) })
 const base = (path: string) => `http://localhost/api/reader/documents/7${path}`
 const send = (
   path: string,

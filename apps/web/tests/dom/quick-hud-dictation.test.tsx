@@ -15,7 +15,7 @@ const apiGet = vi.fn(async () => ({ ok: true, cards: [] }))
 
 vi.mock('../../src/lib/transport', () => ({
   apiGet: (...args: unknown[]) => apiGet(...(args as [])),
-  apiSend: (...args: unknown[]) => apiSend(...(args as [])),
+  apiSend: (...args: unknown[]) => apiSend(...(args as [string, string, unknown])),
 }))
 
 vi.mock('../../src/lib/embeddings-client', () => ({
