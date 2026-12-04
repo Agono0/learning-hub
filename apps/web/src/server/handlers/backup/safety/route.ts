@@ -15,7 +15,7 @@ const NO_STORE = { 'cache-control': 'no-store' }
 
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'backup.read' })
-  return Response.json({ snapshots: listSafety() }, { headers: NO_STORE })
+  return Response.json({ snapshots: await listSafety() }, { headers: NO_STORE })
 })
 
 export const POST = withRoute(async (req: Request) => {
@@ -31,11 +31,11 @@ export const POST = withRoute(async (req: Request) => {
   if (typeof confirm !== 'string' || !undoConfirmed(confirm)) {
     throw new ApiError(400, 'type UNDO to put this copy back')
   }
-  const envelope = readSafety(id)
+  const envelope = await readSafety(id)
   if (envelope === null) throw new ApiError(404, 'that safety copy is gone')
   let safety
   try {
-    safety = takeSafety('undo')
+    safety = await takeSafety('undo')
   } catch (err) {
     if (err instanceof SafetyRefusal) throw new ApiError(409, err.message)
     throw err

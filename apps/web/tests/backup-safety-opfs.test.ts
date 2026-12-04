@@ -1,0 +1,101 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+// The webview store: the same safety-store module, with navigator.storage.getDirectory present and a
+// small in-memory OPFS behind it. backupAll is stubbed so the test is about the store, not the database.
+vi.mock('@learning-hub/db', () => ({
+  backupAll: () => ({ tables: { decks: [{ id: 1, name: 'x' }] } }),
+  resolveDbPath: () => '/nowhere/that/exists/test.db',
+}))
+
+class FakeFile {
+  data = new Uint8Array(0)
+  failWrite = false
+  async getFile() {
+    return { size: this.data.byteLength }
+  }
+  async createSyncAccessHandle() {
+    const file = this
+    return {
+      truncate: (n: number) => {
+        file.data = file.data.slice(0, n)
+      },
+      write: (d: Uint8Array) => {
+        if (file.failWrite) return 0
+        file.data = d.slice()
+        return d.byteLength
+      },
+      flush: () => undefined,
+      getSize: () => file.data.byteLength,
+      read: (buf: Uint8Array) => {
+        buf.set(file.data)
+        return file.data.byteLength
+      },
+      close: () => undefined,
+    }
+  }
+}
+class FakeDir {
+  files = new Map<string, FakeFile>()
+  dirs = new Map<string, FakeDir>()
+  async getDirectoryHandle(name: string, opts?: { create: boolean }) {
+    let d = this.dirs.get(name)
+    if (!d) {
+      if (!opts?.create) throw new Error('NotFoundError')
+      d = new FakeDir()
+      this.dirs.set(name, d)
+    }
+    return d
+  }
+  async getFileHandle(name: string, opts?: { create: boolean }) {
+    let f = this.files.get(name)
+    if (!f) {
+      if (!opts?.create) throw new Error('NotFoundError')
+      f = new FakeFile()
+      this.files.set(name, f)
+    }
+    return f
+  }
+  async removeEntry(name: string) {
+    if (!this.files.delete(name)) throw new Error('NotFoundError')
+  }
+  async *entries() {
+    for (const name of this.files.keys()) yield [name, { kind: 'file' as const }] as const
+  }
+}
+
+let root: FakeDir
+beforeEach(() => {
+  root = new FakeDir()
+  vi.stubGlobal('navigator', { storage: { getDirectory: async () => root } })
+})
+afterEach(() => vi.unstubAllGlobals())
+
+describe('safety copies in the webview (OPFS)', () => {
+  it('takes, lists and reads a copy without node:fs', async () => {
+    const store = await import('../src/server/handlers/backup/safety-store')
+    expect(await store.listSafety()).toEqual([])
+    const snap = await store.takeSafety('replace', new Date('2026-12-05T00:00:00.000Z'))
+    expect(snap.reason).toBe('replace')
+    expect((await store.listSafety()).map((s) => s.id)).toEqual([snap.id])
+    expect(await store.readSafety(snap.id)).toEqual({ tables: { decks: [{ id: 1, name: 'x' }] } })
+  })
+
+  it('answers null for an id that is not ours or a copy that is gone', async () => {
+    const store = await import('../src/server/handlers/backup/safety-store')
+    expect(await store.readSafety('../../db')).toBeNull()
+    expect(await store.readSafety('pre-replace-20260101T000000000Z.json')).toBeNull()
+  })
+
+  it('refuses, and leaves no half file, when the write fails', async () => {
+    const store = await import('../src/server/handlers/backup/safety-store')
+    const dir = await root.getDirectoryHandle('restore-safety', { create: true })
+    const orig = dir.getFileHandle.bind(dir)
+    dir.getFileHandle = async (name: string, opts?: { create: boolean }) => {
+      const f = (await orig(name, opts)) as FakeFile
+      f.failWrite = true
+      return f
+    }
+    await expect(store.takeSafety('replace')).rejects.toBeInstanceOf(store.SafetyRefusal)
+    expect(dir.files.size).toBe(0)
+  })
+})
