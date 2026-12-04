@@ -68,9 +68,7 @@ export function PlatformLinksPanel() {
         if (live) setActions(result.actions)
       } catch (err) {
         if (live) {
-          setActionsError(
-            loadFailureText(err, 'this'),
-          )
+          setActionsError(loadFailureText(err, 'this'))
         }
       }
     })()

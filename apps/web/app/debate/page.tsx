@@ -100,7 +100,7 @@ const FALLACIES: FallacyKey[] = [
   'appeal_to_authority',
 ]
 
-const errorText = (e: unknown) => (writeFailureText(e, 'that change'))
+const errorText = (e: unknown) => writeFailureText(e, 'that change')
 
 export default function DebateArenaPage() {
   const queryClient = useQueryClient()

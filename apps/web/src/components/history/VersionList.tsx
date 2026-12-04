@@ -99,9 +99,7 @@ export function VersionList({
     setCompare(null)
     listHistory(pageId, workspaceId)
       .then((r) => current && setVersions(r.versions))
-      .catch(
-        (e) => current && setError(loadFailureText(e, 'this')),
-      )
+      .catch((e) => current && setError(loadFailureText(e, 'this')))
     return () => {
       current = false
     }
@@ -127,9 +125,7 @@ export function VersionList({
         setPreview(p)
         setCompare(d)
       })
-      .catch(
-        (e) => current && setError(loadFailureText(e, 'this')),
-      )
+      .catch((e) => current && setError(loadFailureText(e, 'this')))
     return () => {
       current = false
     }

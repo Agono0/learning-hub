@@ -449,9 +449,10 @@ export default function WorldPage() {
       rollback?.()
       toast({
         title: `Could not save your ${label}`,
-        description: `${rollback ? 'Your previous choice is back.' : 'It applies for this session only.'} ${
-          writeFailureText(err, 'that change')
-        }`,
+        description: `${rollback ? 'Your previous choice is back.' : 'It applies for this session only.'} ${writeFailureText(
+          err,
+          'that change',
+        )}`,
         tone: 'danger',
       })
     })

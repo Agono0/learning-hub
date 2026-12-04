@@ -111,7 +111,7 @@ const COLORS: Record<
   zen_monastery: { bg: 0x0f1410, floor: 0x1a241c, locus: 0x34d399, light: 0xecfdf5 },
 }
 
-const errorText = (e: unknown) => (writeFailureText(e, 'that change'))
+const errorText = (e: unknown) => writeFailureText(e, 'that change')
 
 export default function Palace3dPage() {
   const queryClient = useQueryClient()

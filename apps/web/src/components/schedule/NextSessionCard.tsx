@@ -59,8 +59,7 @@ export function NextSessionCard() {
 
       {isError && (
         <Callout tone="danger" className="mt-2">
-          Could not work out the next session:{' '}
-          {writeFailureText(error, 'that change')}.{' '}
+          Could not work out the next session: {writeFailureText(error, 'that change')}.{' '}
           <button type="button" className="underline" onClick={() => void refetch()}>
             Try again
           </button>

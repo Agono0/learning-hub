@@ -203,8 +203,7 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
   const attachmentDeleteM = useMutation({
     mutationFn: (id: number) => apiSend(`/api/tasks-attachments/${id}`, 'DELETE'),
     onSuccess: invalidate,
-    onError: (e) =>
-      setSaveError(writeFailureText(e, 'that change')),
+    onError: (e) => setSaveError(writeFailureText(e, 'that change')),
   })
 
   const duplicateM = useMutation({

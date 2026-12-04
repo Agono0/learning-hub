@@ -156,8 +156,7 @@ export function AnalyticsGlimpseWidget(_props: WidgetProps) {
       ) : isError ? (
         <Callout tone="danger">
           {c('dash.glimpse.error', "Couldn't load your momentum data — {reason}", {
-            reason:
-              writeFailureText(error, 'that change'),
+            reason: writeFailureText(error, 'that change'),
           })}
         </Callout>
       ) : (

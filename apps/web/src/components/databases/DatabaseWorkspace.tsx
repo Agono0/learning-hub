@@ -167,8 +167,7 @@ export function DatabaseWorkspace() {
       .catch((e: unknown) => {
         // A refused row query is a state of this surface, not a blank grid: name it, in the
         // reader's language, even when the rejection carries no message of its own.
-        const message =
-          writeFailureText(e, 'that change')
+        const message = writeFailureText(e, 'that change')
         if (alive && n === sequence.current) setError(message)
       })
       .finally(() => {

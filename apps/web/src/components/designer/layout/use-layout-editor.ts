@@ -40,8 +40,7 @@ export function useLayoutEditor(layoutId: string | null) {
       const result = await apiGet<{ layouts: LayoutRow[] }>('/api/layouts?surface=page')
       if (mounted.current) setLayouts(result.layouts ?? [])
     } catch (cause) {
-      if (mounted.current)
-        setError(loadFailureText(cause, 'this'))
+      if (mounted.current) setError(loadFailureText(cause, 'this'))
     }
   }, [])
 

@@ -220,8 +220,7 @@ function SearchPageInner() {
         setDebounced(res.plan.queries[0])
       }
     } catch (err) {
-      if (request === nlRequest.current)
-        setNlError(writeFailureText(err, 'that change'))
+      if (request === nlRequest.current) setNlError(writeFailureText(err, 'that change'))
     } finally {
       if (request === nlRequest.current) setNlLoading(false)
     }
@@ -585,9 +584,7 @@ function useSearch(q: string, kind: string) {
         setState((old) => finishSearch(old, key, response, offset))
     } catch (error) {
       if (sequence.current === id && currentKey.current === key)
-        setState((old) =>
-          failSearch(old, key, writeFailureText(error, 'that change')),
-        )
+        setState((old) => failSearch(old, key, writeFailureText(error, 'that change')))
     }
   }
   useEffect(() => {
