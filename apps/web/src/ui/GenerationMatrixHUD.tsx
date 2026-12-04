@@ -88,7 +88,8 @@ export function GenerationMatrixHUD({
             {activeTier.label}
           </Badge>
           <Badge tone="success">
-            {`+${Math.round((ladder.generationMultiplier - 1.0) * 100)}% Retention`}
+            <bdi dir="ltr">{`+${Math.round((ladder.generationMultiplier - 1.0) * 100)}%`}</bdi>{' '}
+            Retention
           </Badge>
         </div>
       </div>
@@ -112,7 +113,8 @@ export function GenerationMatrixHUD({
           icon={<Sparkles className="h-4 w-4" />}
           badge={
             <Badge tone="success">
-              {`+${Math.round((ladder.generationMultiplier - 1.0) * 100)}% Gain`}
+              <bdi dir="ltr">{`+${Math.round((ladder.generationMultiplier - 1.0) * 100)}%`}</bdi>{' '}
+              Gain
             </Badge>
           }
         />
