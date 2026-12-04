@@ -377,6 +377,7 @@ export class FocusSession {
           segments: this.segments,
           plannedMinutes: this.draft.plannedMinutes,
           breaks: this.breakCount,
+          breakSeconds: this.breakSecondsTotal,
           localDate: input.localDate,
           taskId: this.draft.taskId,
           taskLabel: this.draft.taskLabel,

@@ -110,6 +110,7 @@ import { certificateLearnerKeyMigration } from './542-certificate-learner-key'
 import { onlineThemesMigration } from './610-online-themes'
 import { collabOpsActorMigration } from './613-collab-ops-actor'
 import { captureInputsAndMergeLogMigration } from './614-capture-inputs-and-merge-log'
+import { sessionAwaySecondsMigration } from './616-session-away-seconds'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
 import { focusPinAttemptsMigration } from './124-focus-pin-attempts'
@@ -821,6 +822,8 @@ export const MIGRATIONS: readonly Migration[] = [
   // An erase record that can be checked (spec 27 ENC-1210): the plan that ran, its digest, and the
   // link to the row before. Number 615, the next free number above main's 614.
   vaultShredProofChainMigration,
+  // Break time past the 40 percent cap on a focus session record (spec 08 AMB-2504 rule 4).
+  sessionAwaySecondsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

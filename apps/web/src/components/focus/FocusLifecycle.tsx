@@ -108,6 +108,7 @@ async function postRecord(outcome: SessionOutcome, extra?: FinishExtra) {
     segments: outcome.segments,
     plannedMinutes: record.plannedMinutes,
     breaks: outcome.breaks,
+    breakSeconds: outcome.breakSeconds,
     localDate: record.localDate,
     taskLabel: record.taskLabel,
     habitId: record.habitId,
