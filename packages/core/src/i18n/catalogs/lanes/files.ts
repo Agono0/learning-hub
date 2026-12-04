@@ -231,6 +231,7 @@ import { en as en_rfg_retrieval_page } from './rfg-retrieval-page'
 import { en as en_s6a_settings } from './s6a-settings'
 import { en as en_s6ad_library_copy } from './s6ad-library-copy'
 import { en as en_s6al_pause_notes } from './s6al-pause-notes'
+import { en as en_s6am_surgery_prefs } from './s6am-surgery-prefs'
 import { en as en_s6b_search_library } from './s6b-search-library'
 import { en as en_s6d_page_shell } from './s6d-page-shell'
 import { en as en_s6e_workspace_rules } from './s6e-workspace-rules'
@@ -471,6 +472,7 @@ import { ar as ar_rfg_retrieval_page } from './rfg-retrieval-page.ar'
 import { ar as ar_s6a_settings } from './s6a-settings.ar'
 import { ar as ar_s6ad_library_copy } from './s6ad-library-copy.ar'
 import { ar as ar_s6al_pause_notes } from './s6al-pause-notes.ar'
+import { ar as ar_s6am_surgery_prefs } from './s6am-surgery-prefs.ar'
 import { ar as ar_s6b_search_library } from './s6b-search-library.ar'
 import { ar as ar_s6d_page_shell } from './s6d-page-shell.ar'
 import { ar as ar_s6e_workspace_rules } from './s6e-workspace-rules.ar'
@@ -722,6 +724,7 @@ export const LANE_FILES: Record<
   's6a-settings': { en: en_s6a_settings, ar: ar_s6a_settings },
   's6ad-library-copy': { en: en_s6ad_library_copy, ar: ar_s6ad_library_copy },
   's6al-pause-notes': { en: en_s6al_pause_notes, ar: ar_s6al_pause_notes },
+  's6am-surgery-prefs': { en: en_s6am_surgery_prefs, ar: ar_s6am_surgery_prefs },
   's6b-search-library': { en: en_s6b_search_library, ar: ar_s6b_search_library },
   's6d-page-shell': { en: en_s6d_page_shell, ar: ar_s6d_page_shell },
   's6e-workspace-rules': { en: en_s6e_workspace_rules, ar: ar_s6e_workspace_rules },

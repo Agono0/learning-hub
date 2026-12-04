@@ -17,8 +17,16 @@ import {
 } from '../../src/lib/editor-prefs-store'
 import { EditorPrefsSection } from '../../src/components/editor-prefs/EditorPrefsSection'
 import { EDITOR_PREF_ROWS } from '@learning-hub/core/blocks/editor-prefs-rows'
-import { en as enLane } from '@learning-hub/core/i18n/catalogs/lanes/editor-prefs-S6-C'
-import { ar as arLane } from '@learning-hub/core/i18n/catalogs/lanes/editor-prefs-S6-C.ar'
+import { en as enPrefs } from '@learning-hub/core/i18n/catalogs/lanes/editor-prefs-S6-C'
+import { ar as arPrefs } from '@learning-hub/core/i18n/catalogs/lanes/editor-prefs-S6-C.ar'
+import { en as enMixed } from '@learning-hub/core/i18n/catalogs/lanes/editor-mixed-S6-V'
+import { ar as arMixed } from '@learning-hub/core/i18n/catalogs/lanes/editor-mixed-S6-V.ar'
+import { en as enSurgery } from '@learning-hub/core/i18n/catalogs/lanes/s6am-surgery-prefs'
+import { ar as arSurgery } from '@learning-hub/core/i18n/catalogs/lanes/s6am-surgery-prefs.ar'
+
+/** The editor rows are spread over the lanes of the slices that added them. */
+const enLane: Record<string, string> = { ...enPrefs, ...enMixed, ...enSurgery }
+const arLane: Record<string, string> = { ...arPrefs, ...arMixed, ...arSurgery }
 import { DEFAULT_EDITOR_PREFS, setPref } from '@learning-hub/core/blocks/editor-prefs'
 
 beforeEach(() => localStorage.clear())
@@ -77,7 +85,7 @@ describe('Settings > Editor', () => {
 
   it('a switch writes through the store', async () => {
     render(<EditorPrefsSection />)
-    const label = await screen.findByText('editor.prefs.autoformat.heading')
+    const label = await screen.findByText(enLane['editor.prefs.autoformat.heading']!)
     const control = document.getElementById(label.getAttribute('for') ?? '') as HTMLElement
     expect(control).toBeTruthy()
     await act(async () => {

@@ -336,11 +336,11 @@ Spec boxes are ticked in the spec branch (`docs/product-spec-1`) when an impleme
 
 Product areas no other section covers. Built end to end (core rule, storage, route, screen, tests written):
 
-- SET-1, SET-2 (S6-A): the settings registry and its state rules, with the accessibility screen and unsaved-changes guard. No settings sync API yet.
+- SET-1, SET-2 (S6-A): the settings registry and its state rules, with the accessibility screen and unsaved-changes guard. Settings sync API at /api/settings/sync (migration 696) and the client in lib/settings-sync.ts; editor preferences (the per-user blob) still persist on the device only.
 - SET-3, SET-4 (S6-G): simple mode and the onboarding tip settings. The budget, defaults, distraction and forgiving rules have no reader; help links point to /help pages that do not exist; persistence is localStorage only.
 - SRCH-1 (S6-B): library search and handwriting search (migration 665).
-- PAGE-1, PAGE-2 (S6-D): the page shell and change digest (migration 661). Bulk share is not exposed, and the extract and passage actions have no panel. Eight page-shell modules still have no reader (`pages/home-layout`, `pages/human-id`, `history/limits`, `history/undo`, `history/version-export`, `knowledge/anchors`, `links/dead-ends`, `links/external-check`).
-- Editor (S6-C): clipboard, paste, autoformat, editor prefs and block direction. The message-direction, numerals, remote-cursor, selection-bidi and shaping modules and URL paste choices are not wired. There is no Vim mode.
+- PAGE-1, PAGE-2 (S6-D): the page shell and change digest (migration 661). Bulk share has the /share/bulk screen and a nav entry; extract and passage are in the page surgery panel. Eight page-shell modules still have no reader (`pages/home-layout`, `pages/human-id`, `history/limits`, `history/undo`, `history/version-export`, `knowledge/anchors`, `links/dead-ends`, `links/external-check`).
+- Editor (S6-C): clipboard, paste, autoformat, editor prefs and block direction. The message-direction, numerals, remote-cursor, selection-bidi and shaping modules and URL paste choices are wired in the block editor; Vim keys are an optional layer (editor preference Vim keys) for lists and navigation, not a modal editing mode inside text.
 - INK (S6-H): pen hints, local-first sync and the knowledge graph edges. The typed-relation half is not built.
 - INK zones (S6-Q, migration 673): ZNE-001 to ZNE-006 built (ink regions, labels, edit, library search, list export). ZNE-004 and ZNE-005 were built later in S6-T; as first built, note links were storage and core only, ZNE-007 pen handles, grid snap and palm rejection are not built.
 - PRINT-1 (S6-K) and DEF-2 (S6-P): one print route, drawn without the app shell, with a way back. print-shots.spec.ts is written, not run.
