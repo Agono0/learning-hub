@@ -129,8 +129,7 @@ export function SettingPreview({
     return (
       <div data-preview="motion" aria-hidden className="flex items-center gap-2 text-xs">
         <span
-          className="inline-block h-3 w-3 rounded-full bg-current"
-          style={still ? undefined : { animation: 'pulse 1.6s ease-in-out infinite' }}
+          className={`inline-block h-3 w-3 rounded-full bg-current${still ? '' : ' animate-glow-pulse'}`}
         />
         {t('s6a.preview.motion')}
       </div>
