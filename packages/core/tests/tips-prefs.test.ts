@@ -52,8 +52,12 @@ describe('the definitions', () => {
     })
   })
 
-  it('do not reuse an id the shared registry already declares', () => {
-    for (const def of TIP_PREF_DEFS) expect(SETTINGS_REGISTRY.has(def.id)).toBe(false)
+  it('are registered in the shared registry exactly once, as the same definitions', () => {
+    // The shared registry spreads TIP_PREF_DEFS, so every id is present; what must not happen is a
+    // second, different declaration of the same id.
+    const ids = TIP_PREF_DEFS.map((def) => def.id)
+    expect(new Set(ids).size).toBe(ids.length)
+    for (const def of TIP_PREF_DEFS) expect(SETTINGS_REGISTRY.get(def.id)).toBe(def)
   })
 
   it('fall back to the default on a stored value outside the allowed set', () => {

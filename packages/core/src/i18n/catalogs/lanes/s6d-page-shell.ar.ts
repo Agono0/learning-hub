@@ -33,7 +33,7 @@ export const ar: Record<string, string> = {
   's6d.bulk.confirmTitle': '{action} {count} صفحة؟',
   's6d.bulk.confirmTyped': 'اكتب {word} للتأكيد',
   's6d.bulk.externalLinked':
-    '{count, plural, one {واحدة منها مرتبطة من صفحة أخرى} two {اثنتان منها مرتبطتان من صفحات أخرى} few {# منها مرتبطة من صفحات أخرى} many {# منها مرتبطة من صفحات أخرى} other {# منها مرتبطة من صفحات أخرى}}',
+    '{count, plural, zero {لا شيء منها مرتبط من صفحة أخرى} one {واحدة منها مرتبطة من صفحة أخرى} two {اثنتان منها مرتبطتان من صفحات أخرى} few {# منها مرتبطة من صفحات أخرى} many {# منها مرتبطة من صفحات أخرى} other {# منها مرتبطة من صفحات أخرى}}',
   's6d.bulk.done': 'تم تنفيذ الإجراء على {count} صفحة.',
   's6d.bulk.undo': 'تراجع',
   's6d.bulk.undoWindow': 'التراجع متاح {minutes} دقيقة',

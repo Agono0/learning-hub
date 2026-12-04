@@ -19,7 +19,7 @@ export const ar: Record<string, string> = {
   's6a.restore.confirm': 'أعد الآن',
   's6a.restore.cancel': 'إلغاء',
   's6a.restore.undone':
-    '{count, plural, one {تم التراجع، عاد إعداد واحد} two {تم التراجع، عاد إعدادان} few {تم التراجع، عادت # إعدادات} many {تم التراجع، عاد # إعدادًا} other {تم التراجع، عاد # إعداد}}',
+    '{count, plural, zero {تم التراجع، لم يعد أي إعداد} one {تم التراجع، عاد إعداد واحد} two {تم التراجع، عاد إعدادان} few {تم التراجع، عادت # إعدادات} many {تم التراجع، عاد # إعدادًا} other {تم التراجع، عاد # إعداد}}',
   's6a.restore.nothing': 'كل إعداد على قيمته الافتراضية بالفعل.',
   's6a.restore.listItem': '{label}: {from} إلى {to}',
   's6a.revert.title': 'هل تُبقي التغيير على {label}؟',
@@ -32,7 +32,7 @@ export const ar: Record<string, string> = {
   's6a.home.empty': 'لا توجد إعدادات في هذه المجموعة بعد.',
   's6a.home.groupReset': 'إعادة {group}',
   's6a.home.groupResetDone':
-    '{count, plural, =0 {لا شيء لإعادته في {group}} one {أُعيد إعداد واحد في {group}} two {أُعيد إعدادان في {group}} few {أُعيدت # إعدادات في {group}} many {أُعيد # إعدادًا في {group}} other {أُعيد # إعداد في {group}}}',
+    '{count, plural, zero {لا شيء لإعادته في {group}} one {أُعيد إعداد واحد في {group}} two {أُعيد إعدادان في {group}} few {أُعيدت # إعدادات في {group}} many {أُعيد # إعدادًا في {group}} other {أُعيد # إعداد في {group}}}',
   's6a.quick.title': 'وصول سريع',
   's6a.quick.hint': 'الضوابط الخمسة التي تغيّرها أثناء القراءة. مفاتيح الأسهم تنقلك بينها.',
   's6a.profiles.title': 'ملفات على هذا الجهاز',
@@ -46,7 +46,7 @@ export const ar: Record<string, string> = {
   's6a.profiles.empty': 'لا توجد ملفات محفوظة على هذا الجهاز.',
   's6a.profiles.saved': 'تم حفظ الملف {name}.',
   's6a.profiles.applied':
-    '{count, plural, =0 {طُبّق {name} ولم يتغير شيء} one {طُبّق {name} وتغيّر إعداد واحد} two {طُبّق {name} وتغيّر إعدادان} few {طُبّق {name} وتغيّرت # إعدادات} many {طُبّق {name} وتغيّر # إعدادًا} other {طُبّق {name} وتغيّر # إعداد}}',
+    '{count, plural, zero {طُبّق {name} ولم يتغير شيء} one {طُبّق {name} وتغيّر إعداد واحد} two {طُبّق {name} وتغيّر إعدادان} few {طُبّق {name} وتغيّرت # إعدادات} many {طُبّق {name} وتغيّر # إعدادًا} other {طُبّق {name} وتغيّر # إعداد}}',
   's6a.profiles.error.profile_name_required': 'أعطِ الملف اسمًا.',
   's6a.profiles.error.profile_name_taken': 'يوجد ملف بهذا الاسم.',
   's6a.profiles.error.profile_invalid': 'هذا ليس ملفًا مُصدَّرًا.',
