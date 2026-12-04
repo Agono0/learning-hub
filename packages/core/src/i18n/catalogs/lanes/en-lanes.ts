@@ -216,6 +216,7 @@ import { en as en_pro_guest_reader } from './pro-guest-reader'
 import { en as en_quotes_library } from './quotes-library'
 import { en as en_remedial_panel } from './remedial-panel'
 import { en as en_rfg_retrieval_page } from './rfg-retrieval-page'
+import { en as en_s4_ar_leftovers } from './s4-ar-leftovers'
 import { en as en_s4_studio_labels } from './s4-studio-labels'
 import { en as en_s4_system_leftovers } from './s4-system-leftovers'
 import { en as en_t1_study_sync } from './t1-study-sync'
@@ -439,6 +440,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_quotes_library,
   en_remedial_panel,
   en_rfg_retrieval_page,
+  en_s4_ar_leftovers,
   en_s4_studio_labels,
   en_s4_system_leftovers,
   en_t1_study_sync,
