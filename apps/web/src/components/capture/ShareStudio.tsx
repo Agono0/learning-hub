@@ -678,7 +678,7 @@ export function ShareStudio() {
         <div
           ref={saveRef}
           style={{ marginBottom: position.covered ? position.raisedBy : undefined }}
-          className="flex flex-wrap gap-2"
+          className="flex flex-wrap gap-2 [&>button]:min-h-11 max-[420px]:[&>button]:w-full"
         >
           <Button loading={false} disabled={item === null} onClick={() => void saved(target)}>
             {t('capture.i18n.share.save')}

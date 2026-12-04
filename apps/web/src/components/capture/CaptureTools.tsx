@@ -14,20 +14,26 @@
  *   is open (`capture-notify`).
  */
 import { useEffect, useState } from 'react'
+import dynamic from 'next/dynamic'
 import { captureControl, sharedDeviceNotice } from '@learning-hub/core/capture/shared-device'
 import { Tabs } from '@/ui/Tabs'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { useSessionKind } from '@/lib/capture-session'
 import { captureNoticesSuppressed, flushQuietSummary } from '@/lib/capture-notify'
-import { CaptureClipStudio } from './CaptureClipStudio'
-import { SelectionCapturePanel } from './SelectionCapturePanel'
-import { CaptureTemplatesPanel } from './CaptureTemplatesPanel'
-import { TemplateStructurePanel } from './TemplateStructurePanel'
-import { VoiceCapturePanel } from './VoiceCapturePanel'
-import { CaptureQueuePanel } from './CaptureQueuePanel'
 import { QuickCaptureBox } from './QuickCaptureBox'
-import { CodeScanPanel } from './CodeScanPanel'
-import { ScanExtrasPanel } from './ScanExtrasPanel'
+
+/** Panels load when their tab opens; the quick box stays eager because it is the first tab. */
+function PanelSkeleton() {
+  return <div className="h-32 animate-pulse rounded-lg bg-surface-sunken" aria-hidden="true" data-testid="capture-panel-skeleton" />
+}
+const CaptureClipStudio = dynamic(() => import('./CaptureClipStudio').then((m) => m.CaptureClipStudio), { loading: PanelSkeleton })
+const SelectionCapturePanel = dynamic(() => import('./SelectionCapturePanel').then((m) => m.SelectionCapturePanel), { loading: PanelSkeleton })
+const CaptureTemplatesPanel = dynamic(() => import('./CaptureTemplatesPanel').then((m) => m.CaptureTemplatesPanel), { loading: PanelSkeleton })
+const TemplateStructurePanel = dynamic(() => import('./TemplateStructurePanel').then((m) => m.TemplateStructurePanel), { loading: PanelSkeleton })
+const VoiceCapturePanel = dynamic(() => import('./VoiceCapturePanel').then((m) => m.VoiceCapturePanel), { loading: PanelSkeleton })
+const CaptureQueuePanel = dynamic(() => import('./CaptureQueuePanel').then((m) => m.CaptureQueuePanel), { loading: PanelSkeleton })
+const CodeScanPanel = dynamic(() => import('./CodeScanPanel').then((m) => m.CodeScanPanel), { loading: PanelSkeleton })
+const ScanExtrasPanel = dynamic(() => import('./ScanExtrasPanel').then((m) => m.ScanExtrasPanel), { loading: PanelSkeleton })
 
 type Tool =
   'quick' | 'clip' | 'selection' | 'templates' | 'structure' | 'voice' | 'scan' | 'extras' | 'queue'
