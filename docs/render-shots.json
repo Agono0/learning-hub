@@ -1,6 +1,6 @@
 {
   "generated": "scripts/ux-shots.mjs",
-  "commit": "a7c06975e51f98429716325a85e33cb765a7812c",
+  "commit": "37b88f3608a709eb919cb24fb0b559a832224198",
   "shots": 1118,
   "routes": [
     {
@@ -315,7 +315,7 @@
       "sha": "4ad6fdb687ac0470642774e46a0b64ba5cbb94aa",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "unrun",
+      "verdict": "rendered",
       "states": []
     },
     {
@@ -711,7 +711,7 @@
       "sha": "539537ad059c067b1f4fcf1a0f3ab75a5735e93e",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "unrun",
+      "verdict": "rendered",
       "states": []
     },
     {
@@ -729,13 +729,13 @@
       "sha": "7ac9e4a7a96259c2e67698ec927fdb31c1af1639",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "unrun",
+      "verdict": "rendered",
       "states": []
     },
     {
       "route": "elaborative-interrogation",
       "name": "elaborative-interrogation",
-      "sha": "202f11ff7dfce6b9c7fef65ef9c6ef42698a31f7",
+      "sha": "1a677523f4f00a1be8c59912b92bcb8a6ec9bd4b",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
@@ -756,7 +756,7 @@
       "sha": "e7187297391f0b1d01b6563a197233c091549a47",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "unrun",
+      "verdict": "rendered",
       "states": []
     },
     {
@@ -900,13 +900,13 @@
       "sha": "0e62d517277b0da6b40f6639020dfa8e8d5e99a5",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "unrun",
+      "verdict": "rendered",
       "states": []
     },
     {
       "route": "feynman",
       "name": "feynman",
-      "sha": "472ed068ddb891c5f5fdbe369b394226bfc6f87a",
+      "sha": "79874fd4cb69e278c70a9b0596fda37656b6df45",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
@@ -969,7 +969,7 @@
     {
       "route": "free-recall",
       "name": "free-recall",
-      "sha": "c031acfe1053d5c5b3a8bcb97999c39425f0acb8",
+      "sha": "45bb80b060b826a1edfd6c59ccd29e3d9add0360",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
@@ -1059,7 +1059,7 @@
     {
       "route": "inbox/organize",
       "name": "inbox-organize",
-      "sha": "eb4f9df791d546c638753b905889e2b6f75a6d9c",
+      "sha": "2ede69bdb07db9416bda187b4e2d520eb304aef7",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
@@ -1113,7 +1113,7 @@
     {
       "route": "interference",
       "name": "interference",
-      "sha": "55f779d896692858951c59951dd851df085966c7",
+      "sha": "99db1646bf0d9a30518d8bbd5a204913160b185f",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
@@ -1590,7 +1590,7 @@
     {
       "route": "retrieval-forgetting",
       "name": "retrieval-forgetting",
-      "sha": "0671e0c78df96f808dc4a24c94ff2dae1facb82b",
+      "sha": "b13a0e6edea90ce27d2cd593695f9036cc76ca22",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
@@ -2238,7 +2238,7 @@
     {
       "route": "tutor",
       "name": "tutor",
-      "sha": "36107cc51e86a693fd63c6bd3f9edae24f94eed3",
+      "sha": "79b63478fecf0e84a7014c0410a3fa5bb27068de",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
