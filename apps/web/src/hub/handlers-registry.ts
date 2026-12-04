@@ -2251,6 +2251,7 @@ import * as s6OnboardingTipsRoute from '../server/handlers/onboarding/tips/route
 import * as s6AdminLimitWarningsRoute from '../server/handlers/admin/limit-warnings/route'
 import * as s6AdminInviteMailRoute from '../server/handlers/admin/invite-mail/route'
 import * as s6AdminInviteMailEventsRoute from '../server/handlers/admin/invite-mail/events/route'
+import * as settingsAtRest from '../server/handlers/settings/at-rest/route'
 import * as s6OperatorActionsRoute from '../server/handlers/operator/actions/route'
 import * as s6OperatorAreasRoute from '../server/handlers/operator/areas/route'
 import * as s6OperatorAuditRoute from '../server/handlers/operator/audit/route'
@@ -2290,6 +2291,7 @@ add('admin/limit-warnings', s6AdminLimitWarningsRoute)
 add('admin/invite-mail', s6AdminInviteMailRoute)
 add('admin/invite-mail/events', s6AdminInviteMailEventsRoute)
 add('operator/actions', s6OperatorActionsRoute)
+add('settings/at-rest', settingsAtRest)
 add('operator/areas', s6OperatorAreasRoute)
 add('operator/audit', s6OperatorAuditRoute)
 add('operator/grants', s6OperatorGrantsRoute)

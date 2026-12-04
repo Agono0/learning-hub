@@ -1505,3 +1505,8 @@ VRS-007 (history size cap) is wired in S6-X: stored in note_system_settings (mig
 ## Section 6 wiring note (S6-AE)
 
 Wired in S6-AE: TutorNotesPanel and TutorRatingSummary in TutorSessionsPanel (/online), PlanLimitNotice in app/tutor, FormListSearch in FormsWorkspace (/forms), ScrollToFirstMatch in app/layout.tsx.
+
+## Section 6 follow-up: S6-AE round 2
+
+- pages/blocks/addable-kinds: S6-C/S6-D editor area, left to those slices (S6-AE reviewed, backlog row only, owner decision 21:12 04 Dec).
+- Wired in S6-AE round 2: SRL studio save (start+complete through /api/srl/sessions), stale-data notice on /sources, /tasks and /reading (ODN-008), graph controls cluster in NoteGraphView (KNW-360/361/365), VaultAtRestPanel in Settings > Storage with migration 685 and /api/settings/at-rest (ENC-055/ENC-062).

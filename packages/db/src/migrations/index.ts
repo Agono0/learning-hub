@@ -418,6 +418,7 @@ import { operatorActionsMigration } from './674-operator-actions'
 import { captureSnapshotMigration } from './676-capture-snapshot'
 import { placementResultsMigration } from './687-placement-results'
 import { audioPackMarketplaceMigration } from './684-audio-pack-marketplace'
+import { vaultAtRestLogMigration } from './685-vault-at-rest-log'
 import { planCopiesMigration } from './686-plan-copies'
 import { historyCapMigration } from './689-history-cap'
 import { relationEdgesMigration } from './690-relation-edges'
@@ -940,6 +941,7 @@ export const MIGRATIONS: readonly Migration[] = [
   captureSnapshotMigration,
   // Sound pack marketplace: listings and versions (AUDIO-1). Number 684, slice S6-AC.
   audioPackMarketplaceMigration,
+  vaultAtRestLogMigration,
   // A shared plan copied into the viewer's account (LIB-1). Number 686, slice S6-AD.
   planCopiesMigration,
   // Learner placement results (ONB-1, LMS-081). Number 687, slice S6-AN.
