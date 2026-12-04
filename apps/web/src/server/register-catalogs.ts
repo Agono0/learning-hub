@@ -21,3 +21,21 @@ registerCatalog('ar', arabicCatalog)
 // Registering the whole English catalog here, in place, is what the client ends up holding, so the
 // first paint has words. It costs the server bundle only: this module is never in a browser graph.
 registerWholeEnglish(englishCatalog)
+
+/*
+ * INVARIANT this file depends on (the Arabic registration above relied on it silently too): the
+ * `CATALOGS` object that instrumentation.ts fills is the SAME module instance a page's server render
+ * reads. `register()` runs once in the Node server process, so that holds only while Next does not
+ * bundle `@learning-hub/core/i18n/catalogs/registry` separately for the instrumentation graph and for
+ * the app-route (SSR) graph, and while the HTML is produced by that process. A statically
+ * prerendered page (built by `next build`) is rendered in a build worker that may not run
+ * `register()`, and would bake raw keys in.
+ *
+ * Check, on a machine where Next runs (`next dev` here dies: Turbopack panics on node:dgram, webpack
+ * on node:dns):
+ *   cd apps/web && npx next build && npx next start -p 3000 &
+ *   curl -s localhost:3000/diagnostics/platform-server | grep -oE 's4\.[a-z0-9]+\.[A-Za-z0-9_.]+' | sort -u | wc -l
+ * Pass: prints 0, and the same HTML contains "Platform server". Also run the grep over
+ * `.next/server/app/diagnostics/platform-server.html` if that file exists (the prerendered copy).
+ * If either shows keys, import this module from the page's own graph instead of relying on boot.
+ */
