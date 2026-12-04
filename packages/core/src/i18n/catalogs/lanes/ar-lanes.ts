@@ -156,6 +156,7 @@ import { ar as ar_l6c_card_schedule } from './l6c-card-schedule.ar'
 import { ar as ar_l6d_reading_studio } from './l6d-reading-studio'
 import { ar as ar_l6m_multidoc } from './l6m-multidoc.ar'
 import { ar as ar_l6u_reading_lists } from './l6u-reading-lists.ar'
+import { ar as ar_l6v_ambient_prefs } from './l6v-ambient-prefs.ar'
 import { ar as ar_l6x_excerpts } from './l6x-excerpts.ar'
 import { ar as ar_l6x_review_ahead } from './l6x-review-ahead.ar'
 import { ar as ar_l6y_shelf } from './l6y-shelf.ar'
@@ -345,6 +346,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_l6d_reading_studio,
   ar_l6m_multidoc,
   ar_l6u_reading_lists,
+  ar_l6v_ambient_prefs,
   ar_l6x_excerpts,
   ar_l6x_review_ahead,
   ar_l6y_shelf,

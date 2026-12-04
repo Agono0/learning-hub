@@ -216,7 +216,8 @@ async function shoot(browser, slug) {
       const html = writeHtml(slug, theme)
       let probe = null
       try {
-        await page.goto(`file://${html}`, { waitUntil: 'load' })
+        const query = args.query ? String(args.query) : ''
+        await page.goto(`file://${html}${query}`, { waitUntil: 'load' })
         await page.waitForTimeout(400)
         probe = await page.evaluate(() => {
           const root = document.getElementById('root')
