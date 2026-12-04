@@ -1385,4 +1385,8 @@ export const LEGACY_EN: Record<string, string> = {
 }
 
 /** The catalog the app reads: the legacy keys, then every lane key on top. */
+/**
+ * The whole English catalog, which is what `CATALOGS.en` still is. Splitting it is one line in
+ * ./registry (`en` becomes `EN_CORE`, ./en-core) once every surface passes its lane manifest.
+ */
 export const en: Record<string, string> = { ...LEGACY_EN, ...LANE_EN }

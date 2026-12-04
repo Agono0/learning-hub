@@ -15,7 +15,9 @@
 import {
   CATALOGS,
   ensureCatalog,
+  ensureLanes,
   isCatalogLoaded,
+  isLaneLoaded,
   layerCatalogs,
   registerCatalog,
 } from './catalogs/registry'
@@ -48,9 +50,19 @@ export const DEFAULT_LOCALE: SupportedLocale = 'en'
 /**
  * Bundled catalogs, live: English ships with the app, and every other locale is a chunk that
  * `ensureCatalog` loads on demand and `registerCatalog` fills in place (catalogs/registry.ts).
- * Server code and tests register all of them up front through catalogs/eager.
+ * Server code and tests register all of them up front where they start: apps/web/src/lib/api.ts,
+ * the two tests/setup/i18n-catalogs.ts files, the render-preview support and lock entries, and
+ * scripts/check-i18n-parity.mjs. English lanes load per surface through `ensureLanes`.
  */
-export { CATALOGS, ensureCatalog, isCatalogLoaded, layerCatalogs, registerCatalog }
+export {
+  CATALOGS,
+  ensureCatalog,
+  ensureLanes,
+  isCatalogLoaded,
+  isLaneLoaded,
+  layerCatalogs,
+  registerCatalog,
+}
 
 /** True when the locale's catalog exists. */
 export function isSupportedLocale(locale: string): locale is SupportedLocale {

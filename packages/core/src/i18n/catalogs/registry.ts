@@ -16,12 +16,19 @@
  * locale, base language, English, the key itself) carries the words until the chunk lands. It never
  * throws and never shows an empty string.
  *
+ * English is loadable per lane in the same shape: {@link ensureLanes} imports a lane's English map
+ * and merges it into `CATALOGS.en` in place. `CATALOGS.en` is still the whole catalog today, so
+ * the call is a no-op until a surface passes its lane manifest and the registry starts from
+ * `EN_CORE` (the legacy keys plus {@link EAGER_LANE_TAGS}, the lanes the shell paints with).
+ *
  * Server code and tests need every catalog synchronously, because an Arabic API response must not
  * come back English. They register the rest themselves, at the one place each of them already goes
- * through: `apps/web/src/lib/api.ts` for the API layer, the vitest setups for the suite, and the
- * parity script for the whole-catalog check. It is done there and not in a module of its own
- * because a module whose only job is that side effect reads as unreachable to the caller gate,
- * which counts name-level imports.
+ * through: `apps/web/src/lib/api.ts` (lines 19-34) for the API layer, `packages/core/tests/setup/
+ * i18n-catalogs.ts` and `apps/web/tests/setup/i18n-catalogs.ts` for the suite,
+ * `apps/web/render-preview/support-entry.tsx` and `lock-entry.tsx` for the render previews, and
+ * `scripts/check-i18n-parity.mjs` for the whole-catalog check. It is done there and not in a module
+ * of its own because a module whose only job is that side effect reads as unreachable to the caller
+ * gate, which counts name-level imports.
  */
 import { en } from './en'
 
@@ -38,7 +45,7 @@ function base(locale: string): string {
   return locale.split('-')[0]!.toLowerCase()
 }
 
-/** Fills a locale's catalog in place. Called by `./eager` and by `ensureCatalog`. */
+/** Fills a locale's catalog in place. Called by `ensureCatalog` and by the server and test setups listed in the header. */
 export function registerCatalog(locale: string, catalog: Catalog): void {
   const tag = base(locale)
   CATALOGS[tag] = catalog
@@ -96,3 +103,77 @@ export function layerCatalogs(own: Record<string, Catalog>): Record<string, Cata
     get: (_, tag) => (typeof tag === 'string' ? layer(tag) : undefined),
   })
 }
+
+/**
+ * Lanes the shell paints with in every route (nav labels, route titles, announcements). They stay
+ * in the eager English core, so a surface never lists them in its manifest and never waits on them.
+ */
+export const EAGER_LANE_TAGS: readonly string[] = ['a16-nav', 'a15-route-titles', 'a15-announce']
+
+export type LaneLoaders = () => Promise<Record<string, () => Promise<{ en: Catalog }>>>
+
+/**
+ * Builds a lane loader that fills `target` in place, so the object a translator reads never
+ * changes identity. Exported for tests; the registry's own is {@link ensureLanes}.
+ */
+export function createLaneLoader(
+  target: Catalog,
+  loaders: LaneLoaders,
+  eager: readonly string[] = EAGER_LANE_TAGS,
+): {
+  ensureLanes: (tags: readonly string[]) => Promise<void>
+  isLaneLoaded: (tag: string) => boolean
+} {
+  const done = new Set<string>(eager)
+  const pending = new Map<string, Promise<void>>()
+  const load = (tag: string): Promise<void> => {
+    if (done.has(tag)) return Promise.resolve()
+    let hit = pending.get(tag)
+    if (!hit) {
+      hit = loaders()
+        .then((table) => {
+          const loader = table[tag]
+          if (!loader) throw new Error(`unknown catalog lane: ${tag}`)
+          return loader()
+        })
+        .then((module) => {
+          Object.assign(target, module.en)
+          done.add(tag)
+        })
+        .finally(() => pending.delete(tag))
+      pending.set(tag, hit)
+    }
+    return hit
+  }
+  return {
+    ensureLanes: async (tags) => {
+      await Promise.all(tags.map(load))
+    },
+    isLaneLoaded: (tag) => done.has(tag),
+  }
+}
+
+/**
+ * Where the registry's own loader finds a lane. `CATALOGS.en` still holds every lane, so every lane
+ * is already here and this table loads nothing. Part (c) of the split swaps this one constant for
+ * `async () => (await import('./lanes/lane-loaders')).LANE_LOADERS` when `en` becomes `EN_CORE`.
+ * It cannot be that today: a reachable `import()` of the generated table makes esbuild cut all 210
+ * lane modules into chunks of their own while `en` still imports them statically, which measured
+ * +19,568 bytes on every route and nothing saved. Manifest tags are checked against the lane files
+ * by `scripts/check-surface-lanes.mjs`, so a typo in a manifest still fails.
+ */
+const WHOLE_ENGLISH: LaneLoaders = async () =>
+  new Proxy({}, { get: (_, key) => (key === 'then' ? undefined : async () => ({ en: {} })) })
+
+const lanes = createLaneLoader(CATALOGS.en!, WHOLE_ENGLISH)
+
+/**
+ * Loads the English lanes a surface renders, merging them into `CATALOGS.en` in place. A translator
+ * built before the lanes land resolves them afterwards through {@link layerCatalogs}. A key whose
+ * lane is not loaded renders as the key itself, so `scripts/check-surface-lanes.mjs` fails a surface
+ * that calls a key outside its manifest. The loader created by `createLaneLoader` rejects on a tag that names no lane.
+ */
+export const ensureLanes = lanes.ensureLanes
+
+/** True when the lane's English map is in `CATALOGS.en`. Eager lanes always are. */
+export const isLaneLoaded = lanes.isLaneLoaded
