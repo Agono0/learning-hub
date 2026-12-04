@@ -11,6 +11,8 @@ import {
   type ReactNode,
 } from 'react'
 import { AlertCircle, CheckCircle2, Info, X } from 'lucide-react'
+import { useStoredSetting } from '@/lib/settings-store'
+import { CALM_SCREENS_ID, visibleToastIds } from '@learning-hub/core/cognitive/preferences-S6-U'
 import { WRITE_FAILED_EVENT, type WriteFailedDetail } from '@/lib/write-failure'
 import { cx } from './cx'
 import { IconButton } from './IconButton'
@@ -137,28 +139,41 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     [dismiss],
   )
 
-  const toast = useCallback(
-    (input: ToastInput | string) => {
-      const normalized: ToastInput = typeof input === 'string' ? { title: input } : input
-      const id = seqRef.current++
-      const tone = normalized.tone ?? 'neutral'
-      const record: ToastRecord = {
-        id,
-        title: normalized.title,
-        description: normalized.description,
+  const toast = useCallback((input: ToastInput | string) => {
+    const normalized: ToastInput = typeof input === 'string' ? { title: input } : input
+    const id = seqRef.current++
+    const tone = normalized.tone ?? 'neutral'
+    const record: ToastRecord = {
+      id,
+      title: normalized.title,
+      description: normalized.description,
+      tone,
+      durationMs: resolveToastDuration({
+        durationMs: normalized.durationMs,
+        hasAction: !!normalized.action,
         tone,
-        durationMs: resolveToastDuration({
-          durationMs: normalized.durationMs,
-          hasAction: !!normalized.action,
-          tone,
-        }),
-        ...(normalized.action ? { action: normalized.action } : {}),
-      }
-      setItems((prev) => [...prev.slice(-3), record])
-      arm(id, record.durationMs)
-    },
-    [arm, dismiss],
-  )
+      }),
+      ...(normalized.action ? { action: normalized.action } : {}),
+    }
+    setItems((prev) => [...prev.slice(-3), record])
+    // The clock starts when the toast is drawn (see the effect below), so a toast that waits its
+    // turn under calm screens is not gone before anyone saw it.
+  }, [])
+
+  // Calm screens (SET-3): one toast at a time, the rest wait. Off, everything shows as before.
+  const calm = useStoredSetting<boolean>(CALM_SCREENS_ID) === true
+  const shownIds = useMemo(() => new Set(visibleToastIds(items, calm)), [items, calm])
+  const shown = useMemo(() => items.filter((item) => shownIds.has(item.id)), [items, shownIds])
+
+  // A toast's clock starts once, the first time it is drawn.
+  const started = useRef<Set<number>>(new Set())
+  useEffect(() => {
+    for (const item of shown) {
+      if (started.current.has(item.id)) continue
+      started.current.add(item.id)
+      arm(item.id, item.durationMs)
+    }
+  }, [shown, arm])
 
   // A write that did not land reaches the person from wherever it happened
   // (reportWriteFailure), not only from the page that owns the mutation.
@@ -176,7 +191,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (!isActionShortcut(event)) return
-      const newest = [...items].reverse().find((item) => item.action)
+      const newest = [...shown].reverse().find((item) => item.action)
       if (!newest?.action) return
       event.preventDefault()
       newest.action.onSelect()
@@ -184,7 +199,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [items, dismiss])
+  }, [shown, dismiss])
 
   const value = useMemo(() => ({ toast, dismiss }), [toast, dismiss])
 
@@ -196,7 +211,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         aria-atomic="false"
         className="pointer-events-none fixed end-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-[70] flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-2 md:bottom-5 print:hidden"
       >
-        {items.map((item) => (
+        {shown.map((item) => (
           <div
             key={item.id}
             role={item.tone === 'danger' ? 'alert' : 'status'}

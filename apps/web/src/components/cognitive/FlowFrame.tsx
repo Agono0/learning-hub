@@ -22,6 +22,8 @@ import {
   type FlowStep,
 } from '@learning-hub/core/cognitive/steps'
 import { slotFor, type ActionSlot } from '@learning-hub/core/cognitive/placement'
+import { useStoredSetting } from '@/lib/settings-store'
+import { STEP_HINT_ID, stepHint } from '@learning-hub/core/cognitive/preferences-S6-U'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { Button } from '@/ui'
 
@@ -42,13 +44,30 @@ export function useStepFlow(total: number, initial = 1) {
   }
 }
 
-export function FlowProgress({ flow, testId }: { flow: FlowStep; testId?: string }) {
+export function FlowProgress({
+  flow,
+  testId,
+  taskId,
+}: {
+  flow: FlowStep
+  testId?: string
+  /** A budgeted core task (`core/cognitive/budget`). With the step hint on, the flow says how many steps it is meant to take. */
+  taskId?: string
+}) {
   const t = useAppTranslator()
+  const hint = stepHint(taskId, flow.total, useStoredSetting<boolean>(STEP_HINT_ID) === true)
   return (
     <div className="flex items-center gap-2">
       <p className="text-xs font-semibold text-secondary" data-testid={testId ?? 'flow-step-text'}>
         {stepText(flow, t)}
       </p>
+      {hint ? (
+        <p className="text-xs text-tertiary" data-testid="flow-step-hint">
+          {t.t(hint.met ? 'cognitive.prefs.steps.hintMet' : 'cognitive.prefs.steps.hintOver', {
+            budget: hint.budget,
+          })}
+        </p>
+      ) : null}
       <div
         className="flex gap-1"
         role="progressbar"
@@ -121,8 +140,10 @@ export function StepGroup({
   onFinish,
   finishLabel,
   extra,
+  taskId,
   children,
 }: {
+  taskId?: string
   flow: FlowStep
   onBack: () => void
   onNext: () => void
@@ -152,7 +173,7 @@ export function StepGroup({
   })
   return (
     <div className="space-y-3">
-      <FlowProgress flow={flow} />
+      <FlowProgress flow={flow} taskId={taskId} />
       {children}
       <ActionBar actions={actions} />
     </div>

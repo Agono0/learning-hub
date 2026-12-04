@@ -11,6 +11,13 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { ChevronDown, ChevronUp, Plus, Tag as TagIcon } from 'lucide-react'
 import { useStoredSetting } from '@/lib/settings-store'
+import { choiceOptions, prefillField } from '@learning-hub/core/cognitive/defaults'
+import { cleanTagInput, suggestTagFix } from '@learning-hub/core/cognitive/forgiving'
+import {
+  FORGIVING_INPUT_ID,
+  REMEMBER_RECENT_ID,
+} from '@learning-hub/core/cognitive/preferences-S6-U'
+import { readRecentStore, rememberRecentValue } from '@/lib/recent-values'
 import { hubFetch } from '@/lib/transport'
 import { Button } from '@/ui'
 import { FocusTrap } from '@/ui/FocusTrap'
@@ -37,8 +44,12 @@ export function TagPane() {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
   const [tags, setTags] = useState<TagRecord[]>([])
+  const forgiving = useStoredSetting<boolean>(FORGIVING_INPUT_ID) !== false
+  const remember = useStoredSetting<boolean>(REMEMBER_RECENT_ID) !== false
   const [name, setName] = useState('')
   const [color, setColor] = useState('')
+  const [recentColors, setRecentColors] = useState<string[]>([])
+  const [colorTouched, setColorTouched] = useState(false)
   const [parentId, setParentId] = useState('')
   const [notice, setNotice] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -66,13 +77,35 @@ export function TagPane() {
     setView(body.view ?? null)
   }, [])
 
+  // Recent colours (SET-3, remember recent values): offered as a list, the newest prefilled until
+  // the person types their own. Off, the field stays empty and nothing is stored.
+  useEffect(() => {
+    if (!remember) {
+      setRecentColors([])
+      return
+    }
+    const store = readRecentStore()
+    setRecentColors(choiceOptions('tag.color', store))
+    const newest = prefillField('tag.color', store).value
+    if (newest && !colorTouched) setColor(newest)
+  }, [remember, colorTouched])
+
+  // Forgiving input (SET-3): near-miss existing tags for what is typed, never applied unasked.
+  const fixes = forgiving
+    ? suggestTagFix(
+        name,
+        tags.map((tag) => tag.name),
+      )
+    : []
+
   const create = async () => {
     setError(null)
     setNotice(null)
+    const sentName = forgiving ? cleanTagInput(name) : name
     const body = await api('/api/tags', {
       method: 'POST',
       body: JSON.stringify({
-        name,
+        name: sentName,
         color: color || undefined,
         parentId: parentId || undefined,
       }),
@@ -90,8 +123,15 @@ export function TagPane() {
       return
     }
     if (body.existing) setNotice(t('tags.create.opened-existing'))
+    let nextColor = ''
+    if (remember && color.trim()) {
+      const store = rememberRecentValue('tag.color', color)
+      setRecentColors(choiceOptions('tag.color', store))
+      nextColor = prefillField('tag.color', store).value ?? ''
+    }
     setName('')
-    setColor('')
+    setColor(nextColor)
+    setColorTouched(false)
     await refresh()
   }
 
@@ -211,9 +251,20 @@ export function TagPane() {
             className="rounded-md border border-border bg-surface px-2 py-1.5 text-sm text-strong"
             value={color}
             placeholder="#6366f1"
-            onChange={(event) => setColor(event.target.value)}
+            onChange={(event) => {
+              setColorTouched(true)
+              setColor(event.target.value)
+            }}
+            list={recentColors.length > 0 ? 'tag-recent-colors' : undefined}
             aria-label={t('tags.create.color')}
           />
+          {recentColors.length > 0 ? (
+            <datalist id="tag-recent-colors">
+              {recentColors.map((value) => (
+                <option key={value} value={value} />
+              ))}
+            </datalist>
+          ) : null}
         </label>
         <label className="flex flex-col gap-1 text-xs text-tertiary">
           {t('tags.create.parent')}
@@ -235,6 +286,21 @@ export function TagPane() {
           <Plus className="size-4" /> {t('tags.create.submit')}
         </Button>
       </form>
+      {fixes.length > 0 ? (
+        <p className="text-sm text-secondary" data-testid="tag-did-you-mean">
+          {t('cognitive.prefs.forgiving.didYouMean')}{' '}
+          {fixes.map((fix) => (
+            <button
+              key={fix.tag}
+              type="button"
+              className="me-2 underline"
+              onClick={() => setName(fix.tag)}
+            >
+              {fix.tag}
+            </button>
+          ))}
+        </p>
+      ) : null}
       {error ? <p className="text-sm text-danger-text">{error}</p> : null}
       {notice ? <p className="text-sm text-status-info-text">{notice}</p> : null}
 
