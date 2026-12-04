@@ -96,13 +96,26 @@ function correctionText(line: string, t: (key: string, params?: Record<string, s
     /^(\S+): (disputed, shown at its issued amounts|credit note, shown with its effect on the totals|voided invoice, shown with its effect on the totals)$/.exec(
       line,
     )
-  if (!m) return line
+  if (!m) return { text: line, keyed: false }
   const key = m[2].startsWith('disputed')
     ? 'billing.corrections.disputed'
     : m[2].startsWith('credit')
       ? 'billing.corrections.credit-note'
       : 'billing.corrections.void'
-  return t(key, { number: m[1] })
+  return { text: t(key, { number: m[1] }), keyed: true }
+}
+
+/**
+ * A keyed line is a sentence in the page's language (the translator isolates the number), so it
+ * takes the page direction. A line shown as the route wrote it is English whatever the page is, so
+ * it is its own isolate and its full stop stays with it.
+ */
+function renderCorrection(
+  line: string,
+  t: (key: string, params?: Record<string, string>) => string,
+) {
+  const { text, keyed } = correctionText(line, t)
+  return keyed ? text : <bdi dir="auto">{text}</bdi>
 }
 
 export function BillingScreen() {
@@ -377,9 +390,7 @@ export function BillingScreen() {
               <h3 className="text-sm font-medium">{t('billing.corrections')}</h3>
               <ul className="list-disc space-y-1 ps-5 text-sm text-neutral-600 dark:text-neutral-300">
                 {summary.corrections.map((line) => (
-                  <li key={line}>
-                    <bdi dir="auto">{correctionText(line, t)}</bdi>
-                  </li>
+                  <li key={line}>{renderCorrection(line, t)}</li>
                 ))}
               </ul>
             </div>

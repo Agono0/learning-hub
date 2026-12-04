@@ -5,7 +5,7 @@
  * correction line the core wrote in English, an error from the transport) is moved by the bidi
  * algorithm: the full stop or colon lands on the wrong side of it. The translator isolates the
  * values it interpolates; text that reaches the page outside `t()` has to carry its own isolate.
- * These four strings do, as a `<bdi dir="auto">` wrapper, and this test is the guard.
+ * The three totals do, as a `<bdi dir="auto">` wrapper, and this test is the guard.
  */
 import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -66,7 +66,7 @@ afterEach(() => {
 })
 
 describe('the billing screen in Arabic', () => {
-  it('wraps the three totals and the correction line in a direction-auto isolate', async () => {
+  it('wraps the three totals in a direction-auto isolate and keys the correction line', async () => {
     const { container } = render(<BillingScreen />)
     await waitFor(() => expect(container.textContent).toContain('1250.00 EGP'))
 
@@ -74,7 +74,15 @@ describe('the billing screen in Arabic', () => {
     expect(wrapped).toContain('1250.00 EGP')
     expect(wrapped).toContain('175.00 EGP')
     expect(wrapped).toContain('1425.00 EGP')
-    expect(wrapped.some((w) => w?.includes('CN-2026-0002') && w.includes('إشعار دائن'))).toBe(true)
+    // The correction is keyed Arabic, so it is page-direction text with the number isolated by
+    // the translator, not an auto-direction island (which would take its direction from the
+    // Latin number and read the Arabic sentence left to right).
+    const li = [...container.querySelectorAll('li')].find((el) =>
+      el.textContent?.includes('إشعار دائن'),
+    )
+    expect(li).toBeTruthy()
+    expect(li?.textContent).toContain('\u2068CN-2026-0002\u2069')
+    expect(li?.querySelector('bdi')).toBeNull()
     // Nothing is left as a bare text node beside its label.
     expect(screen.queryByText('1250.00 EGP', { selector: 'span' })).toBeNull()
   })
