@@ -2,6 +2,9 @@
  * @file index.ts
  * @description Per-field prompt bounds (spec 25, PLAT-1034).
  *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
+ *
  * Pure, no I/O. Every field copied into a paid model prompt is bounded on its own, because the
  * body cap stops floods but not one expensive single (rule 1). The bound is per field and per
  * array item, so an oversize title or turn fails validation naming that field rather than the

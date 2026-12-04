@@ -2,6 +2,9 @@
  * @file index.ts
  * @description CLI dispatch architecture rules (spec 25, PLAT-1018).
  *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
+ *
  * Pure, no I/O. Every command lives in a `./commands/*` group and the entry only parses argv,
  * merges plugins and dispatches (rule 1). Concatenation preserves order one-to-one, because
  * reordering imports changes user-facing help (rule 2). Plugins contribute commands at dispatch time

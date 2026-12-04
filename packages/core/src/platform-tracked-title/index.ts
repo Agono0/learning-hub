@@ -2,6 +2,9 @@
  * @file index.ts
  * @description Tracked window title hook rules (spec 25, PLAT-996).
  *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
+ *
  * Pure, no DOM. All formatting lives in core's `trackedTitle` (PLAT-996 rule 1); this module states
  * the wrapper's rules so they can be asserted instead of described. The write is effect-only
  * (rule 3), the app default returns on unmount (rule 4), and the day is injected rather than read

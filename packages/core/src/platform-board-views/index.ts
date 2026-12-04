@@ -2,6 +2,9 @@
  * @file index.ts
  * @description Custom board view store rules (spec 25, PLAT-976).
  *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
+ *
  * Pure, no I/O. A synced task view carries one filter, which cannot express a board whose columns
  * each carry a filter and an apply chip, so the full shape stays device-local until the schema
  * gains a columns column (rule 1). Views validate through core's own schema with kind `custom`

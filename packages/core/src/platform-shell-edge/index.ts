@@ -1,6 +1,9 @@
 /**
  * @file index.ts
  * @description Web APIs, CLI and MCP surfaces, updater channels, webview differences, links,
+ *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
  * supply chain, media limits, localization, DPI, accounts, zoom, telemetry, policy and automation
  * (spec 25, PLAT-087, 105, 106, 123, 127, 133, 134, 192, 200, 262, 362, 521, 526, 563, 566, 572,
  * 583, 584, 591, 622, 625, 672, 701, 704, 707, 710, 713).

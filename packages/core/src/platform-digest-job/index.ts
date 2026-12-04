@@ -2,6 +2,9 @@
  * @file index.ts
  * @description Weekly digest job rules (spec 25, PLAT-1026).
  *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
+ *
  * Pure, no I/O. The job is one-shot and externally scheduled; the server runs no timer for it
  * (rule 1). The window is the trailing seven days from job time (rule 2), delivery fans out to every
  * configured webhook URL and to browsers when VAPID keys exist (rule 3), and the digest needs only

@@ -1,6 +1,9 @@
 /**
  * @file index.ts
  * @description Browser engine, webview and test-matrix rules
+ *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
  * (spec 25, PLAT-843..846, PLAT-848, PLAT-849, PLAT-501, PLAT-505, PLAT-791).
  *
  * Pure, no I/O. The web app ships against evergreen browsers, so engine differences are recorded

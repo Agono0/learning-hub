@@ -2,6 +2,9 @@
  * @file index.ts
  * @description Tauri-target native-module shim rules (spec 25, PLAT-997).
  *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
+ *
  * Pure, no I/O. The shims exist so imports resolve in the webview while any code path that would
  * actually use them fails loudly (rule 3). They are aliased for `LEARNING_HUB_TARGET=tauri` only
  * (rule 4).

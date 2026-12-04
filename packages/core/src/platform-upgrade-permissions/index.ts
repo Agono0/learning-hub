@@ -1,6 +1,9 @@
 /**
  * @file index.ts
  * @description OS upgrade revalidation, permission grants and permission education rules
+ *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
  * (spec 25, PLAT-498..500, PLAT-731, PLAT-734..737, PLAT-854, PLAT-856, PLAT-857).
  *
  * Pure, no I/O. An OS upgrade is the event that quietly takes capability away, so the first launch

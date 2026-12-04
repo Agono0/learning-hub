@@ -2,6 +2,9 @@
  * @file index.ts
  * @description Hub protocol message catalog rules (spec 25, PLAT-999).
  *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
+ *
  * Pure, no I/O. The protocol is the stability boundary between the main thread and the hub worker
  * (rule 1-2): every variant has a receiving handler, request bodies are JSON or form, GET/HEAD carry
  * no body (rule 3), responses are JSON text or bytes (rule 4), and binary payloads are transferred

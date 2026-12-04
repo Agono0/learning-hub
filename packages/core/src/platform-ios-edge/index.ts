@@ -1,6 +1,9 @@
 /**
  * @file index.ts
  * @description iOS and iPadOS rules: version support, upgrade waves, beta protocol, capability
+ *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
  * envelope, Lockdown Mode, background limits, share extension, haptics, notifications and
  * large-screen behavior (spec 25, PLAT-021, PLAT-022, PLAT-191, PLAT-453, PLAT-819..824,
  * PLAT-874..877, PLAT-880, PLAT-881).

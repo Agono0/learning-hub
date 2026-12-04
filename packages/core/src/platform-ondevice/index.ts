@@ -1,6 +1,9 @@
 /**
  * @file index.ts
  * @description On-device speech, speech-to-text, embeddings and calendar-store rules
+ *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
  * (spec 25, PLAT-958..961).
  *
  * Pure, no I/O. Speech is a nicety that degrades to a silent no-op (PLAT-958). Transcription and

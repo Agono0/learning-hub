@@ -2,6 +2,9 @@
  * @file index.ts
  * @description Typed query key factory rules (spec 25, PLAT-977).
  *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
+ *
  * Pure, no I/O. Every entry reproduces the key literals the app already uses, bit-identical, so
  * swapping a literal for a factory call is a pure refactor (rule 1). Only shapes that exist are
  * modelled (rule 2), entries are readonly tuples (rule 3), and a write invalidates the root key

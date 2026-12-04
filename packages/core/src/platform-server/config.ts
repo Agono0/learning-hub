@@ -1,6 +1,9 @@
 /**
  * Server listen configuration, as rules rather than as a side effect.
  *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
+ *
  * The implementation of record is `apps/server/src/config.ts` (spec PLAT-1771).
  * That file reads `process.env` and warns to the console, so it cannot be
  * tested without a process. These are the same precedence rules as pure

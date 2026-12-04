@@ -2,6 +2,9 @@
  * @file index.ts
  * @description Signed request verification ladder rules (spec 25, PLAT-1003).
  *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
+ *
  * Pure, no crypto. Four rungs, in order: no credential headers is anonymous (rule 1); any credential
  * supplied but malformed, stale or not verifying is 401 with no downgrade (rule 2); a valid
  * signature from an unregistered key is 403 register-required (rule 3); a registered key yields the

@@ -2,6 +2,9 @@
  * @file index.ts
  * @description Crash telemetry proxy rules (spec 25, PLAT-1009).
  *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
+ *
  * Pure, no I/O. Reports validate against a platform enum and field bounds that are assumed sane
  * limits rather than measured from clients (rules 1-2). Bodies are read through the capped reader so
  * an oversized report is rejected at the byte level before parsing (rule 3), text is sanitized

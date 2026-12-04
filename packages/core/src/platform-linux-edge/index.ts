@@ -1,6 +1,9 @@
 /**
  * @file index.ts
  * @description Linux distribution, packaging, display server and portal rules
+ *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
  * (spec 25, PLAT-834, PLAT-836..839, PLAT-841).
  *
  * Pure, no I/O. Linux support is a tier list, not a promise (PLAT-834), and every distro difference

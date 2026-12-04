@@ -2,6 +2,9 @@
  * @file index.ts
  * @description MCP server architecture rules (spec 25, PLAT-1019).
  *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
+ *
  * Pure, no I/O. Tool groups live one array per file and concatenate at startup (rule 1); every host
  * runs the same repository queries and no host carries its own SQL (rule 2). The server speaks stdio
  * with no network listener (rule 3), and the catalog names resolve to registered tools (rule 4).

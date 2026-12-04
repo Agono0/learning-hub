@@ -1,6 +1,9 @@
 /**
  * @file index.ts
  * @description Accessibility rules per screen reader, contrast, motion, keyboard discovery and the
+ *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
  * audit process (spec 25, PLAT-485..488, PLAT-491, PLAT-607, PLAT-764, PLAT-767, PLAT-769,
  * PLAT-916, PLAT-917, PLAT-919..921).
  *

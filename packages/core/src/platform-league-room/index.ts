@@ -2,6 +2,9 @@
  * @file index.ts
  * @description LeagueRoom Durable Object contract rules (spec 25, PLAT-1006).
  *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
+ *
  * Pure, no I/O. The class ships as inactive groundwork: the router reaches it only when
  * `LEAGUES_ENABLED` is exactly "true" (rule 1). Every state change is a signed envelope handled in
  * one serialized critical section, in a fixed order, persisting before swapping memory (rules 2-4),

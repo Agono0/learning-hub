@@ -2,6 +2,9 @@
  * @file index.ts
  * @description Accessibility surface contract (spec 25, PLAT-1036).
  *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
+ *
  * Pure, no I/O. The contract is module-level: a pinned component has to exist, export its
  * component, and be reachable through the barrel it is published from, so a rename breaks here
  * before any visual regression could be noticed (rules 1 and 5). The affordances are part of the

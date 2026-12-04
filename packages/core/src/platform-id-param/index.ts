@@ -2,6 +2,9 @@
  * @file index.ts
  * @description Positive-integer id query param rules (spec 25, PLAT-994).
  *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
+ *
  * Pure, no I/O. Course and lesson pages carry their selection in `?id=` rather than a route
  * segment, because the native apps ship a static export that cannot pre-render ids created at
  * runtime (rule 1). Only a positive integer selects anything: zero, negatives, decimals and

@@ -2,6 +2,9 @@
  * @file index.ts
  * @description StudyRoom Durable Object contract rules (spec 25, PLAT-1007).
  *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
+ *
  * Pure, no I/O. Joins carry a signed assertion bounded by core's assertion TTL (rule 1) and resolve
  * through the registered-identity lookup, so the room trusts the `users` row rather than the join
  * payload's self-description (rule 2). Rooms and messages are bounded by the shared validation

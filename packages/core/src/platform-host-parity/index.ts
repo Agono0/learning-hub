@@ -2,6 +2,9 @@
  * @file index.ts
  * @description Cross-host parity contract (spec 25, PLAT-1041).
  *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
+ *
  * Pure, no I/O. Four hosts answer the same domain question and must agree byte for byte, envelope
  * included, because a client should not have to know which host it is talking to (rules 1-2). A
  * host that forks its own logic or its own envelope fails parity rather than being tolerated as a
