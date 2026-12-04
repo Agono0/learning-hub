@@ -55,7 +55,7 @@ const TIER_CONFIG: Record<
   background_theory: {
     label: 'Background Theories (B)',
     icon: Brain,
-    color: 'text-indigo-400',
+    color: 'text-indigo-700 dark:text-indigo-400',
     desc: 'Broad scientific, mathematical, and explanatory frameworks (e.g. CAP, Bayes)',
   },
 }
@@ -71,12 +71,12 @@ export function ReflectiveEquilibriumHUD({
   return (
     <MotionSurface
       id="hud.reflective-equilibrium"
-      className="flex flex-col gap-4 rounded-xl border border-slate-800 bg-slate-900/80 p-5 shadow-lg backdrop-blur-md"
+      className="flex flex-col gap-4 rounded-xl border border-neutral-200 dark:border-slate-800 bg-neutral-50 dark:bg-slate-900/80 p-5 shadow-lg backdrop-blur-md"
     >
       {/* Top Epistemic Metrics Grid */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {/* Metric 1: Coherence Index */}
-        <div className="flex flex-col gap-1.5 rounded-lg border border-slate-800/80 bg-slate-950/50 p-3">
+        <div className="flex flex-col gap-1.5 rounded-lg border border-neutral-200 dark:border-slate-800/80 bg-white dark:bg-slate-950/50 p-3">
           <div className="flex items-center justify-between text-xs font-semibold text-faint">
             <span className="flex items-center gap-1.5">
               <Network className="h-3.5 w-3.5 text-status-info-text" />
@@ -91,13 +91,13 @@ export function ReflectiveEquilibriumHUD({
         </div>
 
         {/* Metric 2: Brier Calibration Index (BCI) */}
-        <div className="flex flex-col gap-1.5 rounded-lg border border-slate-800/80 bg-slate-950/50 p-3">
+        <div className="flex flex-col gap-1.5 rounded-lg border border-neutral-200 dark:border-slate-800/80 bg-white dark:bg-slate-950/50 p-3">
           <div className="flex items-center justify-between text-xs font-semibold text-faint">
             <span className="flex items-center gap-1.5">
-              <Target className="h-3.5 w-3.5 text-indigo-400" />
+              <Target className="h-3.5 w-3.5 text-indigo-700 dark:text-indigo-400" />
               Brier Index (BCI)
             </span>
-            <span className="font-mono text-indigo-300">{brierPercent}%</span>
+            <span className="font-mono text-indigo-800 dark:text-indigo-300">{brierPercent}%</span>
           </div>
           <ProgressBar value={evaluation.brierMetrics.brierCalibrationIndex} />
           <span className="text-10 text-tertiary">
@@ -106,7 +106,7 @@ export function ReflectiveEquilibriumHUD({
         </div>
 
         {/* Metric 3: Calibration Gap & Overconfidence */}
-        <div className="flex flex-col gap-1.5 rounded-lg border border-slate-800/80 bg-slate-950/50 p-3">
+        <div className="flex flex-col gap-1.5 rounded-lg border border-neutral-200 dark:border-slate-800/80 bg-white dark:bg-slate-950/50 p-3">
           <div className="flex items-center justify-between text-xs font-semibold text-faint">
             <span className="flex items-center gap-1.5">
               <ShieldAlert className="h-3.5 w-3.5 text-status-warning-text" />
@@ -127,7 +127,7 @@ export function ReflectiveEquilibriumHUD({
         </div>
 
         {/* Metric 4: Composite Epistemic Mastery */}
-        <div className="flex flex-col gap-1.5 rounded-lg border border-slate-800/80 bg-slate-950/50 p-3">
+        <div className="flex flex-col gap-1.5 rounded-lg border border-neutral-200 dark:border-slate-800/80 bg-white dark:bg-slate-950/50 p-3">
           <div className="flex items-center justify-between text-xs font-semibold text-faint">
             <span className="flex items-center gap-1.5">
               <Sparkles className="h-3.5 w-3.5 text-status-success-text" />
@@ -148,7 +148,7 @@ export function ReflectiveEquilibriumHUD({
 
       {/* Equilibrium Status Banner */}
       {evaluation.isEquilibriumAchieved ? (
-        <div className="flex items-start gap-3 rounded-lg border border-emerald-500/30 bg-emerald-950/30 p-3 text-xs leading-relaxed text-emerald-200">
+        <div className="flex items-start gap-3 rounded-lg border border-emerald-500/30 bg-emerald-50 dark:bg-emerald-950/30 p-3 text-xs leading-relaxed text-emerald-800 dark:text-emerald-200">
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-status-success-text" />
           <div>
             <span className="font-bold uppercase tracking-wider text-status-success-text">
@@ -159,7 +159,7 @@ export function ReflectiveEquilibriumHUD({
           </div>
         </div>
       ) : (
-        <div className="flex items-start gap-3 rounded-lg border border-amber-500/30 bg-amber-950/30 p-3 text-xs leading-relaxed text-amber-200">
+        <div className="flex items-start gap-3 rounded-lg border border-amber-500/30 bg-amber-50 dark:bg-amber-950/30 p-3 text-xs leading-relaxed text-amber-800 dark:text-amber-200">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-status-warning-text" />
           <div>
             <span className="font-bold uppercase tracking-wider text-status-warning-text">
@@ -193,15 +193,15 @@ export function ReflectiveEquilibriumHUD({
                 onClick={() => onSelectTier?.(tier)}
                 className={`flex flex-col gap-1 rounded-lg border p-3 text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                   isSelected
-                    ? 'border-sky-500/50 bg-sky-950/30 ring-2 ring-sky-400/40 shadow-md'
-                    : 'border-slate-800 bg-slate-950/40 hover:border-slate-700'
+                    ? 'border-sky-500/50 bg-sky-50 dark:bg-sky-950/30 ring-2 ring-sky-400/40 shadow-md'
+                    : 'border-neutral-200 dark:border-slate-800 bg-white dark:bg-slate-950/40 hover:border-slate-700'
                 }`}
               >
                 <div className="flex items-center gap-2">
                   <Icon className={`h-4 w-4 shrink-0 ${config.color}`} />
                   <span
                     className={`text-xs font-bold truncate ${
-                      isSelected ? 'text-status-info-text' : 'text-slate-200'
+                      isSelected ? 'text-status-info-text' : 'text-neutral-900 dark:text-slate-200'
                     }`}
                   >
                     {config.label}
