@@ -832,6 +832,10 @@ export const ar: Record<string, string> = {
   'l7.forms.list.responses.none': 'لا ردود',
   'l7.forms.list.responses.one': '{count, plural, zero {لا ردود} one {رد واحد} two {ردان} few {# ردود} many {# ردًّا} other {# ردّ}}',
   'l7.forms.list.responses.other': '{count, plural, zero {لا ردود} one {رد واحد} two {ردان} few {# ردود} many {# ردًّا} other {# ردّ}}',
+  'l7.forms.list.state.draft': 'مسودة',
+  'l7.forms.list.state.published': 'منشور',
+  'l7.forms.list.state.closed': 'مغلق',
+  'l7.forms.list.state.broken': 'يحتاج إلى انتباه',
   'l7.upload.plan.unavailable': 'لا يستقبل هذا النموذج ملفات في الوقت الحالي.',
   'l7.forms.list.state.hint':
     'يظهر وضع كل نموذج بجانبه، فلا يبدو النموذج المغلق أو المؤرشف مفتوحًا.',
