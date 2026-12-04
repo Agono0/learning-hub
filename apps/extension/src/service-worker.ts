@@ -126,12 +126,14 @@ function extensionHeaders(): Record<string, string> {
 
 /** Sends clips that were saved while no backend was reachable. */
 async function flushClipQueue(): Promise<void> {
-  const stored = await chrome.storage.local.get(['clipQueue'])
+  const stored = await chrome.storage.local.get(['clipQueue', 'confirmStaleQueue'])
   const queue = Array.isArray(stored.clipQueue) ? (stored.clipQueue as QueuedClip[]) : []
   if (queue.length === 0) return
   const state = await getState()
   const bases = captureEndpoints(state.loopbackPort || DEFAULT_PORT, appOriginOf(state))
-  const left = await drainClipQueue(fetch, bases, queue, extensionHeaders())
+  const confirmStale = stored.confirmStaleQueue === true
+  const left = await drainClipQueue(fetch, bases, queue, extensionHeaders(), { confirmStale })
+  if (confirmStale) await chrome.storage.local.remove('confirmStaleQueue')
   if (left.length !== queue.length) await chrome.storage.local.set({ clipQueue: left })
 }
 
@@ -236,7 +238,7 @@ chrome.contextMenus?.onClicked.addListener(async (info, tab) => {
     const sent = await sendToFirst(fetch, bases, req, extensionHeaders())
     if (!sent) {
       // Offline clip queue: keep it and retry on the next alarm (spec 17.1 CLP-010).
-      const stored = await chrome.storage.local.get(['clipQueue'])
+      const stored = await chrome.storage.local.get(['clipQueue', 'confirmStaleQueue'])
       const queue = Array.isArray(stored.clipQueue) ? (stored.clipQueue as QueuedClip[]) : []
       const next = enqueueClip(queue, { clientId, req, queuedAt: Date.now() })
       if (next.added) await chrome.storage.local.set({ clipQueue: next.queue })
