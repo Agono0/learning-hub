@@ -389,7 +389,7 @@ export default function CaptureSharePage() {
             {held.map((h) => (
               <li
                 key={h.item.clientId}
-                className="space-y-2 rounded-[16px] border border-red-400/40 p-3 text-sm"
+                className="space-y-2 rounded-[16px] border border-danger-strong/40 p-3 text-sm"
                 data-testid="held-capture"
               >
                 <p className="truncate font-medium">{heldText(h).slice(0, 200)}</p>
