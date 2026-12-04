@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-04",
-  "unreachable": 429,
+  "unreachable": 422,
   "modules": [
     "packages/core/src/a11y/error-prevention.ts",
     "packages/core/src/account/signin-history.ts",
@@ -377,13 +377,6 @@
     "packages/core/src/shelf/sort.ts",
     "packages/core/src/shelf/storage.ts",
     "packages/core/src/shelf/views.ts",
-    "packages/core/src/shells/background-tab.ts",
-    "packages/core/src/shells/parity-statement.ts",
-    "packages/core/src/shells/shell-audio.ts",
-    "packages/core/src/shells/shells.ts",
-    "packages/core/src/shells/shortcuts.ts",
-    "packages/core/src/shells/unavailable.ts",
-    "packages/core/src/shells/window-behaviour.ts",
     "packages/core/src/state/announce.ts",
     "packages/core/src/state/apply.ts",
     "packages/core/src/state/depend.ts",

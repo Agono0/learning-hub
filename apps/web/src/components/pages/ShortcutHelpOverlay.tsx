@@ -175,11 +175,11 @@ export function ShortcutHelpOverlayView({
         data-testid="shortcut-help-overlay"
         className="flex max-h-[80vh] w-full max-w-2xl flex-col rounded-2xl border border-white/60 bg-white/90 p-5 shadow-xl outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/30 dark:focus-visible:ring-white/30 backdrop-blur dark:border-neutral-700/60 dark:bg-neutral-900/90"
       >
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex flex-col items-start gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
           <h2 className="text-base font-medium text-neutral-900 dark:text-neutral-100">
             {t('help.overlay.title')}
           </h2>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={onSaveSheet}
@@ -222,9 +222,9 @@ export function ShortcutHelpOverlayView({
                   <div
                     key={entry.id}
                     data-testid={`help-entry-${entry.id}`}
-                    className="flex min-h-11 items-center justify-between gap-3 rounded-lg px-2 hover:bg-neutral-900/[0.03] dark:hover:bg-white/5"
+                    className="flex min-h-11 flex-col items-start gap-1 rounded-lg px-2 py-2 hover:bg-neutral-900/[0.03] dark:hover:bg-white/5 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:py-0"
                   >
-                    <dt className="min-w-0 truncate text-sm text-start text-neutral-800 dark:text-neutral-200">
+                    <dt className="min-w-0 break-words text-sm text-start text-neutral-800 dark:text-neutral-200">
                       {t(entry.titleKey)}
                     </dt>
                     <dd
