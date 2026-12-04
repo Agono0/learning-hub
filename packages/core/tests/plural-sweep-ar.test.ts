@@ -4,9 +4,49 @@ import { formatMessage, hasPlural, validateMessage } from '../src/i18n/plural'
 
 /**
  * Arabic count messages that were frozen in one grammatical form and now select on the count
- * (plural sweep, batch 1: the capture lanes). Each batch adds its keys here.
+ * (plural sweep, batch 1: the capture lanes; batch 2: l9 courses, social and tutor lanes). Each batch adds its keys here.
  */
 const SWEPT = [
+  'l9.ask.err.paused',
+  'l9.catalogue.count',
+  'l9.collections.count',
+  'l9.community.cards',
+  'l9.community.reportCount',
+  'l9.counter.mine',
+  'l9.counter.minutesValue',
+  'l9.counter.theirs',
+  'l9.decks.cards',
+  'l9.decks.skipped',
+  'l9.exam.limit.some',
+  'l9.leaving.closedNotice',
+  'l9.lifecycle.stopped',
+  'l9.messages.thread',
+  'l9.outline.import.diff.added',
+  'l9.outline.import.diff.moved',
+  'l9.outline.import.diff.recounted',
+  'l9.outline.import.diff.removed',
+  'l9.outline.import.diff.renamed',
+  'l9.outline.progress.summary',
+  'l9.outline.search.matches',
+  'l9.pm.change',
+  'l9.pm.saved',
+  'l9.presence.count',
+  'l9.presence.rest',
+  'l9.preview.unit.count',
+  'l9.raid.resultMembers',
+  'l9.ratings.summary',
+  'l9.recert.batches',
+  'l9.recert.intro',
+  'l9.recert.skipped',
+  'l9.shared.hours',
+  'l9.shared.lessons',
+  'l9.sheet.hours',
+  'l9.sheet.lessons',
+  'l9.statement.paused',
+  'l9.tutor.find.others',
+  'l9.waitlist.admitted',
+  'l9.waitlist.count',
+  'l9.waitlist.noLimit',
   'capdg.matches',
   'capdg.total',
   'caporg.ageDays',
@@ -44,11 +84,13 @@ const arabic = (key: string): string => {
     if (lane.ar[key] !== undefined) return lane.ar[key] as string
   throw new Error(`no Arabic for ${key}`)
 }
-const say = (key: string, n: number, extra: Record<string, string | number> = {}) =>
-  formatMessage(arabic(key), { n, count: n, total: n, ...extra }, 'ar').replace(
-    /[\u2066-\u2069]/g,
-    '',
-  )
+const say = (key: string, n: number, extra: Record<string, string | number> = {}) => {
+  const template = arabic(key)
+  const params: Record<string, string | number> = { n, count: n, total: n, ...extra }
+  // Every other placeholder (a date, a version, a second count) gets a stand-in so none is left raw.
+  for (const m of template.matchAll(/\{(\w+)/g)) if (m[1] && !(m[1] in params)) params[m[1]] = 7
+  return formatMessage(template, params, 'ar').replace(/[\u2066-\u2069]/g, '')
+}
 
 describe('swept Arabic count messages', () => {
   it.each(SWEPT)('%s selects on its count and renders cleanly at every category', (key) => {
@@ -60,6 +102,14 @@ describe('swept Arabic count messages', () => {
       expect(out, `${key} at ${n}`).not.toMatch(/[{}#]/)
       expect(out.trim(), `${key} at ${n}`).not.toBe('')
     }
+  })
+
+  it('agrees the noun in the l9 lanes at 1, 2, 3 and 11', () => {
+    expect(say('l9.catalogue.count', 2)).toBe('دورتان')
+    expect(say('l9.catalogue.count', 11)).toBe('11 دورة')
+    expect(say('l9.counter.minutesValue', 2)).toBe('دقيقتان')
+    expect(say('l9.counter.minutesValue', 5)).toBe('5 دقائق')
+    expect(say('l9.messages.thread', 1)).toBe('السلسلة · رد واحد')
   })
 
   it('agrees the noun with the number at the edges a reader notices', () => {
