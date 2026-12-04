@@ -4,6 +4,8 @@
  * catalog lanes later is a move of these keys and nothing else. `{n}`, `{title}` style holes are
  * filled by `fill`.
  */
+import { formatMessage, hasPlural } from '@learning-hub/core/i18n/plural'
+
 export type SkillGraphCopyKey = keyof typeof EN
 
 const EN = {
@@ -42,7 +44,8 @@ const EN = {
   deleteAsk: 'What should happen to the links of "{title}"?',
   reconnect: 'Join its prerequisites to what it leads to',
   remove: 'Remove its links',
-  counts: '{nodes} skills, {edges} links',
+  counts:
+    '{nodes, plural, one {# skill} other {# skills}}, {edges, plural, one {# link} other {# links}}',
   loading: 'Loading',
   failed: 'That did not work. Try again.',
   'refused.empty-title': 'Give the skill a title.',
@@ -100,7 +103,8 @@ const AR: Record<SkillGraphCopyKey, string> = {
   deleteAsk: 'ماذا نفعل بروابط «{title}»؟',
   reconnect: 'نربط متطلباتها بما تؤدي إليه',
   remove: 'نزيل روابطها',
-  counts: '{nodes} مهارة، {edges} رابط',
+  counts:
+    '{nodes, plural, zero {لا مهارات} one {مهارة واحدة} two {مهارتان} few {# مهارات} many {# مهارة} other {# مهارة}}، {edges, plural, zero {لا روابط} one {رابط واحد} two {رابطان} few {# روابط} many {# رابطًا} other {# رابط}}',
   loading: 'جارٍ التحميل',
   failed: 'لم تنجح العملية. حاول مرة أخرى.',
   'refused.empty-title': 'اكتب عنوانًا للمهارة.',
@@ -140,6 +144,7 @@ export function skillGraphText(
   vars: Record<string, string | number> = {},
 ): string {
   const text = locale === 'ar' ? AR[key] : EN[key]
+  if (hasPlural(text)) return formatMessage(text, vars, locale)
   return text.replace(/\{(\w+)\}/g, (_, name: string) => String(vars[name] ?? ''))
 }
 
