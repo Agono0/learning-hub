@@ -19,7 +19,8 @@ const positionSchema = z.object({
 
 function parseId(id: string): number {
   const sourceId = Number(id)
-  if (!Number.isInteger(sourceId) || sourceId <= 0) throw new ApiError(400, 'invalid id')
+  if (!Number.isInteger(sourceId) || sourceId <= 0)
+    throw new ApiError(400, 'invalid id', undefined, 'invalid_id')
   return sourceId
 }
 
@@ -30,7 +31,7 @@ export const PUT = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
   const body = await readJson(req, positionSchema)
 
   const stored = getBook(sourceId)
-  if (!stored) return Response.json({ error: 'not a book' }, { status: 404 })
+  if (!stored) return Response.json({ error: 'not a book', code: 'not_a_book' }, { status: 404 })
 
   // A fixed-layout book has no chapters to measure a percent against: its spine is its pages, so the ordinal is the
   // page and the percent is how far through the pages it is. One writer either way: `saveReadingPosition`.

@@ -37,11 +37,11 @@ export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const sourceId = queryId(new URL(req.url).searchParams, 'sourceId')
   if (sourceId === null) {
-    throw new ApiError(400, 'sourceId query parameter required')
+    throw new ApiError(400, 'sourceId query parameter required', undefined, 'source_id_required')
   }
 
   const session = getOrCreateSq3rSession(sourceId)
-  if (!session) throw new ApiError(404, 'source not found')
+  if (!session) throw new ApiError(404, 'source not found', undefined, 'source_not_found')
 
   return Response.json({ ok: true, session })
 })
@@ -55,7 +55,7 @@ export const PUT = withRoute(async (req: Request) => {
     reciteNotes: body.reciteNotes,
     completedSteps: body.completedSteps,
   })
-  if (!session) throw new ApiError(404, 'source not found')
+  if (!session) throw new ApiError(404, 'source not found', undefined, 'source_not_found')
 
   return Response.json({ ok: true, session })
 })
@@ -69,9 +69,11 @@ export const POST = withRoute(async (req: Request) => {
   })
 
   if (!outcome.success) {
-    if (outcome.error === 'source_not_found') throw new ApiError(404, 'source not found')
-    if (outcome.error === 'deck_not_found') throw new ApiError(404, 'deck not found')
-    throw new ApiError(400, 'no SQ3R session found for this source')
+    if (outcome.error === 'source_not_found')
+      throw new ApiError(404, 'source not found', undefined, 'source_not_found')
+    if (outcome.error === 'deck_not_found')
+      throw new ApiError(404, 'deck not found', undefined, 'deck_not_found')
+    throw new ApiError(400, 'no SQ3R session found for this source', undefined, 'no_sq3r_session')
   }
 
   return Response.json({

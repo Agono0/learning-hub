@@ -23,7 +23,8 @@ const patchSourceSchema = z.object({
 
 function parseId(id: string): number {
   const sourceId = Number(id)
-  if (!Number.isInteger(sourceId) || sourceId <= 0) throw new ApiError(400, 'invalid id')
+  if (!Number.isInteger(sourceId) || sourceId <= 0)
+    throw new ApiError(400, 'invalid id', undefined, 'invalid_id')
   return sourceId
 }
 
@@ -32,7 +33,7 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
   const { id } = await ctx.params
   const sourceId = parseId(id)
   const detail = getSourceDetail(sourceId)
-  if (!detail) return Response.json({ error: 'not found' }, { status: 404 })
+  if (!detail) return Response.json({ error: 'not found', code: 'not_found' }, { status: 404 })
   return Response.json(detail)
 })
 
@@ -43,7 +44,7 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
   const body = await readJson(req, patchSourceSchema)
 
   const updated = updateSource(sourceId, body)
-  if (!updated) return Response.json({ error: 'not found' }, { status: 404 })
+  if (!updated) return Response.json({ error: 'not found', code: 'not_found' }, { status: 404 })
   return Response.json({ ok: true, source: updated })
 })
 

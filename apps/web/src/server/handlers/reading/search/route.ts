@@ -17,7 +17,8 @@ import { requirePrincipal } from '@/lib/auth'
 
 function parseId(id: string): number {
   const sourceId = Number(id)
-  if (!Number.isInteger(sourceId) || sourceId <= 0) throw new ApiError(400, 'invalid id')
+  if (!Number.isInteger(sourceId) || sourceId <= 0)
+    throw new ApiError(400, 'invalid id', undefined, 'invalid_id')
   return sourceId
 }
 
@@ -26,7 +27,7 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
   const { id } = await ctx.params
   const sourceId = parseId(id)
   const stored = getBook(sourceId)
-  if (!stored) throw new ApiError(404, 'not a book')
+  if (!stored) throw new ApiError(404, 'not a book', undefined, 'not_a_book')
 
   const query = cleanBookQuery(new URL(req.url).searchParams.get('q') ?? '')
   const pages = listBookPages(sourceId)

@@ -94,7 +94,10 @@ export const POST = withRoute(async (req: Request) => {
   switch (body.action) {
     case 'record': {
       if (!normalizeExposureToken(body.token)) {
-        return Response.json({ error: 'token has no letters or digits' }, { status: 400 })
+        return Response.json(
+          { error: 'token has no letters or digits', code: 'token_empty' },
+          { status: 400 },
+        )
       }
       const event = recordExposure(body)
       return Response.json({ ok: true, action: 'record', event })
@@ -115,14 +118,21 @@ export const POST = withRoute(async (req: Request) => {
     case 'promote': {
       const normalized = normalizeExposureToken(body.token)
       if (!normalized) {
-        return Response.json({ error: 'token has no letters or digits' }, { status: 400 })
+        return Response.json(
+          { error: 'token has no letters or digits', code: 'token_empty' },
+          { status: 400 },
+        )
       }
       if (findCardFronts([normalized]).size > 0) {
-        return Response.json({ error: 'a card for this word already exists' }, { status: 409 })
+        return Response.json(
+          { error: 'a card for this word already exists', code: 'card_exists' },
+          { status: 409 },
+        )
       }
 
       const deckId = await resolveDeckId(body.deckId)
-      if (!deckId) return Response.json({ error: 'deck not found' }, { status: 404 })
+      if (!deckId)
+        return Response.json({ error: 'deck not found', code: 'deck_not_found' }, { status: 404 })
 
       const [card] = await db
         .insert(cards)

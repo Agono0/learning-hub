@@ -33,7 +33,8 @@ const patchSchema = z.object({
 
 function parseId(id: string): number {
   const sourceId = Number(id)
-  if (!Number.isInteger(sourceId) || sourceId <= 0) throw new ApiError(400, 'invalid id')
+  if (!Number.isInteger(sourceId) || sourceId <= 0)
+    throw new ApiError(400, 'invalid id', undefined, 'invalid_id')
   return sourceId
 }
 
@@ -69,10 +70,10 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
   const { id } = await ctx.params
   const sourceId = parseId(id)
   const stored = getBook(sourceId)
-  if (!stored) return Response.json({ error: 'not a book' }, { status: 404 })
+  if (!stored) return Response.json({ error: 'not a book', code: 'not_a_book' }, { status: 404 })
 
   const source = getSourceDetail(sourceId)?.source
-  if (!source) return Response.json({ error: 'not found' }, { status: 404 })
+  if (!source) return Response.json({ error: 'not found', code: 'not_found' }, { status: 404 })
 
   const book = buildBook({
     title: source.title,
@@ -121,6 +122,6 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
   const sourceId = parseId(id)
   const { direction } = await readJson(req, patchSchema)
   const updated = setBookDirection(sourceId, direction === 'auto' ? null : direction)
-  if (!updated) return Response.json({ error: 'not a book' }, { status: 404 })
+  if (!updated) return Response.json({ error: 'not a book', code: 'not_a_book' }, { status: 404 })
   return Response.json({ ok: true, direction: direction === 'auto' ? null : direction })
 })
