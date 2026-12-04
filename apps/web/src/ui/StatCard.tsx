@@ -57,6 +57,15 @@ const ACCENT_STYLES = {
   neutral: 'bg-neutral-500/10 text-neutral-600 dark:text-faint border-neutral-500/20',
 } as const
 
+/**
+ * Which corner the aura hangs from. `corner` is the top end, which is also where the badge and the
+ * trend pill sit, so a tile that has one of them puts the aura at the bottom end instead and the
+ * shape never sits behind the badge text. A tile with neither keeps the original corner.
+ */
+export function auraPlacement(hasHeaderBadge: boolean): 'corner' | 'br' {
+  return hasHeaderBadge ? 'br' : 'corner'
+}
+
 /** The percentage a bar shows, with a guard for a max that cannot be divided by. */
 export function progressPercent(value: number, max: number | undefined): number {
   const safeMax = max === undefined ? 1 : max
@@ -127,7 +136,10 @@ export function StatCard({
       )}
     >
       {aura !== 'none' && (
-        <span className="card-aura card-aura--corner" aria-hidden="true">
+        <span
+          className={`card-aura card-aura--${auraPlacement(Boolean(badge) || Boolean(trend))}`}
+          aria-hidden="true"
+        >
           <AuraSvg shape={aura} />
         </span>
       )}
