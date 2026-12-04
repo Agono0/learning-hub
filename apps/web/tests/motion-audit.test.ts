@@ -23,7 +23,8 @@ import { fileURLToPath } from 'node:url'
 import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { MOTION_SURFACES, type MotionSurfaceSpec } from '../src/motion/surfaces'
+import { MOTION_SURFACES } from '../src/motion/surfaces'
+import { SURFACE_NOTES, type MotionSurfaceNote } from '../src/motion/surface-notes'
 import { MotionSurface } from '../src/motion/MotionSurface'
 import { turnOffsets } from '../src/motion/direction'
 
@@ -152,11 +153,13 @@ describe('RTL', () => {
 
 describe('registry honesty', () => {
   /** Everything the registry may legitimately point at, minus the registry itself. */
-  const consumers = [...sources.entries()].filter(([path]) => path !== 'src/motion/surfaces.ts')
+  const consumers = [...sources.entries()].filter(
+    ([path]) => path !== 'src/motion/surfaces.ts' && path !== 'src/motion/surface-notes.ts',
+  )
 
   it('every registered surface is either used by code or says where its motion lives', () => {
     const orphaned: string[] = []
-    for (const [id, spec] of Object.entries(MOTION_SURFACES) as [string, MotionSurfaceSpec][]) {
+    for (const [id, spec] of Object.entries(SURFACE_NOTES) as [string, MotionSurfaceNote][]) {
       const used = consumers.some(
         ([, code]) => code.includes(`'${id}'`) || code.includes(`"${id}"`),
       )
@@ -169,11 +172,27 @@ describe('registry honesty', () => {
 
   it('points every implementedIn at a file that exists', () => {
     const missing: string[] = []
-    for (const [id, spec] of Object.entries(MOTION_SURFACES) as [string, MotionSurfaceSpec][]) {
+    for (const [id, spec] of Object.entries(SURFACE_NOTES) as [string, MotionSurfaceNote][]) {
       if (!spec.implementedIn) continue
       const path = spec.implementedIn.split(' (')[0]
       if (!existsSync(join(WEB, path))) missing.push(`${id} -> ${path}`)
     }
     expect(missing).toEqual([])
+  })
+})
+
+describe('registry bundle split', () => {
+  it('no app code imports surface-notes (it would ship every note to the browser)', () => {
+    const importers = [...sources.entries()]
+      .filter(([path]) => path !== 'src/motion/surface-notes.ts')
+      .filter(([, code]) =>
+        /from\s+['"][^'"]*surface-notes['"]/.test(
+          code
+            .replace(/import\s+type[^\n]*\n/g, '')
+            .replace(/export\s+type[^\n]*surface-notes[^\n]*\n/g, ''),
+        ),
+      )
+      .map(([path]) => path)
+    expect(importers).toEqual([])
   })
 })

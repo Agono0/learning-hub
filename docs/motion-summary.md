@@ -16,22 +16,39 @@
 | `motion`                           | —       | **Not installed.** It is the current name of the same engine at the same version; installing it beside `framer-motion` ships a second runtime for a rename. Revisit as one mechanical PR.                          |
 | `rive-react`, `@react-three/fiber` | —       | **Not adopted.** No vector state-machine art exists, and `three` already covers the 3D surfaces without a second renderer.                                                                                         |
 
-## 2. Registering new UI: the two-line rule
+## 2. Registering new UI: the three-line rule
 
 Every UI surface registers once and renders through `MotionSurface`. The id is a typed key of
 the registry, so an unregistered surface is a **compile error**, not a silent bypass.
 
-**Line 1, the registry** (`apps/web/src/motion/surfaces.ts`):
+**Line 1, the runtime entry** (`apps/web/src/motion/surfaces.ts`). Only what the browser reads:
+`archetype`, and `tier` / `reduced` when they differ from the defaults. Nothing else goes here.
 
 ```ts
 'decks.list': {
   archetype: 'list-stagger',
+},
+```
+
+**Line 2, the reviewer entry** (`apps/web/src/motion/surface-notes.ts`), same id. `purpose`,
+`note`, and `implementedIn` when the motion is not a `MotionSurface` call:
+
+```ts
+'decks.list': {
   purpose: 'explain hierarchy',
   note: 'Deck cards land once on first paint; re-sorts do not replay it.',
 },
 ```
 
-**Line 2, the component:**
+Why two files: `surfaces.ts` is imported by `MotionSurface`, so it ships to the browser on every
+page that renders a motion surface. The notes are prose for reviewers, tests and
+`scripts/motion-report.mjs`; they were 78% of the registry's bytes, and keeping them in the shipped
+file added about 45 KB to 233 routes. **Never import `surface-notes` from app code**
+(`tests/motion-audit.test.ts` fails if you do; a type-only import is fine). `SURFACE_NOTES` is typed
+`Record<MotionSurfaceId, ...>`, so a missing or extra note is a compile error. Keep the note one
+line a reviewer can check the decision against.
+
+**Line 3, the component:**
 
 ```tsx
 import { MotionSurface, MotionItem } from '@/motion'

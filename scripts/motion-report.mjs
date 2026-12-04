@@ -17,6 +17,7 @@ import { join, relative, resolve } from 'node:path'
 const ROOT = resolve(import.meta.dirname, '..')
 const WEB = join(ROOT, 'apps/web')
 const SURFACES = join(WEB, 'src/motion/surfaces.ts')
+const NOTES = join(WEB, 'src/motion/surface-notes.ts')
 const json = process.argv.includes('--json')
 const strict = process.argv.includes('--strict')
 
@@ -27,6 +28,14 @@ function readRegistry() {
   if (start === -1) throw new Error('MOTION_SURFACES not found in surfaces.ts')
   const body = source.slice(start)
   const entries = []
+  // `purpose` lives in surface-notes.ts (the half that does not ship to the browser).
+  const purposes = new Map()
+  const notesSource = readFileSync(NOTES, 'utf8')
+  const notesRe = /'([a-z][A-Za-z0-9-]*\.[A-Za-z0-9-]+)'\s*:\s*\{([\s\S]*?)\n  \}/g
+  let n
+  while ((n = notesRe.exec(notesSource))) {
+    purposes.set(n[1], (n[2].match(/purpose:\s*'([^']+)'/) || [, '?'])[1])
+  }
   const re = /'([a-z][A-Za-z0-9-]*\.[A-Za-z0-9-]+)'\s*:\s*\{([\s\S]*?)\n  \}/g
   let m
   while ((m = re.exec(body))) {
@@ -34,7 +43,7 @@ function readRegistry() {
     entries.push({
       id: m[1],
       archetype: (spec.match(/archetype:\s*'([^']+)'/) || [, '?'])[1],
-      purpose: (spec.match(/purpose:\s*'([^']+)'/) || [, '?'])[1],
+      purpose: purposes.get(m[1]) ?? '?',
       tier: (spec.match(/tier:\s*'([^']+)'/) || [, 'all'])[1],
       reduced: (spec.match(/reduced:\s*'([^']+)'/) || [, 'instant'])[1],
     })

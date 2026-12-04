@@ -41,7 +41,9 @@ export type { MotionTier, MotionCapability } from './capability'
 export { MOTION_SURFACES, motionSurfaceSpec } from './surfaces'
 export { isRtlDocument, turnOffsets } from './direction'
 export type { TurnOffsets } from './direction'
-export type { MotionArchetype, MotionPurpose, MotionSurfaceId, MotionSurfaceSpec } from './surfaces'
+export type { MotionArchetype, MotionSurfaceId, MotionSurfaceSpec } from './surfaces'
+// Type-only: erased at build, so it does not pull the notes module into the browser bundle.
+export type { MotionPurpose } from './surface-notes'
 
 export {
   MotionSurface,
