@@ -9,6 +9,7 @@ import { selectionFront } from '@learning-hub/core/capture/selection'
 
 import { normalizeCaptureUrl, pickClipUrl } from '@learning-hub/core/capture'
 import { drainBudget, orderedQueue, recordFailure } from '@learning-hub/core/capture/queue-order'
+import { staleQueuePrompt } from '@learning-hub/core/capture/reconcile'
 
 /** Max characters of a selection we turn into a card front (avoid giant cards). */
 export const MAX_CARD_FRONT = 1000
@@ -243,7 +244,13 @@ export async function drainClipQueue(
   bases: string[],
   queue: QueuedClip[],
   headers: Record<string, string> = {},
+  options: { now?: number; confirmStale?: boolean } = {},
 ): Promise<QueuedClip[]> {
+  const now = options.now ?? Date.now()
+  // CRL-008 rule 5: a clip queued more than 90 days ago waits for the person, it is not sent by the
+  // alarm and it is not dropped.
+  const isHeld = (clip: QueuedClip) =>
+    options.confirmStale !== true && staleQueuePrompt(clip.queuedAt, now).asks
   // CRL-007: oldest first, a parked clip last, at most twenty sends per drain.
   const entries = queue.map((clip, position) => ({
     id: clip.clientId,
@@ -252,8 +259,10 @@ export async function drainClipQueue(
     parked: clip.parked === true,
     code: clip.code ?? null,
   }))
-  const order = orderedQueue(entries).filter((entry) => !entry.parked)
   const byId = new Map(queue.map((clip) => [clip.clientId, clip]))
+  const order = orderedQueue(entries).filter(
+    (entry) => !entry.parked && !isHeld(byId.get(entry.id) as QueuedClip),
+  )
   const sentIds = new Set<string>()
   const failed = new Map<string, QueuedClip>()
   let budget = drainBudget(0).allowed
@@ -281,6 +290,11 @@ export async function drainClipQueue(
   return queue
     .filter((clip) => !sentIds.has(clip.clientId))
     .map((clip) => failed.get(clip.clientId) ?? clip)
+}
+
+/** How many queued clips are waiting for the person because they are over 90 days old. */
+export function staleClipCount(queue: readonly QueuedClip[], now: number): number {
+  return queue.filter((clip) => staleQueuePrompt(clip.queuedAt, now).asks).length
 }
 
 /** True when the address is one a clip may be saved for. */

@@ -212,6 +212,10 @@
       <button type="submit">Save Pairing</button>
       <button type="button" id="disconnect" class="secondary">Disconnect</button>
     </form>
+    <div id="stale-queue" class="msg warn" role="status" style="display: none">
+      <span id="stale-queue-text"></span>
+      <button type="button" id="stale-queue-send" class="secondary">Send them</button>
+    </div>
     <div id="saved-msg" class="msg" role="status" aria-live="polite"></div>
 
     <script src="popup.js"></script>
