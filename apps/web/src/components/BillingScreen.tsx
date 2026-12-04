@@ -86,6 +86,25 @@ const CELL =
 
 const STATUSES = ['draft', 'open', 'paid', 'void', 'corrected', 'past-due'] as const
 
+/**
+ * The summary route writes each correction as an English sentence (`correctionLines` in core). The
+ * three shapes it writes are keyed here so an Arabic page reads Arabic; a line that matches none is
+ * shown as the route wrote it.
+ */
+function correctionText(line: string, t: (key: string, params?: Record<string, string>) => string) {
+  const m =
+    /^(\S+): (disputed, shown at its issued amounts|credit note, shown with its effect on the totals|voided invoice, shown with its effect on the totals)$/.exec(
+      line,
+    )
+  if (!m) return line
+  const key = m[2].startsWith('disputed')
+    ? 'billing.corrections.disputed'
+    : m[2].startsWith('credit')
+      ? 'billing.corrections.credit-note'
+      : 'billing.corrections.void'
+  return t(key, { number: m[1] })
+}
+
 export function BillingScreen() {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
@@ -359,7 +378,7 @@ export function BillingScreen() {
               <ul className="list-disc space-y-1 ps-5 text-sm text-neutral-600 dark:text-neutral-300">
                 {summary.corrections.map((line) => (
                   <li key={line}>
-                    <bdi dir="auto">{line}</bdi>
+                    <bdi dir="auto">{correctionText(line, t)}</bdi>
                   </li>
                 ))}
               </ul>
@@ -437,7 +456,7 @@ export function BillingScreen() {
                     <td role="cell" data-label={t('billing.col.status')} className={CELL}>
                       {row.paymentState
                         ? row.paymentState.state === 'overdue'
-                          ? t('billing.payment.overdue', { days: row.paymentState.daysOverdue })
+                          ? t('billing.payment.overdueDays', { days: row.paymentState.daysOverdue })
                           : row.paymentState.state === 'paid'
                             ? row.handSettledOn
                               ? t('billing.settle.badge', { date: row.handSettledOn })

@@ -63,10 +63,6 @@ const GENERATORS = {
   diagnostics: {
     script: 'render-preview/entry.tsx',
     env: { en: { VARIANT: 'en' }, ar: { VARIANT: 'ar' } },
-    // The fixture in payloads.ts predates PlatformProbePanel's `exposure` block, so this throws
-    // before it writes a shell. The shells it wrote are committed and are what the runner
-    // photographs; refreshing the fixture is its own job, so `--all` skips it and says so.
-    stale: 'payloads.ts predates PlatformProbePanel.exposure',
   },
   nav: {
     script: 'render-preview/nav-entry.tsx',

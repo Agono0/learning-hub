@@ -302,12 +302,15 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
     let cancelled = false
     apiGet<IntegrityResponse>(`/api/exam-attempts/${attemptId}/integrity`)
       .then((data) => {
-        if (!cancelled) setIntegrity(data)
+        // A reply without the disclosure fields is not a disclosure: leave the sitting as it was.
+        if (!cancelled && data && typeof data.mode === 'string') setIntegrity(data)
       })
       .catch(() => {})
     apiGet<OralResponse>(`/api/exam-attempts/${attemptId}/oral`)
       .then((data) => {
-        if (!cancelled) setOral(data)
+        // `oral.oralSectionIds.includes` below throws on a reply that has no such list.
+        if (!cancelled && data && Array.isArray(data.oralSectionIds) && Array.isArray(data.answers))
+          setOral(data)
       })
       .catch(() => {})
     return () => {

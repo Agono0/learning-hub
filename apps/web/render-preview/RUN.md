@@ -23,7 +23,7 @@ one script (`shoot.mjs`) runs them.
 
 ```bash
 node render-preview/build.mjs <entry>...     # one or more entries
-node render-preview/build.mjs --all          # every entry (skips the stale generator, below)
+node render-preview/build.mjs --all          # every entry (every entry and generator)
 node render-preview/build.mjs --list         # what the entries are
 node render-preview/build.mjs <entry> --no-css   # skip Tailwind when panel.css has not changed
 ```
@@ -56,9 +56,10 @@ a component that imports a Next runtime or the hub worker fails at bundle time r
 | `diagnostics`    | (generator)                | the four diagnostics panels, two languages                              |
 
 The two generators are Node scripts that render static HTML with `renderToStaticMarkup`; `build.mjs`
-runs them with tsx, once per variant. `diagnostics` is stale: `payloads.ts` predates
-`PlatformProbePanel`'s `exposure` block, so `entry.tsx` throws before it writes a shell. The shells it
-wrote earlier are committed and are what the runner photographs; `--all` skips it and says so.
+runs them with tsx, once per variant. `diagnostics` was stale until S40: `payloads.ts` lacked
+`PlatformProbePanel`'s `exposure`, `boot`, `systemRoute` and `digest` blocks, so `entry.tsx` threw before
+it wrote a shell. It runs again and `--all` includes it; its shells are committed, so a change to the
+panels or to `payloads.ts` means re-running it and committing the new shells.
 
 ## Shooting a shot
 

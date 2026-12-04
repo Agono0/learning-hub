@@ -45,7 +45,7 @@ const summary = {
     splitByCurrency: false,
     emptyLine: null,
   },
-  corrections: ['CN-2026-0002: credit note, shown with its effect on the totals.'],
+  corrections: ['CN-2026-0002: credit note, shown with its effect on the totals'],
 }
 
 beforeEach(async () => {
@@ -74,7 +74,7 @@ describe('the billing screen in Arabic', () => {
     expect(wrapped).toContain('1250.00 EGP')
     expect(wrapped).toContain('175.00 EGP')
     expect(wrapped).toContain('1425.00 EGP')
-    expect(wrapped).toContain('CN-2026-0002: credit note, shown with its effect on the totals.')
+    expect(wrapped.some((w) => w?.includes('CN-2026-0002') && w.includes('إشعار دائن'))).toBe(true)
     // Nothing is left as a bare text node beside its label.
     expect(screen.queryByText('1250.00 EGP', { selector: 'span' })).toBeNull()
   })
