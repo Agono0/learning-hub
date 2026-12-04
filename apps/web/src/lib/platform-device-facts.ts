@@ -188,6 +188,133 @@ export function deviceFacts(signals: DeviceSignals): DeviceFact[] {
   return facts
 }
 
+/**
+ * One fact as catalog data, for a screen that has to read in the person's language. `valueKey` is a
+ * catalog key under `s39.dfp.v.`, `params` fill its placeholders (numbers and Latin identifiers),
+ * `lists` are token lists the screen translates one by one (`s39.dfp.tok.<token>`) and joins, and
+ * `rules` are the rule ids with the optional rule number. No English text is composed here.
+ */
+export interface DeviceFactParts {
+  key: string
+  valueKey: string
+  params: Record<string, string | number>
+  lists: Record<string, readonly string[]>
+  rules: { id: string; rule?: number }[]
+}
+
+const tenths = (bytes: number): string => (bytes / (1024 * 1024 * 1024)).toFixed(1)
+
+/** The same decisions as `deviceFacts`, in the same order, as catalog keys and parameters. */
+export function deviceFactParts(signals: DeviceSignals): DeviceFactParts[] {
+  const low = isLowResource(signals)
+  const part = (
+    key: string,
+    valueKey: string,
+    rules: DeviceFactParts['rules'],
+    params: DeviceFactParts['params'] = {},
+    lists: DeviceFactParts['lists'] = {},
+  ): DeviceFactParts => ({ key, valueKey, params, lists, rules })
+  const parts: DeviceFactParts[] = [
+    low
+      ? part(
+          'class',
+          'class.low',
+          [
+            { id: 'PLAT-506', rule: 1 },
+            { id: 'PLAT-776', rule: 1 },
+          ],
+          {
+            gb: RAM_FLOOR_GB,
+          },
+        )
+      : signals.memoryGb === null
+        ? part(
+            'class',
+            'class.withheld',
+            [
+              { id: 'PLAT-506', rule: 1 },
+              { id: 'PLAT-776', rule: 1 },
+            ],
+            {},
+            {
+              signals: DEVICE_CLASS_SIGNALS,
+            },
+          )
+        : part(
+            'class',
+            'class.standard',
+            [
+              { id: 'PLAT-506', rule: 1 },
+              { id: 'PLAT-776', rule: 1 },
+            ],
+            {
+              gb: signals.memoryGb,
+            },
+          ),
+    part('large-files', largeFileLoading(low) === 'stream' ? 'files.stream' : 'files.whole', [
+      { id: 'PLAT-506', rule: 3 },
+    ]),
+    part('shed', 'shed', [{ id: 'PLAT-771', rule: 1 }], {}, { tiers: shedAtLevel(low ? 2 : 1) }),
+    part('collapse', 'collapse', [{ id: 'PLAT-612', rule: 3 }], {}, { order: COLLAPSE_PRIORITY }),
+    part(
+      'targets',
+      pointerModeTargets(signals.pointerFine) === 'pointer-fine'
+        ? 'targets.pointer'
+        : 'targets.touch',
+      [{ id: 'PLAT-615', rule: 2 }],
+      { pt: TOUCH_TARGET_MIN_PT },
+    ),
+    part(
+      'text-scale',
+      layoutSurvivesTextScale(signals.textScalePercent) ? 'scale.holds' : 'scale.past',
+      [{ id: 'PLAT-291', rule: 2 }],
+      { pct: signals.textScalePercent, max: MAX_TEXT_SCALE_PERCENT },
+    ),
+    part('fonts', 'fonts', [{ id: 'PLAT-290', rule: 1 }], {
+      ui: fontStack('ui'),
+      code: fontStack('code'),
+    }),
+    part(
+      'preview',
+      previewDecision(signals.imageFormatSupported) === 'preview'
+        ? 'preview.in-place'
+        : 'preview.placeholder',
+      [{ id: 'PLAT-360', rule: 2 }],
+    ),
+    part(
+      'passkeys',
+      webviewPolyfillAllowed() ? 'passkeys.polyfill' : 'passkeys.none',
+      [{ id: 'PLAT-390', rule: 2 }],
+      { surface: passkeySurface(signals.platform) },
+    ),
+    part('prompts', 'prompts', [{ id: 'PLAT-927' }], {
+      n: PERMISSION_IDS.filter(canPrompt).length,
+      total: PERMISSION_IDS.length,
+    }),
+  ]
+  if (signals.freeBytes !== null) {
+    parts.splice(
+      3,
+      0,
+      part('cache', 'cache', [{ id: 'PLAT-772', rule: 2 }], {
+        ceiling: tenths(cacheCeilingBytes(signals.freeBytes)),
+        free: tenths(signals.freeBytes),
+        pct: Math.round(CACHE_FREE_SPACE_CAP_RATIO * 100),
+      }),
+      part(
+        'prefetch',
+        prefetchAllowed(signals.freeBytes) ? 'prefetch.allowed' : 'prefetch.stopped',
+        [{ id: 'PLAT-511', rule: 3 }],
+        { gb: tenths(PREFETCH_STOP_FREE_BYTES) },
+      ),
+    )
+  }
+  if (signals.cores !== null) {
+    parts.splice(1, 0, part('cores', 'cores', [{ id: 'PLAT-776', rule: 1 }], { n: signals.cores }))
+  }
+  return parts
+}
+
 /** The same answer as one block of text, for pasting into a report. */
 export function deviceSummary(signals: DeviceSignals): string {
   const lines = deviceFacts(signals).map((fact) => `${fact.label}: ${fact.value} (${fact.rule})`)

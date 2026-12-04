@@ -201,7 +201,7 @@ export function DeveloperTokensStudio() {
           <label className="flex items-center gap-2">
             <span className="font-medium">{t('tokens.pick.workspace')}</span>
             <select
-              className="rounded-xl border border-black/10 bg-white/70 px-2 py-1 text-sm dark:border-white/15 dark:bg-white/5"
+              className="rounded-xl border border-black/10 bg-white/70 px-2 py-1 [@media(pointer:coarse)]:min-h-11 text-sm dark:border-white/15 dark:bg-white/5"
               value={workspaceId}
               onChange={(e) => setWorkspaceId(e.target.value)}
             >
@@ -215,7 +215,7 @@ export function DeveloperTokensStudio() {
           <label className="flex items-center gap-2">
             <span className="font-medium">{t('tokens.pick.member')}</span>
             <select
-              className="rounded-xl border border-black/10 bg-white/70 px-2 py-1 text-sm dark:border-white/15 dark:bg-white/5"
+              className="rounded-xl border border-black/10 bg-white/70 px-2 py-1 [@media(pointer:coarse)]:min-h-11 text-sm dark:border-white/15 dark:bg-white/5"
               value={actorId}
               onChange={(e) => setActorId(e.target.value)}
             >
@@ -322,7 +322,7 @@ export function DeveloperTokensStudio() {
             <label className="flex items-center gap-2 text-xs">
               <span className="font-medium">{t('tokens.field.expiry')}</span>
               <select
-                className="rounded-xl border border-black/10 bg-white/80 px-2 py-1 text-sm dark:border-white/15 dark:bg-white/5"
+                className="rounded-xl border border-black/10 bg-white/80 px-2 py-1 [@media(pointer:coarse)]:min-h-11 text-sm dark:border-white/15 dark:bg-white/5"
                 value={expiryDays}
                 onChange={(e) => setExpiryDays(Number(e.target.value))}
               >

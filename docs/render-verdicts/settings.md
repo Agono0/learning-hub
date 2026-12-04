@@ -79,28 +79,35 @@ counted by the probe, not fixed (below).
 
 Status after the follow-up commit (supersedes the earlier filed list):
 
-- F-S39-1 (follow-up): the sub-44px counts were mostly a mouse-shot artifact. `ui/Button` already
-  carries `pointer:coarse` 44px rules. Under touch emulation (`settings-populated-touch` preset, 360,
-  en) the counts fell from 39/25/13/10/8/6/2 to 18/3/0/1/1/6/1 before fixes. Fixed here: the five
-  storage-page buttons now have `pointer:coarse` `min-h-11` (storage dropped to 2, both inline links).
-  Still under 44 on touch, not fixed: the shared `SelectField` select (34px, `.input` in Field.tsx;
-  `globals.css` has `select.input` font-size but no min-height for select), capture's file input and
-  alias input (33px), privacy quiet-hours input (33px), and inline text links (about 17-19px).
-- F-S39-2 (partly fixed): `PlatformDeviceFactsPanel` title, intro, buttons, text-scale label,
-  notices and the 13 fact labels are now catalog keys. Not fixed: the fact values and rule ids come
-  from `lib/platform-device-facts` as composed English (`standard, 2 GB reported`, `loaded whole,
-then released`, `GB of 10.0 GB free (5%) 0.5`, which also scrambles bidi in Arabic). Needs the
-  lib to return keys and params.
-- F-S39-3 (fixed): PrivacyNetworkPanel fields column now uses keys and an Arabic list separator.
+- F-S39-1 (fixed for the seven routes): the sub-44px counts were mostly a mouse-shot artifact.
+  `ui/Button` and the shared `SelectField`/`.input` already have `pointer:coarse` 44px rules. Under
+  touch emulation (`settings-populated-touch`, 360, en) the real offenders were raw
+  `rounded border px-2 py-1` selects and inputs, plus the storage buttons. All now carry
+  `[@media(pointer:coarse)]:min-h-11`: capture settings (defaults, audio, scanning, mail panel,
+  clip studio, file import), privacy quiet-hours, device text-scale select, developer selects, and the
+  five storage buttons. Touch re-measure after the fix: capture 2 (two inline underlined
+  "covers N senders" buttons, 20px), privacy 0, devices 0, security 0, developer 1 (inline link),
+  billing 1 (inline link), storage 2 (inline links). Inline text links were left alone.
+- F-S39-2 (fixed): `lib/platform-device-facts` gains `deviceFactParts`, which returns catalog keys,
+  params and token lists instead of composed English. The panel renders values and rule text from
+  lane keys (`s39.dfp.*`), so the fact values read in Arabic and the percent and unit text no longer
+  scramble. `deviceFacts`/`deviceSummary` (the copyable English report) are unchanged.
+- F-S39-3 (fixed): PrivacyNetworkPanel fields column uses keys and an Arabic list separator.
 - F-S39-4 (fixed): the three password-rule hints and the password test failures are keys.
-- F-S39-5 (not changed): `SyncDiagnosticsPanel` says in its own header "Developer text stays
-  English (HIS-049)". Left English as spec, please confirm if you want it translated anyway.
-- F-S39-6 (fixed for the seven routes): webhook subscription form passes `requiredLabel` from
-  `s39.field.required`. Other callers of shared TextField `required` still default to English:
-  sites/SitesWorkspace, BillingSettlePanel, forms/FormFieldsEditor, courses/new, settings
-  PausesAndFeeds. Field.tsx is deliberately locale-free, so a fix there needs a decision.
+- F-S39-5 (kept English by spec): `SyncDiagnosticsPanel` header says "Developer text stays English
+  (HIS-049)"; main confirmed it stays.
+- F-S39-6 (fixed where it is localized): webhook subscription form and settings PausesAndFeeds pass
+  `requiredLabel` from `s39.field.required`. `courses/new` and `forms/FormFieldsEditor` are
+  fully hard-coded English screens outside the seven routes, so a lone Arabic marker would be
+  inconsistent there; left. (`SitesWorkspace` and `BillingSettlePanel` do not use TextField `required`.)
+- F-S39-7 (fixed): storage page in Arabic scrambled `8 MB` to `MB 8`, the licence list and the
+  author name, and printed the button as `(zip.)`. Sizes and the licence list are now bidi-isolated,
+  the author is a `bdi`, and the Arabic `settings.packs.importZip` string isolates `.zip`.
 - Older harness entries that import `ar` directly (lock, support, focus-plan, s45): rendered
-  each in Arabic, all fine now, left unchanged. The import order is fragile.
-- Read by eye in the follow-up: devices ar 360 light, privacy ar 360 light, security ar 360 light
-  and dark, developer en 360 dark (reduced motion). Reduced-motion set (14 shots) was shot; only the
-  security ar and developer en shots were read individually, the rest were checked by probe only.
+  each in Arabic, all fine, left unchanged. The import order is fragile.
+- Read by eye: devices ar 360 light (after the fix), storage ar 360 light (after the fix), privacy ar
+  and security ar 360 light, security ar 360 dark, and the top 2600px (at 2x) of all 12 reduced-motion
+  shots (capture, privacy, storage, devices, billing, developer in en and ar, 360 dark). Below
+  that point in the reduced-motion shots was probed (overflow, clipping, unmatched keys) but not read.
+  Reduced motion: nothing animated was left running in the frames I read (skeleton shimmer and
+  toggle transitions are static).

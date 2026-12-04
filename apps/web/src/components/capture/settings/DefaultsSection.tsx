@@ -64,7 +64,7 @@ export function DefaultsSection({
                       ),
                     })
                   }
-                  className="rounded border px-2 py-1"
+                  className="rounded border px-2 py-1 [@media(pointer:coarse)]:min-h-11"
                 >
                   {CAPTURE_MODES.map((mode) => (
                     <option key={mode} value={mode}>

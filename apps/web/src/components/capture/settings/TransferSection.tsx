@@ -149,7 +149,7 @@ export function TransferSection({ t, localDate }: { t: Translator['t']; localDat
             type="file"
             accept="application/json,.json"
             aria-label={t('capture.settings.transfer.import')}
-            className="text-sm"
+            className="text-sm [@media(pointer:coarse)]:min-h-11"
             onChange={(event) => {
               const file = event.target.files?.[0]
               setPreview(null)

@@ -392,7 +392,7 @@ export function CaptureMailPanel({
               aria-label={t.t('capture.mail.aliasLabel')}
               value={label}
               onChange={(event) => setLabel(event.target.value)}
-              className="ms-2 rounded border px-2 py-1"
+              className="ms-2 rounded border px-2 py-1 [@media(pointer:coarse)]:min-h-11"
             />
           </label>
           <label className="text-sm">
@@ -401,7 +401,7 @@ export function CaptureMailPanel({
               aria-label={t.t('capture.mail.aliasDestination')}
               value={destination}
               onChange={(event) => setDestination(event.target.value)}
-              className="ms-2 rounded border px-2 py-1"
+              className="ms-2 rounded border px-2 py-1 [@media(pointer:coarse)]:min-h-11"
             >
               <option value="">{t.t('capture.mail.aliasDestinationInbox')}</option>
               {destinations
@@ -420,7 +420,7 @@ export function CaptureMailPanel({
               placeholder={t.t('capture.mail.aliasTagsHint')}
               value={tagText}
               onChange={(event) => setTagText(event.target.value)}
-              className="ms-2 rounded border px-2 py-1"
+              className="ms-2 rounded border px-2 py-1 [@media(pointer:coarse)]:min-h-11"
             />
           </label>
           <Button
@@ -510,7 +510,7 @@ export function CaptureMailPanel({
                     ? setBlockInput(event.target.value)
                     : setAllowInput(event.target.value)
                 }
-                className="ms-2 rounded border px-2 py-1"
+                className="ms-2 rounded border px-2 py-1 [@media(pointer:coarse)]:min-h-11"
               />
             </label>
             <Button

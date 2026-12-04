@@ -115,7 +115,7 @@ export function AudioSection({
               save({ retention: next })
               setNote(null)
             }}
-            className="rounded border px-2 py-1"
+            className="rounded border px-2 py-1 [@media(pointer:coarse)]:min-h-11"
           >
             <option value="off">{t(retentionLabelKey(null))}</option>
             {RETENTION_CHOICES.map((days) => (

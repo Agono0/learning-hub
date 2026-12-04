@@ -285,7 +285,7 @@ export function CaptureClipStudio() {
                 setModeOverride(next)
                 save({ defaults: setSurfaceMode(settings.defaults, 'extension', next) })
               }}
-              className="rounded border px-2 py-1"
+              className="rounded border px-2 py-1 [@media(pointer:coarse)]:min-h-11"
             >
               {CAPTURE_MODES.map((entry) => (
                 <option key={entry} value={entry}>

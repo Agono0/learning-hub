@@ -262,7 +262,7 @@ export const ar: Record<string, string> = {
   'settings.packs.cancel': 'إلغاء',
   'settings.packs.backToSettings': 'عودة إلى الإعدادات',
   'settings.packs.manageLink': 'إدارة حزم الأصوات والتخزين',
-  'settings.packs.importZip': 'استيراد حزمة (.zip)',
+  'settings.packs.importZip': 'استيراد حزمة (\u2066.zip\u2069)',
   'settings.packs.importUnpacked': 'استيراد ملف التعريف والملفات',
   'settings.packs.importing': '…جارٍ الاستيراد',
   'settings.packs.importOk': 'تم تثبيت الحزمة.',

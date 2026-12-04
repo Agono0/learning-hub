@@ -46,9 +46,9 @@ interface SceneRow {
 /** Human-readable byte size with Latin digits (spec 13.11). */
 function formatBytes(bytes: number, locale: string): string {
   if (bytes >= 1024 * 1024) {
-    return `${formatNumber(bytes / (1024 * 1024), locale, { maximumFractionDigits: 1 })} MB`
+    return `\u2066${formatNumber(bytes / (1024 * 1024), locale, { maximumFractionDigits: 1 })} MB\u2069`
   }
-  return `${formatNumber(Math.ceil(bytes / 1024), locale)} KB`
+  return `\u2066${formatNumber(Math.ceil(bytes / 1024), locale)} KB\u2069`
 }
 
 export default function StorageSettingsPage() {
@@ -294,11 +294,12 @@ export default function StorageSettingsPage() {
                   )}
                 </div>
                 <div className="text-xs text-tertiary">
-                  {formatBytes(pack.bytes, locale)} · {pack.licenses.join(', ')}
+                  {formatBytes(pack.bytes, locale)} ·{' '}
+                  <bdi dir="ltr">{pack.licenses.join(', ')}</bdi>
                   {pack.author && (
                     <>
                       {' '}
-                      · {t('settings.packs.author')}: {pack.author}
+                      · {t('settings.packs.author')}: <bdi>{pack.author}</bdi>
                     </>
                   )}
                 </div>

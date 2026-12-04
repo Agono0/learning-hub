@@ -21,10 +21,10 @@ import { Callout } from '@/ui/Feedback'
 import { Panel } from '@/ui/Panel'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import {
-  deviceFacts,
+  deviceFactParts,
   deviceSummary,
   isNarrow,
-  type DeviceFact,
+  type DeviceFactParts,
   type DeviceSignals,
 } from '@/lib/platform-device-facts'
 
@@ -69,7 +69,7 @@ export async function readSignals(textScalePercent: number): Promise<DeviceSigna
 export function PlatformDeviceFactsPanel({ locale }: { locale?: string }) {
   const { t } = useAppTranslator(locale)
   const [textScalePercent, setTextScalePercent] = useState<number>(100)
-  const [facts, setFacts] = useState<DeviceFact[] | null>(null)
+  const [facts, setFacts] = useState<DeviceFactParts[] | null>(null)
   const [signals, setSignals] = useState<DeviceSignals | null>(null)
   const [copied, setCopied] = useState<'idle' | 'copied' | 'failed'>('idle')
 
@@ -78,7 +78,7 @@ export function PlatformDeviceFactsPanel({ locale }: { locale?: string }) {
     void readSignals(textScalePercent).then((next) => {
       if (!live) return
       setSignals(next)
-      setFacts(deviceFacts(next))
+      setFacts(deviceFactParts(next))
     })
     return () => {
       live = false
@@ -94,6 +94,29 @@ export function PlatformDeviceFactsPanel({ locale }: { locale?: string }) {
       setCopied('failed')
     }
   }, [signals])
+
+  // Latin identifiers and decimals are isolated so punctuation beside them stays where it reads.
+  const iso = (v: string | number): string | number =>
+    typeof v === 'number' ? v : `\u2066${v}\u2069`
+  const factValue = (fact: DeviceFactParts): string => {
+    const params: Record<string, string | number> = {}
+    for (const [k, v] of Object.entries(fact.params)) {
+      params[k] = k === 'surface' ? t(`s39.dfp.tok.${String(v)}`) : iso(v)
+    }
+    for (const [k, list] of Object.entries(fact.lists)) {
+      const sep = k === 'signals' ? t('s39.net.sep') : t('s39.dfp.then')
+      params[k] = list.map((x) => t(`s39.dfp.tok.${x}`)).join(sep)
+    }
+    return t(`s39.dfp.v.${fact.valueKey}`, params)
+  }
+  const factRule = (fact: DeviceFactParts): string =>
+    fact.rules
+      .map((r) =>
+        r.rule === undefined
+          ? `\u2066${r.id}\u2069`
+          : t('s39.dfp.rule', { id: `\u2066${r.id}\u2069`, n: r.rule }),
+      )
+      .join(t('s39.net.sep'))
 
   return (
     <Panel
@@ -114,8 +137,8 @@ export function PlatformDeviceFactsPanel({ locale }: { locale?: string }) {
           {facts.map((fact) => (
             <div key={fact.key} className="flex flex-col gap-0.5">
               <dt className="text-tertiary">{t(`s39.dfp.label.${fact.key}`)}</dt>
-              <dd>{fact.value}</dd>
-              <dd className="text-xs text-tertiary">{fact.rule}</dd>
+              <dd>{factValue(fact)}</dd>
+              <dd className="text-xs text-tertiary">{factRule(fact)}</dd>
             </div>
           ))}
         </dl>
@@ -127,7 +150,7 @@ export function PlatformDeviceFactsPanel({ locale }: { locale?: string }) {
         </label>
         <select
           id="device-text-scale"
-          className="rounded border px-2 py-1 text-sm"
+          className="rounded border px-2 py-1 [@media(pointer:coarse)]:min-h-11 text-sm"
           value={textScalePercent}
           onChange={(event) => setTextScalePercent(Number(event.target.value))}
         >
