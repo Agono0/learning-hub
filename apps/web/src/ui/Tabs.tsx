@@ -83,12 +83,14 @@ export function Tabs<K extends string>({ items, value, onChange, label, idPrefix
     refs.current[next.index]?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
   }
 
+  // w-fit: the strip is the width of its tabs. Full width, the inset panel reads as an empty field
+  // rather than a control at desktop widths, and every page that uses it inherits that.
   return (
     <div
       ref={container}
       role="tablist"
       aria-label={label}
-      className="panel-inset scroll-x relative flex gap-1 p-1"
+      className="panel-inset scroll-x relative flex w-fit max-w-full gap-1 p-1"
     >
       {items.map((item, i) => {
         const active = item.key === value && !item.disabled

@@ -118,7 +118,7 @@ export function TriageKeys({
   return (
     <div className="rounded-[16px] border border-white/10 px-3 py-2">
       <p className="text-xs text-tertiary">
-        {`${TRIAGE_KEYS.next.toUpperCase()} and ${TRIAGE_KEYS.previous.toUpperCase()} move, Enter opens, Delete discards with undo. E has no archive in this inbox.`}
+        {`${TRIAGE_KEYS.next.toUpperCase()} and ${TRIAGE_KEYS.previous.toUpperCase()} move, Enter opens, Delete discards with undo. ${TRIAGE_KEYS.archive.toUpperCase()} does nothing here: this inbox has no archive.`}
         {` ${Math.min(cursor + 1, ordered.length)} of ${ordered.length}.`}
       </p>
       {note === null ? null : <p className="mt-1 text-xs text-tertiary">{note}</p>}

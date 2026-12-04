@@ -256,6 +256,15 @@ Arabic text quality.
 (`MANUAL_MODES`). A new AI feature is added to both, or the manual-mode test fails: the app has to
 work with `provider: 'none'`.
 
+### PR bodies, commit messages and comments — built from a file, never a double-quoted string
+
+Prose with backticks or `$` in it is not safe in a double-quoted shell string: the shell runs it.
+A PR body built with `-d "{\"body\":\"… `file.ts` …\"}"` executes `file.ts`, and its error text lands in
+the body instead of the sentence. Build the text in a file or a quoted heredoc (`<<'EOF'`), then pass
+the file (`--body-file`, `--data-binary @file.json`, `--message-stdin`). Same for a commit message
+(`-m` only for one plain line; otherwise `-F file`) and for a comment. Nothing in the body is worth
+the minute of red that a backtick costs.
+
 ### `docs/decisions/DECISIONS.md` — append-only
 
 Append at the end, four fields (Decision, Why, Scope, Status), never edit or delete a block. A
