@@ -21,17 +21,33 @@ export const PAYLOAD_TOO_LARGE_MESSAGE = 'Request body too large'
 export interface ErrorEnvelope {
   error: string
   detail?: unknown
+  /** The machine code of the refusal, when it has one: see {@link INVALID_BODY_CODE}. */
+  code?: string
 }
 
-/** The error body: `{ error }`, plus `detail` only when there is one. */
-export function errorEnvelope(message: string, detail?: unknown): ErrorEnvelope {
-  return detail === undefined ? { error: message } : { error: message, detail }
+/**
+ * The error body: `{ error }`, plus `detail` and `code` only when each is given.
+ *
+ * `code` belongs here, not in one host's writer, because both hosts answer the
+ * same refusal: the web app's `readJson` has sent `invalid_json` / `invalid_body`
+ * since AMB-4, and the server dropped the code it had in hand, so one over-long
+ * if-then plan answered `{error, code, detail}` on the web host and `{error,
+ * detail}` on the server for the same input.
+ */
+export function errorEnvelope(message: string, detail?: unknown, code?: string): ErrorEnvelope {
+  return {
+    error: message,
+    ...(detail === undefined ? {} : { detail }),
+    ...(code === undefined ? {} : { code }),
+  }
 }
 
 export interface MappedError {
   status: number
   message: string
   detail?: unknown
+  /** The machine code an `ApiError` carries, so the wire body can keep it. */
+  code?: string
   /** True when the real error must be logged rather than shown. */
   sanitized: boolean
 }
@@ -60,6 +76,7 @@ export function mapError(err: unknown): MappedError {
       message?: unknown
       status?: unknown
       detail?: unknown
+      code?: unknown
     }
     if (
       candidate.name === 'ApiError' &&
@@ -70,6 +87,7 @@ export function mapError(err: unknown): MappedError {
         status: candidate.status,
         message: candidate.message,
         detail: candidate.detail,
+        ...(typeof candidate.code === 'string' ? { code: candidate.code } : {}),
         sanitized: false,
       }
     }
