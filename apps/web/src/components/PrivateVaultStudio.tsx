@@ -385,10 +385,7 @@ function UnlockForm({
     }
     if (r.error === 'wrong') {
       if (r.wiped) onWiped()
-      else
-        setError(
-          useRecovery ? t('privatevault.recovery.wrong') : t('privatevault.unlock.wrong'),
-        )
+      else setError(useRecovery ? t('privatevault.recovery.wrong') : t('privatevault.unlock.wrong'))
     } else if (r.error === 'wait') setError(null)
     else if (r.error === 'no_recovery') setError(t('privatevault.recovery.noSlot'))
     else if (r.error === 'unreadable') setError(t('privatevault.unlock.unreadable'))

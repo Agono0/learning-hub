@@ -443,7 +443,8 @@ export class PrivateVaultController {
   async reveal(
     id: string,
   ): Promise<
-    { ok: true; item: VaultItem } | { ok: false; error: 'locked' | 'not_found' | 'wrap_older_than_content' }
+    | { ok: true; item: VaultItem }
+    | { ok: false; error: 'locked' | 'not_found' | 'wrap_older_than_content' }
   > {
     const key = this.key
     const v = this.read()

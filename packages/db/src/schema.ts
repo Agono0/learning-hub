@@ -4213,7 +4213,7 @@ export const workspaceBlocks = table(
     createdAt: integer('created_at').notNull(),
     updatedAt: integer('updated_at').notNull(),
     deletedAt: integer('deleted_at'),
-  /**
+    /**
      * The workspace vault epoch this row's content was written under (migration 622, ENC-294). A
      * trigger stamps it from the epoch in force on every insert and every rewrite, so every writer
      * produces it. 1 means the row predates the column, and the true epoch was never recorded.
@@ -5296,7 +5296,7 @@ export const workspaceFiles = table(
       .references(() => workspaceFileBlobs.hash),
     createdAt: integer('created_at').notNull(),
     deletedAt: integer('deleted_at'),
-  /**
+    /**
      * The workspace vault epoch this row's content was written under (migration 622, ENC-294). A
      * trigger stamps it from the epoch in force on every insert and every rewrite, so every writer
      * produces it. 1 means the row predates the column, and the true epoch was never recorded.
@@ -5319,7 +5319,7 @@ export const workspaceCanvases = table(
     createdAt: integer('created_at').notNull(),
     updatedAt: integer('updated_at').notNull(),
     deletedAt: integer('deleted_at'),
-  /**
+    /**
      * The workspace vault epoch this row's content was written under (migration 622, ENC-294). A
      * trigger stamps it from the epoch in force on every insert and every rewrite, so every writer
      * produces it. 1 means the row predates the column, and the true epoch was never recorded.

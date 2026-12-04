@@ -37,7 +37,13 @@ const fixture = {
     subjectId: 'm-removed',
   },
   epochs: [
-    { epoch: 2, previousEpoch: 1, reason: 'member_removed', at: '2026-12-01T10:00:00.000Z', subjectId: 'm-removed' },
+    {
+      epoch: 2,
+      previousEpoch: 1,
+      reason: 'member_removed',
+      at: '2026-12-01T10:00:00.000Z',
+      subjectId: 'm-removed',
+    },
   ],
   custodians: [
     {
@@ -69,7 +75,13 @@ const fixture = {
     'aDeviceThatNeverConnectsAgainKeepsItsOldWrap',
     'rotatingTheWorkspaceKeyItselfIsASeparateApprovedDecision',
   ],
-  thisDevice: { deviceId: 'device-a', epoch: 2, pending: false, behind: false, canReadCurrent: true },
+  thisDevice: {
+    deviceId: 'device-a',
+    epoch: 2,
+    pending: false,
+    behind: false,
+    canReadCurrent: true,
+  },
 }
 
 beforeEach(() => {
@@ -101,9 +113,7 @@ describe('the vault epoch section', () => {
   it('says what this device’s own wrap can open', async () => {
     render(<VaultEpochSection locale="en" />)
     await waitFor(() => expect(screen.getByTestId('vault-epoch-this-device')).toBeTruthy())
-    expect(
-      screen.getByText(en('vaultepoch.thisDevice.canRead', { epoch: '2' })),
-    ).toBeTruthy()
+    expect(screen.getByText(en('vaultepoch.thisDevice.canRead', { epoch: '2' }))).toBeTruthy()
   })
 
   it('states the limits in the model’s own words rather than reassuring copy', async () => {

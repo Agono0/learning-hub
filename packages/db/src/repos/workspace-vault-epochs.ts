@@ -124,8 +124,11 @@ export function listWraps(workspaceId: string, opts: Opts = {}): WorkspaceKeyWra
 
 export function countWraps(workspaceId: string, opts: Opts = {}): number {
   const db = opts.db ?? getDb()
-  return db.select().from(workspaceKeyWraps).where(eq(workspaceKeyWraps.workspaceId, workspaceId)).all()
-    .length
+  return db
+    .select()
+    .from(workspaceKeyWraps)
+    .where(eq(workspaceKeyWraps.workspaceId, workspaceId))
+    .all().length
 }
 
 /**

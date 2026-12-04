@@ -83,9 +83,9 @@ function thisDeviceView(
   deviceId: string,
   currentEpoch: number,
 ): (EpochDeviceView & { canReadCurrent: boolean }) | null {
-  const mine = workspaceVaultRepo.listWraps(workspaceId).filter(
-    (row) => row.custodianId === memberId && row.deviceId === deviceId,
-  )
+  const mine = workspaceVaultRepo
+    .listWraps(workspaceId)
+    .filter((row) => row.custodianId === memberId && row.deviceId === deviceId)
   if (mine.length === 0) return null
   const newest = mine.reduce((top, row) => (row.epoch > top.epoch ? row : top), mine[0]!)
   return {

@@ -77,27 +77,36 @@ const bump = (raw: Database.Database, workspaceId: string, epoch: number) =>
     .run(workspaceId, epoch, epoch - 1)
 
 const page = (raw: Database.Database, id: string, workspaceId: string) =>
-  raw.prepare(`INSERT INTO workspace_pages (id, workspace_id, title) VALUES (?, ?, 'Untitled')`).run(id, workspaceId)
+  raw
+    .prepare(`INSERT INTO workspace_pages (id, workspace_id, title) VALUES (?, ?, 'Untitled')`)
+    .run(id, workspaceId)
 
 const epochOfBody = (raw: Database.Database, pageId: string) =>
-  (raw.prepare(`SELECT vault_epoch FROM workspace_page_bodies WHERE page_id = ?`).get(pageId) as {
-    vault_epoch: number
-  }).vault_epoch
+  (
+    raw.prepare(`SELECT vault_epoch FROM workspace_page_bodies WHERE page_id = ?`).get(pageId) as {
+      vault_epoch: number
+    }
+  ).vault_epoch
 
 const columns = (raw: Database.Database, table: string) =>
   (raw.prepare(`PRAGMA table_info("${table}")`).all() as { name: string }[]).map((c) => c.name)
 
 const triggers = (raw: Database.Database) =>
-  (raw.prepare(`SELECT name FROM sqlite_master WHERE type = 'trigger'`).all() as { name: string }[]).map(
-    (t) => t.name,
-  )
+  (
+    raw.prepare(`SELECT name FROM sqlite_master WHERE type = 'trigger'`).all() as { name: string }[]
+  ).map((t) => t.name)
 
 it('adds the epoch column to the tables that hold sealed content, and nowhere else', () => {
   const raw = preMigrationDb()
   const ctx = createMigrationContext(raw as unknown as RawSqliteHandle)
   vaultContentEpochMigration.up(ctx)
 
-  for (const table of ['workspace_page_bodies', 'workspace_blocks', 'workspace_canvases', 'workspace_files']) {
+  for (const table of [
+    'workspace_page_bodies',
+    'workspace_blocks',
+    'workspace_canvases',
+    'workspace_files',
+  ]) {
     expect(columns(raw, table)).toContain('vault_epoch')
   }
   // A blob is content-addressed and shared between workspaces, so a per-workspace epoch on it would
@@ -113,7 +122,9 @@ it('stamps a page body with the epoch in force when it is written, whichever pat
   bump(raw, 'ws1', 2)
 
   raw
-    .prepare(`INSERT INTO workspace_page_bodies (page_id, blocks, updated_at) VALUES ('p1', '[]', 1)`)
+    .prepare(
+      `INSERT INTO workspace_page_bodies (page_id, blocks, updated_at) VALUES ('p1', '[]', 1)`,
+    )
     .run()
   expect(epochOfBody(raw, 'p1')).toBe(2)
 
@@ -136,8 +147,11 @@ it('stamps blocks, canvases and files too, and leaves an epoch a writer states i
     )
     .run()
   expect(
-    (raw.prepare(`SELECT vault_epoch FROM workspace_blocks WHERE id = 'b1'`).get() as { vault_epoch: number })
-      .vault_epoch,
+    (
+      raw.prepare(`SELECT vault_epoch FROM workspace_blocks WHERE id = 'b1'`).get() as {
+        vault_epoch: number
+      }
+    ).vault_epoch,
   ).toBe(2)
 
   raw
@@ -147,9 +161,11 @@ it('stamps blocks, canvases and files too, and leaves an epoch a writer states i
     )
     .run()
   expect(
-    (raw.prepare(`SELECT vault_epoch FROM workspace_canvases WHERE id = 'c1'`).get() as {
-      vault_epoch: number
-    }).vault_epoch,
+    (
+      raw.prepare(`SELECT vault_epoch FROM workspace_canvases WHERE id = 'c1'`).get() as {
+        vault_epoch: number
+      }
+    ).vault_epoch,
   ).toBe(2)
 
   raw
@@ -159,20 +175,26 @@ it('stamps blocks, canvases and files too, and leaves an epoch a writer states i
     )
     .run()
   expect(
-    (raw.prepare(`SELECT vault_epoch FROM workspace_files WHERE id = 'f1'`).get() as {
-      vault_epoch: number
-    }).vault_epoch,
+    (
+      raw.prepare(`SELECT vault_epoch FROM workspace_files WHERE id = 'f1'`).get() as {
+        vault_epoch: number
+      }
+    ).vault_epoch,
   ).toBe(2)
 
   // A restore or an import that knows which epoch its content belongs to keeps its own answer.
   raw
-    .prepare(`INSERT INTO workspace_files (id, workspace_id, name, mime, bytes, hash, created_at, vault_epoch)
-              VALUES ('f2', 'ws1', 'b.pdf', 'application/pdf', 10, 'h2', 1, 7)`)
+    .prepare(
+      `INSERT INTO workspace_files (id, workspace_id, name, mime, bytes, hash, created_at, vault_epoch)
+              VALUES ('f2', 'ws1', 'b.pdf', 'application/pdf', 10, 'h2', 1, 7)`,
+    )
     .run()
   expect(
-    (raw.prepare(`SELECT vault_epoch FROM workspace_files WHERE id = 'f2'`).get() as {
-      vault_epoch: number
-    }).vault_epoch,
+    (
+      raw.prepare(`SELECT vault_epoch FROM workspace_files WHERE id = 'f2'`).get() as {
+        vault_epoch: number
+      }
+    ).vault_epoch,
   ).toBe(7)
 })
 
@@ -183,7 +205,9 @@ it('runs twice without touching the rows it already stamped', () => {
   page(raw, 'p1', 'ws1')
   bump(raw, 'ws1', 2)
   raw
-    .prepare(`INSERT INTO workspace_page_bodies (page_id, blocks, updated_at) VALUES ('p1', '[]', 1)`)
+    .prepare(
+      `INSERT INTO workspace_page_bodies (page_id, blocks, updated_at) VALUES ('p1', '[]', 1)`,
+    )
     .run()
 
   vaultContentEpochMigration.up(ctx)

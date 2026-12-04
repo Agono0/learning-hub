@@ -50,8 +50,7 @@ export function wrapCanRead(wrap: EpochWrap, content: EpochContent): boolean {
 export const WRAP_OLDER_THAN_CONTENT = 'wrap_older_than_content' as const
 
 export type EpochReadDecision =
-  | { allowed: true }
-  | { allowed: false; code: typeof WRAP_OLDER_THAN_CONTENT }
+  { allowed: true } | { allowed: false; code: typeof WRAP_OLDER_THAN_CONTENT }
 
 /** The same rule as `wrapCanRead`, with the refusal carrying its own code for the caller. */
 export function readableAtEpoch(wrapEpoch: number, contentEpoch: number): EpochReadDecision {
@@ -69,11 +68,12 @@ export function readableByWrap(wrap: EpochWrap, content: EpochContent): EpochRea
  * pending, because a device that opened its wrap has just proved it holds the key (ENC-292 rule 5,
  * ENC-293 rule 3). A wrap added for a custodian who has not opened it yet stays pending instead.
  */
-export function wrapAtUnlock(input: {
+export function wrapAtUnlock(input: { custodianId: string; deviceId: string; epoch: number }): {
   custodianId: string
   deviceId: string
   epoch: number
-}): { custodianId: string; deviceId: string; epoch: number; pending: false } {
+  pending: false
+} {
   return {
     custodianId: input.custodianId,
     deviceId: input.deviceId,
@@ -175,7 +175,8 @@ export function epochView(input: {
   for (const wrap of input.wraps) {
     const devices = perDevice.get(wrap.custodianId) ?? new Map()
     const held = devices.get(wrap.deviceId)
-    if (!held || wrap.epoch >= held.epoch) devices.set(wrap.deviceId, { epoch: wrap.epoch, pending: wrap.pending })
+    if (!held || wrap.epoch >= held.epoch)
+      devices.set(wrap.deviceId, { epoch: wrap.epoch, pending: wrap.pending })
     perDevice.set(wrap.custodianId, devices)
   }
 

@@ -138,7 +138,9 @@ export function VaultEpochSection({ locale }: { locale?: string }) {
               data-testid="vault-epoch-this-device"
               className="mt-4 rounded-xl border border-neutral-200 px-3 py-2 dark:border-(--hub-border)"
             >
-              <h3 className="text-xs font-medium text-secondary">{t('vaultepoch.thisDevice.title')}</h3>
+              <h3 className="text-xs font-medium text-secondary">
+                {t('vaultepoch.thisDevice.title')}
+              </h3>
               <p className="mt-1 text-xs text-tertiary">
                 {view.thisDevice === null
                   ? t('vaultepoch.thisDevice.none')
@@ -153,7 +155,9 @@ export function VaultEpochSection({ locale }: { locale?: string }) {
               </p>
             </div>
 
-            <h3 className="mt-5 text-xs font-medium text-secondary">{t('vaultepoch.wraps.title')}</h3>
+            <h3 className="mt-5 text-xs font-medium text-secondary">
+              {t('vaultepoch.wraps.title')}
+            </h3>
             <p className="mt-1 text-xs text-tertiary">{t('vaultepoch.wraps.description')}</p>
             {view.custodians.length === 0 ? (
               <EmptyState title={t('vaultepoch.wraps.title')}>
@@ -191,7 +195,9 @@ export function VaultEpochSection({ locale }: { locale?: string }) {
               <p className="mt-2 text-xs text-tertiary">{t('vaultepoch.wraps.behindNote')}</p>
             ) : null}
 
-            <h3 className="mt-5 text-xs font-medium text-secondary">{t('vaultepoch.content.title')}</h3>
+            <h3 className="mt-5 text-xs font-medium text-secondary">
+              {t('vaultepoch.content.title')}
+            </h3>
             <p className="mt-1 text-xs text-tertiary">{t('vaultepoch.content.description')}</p>
             {view.contentByEpoch.length === 0 ? (
               <p className="mt-2 text-sm text-tertiary">{t('vaultepoch.content.empty')}</p>
@@ -218,8 +224,13 @@ export function VaultEpochSection({ locale }: { locale?: string }) {
               </table>
             )}
 
-            <h3 className="mt-5 text-xs font-medium text-secondary">{t('vaultepoch.limits.title')}</h3>
-            <ul data-testid="vault-epoch-limits" className="mt-2 flex list-disc flex-col gap-1 ps-5">
+            <h3 className="mt-5 text-xs font-medium text-secondary">
+              {t('vaultepoch.limits.title')}
+            </h3>
+            <ul
+              data-testid="vault-epoch-limits"
+              className="mt-2 flex list-disc flex-col gap-1 ps-5"
+            >
               {view.limits.map((limit) => {
                 const key = LIMIT_KEYS[limit]
                 return key ? (
