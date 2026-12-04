@@ -548,6 +548,8 @@ Live: `core/audio/volume-safety.ts` (reachable, AMB-2400..2406; the per-rule dir
 
 ### `audio/layering` (7)
 
+S6-N wired presets.ts and layer-switch.ts into the mixer saved mixes (SavedMixes.tsx). Still without a reader: boundary.ts (needs the session break hook), ducking.ts (section 5 audio graph), layering-statement.ts (shown through the l6.mix.statement string, not imported), layers.ts and levels.ts (the mixer has up to 8 free channels, the core says 4 fixed kinds, and MASTER_CEILING is 0.7 against the engine cap 0.8: a product call).
+
 | Module                                      | What it does                                                                                                              | Tests                                     | Reader                                                                                                                                             |
 | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `core/audio/layering/boundary.ts`           | Layering across a session boundary . Fades in at start, keeps the base bed on a break, and leaves no stuck layer.         | yes (1): audio-boundary.test.ts           | As group note.                                                                                                                                     |
