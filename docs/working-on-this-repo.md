@@ -229,6 +229,14 @@ A title may reuse the page header's own key rather than a new one. Titles must b
 
 `npm run check:callers` (part of `check:members`) fails on a module with no reader that the baseline does not list, on a baseline line for a module that now has a reader, and on a baseline that grew against its base. A PR that wires or deletes modules runs `npx tsx scripts/module-callers.mjs --ratchet --prune-baseline` on the head it merges, because the file changes under every merge to main. On a conflict in the baseline, take main's file and prune again.
 
+### A merge is not resolved until `check:conflict-markers` is green
+
+`npm run check:conflict-markers` reads every tracked file and fails on a line that still holds a
+`<<<<<<<`, `=======` or `>>>>>>>` marker. A `=======` on its own is a markdown setext underline and is
+ignored unless the same file also holds a `<<<<<<<` line, so the check has no false positives in the
+docs. Nothing else catches this before a push: an unresolved merge is not a type error, and esbuild
+only notices when a test happens to import the broken module, which is on someone else's run.
+
 ### `packages/db/src/migrations/` and its `index.ts` — numbers are assigned at merge
 
 One file per migration, `NNN-name.ts`, exporting `<name>Migration`, appended to `MIGRATIONS` with
