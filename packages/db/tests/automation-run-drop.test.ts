@@ -8,6 +8,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import * as auto from '../src/repos/automations'
 import { dispatchEvent, type RunQuota } from '../src/automation-engine'
+import { quotaFromLimit } from '../src/repos/automation-quota'
 
 async function setup() {
   const { initDb } = await import('../src/index')
@@ -66,5 +67,121 @@ describe('the monthly run cap', () => {
     expect(await dispatchEvent(ev('s1'), o, db)).toMatchObject({ ran: 1, dropped: 0 })
     expect(await dispatchEvent(ev('s2'), o, db)).toMatchObject({ ran: 1, dropped: 0 })
     expect(auto.dropsInPeriod('wq', periodStart, db)).toHaveLength(0)
+  })
+
+  it('refuses, and records why, when the plan has no limit key', async () => {
+    const db = await setup()
+    const rule = auto.createRule({ workspaceId: 'wq', ownerId: 'u', draft: draft() }, db)
+    auto.setEnabled(rule.id, true, db)
+    const periodStart = '2026-12-01T00:00:00.000Z'
+    const quota = quotaFromLimit(undefined, periodStart, null)
+    expect(quota).toMatchObject({ limit: null, unreadable: true })
+    const o = { executor: async () => ({ ok: true }), runQuota: () => quota, now: Date.now() }
+    expect(await dispatchEvent(ev('s1'), o, db)).toMatchObject({ ran: 0, dropped: 1 })
+    expect(auto.dropsInPeriod('wq', periodStart, db).map((d) => d.code)).toEqual([
+      'limit_unreadable',
+    ])
+    expect(auto.countRunsSince('wq', 0, db)).toBe(0)
+    expect(auto.getRule(rule.id, db)).toMatchObject({ enabled: true, pausedReason: null })
+  })
+
+  it('reads only an explicit unlimited as no cap', () => {
+    const p = '2026-12-01T00:00:00.000Z'
+    expect(quotaFromLimit(Infinity, p, null)).toEqual({
+      limit: null,
+      periodStart: p,
+      resetAt: null,
+    })
+    expect(quotaFromLimit(100, p, null).limit).toBe(100)
+    expect(quotaFromLimit(Number.NaN, p, null).unreadable).toBe(true)
+  })
+
+  it('resolves the quota once per dispatch for a 3-rule workspace', async () => {
+    const db = await setup()
+    for (let i = 0; i < 3; i++) {
+      const r = auto.createRule({ workspaceId: 'wq', ownerId: 'u', draft: draft() }, db)
+      auto.setEnabled(r.id, true, db)
+    }
+    let calls = 0
+    const periodStart = '2026-12-01T00:00:00.000Z'
+    const runQuota = () => (calls++, { limit: 100, periodStart, resetAt: null })
+    const o = { executor: async () => ({ ok: true }), runQuota, now: Date.now() }
+    expect(await dispatchEvent(ev('s1'), o, db)).toMatchObject({ ran: 3 })
+    expect(calls).toBe(1)
+  })
+
+  it('a drop never moves the count, and a duplicate drop is one drop', async () => {
+    const db = await setup()
+    const rule = auto.createRule({ workspaceId: 'wq', ownerId: 'u', draft: draft() }, db)
+    auto.setEnabled(rule.id, true, db)
+    const periodStart = '2026-12-01T00:00:00.000Z'
+    const o = {
+      executor: async () => ({ ok: true }),
+      runQuota: () => ({ limit: 0, periodStart, resetAt: null }) as RunQuota,
+      now: Date.parse('2026-12-04T00:00:00Z'),
+    }
+    const before = auto.countRunsSince('wq', Date.parse(periodStart), db)
+    await dispatchEvent(ev('s1'), o, db)
+    await dispatchEvent(ev('s1'), o, db)
+    expect(auto.countRunsSince('wq', Date.parse(periodStart), db)).toBe(before)
+    expect(auto.dropsInPeriod('wq', periodStart, db)).toHaveLength(1)
+    expect(auto.listRuns(rule.id, 10, db)).toHaveLength(0)
+  })
+})
+
+describe('what counts as a run (AUE-009 rules 1 and 3)', () => {
+  const missing = () => ({
+    ...draft(),
+    conditions: [{ path: 'payload.questId', operator: 'is', value: 'never' }],
+  })
+  const periodStart = '2026-12-01T00:00:00.000Z'
+  const o = () => ({
+    executor: async () => ({ ok: true }),
+    runQuota: () => ({ limit: 100, periodStart, resetAt: null }) as RunQuota,
+    now: Date.parse('2026-12-04T00:00:00Z'),
+  })
+  const used = (db: Awaited<ReturnType<typeof setup>>) =>
+    auto.countRunsSince('wq', Date.parse(periodStart), db)
+
+  it('a condition miss moves the count by one, a duplicate of it does not', async () => {
+    const db = await setup()
+    const rule = auto.createRule({ workspaceId: 'wq', ownerId: 'u', draft: missing() }, db)
+    auto.setEnabled(rule.id, true, db)
+    expect(used(db)).toBe(0)
+    expect(await dispatchEvent(ev('s1'), o(), db)).toMatchObject({ ran: 0, skipped: 1 })
+    expect(used(db)).toBe(1)
+    expect(await dispatchEvent(ev('s1'), o(), db)).toMatchObject({ skipped: 1 })
+    expect(used(db)).toBe(1)
+  })
+
+  it('a condition miss over the cap is dropped, not counted', async () => {
+    const db = await setup()
+    const rule = auto.createRule({ workspaceId: 'wq', ownerId: 'u', draft: missing() }, db)
+    auto.setEnabled(rule.id, true, db)
+    const capped = {
+      ...o(),
+      runQuota: () => ({ limit: 0, periodStart, resetAt: null }) as RunQuota,
+    }
+    expect(await dispatchEvent(ev('s1'), capped, db)).toMatchObject({ dropped: 1 })
+    expect(used(db)).toBe(0)
+  })
+
+  it('a disabled rule writes nothing', async () => {
+    const db = await setup()
+    auto.createRule({ workspaceId: 'wq', ownerId: 'u', draft: missing() }, db)
+    await dispatchEvent(ev('s1'), o(), db)
+    expect(used(db)).toBe(0)
+  })
+
+  it('countRunsSince equals the rows the engine wrote for the window', async () => {
+    const db = await setup()
+    const hit = auto.createRule({ workspaceId: 'wq', ownerId: 'u', draft: draft() }, db)
+    const miss = auto.createRule({ workspaceId: 'wq', ownerId: 'u', draft: missing() }, db)
+    auto.setEnabled(hit.id, true, db)
+    auto.setEnabled(miss.id, true, db)
+    for (const id of ['s1', 's2', 's2']) await dispatchEvent(ev(id), o(), db)
+    const rows = [...auto.listRuns(hit.id, 50, db), ...auto.listRuns(miss.id, 50, db)]
+    expect(rows).toHaveLength(4)
+    expect(used(db)).toBe(rows.length)
   })
 })

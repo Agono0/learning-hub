@@ -8,7 +8,8 @@
  * The row carries the workspace, the period it belongs to, the rule, the run key and the stated
  * reason, which buys two things a transient outcome cannot: the owner can see what was dropped and
  * why, and "tell the owner once per period" is a query over these rows rather than a flag someone
- * has to remember to set. Additive and idempotent.
+ * has to remember to set. `code` says whether the cap was reached or could not be read. The run key
+ * is unique so one event dispatched twice is one dropped run. Additive and idempotent.
  */
 import type { Migration } from './runner'
 
@@ -24,10 +25,13 @@ export const automationRunDropsMigration: Migration = {
         run_key TEXT NOT NULL,
         period_start TEXT NOT NULL,
         reason TEXT NOT NULL,
+        code TEXT NOT NULL DEFAULT 'over_cap',
         created_at INTEGER NOT NULL
       );
       CREATE INDEX IF NOT EXISTS automation_run_drops_workspace_idx
         ON automation_run_drops (workspace_id, period_start);
+      CREATE UNIQUE INDEX IF NOT EXISTS automation_run_drops_key_idx
+        ON automation_run_drops (run_key);
     `)
   },
 }

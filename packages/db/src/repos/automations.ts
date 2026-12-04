@@ -477,13 +477,13 @@ export function consecutiveFailures(ruleId: string, db: LearningHubDB = getDb())
   let n = 0
   for (const r of recent) {
     if (r.status === 'failed') n += 1
-    else if (r.status === 'running' || r.status === 'retrying') continue
+    // A condition miss is a counted run but neither a failure nor a success: it leaves the streak alone.
+    else if (r.status === 'running' || r.status === 'retrying' || r.status === 'skipped') continue
     else break
   }
   return n
 }
 
-/** Runs counted for the plan meter: this calendar month, started (not skipped). */
 /**
  * Record a run the plan's monthly quota refused (AUE-009 rule 5). Deliberately a separate table from
  * the run rows: the quota counts runs, so a refused run that wrote a run row would count itself.
@@ -496,10 +496,12 @@ export function recordRunDrop(
     /** ISO start of the calendar month the meter window uses. */
     periodStart: string
     reason?: 'plan_quota'
+    /** Why the quota refused: over the cap, or a cap that could not be read. */
+    code?: 'over_cap' | 'limit_unreadable'
     now?: number
   },
   db: LearningHubDB = getDb(),
-): AutomationRunDropRow {
+): AutomationRunDropRow | null {
   const row: AutomationRunDropRow = {
     id: newId('drop'),
     workspaceId: input.workspaceId,
@@ -507,10 +509,12 @@ export function recordRunDrop(
     runKey: input.runKey,
     periodStart: input.periodStart,
     reason: input.reason ?? 'plan_quota',
+    code: input.code ?? 'over_cap',
     createdAt: input.now ?? Date.now(),
   }
-  db.insert(automationRunDrops).values(row).run()
-  return row
+  // One drop per run key: the same event dispatched twice is one dropped run, not two.
+  const r = db.insert(automationRunDrops).values(row).onConflictDoNothing().run()
+  return r.changes > 0 ? row : null
 }
 
 /** The drops recorded for one workspace in one period, oldest first. */
@@ -532,6 +536,38 @@ export function dropsInPeriod(
     .all()
 }
 
+/**
+ * A run whose conditions did not match. It started, so it counts (AUE-009 rule 1): the row is
+ * written already finished with status `skipped`. Returns null for a duplicate, which is not
+ * counted because the unique run key never inserts a second row.
+ */
+export function recordSkippedRun(
+  input: { ruleId: string; workspaceId: string; sourceId: string; now?: number },
+  db: LearningHubDB = getDb(),
+): AutomationRunRow | null {
+  const at = input.now ?? Date.now()
+  const row: AutomationRunRow = {
+    id: newId('run'),
+    ruleId: input.ruleId,
+    workspaceId: input.workspaceId,
+    runKey: runKey(input.ruleId, input.sourceId),
+    sourceId: input.sourceId,
+    status: 'skipped',
+    kind: 'live',
+    depth: 0,
+    attempt: 1,
+    nextAttemptAt: null,
+    steps: [],
+    plan: [],
+    error: null,
+    startedAt: at,
+    finishedAt: at,
+  }
+  const r = db.insert(automationRuns).values(row).onConflictDoNothing().run()
+  return r.changes > 0 ? row : null
+}
+
+/** Runs counted for the plan meter: rows started this calendar month, skipped condition misses included, drops never. */
 export function countRunsSince(
   workspaceId: string,
   since: number,

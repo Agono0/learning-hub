@@ -60,7 +60,34 @@ describe('dispatcher', () => {
         .listRuns(r.id, 10, db)
         .map((x) => x.status)
         .sort(),
-    ).toEqual(['success'])
+    ).toEqual(['skipped', 'success'])
+  })
+  it('fires a rule in workspace w2 on a w2 event and not on a local one (A5)', async () => {
+    const db = await setup()
+    const r2 = auto.createRule({ workspaceId: 'w2', ownerId: 'u', draft: draft() }, db)
+    auto.setEnabled(r2.id, true, db)
+    const o = { executor: async () => ({ ok: true }), runQuota: noRunQuota, guard: new RunGuard() }
+    expect(await dispatchEvent({ ...ev('a'), workspaceId: 'w2' }, o, db)).toMatchObject({ ran: 1 })
+    expect(await dispatchEvent({ ...ev('b'), workspaceId: 'local' }, o, db)).toMatchObject({
+      ran: 0,
+    })
+    expect(auto.listRuns(r2.id, 10, db)).toHaveLength(1)
+  })
+  it('fails loudly, not silently, when a single-workspace server holds a rule elsewhere (A5)', async () => {
+    const db = await setup()
+    const r2 = auto.createRule({ workspaceId: 'w2', ownerId: 'u', draft: draft() }, db)
+    auto.setEnabled(r2.id, true, db)
+    const o = {
+      executor: async () => ({ ok: true }),
+      runQuota: noRunQuota,
+      guard: new RunGuard(),
+      singleWorkspace: 'local',
+    }
+    await expect(dispatchEvent({ ...ev('c'), workspaceId: 'local' }, o, db)).rejects.toMatchObject({
+      name: 'WorkspaceMismatchError',
+      ruleWorkspaceId: 'w2',
+    })
+    expect(auto.listRuns(r2.id, 10, db)).toHaveLength(0)
   })
   it('pauses a rule that loops past the depth cap, naming the reason', async () => {
     const db = await setup()
@@ -95,14 +122,22 @@ describe('dispatcher', () => {
       a.type === 'send_notification' && calls++ === 0
         ? { ok: false, error: { status: 503, message: 'down' } }
         : { ok: true }
-    const o = { runQuota: noRunQuota, executor: flaky, guard: new RunGuard(), now: 1000, random: () => 0.5 }
+    const o = {
+      runQuota: noRunQuota,
+      executor: flaky,
+      guard: new RunGuard(),
+      now: 1000,
+      random: () => 0.5,
+    }
     expect((await dispatchEvent(ev('e1'), o, db)).failed).toBe(1)
     const run = auto.listRuns(r.id, 1, db)[0]!
     expect(run.status).toBe('retrying')
     expect(await retryDueRuns({ ...o, now: 1000 }, db)).toBe(0)
     const replayed: PlannedAction[] = []
     const spy = async (a: PlannedAction) => (replayed.push(a), { ok: true })
-    expect(await retryDueRuns({ ...o, runQuota: noRunQuota, executor: spy, now: 1000 + 61_000 }, db)).toBe(1)
+    expect(
+      await retryDueRuns({ ...o, runQuota: noRunQuota, executor: spy, now: 1000 + 61_000 }, db),
+    ).toBe(1)
     expect(replayed).toHaveLength(1)
     expect(replayed[0]!.params['title']).toBe('Done daily')
     const done = auto.listRuns(r.id, 1, db)[0]!
@@ -120,7 +155,11 @@ describe('dispatcher', () => {
     const off = mk(false)
     const bad = async () => ({ ok: false, error: { status: 400, message: 'bad' } })
     for (let i = 0; i < FAILURE_PAUSE_THRESHOLD; i++)
-      await dispatchEvent(ev(`f${i}`), { runQuota: noRunQuota, executor: bad, guard: new RunGuard(), now: i }, db)
+      await dispatchEvent(
+        ev(`f${i}`),
+        { runQuota: noRunQuota, executor: bad, guard: new RunGuard(), now: i },
+        db,
+      )
     expect(auto.getRule(on.id, db)?.pausedReason).toBe('failures')
     expect(auto.getRule(off.id, db)?.enabled).toBe(true)
   })
@@ -142,7 +181,8 @@ describe('dispatcher', () => {
     auto.setEnabled(s.id, true, db, Date.UTC(2026, 0, 1, 10))
     const calls: string[] = []
     const o = {
-      runQuota: noRunQuota, executor: async (a: PlannedAction) => (calls.push(a.type), { ok: true }),
+      runQuota: noRunQuota,
+      executor: async (a: PlannedAction) => (calls.push(a.type), { ok: true }),
       guard: new RunGuard(),
     }
     expect((await tickSchedules({ ...o, now: Date.UTC(2026, 0, 1, 11) }, db)).ran).toBe(0)
@@ -344,7 +384,8 @@ describe('form submission dispatch (AUE-002 form trigger)', () => {
 
     const seen: PlannedAction[] = []
     const o = {
-      runQuota: noRunQuota, executor: async (a: PlannedAction) => (seen.push(a), { ok: true }),
+      runQuota: noRunQuota,
+      executor: async (a: PlannedAction) => (seen.push(a), { ok: true }),
       guard: new RunGuard(),
     }
     expect(await dispatchFormSubmission(sub('s1'), o, db)).toMatchObject({ ran: 2 })

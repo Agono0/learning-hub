@@ -10,6 +10,24 @@
  *
  * Writes made by a run carry `depth + 1` in the subject they raise, which is how a rule
  * that triggers itself through its own write is stopped at depth 5 (AUE-004).
+ *
+ * What counts as a run (AUE-009 rules 1, 3, 8). The quota counts `automation_runs` rows, so this is
+ * the whole definition:
+ *   - a run that starts counts, whether it succeeds, fails or parks for a retry;
+ *   - a run whose conditions did not match started and counts: it writes a `skipped` row;
+ *   - a duplicate (same rule and source id) writes nothing and does not count;
+ *   - a disabled or paused rule is not a run and writes nothing;
+ *   - a run the depth or rate guard refuses never started: it pauses the rule with the named reason
+ *     and writes nothing, so it does not count (a guard refusal is not a park);
+ *   - a run the quota refuses writes a row in `automation_run_drops` and never a run row, so a drop
+ *     can never raise the count it is refused by;
+ *   - a retry reuses its row, and a dry run stores nothing.
+ *
+ * Workspace of an event. The bus events carry no workspace, so the server is single-workspace by
+ * design: `LOCAL_WORKSPACE` in the runtime is a documented precondition, and it passes
+ * `singleWorkspace` so an enabled event rule stored under any other workspace fails the dispatch
+ * loudly rather than never firing. Without that option a rule outside the event's workspace is
+ * skipped, which is what the request paths (form submit, inbound hook) rely on.
  */
 import {
   MAX_ATTEMPTS,
@@ -69,12 +87,17 @@ export function toRule(r: AutomationRuleRow): AutomationRule {
 }
 
 /**
- * A workspace's own monthly run cap, resolved by the caller that owns entitlements. `limit` is null
- * when the plan does not cap runs, which is the only way to say "no cap": an unresolved quota is
- * never treated as unlimited.
+ * A workspace's own monthly run cap, resolved by the caller that owns entitlements.
+ *
+ * `limit` is null ONLY when the plan says in so many words that runs are not capped (the
+ * `unlimited` sentinel, which a resolved set carries as Infinity). A limit table that has no
+ * `automation_runs_monthly` key is `unreadable: true`: the engine refuses the run and records a drop
+ * with code `limit_unreadable`, because a cap that cannot be read must not read as permission.
  */
 export interface RunQuota {
   limit: number | null
+  /** True when the plan's limit for runs could not be read. Refuses every run. */
+  unreadable?: boolean
   /** ISO start of the meter's calendar month: the same window the usage screen reads. */
   periodStart: string
   /** ISO moment the window resets, so a banner can name the date. */
@@ -95,10 +118,45 @@ export const noRunQuota: RunQuotaResolver = () => ({
   resetAt: null,
 })
 
+/** An enabled event rule sits in a workspace other than the one the server runs (see header). */
+export class WorkspaceMismatchError extends Error {
+  constructor(
+    readonly ruleId: string,
+    readonly ruleWorkspaceId: string,
+    readonly serverWorkspaceId: string,
+  ) {
+    super(
+      `automation rule ${ruleId} belongs to workspace "${ruleWorkspaceId}" but this server dispatches events for "${serverWorkspaceId}" only`,
+    )
+    this.name = 'WorkspaceMismatchError'
+  }
+}
+
+/**
+ * Resolve each workspace's quota once per dispatch, not once per rule: the resolver reads the
+ * workspace's entitlements, and a 30-rule workspace would otherwise do 30 of those per event.
+ */
+function withQuotaOnce(o: DispatchOptions): DispatchOptions {
+  const seen = new Map<string, RunQuota>()
+  return {
+    ...o,
+    runQuota: (workspaceId) => {
+      let q = seen.get(workspaceId)
+      if (!q) {
+        q = o.runQuota(workspaceId)
+        seen.set(workspaceId, q)
+      }
+      return q
+    },
+  }
+}
+
 export interface DispatchOptions {
   executor: ActionExecutor
   /** Required, never defaulted: see {@link RunQuotaResolver}. */
   runQuota: RunQuotaResolver
+  /** The one workspace this server dispatches events for; see the header. */
+  singleWorkspace?: string
   guard?: RunGuard
   now?: number
   random?: () => number
@@ -133,9 +191,12 @@ function refuseOverQuota(
   now: number,
 ): boolean {
   const quota = o.runQuota(row.workspaceId)
-  if (quota.limit === null) return false
-  const used = repo.countRunsSince(row.workspaceId, Date.parse(quota.periodStart), db)
-  if (used < quota.limit) return false
+  let code: 'over_cap' | 'limit_unreadable'
+  if (quota.unreadable) code = 'limit_unreadable'
+  else if (quota.limit === null) return false
+  else if (repo.countRunsSince(row.workspaceId, Date.parse(quota.periodStart), db) < quota.limit)
+    return false
+  else code = 'over_cap'
   repo.recordRunDrop(
     {
       workspaceId: row.workspaceId,
@@ -143,6 +204,7 @@ function refuseOverQuota(
       runKey,
       periodStart: quota.periodStart,
       reason: 'plan_quota',
+      code,
       now,
     },
     db,
@@ -166,7 +228,18 @@ async function runOne(
       ? new Set([runKeyOf(rule.id, subject.sourceId)])
       : new Set(),
   })
-  if (plan.status === 'skipped') return 'skipped'
+  if (plan.status === 'skipped') {
+    // A condition miss is a run that started, so it counts (AUE-009 rule 1): it writes a skipped
+    // row, after the same quota check a live run gets. A disabled rule and a duplicate are not runs.
+    if (plan.reason !== 'conditions') return 'skipped'
+    const key = runKeyOf(rule.id, subject.sourceId)
+    if (refuseOverQuota(row, key, o, db, now)) return 'dropped'
+    repo.recordSkippedRun(
+      { ruleId: rule.id, workspaceId: rule.workspaceId, sourceId: subject.sourceId, now },
+      db,
+    )
+    return 'skipped'
+  }
   if (plan.status === 'refused') {
     // The rule is paused with the named reason, so the owner sees why (AUE-004 rule 4).
     repo.pauseRule(rule.id, plan.reason, db, now)
@@ -217,6 +290,7 @@ export async function dispatchEvent(
   o: DispatchOptions,
   db: LearningHubDB = getDb(),
 ): Promise<DispatchSummary> {
+  o = withQuotaOnce(o)
   const out: DispatchSummary = { ran: 0, skipped: 0, refused: 0, dropped: 0, failed: 0 }
   const subject: TriggerSubject = {
     sourceId: event.sourceId,
@@ -225,7 +299,11 @@ export async function dispatchEvent(
     ...(event.depth !== undefined ? { depth: event.depth } : {}),
   }
   for (const row of repo.listRulesForEvent(event.type, db)) {
-    if (row.workspaceId !== event.workspaceId) continue
+    if (row.workspaceId !== event.workspaceId) {
+      if (o.singleWorkspace !== undefined && row.workspaceId !== o.singleWorkspace)
+        throw new WorkspaceMismatchError(row.id, row.workspaceId, o.singleWorkspace)
+      continue
+    }
     const r = await runOne(row, subject, o, db)
     out[r] += 1
   }
@@ -256,6 +334,7 @@ export async function dispatchFormSubmission(
   o: DispatchOptions,
   db: LearningHubDB = getDb(),
 ): Promise<DispatchSummary> {
+  o = withQuotaOnce(o)
   const out: DispatchSummary = { ran: 0, skipped: 0, refused: 0, dropped: 0, failed: 0 }
   const subject: TriggerSubject = {
     sourceId: input.submission.id,
@@ -287,6 +366,7 @@ export async function tickSchedules(
   o: DispatchOptions,
   db: LearningHubDB = getDb(),
 ): Promise<DispatchSummary> {
+  o = withQuotaOnce(o)
   const now = o.now ?? Date.now()
   const out: DispatchSummary = { ran: 0, skipped: 0, refused: 0, dropped: 0, failed: 0 }
   for (const row of repo.listScheduleRules(db)) {
@@ -317,6 +397,7 @@ export async function tickDateWatchers(
   o: DispatchOptions,
   db: LearningHubDB = getDb(),
 ): Promise<DispatchSummary> {
+  o = withQuotaOnce(o)
   const now = o.now ?? Date.now()
   const out: DispatchSummary = { ran: 0, skipped: 0, refused: 0, dropped: 0, failed: 0 }
   for (const row of repo.listDateRules(db)) {
@@ -537,6 +618,7 @@ export async function backfillRule(
   o: DispatchOptions,
   db: LearningHubDB = getDb(),
 ): Promise<BackfillSummary> {
+  o = withQuotaOnce(o)
   const now = o.now ?? Date.now()
   const rule = { ...toRule(row), enabled: true }
   delete rule.pausedReason

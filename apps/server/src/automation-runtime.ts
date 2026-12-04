@@ -32,7 +32,12 @@ import {
   type Sender,
 } from '@learning-hub/db'
 
-/** The workspace id the single-user server stores local data under. */
+/**
+ * The workspace id the single-user server stores local data under. Bus events carry no workspace,
+ * so this is a precondition, not a default: every bus event belongs to it, and the dispatch below
+ * passes `singleWorkspace` so an enabled event rule in any other workspace fails loudly (logged
+ * here) instead of silently never firing. Request-path dispatches carry their real workspace.
+ */
 const LOCAL_WORKSPACE = 'local'
 
 /**
@@ -71,7 +76,7 @@ export function setupAutomations(
         )
         void dispatchEvent(
           { type, workspaceId: LOCAL_WORKSPACE, sourceId, payload: data },
-          { executor, runQuota: workspaceRunQuota },
+          { executor, runQuota: workspaceRunQuota, singleWorkspace: LOCAL_WORKSPACE },
         ).catch((e) =>
           console.error('[automations] dispatch failed:', e instanceof Error ? e.message : e),
         )

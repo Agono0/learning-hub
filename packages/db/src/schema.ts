@@ -6255,9 +6255,14 @@ export const automationRunDrops = table(
     periodStart: text('period_start').notNull(),
     /** Why it was dropped, in the vocabulary the banner reads. */
     reason: text('reason').$type<'plan_quota'>().notNull(),
+    /** Which refusal: over the cap, or a cap the plan's limit table could not give. */
+    code: text('code').$type<'over_cap' | 'limit_unreadable'>().notNull().default('over_cap'),
     createdAt: integer('created_at').notNull(),
   },
-  (t) => [index('automation_run_drops_workspace_idx').on(t.workspaceId, t.periodStart)],
+  (t) => [
+    index('automation_run_drops_workspace_idx').on(t.workspaceId, t.periodStart),
+    uniqueIndex('automation_run_drops_key_idx').on(t.runKey),
+  ],
 )
 export type AutomationRunDropRow = typeof automationRunDrops.$inferSelect
 
