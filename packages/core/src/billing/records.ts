@@ -695,7 +695,7 @@ export function methodView(input: RecordsInput): {
 export function currencyView(
   input: RecordsInput,
   request: { nextCurrency: string; lastChangeOn: string | null },
-): { allowed: boolean; reason: string | null; note: string; effectiveOn: string | null } {
+): { allowed: boolean; reason: Message | null; note: Message; effectiveOn: string | null } {
   const decision = decideCurrencyChange({
     actorIsOwner: input.role === 'owner',
     currentCurrency: input.currency,
@@ -722,7 +722,7 @@ export const SUPPORTED_CURRENCIES = ['USD', 'EUR', 'EGP', 'GBP'] as const
 export function planAskView(
   input: RecordsInput,
   request: { limitId: string; reason: string; targetPlan: string },
-): { allowed: boolean; reason: string | null; copy: { toMember: string; toOwner: string } } {
+): { allowed: boolean; reason: Message | null; copy: { toMember: Message; toOwner: Message } } {
   const decision = askForPlanChange({
     actorRole: input.role === 'owner' ? 'owner' : input.role === 'admin' ? 'admin' : 'member',
     actorId: input.workspaceId,

@@ -307,7 +307,10 @@ describe('what the screen states', () => {
     const view = currencyView(base(), { nextCurrency: 'EUR', lastChangeOn: null })
     expect(view.allowed).toBe(false)
     expect(view.reason).toEqual({ key: 'billing.records.refusal.currency-no-price' })
-    expect(view.note).toContain('once every 12 months')
+    expect(view.note).toEqual({
+      key: 'billing.records.currency.window',
+      params: { months: 12 },
+    })
   })
 
   it('refuses a plan ask from the owner, who changes the plan directly', () => {
@@ -318,7 +321,7 @@ describe('what the screen states', () => {
     })
     expect(view.allowed).toBe(false)
     expect(view.reason).toEqual({ key: 'billing.records.refusal.plan-owner-already' })
-    expect(view.copy.toMember.length).toBeGreaterThan(0)
+    expect(view.copy.toMember).toEqual({ key: 'billing.records.planask.member' })
   })
 
   it('prints the buyer reference in one stated position and offers both languages', () => {

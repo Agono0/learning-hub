@@ -141,9 +141,9 @@ export function decideAsk(input: {
 }
 
 /** Rule 5: the member-facing words, and what the owner's view says about price. */
-export function askCopy(): { toMember: string; toOwner: string } {
+export function askCopy(): { toMember: Message; toOwner: Message } {
   return {
-    toMember: 'Your owner decides. You will see their answer here.',
-    toOwner: 'The price shown is the current one and can change before you act.',
+    toMember: message('billing.records.planask.member'),
+    toOwner: message('billing.records.planask.owner'),
   }
 }

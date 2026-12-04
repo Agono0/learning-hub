@@ -151,6 +151,11 @@ export const ar: Record<string, string> = {
     'المالك وجهة اتصال الفوترة وحدهما ينزّلان أرشيف الفواتير.',
   'billing.records.seller.ok': 'بيانات البائع كاملة: {name}',
   'billing.records.seller.missing': 'بيانات البائع ناقصة: {fields}',
+  'billing.records.currency.window': 'يمكن تغيير عملة الفوترة مرة كل {months} شهرًا.',
+  'billing.records.currency.window-next':
+    'آخر تغيير للعملة كان في {on}؛ التغيير التالي متاح في {from}.',
+  'billing.records.planask.member': 'المالك هو من يقرّر. سترى جوابه هنا.',
+  'billing.records.planask.owner': 'السعر المعروض هو السعر الحالي وقد يتغيّر قبل أن تتصرف.',
   'billing.records.mail': 'ردود بريد الفواتير تذهب إلى {address}.',
   'billing.records.issue.title': 'سجّل فاتورة',
   'billing.records.issue.description': 'البند',

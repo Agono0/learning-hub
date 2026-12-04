@@ -165,6 +165,13 @@ export const en: Record<string, string> = {
     'Only the owner and the billing contact download the invoice archive.',
   'billing.records.seller.ok': 'Seller block complete: {name}',
   'billing.records.seller.missing': 'Seller block incomplete: {fields}',
+  'billing.records.currency.window':
+    'The billing currency can be changed once every {months} months.',
+  'billing.records.currency.window-next':
+    'The billing currency was last changed on {on}; the next change is available on {from}.',
+  'billing.records.planask.member': 'Your owner decides. You will see their answer here.',
+  'billing.records.planask.owner':
+    'The price shown is the current one and can change before you act.',
   'billing.records.mail': 'Invoice mail replies go to {address}.',
   'billing.records.issue.title': 'Record an invoice',
   'billing.records.issue.description': 'Line',

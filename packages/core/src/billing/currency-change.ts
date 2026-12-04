@@ -102,15 +102,15 @@ export function decideCurrencyChange(input: {
   }
 }
 
-/** Rule 2: the screen's own line about the window. */
-export function currencyWindowNote(input: { lastChangeOn: string | null }): string {
+/** Rule 2: the screen's own line about the window, as a catalog key. */
+export function currencyWindowNote(input: { lastChangeOn: string | null }): Message {
   if (input.lastChangeOn === null) {
-    return `The billing currency can be changed once every ${CURRENCY_CHANGE_WINDOW_MONTHS} months.`
+    return message('billing.records.currency.window', { months: CURRENCY_CHANGE_WINDOW_MONTHS })
   }
-  return `The billing currency was last changed on ${input.lastChangeOn}; the next change is available on ${addMonths(
-    input.lastChangeOn,
-    CURRENCY_CHANGE_WINDOW_MONTHS,
-  )}.`
+  return message('billing.records.currency.window-next', {
+    on: input.lastChangeOn,
+    from: addMonths(input.lastChangeOn, CURRENCY_CHANGE_WINDOW_MONTHS),
+  })
 }
 
 /** Rules 4 and 5: what a currency change does not touch. */
