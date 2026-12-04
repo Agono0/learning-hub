@@ -44,6 +44,10 @@ const bodySchema = z.discriminatedUnion('action', [
     kind: z.string().trim().min(1).max(20),
     language: z.string().trim().min(1).max(20),
     licenceLine: z.string().max(200).nullish(),
+    // What the person publishing called it, and the item's own version. Both optional so an older
+    // client keeps working; the read side states a fallback for a row that has neither.
+    title: z.string().trim().max(120).nullish(),
+    version: z.number().int().min(1).max(1_000_000).nullish(),
     rightsConfirmed: z.boolean(),
     cards: z.array(card).min(1).max(200),
     authorIsNew: z.boolean().optional(),
@@ -54,6 +58,8 @@ const bodySchema = z.discriminatedUnion('action', [
     alias,
     id: itemId,
     cards: z.array(card).min(1),
+    title: z.string().trim().max(120).nullish(),
+    version: z.number().int().min(1).max(1_000_000).nullish(),
   }),
   z.object({ action: z.literal('unshare'), alias, id: itemId }),
   z.object({
@@ -162,6 +168,8 @@ export const POST = withRoute(async (req: Request) => {
         kind: body.kind,
         language: body.language,
         licenceLine: body.licenceLine ?? null,
+        title: body.title ?? null,
+        version: body.version ?? null,
         rightsConfirmed: body.rightsConfirmed,
         cards: body.cards,
         authorIsNew: body.authorIsNew,
@@ -175,7 +183,16 @@ export const POST = withRoute(async (req: Request) => {
     // counter does not apply; a suspension still blocks it.
     const blocked = suspensionRefusal(body.guildId, body.alias, now)
     if (blocked) return refuse(blocked)
-    const res = pushUpdate({ id: body.id, author: body.alias, cards: body.cards }, now)
+    const res = pushUpdate(
+      {
+        id: body.id,
+        author: body.alias,
+        cards: body.cards,
+        title: body.title,
+        version: body.version,
+      },
+      now,
+    )
     return res.ok ? Response.json({ ok: true, item: res.item }) : fail(res.error)
   }
   if (body.action === 'unshare') {

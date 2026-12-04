@@ -180,6 +180,42 @@ export function findReanchorCandidates(
   return found
 }
 
+/** One block of a page, as the reanchor search sees it: its id and its plain text. */
+export interface BlockText {
+  blockId: string
+  text: string
+}
+
+/** A candidate range with the block it belongs to, which is what the reanchor route takes. */
+export interface BlockCandidate extends ReanchorCandidate {
+  blockId: string
+}
+
+/**
+ * Search each block for the quote and offer the first matches across the page, each with its block.
+ *
+ * The reanchor route takes a block id and offsets into that block, so a range found in the page's
+ * whole text is not something it can act on. Searching block by block is what makes a candidate
+ * something the reader can actually pick: two blocks that both hold the quote give two candidates
+ * with different block ids, not one range with no home.
+ */
+export function findReanchorCandidatesInBlocks(
+  blocks: readonly BlockText[],
+  quote: string,
+  limit = 3,
+): BlockCandidate[] {
+  const out: BlockCandidate[] = []
+  for (const block of blocks) {
+    const remaining = limit - out.length
+    if (remaining <= 0) break
+    for (const candidate of findReanchorCandidates(block.text, quote, remaining)) {
+      out.push({ blockId: block.blockId, ...candidate })
+      if (out.length >= limit) return out
+    }
+  }
+  return out
+}
+
 /** Reanchoring clears the orphan mark and stores the chosen range. */
 export function reanchorThread(
   thread: Thread,

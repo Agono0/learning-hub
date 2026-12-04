@@ -33,6 +33,8 @@ export interface BrowseResponse {
   filters: ActiveFilter[]
   suggestRemove: ActiveFilter | null
   installs: Record<string, number>
+  /** The major of each installed listing, beside `installs` (MKT-903 rule 3). */
+  installMajors: Record<string, number>
   fetchedAt: string
 }
 
@@ -43,7 +45,15 @@ export interface DetailResponse {
   state: ItemState
   preview: { light: Record<string, string>; dark: Record<string, string> }
   changes: 'theme'
-  update: { from: number; to: number; summary: ChangeSummary; editedLocally: boolean } | null
+  update: {
+    from: number
+    to: number
+    /** The majors on both sides; a difference is what makes the update major (MKT-903 rule 3). */
+    fromMajor: number
+    toMajor: number
+    summary: ChangeSummary
+    editedLocally: boolean
+  } | null
   history: Array<{ version: number; savedAt: string }>
 }
 
@@ -116,6 +126,7 @@ function pickMeta(res: BrowseResponse) {
     sort: res.sort,
     filters: res.filters,
     installs: res.installs,
+    installMajors: res.installMajors ?? {},
     nextCursor: res.nextCursor,
   }
 }
@@ -140,6 +151,7 @@ export function readCatalogCache(): { entry: CatalogCacheEntry; res: BrowseRespo
         filters: meta.filters ?? [],
         suggestRemove: null,
         installs: meta.installs ?? {},
+        installMajors: meta.installMajors ?? {},
         fetchedAt: parsed.fetchedAt,
       },
     }
