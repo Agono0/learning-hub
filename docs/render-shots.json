@@ -1,6 +1,6 @@
 {
   "generated": "scripts/ux-shots.mjs",
-  "commit": "1f3cdaf239e715f7ef917e071266859dd28e738a",
+  "commit": "9f8c6e17e07cb3a512fdb6b79a58bbfc356a1073",
   "shots": 1118,
   "routes": [
     {
@@ -294,7 +294,7 @@
     {
       "route": "constellation",
       "name": "constellation",
-      "sha": "62ad7be5fd433d6302f2be495c140c5e846c7ad3",
+      "sha": "099bd99c5e54beb4a1b45fdad7c40310f030bb3d",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
@@ -555,10 +555,10 @@
     {
       "route": "debate",
       "name": "debate",
-      "sha": "15ee8c2cd30650abdb59a0429390239b822c17db",
+      "sha": "fee5865293eae9da53128e1e8f0fb3bd4c87f428",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "rendered",
+      "verdict": "unrun",
       "states": []
     },
     {
@@ -1356,7 +1356,7 @@
     {
       "route": "palace-3d",
       "name": "palace-3d",
-      "sha": "9ba3a7645955df973e5ca746f6740d7cec061971",
+      "sha": "1417de9ef517ec824a385bcd63cd32ff426ed8e1",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
@@ -1653,7 +1653,7 @@
     {
       "route": "search",
       "name": "search",
-      "sha": "769d12dfbb0305a323aa6b8a7d01a1ef543fb47e",
+      "sha": "f63bd84c10b02e74e5d32801cac4f7ee04d40397",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
@@ -2355,7 +2355,7 @@
     {
       "route": "world",
       "name": "world",
-      "sha": "38e2b105eea2335c783c83b630d59c53c63016b0",
+      "sha": "705c87fa78bb624a327ff124212a41e8e2947445",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
