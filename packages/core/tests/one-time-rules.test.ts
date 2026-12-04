@@ -1,3 +1,8 @@
+/**
+ * The one-time secret rule set (spec 27.98 ENC-980..989), moved here when `core/vault/one-time.ts`
+ * was deleted as a second copy of `private-vault/one-time.ts`. The rules moved with the test: a rule
+ * that loses its test on the way out is how a rule comes back broken.
+ */
 import { describe, expect, it } from 'vitest'
 import {
   ONE_TIME_CONFIRM_PRESSES,
@@ -15,7 +20,7 @@ import {
   secondOpen,
   twoRecipients,
   wantsTwoReads,
-} from '../src/vault'
+} from '../src/private-vault/one-time'
 
 describe('one time limits', () => {
   it('states the six things one read cannot promise', () => {

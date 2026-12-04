@@ -236,11 +236,11 @@ Key rotation, support bundles, recovery, lock timing, incident classification. `
 | `core/vault/crash-report.ts` | The app's own crash reports . A crash report carries the app version, the platform, the event codes that led to the crash and a stack trace filtered by the same crash-text rules as every other crash path (`logging/scrub.ts`: a lon | yes (2): vault-crash-report.test.ts | As group note. Same rule id also cited by live `core/private-vault/vault-log.ts`. |
 | `core/vault/log-export.ts`   | Exporting the log for support . The export is a plain text file a person can read before sending, produced locally and offline, with the app version, the platform, the device label and the log lines and nothing else (rules 1 and 2 | yes (1): vault-log-export.test.ts   | As group note. Same rule id also cited by live `core/private-vault/vault-log.ts`. |
 
-## Vault (second copy) (5)
+## Vault (second copy) (5) - resolved
 
 `core/vault/{device-move,dual-control,files,group-secret,one-time}.ts` have counterparts of the same names in `core/private-vault/` (reachable; shared exports such as `DUAL_CONTROL_LIMITS`, `GROUP_SECRET_LIMITS`, `deviceMoveLimits`, `MAX_FILE_BYTES`). `private-vault` carries 40/25/43/29 more exports each, so it is the fuller one. Landed in #967 after #738.
 
-**Reader:** Compare each pair; if `private-vault` covers the spec rules (ENC-940..989), delete the `vault/` copy. Otherwise move the missing rules into `private-vault`.
+**Resolved.** The ids were compared pair by pair and the bodies read where they differed. `device-move` (dup 970-978 against live 970-979), `dual-control` (960-968 against 960-969) and `group-secret` (940-948 against 940-949) were live supersets, so the `vault/` copies were deleted. `vault/files.ts` cited ENC-950..958 while the live file cited only 950 and 959, so both were read: every one of the nine rules has a live function (`storeFile`, `presentation`, `metadataLine`, `replaceFile`, `download`, `fileShareAction`, `readChunk`, `deleteItemWithFiles`), and the duplicate was deleted. `vault/one-time.ts` was the one real port: its rules (a link that expires, a secret never opened, a device offline for the read, copying, two recipients, a read that fails after the delete, one inside a workspace folder, one person wanting two reads) had no home in `private-vault/one-time.ts`, so they moved there with their test before the duplicate went. `core/vault/crash-report.ts` and `core/vault/log-export.ts` are not duplicates: lane 12 is wiring them into help and support, and they stay.
 
 | Module                       | What it does                                                                                                                                                                                                               | Tests                               | Reader                                                                               |
 | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------ |
@@ -250,11 +250,11 @@ Key rotation, support bundles, recovery, lock timing, incident classification. `
 | `core/vault/group-secret.ts` | A secret a group of people share . A group secret is one item whose value is wrapped once per member, so each member opens it with their own key and no shared passphrase exists.                                          | yes (1): vault-group-secret.test.ts | As group note. Same rule id also cited by live `core/private-vault/group-secret.ts`. |
 | `core/vault/one-time.ts`     | A secret that burns after one reading . The first open deletes the value on the server and then shows it, so a crash between the two never leaves a readable item.                                                         | yes (1): vault-one-time.test.ts     | As group note.                                                                       |
 
-## Quote tools (second copy) (8)
+## Quote tools (second copy) (8) - resolved
 
 All 8 files implement QTA-002..008. `core/excerpts/` has the same file names (`citation, collections, comment, export, length, search, stale`), is reachable, and `quote-tools/collections.ts` shares 62% of its export names with `excerpts/collections.ts`. Live surface for quotes: `app/quotes`, `components/quotes`, `handlers/quotes`. Landed in #1860.
 
-**Reader:** Delete `quote-tools/` unless a rule is missing from `excerpts/`; the check is a diff of the QTA ids in each.
+**Resolved.** Every QTA id in `quote-tools/` is also in `core/excerpts/`, and each live module has its own test (`excerpts-{citation,collections,comment,create,export,length,search,stale}.test.ts`). The two pairs that differed in substance were read: `search` (the duplicate had `staleOnly` and an `inComment` flag, the live one has day-key ranges, and the stale rule is already live in `excerpts/stale.ts`) and `export` (the live one carries the private-tag rules). Nothing was missing, so the folder was deleted, its `collections.test.ts` with it because `excerpts-collections.test.ts` covers QTA-002, and the one live importer, `apps/web/app/reading/tools/page.tsx`, moved from `quote-tools/create` to `excerpts/create` (`createExcerpt`).
 
 | Module                            | What it does                                                                                                                                     | Tests                        | Reader                                                                         |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------- | ------------------------------------------------------------------------------ |
@@ -267,11 +267,11 @@ All 8 files implement QTA-002..008. `core/excerpts/` has the same file names (`c
 | `core/quote-tools/search.ts`      | QTA-007: search quotes by text, comment, source and tag, with the app's Arabic folding, and filters that combine rather than replace each other. | none                         | As group note. Same rule id also cited by live `core/excerpts/search.ts`.      |
 | `core/quote-tools/stale.ts`       | QTA-006: a quote goes stale when the source no longer holds its text.                                                                            | none                         | As group note. Same rule id also cited by live `core/quote-tools/types.ts`.    |
 
-## Resume reading (second copy) (9)
+## Resume reading (second copy) (9) - resolved
 
 Same file names as `core/resume/` (`basic, conflict, finish, history, home, ink, recent`), which is reachable. `resume-reading/types.ts` says "AS-BUILT". Surface for resume: `reading/ReaderResumeMarker.tsx`.
 
-**Reader:** Delete `resume-reading/` after diffing the RSM ids against `resume/`.
+**Resolved.** The duplicate cited the same RSM ids as `core/resume/` on all seven modules, and live `conflict.ts` also carries RSM-008, so nothing was missing. Each live module already had its own test (`resume-{basic,conflict,finish,fold,history,home,ink,recent}.test.ts`), which is why `resume-reading/` and its `resume.test.ts` went together rather than the tests being dropped: the rules stay tested in the live copy.
 
 | Module                            | What it does                                                                                                                                                                                                                     | Tests                           | Reader                                                                                       |
 | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- | -------------------------------------------------------------------------------------------- |
