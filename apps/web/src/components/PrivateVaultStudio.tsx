@@ -43,7 +43,7 @@ import {
   type VaultItem,
   type VaultStatus,
 } from '@/lib/private-vault-controller'
-import { vaultEpochReporter } from '@/lib/vault-epoch-reporter'
+import { revealFailureMessageKey, vaultEpochReporter } from '@/lib/vault-epoch-reporter'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
@@ -604,6 +604,7 @@ function Editor({
   const [revealed, setRevealed] = useState(item === null)
   const [revealedAt, setRevealedAt] = useState(() => Date.now())
   const { watermarkEnabled: markOn, watermarkHandle: markHandle } = ctl.settings()
+  /** The message key a failed reveal shows, or null. Its own state, so "behind" is not "locked". */
   const [revealError, setRevealError] = useState<string | null>(null)
   const [copyState, setCopyState] = useState<'idle' | 'done' | 'failed'>('idle')
   const [copyNote, setCopyNote] = useState(false)
@@ -619,7 +620,8 @@ function Editor({
       setRevealed(true)
       return
     }
-    setRevealError(t('privatevault.error.locked'))
+    // A device behind the content is told so, with what to do about it; only a real lock says locked.
+    setRevealError(revealFailureMessageKey(r.error))
   }
 
   const hide = useCallback(() => {
@@ -748,7 +750,11 @@ function Editor({
           >
             {t('privatevault.reveal.action')}
           </Button>
-          {revealError && <p className="text-sm text-[var(--danger-text)]">{revealError}</p>}
+          {revealError && (
+            <p data-testid="pv-reveal-error" className="text-sm text-[var(--danger-text)]">
+              {t(revealError)}
+            </p>
+          )}
         </div>
       )}
       <div aria-live="polite" className="min-h-5 space-y-1 text-sm text-secondary">

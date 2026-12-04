@@ -16,6 +16,7 @@ import {
   type StorageLike,
   type WorkspaceEpochReporter,
 } from '../src/lib/private-vault-controller'
+import { revealFailureMessageKey } from '../src/lib/vault-epoch-reporter'
 
 class MemStorage implements StorageLike {
   data = new Map<string, string>()
@@ -144,5 +145,15 @@ describe('reading content written under a newer epoch', () => {
     expect(c.epoch()).toBe(3)
     expect(storage.getItem(VAULT_STORAGE_KEY)).toContain('"vaultEpoch":3')
     expect(await c.list()).toHaveLength(1)
+  })
+})
+
+describe('what a failed reveal says', () => {
+  it('gives the epoch case its own line and leaves every other failure to the locked line', () => {
+    expect(revealFailureMessageKey('wrap_older_than_content')).toBe('vaultepoch.reveal.behind')
+    // The two other codes the controller returns are a real lock and a missing item: both keep the
+    // locked line, because that is what the screen meant by it before this slice.
+    expect(revealFailureMessageKey('locked')).toBe('privatevault.error.locked')
+    expect(revealFailureMessageKey('not_found')).toBe('privatevault.error.locked')
   })
 })
