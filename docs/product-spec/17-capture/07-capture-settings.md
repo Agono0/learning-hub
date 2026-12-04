@@ -74,7 +74,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Set
   - [ ] A large tag needs a typed confirmation.
 - **Test plan:** handler tests, e2e merge, manual.
 - **Sources:** our design.
-- **Baseline:** `[~]` no tag management; rename with item count, merge into a target tag, delete that untags without deleting, the typed confirmation over 100 items and the once-a-minute count refresh are in `packages/core/src/capture/tag-settings.ts` with tests in `packages/core/tests/capture-settings.test.ts`; the tag UI is `[ ]`.
+- **Baseline:** `[~]` tag management is the organize page (`apps/web/app/inbox/organize/page.tsx`, MSC-004, with undo). CST-003's confirmation rules are on it: rename and remove show how many captures they touch before anything is sent, a tag on more than a hundred captures needs its name typed, and the counts refresh at most once a minute (`packages/core/src/capture/tag-settings.ts`), covered by `apps/web/tests/dom/organize-tag-confirm.test.tsx`. Delete never deletes a capture. A merge control is `[ ]`: the route takes it, the page has no button.
 - **Arabic and RTL:** Arabic tags sort by the locale collation and the table mirrors.
 
 ### CST-004 Default mode and preview per surface
