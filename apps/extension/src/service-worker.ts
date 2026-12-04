@@ -15,6 +15,7 @@ import {
   captureEndpoints,
   resolveDeck,
   sendToFirst,
+  versionHeaders,
 } from './capture'
 import { buildFrictionReport, decideFriction } from './friction'
 import {
@@ -112,6 +113,15 @@ function setupContextMenus(): void {
   }
 }
 
+/** The version header every request carries (spec 17.8 CRL-003 rule 1). */
+function extensionHeaders(): Record<string, string> {
+  try {
+    return versionHeaders(chrome.runtime.getManifest().version)
+  } catch {
+    return {}
+  }
+}
+
 /** Sends clips that were saved while no backend was reachable. */
 async function flushClipQueue(): Promise<void> {
   const stored = await chrome.storage.local.get(['clipQueue'])
@@ -119,7 +129,7 @@ async function flushClipQueue(): Promise<void> {
   if (queue.length === 0) return
   const state = await getState()
   const bases = captureEndpoints(state.loopbackPort || DEFAULT_PORT, appOriginOf(state))
-  const left = await drainClipQueue(fetch, bases, queue)
+  const left = await drainClipQueue(fetch, bases, queue, extensionHeaders())
   if (left.length !== queue.length) await chrome.storage.local.set({ clipQueue: left })
 }
 
@@ -185,7 +195,7 @@ chrome.contextMenus?.onClicked.addListener(async (info, tab) => {
     const targetUrl = info.linkUrl || info.pageUrl || tab?.url
     const title = info.linkUrl ? undefined : tab?.title
     const req = buildReaderIngest(targetUrl, title)
-    if (req) await sendToFirst(fetch, bases, req)
+    if (req) await sendToFirst(fetch, bases, req, extensionHeaders())
     return
   }
 
@@ -198,7 +208,7 @@ chrome.contextMenus?.onClicked.addListener(async (info, tab) => {
       clientId,
     })
     if (!req) return
-    const sent = await sendToFirst(fetch, bases, req)
+    const sent = await sendToFirst(fetch, bases, req, extensionHeaders())
     if (!sent) {
       // Offline clip queue: keep it and retry on the next alarm (spec 17.1 CLP-010).
       const stored = await chrome.storage.local.get(['clipQueue'])
@@ -214,13 +224,8 @@ chrome.contextMenus?.onClicked.addListener(async (info, tab) => {
     if (!target) return // no backend reachable, or no deck to put the card in
     // The structure of the selection lives in the page, not in the context menu's plain text.
     const html = await readSelectionHtml(tab?.id)
-    const req = buildCardCreate(
-      info.selectionText,
-      target.deckId,
-      info.pageUrl || tab?.url,
-      html,
-    )
-    if (req) await sendToFirst(fetch, [target.base], req)
+    const req = buildCardCreate(info.selectionText, target.deckId, info.pageUrl || tab?.url, html)
+    if (req) await sendToFirst(fetch, [target.base], req, extensionHeaders())
   }
 })
 
@@ -276,6 +281,7 @@ chrome.webNavigation?.onBeforeNavigate?.addListener((details) => {
         fetch,
         captureEndpoints(state.loopbackPort || DEFAULT_PORT, appOriginOf(state)),
         req,
+        extensionHeaders(),
       )
     } catch {
       // Telemetry must never surface as an extension error.

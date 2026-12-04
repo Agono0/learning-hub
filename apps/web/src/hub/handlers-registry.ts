@@ -246,6 +246,7 @@ import * as captureOrganizeItemsRoute from '../server/handlers/capture/organize/
 import * as captureOrganizeMergeRoute from '../server/handlers/capture/organize/merge/route'
 import * as captureOrganizeMergePreviewRoute from '../server/handlers/capture/organize/merge/preview/route'
 import * as captureOrganizeMergesRoute from '../server/handlers/capture/organize/merges/route'
+import * as captureMergeLogUndoRoute from '../server/handlers/capture/merge-log/undo/route'
 import * as captureOrganizeSplitRoute from '../server/handlers/capture/organize/split/route'
 import * as captureOrganizeSplitPreviewRoute from '../server/handlers/capture/organize/split/preview/route'
 import * as captureOrganizeTagsRoute from '../server/handlers/capture/organize/tags/route'
@@ -932,6 +933,7 @@ add('capture/organize/items', captureOrganizeItemsRoute)
 add('capture/organize/merge', captureOrganizeMergeRoute)
 add('capture/organize/merge/preview', captureOrganizeMergePreviewRoute)
 add('capture/organize/merges', captureOrganizeMergesRoute)
+add('capture/merge-log/undo', captureMergeLogUndoRoute)
 add('capture/organize/split', captureOrganizeSplitRoute)
 add('capture/organize/split/preview', captureOrganizeSplitPreviewRoute)
 add('capture/organize/tags', captureOrganizeTagsRoute)
