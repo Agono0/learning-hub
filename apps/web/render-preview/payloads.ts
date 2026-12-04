@@ -9,7 +9,13 @@ import {
   retrySchedule,
   totalWaitMs,
 } from '@learning-hub/core/platform-server/retry'
-import { SYSTEM_ROUTES, publicSystemRoutes } from '@learning-hub/core/platform-server/system'
+import {
+  SYSTEM_ROUTES,
+  publicSystemRoutes,
+  isSystemRoute,
+} from '@learning-hub/core/platform-server/system'
+import { bootDbLine } from '@learning-hub/core/platform-server/entry'
+import { pushLogLine } from '@learning-hub/core/platform-server/delivery-run'
 import { routeManifest } from '@learning-hub/core/platform-server/manifest'
 import {
   probeLiveness,
@@ -276,7 +282,40 @@ const probeOriginValue = `http://${guardHost}`
 
 export async function buildProbePayload() {
   const table = await appRouteTable()
+  // Same shape as `probes` in src/server/handlers/diagnostics/platform-server/route.ts. The blocks
+  // below the handler fills from the environment (exposure, boot) get a loopback, token-set server
+  // here, so no warning shows and the panel's own text is what is photographed. S40: these four
+  // (exposure, boot, systemRoute, digest.filter) were missing, and push.logLine, so the panel threw
+  // on `probes.exposure.exposed` and no shell was written.
+  const probePush_ = probePush()
   const probes = {
+    digest: {
+      filter: {
+        subscriber: 'a subscriber that wants only critical events',
+        reason: 'severity routine is below critical',
+        matched: 1,
+      },
+    },
+    exposure: {
+      exposed: false,
+      host: '127.0.0.1',
+      port: 4317,
+      hasToken: true,
+      allowUnauthenticated: false,
+      warning: null,
+    },
+    boot: {
+      dbPath: '/var/lib/learning-hub/hub.db',
+      line: bootDbLine('/var/lib/learning-hub/hub.db'),
+    },
+    systemRoute: {
+      method: probeMethod,
+      path: probePath,
+      isSystem: isSystemRoute(probeMethod, probePath),
+      publicWithoutToken: publicSystemRoutes().some(
+        (route) => route.method === probeMethod && route.path === probePath,
+      ),
+    },
     route: table ? probeRoute(table.routes, probeMethod, probePath) : null,
     routeTable: table
       ? { files: table.files, entries: table.routes.length, dynamic: table.dynamic }
@@ -291,7 +330,7 @@ export async function buildProbePayload() {
     origin: probeOrigin(probeOriginValue, guardHost),
     retry: probeRetry(probeStatus),
     refusals: refusalRows(),
-    push: probePush(),
+    push: { ...probePush_, logLine: pushLogLine(probePush_.mixedRun.sent) },
     policy: probePolicy(),
   }
   return { probes }

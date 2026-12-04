@@ -341,13 +341,13 @@ export function BillingScreen() {
                 <li key={subtotal.currency} className="flex flex-wrap gap-4">
                   <span className="text-neutral-500">{subtotal.currency}</span>
                   <span>
-                    {t('billing.totals.net')}: {subtotal.net}
+                    {t('billing.totals.net')}: <bdi dir="auto">{subtotal.net}</bdi>
                   </span>
                   <span>
-                    {t('billing.totals.tax')}: {subtotal.tax}
+                    {t('billing.totals.tax')}: <bdi dir="auto">{subtotal.tax}</bdi>
                   </span>
                   <span className="font-medium">
-                    {t('billing.totals.gross')}: {subtotal.gross}
+                    {t('billing.totals.gross')}: <bdi dir="auto">{subtotal.gross}</bdi>
                   </span>
                 </li>
               ))}
@@ -358,7 +358,9 @@ export function BillingScreen() {
               <h3 className="text-sm font-medium">{t('billing.corrections')}</h3>
               <ul className="list-disc space-y-1 ps-5 text-sm text-neutral-600 dark:text-neutral-300">
                 {summary.corrections.map((line) => (
-                  <li key={line}>{line}</li>
+                  <li key={line}>
+                    <bdi dir="auto">{line}</bdi>
+                  </li>
                 ))}
               </ul>
             </div>

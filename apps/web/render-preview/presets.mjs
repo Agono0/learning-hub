@@ -187,6 +187,40 @@ export const PRESETS = {
       }),
   },
 
+  // S40: the console in Arabic (`?lang=ar`), same stub answers, RTL.
+  'admin-ar': {
+    page: 'admin.html',
+    states: [{ label: 'ar', query: 'lang=ar' }],
+    // Was 390 and 1280; the phone width the app ships to is 360.
+    widths: [
+      { width: 360, height: 800 },
+      { width: 1280, height: 900 },
+    ],
+    // One pass, no mode: the console reads its own settings, and the old runner never set a theme.
+    themes: ['light'],
+    themeMode: 'none',
+    settle: 1800,
+    name: 'settings-admin-ar-{width}.png',
+    probe: (page) =>
+      page.evaluate(() => {
+        const heads = [...document.querySelectorAll('h1,h2,h3')]
+          .map((heading) => (heading.textContent || '').trim().slice(0, 40))
+          .filter(Boolean)
+        const counts = {}
+        for (const url of window.__fetchLog || []) {
+          const key = String(url).split('?')[0]
+          counts[key] = (counts[key] || 0) + 1
+        }
+        return {
+          headings: heads.slice(0, 16),
+          // An empty root is the bundle having thrown before it rendered, which no heading shows.
+          rootEmpty: (document.getElementById('root').innerHTML || '').length < 50,
+          fetches: counts,
+          total: (window.__fetchLog || []).length,
+        }
+      }),
+  },
+
   capacity: {
     legacy: 'shoot-capacity.cjs',
     page: 'capacity.html',
@@ -496,6 +530,11 @@ export const PRESETS = {
         vars: { screen: 'billing', view: 'populated' },
       },
       {
+        label: 'billing-populated-ar',
+        query: 'screen=billing&state=populated&lang=ar',
+        vars: { screen: 'billing', view: 'populated-ar' },
+      },
+      {
         label: 'billing-refused',
         query: 'screen=billing&state=refused',
         vars: { screen: 'billing', view: 'refused' },
@@ -554,9 +593,15 @@ export const PRESETS = {
         ctx.state.vars.screen === 'billing' &&
         ctx.state.vars.view === 'populated' &&
         ctx.width === 360 &&
-        probe.tableScrolls !== true
+        probe.tableScrolls !== true &&
+        // S40: below `sm` the table is stacked cards (`max-sm:block`), so it has nothing to scroll
+        // and that is the design. The defect is a table wider than the viewport that does not
+        // scroll: its columns would be cut off. (The sideways-scroll gate covers the page.)
+        !(probe.tableWidth !== null && probe.tableWidth <= ctx.width)
       )
-        return ['the invoice table does not scroll inside its panel at 360']
+        return [
+          'the invoice table is wider than the screen at 360 and does not scroll inside its panel',
+        ]
       return []
     },
   },

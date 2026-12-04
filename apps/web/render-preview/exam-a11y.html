@@ -120,8 +120,32 @@
 
       const byPath = (url) => {
         const path = String(url)
+        // S40: the sitting reads these two after mount and treats a reply without their fields as a
+        // reply, not a failure, so `{}` threw on `oral.oralSectionIds`. They answer in the handlers'
+        // shape: no consent prompt, no oral section.
+        if (/\/api\/exam-attempts\/\d+\/integrity/.test(path))
+          return {
+            mode: 'allow',
+            asksConsent: false,
+            disclosureVersion: '1',
+            collected: [],
+            neverCollected: [],
+            statement: { required: false, text: '' },
+            consent: null,
+            summary: { leaves: 0, totalAwayMs: 0, longestAwayMs: 0 },
+          }
+        if (/\/api\/exam-attempts\/\d+\/oral/.test(path))
+          return {
+            oralSectionIds: [],
+            defaultRubric: { criteria: [] },
+            answers: [],
+            summary: { answers: 0, marked: 0, awaitingMark: 0, averageFraction: null },
+          }
         if (path.includes('/api/exam-attempts?id=')) return SITTING
         if (path.includes('/api/exam-attempts')) return { timeline: [] }
+        // S40: the content panel's template list lives under /api/exam-profiles/ and used to get the
+        // profiles reply, which has no `templates`.
+        if (path.includes('/api/exam-profiles/templates')) return { templates: [] }
         if (path.includes('/api/exam-profiles'))
           return { profiles: [PROFILE], presets: [], disclaimerKey: 'exam.profiles.disclaimer' }
         if (path.includes('/api/decks')) return { decks: [{ id: 1, name: 'أساسيات الفيزياء' }] }

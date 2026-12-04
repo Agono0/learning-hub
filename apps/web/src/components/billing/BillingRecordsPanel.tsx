@@ -207,7 +207,9 @@ export function BillingRecordsPanel({ workspaceId }: { workspaceId: string }) {
                 })}
           </Badge>
           <Badge tone="neutral">{t('billing.records.next', { number: isolate(nextNumber) })}</Badge>
-          <Badge tone="neutral">{snapshot.identity.buyer}</Badge>
+          <Badge tone="neutral">
+            <bdi dir="auto">{snapshot.identity.buyer}</bdi>
+          </Badge>
         </div>
 
         <p className="text-sm text-neutral-600 dark:text-secondary">
@@ -227,7 +229,9 @@ export function BillingRecordsPanel({ workspaceId }: { workspaceId: string }) {
                 {snapshot.mail.replyTo}
               </bdi>
             </p>
-            <p>{snapshot.mail.languageNote}</p>
+            <p>
+              <bdi dir="auto">{snapshot.mail.languageNote}</bdi>
+            </p>
           </div>
         ) : null}
 
