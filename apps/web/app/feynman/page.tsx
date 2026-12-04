@@ -26,6 +26,8 @@ import { useGsapReveal } from '@/lib/useGsapReveal'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { MathText } from '@/ui/MathText'
 import { MotionSurface } from '@/motion'
+import { planLimitRefusal } from '@learning-hub/core/billing/usage-rows'
+import { PlanLimitNotice } from '@/components/billing/PlanLimitNotice'
 
 interface Msg {
   /** stable client-side identity — the message list grows during a session */
@@ -510,7 +512,11 @@ export default function FeynmanPage() {
           </div>
           {failure ? (
             <div className="mt-2">
-              <LoadFailure error={failure.error} what={failure.what} onRetry={failure.onRetry} />
+              {planLimitRefusal(failure.error) ? (
+                <PlanLimitNotice error={failure.error} />
+              ) : (
+                <LoadFailure error={failure.error} what={failure.what} onRetry={failure.onRetry} />
+              )}
             </div>
           ) : null}
           {feynmanReport && feynmanReport.socraticProbes.length > 0 && !grade && (
