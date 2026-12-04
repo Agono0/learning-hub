@@ -42,6 +42,8 @@ const DYNAMIC_SAMPLE = 'sample'
  *   media    'reduce' shoots the route in a context with reducedMotion: 'reduce'.
  *   theme    'e-ink' overrides the theme axis: one shot per width under html.theme-e-ink, named
  *            for it. The app's THEME_INIT_SCRIPT resolves lh-theme 'e-ink' the same way.
+ *   scroll   a fraction 0..1: stay scrolled to that share of the page height and shoot the
+ *            viewport only, so a scroll-triggered reveal is judged where it landed (RV-7).
  *   locale   'ar' seeds language.locale as JSON and shoots dir=rtl. The served app registers the
  *            Arabic catalog at boot (lib/api.ts: registerCatalog('ar', arabicCatalog)); without a
  *            real server the page renders English with RTL layout, which is the harness trap
@@ -143,6 +145,17 @@ export const STATES = {
     { state: 'reduced-motion', media: 'reduce' },
     { state: 'ar', locale: 'ar' },
   ],
+  // RV-7: the scroll-reveal routes (useGsapReveal, gated on motionOK). reduced-motion must show the
+  // final composed layout, never an empty container; palace-3d adds the scrolled shot, because
+  // the reveal is scroll-triggered and the plain sweep scrolls back to the top before it shoots.
+  canvas: [{ state: 'reduced-motion', media: 'reduce' }],
+  'palace-3d': [
+    { state: 'reduced-motion', media: 'reduce' },
+    { state: 'scrolled', scroll: 0.5 },
+  ],
+  palace: [{ state: 'reduced-motion', media: 'reduce' }],
+  graph: [{ state: 'reduced-motion', media: 'reduce' }],
+  curriculum: [{ state: 'reduced-motion', media: 'reduce' }],
   practice: [
     // /practice without cardIds is the empty queue (app/practice/page.tsx: the ids.length === 0
     // branch renders EmptyState). The default shot is this state; naming it keeps the verdict row
@@ -737,7 +750,7 @@ async function captureRoute(
   width,
   theme,
   count,
-  { query = '', state = '', dir, eInk = false, path, pdf = false } = {},
+  { query = '', state = '', dir, eInk = false, path, pdf = false, scroll } = {},
 ) {
   const response = await page.goto(stateUrl(base, path ?? route, query), {
     waitUntil: 'load',
@@ -761,10 +774,19 @@ async function captureRoute(
       { dir, eInk },
     )
   await page.waitForTimeout(1800)
-  await scrollPage(page)
+  const scrolled = typeof scroll === 'number'
+  if (scrolled) {
+    await page.evaluate(async (fraction) => {
+      const max = Math.max(0, document.body.scrollHeight - window.innerHeight)
+      window.scrollTo(0, Math.round(max * fraction))
+      await new Promise((resolveScroll) => setTimeout(resolveScroll, 900))
+    }, scroll)
+  } else {
+    await scrollPage(page)
+  }
   await page.waitForTimeout(600)
   const file = `${out}/${shotName(name, width, theme, state)}.png`
-  await page.screenshot({ path: file, fullPage: true })
+  await page.screenshot({ path: file, fullPage: !scrolled })
   if (pdf) {
     // The print layout, as paper sees it: print media, the sheet's own @page size.
     await page.emulateMedia({ media: 'print' })
@@ -799,6 +821,7 @@ async function captureStateShot(
       eInk: seed.eInk,
       path: state.path,
       pdf: state.pdf === true,
+      scroll: state.scroll,
     })
   } finally {
     await context.close()

@@ -623,4 +623,14 @@ test('a fetch stub body turns @now tokens into ISO times at request time', async
     if (!hadWindow) delete globalThis.window
     if (!hadDocument) delete globalThis.document
   }
+test('RV-7: the scroll-reveal routes carry reduced-motion, and palace-3d a scrolled state', () => {
+  for (const name of ['canvas', 'palace-3d', 'palace', 'graph', 'curriculum']) {
+    assert.ok(
+      STATES[name].some((state) => state.state === 'reduced-motion' && state.media === 'reduce'),
+      `${name} needs a reduced-motion state`,
+    )
+  }
+  const scrolled = STATES['palace-3d'].find((state) => state.state === 'scrolled')
+  assert.ok(scrolled && scrolled.scroll > 0 && scrolled.scroll <= 1)
+  assert.equal(shotName('palace-3d', 360, 'dark', 'scrolled'), 'dark-palace-3d-360-scrolled')
 })
