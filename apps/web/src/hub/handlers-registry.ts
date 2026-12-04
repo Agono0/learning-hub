@@ -334,6 +334,8 @@ import * as pagesDailyTemplate from '../server/handlers/pages/daily/template/rou
 import * as noteSystemNoteTags from '../server/handlers/note-tags/route'
 import * as noteSystemNoteSearch from '../server/handlers/note-search/route'
 import * as searchShared from '../server/handlers/search/shared/route'
+import * as searchLibrary from '../server/handlers/search/library/route'
+import * as searchInk from '../server/handlers/search/ink/route'
 import * as noteSystemNoteProperties from '../server/handlers/note-properties/route'
 import * as noteSystemNotePropertiesId from '../server/handlers/note-properties/[id]/route'
 import * as noteSystemNoteTemplates from '../server/handlers/note-templates/route'
@@ -378,6 +380,7 @@ import * as blocksIdDirection from '../server/handlers/blocks/[id]/route'
 import * as pagesIdUnread from '../server/handlers/pages/[id]/unread/route'
 import * as pagesIdSeen from '../server/handlers/pages/[id]/seen/route'
 import * as pagesIdChanges from '../server/handlers/pages/[id]/changes/route'
+import * as pagesIdSurgery from '../server/handlers/pages/[id]/surgery/route'
 import * as linkIndexDiagnostics from '../server/handlers/link-index/diagnostics/route'
 // L8c: diagnostics screens read a written measurement (22.10, 22.22).
 import * as diagnosticsSpecHonesty from '../server/handlers/diagnostics/spec-honesty/route'
@@ -1125,6 +1128,8 @@ add('pages/daily/template', pagesDailyTemplate)
 add('note-tags', noteSystemNoteTags)
 add('note-search', noteSystemNoteSearch)
 add('search/shared', searchShared)
+add('search/library', searchLibrary)
+add('search/ink', searchInk)
 add('note-properties', noteSystemNoteProperties)
 add('note-properties/[id]', noteSystemNotePropertiesId)
 add('note-templates', noteSystemNoteTemplates)
@@ -1524,6 +1529,7 @@ add('pages/[id]/unread', pagesIdUnread)
 add('pages/bulk', pagesBulk)
 add('pages/[id]/seen', pagesIdSeen)
 add('pages/[id]/changes', pagesIdChanges)
+add('pages/[id]/surgery', pagesIdSurgery)
 add('link-index/diagnostics', linkIndexDiagnostics)
 add('diagnostics/spec-honesty', diagnosticsSpecHonesty)
 add('diagnostics/capacity', diagnosticsCapacity)
@@ -2211,3 +2217,13 @@ add('raids', raidsRoute)
 add('support/bundle', supportBundleRoute)
 add('support/crash-report', supportCrashReportRoute)
 add('support/log-export', supportLogExportRoute)
+
+// Section 6 (#2065 area 6): course authoring, database lock and property conversion, planner reminders.
+import * as s6CourseAuthoringRoute from '../server/handlers/course-authoring/route'
+import * as s6DatabaseLockRoute from '../server/handlers/databases/[id]/lock/route'
+import * as s6DatabaseConvertRoute from '../server/handlers/databases/[id]/properties/convert/route'
+import * as s6PlannerRemindersRoute from '../server/handlers/planner/reminders/route'
+add('course-authoring', s6CourseAuthoringRoute)
+add('databases/[id]/lock', s6DatabaseLockRoute)
+add('databases/[id]/properties/convert', s6DatabaseConvertRoute)
+add('planner/reminders', s6PlannerRemindersRoute)

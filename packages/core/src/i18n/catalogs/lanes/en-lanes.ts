@@ -88,6 +88,7 @@ import { en as en_c4c_focus_movement } from './c4c-focus-movement'
 import { en as en_c4c_focus_wiring } from './c4c-focus-wiring'
 import { en as en_c6_platform_server } from './c6-platform-server'
 import { en as en_cap_capture_organize } from './cap-capture-organize'
+import { en as en_editor_prefs_S6_C } from './editor-prefs-S6-C'
 import { en as en_foc_block_start } from './foc-block-start'
 import { en as en_foc_end } from './foc-end'
 import { en as en_foc_notes } from './foc-notes'
@@ -139,11 +140,13 @@ import { en as en_l15_security_settings } from './l15-security-settings'
 import { en as en_l15b_admin_console } from './l15b-admin-console'
 import { en as en_l15c_c8_workspace_admin } from './l15c-c8-workspace-admin'
 import { en as en_l18_terms_glossary } from './l18-terms-glossary'
+import { en as en_l18_terms_glossary_S6_I } from './l18-terms-glossary-S6-I'
 import { en as en_l19_vault_shred } from './l19-vault-shred'
 import { en as en_l1c_editor_ui } from './l1c-editor-ui'
 import { en as en_l2_pages_collab } from './l2-pages-collab'
 import { en as en_l2_pages_graph } from './l2-pages-graph'
 import { en as en_l20_billing } from './l20-billing'
+import { en as en_l24_exam_profiles_S6_I } from './l24-exam-profiles-S6-I'
 import { en as en_l26_timezone } from './l26-timezone'
 import { en as en_l3_design_marketplace } from './l3-design-marketplace'
 import { en as en_l3_designer_settings } from './l3-designer-settings'
@@ -210,6 +213,9 @@ import { en as en_pro_guest_reader } from './pro-guest-reader'
 import { en as en_quotes_library } from './quotes-library'
 import { en as en_remedial_panel } from './remedial-panel'
 import { en as en_rfg_retrieval_page } from './rfg-retrieval-page'
+import { en as en_s6a_settings } from './s6a-settings'
+import { en as en_s6b_search_library } from './s6b-search-library'
+import { en as en_s6d_page_shell } from './s6d-page-shell'
 import { en as en_t1_study_sync } from './t1-study-sync'
 import { en as en_t4_reachability } from './t4-reachability'
 import { en as en_t5_platform_edges } from './t5-platform-edges'
@@ -303,6 +309,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_c4c_focus_wiring,
   en_c6_platform_server,
   en_cap_capture_organize,
+  en_editor_prefs_S6_C,
   en_foc_block_start,
   en_foc_end,
   en_foc_notes,
@@ -354,11 +361,13 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_l15b_admin_console,
   en_l15c_c8_workspace_admin,
   en_l18_terms_glossary,
+  en_l18_terms_glossary_S6_I,
   en_l19_vault_shred,
   en_l1c_editor_ui,
   en_l2_pages_collab,
   en_l2_pages_graph,
   en_l20_billing,
+  en_l24_exam_profiles_S6_I,
   en_l26_timezone,
   en_l3_design_marketplace,
   en_l3_designer_settings,
@@ -425,6 +434,9 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_quotes_library,
   en_remedial_panel,
   en_rfg_retrieval_page,
+  en_s6a_settings,
+  en_s6b_search_library,
+  en_s6d_page_shell,
   en_t1_study_sync,
   en_t4_reachability,
   en_t5_platform_edges,

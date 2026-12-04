@@ -87,6 +87,7 @@ import { ar as ar_c4c_focus_movement } from './c4c-focus-movement.ar'
 import { ar as ar_c4c_focus_wiring } from './c4c-focus-wiring.ar'
 import { ar as ar_c6_platform_server } from './c6-platform-server.ar'
 import { ar as ar_cap_capture_organize } from './cap-capture-organize.ar'
+import { ar as ar_editor_prefs_S6_C } from './editor-prefs-S6-C.ar'
 import { ar as ar_foc_block_start } from './foc-block-start.ar'
 import { ar as ar_foc_end } from './foc-end.ar'
 import { ar as ar_foc_notes } from './foc-notes.ar'
@@ -138,11 +139,13 @@ import { ar as ar_l15_security_settings } from './l15-security-settings.ar'
 import { ar as ar_l15b_admin_console } from './l15b-admin-console.ar'
 import { ar as ar_l15c_c8_workspace_admin } from './l15c-c8-workspace-admin.ar'
 import { ar as ar_l18_terms_glossary } from './l18-terms-glossary.ar'
+import { ar as ar_l18_terms_glossary_S6_I } from './l18-terms-glossary-S6-I.ar'
 import { ar as ar_l19_vault_shred } from './l19-vault-shred.ar'
 import { ar as ar_l1c_editor_ui } from './l1c-editor-ui.ar'
 import { ar as ar_l2_pages_collab } from './l2-pages-collab.ar'
 import { ar as ar_l2_pages_graph } from './l2-pages-graph.ar'
 import { ar as ar_l20_billing } from './l20-billing.ar'
+import { ar as ar_l24_exam_profiles_S6_I } from './l24-exam-profiles-S6-I.ar'
 import { ar as ar_l26_timezone } from './l26-timezone.ar'
 import { ar as ar_l3_design_marketplace } from './l3-design-marketplace.ar'
 import { ar as ar_l3_designer_settings } from './l3-designer-settings.ar'
@@ -209,6 +212,9 @@ import { ar as ar_pro_guest_reader } from './pro-guest-reader.ar'
 import { ar as ar_quotes_library } from './quotes-library.ar'
 import { ar as ar_remedial_panel } from './remedial-panel.ar'
 import { ar as ar_rfg_retrieval_page } from './rfg-retrieval-page.ar'
+import { ar as ar_s6a_settings } from './s6a-settings.ar'
+import { ar as ar_s6b_search_library } from './s6b-search-library.ar'
+import { ar as ar_s6d_page_shell } from './s6d-page-shell.ar'
 import { ar as ar_t1_study_sync } from './t1-study-sync.ar'
 import { ar as ar_t4_reachability } from './t4-reachability.ar'
 import { ar as ar_t5_platform_edges } from './t5-platform-edges.ar'
@@ -302,6 +308,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_c4c_focus_wiring,
   ar_c6_platform_server,
   ar_cap_capture_organize,
+  ar_editor_prefs_S6_C,
   ar_foc_block_start,
   ar_foc_end,
   ar_foc_notes,
@@ -353,11 +360,13 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_l15b_admin_console,
   ar_l15c_c8_workspace_admin,
   ar_l18_terms_glossary,
+  ar_l18_terms_glossary_S6_I,
   ar_l19_vault_shred,
   ar_l1c_editor_ui,
   ar_l2_pages_collab,
   ar_l2_pages_graph,
   ar_l20_billing,
+  ar_l24_exam_profiles_S6_I,
   ar_l26_timezone,
   ar_l3_design_marketplace,
   ar_l3_designer_settings,
@@ -424,6 +433,9 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_quotes_library,
   ar_remedial_panel,
   ar_rfg_retrieval_page,
+  ar_s6a_settings,
+  ar_s6b_search_library,
+  ar_s6d_page_shell,
   ar_t1_study_sync,
   ar_t4_reachability,
   ar_t5_platform_edges,

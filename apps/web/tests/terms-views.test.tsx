@@ -16,7 +16,7 @@ import { describe, expect, it } from 'vitest'
 import type { GlossaryEntry, Term } from '@learning-hub/core/terms'
 import { findTermMatches } from '@learning-hub/core/terms'
 import { ar } from '@learning-hub/core/i18n/catalogs/lanes/l18-terms-glossary-S6-I.ar'
-import { en } from '@learning-hub/core/i18n/catalogs/lanes/l18-terms-glossary-S6-I.en'
+import { en } from '@learning-hub/core/i18n/catalogs/lanes/l18-terms-glossary-S6-I'
 import { CourseGlossaryView, HighlightedText, LookupView } from '@/components/terms/terms-views'
 
 const term = (id: string, spelling: string, definition = ''): Term => ({

@@ -412,3 +412,5 @@ export * as examCertificatesRepo from './exam-certificates'
 // ==== Section 3: the server capture queue (CRL-007, migration 629) ====
 export * as captureQueueRepo from './capture-queue'
 export * as captureAttachmentsRepo from './capture-attachments'
+export * as inkSearchRepo from './ink-search'
+export * from './library-search'

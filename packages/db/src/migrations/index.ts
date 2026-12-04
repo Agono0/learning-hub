@@ -402,6 +402,12 @@ import { examWorkspaceScopeMigration } from './608-exam-workspace-scope'
 import { invoiceSettlementsMigration } from './609-invoice-settlements'
 import { vaultShredProofChainMigration } from './615-vault-shred-proof-chain'
 import { workspaceVaultEpochMigration } from './616-workspace-vault-epoch'
+import { pageShellDigestMigration } from './661-s6d-page-shell'
+import { inkSearchMigration } from './665-ink-search'
+import { databaseStructureLockMigration } from './666-database-structure-lock'
+import { courseAuthoringMigration } from './667-course-authoring'
+import { itemReportsMigration } from './668-item-reports'
+import { databasePropertyConversionsMigration } from './671-database-property-conversions'
 
 export const MIGRATIONS: readonly Migration[] = [
   // stood for every learner on the course. Reserved number 503 (docs/migrations/reserved.md).
@@ -884,6 +890,18 @@ export const MIGRATIONS: readonly Migration[] = [
   // The image a capture keeps (OCR-001 rule 2). Number 632, section 3 slice S11: base64 text for the
   // reason form_upload_blobs is, keyed by the outbox client id so a retried upload returns its row.
   captureAttachmentsMigration,
+  // Page shell change digest and dismissals (PAGE-2). Number 661, section 6 slice S6-D.
+  pageShellDigestMigration,
+  // Handwriting in search: the notebooks the reader opted in and their recognized text (SRCH-1). Number 665.
+  inkSearchMigration,
+  // Structure lock on a database (LEARN-1). Number 666, section 6 slice S6-I.
+  databaseStructureLockMigration,
+  // Course authoring: changelog, release note, feedback inbox (LEARN-2). Number 667.
+  courseAuthoringMigration,
+  // Item reports: a wrong answer reported from the exam surface (LEARN-2). Number 668.
+  itemReportsMigration,
+  // A database property type change with a plan and an undo (LEARN-1). Number 671.
+  databasePropertyConversionsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

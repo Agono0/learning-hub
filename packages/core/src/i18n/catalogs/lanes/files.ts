@@ -89,6 +89,7 @@ import { en as en_c4c_focus_movement } from './c4c-focus-movement'
 import { en as en_c4c_focus_wiring } from './c4c-focus-wiring'
 import { en as en_c6_platform_server } from './c6-platform-server'
 import { en as en_cap_capture_organize } from './cap-capture-organize'
+import { en as en_editor_prefs_S6_C } from './editor-prefs-S6-C'
 import { en as en_foc_block_start } from './foc-block-start'
 import { en as en_foc_end } from './foc-end'
 import { en as en_foc_notes } from './foc-notes'
@@ -140,11 +141,13 @@ import { en as en_l15_security_settings } from './l15-security-settings'
 import { en as en_l15b_admin_console } from './l15b-admin-console'
 import { en as en_l15c_c8_workspace_admin } from './l15c-c8-workspace-admin'
 import { en as en_l18_terms_glossary } from './l18-terms-glossary'
+import { en as en_l18_terms_glossary_S6_I } from './l18-terms-glossary-S6-I'
 import { en as en_l19_vault_shred } from './l19-vault-shred'
 import { en as en_l1c_editor_ui } from './l1c-editor-ui'
 import { en as en_l2_pages_collab } from './l2-pages-collab'
 import { en as en_l2_pages_graph } from './l2-pages-graph'
 import { en as en_l20_billing } from './l20-billing'
+import { en as en_l24_exam_profiles_S6_I } from './l24-exam-profiles-S6-I'
 import { en as en_l26_timezone } from './l26-timezone'
 import { en as en_l3_design_marketplace } from './l3-design-marketplace'
 import { en as en_l3_designer_settings } from './l3-designer-settings'
@@ -211,6 +214,9 @@ import { en as en_pro_guest_reader } from './pro-guest-reader'
 import { en as en_quotes_library } from './quotes-library'
 import { en as en_remedial_panel } from './remedial-panel'
 import { en as en_rfg_retrieval_page } from './rfg-retrieval-page'
+import { en as en_s6a_settings } from './s6a-settings'
+import { en as en_s6b_search_library } from './s6b-search-library'
+import { en as en_s6d_page_shell } from './s6d-page-shell'
 import { en as en_t1_study_sync } from './t1-study-sync'
 import { en as en_t4_reachability } from './t4-reachability'
 import { en as en_t5_platform_edges } from './t5-platform-edges'
@@ -302,6 +308,7 @@ import { ar as ar_c4c_focus_movement } from './c4c-focus-movement.ar'
 import { ar as ar_c4c_focus_wiring } from './c4c-focus-wiring.ar'
 import { ar as ar_c6_platform_server } from './c6-platform-server.ar'
 import { ar as ar_cap_capture_organize } from './cap-capture-organize.ar'
+import { ar as ar_editor_prefs_S6_C } from './editor-prefs-S6-C.ar'
 import { ar as ar_foc_block_start } from './foc-block-start.ar'
 import { ar as ar_foc_end } from './foc-end.ar'
 import { ar as ar_foc_notes } from './foc-notes.ar'
@@ -353,11 +360,13 @@ import { ar as ar_l15_security_settings } from './l15-security-settings.ar'
 import { ar as ar_l15b_admin_console } from './l15b-admin-console.ar'
 import { ar as ar_l15c_c8_workspace_admin } from './l15c-c8-workspace-admin.ar'
 import { ar as ar_l18_terms_glossary } from './l18-terms-glossary.ar'
+import { ar as ar_l18_terms_glossary_S6_I } from './l18-terms-glossary-S6-I.ar'
 import { ar as ar_l19_vault_shred } from './l19-vault-shred.ar'
 import { ar as ar_l1c_editor_ui } from './l1c-editor-ui.ar'
 import { ar as ar_l2_pages_collab } from './l2-pages-collab.ar'
 import { ar as ar_l2_pages_graph } from './l2-pages-graph.ar'
 import { ar as ar_l20_billing } from './l20-billing.ar'
+import { ar as ar_l24_exam_profiles_S6_I } from './l24-exam-profiles-S6-I.ar'
 import { ar as ar_l26_timezone } from './l26-timezone.ar'
 import { ar as ar_l3_design_marketplace } from './l3-design-marketplace.ar'
 import { ar as ar_l3_designer_settings } from './l3-designer-settings.ar'
@@ -424,6 +433,9 @@ import { ar as ar_pro_guest_reader } from './pro-guest-reader.ar'
 import { ar as ar_quotes_library } from './quotes-library.ar'
 import { ar as ar_remedial_panel } from './remedial-panel.ar'
 import { ar as ar_rfg_retrieval_page } from './rfg-retrieval-page.ar'
+import { ar as ar_s6a_settings } from './s6a-settings.ar'
+import { ar as ar_s6b_search_library } from './s6b-search-library.ar'
+import { ar as ar_s6d_page_shell } from './s6d-page-shell.ar'
 import { ar as ar_t1_study_sync } from './t1-study-sync.ar'
 import { ar as ar_t4_reachability } from './t4-reachability.ar'
 import { ar as ar_t5_platform_edges } from './t5-platform-edges.ar'
@@ -526,6 +538,7 @@ export const LANE_FILES: Record<
   'c4c-focus-wiring': { en: en_c4c_focus_wiring, ar: ar_c4c_focus_wiring },
   'c6-platform-server': { en: en_c6_platform_server, ar: ar_c6_platform_server },
   'cap-capture-organize': { en: en_cap_capture_organize, ar: ar_cap_capture_organize },
+  'editor-prefs-S6-C': { en: en_editor_prefs_S6_C, ar: ar_editor_prefs_S6_C },
   'foc-block-start': { en: en_foc_block_start, ar: ar_foc_block_start },
   'foc-end': { en: en_foc_end, ar: ar_foc_end },
   'foc-notes': { en: en_foc_notes, ar: ar_foc_notes },
@@ -577,11 +590,13 @@ export const LANE_FILES: Record<
   'l15b-admin-console': { en: en_l15b_admin_console, ar: ar_l15b_admin_console },
   'l15c-c8-workspace-admin': { en: en_l15c_c8_workspace_admin, ar: ar_l15c_c8_workspace_admin },
   'l18-terms-glossary': { en: en_l18_terms_glossary, ar: ar_l18_terms_glossary },
+  'l18-terms-glossary-S6-I': { en: en_l18_terms_glossary_S6_I, ar: ar_l18_terms_glossary_S6_I },
   'l19-vault-shred': { en: en_l19_vault_shred, ar: ar_l19_vault_shred },
   'l1c-editor-ui': { en: en_l1c_editor_ui, ar: ar_l1c_editor_ui },
   'l2-pages-collab': { en: en_l2_pages_collab, ar: ar_l2_pages_collab },
   'l2-pages-graph': { en: en_l2_pages_graph, ar: ar_l2_pages_graph },
   'l20-billing': { en: en_l20_billing, ar: ar_l20_billing },
+  'l24-exam-profiles-S6-I': { en: en_l24_exam_profiles_S6_I, ar: ar_l24_exam_profiles_S6_I },
   'l26-timezone': { en: en_l26_timezone, ar: ar_l26_timezone },
   'l3-design-marketplace': { en: en_l3_design_marketplace, ar: ar_l3_design_marketplace },
   'l3-designer-settings': { en: en_l3_designer_settings, ar: ar_l3_designer_settings },
@@ -648,6 +663,9 @@ export const LANE_FILES: Record<
   'quotes-library': { en: en_quotes_library, ar: ar_quotes_library },
   'remedial-panel': { en: en_remedial_panel, ar: ar_remedial_panel },
   'rfg-retrieval-page': { en: en_rfg_retrieval_page, ar: ar_rfg_retrieval_page },
+  's6a-settings': { en: en_s6a_settings, ar: ar_s6a_settings },
+  's6b-search-library': { en: en_s6b_search_library, ar: ar_s6b_search_library },
+  's6d-page-shell': { en: en_s6d_page_shell, ar: ar_s6d_page_shell },
   't1-study-sync': { en: en_t1_study_sync, ar: ar_t1_study_sync },
   't4-reachability': { en: en_t4_reachability, ar: ar_t4_reachability },
   't5-platform-edges': { en: en_t5_platform_edges, ar: ar_t5_platform_edges },

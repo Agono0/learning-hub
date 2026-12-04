@@ -128,6 +128,7 @@ import { DiagnosticsSection } from '@/components/settings/DiagnosticsSection'
 import { PracticeSection } from './sections/PracticeSection'
 import { OfflineQueueSection } from './sections/OfflineQueueSection'
 import { PerformanceSection } from './sections/PerformanceSection'
+import { EditorPrefsSection } from '@/components/editor-prefs/EditorPrefsSection'
 import { CachedReadsSection } from './sections/CachedReadsSection'
 import { PlaybackSection } from './sections/PlaybackSection'
 import { MotionSection } from './sections/MotionSection'
@@ -912,6 +913,7 @@ export default function SettingsPage() {
         <PracticeSection />
         <OfflineQueueSection />
         <PerformanceSection />
+        <EditorPrefsSection />
         <CachedReadsSection />
       </MotionSurface>
 
