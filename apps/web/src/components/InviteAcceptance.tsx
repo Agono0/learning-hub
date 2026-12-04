@@ -7,6 +7,7 @@
  * idempotent, so a second visit lands on the accepted card (rule 5).
  */
 import { useCallback, useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { Button, Callout } from '@/ui'
 import { MotionSurface } from '@/motion/MotionSurface'
 import { apiGet, apiSend } from '@/lib/transport'
@@ -25,6 +26,7 @@ interface LinkView {
 export function InviteAcceptance({ token }: { token: string }) {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
+  const router = useRouter()
   const [view, setView] = useState<LinkView | null>(null)
   const [invalid, setInvalid] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -52,10 +54,12 @@ export function InviteAcceptance({ token }: { token: string }) {
         acceptedBy: 'self',
       })
       setView((v) => (v ? { ...v, state: 'accepted' } : v))
+      // The first screen inside the workspace (COL-151): the token the person holds is its credential.
+      router.push(`/shared/welcome?token=${encodeURIComponent(token)}`)
     } finally {
       setBusy(false)
     }
-  }, [token])
+  }, [token, router])
 
   if (invalid) {
     return (

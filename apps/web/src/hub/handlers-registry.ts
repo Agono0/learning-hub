@@ -2225,6 +2225,8 @@ import * as s6SharePlanWithdrawRoute from '../server/handlers/share/plan/withdra
 import * as s6SharePlanInviteRoute from '../server/handlers/share/plan/invite/route'
 import * as s6SharePlanInviteAcceptRoute from '../server/handlers/share/plan/invite/accept/route'
 import * as s6SharePlanViewRoute from '../server/handlers/share/plan/view/route'
+import * as s6WorkspaceWelcomeRoute from '../server/handlers/workspace-welcome/route'
+import * as s6OnboardingTipsRoute from '../server/handlers/onboarding/tips/route'
 import * as s6CourseAuthoringRoute from '../server/handlers/course-authoring/route'
 import * as s6DatabaseLockRoute from '../server/handlers/databases/[id]/lock/route'
 import * as s6DatabaseConvertRoute from '../server/handlers/databases/[id]/properties/convert/route'
@@ -2235,6 +2237,8 @@ add('share/plan/withdraw', s6SharePlanWithdrawRoute)
 add('share/plan/invite', s6SharePlanInviteRoute)
 add('share/plan/invite/accept', s6SharePlanInviteAcceptRoute)
 add('share/plan/view', s6SharePlanViewRoute)
+add('workspace-welcome', s6WorkspaceWelcomeRoute)
+add('onboarding/tips', s6OnboardingTipsRoute)
 add('course-authoring', s6CourseAuthoringRoute)
 add('databases/[id]/lock', s6DatabaseLockRoute)
 add('databases/[id]/properties/convert', s6DatabaseConvertRoute)

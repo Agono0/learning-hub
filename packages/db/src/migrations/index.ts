@@ -409,6 +409,7 @@ import { databaseStructureLockMigration } from './666-database-structure-lock'
 import { courseAuthoringMigration } from './667-course-authoring'
 import { itemReportsMigration } from './668-item-reports'
 import { planSharesMigration } from './669-plan-shares'
+import { onboardingStateMigration } from './670-onboarding-state'
 import { databasePropertyConversionsMigration } from './671-database-property-conversions'
 
 export const MIGRATIONS: readonly Migration[] = [
@@ -906,6 +907,8 @@ export const MIGRATIONS: readonly Migration[] = [
   itemReportsMigration,
   // Plan shares and invites (PLN-230 to PLN-237). Number 669, section 6 slice S6-J (LIB-1).
   planSharesMigration,
+  // Onboarding state (COL-151 rule 9). Number 670, section 6 slice S6-J (LIB-2, ONB-1).
+  onboardingStateMigration,
   // A database property type change with a plan and an undo (LEARN-1). Number 671.
   databasePropertyConversionsMigration,
 ]
