@@ -248,7 +248,10 @@ for (const look of LOOKS) {
         ],
       })
       await open(page, look, api)
-      await page.locator('details > summary').first().click()
+      await page
+        .locator('details > summary')
+        .filter({ hasText: /Session notes|ملاحظات الجلسات/ })
+        .click()
       await expect(page.getByText(NOTE_TEXT)).toBeVisible({ timeout: 30_000 })
       await frame(page, 'notes-list', look)
     })
