@@ -20,7 +20,7 @@ const WEB = join(dirname(fileURLToPath(import.meta.url)), '..')
 const read = (path: string) => readFileSync(join(WEB, path), 'utf8')
 
 /** Proper nouns and format tokens that stay Latin in Arabic. */
-const ALLOWED = /^(SQ3R|PDF|EPUB|YouTube|Markdown|CSV|MB|Nation|Webb)$/
+const ALLOWED = /^(SQ3R|FSRS|PDF|EPUB|YouTube|Markdown|CSV|MB|Nation|Webb)$/
 
 const KEYS = [
   'l6.rpage.markSeen',
