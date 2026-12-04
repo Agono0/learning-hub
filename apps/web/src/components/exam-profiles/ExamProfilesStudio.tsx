@@ -57,6 +57,7 @@ import {
   Toggle,
 } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { ExamSelfCheck } from './ExamSelfCheck'
 
 /** A profile as the list returns it: its reference counts and whether it can be deleted. */
 type ProfileRow = ExamProfile & { references: ProfileReferenceCounts; deletable: boolean }
@@ -859,6 +860,7 @@ export function ExamProfilesStudio() {
               </li>
             ))}
           </ul>
+          <ExamSelfCheck />
           {startError && <Callout tone="warning">{startError}</Callout>}
         </div>
       </Sheet>
