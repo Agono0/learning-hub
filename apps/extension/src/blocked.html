@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -87,15 +87,16 @@
   </head>
   <body>
     <main class="card">
-      <div class="badge" id="badge">Focus lock is on</div>
-      <h1 id="title">This site is paused for your focus session</h1>
-      <p id="body">
-        Your focus lock is on. You can go back to Learning HUB or to a site you allowed.
-      </p>
-      <a id="return" href="http://localhost:3000/focus" class="btn">Return to Learning HUB</a>
-      <div class="footnote" id="footnote">
-        Take a breath. You can pick this up again when the lock ends.
-      </div>
+      <div class="badge" id="badge" data-i18n="capture.ext.blocked.badge"></div>
+      <h1 id="title" data-i18n="capture.ext.blocked.siteTitle"></h1>
+      <p id="body" data-i18n="capture.ext.blocked.siteOpen"></p>
+      <a
+        id="return"
+        href="http://localhost:3000/focus"
+        class="btn"
+        data-i18n="capture.ext.blocked.button"
+      ></a>
+      <div class="footnote" id="footnote" data-i18n="capture.ext.blocked.footnote"></div>
     </main>
     <script src="blocked.js"></script>
   </body>

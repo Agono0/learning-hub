@@ -12,7 +12,8 @@ import {
 } from '@learning-hub/core/capture/extension-settings'
 import { SAVE_PAGE_COMMAND, shortcutState } from '@learning-hub/core/capture/access/commands'
 import { privatePolicy } from '@learning-hub/core/capture/access/private-context'
-import { text } from './access-text'
+import { localizeDocument, text } from './access-text'
+import { LOCALE_OVERRIDE_KEY, currentLocale, loadLocale } from './i18n'
 import {
   loadAccess,
   optionRows,
@@ -92,7 +93,7 @@ async function render() {
       row.lastClipAt === null
         ? text('capture.ext.options.noClip')
         : text('capture.ext.options.lastClip', {
-            date: new Date(row.lastClipAt).toLocaleDateString(),
+            date: new Date(row.lastClipAt).toLocaleDateString(currentLocale()),
           })
     meta.textContent = `${clipText}, ${last}`
     info.append(name, meta)
@@ -134,8 +135,19 @@ async function render() {
       ? text('capture.ext.options.versionUnchecked', { installed })
       : text('capture.ext.options.versionCurrent', {
           installed,
-          date: new Date(state.versionCheckedAt).toLocaleDateString(),
+          date: new Date(state.versionCheckedAt).toLocaleDateString(currentLocale()),
         })
+
+  // CAP-28: the language row. "Browser language" is the default; an explicit choice is the
+  // override the sync can also fill from the account setting.
+  byId('language-title').textContent = text('capture.ext.options.language')
+  byId('language-label').textContent = text('capture.ext.options.language')
+  byId('language-body').textContent = text('capture.ext.options.languageBody')
+  const language = byId<HTMLSelectElement>('language')
+  const auto = language.querySelector('option[value="auto"]')
+  if (auto) auto.textContent = text('capture.ext.options.languageAuto')
+  const override = (await chrome.storage.local.get([LOCALE_OVERRIDE_KEY]))[LOCALE_OVERRIDE_KEY]
+  language.value = override === 'ar' || override === 'en' ? override : 'auto'
 
   const policy = privatePolicy()
   byId('private-title').textContent = text('capture.ext.options.private')
@@ -145,7 +157,22 @@ async function render() {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
+  await loadLocale(chrome.storage.local)
+  localizeDocument(document)
   await render()
+
+  byId<HTMLSelectElement>('language').addEventListener('change', async (event) => {
+    const value = (event.target as HTMLSelectElement).value
+    if (value === 'ar' || value === 'en') {
+      await chrome.storage.local.set({ [LOCALE_OVERRIDE_KEY]: value })
+    } else {
+      await chrome.storage.local.remove(LOCALE_OVERRIDE_KEY)
+    }
+    // The page re-reads its own words: the choice has to be visible where it was made.
+    await loadLocale(chrome.storage.local)
+    localizeDocument(document)
+    await render()
+  })
 
   byId<HTMLButtonElement>('all-sites-yes').textContent = text('capture.ext.options.confirm')
   byId<HTMLButtonElement>('all-sites-no').textContent = text('capture.ext.options.cancel')

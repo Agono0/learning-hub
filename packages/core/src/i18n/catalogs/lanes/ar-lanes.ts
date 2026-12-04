@@ -29,6 +29,7 @@ import { ar as ar_a16_destructive } from './a16-destructive.ar'
 import { ar as ar_a16_discover } from './a16-discover.ar'
 import { ar as ar_a16_exam_a11y } from './a16-exam-a11y.ar'
 import { ar as ar_a16_exam_grading } from './a16-exam-grading.ar'
+import { ar as ar_a16_extension_screens } from './a16-extension-screens.ar'
 import { ar as ar_a16_idea_inbox } from './a16-idea-inbox.ar'
 import { ar as ar_a16_keyfirst } from './a16-keyfirst.ar'
 import { ar as ar_a16_maint } from './a16-maint.ar'
@@ -245,6 +246,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_a16_discover,
   ar_a16_exam_a11y,
   ar_a16_exam_grading,
+  ar_a16_extension_screens,
   ar_a16_idea_inbox,
   ar_a16_keyfirst,
   ar_a16_maint,

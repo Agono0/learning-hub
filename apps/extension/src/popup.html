@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -196,7 +196,7 @@
         margin: 4px 0;
       }
       .panel ul {
-        padding-left: 16px;
+        padding-inline-start: 16px;
       }
       table.caps {
         width: 100%;
@@ -204,30 +204,36 @@
       }
       table.caps th,
       table.caps td {
-        text-align: left;
+        text-align: start;
         padding: 3px 0;
         font-weight: 400;
       }
       table.caps td.state {
-        text-align: right;
+        text-align: end;
         color: var(--text);
         font-weight: 600;
       }
     </style>
   </head>
   <body>
-    <h2>🛡️ Learning HUB Focus</h2>
+    <h2>
+      <span aria-hidden="true">🛡️</span>
+      <span data-i18n="capture.ext.popup.title"></span>
+    </h2>
     <div id="status-container">
-      Status: <span id="status-badge" class="status-badge status-idle">Idle</span>
+      <span data-i18n="capture.ext.popup.status"></span>:
+      <span id="status-badge" class="status-badge status-idle"></span>
     </div>
     <div id="friction-container" style="margin-top: 6px; font-size: 12px; color: var(--muted)">
-      Friction capture: <span id="friction-badge" style="font-weight: 500">off</span>
+      <span data-i18n="capture.ext.popup.friction"></span>:
+      <span id="friction-badge" style="font-weight: 500"></span>
     </div>
     <div
       id="active-info"
       style="display: none; margin-top: 10px; font-size: 12px; color: var(--muted)"
     >
-      Ends at: <span id="ends-at" style="color: var(--text); font-weight: 600"></span>
+      <span data-i18n="capture.ext.popup.endsAt"></span>:
+      <span id="ends-at" style="color: var(--text); font-weight: 600"></span>
     </div>
 
     <div id="first-run" class="panel" style="display: none">
@@ -256,26 +262,43 @@
     </div>
 
     <form id="pairing-form">
-      <label for="pairing-token">Pairing Token (from App Settings):</label>
-      <input type="text" id="pairing-token" placeholder="Paste token here…" autocomplete="off" />
+      <label for="pairing-token" data-i18n="capture.ext.popup.tokenLabel"></label>
+      <input
+        type="text"
+        id="pairing-token"
+        dir="ltr"
+        data-i18n-placeholder="capture.ext.popup.tokenPlaceholder"
+        autocomplete="off"
+      />
       <p id="token-error" class="err" role="status"></p>
-      <label for="loopback-port">Loopback Port:</label>
-      <input type="number" id="loopback-port" value="47615" />
+      <label for="loopback-port" data-i18n="capture.ext.popup.portLabel"></label>
+      <input type="number" id="loopback-port" dir="ltr" value="47615" />
       <p id="port-error" class="err" role="status"></p>
-      <label for="app-origin">App address (web fallback):</label>
+      <label for="app-origin" data-i18n="capture.ext.popup.originLabel"></label>
       <input
         type="text"
         id="app-origin"
-        placeholder="http://localhost:3000"
+        dir="ltr"
+        data-i18n-placeholder="capture.ext.popup.originPlaceholder"
         autocomplete="off"
         spellcheck="false"
       />
-      <button type="submit">Save Pairing</button>
-      <button type="button" id="disconnect" class="secondary">Disconnect</button>
+      <button type="submit" data-i18n="capture.ext.popup.save"></button>
+      <button
+        type="button"
+        id="disconnect"
+        class="secondary"
+        data-i18n="capture.ext.popup.disconnect"
+      ></button>
     </form>
     <div id="stale-queue" class="msg warn" role="status" style="display: none">
       <span id="stale-queue-text"></span>
-      <button type="button" id="stale-queue-send" class="secondary">Send them</button>
+      <button
+        type="button"
+        id="stale-queue-send"
+        class="secondary"
+        data-i18n="capture.ext.popup.sendThem"
+      ></button>
     </div>
     <div id="saved-msg" class="msg" role="status" aria-live="polite"></div>
 

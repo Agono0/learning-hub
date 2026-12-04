@@ -23,6 +23,10 @@ declare namespace chrome {
     function requestUpdateCheck(): Promise<{ status: string; version?: string }>
     const id: string
   }
+  namespace i18n {
+    /** The browser's own UI language, e.g. "ar-EG". Available without a _locales directory. */
+    function getUILanguage(): string
+  }
   namespace declarativeNetRequest {
     interface RuleAction {
       type: string

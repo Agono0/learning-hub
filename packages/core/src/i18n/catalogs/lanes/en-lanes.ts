@@ -30,6 +30,7 @@ import { en as en_a16_destructive } from './a16-destructive'
 import { en as en_a16_discover } from './a16-discover'
 import { en as en_a16_exam_a11y } from './a16-exam-a11y'
 import { en as en_a16_exam_grading } from './a16-exam-grading'
+import { en as en_a16_extension_screens } from './a16-extension-screens'
 import { en as en_a16_idea_inbox } from './a16-idea-inbox'
 import { en as en_a16_keyfirst } from './a16-keyfirst'
 import { en as en_a16_maint } from './a16-maint'
@@ -246,6 +247,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_a16_discover,
   en_a16_exam_a11y,
   en_a16_exam_grading,
+  en_a16_extension_screens,
   en_a16_idea_inbox,
   en_a16_keyfirst,
   en_a16_maint,

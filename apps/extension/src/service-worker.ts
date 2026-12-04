@@ -29,6 +29,8 @@ import {
 } from './state'
 import { runSync } from './sync'
 import { recordClip } from './site-access'
+import { loadLocale } from './i18n'
+import { text } from './access-text'
 
 const ALARM_NAME = 'lh-focus-poll'
 
@@ -92,22 +94,25 @@ async function syncLockStatus(): Promise<void> {
 
 // ─── Event Listeners ────────────────────────────────────────────────────────
 
-function setupContextMenus(): void {
+async function setupContextMenus(): Promise<void> {
+  // CAP-28: the two menu items are the extension's words in the browser's own menu, so they are
+  // read from the catalog in the same locale as the popup and the blocked page.
+  await loadLocale(chrome.storage.local)
   try {
     chrome.contextMenus.removeAll(() => {
       chrome.contextMenus.create({
         id: 'lh-save-reader',
-        title: 'Save to Learning HUB Reader',
+        title: text('capture.ext.menu.reader'),
         contexts: ['page', 'link'],
       })
       chrome.contextMenus.create({
         id: 'lh-clip-inbox',
-        title: 'Clip to Learning HUB Inbox',
+        title: text('capture.ext.menu.inbox'),
         contexts: ['page', 'selection'],
       })
       chrome.contextMenus.create({
         id: 'lh-create-card',
-        title: 'Create Flashcard from "%s"',
+        title: text('capture.ext.menu.flashcard'),
         contexts: ['selection'],
       })
     })
@@ -141,12 +146,12 @@ async function flushClipQueue(): Promise<void> {
 chrome.runtime.onInstalled.addListener(() => {
   void chrome.alarms.create(ALARM_NAME, { periodInMinutes: 0.5 })
   void syncLockStatus()
-  setupContextMenus()
+  void setupContextMenus()
 })
 
 chrome.runtime.onStartup.addListener(() => {
   void syncLockStatus()
-  setupContextMenus()
+  void setupContextMenus()
 })
 
 /**

@@ -4,11 +4,12 @@
   "private": true,
   "license": "SEE LICENSE IN LICENSE",
   "type": "module",
-  "description": "Learning HUB — Companion browser extension for Max Focus Mode",
+  "description": "Learning HUB \u2014 Companion browser extension for Max Focus Mode",
   "scripts": {
     "build": "node build.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "shots": "node render/shoot-extension.mjs"
   },
   "dependencies": {
     "@learning-hub/core": "*"

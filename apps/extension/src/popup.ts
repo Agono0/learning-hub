@@ -13,35 +13,32 @@ import {
   normalizeAppOrigin,
   parseStoredState,
 } from './state'
-import { formatEnd, pickLocale } from './blocked-view'
+import { formatEnd } from './blocked-view'
 import { checkConnection } from './sync'
 import { staleClipCount } from './capture'
 import type { QueuedClip } from './capture'
 import { renderCapabilities, renderFirstRun, wireSavePage } from './popup-access'
+import { currentLocale, loadLocale } from './i18n'
+import { localizeDocument, text } from './access-text'
 
 /**
- * The words for the template keys the a11y modules return. Which message applies is the modules'
- * decision (CAX-002: never claim a connection before the check answers); only the copy lives here.
+ * Which sentence a pairing failure shows. The a11y module decides which rule failed and returns its
+ * key (CAX-008 rule 2); CAP-28 reads that key from the catalog. The port rule is the one sentence
+ * the popup words itself: the a11y copy names a fallback port the popup has already decided by the
+ * time it shows the message.
  */
-const PAIRING_TEXT: Record<string, { text: string; warn: boolean }> = {
-  'capture.a11y.pairing.saved': { text: 'Saved. Checking the connection\u2026', warn: false },
-  'capture.a11y.pairing.connected': { text: 'Saved. Connected to Learning HUB.', warn: false },
-  'capture.a11y.pairing.noAnswer': {
-    text: 'Saved, but Learning HUB did not answer. Check the token, port and address.',
-    warn: true,
-  },
+const PAIRING_ERROR_KEYS: Record<string, string> = {
+  'capture.a11y.pairing.tokenEmpty': 'capture.a11y.pairing.tokenEmpty',
+  'capture.a11y.pairing.portRange': 'capture.ext.popup.portRange',
 }
-
-/** CAX-008 rule 2: a field that fails validation says what is wrong, in words. */
-const PAIRING_ERROR_TEXT: Record<string, string> = {
-  'capture.a11y.pairing.tokenEmpty': 'Enter the pairing token from App Settings.',
-  'capture.a11y.pairing.portRange': `The port must be a whole number from ${PORT_MIN} to ${PORT_MAX}.`,
-}
-
-const UNVERIFIED_TEXT =
-  'Saved, but the app answered without proving it is Learning HUB. Update the app; if it is current, something else may be using the port. Until then the lock syncs through the verified web app or the last known lock.'
 
 document.addEventListener('DOMContentLoaded', async () => {
+  // CAP-28: the browser language, or the account override when one is stored. One decision for the
+  // page's words, its direction and the end time's format.
+  const locale = await loadLocale(chrome.storage.local)
+  localizeDocument(document, locale)
+  document.title = text('capture.ext.popup.title')
+
   const tokenInput = document.getElementById('pairing-token') as HTMLInputElement
   const portInput = document.getElementById('loopback-port') as HTMLInputElement
   const originInput = document.getElementById('app-origin') as HTMLInputElement
@@ -71,26 +68,26 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   const lock = state.lastKnownLock
   if (lock && isLockActive(lock, Date.now())) {
-    statusBadge.textContent = 'Active Lockdown'
+    statusBadge.textContent = text('capture.ext.popup.statusActive')
     statusBadge.className = 'status-badge status-active'
     if (frictionBadge) {
-      frictionBadge.textContent = 'active'
+      frictionBadge.textContent = text('capture.ext.popup.frictionActive')
       frictionBadge.style.color = '#34d399'
     }
     activeInfo.style.display = 'block'
-    endsAtSpan.textContent = formatEnd(lock.endsAt!, Date.now(), pickLocale(navigator.language))
+    endsAtSpan.textContent = formatEnd(lock.endsAt!, Date.now(), currentLocale())
   } else {
-    statusBadge.textContent = 'Idle'
+    statusBadge.textContent = text('capture.ext.popup.statusIdle')
     statusBadge.className = 'status-badge status-idle'
     if (frictionBadge) {
-      frictionBadge.textContent = 'off'
+      frictionBadge.textContent = text('capture.ext.popup.frictionOff')
       frictionBadge.style.color = 'var(--muted)'
     }
   }
 
   let hideTimer: ReturnType<typeof setTimeout> | undefined
-  function say(text: string, warn: boolean, ms = MESSAGE_MIN_VISIBLE_MS) {
-    savedMsg.textContent = text
+  function say(message: string, warn: boolean, ms = MESSAGE_MIN_VISIBLE_MS) {
+    savedMsg.textContent = message
     savedMsg.className = warn ? 'msg warn' : 'msg'
     savedMsg.setAttribute('role', warn ? 'alert' : 'status')
     savedMsg.style.display = 'block'
@@ -108,14 +105,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     Date.now(),
   )
   if (stale && staleCount > 0) {
-    const noun = staleCount === 1 ? 'clip is' : 'clips are'
     document.getElementById('stale-queue-text')!.textContent =
-      `${staleCount} saved ${noun} over 90 days old and waiting. Send them?`
+      staleCount === 1
+        ? text('capture.ext.popup.staleOne')
+        : text('capture.ext.popup.staleMany', { count: staleCount })
     stale.style.display = 'block'
     document.getElementById('stale-queue-send')?.addEventListener('click', async () => {
       await chrome.storage.local.set({ confirmStaleQueue: true })
       stale.style.display = 'none'
-      say('They will go out on the next sync.', false)
+      say(text('capture.ext.popup.staleQueued'), false)
     })
   }
 
@@ -130,10 +128,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     tokenInput.value = ''
     tokenInput.removeAttribute('aria-invalid')
     tokenError.textContent = ''
-    statusBadge.textContent = 'Idle'
+    statusBadge.textContent = text('capture.ext.popup.statusIdle')
     statusBadge.className = 'status-badge status-idle'
     activeInfo.style.display = 'none'
-    say('Disconnected. The pairing token was removed from this browser.', false)
+    say(text('capture.ext.popup.disconnected'), false)
     tokenInput.focus()
   })
 
@@ -150,7 +148,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (error) {
         input.setAttribute('aria-invalid', 'true')
         input.setAttribute('aria-describedby', error.describedBy)
-        target.textContent = PAIRING_ERROR_TEXT[error.template] ?? 'Not saved.'
+        target.textContent = text(
+          PAIRING_ERROR_KEYS[error.template] ?? 'capture.ext.popup.notSaved',
+          { min: PORT_MIN, max: PORT_MAX, ...(error.params ?? {}) },
+        )
       } else {
         input.removeAttribute('aria-invalid')
         input.removeAttribute('aria-describedby')
@@ -160,7 +161,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!validation.ok) {
       const bad = validation.focus === 'port' ? portInput : tokenInput
       bad.focus()
-      say('Not saved. Fix the field marked below.', true)
+      say(text('capture.ext.popup.notSavedFix'), true)
       return
     }
 
@@ -169,7 +170,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     const explained = portExplanation(typedPort, state.loopbackPort)
     portInput.value = String(explained.used)
     if (explained.template !== '') {
-      portError.textContent = `Port ${typedPort} is not usable; using ${explained.used}.`
+      portError.textContent = text('capture.ext.popup.portReplaced', {
+        typed: typedPort,
+        used: explained.used,
+      })
     }
 
     const token = tokenInput.value.trim()
@@ -177,10 +181,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const typedOrigin = originInput.value.trim()
     const origin = typedOrigin ? normalizeAppOrigin(typedOrigin) : null
     if (typedOrigin && !origin) {
-      say(
-        'Not saved. Enter a full address such as https://app.example.com. Plain http works only for localhost.',
-        true,
-      )
+      say(text('capture.ext.popup.badOrigin'), true)
       return
     }
     originInput.value = origin ?? ''
@@ -189,8 +190,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (origin) await chrome.storage.local.set({ appOrigin: origin })
     else await chrome.storage.local.remove('appOrigin')
 
-    const checking = PAIRING_TEXT[pairingText('saved').template]
-    say(checking.text, checking.warn)
+    say(text('capture.ext.popup.checking'), false)
     // The service worker syncs on this change; here we only report whether the app answers.
     const next = parseStoredState(await chrome.storage.local.get(STATE_KEYS))
     const via = await checkConnection(
@@ -203,11 +203,14 @@ document.addEventListener('DOMContentLoaded', async () => {
       next,
     )
     if (via === 'loopback-unverified') {
-      say(UNVERIFIED_TEXT, true)
+      say(text('capture.ext.popup.unverified'), true)
       return
     }
     // CAX-002 rule 3: "Connected" only after a real check answers.
-    const answered = PAIRING_TEXT[pairingText(via ? 'connected' : 'no-answer', port).template]
-    say(answered.text, answered.warn)
+    const answered = pairingText(via ? 'connected' : 'no-answer', port)
+    say(
+      text(answered.template, answered.params),
+      answered.template !== 'capture.a11y.pairing.connected',
+    )
   })
 })

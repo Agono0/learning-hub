@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -71,6 +71,14 @@
         outline: 2px solid var(--primary);
         outline-offset: 2px;
       }
+      select {
+        background: var(--bg);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 6px 8px;
+        font: inherit;
+      }
       input[type='text'] {
         background: var(--bg);
         color: var(--text);
@@ -102,6 +110,17 @@
         border: 1px solid var(--warn);
         border-radius: 8px;
         color: var(--warn);
+      }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
       }
       .status {
         min-height: 1.4em;
@@ -151,6 +170,17 @@
       <h2 id="version-title"></h2>
       <p id="version-line"></p>
       <button type="button" id="version-check"></button>
+    </section>
+
+    <section aria-labelledby="language-title">
+      <h2 id="language-title"></h2>
+      <p id="language-body" class="meta"></p>
+      <label for="language" class="sr-only" id="language-label"></label>
+      <select id="language">
+        <option value="auto"></option>
+        <option value="en">English</option>
+        <option value="ar">العربية</option>
+      </select>
     </section>
 
     <section aria-labelledby="private-title">
