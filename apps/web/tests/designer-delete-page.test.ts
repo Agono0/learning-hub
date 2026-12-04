@@ -3,7 +3,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { createTranslator } from '@learning-hub/core/i18n/index'
-import { ar, en } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
+import { en } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
+import { ar } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings.ar'
 import {
   DELETE_UNDO_MS,
   canUndoPageDelete,

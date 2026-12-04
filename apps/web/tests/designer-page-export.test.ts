@@ -7,7 +7,8 @@ import {
   pageExportName,
 } from '@learning-hub/core/pages/export'
 import { savePageFile } from '../src/components/pages/designer/savePageFile'
-import { ar, en } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
+import { en } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
+import { ar } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings.ar'
 
 function block(over: Partial<Block> & { id: string }): Block {
   return {

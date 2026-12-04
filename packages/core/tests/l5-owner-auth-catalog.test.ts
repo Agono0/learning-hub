@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { ar, en } from '../src/i18n/catalogs/lanes/l5-owner-auth'
-import { LANE_FILES } from '../src/i18n/catalogs/lanes'
+import { en } from '../src/i18n/catalogs/lanes/l5-owner-auth'
+import { ar } from '../src/i18n/catalogs/lanes/l5-owner-auth.ar'
+import { LANE_FILES } from '../src/i18n/catalogs/lanes/files'
 
 describe('L5 owner-auth catalog', () => {
   it('has the same keys in English and Arabic, none empty', () => {

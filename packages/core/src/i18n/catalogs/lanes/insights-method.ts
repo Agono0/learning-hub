@@ -18,11 +18,3 @@ export const en: Record<string, string> = {
   'insights.method.checks':
     'Every pair is checked three ways: Pearson r, a rank correlation that ignores how extreme a day is, and a p value that accounts for how many days you have. All pairs are tested at once, so one of them can look notable by chance.',
 }
-
-export const ar: Record<string, string> = {
-  'insights.method.pairing':
-    'كل زوج يستخدم اليوم المحلي نفسه: النوم والحركة والمزاج المسجَّلة في يوم تُقابل بمراجعات ذلك اليوم نفسه، لا بمراجعات اليوم التالي.',
-  'insights.method.pairing.nightBefore': 'الاستثناء الوحيد هو زوج الليلة السابقة، وهو موسوم بذلك.',
-  'insights.method.checks':
-    'يُفحص كل زوج بثلاث طرق: معامل ارتباط بيرسون r، وارتباط رتبي يتجاهل مدى تطرف اليوم، وقيمة p تراعي عدد الأيام المتاحة لك. وتُختبر كل الأزواج دفعة واحدة، فقد يبدو أحدها لافتًا بحكم المصادفة.',
-}

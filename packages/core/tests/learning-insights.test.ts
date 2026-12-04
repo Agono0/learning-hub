@@ -20,7 +20,8 @@ import {
   type DailyMetric,
   type InsightInput,
 } from '../src/insights'
-import { ar, en } from '../src/i18n/catalogs/lanes/insights-method'
+import { en } from '../src/i18n/catalogs/lanes/insights-method'
+import { ar } from '../src/i18n/catalogs/lanes/insights-method.ar'
 
 const days = (n: number, f: (i: number) => number | null): DailyMetric[] =>
   Array.from({ length: n }, (_, i) => ({

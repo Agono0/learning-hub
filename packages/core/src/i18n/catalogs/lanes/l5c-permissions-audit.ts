@@ -33,33 +33,3 @@ export const en: Record<string, string> = {
   'auditTrail.surface.label': 'via {surface}',
   'auditTrail.target.deleted': 'was: {title}',
 }
-
-export const ar: Record<string, string> = {
-  'auditTrail.integrity.heading': 'سلامة السجل',
-  'auditTrail.integrity.never': 'لم يُفحص السجل بعد.',
-  'auditTrail.integrity.ok': 'فُحص {n} حدثًا في {when}. لم يظهر أي نقص أو تعديل.',
-  'auditTrail.integrity.okCapped':
-    'فُحصت أحدث {n} أحداث في {when}. لم يظهر أي نقص أو تعديل. لم تُفحص الأحداث الأقدم.',
-  'auditTrail.integrity.broken': 'فُحص السجل في {when}: السلسلة مقطوعة. غيّر أحدهم حدثًا أو حذفه.',
-  'auditTrail.integrity.verify': 'افحص السلامة',
-  'auditTrail.integrity.verifying': 'جارٍ الفحص',
-  'auditTrail.integrity.note':
-    'يبيّن هذا إن كانت أحداث قد عُدّلت أو حُذفت. لكنه لا يمنع من يصل إلى ملف قاعدة البيانات من إعادة كتابة السجل كله.',
-  'auditTrail.integrity.failed': 'تعذّر تشغيل الفحص. حاول مرة أخرى.',
-  'auditTrail.retention.line': 'تُحفظ الأحداث {days} يومًا، ثم تُزال على دفعات كاملة.',
-  'auditTrail.retention.range': 'يمكنك الاختيار بين {min} و{max} يومًا.',
-  'auditTrail.denials.banner': 'سُجّلت مؤخرًا {n} محاولات مرفوضة لاستخدام {what}. تحقق ممن يطلب ذلك.',
-  'auditTrail.filters.heading': 'المرشحات المحفوظة',
-  'auditTrail.filters.empty': 'لا توجد مرشحات محفوظة بعد.',
-  'auditTrail.filters.name': 'اسم هذا المرشح',
-  'auditTrail.filters.save': 'احفظ المرشح الحالي',
-  'auditTrail.filters.apply': 'استخدم {name}',
-  'auditTrail.filters.delete': 'احذف {name}',
-  'auditTrail.filters.failed': 'تعذّر حفظ المرشح.',
-  'auditTrail.actor.principal': 'شخص',
-  'auditTrail.actor.token': 'مفتاح وصول',
-  'auditTrail.actor.system': 'النظام',
-  'auditTrail.actor.job': 'مهمة مجدولة',
-  'auditTrail.surface.label': 'عبر {surface}',
-  'auditTrail.target.deleted': 'كان: {title}',
-}

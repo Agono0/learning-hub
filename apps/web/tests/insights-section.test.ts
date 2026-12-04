@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createTranslator } from '@learning-hub/core/i18n/index'
-import { LANE_AR, LANE_EN, LANE_FILES } from '../../../packages/core/src/i18n/catalogs/lanes'
+import { LANE_EN } from '../../../packages/core/src/i18n/catalogs/lanes'
+import { LANE_AR } from '../../../packages/core/src/i18n/catalogs/lanes/ar'
+import { LANE_FILES } from '../../../packages/core/src/i18n/catalogs/lanes/files'
 import {
   evidenceLine,
   InsightsMethodNote,

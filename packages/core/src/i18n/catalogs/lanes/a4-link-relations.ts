@@ -26,21 +26,3 @@ export const en: Record<string, string> = {
   'link.relation.contradiction': 'These two notes disagree',
   'link.relation.cycle': 'This prerequisite loops',
 }
-
-export const ar: Record<string, string> = {
-  'link.type.related': 'مرتبط بـ',
-  'link.type.supports': 'يدعم',
-  'link.type.contradicts': 'يناقض',
-  'link.type.refines': 'يُحسّن',
-  'link.type.parent-of': 'أصل لـ',
-  'link.type.prereq': 'يُشترط قبله',
-  'link.inverse.related': 'مرتبط بـ',
-  'link.inverse.supports': 'مدعوم من',
-  'link.inverse.contradicts': 'مناقض من',
-  'link.inverse.refines': 'محسَّن بواسطة',
-  'link.inverse.parent-of': 'فرع من',
-  'link.inverse.prereq': 'يُشترط بعده',
-  'link.relation.mutual': 'متبادل',
-  'link.relation.contradiction': 'هاتان الملاحظتان متعارضتان',
-  'link.relation.cycle': 'هذا الشرط المسبق دائري',
-}

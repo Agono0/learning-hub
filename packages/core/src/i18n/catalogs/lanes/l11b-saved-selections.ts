@@ -28,29 +28,3 @@ export const en: Record<string, string> = {
   'l11b.selection.part.limit': 'up to {count}',
   'l11b.selection.part.sort': 'ordered by {sort}',
 }
-
-export const ar: Record<string, string> = {
-  'l11b.selection.title': 'اختيارات محفوظة',
-  'l11b.selection.explain':
-    'الاختيار المحفوظ يحفظ المرشّحات لا البطاقات. فتحه يختار من جديد مما يطابق الآن، ولا تتحرك أي بطاقة.',
-  'l11b.selection.name': 'اسم هذا الاختيار',
-  'l11b.selection.namePlaceholder': 'أفعال مستحقة، حتى ٣٠',
-  'l11b.selection.save': 'احفظ الاختيار',
-  'l11b.selection.saved': 'حُفظ.',
-  'l11b.selection.saveErr': 'الاسم مستخدم، أو لم يُحفظ الاختيار.',
-  'l11b.selection.previewFirst': 'عاين اختيارًا أولًا، ثم سمِّه واحفظه هنا.',
-  'l11b.selection.none': 'لا شيء محفوظ بعد.',
-  'l11b.selection.run': 'افتح',
-  'l11b.selection.delete': 'احذف',
-  'l11b.selection.empty': '«{name}» لا يطابق أي بطاقة الآن. عدّل مرشّحاته أو احذفه؛ لم يُفتح شيء.',
-  'l11b.selection.runErr': 'تعذّر فتح هذا الاختيار.',
-  'l11b.selection.part.states': 'بطاقات {states}',
-  'l11b.selection.part.tags': 'بوسم {tags}',
-  'l11b.selection.part.decks': 'في {count} مجموعة',
-  'l11b.selection.part.allDecks': 'كل المجموعات',
-  'l11b.selection.part.minLapses': 'بتعثّر {count} على الأقل',
-  'l11b.selection.part.recall': 'استرجاع أقل من {value}',
-  'l11b.selection.part.dueBy': 'مستحقة خلال {days} يومًا',
-  'l11b.selection.part.limit': 'حتى {count}',
-  'l11b.selection.part.sort': 'بترتيب {sort}',
-}

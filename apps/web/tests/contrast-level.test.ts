@@ -15,7 +15,8 @@ import {
   SETTINGS_REGISTRY,
   syncableSettingIds,
 } from '@learning-hub/core'
-import { en, ar } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
+import { en } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
+import { ar } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings.ar'
 import {
   areaLabel,
   readPaletteTokens,
@@ -74,7 +75,14 @@ describe('the marks', () => {
   })
 
   it('says one thing, not a wall: a shared token becomes one line', () => {
-    const pair = (fg: string) => ({ id: fg, fg, bg: '--hub-bg', ratio: 1.9, required: 3, passes: false })
+    const pair = (fg: string) => ({
+      id: fg,
+      fg,
+      bg: '--hub-bg',
+      ratio: 1.9,
+      required: 3,
+      passes: false,
+    })
     const failing = (palette: string, fgs: string[]) => ({
       palette,
       level: 'AA' as const,
@@ -84,14 +92,19 @@ describe('the marks', () => {
     })
     // Every palette misses the same pairs: one cause, said once.
     expect(
-      summarizeMarks([failing('a', ['--hub-border-strong']), failing('b', ['--hub-border-strong'])]),
+      summarizeMarks([
+        failing('a', ['--hub-border-strong']),
+        failing('b', ['--hub-border-strong']),
+      ]),
     ).toEqual({ kind: 'shared-pairs', pairs: ['--hub-border-strong'], count: 2 })
     // Different causes: a count, not a claim about one token.
-    expect(summarizeMarks([failing('a', ['--hub-border']), failing('b', ['--ac-strong'])])).toEqual({
-      kind: 'mixed',
-      pairs: [],
-      count: 2,
-    })
+    expect(summarizeMarks([failing('a', ['--hub-border']), failing('b', ['--ac-strong'])])).toEqual(
+      {
+        kind: 'mixed',
+        pairs: [],
+        count: 2,
+      },
+    )
     // Nothing failing: say so, and show no disclosure at all.
     expect(summarizeMarks([])).toEqual({ kind: 'all', pairs: [], count: 0 })
     expect(

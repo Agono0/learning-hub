@@ -4,7 +4,8 @@
  */
 import { describe, expect, it } from 'vitest'
 import { ACHIEVEMENTS } from '../src/motivation'
-import { ar, en } from '../src/i18n/catalogs/lanes/l10a-arena-economy'
+import { en } from '../src/i18n/catalogs/lanes/l10a-arena-economy'
+import { ar } from '../src/i18n/catalogs/lanes/l10a-arena-economy.ar'
 import {
   ARENA_ACHIEVEMENT_LABEL_KEYS,
   ARENA_DEFAULTS,

@@ -25,7 +25,8 @@ import {
   toCsv,
   toJson,
 } from '@learning-hub/core/focus/session-journal-export'
-import { ar as LANE_AR, en as LANE_EN } from '@learning-hub/core/i18n/catalogs/lanes/c4b-focus-long'
+import { en as LANE_EN } from '@learning-hub/core/i18n/catalogs/lanes/c4b-focus-long'
+import { ar as LANE_AR } from '@learning-hub/core/i18n/catalogs/lanes/c4b-focus-long.ar'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppFormatters } from '@/lib/format'
 import { apiGet } from '@/lib/transport'

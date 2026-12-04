@@ -2,7 +2,8 @@
 import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { LANE_AR, LANE_EN } from '@learning-hub/core/i18n/catalogs/lanes'
+import { LANE_EN } from '@learning-hub/core/i18n/catalogs/lanes'
+import { LANE_AR } from '@learning-hub/core/i18n/catalogs/lanes/ar'
 import {
   LIFECYCLE_ERROR_KEYS,
   LIFECYCLE_KEYS,

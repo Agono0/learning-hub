@@ -36,34 +36,3 @@ export const en: Record<string, string> = {
   'l11b.report.queue.anonymous':
     'Reports are anonymous to you: you see how many, never who. Abuse of this channel is your blocklist decision.',
 }
-
-export const ar: Record<string, string> = {
-  'l11b.report.title': 'أبلِغ عن مشكلة في هذه البطاقة',
-  'l11b.report.purpose':
-    'يصل هذا إلى ناشر المجموعة، ولأخطاء هذه البطاقة فقط. ليس محادثة ولا يوجد رد.',
-  'l11b.report.kind.typo': 'خطأ إملائي',
-  'l11b.report.kind.wrongAnswer': 'إجابة خاطئة',
-  'l11b.report.kind.unclear': 'غير واضحة',
-  'l11b.report.kind.other': 'شيء آخر',
-  'l11b.report.note.other': 'سطر واحد عمّا هو خطأ',
-  'l11b.report.note.optional': 'أضف سطرًا إن كان مفيدًا (اختياري)',
-  'l11b.report.submit': 'أرسل الإبلاغ',
-  'l11b.report.cancel': 'إلغاء',
-  'l11b.report.sent': 'أُرسل الإبلاغ إلى الناشر.',
-  'l11b.report.notMonitored': 'قال الناشر إنه لا يقرأ الإبلاغات، فليس مرجَّحًا أن يُرى شيء هنا.',
-  'l11b.report.rateLimited': 'أرسلت إبلاغات كثيرة على هذه المجموعة اليوم. حاول غدًا.',
-  'l11b.report.mine.title': 'إبلاغاتك على هذه المجموعة',
-  'l11b.report.mine.empty': 'لم تُبلِغ عن شيء في هذه المجموعة.',
-  'l11b.report.state.open': 'مفتوح',
-  'l11b.report.state.closedByUpdate': 'أُصلح في تحديث',
-  'l11b.report.state.dismissed': 'مغلق',
-  'l11b.report.queue.title': 'البطاقات المُبلَّغ عنها',
-  'l11b.report.queue.empty': 'لا إبلاغات مفتوحة على هذه المجموعة.',
-  'l11b.report.queue.count':
-    '{count, plural, zero {لا إبلاغات} one {إبلاغ واحد} two {إبلاغان} few {# إبلاغات} many {# إبلاغًا} other {# إبلاغ}}',
-  'l11b.report.queue.firstReported': 'أول إبلاغ {when}',
-  'l11b.report.queue.dismiss': 'تجاهل',
-  'l11b.report.queue.dismissed': 'تم التجاهل. لا يُبلَّغ المُبلِّغ بذلك، وهذا مقصود.',
-  'l11b.report.queue.anonymous':
-    'الإبلاغات مجهولة بالنسبة إليك: ترى العدد لا الأشخاص. وإساءة استخدام هذه القناة قرارك في قائمة الحجب.',
-}

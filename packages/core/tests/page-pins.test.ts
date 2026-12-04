@@ -31,7 +31,8 @@ describe('pinFailureKey', () => {
 
 describe('favorites strings', () => {
   it('exist in English and Arabic', async () => {
-    const { en, ar } = await import('../src/i18n/catalogs/lanes/a3-pages-workspace')
+    const { en } = await import('../src/i18n/catalogs/lanes/a3-pages-workspace')
+    const { ar } = await import('../src/i18n/catalogs/lanes/a3-pages-workspace.ar')
     for (const k of ['failed', 'collapse', 'expand', 'manage', 'limit', 'invalid']) {
       expect(en[`pagesWs.fav.${k}`], k).toBeTruthy()
       expect(ar[`pagesWs.fav.${k}`], k).toBeTruthy()

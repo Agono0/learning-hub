@@ -1,0 +1,15 @@
+export const ar: Record<string, string> = {
+  'privatevault.offline.state': 'أنت غير متصل. آخر مزامنة {when}.',
+  'privatevault.offline.dayLong': 'لم تتم مزامنة هذا الجهاز منذ يوم. آخر مزامنة {when}.',
+  'privatevault.offline.mayHaveChanged': 'قد يكون هذا قد تغيّر منذ {when}.',
+  'privatevault.offline.rotationPending': 'هذا العنصر بانتظار تدوير المفتاح.',
+  'privatevault.offline.needsConnection': 'اتصل بالشبكة لفتح هذا العنصر.',
+  'privatevault.offline.deviceStatusUnknown': 'هذا الجهاز غير معروف للخزانة حتى يعيد الاتصال.',
+  'privatevault.queue.unsent': 'لم يُرسل بعد.',
+  'privatevault.error.network': 'لا يوجد اتصال. تعديلاتك محفوظة على هذا الجهاز.',
+  'privatevault.error.service': 'الخدمة لا تستجيب. حاول مرة أخرى بعد قليل.',
+  'privatevault.error.refused': 'رفضت الخدمة هذا الطلب. تواصل مع الدعم.',
+  'privatevault.status.serviceTrouble': 'قد تكون بعض ميزات الخزانة بطيئة الآن.',
+  'privatevault.resume.done': 'عاد الاتصال. تمت مزامنة كل شيء.',
+  'privatevault.ceremony.incomplete': 'توقف إعداد خزنتك. حاول مرة أخرى.',
+}
