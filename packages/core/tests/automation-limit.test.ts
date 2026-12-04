@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
   decideEnable,
+  decideEnableForPlan,
   downgradeOver,
+  enableCapFromLimit,
   enabledCount,
   type AutomationRule,
 } from '../src/plans/automation-limit'
@@ -44,5 +46,53 @@ describe('a downgrade over the count (ACL-001 rule 4)', () => {
       overBy: 0,
       enablingRefused: false,
     })
+  })
+})
+
+describe('the cap as the plan gives it (ACL-001, fail closed)', () => {
+  it('reads Infinity as the plan saying rules are not capped, and nothing else as unlimited', () => {
+    expect(enableCapFromLimit(Infinity)).toEqual({ unreadable: false, cap: null })
+    expect(enableCapFromLimit(5)).toEqual({ unreadable: false, cap: 5 })
+    expect(enableCapFromLimit(0)).toEqual({ unreadable: false, cap: 0 })
+    for (const raw of [undefined, NaN, -1, -Infinity]) {
+      expect(enableCapFromLimit(raw)).toEqual({ unreadable: true })
+    }
+  })
+  it('refuses a switch-on when the cap cannot be read, with its own code', () => {
+    const d = decideEnableForPlan(rules(true, false), 'r1', { unreadable: true })
+    expect(d).toMatchObject({ allowed: false, code: 'limit_unreadable', filter: 'enabled' })
+  })
+  it('lets an already-enabled rule through an unreadable cap, and names the plan cap code on a refusal', () => {
+    expect(decideEnableForPlan(rules(true, false), 'r0', { unreadable: true })).toEqual({
+      allowed: true,
+      countAfter: 1,
+    })
+    expect(
+      decideEnableForPlan(rules(true, true, false), 'r2', { unreadable: false, cap: 2 }),
+    ).toMatchObject({
+      allowed: false,
+      code: 'automation_limit',
+      count: 2,
+      cap: 2,
+    })
+  })
+})
+
+describe('a downgrade over the count (ACL-002)', () => {
+  it('keeps running rules running, refuses new enables, and names how many to turn off', () => {
+    const live = rules(true, true, true, true, false)
+    expect(downgradeOver(live, 2)).toEqual({
+      overBy: 2,
+      keepRunning: true,
+      enablingRefused: true,
+      disableToFit: 2,
+    })
+    // The cap after the downgrade refuses the enable at the very same count the preview names.
+    expect(decideEnableForPlan(live, 'r4', { unreadable: false, cap: 2 })).toMatchObject({
+      allowed: false,
+      count: 4,
+    })
+    // Exactly at the new cap: nothing is over, but a further enable is still refused.
+    expect(downgradeOver(rules(true, true), 2)).toMatchObject({ overBy: 0, enablingRefused: true })
   })
 })

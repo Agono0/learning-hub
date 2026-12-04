@@ -18,7 +18,15 @@ export function enabledCount(rules: readonly AutomationRule[]): number {
 
 export type EnableDecision =
   | { allowed: true; countAfter: number }
-  | { allowed: false; count: number; cap: number; message: string; filter: 'enabled' }
+  | {
+      allowed: false
+      /** `automation_limit`: the plan's count cap. The storage guard in `createRule` is `rule_limit`. */
+      code: 'automation_limit'
+      count: number
+      cap: number
+      message: string
+      filter: 'enabled'
+    }
 
 /**
  * Whether a rule may be switched on. Creating or saving a rule is never gated, so there is no create
@@ -36,6 +44,7 @@ export function decideEnable(
   }
   return {
     allowed: false,
+    code: 'automation_limit',
     count,
     cap,
     filter: 'enabled',
@@ -60,4 +69,47 @@ export function downgradeOver(rules: readonly AutomationRule[], newCap: number):
     enablingRefused: enabledCount(rules) >= newCap,
     disableToFit: over,
   }
+}
+
+/** The limit-table key the enable cap reads. One table, never a second one (ENT-001). */
+export const AUTOMATIONS_ENABLED_LIMIT_KEY = 'automations_enabled'
+
+/**
+ * The cap as the entitlement set gave it. `cap: null` is only the plan saying in so many words that
+ * rules are not capped (Infinity in a resolved set). A key that is missing, not a number or negative
+ * is `unreadable`, and enabling is refused: a cap that cannot be read is never silently unlimited
+ * (the same rule the run quota keeps, AUE-009).
+ */
+export type EnableCap = { unreadable: false; cap: number | null } | { unreadable: true }
+
+export function enableCapFromLimit(raw: number | undefined): EnableCap {
+  if (raw === Infinity) return { unreadable: false, cap: null }
+  if (typeof raw !== 'number' || !Number.isFinite(raw) || raw < 0) return { unreadable: true }
+  return { unreadable: false, cap: raw }
+}
+
+export type PlanEnableDecision =
+  EnableDecision | { allowed: false; code: 'limit_unreadable'; message: string; filter: 'enabled' }
+
+/**
+ * {@link decideEnable} for a cap read from the plan. Switching a rule off, or re-saving one that is
+ * already on, is never refused, even when the cap cannot be read: the refusal is for turning more on.
+ */
+export function decideEnableForPlan(
+  rules: readonly AutomationRule[],
+  ruleId: string,
+  read: EnableCap,
+): PlanEnableDecision {
+  if (read.unreadable) {
+    const target = rules.find((r) => r.id === ruleId)
+    if (target?.enabled) return { allowed: true, countAfter: enabledCount(rules) }
+    return {
+      allowed: false,
+      code: 'limit_unreadable',
+      filter: 'enabled',
+      message:
+        'The plan limit for automations could not be read, so this rule was not switched on.',
+    }
+  }
+  return decideEnable(rules, ruleId, read.cap)
 }
