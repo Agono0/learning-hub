@@ -19,6 +19,7 @@
  * - The ask never promises: the owner decides, and the price is the current one
  *   (rule 5).
  */
+import { message, type Message } from '../i18n/message'
 
 export const PLAN_CHANGE_ROLES = { canAsk: ['member', 'admin'], canApprove: ['owner'] } as const
 
@@ -41,7 +42,7 @@ export type AskDecision =
       statesPriceCanChange: true
       audit: { action: 'billing.plan_change.requested'; actorId: string; limitId: string }
     }
-  | { ok: false; reason: string }
+  | { ok: false; reason: Message }
 
 /** A member asks for a plan that lifts the limit that blocked them. */
 export function askForPlanChange(input: {
@@ -58,16 +59,17 @@ export function askForPlanChange(input: {
   if (!(PLAN_CHANGE_ROLES.canAsk as readonly string[]).includes(input.actorRole)) {
     return {
       ok: false,
-      reason: 'the owner already changes the plan; the ask is for members who cannot',
+      reason: message('billing.records.refusal.plan-owner-already'),
     }
   }
   if (input.limitId.trim() === '')
-    return { ok: false, reason: 'the ask names the limit that blocked you' }
-  if (input.reason.trim() === '') return { ok: false, reason: 'add one line on why you need it' }
+    return { ok: false, reason: message('billing.records.refusal.plan-limit') }
+  if (input.reason.trim() === '')
+    return { ok: false, reason: message('billing.records.refusal.plan-why') }
   if (input.targetPlan.trim() === '')
-    return { ok: false, reason: 'name the plan that would lift the limit' }
+    return { ok: false, reason: message('billing.records.refusal.plan-target') }
   if (!Number.isFinite(input.priceDifferenceMinor)) {
-    return { ok: false, reason: 'the ask states the price difference from the current price book' }
+    return { ok: false, reason: message('billing.records.refusal.plan-price') }
   }
   return {
     ok: true,
@@ -100,7 +102,7 @@ export type ApproveDecision =
       tellsRequester: true
       audit: { action: 'billing.plan_change.approved'; actorId: string }
     }
-  | { ok: false; reason: string }
+  | { ok: false; reason: Message }
 
 /** The owner decides. Only the owner approves; a decline is a decision too. */
 export function decideAsk(input: {
@@ -118,7 +120,7 @@ export function decideAsk(input: {
       audit: { action: 'billing.plan_change.declined'; actorId: string }
     } {
   if (!(PLAN_CHANGE_ROLES.canApprove as readonly string[]).includes(input.actorRole)) {
-    return { ok: false, reason: 'only the owner approves a plan change' }
+    return { ok: false, reason: message('billing.records.refusal.plan-approve-owner') }
   }
   if (!input.approve) {
     return {
@@ -139,9 +141,9 @@ export function decideAsk(input: {
 }
 
 /** Rule 5: the member-facing words, and what the owner's view says about price. */
-export function askCopy(): { toMember: string; toOwner: string } {
+export function askCopy(): { toMember: Message; toOwner: Message } {
   return {
-    toMember: 'Your owner decides. You will see their answer here.',
-    toOwner: 'The price shown is the current one and can change before you act.',
+    toMember: message('billing.records.planask.member'),
+    toOwner: message('billing.records.planask.owner'),
   }
 }

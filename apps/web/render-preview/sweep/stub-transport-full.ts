@@ -330,11 +330,15 @@ function fixtureFor(path: string): unknown {
   return undefined
 }
 
+/**
+ * A page can also hand its own answers to the sweep: set `globalThis.__sweepFixtures` before it
+ * mounts, keyed by path without the query string. That is how a data-driven panel gets the reply its
+ * route would give, including in an Arabic render, without every fixture living in this file.
+ */
 export async function apiGet<T>(path: string, _params?: Record<string, unknown>): Promise<T> {
-  // A page that asks for a page of results puts its scope in the query string, so the fixture is
-  // looked up by path first and then by path without the query: an exact-key-only stub answered {}
-  // for every scoped request, which is what made /reading crash on `page.sources.filter`.
-  const fixture = fixtureFor(path.split('?')[0] ?? path)
+  const injected = (globalThis as { __sweepFixtures?: Record<string, unknown> }).__sweepFixtures
+  const fixture =
+    injected?.[path.split('?')[0] ?? path] ?? fixtureFor(path.split('?')[0] ?? path)
   return (fixture ?? {}) as T
 }
 
@@ -345,7 +349,15 @@ export async function apiGetWithCache<T>(
   return {} as T
 }
 
+/**
+ * A page can also hand the sweep a failing send: set `globalThis.__sweepSendError` to
+ * `{ status, body }` before it mounts and every send throws the way the real transport does, so a
+ * refusal the panel shows can be judged in a render instead of only in a unit test.
+ */
 export async function apiSend<T>(_path: string, _method: string, _body?: unknown): Promise<T> {
+  const fail = (globalThis as { __sweepSendError?: { status: number; body: string } })
+    .__sweepSendError
+  if (fail) throw new HubApiError(fail.status, fail.body)
   return {} as T
 }
 

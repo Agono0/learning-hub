@@ -25,11 +25,17 @@ describe('the payment method on file (PMT-001 to PMT-003)', () => {
   it('shows only what the provider describes, and says so', () => {
     const row = methodRow(visa)
     expect(row.present).toBe(true)
-    expect(row.line).toBe('Visa ending 4242, expires 07/2026')
+    expect(row.line).toEqual({
+      key: 'billing.records.method.stored',
+      params: { brand: 'Visa', last4: '4242', expiry: '07/2026' },
+    })
     expect(row.note).toContain('provider report')
     expect(row.neverShows).toBe(METHOD_NEVER_SHOWS)
     expect(row.neverShows).toContain('full number')
-    expect(methodRow(null)).toMatchObject({ present: false, line: 'No payment method on file.' })
+    expect(methodRow(null)).toMatchObject({
+      present: false,
+      line: { key: 'billing.records.method.none' },
+    })
   })
 
   it('opens the provider flow rather than a card form of our own', () => {

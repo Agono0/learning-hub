@@ -13,10 +13,18 @@
  * file does not invent a figure or a refusal.
  */
 import { useCallback, useEffect, useState } from 'react'
+import { formatAppNumber } from '@/lib/format'
+import { isolate } from '@learning-hub/core/i18n/isolate'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, Callout, EmptyState, Panel, TextField } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+
+/** The shape a core rule returns instead of a sentence: a catalog key and its values. */
+interface MessageShape {
+  key: string
+  params?: Record<string, string | number>
+}
 
 interface RecordRow {
   id: string
@@ -36,13 +44,16 @@ interface Snapshot {
     seller: { ok: boolean; line: string | null; missing: readonly string[] }
     buyer: string
   }
-  retention: { line: string; kept: readonly { number: string; keepUntil: string }[] }
-  method: { present: boolean; line: string }
+  retention: { line: MessageShape; kept: readonly { number: string; keepUntil: string }[] }
+  method: { present: boolean; line: MessageShape }
   mail: { replyTo: string | null; replyProblem: string | null; languageNote: string }
-  delivery: { rows: readonly { number: string; state: string; problem: string | null }[] }
-  year: {
-    allowed: boolean
-    summary: { subtotals: readonly { currency: string; grossMinor: number }[] } | null
+  delivery: {
+    rows: readonly {
+      number: string
+      state: string
+      problem: MessageShape | null
+      bounceKind?: string
+    }[]
   }
   archivePresets: readonly string[]
   records: readonly RecordRow[]
@@ -50,8 +61,52 @@ interface Snapshot {
   correctionReasons: readonly string[]
 }
 
-const money = (minor: number, currency: string, locale: string): string =>
-  new Intl.NumberFormat(locale, { style: 'currency', currency }).format(minor / 100)
+/**
+ * The currency symbol on its own. Read from the app formatter rather than from a table, so a
+ * currency the catalog does not know still shows the right mark; everything that is not the symbol
+ * (digits, separators, the direction marks) is stripped off.
+ */
+const symbols = new Map<string, string>()
+function currencySymbol(currency: string): string {
+  const cached = symbols.get(currency)
+  if (cached !== undefined) return cached
+  const zero = formatAppNumber(0, {
+    style: 'currency',
+    currency,
+    currencyDisplay: 'narrowSymbol',
+    minimumFractionDigits: 2,
+  })
+  const symbol = zero.replace(/[\p{Nd}\p{Cf}.,\s-]/gu, '') || currency
+  symbols.set(currency, symbol)
+  return symbol
+}
+
+/**
+ * Money as one left-to-right token: symbol first, then the amount in the reader's digits. Arabic
+ * CLDR puts the symbol after the number, which inside an RTL line reads as if the value had been
+ * reversed; a price is a figure, so it is composed here and isolated at the point it is printed.
+ */
+const money = (minor: number, currency: string): string =>
+  `${currencySymbol(currency)} ${formatAppNumber(minor / 100, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`
+
+/**
+ * Isolates the values a translated sentence carries when they are addresses, codes or numbers: in an
+ * Arabic sentence a bare Latin run takes the paragraph's direction, which put the full stop on the
+ * wrong side of the address. FSI/PDI around the value keeps it in one piece and in its own order.
+ */
+function isolated(
+  params?: Record<string, string | number>,
+): Record<string, string | number> | undefined {
+  if (!params) return undefined
+  const out: Record<string, string | number> = {}
+  for (const [key, value] of Object.entries(params)) {
+    out[key] = typeof value === 'string' ? isolate(value) : value
+  }
+  return out
+}
 
 export function BillingRecordsPanel({ workspaceId }: { workspaceId: string }) {
   const locale = useStoredSetting<string>('language.locale')
@@ -174,17 +229,31 @@ export function BillingRecordsPanel({ workspaceId }: { workspaceId: string }) {
                   fields: snapshot.identity.seller.missing.join(', '),
                 })}
           </Badge>
-          <Badge tone="neutral">{t('billing.records.next', { number: nextNumber })}</Badge>
-          <Badge tone="neutral">{snapshot.identity.buyer}</Badge>
+          <Badge tone="neutral">{t('billing.records.next', { number: isolate(nextNumber) })}</Badge>
+          <Badge tone="neutral">
+            {t(snapshot.identity.buyer.key, isolated(snapshot.identity.buyer.params))}
+          </Badge>
         </div>
 
-        <p className="text-sm text-neutral-600 dark:text-secondary">{snapshot.method.line}</p>
-        <p className="text-sm text-neutral-600 dark:text-secondary">{snapshot.retention.line}</p>
+        <p className="text-sm text-neutral-600 dark:text-secondary">
+          {t(snapshot.method.line.key, snapshot.method.line.params)}
+        </p>
+        <p className="text-sm text-neutral-600 dark:text-secondary">
+          {t(snapshot.retention.line.key, snapshot.retention.line.params)}
+        </p>
         {snapshot.mail.replyTo ? (
-          <p className="text-sm text-neutral-600 dark:text-secondary">
-            {t('billing.records.mail', { address: snapshot.mail.replyTo })}{' '}
-            {snapshot.mail.languageNote}
-          </p>
+          <div className="space-y-1 text-sm text-neutral-600 dark:text-secondary">
+            {/* The address is a Latin token inside an Arabic sentence: it stays in the sentence's
+                own right-to-left flow, keeps its own direction, and breaks at a character boundary
+                rather than at a hyphen when the line is narrow. */}
+            <p>
+              {t('billing.records.mail.to')}{' '}
+              <bdi dir="ltr" className="inline-block max-w-full break-all font-mono align-bottom">
+                {snapshot.mail.replyTo}
+              </bdi>
+            </p>
+            <p>{t(snapshot.mail.languageNote.key, isolated(snapshot.mail.languageNote.params))}</p>
+          </div>
         ) : null}
 
         {snapshot.canWrite ? (
@@ -216,7 +285,7 @@ export function BillingRecordsPanel({ workspaceId }: { workspaceId: string }) {
               >
                 {snapshot.exemptionStates.map((state) => (
                   <option key={state} value={state}>
-                    {state}
+                    {t(`billing.records.exemption.${state}`)}
                   </option>
                 ))}
               </select>
@@ -266,13 +335,17 @@ export function BillingRecordsPanel({ workspaceId }: { workspaceId: string }) {
               {snapshot.records.map((record) => (
                 <li key={record.id} className="flex flex-wrap items-center gap-2 py-2 text-sm">
                   <span className="font-mono">{record.number}</span>
-                  <Badge tone="neutral">{record.state}</Badge>
-                  <span>{money(record.totalMinor, record.currency, locale)}</span>
+                  <Badge tone="neutral">{t(`billing.records.state.${record.state}`)}</Badge>
+                  <bdi dir="ltr" className="whitespace-nowrap">
+                    {money(record.totalMinor, record.currency)}
+                  </bdi>
                   <span className="text-neutral-500 dark:text-secondary">{record.issuedOn}</span>
                   {deliveryByNumber.get(record.number) ? (
                     <span className="text-neutral-500 dark:text-secondary">
                       {t('billing.records.delivery', {
-                        state: deliveryByNumber.get(record.number)?.state ?? '',
+                        state: t(
+                          `billing.records.delivery.state.${deliveryByNumber.get(record.number)?.state ?? 'not-sent'}`,
+                        ),
                       })}
                     </span>
                   ) : null}
@@ -292,7 +365,11 @@ export function BillingRecordsPanel({ workspaceId }: { workspaceId: string }) {
         </div>
 
         <p className="text-xs text-neutral-500 dark:text-secondary">
-          {t('billing.records.archive.presets', { presets: snapshot.archivePresets.join(', ') })}
+          {t('billing.records.archive.presets', {
+            presets: snapshot.archivePresets
+              .map((preset) => t(`billing.records.archive.preset.${preset}`))
+              .join(', '),
+          })}
         </p>
       </div>
     </Panel>

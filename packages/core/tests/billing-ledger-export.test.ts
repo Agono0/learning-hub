@@ -106,6 +106,6 @@ describe('exporting the charges ledger (CEX-001 to CEX-003)', () => {
     expect(ledgerAccess('billing').allowed).toBe(true)
     const member = ledgerAccess('member')
     expect(member.allowed).toBe(false)
-    expect(member.reason).toContain('billing role')
+    expect(member.reason).toEqual({ key: 'billing.records.refusal.ledger-role' })
   })
 })
