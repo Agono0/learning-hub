@@ -38,6 +38,7 @@ This replaces the single-writer rule that used to stand here ("lanes read this f
 | 528    | #1466 `feat/exam-recovery-history`               | `exam-attempt-diacritics-policy`, renumbered 526 -> 528 at merge: 526 is digest runs                   |
 | 517    | #1058 `feat/L5g`                                 | anonymous share-link reads, allocated 03 Dec                                                           |
 | 518    | #1238 `feat/rebuild-deck-export-policy`          | deck export permission, allocated 03 Dec                                                               |
+| 629    | section 3 slice S2                               | capture_queue, allocated 04 Dec                                                                        |
 | 519    | #1197 `feat/l7c-site-nav-embeds`                 | `site-nav-redirects`, allocated 03 Dec (renumbered off 458)                                            |
 | 566    | #1509 `feat/rmd-005-missed-catchup`              | `reminder-catchup-acks`, renumbered 528 -> 566 at merge (528 is main's exam attempt diacritics policy) |
 | 520    | #1197 `feat/l7c-site-nav-embeds`                 | `site-search-notfound`, allocated 03 Dec (renumbered off 459)                                          |

@@ -12293,3 +12293,33 @@ export const examCertificates = table(
   ],
 )
 export type ExamCertificateRow = typeof examCertificates.$inferSelect
+
+/**
+ * Server side capture queue (spec 17.08 CRL-007, migration 629). Order is `queued_at`; a user retry
+ * rewrites it to just before the oldest waiting item, an automatic retry leaves it alone.
+ */
+export const captureQueue = table(
+  'capture_queue',
+  {
+    id: text('id').primaryKey(),
+    /** The actor that queued it. Every read and write is scoped to it. */
+    account: text('account').notNull(),
+    /** The client's own id for the capture, so a resend is the same row. */
+    clientId: text('client_id').notNull(),
+    path: text('path').notNull(),
+    /** Where the body is kept; the queue never holds the body itself. */
+    bodyRef: text('body_ref').notNull(),
+    attempts: integer('attempts').notNull().default(0),
+    /** queued, sending, done or parked. */
+    state: text('state').notNull().default('queued'),
+    /** The last error code, set when the item parks. */
+    parkedReason: text('parked_reason'),
+    queuedAt: text('queued_at').notNull(),
+    nextAttemptAt: text('next_attempt_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('capture_queue_client_uq').on(t.account, t.clientId),
+    index('capture_queue_order_idx').on(t.account, t.state, t.queuedAt),
+  ],
+)
+export type CaptureQueueRow = typeof captureQueue.$inferSelect
