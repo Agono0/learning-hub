@@ -4,13 +4,11 @@
 # uploads the images as an artifact for a person to look at. It is deliberately not part of the merge
 # gate and not a required check: it produces the shots, it does not block a merge.
 #
-# Why it exists: the studio shots had only ever been taken at one desktop width, so no phone-width
-# screenshot of the billing screen, the automations page, the exam papers editor, the sitting, the
-# result, the dates studio or the packs screen existed anywhere. The specs in tests/ui that these
-# runs drive are the ones that produce them.
-#
-# Triggered by hand, and on a push to a section or slice branch, so the shots for a branch exist as
-# soon as the branch does.
+# PROOF RUN for fix/navtracker-hook-out-of-effect. This copy builds with the plain production
+# command (the root build script, prebuilt hub worker included, 6144 MB heap) and then, before any
+# spec, asks the production server for two real pages and prints whether the document it serves
+# contains the heading a person would look for. A green test is not the proof; a served document
+# with the Today heading in it is.
 name: UI shots
 
 on:
@@ -19,6 +17,7 @@ on:
     branches:
       - 'feat/section-*'
       - 'slice/**'
+      - 'fix/**'
 
 permissions:
   contents: read
@@ -31,7 +30,7 @@ jobs:
   shots:
     name: Render the section's screens
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -45,7 +44,6 @@ jobs:
       - name: Install dependencies
         run: npm ci --prefer-offline --no-audit --no-fund
 
-      # A fresh clone has no data/learning-hub.db and the UI test server clones it per run.
       - name: Create database schema + seed
         run: |
           npm run db:push
@@ -54,69 +52,50 @@ jobs:
       - name: Install Playwright browsers
         run: bash scripts/ci-retry.sh npx playwright install --with-deps chromium
 
-      # Turbopack cannot build this tree today: apps/web/src/server/handlers/backup/safety-store.ts
-      # imports renameSync, unlinkSync and writeFileSync from node:fs, the client shim
-      # apps/web/src/platform/shims/node-builtins.ts exports none of the three, and the handler is
-      # reachable from the hub client worker through handlers-registry.ts. Turbopack fails the
-      # build and the dev compile on that chunk; webpack does not resolve the browser target the
-      # same way, so it is tried first. That defect is reported to the orchestra, not patched here.
-      #
-      # If the webpack build produces a BUILD_ID the specs run against the production bundle
-      # (`next start`, what the merge gate serves); if it does not, they run against `next dev`.
-      # The proof step: the exact command the merge gate runs, failing the job if it fails.
-      # S12's original file only ran the webpack fallback with continue-on-error, which cannot tell
-      # us whether the real build works. Turbopack is what failed on the shim names.
-      - name: Build (production command, the proof)
-        # Exactly what .github/workflows/ci.yml runs in its Production build job, which took 3m09s
-        # on 2026-12-02: the root build script, the same heap flag, and pipefail so next's exit code
-        # survives tee. Without the 6144 MB flag the build thrashes on heap pressure and never
-        # finishes, which is what the first two attempts did.
+      - name: Build (production command)
         run: |
           set -o pipefail
           npm run build 2>&1 | tee "$RUNNER_TEMP/next-build.log"
         env:
           NODE_OPTIONS: --max-old-space-size=6144
 
-      - name: Build (webpack)
-        id: build
-        continue-on-error: true
+      # The proof: boot the same wrapper Playwright boots, in production mode, and read the document
+      # it serves. The boundary card has no heading, so a heading in the HTML is the difference
+      # between a page that rendered and a page that crashed after mount.
+      - name: What the production server serves
         working-directory: apps/web
-        run: npx next build --webpack
-
-      - name: Pick the server mode
-        id: mode
         run: |
-          if [ -f apps/web/.next/BUILD_ID ]; then
-            echo "lh_prod=1" >> "$GITHUB_OUTPUT"
-            echo "Serving the production build from the webpack build."
-          else
-            echo "lh_prod=" >> "$GITHUB_OUTPUT"
-            echo "No production build; serving next dev. Turbopack is expected to fail this tree."
-          fi
+          set -x
+          echo "BUILD_ID: $(cat .next/BUILD_ID 2>/dev/null || echo MISSING)"
+          UI_SMOKE_PORT=3999 LH_PROD=1 node tests/ui/setup/with-test-server.mjs \
+            > "$RUNNER_TEMP/wrapper.log" 2>&1 &
+          WRAPPER=$!
+          code=000
+          for _ in $(seq 1 90); do
+            code=$(curl -s -o "$RUNNER_TEMP/root.html" -w '%{http_code}' http://localhost:3999/ || true)
+            [ "$code" = "200" ] && break
+            sleep 1
+          done
+          echo "== / status: $code, bytes: $(wc -c < "$RUNNER_TEMP/root.html" 2>/dev/null || echo 0)"
+          echo "== Today heading in the served document: $(grep -c '>Today<' "$RUNNER_TEMP/root.html" || true)"
+          echo "== error boundary in the served document: $(grep -c 'Something unexpected happened' "$RUNNER_TEMP/root.html" || true)"
+          echo "== Minified React error in the served document: $(grep -c 'Minified React error' "$RUNNER_TEMP/root.html" || true)"
+          head -c 300 "$RUNNER_TEMP/root.html" || true
+          echo
+          echo "== wrapper log tail =="
+          tail -30 "$RUNNER_TEMP/wrapper.log" || true
+          kill "$WRAPPER" 2>/dev/null || true
+          sleep 2
 
-      # The section's surfaces and the two screens that had no browser spec before this branch.
-      - name: Playwright shots at 1280 and 360
+      # The dashboard is the route whose stack named NavTracker.useEffect.
+      - name: Smoke spec against the production build
         env:
-          LH_PROD: ${{ steps.mode.outputs.lh_prod }}
+          LH_PROD: '1'
         run: |
-          npm run test:ui --workspace @learning-hub/web -- \
-            tests/ui/exam-profiles-sitting.spec.ts \
-            tests/ui/exam-dates.spec.ts \
-            tests/ui/exam-packs.spec.ts \
-            tests/ui/automations-shots.spec.ts \
-            tests/ui/billing-shots.spec.ts
+          npm run test:ui --workspace @learning-hub/web -- --timeout=45000 tests/ui/smoke.spec.ts
 
-      - name: Upload the shots
+      - name: Upload Playwright artifacts
         if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: ui-shots
-          path: apps/web/ui-screenshots/
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: Upload Playwright artifacts on failure
-        if: failure()
         uses: actions/upload-artifact@v7
         with:
           name: ui-shots-playwright-report
