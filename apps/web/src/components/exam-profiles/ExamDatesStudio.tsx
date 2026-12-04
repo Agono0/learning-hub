@@ -374,7 +374,10 @@ export function ExamDatesStudio() {
                             period.nameAr}
                         </span>
                         <span className="tabular-nums text-faint">
-                          {period.startDate} → {period.endDate}
+                          {/* Each date stays one unbreakable token: at 360 a range used to break
+                              inside the end date ("2026-12-1" / "31"), which reads as another number. */}
+                          <span className="whitespace-nowrap">{period.startDate}</span>{' '}
+                          <span className="whitespace-nowrap">→ {period.endDate}</span>
                         </span>
                       </li>
                     ))}
