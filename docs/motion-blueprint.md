@@ -27,15 +27,15 @@ measured state on `main` at the time of writing, not a plan.
 
 ### 1.1 Stack, exact versions
 
-| Layer      | What it is                                                                              |
-| ---------- | --------------------------------------------------------------------------------------- |
-| Framework  | Next.js `^16.4.6`, App Router, React `^19.3.1`, TypeScript `@typescript/typescript6@^6` |
-| Monorepo   | npm workspaces: `apps/{web,server,worker,cli,mcp,extension,native}`, `packages/{core,db,ai-adapters}` |
-| Styling    | Tailwind v4 via `@tailwindcss/postcss`, one 1,975-line `apps/web/app/globals.css` with `@theme` tokens |
-| Type       | `next/font` self-hosted: Sora (`--font-heading`), Inter (`--font-body`), Newsreader (`--font-serif`), IBM Plex Sans Arabic and Noto Naskh Arabic (`--font-arabic*`) |
-| Data       | TanStack Query `^5.107.1`, Drizzle, SQLite (better-sqlite3 / sqlite-wasm), Tauri shells |
-| Motion     | `framer-motion ^14.14.0`, `gsap ^3.15.1`, `@gsap/react ^2.1.2`, `lenis ^1.3.30`, `three ^0.187.0` |
-| Tests      | Vitest (unit + DOM), Playwright (UI, axe), Node test runner for scripts                   |
+| Layer     | What it is                                                                                                                                                          |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Framework | Next.js `^16.4.6`, App Router, React `^19.3.1`, TypeScript `@typescript/typescript6@^6`                                                                             |
+| Monorepo  | npm workspaces: `apps/{web,server,worker,cli,mcp,extension,native}`, `packages/{core,db,ai-adapters}`                                                               |
+| Styling   | Tailwind v4 via `@tailwindcss/postcss`, one 1,975-line `apps/web/app/globals.css` with `@theme` tokens                                                              |
+| Type      | `next/font` self-hosted: Sora (`--font-heading`), Inter (`--font-body`), Newsreader (`--font-serif`), IBM Plex Sans Arabic and Noto Naskh Arabic (`--font-arabic*`) |
+| Data      | TanStack Query `^5.107.1`, Drizzle, SQLite (better-sqlite3 / sqlite-wasm), Tauri shells                                                                             |
+| Motion    | `framer-motion ^14.14.0`, `gsap ^3.15.1`, `@gsap/react ^2.1.2`, `lenis ^1.3.30`, `three ^0.187.0`                                                                   |
+| Tests     | Vitest (unit + DOM), Playwright (UI, axe), Node test runner for scripts                                                                                             |
 
 ### 1.2 Structure
 
@@ -65,52 +65,52 @@ hero, and no narrative marketing section anywhere in `apps/web`.
 
 ### 1.4 The motion system that already exists
 
-| Piece                      | What it is                                                                                                                       |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `src/motion/`              | `tokens.ts` (JS mirror of the CSS tokens), `capability.ts` (device tiers), `surfaces.ts` (**166** registered surfaces), `MotionSurface.tsx` (`MotionSurface`, `MotionItem`, `useSurfaceMotion`), `primitives.tsx` (`MagneticPress`, spotlight), `direction.ts` (RTL turn offsets), `story.tsx` (GSAP + Lenis story module, dynamically importable), `index.ts` |
-| `src/lib/motion.tsx`       | The older foundation: `motionOK()`, `claySpring`, `clayEase`, `staggerDelay`, and the SSR-safe `ClayIn` / `Reveal` / `Stagger` / `StaggerItem` |
-| `src/lib/gsap.ts`          | The cached lazy loader for `gsap` + `ScrollTrigger`, registered once                                     |
-| `Providers.tsx`            | `<MotionConfig reducedMotion={stillness ? 'always' : 'user'}>` fed by `useStillness()` (OS query plus the in-app `appearance.reduced-motion` setting) |
-| `scripts/check-motion-adoption.mjs` | The gate: direct motion imports outside the system, static imports of `@/motion/story`, `transition-all`, and new `.tsx` files that never touch `@/motion` |
-| `scripts/motion-baseline.json` | The 6-file snapshot the gate tolerates (all non-UI: route handlers and one vault page) |
-| Tests                      | `motion-tokens` (CSS ↔ JS parity, ramp order), `motion-surface` (SSR renders the final state), `motion-audit` (every surface is still under `off`, every animated subtree is gated, sideways travel mirrors), `motion-section` (Settings → Motion), `reduced-motion-hook`, `motion-report` |
+| Piece                               | What it is                                                                                                                                                                                                                                                                                                                                                     |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/motion/`                       | `tokens.ts` (JS mirror of the CSS tokens), `capability.ts` (device tiers), `surfaces.ts` (**166** registered surfaces), `MotionSurface.tsx` (`MotionSurface`, `MotionItem`, `useSurfaceMotion`), `primitives.tsx` (`MagneticPress`, spotlight), `direction.ts` (RTL turn offsets), `story.tsx` (GSAP + Lenis story module, dynamically importable), `index.ts` |
+| `src/lib/motion.tsx`                | The older foundation: `motionOK()`, `claySpring`, `clayEase`, `staggerDelay`, and the SSR-safe `ClayIn` / `Reveal` / `Stagger` / `StaggerItem`                                                                                                                                                                                                                 |
+| `src/lib/gsap.ts`                   | The cached lazy loader for `gsap` + `ScrollTrigger`, registered once                                                                                                                                                                                                                                                                                           |
+| `Providers.tsx`                     | `<MotionConfig reducedMotion={stillness ? 'always' : 'user'}>` fed by `useStillness()` (OS query plus the in-app `appearance.reduced-motion` setting)                                                                                                                                                                                                          |
+| `scripts/check-motion-adoption.mjs` | The gate: direct motion imports outside the system, static imports of `@/motion/story`, `transition-all`, and new `.tsx` files that never touch `@/motion`                                                                                                                                                                                                     |
+| `scripts/motion-baseline.json`      | The 6-file snapshot the gate tolerates (all non-UI: route handlers and one vault page)                                                                                                                                                                                                                                                                         |
+| Tests                               | `motion-tokens` (CSS ↔ JS parity, ramp order), `motion-surface` (SSR renders the final state), `motion-audit` (every surface is still under `off`, every animated subtree is gated, sideways travel mirrors), `motion-section` (Settings → Motion), `reduced-motion-hook`, `motion-report`                                                                     |
 
 ### 1.5 Measured state
 
-| Measure                                                        | Value      |
-| -------------------------------------------------------------- | ---------- |
-| Routes (`page.tsx`)                                            | 253        |
-| Routes whose rendered tree reaches a registered surface        | 90 (36%)   |
-| Routes that still animate through the legacy `ClayIn`/`Stagger` foundation, unregistered | 48 |
-| Routes that are static by decision                             | 109        |
-| Routes that should gain one entrance (batch B)                 | 6          |
-| Registered surfaces                                            | 166        |
-| Registered surfaces referenced from at least one route          | 135        |
-| Registered surfaces referenced nowhere in code                 | 20         |
-| `.tsx` files rendering `MotionSurface`                          | 146        |
-| `.tsx` files importing `@/motion`                               | 163        |
-| `transition-all` occurrences                                    | 0          |
-| Direct `framer-motion` imports outside the system files         | 0          |
-| `view-transition`, `@starting-style`, `animation-timeline` uses | 0          |
+| Measure                                                                                  | Value    |
+| ---------------------------------------------------------------------------------------- | -------- |
+| Routes (`page.tsx`)                                                                      | 253      |
+| Routes whose rendered tree reaches a registered surface                                  | 90 (36%) |
+| Routes that still animate through the legacy `ClayIn`/`Stagger` foundation, unregistered | 48       |
+| Routes that are static by decision                                                       | 109      |
+| Routes that should gain one entrance (batch B)                                           | 6        |
+| Registered surfaces                                                                      | 166      |
+| Registered surfaces referenced from at least one route                                   | 135      |
+| Registered surfaces referenced nowhere in code                                           | 20       |
+| `.tsx` files rendering `MotionSurface`                                                   | 146      |
+| `.tsx` files importing `@/motion`                                                        | 163      |
+| `transition-all` occurrences                                                             | 0        |
+| Direct `framer-motion` imports outside the system files                                  | 0        |
+| `view-transition`, `@starting-style`, `animation-timeline` uses                          | 0        |
 
 The three migrations revision 1 called for (transition-all, direct imports, kit wiring) are
 done. What is left is not migration, it is coverage and honesty.
 
 ### 1.6 Findings
 
-| #   | Finding                                                                                                                                                                                                                  | Evidence                                                                                   |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| #   | Finding                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Evidence                                                                             |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | F1  | **The registry is partly documentary.** 20 of 166 ids are referenced by nothing: `shell.route`, `dashboard.today`, `dashboard.widget-row`, `review.grade-commit`, `review.session-complete`, `notes.reader`, `story.hero`, and all 13 `kit.*` ids. The surface they name animates anyway (CSS `.page-enter`, `ClayIn`, the kit's own framer choreography), so the registry currently answers "what motion does this surface use" with a decision no code reads. | `grep` of every id against `app/` + `src/`; `app/template.tsx` renders `.page-enter` |
-| F2  | **48 routes animate outside the registry.** They still use the legacy `ClayIn` / `Stagger` foundation, so a reader of `surfaces.ts` cannot tell that `/courses`, `/tasks`, `/world` or the dashboard move at all. Another 109 routes are static with no entry recording the decision, and 6 first-paint destinations earn an entrance they do not have. | §6.2 |
-| F3  | **The legacy foundation still overshoots.** `clayEase = [0.34, 1.56, 0.64, 1]` in `src/lib/motion.tsx` is a springy curve that visibly overshoots, against a thesis whose first rule is "no overshoot". `claySpring` is `stiffness 400, damping 28`, outside the sanctioned 180-240 band.      | `src/lib/motion.tsx:69,77`                                                                 |
-| F4  | **Two duration vocabularies.** CSS has `--duration-fast: 150ms`; `tokens.instant` is `120ms`; the parity test only pins `base` and `slow`, so the drift is invisible.                                                          | `globals.css:346`, `tokens.ts`, `motion-tokens.test.ts`                                     |
-| F5  | **No native platform motion is used.** Zero `view-transition`, zero `@starting-style`, zero `animation-timeline`. Route changes replay a CSS fade; reveals are JS-driven even where CSS scroll timelines would do it with no JS at all. | repo-wide grep                                                                              |
-| F6  | **The story module is dead code.** `src/motion/story.tsx` (Lenis + ScrollTrigger + SplitText) is imported by nothing, and `story.hero` is referenced by nothing, because no hero or narrative section exists in this product.                                                                | `grep "motion/story"` → the module's own comment                                           |
-| F7  | **The reduced-motion kill switch is global.** `* { animation-duration: 0.01ms; transition-duration: 0.01ms }` also flattens colour and background transitions, which current platform guidance explicitly warns against. It is the last line of defence and stays, but new CSS must opt in under `no-preference` instead of relying on it. | `globals.css:973`, Chrome modern web guidance (motion, Accessibility)                        |
-| F8  | **One persistent ambient loop has no pause affordance.** `.breathe` runs `8s ease-in-out infinite` on the `/focus` session ring. There is no visible pause control, and nothing pauses it when the tab is hidden.         | `globals.css:707`, `app/focus/page.tsx:1117`                                                 |
-| F9  | **Ambient/loop policy is unenforced.** `ambient.cycleS = 18` exists in `tokens.ts`, but no test or guard checks that a loop is ≥18s, ultra-low contrast, paused off-screen or paused on `visibilitychange`.                | no reference to `ambient` outside `tokens.ts`                                               |
-| F10 | **Physics numbers live in three places.** `globals.css`, `src/motion/tokens.ts`, and hand-typed values inside components (`duration.base / 1000` is fine, `0.5s` literals are not). No guard rejects a hardcoded duration.   | `motion-tokens.test.ts` checks parity, not call sites                                       |
-| F11 | **No measured budget.** Bundle delta and CLS are asserted by construction, not measured.                                                                                                                                    | no motion entry in `check-perf-budget.mjs`                                                  |
+| F2  | **48 routes animate outside the registry.** They still use the legacy `ClayIn` / `Stagger` foundation, so a reader of `surfaces.ts` cannot tell that `/courses`, `/tasks`, `/world` or the dashboard move at all. Another 109 routes are static with no entry recording the decision, and 6 first-paint destinations earn an entrance they do not have.                                                                                                         | §6.2                                                                                 |
+| F3  | **The legacy foundation still overshoots.** `clayEase = [0.34, 1.56, 0.64, 1]` in `src/lib/motion.tsx` is a springy curve that visibly overshoots, against a thesis whose first rule is "no overshoot". `claySpring` is `stiffness 400, damping 28`, outside the sanctioned 180-240 band.                                                                                                                                                                       | `src/lib/motion.tsx:69,77`                                                           |
+| F4  | **Two duration vocabularies.** CSS has `--duration-fast: 150ms`; `tokens.instant` is `120ms`; the parity test only pins `base` and `slow`, so the drift is invisible.                                                                                                                                                                                                                                                                                           | `globals.css:346`, `tokens.ts`, `motion-tokens.test.ts`                              |
+| F5  | **No native platform motion is used.** Zero `view-transition`, zero `@starting-style`, zero `animation-timeline`. Route changes replay a CSS fade; reveals are JS-driven even where CSS scroll timelines would do it with no JS at all.                                                                                                                                                                                                                         | repo-wide grep                                                                       |
+| F6  | **The story module is dead code.** `src/motion/story.tsx` (Lenis + ScrollTrigger + SplitText) is imported by nothing, and `story.hero` is referenced by nothing, because no hero or narrative section exists in this product.                                                                                                                                                                                                                                   | `grep "motion/story"` → the module's own comment                                     |
+| F7  | **The reduced-motion kill switch is global.** `* { animation-duration: 0.01ms; transition-duration: 0.01ms }` also flattens colour and background transitions, which current platform guidance explicitly warns against. It is the last line of defence and stays, but new CSS must opt in under `no-preference` instead of relying on it.                                                                                                                      | `globals.css:973`, Chrome modern web guidance (motion, Accessibility)                |
+| F8  | **One persistent ambient loop has no pause affordance.** `.breathe` runs `8s ease-in-out infinite` on the `/focus` session ring. There is no visible pause control, and nothing pauses it when the tab is hidden.                                                                                                                                                                                                                                               | `globals.css:707`, `app/focus/page.tsx:1117`                                         |
+| F9  | **Ambient/loop policy is unenforced.** `ambient.cycleS = 18` exists in `tokens.ts`, but no test or guard checks that a loop is ≥18s, ultra-low contrast, paused off-screen or paused on `visibilitychange`.                                                                                                                                                                                                                                                     | no reference to `ambient` outside `tokens.ts`                                        |
+| F10 | **Physics numbers live in three places.** `globals.css`, `src/motion/tokens.ts`, and hand-typed values inside components (`duration.base / 1000` is fine, `0.5s` literals are not). No guard rejects a hardcoded duration.                                                                                                                                                                                                                                      | `motion-tokens.test.ts` checks parity, not call sites                                |
+| F11 | **No measured budget.** Bundle delta and CLS are asserted by construction, not measured.                                                                                                                                                                                                                                                                                                                                                                        | no motion entry in `check-perf-budget.mjs`                                           |
 
 ---
 
@@ -198,49 +198,49 @@ mistake "whole project scope" for "animate everything".
 Every number the system may use. `src/motion/tokens.ts` mirrors the CSS tokens and
 `apps/web/tests/motion-tokens.test.ts` fails on drift.
 
-| Token              | Value                            | Use                                                     |
-| ------------------ | -------------------------------- | ------------------------------------------------------- |
-| `duration.press`   | 120ms                            | press and hover feedback, tactile acknowledgement       |
-| `duration.micro`   | 160ms                            | icon swaps, chip state, tab pill                        |
-| `duration.base`    | 240ms                            | entrances, reveals, progress fills, sheet body          |
-| `duration.slow`    | 400ms                            | large surfaces and world entrances only                 |
-| `ease.settle`      | `cubic-bezier(0.16, 1, 0.3, 1)`  | the default for everything that lands                   |
-| `ease.enter`       | `cubic-bezier(0.22, 1, 0.36, 1)` | standard entrance, progress semantics                   |
-| `ease.move`        | `cubic-bezier(0.25, 1, 0.5, 1)`  | slides, drawers, shared-layout moves                    |
-| `ease.drawer`      | `cubic-bezier(0.32, 0.72, 0, 1)` | phone sheets                                            |
-| `ease.exit`        | `cubic-bezier(0.4, 0, 1, 1)`     | exits, always faster than their entrance                |
-| `travel.reveal`    | 12px                             | the default entrance offset                             |
-| `travel.revealMax` | 24px                             | hero-scale blocks only                                  |
-| `scale.enterFrom`  | 0.97                             | cards and panels                                        |
-| `scale.press`      | 0.98                             | tactile press                                           |
-| `spring.calm`      | stiffness 220, damping 30, mass 1 | dragged values only, never entrances                   |
-| `stagger.step`     | 40ms                             | per-child step, operate mode                            |
-| `stagger.cap`      | 260ms                            | hard cap on any single child's delay                    |
-| `story.entrance`   | 700ms                            | story-surface section entrance (new in this revision)   |
-| `story.stagger`    | 64ms                             | story-surface child step (new in this revision)         |
-| `magnetic.pull`    | 6px, ceiling 10px                | primary CTAs, fine pointers only                        |
-| `ambient.cycle`    | ≥18s                             | background loops, ultra-low contrast, paused off-screen |
-| `scrub.smooth`     | 1.2s                             | opt-in scroll-scrubbed surfaces, native timeline only   |
+| Token              | Value                             | Use                                                     |
+| ------------------ | --------------------------------- | ------------------------------------------------------- |
+| `duration.press`   | 120ms                             | press and hover feedback, tactile acknowledgement       |
+| `duration.micro`   | 160ms                             | icon swaps, chip state, tab pill                        |
+| `duration.base`    | 240ms                             | entrances, reveals, progress fills, sheet body          |
+| `duration.slow`    | 400ms                             | large surfaces and world entrances only                 |
+| `ease.settle`      | `cubic-bezier(0.16, 1, 0.3, 1)`   | the default for everything that lands                   |
+| `ease.enter`       | `cubic-bezier(0.22, 1, 0.36, 1)`  | standard entrance, progress semantics                   |
+| `ease.move`        | `cubic-bezier(0.25, 1, 0.5, 1)`   | slides, drawers, shared-layout moves                    |
+| `ease.drawer`      | `cubic-bezier(0.32, 0.72, 0, 1)`  | phone sheets                                            |
+| `ease.exit`        | `cubic-bezier(0.4, 0, 1, 1)`      | exits, always faster than their entrance                |
+| `travel.reveal`    | 12px                              | the default entrance offset                             |
+| `travel.revealMax` | 24px                              | hero-scale blocks only                                  |
+| `scale.enterFrom`  | 0.97                              | cards and panels                                        |
+| `scale.press`      | 0.98                              | tactile press                                           |
+| `spring.calm`      | stiffness 220, damping 30, mass 1 | dragged values only, never entrances                    |
+| `stagger.step`     | 40ms                              | per-child step, operate mode                            |
+| `stagger.cap`      | 260ms                             | hard cap on any single child's delay                    |
+| `story.entrance`   | 700ms                             | story-surface section entrance (new in this revision)   |
+| `story.stagger`    | 64ms                              | story-surface child step (new in this revision)         |
+| `magnetic.pull`    | 6px, ceiling 10px                 | primary CTAs, fine pointers only                        |
+| `ambient.cycle`    | ≥18s                              | background loops, ultra-low contrast, paused off-screen |
+| `scrub.smooth`     | 1.2s                              | opt-in scroll-scrubbed surfaces, native timeline only   |
 
 ### 4.1 Reconciling the owner's brief with the system
 
 The brief's numbers are adopted where they describe a surface this product has, and mapped
 where they describe a surface it does not. Nothing is dropped silently.
 
-| Brief says                                       | System says                                        | Resolution                                                                                                                                                                       |
-| ------------------------------------------------ | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Animate only `transform`, `opacity`, `clip-path` | Same rule already in the signature and the primitives | **Adopted as-is.** `transition-all` is at 0 and the guard blocks it.                                                                                                          |
-| Never animate `width/height/top/left/margin/padding/border-width/box-shadow`, no large blur on scroll | Same, plus "no scroll listeners"                   | **Adopted.** Scroll-bound motion uses native timelines, never a scroll handler that writes layout.                                                                             |
-| CLS zero                                         | Same                                               | **Adopted.** Only compositor properties, every primitive reserves its final box.                                                                                               |
-| Calm easing `cubic-bezier(0.22, 1, 0.36, 1)`     | `ease.enter` is exactly that curve                 | **Adopted** as `ease.enter`; `ease.settle` (`0.16, 1, 0.3, 1`) stays the default because it is the same family and already ships. Both are calm; neither overshoots.            |
-| Springs stiffness 180-240, damping 26-32, mass 1 | `spring.calm` 220/30/1, `spring.snappy` 320/32/1   | **Adopted for entrances and dragged values.** `spring.snappy` is out of band and is removed in batch A; the legacy `claySpring` (400/28) is corrected to `spring.calm`.          |
-| Micro-interactions 160-260ms                     | `instant 120`, `micro 160`, `base 240`             | **Adopted**, with one split: 120ms is press/hover *feedback latency*, which the brief does not govern, and is renamed `duration.press` so the band 160-260ms is unambiguous.    |
-| Section entrances 550-850ms, stagger 50-75ms     | operate-mode entrances 240-400ms, stagger 40ms     | **Split by surface.** Story surfaces get `story.entrance 700ms` / `story.stagger 64ms`. Operate surfaces keep 240-400ms, because a 700ms entrance on a 253-route tool reads as lag and breaks the signature's operate-mode law. Both numbers now exist in the system, each with its surface. |
-| Viewport once, amount 0.2                        | `MotionSurface` animates once on mount             | **Adopted** for any viewport-triggered reveal; mount-once stays the default for route surfaces.                                                                                |
-| Ambient loops >18s, low contrast, paused off-screen and on tab hidden | `ambient.cycleS = 18`, unenforced | **Adopted and enforced** in batch A (test plus a `visibilitychange` pause in the primitive).                                                                                   |
-| No flashing, strobing, high-contrast loops       | not previously stated                             | **Adopted as law.** Nothing in the registry may use a `steps()` keyframe, a hue-rotate loop, or a contrast oscillation.                                                        |
-| Cleanup: `useGSAP` / `gsap.context().revert()`, ScrollTrigger killed, Lenis RAF cleaned | already implemented in `story.tsx`   | **Adopted**; with the move to native scroll timelines, the Lenis cleanup requirement disappears with Lenis.                                                                     |
-| Heavy sections dynamically imported              | `@/motion/story` is dynamic-only by guard          | **Adopted**, and extended: any surface that needs GSAP stays behind the dynamic story module.                                                                                  |
+| Brief says                                                                                            | System says                                           | Resolution                                                                                                                                                                                                                                                                                   |
+| ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Animate only `transform`, `opacity`, `clip-path`                                                      | Same rule already in the signature and the primitives | **Adopted as-is.** `transition-all` is at 0 and the guard blocks it.                                                                                                                                                                                                                         |
+| Never animate `width/height/top/left/margin/padding/border-width/box-shadow`, no large blur on scroll | Same, plus "no scroll listeners"                      | **Adopted.** Scroll-bound motion uses native timelines, never a scroll handler that writes layout.                                                                                                                                                                                           |
+| CLS zero                                                                                              | Same                                                  | **Adopted.** Only compositor properties, every primitive reserves its final box.                                                                                                                                                                                                             |
+| Calm easing `cubic-bezier(0.22, 1, 0.36, 1)`                                                          | `ease.enter` is exactly that curve                    | **Adopted** as `ease.enter`; `ease.settle` (`0.16, 1, 0.3, 1`) stays the default because it is the same family and already ships. Both are calm; neither overshoots.                                                                                                                         |
+| Springs stiffness 180-240, damping 26-32, mass 1                                                      | `spring.calm` 220/30/1, `spring.snappy` 320/32/1      | **Adopted for entrances and dragged values.** `spring.snappy` is out of band and is removed in batch A; the legacy `claySpring` (400/28) is corrected to `spring.calm`.                                                                                                                      |
+| Micro-interactions 160-260ms                                                                          | `instant 120`, `micro 160`, `base 240`                | **Adopted**, with one split: 120ms is press/hover _feedback latency_, which the brief does not govern, and is renamed `duration.press` so the band 160-260ms is unambiguous.                                                                                                                 |
+| Section entrances 550-850ms, stagger 50-75ms                                                          | operate-mode entrances 240-400ms, stagger 40ms        | **Split by surface.** Story surfaces get `story.entrance 700ms` / `story.stagger 64ms`. Operate surfaces keep 240-400ms, because a 700ms entrance on a 253-route tool reads as lag and breaks the signature's operate-mode law. Both numbers now exist in the system, each with its surface. |
+| Viewport once, amount 0.2                                                                             | `MotionSurface` animates once on mount                | **Adopted** for any viewport-triggered reveal; mount-once stays the default for route surfaces.                                                                                                                                                                                              |
+| Ambient loops >18s, low contrast, paused off-screen and on tab hidden                                 | `ambient.cycleS = 18`, unenforced                     | **Adopted and enforced** in batch A (test plus a `visibilitychange` pause in the primitive).                                                                                                                                                                                                 |
+| No flashing, strobing, high-contrast loops                                                            | not previously stated                                 | **Adopted as law.** Nothing in the registry may use a `steps()` keyframe, a hue-rotate loop, or a contrast oscillation.                                                                                                                                                                      |
+| Cleanup: `useGSAP` / `gsap.context().revert()`, ScrollTrigger killed, Lenis RAF cleaned               | already implemented in `story.tsx`                    | **Adopted**; with the move to native scroll timelines, the Lenis cleanup requirement disappears with Lenis.                                                                                                                                                                                  |
+| Heavy sections dynamically imported                                                                   | `@/motion/story` is dynamic-only by guard             | **Adopted**, and extended: any surface that needs GSAP stays behind the dynamic story module.                                                                                                                                                                                                |
 
 ---
 
@@ -251,12 +251,12 @@ hydration and re-resolves when the OS motion preference, pointer type, `saveData
 viewport class changes. The server and the first client frame always see `off`, so SSR emits
 the final state.
 
-| Tier   | Condition                                                                                              | Behaviour                                                                                                                                      |
-| ------ | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `off`  | `prefers-reduced-motion: reduce`, the e-ink theme, or the in-app `appearance.reduced-motion` setting     | Final composed state. No travel, parallax, scrub, magnetic pull, smooth scroll or loops. Entrances become an instant swap, or a `<=120ms` opacity fade where a swap would read as a glitch. |
-| `low`  | `hardwareConcurrency <= 4`, `deviceMemory <= 4`, `connection.saveData`, or a coarse pointer on a `<=480px` viewport | Single-shot entrances only, no stagger chain longer than four children, no magnetic/spotlight, no canvas/3D scene, no story effects, static gradient instead of ambient. |
-| `std`  | other touch or narrow-screen devices                                                                    | Full primitives, no cursor-reactive effects (there is no cursor).                                                                              |
-| `high` | fine pointer, `>=1024px` viewport, no constrained signals                                               | Everything, including magnetic pull, spotlights and story surfaces.                                                                            |
+| Tier   | Condition                                                                                                           | Behaviour                                                                                                                                                                                   |
+| ------ | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `off`  | `prefers-reduced-motion: reduce`, the e-ink theme, or the in-app `appearance.reduced-motion` setting                | Final composed state. No travel, parallax, scrub, magnetic pull, smooth scroll or loops. Entrances become an instant swap, or a `<=120ms` opacity fade where a swap would read as a glitch. |
+| `low`  | `hardwareConcurrency <= 4`, `deviceMemory <= 4`, `connection.saveData`, or a coarse pointer on a `<=480px` viewport | Single-shot entrances only, no stagger chain longer than four children, no magnetic/spotlight, no canvas/3D scene, no story effects, static gradient instead of ambient.                    |
+| `std`  | other touch or narrow-screen devices                                                                                | Full primitives, no cursor-reactive effects (there is no cursor).                                                                                                                           |
+| `high` | fine pointer, `>=1024px` viewport, no constrained signals                                                           | Everything, including magnetic pull, spotlights and story surfaces.                                                                                                                         |
 
 Reduced motion is never fought with JS: the CSS clamp in `globals.css` stays as the last line,
 `motionOK()` stays the synchronous gate for code that cannot wait for a hook, and
@@ -271,24 +271,24 @@ Reduced motion is never fought with JS: the CSS clamp in `globals.css` stays as 
 These are the surfaces that exist on many routes at once. Purpose is one of _guide attention,
 explain hierarchy, confirm interaction, reward_, or `static`.
 
-| Surface (id)                   | Where                                          | Purpose           | Archetype       | Trigger and physics                                                  | Mobile / `low`                                | `off`             |
-| ------------------------------ | ---------------------------------------------- | ----------------- | --------------- | -------------------------------------------------------------------- | --------------------------------------------- | ----------------- |
-| `shell.route`                  | `app/template.tsx`                             | guide attention   | entrance (CSS)  | navigation, opacity only, `duration.base` / `ease.enter`              | same                                          | instant           |
-| `nav.sidebar` / `nav.sheet`    | `AppShell`, phone "More" sheet                 | confirm           | press           | pointer down, `scale.press`, `duration.press`                         | same                                          | instant           |
-| `dashboard.today`              | `app/page.tsx`                                 | explain hierarchy | entrance        | mount-once, fixed slots 40ms apart, capped 260ms                      | first 4 blocks stagger, rest instant          | instant           |
-| `dashboard.widget-row`         | dashboard widget rows                          | explain hierarchy | list-stagger    | mount-once; reorder never replays                                     | no stagger                                    | instant           |
-| `review.card-reveal`           | `/review` answer (signature)                   | guide attention   | masked-reveal   | state change, `clip-path` on one axis, `duration.base` / `ease.enter`  | fade + 8px instead of the clip                | instant           |
-| `review.grade-commit`          | `/review` grade buttons (signature)            | confirm           | press           | pointer down, `scale.press`, one haptic                               | same                                          | instant           |
-| `review.session-complete`      | `/review` summary (signature)                  | reward            | entrance        | once per session, 1.5s ceiling, count-up on `ease.settle`             | no count-up, static celebration               | instant           |
-| `kit.tabs`                     | `src/ui/Tabs.tsx`                              | confirm           | shared-layout   | state change, pill travel `duration.micro` / `ease.move`              | same                                          | instant swap      |
-| `kit.sheet` `kit.modal` `kit.dialog` `kit.alert-dialog` `kit.popover` `kit.dropdown-menu` `kit.tooltip` | `src/ui/*` | continuity | entrance        | state change, `ease.drawer`, `0.96 → 1` for dialogs                    | slide kept, body stagger dropped              | instant           |
-| `kit.toast`                    | `src/ui/Feedback`                              | confirm           | entrance        | state change, exit faster than entry                                  | same                                          | instant           |
-| `kit.accordion` `kit.chip-picker` `kit.button` `kit.stat-card` | `src/ui/*`                  | confirm           | press           | pointer down, `scale.press`                                            | same                                          | instant           |
-| `notes.reader` `reading.reader` `pages.canvas` | reading surfaces              | static            | static          | never                                                                 | static                                        | static            |
-| `settings.form`                | every settings screen                          | static            | static          | never                                                                 | static                                        | static            |
-| `databases.table`              | database grids, admin tables                   | static            | static          | row entrance banned; removed-row collapse only                        | static                                        | static            |
-| `exam.in-progress`             | exam and practice while a timer runs           | static            | static          | never                                                                 | static                                        | static            |
-| `story.*` (reserved)           | none yet                                       | static            | static          | no hero or narrative section exists in `apps/web`                     | n/a                                           | n/a               |
+| Surface (id)                                                                                            | Where                                | Purpose           | Archetype      | Trigger and physics                                                   | Mobile / `low`                       | `off`        |
+| ------------------------------------------------------------------------------------------------------- | ------------------------------------ | ----------------- | -------------- | --------------------------------------------------------------------- | ------------------------------------ | ------------ |
+| `shell.route`                                                                                           | `app/template.tsx`                   | guide attention   | entrance (CSS) | navigation, opacity only, `duration.base` / `ease.enter`              | same                                 | instant      |
+| `nav.sidebar` / `nav.sheet`                                                                             | `AppShell`, phone "More" sheet       | confirm           | press          | pointer down, `scale.press`, `duration.press`                         | same                                 | instant      |
+| `dashboard.today`                                                                                       | `app/page.tsx`                       | explain hierarchy | entrance       | mount-once, fixed slots 40ms apart, capped 260ms                      | first 4 blocks stagger, rest instant | instant      |
+| `dashboard.widget-row`                                                                                  | dashboard widget rows                | explain hierarchy | list-stagger   | mount-once; reorder never replays                                     | no stagger                           | instant      |
+| `review.card-reveal`                                                                                    | `/review` answer (signature)         | guide attention   | masked-reveal  | state change, `clip-path` on one axis, `duration.base` / `ease.enter` | fade + 8px instead of the clip       | instant      |
+| `review.grade-commit`                                                                                   | `/review` grade buttons (signature)  | confirm           | press          | pointer down, `scale.press`, one haptic                               | same                                 | instant      |
+| `review.session-complete`                                                                               | `/review` summary (signature)        | reward            | entrance       | once per session, 1.5s ceiling, count-up on `ease.settle`             | no count-up, static celebration      | instant      |
+| `kit.tabs`                                                                                              | `src/ui/Tabs.tsx`                    | confirm           | shared-layout  | state change, pill travel `duration.micro` / `ease.move`              | same                                 | instant swap |
+| `kit.sheet` `kit.modal` `kit.dialog` `kit.alert-dialog` `kit.popover` `kit.dropdown-menu` `kit.tooltip` | `src/ui/*`                           | continuity        | entrance       | state change, `ease.drawer`, `0.96 → 1` for dialogs                   | slide kept, body stagger dropped     | instant      |
+| `kit.toast`                                                                                             | `src/ui/Feedback`                    | confirm           | entrance       | state change, exit faster than entry                                  | same                                 | instant      |
+| `kit.accordion` `kit.chip-picker` `kit.button` `kit.stat-card`                                          | `src/ui/*`                           | confirm           | press          | pointer down, `scale.press`                                           | same                                 | instant      |
+| `notes.reader` `reading.reader` `pages.canvas`                                                          | reading surfaces                     | static            | static         | never                                                                 | static                               | static       |
+| `settings.form`                                                                                         | every settings screen                | static            | static         | never                                                                 | static                               | static       |
+| `databases.table`                                                                                       | database grids, admin tables         | static            | static         | row entrance banned; removed-row collapse only                        | static                               | static       |
+| `exam.in-progress`                                                                                      | exam and practice while a timer runs | static            | static         | never                                                                 | static                               | static       |
+| `story.*` (reserved)                                                                                    | none yet                             | static            | static         | no hero or narrative section exists in `apps/web`                     | n/a                                  | n/a          |
 
 ### 6.2 Every route
 
@@ -298,261 +298,261 @@ decision. "static: form" means the surface is a form and is static by §7; it is
 oversight. Routes marked _proposed_ are the six first-paint destinations that earn an entrance
 in batch B.
 
-| Route | Area | Motion |
-| --- | --- | --- |
-| `/` | root | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
-| `/access` | access | static: operational |
-| `/analogy` | analogy | `studio.analogical-transfer` (static) |
-| `/analytics` | analytics | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
-| `/anchored` | anchored | `studio.anchored-instruction` (static) |
-| `/apprenticeship` | apprenticeship | `studio.cognitive-apprenticeship` (static) |
-| `/arena-3d` | arena-3d | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
-| `/argumentation` | argumentation | `studio.argumentation` (static) |
-| `/audio-commute` | audio-commute | `studio.audio-commute` (static) |
-| `/automations` | automations | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
-| `/backup` | backup | `decks.list` (list-stagger), `import.preview` (static), `import.rejections` (static) |
-| `/backup/legacy-scan` | backup | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
-| `/backup/safety` | backup | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
-| `/billing` | billing | `settings.form` (static) |
-| `/blueprints` | blueprints | static: form |
-| `/boards` | boards | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
-| `/bookmarks` | bookmarks | _proposed_: `entrance` (batch B) |
-| `/canvas` | canvas | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
-| `/capture/share` | capture | static: dense table |
-| `/card-schedule` | card-schedule | static: form |
-| `/cards` | cards | static: dense table |
-| `/categorization` | categorization | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
-| `/causal` | causal | `hud.counterfactual` (static), `studio.counterfactual` (static) |
-| `/chunks` | chunks | `chunks.reader` (entrance), `studysync.status` (entrance) |
-| `/cognitive-load` | cognitive-load | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
-| `/collaborative` | collaborative | `studio.collaborative-scripts` (static) |
-| `/collections` | collections | `collections.detail` (static), `collections.index` (entrance) |
-| `/comments` | comments | `comments.inbox` (list-stagger) |
-| `/community/raid/[id]` | community | static: operational |
-| `/complex-problem-solving` | complex-problem-solving | `studio.complex-problem-solving` (static) |
-| `/conceptual-change` | conceptual-change | `studio.ontological-shift` (static) |
-| `/consistency` | consistency | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
-| `/constellation` | constellation | `hud.concept-inspector` (static), `studio.constellation` (static) |
-| `/context-variability` | context-variability | static: dense table |
-| `/contrasting` | contrasting | `studio.contrasting-cases` (static) |
-| `/course-authoring` | course-authoring | static: dense table |
-| `/course-authoring/hand-marks` | course-authoring | static: form |
-| `/course-path` | course-path | static: form |
-| `/courses` | courses | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
-| `/courses/assignments` | courses | static: form |
-| `/courses/authoring/import` | courses | static: form |
-| `/courses/authoring/outlines` | courses | static: operational |
-| `/courses/bank` | courses | static: form |
-| `/courses/banks` | courses | static: form |
-| `/courses/catalogue` | courses | _proposed_: `entrance` (batch B) |
-| `/courses/certificate` | courses | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
-| `/courses/certificates` | courses | static: operational |
-| `/courses/course` | courses | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
-| `/courses/course/progress` | courses | static: operational |
-| `/courses/course/syllabus` | courses | static: form |
-| `/courses/dependencies` | courses | static: operational |
-| `/courses/exam` | courses | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
-| `/courses/gradebook` | courses | static: form |
-| `/courses/lesson` | courses | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
-| `/courses/moderation` | courses | static: form |
-| `/courses/new` | courses | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
-| `/courses/preview` | courses | static: operational |
-| `/courses/shared/[token]` | courses | static: operational |
-| `/curiosity` | curiosity | `studio.information-gap` (static) |
-| `/curriculum` | curriculum | `curriculum.overview` (static) |
-| `/databases` | databases | `databases.table` (static) |
-| `/debate` | debate | `hud.toulmin-argument` (static), `studio.socratic-dialectic` (static) |
-| `/decks` | decks | `cards.history` (static), `cards.note` (static), `cards.replace` (static), `cards.versions` (static), +6 more |
-| `/deliberate` | deliberate | `studio.deliberate-practice` (static) |
-| `/design` | design | static: dense table |
-| `/design/layouts` | design | static: form |
-| `/dev/accessibility-controls` | dev | static: dense table |
-| `/dev/accessibility-overlays` | dev | static: form |
-| `/diagnostics` | diagnostics | `settings.device` (static) |
-| `/diagnostics/capacity` | diagnostics | static: dense table |
-| `/diagnostics/data-integrity` | diagnostics | static: operational |
-| `/diagnostics/duplicates` | diagnostics | static: operational |
-| `/diagnostics/note-card-links` | diagnostics | static: operational |
-| `/diagnostics/outbound` | diagnostics | static: operational |
-| `/diagnostics/platform-edges` | diagnostics | `settings.device` (static) |
-| `/diagnostics/platform-server` | diagnostics | static: form |
-| `/diagnostics/spec-honesty` | diagnostics | static: operational |
-| `/diagnostics/verify` | diagnostics | static: dense table |
-| `/difficulty` | difficulty | `hud.technique-audit` (static) |
-| `/dual-coding` | dual-coding | `studio.dual-coding` (static) |
-| `/dual-process` | dual-process | `studio.dual-process` (static) |
-| `/elaborative-interrogation` | elaborative-interrogation | static: form |
-| `/embodied-learning` | embodied-learning | static: operational |
-| `/epistemic` | epistemic | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
-| `/equilibrium` | equilibrium | `studio.reflective-equilibrium` (static) |
-| `/exam-prep` | exam-prep | static: form |
-| `/exam-profiles` | exam-profiles | static: form |
-| `/exam-sim` | exam-sim | `exam.in-progress` (static), `exam.sim` (static), `hud.adaptive-exam` (static), `studio.adaptive-exam` (static) |
-| `/exam-sim/dates` | exam-sim | static: operational |
-| `/exam-sim/history` | exam-sim | static: dense table |
-| `/exam-sim/packs` | exam-sim | _proposed_: `entrance` (batch B) |
-| `/exam-sim/profiles` | exam-sim | static: operational |
-| `/exam-sim/sitting` | exam-sim | `exam.in-progress` (static) |
-| `/exports` | exports | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
-| `/f` | f | `decks.list` (list-stagger), `forms.pre-open` (entrance), `forms.timed-countdown` (static) |
-| `/feedback-studio` | feedback-studio | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
-| `/feynman` | feynman | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
-| `/file-quarantine` | file-quarantine | static: form |
-| `/flexibility` | flexibility | `studio.cognitive-flexibility` (static) |
-| `/focus` | focus | `studio.flow-state` (static) |
-| `/focus/goals` | focus | static: form |
-| `/forms` | forms | `forms.opening-schedule` (static), `forms.publish-bar` (press) |
-| `/free-recall` | free-recall | static: form |
-| `/games` | games | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
-| `/generation` | generation | `studio.desirable-difficulty` (static) |
-| `/graph` | graph | `hud.concept-schema` (static), `studio.schema-distillation` (static) |
-| `/habits` | habits | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
-| `/ideas` | ideas | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
-| `/implementation-intentions` | implementation-intentions | `studio.implementation-intentions` (static) |
-| `/inbox` | inbox | `inbox.automation` (entrance) |
-| `/inbox/automation` | inbox | `inbox.automation` (entrance) |
-| `/inbox/digest` | inbox | static: dense table |
-| `/inbox/organize` | inbox | static: form |
-| `/inbox/rules` | inbox | static: form |
-| `/ingest` | ingest | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
-| `/ink` | ink | `ink.canvas` (press) |
-| `/inquiry` | inquiry | `studio.inquiry` (static) |
-| `/interactivity` | interactivity | `studio.element-interactivity` (static) |
-| `/interference` | interference | static: operational |
-| `/interleaving` | interleaving | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
-| `/invite/[token]` | invite | `decks.list` (list-stagger), `invite.accept` (entrance) |
-| `/journal` | journal | `studio.metacognitive-journal` (static) |
-| `/knowledge-space` | knowledge-space | `studio.knowledge-space` (static) |
-| `/leagues` | leagues | static: dense table |
-| `/marketplace` | marketplace | `marketplace.card` (static) |
-| `/metacognition` | metacognition | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
-| `/metrics` | metrics | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
-| `/mindmap` | mindmap | `studio.interactive-mindmap` (static) |
-| `/model-inquiry` | model-inquiry | `studio.model-inquiry` (static) |
-| `/motivation` | motivation | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
-| `/nearby` | nearby | static: operational |
-| `/notes` | notes | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
-| `/notes/graph` | notes | static: dense table |
-| `/notes/graph/history` | notes | static: dense table |
-| `/notes/paths` | notes | _proposed_: `entrance` (batch B) |
-| `/notes/transfer` | notes | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
-| `/notifications` | notifications | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
-| `/online` | online | `studio.study-buddies` (static) |
-| `/p` | p | `approvals.bar` (static), `collab.live-switch` (static), `collab.presence-panel` (static), `collab.row-cursors` (static), +5 more |
-| `/p/[token]` | p | `public.guest-banner` (entrance) |
-| `/pages/canvas` | pages | `pages.canvas` (static) |
-| `/pages/designer` | pages | `pages.designer` (static) |
-| `/pages/print` | pages | static: form |
-| `/pair` | pair | static: form |
-| `/palace` | palace | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
-| `/palace-3d` | palace-3d | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
-| `/peer-instruction` | peer-instruction | `studio.peer-instruction` (static) |
-| `/permissions` | permissions | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
-| `/physiology` | physiology | `studio.breathing-coherence` (static), `studio.circadian-alertness` (static) |
-| `/planner` | planner | `studio.study-planner-matrix` (static) |
-| `/practice` | practice | `decks.list` (list-stagger), `practice.session` (static) |
-| `/practice-studio` | practice-studio | static: operational |
-| `/pretest` | pretest | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
-| `/print` | print | static: form |
-| `/private-vault` | private-vault | `studio.private-vault` (static) |
-| `/productive-failure` | productive-failure | `studio.productive-failure` (static) |
-| `/prototype-exemplar` | prototype-exemplar | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
-| `/quotes` | quotes | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
-| `/readiness` | readiness | static: operational |
-| `/reading` | reading | `decks.list` (list-stagger), `highlight.palette` (static), `reading.reader` (static), `reading.resurface` (static) |
-| `/reading/[id]` | reading | `reading.reader` (static) |
-| `/reading/book/[id]` | reading | _proposed_: `entrance` (batch B) |
-| `/reading/highlights` | reading | `decks.list` (list-stagger), `highlight.palette` (static), `reading.resurface` (static) |
-| `/reading/tools` | reading | static: operational |
-| `/reciprocal-teaching` | reciprocal-teaching | `studio.reciprocal-teaching` (static) |
-| `/representations` | representations | `studio.representational-fluency` (static) |
-| `/resurface` | resurface | `resurface.queue` (entrance), `studysync.status` (entrance) |
-| `/retention-planner` | retention-planner | static: dense table |
-| `/retrieval-forgetting` | retrieval-forgetting | static: form |
-| `/review` | review | `cards.note` (static), `decks.list` (list-stagger), `review.card-reveal` (masked-reveal), `studio.breathing-coherence` (static), +2 more |
-| `/review-ahead` | review-ahead | static: form |
-| `/s/[publicId]/[[...path]]` | s | `decks.list` (list-stagger), `sites.public-table` (static) |
-| `/scaffolding` | scaffolding | `hud.faded-scaffolding` (static), `studio.worked-example` (static) |
-| `/scene` | scene | static: form |
-| `/schedule` | schedule | static: operational |
-| `/search` | search | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
-| `/search/result` | search | _proposed_: `entrance` (batch B) |
-| `/self-explanation` | self-explanation | `studio.self-explanation` (static) |
-| `/session-regions` | session-regions | static: form |
-| `/sessions` | sessions | static: form |
-| `/settings` | settings | `account.principal` (static), `platform.intake` (static), `settings.device` (static), `settings.form` (static), +4 more |
-| `/settings/about` | settings | static: operational |
-| `/settings/account` | settings | `account.principal` (static) |
-| `/settings/admin` | settings | static: dense table |
-| `/settings/billing` | settings | static: operational |
-| `/settings/browser` | settings | static: form |
-| `/settings/compliance` | settings | static: operational |
-| `/settings/deletions` | settings | static: form |
-| `/settings/developer` | settings | `webhooks.delivery-log` (static), `webhooks.inbound-list` (list-stagger), `webhooks.manage-list` (list-stagger) |
-| `/settings/device` | settings | `settings.device` (static) |
-| `/settings/devices` | settings | static: form |
-| `/settings/direction` | settings | static: form |
-| `/settings/log-redaction` | settings | static: operational |
-| `/settings/performance` | settings | static: dense table |
-| `/settings/platform-failures` | settings | static: form |
-| `/settings/platform-intake` | settings | `platform.intake` (static) |
-| `/settings/platform-runtime` | settings | static: operational |
-| `/settings/policy` | settings | static: form |
-| `/settings/privacy` | settings | static: dense table |
-| `/settings/residency` | settings | static: form |
-| `/settings/security` | settings | static: operational |
-| `/settings/shortcuts` | settings | `settings.shortcuts` (static) |
-| `/settings/storage` | settings | static: form |
-| `/settings/sub-processors` | settings | static: dense table |
-| `/settings/telemetry` | settings | static: operational |
-| `/settings/updates` | settings | static: form |
-| `/settings/vault-erasure` | settings | `settings.form` (static) |
-| `/settings/vault-metadata` | settings | static: operational |
-| `/settings/windows` | settings | static: form |
-| `/share/[token]` | share | `pages.share-reader` (static) |
-| `/shared` | shared | static: form |
-| `/shared/detail` | shared | static: operational |
-| `/shared/join` | shared | static: operational |
-| `/sites` | sites | `decks.list` (list-stagger), `sites.nav` (static), `sites.publish-sheet` (entrance) |
-| `/skills` | skills | `studio.skills` (static) |
-| `/sleep-tmr` | sleep-tmr | `studio.sleep-consolidation` (static) |
-| `/sources` | sources | static: form |
-| `/spatial` | spatial | `studio.spatial-cognition` (static) |
-| `/srl` | srl | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
-| `/step-up` | step-up | static: form |
-| `/study-session` | study-session | `decks.list` (list-stagger), `selections.saved` (static), `study.timer` (static) |
-| `/study-session/timer` | study-session | `study.timer` (static) |
-| `/successive-relearning` | successive-relearning | `studio.successive-relearning` (static) |
-| `/system-dynamics` | system-dynamics | `studio.system-dynamics` (static) |
-| `/tags` | tags | static: form |
-| `/tasks` | tasks | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
-| `/tasks/finish-day` | tasks | static: operational |
-| `/tasks/projects` | tasks | static: dense table |
-| `/tasks/projects/detail` | tasks | static: dense table |
-| `/tasks/tags` | tasks | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
-| `/tasks/tags/detail` | tasks | static: operational |
-| `/templates` | templates | static: dense table |
-| `/templates/learn` | templates | static: dense table |
-| `/terms` | terms | static: form |
-| `/themes/collections` | themes | static: form |
-| `/themes/harness` | themes | static: form |
-| `/threshold` | threshold | `hud.threshold-liminal` (static), `studio.threshold` (static) |
-| `/triage` | triage | static: operational |
-| `/tutor` | tutor | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
-| `/vault-health` | vault-health | static: form |
-| `/verify` | verify | static: form |
-| `/voice-tutor` | voice-tutor | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
-| `/weakness` | weakness | `studio.generation-practice` (static) |
-| `/weekly` | weekly | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
-| `/workload` | workload | `studio.workload` (static) |
-| `/worklog` | worklog | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
-| `/workspace-admin` | workspace-admin | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
-| `/workspace-audit` | workspace-audit | static: form |
-| `/workspace-members` | workspace-members | `principals.table` (static) |
-| `/workspace-roles` | workspace-roles | static: form |
-| `/world` | world | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
-| `/world/coins` | world | static: operational |
-| `/zpd` | zpd | `studio.dynamic-assessment` (static) |
+| Route                          | Area                      | Motion                                                                                                                                   |
+| ------------------------------ | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                            | root                      | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/access`                      | access                    | static: operational                                                                                                                      |
+| `/analogy`                     | analogy                   | `studio.analogical-transfer` (static)                                                                                                    |
+| `/analytics`                   | analytics                 | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/anchored`                    | anchored                  | `studio.anchored-instruction` (static)                                                                                                   |
+| `/apprenticeship`              | apprenticeship            | `studio.cognitive-apprenticeship` (static)                                                                                               |
+| `/arena-3d`                    | arena-3d                  | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/argumentation`               | argumentation             | `studio.argumentation` (static)                                                                                                          |
+| `/audio-commute`               | audio-commute             | `studio.audio-commute` (static)                                                                                                          |
+| `/automations`                 | automations               | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/backup`                      | backup                    | `decks.list` (list-stagger), `import.preview` (static), `import.rejections` (static)                                                     |
+| `/backup/legacy-scan`          | backup                    | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/backup/safety`               | backup                    | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/billing`                     | billing                   | `settings.form` (static)                                                                                                                 |
+| `/blueprints`                  | blueprints                | static: form                                                                                                                             |
+| `/boards`                      | boards                    | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/bookmarks`                   | bookmarks                 | _proposed_: `entrance` (batch B)                                                                                                         |
+| `/canvas`                      | canvas                    | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/capture/share`               | capture                   | static: dense table                                                                                                                      |
+| `/card-schedule`               | card-schedule             | static: form                                                                                                                             |
+| `/cards`                       | cards                     | static: dense table                                                                                                                      |
+| `/categorization`              | categorization            | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/causal`                      | causal                    | `hud.counterfactual` (static), `studio.counterfactual` (static)                                                                          |
+| `/chunks`                      | chunks                    | `chunks.reader` (entrance), `studysync.status` (entrance)                                                                                |
+| `/cognitive-load`              | cognitive-load            | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/collaborative`               | collaborative             | `studio.collaborative-scripts` (static)                                                                                                  |
+| `/collections`                 | collections               | `collections.detail` (static), `collections.index` (entrance)                                                                            |
+| `/comments`                    | comments                  | `comments.inbox` (list-stagger)                                                                                                          |
+| `/community/raid/[id]`         | community                 | static: operational                                                                                                                      |
+| `/complex-problem-solving`     | complex-problem-solving   | `studio.complex-problem-solving` (static)                                                                                                |
+| `/conceptual-change`           | conceptual-change         | `studio.ontological-shift` (static)                                                                                                      |
+| `/consistency`                 | consistency               | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/constellation`               | constellation             | `hud.concept-inspector` (static), `studio.constellation` (static)                                                                        |
+| `/context-variability`         | context-variability       | static: dense table                                                                                                                      |
+| `/contrasting`                 | contrasting               | `studio.contrasting-cases` (static)                                                                                                      |
+| `/course-authoring`            | course-authoring          | static: dense table                                                                                                                      |
+| `/course-authoring/hand-marks` | course-authoring          | static: form                                                                                                                             |
+| `/course-path`                 | course-path               | static: form                                                                                                                             |
+| `/courses`                     | courses                   | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/courses/assignments`         | courses                   | static: form                                                                                                                             |
+| `/courses/authoring/import`    | courses                   | static: form                                                                                                                             |
+| `/courses/authoring/outlines`  | courses                   | static: operational                                                                                                                      |
+| `/courses/bank`                | courses                   | static: form                                                                                                                             |
+| `/courses/banks`               | courses                   | static: form                                                                                                                             |
+| `/courses/catalogue`           | courses                   | _proposed_: `entrance` (batch B)                                                                                                         |
+| `/courses/certificate`         | courses                   | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/courses/certificates`        | courses                   | static: operational                                                                                                                      |
+| `/courses/course`              | courses                   | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/courses/course/progress`     | courses                   | static: operational                                                                                                                      |
+| `/courses/course/syllabus`     | courses                   | static: form                                                                                                                             |
+| `/courses/dependencies`        | courses                   | static: operational                                                                                                                      |
+| `/courses/exam`                | courses                   | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/courses/gradebook`           | courses                   | static: form                                                                                                                             |
+| `/courses/lesson`              | courses                   | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/courses/moderation`          | courses                   | static: form                                                                                                                             |
+| `/courses/new`                 | courses                   | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/courses/preview`             | courses                   | static: operational                                                                                                                      |
+| `/courses/shared/[token]`      | courses                   | static: operational                                                                                                                      |
+| `/curiosity`                   | curiosity                 | `studio.information-gap` (static)                                                                                                        |
+| `/curriculum`                  | curriculum                | `curriculum.overview` (static)                                                                                                           |
+| `/databases`                   | databases                 | `databases.table` (static)                                                                                                               |
+| `/debate`                      | debate                    | `hud.toulmin-argument` (static), `studio.socratic-dialectic` (static)                                                                    |
+| `/decks`                       | decks                     | `cards.history` (static), `cards.note` (static), `cards.replace` (static), `cards.versions` (static), +6 more                            |
+| `/deliberate`                  | deliberate                | `studio.deliberate-practice` (static)                                                                                                    |
+| `/design`                      | design                    | static: dense table                                                                                                                      |
+| `/design/layouts`              | design                    | static: form                                                                                                                             |
+| `/dev/accessibility-controls`  | dev                       | static: dense table                                                                                                                      |
+| `/dev/accessibility-overlays`  | dev                       | static: form                                                                                                                             |
+| `/diagnostics`                 | diagnostics               | `settings.device` (static)                                                                                                               |
+| `/diagnostics/capacity`        | diagnostics               | static: dense table                                                                                                                      |
+| `/diagnostics/data-integrity`  | diagnostics               | static: operational                                                                                                                      |
+| `/diagnostics/duplicates`      | diagnostics               | static: operational                                                                                                                      |
+| `/diagnostics/note-card-links` | diagnostics               | static: operational                                                                                                                      |
+| `/diagnostics/outbound`        | diagnostics               | static: operational                                                                                                                      |
+| `/diagnostics/platform-edges`  | diagnostics               | `settings.device` (static)                                                                                                               |
+| `/diagnostics/platform-server` | diagnostics               | static: form                                                                                                                             |
+| `/diagnostics/spec-honesty`    | diagnostics               | static: operational                                                                                                                      |
+| `/diagnostics/verify`          | diagnostics               | static: dense table                                                                                                                      |
+| `/difficulty`                  | difficulty                | `hud.technique-audit` (static)                                                                                                           |
+| `/dual-coding`                 | dual-coding               | `studio.dual-coding` (static)                                                                                                            |
+| `/dual-process`                | dual-process              | `studio.dual-process` (static)                                                                                                           |
+| `/elaborative-interrogation`   | elaborative-interrogation | static: form                                                                                                                             |
+| `/embodied-learning`           | embodied-learning         | static: operational                                                                                                                      |
+| `/epistemic`                   | epistemic                 | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/equilibrium`                 | equilibrium               | `studio.reflective-equilibrium` (static)                                                                                                 |
+| `/exam-prep`                   | exam-prep                 | static: form                                                                                                                             |
+| `/exam-profiles`               | exam-profiles             | static: form                                                                                                                             |
+| `/exam-sim`                    | exam-sim                  | `exam.in-progress` (static), `exam.sim` (static), `hud.adaptive-exam` (static), `studio.adaptive-exam` (static)                          |
+| `/exam-sim/dates`              | exam-sim                  | static: operational                                                                                                                      |
+| `/exam-sim/history`            | exam-sim                  | static: dense table                                                                                                                      |
+| `/exam-sim/packs`              | exam-sim                  | _proposed_: `entrance` (batch B)                                                                                                         |
+| `/exam-sim/profiles`           | exam-sim                  | static: operational                                                                                                                      |
+| `/exam-sim/sitting`            | exam-sim                  | `exam.in-progress` (static)                                                                                                              |
+| `/exports`                     | exports                   | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/f`                           | f                         | `decks.list` (list-stagger), `forms.pre-open` (entrance), `forms.timed-countdown` (static)                                               |
+| `/feedback-studio`             | feedback-studio           | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/feynman`                     | feynman                   | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/file-quarantine`             | file-quarantine           | static: form                                                                                                                             |
+| `/flexibility`                 | flexibility               | `studio.cognitive-flexibility` (static)                                                                                                  |
+| `/focus`                       | focus                     | `studio.flow-state` (static)                                                                                                             |
+| `/focus/goals`                 | focus                     | static: form                                                                                                                             |
+| `/forms`                       | forms                     | `forms.opening-schedule` (static), `forms.publish-bar` (press)                                                                           |
+| `/free-recall`                 | free-recall               | static: form                                                                                                                             |
+| `/games`                       | games                     | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/generation`                  | generation                | `studio.desirable-difficulty` (static)                                                                                                   |
+| `/graph`                       | graph                     | `hud.concept-schema` (static), `studio.schema-distillation` (static)                                                                     |
+| `/habits`                      | habits                    | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/ideas`                       | ideas                     | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/implementation-intentions`   | implementation-intentions | `studio.implementation-intentions` (static)                                                                                              |
+| `/inbox`                       | inbox                     | `inbox.automation` (entrance)                                                                                                            |
+| `/inbox/automation`            | inbox                     | `inbox.automation` (entrance)                                                                                                            |
+| `/inbox/digest`                | inbox                     | static: dense table                                                                                                                      |
+| `/inbox/organize`              | inbox                     | static: form                                                                                                                             |
+| `/inbox/rules`                 | inbox                     | static: form                                                                                                                             |
+| `/ingest`                      | ingest                    | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/ink`                         | ink                       | `ink.canvas` (press)                                                                                                                     |
+| `/inquiry`                     | inquiry                   | `studio.inquiry` (static)                                                                                                                |
+| `/interactivity`               | interactivity             | `studio.element-interactivity` (static)                                                                                                  |
+| `/interference`                | interference              | static: operational                                                                                                                      |
+| `/interleaving`                | interleaving              | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/invite/[token]`              | invite                    | `decks.list` (list-stagger), `invite.accept` (entrance)                                                                                  |
+| `/journal`                     | journal                   | `studio.metacognitive-journal` (static)                                                                                                  |
+| `/knowledge-space`             | knowledge-space           | `studio.knowledge-space` (static)                                                                                                        |
+| `/leagues`                     | leagues                   | static: dense table                                                                                                                      |
+| `/marketplace`                 | marketplace               | `marketplace.card` (static)                                                                                                              |
+| `/metacognition`               | metacognition             | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/metrics`                     | metrics                   | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/mindmap`                     | mindmap                   | `studio.interactive-mindmap` (static)                                                                                                    |
+| `/model-inquiry`               | model-inquiry             | `studio.model-inquiry` (static)                                                                                                          |
+| `/motivation`                  | motivation                | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/nearby`                      | nearby                    | static: operational                                                                                                                      |
+| `/notes`                       | notes                     | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/notes/graph`                 | notes                     | static: dense table                                                                                                                      |
+| `/notes/graph/history`         | notes                     | static: dense table                                                                                                                      |
+| `/notes/paths`                 | notes                     | _proposed_: `entrance` (batch B)                                                                                                         |
+| `/notes/transfer`              | notes                     | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/notifications`               | notifications             | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/online`                      | online                    | `studio.study-buddies` (static)                                                                                                          |
+| `/p`                           | p                         | `approvals.bar` (static), `collab.live-switch` (static), `collab.presence-panel` (static), `collab.row-cursors` (static), +5 more        |
+| `/p/[token]`                   | p                         | `public.guest-banner` (entrance)                                                                                                         |
+| `/pages/canvas`                | pages                     | `pages.canvas` (static)                                                                                                                  |
+| `/pages/designer`              | pages                     | `pages.designer` (static)                                                                                                                |
+| `/pages/print`                 | pages                     | static: form                                                                                                                             |
+| `/pair`                        | pair                      | static: form                                                                                                                             |
+| `/palace`                      | palace                    | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/palace-3d`                   | palace-3d                 | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/peer-instruction`            | peer-instruction          | `studio.peer-instruction` (static)                                                                                                       |
+| `/permissions`                 | permissions               | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/physiology`                  | physiology                | `studio.breathing-coherence` (static), `studio.circadian-alertness` (static)                                                             |
+| `/planner`                     | planner                   | `studio.study-planner-matrix` (static)                                                                                                   |
+| `/practice`                    | practice                  | `decks.list` (list-stagger), `practice.session` (static)                                                                                 |
+| `/practice-studio`             | practice-studio           | static: operational                                                                                                                      |
+| `/pretest`                     | pretest                   | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/print`                       | print                     | static: form                                                                                                                             |
+| `/private-vault`               | private-vault             | `studio.private-vault` (static)                                                                                                          |
+| `/productive-failure`          | productive-failure        | `studio.productive-failure` (static)                                                                                                     |
+| `/prototype-exemplar`          | prototype-exemplar        | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/quotes`                      | quotes                    | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/readiness`                   | readiness                 | static: operational                                                                                                                      |
+| `/reading`                     | reading                   | `decks.list` (list-stagger), `highlight.palette` (static), `reading.reader` (static), `reading.resurface` (static)                       |
+| `/reading/[id]`                | reading                   | `reading.reader` (static)                                                                                                                |
+| `/reading/book/[id]`           | reading                   | _proposed_: `entrance` (batch B)                                                                                                         |
+| `/reading/highlights`          | reading                   | `decks.list` (list-stagger), `highlight.palette` (static), `reading.resurface` (static)                                                  |
+| `/reading/tools`               | reading                   | static: operational                                                                                                                      |
+| `/reciprocal-teaching`         | reciprocal-teaching       | `studio.reciprocal-teaching` (static)                                                                                                    |
+| `/representations`             | representations           | `studio.representational-fluency` (static)                                                                                               |
+| `/resurface`                   | resurface                 | `resurface.queue` (entrance), `studysync.status` (entrance)                                                                              |
+| `/retention-planner`           | retention-planner         | static: dense table                                                                                                                      |
+| `/retrieval-forgetting`        | retrieval-forgetting      | static: form                                                                                                                             |
+| `/review`                      | review                    | `cards.note` (static), `decks.list` (list-stagger), `review.card-reveal` (masked-reveal), `studio.breathing-coherence` (static), +2 more |
+| `/review-ahead`                | review-ahead              | static: form                                                                                                                             |
+| `/s/[publicId]/[[...path]]`    | s                         | `decks.list` (list-stagger), `sites.public-table` (static)                                                                               |
+| `/scaffolding`                 | scaffolding               | `hud.faded-scaffolding` (static), `studio.worked-example` (static)                                                                       |
+| `/scene`                       | scene                     | static: form                                                                                                                             |
+| `/schedule`                    | schedule                  | static: operational                                                                                                                      |
+| `/search`                      | search                    | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/search/result`               | search                    | _proposed_: `entrance` (batch B)                                                                                                         |
+| `/self-explanation`            | self-explanation          | `studio.self-explanation` (static)                                                                                                       |
+| `/session-regions`             | session-regions           | static: form                                                                                                                             |
+| `/sessions`                    | sessions                  | static: form                                                                                                                             |
+| `/settings`                    | settings                  | `account.principal` (static), `platform.intake` (static), `settings.device` (static), `settings.form` (static), +4 more                  |
+| `/settings/about`              | settings                  | static: operational                                                                                                                      |
+| `/settings/account`            | settings                  | `account.principal` (static)                                                                                                             |
+| `/settings/admin`              | settings                  | static: dense table                                                                                                                      |
+| `/settings/billing`            | settings                  | static: operational                                                                                                                      |
+| `/settings/browser`            | settings                  | static: form                                                                                                                             |
+| `/settings/compliance`         | settings                  | static: operational                                                                                                                      |
+| `/settings/deletions`          | settings                  | static: form                                                                                                                             |
+| `/settings/developer`          | settings                  | `webhooks.delivery-log` (static), `webhooks.inbound-list` (list-stagger), `webhooks.manage-list` (list-stagger)                          |
+| `/settings/device`             | settings                  | `settings.device` (static)                                                                                                               |
+| `/settings/devices`            | settings                  | static: form                                                                                                                             |
+| `/settings/direction`          | settings                  | static: form                                                                                                                             |
+| `/settings/log-redaction`      | settings                  | static: operational                                                                                                                      |
+| `/settings/performance`        | settings                  | static: dense table                                                                                                                      |
+| `/settings/platform-failures`  | settings                  | static: form                                                                                                                             |
+| `/settings/platform-intake`    | settings                  | `platform.intake` (static)                                                                                                               |
+| `/settings/platform-runtime`   | settings                  | static: operational                                                                                                                      |
+| `/settings/policy`             | settings                  | static: form                                                                                                                             |
+| `/settings/privacy`            | settings                  | static: dense table                                                                                                                      |
+| `/settings/residency`          | settings                  | static: form                                                                                                                             |
+| `/settings/security`           | settings                  | static: operational                                                                                                                      |
+| `/settings/shortcuts`          | settings                  | `settings.shortcuts` (static)                                                                                                            |
+| `/settings/storage`            | settings                  | static: form                                                                                                                             |
+| `/settings/sub-processors`     | settings                  | static: dense table                                                                                                                      |
+| `/settings/telemetry`          | settings                  | static: operational                                                                                                                      |
+| `/settings/updates`            | settings                  | static: form                                                                                                                             |
+| `/settings/vault-erasure`      | settings                  | `settings.form` (static)                                                                                                                 |
+| `/settings/vault-metadata`     | settings                  | static: operational                                                                                                                      |
+| `/settings/windows`            | settings                  | static: form                                                                                                                             |
+| `/share/[token]`               | share                     | `pages.share-reader` (static)                                                                                                            |
+| `/shared`                      | shared                    | static: form                                                                                                                             |
+| `/shared/detail`               | shared                    | static: operational                                                                                                                      |
+| `/shared/join`                 | shared                    | static: operational                                                                                                                      |
+| `/sites`                       | sites                     | `decks.list` (list-stagger), `sites.nav` (static), `sites.publish-sheet` (entrance)                                                      |
+| `/skills`                      | skills                    | `studio.skills` (static)                                                                                                                 |
+| `/sleep-tmr`                   | sleep-tmr                 | `studio.sleep-consolidation` (static)                                                                                                    |
+| `/sources`                     | sources                   | static: form                                                                                                                             |
+| `/spatial`                     | spatial                   | `studio.spatial-cognition` (static)                                                                                                      |
+| `/srl`                         | srl                       | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/step-up`                     | step-up                   | static: form                                                                                                                             |
+| `/study-session`               | study-session             | `decks.list` (list-stagger), `selections.saved` (static), `study.timer` (static)                                                         |
+| `/study-session/timer`         | study-session             | `study.timer` (static)                                                                                                                   |
+| `/successive-relearning`       | successive-relearning     | `studio.successive-relearning` (static)                                                                                                  |
+| `/system-dynamics`             | system-dynamics           | `studio.system-dynamics` (static)                                                                                                        |
+| `/tags`                        | tags                      | static: form                                                                                                                             |
+| `/tasks`                       | tasks                     | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/tasks/finish-day`            | tasks                     | static: operational                                                                                                                      |
+| `/tasks/projects`              | tasks                     | static: dense table                                                                                                                      |
+| `/tasks/projects/detail`       | tasks                     | static: dense table                                                                                                                      |
+| `/tasks/tags`                  | tasks                     | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/tasks/tags/detail`           | tasks                     | static: operational                                                                                                                      |
+| `/templates`                   | templates                 | static: dense table                                                                                                                      |
+| `/templates/learn`             | templates                 | static: dense table                                                                                                                      |
+| `/terms`                       | terms                     | static: form                                                                                                                             |
+| `/themes/collections`          | themes                    | static: form                                                                                                                             |
+| `/themes/harness`              | themes                    | static: form                                                                                                                             |
+| `/threshold`                   | threshold                 | `hud.threshold-liminal` (static), `studio.threshold` (static)                                                                            |
+| `/triage`                      | triage                    | static: operational                                                                                                                      |
+| `/tutor`                       | tutor                     | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/vault-health`                | vault-health              | static: form                                                                                                                             |
+| `/verify`                      | verify                    | static: form                                                                                                                             |
+| `/voice-tutor`                 | voice-tutor               | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/weakness`                    | weakness                  | `studio.generation-practice` (static)                                                                                                    |
+| `/weekly`                      | weekly                    | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/workload`                    | workload                  | `studio.workload` (static)                                                                                                               |
+| `/worklog`                     | worklog                   | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/workspace-admin`             | workspace-admin           | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/workspace-audit`             | workspace-audit           | static: form                                                                                                                             |
+| `/workspace-members`           | workspace-members         | `principals.table` (static)                                                                                                              |
+| `/workspace-roles`             | workspace-roles           | static: form                                                                                                                             |
+| `/world`                       | world                     | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/world/coins`                 | world                     | static: operational                                                                                                                      |
+| `/zpd`                         | zpd                       | `studio.dynamic-assessment` (static)                                                                                                     |
 
 ### 6.3 What the map says
 
@@ -693,16 +693,16 @@ Revision 1 adopted the brief's libraries. Revision 2 checks each one against wha
 now does natively and against what the code actually uses, because "install GSAP, Motion and
 Lenis" would otherwise leave three engines where one is gated.
 
-| Package                 | State today        | Decision                                                                                                                                                                                                                                     |
-| ----------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `framer-motion@14.14.0` | Installed, 14.14.0 | **Keep, and it is the primary engine.** It owns entrances, gestures, springs, layout and the whole `src/ui` kit. `src/motion/*` imports it and re-exports what app code needs, so a future rename touches one folder.                          |
-| `gsap@3.15.1`           | Installed, lazily loaded | **Keep.** Two real consumers remain: count-ups (`useGsapCountUp`) and 3D/canvas sequencing. It stays behind `src/lib/gsap.ts` and is code-split out of the initial chunk.                                                                 |
-| `@gsap/react@2.1.2`     | Installed          | **Keep only while a GSAP surface needs `useGSAP()`.** Today the only importer is `src/motion/story.tsx`; if the story module goes (§9.1), this dependency goes with it and `gsap.context().revert()` (already used in `useGsapReveal` and `useGsapCountUp`) remains the cleanup contract. |
-| `lenis@1.3.30`          | Installed, unused  | **Remove.** See §9.1.                                                                                                                                                                                                                         |
-| `motion`                | Not installed      | **Not adopted now.** It is the current name of the same engine at the same version; installing it beside `framer-motion` ships two copies of the runtime for a rename. Revisit as one mechanical PR, not as part of a motion feature.        |
-| `rive-react`            | Not installed      | **Refused.** No vector state-machine art exists in the product.                                                                                                                                                                               |
-| `@react-three/fiber`    | Not installed      | **Refused.** `three` is already installed and the 3D surfaces are hand-rolled; a second renderer doubles the WebGL payload.                                                                                                                    |
-| GSAP `SplitText`        | Available via gsap | **Latin-only, if used at all.** `canSplitText()` refuses RTL documents and Arabic codepoints, because splitting breaks Arabic shaping and order. Body copy is never split.                                                                     |
+| Package                 | State today              | Decision                                                                                                                                                                                                                                                                                  |
+| ----------------------- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `framer-motion@14.14.0` | Installed, 14.14.0       | **Keep, and it is the primary engine.** It owns entrances, gestures, springs, layout and the whole `src/ui` kit. `src/motion/*` imports it and re-exports what app code needs, so a future rename touches one folder.                                                                     |
+| `gsap@3.15.1`           | Installed, lazily loaded | **Keep.** Two real consumers remain: count-ups (`useGsapCountUp`) and 3D/canvas sequencing. It stays behind `src/lib/gsap.ts` and is code-split out of the initial chunk.                                                                                                                 |
+| `@gsap/react@2.1.2`     | Installed                | **Keep only while a GSAP surface needs `useGSAP()`.** Today the only importer is `src/motion/story.tsx`; if the story module goes (§9.1), this dependency goes with it and `gsap.context().revert()` (already used in `useGsapReveal` and `useGsapCountUp`) remains the cleanup contract. |
+| `lenis@1.3.30`          | Installed, unused        | **Remove.** See §9.1.                                                                                                                                                                                                                                                                     |
+| `motion`                | Not installed            | **Not adopted now.** It is the current name of the same engine at the same version; installing it beside `framer-motion` ships two copies of the runtime for a rename. Revisit as one mechanical PR, not as part of a motion feature.                                                     |
+| `rive-react`            | Not installed            | **Refused.** No vector state-machine art exists in the product.                                                                                                                                                                                                                           |
+| `@react-three/fiber`    | Not installed            | **Refused.** `three` is already installed and the 3D surfaces are hand-rolled; a second renderer doubles the WebGL payload.                                                                                                                                                               |
+| GSAP `SplitText`        | Available via gsap       | **Latin-only, if used at all.** `canSplitText()` refuses RTL documents and Arabic codepoints, because splitting breaks Arabic shaping and order. Body copy is never split.                                                                                                                |
 
 ### 9.1 The one removal, and why
 
@@ -765,13 +765,13 @@ Revision 1 shipped batch 0 and batch 1 (the `src/motion/` system, its guard and 
 Batches 2 to 6 were never run, and the audit in §1 shows why: the app kept moving on the older
 foundation. Revision 2 replaces that plan with batches that close measured gaps.
 
-| Batch | Scope                                                                                                                                                                            | Status              |
-| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
-| A     | Registry honesty (`implementedIn`, the audit rule), token alignment (`duration.press`, `story.entrance`, `story.stagger`, `spring.snappy` out of band), ambient loop pause and its test | this branch         |
-| B     | Coverage: the 6 proposed entrances, `static` registrations for the 109 static routes, `motion-coverage.test.ts`                                                                   | this branch         |
-| C     | Legacy migration: the 48 `ClayIn` / `Stagger` routes onto registered ids, then delete `ClayIn`; correct `clayEase` and `claySpring`                                              | next lane           |
-| D     | The brief's story surfaces: CSS `ScrollReveal`, `lenis` and `story.tsx` removed, `story.*` ids reserved until a surface exists                                                     | needs the owner's nod |
-| E     | Performance pass: bundle delta per route, CLS check, `check:perf` entry for motion                                                                                                | after C             |
+| Batch | Scope                                                                                                                                                                                   | Status                |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| A     | Registry honesty (`implementedIn`, the audit rule), token alignment (`duration.press`, `story.entrance`, `story.stagger`, `spring.snappy` out of band), ambient loop pause and its test | this branch           |
+| B     | Coverage: the 6 proposed entrances, `static` registrations for the 109 static routes, `motion-coverage.test.ts`                                                                         | this branch           |
+| C     | Legacy migration: the 48 `ClayIn` / `Stagger` routes onto registered ids, then delete `ClayIn`; correct `clayEase` and `claySpring`                                                     | next lane             |
+| D     | The brief's story surfaces: CSS `ScrollReveal`, `lenis` and `story.tsx` removed, `story.*` ids reserved until a surface exists                                                          | needs the owner's nod |
+| E     | Performance pass: bundle delta per route, CLS check, `check:perf` entry for motion                                                                                                      | after C               |
 
 Batches A and B are additive or internal, change no existing behaviour a person can see, and
 conflict with nothing in flight. C touches components that other lanes also touch, so it goes
