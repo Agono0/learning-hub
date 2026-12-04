@@ -209,6 +209,7 @@ import { en as en_quotes_library } from './quotes-library'
 import { en as en_remedial_panel } from './remedial-panel'
 import { en as en_rfg_retrieval_page } from './rfg-retrieval-page'
 import { en as en_s5_reading_callers } from './s5-reading-callers'
+import { en as en_l6_reading_literals } from './l6-reading-literals'
 import { en as en_s5_reading_pen } from './s5-reading-pen'
 import { en as en_s5_reading_welcome } from './s5-reading-welcome'
 import { en as en_s5ink_layers } from './s5ink-layers'
@@ -426,6 +427,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_remedial_panel,
   en_rfg_retrieval_page,
   en_s5_reading_callers,
+  en_l6_reading_literals,
   en_s5_reading_pen,
   en_s5_reading_welcome,
   en_s5ink_layers,

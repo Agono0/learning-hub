@@ -56,17 +56,11 @@ const en_studio = LANE_FILES['l6d-reading-studio']!.en
  */
 const KNOWN_ENGLISH_LITERALS_ON_READING: string[] = [
   AR_ALL['l6.rpage.subtitle']!,
-  'Reading library, by priority',
-  'paste',
-  'youtube',
-  'queued',
-  'pdf · 62% · priority 2 · reading',
-  'epub · 18% · priority 1 · unread',
-  'article · 100% · priority 0 · finished',
-  'End of matching sources.',
-  'Daily resurfacing',
-  'No highlights to resurface.',
-  EN_ALL['capsrc.add']!,
+  EN_ALL['l6x.kind.pdf']!,
+  EN_ALL['l6x.kind.epub']!,
+  EN_ALL['l6u.export.markdown']!,
+  "⁨PDF⁩ · ⁨62⁩% · الأولوية ⁨2⁩ · ⁨قيد القراءة⁩",
+  "⁨EPUB⁩ · ⁨18⁩% · الأولوية ⁨1⁩ · ⁨غير مقروء⁩",
 ]
 
 /**
@@ -77,13 +71,10 @@ const KNOWN_ENGLISH_LITERALS_ON_READING: string[] = [
 const KNOWN_LATIN_ON_STUDIO: string[] = [
   AR_ALL['l6.cite.format.apaLike']!,
   AR_ALL['l6.cite.format.mlaLike']!,
-  '(main)',
-  '(complementary)',
-  '(navigation)',
-  'تقع العلامات على الحافة ⁨right⁩.',
+  "(main)",
+  "(complementary)",
+  "(navigation)",
   AR_ALL['l6d.words.exportCsv']!,
-  'arabic-naskh',
-  'arabic-sans',
 ]
 
 const wrap = (Page: React.ComponentType) =>
@@ -165,10 +156,10 @@ describe('reading routes follow the page language', () => {
     const texts = leafTexts(container)
     expect(texts).toContain(CATALOGS.ar['l6.rpage.title'])
     expect(texts).not.toContain(CATALOGS.en['l6.rpage.title'])
-    // Known defect (RV-5a, section-5-renders.md): these strings are typed into the JSX rather than read
-    // from a catalog, so an Arabic session still sees them in English. The list is exact on purpose:
-    // fixing a literal removes it from the page and this assertion then fails until the entry is
-    // deleted here, which is how the fix is recorded.
+    // What is left after the RV-5l pass keyed the literals RV-5a found. The list is exact on purpose:
+    // fixing a literal removes it from the page and this assertion then fails until the entry is deleted
+    // here, which is how the fix is recorded. What remains is Latin that belongs inside an Arabic
+    // sentence (PDF, EPUB, Markdown, SQ3R, the percent and priority figures), not English copy.
     expect(latinOnly(texts)).toEqual(KNOWN_ENGLISH_LITERALS_ON_READING)
   })
 })

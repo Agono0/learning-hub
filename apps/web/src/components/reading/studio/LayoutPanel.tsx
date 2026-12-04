@@ -388,9 +388,7 @@ export function LayoutPanel({
             </button>
           ))}
         </div>
-        <p className="text-xs text-tertiary">
-          {t('l6d.layout.corner', { corner: cornerFor(direction) })}
-        </p>
+        <p className="text-xs text-tertiary">{t(`l6x.corner.sentence.${cornerFor(direction)}`)}</p>
         <Button size="sm" onClick={addMark} disabled={doc === ''}>
           {t('l6.bookmark.add')}
         </Button>

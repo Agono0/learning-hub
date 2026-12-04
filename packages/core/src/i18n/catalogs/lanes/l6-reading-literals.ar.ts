@@ -1,0 +1,35 @@
+/**
+ * Message keys owned by lane l6-reading-literals (Arabic, Modern Standard). Keys are prefixed `l6x.`.
+ * Add this lane's keys here, in both locales, and nowhere else.
+ */
+export const ar: Record<string, string> = {
+  'l6x.page.addSource': 'أضف مصدرًا',
+  'l6x.page.dailyResurfacing': 'إعادة الظهور اليومية',
+  'l6x.page.noResurface': 'لا توجد مقتطفات لإعادة عرضها.',
+  'l6x.page.pickPrefix': 'اختر مصدرًا من القائمة على اليمين، أو انقر',
+  'l6x.page.pickSuffix': 'لاستيراد ملف PDF،',
+  'l6x.lib.title': 'مكتبة القراءة، حسب الأولوية',
+  'l6x.lib.loading': 'جارٍ تحميل المكتبة…',
+  'l6x.lib.loadError': 'تعذّر تحميل المكتبة.',
+  'l6x.lib.moreError': 'تعذّر تحميل المزيد. المصادر المحمّلة لم تتغيّر.',
+  'l6x.lib.end': 'نهاية المصادر المطابقة.',
+  'l6x.lib.rowSummary': '{kind} · {percent}% · الأولوية {priority} · {status}',
+  'l6x.kind.pdf': 'PDF',
+  'l6x.kind.epub': 'EPUB',
+  'l6x.kind.article': 'مقال',
+  'l6x.kind.paste': 'نص ملصق',
+  'l6x.kind.youtube': 'يوتيوب',
+  'l6x.kind.markdown': 'Markdown',
+  'l6x.status.queued': 'في الانتظار',
+  'l6x.status.unread': 'غير مقروء',
+  'l6x.status.finished': 'مكتمل',
+  'l6x.status.reading': 'قيد القراءة',
+  'l6x.status.done': 'مكتمل',
+  'l6x.corner.sentence.left': 'تقع العلامات على الحافة اليسرى.',
+  'l6x.corner.sentence.right': 'تقع العلامات على الحافة اليمنى.',
+  'l6x.font.arabic-naskh': 'نسخ عربي',
+  'l6x.font.arabic-sans': 'عربي بلا زوائد',
+  'l6x.font.serif': 'بخطوط زخرفية',
+  'l6x.font.sans': 'بلا زوائد',
+  'l6x.font.dyslexic': 'ملائم لعسر القراءة',
+}

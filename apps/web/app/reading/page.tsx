@@ -682,7 +682,7 @@ export default function ReadingPage() {
                   setIngestOpen(true)
                 }}
               >
-                <Plus className="h-4 w-4" /> Add source
+                <Plus className="h-4 w-4" /> {tIdle('l6x.page.addSource')}
               </Button>
             </div>
           }
@@ -753,7 +753,7 @@ export default function ReadingPage() {
 
             <div className="panel mt-4">
               <div className="label mb-2 flex items-center justify-between">
-                <span>Daily resurfacing</span>
+                <span>{tIdle('l6x.page.dailyResurfacing')}</span>
                 {(resurfaceData?.resurface ?? []).length > 0 && (
                   <button
                     className="text-xs normal-case text-ac-text hover:text-ac-text dark:text-indigo-400 dark:hover:text-indigo-300"
@@ -773,7 +773,7 @@ export default function ReadingPage() {
                 </div>
               ))}
               {(resurfaceData?.resurface ?? []).length === 0 && (
-                <p className="text-xs text-tertiary">No highlights to resurface.</p>
+                <p className="text-xs text-tertiary">{tIdle('l6x.page.noResurface')}</p>
               )}
             </div>
           </aside>
@@ -1457,7 +1457,8 @@ export default function ReadingPage() {
               </>
             ) : (
               <div className="panel text-sm text-tertiary">
-                Pick a source on the left, or click <strong>Add source</strong> to import a PDF,
+                {tIdle('l6x.page.pickPrefix')} <strong>{tIdle('l6x.page.addSource')}</strong>{' '}
+                {tIdle('l6x.page.pickSuffix')}
                 {tIdle('l6.rpage.epubOr')}
               </div>
             )}

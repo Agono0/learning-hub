@@ -32,7 +32,7 @@ export function ReadingLibraryPanel(props: Props) {
   const clear = () => props.onScope({ query: '', kind: 'all', status: 'all' })
   return (
     <div className="space-y-3">
-      <div className="label px-1">Reading library, by priority</div>
+      <div className="label px-1">{t('l6x.lib.title')}</div>
       <label className="block text-xs">
         {t('l6.rlib.searchTitles')}
         <input
@@ -54,7 +54,7 @@ export function ReadingLibraryPanel(props: Props) {
           >
             {SOURCE_KINDS.map((kind) => (
               <option key={kind} value={kind}>
-                {kind === 'all' ? t('l6.rcopy.libAllKinds') : kind}
+                {kind === 'all' ? t('l6.rcopy.libAllKinds') : t(`l6x.kind.${kind}`)}
               </option>
             ))}
           </select>
@@ -69,7 +69,7 @@ export function ReadingLibraryPanel(props: Props) {
           >
             {SOURCE_STATUSES.map((status) => (
               <option key={status} value={status}>
-                {status === 'all' ? t('l6.rcopy.libAllStatuses') : status}
+                {status === 'all' ? t('l6.rcopy.libAllStatuses') : t(`l6x.status.${status}`)}
               </option>
             ))}
           </select>
@@ -103,10 +103,10 @@ export function ReadingLibraryPanel(props: Props) {
         </p>
       )}
       {props.pending ? (
-        <p role="status">Loading library…</p>
+        <p role="status">{t('l6x.lib.loading')}</p>
       ) : props.error && !sources.length ? (
         <div role="alert">
-          Could not load the library.{' '}
+          {t('l6x.lib.loadError')}{' '}
           <button className="underline" onClick={props.onRetry}>
             {t('l6.rlib.retry')}
           </button>
@@ -142,8 +142,12 @@ export function ReadingLibraryPanel(props: Props) {
                     />
                   </div>
                   <span className="mt-1 block text-xs text-tertiary">
-                    {source.kind} · {Math.round(source.position)}% · priority {source.priority} ·{' '}
-                    {source.status}
+                    {t('l6x.lib.rowSummary', {
+                      kind: t(`l6x.kind.${source.kind}`),
+                      percent: Math.round(source.position),
+                      priority: source.priority,
+                      status: t(`l6x.status.${source.status}`),
+                    })}
                   </span>
                 </button>
                 {source.kind === 'epub' && (
@@ -158,7 +162,7 @@ export function ReadingLibraryPanel(props: Props) {
             ))}
           </div>
           {props.moreError && (
-            <p role="alert">Could not load more. Loaded sources are unchanged.</p>
+            <p role="alert">{t('l6x.lib.moreError')}</p>
           )}
           {props.hasMore && (
             <button className="btn w-full" disabled={props.fetchingMore} onClick={props.onMore}>
@@ -170,7 +174,7 @@ export function ReadingLibraryPanel(props: Props) {
             </button>
           )}
           {!!sources.length && !props.hasMore && (
-            <p className="text-xs">End of matching sources.</p>
+            <p className="text-xs">{t('l6x.lib.end')}</p>
           )}
         </>
       )}

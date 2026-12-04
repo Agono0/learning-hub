@@ -18,6 +18,7 @@ export const APP_READING_LANES = [
   'l6d-reading-studio',
   'l6m-multidoc',
   'l6u-reading-lists',
+  'l6-reading-literals',
   's5-reading-pen',
   's5-reading-welcome',
 ] as const

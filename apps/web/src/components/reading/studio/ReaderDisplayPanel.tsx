@@ -216,7 +216,7 @@ export function ReaderDisplayPanel({
             >
               {FONTS.filter((font) => font.script === script).map((font) => (
                 <option key={font.id} value={font.id}>
-                  {font.id}
+                  {t(`l6x.font.${font.id}`)}
                 </option>
               ))}
             </SelectField>

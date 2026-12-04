@@ -29,6 +29,7 @@ export const READING_LANES = [
   'l6u-reading-lists',
   'l6z-lookup',
   's5-reading-callers',
+  'l6-reading-literals',
   's5-reading-pen',
   's5-reading-welcome',
 ] as const
