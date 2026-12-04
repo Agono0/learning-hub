@@ -23,7 +23,16 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { enqueueCapture, type OutboxItem } from '@learning-hub/core/capture'
-import { shareToItem, type ShareItem } from '@learning-hub/core/capture/share-payload'
+import {
+  SHARE_MAX_BYTES,
+  buildSharePayload,
+  formatShareBytes,
+  isHandoffId,
+  oversizeMessage,
+  shareToItem,
+  type ShareHandoffMeta,
+  type ShareItem,
+} from '@learning-hub/core/capture/share-payload'
 import {
   previewLine,
   rememberedChip,
@@ -79,7 +88,7 @@ import {
   withinTarget,
 } from '@learning-hub/core/capture/share-performance'
 import { OUTBOX_ACCOUNT, drainLocalOutbox, localOutboxStore } from '@/lib/capture-outbox-store'
-import { apiGet } from '@/lib/transport'
+import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Callout } from '@/ui/Feedback'
 import { Button } from '@/ui/Button'
 import { Panel } from '@/ui/Panel'
@@ -88,8 +97,7 @@ import { TextArea } from '@/ui/Field'
 import { useToast } from '@/ui/Toast'
 
 const CAPTURE_PATH = '/api/hud/capture'
-/** The share target refuses a payload over 25 MB rather than holding it (SHR-010 rule 5). */
-const SHARE_MAX_BYTES = 25 * 1024 * 1024
+const HANDOFF_PATH = '/capture/share-target'
 const HANDOFF_KEY = 'lh.share.handoff.v1'
 const HANDOFF_PAYLOADS_KEY = 'lh.share.handoff.payloads.v1'
 const HISTORY_KEY = 'lh.share.destinations.v1'
@@ -124,25 +132,43 @@ function writeJson(key: string, value: unknown): boolean {
   }
 }
 
-/** The payload that arrived with the share, read once from the address. */
-function readShareFromAddress(): {
+interface Arrived {
   item: ShareItem | null
   refusal: string | null
   sourceApp: string | null
-} {
-  if (typeof window === 'undefined') return { item: null, refusal: null, sourceApp: null }
-  const q = new URLSearchParams(window.location.search)
-  const bytes = q.get('bytes')
-  const result = shareToItem({
-    text: q.get('text'),
-    url: q.get('url'),
-    title: q.get('title'),
-    mimeType: q.get('mime'),
-    fileName: q.get('file'),
-    byteSize: bytes === null ? null : Number(bytes),
-    sourceApp: q.get('app'),
-  })
+  /** The POST path's handoff id, when the address carries one. */
+  handoffId: string | null
+}
+
+/**
+ * The payload that arrived with the share. The GET path reads the address; the POST path reads the
+ * handoff meta the route kept. Both go through `buildSharePayload` and then `shareToItem`.
+ */
+function arrivedFrom(q: URLSearchParams, handoff: ShareHandoffMeta | null): Arrived {
+  const refused = q.get('refused')
+  const handoffId = q.get('handoff')
+  if (refused === 'too-large') {
+    return { item: null, refusal: oversizeMessage(), sourceApp: null, handoffId: null }
+  }
+  if (refused === 'unsupported-mime') {
+    return {
+      item: null,
+      refusal: 'This app shared a file type the capture target cannot take.',
+      sourceApp: null,
+      handoffId: null,
+    }
+  }
+  if (refused === 'empty') {
+    return {
+      item: null,
+      refusal: 'The share carried nothing to save.',
+      sourceApp: null,
+      handoffId: null,
+    }
+  }
+  const result = shareToItem(buildSharePayload(q, handoff))
   const sourceApp = (q.get('app') ?? '').trim() || null
+  const id = isHandoffId(handoffId) ? handoffId : null
   if (result.kind === 'refuse') {
     return {
       item: null,
@@ -151,9 +177,22 @@ function readShareFromAddress(): {
           ? 'This app shared a file type the capture target cannot take.'
           : 'The share carried nothing to save.',
       sourceApp,
+      handoffId: id,
     }
   }
-  return { item: result.item, refusal: null, sourceApp }
+  return { item: result.item, refusal: null, sourceApp, handoffId: id }
+}
+
+function readShareFromAddress(): Arrived {
+  if (typeof window === 'undefined') {
+    return { item: null, refusal: null, sourceApp: null, handoffId: null }
+  }
+  const q = new URLSearchParams(window.location.search)
+  // With a handoff id the item arrives after the meta is fetched; until then the sheet is empty.
+  if (isHandoffId(q.get('handoff'))) {
+    return { item: null, refusal: null, sourceApp: null, handoffId: q.get('handoff') }
+  }
+  return arrivedFrom(q, null)
 }
 
 export function ShareStudio() {
@@ -162,8 +201,8 @@ export function ShareStudio() {
   const sheetRef = useRef<HTMLDivElement | null>(null)
   const saveRef = useRef<HTMLDivElement | null>(null)
 
-  const arrived = useMemo(readShareFromAddress, [])
-  const [item] = useState<ShareItem | null>(arrived.item)
+  const [arrived, setArrived] = useState<Arrived>(readShareFromAddress)
+  const item = arrived.item
   const [text, setText] = useState(() =>
     arrived.item !== null && arrived.item.kind !== 'link'
       ? normaliseSharedText(arrived.item.body)
@@ -242,6 +281,31 @@ export function ShareStudio() {
     void recoverHandoff()
   }, [recoverHandoff])
 
+  // The POST share target kept the file in the handoff container: read its meta once and build the
+  // item through the same payload builder the address path uses (CAP-9).
+  useEffect(() => {
+    const id = arrived.handoffId
+    if (id === null || arrived.item !== null) return
+    let live = true
+    void (async () => {
+      try {
+        const meta = await apiGet<ShareHandoffMeta>(HANDOFF_PATH, { handoff: id })
+        if (!live) return
+        const next = arrivedFrom(new URLSearchParams(window.location.search), meta)
+        setArrived(next)
+        if (next.item !== null && next.item.kind !== 'link') {
+          setText(normaliseSharedText(next.item.body))
+        }
+        setStatus(next.refusal)
+      } catch {
+        if (live) setStatus('The shared file is no longer here. Share it again from the other app.')
+      }
+    })()
+    return () => {
+      live = false
+    }
+  }, [arrived.handoffId, arrived.item])
+
   // SHR-008: the sheet is measured, not asserted. The number is the time until the save button is
   // laid out and clickable, which is what a person waits for.
   useEffect(() => {
@@ -278,9 +342,7 @@ export function ShareStudio() {
       return
     }
     if (item.byteSize !== null && tooLarge(item.byteSize, SHARE_MAX_BYTES)) {
-      setStatus(
-        `The share is larger than ${Math.round(SHARE_MAX_BYTES / (1024 * 1024))} MB. It was refused, and a retry will not make it smaller.`,
-      )
+      setStatus(oversizeMessage())
       return
     }
     const kind = destination?.kind ?? 'inbox'
@@ -295,6 +357,10 @@ export function ShareStudio() {
       sourceUrl: item.kind === 'link' ? (cleanedUrl ?? item.body) : '',
       sourceTitle: requestTitle(item.title) ?? undefined,
       tags: [] as string[],
+      kind: item.kind,
+      surface: 'share' as const,
+      ...(item.mimeType !== null ? { mimeType: item.mimeType } : {}),
+      ...(item.byteSize !== null ? { byteSize: item.byteSize } : {}),
     }
     const clientId = newClientId()
     const result = await enqueueCapture(localOutboxStore, {
@@ -333,6 +399,10 @@ export function ShareStudio() {
     }
     await drainLocalOutbox()
     await refresh()
+    if (arrived.handoffId !== null) {
+      // The item is in the outbox, so the kept file is no longer needed (SHR-003 rule 2).
+      void apiSend(`${HANDOFF_PATH}?handoff=${arrived.handoffId}`, 'DELETE').catch(() => undefined)
+    }
     const tap: SheetTap = 'save'
     const action = sheetAction(tap)
     if (action.dismisses) setDismissed(true)
@@ -429,6 +499,9 @@ export function ShareStudio() {
               <span className="break-all text-sm" dir="auto">
                 {summary?.detail ?? item.body}
               </span>
+              {item.byteSize !== null && item.fileName !== null && (
+                <span className="text-xs text-tertiary">{formatShareBytes(item.byteSize)}</span>
+              )}
             </div>
             {item.kind !== 'link' && (
               <TextArea
