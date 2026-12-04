@@ -12,6 +12,7 @@ import { examDatesRepo } from '@learning-hub/db'
 import { validateExamDate, withCountdown } from '@learning-hub/core/exam-dates'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { reconcileRemindersForDate } from './_shared'
 import { upsertExamDateSchema } from './schema'
 
 /** The zone a date counts down in: its own when pinned, else the caller's. */
@@ -44,5 +45,8 @@ export const POST = withRoute(async (req: Request) => {
     return Response.json({ error: 'Invalid exam date', violations }, { status: 400 })
   }
   const date = examDatesRepo.createExamDate(draft)
+  // A date with no cadence row plans the default cadence's reminders (ARE-426 rules 1, 5).
+  const callerZone = new URL(req.url).searchParams.get('zone')
+  reconcileRemindersForDate(date, Date.now(), callerZone ?? date.zoneId ?? 'UTC')
   return Response.json({ date }, { status: 201 })
 })

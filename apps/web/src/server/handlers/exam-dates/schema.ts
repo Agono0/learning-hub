@@ -35,3 +35,12 @@ export const academicCalendarDraftSchema = z.object({
 })
 
 export const upsertAcademicCalendarSchema = z.object({ draft: academicCalendarDraftSchema })
+
+/** The reminder cadence of one exam date (spec 24.13 ARE-158, 24.53 ARE-426). */
+export const reminderSettingsSchema = z.object({
+  milestones: z.array(z.number().int().min(1).max(365)).max(8),
+  morningOf: z.boolean(),
+  morningTime: z.string().max(5),
+})
+
+export const upsertReminderSettingsSchema = z.object({ settings: reminderSettingsSchema })
