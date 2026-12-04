@@ -1494,3 +1494,7 @@ VRS-007 (history size cap) is wired in S6-X: stored in note_system_settings (mig
 | `core/blocks/paste.ts` URL choices      | A bare address pasted into an empty row offers bookmark, link in text or plain text                                                                                             | yes: url-paste.test.ts, dom/block-editor-url-paste.test.tsx               | `components/pages/blocks/BlockEditor.tsx` |
 | `core/keyfirst/vim.ts`                  | KLM-004: the optional Vim keys, off by default and off in any text field                                                                                                        | yes: vim.test.ts, dom/vim-keys.test.tsx                                   | `lib/vim-keys.ts` in `AppShell.tsx`       |
 | `core/knowledge/passage.ts`, `split.ts` | PAGE-2: extract and passage-link buttons                                                                                                                                        | yes: pages-surgery-api.test.ts, dom/page-surgery-extract-passage.test.tsx | `components/pages/PageSurgeryPanel.tsx`   |
+
+## Section 6 wiring note (S6-AE)
+
+Wired in S6-AE: TutorNotesPanel and TutorRatingSummary in TutorSessionsPanel (/online), PlanLimitNotice in app/tutor, FormListSearch in FormsWorkspace (/forms), ScrollToFirstMatch in app/layout.tsx.

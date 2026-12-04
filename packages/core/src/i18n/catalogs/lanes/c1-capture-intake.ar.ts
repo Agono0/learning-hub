@@ -97,7 +97,8 @@ export const ar: Record<string, string> = {
   'capture.undo.openTrash': 'افتح المهملات',
   'capture.filter.label': 'تصفية الالتقاطات',
   'capture.filter.placeholder': 'tag:biology before:2026-03-01',
-  'capture.filter.hint': '\u2066tag:\u2069 و\u2066source:\u2069 و\u2066before:\u2069 و\u2066after:\u2069 و\u2066has:link\u2069 تضيّق هذه القائمة.',
+  'capture.filter.hint':
+    '\u2066tag:\u2069 و\u2066source:\u2069 و\u2066before:\u2069 و\u2066after:\u2069 و\u2066has:link\u2069 تضيّق هذه القائمة.',
   'capture.filter.clear': 'امسح التصفية',
   'capture.filter.unknownKey': 'مرشّح غير معروف',
   'capture.filter.badValue': 'هذه القيمة غير صالحة',
@@ -152,7 +153,8 @@ export const ar: Record<string, string> = {
   'capture.camera.close': 'إغلاق الكاميرا',
   'capture.camera.shoot': 'التقاط صورة',
   'capture.camera.guide': 'ضع الصفحة داخل الإطار المتقطع.',
-  'capture.camera.denied': 'تم رفض الوصول إلى الكاميرا. يمكنك السماح به من إعدادات الموقع في المتصفح.',
+  'capture.camera.denied':
+    'تم رفض الوصول إلى الكاميرا. يمكنك السماح به من إعدادات الموقع في المتصفح.',
   'capture.camera.deniedImport': 'ما زال بإمكانك استيراد الصور من ملف.',
   'capture.camera.unavailable': 'لا توجد كاميرا متاحة هنا. استورد الصور من ملف بدلًا من ذلك.',
   'capture.camera.cropHint': 'الصندوق المتقطع: اقتراح للقص. لا يتم قص شيء تلقائيًا.',

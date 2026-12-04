@@ -245,6 +245,7 @@ import { en as en_t7_ambient_resurface } from './t7-ambient-resurface'
 import { en as en_transport_panel } from './transport-panel'
 import { en as en_tutor_page } from './tutor-page'
 import { en as en_vlt_epoch } from './vlt-epoch'
+import { en as en_wiring_S6_AE } from './wiring-S6-AE'
 
 export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_a11_calibration_panel,
@@ -488,4 +489,5 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_transport_panel,
   en_tutor_page,
   en_vlt_epoch,
+  en_wiring_S6_AE,
 ]

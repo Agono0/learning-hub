@@ -244,6 +244,7 @@ import { ar as ar_t7_ambient_resurface } from './t7-ambient-resurface.ar'
 import { ar as ar_transport_panel } from './transport-panel.ar'
 import { ar as ar_tutor_page } from './tutor-page.ar'
 import { ar as ar_vlt_epoch } from './vlt-epoch.ar'
+import { ar as ar_wiring_S6_AE } from './wiring-S6-AE.ar'
 
 export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_a11_calibration_panel,
@@ -487,4 +488,5 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_transport_panel,
   ar_tutor_page,
   ar_vlt_epoch,
+  ar_wiring_S6_AE,
 ]
