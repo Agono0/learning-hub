@@ -7,6 +7,7 @@ import {
   remainingSeconds,
   restoreScene,
   retryOffer,
+  sceneLayout,
 } from '../src/ambient/scene-states'
 
 const rows = [{ id: 'a' }, { id: 'b' }]
@@ -64,5 +65,19 @@ describe('elapsed time comes from a monotonic clock (AMB-5300, AMB-5303)', () =>
   it('never goes backwards or negative', () => {
     expect(elapsedSeconds(0, 5000, 1000)).toBe(0)
     expect(remainingSeconds(60, 75)).toBe(0)
+  })
+})
+
+describe('what the scene draws at a small size (AMB-6401, AMB-6403)', () => {
+  it('keeps the full screen at 360 and wider', () => {
+    expect(sceneLayout(360, 640)).toBe('full')
+    expect(sceneLayout(1280, 800)).toBe('full')
+  })
+  it('keeps the essentials below the narrowest phone width', () => {
+    expect(sceneLayout(300, 640)).toBe('essentials')
+  })
+  it('shows minutes only in a window too small for the timer', () => {
+    expect(sceneLayout(200, 250)).toBe('minutes-only')
+    expect(sceneLayout(500, 280)).toBe('minutes-only')
   })
 })

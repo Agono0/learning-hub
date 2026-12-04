@@ -185,7 +185,7 @@ export function RoomScenePanel({
 
   if (!floating) return body
   return (
-    <div className="fixed bottom-4 start-4 z-[60] max-w-sm">
+    <div className="fixed bottom-40 start-4 z-[60] max-w-sm sm:bottom-4">
       <Button variant="ghost" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
         {t('t7.room.title')}
       </Button>

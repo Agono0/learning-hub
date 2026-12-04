@@ -244,3 +244,25 @@ describe('the timer across a clock change (AMB-5300, AMB-5303)', () => {
     expect(timer()).toBe('24:40')
   })
 })
+
+describe('the watch-sized window (AMB-6401, AMB-6403)', () => {
+  it('keeps the timer, the pause control and the scene name at 300 wide', async () => {
+    setSize(300, 640)
+    renderRoute()
+    await screen.findByRole('dialog', { name: /Library/ })
+    await waitFor(() => expect(document.querySelector('[data-layout="essentials"]')).not.toBeNull())
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeTruthy()
+    expect(screen.getByText(/Library/i)).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Share or import' })).toBeNull()
+  })
+
+  it('shows minutes only at 200 by 250 and says the seconds are hidden', async () => {
+    setSize(200, 250)
+    renderRoute()
+    await screen.findByRole('dialog', { name: /Library/ })
+    expect(await screen.findByText('Seconds hidden')).toBeTruthy()
+    expect(document.querySelector('[data-layout="minutes-only"] p')!.textContent).toBe('25')
+    // The session is running at this size and sound is not refused.
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeTruthy()
+  })
+})

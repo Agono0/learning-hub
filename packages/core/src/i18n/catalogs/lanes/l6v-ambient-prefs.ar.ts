@@ -64,4 +64,6 @@ export const ar: Record<string, string> = {
     'تعذّر تحميل المشاهد. فتح هذه الشاشة من جديد يبدأ محاولة جديدة.',
   'ambient.state.savedMissing': 'المشهد الذي استخدمته آخر مرة لم يعد مثبتًا. اختر مشهدًا لتبدأ.',
   'ambient.state.lowBattery': 'البطارية منخفضة وقد تنتهي هذه الجلسة.',
+  'ambient.screen.more': 'المزيد',
+  'ambient.screen.secondsHidden': 'الثواني مخفية',
 }

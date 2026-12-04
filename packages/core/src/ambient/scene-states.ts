@@ -83,3 +83,25 @@ export function elapsedSeconds(bankedMs: number, runStartMs: number | null, nowM
 export function remainingSeconds(total: number, elapsed: number): number {
   return Math.max(0, total - elapsed)
 }
+
+export type SceneLayout = 'full' | 'essentials' | 'minutes-only'
+
+/** Below this width the screen keeps the timer, the pause control and the scene name (AMB-6401). */
+export const ESSENTIALS_MAX_WIDTH_PX = 319
+
+/** Below this width or height the timer shows minutes and says the seconds are hidden (AMB-6403). */
+export const MINUTES_ONLY_MAX_WIDTH_PX = 239
+export const MINUTES_ONLY_MAX_HEIGHT_PX = 299
+
+/**
+ * AMB-6401 rule 1 and AMB-6403 rule 2. The session runs at every size (AMB-6403 rule 1) and the
+ * screen never refuses to start in a small window (AMB-6403 rule 4): this only decides what is
+ * drawn, never whether the session exists.
+ */
+export function sceneLayout(width: number, height: number): SceneLayout {
+  if (width <= MINUTES_ONLY_MAX_WIDTH_PX || height <= MINUTES_ONLY_MAX_HEIGHT_PX) {
+    return 'minutes-only'
+  }
+  if (width <= ESSENTIALS_MAX_WIDTH_PX) return 'essentials'
+  return 'full'
+}

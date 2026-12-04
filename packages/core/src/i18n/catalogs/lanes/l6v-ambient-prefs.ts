@@ -71,4 +71,6 @@ export const en: Record<string, string> = {
   'ambient.state.savedMissing':
     'The scene you used last is not installed any more. Choose a scene to start.',
   'ambient.state.lowBattery': 'The battery is low and this session may end.',
+  'ambient.screen.more': 'More',
+  'ambient.screen.secondsHidden': 'Seconds hidden',
 }

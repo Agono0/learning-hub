@@ -23,6 +23,7 @@ import { SceneQualityNotice } from '@/components/ambient/SceneQualityNotice'
 import { useStoredSetting } from '@/lib/settings-store'
 import { writeDeviceStorage } from '@/lib/device-storage'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { useSceneLayout } from '@/components/ambient/useSceneLayout'
 
 const CURRENT_SCENE_KEY = 'ambient.current-scene'
 
@@ -59,6 +60,9 @@ export default function ScenePage() {
   // Failed loads in a row. It starts at zero every time the screen opens (AMB-8101 rule 4) and
   // goes back to zero when a load succeeds (AMB-7203 rule 4).
   const [failures, setFailures] = useState(0)
+  const [moreOpen, setMoreOpen] = useState(false)
+  const layout = useSceneLayout()
+  const small = layout !== 'full' && !moreOpen
   // Once a sheet has been opened it stays mounted, so closing and reopening keeps its state.
   const [pickerMounted, setPickerMounted] = useState(false)
   const [preferencesMounted, setPreferencesMounted] = useState(false)
@@ -171,13 +175,18 @@ export default function ScenePage() {
         scene={current}
         onlineScenesEnabled={onlineScenesEnabled}
         onExit={() => router.push('/focus')}
+        moreOpen={moreOpen}
+        onToggleMore={() => setMoreOpen((open) => !open)}
       />
       {/* A list that fails to load while a session runs changes nothing on this screen: the session
           keeps playing the scene it started with, and the failure shows only in the switcher's own
           list (AMB-8102 rules 1, 3 and 4). */}
       {/* One switch control; the list itself shows installed scenes only. */}
       {/* One pinned row for the four controls: it wraps onto a second line at 360 rather than scrolling a label out of view. */}
-      <div className="fixed end-4 top-4 z-[60] flex max-w-[calc(100vw-2rem)] flex-wrap justify-end gap-2">
+      <div
+        hidden={small}
+        className="fixed end-4 top-4 z-[60] flex max-w-[calc(100vw-2rem)] flex-wrap justify-end gap-2"
+      >
         {/* The switch control; the list itself shows installed scenes only. */}
         <button
           type="button"
@@ -213,7 +222,7 @@ export default function ScenePage() {
       {preferencesMounted && (
         <ScenePreferencesSheet open={preferencesOpen} onClose={() => setPreferencesOpen(false)} />
       )}
-      <SceneQualityNotice />
+      <SceneQualityNotice compact={small} />
       {pickerMounted && (
         <BackgroundPicker
           scene={current}
@@ -222,10 +231,12 @@ export default function ScenePage() {
           onSaved={setCurrent}
         />
       )}
-      <RoomScenePanel scenes={scenes.map((row) => ({ id: row.id, name: row.name }))} floating />
+      {!small && (
+        <RoomScenePanel scenes={scenes.map((row) => ({ id: row.id, name: row.name }))} floating />
+      )}
       <SceneShareSheet scene={current} open={sharing} onClose={() => setSharing(false)} />
       {switching && (
-        <div className="fixed inset-x-4 top-16 z-[60] mx-auto max-w-2xl rounded-2xl bg-white/90 p-4 shadow-xl backdrop-blur dark:bg-neutral-900/90">
+        <div className="fixed inset-x-4 top-16 z-[60] mx-auto max-w-2xl max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain rounded-2xl bg-white/90 p-4 shadow-xl backdrop-blur dark:bg-neutral-900/90">
           <SceneSwitcher currentId={current.id} onSelect={select} />
         </div>
       )}

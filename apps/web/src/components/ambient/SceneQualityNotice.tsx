@@ -37,7 +37,14 @@ function deviceClass(): DeviceClass {
   return window.matchMedia('(max-width: 600px)').matches ? 'phone' : 'desktop'
 }
 
-export function SceneQualityNotice({ className = '' }: { className?: string }) {
+export function SceneQualityNotice({
+  className = '',
+  compact = false,
+}: {
+  className?: string
+  /** On a small screen only the battery line stays; the budget chip moves off the first view. */
+  compact?: boolean
+}) {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
   const [hidden, setHidden] = useState(false)
@@ -147,14 +154,16 @@ export function SceneQualityNotice({ className = '' }: { className?: string }) {
             {t('ambient.state.lowBattery')}
           </p>
         )}
-        <p className="rounded-full bg-black/60 px-3 py-1 text-center text-[11px] text-white/85 backdrop-blur">
-          {t('ambient.quality.budget', {
-            level: t(`ambient.quality.level.${plan.level}`),
-            particles,
-            overlay: overlays === null ? '—' : overlays,
-            background: background === null ? '—' : background,
-          })}
-        </p>
+        {!compact && (
+          <p className="rounded-full bg-black/60 px-3 py-1 text-center text-[11px] text-white/85 backdrop-blur">
+            {t('ambient.quality.budget', {
+              level: t(`ambient.quality.level.${plan.level}`),
+              particles,
+              overlay: overlays === null ? '—' : overlays,
+              background: background === null ? '—' : background,
+            })}
+          </p>
+        )}
       </div>
     </div>
   )
