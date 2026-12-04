@@ -1132,4 +1132,65 @@ export const PRESETS = {
       }),
     check: (probe) => (probe.pill ? [] : ['the "Move to today" pill is not on the page']),
   },
+  // CAP-36 (#2065 section 4): the capture screens had never been rendered. Each state is one
+  // `?screen=&state=&lang=` of `capture-entry.tsx`, inside the AppShell content box. 390 is the width
+  // the task names; the probe reads what the checklist in docs/render-verification.md asks for: raw
+  // catalog keys, the document's direction, sideways scroll and Latin words left on an Arabic page.
+  capture: {
+    legacy: null,
+    page: 'capture.html',
+    states: ['en', 'ar'].flatMap((lang) =>
+      [
+        ['share', 'loaded'],
+        ['share', 'outbox'],
+        ['settings', 'loaded'],
+        ['settings', 'no-address'],
+        ['settings', 'held-mail'],
+        ['settings', 'rotated'],
+        ['queue', 'outbox'],
+        ['queue', 'server-rows'],
+      ].map(([screen, state]) => ({
+        label: `${screen}-${state}-${lang}`,
+        query: `screen=${screen}&state=${state}&lang=${lang}`,
+        vars: { lang },
+      })),
+    ),
+    widths: [
+      { width: 390, height: 844 },
+      { width: 1280, height: 900 },
+    ],
+    themes: ['light', 'dark'],
+    themeMode: 'atelier',
+    settle: 1200,
+    waitFor: '#screen',
+    name: 'capture/{state}-{width}-{theme}.png',
+    probe: (page) =>
+      page.evaluate(() => {
+        const text = document.getElementById('screen')?.innerText || ''
+        // A catalog key as a person would see it: three or more dotted lower-camel segments.
+        const rawKeys = [
+          ...new Set(text.match(/\b[a-z][a-zA-Z0-9]*(?:\.[a-z][a-zA-Z0-9]*){2,}\b/g) || []),
+        ]
+        const ar = document.documentElement.lang === 'ar'
+        const latinWords = ar
+          ? [...new Set(text.match(/\b[A-Za-z]{4,}\b/g) || [])].slice(0, 25)
+          : []
+        const box = document.getElementById('screen')
+        const style = box ? getComputedStyle(box) : null
+        return {
+          rootEmpty: text.trim().length === 0,
+          textLen: text.length,
+          dir: document.documentElement.dir,
+          lang: document.documentElement.lang,
+          rawKeys,
+          latinWordsOnArabic: latinWords,
+          shellMaxWidth: style ? style.maxWidth : null,
+          shellPadX: style ? style.paddingLeft : null,
+        }
+      }),
+    check: (probe) => [
+      ...(probe.rootEmpty ? ['screen rendered nothing'] : []),
+      ...(probe.rawKeys.length ? [`raw keys visible: ${probe.rawKeys.join(', ')}`] : []),
+    ],
+  },
 }

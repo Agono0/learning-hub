@@ -283,7 +283,7 @@ export default function CaptureSharePage() {
   const label = (c: Parameters<typeof sheetControlLabel>[0]) => t(sheetControlLabel(c).template)
 
   return (
-    <div dir={dir} className="mx-auto max-w-2xl space-y-4 p-4">
+    <div dir={dir} className="mx-auto max-w-2xl space-y-4">
       <PageHeader
         title={t('l6c.title')}
         subtitle={t('l6c.subtitle')}
@@ -392,7 +392,9 @@ export default function CaptureSharePage() {
                 className="space-y-2 rounded-[16px] border border-red-400/40 p-3 text-sm"
                 data-testid="held-capture"
               >
-                <p className="truncate font-medium">{heldText(h).slice(0, 200)}</p>
+                <p className="truncate font-medium" dir="auto">
+                  {heldText(h).slice(0, 200)}
+                </p>
                 <p role="alert">{heldNumbers(h)}</p>
                 <p className="text-tertiary">{t('l6c.share.held')}</p>
                 <p className="text-xs text-tertiary">{t('capture.reliability.held.retryHint')}</p>
@@ -417,7 +419,7 @@ export default function CaptureSharePage() {
             <ul className="space-y-2">
               {outbox.map((i) => (
                 <li key={i.clientId} className="flex items-center justify-between gap-2 text-sm">
-                  <span className="min-w-0 flex-1 truncate">
+                  <span className="min-w-0 flex-1 truncate" dir="auto">
                     {String((i.body as { text?: string }).text ?? '')}
                   </span>
                   <span className="text-tertiary">{stateText(i.state)}</span>

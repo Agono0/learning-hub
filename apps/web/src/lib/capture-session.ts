@@ -11,11 +11,12 @@
  * sessionStorage, so closing the tab is a sign-out). The kiosk half is a device flag a kiosk
  * deployment sets before the app loads, also in sessionStorage so it ends with the tab: this app has
  * no screen that switches a device into kiosk mode, and inventing one here would be a feature, not a
- * wiring. Until such a screen exists, `setKioskSession` is the seam a kiosk launcher (or a test)
- * uses.
+ * wiring. The switch is the launch address: a kiosk deployment opens the app with `?kiosk=1` and the
+ * tab is a kiosk session from then on (`?kiosk=0` ends it), read by `sessionKind()` and by
+ * `useSessionKind()`. It is tab-scoped on purpose: closing the tab ends it, like a guest session.
  */
 import { useEffect, useState } from 'react'
-import type { SessionKind } from '@learning-hub/core/capture'
+import { guestDestinations, type SessionKind } from '@learning-hub/core/capture'
 import { currentSession } from '@/lib/reading-guest'
 
 /** The kiosk flag. `'1'` means this tab is a kiosk session. */
@@ -32,9 +33,22 @@ export function setKioskSession(on: boolean): void {
   }
 }
 
+/**
+ * The kiosk switch a launch address carries: `?kiosk=1` turns it on for this tab, `?kiosk=0` turns
+ * it off, anything else leaves the tab as it was. Returns the state it set, or null when the address
+ * says nothing about it.
+ */
+export function applyKioskLaunch(search: string): boolean | null {
+  const value = new URLSearchParams(search).get('kiosk')
+  if (value !== '1' && value !== '0') return null
+  setKioskSession(value === '1')
+  return value === '1'
+}
+
 /** The session this tab is in. Kiosk wins over guest: a kiosk never captures. */
 export function sessionKind(): SessionKind {
   if (typeof window === 'undefined') return 'account'
+  applyKioskLaunch(window.location.search)
   try {
     if (window.sessionStorage.getItem(KIOSK_KEY) === '1') return 'kiosk'
   } catch {
@@ -54,4 +68,20 @@ export function useSessionKind(): SessionKind {
     setKind(sessionKind())
   }, [])
   return kind
+}
+
+/**
+ * The decks a session may be offered as a capture destination (CAP-007 rule 3). A deck belongs to the
+ * account, so it is outside a guest session and is not offered: the guest's captures go to the inbox
+ * on this device, which leaves with the session. An account or kiosk session sees every deck.
+ */
+export function offeredDecks<T extends { id: number | string }>(
+  kind: SessionKind,
+  decks: T[],
+): T[] {
+  if (kind !== 'guest') return decks
+  const { offered } = guestDestinations(
+    decks.map((deck) => ({ id: String(deck.id), inSession: false })),
+  )
+  return decks.filter((deck) => offered.includes(String(deck.id)))
 }

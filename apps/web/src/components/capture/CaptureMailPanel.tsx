@@ -25,7 +25,7 @@ import {
 import { addressVisible } from '@learning-hub/core/capture/shared-device'
 import { maskAddress } from '@learning-hub/core/capture/mail-address'
 import { formatMoment } from '@/lib/app-locale'
-import { useSessionKind } from '@/lib/capture-session'
+import { offeredDecks, useSessionKind } from '@/lib/capture-session'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { destinationEntries, useDestinationPrefs } from '@/lib/capture-destination-store'
 import { apiGet, apiSend } from '@/lib/transport'
@@ -133,6 +133,7 @@ export function CaptureMailPanel({
   now = Date.now,
 }: CaptureMailPanelProps = {}) {
   const t = useAppTranslator()
+  const sessionKind = useSessionKind()
   const [settings, setSettings] = useState<MailSettings | null>(null)
   const [copied, setCopied] = useState(false)
   const [note, setNote] = useState<string | null>(null)
@@ -153,12 +154,12 @@ export function CaptureMailPanel({
   useEffect(() => {
     let live = true
     apiGet<{ decks?: { id: number | string; name: string }[] }>('/api/decks')
-      .then((reply) => live && setDecks(reply?.decks ?? []))
+      .then((reply) => live && setDecks(offeredDecks(sessionKind, reply?.decks ?? [])))
       .catch(() => undefined)
     return () => {
       live = false
     }
-  }, [])
+  }, [sessionKind])
 
   const destinations = useMemo(() => destinationEntries(decks, prefs), [decks, prefs])
 
@@ -204,7 +205,7 @@ export function CaptureMailPanel({
 
   // A kiosk session has no capture address to show (CAP-34, CAP-007 rule 2): the address would be
   // handed to whoever walks up next. Read with the other hooks, above the early returns.
-  const showAddress = addressVisible(useSessionKind()).address
+  const showAddress = addressVisible(sessionKind).address
   const main = useMemo(() => settings?.addresses.find((entry) => entry.main) ?? null, [settings])
   const aliases = useMemo(
     () => (settings?.addresses ?? []).filter((entry) => !entry.main && !entry.expiresAt),

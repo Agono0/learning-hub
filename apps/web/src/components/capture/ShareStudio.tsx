@@ -98,6 +98,7 @@ import {
 import { Badge, Callout } from '@/ui/Feedback'
 import { Button } from '@/ui/Button'
 import { Panel } from '@/ui/Panel'
+import { offeredDecks, useSessionKind } from '@/lib/capture-session'
 import { pickerDestinations, useDestinationPrefs } from '@/lib/capture-destination-store'
 import { TextArea } from '@/ui/Field'
 import { useToast } from '@/ui/Toast'
@@ -814,6 +815,7 @@ export function ShareStudio() {
 /** The decks the chip row picks from; the preferences then choose the three it shows (SHR-007, CST-002). */
 function useQueryDecks(): { id: number; name: string; writable: boolean }[] {
   const [decks, setDecks] = useState<{ id: number; name: string; writable: boolean }[]>([])
+  const kind = useSessionKind()
   useEffect(() => {
     let live = true
     void apiGet<{ decks: { id: number; name: string }[] }>('/api/decks')
@@ -834,5 +836,6 @@ function useQueryDecks(): { id: number; name: string; writable: boolean }[] {
       live = false
     }
   }, [])
-  return decks
+  // CAP-007 rule 3: a guest is offered no deck, which belongs to the account and not the session.
+  return offeredDecks(kind, decks)
 }

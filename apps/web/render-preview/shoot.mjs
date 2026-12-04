@@ -252,6 +252,11 @@ function presetJob(name, overrides = {}) {
   job.states = (preset.states || DEFAULTS.states).map((state) =>
     typeof state === 'string' ? { label: state } : state,
   )
+  // `--only a,b` keeps the states whose label contains one of the words, so one screen can be reshot.
+  if (overrides.only?.length)
+    job.states = job.states.filter((state) =>
+      overrides.only.some((word) => state.label.includes(word)),
+    )
   return { preset, job }
 }
 
