@@ -21,7 +21,7 @@
  *   node scripts/build-hub-worker.mjs           write the asset
  *   node scripts/build-hub-worker.mjs --check    bundle in memory, write nothing, exit 1 on failure
  */
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { HUB_WORKER_OUT } from './lib/hub-worker-aliases.mjs'
@@ -43,12 +43,22 @@ try {
   process.exit(1)
 }
 
-const size = (bundle.bytes / 1024 / 1024).toFixed(2)
+const mb = (bytes) => (bytes / 1024 / 1024).toFixed(2)
+const size = mb(bundle.bytes)
+const lazy = mb(bundle.chunkBytes)
 if (checkOnly) {
-  console.log(`[hub-worker] ok: ${bundle.modules} modules, ${size} MB (nothing written)`)
+  console.log(
+    `[hub-worker] ok: ${bundle.modules} modules, ${size} MB entry + ${lazy} MB lazy chunks (nothing written)`,
+  )
 } else {
-  const outfile = resolve(root, HUB_WORKER_OUT)
-  mkdirSync(dirname(outfile), { recursive: true })
-  writeFileSync(outfile, bundle.contents)
-  console.log(`[hub-worker] wrote ${HUB_WORKER_OUT}: ${bundle.modules} modules, ${size} MB`)
+  // A removed dynamic import must not leave its old chunk behind: the directory is generated.
+  rmSync(resolve(root, 'apps/web/public/hub/chunks'), { recursive: true, force: true })
+  for (const file of bundle.outputs) {
+    const outfile = resolve(root, file.path)
+    mkdirSync(dirname(outfile), { recursive: true })
+    writeFileSync(outfile, file.contents)
+  }
+  console.log(
+    `[hub-worker] wrote ${HUB_WORKER_OUT}: ${bundle.modules} modules, ${size} MB entry + ${lazy} MB lazy chunks in ${bundle.outputs.length - 1} file(s)`,
+  )
 }

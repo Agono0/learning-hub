@@ -155,3 +155,4 @@ artifacts/
 # dev start. Generated, never committed: it is 21 MB of machine output and it
 # must not drift from apps/web/src/hub/worker.ts.
 apps/web/public/hub/worker.js
+apps/web/public/hub/chunks/
