@@ -81,9 +81,7 @@ export interface FocusPlan {
 
 /** Today's plan as the screen reads it. `nowIso` is the caller's clock, so this stays pure. */
 export function focusPlan(rows: readonly PlanBlockRow[], nowIso: string): FocusPlan {
-  const views = rows
-    .map(toBlockView)
-    .sort((a, b) => a.startsAt.localeCompare(b.startsAt))
+  const views = rows.map(toBlockView).sort((a, b) => a.startsAt.localeCompare(b.startsAt))
   const { shown, remaining } = visibleBlocks(views, nowIso)
   return {
     current: views.find((view) => isCurrent(view, nowIso)) ?? null,

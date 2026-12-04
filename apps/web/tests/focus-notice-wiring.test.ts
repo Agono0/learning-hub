@@ -35,14 +35,8 @@ vi.mock('@learning-hub/core/notifications/catalogue', () => ({
   sessionEndNotice: calls.sessionEndNotice,
 }))
 
-const {
-  noticeOnReturn,
-  breakEndShown,
-  cueAllowed,
-  dndOn,
-  dueNow,
-  recordsSessionEnd,
-} = await import('../src/lib/focus-notice-decisions')
+const { noticeOnReturn, breakEndShown, cueAllowed, dndOn, dueNow, recordsSessionEnd } =
+  await import('../src/lib/focus-notice-decisions')
 
 const window = { enabled: true, startMin: 22 * 60, endMin: 7 * 60 }
 
@@ -110,13 +104,25 @@ describe('the screen goes through the gate', () => {
   )
 
   it('calls the gate for each decision', () => {
-    for (const name of ['cueAllowed(', 'dueNow(', 'breakEndShown(', 'noticeOnReturn(', 'recordsSessionEnd(', 'dndOn(']) {
+    for (const name of [
+      'cueAllowed(',
+      'dueNow(',
+      'breakEndShown(',
+      'noticeOnReturn(',
+      'recordsSessionEnd(',
+      'dndOn(',
+    ]) {
       expect(source, name).toContain(name)
     }
   })
 
   it('no longer answers them with the older helpers', () => {
-    for (const name of ['dndSuppresses(', 'inNoticeQuietWindow(', 'noticeDueNow(', 'sessionEndAwayNotice(']) {
+    for (const name of [
+      'dndSuppresses(',
+      'inNoticeQuietWindow(',
+      'noticeDueNow(',
+      'sessionEndAwayNotice(',
+    ]) {
       expect(source, name).not.toContain(name)
     }
   })

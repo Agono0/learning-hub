@@ -32,7 +32,10 @@ const rows = [
 const nowIso = new Date(2026, 11, 4, 9, 30, 0, 0).toISOString()
 const plan = focusPlan(rows, nowIso)
 
-const html = (locale: 'en' | 'ar', over: Partial<React.ComponentProps<typeof FocusPlanStrip>> = {}) =>
+const html = (
+  locale: 'en' | 'ar',
+  over: Partial<React.ComponentProps<typeof FocusPlanStrip>> = {},
+) =>
   renderToStaticMarkup(
     React.createElement(FocusPlanStrip, {
       plan,
@@ -138,7 +141,13 @@ describe('the two files that draw the plan keep asking the rules', () => {
 
   it('the strip asks the cap and the note rules instead of restating them', () => {
     const strip = read('src/components/focus/FocusPlanStrip.tsx')
-    for (const name of ['remainingText(', 'planChangedNote(', 'MAX_BLOCKS_SHOWN', 'blockMinutes(', 'MIN_PLANNED_MINUTES']) {
+    for (const name of [
+      'remainingText(',
+      'planChangedNote(',
+      'MAX_BLOCKS_SHOWN',
+      'blockMinutes(',
+      'MIN_PLANNED_MINUTES',
+    ]) {
       expect(strip, name).toContain(name)
     }
     // A shared screen hides the plan, so the strip never decides that for itself.

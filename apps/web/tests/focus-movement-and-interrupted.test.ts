@@ -26,15 +26,14 @@ vi.mock('@/lib/use-app-translator', async () => {
 const { BreakPanel, WrapUpPanel } = await import('../src/components/focus/SessionOverlays')
 const { SessionStartSummary } = await import('../src/components/focus/SessionStartSummary')
 const { startBreak } = await import('@learning-hub/core/focus/breaks/break-state')
-const { MOVEMENT_PROMPT_KEYS, promptAt } = await import(
-  '@learning-hub/core/focus/breaks/movement'
-)
+const { MOVEMENT_PROMPT_KEYS, promptAt } = await import('@learning-hub/core/focus/breaks/movement')
 const { en } = await import('@learning-hub/core/i18n/catalogs/en')
 
 const render = (element: React.ReactElement): string =>
   renderToString(element).replace(/<!-- -->/g, '')
 
-const breakOf = (minutes: number) => startBreak({ sessionSeconds: 600, lengthMinutes: minutes, keepSound: true })
+const breakOf = (minutes: number) =>
+  startBreak({ sessionSeconds: 600, lengthMinutes: minutes, keepSound: true })
 
 const wrapUp = {
   focusedSeconds: 1200,

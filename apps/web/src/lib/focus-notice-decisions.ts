@@ -45,11 +45,7 @@ export function dndOn(draftDnd: boolean | undefined): boolean {
  * minute falls inside the quiet window. Quiet hours drop a cue rather than holding it, because a
  * cue is about the moment it marks.
  */
-export function cueAllowed(input: {
-  dnd: boolean
-  window: NoticeWindow
-  minute: number
-}): boolean {
+export function cueAllowed(input: { dnd: boolean; window: NoticeWindow; minute: number }): boolean {
   const dnd = duringSession({ dnd: input.dnd, kind: 'chime', suppressBreakReminders: false })
   if (dnd.shown === 'suppressed') return false
   return !isQuiet(hours(input.window), input.minute)
@@ -83,7 +79,8 @@ export function breakEndShown(input: {
   window: NoticeWindow
   minute: number
 }): boolean {
-  if (!duringBreak({ kind: 'break-end', breakEndEnabled: input.breakEndEnabled }).shown) return false
+  if (!duringBreak({ kind: 'break-end', breakEndEnabled: input.breakEndEnabled }).shown)
+    return false
   return (
     dueNow({
       kind: 'break-reminder',

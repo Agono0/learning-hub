@@ -78,7 +78,11 @@ export function FocusPlanStrip({
   const changed = planChangedNote(planChanged)
 
   return (
-    <section className="panel space-y-3" data-testid="focus-plan" aria-label={t('focus.plan.title')}>
+    <section
+      className="panel space-y-3"
+      data-testid="focus-plan"
+      aria-label={t('focus.plan.title')}
+    >
       <div className="flex items-center gap-2">
         <CalendarClock className="h-4 w-4 text-tertiary" />
         <h2 className="text-sm font-medium">{t('focus.plan.title')}</h2>
@@ -136,9 +140,6 @@ export function FocusPlanStrip({
 }
 
 /** The note a start carries when the block was shorter than the five minute floor. */
-export function planFloorNote(
-  notes: readonly string[],
-  t: Translate,
-): string | null {
+export function planFloorNote(notes: readonly string[], t: Translate): string | null {
   return notes.length > 0 ? t('focus.plan.floor', { minutes: MIN_PLANNED_MINUTES }) : null
 }

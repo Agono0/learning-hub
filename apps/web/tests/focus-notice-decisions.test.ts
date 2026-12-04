@@ -83,7 +83,9 @@ describe('the break end line', () => {
   })
 
   it('does not show when the user switched break end off', () => {
-    expect(breakEndShown({ breakEndEnabled: false, window: window(false), minute: 600 })).toBe(false)
+    expect(breakEndShown({ breakEndEnabled: false, window: window(false), minute: 600 })).toBe(
+      false,
+    )
   })
 
   it('is held inside the quiet window', () => {
