@@ -8,6 +8,7 @@
  * state a person reads ("not measured" is its own state, never a confident zero), orders the rows,
  * and turns the refusal the AI gate throws into the same words.
  */
+import { getLimit } from '../plans/limits'
 
 /** One meter as `GET /api/usage` returns it; only the fields a row reads. */
 export interface UsageMeterInput {
@@ -21,7 +22,7 @@ export interface UsageMeterInput {
   resetAt: string | null
 }
 
-export type UsageRowKind = 'not-measured' | 'under' | 'near' | 'over'
+export type UsageRowKind = 'not-measured' | 'under' | 'near' | 'over' | 'unreadable'
 
 export interface UsageRow {
   limitKey: string
@@ -58,8 +59,9 @@ export function usageRow(meter: UsageMeterInput): UsageRow {
 const RANK: Readonly<Record<UsageRowKind, number>> = {
   over: 0,
   near: 1,
-  under: 2,
-  'not-measured': 3,
+  unreadable: 2,
+  under: 3,
+  'not-measured': 4,
 }
 
 /** Over first, then near, then the rest; a stable order inside a state (USE-004 rule 8). */
@@ -120,4 +122,64 @@ export function planLimitRefusal(error: unknown): PlanLimitRefusal | null {
     limit: d.limit,
     resetAt: typeof d.resetAt === 'string' ? d.resetAt : null,
   }
+}
+
+/** The one meter that reads from the automations engine, not the meter table (B6, AUE-009). */
+export const AUTOMATION_METER_KEY = 'automation_runs_monthly'
+
+/** `GET /api/automations/usage` as a row reads it: the same figures the engine refuses a run on. */
+export interface AutomationUsageInput {
+  /** The monthly run cap, or null when the plan sets none. */
+  limit: number | null
+  /** True when the plan's run limit could not be read: runs are held back, nothing is switched off. */
+  unreadable: boolean
+  used: number
+  resetAt: string | null
+  /** Runs the quota refused this period, counted from the drop rows. */
+  droppedRuns: number
+  enabled: { count: number; cap: number | null }
+}
+
+/**
+ * The automation row, measured from the automations engine.
+ *
+ * `/api/usage` reads the meter table, and the automations engine never writes there: its count is
+ * the run rows themselves (`countRunsSince`), the same rows the quota refuses on. So the row that
+ * said "not measured" is replaced by the figure the engine enforces, and only when the read
+ * succeeded. A failed read leaves the row exactly as the meter table had it, which is the honest
+ * "not measured" and never a confident zero. An unreadable cap is its own state: the count is real,
+ * the limit is not known, and runs are held back.
+ */
+export function withAutomationUsage(
+  rows: readonly UsageRow[],
+  usage: AutomationUsageInput | null,
+): UsageRow[] {
+  if (usage === null) return [...rows]
+  const limit = usage.unreadable ? null : usage.limit
+  const near = (getLimit(AUTOMATION_METER_KEY)?.nearPercent ?? 80) / 100
+  const kind: UsageRowKind = usage.unreadable
+    ? 'unreadable'
+    : limit !== null && usage.used > limit
+      ? 'over'
+      : limit !== null && limit > 0 && usage.used >= limit * near
+        ? 'near'
+        : 'under'
+  const share = limit !== null && limit > 0 ? Math.min(1, Math.max(0, usage.used / limit)) : null
+  const row: UsageRow = {
+    limitKey: AUTOMATION_METER_KEY,
+    unit: 'requests',
+    kind,
+    used: usage.used,
+    limit,
+    share,
+    resetAt: usage.resetAt,
+  }
+  const found = rows.some((entry) => entry.limitKey === AUTOMATION_METER_KEY)
+  const next = found
+    ? rows.map((entry) => (entry.limitKey === AUTOMATION_METER_KEY ? row : entry))
+    : [...rows, row]
+  return next
+    .map((entry, index) => ({ entry, index }))
+    .sort((a, b) => RANK[a.entry.kind] - RANK[b.entry.kind] || a.index - b.index)
+    .map((pair) => pair.entry)
 }

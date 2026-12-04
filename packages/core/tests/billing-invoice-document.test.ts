@@ -25,11 +25,14 @@ import {
 import { deliveryRow, deliveryWording } from '../src/billing/invoice-delivery'
 import { deliveryView, type RecordsInput } from '../src/billing/records'
 import {
+  AUTOMATION_METER_KEY,
   PLAN_LIMIT_CODE,
   bytesLabel,
   planLimitRefusal,
   usageRow,
   usageRows,
+  withAutomationUsage,
+  type AutomationUsageInput,
   type UsageMeterInput,
 } from '../src/billing/usage-rows'
 
@@ -376,5 +379,83 @@ describe('the over-limit refusal as a state (B6)', () => {
   it('has no reset date for a level meter', () => {
     const { resetAt: _drop, ...noReset } = refusal.detail
     expect(planLimitRefusal({ code: PLAN_LIMIT_CODE, detail: noReset })?.resetAt).toBeNull()
+  })
+})
+
+describe('the automation meter, read from the engine', () => {
+  const unmeasured = (): UsageMeterInput[] => [
+    {
+      limitKey: AUTOMATION_METER_KEY,
+      unit: 'requests',
+      value: null,
+      measured: false,
+      state: 'under',
+      effectiveLimit: 100,
+      resetAt: '2027-01-01T00:00:00.000Z',
+    },
+    {
+      limitKey: 'ai_requests_monthly',
+      unit: 'requests',
+      value: 10,
+      measured: true,
+      state: 'under',
+      effectiveLimit: 100,
+      resetAt: '2027-01-01T00:00:00.000Z',
+    },
+  ]
+
+  const engine = (over: Partial<AutomationUsageInput> = {}): AutomationUsageInput => ({
+    limit: 100,
+    unreadable: false,
+    used: 42,
+    resetAt: '2027-01-01T00:00:00.000Z',
+    droppedRuns: 0,
+    enabled: { count: 3, cap: 10 },
+    ...over,
+  })
+
+  const automationRow = (rows: ReturnType<typeof withAutomationUsage>) =>
+    rows.find((row) => row.limitKey === AUTOMATION_METER_KEY)!
+
+  it('replaces the row the meter table could not measure with the engine count', () => {
+    const row = automationRow(withAutomationUsage(usageRows(unmeasured()), engine()))
+    expect(row).toMatchObject({
+      limitKey: AUTOMATION_METER_KEY,
+      kind: 'under',
+      used: 42,
+      limit: 100,
+      resetAt: '2027-01-01T00:00:00.000Z',
+    })
+    expect(row.share).toBeCloseTo(0.42, 5)
+  })
+
+  it('leaves every row exactly as it was when the engine read failed', () => {
+    const rows = usageRows(unmeasured())
+    expect(withAutomationUsage(rows, null)).toEqual(rows)
+    expect(automationRow(withAutomationUsage(rows, null)).kind).toBe('not-measured')
+  })
+
+  it('calls a run count over the cap over, and the same count near it at 80 per cent', () => {
+    const over = automationRow(withAutomationUsage(usageRows(unmeasured()), engine({ used: 101 })))
+    expect(over.kind).toBe('over')
+    expect(over.share).toBe(1)
+    const near = automationRow(withAutomationUsage(usageRows(unmeasured()), engine({ used: 80 })))
+    expect(near.kind).toBe('near')
+  })
+
+  it('keeps the count and drops the limit when the plan cap could not be read', () => {
+    const row = automationRow(
+      withAutomationUsage(usageRows(unmeasured()), engine({ unreadable: true })),
+    )
+    expect(row.kind).toBe('unreadable')
+    expect(row.used).toBe(42)
+    expect(row.limit).toBeNull()
+    expect(row.share).toBeNull()
+  })
+
+  it('sorts the automation row to the top when it is over, like every other meter', () => {
+    const rows = withAutomationUsage(usageRows(unmeasured()), engine({ used: 500 }))
+    expect(rows[0].limitKey).toBe(AUTOMATION_METER_KEY)
+    expect(rows[1].limitKey).toBe('ai_requests_monthly')
   })
 })

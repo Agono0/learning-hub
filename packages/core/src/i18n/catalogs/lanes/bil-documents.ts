@@ -38,6 +38,15 @@ export const en: Record<string, string> = {
   'billing.usage.state.under': 'Within the limit',
   'billing.usage.state.near': 'Near the limit',
   'billing.usage.state.over': 'Over the limit',
+  'billing.usage.state.unreadable': 'Limit not readable',
+  'billing.usage.automation.unreadable':
+    '{used} runs were recorded. The plan run limit could not be read, so runs are held back and nothing is switched off.',
+  'billing.usage.automation.dropped':
+    '{count} runs were held back this month because the run limit was reached.',
+  'billing.usage.automation.enabled': '{count} of {cap} automation rules are on.',
+  'billing.usage.automation.enabled.uncapped': '{count} automation rules are on.',
+  'billing.usage.automation.unavailable':
+    'The run count from the automations engine could not be read just now.',
   'billing.usage.used': '{used} of {limit}',
   'billing.usage.used.unlimited': '{used}, no limit on this plan',
   'billing.usage.not-measured.detail': 'Nothing has been recorded for this period yet.',
