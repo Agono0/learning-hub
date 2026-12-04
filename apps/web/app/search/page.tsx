@@ -19,6 +19,7 @@ import { ChipPicker } from '@/components/ui/chip-picker'
 import { SEARCH_KIND_LABELS } from '@/lib/search-kinds'
 import { Marked, matchCountLabel, type SearchMarkRange } from '@/components/SearchMarks'
 import { SavedSearchesPanel } from '@/components/SavedSearchesPanel'
+import { LibrarySearch } from '@/components/search/LibrarySearch'
 import {
   SCOPE_KINDS,
   SEARCH_SCOPES,
@@ -186,6 +187,10 @@ function SearchPageInner() {
   const [activeScope, setActiveScope] = useState<string>(() =>
     defaultScopeForArea(params.get('area')),
   )
+  // SRCH-1: `?mode=library` opens the library search (documents, highlights, handwriting, attached files).
+  const [mode, setMode] = useState<'everything' | 'library'>(
+    params.get('mode') === 'library' ? 'library' : 'everything',
+  )
   const [aiQuestion, setAiQuestion] = useState('')
   const [nl, setNl] = useState<NlSearchResponse | null>(null)
   const [nlLoading, setNlLoading] = useState(false)
@@ -197,7 +202,7 @@ function SearchPageInner() {
     return () => clearTimeout(t)
   }, [query])
 
-  const search = useSearch(debounced, activeScope)
+  const search = useSearch(mode === 'library' ? '' : debounced, activeScope)
   const { data, isFetching, error: searchError } = search
 
   const shown = data?.hits ?? []
@@ -256,6 +261,7 @@ function SearchPageInner() {
                 setNlLoading(false)
               }}
               autoFocus
+              id="search-query-input"
               aria-label="Search query"
             />
             {query && (
@@ -402,23 +408,41 @@ function SearchPageInner() {
           )}
           {nl?.needsSetup && <SearchTipsStrip t={t} />}
 
-          {/* Scope selector (QRY-006 rule 5): a scope is a group of kinds, and choosing one asks the
-              server for that group only — 25 hits a page instead of the capped overview. */}
           <ChipPicker
             className="mt-3"
-            label="Search in"
-            items={SEARCH_SCOPES.map((scope) => ({
-              value: scope,
-              label: SCOPE_LABELS[scope] ?? scope,
-            }))}
-            value={activeScope}
-            onChange={(scope) => {
-              setActiveScope(scope)
+            label={t('s6b.search.mode.label')}
+            items={[
+              { value: 'everything', label: t('s6b.search.mode.everything') },
+              { value: 'library', label: t('s6b.search.mode.library') },
+            ]}
+            value={mode}
+            onChange={(next) => {
+              setMode(next as 'everything' | 'library')
               setNl(null)
               nlRequest.current++
               setNlLoading(false)
             }}
           />
+
+          {/* Scope selector (QRY-006 rule 5): a scope is a group of kinds, and choosing one asks the
+              server for that group only — 25 hits a page instead of the capped overview. */}
+          {mode === 'everything' && (
+            <ChipPicker
+              className="mt-3"
+              label="Search in"
+              items={SEARCH_SCOPES.map((scope) => ({
+                value: scope,
+                label: SCOPE_LABELS[scope] ?? scope,
+              }))}
+              value={activeScope}
+              onChange={(scope) => {
+                setActiveScope(scope)
+                setNl(null)
+                nlRequest.current++
+                setNlLoading(false)
+              }}
+            />
+          )}
         </Panel>
       </MotionSurface>
 
@@ -427,137 +451,154 @@ function SearchPageInner() {
           result set runs the same deterministic choreography instead of
           inheriting a finished animation. Keys/classes/onClick stay on the hit
           buttons; StaggerItem only wraps them. */}
-      {debounced && searchError && (
-        <Callout tone="danger" title="Search failed">
-          {searchError}{' '}
-          <button type="button" className="underline" onClick={search.retry}>
-            Retry search
-          </button>
-        </Callout>
-      )}
-      {debounced ? (
-        shown.length > 0 ? (
-          <div className="space-y-2">
-            <p className="text-xs text-tertiary">
-              {shown.length} loaded result{shown.length === 1 ? '' : 's'} ·{' '}
-              {searchScopeLabel(activeScope)}
-              {data?.mode === 'like' ? ' · substring fallback (FTS unavailable)' : ''}
-              {isFetching ? ' · loading…' : ''}
-            </p>
-            {activeScope === 'all' && (
-              <Callout tone="neutral">
-                Capped overview: up to 24 knowledge hits plus 8 tasks, grouped by scope. Pick a
-                scope, or use See all, to reach the matches this overview leaves out.
-              </Callout>
-            )}
-            {activeScope === 'all' && (
-              <div className="space-y-4">
-                {GROUP_ORDER.map((group) => {
-                  const groupHits = shown.filter((hit) =>
-                    (SCOPE_KINDS[group] as readonly string[]).includes(hit.kind),
-                  )
-                  const count = data?.counts?.[group]
-                  if (groupHits.length === 0 && (!count || count === '0')) return null
-                  return (
-                    <section key={group} className="space-y-2">
-                      <div className="flex items-center justify-between gap-2">
+      {mode === 'library' ? (
+        <LibrarySearch
+          query={debounced}
+          onQuery={(next) => {
+            setQuery(next)
+            setDebounced(next.trim())
+            document.getElementById('search-query-input')?.focus()
+          }}
+        />
+      ) : (
+        <>
+          {debounced && searchError && (
+            <Callout tone="danger" title="Search failed">
+              {searchError}{' '}
+              <button type="button" className="underline" onClick={search.retry}>
+                Retry search
+              </button>
+            </Callout>
+          )}
+          {debounced ? (
+            shown.length > 0 ? (
+              <div className="space-y-2">
+                <p className="text-xs text-tertiary">
+                  {shown.length} loaded result{shown.length === 1 ? '' : 's'} ·{' '}
+                  {searchScopeLabel(activeScope)}
+                  {data?.mode === 'like' ? ' · substring fallback (FTS unavailable)' : ''}
+                  {isFetching ? ' · loading…' : ''}
+                </p>
+                {activeScope === 'all' && (
+                  <Callout tone="neutral">
+                    Capped overview: up to 24 knowledge hits plus 8 tasks, grouped by scope. Pick a
+                    scope, or use See all, to reach the matches this overview leaves out.
+                  </Callout>
+                )}
+                {activeScope === 'all' && (
+                  <div className="space-y-4">
+                    {GROUP_ORDER.map((group) => {
+                      const groupHits = shown.filter((hit) =>
+                        (SCOPE_KINDS[group] as readonly string[]).includes(hit.kind),
+                      )
+                      const count = data?.counts?.[group]
+                      if (groupHits.length === 0 && (!count || count === '0')) return null
+                      return (
+                        <section key={group} className="space-y-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <h3 className="text-xs font-medium uppercase tracking-wide text-faint">
+                              {SCOPE_LABELS[group]} {count ? `· ${count}` : ''}
+                            </h3>
+                            {count &&
+                              count !== '0' &&
+                              shouldOfferSeeAll(Number(count.replace('+', ''))) && (
+                                <button
+                                  type="button"
+                                  className="text-xs underline text-tertiary"
+                                  onClick={() => setActiveScope(group)}
+                                >
+                                  See all {count} in {SCOPE_LABELS[group]}
+                                </button>
+                              )}
+                          </div>
+                          <ResultList hits={groupHits} query={debounced} />
+                        </section>
+                      )
+                    })}
+                    {shown.some((hit) => hit.kind === 'task') && (
+                      <section className="space-y-2">
                         <h3 className="text-xs font-medium uppercase tracking-wide text-faint">
-                          {SCOPE_LABELS[group]} {count ? `· ${count}` : ''}
+                          Tasks
                         </h3>
-                        {count &&
-                          count !== '0' &&
-                          shouldOfferSeeAll(Number(count.replace('+', ''))) && (
-                            <button
-                              type="button"
-                              className="text-xs underline text-tertiary"
-                              onClick={() => setActiveScope(group)}
-                            >
-                              See all {count} in {SCOPE_LABELS[group]}
-                            </button>
-                          )}
-                      </div>
-                      <ResultList hits={groupHits} query={debounced} />
-                    </section>
-                  )
-                })}
-                {shown.some((hit) => hit.kind === 'task') && (
-                  <section className="space-y-2">
-                    <h3 className="text-xs font-medium uppercase tracking-wide text-faint">
-                      Tasks
-                    </h3>
-                    <ResultList
-                      hits={shown.filter((hit) => hit.kind === 'task')}
-                      query={debounced}
-                    />
-                  </section>
+                        <ResultList
+                          hits={shown.filter((hit) => hit.kind === 'task')}
+                          query={debounced}
+                        />
+                      </section>
+                    )}
+                  </div>
+                )}
+                <MotionSurface
+                  id="search.page.list"
+                  key={`${debounced}|${activeScope}`}
+                  className="space-y-2"
+                >
+                  {shown.map((hit, i) => (
+                    <MotionItem key={`${hit.kind}:${hit.id}`} index={i}>
+                      <Link
+                        // Every result is a route: a page of results would prefetch the lot.
+                        prefetch={false}
+                        href={hit.href}
+                        className="panel block w-full text-start transition-colors hover:border-indigo-400/60"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-medium text-sm">
+                            <Marked text={hit.title || '(untitled)'} />
+                            {hit.kind === 'task' && hit.done ? (
+                              <Badge tone="neutral" className="ms-2 align-middle">
+                                done
+                              </Badge>
+                            ) : null}
+                          </span>
+                          <span className="shrink-0 rounded-full bg-neutral-100 px-2 py-0.5 text-xs text-tertiary dark:bg-(--hub-panel-2)">
+                            {KIND_LABELS[hit.kind] ?? hit.kind}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-sm text-tertiary leading-relaxed">
+                          <Marked text={hit.snippet} ranges={hit.snippetRanges} />
+                        </p>
+                      </Link>
+                    </MotionItem>
+                  ))}
+                </MotionSurface>
+                {!search.more && shown.length >= 5000 && (
+                  <Callout tone="neutral">
+                    You reached the browsing limit. Narrow the query to find more specific records.
+                  </Callout>
+                )}
+                {search.more && (
+                  <button type="button" className="btn-secondary" onClick={search.loadMore}>
+                    Load more in {SCOPE_LABELS[activeScope] ?? activeScope}
+                  </button>
                 )}
               </div>
-            )}
-            <MotionSurface
-              id="search.page.list"
-              key={`${debounced}|${activeScope}`}
-              className="space-y-2"
+            ) : isFetching ? (
+              <div className="space-y-2" aria-hidden="true">
+                <Skeleton className="h-16 w-full" />
+                <Skeleton className="h-16 w-full" />
+                <Skeleton className="h-16 w-full" />
+              </div>
+            ) : (
+              <EmptyState title="No matches" icon={<Search className="h-10 w-10 text-faint" />}>
+                <p>
+                  Nothing found in {searchScopeLabel(activeScope)} for “{debounced}”. Try fewer
+                  words, a synonym — or use Ask above to let the planner try several keyword angles.
+                </p>
+              </EmptyState>
+            )
+          ) : (
+            <EmptyState
+              title="Search your library"
+              icon={<Search className="h-10 w-10 text-faint" />}
             >
-              {shown.map((hit, i) => (
-                <MotionItem key={`${hit.kind}:${hit.id}`} index={i}>
-                  <Link
-                    // Every result is a route: a page of results would prefetch the lot.
-                    prefetch={false}
-                    href={hit.href}
-                    className="panel block w-full text-start transition-colors hover:border-indigo-400/60"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-medium text-sm">
-                        <Marked text={hit.title || '(untitled)'} />
-                        {hit.kind === 'task' && hit.done ? (
-                          <Badge tone="neutral" className="ms-2 align-middle">
-                            done
-                          </Badge>
-                        ) : null}
-                      </span>
-                      <span className="shrink-0 rounded-full bg-neutral-100 px-2 py-0.5 text-xs text-tertiary dark:bg-(--hub-panel-2)">
-                        {KIND_LABELS[hit.kind] ?? hit.kind}
-                      </span>
-                    </div>
-                    <p className="mt-1 text-sm text-tertiary leading-relaxed">
-                      <Marked text={hit.snippet} ranges={hit.snippetRanges} />
-                    </p>
-                  </Link>
-                </MotionItem>
-              ))}
-            </MotionSurface>
-            {!search.more && shown.length >= 5000 && (
-              <Callout tone="neutral">
-                You reached the browsing limit. Narrow the query to find more specific records.
-              </Callout>
-            )}
-            {search.more && (
-              <button type="button" className="btn-secondary" onClick={search.loadMore}>
-                Load more in {SCOPE_LABELS[activeScope] ?? activeScope}
-              </button>
-            )}
-          </div>
-        ) : isFetching ? (
-          <div className="space-y-2" aria-hidden="true">
-            <Skeleton className="h-16 w-full" />
-            <Skeleton className="h-16 w-full" />
-            <Skeleton className="h-16 w-full" />
-          </div>
-        ) : (
-          <EmptyState title="No matches" icon={<Search className="h-10 w-10 text-faint" />}>
-            <p>
-              Nothing found in {searchScopeLabel(activeScope)} for “{debounced}”. Try fewer words, a
-              synonym — or use Ask above to let the planner try several keyword angles.
-            </p>
-          </EmptyState>
-        )
-      ) : (
-        <EmptyState title="Search your library" icon={<Search className="h-10 w-10 text-faint" />}>
-          <p>
-            Every note, card, lesson, highlight, idea, journal entry, quote, source, project, mind
-            map, canvas, palace, goal, habit, capture, SQ3R session and tutor chat — one box.
-          </p>
-        </EmptyState>
+              <p>
+                Every note, card, lesson, highlight, idea, journal entry, quote, source, project,
+                mind map, canvas, palace, goal, habit, capture, SQ3R session and tutor chat — one
+                box.
+              </p>
+            </EmptyState>
+          )}
+        </>
       )}
     </div>
   )
