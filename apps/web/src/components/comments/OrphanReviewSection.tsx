@@ -40,13 +40,13 @@ export function OrphanReviewSection() {
   }, [])
 
   const load = useCallback(async (workspace: string) => {
-    const res = await apiGet<{ orphans: ApiOrphan[] }>('api/comments/orphans', {
+    const res = await apiGet<{ orphans: ApiOrphan[] }>('/api/comments/orphans', {
       workspaceId: workspace,
     })
     const withCandidates = await Promise.all(
       res.orphans.map(async (orphan): Promise<OrphanPanelRow> => {
         const found = await apiGet<{ candidates: BlockCandidate[] }>(
-          'api/comments/orphans/candidates',
+          '/api/comments/orphans/candidates',
           { workspaceId: workspace, threadId: orphan.threadId },
         )
         return {
@@ -83,7 +83,7 @@ export function OrphanReviewSection() {
     setBusyThreadId(threadId)
     setError(null)
     try {
-      await apiSend('api/comments/orphans', 'POST', {
+      await apiSend('/api/comments/orphans', 'POST', {
         threadId,
         blockId: picked.blockId,
         startOffset: picked.startOffset,
@@ -101,7 +101,7 @@ export function OrphanReviewSection() {
     setBusyThreadId(threadId)
     setError(null)
     try {
-      await apiSend(`api/comments/${threadId}`, 'DELETE')
+      await apiSend(`/api/comments/${threadId}`, 'DELETE')
       setRows((current) => current.filter((r) => r.threadId !== threadId))
     } catch {
       setError('That thread could not be deleted. Nothing changed.')

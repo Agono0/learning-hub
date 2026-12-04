@@ -197,7 +197,7 @@ export function ExamContentView({
 
   const download = useMutation({
     mutationFn: (suffix: string) =>
-      apiDownload(`/api/exam-profiles/${exportId}/export${suffix}`, 'exam-profile.json'),
+      apiDownload(`/api/exam-profiles/${exportId}/export`.concat(suffix), 'exam-profile.json'),
     onError: () => setMessage({ tone: 'warning', text: t('exam.content.export.failed') }),
   })
 
