@@ -96,46 +96,88 @@ const rows = [
   },
 ]
 
-// GET /api/billing/records answers exactly this shape (apps/web/src/server/handlers/billing/
-// records/route.ts): flat values plus the record rows, and no {key, params} descriptors anywhere.
-// The first version of this fixture invented descriptors, and React rendered one as a child and
-// threw #31, which put the whole page on the error boundary.
+// GET /api/billing/records answers recordsScreen() from packages/core/src/billing/records.ts plus the
+// record rows, and BillingRecordsPanel reads that Snapshot: the number, the identity view, the
+// retention and method lines as {key, params} descriptors, the mail view and the delivery rows. An
+// earlier fixture mirrored the handler's input instead, so the panel took it for a failed read and
+// the frame showed "The billing records could not be loaded" under the invoice table.
 const records = {
-  workspaceId: WORKSPACE_ID,
-  role: 'owner',
-  currency: 'EGP',
-  timeZone: 'Africa/Cairo',
-  today: '2026-12-04',
-  now: '2026-12-04T09:00:00.000Z',
-  records: [],
-  seller: {
-    legalName: 'Studio',
-    address: 'Cairo',
-    registration: '',
-    contact: 'billing@studio.test',
-  },
-  buyerReference: null,
-  invoiceLanguage: null,
-  mailLanguage: null,
-  jurisdiction: '',
-  plan: 'free',
-  displayLanguage: 'en',
-  contacts: {
-    primary: {
-      memberId: 1,
-      email: 'owner@studio.test',
-      isMember: true,
-      addressVerified: true,
-    },
-    second: null,
-  },
-  extras: [],
-  sends: [],
-  method: null,
-  creditBalanceMinor: 0,
   canWrite: true,
+  currency: 'EGP',
+  number: { number: 'INV-2026-0005' },
+  identity: {
+    seller: { ok: true, line: 'Studio', missing: [] },
+    buyer: 'No buyer reference set',
+  },
+  retention: {
+    line: { key: 'billing.records.retention.legal' },
+    kept: [{ number: 'INV-2026-0002', keepUntil: '2033-10-01' }],
+  },
+  method: { present: false, line: { key: 'billing.records.method.none' } },
+  mail: {
+    replyTo: 'billing@studio.test',
+    replyProblem: null,
+    languageNote: 'Mail follows the invoice language.',
+  },
+  delivery: { rows: [], mailTransportConnected: true },
+  archivePresets: ['this-year', 'last-year'],
+  records: [
+    {
+      id: 'inv_4',
+      number: 'INV-2026-0004',
+      kind: 'invoice',
+      state: 'unpaid',
+      totalMinor: 480000,
+      currency: 'EGP',
+      issuedOn: '2026-12-01',
+    },
+    {
+      id: 'inv_2',
+      number: 'INV-2026-0002',
+      kind: 'invoice',
+      state: 'paid',
+      totalMinor: 528000,
+      currency: 'EGP',
+      issuedOn: '2026-10-01',
+    },
+  ],
   exemptionStates: ['none'],
   correctionReasons: ['amount'],
+}
+
+// The usage section reads /api/usage (meters), /api/usage/warnings and the automations usage route.
+const usageMeters = {
+  plan: 'free',
+  meters: [
+    {
+      limitKey: 'workspace_seats',
+      unit: 'count',
+      value: 3,
+      measured: true,
+      state: 'under',
+      effectiveLimit: 5,
+      resetAt: null,
+    },
+    {
+      limitKey: 'hosted_storage_bytes',
+      unit: 'bytes',
+      value: 220000000,
+      measured: true,
+      state: 'near',
+      effectiveLimit: 250000000,
+      resetAt: null,
+    },
+  ],
+}
+const automationUsage = {
+  limit: 500,
+  unreadable: false,
+  used: 212,
+  periodStart: '2026-12-01T00:00:00.000Z',
+  resetAt: '2027-01-01T00:00:00.000Z',
+  drops: [],
+  perRule: [],
+  enabled: { count: 2, cap: 5, unreadable: false },
 }
 
 async function mock(page: Page) {
@@ -147,6 +189,11 @@ async function mock(page: Page) {
       json: { rows, totalCount: rows.length, page: 1, pageCount: 1, timeZone: 'Africa/Cairo' },
     }),
   )
+  await page.route('**/api/usage**', (route) => route.fulfill({ json: usageMeters }))
+  await page.route('**/api/usage/warnings**', (route) => route.fulfill({ json: { warnings: [] } }))
+  await page.route('**/api/automations/usage**', (route) =>
+    route.fulfill({ json: automationUsage }),
+  )
   await page.route('**/api/billing/records**', (route) => {
     if (route.request().method() !== 'GET') return route.fulfill({ json: { ok: true } })
     return route.fulfill({ json: records })
@@ -155,8 +202,10 @@ async function mock(page: Page) {
 
 /** The whole screen: header, totals, the invoice table and the panels below it. */
 async function billing(page: Page, look: Look) {
-  await prepare(page, look)
+  // The mock's `**/api/**` catch-all must be registered first: Playwright runs the last route that
+  // matches, and prepare() answers /api/settings with the look's theme.
   await mock(page)
+  await prepare(page, look)
   // The screen reads the workspace the reader is in from storage, the way the databases screen does.
   await page.addInitScript(
     (id) => window.localStorage.setItem('pages-active-workspace', id),
@@ -169,7 +218,14 @@ async function billing(page: Page, look: Look) {
   // Real copy, never a bare catalog key.
   const table = page.getByRole('table').first()
   await expect(table).toBeVisible({ timeout: 60_000 })
+  // A light look has to render light: the dark class on <html> must match the look once the screen has settled.
+  await expect(page.locator('html')).toHaveClass(
+    look.theme === 'dark' ? /\bdark\b/ : /^(?!.*\bdark\b).*$/,
+  )
   await expect(page.locator('body')).not.toContainText('billing.')
+  // A frame with a failed-read callout in it is not a billing screen.
+  await expect(page.locator('body')).not.toContainText('could not be loaded')
+  await expect(page.locator('body')).not.toContainText('تعذّر تحميل')
   // The three payment states the screen has to tell apart are all on screen.
   await expect(table).toContainText('INV-2026-0004')
   await expect(table).toContainText('INV-2026-0003')

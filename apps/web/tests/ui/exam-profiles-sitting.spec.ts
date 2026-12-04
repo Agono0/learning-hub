@@ -568,8 +568,17 @@ async function mock(page: Page, opts: { emptyProfiles?: boolean } = {}) {
           mode: 'warn',
           asksConsent: true,
           disclosureVersion: '1',
-          collected: [],
-          neverCollected: [],
+          // The handler answers catalog keys (COLLECTED_SIGNALS, NEVER_COLLECTED in core integrity.ts); an
+          // empty pair printed two headings with nothing under them.
+          collected: ['exam.integrity.collected.focus'],
+          neverCollected: [
+            'exam.integrity.never.camera',
+            'exam.integrity.never.microphone',
+            'exam.integrity.never.screen',
+            'exam.integrity.never.otherApps',
+            'exam.integrity.never.keystrokes',
+            'exam.integrity.never.clipboard',
+          ],
           statement: { required: false, text: '' },
           consent: null,
           summary: { leaves: 0, totalAwayMs: 0, longestAwayMs: 0 },
