@@ -236,6 +236,15 @@ async function billing(page: Page, look: Look) {
   await expect(table).toContainText('INV-2026-0003')
   await expect(table).toContainText('INV-2026-0002')
   expect(await fitsViewport(page)).toBe(true)
+  // fitsViewport cannot see a table that scrolls inside its own panel: at a phone width the status
+  // and the amount have to be reachable without a sideways scroll.
+  if (look.width && look.width < 640) {
+    const scrolls = await table.evaluate((el) => {
+      const panel = el.closest('.overflow-x-auto')
+      return panel ? panel.scrollWidth > panel.clientWidth + 1 : false
+    })
+    expect(scrolls).toBe(false)
+  }
   await page.screenshot({ path: shotPath('billing', 'invoices', look), fullPage: true })
 }
 
