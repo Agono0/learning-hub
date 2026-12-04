@@ -34,6 +34,7 @@ import {
   type RecordsInput,
   type StoredRecord,
 } from '../src/billing/records'
+import { REQUIRED_SELLER_FIELDS } from '../src/billing/seller-identity'
 
 const invoice = (over: Partial<StoredRecord> = {}): StoredRecord => ({
   id: 'inv_1',
@@ -362,7 +363,14 @@ describe('the seller block', () => {
     if (decision.ok) return
     expect(decision.refusals[0]).toEqual({
       key: 'billing.records.refusal.seller',
-      params: { fields: 'legalName, address, registration, contact' },
+      params: {
+        fields: [
+          { key: 'billing.records.seller.field.legalName' },
+          { key: 'billing.records.seller.field.address' },
+          { key: 'billing.records.seller.field.registration' },
+          { key: 'billing.records.seller.field.contact' },
+        ],
+      },
     })
   })
 
@@ -376,7 +384,9 @@ describe('the seller block', () => {
   it('says which fields are missing instead of printing a blank seller', () => {
     const view = identityView(base({ seller: { legalName: 'Agono Ltd' } }))
     expect(view.seller.ok).toBe(false)
-    expect(view.seller.missing).toEqual(['address', 'registration', 'contact'])
+    expect(view.seller.missing).toEqual(
+      REQUIRED_SELLER_FIELDS.filter((field) => field !== 'legalName'),
+    )
     const complete = identityView(base())
     expect(complete.seller.ok).toBe(true)
     expect(complete.seller.line).toBe('Agono Ltd')
