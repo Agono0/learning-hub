@@ -14,6 +14,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { useConfirm } from '@/components/ui/use-confirm'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
+  linkArrow,
   skillGraphLocale,
   skillGraphRefusal,
   skillGraphText,
@@ -145,7 +146,7 @@ export function SkillGraphEditor() {
         }}
       />
       {graph ? (
-        <GraphPanel c={c} graph={graph} busy={busy} onSend={sendGraph} />
+        <GraphPanel c={c} locale={locale} graph={graph} busy={busy} onSend={sendGraph} />
       ) : (
         <p className="text-sm opacity-70">{c('pickSubject')}</p>
       )}
@@ -221,11 +222,12 @@ function SubjectsPanel(props: {
 
 function GraphPanel(props: {
   c: Copy
+  locale: SkillGraphLocale
   graph: GraphView
   busy: boolean
   onSend: (body: Record<string, unknown>) => Promise<boolean>
 }) {
-  const { c, graph, busy, onSend } = props
+  const { c, locale, graph, busy, onSend } = props
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [editing, setEditing] = useState<string | null>(null)
@@ -335,7 +337,11 @@ function GraphPanel(props: {
           ))}
         </ul>
         {askedNode ? (
-          <div role="dialog" aria-label={c('deleteSkill')} className="space-y-2 rounded-xl border p-3">
+          <div
+            role="dialog"
+            aria-label={c('deleteSkill')}
+            className="space-y-2 rounded-xl border p-3"
+          >
             <p className="text-sm">{c('deleteAsk', { title: askedNode.title })}</p>
             <div className="flex flex-wrap gap-2">
               {(['reconnect', 'remove'] as const).map((choice) => (
@@ -401,7 +407,7 @@ function GraphPanel(props: {
             >
               <span>
                 <bdi>{name(e.from)}</bdi>
-                {' → '}
+                {` ${linkArrow(locale)} `}
                 <bdi>{name(e.to)}</bdi>
                 {e.redundant ? (
                   <span className="mt-1 block text-xs text-status-warning-text">

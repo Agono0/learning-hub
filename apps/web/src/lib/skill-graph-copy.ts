@@ -122,6 +122,11 @@ const AR: Record<SkillGraphCopyKey, string> = {
   'refused.edge-not-found': 'هذا الرابط لم يعد موجودًا.',
 }
 
+/** The arrow for a prerequisite link: it has to point from the needed skill to the one it unlocks. */
+export function linkArrow(locale: SkillGraphLocale): string {
+  return locale === 'ar' ? '\u2190' : '\u2192'
+}
+
 export type SkillGraphLocale = 'en' | 'ar'
 
 export function skillGraphLocale(stored: string | undefined): SkillGraphLocale {
