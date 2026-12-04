@@ -46,7 +46,9 @@ import {
 } from '@learning-hub/core/capture/ocr-scan'
 import { compareFixture } from '@learning-hub/core/capture/ocr-fixtures'
 import { handwritingDecision, promoteHandwriting } from '@learning-hub/core/capture/ocr-handwriting'
+import { consentGate, consentRecordFor, type ConsentRecord } from '@learning-hub/core/capture'
 import { localOutboxStore } from '@/lib/capture-outbox-store'
+import { forgetConsent, readConsent, writeConsent } from '@/lib/capture-consent-store'
 import { sendScanBatch, type ScanBatchPage } from '@/lib/capture-scan-batch'
 import {
   SCAN_SETTING_IDS,
@@ -202,9 +204,20 @@ export function CameraScanPanel({ onCaptured }: { onCaptured?: () => void }) {
   const [batchLine_, setBatchLine] = useState<ReturnType<typeof batchLine> | null>(null)
   const videoRef = useRef<HTMLVideoElement | null>(null)
   const streamRef = useRef<MediaStream | null>(null)
-  const [camera, setCamera] = useState<'closed' | 'asking' | 'open' | 'denied' | 'unavailable'>(
-    'closed',
-  )
+  const [camera, setCamera] = useState<
+    'closed' | 'asking' | 'declined' | 'open' | 'denied' | 'unavailable'
+  >('closed')
+  /**
+   * What this device remembered about the camera (CAP-23). The question is asked once per device:
+   * after an Allow, pressing the camera button opens it directly, and a "not now" leaves only this
+   * button off with a way back on this screen.
+   */
+  const [cameraRecord, setCameraRecord] = useState<ConsentRecord | null>(null)
+  const cameraConsent = consentGate('camera', cameraRecord)
+
+  useEffect(() => {
+    setCameraRecord(readConsent('camera'))
+  }, [])
 
   const stopCamera = useCallback(() => {
     streamRef.current?.getTracks().forEach((track) => track.stop())
@@ -240,7 +253,14 @@ export function CameraScanPanel({ onCaptured }: { onCaptured?: () => void }) {
         }
       })
     } catch (error) {
-      setCamera(cameraFailure(error))
+      const state = cameraFailure(error)
+      // A browser refusal is remembered, so the next press says where the camera is turned back on
+      // instead of showing the same question again.
+      if (state === 'denied') {
+        writeConsent('camera', consentRecordFor('refused'))
+        setCameraRecord('blocked')
+      }
+      setCamera(state)
     }
   }
 
@@ -389,7 +409,14 @@ export function CameraScanPanel({ onCaptured }: { onCaptured?: () => void }) {
         <Button
           variant="secondary"
           disabled={camera === 'open' || camera === 'asking'}
-          onClick={() => setCamera('asking')}
+          onClick={() => {
+            // Nothing opens before the answer: the press asks once, starts, or says how to turn the
+            // camera back on (CAP-23).
+            if (cameraConsent.action === 'start') void startCamera()
+            else if (cameraConsent.action === 'declined') setCamera('declined')
+            else if (cameraConsent.action === 'reEnable') setCamera('denied')
+            else setCamera('asking')
+          }}
         >
           {t('capture.camera.open')}
         </Button>
@@ -412,11 +439,41 @@ export function CameraScanPanel({ onCaptured }: { onCaptured?: () => void }) {
         <div className="panel space-y-2 p-3" data-testid="camera-permission">
           <p className="text-sm">{t(permissionPrompt(uploadOptIn).template)}</p>
           <div className="flex gap-2">
-            <Button onClick={() => void startCamera()}>{t('capture.camera.allow')}</Button>
-            <Button variant="ghost" onClick={() => setCamera('closed')}>
+            <Button
+              onClick={() => {
+                writeConsent('camera', consentRecordFor('allowed'))
+                setCameraRecord('granted')
+                void startCamera()
+              }}
+            >
+              {t('capture.camera.allow')}
+            </Button>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                writeConsent('camera', consentRecordFor('declined'))
+                setCameraRecord('declined')
+                setCamera('declined')
+              }}
+            >
               {t('capture.camera.notNow')}
             </Button>
           </div>
+        </div>
+      )}
+      {camera === 'declined' && (
+        <div className="flex flex-wrap items-center gap-2" data-testid="camera-declined">
+          <Callout tone="warning">{t('capture.consent.declined.camera')}</Callout>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              forgetConsent('camera')
+              setCameraRecord(null)
+              setCamera('asking')
+            }}
+          >
+            {t('capture.consent.askAgain')}
+          </Button>
         </div>
       )}
       {camera === 'denied' && (

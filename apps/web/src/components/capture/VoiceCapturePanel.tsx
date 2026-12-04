@@ -10,10 +10,22 @@
  * rises in thirty minute steps; at eighty percent the person is told, at a hundred the audio is kept
  * and transcription stops. A voice note is an ordinary item: it plays from half speed to double,
  * rewinds ten seconds, and moves to a page, a deck or the trash.
+ *
+ * The microphone is asked for once per device (CAP-23, CAP-008): the first Record press shows our own
+ * sentence naming the microphone and what it records, Allow opens the device, and a "not now" leaves
+ * this one control off with a line that turns it back on here. A microphone the browser has since
+ * refused is noticed on the next press and says where it is turned back on, instead of a press that
+ * does nothing.
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Mic } from 'lucide-react'
-import { enqueueCapture } from '@learning-hub/core/capture'
+import {
+  consentGate,
+  consentRecordFor,
+  enqueueCapture,
+  revokedOnUse,
+  type ConsentRecord,
+} from '@learning-hub/core/capture'
 import {
   VOICE_MAX_MS,
   cloudDefault,
@@ -40,6 +52,13 @@ import {
   transcriptsKeptOnOff,
 } from '@learning-hub/core/capture/transcription-policy'
 import { OUTBOX_ACCOUNT, drainLocalOutbox, localOutboxStore } from '@/lib/capture-outbox-store'
+import {
+  forgetConsent,
+  permissionState,
+  readConsent,
+  writeConsent,
+} from '@/lib/capture-consent-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { Button } from '@/ui/Button'
 import { Badge, Callout } from '@/ui/Feedback'
 import { TextArea, TextField } from '@/ui/Field'
@@ -63,6 +82,10 @@ export function VoiceCapturePanel() {
   const [usedMinutes, setUsedMinutes] = useState(0)
   const [rate, setRate] = useState(1)
   const [status, setStatus] = useState<string | null>(null)
+  /** What this device remembered about the microphone, and whether the question is on screen. */
+  const [micRecord, setMicRecord] = useState<ConsentRecord | null>(null)
+  const [asking, setAsking] = useState(false)
+  const { t } = useAppTranslator()
   const recorder = useRef<MediaRecorder | null>(null)
   const chunks = useRef<Blob[]>([])
   const startedAt = useRef(0)
@@ -78,6 +101,13 @@ export function VoiceCapturePanel() {
   })
   const clock = recordingState(elapsed)
   const cap = capPolicy({ capMinutes, usedMinutes })
+  const mic = consentGate('microphone', micRecord)
+
+  // The answer this device kept is read after mount, so the server render and the first client
+  // render agree on a panel with the Record button in its normal state.
+  useEffect(() => {
+    setMicRecord(readConsent('microphone'))
+  }, [])
 
   useEffect(() => {
     if (!recording) return
@@ -89,9 +119,20 @@ export function VoiceCapturePanel() {
     return () => window.clearInterval(timer)
   }, [recording])
 
-  const start = async () => {
+  /** Opens the microphone and starts recording. Only ever called after the consent question. */
+  const openMicrophone = async () => {
     if (typeof navigator === 'undefined' || navigator.mediaDevices === undefined) {
       setStatus('This browser has no microphone access, so nothing was recorded.')
+      return
+    }
+    // A permission removed in the browser's own settings is noticed here, on the press, rather than
+    // failing silently: the state we knew was granted and is not any more.
+    const state = await permissionState('microphone')
+    const verdict = revokedOnUse(state !== 'denied', micRecord === 'granted')
+    if (verdict.revoked) {
+      writeConsent('microphone', 'blocked')
+      setMicRecord('blocked')
+      setAsking(false)
       return
     }
     try {
@@ -123,8 +164,50 @@ export function VoiceCapturePanel() {
           : `Recording. Transcription: ${plan.transcription}${plan.leavesDevice ? ` — the audio leaves the device for ${plan.providerName ?? 'the provider'}` : ' on this device'}.`,
       )
     } catch {
+      // The browser refused: that kind is off until it is turned back on in the browser's settings.
+      writeConsent('microphone', 'blocked')
+      setMicRecord('blocked')
+      setAsking(false)
       setStatus('The microphone was refused, so nothing was recorded.')
     }
+  }
+
+  /**
+   * One Record press. Nothing opens before the question: the press either asks it, says how to turn
+   * the microphone back on, or starts.
+   */
+  const start = async () => {
+    if (mic.action === 'ask') {
+      setAsking(true)
+      return
+    }
+    if (mic.action === 'start') {
+      await openMicrophone()
+      return
+    }
+    setAsking(false)
+  }
+
+  const allowMicrophone = () => {
+    writeConsent('microphone', consentRecordFor('allowed'))
+    setMicRecord('granted')
+    setAsking(false)
+    void openMicrophone()
+  }
+
+  const declineMicrophone = () => {
+    // Only the microphone's answer is written. The camera keeps its own record, which is what "a
+    // denial disables only that kind" means here: one answer per feature, never one for the panel.
+    writeConsent('microphone', consentRecordFor('declined'))
+    setMicRecord('declined')
+    setAsking(false)
+    setStatus(null)
+  }
+
+  const turnMicrophoneBackOn = () => {
+    forgetConsent('microphone')
+    setMicRecord(null)
+    setAsking(true)
   }
 
   const stop = useCallback(() => {
@@ -163,7 +246,7 @@ export function VoiceCapturePanel() {
     <Panel title="Voice capture" actions={<Mic className="h-4 w-4 text-indigo-400" />}>
       <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
-          <Button onClick={() => void start()} loading={recording}>
+          <Button onClick={() => void start()} loading={recording} disabled={mic.disabled}>
             {recording ? 'Recording…' : 'Record'}
           </Button>
           <Button variant="secondary" onClick={stop} disabled={!recording}>
@@ -173,6 +256,35 @@ export function VoiceCapturePanel() {
             {Math.round(clock.elapsedMs / 1000)}s / {Math.round(VOICE_MAX_MS / 60000)} min
           </Badge>
         </div>
+        {/* Our own question, once per device, before anything opens (CAP-23). */}
+        {asking && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={t('capture.consent.title')}
+            data-testid="microphone-consent"
+            className="space-y-2 rounded-[16px] border border-white/10 p-3"
+          >
+            <p className="text-sm font-medium">{t('capture.consent.title')}</p>
+            <p className="text-sm text-tertiary">{t(mic.line ?? 'capture.consent.microphone')}</p>
+            <div className="flex flex-wrap gap-2">
+              <Button onClick={allowMicrophone}>{t('capture.consent.allow')}</Button>
+              <Button variant="secondary" onClick={declineMicrophone}>
+                {t('capture.consent.notNow')}
+              </Button>
+            </div>
+          </div>
+        )}
+        {!asking && (mic.action === 'declined' || mic.action === 'reEnable') && (
+          <div data-testid="microphone-off" className="flex flex-wrap items-center gap-2">
+            <Callout tone="warning">{t(mic.line ?? 'capture.consent.microphone')}</Callout>
+            {mic.action === 'declined' && (
+              <Button variant="secondary" onClick={turnMicrophoneBackOn}>
+                {t('capture.consent.askAgain')}
+              </Button>
+            )}
+          </div>
+        )}
         {clock.atLimit && (
           <Callout tone="warning">Recording stops at ten minutes and the audio is kept.</Callout>
         )}

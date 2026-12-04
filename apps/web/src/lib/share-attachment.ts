@@ -6,7 +6,8 @@
  *    capture text, never an image. The tag is fixed per kind, so a second waiting capture replaces the
  *    notice and updates its count instead of stacking. The tap target carries the item id as the
  *    `target` query parameter and nothing else. `showCaptureNotification` shows it only when
- *    permission is already granted; it never asks.
+ *    permission is already granted; it never asks, and it passes the notification centre's gate
+ *    first, so quiet hours and the channel switch reach a capture notice like any other (CAP-24).
  * 2. The shared file. The share target route holds the bytes; `queueSharedFile` reads them and puts
  *    them on the outbox path behind the capture, so the attachment is sent once the capture has
  *    landed and is retried like any other outbox row.
@@ -21,9 +22,11 @@ import {
 import type { Translator } from '@learning-hub/core/i18n'
 import { buildDeepLink } from '@learning-hub/core/notification-center/gate'
 import {
-  channelPref,
-  deliverViaOs,
+  defaultNotificationPrefs,
+  evaluateDelivery,
   parseNotificationPrefs,
+  type DeliveryDecision,
+  type NotificationPrefs,
 } from '@learning-hub/core/notification-center'
 import { OUTBOX_ACCOUNT } from '@/lib/capture-outbox-store'
 import { apiGet, hubFetch } from '@/lib/transport'
@@ -114,43 +117,95 @@ export function heldMailNotification(payload: {
   }
 }
 
-/**
- * Shows the notification through the worker. Nothing happens unless notification permission is
- * already granted: this never prompts. Resolves whether a notification was shown.
- */
 /** The notification-centre channel a capture notice belongs to. */
 export const CAPTURE_CHANNEL = 'capture_waiting'
 
+/** What one attempt to show a capture notice did, and what the centre decided about it. */
+export interface CaptureNoticeResult {
+  shown: boolean
+  /** The centre's answer for right now: `deliver`, or the suppression that stopped it. */
+  decision: DeliveryDecision
+  /** Why nothing showed when the centre said `deliver`. Absent when the notice went out. */
+  unavailable?: 'no-permission' | 'no-worker' | 'refused'
+}
+
 /**
- * Whether the person's own notification settings let this channel reach the OS. The centre's switch
- * and the per-channel `viaOs` both win over the browser permission: a channel they turned off never
- * shows. A settings read that fails falls back to the channel's default (on, through the OS), so an
- * offline device is not silently muted.
+ * The person's own notification settings and today's count, read once per notice. A settings read
+ * that fails falls back to the centre's defaults, so an offline device is not silently muted: the
+ * gate then answers with what it would have answered for a person who never changed anything.
  */
-async function channelAllowsOs(): Promise<boolean> {
+async function deliveryContext(): Promise<{ prefs: NotificationPrefs; deliveredToday: number }> {
   try {
-    const res = await apiGet<{ prefs: unknown }>('/api/notifications/prefs')
-    const prefs = parseNotificationPrefs(res?.prefs)
-    return channelPref(prefs, CAPTURE_CHANNEL).enabled && deliverViaOs(prefs, CAPTURE_CHANNEL)
+    const res = await apiGet<{ prefs: unknown; deliveredToday?: number }>('/api/notifications/prefs')
+    if (res?.prefs !== undefined)
+      return {
+        prefs: parseNotificationPrefs(res.prefs),
+        deliveredToday: typeof res.deliveredToday === 'number' ? res.deliveredToday : 0,
+      }
   } catch {
-    return true
+    // Defaults below: the gate still runs, it just runs on the catalog's answers.
+  }
+  return { prefs: defaultNotificationPrefs(), deliveredToday: 0 }
+}
+
+/**
+ * Records the decision in the notification log, so a suppressed capture notice is inspectable in the
+ * centre's history instead of vanishing. Best-effort: a log that cannot be written never blocks or
+ * un-sends a notice.
+ */
+function logDecision(note: CaptureNotification, decision: DeliveryDecision): void {
+  void apiSend('/api/notifications/log', 'POST', {
+    channel: CAPTURE_CHANNEL,
+    title: note.title,
+    body: note.options.body,
+    actionUrl: note.options.data.url,
+    decision,
+    createdAt: new Date().toISOString(),
+  }).catch(() => {})
+}
+
+/**
+ * Shows the notification through the worker, after the notification centre's gate. The gate is the
+ * same one every other notification passes (`evaluateDelivery`): master switch, do-not-disturb, this
+ * channel's switch, quiet hours, this channel's allowed hours and the daily cap. Quiet hours
+ * therefore suppress a capture notice exactly where they suppress a review reminder, and the caller
+ * learns which decision stopped it so it can queue the summary quiet hours owe (CAP-24).
+ *
+ * Nothing happens unless notification permission is already granted: this never prompts.
+ */
+/**
+ * What the centre says about a capture notice right now, without sending one. Used by the
+ * quiet-hours summary, which needs to know whether the window has opened before it speaks.
+ */
+export async function captureNoticeDecision(): Promise<DeliveryDecision> {
+  const { prefs, deliveredToday } = await deliveryContext()
+  return evaluateDelivery(CAPTURE_CHANNEL, prefs, { now: new Date(), deliveredToday })
+}
+
+export async function sendCaptureNotification(
+  note: CaptureNotification,
+): Promise<CaptureNoticeResult> {
+  if (typeof window === 'undefined' || !('Notification' in window))
+    return { shown: false, decision: 'suppress_master', unavailable: 'no-permission' }
+  const decision = await captureNoticeDecision()
+  logDecision(note, decision)
+  if (decision !== 'deliver') return { shown: false, decision }
+  if (Notification.permission !== 'granted') return { shown: false, decision, unavailable: 'no-permission' }
+  if (!('serviceWorker' in navigator)) return { shown: false, decision, unavailable: 'no-worker' }
+  try {
+    const reg = await navigator.serviceWorker.getRegistration()
+    if (!reg) return { shown: false, decision, unavailable: 'no-worker' }
+    await reg.showNotification(note.title, note.options)
+    return { shown: true, decision }
+  } catch {
+    return { shown: false, decision, unavailable: 'refused' }
   }
 }
 
+/** Shows the notification through the worker. Resolves whether it was shown. */
 export async function showCaptureNotification(note: CaptureNotification | null): Promise<boolean> {
   if (note === null) return false
-  if (typeof window === 'undefined' || !('Notification' in window)) return false
-  if (Notification.permission !== 'granted') return false
-  if (!('serviceWorker' in navigator)) return false
-  if (!(await channelAllowsOs())) return false
-  try {
-    const reg = await navigator.serviceWorker.getRegistration()
-    if (!reg) return false
-    await reg.showNotification(note.title, note.options)
-    return true
-  } catch {
-    return false
-  }
+  return (await sendCaptureNotification(note)).shown
 }
 
 /** The outbox key of a capture's shared file: stable, so queueing twice adds nothing. */

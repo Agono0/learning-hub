@@ -4,10 +4,21 @@
  * The capture tools on `/capture/share`, one tab each: the quick box, the clipper, a selection,
  * templates, the structure behind a template, voice, a code scan, its history and QR creation, and the offline queue. Each panel owns its own rules; this file
  * only decides which one is on screen, so a person meets one job at a time.
+ *
+ * Two things sit above the tabs, both from CAP-34 and CAP-24:
+ * - the shared-device line. A guest is told the items leave when the session ends, and a kiosk is
+ *   told it does not capture at all, in which case no tool is offered rather than offered and
+ *   refused. The rules are `captureControl` in `@learning-hub/core/capture/shared-device`.
+ * - the quiet-hours summary. Notices the notification centre held back come out as one line when
+ *   the window opens, checked on focus, on becoming visible and every five minutes while this page
+ *   is open (`capture-notify`).
  */
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { captureControl, sharedDeviceNotice } from '@learning-hub/core/capture/shared-device'
 import { Tabs } from '@/ui/Tabs'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { useSessionKind } from '@/lib/capture-session'
+import { captureNoticesSuppressed, flushQuietSummary } from '@/lib/capture-notify'
 import { CaptureClipStudio } from './CaptureClipStudio'
 import { SelectionCapturePanel } from './SelectionCapturePanel'
 import { CaptureTemplatesPanel } from './CaptureTemplatesPanel'
@@ -21,11 +32,56 @@ import { ScanExtrasPanel } from './ScanExtrasPanel'
 type Tool =
   'quick' | 'clip' | 'selection' | 'templates' | 'structure' | 'voice' | 'scan' | 'extras' | 'queue'
 
+/** How often an open page checks whether the quiet-hours summary is due. */
+export const SUMMARY_CHECK_MS = 5 * 60_000
+
 export function CaptureTools() {
   const { t } = useAppTranslator()
   const [tool, setTool] = useState<Tool>('quick')
+  const session = useSessionKind()
+  const control = captureControl(session)
+
+  // The summary quiet hours owe (CAP-24). It is checked when the page regains attention and on a
+  // slow timer, because the moment the window opens is not an event the page can hear.
+  useEffect(() => {
+    const flush = () => {
+      void captureNoticesSuppressed()
+        .then((suppressed) => flushQuietSummary(suppressed))
+        .catch(() => {})
+    }
+    flush()
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') flush()
+    }
+    window.addEventListener('focus', flush)
+    document.addEventListener('visibilitychange', onVisible)
+    const timer = window.setInterval(flush, SUMMARY_CHECK_MS)
+    return () => {
+      window.removeEventListener('focus', flush)
+      document.removeEventListener('visibilitychange', onVisible)
+      window.clearInterval(timer)
+    }
+  }, [])
+
+  const notice = sharedDeviceNotice()
+
+  if (!control.shown) {
+    // A kiosk session does not capture: no tabs, no panels, one sentence that says why.
+    return (
+      <div className="space-y-2" data-testid="capture-kiosk">
+        <p className="text-sm text-secondary">{t(notice.template)}</p>
+        <p className="text-sm text-tertiary">{t(control.line ?? notice.lines[1]!)}</p>
+      </div>
+    )
+  }
+
   return (
     <div className="space-y-3">
+      {control.line !== null && (
+        <p className="text-xs text-tertiary" data-testid="capture-session-notice">
+          {t(control.line)}
+        </p>
+      )}
       <Tabs<Tool>
         label="Capture tool"
         value={tool}

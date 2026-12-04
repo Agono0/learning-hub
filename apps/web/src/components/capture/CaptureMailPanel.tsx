@@ -22,8 +22,10 @@ import {
   HELD_NOTICE_REASON_KEYS,
   heldNoticeDue,
 } from '@learning-hub/core/capture/capture-notifications'
+import { addressVisible } from '@learning-hub/core/capture/shared-device'
 import { maskAddress } from '@learning-hub/core/capture/mail-address'
 import { formatMoment } from '@/lib/app-locale'
+import { useSessionKind } from '@/lib/capture-session'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { destinationEntries, useDestinationPrefs } from '@/lib/capture-destination-store'
 import { apiGet, apiSend } from '@/lib/transport'
@@ -200,6 +202,9 @@ export function CaptureMailPanel({
     // Only a new settings read can change what is due.
   }, [settings])
 
+  // A kiosk session has no capture address to show (CAP-34, CAP-007 rule 2): the address would be
+  // handed to whoever walks up next. Read with the other hooks, above the early returns.
+  const showAddress = addressVisible(useSessionKind()).address
   const main = useMemo(() => settings?.addresses.find((entry) => entry.main) ?? null, [settings])
   const aliases = useMemo(
     () => (settings?.addresses ?? []).filter((entry) => !entry.main && !entry.expiresAt),
@@ -275,7 +280,11 @@ export function CaptureMailPanel({
     <Panel title={t.t('capture.mail.title')}>
       <p className="text-sm opacity-70">{t.t('capture.mail.consequence')}</p>
 
-      {settings.mailLive === false ? (
+      {showAddress === false ? (
+        <p className="mt-2 text-sm" data-testid="capture-mail-kiosk">
+          {t.t('capture.device.kioskNoAddress')}
+        </p>
+      ) : settings.mailLive === false ? (
         <p className="mt-2 text-sm">{t.t('capture.mail.off')}</p>
       ) : main === null ? (
         <div className="mt-2 flex flex-wrap items-center gap-2">

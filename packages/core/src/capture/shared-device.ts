@@ -71,3 +71,38 @@ export function sharedDeviceNotice(): { template: string; lines: string[] } {
     lines: ['capture.device.noticeGuest', 'capture.device.noticeKiosk'],
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* The wired half (CAP-34): what a surface shows, and what a count says */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Whether a capture control is offered in this session at all, and which line sits beside it. A
+ * kiosk offers none: `sessionCapture('kiosk')` answers `allowed: false`, so the record button and the
+ * camera are not rendered rather than rendered and refused. A guest gets the warning that says the
+ * items leave with the session, and the account case gets nothing.
+ */
+export function captureControl(kind: SessionKind): { shown: boolean; line: string | null } {
+  const rule = sessionCapture(kind)
+  if (!rule.allowed) return { shown: false, line: 'capture.device.kioskNoCapture' }
+  return { shown: true, line: rule.warning }
+}
+
+/** Whether the capture address and the clipper install are shown in this session. */
+export function addressVisible(kind: SessionKind): { address: boolean; clipperInstall: boolean } {
+  if (kind === 'kiosk') {
+    const kiosk = kioskFeatures()
+    return { address: kiosk.captureAddress, clipperInstall: kiosk.clipperInstall }
+  }
+  return { address: true, clipperInstall: true }
+}
+
+/**
+ * The sign-out line for the captures a session leaves behind: a count and a plural, never a claim
+ * that the device is clean. Zero says nothing, so a session with no captures is not told about any.
+ */
+export function guestCaptureCount(cleared: readonly string[]): { count: number; line: string | null } {
+  const count = cleared.filter((name) => name.startsWith('capture.outbox.')).length
+  if (count === 0) return { count: 0, line: null }
+  return { count, line: 'capture.device.signOutCaptures' }
+}
