@@ -1,0 +1,111 @@
+/**
+ * The step-up gate in front of every billing write that changes money state (PRM-351, B3).
+ *
+ * One gate, two routes: `settlements/route.ts` marks and reverses a settlement, `records/route.ts`
+ * voids and corrects an invoice. Keeping the check in one module is what stops the next money write
+ * from being written without it, and it is why the four action names live here rather than as string
+ * literals at each call site.
+ *
+ * The check is server-side and reads the session the request itself carries. A client cannot claim a
+ * proof: the proof rows are written by `/api/auth/step-up` for the caller's own session, and this
+ * module only asks whether a fresh one exists for this exact action. `confirmed` in a body stays the
+ * owner's explicit yes on the screen; it is not identity.
+ *
+ * SERVER-only (imports @learning-hub/db), like ./workspace.
+ */
+import { stepUpDecision, type StepUpDecision } from '@learning-hub/core/auth/index'
+import { appendAuditEvent, checkStepUp, getDb } from '@learning-hub/db'
+import { ApiError } from '@/lib/api'
+import type { Principal } from '@learning-hub/core/auth/principal'
+
+/** The money writes that need a fresh proof. Each one is its own key in the proof store. */
+export const MONEY_STEP_UP = {
+  settle: 'billing.settle',
+  reverse: 'billing.reverse',
+  void: 'billing.void',
+  correct: 'billing.correct',
+} as const
+
+export type MoneyStepUpAction = (typeof MONEY_STEP_UP)[keyof typeof MONEY_STEP_UP]
+
+/** The refusal code each screen turns into its own "prove it is you" line. */
+export const MONEY_STEP_UP_CODES = {
+  settlements: 'billing.settlements.step_up_required',
+  records: 'billing.records.step_up_required',
+} as const
+
+export type MoneyProof = StepUpDecision & {
+  action: string
+  satisfiedBy: 'proof' | 'device' | null
+}
+
+const REFUSAL_TEXT = 'Prove it is you before this changes what an invoice says'
+
+/**
+ * The gate itself. It never softens: a session without a fresh proof for this exact action is
+ * refused here, so a client that skipped the dialog gets the same answer as one that never had it.
+ *
+ * `via: 'in_process'` is the native hub's own device mark, which no network client can send, so the
+ * device owner in their own webview passes with the proof recorded as the device rather than a
+ * session proof. A key (`via: 'api_key'`) never passes: a stored key is exactly the credential that
+ * must not be able to mark an invoice paid.
+ */
+export function requireMoneyProof(
+  principal: Principal,
+  action: MoneyStepUpAction,
+  code: string,
+): MoneyProof {
+  if (principal.via === 'in_process') {
+    return {
+      ...stepUpDecision({ action, proofs: [], failures: [], nowMs: Date.now() }),
+      allowed: true,
+      reason: null,
+      action,
+      satisfiedBy: 'device',
+    }
+  }
+  if (!principal.sessionId) {
+    throw new ApiError(403, REFUSAL_TEXT, { action, reason: 'no_session' }, code)
+  }
+  const decision = checkStepUp({ sessionId: principal.sessionId, action })
+  if (!decision.allowed) {
+    throw new ApiError(403, REFUSAL_TEXT, { ...decision, action }, code)
+  }
+  return { ...decision, action, satisfiedBy: 'proof' }
+}
+
+/**
+ * The same answer without the refusal, for the GET that renders the screen: a button that will be
+ * refused says so before it is pressed, and the payload carries the session the dialog proves on.
+ */
+export function moneyProofState(principal: Principal, action: MoneyStepUpAction): MoneyProof {
+  if (principal.via === 'in_process') return requireMoneyProof(principal, action, '')
+  const decision = principal.sessionId
+    ? checkStepUp({ sessionId: principal.sessionId, action })
+    : stepUpDecision({ action, proofs: [], failures: [], nowMs: Date.now() })
+  return { ...decision, action, satisfiedBy: null }
+}
+
+/**
+ * The proof that let a write through, on the record. The write's own audit row says who changed
+ * what; this one says which step-up action authorized it and how long that proof stood, so "was
+ * this proved" is answerable from the audit trail alone.
+ */
+export function auditMoneyProof(
+  principal: Principal,
+  workspaceId: string,
+  proof: MoneyProof,
+  target: string,
+): void {
+  appendAuditEvent(getDb(), {
+    workspaceId,
+    actor: principal.actorId,
+    action: 'billing.money.step_up_proved',
+    target,
+    newValue: {
+      action: proof.action,
+      satisfiedBy: proof.satisfiedBy,
+      minutesLeft: proof.minutesLeft ?? null,
+    },
+  })
+}

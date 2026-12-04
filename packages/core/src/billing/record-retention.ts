@@ -16,6 +16,14 @@
  *   issued, and says so plainly (rule 4); a voided invoice is marked, never erased (rule 6).
  * - Periods carry a reviewed-at date, and a stale review flags our own checklist with the
  *   jurisdiction named; a change is audited and forward-only (BRR-002).
+ *
+ * One `keepUntil`, one period table (B4). `billing-retention.ts` used to hold a second one that took
+ * an explicit period instead of a jurisdiction, so the same invoice could be kept for two different
+ * lengths depending on which module answered. The date is computed here and nowhere else; the
+ * explicit-period entry point below is the same rule with its period handed in, kept because the
+ * retention engine's own tests drive it that way. The rule id that survives is **BRR-001**, with the
+ * jurisdiction-driven table (`BILLING_RETENTION_PERIODS`, each row carrying its source note and
+ * review date) as the product's answer.
  */
 
 export interface RetentionPeriod {
@@ -47,22 +55,55 @@ export const BILLING_RETENTION_PERIODS: readonly RetentionPeriod[] = [
   },
 ]
 
-/** BRR-001 rule 7: the date is computed once at issue and stored, never recomputed on read. */
+/** The fields a keep-until calculation needs from a period, with or without a review date. */
+export type KeepUntilPeriod = Pick<RetentionPeriod, 'jurisdiction' | 'years' | 'sourceNote'>
+
+export type KeepUntilDecision =
+  { ok: true; keepUntil: string; period: KeepUntilPeriod } | { ok: false; reason: string }
+
+function addYears(iso: string, years: number): string {
+  const from = new Date(iso)
+  const until = new Date(
+    Date.UTC(from.getUTCFullYear() + years, from.getUTCMonth(), from.getUTCDate()),
+  )
+  return until.toISOString().slice(0, 10)
+}
+
+/**
+ * BRR-001 rule 7: the date is computed once at issue and stored, never recomputed on read.
+ *
+ * Two entry points, one rule. A stored record carries its jurisdiction, and that is the call the
+ * records screen makes; a caller that already holds the period (the retention engine's own tests)
+ * passes it in. Both run the same arithmetic over the same fields, so they cannot disagree about the
+ * same invoice, and a period with no stated length or no source note is refused rather than assumed.
+ */
 export function keepUntil(input: {
   issuedAt: string
   jurisdiction: string
   periods?: readonly RetentionPeriod[]
-}): { keepUntil: string; periodYears: number } {
+}): { keepUntil: string; periodYears: number }
+export function keepUntil(input: { issuedOn: string; period: KeepUntilPeriod }): KeepUntilDecision
+export function keepUntil(
+  input:
+    | { issuedAt: string; jurisdiction: string; periods?: readonly RetentionPeriod[] }
+    | { issuedOn: string; period: KeepUntilPeriod },
+): { keepUntil: string; periodYears: number } | KeepUntilDecision {
+  if ('period' in input) {
+    const { issuedOn, period } = input
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(issuedOn))
+      return { ok: false, reason: 'the issue date must be a calendar day (YYYY-MM-DD)' }
+    if (!Number.isInteger(period.years) || period.years <= 0)
+      return { ok: false, reason: 'the jurisdiction has no stated retention period' }
+    if (period.sourceNote.trim() === '')
+      return { ok: false, reason: 'the retention period needs its source note' }
+    return { ok: true, keepUntil: addYears(`${issuedOn}T00:00:00.000Z`, period.years), period }
+  }
   const periods = input.periods ?? BILLING_RETENTION_PERIODS
   const period = periods.find((row) => row.jurisdiction === input.jurisdiction)
   if (!period) {
     throw new Error(`No billing retention period is configured for ${input.jurisdiction}.`)
   }
-  const issued = new Date(input.issuedAt)
-  const until = new Date(
-    Date.UTC(issued.getUTCFullYear() + period.years, issued.getUTCMonth(), issued.getUTCDate()),
-  )
-  return { keepUntil: until.toISOString().slice(0, 10), periodYears: period.years }
+  return { keepUntil: addYears(input.issuedAt, period.years), periodYears: period.years }
 }
 
 /** BRR-001 rules 2, 5 and 6: the engine never selects a billing record; after the date, a tombstone. */

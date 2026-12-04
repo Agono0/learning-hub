@@ -8,8 +8,10 @@
  * The rules this module holds:
  *
  * - The block comes from one configuration source, never typed per invoice and
- *   never editable in any UI (rule 1): a seller block that drifts between
- *   invoices is a compliance failure that looks like a typo.
+ *   never edited invoice by invoice (rule 1): a seller block that drifts between
+ *   invoices is a compliance failure that looks like a typo. One form on
+ *   `/settings/billing` writes the four settings (B1); a correction there applies
+ *   to invoices issued from then on and never rewrites one already issued.
  * - It renders exactly as configured, including non-Latin legal names, with no
  *   normalization (rule 2): the registered name is the registered name.
  * - Every element an invoice law commonly requires is present or generation
@@ -73,20 +75,25 @@ export function sellerBlock(input: { configured: Partial<SellerIdentity> }): Sel
 }
 
 /**
- * Rule 1: the identity is configuration, and no UI writes it. A change is a
- * deliberate, recorded act outside the product.
+ * Rule 1: the identity is configuration, and it is written in exactly one place. A change is a
+ * deliberate, recorded act on the billing settings page, not a field on an invoice: it applies to
+ * invoices issued from then on, and it never rewrites one already issued.
  */
 export function sellerIdentityChangePath(): {
-  editableInUi: false
-  source: 'configuration'
+  editableInUi: true
+  surface: '/settings/billing'
+  source: 'workspace settings'
   recorded: true
   affectsIssuedInvoices: false
+  appliesTo: 'invoices issued from now on'
 } {
   return {
-    editableInUi: false,
-    source: 'configuration',
+    editableInUi: true,
+    surface: '/settings/billing',
+    source: 'workspace settings',
     recorded: true,
     affectsIssuedInvoices: false,
+    appliesTo: 'invoices issued from now on',
   }
 }
 
