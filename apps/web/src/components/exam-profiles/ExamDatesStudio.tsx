@@ -135,6 +135,9 @@ export function ExamDatesStudio() {
     id: number | null
     draft: ExamDateDraft
   } | null>(null)
+  // A blank draft is invalid by definition, so the editor used to open already listing its
+  // errors, before the learner had typed anything. Nothing is reported until they do.
+  const [dateEditorTouched, setDateEditorTouched] = useState(false)
   const [editingCalendar, setEditingCalendar] = useState<{
     id: number | null
     draft: AcademicCalendarDraft
@@ -235,7 +238,12 @@ export function ExamDatesStudio() {
         title={t('exam.dates.title')}
         subtitle={t('exam.dates.subtitle')}
         actions={
-          <Button onClick={() => setEditingDate({ id: null, draft: blankDateDraft() })}>
+          <Button
+            onClick={() => {
+              setDateEditorTouched(false)
+              setEditingDate({ id: null, draft: blankDateDraft() })
+            }}
+          >
             <Plus className="me-1 size-4" aria-hidden /> {t('exam.dates.new')}
           </Button>
         }
@@ -273,7 +281,10 @@ export function ExamDatesStudio() {
                   )}
                   <IconButton
                     label={t('exam.dates.edit')}
-                    onClick={() => setEditingDate({ id: date.id, draft: dateDraftFrom(date) })}
+                    onClick={() => {
+                      setDateEditorTouched(false)
+                      setEditingDate({ id: date.id, draft: dateDraftFrom(date) })
+                    }}
                   >
                     <Pencil className="size-4" aria-hidden />
                   </IconButton>
@@ -410,8 +421,12 @@ export function ExamDatesStudio() {
         }
       >
         {editingDate && (
-          <div className="space-y-4">
-            {dateViolations.length > 0 && (
+          <div
+            className="space-y-4"
+            onInput={() => setDateEditorTouched(true)}
+            onChange={() => setDateEditorTouched(true)}
+          >
+            {dateEditorTouched && dateViolations.length > 0 && (
               <Callout tone="warning">
                 <ul className="list-disc space-y-0.5 ps-5">
                   {violationText(dateViolations).map((line) => (
