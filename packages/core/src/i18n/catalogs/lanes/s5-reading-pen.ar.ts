@@ -21,7 +21,7 @@ export const ar: Record<string, string> = {
   'pen.curve.firm': 'قوي',
   'pen.curve.custom': 'مخصص',
   'pen.curve.custom.label': 'قوة المنحنى المخصص',
-  'pen.tilt.title': 'تظليل الميل',
+  'pen.tilt.title': 'تدرّج الميل',
   'pen.tilt.note': 'القلم المايل بيرسم أفتح، زي جنب القلم الرصاص.',
   'pen.hand.title': 'اليد اللي بتكتب بيها',
   'pen.hand.left': 'الشمال',

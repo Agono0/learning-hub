@@ -595,7 +595,7 @@ export const ar: Record<string, string> = {
   'semantic.kind.note': 'ملاحظات',
   'semantic.kind.card': 'بطاقات',
   'semantic.kind.lesson': 'دروس',
-  'semantic.kind.highlight': 'تمييزات',
+  'semantic.kind.highlight': 'تظليلات',
   'semantic.kind.journal': 'يوميات',
   'semantic.kind.source': 'مصادر',
   'semantic.kind.idea': 'أفكار',

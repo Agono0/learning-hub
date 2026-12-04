@@ -13,7 +13,7 @@ export const ar: Record<string, string> = {
   's5ink.layers.hideKind': 'اخفي {kind}',
   's5ink.layers.showKind': 'اظهر {kind}',
   's5ink.layers.show': 'اظهر',
-  's5ink.layers.hiddenBanner': '{kinds} مخفي في الصفحة دي.',
+  's5ink.layers.hiddenBanner': 'العناصر المخفية في الصفحة دي: {kinds}.',
   's5ink.layers.hiddenAnnounce': 'مخفي في الصفحة دي: {kinds}',
   's5ink.layers.pin': 'سيبها مخفية لما أخرج من الصفحة',
   's5ink.layers.pinned': 'محفوظة على الجهاز ده',
@@ -22,5 +22,5 @@ export const ar: Record<string, string> = {
   's5ink.scan.noTextYet': 'المستند ده لسه من غير نص، فمفيش حاجة ندوّر عليها.',
   's5ink.scan.pageMark': 'من غير نص',
   's5ink.scan.dismiss': 'تمام',
-  's5ink.ink.heavy': 'الصفحة فيها {count} خط. الحبر معروض هنا كصورة عشان الصفحة تفضل سريعة.',
+  's5ink.ink.heavy': 'عدد الخطوط في الصفحة: {count}. الحبر معروض هنا كصورة عشان الصفحة تفضل سريعة.',
 }
