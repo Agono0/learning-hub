@@ -4,7 +4,8 @@
  * blocked category stops the call itself, not only the button that offers it.
  */
 import { setNetworkGuard } from '@learning-hub/ai-adapters'
-import { NETWORK_CATEGORIES, isBlocked, type NetworkCategory } from '@learning-hub/core'
+import { NETWORK_CATEGORIES, isBlocked } from '@learning-hub/core/permissions/network-inventory'
+import type { NetworkCategory } from '@learning-hub/core'
 
 export const BLOCKED_CATEGORIES_KEY = 'privacy.network.blocked'
 

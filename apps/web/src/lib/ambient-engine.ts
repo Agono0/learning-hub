@@ -19,15 +19,10 @@
  * generators in core and then looped, so playback costs no per-sample CPU.
  */
 
-import {
-  MIXER_LIMITS,
-  applySafetyCapsToMixer,
-  enforceTonalMasterRule,
-  headroomScale,
-  renderSound,
-  volumeToGain,
-  type MixerState,
-} from '@learning-hub/core'
+import { MIXER_LIMITS, headroomScale, volumeToGain } from '@learning-hub/core/audio/mixer'
+import { applySafetyCapsToMixer, enforceTonalMasterRule } from '@learning-hub/core/audio/safety'
+import { renderSound } from '@learning-hub/core/audio/generators'
+import type { MixerState } from '@learning-hub/core'
 import {
   getSharedAudioContext,
   getMasterGain,
