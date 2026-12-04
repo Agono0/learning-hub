@@ -49,6 +49,79 @@ const ENGLISH_ON_AN_ARABIC_SCREEN = [
   'Start session',
 ]
 
+const SETTINGS_POPULATED_ROUTES = [
+  'capture',
+  'privacy',
+  'storage',
+  'devices',
+  'security',
+  'billing',
+  'developer',
+]
+
+function settingsPopulated(extra) {
+  return {
+    page: 'settings-states.html',
+    states: SETTINGS_POPULATED_ROUTES.flatMap((route) =>
+      ['en', 'ar'].map((lang) => ({
+        label: `${route}-${lang}`,
+        query: `route=${route}&lang=${lang}`,
+      })),
+    ),
+    widths: [
+      { width: 360, height: 900 },
+      { width: 1280, height: 900 },
+    ],
+    themes: ['light', 'dark'],
+    themeMode: 'atelier',
+    settle: 900,
+    name: 'settings-populated-{state}-{width}-{theme}.png',
+    ...extra,
+    probe: (page) =>
+      page.evaluate(() => {
+        const text = document.body.innerText || ''
+        const box = (el) => el.getBoundingClientRect()
+        const small = [
+          ...document.querySelectorAll('button,a[href],input,select,[role=switch],[role=button]'),
+        ]
+          .filter(
+            (el) =>
+              box(el).width > 0 &&
+              box(el).height > 0 &&
+              (box(el).height < 44 || box(el).width < 44),
+          )
+          .map(
+            (el) =>
+              `${el.tagName.toLowerCase()}:${(el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 24)}:${Math.round(box(el).width)}x${Math.round(box(el).height)}`,
+          )
+        const clipped = [...document.querySelectorAll('body *')]
+          .filter(
+            (el) =>
+              el.children.length === 0 &&
+              el.scrollWidth > el.clientWidth + 1 &&
+              getComputedStyle(el).overflow !== 'visible',
+          )
+          .slice(0, 10)
+          .map((el) => (el.textContent || '').trim().slice(0, 40))
+        return {
+          lang: document.documentElement.lang,
+          chars: text.length,
+          unmatched: window.__unmatched || [],
+          latin: (
+            (document.documentElement.lang === 'ar' &&
+              text.match(/[A-Za-z][A-Za-z0-9 ,.'()\/-]{3,}/g)) ||
+            []
+          ).slice(0, 25),
+          smallCount: small.length,
+          small: small.slice(0, 12),
+          clipped,
+          scrollW: document.documentElement.scrollWidth,
+          clientW: document.documentElement.clientWidth,
+        }
+      }),
+  }
+}
+
 export const PRESETS = {
   diagnostics: {
     legacy: 'shoot.cjs',
@@ -395,6 +468,11 @@ export const PRESETS = {
         clientW: document.documentElement.clientWidth,
       })),
   },
+  // S39: seven /settings/* routes with populated stub answers (settings-states.html), English and
+  // Arabic, and the same at reduced motion. Probe: unmatched API calls, Latin runs on the Arabic
+  // screens, and visible controls under 44px.
+  'settings-populated': settingsPopulated({}),
+  'settings-populated-reduced': settingsPopulated({ reducedMotion: 'reduce' }),
   'billing-screen': {
     legacy: 'shoot-billing-screen.cjs',
     page: 'billing-screen.html',

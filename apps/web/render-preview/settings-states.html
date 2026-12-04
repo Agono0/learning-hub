@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>settings harness, populated</title>
+    <link rel="stylesheet" href="panel.css" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      // S39: the hub answers with realistic data. ?lang=ar seeds the stored locale the way the app does
+      // (JSON in 'language.locale'). Unmatched URLs answer 404 and are listed in window.__unmatched.
+      const q = new URLSearchParams(location.search)
+      if (q.get('lang') === 'ar') localStorage.setItem('language.locale', JSON.stringify('ar'))
+      else localStorage.removeItem('language.locale')
+      localStorage.setItem('pages-active-workspace', 'ws-1')
+      localStorage.setItem(
+        'ambient.packs.v1',
+        JSON.stringify([
+          { id: 'rain-and-thunder', version: 2, bytes: 3145728, licenses: ['CC0'], installedAt: '2026-11-20T10:00:00.000Z', imported: false },
+          { id: 'cafe-murmur', version: 1, bytes: 5242880, licenses: ['CC-BY', 'CC0'], installedAt: '2026-11-28T18:30:00.000Z', imported: true, author: 'Layla Hassan' },
+        ]),
+      )
+      const ws = { workspaces: [{ id: 'ws-1', name: 'Aqsa Learning', guestSessionsEnabled: true }] }
+      const reg = (key, type, def) => ({ key, type, default: def, effect: 'live', minPlan: null })
+      const registry = [
+        reg('security.twoFactor', 'object', { required: false, graceDays: 7 }),
+        reg('security.sso', 'object', { protocol: 'saml', active: false }),
+        reg('security.ipAllowlist', 'object', { entries: [] }),
+        reg('security.session', 'object', { maxAgeHours: 168 }),
+        reg('security.password', 'object', {}),
+      ]
+      const values = [
+        { key: 'security.twoFactor', value: { required: true, graceDays: 14, graceEndsOn: '2026-12-20', setBy: 'm-1' } },
+        { key: 'security.ipAllowlist', value: { entries: [{ cidr: '203.0.113.0/24', label: 'Cairo office' }, { cidr: '198.51.100.7/32', label: 'Home' }] } },
+        { key: 'billingSellerLegalName', value: 'Aqsa Learning LLC' },
+        { key: 'billingSellerAddress', value: '12 Nile Corniche, Cairo' },
+        { key: 'billingSellerRegistration', value: 'CR 118822' },
+        { key: 'billingSellerContact', value: 'billing@aqsa.example' },
+      ]
+      const routes = [
+        ['/api/workspaces/', () => ({})],
+        ['/api/workspaces', () => ws],
+        ['/api/decks', () => ({ decks: [{ id: 1, name: 'Physics 101' }, { id: 2, name: 'Organic chemistry' }, { id: 3, name: 'الأحياء' }] })],
+        ['/api/journal/privacy', () => ({ searchEnabled: true, noticeSeen: true })],
+        ['/api/devices/pairing', () => ({ devices: [
+          { deviceId: 'd1', name: "Ag's Pixel 8", platform: 'android', appVersion: '0.9.4', fingerprint: 'A1B2 C3D4 E5F6 0718', pairedAt: '2026-11-02T08:00:00.000Z', lastSeenAt: '2026-12-04T17:20:00.000Z' },
+          { deviceId: 'd2', name: 'Office desktop', platform: 'windows', appVersion: '0.9.3', fingerprint: '99AA BB10 CC22 DD33', pairedAt: '2026-10-15T12:00:00.000Z', lastSeenAt: null },
+        ] })],
+        ['/api/admin/settings', () => ({ registry, values })],
+        ['/api/admin/members', () => ({ selfMemberId: 'm-1', members: [{ id: 'm-1', displayName: 'Ag Lok', role: 'owner' }, { id: 'm-2', displayName: 'Mona Adel', role: 'admin' }] })],
+        ['/api/billing/settings', () => ({ workspaceId: 'ws-1', currency: 'EGP', timeZone: 'Africa/Cairo', currencyEditable: true, invoiceCount: 3 })],
+        ['/api/capture/mail/settings', () => ({
+          addresses: [
+            { id: 'a1', address: 'ag.k7f2@capture.example', label: 'Main', tags: [], destinationId: null, main: true, revokedAt: null, createdAt: '2026-11-01T10:00:00.000Z' },
+            { id: 'a2', address: 'physics.q9x1@capture.example', label: 'Physics newsletters', tags: ['physics'], destinationId: '1', main: false, revokedAt: null, createdAt: '2026-11-20T10:00:00.000Z' },
+          ],
+          rules: { allow: [{ rule: 'news@physicsworld.example', items: 4, senders: ['news@physicsworld.example'] }], block: [{ rule: 'promo@deals.example', items: 9, senders: ['promo@deals.example'] }] },
+          held: [{ id: 'h1', sender: 'unknown@mail.example', subject: 'Your weekly digest', receivedAt: 1796400000000, reason: { key: 'capture.mail.held.unknown', namesSender: true }, release: true, delete: true }],
+          heldCount: 1, heldNotice: null,
+          usage: { messages: { used: 42, limit: 200 }, megabytes: { used: 18, limit: 100 } },
+          abuse: { reported: false, count: 0 }, rotation: { hours: 72 }, aliasLimit: 5, senderCount: 2, mailLive: true,
+        })],
+        ['/api/scenes', () => ({ scenes: [] })],
+        ['/api/workspace/tokens', () => ({
+          tokens: [
+            { id: 't1', label: 'CI exporter', capabilities: ['pages.read', 'pages.export'], createdAt: '2026-11-10T09:00:00.000Z', expiresAt: '2027-01-10T09:00:00.000Z', revokedAt: null, overlapEndsAt: null, lastUsedAt: '2026-12-03T22:00:00.000Z' },
+            { id: 't2', label: 'Old script', capabilities: ['pages.read'], createdAt: '2026-08-01T09:00:00.000Z', expiresAt: '2026-11-01T09:00:00.000Z', revokedAt: null, overlapEndsAt: null, lastUsedAt: null },
+          ],
+          states: { t1: 'active', t2: 'expired' },
+          offerable: ['pages.read', 'pages.export', 'decks.read', 'decks.write'],
+        })],
+        ['/api/webhooks/inbound', () => ({ endpoints: [
+          { id: 'i1', workspaceId: 'ws-1', label: 'GitHub releases', scheme: 'signature', enabled: true, lastCalledAt: 1796380000000, lastStatus: 'accepted', createdAt: 1795000000000 },
+        ] })],
+        ['/api/webhooks', () => ({ endpoints: [
+          { id: 'w1', workspaceId: 'ws-1', url: 'https://hooks.example.com/learning-hub', events: ['page.published', 'deck.updated'], enabled: true, failureCount: 0, failingSince: null, disabledAt: null, disabledReason: null, lastDeliveryAt: 1796380000000, lastFailureReason: null, rotating: false, secretPrevExpiresAt: null, health: 'healthy' },
+          { id: 'w2', workspaceId: 'ws-1', url: 'https://old.example.org/hook', events: ['page.published'], enabled: true, failureCount: 5, failingSince: 1796000000000, disabledAt: null, disabledReason: null, lastDeliveryAt: 1796000000000, lastFailureReason: 'HTTP 502', rotating: false, secretPrevExpiresAt: null, health: 'failing' },
+        ] })],
+        ['/api/sync', () => ({ ok: true, diagnostics: {
+          generatedAt: '2026-12-04T18:00:00.000Z', provider: 'webdav', encryptionEnabled: true, keyVersion: 3, revision: 'r-8841', lastSyncedAt: '2026-12-04T17:42:00.000Z',
+          status: { state: 'success', lastAttemptAt: '2026-12-04T17:42:00.000Z', lastAttemptAction: 'push', lastSuccessAt: '2026-12-04T17:42:00.000Z', lastError: null, keyVersion: 3, encryptionEnabled: true, provider: 'webdav',
+            recentErrors: [{ at: '2026-12-03T09:10:00.000Z', code: 'timeout', message: 'The server did not answer in 30 seconds.' }] },
+          pendingChanges: 4,
+          lastPush: { at: '2026-12-04T17:42:00.000Z', payloadBytes: 48210, tables: { cards: 12, reviews: 31 } },
+          lastMerge: { id: 'm1', at: 1796400000000, source: 'pull', ok: true, tablesProcessed: 6, inserted: 14, updated: 3, tombstoned: 1, rescheduledCards: 2, error: null, details: [{ table: 'cards', inserted: 9, updated: 3, tombstoned: 1, conflicts: 1, durationMs: 42 }] },
+          mergeTotals: { reports: 18, failures: 1, conflicts: 2 },
+          recentConflicts: [{ id: 'c1', at: 1796300000000, table: 'cards', winner: 'incoming', columns: ['back', 'tags'], incomingAt: '2026-12-03T10:00:00.000Z', localAt: '2026-12-03T09:50:00.000Z' }],
+        } })],
+      ]
+      window.__fetchLog = []
+      window.__unmatched = []
+      window.fetch = async function (url) {
+        const u = String(url)
+        window.__fetchLog.push(u)
+        const hit = routes.find(([p]) => u.split('?')[0] === p || (p.endsWith('/') && u.startsWith(p)))
+        const body = hit ? hit[1]() : null
+        if (!hit) window.__unmatched.push(u)
+        return {
+          ok: !!hit,
+          status: hit ? 200 : 404,
+          headers: { get: () => 'application/json' },
+          json: async () => body ?? { error: 'not found' },
+          text: async () => JSON.stringify(body ?? { error: 'not found' }),
+          blob: async () => new Blob([]),
+        }
+      }
+    </script>
+    <script src="settings-states-bundle.js"></script>
+  </body>
+</html>

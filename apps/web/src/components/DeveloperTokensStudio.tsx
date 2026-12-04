@@ -397,7 +397,7 @@ export function DeveloperTokensStudio() {
                       </div>
                       <p className="mt-1 text-xs text-black/55 dark:text-white/55">
                         {t(expiring.key, { n: expiring.n })} · {t(used.key, { n: used.n ?? 0 })} ·{' '}
-                        {token.capabilities.length} {t('tokens.capabilities')}
+                        {t('s39.dev.capCount', { count: token.capabilities.length })}
                       </p>
                     </div>
                     <div className="flex items-center gap-1">

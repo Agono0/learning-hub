@@ -128,6 +128,159 @@ const PRINT_STUB = [
   { match: '/api/decks', body: { decks: [{ id: 1, name: 'Physics 101' }] } },
 ]
 
+// S39: the populated answers for seven /settings/* routes. The payloads are invented and shaped by
+// each panel's own types (the same fixtures as apps/web/render-preview/settings-states.html). The
+// first rule whose `match` is in the URL answers, so the longer paths come first.
+const SETTINGS_POPULATED_FETCH = [
+  {
+    match: '/api/webhooks/inbound',
+    body: {
+      endpoints: [
+        {
+          id: 'i1',
+          workspaceId: 'ws-1',
+          label: 'GitHub releases',
+          scheme: 'signature',
+          enabled: true,
+          lastCalledAt: 1796380000000,
+          lastStatus: 'accepted',
+          createdAt: 1795000000000,
+        },
+      ],
+    },
+  },
+  {
+    match: '/api/webhooks',
+    body: {
+      endpoints: [
+        {
+          id: 'w1',
+          workspaceId: 'ws-1',
+          url: 'https://hooks.example.com/learning-hub',
+          events: ['page.published', 'deck.updated'],
+          enabled: true,
+          failureCount: 0,
+          failingSince: null,
+          disabledAt: null,
+          disabledReason: null,
+          lastDeliveryAt: 1796380000000,
+          lastFailureReason: null,
+          rotating: false,
+          secretPrevExpiresAt: null,
+          health: 'healthy',
+        },
+      ],
+    },
+  },
+  {
+    match: '/api/workspace/tokens',
+    body: {
+      tokens: [
+        {
+          id: 't1',
+          label: 'CI exporter',
+          capabilities: ['pages.read', 'pages.export'],
+          createdAt: '2026-11-10T09:00:00.000Z',
+          expiresAt: '2027-01-10T09:00:00.000Z',
+          revokedAt: null,
+          overlapEndsAt: null,
+          lastUsedAt: '2026-12-03T22:00:00.000Z',
+        },
+      ],
+      states: { t1: 'active' },
+      offerable: ['pages.read', 'pages.export', 'decks.read', 'decks.write'],
+    },
+  },
+  {
+    match: '/api/workspaces',
+    body: { workspaces: [{ id: 'ws-1', name: 'Aqsa Learning', guestSessionsEnabled: true }] },
+  },
+  {
+    match: '/api/admin/members',
+    body: {
+      selfMemberId: 'm-1',
+      members: [
+        { id: 'm-1', displayName: 'Ag Lok', role: 'owner' },
+        { id: 'm-2', displayName: 'Mona Adel', role: 'admin' },
+      ],
+    },
+  },
+  {
+    match: '/api/admin/settings',
+    body: {
+      registry: [],
+      values: [
+        {
+          key: 'security.twoFactor',
+          value: { required: true, graceDays: 14, graceEndsOn: '2026-12-20', setBy: 'm-1' },
+        },
+        {
+          key: 'security.ipAllowlist',
+          value: { entries: [{ cidr: '203.0.113.0/24', label: 'Cairo office' }] },
+        },
+        { key: 'billingSellerLegalName', value: 'Aqsa Learning LLC' },
+        { key: 'billingSellerAddress', value: '12 Nile Corniche, Cairo' },
+        { key: 'billingSellerRegistration', value: 'CR 118822' },
+        { key: 'billingSellerContact', value: 'billing@aqsa.example' },
+      ],
+    },
+  },
+  {
+    match: '/api/billing/settings',
+    body: {
+      workspaceId: 'ws-1',
+      currency: 'EGP',
+      timeZone: 'Africa/Cairo',
+      currencyEditable: true,
+      invoiceCount: 3,
+    },
+  },
+  { match: '/api/journal/privacy', body: { searchEnabled: true, noticeSeen: true } },
+  {
+    match: '/api/devices/pairing',
+    body: {
+      devices: [
+        {
+          deviceId: 'd1',
+          name: "Ag's Pixel 8",
+          platform: 'android',
+          appVersion: '0.9.4',
+          fingerprint: 'A1B2 C3D4 E5F6 0718',
+          pairedAt: '2026-11-02T08:00:00.000Z',
+          lastSeenAt: '2026-12-04T17:20:00.000Z',
+        },
+      ],
+    },
+  },
+  {
+    match: '/api/decks',
+    body: {
+      decks: [
+        { id: 1, name: 'Physics 101' },
+        { id: 2, name: 'Organic chemistry' },
+      ],
+    },
+  },
+]
+// The billing page reads the active workspace id from storage.
+const SETTINGS_POPULATED_STORAGE = { 'pages-active-workspace': 'ws-1' }
+
+const settingsStates = () => [
+  { state: 'populated', fetch: SETTINGS_POPULATED_FETCH, storage: SETTINGS_POPULATED_STORAGE },
+  {
+    state: 'populated-ar',
+    locale: 'ar',
+    fetch: SETTINGS_POPULATED_FETCH,
+    storage: SETTINGS_POPULATED_STORAGE,
+  },
+  {
+    state: 'populated-reduced-motion',
+    media: 'reduce',
+    fetch: SETTINGS_POPULATED_FETCH,
+    storage: SETTINGS_POPULATED_STORAGE,
+  },
+]
+
 export const STATES = {
   // RV-5. The sitting mid-timer, and the same screen at reduced motion (a stray animation costs an
   // exam-taker time). Neither was rendered when these entries were written.
@@ -145,6 +298,13 @@ export const STATES = {
     { state: 'reduced-motion', media: 'reduce' },
     { state: 'ar', locale: 'ar' },
   ],
+  'settings-capture': settingsStates(),
+  'settings-privacy': settingsStates(),
+  'settings-storage': settingsStates(),
+  'settings-devices': settingsStates(),
+  'settings-security': settingsStates(),
+  'settings-billing': settingsStates(),
+  'settings-developer': settingsStates(),
   // RV-7: the scroll-reveal routes (useGsapReveal, gated on motionOK). reduced-motion must show the
   // final composed layout, never an empty container; palace-3d adds the scrolled shot, because
   // the reveal is scroll-triggered and the plain sweep scrolls back to the top before it shoots.

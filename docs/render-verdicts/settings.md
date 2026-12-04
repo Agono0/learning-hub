@@ -47,3 +47,43 @@ Verdict words: clean (looked right in the state shown), fixed, filed (defect, no
 - **F4 (unverified)** /settings/admin, /compliance, /residency, /security stay on skeleton blocks after the 900 ms settle with the API answering 503 (react-query retry off). Either the error state is missing or the query is still pending; a run with a harness that answers 4xx/5xx per endpoint, or with real payloads, is needed.
 - **F5 (filed, section 3/4 file)** CaptureSettingsPanel prints `/settings/capture` as a link label on its own page.
 - **Not measured**: whether pages without their own container (compliance, residency, telemetry, vault-*, device, platform-runtime, log-redaction, shortcuts) are wider than their siblings at 1280. The shots suggest some are, but no width was probed.
+
+## S39: populated, Arabic and reduced-motion renders (seven routes)
+
+Built on section 4 `e842a2d12`, rebased before the patch (sha in the patch header). Shot with
+`node render-preview/shoot.mjs --preset settings-populated` (new, `settings-states.html` and
+`settings-states-entry.tsx`): the route's own default export inside AppShell's content box, `fetch`
+answering realistic invented data (shapes follow each panel's own types), Chrome, 360 and 1280, light
+and dark, English and Arabic: 7 routes x 2 languages x 4 = 56 shots (what was read by eye is listed below).
+Arabic loads the catalog through `ensureCatalog('ar')` before first paint, as the app does. Reduced
+motion: `--preset settings-populated-reduced`, 360 dark, 14 shots (7 routes, en and ar).
+
+**Not rendered or not judged.** No Next runtime, no real hub, no nav shell. I read in full the 360
+light shots of security (en, ar), billing (ar), developer (ar), storage (ar) and the first 2600 px of
+capture, devices and privacy in Arabic, plus devices en 1280 and security ar 1280 dark. The other
+shots (dark, 1280 of the rest, the lower halves of capture, privacy, devices) were not read by eye:
+the probe covered them (sideways scroll, page errors, Latin runs on Arabic screens). Reduced-motion
+shots were taken and probed (no errors, no overflow) but not read: nothing on these seven routes
+animates beyond toggle transitions, so no difference was looked for. Controls under 44px were
+counted by the probe, not fixed (below).
+
+| Route               | Verdict        | What was seen                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ------------------- | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| /settings/capture   | clean (en, ar) | Populated mail, destinations and defaults read fine in Arabic, RTL mirrors, no overflow. Units (`0 B of 10 GB`) stay Latin. 39 controls under 44px at 360 (shared Button/select, 31 to 38px tall): filed F-S39-1.                                                                                                                                                                                                                                                                                                                                                                                   |
+| /settings/privacy   | filed          | Network table scrolls inside its own panel at 360 (min-w 36rem, `overflow-x-auto`), fine. In Arabic the Fields column prints English identifiers (`prompt text, model name, api key`) from core data: filed F-S39-3.                                                                                                                                                                                                                                                                                                                                                                                |
+| /settings/storage   | clean          | Packs list (one bundled pack, one imported pack with its author) fine in both languages. Size line `MB` stays Latin.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| /settings/devices   | filed          | Pairing and device list fine. The "This device" panel (PlatformDeviceFactsPanel) is English only in Arabic mode: the whole panel is hard-coded English, no catalog keys: filed F-S39-2.                                                                                                                                                                                                                                                                                                                                                                                                             |
+| /settings/security  | fixed          | Arabic: the grace line, its badge, the lost-factor note, the allow-list boundary (printed twice in English too), the travel note and the two password-policy limits came from core as English. Now catalog keys (lane `s39-settings-states`, plus the existing `c8.sec.boundary` and `c8.sec.travel`). At 360 the allow-list rows pushed the Remove button 37 px (ar) and 79 px (en) off screen: rows now wrap. The ISO date in the grace line is isolated so the full stop lands after it. Left: the three password-rule hints come from core `PASSWORD_POLICY_RULES.reason` in English (F-S39-4). |
+| /settings/billing   | clean          | Arabic is fully translated, the seller callout and `Aqsa Learning LLC` keep the right order, trailing full stops land on the left end.                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| /settings/developer | fixed          | Arabic: the Performance card at the top was hard-coded English (now keys). Token rows printed `1 قدرات` (wrong plural, count glued to an unpluralised word): now a plural key. Left: the Sync diagnostics panel is English only (F-S39-5); webhook form labels show `(REQUIRED)` in English (shared TextField, F-S39-6).                                                                                                                                                                                                                                                                            |
+
+Filed, not fixed:
+
+- F-S39-1: controls under 44px at 360 across the seven routes (shared `ui/` Button, SelectField,
+  Toggle, TextField). Probe counts at 360 light: capture 39, developer 25, security 13, billing 10,
+  devices 8, storage 6, privacy 2. Shared ui is not this slice's.
+- F-S39-2: `PlatformDeviceFactsPanel` has no catalog keys.
+- F-S39-3: `PrivacyNetworkPanel` fields column and some core-sourced labels stay English in Arabic.
+- F-S39-4: `PASSWORD_POLICY_RULES[...].reason` strings in `SecurityPolicyPanel` hints stay English.
+- F-S39-5: `SyncDiagnosticsPanel` is hard-coded English (heading, labels, "never", "unknown size").
+- F-S39-6: the "(REQUIRED)" marker in the shared field is English in Arabic.
