@@ -117,6 +117,7 @@ export function KeysPanel({
       {creating && (
         <KeySheet
           t={t}
+          workspaceId={workspaceId}
           scopes={scopes}
           onClose={() => setCreating(false)}
           onCreated={(v) => {
@@ -141,10 +142,12 @@ export function KeysPanel({
 
 function KeySheet({
   t,
+  workspaceId,
   scopes,
   onClose,
   onCreated,
 }: {
+  workspaceId: string
   t: Translator['t']
   scopes: ScopeView[]
   onClose: () => void

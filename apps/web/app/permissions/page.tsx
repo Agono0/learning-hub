@@ -12,19 +12,19 @@
 import { ShieldCheck } from 'lucide-react'
 import { PermissionCenter } from '@/components/PermissionCenter'
 import { PageHeader } from '@/ui'
-import { ClayIn } from '@/lib/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { MotionSurface } from '@/motion'
 
 export default function PermissionsPage() {
   const { t } = useAppTranslator()
   return (
-    <ClayIn as="div" className="space-y-5 pb-8">
+    <MotionSurface id="permissions.page" as="div" className="space-y-5 pb-8">
       <PageHeader
         title={t('permission.page.title')}
         subtitle={t('permission.page.subtitle')}
         icon={<ShieldCheck className="h-5 w-5" />}
       />
       <PermissionCenter />
-    </ClayIn>
+    </MotionSurface>
   )
 }

@@ -1,3 +1,4 @@
+import { forgetPairing } from '@learning-hub/core/capture/privacy-at-rest'
 /**
  * Persisted extension state — one validated reader shared by the service
  * worker and the popup. `chrome.storage` hands back untyped data (it can be
@@ -112,3 +113,10 @@ export function isLockActive(lock: StoredLock | null, now: number): boolean {
 export function appOriginOf(state: Pick<ExtensionState, 'appOrigin'>): string {
   return state.appOrigin ?? DEFAULT_APP_ORIGIN
 }
+
+/**
+ * What "Disconnect" removes: the pairing token and the cached lock it vouched for. The port and the
+ * app address stay, they are not secrets and re-pairing needs them. A cleared token stops every sync
+ * (`runSync` returns unreachable without one).
+ */
+export const DISCONNECT_KEYS: readonly string[] = [...forgetPairing().removed, 'lastKnownLock']

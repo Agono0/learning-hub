@@ -1,0 +1,299 @@
+#!/usr/bin/env node
+/**
+ * Render sweep: every page in apps/web, at 360 and 1280, in light and dark.
+ *
+ *   node render-preview/sweep/sweep.cjs [--pages=a,b,c] [--limit=N] [--from=N] [--all] [--shoot]
+ *
+ * For each app/**\/page.tsx that is a client component it writes an entry that mounts the page's
+ * default export, bundles it with esbuild against the harness stubs, and (with --shoot) opens the
+ * html in Chromium four times and records what the page did: console errors, an empty render, and
+ * the computed colours of the shell. A page that cannot bundle is recorded with the bundler's own
+ * message, never dropped: a page the sweep could not try is reported as untried, not as fine.
+ */
+const fs = require('node:fs')
+const path = require('node:path')
+const { execFileSync } = require('node:child_process')
+
+const web = path.resolve(__dirname, '..', '..')
+const preview = path.join(web, 'render-preview')
+const gen = path.join(__dirname, 'gen')
+const shots = '/downloads/sweep'
+fs.mkdirSync(gen, { recursive: true })
+fs.mkdirSync(shots, { recursive: true })
+
+const args = Object.fromEntries(
+  process.argv.slice(2).map((a) => {
+    const m = a.match(/^--([^=]+)(?:=(.*))?$/)
+    return m ? [m[1], m[2] ?? true] : [a, true]
+  }),
+)
+
+function listPages() {
+  const out = []
+  const walk = (dir) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, e.name)
+      if (e.isDirectory()) walk(p)
+      else if (e.name === 'page.tsx') out.push(p)
+    }
+  }
+  walk(path.join(web, 'app'))
+  return out.sort()
+}
+
+const all = listPages()
+let pages = all
+if (args.pages) {
+  const wanted = String(args.pages).split(',')
+  pages = all.filter((p) => wanted.some((w) => p.includes(w)))
+}
+if (args.from) pages = pages.slice(Number(args.from))
+if (args.limit) pages = pages.slice(0, Number(args.limit))
+
+const banner =
+  'var process={env:{NODE_ENV:"development"},platform:"browser",version:"",cwd:function(){return "/"}};var global=globalThis;'
+
+function slugOf(page) {
+  return (
+    path.relative(path.join(web, 'app'), path.dirname(page)).replace(/[^a-zA-Z0-9]+/g, '-') ||
+    'root'
+  )
+}
+
+function writeEntry(page, slug) {
+  const rel = path.relative(gen, page).replace(/\\/g, '/')
+  const src = `import React from 'react'
+import { createRoot } from 'react-dom/client'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import Page from '${rel}'
+
+const client = new QueryClient({
+  defaultOptions: { queries: { retry: false, staleTime: Infinity, gcTime: Infinity } },
+})
+
+const el = document.getElementById('root') as HTMLElement
+try {
+  createRoot(el).render(
+    <QueryClientProvider client={client}>
+      <Page />
+    </QueryClientProvider>,
+  )
+} catch (e) {
+  el.textContent = 'MOUNT_THREW: ' + String(e)
+}
+`
+  const file = path.join(gen, `${slug}.entry.tsx`)
+  fs.writeFileSync(file, src)
+  return file
+}
+
+/**
+ * Device storage a page needs before it can show anything real. A page that keeps its state on the
+ * device (reading lists, the studio's pauses) renders its empty state under the sweep otherwise, and
+ * an empty state is not a render of the feature. `--seed-storage=<json file>` seeds localStorage from
+ * a plain `{key: stringValue}` object before the bundle loads.
+ */
+function seedScript() {
+  if (!args['seed-storage']) return ''
+  const file = path.resolve(process.cwd(), String(args['seed-storage']))
+  const seed = JSON.parse(fs.readFileSync(file, 'utf8'))
+  const payload = JSON.stringify(seed).replace(/</g, '\\u003c')
+  return `    <script>
+      try {
+        var seed = ${payload}
+        for (var key in seed) localStorage.setItem(key, seed[key])
+      } catch (e) {
+        console.error('seed-storage: ' + e)
+      }
+    </script>
+`
+}
+
+function writeHtml(slug, theme) {
+  const html = `<!doctype html>
+<html lang="en" dir="ltr" class="${theme === 'dark' ? 'dark' : ''}">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>${slug} ${theme}</title>
+    <link rel="stylesheet" href="../../panel-sweep.css" />
+${seedScript()}    <script>
+      window.fetch = async function (url) {
+        return {
+          ok: true,
+          status: 200,
+          headers: { get: () => 'application/json' },
+          json: async () => ({}),
+          text: async () => '{}',
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script src="./${slug}.bundle.js"></script>
+  </body>
+</html>
+`
+  const file = path.join(gen, `${slug}.${theme}.html`)
+  fs.writeFileSync(file, html)
+  return file
+}
+
+function bundle(entry, slug) {
+  const out = path.join(gen, `${slug}.bundle.js`)
+  try {
+    execFileSync(
+      path.join(web, '..', '..', 'node_modules', '.bin', 'esbuild'),
+      [
+        entry,
+        '--bundle',
+        `--outfile=${out}`,
+        '--tsconfig=render-preview/tsconfig.json',
+        '--jsx=automatic',
+        '--format=iife',
+        '--define:process.env.NODE_ENV="development"',
+        `--banner:js=${banner}`,
+        '--alias:next/link=./render-preview/stub-link.tsx',
+        '--alias:next/navigation=./render-preview/sweep/stub-next.tsx',
+        '--alias:next/headers=./render-preview/sweep/stub-next.tsx',
+        '--alias:next/font/google=./render-preview/sweep/stub-next.tsx',
+        '--alias:next/image=./render-preview/sweep/stub-next.tsx',
+        '--alias:server-only=./render-preview/sweep/stub-empty.ts',
+        (args.lenient
+          ? '--alias:@/lib/transport=./render-preview/sweep/stub-transport-lenient.ts'
+          : '--alias:@/lib/transport=./render-preview/sweep/stub-transport-full.ts'),
+        '--external:node:*',
+        '--external:fs',
+        '--external:path',
+        '--external:url',
+        '--external:better-sqlite3',
+        '--loader:.svg=dataurl',
+        '--log-level=error',
+      ],
+      { cwd: web, stdio: ['ignore', 'pipe', 'pipe'], timeout: 120000 },
+    )
+    return { ok: true, out }
+  } catch (e) {
+    const msg = String(e.stderr || e.message || e)
+      .split('\n')
+      .filter(Boolean)
+      .slice(0, 3)
+      .join(' | ')
+    return { ok: false, error: msg.slice(0, 400) }
+  }
+}
+
+const contexts = new Map()
+
+async function shoot(browser, slug) {
+  const results = []
+  for (const [width, height] of [
+    [1280, 900],
+    [360, 800],
+  ]) {
+    for (const theme of ['light', 'dark']) {
+      const key = `${width}-${theme}`
+      let context = contexts.get(key)
+      if (!context) {
+        context = await browser.newContext({
+          viewport: { width, height },
+          deviceScaleFactor: 2,
+          colorScheme: theme,
+        })
+        contexts.set(key, context)
+      }
+      const page = await context.newPage()
+      page.setDefaultTimeout(20000)
+      const errors = []
+      page.on('console', (m) => {
+        if (m.type() === 'error') errors.push(m.text().slice(0, 200))
+      })
+      page.on('pageerror', (e) => errors.push('pageerror: ' + String(e.stack || e).slice(0, 600)))
+      const html = writeHtml(slug, theme)
+      let probe = null
+      try {
+        await page.goto(`file://${html}`, { waitUntil: 'load' })
+        await page.waitForTimeout(400)
+        probe = await page.evaluate(() => {
+          const root = document.getElementById('root')
+          const text = (document.body.innerText || '').trim()
+          const cs = getComputedStyle(document.body)
+          const wide = [...document.querySelectorAll('*')]
+            .filter((el) => el.scrollWidth > el.clientWidth + 2 && el.clientWidth > 0)
+            .slice(0, 4)
+            .map((el) => ({ tag: el.tagName, w: el.scrollWidth, cw: el.clientWidth }))
+          return {
+            nodes: root ? root.querySelectorAll('*').length : 0,
+            textLen: text.length,
+            textHead: text.slice(0, 120).replace(/\s+/g, ' '),
+            bg: cs.backgroundColor,
+            fg: cs.color,
+            rawKeys: (text.match(/\b[a-z][a-zA-Z0-9]*\.[a-zA-Z0-9_.]{3,}/g) || []).slice(0, 5),
+            overflow: wide,
+          }
+        })
+      } catch (e) {
+        errors.push('goto: ' + String(e).slice(0, 200))
+      }
+      const file = path.join(shots, `${slug}-${width}-${theme}.png`)
+      try {
+        await page.screenshot({ path: file, fullPage: true })
+      } catch {
+        /* a screenshot can fail on a page that never loaded */
+      }
+      results.push({ width, theme, probe, errors: errors.slice(0, 4), shot: file })
+      await page.close()
+    }
+  }
+  return results
+}
+
+;(async () => {
+  const rows = []
+  let browser = null
+  if (args.shoot) {
+    const { chromium } = require('playwright')
+    const chrome = '/usr/bin/google-chrome'
+    browser = await chromium.launch(
+      require('node:fs').existsSync(chrome) ? { executablePath: chrome } : {},
+    )
+  }
+  for (const page of pages) {
+    const slug = slugOf(page)
+    const src = fs.readFileSync(page, 'utf8')
+    const client = /^\s*['"]use client['"]/m.test(src.split('\n').slice(0, 3).join('\n'))
+    const row = { page: path.relative(web, page), slug, client }
+    if (!client) {
+      row.status = 'server-component'
+      rows.push(row)
+      continue
+    }
+    const entry = writeEntry(page, slug)
+    const b = bundle(entry, slug)
+    if (!b.ok) {
+      row.status = 'cannot-bundle'
+      row.error = b.error
+      rows.push(row)
+      continue
+    }
+    row.status = 'bundled'
+    if (browser) {
+      row.shots = await shoot(browser, slug)
+      const errs = row.shots.flatMap((s) => s.errors)
+      const empties = row.shots.filter(
+        (s) => (s.probe?.nodes ?? 0) <= 2 || (s.probe?.textLen ?? 0) < 20,
+      )
+      row.crashed = errs.length > 0
+      row.empty = empties.length === row.shots.length
+      row.errors = [...new Set(errs)].slice(0, 4)
+    }
+    rows.push(row)
+    console.log(row.page, row.status, row.crashed ? 'CRASH' : row.empty ? 'EMPTY' : 'ok')
+  }
+  if (browser) await browser.close()
+  const out = '/tmp/sweep-results.json'
+  fs.writeFileSync(out, JSON.stringify(rows, null, 1))
+  const counts = rows.reduce((a, r) => ((a[r.status] = (a[r.status] || 0) + 1), a), {})
+  console.log('counts', JSON.stringify(counts), 'rows', rows.length, 'out', out)
+})()

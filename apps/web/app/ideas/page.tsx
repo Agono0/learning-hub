@@ -22,7 +22,6 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { TransportPanel, useAiStatus } from '@/components/TransportPanel'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Callout, EmptyState, PageHeader, Skeleton, useToast } from '@/ui'
-import { ClayIn } from '@/lib/motion'
 import { SectionHeader } from '@/components/ui/section-header'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { useConfirm } from '@/components/ui/use-confirm'
@@ -30,6 +29,7 @@ import { useGsapReveal } from '@/lib/useGsapReveal'
 import { IdeaLinksPanel } from '@/components/ideas/IdeaLinksPanel'
 import { PromotedProjects, type PromotedProjectView } from '@/components/ideas/PromotedProjects'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { MotionSurface } from '@/motion'
 
 interface Idea {
   id: number
@@ -273,7 +273,7 @@ export default function IdeasPage() {
   const boardRef = useGsapReveal<HTMLDivElement>()
 
   return (
-    <ClayIn as="div" className="space-y-5">
+    <MotionSurface id="ideas.page" as="div" className="space-y-5">
       <PageHeader
         title="Ideas"
         subtitle="Capture, combine, interrogate, and let stale ideas resurface themselves."
@@ -713,6 +713,6 @@ export default function IdeasPage() {
         </div>
       )}
       {confirmDialog}
-    </ClayIn>
+    </MotionSurface>
   )
 }

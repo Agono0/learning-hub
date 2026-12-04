@@ -8,14 +8,14 @@
 import React from 'react'
 import { FileDown } from 'lucide-react'
 import { PageHeader } from '@/ui'
-import { ClayIn } from '@/lib/motion'
 import { ExportsPanel } from '@/components/automations/ExportsPanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { MotionSurface } from '@/motion'
 
 export default function ExportsPage() {
   const { t, dir } = useAppTranslator()
   return (
-    <ClayIn as="div" className="space-y-5 pb-8">
+    <MotionSurface id="exports.page" as="div" className="space-y-5 pb-8">
       <div dir={dir} className="space-y-5">
         <PageHeader
           title={t('l7.export.page.title')}
@@ -24,6 +24,6 @@ export default function ExportsPage() {
         />
         <ExportsPanel t={t} />
       </div>
-    </ClayIn>
+    </MotionSurface>
   )
 }

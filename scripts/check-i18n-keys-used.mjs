@@ -35,6 +35,8 @@ function* walk(dir) {
   for (const name of entries) {
     if (SKIP.has(name)) continue
     const path = join(dir, name)
+    // The sweep runner's gitignored output: generated bundles, not source.
+    if (path.endsWith(join('render-preview', 'sweep', 'gen'))) continue
     const stat = statSync(path, { throwIfNoEntry: false })
     if (!stat) continue
     if (stat.isDirectory()) yield* walk(path)

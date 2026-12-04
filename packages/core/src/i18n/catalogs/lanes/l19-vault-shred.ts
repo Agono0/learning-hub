@@ -16,4 +16,19 @@ export const en: Record<string, string> = {
   'vault.shred.error': 'The erase did not finish. Nothing was erased if the key step failed.',
   'vault.shred.record':
     'This device: the key was destroyed at {at}. Nothing here proves no earlier copy exists.',
+  'vault.shred.serverCopy': 'Also delete the copy held on the server',
+  'vault.shred.serverCopyHint':
+    'Off by default, because the server copy is what another device would open with. This deletes the secrets the service still holds for you.',
+  'vault.shred.proof.title': 'Proof of erasure',
+  'vault.shred.proof.keyStep': 'Key rows destroyed first: {n}',
+  'vault.shred.proof.ciphertextStep': 'Server ciphertext rows deleted after the key: {n}',
+  'vault.shred.proof.digest': 'Digest {digest}',
+  'vault.shred.proof.verified': 'The record matches its digest and links to the record before it.',
+  'vault.shred.proof.broken': 'The record does not match. Treat this history as unreliable.',
+  'vault.shred.proof.limit':
+    'This proves what happened on this device. Nothing proves no earlier copy exists.',
+  'vault.erase.log.verified': 'Record verified',
+  'vault.erase.log.broken': 'Record broken',
+  'vault.erase.log.checked': 'checked {n}',
+  'vault.erase.log.digest': 'digest {digest}',
 }

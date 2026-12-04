@@ -15,14 +15,32 @@
 
 /** Durations in milliseconds, named by intent rather than by length. */
 export const duration = {
-  /** Press feedback, hover, toggle, ephemeral popovers. */
-  instant: 120,
-  /** Icon swaps, chip state, a sliding tab pill. */
+  /**
+   * Press and hover feedback: the acknowledgement that a pointer landed. This is feedback
+   * latency, not a micro-interaction, and it is deliberately below the 160-260ms band the
+   * brief sets for micro-interactions.
+   */
+  press: 120,
+  /** Icon swaps, chip state, a sliding tab pill. The floor of the micro-interaction band. */
   micro: 160,
   /** Entrances, reveals, progress fills, sheet bodies. */
   base: 240,
   /** Large surfaces and world entrances only. */
   slow: 400,
+} as const
+
+/**
+ * Story-surface timing. These are the only durations in the system above `slow`, and they
+ * exist because a section entrance on a story surface is a different thing from a product
+ * surface entrance: 550-850ms of travel with a 50-75ms stagger, instead of the 240-400ms
+ * operate-mode entrance that would read as lag on a tool route. Nothing in operate mode may
+ * use them (`docs/motion-blueprint.md` §4.1).
+ */
+export const story = {
+  /** Section entrance on a story surface. */
+  entrance: 700,
+  /** Per-child step on a story surface, in milliseconds. */
+  stagger: 64,
 } as const
 
 /**
@@ -70,10 +88,12 @@ export const scale = {
  * visible overshoot.
  */
 export const spring = {
-  /** Calm, no bounce. */
+  /**
+   * The only spring in the system: near-critically damped, inside the brief's band
+   * (stiffness 180-240, damping 26-32, mass 1). A second, faster spring was removed because
+   * it sat outside the band and nothing needed it.
+   */
   calm: { type: 'spring', stiffness: 220, damping: 30, mass: 1 },
-  /** Slightly quicker, still no bounce. */
-  snappy: { type: 'spring', stiffness: 320, damping: 32, mass: 1 },
 } as const
 
 /** Stagger rhythm: 40ms per child, hard cap so the last child starts < 300ms in. */
@@ -110,6 +130,7 @@ export const scrub = {
 /** The whole token set, for consumers that want one import. */
 export const motionTokens = {
   duration,
+  story,
   ease,
   travel,
   scale,

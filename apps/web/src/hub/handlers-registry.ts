@@ -246,6 +246,7 @@ import * as captureOrganizeItemsRoute from '../server/handlers/capture/organize/
 import * as captureOrganizeMergeRoute from '../server/handlers/capture/organize/merge/route'
 import * as captureOrganizeMergePreviewRoute from '../server/handlers/capture/organize/merge/preview/route'
 import * as captureOrganizeMergesRoute from '../server/handlers/capture/organize/merges/route'
+import * as captureMergeLogUndoRoute from '../server/handlers/capture/merge-log/undo/route'
 import * as captureOrganizeSplitRoute from '../server/handlers/capture/organize/split/route'
 import * as captureOrganizeSplitPreviewRoute from '../server/handlers/capture/organize/split/preview/route'
 import * as captureOrganizeTagsRoute from '../server/handlers/capture/organize/tags/route'
@@ -351,6 +352,7 @@ import * as billingInvoices from '../server/handlers/billing/invoices/route'
 import * as billingSummary from '../server/handlers/billing/summary/route'
 import * as billingSettings from '../server/handlers/billing/settings/route'
 import * as billingSettlements from '../server/handlers/billing/settlements/route'
+import * as billingRecords from '../server/handlers/billing/records/route'
 import * as vaultShred from '../server/handlers/vault/shred/route'
 import * as blocksIdDirection from '../server/handlers/blocks/[id]/route'
 import * as pagesIdUnread from '../server/handlers/pages/[id]/unread/route'
@@ -932,6 +934,7 @@ add('capture/organize/items', captureOrganizeItemsRoute)
 add('capture/organize/merge', captureOrganizeMergeRoute)
 add('capture/organize/merge/preview', captureOrganizeMergePreviewRoute)
 add('capture/organize/merges', captureOrganizeMergesRoute)
+add('capture/merge-log/undo', captureMergeLogUndoRoute)
 add('capture/organize/split', captureOrganizeSplitRoute)
 add('capture/organize/split/preview', captureOrganizeSplitPreviewRoute)
 add('capture/organize/tags', captureOrganizeTagsRoute)
@@ -1467,6 +1470,7 @@ add('billing/invoices', billingInvoices)
 add('billing/summary', billingSummary)
 add('billing/settings', billingSettings)
 add('billing/settlements', billingSettlements)
+add('billing/records', billingRecords)
 add('vault/shred', vaultShred)
 add('blocks/[id]', blocksIdDirection)
 add('pages/[id]/unread', pagesIdUnread)

@@ -8,11 +8,11 @@ import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { SafetySnapshot } from '@learning-hub/core/backup-safety/index'
 import { apiGet, apiSend } from '@/lib/transport'
-import { ClayIn } from '@/lib/motion'
 import { useStoredSetting } from '@/lib/settings-store'
 import { SafetyCopiesPanel } from '@/components/backup/SafetyCopiesPanel'
 import { SAFETY_STRINGS, type SafetyLocale } from '@/components/backup/safety-strings'
 import { reportWriteFailure } from '@/lib/write-failure'
+import { MotionSurface } from '@/motion'
 
 export default function BackupSafetyPage() {
   const raw = useStoredSetting<string>('language.locale')
@@ -33,21 +33,31 @@ export default function BackupSafetyPage() {
     },
   })
   return (
-    <ClayIn as="div" className="space-y-5 pb-8">
+    <MotionSurface id="backup.safety.page" as="div" className="space-y-5 pb-8">
       {list.isPending ? (
-        <p dir={locale === 'ar' ? 'rtl' : 'ltr'} className="text-sm">{s.loading}</p>
+        <p dir={locale === 'ar' ? 'rtl' : 'ltr'} className="text-sm">
+          {s.loading}
+        </p>
       ) : list.isError ? (
-        <p dir={locale === 'ar' ? 'rtl' : 'ltr'} role="alert" className="text-sm">{s.failed}</p>
+        <p dir={locale === 'ar' ? 'rtl' : 'ltr'} role="alert" className="text-sm">
+          {s.failed}
+        </p>
       ) : (
         <SafetyCopiesPanel
           locale={locale}
           snapshots={list.data.snapshots}
           now={new Date()}
           busy={restore.isPending}
-          doneMessage={restore.isError ? (restore.error instanceof Error ? restore.error.message : s.failed) : done}
+          doneMessage={
+            restore.isError
+              ? restore.error instanceof Error
+                ? restore.error.message
+                : s.failed
+              : done
+          }
           onRestore={(id, confirm) => restore.mutate({ id, confirm })}
         />
       )}
-    </ClayIn>
+    </MotionSurface>
   )
 }

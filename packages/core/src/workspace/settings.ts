@@ -157,6 +157,40 @@ export const WORKSPACE_SETTINGS: readonly WorkspaceSettingDef[] = [
     minPlan: null,
   },
   {
+    // SEL-001: the seller block a generated invoice prints. Empty fields refuse an issue rather
+    // than printing an invalid document (see packages/core/src/billing/seller-identity.ts).
+    key: 'billingSellerLegalName',
+    type: 'string',
+    default: '',
+    effect:
+      'The legal name the invoice prints in its seller block. An invoice is refused while any seller field is empty, because a document without a seller is not a valid document.',
+    minPlan: null,
+  },
+  {
+    key: 'billingSellerAddress',
+    type: 'string',
+    default: '',
+    effect:
+      'The registered address printed in the invoice seller block, verbatim and unnormalised.',
+    minPlan: null,
+  },
+  {
+    key: 'billingSellerRegistration',
+    type: 'string',
+    default: '',
+    effect:
+      'The seller registration or tax identifier printed on the invoice; it is shown as given and never reformatted.',
+    minPlan: null,
+  },
+  {
+    key: 'billingSellerContact',
+    type: 'string',
+    default: '',
+    effect:
+      'The contact line the invoice prints for the seller, such as an address a buyer can reply to.',
+    minPlan: null,
+  },
+  {
     key: 'defaultTimezone',
     type: 'iana-timezone',
     default: 'UTC',

@@ -11,7 +11,7 @@ BlueOak-1.0.0, CC0-1.0 or an MIT/Apache-2.0 dual grant; they carry no copyleft
 obligation, and this file is not a complete bill of materials for them.
 
 Scope: the dependency tree resolved by `package-lock.json` (lockfileVersion 3,
-906 package entries). Generated from that lockfile; regenerate rather than hand-edit
+994 package entries). Generated from that lockfile; regenerate rather than hand-edit
 when dependencies change.
 
 | Package                              | Version      | Licence                                                          | Scope |

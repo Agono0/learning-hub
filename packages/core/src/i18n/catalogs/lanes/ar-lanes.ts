@@ -70,6 +70,7 @@ import { ar as ar_c1_capture_intake } from './c1-capture-intake.ar'
 import { ar as ar_c3_page_canvas } from './c3-page-canvas.ar'
 import { ar as ar_c4_focus_scene } from './c4-focus-scene.ar'
 import { ar as ar_c4b_focus_long } from './c4b-focus-long.ar'
+import { ar as ar_c4c_focus_wiring } from './c4c-focus-wiring.ar'
 import { ar as ar_c6_platform_server } from './c6-platform-server.ar'
 import { ar as ar_cap_capture_organize } from './cap-capture-organize.ar'
 import { ar as ar_fpf_forms_prefill } from './fpf-forms-prefill.ar'
@@ -152,6 +153,7 @@ import { ar as ar_l6_retention_planner } from './l6-retention-planner.ar'
 import { ar as ar_l6b_reading_panels } from './l6b-reading-panels.ar'
 import { ar as ar_l6c_capture_surfaces } from './l6c-capture-surfaces.ar'
 import { ar as ar_l6c_card_schedule } from './l6c-card-schedule.ar'
+import { ar as ar_l6d_reading_studio } from './l6d-reading-studio'
 import { ar as ar_l6u_reading_lists } from './l6u-reading-lists.ar'
 import { ar as ar_l6x_excerpts } from './l6x-excerpts.ar'
 import { ar as ar_l6x_review_ahead } from './l6x-review-ahead.ar'
@@ -256,6 +258,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_c3_page_canvas,
   ar_c4_focus_scene,
   ar_c4b_focus_long,
+  ar_c4c_focus_wiring,
   ar_c6_platform_server,
   ar_cap_capture_organize,
   ar_fpf_forms_prefill,
@@ -338,6 +341,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_l6b_reading_panels,
   ar_l6c_capture_surfaces,
   ar_l6c_card_schedule,
+  ar_l6d_reading_studio,
   ar_l6u_reading_lists,
   ar_l6x_excerpts,
   ar_l6x_review_ahead,

@@ -135,3 +135,44 @@ describe('request verdicts (PLAT-955)', () => {
     expect(checkRequest(request({ forwardedHost: 'study.local' }), config)).toEqual({ ok: true })
   })
 })
+
+describe('one guard, the stricter rules (backslash paths and malformed hosts)', () => {
+  const cfg: GuardConfig = {
+    allowedHosts: [],
+    allowedOrigins: ['https://app.example'],
+    extensionIds: [],
+  }
+  const base = {
+    method: 'GET',
+    pathname: '/x',
+    protocol: 'http:',
+    forwardedHost: null,
+    origin: null,
+    secFetchSite: null,
+  }
+
+  it.each(['/api/focus\\bridge', '/api\\focus/bridge', '/API\\Focus\\Bridge/x'])(
+    'treats the backslash spelling %s as the secret bridge route',
+    (path) => {
+      expect(isSecretRoute(path)).toBe(true)
+      const verdict = checkRequest(
+        {
+          ...base,
+          host: 'localhost:3000',
+          pathname: path,
+          origin: 'https://app.example',
+          method: 'POST',
+        },
+        { ...cfg, allowedOrigins: [] },
+      )
+      expect(verdict).toMatchObject({ ok: false, reason: 'secret-route-origin' })
+    },
+  )
+
+  it.each(['localhost:abc', 'localhost:99999', 'localhost:0x50', ' localhost ', 'localhost\t'])(
+    'refuses the malformed host %j with 421',
+    (host) => {
+      expect(checkRequest({ ...base, host }, cfg)).toMatchObject({ ok: false, status: 421 })
+    },
+  )
+})

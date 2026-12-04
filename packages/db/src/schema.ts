@@ -2238,6 +2238,61 @@ export const quickCaptures = table(
   ],
 )
 
+export type QuickCaptureRow = typeof quickCaptures.$inferSelect
+
+/**
+ * Idempotency records for capture requests (migration 611, spec 17.8 CRL-001, CRL-003).
+ *
+ * One row per client generated input id: the item it produced, the hash of what was sent and the
+ * extension version that sent it. A repeat inside 30 days answers with the stored item; different
+ * content under the same id is a 409. Only the hash is kept, never the capture text, so a row here
+ * adds nothing readable to a backup.
+ */
+export const captureInputs = table(
+  'capture_inputs',
+  {
+    /** The client generated input id (26 character Crockford id, or a client id an older client sends). */
+    id: text('id').primaryKey(),
+    /** The `quick_captures` row the first request created. */
+    itemId: integer('item_id').notNull(),
+    contentHash: text('content_hash').notNull(),
+    /** The version the sending client named, when it named one (CRL-003 rule 3). */
+    clientVersion: text('client_version'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    /** `createdAt` plus 30 days; a repeat after this is a new capture (CRL-001 rule 4). */
+    expiresAt: text('expires_at').notNull(),
+  },
+  (t) => [index('capture_inputs_expiry_idx').on(t.expiresAt)],
+)
+export type CaptureInputRow = typeof captureInputs.$inferSelect
+
+/**
+ * The log of automatic merges (migration 611, spec 17.8 CRL-004): two devices capturing the same URL
+ * inside ten minutes make one item, and this row is what makes that reversible for 24 hours.
+ *
+ * `original` is the second capture as it arrived, so undo can put it back as its own item. Separate
+ * from `capture_merges`, which records the manual organize merge and its own 30 day window; two
+ * different merges, two different windows, two tables.
+ */
+export const captureMergeLog = table(
+  'capture_merge_log',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    /** The `quick_captures` row that kept the capture. */
+    keptItemId: integer('kept_item_id').notNull(),
+    /** The input id the second capture carried, kept so a repeat of it still answers. */
+    mergedInputId: text('merged_input_id').notNull(),
+    mergedAt: text('merged_at').notNull(),
+    /** The second capture as a JSON `CaptureVersion`, which undo restores. */
+    original: text('original', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+    undoneAt: text('undone_at'),
+  },
+  (t) => [index('capture_merge_log_kept_idx').on(t.keptItemId)],
+)
+export type CaptureMergeLogRow = typeof captureMergeLog.$inferSelect
+
 export const cardEmbeddings = table(
   'card_embeddings',
   {
@@ -4196,6 +4251,8 @@ export const focusSessionRecords = table(
     interruptionsUntracked: integer('interruptions_untracked', { mode: 'boolean' })
       .notNull()
       .default(false),
+    /** Break time past the 40 percent cap, in seconds (AMB-2504 rule 4). Null = inside the cap. */
+    awaySeconds: integer('away_seconds'),
     /** Scene by name (AMB-4000 rule 5) and the ended-early flag (rule 1). */
     sceneName: text('scene_name'),
     /** Habit the session was started from, by id (spec 08 file 33). */
@@ -9560,10 +9617,65 @@ export const vaultShredLog = table(
     // Which vault a run destroyed, and the name the person saw at the time (migration 509).
     vaultId: text('vault_id'),
     vaultName: text('vault_name'),
+    // The plan that ran in order, its digest, and the previous row's digest (migration 615):
+    // the record is checkable rather than a sentence, and an edited row breaks the chain.
+    steps: text('steps'),
+    digest: text('digest'),
+    prevDigest: text('prev_digest'),
   },
   (t) => [index('vault_shred_log_at_idx').on(t.at)],
 )
 export type VaultShredLogRow = typeof vaultShredLog.$inferSelect
+
+/**
+ * The workspace vault epoch (migration 616, spec 27 ENC-294): one row per bump, and the highest row is
+ * the epoch in force. A member removal writes a row inside the removal transaction, so the epoch and
+ * the removal cannot disagree. Content written under an epoch cannot be opened by a wrap from an
+ * older one, which is what makes a removal a revocation rather than a bookkeeping entry.
+ */
+export const workspaceVaultEpochs = table(
+  'workspace_vault_epochs',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id').notNull(),
+    epoch: integer('epoch').notNull(),
+    previousEpoch: integer('previous_epoch'),
+    /** 'member_removed' | 'custodian_removed' | 'rotation'. */
+    reason: text('reason').notNull(),
+    actorId: text('actor_id').notNull(),
+    /** The person the bump is about, when it is about one. */
+    subjectId: text('subject_id'),
+    at: text('at').notNull(),
+  },
+  (t) => [uniqueIndex('workspace_vault_epochs_ws_epoch_uq').on(t.workspaceId, t.epoch)],
+)
+export type WorkspaceVaultEpochRow = typeof workspaceVaultEpochs.$inferSelect
+
+/**
+ * One wrapped copy of a workspace vault key (migration 616, spec 27 ENC-294): per custodian and device,
+ * with the epoch it was made under. The service stores wraps and never a usable copy of the key, so it
+ * can delete a wrap but cannot open one. A removal deletes the removed person's wraps and moves
+ * everyone else onto the new epoch.
+ */
+export const workspaceKeyWraps = table(
+  'workspace_key_wraps',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    custodianId: text('custodian_id').notNull(),
+    deviceId: text('device_id').notNull(),
+    epoch: integer('epoch').notNull(),
+    wrapped: text('wrapped').notNull(),
+    /** True until the custodian confirms by opening it (ENC-293 rule 3). */
+    pending: integer('pending').notNull().default(0),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('workspace_key_wraps_uq').on(t.workspaceId, t.custodianId, t.deviceId, t.epoch),
+    index('workspace_key_wraps_ws_custodian_idx').on(t.workspaceId, t.custodianId),
+  ],
+)
+export type WorkspaceKeyWrapRow = typeof workspaceKeyWraps.$inferSelect
 // ─── Site block list and scene catalog (lane A6, spec 08 and 37) ────────────
 // The block list is what the user maintains by hand outside a lock; the lock's
 // allowlist stays the frozen authority while a session runs (LOK-101

@@ -9,13 +9,13 @@
  * six endpoints behind it were reachable only by hand before.
  */
 import React from 'react'
-import { ClayIn } from '@/lib/motion'
 import { NotesTransferPanel } from '@/components/notes/NotesTransferPanel'
+import { MotionSurface } from '@/motion'
 
 export default function NotesTransferPage() {
   return (
-    <ClayIn as="div" className="pb-8">
+    <MotionSurface id="notes.transfer.page" as="div" className="pb-8">
       <NotesTransferPanel />
-    </ClayIn>
+    </MotionSurface>
   )
 }

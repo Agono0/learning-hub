@@ -13,6 +13,12 @@ export interface ExportOptions {
   format?: 'markdown' | 'text'
   /** The reader's line about a document in this list. On by default; private annotations are never included. */
   includeItemNotes?: boolean
+  /**
+   * What to call a document in the file. A list stores ids, and a shared list is read by someone who
+   * has no library to look them up in, so the caller passes the title it already knows. Without it
+   * the id stands, which is what the module did before it had a caller.
+   */
+  titles?: (docId: string) => string | undefined
 }
 
 export function listToMarkdown(list: ReadingList, options: ExportOptions = {}): string {
@@ -21,9 +27,8 @@ export function listToMarkdown(list: ReadingList, options: ExportOptions = {}): 
   if (list.notes !== '') lines.push('', list.notes)
   lines.push('')
   list.items.forEach((item, index) => {
-    lines.push(
-      `${index + 1}. ${item.docId}${includeNotes && item.note !== '' ? ` — ${item.note}` : ''}`,
-    )
+    const name = options.titles?.(item.docId) ?? item.docId
+    lines.push(`${index + 1}. ${name}${includeNotes && item.note !== '' ? ` — ${item.note}` : ''}`)
   })
   return lines.join('\n')
 }

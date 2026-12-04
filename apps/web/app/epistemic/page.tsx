@@ -13,9 +13,9 @@
 import React from 'react'
 import { Network, GitGraph, Compass, Sparkles } from 'lucide-react'
 import { Badge, PageHeader } from '@/ui'
-import { ClayIn } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { EpistemicNetworkStudio } from '@/components/EpistemicNetworkStudio'
+import { MotionSurface } from '@/motion'
 
 export default function EpistemicNetworkPage() {
   // GSAP moment: the evidence section rises in on scroll (framer owns the
@@ -23,7 +23,11 @@ export default function EpistemicNetworkPage() {
   const revealRef = useGsapReveal()
 
   return (
-    <ClayIn as="div" className="mx-auto flex w-full max-w-7xl flex-col gap-6">
+    <MotionSurface
+      id="epistemic.page"
+      as="div"
+      className="mx-auto flex w-full max-w-7xl flex-col gap-6"
+    >
       {/* Page Header */}
       <PageHeader
         title="Epistemic Network Analysis Studio"
@@ -98,6 +102,6 @@ export default function EpistemicNetworkPage() {
           </div>
         </div>
       </div>
-    </ClayIn>
+    </MotionSurface>
   )
 }

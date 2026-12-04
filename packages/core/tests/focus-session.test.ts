@@ -130,6 +130,16 @@ describe('running and breaks (AMB-2500)', () => {
     expect(s.phase).toBe('running')
   })
 
+  it('skips an auto break due inside the last two minutes (AMB-2504 rule 2)', () => {
+    const c = clock()
+    const s = new FocusSession(draft({ plannedMinutes: 21, breakIntervalMin: 20 }), c.now)
+    s.start()
+    c.advance(20 * 60)
+    // One minute of planned length is left, so no break starts and none is announced.
+    expect(s.tick()).toEqual([])
+    expect(s.phase).toBe('running')
+  })
+
   it('open-ended breaks never flag', () => {
     const c = clock()
     const s = new FocusSession(draft({ breakIntervalMin: 20, breakLengthMin: null }), c.now)

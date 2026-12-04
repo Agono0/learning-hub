@@ -48,7 +48,7 @@ import { Button, IconButton, PageHeader, SelectField, Toggle, useToast } from '@
 import { FocusTrap } from '@/ui/FocusTrap'
 import { useModalOverlay } from '@/lib/modal-overlay'
 import { Callout, EmptyState, Skeleton } from '@/ui'
-import { motion } from '@/motion'
+import { motion, useAmbientPause } from '@/motion'
 import { ClayIn, Reveal, motionOK } from '@/lib/motion'
 import { KeyMetricRow } from '@/components/ui/key-metric-row'
 import { SectionHeader } from '@/components/ui/section-header'
@@ -325,6 +325,9 @@ function DistractionAppsPanel() {
 }
 
 export default function FocusPage() {
+  const breatheRef = useRef<HTMLDivElement>(null)
+  useAmbientPause(breatheRef)
+
   // Hydration-safe press scale: motionOK() differs between server and client, and framer-motion
   // adds tabIndex when whileTap is set, which mismatched the server HTML. Opt in after mount.
   const [tapOk, setTapOk] = useState(false)
@@ -1114,7 +1117,11 @@ export default function FocusPage() {
                   <p className="text-lg text-secondary">
                     Breath {gate.state.breathNumber} of 3 — 4-7-8
                   </p>
-                  <div className="breathe mx-auto grid h-40 w-40 place-items-center rounded-full bg-indigo-500/20 text-xl font-semibold text-indigo-200">
+                  <div
+                    ref={breatheRef}
+                    data-ambient=""
+                    className="breathe mx-auto grid h-40 w-40 place-items-center rounded-full bg-indigo-500/20 text-xl font-semibold text-indigo-200"
+                  >
                     {breathLabel(gate.state.cycleSecond ?? 0)}
                   </div>
                 </div>

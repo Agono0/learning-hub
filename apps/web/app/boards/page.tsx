@@ -25,7 +25,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Columns3, GripVertical, Plus, Trash2 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, EmptyState, PageHeader, Tabs } from '@/ui'
-import { ClayIn } from '@/lib/motion'
 import {
   buildBoard,
   eisenhowerBoardView,
@@ -42,6 +41,7 @@ import {
   removeBoardView,
   type StoredBoardView,
 } from '@/lib/board-views'
+import { MotionSurface } from '@/motion'
 
 /** Local calendar day key (client-only — set after mount, SSR-safe). */
 function localToday(): string {
@@ -271,13 +271,13 @@ export default function BoardsPage() {
 
   return (
     <div className="space-y-6">
-      <ClayIn>
+      <MotionSurface id="boards.page">
         <PageHeader
           icon={<Columns3 className="h-6 w-6 text-indigo-400" />}
           title="Boards"
           subtitle="Drag a card into a column — the column's rule chip is applied to the task"
         />
-      </ClayIn>
+      </MotionSurface>
 
       <Tabs<BuiltinKey | 'custom'>
         label="Board view"

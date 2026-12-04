@@ -109,6 +109,8 @@ import { pageFooterHeaderDateMigration } from './534-page-footer-header-date'
 import { certificateLearnerKeyMigration } from './542-certificate-learner-key'
 import { onlineThemesMigration } from './610-online-themes'
 import { collabOpsActorMigration } from './613-collab-ops-actor'
+import { captureInputsAndMergeLogMigration } from './614-capture-inputs-and-merge-log'
+import { sessionAwaySecondsMigration } from './617-session-away-seconds'
 import { planSharesMigration } from './619-plan-shares'
 import { importBatchesMigration } from './620-import-batches'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
@@ -386,6 +388,8 @@ import { subscriptionEndMigration } from './552-subscription-end'
 import { planHistoryMigration } from './553-plan-history'
 import { examWorkspaceScopeMigration } from './608-exam-workspace-scope'
 import { invoiceSettlementsMigration } from './609-invoice-settlements'
+import { vaultShredProofChainMigration } from './615-vault-shred-proof-chain'
+import { workspaceVaultEpochMigration } from './616-workspace-vault-epoch'
 
 export const MIGRATIONS: readonly Migration[] = [
   // stood for every learner on the course. Reserved number 503 (docs/migrations/reserved.md).
@@ -816,7 +820,21 @@ export const MIGRATIONS: readonly Migration[] = [
   // replica id is a browser. Nullable, so old rows read as unknown rather than guessed. Number 613
   // (written as 540 on the co-editing branch; 611 and 612 went to #1945 while this was in review).
   collabOpsActorMigration,
+  // Capture idempotency records and the automatic merge log (spec 17.8 CRL-001, CRL-003, CRL-004).
+  captureInputsAndMergeLogMigration,
+  // An erase record that can be checked (spec 27 ENC-1210): the plan that ran, its digest, and the
+  // link to the row before. Number 615, the next free number above main's 614.
+  vaultShredProofChainMigration,
+  // The workspace vault epoch and the key wraps a member removal retires (spec 27 ENC-294).
+  // Number 616, the next free number above 615.
+  workspaceVaultEpochMigration,
+  // Break time past the 40 percent cap on a focus session record (spec 08 AMB-2504 rule 4).
+  sessionAwaySecondsMigration,
+  // Plan sharing (spec 19.14): the tables behind share/plan-share and share/plan-invite. Number 619,
+  // the next free number above main's 617 (614 was read off main when it was at 613; 615 and 617
+  // were taken while this was in review).
   planSharesMigration,
+  // One row per task import (spec 19.08). Number 620.
   importBatchesMigration,
 ]
 
