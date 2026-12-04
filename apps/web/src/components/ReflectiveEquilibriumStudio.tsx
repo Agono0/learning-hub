@@ -159,7 +159,7 @@ export function ReflectiveEquilibriumStudio({
   return (
     <MotionSurface id="studio.reflective-equilibrium" className="flex flex-col gap-6">
       {/* Suite Selector Bar */}
-      <div className="flex flex-col gap-3 rounded-xl border border-slate-800 bg-slate-900/60 p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-xl border border-neutral-200 dark:border-slate-800 bg-neutral-50 dark:bg-slate-900/60 p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold uppercase tracking-wider text-faint">
@@ -167,7 +167,7 @@ export function ReflectiveEquilibriumStudio({
             </span>
             <Badge tone="cyan">{suite.domain}</Badge>
           </div>
-          <span className="text-sm font-semibold text-slate-100">{suite.name}</span>
+          <span className="text-sm font-semibold text-neutral-900 dark:text-slate-100">{suite.name}</span>
         </div>
 
         <div className="flex items-center gap-2">
@@ -187,7 +187,7 @@ export function ReflectiveEquilibriumStudio({
                 className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                   isSelected
                     ? 'border border-sky-500/40 bg-sky-500/20 text-status-info-text'
-                    : 'border border-slate-800 bg-slate-950/40 text-tertiary hover:text-slate-200'
+                    : 'border border-neutral-200 dark:border-slate-800 bg-white dark:bg-slate-950/40 text-tertiary hover:text-neutral-900 dark:hover:text-slate-200'
                 }`}
               >
                 {s.name.split(':')[0].trim()}
@@ -205,7 +205,7 @@ export function ReflectiveEquilibriumStudio({
       />
 
       {/* Studio Navigation Tabs */}
-      <div className="flex border-b border-slate-800 overflow-x-auto [&>button]:shrink-0 [&>button]:whitespace-nowrap">
+      <div className="flex border-b border-neutral-200 dark:border-slate-800 overflow-x-auto [&>button]:shrink-0 [&>button]:whitespace-nowrap">
         <button
           type="button"
           onClick={() => {
@@ -215,7 +215,7 @@ export function ReflectiveEquilibriumStudio({
           className={`flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-semibold transition-colors ${
             activeTab === 'triad_reconciler'
               ? 'border-sky-400 text-status-info-text'
-              : 'border-transparent text-faint hover:text-slate-200'
+              : 'border-transparent text-faint hover:text-neutral-900 dark:hover:text-slate-200'
           }`}
         >
           <Scale className="h-4 w-4" />
@@ -233,8 +233,8 @@ export function ReflectiveEquilibriumStudio({
           }}
           className={`flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-semibold transition-colors ${
             activeTab === 'coherence_graph'
-              ? 'border-indigo-400 text-indigo-300'
-              : 'border-transparent text-faint hover:text-slate-200'
+              ? 'border-indigo-400 text-indigo-800 dark:text-indigo-300'
+              : 'border-transparent text-faint hover:text-neutral-900 dark:hover:text-slate-200'
           }`}
         >
           <Network className="h-4 w-4" />
@@ -253,7 +253,7 @@ export function ReflectiveEquilibriumStudio({
           className={`flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-semibold transition-colors ${
             activeTab === 'brier_crucible'
               ? 'border-amber-400 text-status-warning-text'
-              : 'border-transparent text-faint hover:text-slate-200'
+              : 'border-transparent text-faint hover:text-neutral-900 dark:hover:text-slate-200'
           }`}
         >
           <Target className="h-4 w-4" />
@@ -272,7 +272,7 @@ export function ReflectiveEquilibriumStudio({
           className={`flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-semibold transition-colors ${
             activeTab === 'fsrs_deck'
               ? 'border-emerald-400 text-status-success-text'
-              : 'border-transparent text-faint hover:text-slate-200'
+              : 'border-transparent text-faint hover:text-neutral-900 dark:hover:text-slate-200'
           }`}
         >
           <Sparkles className="h-4 w-4" />
@@ -286,7 +286,7 @@ export function ReflectiveEquilibriumStudio({
       {/* TAB 1: TRIAD RECONCILER */}
       {activeTab === 'triad_reconciler' && (
         <div className="flex flex-col gap-6 animate-fade-in">
-          <Panel className="border-slate-800 bg-slate-900/60 p-5">
+          <Panel className="border-neutral-200 dark:border-slate-800 bg-neutral-50 dark:bg-slate-900/60 p-5">
             <div className="flex flex-col gap-2">
               <span className="text-xs font-bold uppercase tracking-wider text-faint">
                 Philosophical Context & Theoretical Foundation
@@ -305,10 +305,10 @@ export function ReflectiveEquilibriumStudio({
               return (
                 <div
                   key={triad.id}
-                  className="flex flex-col gap-4 rounded-xl border border-slate-800 bg-slate-900/60 p-5 shadow"
+                  className="flex flex-col gap-4 rounded-xl border border-neutral-200 dark:border-slate-800 bg-neutral-50 dark:bg-slate-900/60 p-5 shadow"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-bold text-slate-100">
+                    <span className="text-sm font-bold text-neutral-900 dark:text-slate-100">
                       Dissonant Triad: {triad.conflictDescription.split('.')[0]}
                     </span>
                     <Badge tone={currentStrategy ? 'success' : 'warning'}>
@@ -319,12 +319,12 @@ export function ReflectiveEquilibriumStudio({
                   {/* 3 Poles Visual Representation */}
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                     {/* Pole 1: Principle (P) */}
-                    <div className="flex flex-col gap-1.5 rounded-lg border border-sky-500/20 bg-sky-950/20 p-3">
+                    <div className="flex flex-col gap-1.5 rounded-lg border border-sky-500/20 bg-sky-50 dark:bg-sky-950/20 p-3">
                       <div className="flex items-center gap-1.5 text-xs font-bold text-status-info-text uppercase tracking-wider">
                         <GitBranch className="h-3.5 w-3.5" />
                         <span>General Principle (P)</span>
                       </div>
-                      <p className="text-xs text-slate-200 leading-relaxed font-medium">
+                      <p className="text-xs text-neutral-900 dark:text-slate-200 leading-relaxed font-medium">
                         &quot;{pNode?.statement}&quot;
                       </p>
                       <span className="text-10 text-faint">
@@ -333,24 +333,24 @@ export function ReflectiveEquilibriumStudio({
                     </div>
 
                     {/* Pole 2: Judgment (C) */}
-                    <div className="flex flex-col gap-1.5 rounded-lg border border-amber-500/20 bg-amber-950/20 p-3">
+                    <div className="flex flex-col gap-1.5 rounded-lg border border-amber-500/20 bg-amber-50 dark:bg-amber-950/20 p-3">
                       <div className="flex items-center gap-1.5 text-xs font-bold text-status-warning-text uppercase tracking-wider">
                         <Scale className="h-3.5 w-3.5" />
                         <span>Considered Judgment (C)</span>
                       </div>
-                      <p className="text-xs text-slate-200 leading-relaxed font-medium">
+                      <p className="text-xs text-neutral-900 dark:text-slate-200 leading-relaxed font-medium">
                         &quot;{jNode?.statement}&quot;
                       </p>
                       <span className="text-10 text-faint">Intuition: {jNode?.rationale}</span>
                     </div>
 
                     {/* Pole 3: Background Theory (B) */}
-                    <div className="flex flex-col gap-1.5 rounded-lg border border-indigo-500/20 bg-indigo-950/20 p-3">
-                      <div className="flex items-center gap-1.5 text-xs font-bold text-indigo-400 uppercase tracking-wider">
+                    <div className="flex flex-col gap-1.5 rounded-lg border border-indigo-500/20 bg-indigo-50 dark:bg-indigo-950/20 p-3">
+                      <div className="flex items-center gap-1.5 text-xs font-bold text-indigo-700 dark:text-indigo-400 uppercase tracking-wider">
                         <Brain className="h-3.5 w-3.5" />
                         <span>Background Theory (B)</span>
                       </div>
-                      <p className="text-xs text-slate-200 leading-relaxed font-medium">
+                      <p className="text-xs text-neutral-900 dark:text-slate-200 leading-relaxed font-medium">
                         &quot;{tNode?.statement}&quot;
                       </p>
                       <span className="text-10 text-faint">Proof: {tNode?.formalCitation}</span>
@@ -358,7 +358,7 @@ export function ReflectiveEquilibriumStudio({
                   </div>
 
                   {/* Conflict Diagnostic */}
-                  <div className="rounded-lg border border-rose-500/20 bg-rose-950/20 p-3 text-xs text-rose-200 leading-relaxed">
+                  <div className="rounded-lg border border-rose-500/20 bg-rose-50 dark:bg-rose-950/20 p-3 text-xs text-rose-800 dark:text-rose-200 leading-relaxed">
                     <strong>Epistemic Dissonance:</strong> {triad.conflictDescription}
                   </div>
 
@@ -377,8 +377,8 @@ export function ReflectiveEquilibriumStudio({
                             onClick={() => handleResolveStrategy(triad.id, res.strategy)}
                             className={`flex flex-col justify-between gap-2 rounded-lg border p-3 text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                               isChosen
-                                ? 'border-emerald-500/50 bg-emerald-950/30 ring-1 ring-emerald-400/50'
-                                : 'border-slate-800 bg-slate-950/40 hover:border-slate-700'
+                                ? 'border-emerald-500/50 bg-emerald-50 dark:bg-emerald-950/30 ring-1 ring-emerald-400/50'
+                                : 'border-neutral-200 dark:border-slate-800 bg-white dark:bg-slate-950/40 hover:border-slate-700'
                             }`}
                           >
                             <div className="flex flex-col gap-1">
@@ -390,7 +390,7 @@ export function ReflectiveEquilibriumStudio({
                                   +{res.resultingCoherenceGain}% Coherence
                                 </span>
                               </div>
-                              <span className="text-xs font-bold text-slate-100">
+                              <span className="text-xs font-bold text-neutral-900 dark:text-slate-100">
                                 {res.proposalTitle}
                               </span>
                               <p className="text-11 text-secondary leading-relaxed">
@@ -421,7 +421,7 @@ export function ReflectiveEquilibriumStudio({
       {/* TAB 2: COHERENCE GRAPH */}
       {activeTab === 'coherence_graph' && (
         <div className="flex flex-col gap-6 animate-fade-in">
-          <Panel className="border-slate-800 bg-slate-900/60 p-5">
+          <Panel className="border-neutral-200 dark:border-slate-800 bg-neutral-50 dark:bg-slate-900/60 p-5">
             <div className="flex flex-col gap-2">
               <span className="text-xs font-bold uppercase tracking-wider text-faint">
                 Epistemic Coherence Graph ({activeTier.replace('_', ' ')})
@@ -442,7 +442,7 @@ export function ReflectiveEquilibriumStudio({
                 return (
                   <div
                     key={node.id}
-                    className="flex flex-col gap-3 rounded-xl border border-slate-800 bg-slate-900/60 p-5 shadow"
+                    className="flex flex-col gap-3 rounded-xl border border-neutral-200 dark:border-slate-800 bg-neutral-50 dark:bg-slate-900/60 p-5 shadow"
                   >
                     <div className="flex items-center justify-between">
                       <Badge tone="cyan">{node.tier.replace('_', ' ').toUpperCase()}</Badge>
@@ -451,7 +451,7 @@ export function ReflectiveEquilibriumStudio({
                       </span>
                     </div>
 
-                    <h4 className="text-xs font-bold text-slate-100 leading-relaxed">
+                    <h4 className="text-xs font-bold text-neutral-900 dark:text-slate-100 leading-relaxed">
                       &quot;{node.statement}&quot;
                     </h4>
 
@@ -464,7 +464,7 @@ export function ReflectiveEquilibriumStudio({
                     )}
 
                     {incomingEdges.length > 0 && (
-                      <div className="flex flex-col gap-1 border-t border-slate-800 pt-2 text-10 text-faint">
+                      <div className="flex flex-col gap-1 border-t border-neutral-200 dark:border-slate-800 pt-2 text-10 text-faint">
                         <span className="font-semibold text-secondary">
                           Incoming Relational Edges:
                         </span>
@@ -497,7 +497,7 @@ export function ReflectiveEquilibriumStudio({
       {/* TAB 3: BRIER CALIBRATION CRUCIBLE */}
       {activeTab === 'brier_crucible' && (
         <div className="flex flex-col gap-6 animate-fade-in">
-          <Panel className="border-slate-800 bg-slate-900/60 p-5">
+          <Panel className="border-neutral-200 dark:border-slate-800 bg-neutral-50 dark:bg-slate-900/60 p-5">
             <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-faint">
@@ -523,7 +523,7 @@ export function ReflectiveEquilibriumStudio({
                   step="0.05"
                   value={currentConfidenceInput}
                   onChange={(e) => setCurrentConfidenceInput(parseFloat(e.target.value))}
-                  className="h-2 w-48 cursor-pointer rounded-lg bg-slate-800 accent-(--ac-strong)"
+                  className="h-2 w-48 cursor-pointer rounded-lg bg-neutral-200 dark:bg-slate-800 accent-(--ac-strong)"
                 />
                 <span className="font-mono text-xs font-bold text-status-info-text">
                   {Math.round(currentConfidenceInput * 100)}%
@@ -539,7 +539,7 @@ export function ReflectiveEquilibriumStudio({
               return (
                 <div
                   key={pred.propositionId}
-                  className="flex flex-col gap-3 rounded-xl border border-slate-800 bg-slate-900/60 p-5 shadow"
+                  className="flex flex-col gap-3 rounded-xl border border-neutral-200 dark:border-slate-800 bg-neutral-50 dark:bg-slate-900/60 p-5 shadow"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs text-faint font-mono">
@@ -559,7 +559,7 @@ export function ReflectiveEquilibriumStudio({
                     )}
                   </div>
 
-                  <p className="text-xs font-bold text-slate-100 leading-relaxed">
+                  <p className="text-xs font-bold text-neutral-900 dark:text-slate-100 leading-relaxed">
                     &quot;{pred.propositionText}&quot;
                   </p>
 
@@ -593,7 +593,7 @@ export function ReflectiveEquilibriumStudio({
       {/* TAB 4: FSRS EPISTEMIC DECK */}
       {activeTab === 'fsrs_deck' && (
         <div className="flex flex-col gap-6 animate-fade-in">
-          <Panel className="border-slate-800 bg-slate-900/60 p-5">
+          <Panel className="border-neutral-200 dark:border-slate-800 bg-neutral-50 dark:bg-slate-900/60 p-5">
             <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-faint">
@@ -603,7 +603,7 @@ export function ReflectiveEquilibriumStudio({
                   {exportedCards[0]?.fsrsStabilityMultiplier || 1.0}x Stability Multiplier
                 </Badge>
               </div>
-              <h3 className="text-base font-bold text-slate-100">
+              <h3 className="text-base font-bold text-neutral-900 dark:text-slate-100">
                 Epistemic Reconciliation Spaced Retrieval Deck
               </h3>
               <p className="text-xs leading-relaxed text-secondary">
@@ -630,7 +630,7 @@ export function ReflectiveEquilibriumStudio({
               return (
                 <div
                   key={card.id}
-                  className="flex flex-col justify-between rounded-xl border border-slate-800 bg-slate-900/60 p-5 shadow"
+                  className="flex flex-col justify-between rounded-xl border border-neutral-200 dark:border-slate-800 bg-neutral-50 dark:bg-slate-900/60 p-5 shadow"
                 >
                   <div className="flex flex-col gap-3">
                     <div className="flex items-center justify-between">
@@ -640,11 +640,11 @@ export function ReflectiveEquilibriumStudio({
                       </span>
                     </div>
 
-                    <div className="text-xs text-slate-200">
+                    <div className="text-xs text-neutral-900 dark:text-slate-200">
                       <Markdown>{card.conflictPrompt}</Markdown>
                     </div>
 
-                    <div className="rounded-lg border border-slate-800/80 bg-slate-950/40 p-3 text-xs text-slate-300">
+                    <div className="rounded-lg border border-neutral-200 dark:border-slate-800/80 bg-white dark:bg-slate-950/40 p-3 text-xs text-neutral-700 dark:text-slate-300">
                       <Markdown>{card.equilibriumResolution}</Markdown>
                     </div>
 
