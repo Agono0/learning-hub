@@ -407,11 +407,13 @@ export function ShareStudio() {
     <Panel
       title="Share sheet"
       actions={
-        openMs !== null && (
+        // The sheet's open budget is a spec claim (SNB-001), not product copy: /capture/share is a
+        // shipped route, so the readout stays in development builds only.
+        process.env.NODE_ENV !== 'production' && openMs !== null ? (
           <Badge tone={withinTarget(openMs) ? 'success' : 'warning'}>
             opened in {openMs} ms (target {SHEET_INTERACTIVE_MS} ms)
           </Badge>
-        )
+        ) : null
       }
     >
       <div ref={sheetRef} className="space-y-3">
