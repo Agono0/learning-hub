@@ -29,6 +29,7 @@ export const ar: Record<string, string> = {
   'shell.navShort.exam-sim': 'اختبار',
   'shell.nav.feynman': 'طريقة فاينمان',
   'shell.nav.audio-commute': 'صوتيات التنقل',
+  'shell.nav.audio-packs': 'حزم الأصوات',
   'shell.navShort.audio-commute': 'التنقل',
   'shell.nav.sleep-tmr': 'المراجعة أثناء النوم',
   'shell.navShort.sleep-tmr': 'النوم',

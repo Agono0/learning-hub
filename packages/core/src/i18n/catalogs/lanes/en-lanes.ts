@@ -75,6 +75,7 @@ import { en as en_are_board } from './are-board'
 import { en as en_are_content } from './are-content'
 import { en as en_are_disputes } from './are-disputes'
 import { en as en_are_sitting } from './are-sitting'
+import { en as en_audio_packs_S6_AC } from './audio-packs-S6-AC'
 import { en as en_aue_quota } from './aue-quota'
 import { en as en_aue_usage } from './aue-usage'
 import { en as en_axs_planner_keyboard } from './axs-planner-keyboard'
@@ -313,6 +314,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_are_content,
   en_are_disputes,
   en_are_sitting,
+  en_audio_packs_S6_AC,
   en_aue_quota,
   en_aue_usage,
   en_axs_planner_keyboard,

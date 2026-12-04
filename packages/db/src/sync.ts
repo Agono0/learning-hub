@@ -122,6 +122,9 @@ export const SKIP_TABLES = new Set([
   'capture_source_snapshots',
   'capture_snapshot_settings',
   'capture_snapshot_purges',
+  // Sound pack marketplace listings and versions (AUDIO-1, migration 684): published on this device, like design listings.
+  'audio_pack_listings',
+  'audio_pack_versions',
   // Study sessions and their correction audit (lane L6, migrations 325 and 326): per-device sittings, like the practice studio.
   'study_sessions',
   'study_session_edits',

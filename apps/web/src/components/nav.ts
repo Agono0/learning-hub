@@ -62,6 +62,7 @@ import {
   Moon,
   Network,
   NotebookPen,
+  Package,
   PenTool,
   Quote,
   Radar,
@@ -210,6 +211,7 @@ export const NAV: NavGroup[] = [
         shortLabel: 'Board',
       },
       { href: '/feynman', label: 'Feynman', icon: NotebookPen },
+      { href: '/audio-packs', label: 'Sound packs', icon: Package, shortLabel: 'Packs' },
       {
         href: '/audio-commute',
         label: 'Commute Audio',

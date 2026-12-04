@@ -74,6 +74,7 @@ import { ar as ar_are_board } from './are-board.ar'
 import { ar as ar_are_content } from './are-content.ar'
 import { ar as ar_are_disputes } from './are-disputes.ar'
 import { ar as ar_are_sitting } from './are-sitting.ar'
+import { ar as ar_audio_packs_S6_AC } from './audio-packs-S6-AC.ar'
 import { ar as ar_aue_quota } from './aue-quota.ar'
 import { ar as ar_aue_usage } from './aue-usage.ar'
 import { ar as ar_axs_planner_keyboard } from './axs-planner-keyboard.ar'
@@ -312,6 +313,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_are_content,
   ar_are_disputes,
   ar_are_sitting,
+  ar_audio_packs_S6_AC,
   ar_aue_quota,
   ar_aue_usage,
   ar_axs_planner_keyboard,

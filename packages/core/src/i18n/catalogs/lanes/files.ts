@@ -76,6 +76,7 @@ import { en as en_are_board } from './are-board'
 import { en as en_are_content } from './are-content'
 import { en as en_are_disputes } from './are-disputes'
 import { en as en_are_sitting } from './are-sitting'
+import { en as en_audio_packs_S6_AC } from './audio-packs-S6-AC'
 import { en as en_aue_quota } from './aue-quota'
 import { en as en_aue_usage } from './aue-usage'
 import { en as en_axs_planner_keyboard } from './axs-planner-keyboard'
@@ -312,6 +313,7 @@ import { ar as ar_are_board } from './are-board.ar'
 import { ar as ar_are_content } from './are-content.ar'
 import { ar as ar_are_disputes } from './are-disputes.ar'
 import { ar as ar_are_sitting } from './are-sitting.ar'
+import { ar as ar_audio_packs_S6_AC } from './audio-packs-S6-AC.ar'
 import { ar as ar_aue_quota } from './aue-quota.ar'
 import { ar as ar_aue_usage } from './aue-usage.ar'
 import { ar as ar_axs_planner_keyboard } from './axs-planner-keyboard.ar'
@@ -559,6 +561,7 @@ export const LANE_FILES: Record<
   'are-content': { en: en_are_content, ar: ar_are_content },
   'are-disputes': { en: en_are_disputes, ar: ar_are_disputes },
   'are-sitting': { en: en_are_sitting, ar: ar_are_sitting },
+  'audio-packs-S6-AC': { en: en_audio_packs_S6_AC, ar: ar_audio_packs_S6_AC },
   'aue-quota': { en: en_aue_quota, ar: ar_aue_quota },
   'aue-usage': { en: en_aue_usage, ar: ar_aue_usage },
   'axs-planner-keyboard': { en: en_axs_planner_keyboard, ar: ar_axs_planner_keyboard },

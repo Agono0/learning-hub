@@ -34,6 +34,7 @@ export const en: Record<string, string> = {
   'shell.navShort.exam-sim': 'Exam',
   'shell.nav.feynman': 'Feynman',
   'shell.nav.audio-commute': 'Commute Audio',
+  'shell.nav.audio-packs': 'Sound packs',
   'shell.navShort.audio-commute': 'Commute',
   'shell.nav.sleep-tmr': 'Sleep TMR',
   'shell.navShort.sleep-tmr': 'Sleep',

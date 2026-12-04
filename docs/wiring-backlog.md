@@ -1475,3 +1475,7 @@ What is left in that module is not a duplicate: the interrupted/complete wording
 ## Section 6 follow-up: copy into account and grants (S6-AD)
 
 Copy into account (migration 686): `repos/plan-copies.ts`, `handlers/share/plan/copy`, `components/share/CopiedPlansPanel.tsx`; tests `plan-copy-api.test.ts`, `dom/s6ad-copy-grants-render.test.tsx`. Access grant panel: `repos/workspace-grants.ts`, `handlers/access/workspace-grants`, `components/access/AccessGrantPanel.tsx`, page `/access/grants`; test `workspace-grants-api.test.ts`.
+
+## Section 6 follow-up: sound pack marketplace (S6-AC)
+
+pack-rules (6 of 7) and pack-updates (3) are wired by S6-AC: routes under `handlers/marketplace/sound-packs`, `core/audio/marketplace/{review,versions}.ts`, store `db/repos/audio-pack-marketplace.ts` (migration 684), screen /audio-packs. Left: `pack-rules/harness.ts` (the publisher local test run, no screen runs it) and the layering modules listed above. The marketplace keeps manifests and harness measurements only, never audio bytes (AMB-3304).
