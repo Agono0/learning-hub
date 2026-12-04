@@ -50,7 +50,7 @@ import { plainMathText } from '@learning-hub/core/notation'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { readAidPrefs, writeAidPrefs } from '@/lib/exam-a11y-prefs'
-import { Button, Callout, EmptyState, PageHeader, Panel, Sheet, Skeleton } from '@/ui'
+import { Button, Callout, EmptyState, PageHeader, Panel, Sheet, Skeleton, Toggle } from '@/ui'
 import { ExamReviewPanel } from './ExamReviewPanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
@@ -918,9 +918,6 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
               <Back className="me-1 size-4" aria-hidden />
               {t('exam.sitting.prev')}
             </Button>
-            <span className="text-xs text-faint">
-              {t('exam.sitting.answered', { answered: answeredCount })}
-            </span>
             <Button
               disabled={index >= questions.length - 1}
               onClick={() => goTo(Math.min(questions.length - 1, index + 1))}
@@ -967,16 +964,12 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
           <p className="text-sm text-secondary">{t('exam.sitting.aidsHint')}</p>
           <ul className="mt-4 space-y-3">
             {AID_ROWS.map((row) => (
-              <li key={row.aid} className="flex items-center justify-between gap-3">
-                <label htmlFor={`exam-aid-${row.aid}`} className="text-sm">
-                  {t(row.labelKey)}
-                </label>
-                <input
-                  id={`exam-aid-${row.aid}`}
-                  type="checkbox"
+              <li key={row.aid}>
+                {/* The app's own switch, so the control sits with its label and is styled in dark. */}
+                <Toggle
+                  label={t(row.labelKey)}
                   checked={aidActive(row.aid)}
                   onChange={() => toggleAid(row.aid)}
-                  className="size-5 accent-indigo-500"
                 />
               </li>
             ))}
