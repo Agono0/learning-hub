@@ -109,8 +109,8 @@ describe('reference counts', () => {
       .values({
         profileId: p.id,
         stableId: 'q-1',
-        type: 'mcq',
-        level: 'easy',
+        type: 'choice',
+        level: 'remember',
         prompt: 'Pick one',
         payload: {} as never,
       })
@@ -153,8 +153,12 @@ describe('guarded hard delete', () => {
     const repo = await import('../src/repos/exam-profiles')
     const p = repo.createExamProfile(draft(), { db, workspaceId: 'local' })
     repo.updateExamProfile(p.id, draft({ nameEn: 'Second' }), { db, workspaceId: 'local' })
-    expect(repo.listExamProfileVersions(p.id, { db, workspaceId: 'local' }).length).toBeGreaterThan(0)
-    expect(repo.deleteExamProfileIfUnreferenced(p.id, { db, workspaceId: 'local' })).toEqual({ deleted: true })
+    expect(repo.listExamProfileVersions(p.id, { db, workspaceId: 'local' }).length).toBeGreaterThan(
+      0,
+    )
+    expect(repo.deleteExamProfileIfUnreferenced(p.id, { db, workspaceId: 'local' })).toEqual({
+      deleted: true,
+    })
     expect(repo.getExamProfile(p.id, { db, workspaceId: 'local' })).toBeNull()
     expect(repo.listExamProfileVersions(p.id, { db, workspaceId: 'local' })).toHaveLength(0)
   })
@@ -176,7 +180,9 @@ describe('archive and restore', () => {
     const p = repo.createExamProfile(draft(), { db, workspaceId: 'local' })
     expect(repo.archiveExamProfile(p.id, { db, workspaceId: 'local' })).toBe(true)
     expect(repo.listExamProfiles({ db, workspaceId: 'local' }).map((x) => x.id)).toEqual([])
-    expect(repo.listExamProfiles({ db, archivedOnly: true, workspaceId: 'local' }).map((x) => x.id)).toEqual([p.id])
+    expect(
+      repo.listExamProfiles({ db, archivedOnly: true, workspaceId: 'local' }).map((x) => x.id),
+    ).toEqual([p.id])
     expect(repo.getExamProfile(p.id, { db, workspaceId: 'local' })?.archivedAt).not.toBeNull()
     expect(repo.restoreExamProfile(p.id, { db, workspaceId: 'local' })).toBe(true)
     expect(repo.listExamProfiles({ db, workspaceId: 'local' }).map((x) => x.id)).toEqual([p.id])
@@ -195,7 +201,10 @@ describe('profile from a sitting (ARE-018)', () => {
   it('copies the sitting snapshot, not the live profile, and leaves the source alone', async () => {
     const db = await setup()
     const repo = await import('../src/repos/exam-profiles')
-    const source = repo.createExamProfile(draft({ nameEn: 'Live', nameAr: 'حي' }), { db, workspaceId: 'local' })
+    const source = repo.createExamProfile(draft({ nameEn: 'Live', nameAr: 'حي' }), {
+      db,
+      workspaceId: 'local',
+    })
     const sitting = await insertAttempt(db, source.id, source.version, source.config)
     // The live paper changes after the sitting: 30 minutes becomes 45.
     const edited = draft({ nameEn: 'Live', nameAr: 'حي' })

@@ -102,12 +102,15 @@ export const GET = withRoute(async (req: Request) => {
  * Rebuilds the weekly template from current course progress + exam dates.
  */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const { actorId } = requirePrincipal(req)
   const body = await readJson(req, buildSchema)
-  const { plan } = generateAndSaveStudyPlan({
-    weeklyMinutes: body.weeklyMinutes,
-    restDay: body.restDay ?? null,
-  })
+  const { plan } = generateAndSaveStudyPlan(
+    {
+      weeklyMinutes: body.weeklyMinutes,
+      restDay: body.restDay ?? null,
+    },
+    { learner: actorId },
+  )
   return Response.json({ ok: true, plan })
 })
 

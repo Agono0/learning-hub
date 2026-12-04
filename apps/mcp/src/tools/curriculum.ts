@@ -11,6 +11,7 @@ import {
   parseCurriculum,
 } from '@learning-hub/core/curriculum'
 import {
+  LOCAL_LEARNER,
   exportCurriculum,
   getCourseOverview,
   getLessonView,

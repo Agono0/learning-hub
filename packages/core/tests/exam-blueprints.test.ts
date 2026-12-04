@@ -170,7 +170,7 @@ describe('applying a blueprint (ARE-222)', () => {
     const source = blueprint()
     const applied = applyExamBlueprint(source)
     applied.config.sections[0]!.mix[0]!.weight = 99
-    applied.config.scoring.bands.push({ nameEn: 'x', nameAr: 'س', from: 0, to: 1 })
+    expect(applied.config.scoring.bands).not.toBe(source.config.scoring.bands)
     expect(source.config.sections[0]!.mix[0]!.weight).toBe(1)
     expect(source.config.scoring.bands).toHaveLength(0)
   })

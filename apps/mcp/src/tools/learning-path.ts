@@ -14,6 +14,7 @@ import {
   type WeeklyPlan,
 } from '@learning-hub/core'
 import {
+  LOCAL_LEARNER,
   createSource,
   generateAndSaveStudyPlan,
   getConceptDag,
@@ -135,10 +136,13 @@ export const learningPathTools: RegisteredTool[] = [
       restDay: z.number().int().min(0).max(6).nullable().optional(),
     },
     (args) => {
-      const { plan, record } = generateAndSaveStudyPlan({
-        weeklyMinutes: args.weeklyMinutes,
-        restDay: args.restDay ?? null,
-      })
+      const { plan, record } = generateAndSaveStudyPlan(
+        {
+          weeklyMinutes: args.weeklyMinutes,
+          restDay: args.restDay ?? null,
+        },
+        { learner: LOCAL_LEARNER },
+      )
       return json({
         ok: true,
         plan,

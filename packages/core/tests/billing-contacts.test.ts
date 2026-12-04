@@ -98,7 +98,7 @@ describe('tax details are recorded, not invented (BCT-002)', () => {
     expect(r.ok).toBe(true)
     if (!r.ok) return
     expect(r.validated).toBe(false)
-    expect(r.note).toContain('not checked')
+    expect(r.note).toEqual({ key: 'billing.records.tax-id.unchecked' })
   })
 
   it('applies a change to later invoices only', () => {

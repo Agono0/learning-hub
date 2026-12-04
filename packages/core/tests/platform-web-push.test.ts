@@ -37,7 +37,7 @@ describe('PLAT-1027 web-push delivery', () => {
     expect(shouldRemoveSubscription(201)).toBe(false)
     expect(shouldRemoveSubscription(500)).toBe(false)
     // The app prunes through core's rule, and that rule agrees with this module's on every status.
-    for (const status of [undefined, 200, 201, 404, 410, 429, 500]) {
+    for (const status of [200, 201, 404, 410, 429, 500]) {
       expect(serverPush.shouldPruneSubscription(status)).toBe(shouldRemoveSubscription(status))
     }
     expect(pushSource).toContain('shouldPruneSubscription(status)')

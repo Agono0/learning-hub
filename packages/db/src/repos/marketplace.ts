@@ -48,8 +48,8 @@ export class MarketplaceGateError extends Error {
 
 /** Unknown listing, or the action does not apply to its state. The handler answers 404 or 409. */
 export class MarketplaceStateError extends Error {
-  readonly status: 404 | 409
-  constructor(message: string, status: 404 | 409 = 409) {
+  readonly status: 400 | 404 | 409
+  constructor(message: string, status: 400 | 404 | 409 = 409) {
     super(message)
     this.name = 'MarketplaceStateError'
     this.status = status
