@@ -216,7 +216,11 @@ export function ReaderBlocks({
           return <Heading key={block.id} block={block} address={address} t={t} />
         if (block.type === 'divider')
           return (
-            <hr id={block.id} key={block.id} className="my-6 border-neutral-300/60 dark:border-neutral-700/60" />
+            <hr
+              id={block.id}
+              key={block.id}
+              className="my-6 border-neutral-300/60 dark:border-neutral-700/60"
+            />
           )
         if (block.type === 'image') {
           const src = typeof block.props.src === 'string' ? block.props.src : null
@@ -400,7 +404,8 @@ export function ReaderBlocks({
         }
         if (block.type === 'date') {
           // One day, drawn in the page's language; an empty date block shows nothing (DSG-14300).
-          const day = typeof block.props.day === 'string' ? formatDay(block.props.day, locale) : null
+          const day =
+            typeof block.props.day === 'string' ? formatDay(block.props.day, locale) : null
           if (!day) return null
           return (
             <p id={block.id} key={block.id} className="my-2" dir="auto">
@@ -504,7 +509,9 @@ export function ReaderRefusal({ t }: { t: (key: string) => string }) {
   return (
     <div className="mx-auto max-w-lg px-6 py-24 text-center" data-public-refusal="true">
       <h1 className="text-xl font-semibold">{t('publish.reader.gone')}</h1>
-      <p className="mt-2 text-sm opacity-70">{t('publish.reader.goneHint')}</p>
+      {/* A muted token, not 70% opacity: opacity multiplies the text colour toward the page, which
+          put this line at 4.23:1 on white and would fall under AA on any palette lighter than calm. */}
+      <p className="mt-2 text-sm text-tertiary">{t('publish.reader.goneHint')}</p>
     </div>
   )
 }
@@ -725,10 +732,16 @@ export function PublicReader({
             <GuestBanner view={guest.view} t={t} />
           </div>
         ) : null}
-        <div className="flex items-center justify-end gap-2 px-4 pt-4 print:hidden">
+        {/* At 360 the four labels do not fit on one row, and a bare `flex` breaks each label
+            instead of wrapping the row: every button became two lines of text. The row wraps now
+            and a label stays whole. */}
+        <div
+          data-reader-toolbar="true"
+          className="flex flex-wrap items-center justify-end gap-2 px-4 pt-4 print:hidden"
+        >
           <button
             type="button"
-            className="min-h-9 rounded-lg border border-neutral-300/80 px-3 text-sm dark:border-neutral-700/80"
+            className="min-h-9 whitespace-nowrap rounded-lg border border-neutral-300/80 px-3 text-sm dark:border-neutral-700/80"
             aria-pressed={finding}
             onClick={() => setFinding((open) => !open)}
           >
@@ -736,7 +749,7 @@ export function PublicReader({
           </button>
           <button
             type="button"
-            className="min-h-9 rounded-lg border border-neutral-300/80 px-3 text-sm dark:border-neutral-700/80"
+            className="min-h-9 whitespace-nowrap rounded-lg border border-neutral-300/80 px-3 text-sm dark:border-neutral-700/80"
             onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
             aria-pressed={theme === 'dark'}
           >
@@ -744,14 +757,14 @@ export function PublicReader({
           </button>
           <button
             type="button"
-            className="min-h-9 rounded-lg border border-neutral-300/80 px-3 text-sm dark:border-neutral-700/80"
+            className="min-h-9 whitespace-nowrap rounded-lg border border-neutral-300/80 px-3 text-sm dark:border-neutral-700/80"
             onClick={() => window.print()}
           >
             {t('publish.reader.print')}
           </button>
           <button
             type="button"
-            className="min-h-9 rounded-lg border border-neutral-300/80 px-3 text-sm dark:border-neutral-700/80"
+            className="min-h-9 whitespace-nowrap rounded-lg border border-neutral-300/80 px-3 text-sm dark:border-neutral-700/80"
             onClick={() => void navigator.clipboard?.writeText(window.location.href)}
           >
             {t('publish.reader.copyLink')}
@@ -781,10 +794,10 @@ export function PublicReader({
         {guestEnded ? null : (
           <footer className="mx-auto w-full max-w-2xl px-4 pb-10 text-sm print:hidden">
             {reported === 'sent' ? (
-              <p className="mb-2 opacity-70">{t('publish.reader.reportThanks')}</p>
+              <p className="mb-2 text-tertiary">{t('publish.reader.reportThanks')}</p>
             ) : null}
             {reported === 'limited' ? (
-              <p className="mb-2 opacity-70">{t('publish.reader.reportLimited')}</p>
+              <p className="mb-2 text-tertiary">{t('publish.reader.reportLimited')}</p>
             ) : null}
             {reporting ? (
               <form
@@ -826,7 +839,7 @@ export function PublicReader({
                   </button>
                   <button
                     type="button"
-                    className="min-h-9 rounded-lg border border-neutral-300/80 px-3 text-sm dark:border-neutral-700/80"
+                    className="min-h-9 whitespace-nowrap rounded-lg border border-neutral-300/80 px-3 text-sm dark:border-neutral-700/80"
                     onClick={() => setReporting(false)}
                   >
                     {t('publish.reader.reportCancel')}
