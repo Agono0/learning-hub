@@ -10,6 +10,7 @@
 import { Languages } from 'lucide-react'
 import { Badge, Callout, EmptyState, PageHeader } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
+import { formatMessage } from '@learning-hub/core/i18n/plural'
 
 export interface LaneCoverage {
   lane: string
@@ -23,13 +24,24 @@ export interface LintFinding {
   message: string
 }
 
+/** One count in a plural template, in the locale's own digits, with the locale's plural forms. */
+function counted(template: string, lang: 'en' | 'ar', n: number): string {
+  const locale = lang === 'ar' ? 'ar-EG' : 'en'
+  return formatMessage(template, { n }, locale, null, undefined, (v) =>
+    typeof v === 'number' ? v.toLocaleString(locale) : v,
+  )
+}
+
 const COPY = {
   en: {
     title: 'Translations',
     intro: 'Every English message in the app, checked for the mistakes that break a sentence.',
-    checked: (n: number) => `${n.toLocaleString('en')} messages checked`,
-    errors: (n: number) => `${n.toLocaleString('en')} errors that block a build`,
-    warnings: (n: number) => `${n.toLocaleString('en')} warnings`,
+    checked: (n: number) =>
+      counted('{n, plural, one {# message checked} other {# messages checked}}', 'en', n),
+    errors: (n: number) =>
+      counted('{n, plural, one {# error that blocks a build} other {# errors that block a build}}', 'en', n),
+    warnings: (n: number) =>
+      counted('{n, plural, one {# warning} other {# warnings}}', 'en', n),
     cleanTitle: 'No blocking errors',
     cleanBody: 'Every message parses. Warnings, if any, are listed in the build output.',
     listIntro: 'First errors, by message key:',
@@ -41,9 +53,24 @@ const COPY = {
   ar: {
     title: 'الترجمات',
     intro: 'كل رسالة إنجليزية في التطبيق، بعد فحصها بحثًا عن الأخطاء التي تكسر الجملة.',
-    checked: (n: number) => `تم فحص ${n.toLocaleString('ar-EG')} رسالة`,
-    errors: (n: number) => `${n.toLocaleString('ar-EG')} أخطاء توقف البناء`,
-    warnings: (n: number) => `${n.toLocaleString('ar-EG')} تحذيرات`,
+    checked: (n: number) =>
+      counted(
+        '{n, plural, zero {لم تُفحص أي رسالة} one {تم فحص رسالة واحدة} two {تم فحص رسالتين} few {تم فحص # رسائل} many {تم فحص # رسالة} other {تم فحص # رسالة}}',
+        'ar',
+        n,
+      ),
+    errors: (n: number) =>
+      counted(
+        '{n, plural, zero {لا أخطاء توقف البناء} one {خطأ واحد يوقف البناء} two {خطآن يوقفان البناء} few {# أخطاء توقف البناء} many {# خطأً يوقف البناء} other {# خطأ يوقف البناء}}',
+        'ar',
+        n,
+      ),
+    warnings: (n: number) =>
+      counted(
+        '{n, plural, zero {لا تحذيرات} one {تحذير واحد} two {تحذيران} few {# تحذيرات} many {# تحذيرًا} other {# تحذير}}',
+        'ar',
+        n,
+      ),
     cleanTitle: 'لا أخطاء تمنع البناء',
     cleanBody: 'كل الرسائل سليمة التركيب. التحذيرات، إن وُجدت، تظهر في مخرجات البناء.',
     listIntro: 'أول الأخطاء بحسب مفتاح الرسالة:',
@@ -95,8 +122,10 @@ export function TranslationLintReport({
           <p className="text-sm">{words.listIntro}</p>
           <ul className="mt-2 space-y-1 text-xs">
             {findings.map((f, i) => (
-              <li key={`${f.key}-${i}`} dir="ltr" className="font-mono break-all">
-                {f.key}: {f.rule}, {f.message}
+              <li key={`${f.key}-${i}`} dir="ltr" className="font-mono [overflow-wrap:anywhere]">
+                <span className="break-all">{f.key}</span>
+                {': '}
+                {f.rule}, {f.message}
               </li>
             ))}
           </ul>
@@ -109,7 +138,7 @@ export function TranslationLintReport({
         ) : (
           <ul className="space-y-1 text-xs">
             {lanes.slice(0, 40).map((row) => (
-              <li key={row.lane} dir="ltr" className="font-mono break-all">
+              <li key={row.lane} dir="ltr" className="font-mono [overflow-wrap:anywhere]">
                 {words.arabicMissing(row.lane, row.missing, row.keys)}
               </li>
             ))}
