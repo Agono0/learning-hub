@@ -78,7 +78,7 @@ export const ar: Record<string, string> = {
   'billing.records.void.reason': 'أُلغيت من شاشة الفواتير.',
   'billing.records.void.action': 'ألغِ',
   'billing.records.next': 'الرقم التالي {number}',
-  'billing.records.buyer.one': 'الفوترة على {primary}.',
+  'billing.records.buyer.one': 'الفوترة على {primary}',
   'billing.records.buyer.two': 'الفوترة على {primary} و{second}.',
   'billing.records.seller.ok': 'بيانات البائع كاملة: {name}',
   'billing.records.seller.missing': 'بيانات البائع ناقصة: {fields}',
@@ -96,6 +96,7 @@ export const ar: Record<string, string> = {
   'billing.records.list.empty': 'لا توجد فاتورة مسجّلة بعد.',
   'billing.records.method.none': 'لا توجد وسيلة دفع محفوظة.',
   'billing.records.method.stored': '{brand} تنتهي بـ {last4}، وتنقضي في {expiry}',
+  'billing.records.mail.to': 'ردود بريد الفواتير تذهب إلى:',
   'billing.records.mail.follows': 'يتبع بريد الفواتير لغة الفاتورة ({language}).',
   'billing.records.mail.override': 'يُكتب بريد الفواتير بـ{mail}، وتبقى الفواتير بـ{invoice}.',
   'billing.records.retention.no-jurisdiction':

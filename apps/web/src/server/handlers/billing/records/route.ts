@@ -31,6 +31,7 @@ import {
   recordsScreen,
   voidView,
   correctionView,
+  todayIn,
   type RecordsInput,
   type StoredRecord,
 } from '@learning-hub/core/billing/records'
@@ -165,12 +166,7 @@ function recordsInput(workspaceId: string, role: 'owner' | 'admin' | 'member'): 
   const now = new Date().toISOString()
   const currency = String(settingValue(settings, 'billingCurrency') ?? 'USD')
   const timeZone = String(settingValue(settings, 'billingTimezone') ?? 'UTC')
-  const today = new Intl.DateTimeFormat('en-CA', {
-    timeZone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(new Date(now))
+  const today = todayIn(now, timeZone)
   const members = listMembers(workspaceId)
   const owner = members.find((member) => member.role === 'owner') ?? members[0]
   const plan = resolveWorkspaceEntitlements(now, { workspaceId }).set.plan

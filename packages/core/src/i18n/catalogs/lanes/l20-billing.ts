@@ -86,7 +86,7 @@ export const en: Record<string, string> = {
   'billing.records.void.reason': 'Voided from the billing screen.',
   'billing.records.void.action': 'Void',
   'billing.records.next': 'Next number {number}',
-  'billing.records.buyer.one': 'Billing goes to {primary}.',
+  'billing.records.buyer.one': 'Billing goes to {primary}',
   'billing.records.buyer.two': 'Billing goes to {primary} and {second}.',
   'billing.records.seller.ok': 'Seller block complete: {name}',
   'billing.records.seller.missing': 'Seller block incomplete: {fields}',
@@ -104,6 +104,7 @@ export const en: Record<string, string> = {
   'billing.records.list.empty': 'No invoice is recorded yet.',
   'billing.records.method.none': 'No payment method on file.',
   'billing.records.method.stored': '{brand} ending {last4}, expires {expiry}',
+  'billing.records.mail.to': 'Invoice mail replies go to:',
   'billing.records.mail.follows': 'Billing mail follows the invoice language ({language}).',
   'billing.records.mail.override':
     'Billing mail is written in {mail}, while invoices stay in {invoice}.',

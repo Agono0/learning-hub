@@ -13,6 +13,8 @@
  * file does not invent a figure or a refusal.
  */
 import { useCallback, useEffect, useState } from 'react'
+import { formatAppNumber } from '@/lib/format'
+import { isolate } from '@learning-hub/core/i18n/isolate'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, Callout, EmptyState, Panel, TextField } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -53,18 +55,58 @@ interface Snapshot {
       bounceKind?: string
     }[]
   }
-  year: {
-    allowed: boolean
-    summary: { subtotals: readonly { currency: string; grossMinor: number }[] } | null
-  }
   archivePresets: readonly string[]
   records: readonly RecordRow[]
   exemptionStates: readonly string[]
   correctionReasons: readonly string[]
 }
 
-const money = (minor: number, currency: string, locale: string): string =>
-  new Intl.NumberFormat(locale, { style: 'currency', currency }).format(minor / 100)
+/**
+ * The currency symbol on its own. Read from the app formatter rather than from a table, so a
+ * currency the catalog does not know still shows the right mark; everything that is not the symbol
+ * (digits, separators, the direction marks) is stripped off.
+ */
+const symbols = new Map<string, string>()
+function currencySymbol(currency: string): string {
+  const cached = symbols.get(currency)
+  if (cached !== undefined) return cached
+  const zero = formatAppNumber(0, {
+    style: 'currency',
+    currency,
+    currencyDisplay: 'narrowSymbol',
+    minimumFractionDigits: 2,
+  })
+  const symbol = zero.replace(/[\p{Nd}\p{Cf}.,\s-]/gu, '') || currency
+  symbols.set(currency, symbol)
+  return symbol
+}
+
+/**
+ * Money as one left-to-right token: symbol first, then the amount in the reader's digits. Arabic
+ * CLDR puts the symbol after the number, which inside an RTL line reads as if the value had been
+ * reversed; a price is a figure, so it is composed here and isolated at the point it is printed.
+ */
+const money = (minor: number, currency: string): string =>
+  `${currencySymbol(currency)} ${formatAppNumber(minor / 100, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`
+
+/**
+ * Isolates the values a translated sentence carries when they are addresses, codes or numbers: in an
+ * Arabic sentence a bare Latin run takes the paragraph's direction, which put the full stop on the
+ * wrong side of the address. FSI/PDI around the value keeps it in one piece and in its own order.
+ */
+function isolated(
+  params?: Record<string, string | number>,
+): Record<string, string | number> | undefined {
+  if (!params) return undefined
+  const out: Record<string, string | number> = {}
+  for (const [key, value] of Object.entries(params)) {
+    out[key] = typeof value === 'string' ? isolate(value) : value
+  }
+  return out
+}
 
 export function BillingRecordsPanel({ workspaceId }: { workspaceId: string }) {
   const locale = useStoredSetting<string>('language.locale')
@@ -187,9 +229,9 @@ export function BillingRecordsPanel({ workspaceId }: { workspaceId: string }) {
                   fields: snapshot.identity.seller.missing.join(', '),
                 })}
           </Badge>
-          <Badge tone="neutral">{t('billing.records.next', { number: nextNumber })}</Badge>
+          <Badge tone="neutral">{t('billing.records.next', { number: isolate(nextNumber) })}</Badge>
           <Badge tone="neutral">
-            {t(snapshot.identity.buyer.key, snapshot.identity.buyer.params)}
+            {t(snapshot.identity.buyer.key, isolated(snapshot.identity.buyer.params))}
           </Badge>
         </div>
 
@@ -200,10 +242,15 @@ export function BillingRecordsPanel({ workspaceId }: { workspaceId: string }) {
           {t(snapshot.retention.line.key, snapshot.retention.line.params)}
         </p>
         {snapshot.mail.replyTo ? (
-          <p className="text-sm text-neutral-600 dark:text-secondary">
-            {t('billing.records.mail', { address: snapshot.mail.replyTo })}{' '}
-            {t(snapshot.mail.languageNote.key, snapshot.mail.languageNote.params)}
-          </p>
+          <div className="space-y-1 text-sm text-neutral-600 dark:text-secondary">
+            <p>{t('billing.records.mail.to')}</p>
+            {/* The address is a Latin token in an Arabic line: it gets its own line, its own
+                direction, and it breaks at a character boundary rather than at a hyphen. */}
+            <bdi dir="ltr" className="block max-w-full break-all font-mono">
+              {snapshot.mail.replyTo}
+            </bdi>
+            <p>{t(snapshot.mail.languageNote.key, isolated(snapshot.mail.languageNote.params))}</p>
+          </div>
         ) : null}
 
         {snapshot.canWrite ? (
@@ -286,7 +333,9 @@ export function BillingRecordsPanel({ workspaceId }: { workspaceId: string }) {
                 <li key={record.id} className="flex flex-wrap items-center gap-2 py-2 text-sm">
                   <span className="font-mono">{record.number}</span>
                   <Badge tone="neutral">{t(`billing.records.state.${record.state}`)}</Badge>
-                  <span>{money(record.totalMinor, record.currency, locale)}</span>
+                  <bdi dir="ltr" className="whitespace-nowrap">
+                    {money(record.totalMinor, record.currency)}
+                  </bdi>
                   <span className="text-neutral-500 dark:text-secondary">{record.issuedOn}</span>
                   {deliveryByNumber.get(record.number) ? (
                     <span className="text-neutral-500 dark:text-secondary">

@@ -48,6 +48,7 @@ import {
   summarizeYear,
   mayDownloadSummary,
   type InvoiceRow as YearInvoiceRow,
+  billingDay,
 } from './year-summary'
 import { keepUntil } from './record-retention'
 import { retentionMaySelect, retentionPassDecision } from './billing-retention'
@@ -616,12 +617,15 @@ function inPeriod(
 }
 
 function dayIn(instant: string, timeZone: string): string {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(new Date(instant))
+  return billingDay(instant, timeZone)
+}
+
+/**
+ * Today's billing day in the workspace's own zone, as a date key. The route and the rules read the
+ * day from here so a preview and a write cannot disagree about which day it is.
+ */
+export function todayIn(now: string, timeZone: string): string {
+  return billingDay(now, timeZone)
 }
 
 function archiveState(record: StoredRecord): ArchiveInvoice['state'] {
