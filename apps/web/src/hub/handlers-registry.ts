@@ -344,6 +344,10 @@ import * as noteSystemPeriodicNotes from '../server/handlers/periodic-notes/rout
 import * as noteSystemPeriodicNotesTemplate from '../server/handlers/periodic-notes/template/route'
 import * as pagesId from '../server/handlers/pages/[id]/route'
 import * as pagesGraph from '../server/handlers/pages/graph/route'
+import * as pagesDeadEndsRoute from '../server/handlers/pages/dead-ends/route'
+import * as pagesHumanIdRoute from '../server/handlers/pages/human-id/route'
+import * as pagesIdExternalLinksRoute from '../server/handlers/pages/[id]/external-links/route'
+import * as pagesIdHeadingAnchorsRoute from '../server/handlers/pages/[id]/heading-anchors/route'
 import * as pagesIdGraph from '../server/handlers/pages/[id]/graph/route'
 import * as pagesIdMentions from '../server/handlers/pages/[id]/mentions/route'
 import * as pagesIdLinks from '../server/handlers/pages/[id]/links/route'
@@ -410,6 +414,9 @@ import * as auditRoute from '../server/handlers/audit/route'
 import * as pagesIdLinkAnnotations from '../server/handlers/pages/[id]/link-annotations/route'
 import * as pagesSlugs from '../server/handlers/pages/slugs/route'
 import * as homeRoute from '../server/handlers/home/route'
+import * as homeLandingRoute from '../server/handlers/home/landing/route'
+import * as homeLayoutRoute from '../server/handlers/home/layout/route'
+import * as homeNoteRoute from '../server/handlers/home/note/route'
 import * as pagesGraphBridges from '../server/handlers/pages/graph/bridges/route'
 import * as pagesGraphOrphans from '../server/handlers/pages/graph/orphans/route'
 import * as pagesGraphPairs from '../server/handlers/pages/graph/pairs/route'
@@ -1057,6 +1064,13 @@ add('pages/[id]/anchors', pagesIdAnchors)
 add('pages/[id]/blocks', pagesIdBlocks)
 add('pages/[id]/archive', pagesIdArchive)
 add('pages/[id]/move', pagesMove)
+add('home/landing', homeLandingRoute)
+add('home/layout', homeLayoutRoute)
+add('home/note', homeNoteRoute)
+add('pages/dead-ends', pagesDeadEndsRoute)
+add('pages/human-id', pagesHumanIdRoute)
+add('pages/[id]/external-links', pagesIdExternalLinksRoute)
+add('pages/[id]/heading-anchors', pagesIdHeadingAnchorsRoute)
 add('pages/[id]/restore', pagesRestore)
 // The literal `diff` segment is registered before `[version]`: both are dynamic routes, so the
 // first match wins and `history/diff` must not be read as a version number.

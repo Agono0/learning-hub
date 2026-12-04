@@ -230,6 +230,7 @@ import { en as en_remedial_panel } from './remedial-panel'
 import { en as en_rfg_retrieval_page } from './rfg-retrieval-page'
 import { en as en_s6a_settings } from './s6a-settings'
 import { en as en_s6ad_library_copy } from './s6ad-library-copy'
+import { en as en_s6aj_home_links } from './s6aj-home-links'
 import { en as en_s6ak_operator_areas } from './s6ak-operator-areas'
 import { en as en_s6al_pause_notes } from './s6al-pause-notes'
 import { en as en_s6am_surgery_prefs } from './s6am-surgery-prefs'
@@ -474,6 +475,7 @@ import { ar as ar_remedial_panel } from './remedial-panel.ar'
 import { ar as ar_rfg_retrieval_page } from './rfg-retrieval-page.ar'
 import { ar as ar_s6a_settings } from './s6a-settings.ar'
 import { ar as ar_s6ad_library_copy } from './s6ad-library-copy.ar'
+import { ar as ar_s6aj_home_links } from './s6aj-home-links.ar'
 import { ar as ar_s6ak_operator_areas } from './s6ak-operator-areas.ar'
 import { ar as ar_s6al_pause_notes } from './s6al-pause-notes.ar'
 import { ar as ar_s6am_surgery_prefs } from './s6am-surgery-prefs.ar'
@@ -729,6 +731,7 @@ export const LANE_FILES: Record<
   'rfg-retrieval-page': { en: en_rfg_retrieval_page, ar: ar_rfg_retrieval_page },
   's6a-settings': { en: en_s6a_settings, ar: ar_s6a_settings },
   's6ad-library-copy': { en: en_s6ad_library_copy, ar: ar_s6ad_library_copy },
+  's6aj-home-links': { en: en_s6aj_home_links, ar: ar_s6aj_home_links },
   's6ak-operator-areas': { en: en_s6ak_operator_areas, ar: ar_s6ak_operator_areas },
   's6al-pause-notes': { en: en_s6al_pause_notes, ar: ar_s6al_pause_notes },
   's6am-surgery-prefs': { en: en_s6am_surgery_prefs, ar: ar_s6am_surgery_prefs },

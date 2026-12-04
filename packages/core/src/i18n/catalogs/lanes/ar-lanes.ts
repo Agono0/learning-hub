@@ -228,6 +228,7 @@ import { ar as ar_remedial_panel } from './remedial-panel.ar'
 import { ar as ar_rfg_retrieval_page } from './rfg-retrieval-page.ar'
 import { ar as ar_s6a_settings } from './s6a-settings.ar'
 import { ar as ar_s6ad_library_copy } from './s6ad-library-copy.ar'
+import { ar as ar_s6aj_home_links } from './s6aj-home-links.ar'
 import { ar as ar_s6ak_operator_areas } from './s6ak-operator-areas.ar'
 import { ar as ar_s6al_pause_notes } from './s6al-pause-notes.ar'
 import { ar as ar_s6am_surgery_prefs } from './s6am-surgery-prefs.ar'
@@ -474,6 +475,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_rfg_retrieval_page,
   ar_s6a_settings,
   ar_s6ad_library_copy,
+  ar_s6aj_home_links,
   ar_s6ak_operator_areas,
   ar_s6al_pause_notes,
   ar_s6am_surgery_prefs,

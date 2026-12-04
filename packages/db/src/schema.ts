@@ -13249,8 +13249,9 @@ export const workspaceHomeNotes = table('workspace_home_notes', {
 export const workspaceHumanIds = table('workspace_human_ids', {
   workspaceId: text('workspace_id').primaryKey(),
   /** Null until the workspace picks a format; pages keep ULID-only ids till then. */
-  format: text('format', { mode: 'json' })
-    .$type<{ kind: 'prefix'; prefix: string } | { kind: 'timestamp' }>(),
+  format: text('format', { mode: 'json' }).$type<
+    { kind: 'prefix'; prefix: string } | { kind: 'timestamp' }
+  >(),
   counter: integer('counter').notNull().default(0),
   updatedAt: integer('updated_at').notNull(),
 })
