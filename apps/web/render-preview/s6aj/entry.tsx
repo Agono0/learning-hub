@@ -164,9 +164,9 @@ function Screen() {
           />
           <HomeCardsView
             cards={[
-              { id: 'page-x', title: 'Goals', icon: '🎯', line: 'Pinned today' },
-              { id: 'page-y', title: 'Reading list with a longer card title', icon: null, line: null },
-              { id: 'page-z', title: 'Roadmap', icon: '🗺️', line: 'Updated yesterday' },
+              { id: 'page-x', title: 'Goals', icon: '🎯', cover: null, line: 'Pinned today' },
+              { id: 'page-y', title: 'Reading list with a longer card title', icon: null, cover: null, line: '' },
+              { id: 'page-z', title: 'Roadmap', icon: '🗺️', cover: null, line: 'Updated yesterday' },
             ]}
             onOpen={() => {}}
             t={t}
