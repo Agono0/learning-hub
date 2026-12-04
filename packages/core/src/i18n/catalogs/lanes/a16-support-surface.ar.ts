@@ -143,4 +143,18 @@ export const ar: Record<string, string> = {
   'support.crash.modeLabel': 'عند حدوث عطل',
   'support.crash.settingsLine':
     'الإصدار والمنصة ورموز الأحداث وأثر مكدّس منقّى؛ لا لقطة ذاكرة ولا معرّف مساحة العمل',
+  'support.checklist.locked.0': 'قل إنه ليس عطلاً',
+  'support.checklist.locked.1': 'اطلب محاولة الفتح التالية',
+  'support.checklist.wrong_key.0': 'أرشد إلى مفتاح الاستعادة',
+  'support.checklist.wrong_key.1': 'تحقق من وجود جهاز ثانٍ',
+  'support.checklist.corrupt.0': 'اسأل عن نسخة استعادة أو كتابة انقطعت',
+  'support.checklist.corrupt.1': 'اعرض مسار إعادة الضبط',
+  'support.checklist.unsupported_version.0': 'اطلب من الشخص تحديث التطبيق',
+  'support.checklist.unsupported_version.1': 'لا تعد الضبط',
+  'support.checklist.missing_device_key.0': 'اعرض انضماماً معتمداً',
+  'support.checklist.missing_device_key.1': 'اعرض مسار مفتاح الاستعادة',
+  'support.checklist.quota.0': 'قل إنه ليس عطلاً في الفتح',
+  'support.checklist.quota.1': 'أشر إلى إعدادات التخزين',
+  'support.checklist.no_key_no_code.0': 'قل بوضوح إن المحتوى لا يمكن استعادته',
+  'support.checklist.no_key_no_code.1': 'اعرض إعادة الضبط',
 }
