@@ -11,7 +11,9 @@ import { describe, expect, it } from 'vitest'
 import { RunGuard } from '@learning-hub/core/automations'
 import * as auto from '../src/repos/automations'
 import * as health from '../src/repos/automation-health'
-import { FAILURE_PAUSE_THRESHOLD, dispatchEvent } from '../src/automation-engine'
+import { FAILURE_PAUSE_THRESHOLD, dispatchEvent,
+  noRunQuota,
+} from '../src/automation-engine'
 import { publishEvent } from '../src/webhook-delivery'
 
 async function setup() {
@@ -33,7 +35,7 @@ const fire = (db: Awaited<ReturnType<typeof setup>>, id: string, ok: boolean) =>
       now: (t += 10),
       guard: new RunGuard(),
       // Fails with a body that must never reach a notice.
-      executor: async () =>
+      runQuota: noRunQuota, executor: async () =>
         ok
           ? { ok: true }
           : {

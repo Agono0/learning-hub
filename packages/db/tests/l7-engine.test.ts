@@ -14,6 +14,7 @@ import {
   retryDueRuns,
   runManually,
   tickSchedules,
+  noRunQuota,
 } from '../src/automation-engine'
 import { publishEvent, retryDeliveries, sendTest, type Sender } from '../src/webhook-delivery'
 
@@ -42,7 +43,7 @@ describe('dispatcher', () => {
     auto.setEnabled(r.id, true, db)
     const seen: PlannedAction[] = []
     const executor = async (a: PlannedAction) => (seen.push(a), { ok: true })
-    const o = { executor, guard: new RunGuard() }
+    const o = { executor, runQuota: noRunQuota, guard: new RunGuard() }
     expect(await dispatchEvent(ev('e1'), o, db)).toMatchObject({ ran: 1 })
     expect(seen[0]!.params['title']).toBe('Done daily')
     expect(await dispatchEvent(ev('e1'), o, db)).toMatchObject({ ran: 0, skipped: 1 })
@@ -51,6 +52,7 @@ describe('dispatcher', () => {
       ran: 0,
       skipped: 0,
       refused: 0,
+      dropped: 0,
       failed: 0,
     })
     expect(
@@ -66,7 +68,7 @@ describe('dispatcher', () => {
     auto.setEnabled(r.id, true, db)
     const s = await dispatchEvent(
       { ...ev('deep'), depth: 6 },
-      { executor: async () => ({ ok: true }), guard: new RunGuard() },
+      { runQuota: noRunQuota, executor: async () => ({ ok: true }), guard: new RunGuard() },
       db,
     )
     expect(s.refused).toBe(1)
@@ -93,14 +95,14 @@ describe('dispatcher', () => {
       a.type === 'send_notification' && calls++ === 0
         ? { ok: false, error: { status: 503, message: 'down' } }
         : { ok: true }
-    const o = { executor: flaky, guard: new RunGuard(), now: 1000, random: () => 0.5 }
+    const o = { runQuota: noRunQuota, executor: flaky, guard: new RunGuard(), now: 1000, random: () => 0.5 }
     expect((await dispatchEvent(ev('e1'), o, db)).failed).toBe(1)
     const run = auto.listRuns(r.id, 1, db)[0]!
     expect(run.status).toBe('retrying')
     expect(await retryDueRuns({ ...o, now: 1000 }, db)).toBe(0)
     const replayed: PlannedAction[] = []
     const spy = async (a: PlannedAction) => (replayed.push(a), { ok: true })
-    expect(await retryDueRuns({ ...o, executor: spy, now: 1000 + 61_000 }, db)).toBe(1)
+    expect(await retryDueRuns({ ...o, runQuota: noRunQuota, executor: spy, now: 1000 + 61_000 }, db)).toBe(1)
     expect(replayed).toHaveLength(1)
     expect(replayed[0]!.params['title']).toBe('Done daily')
     const done = auto.listRuns(r.id, 1, db)[0]!
@@ -118,7 +120,7 @@ describe('dispatcher', () => {
     const off = mk(false)
     const bad = async () => ({ ok: false, error: { status: 400, message: 'bad' } })
     for (let i = 0; i < FAILURE_PAUSE_THRESHOLD; i++)
-      await dispatchEvent(ev(`f${i}`), { executor: bad, guard: new RunGuard(), now: i }, db)
+      await dispatchEvent(ev(`f${i}`), { runQuota: noRunQuota, executor: bad, guard: new RunGuard(), now: i }, db)
     expect(auto.getRule(on.id, db)?.pausedReason).toBe('failures')
     expect(auto.getRule(off.id, db)?.enabled).toBe(true)
   })
@@ -140,7 +142,7 @@ describe('dispatcher', () => {
     auto.setEnabled(s.id, true, db, Date.UTC(2026, 0, 1, 10))
     const calls: string[] = []
     const o = {
-      executor: async (a: PlannedAction) => (calls.push(a.type), { ok: true }),
+      runQuota: noRunQuota, executor: async (a: PlannedAction) => (calls.push(a.type), { ok: true }),
       guard: new RunGuard(),
     }
     expect((await tickSchedules({ ...o, now: Date.UTC(2026, 0, 1, 11) }, db)).ran).toBe(0)
@@ -342,7 +344,7 @@ describe('form submission dispatch (AUE-002 form trigger)', () => {
 
     const seen: PlannedAction[] = []
     const o = {
-      executor: async (a: PlannedAction) => (seen.push(a), { ok: true }),
+      runQuota: noRunQuota, executor: async (a: PlannedAction) => (seen.push(a), { ok: true }),
       guard: new RunGuard(),
     }
     expect(await dispatchFormSubmission(sub('s1'), o, db)).toMatchObject({ ran: 2 })
