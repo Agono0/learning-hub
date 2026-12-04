@@ -11,12 +11,13 @@
  * Nothing on this page writes a score. The certificate is issued from the stored score, and a dispute
  * decision is the only thing that can move it, through its own route.
  */
-import React, { useMemo, useState } from 'react'
+import React, { useState } from 'react'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { AttemptReview, PaperScore } from '@learning-hub/core/exam-profiles'
 import { formatVerificationCode, type ExamCertificate } from '@learning-hub/core/exam-profiles'
 import { apiGet, apiSend } from '@/lib/transport'
+import { formatAppDate, formatAppNumber } from '@/lib/format'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, EmptyState, Panel, PageHeader, Skeleton } from '@/ui'
@@ -43,6 +44,8 @@ interface AttemptView {
 interface CertificateView {
   certificates: ExamCertificate[]
 }
+
+const formatPoints = (value: number): string => formatAppNumber(value, { maximumFractionDigits: 1 })
 
 export function ExamResultView({ attemptId }: { attemptId: number | null }) {
   const locale = useStoredSetting<string>('language.locale')
@@ -90,15 +93,6 @@ export function ExamResultView({ attemptId }: { attemptId: number | null }) {
     onError: (err: unknown) => setCertificateError(certificateRefusal(err)),
   })
 
-  const dateFormat = useMemo(
-    () => new Intl.DateTimeFormat(locale === 'ar' ? 'ar' : 'en', { dateStyle: 'medium' }),
-    [locale],
-  )
-  const numberFormat = useMemo(
-    () => new Intl.NumberFormat(locale === 'ar' ? 'ar' : 'en', { maximumFractionDigits: 1 }),
-    [locale],
-  )
-
   if (attemptId === null) {
     return (
       <EmptyState title={t('exam.result.notFound')} description={t('exam.result.notFoundBody')} />
@@ -137,7 +131,9 @@ export function ExamResultView({ attemptId }: { attemptId: number | null }) {
     <div className="mx-auto w-full max-w-3xl space-y-4 p-4 sm:p-6" data-testid="exam-result">
       <PageHeader
         title={name || t('exam.result.title')}
-        subtitle={t('exam.result.subtitle', { date: dateFormat.format(new Date(closedAt)) })}
+        subtitle={t('exam.result.subtitle', {
+          date: formatAppDate(new Date(closedAt), { dateStyle: 'medium' }),
+        })}
         actions={
           <Button variant="secondary" data-print-hide onClick={() => window.print()}>
             {t('exam.result.print')}
@@ -152,8 +148,8 @@ export function ExamResultView({ attemptId }: { attemptId: number | null }) {
           <>
             <p className="text-3xl font-bold tabular-nums" data-testid="exam-result-points">
               {t('exam.result.scoreLine', {
-                points: numberFormat.format(score.points),
-                max: numberFormat.format(score.maxPoints),
+                points: formatPoints(score.points),
+                max: formatPoints(score.maxPoints),
               })}
             </p>
             <p className="text-sm text-secondary" data-testid="exam-result-percent">
@@ -168,7 +164,7 @@ export function ExamResultView({ attemptId }: { attemptId: number | null }) {
           <p className="text-sm text-secondary">{t('exam.result.noScore')}</p>
         )}
         <p className="text-xs text-tertiary" data-testid="exam-result-time">
-          {t('exam.result.timeUsed', { minutes: numberFormat.format(minutesUsed) })}
+          {t('exam.result.timeUsed', { minutes: formatPoints(minutesUsed) })}
         </p>
         {score && (
           <table className="w-full text-sm" data-testid="exam-result-sections">
@@ -181,8 +177,8 @@ export function ExamResultView({ attemptId }: { attemptId: number | null }) {
                   </th>
                   <td className="py-1.5 text-end tabular-nums">
                     {t('exam.result.scoreLine', {
-                      points: numberFormat.format(line.score),
-                      max: numberFormat.format(line.max),
+                      points: formatPoints(line.score),
+                      max: formatPoints(line.max),
                     })}
                   </td>
                 </tr>
