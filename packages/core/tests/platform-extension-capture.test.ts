@@ -69,9 +69,15 @@ describe('PLAT-1011 extension capture', () => {
     expect(pickDeckId(null)).toBeNull()
   })
 
-  it('acceptance 1: the module is chrome-free and the cap matches the shipped builder', () => {
+  it('acceptance 1: the module is chrome-free and the shipped builder uses its cap', () => {
     expect(importsChromeGlobals()).toBe(false)
-    expect(captureSource).toContain(`MAX_CARD_FRONT = ${MAX_CARD_FRONT}`)
+    // The extension imports the cap from this module and re-exports it, so the two cannot drift:
+    // it must not go back to declaring its own copy of the number.
+    expect(captureSource).toMatch(
+      /import \{[\s\S]*?\bMAX_CARD_FRONT\b[\s\S]*?\} from '@learning-hub\/core\/platform-extension-capture\/index'/,
+    )
+    expect(captureSource).toContain('export { MAX_CARD_FRONT')
+    expect(captureSource).not.toMatch(/MAX_CARD_FRONT\s*=\s*\d+/)
     expect(captureSource).not.toMatch(/chrome\.(storage|runtime|tabs|declarativeNetRequest)/)
   })
 })
