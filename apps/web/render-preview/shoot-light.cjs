@@ -100,6 +100,7 @@ const probe = () => {
     below3: low.length,
     below45: low.length + mid.length,
     unresolvedBelow3: low.filter((r) => r.unresolved).length,
+    rows: rows.map((r, i) => ({ i, t: r.t, ratio: r.ratio, fg: r.fg, bg: r.bg, cls: r.cls })),
     worst: rows.slice().sort((a, b) => a.ratio - b.ratio).slice(0, 6),
     fp: fp.join('\n'),
     err: document.body.getAttribute('data-mount-error'),
