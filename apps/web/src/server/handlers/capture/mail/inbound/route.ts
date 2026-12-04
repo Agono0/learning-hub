@@ -51,6 +51,7 @@ import {
   inboundRefusal,
   type CaptureAddress,
 } from '@learning-hub/core/capture/addresses'
+import { normalizeFolder } from '@learning-hub/core/capture/folders-tags'
 import { blockedSender } from '@learning-hub/core/capture/abuse'
 import { classifyEmail, oversizeResponse } from '@learning-hub/core/capture/email-rules'
 import { afterGrace, MAIL_DOMAIN } from '@learning-hub/core/capture/mail-address'
@@ -309,8 +310,13 @@ export const POST = withRoute(async (req: Request) => {
 
   // Rule 2 of WFD-007: an alias files itself through its destination and tags. The destination is
   // applied when the item is accepted, so the capture carries the tags and the sender is on the
-  // message row that points at it.
+  // message row that points at it, under the alias's own address id. A quick capture has one
+  // filing field, its folder, so a deck destination files the capture under the deck's name. A
+  // destination that no longer exists (deck deleted) leaves the item in the inbox.
   const filing = aliasFiling(address, 'inbox')
+  const deck =
+    filing.destinationId === 'inbox' ? null : captureMailRepo.deckName(filing.destinationId)
+  const folder = deck === null ? null : normalizeFolder(deck.replace(/\//g, ' '))
   const { capture, duplicate } = createQuickCaptureOnce({
     text: inert.stored,
     sourceUrl: null,
@@ -319,6 +325,7 @@ export const POST = withRoute(async (req: Request) => {
     clientId: `mail:${body.messageId}`.slice(0, 80),
   })
   if (!duplicate) {
+    if (folder !== null && folder.ok) captureMailRepo.fileCaptureUnder(capture.id, folder.path)
     captureMailRepo.recordMessage({
       addressId: address.id,
       messageId: body.messageId,

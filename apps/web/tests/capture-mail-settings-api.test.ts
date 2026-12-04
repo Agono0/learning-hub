@@ -74,6 +74,29 @@ describe('aliases', () => {
     )
   })
 
+  it('stores the destination and tags, and refuses a deck that does not exist', async () => {
+    const raw = db.getRawDb()
+    raw
+      .prepare(
+        "INSERT INTO decks (id, name, created_at) VALUES (4242, 'Deck A', '2026-12-01T00:00:00.000Z')",
+      )
+      .run()
+    const bad = await post({ action: 'add-alias', label: 'Nowhere', destinationId: '999999' })
+    expect(bad.status).toBe(400)
+    expect((await bad.json()).code).toBe('unknown_destination')
+    const ok = await post({
+      action: 'add-alias',
+      label: 'Recipes',
+      destinationId: '4242',
+      tags: ['food', ' food '],
+    })
+    expect(ok.status).toBe(200)
+    const after = await (await get()).json()
+    const row = after.addresses.find((entry: { label: string }) => entry.label === 'Recipes')
+    expect(row.destinationId).toBe('4242')
+    expect(row.tags).toEqual(['food'])
+  })
+
   it('refuses an eleventh alias', async () => {
     for (let index = 0; index < 8; index += 1) {
       await post({ action: 'add-alias', label: `Alias ${index}` })

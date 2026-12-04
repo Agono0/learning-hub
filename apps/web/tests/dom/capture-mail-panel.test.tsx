@@ -61,7 +61,14 @@ vi.mock('@/lib/transport', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/transport')>()
   return {
     ...actual,
-    apiGet: () => {
+    apiGet: (path: string) => {
+      if (path === '/api/decks')
+        return Promise.resolve({
+          decks: [
+            { id: 1, name: 'Deck A' },
+            { id: 2, name: 'Deck B' },
+          ],
+        })
       reads.calls += 1
       if (reads.failNext) {
         reads.failNext = false
@@ -113,6 +120,40 @@ describe('settings → capture → the address', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Add an alias' }))
     await waitFor(() => expect(sends).toHaveLength(1))
     expect(sends[0].body).toEqual({ action: 'add-alias', label: 'Receipts' })
+  })
+
+  it('sends the destination and tags with the alias, and shows them on the row', async () => {
+    reads.settings = {
+      ...SETTINGS,
+      addresses: [
+        ...SETTINGS.addresses,
+        {
+          id: 'addr-recipes',
+          address: 'recipeslocalpartvalue@in.learninghub.app',
+          label: 'Recipes',
+          tags: ['food'],
+          destinationId: '1',
+          main: false,
+          revokedAt: null,
+          createdAt: '2026-12-03T00:00:00.000Z',
+        },
+      ],
+    }
+    render(<CaptureMailPanel />)
+    await screen.findByText('Files into Deck A')
+    expect(screen.getByText('Tags: food')).toBeTruthy()
+    await screen.findByRole('option', { name: 'Deck B' })
+    fireEvent.change(screen.getByLabelText('Name this alias'), { target: { value: 'Recipes 2' } })
+    fireEvent.change(screen.getByLabelText('Files into'), { target: { value: '2' } })
+    fireEvent.change(screen.getByLabelText('Tags'), { target: { value: 'food, food, soup' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Add an alias' }))
+    await waitFor(() => expect(sends).toHaveLength(1))
+    expect(sends[0].body).toEqual({
+      action: 'add-alias',
+      label: 'Recipes 2',
+      destinationId: '2',
+      tags: ['food', 'soup'],
+    })
   })
 
   it('unblocks a sender from its own row, with the item count beside it', async () => {

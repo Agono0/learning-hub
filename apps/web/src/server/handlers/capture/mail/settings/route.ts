@@ -6,7 +6,7 @@
  *         with the item count a domain covers, held mail with its release and delete actions, the
  *         day's usage against the limits, and whether repeated refusals need reporting.
  * POST -> one action:
- *   { action: 'add-alias', label, tags? }        an alias with its own filing, up to the ten cap
+ *   { action: 'add-alias', label, tags?, destinationId? }  an alias with its own filing, up to the ten cap
  *   { action: 'revoke-address', id }             an address that stops accepting mail at once
  *   { action: 'add-rule', list, rule }           an address or a domain, validated before storing
  *   { action: 'remove-rule', list, rule }        which is what "unblock" does for the block list
@@ -50,6 +50,8 @@ const actionSchema = z.discriminatedUnion('action', [
     action: z.literal('add-alias'),
     label: z.string().min(1).max(60),
     tags: z.array(z.string().max(40)).max(5).default([]),
+    /** A deck id as the destination picker spells it; null or absent files into the inbox. */
+    destinationId: z.string().min(1).max(80).nullable().optional(),
   }),
   z.object({ action: z.literal('revoke-address'), id: z.string().min(1).max(80) }),
   z.object({ action: z.literal('rotate-address') }),
@@ -99,11 +101,17 @@ function mainRow(rows: Row[]): Row | null {
 }
 
 /** A fresh address for the caller's own id, so a test can pass a fixed one. */
-function freshAddress(input: { id: string; label: string; tags: string[]; now: number }) {
+function freshAddress(input: {
+  id: string
+  label: string
+  tags: string[]
+  now: number
+  destinationId?: string | null
+}) {
   return newAddress({
     id: input.id,
     label: input.label,
-    destinationId: null,
+    destinationId: input.destinationId ?? null,
     tags: input.tags,
     createdAt: input.now,
     random: () => globalThis.crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32,
@@ -127,6 +135,7 @@ export const GET = withRoute(async (req: Request) => {
       address: full(row),
       label: row.label,
       tags: row.tags ?? [],
+      destinationId: row.destinationId,
       main: row.id === mainId,
       revokedAt: row.revokedAt,
       createdAt: row.createdAt,
@@ -186,14 +195,19 @@ export const POST = withRoute(async (req: Request) => {
     const rows = captureMailRepo.addresses().map(asCaptureAddress)
     if (body.label.trim().toLowerCase() === MAIN_LABEL.toLowerCase())
       return Response.json({ ok: false, code: 'reserved' }, { status: 400 })
+    // The destination has to be a deck this workspace has; the tags are trimmed and deduplicated.
+    const destinationId = body.destinationId ?? null
+    if (destinationId !== null && !captureMailRepo.deckIds().includes(destinationId))
+      return Response.json({ ok: false, code: 'unknown_destination' }, { status: 400 })
+    const tags = [...new Set(body.tags.map((tag) => tag.trim()).filter((tag) => tag !== ''))]
     const allowed = canAddAlias(rows)
     if (!allowed.allowed)
       return Response.json({ ok: false, reason: allowed.reason }, { status: 409 })
     const created = newAddress({
       id: globalThis.crypto.randomUUID(),
       label: body.label,
-      destinationId: null,
-      tags: body.tags,
+      destinationId,
+      tags,
       createdAt: now,
       random: () => globalThis.crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32,
     })

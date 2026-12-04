@@ -6,7 +6,8 @@
  * The address is shown masked and Copy puts the whole one on the clipboard with a two second
  * confirmation. When the deployment's mail-in is off the panel says so in one line and offers no
  * address to copy, because a copied address that would bounce is how mail gets lost. Aliases are
- * listed with their labels and can be turned off, up to the ten cap. Both
+ * listed with their labels, the deck they file into and their tags, and can be turned off, up to
+ * the ten cap. The alias form takes an optional destination and optional tags (CAP-20). Both
  * sender lists accept an address or a domain, a domain shows how many senders it covers, and a
  * blocked sender is unblocked from the same row. Held mail shows sender, subject and time with Keep
  * it and Delete per row, and the day's usage sits above it so a held message is never a surprise.
@@ -20,6 +21,7 @@ import { canAddAlias } from '@learning-hub/core/capture/addresses'
 import { maskAddress } from '@learning-hub/core/capture/mail-address'
 import { formatMoment } from '@/lib/app-locale'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { destinationEntries, useDestinationPrefs } from '@/lib/capture-destination-store'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Button } from '@/ui/Button'
 import { Panel } from '@/ui/Panel'
@@ -29,6 +31,8 @@ export interface MailAddressRow {
   address: string
   label: string
   tags: string[]
+  /** The deck the alias files into; null files into the inbox. */
+  destinationId?: string | null
   main: boolean
   revokedAt: string | null
   createdAt: string
@@ -73,6 +77,10 @@ export function CaptureMailPanel() {
   const [copied, setCopied] = useState(false)
   const [note, setNote] = useState<string | null>(null)
   const [label, setLabel] = useState('')
+  const [destination, setDestination] = useState('')
+  const [tagText, setTagText] = useState('')
+  const [decks, setDecks] = useState<{ id: number | string; name: string }[]>([])
+  const prefs = useDestinationPrefs()
   const [rotating, setRotating] = useState(false)
   const [blockInput, setBlockInput] = useState('')
   const [allowInput, setAllowInput] = useState('')
@@ -81,6 +89,18 @@ export function CaptureMailPanel() {
     const next = await apiGet<MailSettings>('/api/capture/mail/settings')
     setSettings(next)
   }, [])
+
+  useEffect(() => {
+    let live = true
+    apiGet<{ decks?: { id: number | string; name: string }[] }>('/api/decks')
+      .then((reply) => live && setDecks(reply?.decks ?? []))
+      .catch(() => undefined)
+    return () => {
+      live = false
+    }
+  }, [])
+
+  const destinations = useMemo(() => destinationEntries(decks, prefs), [decks, prefs])
 
   useEffect(() => {
     void load().catch(() => setNote(t.t('capture.mail.loadFailed')))
@@ -200,6 +220,20 @@ export function CaptureMailPanel() {
           <li key={entry.id} className="flex flex-wrap items-center gap-2">
             <span>{entry.label}</span>
             <code className="text-sm">{maskAddress(entry.address).shown}</code>
+            {entry.destinationId != null && (
+              <span className="text-sm opacity-70" data-testid="capture-mail-alias-destination">
+                {destinations.find((d) => d.id === entry.destinationId)
+                  ? t.t('capture.mail.filesTo', {
+                      name: destinations.find((d) => d.id === entry.destinationId)?.label ?? '',
+                    })
+                  : t.t('capture.mail.filesToGone')}
+              </span>
+            )}
+            {entry.tags.length > 0 && (
+              <span className="text-sm opacity-70" data-testid="capture-mail-alias-tags">
+                {t.t('capture.mail.tagsShown', { tags: entry.tags.join(', ') })}
+              </span>
+            )}
             {entry.revokedAt !== null ? (
               <span className="text-sm opacity-70">{t.t('capture.mail.revoked')}</span>
             ) : (
@@ -229,11 +263,54 @@ export function CaptureMailPanel() {
               className="ms-2 rounded border px-2 py-1"
             />
           </label>
+          <label className="text-sm">
+            {t.t('capture.mail.aliasDestination')}
+            <select
+              aria-label={t.t('capture.mail.aliasDestination')}
+              value={destination}
+              onChange={(event) => setDestination(event.target.value)}
+              className="ms-2 rounded border px-2 py-1"
+            >
+              <option value="">{t.t('capture.mail.aliasDestinationInbox')}</option>
+              {destinations
+                .filter((entry) => entry.remembered)
+                .map((entry) => (
+                  <option key={entry.id} value={entry.id}>
+                    {entry.label}
+                  </option>
+                ))}
+            </select>
+          </label>
+          <label className="text-sm">
+            {t.t('capture.mail.aliasTags')}
+            <input
+              aria-label={t.t('capture.mail.aliasTags')}
+              placeholder={t.t('capture.mail.aliasTagsHint')}
+              value={tagText}
+              onChange={(event) => setTagText(event.target.value)}
+              className="ms-2 rounded border px-2 py-1"
+            />
+          </label>
           <Button
             disabled={label.trim() === ''}
             onClick={() => {
-              void send({ action: 'add-alias', label: label.trim() })
+              const tags = [
+                ...new Set(
+                  tagText
+                    .split(',')
+                    .map((tag) => tag.trim())
+                    .filter((tag) => tag !== ''),
+                ),
+              ].slice(0, 5)
+              void send({
+                action: 'add-alias',
+                label: label.trim(),
+                ...(destination !== '' ? { destinationId: destination } : {}),
+                ...(tags.length > 0 ? { tags } : {}),
+              })
               setLabel('')
+              setDestination('')
+              setTagText('')
             }}
           >
             {t.t('capture.mail.addAlias')}
