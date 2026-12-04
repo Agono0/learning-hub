@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-04",
-  "unreachable": 470,
+  "unreachable": 469,
   "modules": [
     "packages/core/src/a11y/error-prevention.ts",
     "packages/core/src/account/signin-history.ts",
@@ -67,7 +67,6 @@
     "packages/core/src/capture/access/private-context.ts",
     "packages/core/src/capture/access/prompt.ts",
     "packages/core/src/capture/access/site-list.ts",
-    "packages/core/src/capture/address-settings.ts",
     "packages/core/src/capture/audio-retention.ts",
     "packages/core/src/capture/capture-consent.ts",
     "packages/core/src/capture/capture-notifications.ts",

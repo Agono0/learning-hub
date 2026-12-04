@@ -60,19 +60,6 @@ export function afterGrace(
   return { reject: true, bounce: true }
 }
 
-/** Held mail is listed with sender, subject and a release action (rule 3). */
-export function heldMail(held: { sender: string; subject: string; receivedAt: number }[]): {
-  rows: { sender: string; subject: string; release: true }[]
-  count: number
-} {
-  const rows = held.map((item) => ({
-    sender: item.sender,
-    subject: item.subject,
-    release: true as const,
-  }))
-  return { rows, count: rows.length }
-}
-
 /** Both lists are supported, and the block list wins when a sender is on both (rule 4). */
 export function senderDecision(
   sender: string,

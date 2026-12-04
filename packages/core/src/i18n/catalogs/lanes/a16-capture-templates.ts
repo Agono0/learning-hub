@@ -18,7 +18,7 @@ export const en: Record<string, string> = {
   'capture.mail.notPreviewable': 'This file is kept but cannot be previewed.',
   'capture.mail.emptyBody': 'The message had no body.',
   'capture.mail.forwardFlattened': 'The forward chain was shortened to five levels.',
-  'capture.mail.usage': '{used} of {limit} today.',
+  'capture.mail.usage': '{used} of {limit} messages and {mb} of {mbLimit} MB today.',
   'capture.mail.allowListLimit': 'A sender you allowed hit the daily limit.',
   'capture.mail.held': '{count} messages are held.',
   'capture.mail.ruleNeedsPerson': 'Only you can make a rule that reads mail.',
