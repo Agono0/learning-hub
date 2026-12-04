@@ -6,6 +6,7 @@
 import { ar as ar_a11_calibration_panel } from './a11-calibration-panel.ar'
 import { ar as ar_a11_metacognition } from './a11-metacognition.ar'
 import { ar as ar_a11_weakness_history } from './a11-weakness-history.ar'
+import { ar as ar_a11_weakness_radar } from './a11-weakness-radar.ar'
 import { ar as ar_a14_hand_marks } from './a14-hand-marks.ar'
 import { ar as ar_a15_announce } from './a15-announce.ar'
 import { ar as ar_a15_route_focus } from './a15-route-focus.ar'
@@ -273,6 +274,7 @@ import { ar as ar_s6j_product_areas } from './s6j-product-areas.ar'
 import { ar as ar_s6l_billing_snapshot } from './s6l-billing-snapshot.ar'
 import { ar as ar_s6m_inbox } from './s6m-inbox.ar'
 import { ar as ar_t1_study_sync } from './t1-study-sync.ar'
+import { ar as ar_t2_plan_sharing } from './t2-plan-sharing.ar'
 import { ar as ar_t4_reachability } from './t4-reachability.ar'
 import { ar as ar_t5_platform_edges } from './t5-platform-edges.ar'
 import { ar as ar_t7_ambient_resurface } from './t7-ambient-resurface.ar'
@@ -285,6 +287,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_a11_calibration_panel,
   ar_a11_metacognition,
   ar_a11_weakness_history,
+  ar_a11_weakness_radar,
   ar_a14_hand_marks,
   ar_a15_announce,
   ar_a15_route_focus,
@@ -552,6 +555,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_s6l_billing_snapshot,
   ar_s6m_inbox,
   ar_t1_study_sync,
+  ar_t2_plan_sharing,
   ar_t4_reachability,
   ar_t5_platform_edges,
   ar_t7_ambient_resurface,

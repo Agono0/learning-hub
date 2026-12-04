@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-04",
-  "unreachable": 250,
+  "unreachable": 249,
   "modules": [
     "packages/core/src/a11y/error-prevention.ts",
     "packages/core/src/ambient/fallbacks.ts",
@@ -75,7 +75,6 @@
     "packages/core/src/history/undo.ts",
     "packages/core/src/i18n/catalogs/lanes/files.ts",
     "packages/core/src/i18n/rtl-audit.ts",
-    "packages/core/src/import/tasks.ts",
     "packages/core/src/keyfirst/flows.ts",
     "packages/core/src/keyfirst/focus-return.ts",
     "packages/core/src/keyfirst/lists.ts",

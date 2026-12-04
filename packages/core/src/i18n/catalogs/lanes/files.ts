@@ -8,6 +8,7 @@
 import { en as en_a11_calibration_panel } from './a11-calibration-panel'
 import { en as en_a11_metacognition } from './a11-metacognition'
 import { en as en_a11_weakness_history } from './a11-weakness-history'
+import { en as en_a11_weakness_radar } from './a11-weakness-radar'
 import { en as en_a14_hand_marks } from './a14-hand-marks'
 import { en as en_a15_announce } from './a15-announce'
 import { en as en_a15_route_focus } from './a15-route-focus'
@@ -275,6 +276,7 @@ import { en as en_s6j_product_areas } from './s6j-product-areas'
 import { en as en_s6l_billing_snapshot } from './s6l-billing-snapshot'
 import { en as en_s6m_inbox } from './s6m-inbox'
 import { en as en_t1_study_sync } from './t1-study-sync'
+import { en as en_t2_plan_sharing } from './t2-plan-sharing'
 import { en as en_t4_reachability } from './t4-reachability'
 import { en as en_t5_platform_edges } from './t5-platform-edges'
 import { en as en_t7_ambient_resurface } from './t7-ambient-resurface'
@@ -285,6 +287,7 @@ import { en as en_wiring_S6_AE } from './wiring-S6-AE'
 import { ar as ar_a11_calibration_panel } from './a11-calibration-panel.ar'
 import { ar as ar_a11_metacognition } from './a11-metacognition.ar'
 import { ar as ar_a11_weakness_history } from './a11-weakness-history.ar'
+import { ar as ar_a11_weakness_radar } from './a11-weakness-radar.ar'
 import { ar as ar_a14_hand_marks } from './a14-hand-marks.ar'
 import { ar as ar_a15_announce } from './a15-announce.ar'
 import { ar as ar_a15_route_focus } from './a15-route-focus.ar'
@@ -552,6 +555,7 @@ import { ar as ar_s6j_product_areas } from './s6j-product-areas.ar'
 import { ar as ar_s6l_billing_snapshot } from './s6l-billing-snapshot.ar'
 import { ar as ar_s6m_inbox } from './s6m-inbox.ar'
 import { ar as ar_t1_study_sync } from './t1-study-sync.ar'
+import { ar as ar_t2_plan_sharing } from './t2-plan-sharing.ar'
 import { ar as ar_t4_reachability } from './t4-reachability.ar'
 import { ar as ar_t5_platform_edges } from './t5-platform-edges.ar'
 import { ar as ar_t7_ambient_resurface } from './t7-ambient-resurface.ar'
@@ -567,6 +571,7 @@ export const LANE_FILES: Record<
   'a11-calibration-panel': { en: en_a11_calibration_panel, ar: ar_a11_calibration_panel },
   'a11-metacognition': { en: en_a11_metacognition, ar: ar_a11_metacognition },
   'a11-weakness-history': { en: en_a11_weakness_history, ar: ar_a11_weakness_history },
+  'a11-weakness-radar': { en: en_a11_weakness_radar, ar: ar_a11_weakness_radar },
   'a14-hand-marks': { en: en_a14_hand_marks, ar: ar_a14_hand_marks },
   'a15-announce': { en: en_a15_announce, ar: ar_a15_announce },
   'a15-route-focus': { en: en_a15_route_focus, ar: ar_a15_route_focus },
@@ -840,6 +845,7 @@ export const LANE_FILES: Record<
   's6l-billing-snapshot': { en: en_s6l_billing_snapshot, ar: ar_s6l_billing_snapshot },
   's6m-inbox': { en: en_s6m_inbox, ar: ar_s6m_inbox },
   't1-study-sync': { en: en_t1_study_sync, ar: ar_t1_study_sync },
+  't2-plan-sharing': { en: en_t2_plan_sharing, ar: ar_t2_plan_sharing },
   't4-reachability': { en: en_t4_reachability, ar: ar_t4_reachability },
   't5-platform-edges': { en: en_t5_platform_edges, ar: ar_t5_platform_edges },
   't7-ambient-resurface': { en: en_t7_ambient_resurface, ar: ar_t7_ambient_resurface },

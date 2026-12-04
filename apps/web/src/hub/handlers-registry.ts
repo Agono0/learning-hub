@@ -1588,9 +1588,15 @@ add('pages/graph/export', pagesGraphExport)
 add('pages/learning-path', pagesLearningPath)
 add('pages/learning-path/bottlenecks', pagesBottlenecks)
 // L6: pasted markdown list bulk create (spec 17.76).
+import * as tasksImport from '../server/handlers/tasks/import/route'
+import * as tasksImportCommit from '../server/handlers/tasks/import/commit/route'
+import * as tasksImportUndo from '../server/handlers/tasks/import/[batchId]/undo/route'
 import * as tasksPaste from '../server/handlers/tasks/paste/route'
 import * as tasksTrashRestore from '../server/handlers/tasks-trash/route'
 import * as tasksArchiveBrowse from '../server/handlers/tasks-archive/route'
+add('tasks/import', tasksImport)
+add('tasks/import/commit', tasksImportCommit)
+add('tasks/import/[batchId]/undo', tasksImportUndo)
 add('tasks/paste', tasksPaste)
 add('tasks/trash/restore', tasksTrashRestore)
 add('tasks/archive', tasksArchiveBrowse)

@@ -14,6 +14,7 @@
  * no file under this directory uses is a lane the surface pays for and never paints.
  */
 export const APP_SHELL_LANES = [
+  'a11-weakness-radar',
   'l3-designer-settings',
   'l3-page-designer-layout',
   's4-ar-leftovers',

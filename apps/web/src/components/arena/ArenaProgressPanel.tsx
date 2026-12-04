@@ -10,8 +10,11 @@
  */
 import { useEffect, useState } from 'react'
 import { Medal } from 'lucide-react'
+import type { Translator } from '@learning-hub/core/i18n'
 import { Badge, Panel, ProgressBar, Skeleton } from '@/ui'
+import { createAppTranslator } from '@/lib/app-translator'
 import { apiGet } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface BestEntry {
   runId: number
@@ -54,24 +57,34 @@ const LEVEL_CLASS: Record<0 | 1 | 2 | 3 | 4, string> = {
 }
 
 /** Personal-best chips as label/value pairs, skipping records not set yet. */
-export function bestsLines(bests: NonNullable<ProgressPayload['bests']>): Array<[string, string]> {
+export function bestsLines(
+  bests: NonNullable<ProgressPayload['bests']>,
+  t: Translator = createAppTranslator('en', 'latn'),
+): Array<[string, string]> {
   const out: Array<[string, string]> = []
-  if (bests.bestScore) out.push(['Best score', String(bests.bestScore.value)])
-  if (bests.bestCombo) out.push(['Best combo', String(bests.bestCombo.value)])
+  if (bests.bestScore) out.push([t.t('arena.progress.bestScore'), String(bests.bestScore.value)])
+  if (bests.bestCombo) out.push([t.t('arena.progress.bestCombo'), String(bests.bestCombo.value)])
   if (bests.bestAccuracy)
-    out.push(['Best accuracy', `${Math.round(bests.bestAccuracy.value * 100)}%`])
+    out.push([t.t('arena.progress.bestAccuracy'), `${Math.round(bests.bestAccuracy.value * 100)}%`])
   if (bests.fastestPerCard) {
-    out.push(['Fastest win pace', `${(bests.fastestPerCard.value / 1000).toFixed(1)}s per card`])
+    out.push([
+      t.t('arena.progress.fastestPace'),
+      t.t('arena.progress.perCard', { seconds: (bests.fastestPerCard.value / 1000).toFixed(1) }),
+    ])
   }
-  if (bests.longestWinStreak > 0) out.push(['Longest win streak', String(bests.longestWinStreak)])
+  if (bests.longestWinStreak > 0)
+    out.push([t.t('arena.progress.winStreak'), String(bests.longestWinStreak)])
   return out
 }
 
 /** One-line rank caption: what is left to the next tier, or that the ladder is topped. */
-export function rankCaption(rank: ProgressPayload['rank']): string {
-  if (!rank.next) return `${rank.points} practice points. Top of the ladder.`
+export function rankCaption(
+  rank: ProgressPayload['rank'],
+  t: Translator = createAppTranslator('en', 'latn'),
+): string {
+  if (!rank.next) return t.t('arena.progress.captionTop', { points: rank.points })
   const left = rank.next.min - rank.points
-  return `${rank.points} practice points. ${left} more to ${rank.next.name}.`
+  return t.t('arena.progress.captionNext', { points: rank.points, left, tier: rank.next.name })
 }
 
 /** Pad the oldest-first day list so the first column starts on Monday (UTC). */
@@ -91,6 +104,7 @@ export function heatmapWeeks(
 }
 
 export function ArenaProgressPanel({ refreshKey }: { refreshKey?: unknown }): React.ReactElement {
+  const t = useAppTranslator()
   const [data, setData] = useState<ProgressPayload | null>(null)
   const [failed, setFailed] = useState(false)
 
@@ -121,24 +135,24 @@ export function ArenaProgressPanel({ refreshKey }: { refreshKey?: unknown }): Re
     <Panel data-testid="arena-progress">
       <div className="flex flex-wrap items-center gap-2">
         <Medal className="h-4 w-4 text-faint" aria-hidden="true" />
-        <h3 className="text-sm font-semibold">Practice rank</h3>
+        <h3 className="text-sm font-semibold">{t.t('arena.progress.title')}</h3>
         <Badge tone="accent">
           <span data-testid="arena-rank-name">{data.rank.tier.name}</span>
         </Badge>
         <span className="text-xs text-faint" data-testid="arena-rank-caption">
-          {rankCaption(data.rank)}
+          {rankCaption(data.rank, t)}
         </span>
       </div>
       <div className="mt-2">
-        <ProgressBar percent={data.rank.progressPct} label="Progress to next practice rank" />
+        <ProgressBar percent={data.rank.progressPct} label={t.t('arena.progress.progressLabel')} />
       </div>
 
-      {data.bests && bestsLines(data.bests).length > 0 ? (
+      {data.bests && bestsLines(data.bests, t).length > 0 ? (
         <dl
           className="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-3"
           data-testid="arena-bests"
         >
-          {bestsLines(data.bests).map(([label, value]) => (
+          {bestsLines(data.bests, t).map(([label, value]) => (
             <div key={label} className="rounded-lg border border-(--glass-border) p-2">
               <dt className="text-faint">{label}</dt>
               <dd className="font-semibold">{value}</dd>
@@ -149,19 +163,21 @@ export function ArenaProgressPanel({ refreshKey }: { refreshKey?: unknown }): Re
 
       <div className="mt-4 flex flex-wrap items-center gap-3 text-xs text-faint">
         <span data-testid="arena-heatmap-streak">
-          Streak {data.heatmap.currentStreak} {data.heatmap.currentStreak === 1 ? 'day' : 'days'}
+          {t.t('arena.progress.streak', { count: data.heatmap.currentStreak })}
         </span>
-        <span>Longest {data.heatmap.longestStreak}</span>
+        <span>{t.t('arena.progress.longest', { count: data.heatmap.longestStreak })}</span>
         <span>
-          {data.heatmap.activeDays} active {data.heatmap.activeDays === 1 ? 'day' : 'days'} in the
-          last {data.heatmap.days.length}
+          {t.t('arena.progress.activeDays', {
+            count: data.heatmap.activeDays,
+            window: data.heatmap.days.length,
+          })}
         </span>
       </div>
 
       <div
         className="mt-2 flex gap-1 overflow-x-auto"
         role="img"
-        aria-label={`Arena activity over the last ${data.heatmap.days.length} days`}
+        aria-label={t.t('arena.progress.heatmapAria', { count: data.heatmap.days.length })}
         data-testid="arena-heatmap"
       >
         {weeks.map((week, wi) => (
@@ -170,7 +186,7 @@ export function ArenaProgressPanel({ refreshKey }: { refreshKey?: unknown }): Re
               d ? (
                 <div
                   key={d.date}
-                  title={`${d.date}: ${d.runs} ${d.runs === 1 ? 'run' : 'runs'}`}
+                  title={t.t('arena.progress.cell', { date: d.date, count: d.runs })}
                   className={`h-3 w-3 rounded-sm ${LEVEL_CLASS[d.level]}`}
                   data-testid="arena-heatmap-cell"
                   data-level={d.level}
@@ -182,9 +198,7 @@ export function ArenaProgressPanel({ refreshKey }: { refreshKey?: unknown }): Re
           </div>
         ))}
       </div>
-      <p className="mt-3 text-11 text-faint">
-        A personal practice ladder from correct answers. Not a competitive ranking.
-      </p>
+      <p className="mt-3 text-11 text-faint">{t.t('arena.progress.footnote')}</p>
     </Panel>
   )
 }

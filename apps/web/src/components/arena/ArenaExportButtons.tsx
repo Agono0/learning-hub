@@ -11,6 +11,7 @@ import { useState } from 'react'
 import { Download } from 'lucide-react'
 import { Button, useToast } from '@/ui'
 import { apiDownload } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export type ArenaExportFormat = 'csv' | 'json'
 
@@ -23,6 +24,7 @@ export function arenaExportFileName(format: ArenaExportFormat, now: Date = new D
 }
 
 export function ArenaExportButtons({ disabled }: { disabled?: boolean }): React.ReactElement {
+  const t = useAppTranslator()
   const [busy, setBusy] = useState<ArenaExportFormat | null>(null)
   const { toast } = useToast()
 
@@ -33,8 +35,8 @@ export function ArenaExportButtons({ disabled }: { disabled?: boolean }): React.
     } catch {
       toast({
         tone: 'danger',
-        title: 'Export failed',
-        description: 'Try again in a moment.',
+        title: t.t('arena.export.failed'),
+        description: t.t('arena.export.failedBody'),
       })
     } finally {
       setBusy(null)
@@ -53,13 +55,13 @@ export function ArenaExportButtons({ disabled }: { disabled?: boolean }): React.
             onClick={() => void run(format)}
           >
             <Download className="me-2 h-3.5 w-3.5" aria-hidden="true" />
-            {busy === format ? 'Exporting…' : `Export ${format.toUpperCase()}`}
+            {busy === format
+              ? t.t('arena.export.busy')
+              : t.t('arena.export.button', { format: format.toUpperCase() })}
           </Button>
         ))}
       </div>
-      <p className="text-11 text-faint">
-        A personal practice log of self-reported grades, not a verified record.
-      </p>
+      <p className="text-11 text-faint">{t.t('arena.export.note')}</p>
     </div>
   )
 }

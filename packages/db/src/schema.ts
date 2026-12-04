@@ -3130,6 +3130,8 @@ export const taskItems = table('task_items', {
   notes: text('notes'),
   priority: text('priority').notNull().default('none'), // 'none' | 'low' | 'medium' | 'high'
   estimateMs: integer('estimate_ms'),
+  /** The import batch that made this task (19.8); null on every task not made by an import. */
+  importBatchId: text('import_batch_id'),
   timeSpentOnDay: text('time_spent_on_day', { mode: 'json' })
     .$type<Record<string, number>>()
     .notNull()
@@ -13352,3 +13354,21 @@ export const pageTextLayers = table(
   ],
 )
 export type PageTextLayerRow = typeof pageTextLayers.$inferSelect
+// ==== T2: import batches (spec 19.08; plan sharing is section 6's S6-J, above) ===================
+/**
+ * One task import (19.08, PLN-174). `createdIdsJson` and `filledIdsJson` are what an undo acts on, so
+ * it never has to match on titles; `undoneAt` is set once and kept, so a second undo does nothing.
+ */
+export const importBatches = table('import_batches', {
+  id: text('id').primaryKey(),
+  userId: text('user_id').notNull(),
+  /** 'tasks' — the only kind today. */
+  kind: text('kind').notNull(),
+  rowCount: integer('row_count').notNull(),
+  createdIdsJson: text('created_ids_json', { mode: 'json' }).$type<string[]>().notNull().default([]),
+  filledIdsJson: text('filled_ids_json', { mode: 'json' }).$type<string[]>().notNull().default([]),
+  createdAt: integer('created_at').notNull(),
+  undoneAt: integer('undone_at'),
+})
+export type ImportBatchRow = typeof importBatches.$inferSelect
+// ==== end T2 ===================================================================================

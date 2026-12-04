@@ -7,6 +7,7 @@
 import { en as en_a11_calibration_panel } from './a11-calibration-panel'
 import { en as en_a11_metacognition } from './a11-metacognition'
 import { en as en_a11_weakness_history } from './a11-weakness-history'
+import { en as en_a11_weakness_radar } from './a11-weakness-radar'
 import { en as en_a14_hand_marks } from './a14-hand-marks'
 import { en as en_a15_announce } from './a15-announce'
 import { en as en_a15_route_focus } from './a15-route-focus'
@@ -274,6 +275,7 @@ import { en as en_s6j_product_areas } from './s6j-product-areas'
 import { en as en_s6l_billing_snapshot } from './s6l-billing-snapshot'
 import { en as en_s6m_inbox } from './s6m-inbox'
 import { en as en_t1_study_sync } from './t1-study-sync'
+import { en as en_t2_plan_sharing } from './t2-plan-sharing'
 import { en as en_t4_reachability } from './t4-reachability'
 import { en as en_t5_platform_edges } from './t5-platform-edges'
 import { en as en_t7_ambient_resurface } from './t7-ambient-resurface'
@@ -286,6 +288,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_a11_calibration_panel,
   en_a11_metacognition,
   en_a11_weakness_history,
+  en_a11_weakness_radar,
   en_a14_hand_marks,
   en_a15_announce,
   en_a15_route_focus,
@@ -553,6 +556,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_s6l_billing_snapshot,
   en_s6m_inbox,
   en_t1_study_sync,
+  en_t2_plan_sharing,
   en_t4_reachability,
   en_t5_platform_edges,
   en_t7_ambient_resurface,
