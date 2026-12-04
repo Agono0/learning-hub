@@ -11,6 +11,7 @@
  */
 
 /** Seconds under which a session is discarded and never written (rule 3). */
+import { recordedSplit } from './breaks/break-boundary'
 import { endedEarly } from './session-history'
 
 export const MIN_SESSION_SECONDS = 60
@@ -60,6 +61,11 @@ export interface FocusSessionRecord {
   endedEarly?: boolean
   /** True when automatic pausing was off, so interruptions were not tracked (AMB-2906). */
   interruptionsUntracked?: boolean
+  /**
+   * Break time past the 40 percent cap, in seconds (AMB-2504 rule 4), so a long idle break does
+   * not distort the session length. Absent = the break was inside the cap.
+   */
+  awaySeconds?: number
 }
 
 /** Time only, never a score or a deduction (AMB-2905 rule 4). */
@@ -154,6 +160,8 @@ export function buildSessionRecord(input: {
   segments: readonly TimerSegment[]
   plannedMinutes: number
   breaks: number
+  /** Total break seconds; what exceeds the cap is kept as `awaySeconds` (AMB-2504 rule 4). */
+  breakSeconds?: number
   localDate: string
   taskId?: string
   taskLabel?: string
@@ -174,6 +182,10 @@ export function buildSessionRecord(input: {
   if (input.rating !== undefined && !validateRating(input.rating)) {
     throw new Error('rating must be an integer 1..5')
   }
+  const split = recordedSplit({
+    sessionSeconds: focusedSeconds + (input.breakSeconds ?? 0),
+    breakSeconds: input.breakSeconds ?? 0,
+  })
   return {
     id: input.id,
     startedAt: first.startedAt,
@@ -197,5 +209,6 @@ export function buildSessionRecord(input: {
     ...(endedEarly(focusedSeconds, input.plannedMinutes) ? { endedEarly: true } : {}),
     ...(input.restored ? { restored: true } : {}),
     ...(input.interruptionsUntracked ? { interruptionsUntracked: true } : {}),
+    ...(split.awaySeconds > 0 ? { awaySeconds: Math.round(split.awaySeconds) } : {}),
   }
 }

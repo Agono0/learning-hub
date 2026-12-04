@@ -72,6 +72,7 @@ import { en as en_c1_capture_intake } from './c1-capture-intake'
 import { en as en_c3_page_canvas } from './c3-page-canvas'
 import { en as en_c4_focus_scene } from './c4-focus-scene'
 import { en as en_c4b_focus_long } from './c4b-focus-long'
+import { en as en_c4c_focus_wiring } from './c4c-focus-wiring'
 import { en as en_c6_platform_server } from './c6-platform-server'
 import { en as en_cap_capture_organize } from './cap-capture-organize'
 import { en as en_fpf_forms_prefill } from './fpf-forms-prefill'
@@ -257,6 +258,7 @@ import { ar as ar_c1_capture_intake } from './c1-capture-intake.ar'
 import { ar as ar_c3_page_canvas } from './c3-page-canvas.ar'
 import { ar as ar_c4_focus_scene } from './c4-focus-scene.ar'
 import { ar as ar_c4b_focus_long } from './c4b-focus-long.ar'
+import { ar as ar_c4c_focus_wiring } from './c4c-focus-wiring.ar'
 import { ar as ar_c6_platform_server } from './c6-platform-server.ar'
 import { ar as ar_cap_capture_organize } from './cap-capture-organize.ar'
 import { ar as ar_fpf_forms_prefill } from './fpf-forms-prefill.ar'
@@ -453,6 +455,7 @@ export const LANE_FILES: Record<
   'c3-page-canvas': { en: en_c3_page_canvas, ar: ar_c3_page_canvas },
   'c4-focus-scene': { en: en_c4_focus_scene, ar: ar_c4_focus_scene },
   'c4b-focus-long': { en: en_c4b_focus_long, ar: ar_c4b_focus_long },
+  'c4c-focus-wiring': { en: en_c4c_focus_wiring, ar: ar_c4c_focus_wiring },
   'c6-platform-server': { en: en_c6_platform_server, ar: ar_c6_platform_server },
   'cap-capture-organize': { en: en_cap_capture_organize, ar: ar_cap_capture_organize },
   'fpf-forms-prefill': { en: en_fpf_forms_prefill, ar: ar_fpf_forms_prefill },

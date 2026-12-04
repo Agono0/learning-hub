@@ -35,9 +35,12 @@ beforeEach(() => {
 })
 
 describe('session notes', () => {
-  it('blank saves nothing; long text is capped', () => {
+  it('blank saves nothing; over the limit is refused, not cut', () => {
     expect(createSessionNote({ text: '  ', kind: 'note', offsetSeconds: 0 }, db)).toBeNull()
-    const n = createSessionNote({ text: 'a'.repeat(3000), kind: 'note', offsetSeconds: 5 }, db)
+    expect(() =>
+      createSessionNote({ text: 'a'.repeat(3000), kind: 'note', offsetSeconds: 5 }, db),
+    ).toThrow('2000')
+    const n = createSessionNote({ text: 'a'.repeat(2000), kind: 'note', offsetSeconds: 5 }, db)
     expect(n?.body.length).toBe(2000)
   })
 
@@ -147,5 +150,22 @@ describe('history facts and range delete (slice 5l)', () => {
     expect(() => deleteSessionRecordsInRange('2026-08-15', '2026-08-15', 501, db)).toThrow(
       /at most/,
     )
+  })
+})
+
+describe('away seconds on the session record (migration 617, AMB-2504 rule 4)', () => {
+  it('round trips, and a record without it reads without the field', async () => {
+    const { sessionAwaySecondsMigration } = await import('../src/migrations/617-session-away-seconds')
+    expect(sessionAwaySecondsMigration.id).toBe(617)
+    const base = {
+      segments: [{ startedAt: '2026-12-04T10:00:00.000Z', endedAt: '2026-12-04T10:10:00.000Z' }],
+      plannedMinutes: 25,
+      breaks: 1,
+      localDate: '2026-12-04',
+    }
+    insertSessionRecord({ id: 'away-1', ...base, breakSeconds: 900 }, db)
+    insertSessionRecord({ id: 'away-2', ...base, breakSeconds: 100 }, db)
+    expect(getSessionRecord('away-1', db)?.awaySeconds).toBe(300)
+    expect(getSessionRecord('away-2', db)?.awaySeconds).toBeNull()
   })
 })

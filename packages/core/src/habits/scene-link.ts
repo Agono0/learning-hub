@@ -15,6 +15,9 @@
  * here suggests a habit, a scene or a start time (AMB-406).
  */
 
+import { ROUTINE_ABANDON_HOURS, MAX_ROUTINE_STEPS } from '../focus/habit-link/routine'
+import { REVIEW_DAYS } from '../focus/habit-link/review'
+
 /** The stored link: ids of a scene and of a sound preset, each optional. */
 export interface HabitSceneLink {
   sceneId: string | null
@@ -190,9 +193,9 @@ export function parseHabitStartQuery(
 
 // ---------------------------------------------------------------- routines
 
-export const ROUTINE_MAX_STEPS = 3
+export const ROUTINE_MAX_STEPS = MAX_ROUTINE_STEPS
 /** A routine left open this long is closed and its remaining steps dropped (rule 6). */
-export const ROUTINE_STALE_HOURS = 6
+export const ROUTINE_STALE_HOURS = ROUTINE_ABANDON_HOURS
 
 export interface RoutineStep {
   minutes: number
@@ -299,7 +302,7 @@ export function closeIfStale(
 
 // ------------------------------------------------- time per habit (AMB-405)
 
-export const HABIT_TIME_WINDOW_DAYS = 30
+export const HABIT_TIME_WINDOW_DAYS = REVIEW_DAYS
 
 export interface HabitSessionFact {
   habitId?: number

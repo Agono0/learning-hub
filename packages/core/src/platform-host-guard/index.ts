@@ -25,26 +25,24 @@ export interface ParsedHost {
   port: string
 }
 
-/** Parse a Host-style value: `name`, `name:port`, `[::1]`, `[::1]:port`. Null when malformed. */
-export function parseHostValue(raw: string | null): ParsedHost | null {
-  if (raw === null) return null
-  const value = raw.trim().toLowerCase()
-  if (value === '') return null
-  if (value.startsWith('[')) {
-    const end = value.indexOf(']')
-    if (end === -1) return null
-    const hostname = value.slice(0, end + 1)
-    const rest = value.slice(end + 1)
-    if (rest === '') return { hostname, port: '' }
-    if (!rest.startsWith(':') || rest.length === 1) return null
-    return { hostname, port: rest.slice(1) }
+/**
+ * Parse a Host-style value (`name`, `name:port`, `[::1]:port`) deliberately. Anything that is not a
+ * bare authority is rejected: userinfo, paths, queries, whitespace, commas (a folded duplicate
+ * header), empty names and ports that are not numbers in range. Parsing goes through `URL` so the
+ * port is validated, which a hand-split on the last colon never did (rule 1).
+ */
+export function parseHostValue(raw: string | null | undefined): ParsedHost | null {
+  if (!raw || raw.length > 255 || /[\s,@/\\?#]/.test(raw)) return null
+  let url: URL
+  try {
+    url = new URL(`http://${raw}`)
+  } catch {
+    return null
   }
-  const colon = value.lastIndexOf(':')
-  if (colon === -1) return { hostname: value, port: '' }
-  const hostname = value.slice(0, colon)
-  const port = value.slice(colon + 1)
-  if (hostname === '' || port === '' || hostname.includes(':')) return null
-  return { hostname, port }
+  if (url.username || url.password || url.pathname !== '/' || url.search || url.hash) return null
+  const hostname = url.hostname.replace(/\.$/, '').toLowerCase()
+  if (!hostname) return null
+  return { hostname, port: url.port }
 }
 
 export interface GuardConfig {
@@ -67,7 +65,7 @@ export function hostAllowed(host: ParsedHost, config: GuardConfig): boolean {
 }
 
 /**
- * Canonical route form: decoded up to {@link MAX_DECODE_PASSES} times, lower-cased, duplicate
+ * Canonical route form: decoded up to {@link MAX_DECODE_PASSES} times, lower-cased, backslashes read as slashes, duplicate
  * slashes collapsed, dot segments resolved (rule 4).
  */
 export function canonicalPath(raw: string): string {
@@ -84,6 +82,7 @@ export function canonicalPath(raw: string): string {
   }
   const segments: string[] = []
   for (const segment of path
+    .replace(/\\/g, '/')
     .toLowerCase()
     .replace(/\/{2,}/g, '/')
     .split('/')) {

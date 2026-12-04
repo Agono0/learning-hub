@@ -4248,6 +4248,8 @@ export const focusSessionRecords = table(
     interruptionsUntracked: integer('interruptions_untracked', { mode: 'boolean' })
       .notNull()
       .default(false),
+    /** Break time past the 40 percent cap, in seconds (AMB-2504 rule 4). Null = inside the cap. */
+    awaySeconds: integer('away_seconds'),
     /** Scene by name (AMB-4000 rule 5) and the ended-early flag (rule 1). */
     sceneName: text('scene_name'),
     /** Habit the session was started from, by id (spec 08 file 33). */

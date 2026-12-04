@@ -215,14 +215,14 @@ export function SleepConsolidationStudio({
   return (
     <MotionSurface
       id="studio.sleep-consolidation"
-      className="cx(
+      className={cx(
         'relative flex flex-col justify-between overflow-hidden rounded-3xl border transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-700',
         isNightActive
           ? 'bg-black text-amber-100 border-amber-950 p-6 shadow-2xl min-h-[620px]'
           : 'bg-slate-950 text-white border-white/10 p-6 shadow-2xl min-h-[620px]',
         redShiftMode && isNightActive && 'text-status-warning-text',
         className,
-      )"
+      )}
     >
       {/* Top Header / Mode Bar */}
       <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">

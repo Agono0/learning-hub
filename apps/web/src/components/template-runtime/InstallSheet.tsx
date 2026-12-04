@@ -64,7 +64,7 @@ export function InstallSheet({
       data-testid="install-sheet"
       data-level={level}
       data-status={status}
-      className="space-y-4 rounded-[20px] border border-neutral-200 bg-white p-4 dark:border-(--hub-line) dark:bg-(--hub-panel)"
+      className="space-y-4 rounded-[20px] border border-neutral-200 bg-white p-4 dark:border-(--hub-border) dark:bg-(--hub-panel)"
       onKeyDown={(e) => {
         if (e.key === 'Escape' && !busy) onCancel()
       }}
