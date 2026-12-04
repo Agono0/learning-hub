@@ -167,9 +167,10 @@ export function ReadingSourceTools({
         await apiSend('/api/reading/highlights', 'DELETE', { id: Number(id) })
       }
       setNote(
-        `${result.deleted.length} removed. They stay in the trash until ${recoverableUntil(
-          new Date().toISOString(),
-        ).slice(0, 10)} and restore from the trash list.`,
+        t('l6.rcopy.srcRemoved', {
+          count: result.deleted.length,
+          date: recoverableUntil(new Date().toISOString()).slice(0, 10),
+        }),
       )
       setConfirmCleanup(false)
       onChanged()
@@ -321,7 +322,7 @@ export function ReadingSourceTools({
                 Cancel
               </Button>
               <Button variant="primary" disabled={busy} onClick={() => void remove()}>
-                {busy ? 'Deleting…' : 'Delete'}
+                {busy ? t('l6.rcopy.srcDeleting') : t('l6.rcopy.srcDelete')}
               </Button>
             </div>
           </div>

@@ -62,6 +62,10 @@ function readCalendar(): CalendarChoice {
 /** Highlight list with filters, selection, bulk actions, export and search (bundle 8c). */
 export function HighlightList() {
   const { t } = useReadingTranslator()
+  // `load` and the search effect are keyed on the query alone, so they read the current translator
+  // through a ref rather than refetching whenever it changes.
+  const tRef = useRef(t)
+  tRef.current = t
   const [states, setStates] = useState<AnnotationState[]>([])
   const [card, setCard] = useState<'' | 'linked' | 'unlinked'>('')
   const [from, setFrom] = useState('')
@@ -114,7 +118,7 @@ export function HighlightList() {
       setError('')
     } catch (e) {
       if (mine === seq.current)
-        setError(e instanceof Error ? e.message : t('l6.rcopy.hlLoadFail'))
+        setError(e instanceof Error ? e.message : tRef.current('l6.rcopy.hlLoadFail'))
     }
   }, [query])
   useEffect(() => {
@@ -126,10 +130,10 @@ export function HighlightList() {
     const timer = setTimeout(() => {
       apiGet<{ hits: AnnotationHit[] }>('/api/highlights/search', { q })
         .then((r) => setHits(r.hits))
-        .catch((e) => setError(e instanceof Error ? e.message : t('l6.rcopy.hlSearchFail')))
+        .catch((e) => setError(e instanceof Error ? e.message : tRef.current('l6.rcopy.hlSearchFail')))
     }, 250)
     return () => clearTimeout(timer)
-  }, [q, t])
+  }, [q])
 
   const rows = data?.highlights ?? []
   const toggleState = (s: AnnotationState) =>
@@ -151,7 +155,9 @@ export function HighlightList() {
       })
       setUndo(r.changed.length ? { action, changed: r.changed } : null)
       setNotice(
-        `${r.changed.length} highlight${r.changed.length === 1 ? '' : 's'} ${action === 'keep' ? 'kept' : 'discarded'}.`,
+        t(action === 'keep' ? 'l6.rcopy.hlKept' : 'l6.rcopy.hlDiscarded', {
+          count: r.changed.length,
+        }),
       )
       await load()
     } catch (e) {
@@ -166,7 +172,7 @@ export function HighlightList() {
         undoOf: undo.action,
         changed: undo.changed,
       })
-      setNotice(`Restored ${r.restored}.`)
+      setNotice(t('l6.rcopy.hlRestored', { count: r.restored }))
       setUndo(null)
       await load()
     } catch (e) {
@@ -205,7 +211,7 @@ export function HighlightList() {
         'POST',
         { deckId: Number(deckId), items },
       )
-      setNotice(`Created ${r.created.length} card${r.created.length === 1 ? '' : 's'}.`)
+      setNotice(t('l6.rcopy.hlCreated', { count: r.created.length }))
       setDrafts(null)
       setFronts({})
       setSelected(new Set())

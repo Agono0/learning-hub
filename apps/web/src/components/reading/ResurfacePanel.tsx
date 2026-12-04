@@ -11,7 +11,7 @@
  * or a clock. The age line ("reviewed 30 days ago") comes from `resurfaceAgeLabel`, not from the
  * component, so the wording is testable where the dates are.
  */
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { MotionSurface } from '@/motion/MotionSurface'
 import { apiGet, apiSend } from '@/lib/transport'
 import {
@@ -66,6 +66,10 @@ export function ResurfaceCards({
   className,
 }: ResurfaceCardsProps) {
   const { t } = useReadingTranslator()
+  // The callbacks below are stable on purpose (the load effect depends on `load`), so they read the
+  // current translator through a ref instead of listing it as a dependency.
+  const tRef = useRef(t)
+  tRef.current = t
   return (
     <MotionSurface id="reading.resurface" className={className}>
       <section
@@ -149,6 +153,10 @@ const toItem = (row: ResurfaceRow, now: Date): ResurfaceItem => ({
 /** Fetch today's resurface queue and render it. */
 export function ResurfacePanel({ className }: { className?: string }) {
   const { t } = useReadingTranslator()
+  // `load` is keyed on nothing, so it reads the current translator through a ref instead of being
+  // rebuilt (and refetching) whenever the translator changes.
+  const tRef = useRef(t)
+  tRef.current = t
   const [rows, setRows] = useState<ResurfaceRow[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -164,7 +172,7 @@ export function ResurfacePanel({ className }: { className?: string }) {
       setRows(body.resurface ?? [])
       setError(null)
     } catch {
-      setError('Could not load today’s highlights.')
+      setError(tRef.current('l6.rcopy.resLoadFail'))
     }
   }, [])
 
@@ -220,10 +228,10 @@ export function ResurfacePanel({ className }: { className?: string }) {
     try {
       await apiSend('/api/reading/highlights', 'POST', { seenIds: [id] })
     } catch {
-      setError('Could not record that.')
+      setError(tRef.current('l6.rcopy.resRecordFail'))
       return
     }
-    setNotice('Marked as worth keeping. It will fade more slowly now.')
+    setNotice(tRef.current('l6.rcopy.resKept'))
     setRows((prev) => (prev ?? []).filter((row) => row.id !== id))
   }, [])
 
@@ -231,10 +239,10 @@ export function ResurfacePanel({ className }: { className?: string }) {
     try {
       await apiSend('/api/reading/highlights', 'PATCH', { id, action: 'discard' })
     } catch {
-      setError('Could not discard that highlight.')
+      setError(tRef.current('l6.rcopy.resDiscardFail'))
       return
     }
-    setNotice('Discarded.')
+    setNotice(tRef.current('l6.rcopy.resDiscarded'))
     setRows((prev) => (prev ?? []).filter((row) => row.id !== id))
   }, [])
 

@@ -922,4 +922,16 @@ export const ar: Record<string, string> = {
   'l6.rpage.zoneEffortlessNote':
     'نطاق الطلاقة (أكثر من 98% معروفة): قراءة موسّعة بلا جهد لتثبيت المفردات.',
   'l6.rtools.noInkHint': 'ارسم أو مرّر التمييز في القارئ لتظهر المناطق هنا بترتيب القراءة.',
+  'l6.rcopy.hlKept': 'التمييزات المحفوظة: {count}.',
+  'l6.rcopy.hlDiscarded': 'التمييزات المتجاهَلة: {count}.',
+  'l6.rcopy.hlRestored': 'تمت الاستعادة: {count}.',
+  'l6.rcopy.hlCreated': 'البطاقات المنشأة: {count}.',
+  'l6.rcopy.srcRemoved': 'أُزيل: {count}. تبقى في سلة المحذوفات حتى {date} ويمكن استعادتها من قائمة السلة.',
+  'l6.rcopy.srcDeleting': 'جارٍ الحذف…',
+  'l6.rcopy.srcDelete': 'احذف',
+  'l6.rcopy.resLoadFail': 'تعذّر تحميل تمييزات اليوم.',
+  'l6.rcopy.resRecordFail': 'تعذّر تسجيل ذلك.',
+  'l6.rcopy.resKept': 'تم وسمه بأنه يستحق الإبقاء. سيبهت الآن ببطء أكبر.',
+  'l6.rcopy.resDiscardFail': 'تعذّر تجاهل هذا التمييز.',
+  'l6.rcopy.resDiscarded': 'تم التجاهل.',
 }

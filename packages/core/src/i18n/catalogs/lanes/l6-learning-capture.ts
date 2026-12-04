@@ -954,4 +954,16 @@ export const en: Record<string, string> = {
   'l6.rpage.zoneEffortlessNote':
     'Fluency band (>98% known): effortless extensive reading for consolidation.',
   'l6.rtools.noInkHint': 'Draw or highlight in the reader and the regions appear here in reading order.',
+  'l6.rcopy.hlKept': 'Highlights kept: {count}.',
+  'l6.rcopy.hlDiscarded': 'Highlights discarded: {count}.',
+  'l6.rcopy.hlRestored': 'Restored: {count}.',
+  'l6.rcopy.hlCreated': 'Cards created: {count}.',
+  'l6.rcopy.srcRemoved': 'Removed: {count}. They stay in the trash until {date} and restore from the trash list.',
+  'l6.rcopy.srcDeleting': 'Deleting…',
+  'l6.rcopy.srcDelete': 'Delete',
+  'l6.rcopy.resLoadFail': 'Could not load today’s highlights.',
+  'l6.rcopy.resRecordFail': 'Could not record that.',
+  'l6.rcopy.resKept': 'Marked as worth keeping. It will fade more slowly now.',
+  'l6.rcopy.resDiscardFail': 'Could not discard that highlight.',
+  'l6.rcopy.resDiscarded': 'Discarded.',
 }
