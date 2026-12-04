@@ -733,6 +733,18 @@ Reader: `components/reading/ReaderNavigator.tsx` (contents pane) or `components/
 
 Reader: `components/reading/ReaderPaceLine.tsx` / `ReaderChrome.tsx`; reading-session timer, goal, breaks, summary. Note `core/reading-session.ts` (reachable) cites the same FCL ids as `sessions/idle.ts`.
 
+**Resolved (6 of the 8): `timer.ts`, `idle.ts`, `pace.ts`, `focus.ts`, `goal.ts` and `history.ts` deleted.** Each one implements a rule the tree already runs, under a parallel spec id, and none had an importer outside its own test:
+
+- `timer.ts` and `idle.ts` (FCL-001, IDG-001..003): `core/reading-session.ts` is the session the reader runs, driven from `app/reading/page.tsx` through the activity hook in `web/src/lib/reading-activity.ts`, the shared `IdleClassifyDialog` and the counted/removed summary line. Parity was proved before deletion with a test that drove both modules through the FCL-008 sequences: 60 s from events at 0/30/60, 400 s from five 100 s gaps, a 121 s gap counted as nothing and asked as a question, away time not counted, whole-minute summaries. Nine cases, all green, and the cases now run in `reading-session.test.ts` against the live module.
+- `pace.ts` (FCL-005) against `core/reading/pace.ts` (PRG-002), wired through `ReaderPaceLine`: the same feature, a single number from the mean against a median range. Two estimators would answer one question with two numbers.
+- `focus.ts` (FCL-004) against `core/reading/focus.ts` (PRG-006): the same rules, and neither is wired. The reader-spec file is the one that stays, so focus mode in the reader is still unbuilt.
+- `goal.ts` (FCL-002) against `core/reading/goals.ts` (BMK-005), live in `reading/studio/ProgressPanel.tsx`: the live model is weekly, the copy was per session. A second goal model is a product decision, not wiring.
+- `history.ts` (FCL-007) against `components/focus/SessionHistory.tsx` (AMB-4001..4005) with `/api/sessions`: list, filter, delete and the text export are already built.
+
+Deliberately not carried, so this does not read as a silent regression: FCL-005's range instead of one number and its reset on a large pace change, FCL-004's memory of focus per course, FCL-002's per-session goal, FCL-007's per-document filter and its own export. Each would be a change to the live module it belongs to, and none of them is a module of its own.
+
+`breaks.ts` and `summary.ts` stay: neither has a live home, and they are the two being wired into the reader.
+
 | Module                     | What it does                                                                                                                                                                                                                           | Tests                            | Reader                                                                                          |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------- |
 | `core/sessions/breaks.ts`  | Break reminders . Off unless asked, quiet, and easy to put off.                                                                                                                                                                        | yes (1): session-breaks.test.ts  | As folder note.                                                                                 |
