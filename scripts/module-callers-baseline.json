@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-04",
-  "unreachable": 419,
+  "unreachable": 418,
   "modules": [
     "packages/core/src/a11y/error-prevention.ts",
     "packages/core/src/account/signin-history.ts",
@@ -191,7 +191,6 @@
     "packages/core/src/marketplace/featured.ts",
     "packages/core/src/marketplace/install-dialog.ts",
     "packages/core/src/marketplace/versions.ts",
-    "packages/core/src/motion/budget.ts",
     "packages/core/src/motion/claims.ts",
     "packages/core/src/motion/cues.ts",
     "packages/core/src/motion/shared-display.ts",
