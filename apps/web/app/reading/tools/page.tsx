@@ -179,11 +179,10 @@ export default function ReaderToolsPage() {
       {/* Ink regions */}
       <section className="mt-8 rounded-xl border border-hub-border bg-hub-panel p-5">
         <h2 className="flex items-center gap-2 text-lg font-semibold text-strong">
-          <Highlighter className="size-5" aria-hidden /> Ink regions, in reading order
+          <Highlighter className="size-5" aria-hidden /> {t('l6.rtools.inkTitle')}
         </h2>
         <p className="mt-1 text-sm text-tertiary">
-          Three strokes on page 4, grouped into regions and ordered for the page direction. Arabic
-          pages start at the right edge, so the order is mirrored.
+          {t('l6.rtools.inkCaption')}
         </p>
         {empty ? (
           <div className="mt-4">

@@ -1253,13 +1253,10 @@ export default function ReadingPage() {
                     <div>
                       <h2 className="font-semibold text-strong flex items-center gap-2">
                         <Sparkles className="h-4 w-4 text-status-warning-text" />
-                        Ambient Vocabulary &amp; Incidental Exposure Ledger
+                        {tIdle('l6.rpage.ambientTitle')}
                       </h2>
                       <p className="mt-1 text-xs text-faint">
-                        Grounded in Krashen&apos;s comprehensible input (1985) and incidental
-                        vocabulary research (Nation 2001, Webb 2007). Words encountered naturally
-                        across 5+ spaced sessions over &ge;3 distinct days acquire deep conceptual
-                        anchoring.
+                        {tIdle('l6.rpage.ambientNote')}
                       </p>
                     </div>
 
@@ -1303,7 +1300,7 @@ export default function ReadingPage() {
                           Words You Keep Meeting ({exposureQuery.data?.words?.length ?? 0})
                         </span>
                         <span className="text-xs text-tertiary">
-                          Threshold: &ge;5 encounters across &ge;3 days
+                          {tIdle('l6.rpage.threshold')}
                         </span>
                       </div>
 

@@ -896,4 +896,11 @@ export const en: Record<string, string> = {
   'l6.resurface.intro': 'A few highlights from your reading, strongest first. Keep the ones that still say something; let the rest go.',
   'l6.resurface.keep': 'Still worth it',
   'l6.resurface.drop': 'Let it go',
+
+  // Entity-bearing reading copy, now real characters (slice S15, READ-2).
+  'l6.rpage.ambientTitle': 'Ambient Vocabulary & Incidental Exposure Ledger',
+  'l6.rpage.ambientNote': 'Grounded in Krashen\'s comprehensible input (1985) and incidental vocabulary research (Nation 2001, Webb 2007). Words encountered naturally across 5+ spaced sessions over ≥3 distinct days acquire deep conceptual anchoring.',
+  'l6.rpage.threshold': 'Threshold: ≥5 encounters across ≥3 days',
+  'l6.rtools.inkTitle': 'Ink regions, in reading order',
+  'l6.rtools.inkCaption': 'Three strokes on page 4, grouped into regions and ordered for the page direction. Arabic pages start at the right edge, so the order is mirrored.',
 }
