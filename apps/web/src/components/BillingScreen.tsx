@@ -80,6 +80,10 @@ interface InvoiceListPayload {
   timeZone: string
 }
 
+/** One cell: a plain table cell on wide screens, a labelled block inside the invoice card on phones. */
+const CELL =
+  'py-1 max-sm:py-0 max-sm:before:block max-sm:before:text-xs max-sm:before:text-neutral-500 max-sm:before:content-[attr(data-label)]'
+
 const STATUSES = ['draft', 'open', 'paid', 'void', 'corrected', 'past-due'] as const
 
 export function BillingScreen() {
@@ -386,36 +390,49 @@ export function BillingScreen() {
           {/* The minimum width lives on this wrapper, not on the table: globals.css sets
               `.panel table { min-width: 100% }` outside Tailwind's layers, so a min-w utility on the
               table loses to it and the columns get crushed at 360px instead of scrolling. */}
-          <div className="min-w-[34rem]">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="text-start text-neutral-500">
-                  <th scope="col" className="py-1 text-start">
+          {/* Wide screens keep the table and its sideways scroll. At phone width each invoice is a
+              card of labelled cells (the header row stays for assistive tech), so the status and the
+              amount are on screen without scrolling. Roles are explicit because display: block
+              would otherwise drop the table semantics. */}
+          <div className="sm:min-w-[34rem]">
+            <table role="table" className="w-full text-sm max-sm:block">
+              <thead role="rowgroup" className="max-sm:sr-only">
+                <tr role="row" className="text-start text-neutral-500">
+                  <th role="columnheader" scope="col" className="py-1 text-start">
                     {t('billing.col.number')}
                   </th>
-                  <th scope="col" className="py-1 text-start">
+                  <th role="columnheader" scope="col" className="py-1 text-start">
                     {t('billing.col.issued')}
                   </th>
-                  <th scope="col" className="py-1 text-start">
+                  <th role="columnheader" scope="col" className="py-1 text-start">
                     {t('billing.col.status')}
                   </th>
-                  <th scope="col" className="py-1 text-start">
+                  <th role="columnheader" scope="col" className="py-1 text-start">
                     {t('billing.col.due')}
                   </th>
-                  <th scope="col" className="py-1 text-end">
+                  <th role="columnheader" scope="col" className="py-1 text-end">
                     {t('billing.col.amount')}
                   </th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup" className="max-sm:block">
                 {rows.map((row) => (
                   <tr
                     key={row.number}
-                    className="border-t border-neutral-100 dark:border-neutral-800"
+                    role="row"
+                    className="border-t border-neutral-100 max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-3 max-sm:gap-y-1 max-sm:py-2 dark:border-neutral-800"
                   >
-                    <td className="py-1">{row.number}</td>
-                    <td className="py-1">{row.issuedOn}</td>
-                    <td className="py-1">
+                    <td
+                      role="cell"
+                      data-label={t('billing.col.number')}
+                      className={`${CELL} font-medium max-sm:col-span-2`}
+                    >
+                      {row.number}
+                    </td>
+                    <td role="cell" data-label={t('billing.col.issued')} className={CELL}>
+                      {row.issuedOn}
+                    </td>
+                    <td role="cell" data-label={t('billing.col.status')} className={CELL}>
                       {row.paymentState
                         ? row.paymentState.state === 'overdue'
                           ? t('billing.payment.overdue', { days: row.paymentState.daysOverdue })
@@ -426,8 +443,16 @@ export function BillingScreen() {
                             : t('billing.payment.due')
                         : t(`billing.status.${row.status}`)}
                     </td>
-                    <td className="py-1">{row.dueOn ?? '—'}</td>
-                    <td className="py-1 text-end">{money(row.amountMinor, row.currency)}</td>
+                    <td role="cell" data-label={t('billing.col.due')} className={CELL}>
+                      {row.dueOn ?? '—'}
+                    </td>
+                    <td
+                      role="cell"
+                      data-label={t('billing.col.amount')}
+                      className={`${CELL} sm:text-end`}
+                    >
+                      {money(row.amountMinor, row.currency)}
+                    </td>
                   </tr>
                 ))}
               </tbody>

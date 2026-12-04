@@ -189,6 +189,11 @@ async function mock(page: Page) {
       json: { rows, totalCount: rows.length, page: 1, pageCount: 1, timeZone: 'Africa/Cairo' },
     }),
   )
+  // The usage section resolves the workspace for the automations meter through /api/workspaces; left
+  // to the catch-all it threw and the Automation runs row was silently absent.
+  await page.route('**/api/workspaces', (route) =>
+    route.fulfill({ json: { workspaces: [{ id: WORKSPACE_ID, name: 'Studio' }] } }),
+  )
   await page.route('**/api/usage**', (route) => route.fulfill({ json: usageMeters }))
   await page.route('**/api/usage/warnings**', (route) => route.fulfill({ json: { warnings: [] } }))
   await page.route('**/api/automations/usage**', (route) =>
@@ -231,6 +236,15 @@ async function billing(page: Page, look: Look) {
   await expect(table).toContainText('INV-2026-0003')
   await expect(table).toContainText('INV-2026-0002')
   expect(await fitsViewport(page)).toBe(true)
+  // fitsViewport cannot see a table that scrolls inside its own panel: at a phone width the status
+  // and the amount have to be reachable without a sideways scroll.
+  if (look.width && look.width < 640) {
+    const scrolls = await table.evaluate((el) => {
+      const panel = el.closest('.overflow-x-auto')
+      return panel ? panel.scrollWidth > panel.clientWidth + 1 : false
+    })
+    expect(scrolls).toBe(false)
+  }
   await page.screenshot({ path: shotPath('billing', 'invoices', look), fullPage: true })
 }
 
