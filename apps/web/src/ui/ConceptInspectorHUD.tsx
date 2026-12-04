@@ -131,7 +131,9 @@ export function ConceptInspectorHUD({
               {activeDomain}
             </span>
           </div>
-          <h3 className="text-base font-bold text-neutral-900 dark:text-white tracking-tight">{activeTitle}</h3>
+          <h3 className="text-base font-bold text-neutral-900 dark:text-white tracking-tight">
+            {activeTitle}
+          </h3>
         </div>
 
         {onClose && (
@@ -229,13 +231,17 @@ export function ConceptInspectorHUD({
           <>
             <span>•</span>
             <span>
-              Stability: <strong className="text-neutral-900 dark:text-white font-mono">{activeStability}d</strong>
+              Stability:{' '}
+              <strong className="text-neutral-900 dark:text-white font-mono">
+                {activeStability}d
+              </strong>
             </span>
           </>
         )}
         <span>•</span>
         <span>
-          Dependents: <strong className="text-neutral-900 dark:text-white">{dependentsCount} concepts</strong>
+          Dependents:{' '}
+          <strong className="text-neutral-900 dark:text-white">{dependentsCount} concepts</strong>
         </span>
       </div>
 

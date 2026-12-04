@@ -95,7 +95,9 @@ export function AnalogicalTransferHUD({
                   {baseDomainName} &rarr; {targetDomainName}
                 </Badge>
               </div>
-              <h3 className="text-sm font-bold text-neutral-900 dark:text-slate-100">{currentSuiteTitle}</h3>
+              <h3 className="text-sm font-bold text-neutral-900 dark:text-slate-100">
+                {currentSuiteTitle}
+              </h3>
             </div>
           </div>
 
@@ -111,7 +113,9 @@ export function AnalogicalTransferHUD({
               <Network className="h-3.5 w-3.5 text-status-info-text" />
             </div>
             <div className="mt-1 flex items-baseline gap-1.5">
-              <span className="text-xl font-extrabold text-neutral-900 dark:text-slate-100">{systematicity}</span>
+              <span className="text-xl font-extrabold text-neutral-900 dark:text-slate-100">
+                {systematicity}
+              </span>
               <span className="text-xs text-tertiary">/ 100</span>
             </div>
             <div className="mt-2">
@@ -126,7 +130,9 @@ export function AnalogicalTransferHUD({
               <Brain className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
             </div>
             <div className="mt-1 flex items-baseline gap-1.5">
-              <span className="text-xl font-extrabold text-neutral-900 dark:text-slate-100">{transferProb}%</span>
+              <span className="text-xl font-extrabold text-neutral-900 dark:text-slate-100">
+                {transferProb}%
+              </span>
               <span className="text-xs text-tertiary">spontaneous</span>
             </div>
             <div className="mt-2">
@@ -141,7 +147,9 @@ export function AnalogicalTransferHUD({
               <Target className="h-3.5 w-3.5 text-status-success-text" />
             </div>
             <div className="mt-1 flex items-baseline gap-1.5">
-              <span className="text-xl font-extrabold text-neutral-900 dark:text-slate-100">{entityAcc}%</span>
+              <span className="text-xl font-extrabold text-neutral-900 dark:text-slate-100">
+                {entityAcc}%
+              </span>
               <span className="text-xs text-tertiary">nodes matched</span>
             </div>
             <div className="mt-2">
@@ -156,7 +164,9 @@ export function AnalogicalTransferHUD({
               <CheckCircle2 className="h-3.5 w-3.5 text-status-info-text" />
             </div>
             <div className="mt-1 flex items-baseline gap-1.5">
-              <span className="text-xl font-extrabold text-neutral-900 dark:text-slate-100">{predAcc}%</span>
+              <span className="text-xl font-extrabold text-neutral-900 dark:text-slate-100">
+                {predAcc}%
+              </span>
               <span className="text-xs text-tertiary">relations intact</span>
             </div>
             <div className="mt-2">

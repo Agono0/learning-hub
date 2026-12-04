@@ -81,7 +81,9 @@ export function SkillsHUD({
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="text-sm font-bold text-neutral-900 dark:text-white">{skill.meta.title}</h3>
+              <h3 className="text-sm font-bold text-neutral-900 dark:text-white">
+                {skill.meta.title}
+              </h3>
               <Badge tone={cat.tone}>
                 <span className="flex items-center gap-1">
                   {cat.icon}

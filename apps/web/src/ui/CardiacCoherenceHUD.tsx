@@ -171,14 +171,17 @@ export function CardiacCoherenceHUD({
               ) : (
                 <span>
                   Cognitive Readiness Score:{' '}
-                  <strong className="text-neutral-900 dark:text-white">{cognitiveReadinessScore}/100</strong>
+                  <strong className="text-neutral-900 dark:text-white">
+                    {cognitiveReadinessScore}/100
+                  </strong>
                 </span>
               )}
             </p>
 
             <div className="flex items-center gap-3 text-xs text-faint">
               <span>
-                BPM: <strong className="text-neutral-800 dark:text-slate-200">{heartRateBpm}</strong>
+                BPM:{' '}
+                <strong className="text-neutral-800 dark:text-slate-200">{heartRateBpm}</strong>
               </span>
               <span>•</span>
               <span>

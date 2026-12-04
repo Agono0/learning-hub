@@ -8,16 +8,22 @@ import { SkillsHUD } from '@/ui/SkillsHUD'
 
 const dir = path.join(import.meta.dirname, '../../src/ui')
 // SleepConsolidationHUD is an intentional dark island (`dark` scope on its own root).
-const files = fs.readdirSync(dir).filter((f) => /HUD\.tsx$|Hud\.tsx$/.test(f) && f !== 'SleepConsolidationHUD.tsx')
-const DARK_ONLY = /(?<![\w:/-])(?:bg-black\/\d+|bg-slate-(?:8|9)\d\d(?:\/\d+)?|border-white\/\d+|bg-white\/(?:5|10|20)|text-slate-(?:100|200|300))(?![\w/-])/g
-const SOLID = /bg-(?:indigo|emerald|red|rose|sky|violet|amber|blue)-[5-9]00(?![\d/])|bg-\(--ac-strong\)/
+const files = fs
+  .readdirSync(dir)
+  .filter((f) => /HUD\.tsx$|Hud\.tsx$/.test(f) && f !== 'SleepConsolidationHUD.tsx')
+const DARK_ONLY =
+  /(?<![\w:/-])(?:bg-black\/\d+|bg-slate-(?:8|9)\d\d(?:\/\d+)?|border-white\/\d+|bg-white\/(?:5|10|20)|text-slate-(?:100|200|300))(?![\w/-])/g
+const SOLID =
+  /bg-(?:indigo|emerald|red|rose|sky|violet|amber|blue)-[5-9]00(?![\d/])|bg-\(--ac-strong\)/
 
 describe('shared HUDs keep a light variant for every dark-only utility', () => {
   it.each(files)('%s', (file) => {
     const bad = fs
       .readFileSync(path.join(dir, file), 'utf8')
       .split('\n')
-      .flatMap((line, i) => (SOLID.test(line) ? [] : (line.match(DARK_ONLY) ?? []).map((t) => `${i + 1}: ${t}`)))
+      .flatMap((line, i) =>
+        SOLID.test(line) ? [] : (line.match(DARK_ONLY) ?? []).map((t) => `${i + 1}: ${t}`),
+      )
     expect(bad).toEqual([])
   })
 

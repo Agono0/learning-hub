@@ -121,7 +121,9 @@ export function ToulminArgumentHUD({
               </span>
             )}
           </div>
-          <h3 className="text-base font-bold text-neutral-900 dark:text-white tracking-tight">{graph.topic}</h3>
+          <h3 className="text-base font-bold text-neutral-900 dark:text-white tracking-tight">
+            {graph.topic}
+          </h3>
         </div>
 
         {/* Epistemic Rigor Score Meter */}

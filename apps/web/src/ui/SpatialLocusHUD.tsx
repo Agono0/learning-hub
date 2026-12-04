@@ -80,7 +80,9 @@ export function SpatialLocusHUD({
               {retentionBonusMultiplier.toFixed(2)}x Spatial Retention
             </span>
           </div>
-          <h3 className="text-base font-bold text-neutral-900 dark:text-white tracking-tight">{locus.title}</h3>
+          <h3 className="text-base font-bold text-neutral-900 dark:text-white tracking-tight">
+            {locus.title}
+          </h3>
         </div>
 
         {onClose && (
@@ -108,7 +110,9 @@ export function SpatialLocusHUD({
           <span className="text-10 uppercase tracking-wider text-faint block mb-0.5 flex items-center gap-1">
             <Volume2 className="h-3 w-3 text-indigo-600 dark:text-indigo-400" /> Spatial Pan
           </span>
-          <span className="font-mono text-sm font-bold text-neutral-900 dark:text-white">{panDirection}</span>
+          <span className="font-mono text-sm font-bold text-neutral-900 dark:text-white">
+            {panDirection}
+          </span>
         </div>
       </div>
 
@@ -119,7 +123,9 @@ export function SpatialLocusHUD({
             <span className="text-10 uppercase font-semibold text-faint tracking-wider">
               Prompt (Front)
             </span>
-            <p className="text-sm font-semibold text-neutral-900 dark:text-slate-100">{cardContent.front}</p>
+            <p className="text-sm font-semibold text-neutral-900 dark:text-slate-100">
+              {cardContent.front}
+            </p>
           </div>
 
           {isRevealed ? (
@@ -127,7 +133,9 @@ export function SpatialLocusHUD({
               <span className="text-10 uppercase font-semibold text-status-success-text tracking-wider">
                 Mnemonic Target (Back)
               </span>
-              <p className="text-xs text-neutral-800 dark:text-slate-200 leading-relaxed">{cardContent.back}</p>
+              <p className="text-xs text-neutral-800 dark:text-slate-200 leading-relaxed">
+                {cardContent.back}
+              </p>
             </div>
           ) : (
             <button

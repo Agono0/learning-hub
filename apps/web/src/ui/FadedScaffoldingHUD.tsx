@@ -66,7 +66,9 @@ export function FadedScaffoldingHUD({
       id="hud.faded-scaffolding"
       className={cx(
         'relative flex flex-col overflow-hidden rounded-2xl border border-neutral-200 dark:border-white/10 bg-white/90 dark:bg-slate-900/90 shadow-2xl backdrop-blur-xl transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
-        isOverloaded ? 'border-amber-500/40 shadow-amber-950/20' : 'border-neutral-200 dark:border-white/10',
+        isOverloaded
+          ? 'border-amber-500/40 shadow-amber-950/20'
+          : 'border-neutral-200 dark:border-white/10',
         className,
       )}
     >
@@ -160,7 +162,9 @@ export function FadedScaffoldingHUD({
             <span
               className={cx(
                 'font-mono text-base font-black',
-                totalLoad > wmCap ? 'text-status-warning-text' : 'text-indigo-700 dark:text-indigo-300',
+                totalLoad > wmCap
+                  ? 'text-status-warning-text'
+                  : 'text-indigo-700 dark:text-indigo-300',
               )}
             >
               {totalLoad}
