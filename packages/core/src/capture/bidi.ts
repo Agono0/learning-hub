@@ -10,6 +10,8 @@
  * Pure string work, so the rule is the same in the web box, the extension and native.
  */
 
+import { firstStrongDirection as editorFirstStrongDirection } from '../editor/direction'
+
 export type Direction = 'ltr' | 'rtl'
 
 const RTL_RANGES: readonly [number, number][] = [
@@ -35,14 +37,13 @@ const LTR_RANGES: readonly [number, number][] = [
 const inRanges = (code: number, ranges: readonly [number, number][]): boolean =>
   ranges.some(([low, high]) => code >= low && code <= high)
 
-/** QCP-006 rule 1: the first strong character decides, and digits and punctuation do not. */
+/**
+ * QCP-006 rule 1: the first strong character decides, and digits and punctuation do not. The one
+ * canonical first-strong rule lives in `editor/direction` (section 6, PAGE-1) so capture and the
+ * block editor can never disagree about a line's direction.
+ */
 export function firstStrongDirection(text: string): Direction | null {
-  for (const char of text) {
-    const code = char.codePointAt(0) ?? 0
-    if (inRanges(code, RTL_RANGES)) return 'rtl'
-    if (inRanges(code, LTR_RANGES)) return 'ltr'
-  }
-  return null
+  return editorFirstStrongDirection(text)
 }
 
 /** QCP-006 rule 1: with no strong character the field follows the interface, never the keyboard. */

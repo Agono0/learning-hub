@@ -3,6 +3,7 @@
  * host. Link channels answer with an ETag and 304; invite channels answer 404
  * to anyone without a live invite, before any content or ETag is produced.
  */
+import { type Body } from './helpers/json'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -16,7 +17,7 @@ type PostHandler = { POST: (req: Request) => Promise<Response> }
 let route: PostHandler
 let manifestRoute: { GET: (req: Request, channelId: string) => Response }
 
-async function post(body: unknown): Promise<{ status: number; json: any }> {
+async function post(body: unknown): Promise<{ status: number; json: Body }> {
   const res = await route.POST(
     new Request('http://localhost/api/share-channels', {
       method: 'POST',

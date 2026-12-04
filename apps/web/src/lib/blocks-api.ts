@@ -15,8 +15,16 @@ export type BlockOp =
       type: string
       text?: { t: string }[]
       props?: unknown
+      /** The block's own direction; absent leaves it auto. */
+      dir?: 'auto' | 'ltr' | 'rtl'
     }
-  | { kind: 'update'; id: string; text?: { t: string }[]; props?: unknown }
+  | {
+      kind: 'update'
+      id: string
+      text?: { t: string }[]
+      props?: unknown
+      dir?: 'auto' | 'ltr' | 'rtl'
+    }
   | { kind: 'move'; id: string; parentId: string | null; index: number }
   | { kind: 'convert'; id: string; type: string; props?: unknown }
   | { kind: 'delete'; id: string }

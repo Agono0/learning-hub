@@ -4,7 +4,7 @@ import { RecentPinnedWidget } from '@/components/dashboard/RecentPinnedWidget'
 import { NavHistoryBar } from '@/components/NavHistoryBar'
 const q = new URLSearchParams(location.search)
 const locale = q.get('lang') ?? 'en'
-;(window as any).__locale = locale
+;(window as unknown as { __locale: string }).__locale = locale
 document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr'
 document.documentElement.lang = locale
 const now = Date.now()

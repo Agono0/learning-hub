@@ -9,6 +9,7 @@
  * It prints the whole matrix, so a diff shows exactly which cell moved rather than only that the
  * count changed, and it asserts the refusals as well as the successes.
  */
+import { type RouteModules, routes } from './helpers/json'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -22,10 +23,10 @@ const EDITOR = 'actor-matrix-editor'
 const VIEWER = 'actor-matrix-viewer'
 const OUTSIDER = 'actor-matrix-outsider'
 
-let H: Record<string, any> = {}
+let H: RouteModules = {}
 
 beforeAll(async () => {
-  H = {
+  H = routes({
     workspaces: await import('@/server/handlers/workspaces/route'),
     pages: await import('@/server/handlers/pages/route'),
     page: await import('@/server/handlers/pages/[id]/route'),
@@ -80,7 +81,7 @@ beforeAll(async () => {
     dailyTemplate: await import('@/server/handlers/pages/daily/template/route'),
     periodicTemplate: await import('@/server/handlers/periodic-notes/template/route'),
     mentionsIgnore: await import('@/server/handlers/mentions/ignore/route'),
-  }
+  })
 })
 
 type Role = 'owner' | 'editor' | 'viewer' | 'outsider'

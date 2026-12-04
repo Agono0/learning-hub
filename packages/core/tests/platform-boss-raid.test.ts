@@ -25,7 +25,9 @@ describe('PLAT-1008 BossRaid Durable Object contract', () => {
   })
 
   it('rule 2: the frame limit matches the shipped raid bounds', () => {
-    expect(raidSource).toContain(`maxFrameBytes: ${RAID_FRAME_MAX_BYTES}`)
+    // The worker reads the limit from the raid-bounds module: one copy, not two.
+    expect(raidSource).toContain('maxFrameBytes: RAID_BOUNDS.maxFrameBytes')
+    expect(raidSource).not.toContain('new TextEncoder()')
   })
 
   it('acceptance 2: a boss outside the roster needs the publish checks', () => {

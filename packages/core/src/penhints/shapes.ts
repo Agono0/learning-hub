@@ -73,7 +73,7 @@ export function snapShape(
   return { shape: null, previous }
 }
 
-/** Undo puts the drawn stroke back exactly as it was. */
-export function undoSnape(previous: Point[]): Point[] {
+/** Undo puts the drawn stroke back exactly as it was, whatever a stroke carries on a point. */
+export function undoSnape<T extends Point>(previous: readonly T[]): T[] {
   return previous.map((p) => ({ ...p }))
 }

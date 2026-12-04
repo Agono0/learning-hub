@@ -25,9 +25,13 @@ const haptics = readFileSync(
 
 describe('the vocabulary is the shipped one', () => {
   it('storage key and preference union', () => {
-    expect(theme).toContain(`export const THEME_STORAGE_KEY = '${THEME_STORAGE_KEY}'`)
-    const union = /export type ThemePreference = ([^\n]+)/.exec(theme)?.[1] ?? ''
-    for (const pref of ['dark', 'light', 'system', 'e-ink']) expect(union).toContain(`'${pref}'`)
+    // The app imports the key and the union from this module and re-exports them: one copy.
+    expect(theme).toContain("from '@learning-hub/core/platform-calm-sensory/index'")
+    expect(theme).toMatch(
+      /export \{ THEME_STORAGE_KEY, normalizeThemePreference, type ThemePreference \}/,
+    )
+    expect(theme).not.toContain("export const THEME_STORAGE_KEY = '")
+    expect(THEME_STORAGE_KEY).toBe('lh-theme')
   })
 
   it('the six haptic helpers exist under the names the vocabulary generates', () => {
@@ -49,10 +53,9 @@ describe('junk in storage normalizes to a valid preference (rule 1)', () => {
   })
 
   it('the shipped normalizer does the same', () => {
-    expect(theme).toContain(
-      "if (raw === 'light' || raw === 'system' || raw === 'e-ink' || raw === 'schedule') return raw",
-    )
-    expect(theme).toContain("return 'dark'")
+    // The app has no normalizer of its own: it re-exports this one, which also keeps the schedule.
+    expect(theme).not.toContain('export function normalizeThemePreference')
+    expect(normalizeThemePreference('schedule')).toBe('schedule')
   })
 })
 
@@ -66,6 +69,10 @@ describe('dark resolution is deterministic (rule 2)', () => {
     expect(resolveIsDark('e-ink', true)).toBe(false)
     expect(resolveIsDark('system', true)).toBe(true)
     expect(resolveIsDark('system', false)).toBe(false)
+    // A schedule reads the window the app resolves, and falls back to the system setting.
+    expect(resolveIsDark('schedule', false, true)).toBe(true)
+    expect(resolveIsDark('schedule', true, false)).toBe(false)
+    expect(resolveIsDark('schedule', true)).toBe(true)
   })
 })
 

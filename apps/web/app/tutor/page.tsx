@@ -17,6 +17,8 @@ import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { History, Lightbulb, Save, Send, Settings2, Sparkles } from 'lucide-react'
 import { TransportPanel, useAiStatus } from '@/components/TransportPanel'
+import { PlanLimitNotice } from '@/components/billing/PlanLimitNotice'
+import { planLimitRefusal } from '@learning-hub/core/billing/usage-rows'
 import type { ManualModeInfo } from '@/components/TransportPanel'
 import { apiGet, apiSend, apiStream } from '@/lib/transport'
 import { IconButton, LoadFailure, PageHeader } from '@/ui'
@@ -113,6 +115,12 @@ export default function TutorPage() {
   const [attempts, setAttempts] = useState(0) // student attempts made
   const [ladderStep, setLadderStep] = useState(0) // escalation ladder position
   const [error, setError] = useState<string | null>(null)
+  // The raw failure, so a refused AI request (plan limit) can be shown as its own named state.
+  const [failure, setFailure] = useState<unknown>(null)
+  const fail = (e: unknown, message: string) => {
+    setFailure(e)
+    setError(message)
+  }
   const [sessionId, setSessionId] = useState<number | null>(null)
   const [scratchpad, setScratchpad] = useState('')
   const [summary, setSummary] = useState<(SessionSummary & { usedAI: boolean }) | null>(null)
@@ -207,7 +215,7 @@ export default function TutorPage() {
     } catch (e) {
       // Fixed copy, never e.message: the transport builds that from the response body, which can
       // be a fragment of the server's HTML error page.
-      setError('The reply could not be loaded. Try sending again.')
+      fail(e, 'The reply could not be loaded. Try sending again.')
     } finally {
       setStreaming(false)
       // the server created/updated this session — keep the sessions list current
@@ -241,7 +249,7 @@ export default function TutorPage() {
       setSessionsOpen(false)
     } catch (e) {
       // Fixed copy, never e.message: see the note in send() above.
-      setError('Could not open that session. Try again.')
+      fail(e, 'Could not open that session. Try again.')
     }
   }
 
@@ -264,7 +272,7 @@ export default function TutorPage() {
         usedAI: data.usedAI,
       })
     },
-    onError: () => setError('Could not build the summary. Try again.'),
+    onError: (e) => fail(e, 'Could not build the summary. Try again.'),
     onSettled: () => setSummaryLoading(false),
   })
 
@@ -282,7 +290,7 @@ export default function TutorPage() {
       setSummary(null)
       void queryClient.invalidateQueries({ queryKey: queryKeys.decks })
     },
-    onError: () => setError('Could not save the cards. Try again.'),
+    onError: (e) => fail(e, 'Could not save the cards. Try again.'),
   })
 
   const climbLadder = (idx: number) => {
@@ -441,14 +449,19 @@ export default function TutorPage() {
                 ))}
               </div>
             </div>
-            {error && (
-              <div
-                dir="auto"
-                className="mt-2 rounded-lg bg-amber-500/10 px-3 py-2 text-xs text-status-warning-text"
-              >
-                {error}
-              </div>
-            )}
+            {error &&
+              (planLimitRefusal(failure) ? (
+                <div className="mt-2">
+                  <PlanLimitNotice error={failure} />
+                </div>
+              ) : (
+                <div
+                  dir="auto"
+                  className="mt-2 rounded-lg bg-amber-500/10 px-3 py-2 text-xs text-status-warning-text"
+                >
+                  {error}
+                </div>
+              ))}
             <form
               className="mt-3 flex gap-2"
               onSubmit={(e) => {

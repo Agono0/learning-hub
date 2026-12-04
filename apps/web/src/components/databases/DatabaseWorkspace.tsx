@@ -38,6 +38,8 @@ import { DatabaseImportNew } from './DatabaseImportNew'
 import { DatabaseBulkActions } from './DatabaseBulkActions'
 import { DatabaseTrash } from './DatabaseTrash'
 import { DatabaseMergePanel } from './DatabaseMergePanel'
+import { DatabaseLockControl } from './DatabaseLockControl'
+import { DatabasePropertyConvert } from './DatabasePropertyConvert'
 import {
   toggleRowSelection,
   selectVisibleRows,
@@ -602,6 +604,10 @@ export function DatabaseWorkspace() {
                 void applyMerge(survivorId, absorbedIds, picks)
               }
             />
+          )}
+          {scope && id && <DatabaseLockControl scope={scope} id={id} />}
+          {scope && id && database && (
+            <DatabasePropertyConvert scope={scope} id={id} properties={database.properties} />
           )}
           {effectiveConfig && (
             <DatabaseViewSettings

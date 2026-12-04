@@ -1,4 +1,5 @@
-import { exportStoredPageVersion } from '@learning-hub/db'
+import { exportStoredPageVersion, getStoredPageVersion } from '@learning-hub/db'
+import { exportVersion } from '@learning-hub/core/history/index'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../../../route'
@@ -13,11 +14,26 @@ export const GET = withRoute(
     const format = url.searchParams.get('format') === 'markdown' ? 'markdown' : 'json'
     return historyAction(() => {
       const out = exportStoredPageVersion(id, pageScope(req), parseVersion(version), format)
+      // HIS-027 rule 5: the file name and type come from the core export, so a title in any
+      // script slugs to its letters; the body stays the stored read.
+      const stored = getStoredPageVersion(id, pageScope(req), out.version)
+      const file = exportVersion(
+        {
+          pageId: id,
+          title: stored.props.title,
+          version: out.version,
+          createdAt: stored.createdAt,
+          name: stored.name,
+          markdown: stored.markdown,
+          blocks: [],
+          props: stored.props as unknown as Record<string, unknown>,
+        },
+        format,
+      )
       return new Response(out.content, {
         headers: {
-          'content-type':
-            format === 'json' ? 'application/json; charset=utf-8' : 'text/markdown; charset=utf-8',
-          'content-disposition': `attachment; filename="page-${id}-v${out.version}.${format === 'json' ? 'json' : 'md'}"`,
+          'content-type': file.contentType,
+          'content-disposition': `attachment; filename="${file.filename}"`,
           ...(out.notice ? { 'x-history-notice': out.notice } : {}),
         },
       })

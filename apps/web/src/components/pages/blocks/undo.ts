@@ -59,6 +59,7 @@ function applyOp(blocks: BlockMap, op: BlockOp, pageId: string): BlockMap {
       return updateBlock(defaultRegistry, blocks, op.id, {
         ...(op.text !== undefined ? { text: op.text as Runs } : {}),
         ...(op.props !== undefined ? { props: op.props } : {}),
+        ...(op.dir !== undefined ? { dir: op.dir } : {}),
       }).blocks
     case 'move':
       return moveBlock(defaultRegistry, blocks, op.id, op.parentId, op.index).blocks
@@ -95,6 +96,7 @@ export function invertOps(before: readonly Block[], ops: readonly BlockOp[]): Bl
             id: op.id,
             ...(op.text !== undefined ? { text: prev.text as { t: string }[] } : {}),
             ...(op.props !== undefined ? { props: prev.props } : {}),
+            ...(op.dir !== undefined ? { dir: prev.dir ?? 'auto' } : {}),
           }
         break
       case 'move':

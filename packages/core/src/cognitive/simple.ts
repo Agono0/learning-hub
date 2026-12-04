@@ -14,41 +14,43 @@
  * desktop.
  */
 import type { SettingDef, SettingValue } from '../settings/registry'
+import { SIMPLE_MODE_SETTING, SIMPLE_MODE_SETTING_ID } from './simple-setting'
 import {
   searchSettings,
   type SettingsSearchEntry,
   type SettingsSearchResult,
 } from '../i18n/settings-search'
 
-export const SIMPLE_MODE_SETTING_ID = 'simple-mode'
+export { SIMPLE_MODE_SETTING, SIMPLE_MODE_SETTING_ID }
 
 /** Sections that disappear while simple mode is on. */
 export const SIMPLE_HIDDEN_SECTIONS: readonly string[] = ['advanced']
-
-/** The switch. Registered with the rest of the settings; off by default. */
-export const SIMPLE_MODE_SETTING: SettingDef = {
-  id: SIMPLE_MODE_SETTING_ID,
-  section: 'appearance',
-  labelKey: 'cognitive.simple.settingLabel',
-  descriptionKey: 'cognitive.simple.settingDescription',
-  type: 'boolean',
-  default: false,
-  scope: 'device',
-  apply: 'live',
-  keywords: {
-    en: ['simple', 'easy', 'advanced', 'fewer options'],
-    ar: ['بسيط', 'سهل', 'متقدم', 'خيارات أقل'],
-  },
-}
 
 /** Reads the stored switch. Anything but a stored true is off. */
 export function isSimpleMode(stored: SettingValue | unknown): boolean {
   return stored === true
 }
 
-/** True when a setting lives in a section simple mode hides. */
-export function isHiddenInSimpleMode(def: SettingDef): boolean {
-  return SIMPLE_HIDDEN_SECTIONS.includes(def.section)
+/**
+ * A registry row that may declare itself advanced. `advanced` is the metadata flag SET-3 reads: a
+ * row in an ordinary section can opt into simple-mode hiding by setting it, without moving
+ * section. Until the registry's own `SettingDef` carries the field (it is S6-A's file), the flag is
+ * read through this widened type, so the day it lands nothing here changes.
+ */
+export type AdvancedAwareDef = SettingDef & { advanced?: boolean }
+
+/**
+ * True when a setting is declared advanced: it lives in a section simple mode hides, or its own
+ * `advanced` flag is set. Never a list of ids, so a setting added later is classified by what it
+ * declares about itself.
+ */
+export function isHiddenInSimpleMode(def: AdvancedAwareDef): boolean {
+  return def.advanced === true || SIMPLE_HIDDEN_SECTIONS.includes(def.section)
+}
+
+/** True when a whole section disappears while simple mode is on. */
+export function isSectionHiddenInSimpleMode(section: string): boolean {
+  return SIMPLE_HIDDEN_SECTIONS.includes(section)
 }
 
 /** The settings a screen shows in the current mode, in registry order. */

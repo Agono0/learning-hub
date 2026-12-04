@@ -2,6 +2,9 @@
  * @file index.ts
  * @description Private address class rules (spec 25, PLAT-1031).
  *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
+ *
  * Pure, no I/O. IPv4 addresses embedded or aliased inside IPv6 forms must be refused exactly like
  * their plain forms, and the check runs on the URL host and on every resolved DNS answer so DNS
  * cannot smuggle a private address past the URL check (rules 1-2). Public neighbours of each refused

@@ -1,5 +1,4 @@
 import type { LearnerProfile } from '@learning-hub/core'
-import type { PlanShareScope, ScopeChange } from '@learning-hub/core/share/plan-share'
 /**
  * Learning HUB — complete SQLite schema (Drizzle ORM).
  * Dates are ISO-8601 strings; JSON payloads use text({ mode: 'json' }).
@@ -3938,6 +3937,8 @@ export const noteSystemSettings = table('note_system_settings', {
   // Page history retention (spec 12 HIS-022, migration 307). Null means the core default; 0 days means forever.
   historyRetentionDays: integer('history_retention_days'),
   historyMaxVersions: integer('history_max_versions'),
+  // Size cap on one page's history (VRS-007, migration 689). Null means the core default (5 MB).
+  historyCapBytes: integer('history_cap_bytes'),
 })
 // ─── Ambient focus (bundle 5) ───────────────────────────────────────────────
 
@@ -4369,11 +4370,34 @@ export const pageSnapshots = table(
     pinned: integer('pinned').notNull().default(0),
     name: text('name'),
     createdAt: integer('created_at').notNull(),
+    /**
+     * The change digest this version stores (spec 04.39 PGS-505, migration 661): what it added,
+     * removed, edited and changed in properties, counted once when the version was written. Null on
+     * a version written before the column, so a reader treats those numbers as a floor.
+     */
+    changeCountsJson: text('change_counts_json'),
   },
   (t) => [
     uniqueIndex('page_snapshots_page_version_idx').on(t.pageId, t.version),
     index('page_snapshots_page_created_idx').on(t.pageId, t.createdAt),
   ],
+)
+/**
+ * One row per person and page whose "since you last viewed" banner they dismissed (migration 661).
+ * The dismissal is per person, never per page, and it only lasts until the next change: the banner
+ * compares the newest change time with `dismissed_at` rather than storing a flag.
+ */
+export const pageChangeDismissals = table(
+  'page_change_dismissals',
+  {
+    pageId: text('page_id')
+      .notNull()
+      .references(() => workspacePages.id),
+    principalId: text('principal_id').notNull(),
+    dismissedAt: integer('dismissed_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.pageId, t.principalId] })],
 )
 /** One row per restore from page history: which version was written back and what it replaced. */
 export const historyRestores = table('history_restores', {
@@ -4534,6 +4558,11 @@ export const databases = table('databases', {
     .unique()
     .references(() => workspacePages.id),
   defaultViewId: text('default_view_id').notNull(),
+  /** `open`, `structure` or `full`; the rules are core/databases/structure-lock (DBS-090). */
+  lockLevel: text('lock_level')
+    .$type<import('@learning-hub/core/databases/structure-lock').DatabaseLockLevel>()
+    .notNull()
+    .default('open'),
 })
 export const databaseProperties = table(
   'db_properties',
@@ -4711,6 +4740,12 @@ export const workspaceMembers = table(
     deactivatedAt: text('deactivated_at'),
     lastActivityDate: text('last_activity_date'),
     joinedAt: text('joined_at'),
+    /**
+     * COL-151 rule 9: when this member's first entry into this workspace was shown, so a second
+     * device does not replay onboarding. Null means "never entered", which is different from
+     * "entered and dismissed"; the rules are in `core/src/workspace-onboarding`.
+     */
+    onboardedAt: text('onboarded_at'),
     invitedBy: text('invited_by'),
     removedAt: text('removed_at'),
     /** 'transfer' | 'archive' | 'delete' once removed (ADX-003). */
@@ -4869,6 +4904,102 @@ export const workspaceDeletions = table(
     completedAt: text('completed_at'),
   },
   (t) => [index('workspace_deletions_ws_idx').on(t.workspaceId)],
+)
+
+/**
+ * Workspace rules (WS-1, migration 662): a suspension, a legal hold, the owner's terms and who
+ * accepted them. One current suspension and one hold per workspace; terms are versioned and the
+ * newest version is the current one. The rules themselves live in `core/workspace/*`.
+ */
+export const workspaceSuspensions = table('workspace_suspensions', {
+  workspaceId: text('workspace_id')
+    .primaryKey()
+    .references(() => workspaces.id),
+  reason: text('reason').notNull(),
+  sinceMs: integer('since_ms').notNull(),
+  endsAtMs: integer('ends_at_ms'),
+  setBy: text('set_by').notNull(),
+})
+
+export const workspaceLegalHolds = table('workspace_legal_holds', {
+  workspaceId: text('workspace_id')
+    .primaryKey()
+    .references(() => workspaces.id),
+  authorityRef: text('authority_ref').notNull(),
+  endsAtMs: integer('ends_at_ms'),
+  openEnded: integer('open_ended', { mode: 'boolean' }).notNull().default(false),
+  sinceMs: integer('since_ms').notNull(),
+  setBy: text('set_by').notNull(),
+})
+
+export const workspaceTerms = table(
+  'workspace_terms',
+  {
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id),
+    version: integer('version').notNull(),
+    text: text('text').notNull(),
+    setBy: text('set_by').notNull(),
+    setAt: text('set_at').notNull(),
+  },
+  (t) => [uniqueIndex('workspace_terms_ws_version_idx').on(t.workspaceId, t.version)],
+)
+
+export const workspaceTermsAcceptances = table(
+  'workspace_terms_acceptances',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id),
+    memberId: text('member_id').notNull(),
+    version: integer('version').notNull(),
+    acceptedAt: text('accepted_at').notNull(),
+    timezone: text('timezone').notNull(),
+    invitationId: text('invitation_id').notNull(),
+  },
+  (t) => [uniqueIndex('workspace_terms_acc_member_idx').on(t.workspaceId, t.memberId, t.version)],
+)
+
+/**
+ * What the owner was last told about each limit (WS-2, migration 663, ALW-002 rule 1 and ALW-003
+ * rule 4): one row per workspace and limit, so a warning is told once per continuous approach and a
+ * dismissal lasts until the state clears. The decision is `core/admin/limit-warnings.ts`.
+ */
+export const limitWarningLedger = table(
+  'limit_warning_ledger',
+  {
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id),
+    limitKey: text('limit_key').notNull(),
+    lastNotifiedState: text('last_notified_state').notNull(),
+    dismissedForApproach: integer('dismissed_for_approach', { mode: 'boolean' })
+      .notNull()
+      .default(false),
+  },
+  (t) => [uniqueIndex('limit_warning_ledger_ws_key_idx').on(t.workspaceId, t.limitKey)],
+)
+
+/** Invitation mail delivery events (WS-2, MLG-001 to MLG-003, migration 664). Append-only: each row
+ * is one mail system event or one owner resend, and the latest row is the invitation's mail state. */
+export const inviteMailEvents = table(
+  'invite_mail_events',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id')
+      .notNull()
+      .references(() => workspaces.id),
+    inviteId: text('invite_id').notNull(),
+    address: text('address').notNull(),
+    state: text('state').notNull(),
+    bounceKind: text('bounce_kind'),
+    actorId: text('actor_id'),
+    source: text('source').notNull(),
+    at: text('at').notNull(),
+  },
+  (t) => [index('invite_mail_events_ws_invite_idx').on(t.workspaceId, t.inviteId)],
 )
 
 /**
@@ -9860,6 +9991,26 @@ export const vaultShredLog = table(
 export type VaultShredLogRow = typeof vaultShredLog.$inferSelect
 
 /**
+ * The at-rest conversion log (migration 685, spec 27 ENC-062): one row per enable/disable rewrite
+ * run. The job cursor itself lives on the vault_security_settings singleton (migration 314); this
+ * log is the durable record of what ran and how it ended, so a finished or failed conversion can be
+ * told apart from one that never happened.
+ */
+export const vaultAtRestLog = table(
+  'vault_at_rest_log',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    kind: text('kind').notNull(),
+    startedAt: text('started_at').notNull(),
+    finishedAt: text('finished_at'),
+    total: integer('total').notNull().default(0),
+    result: text('result').notNull().default('running'),
+  },
+  (t) => [index('vault_at_rest_log_started_idx').on(t.startedAt)],
+)
+export type VaultAtRestLogRow = typeof vaultAtRestLog.$inferSelect
+
+/**
  * The workspace vault epoch (migration 616, spec 27 ENC-294): one row per bump, and the highest row is
  * the epoch in force. A member removal writes a row inside the removal transaction, so the epoch and
  * the removal cannot disagree. Content written under an epoch cannot be opened by a wrap from an
@@ -11148,6 +11299,26 @@ export const pageRelations = table(
 )
 export type PageRelationRow = typeof pageRelations.$inferSelect
 
+/**
+ * Stored edges of kind `relation` (KNW-531, migration 690): one row per target of a relation, kept
+ * in step by diffing each edit. A two-way relation's reverse edge is virtual and has no row.
+ */
+export const pageRelationEdges = table(
+  'page_relation_edges',
+  {
+    workspaceId: text('workspace_id').notNull(),
+    sourceId: text('source_id').notNull(),
+    targetId: text('target_id').notNull(),
+    kind: text('kind').notNull().default('relation'),
+    propertyName: text('property_name').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.sourceId, t.targetId, t.kind, t.propertyName] }),
+    index('page_relation_edges_target_idx').on(t.workspaceId, t.targetId),
+  ],
+)
+
 /** A related-panel row one person hid (spec 04.36 PGS-471 rule 5, migration 203). */
 export const relatedHidden = table(
   'related_hidden',
@@ -12074,8 +12245,11 @@ export type TermRow = typeof terms.$inferSelect
  * this table says the session itself happened, which is what makes "ended" a fact with a reason rather
  * than a set of rows that stopped beating.
  *
- * Nothing in this tree writes it yet. The writer is the collaboration session route, which lands on its
- * own; until then the table is defined and migrated but empty, and no rule here reads it.
+ * Nothing in this tree writes it yet, and section 6 slice S6-J (LIB-1) recorded that as a decision
+ * rather than leaving it ambiguous: the writer is the collaboration session route, which is presence
+ * work owned by S6-H, so a plan-sharing slice growing a second presence writer would be the defect
+ * this section exists to avoid. The table is defined and migrated and stays empty until that route
+ * lands; no rule reads it, and nothing reads a plan share out of it.
  */
 export const collabSessions = table(
   'collab_sessions',
@@ -12379,6 +12553,779 @@ export const captureAttachments = table(
 export type CaptureAttachmentRow = typeof captureAttachments.$inferSelect
 
 /**
+ * Handwriting that may be searched (migration 665, SRCH-1, spec 18/17 LSR-005). A notebook is searchable only after
+ * the reader opted it in; opting out deletes its recognized text. Derived and per device, never synced.
+ */
+export const inkSearchOptin = table(
+  'ink_search_optin',
+  {
+    ownerType: text('owner_type').notNull(),
+    ownerId: text('owner_id').notNull(),
+    optedInAt: text('opted_in_at').notNull(),
+  },
+  (t) => [uniqueIndex('ink_search_optin_owner_uq').on(t.ownerType, t.ownerId)],
+)
+export type InkSearchOptinRow = typeof inkSearchOptin.$inferSelect
+
+/** One row per recognized ink page: a re-run replaces the row, and a page that is gone takes its text with it. */
+export const inkRecognizedPages = table(
+  'ink_recognized_pages',
+  {
+    pageKey: text('page_key').primaryKey(),
+    ownerType: text('owner_type').notNull(),
+    ownerId: text('owner_id').notNull(),
+    pageNo: integer('page_no').notNull().default(0),
+    text: text('text').notNull(),
+    confidence: real('confidence').notNull(),
+    modelVersion: text('model_version').notNull(),
+    recognizedAt: text('recognized_at').notNull(),
+  },
+  (t) => [index('ink_recognized_pages_owner_idx').on(t.ownerType, t.ownerId)],
+)
+export type InkRecognizedPageRow = typeof inkRecognizedPages.$inferSelect
+
+/* -------------------------------------------------------------------------------------------------
+ * Course authoring (spec 20.22 LMS-216..220, 20.26 LMS-241..245; migration 667, section 6 slice I).
+ *
+ * The rules for every table here live in `@learning-hub/core/courses` (`changelog.ts`,
+ * `release-note.ts`, `feedback.ts`); these rows are what those rules read and write. Nothing in this
+ * block decides a rule: a changelog line is built from a stored change, a release note keeps the
+ * earlier texts it replaced, and a feedback note keeps the state the learner and the author moved it
+ * through.
+ * ---------------------------------------------------------------------------------------------- */
+
+/**
+ * One change to a course, as the changelog reads it back (LMS-241..244). `before`/`after` are the
+ * values the line shows around its arrow, kept as JSON because a field can be a number, a list or a
+ * word; `label` is data and is escaped at render, never stored as markup.
+ */
+export const courseChangelogEntries = table(
+  'course_changelog_entries',
+  {
+    id: text('id').notNull(),
+    workspaceId: text('workspace_id').notNull(),
+    courseId: text('course_id').notNull(),
+    /** The course edition the change belongs to; a changelog is per edition. */
+    edition: text('edition').notNull(),
+    entity: text('entity').notNull(),
+    kind: text('kind').notNull(),
+    key: text('key').notNull(),
+    label: text('label').notNull(),
+    field: text('field'),
+    before: text('before', { mode: 'json' }).$type<unknown>(),
+    after: text('after', { mode: 'json' }).$type<unknown>(),
+    detailFrom: text('detail_from'),
+    detailTo: text('detail_to'),
+    at: text('at').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.workspaceId, t.id] }),
+    index('course_changelog_course_idx').on(t.workspaceId, t.courseId, t.edition, t.at),
+  ],
+)
+export type CourseChangelogRow = typeof courseChangelogEntries.$inferSelect
+
+/**
+ * An author's release note (LMS-245). `history` keeps every text an edit replaced, oldest first, so
+ * a learner who read the earlier note is never shown a different story; the ten minute edit window
+ * is enforced by `editNote`, not by a column.
+ */
+export const courseReleaseNotes = table(
+  'course_release_notes',
+  {
+    id: text('id').notNull(),
+    workspaceId: text('workspace_id').notNull(),
+    courseId: text('course_id').notNull(),
+    edition: text('edition').notNull(),
+    body: text('body').notNull(),
+    locale: text('locale').notNull(),
+    at: integer('at').notNull(),
+    history: text('history', { mode: 'json' })
+      .$type<{ body: string; at: number }[]>()
+      .notNull()
+      .default([]),
+    updatedAt: text('updated_at').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.workspaceId, t.id] }),
+    uniqueIndex('course_release_notes_edition_uq').on(t.workspaceId, t.courseId, t.edition),
+  ],
+)
+export type CourseReleaseNoteRow = typeof courseReleaseNotes.$inferSelect
+
+/**
+ * A learner's note to a course author (LMS-216..218): plain text, one kind, the edition they were
+ * reading, and the state it moved through. `shareName` is the learner's own choice, so anonymous is
+ * the default and `authorSees` never guesses.
+ */
+export const courseFeedbackNotes = table(
+  'course_feedback_notes',
+  {
+    id: text('id').notNull(),
+    workspaceId: text('workspace_id').notNull(),
+    courseId: text('course_id').notNull(),
+    unitId: text('unit_id').notNull(),
+    edition: text('edition').notNull(),
+    learnerId: text('learner_id').notNull(),
+    kind: text('kind').notNull(),
+    body: text('body').notNull(),
+    state: text('state').notNull().default('pending'),
+    /** Epoch milliseconds, the unit the rule module counts in. */
+    at: integer('at').notNull(),
+    shareName: integer('share_name', { mode: 'boolean' }).notNull().default(false),
+    readAt: integer('read_at'),
+  },
+  (t) => [
+    primaryKey({ columns: [t.workspaceId, t.id] }),
+    index('course_feedback_course_idx').on(t.workspaceId, t.courseId, t.at),
+    index('course_feedback_learner_idx').on(t.workspaceId, t.learnerId, t.at),
+  ],
+)
+export type CourseFeedbackNoteRow = typeof courseFeedbackNotes.$inferSelect
+
+/** An author's single reply to one note, to that learner only (LMS-218). */
+export const courseFeedbackReplies = table(
+  'course_feedback_replies',
+  {
+    id: text('id').notNull(),
+    workspaceId: text('workspace_id').notNull(),
+    noteId: text('note_id').notNull(),
+    authorId: text('author_id').notNull(),
+    body: text('body').notNull(),
+    at: integer('at').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.workspaceId, t.id] }),
+    uniqueIndex('course_feedback_replies_note_uq').on(t.workspaceId, t.noteId),
+  ],
+)
+export type CourseFeedbackReplyRow = typeof courseFeedbackReplies.$inferSelect
+
+/**
+ * Notes on one unit, kind and edition merged into one issue (LMS-220). `noteIds` is the merge, so
+ * closing an issue keeps every note it holds; the row never deletes a note.
+ */
+export const courseFeedbackIssues = table(
+  'course_feedback_issues',
+  {
+    id: text('id').notNull(),
+    workspaceId: text('workspace_id').notNull(),
+    courseId: text('course_id').notNull(),
+    unitId: text('unit_id').notNull(),
+    kind: text('kind').notNull(),
+    edition: text('edition').notNull(),
+    noteIds: text('note_ids', { mode: 'json' }).$type<string[]>().notNull().default([]),
+    state: text('state').notNull().default('open'),
+    reason: text('reason'),
+    at: integer('at').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.workspaceId, t.id] }),
+    index('course_feedback_issues_unit_idx').on(t.workspaceId, t.courseId, t.unitId),
+  ],
+)
+export type CourseFeedbackIssueRow = typeof courseFeedbackIssues.$inferSelect
+
+/* -------------------------------------------------------------------------------------------------
+ * Reporting a wrong marked answer (spec 20.22 LMS-219; migration 668, section 6 slice I).
+ *
+ * The report carries the item, the bank version the learner answered and their own answer, and it
+ * moves no mark by itself. An accepted report records a correction for new attempts; released marks
+ * follow the released-marks rule, which the caller states as a number it is allowed to re-mark.
+ * ---------------------------------------------------------------------------------------------- */
+
+export const itemReports = table(
+  'item_reports',
+  {
+    id: text('id').notNull(),
+    workspaceId: text('workspace_id').notNull(),
+    itemId: text('item_id').notNull(),
+    /** The bank version the learner answered, so a later fix does not rewrite history. */
+    bankVersion: integer('bank_version').notNull(),
+    learnerId: text('learner_id').notNull(),
+    answer: text('answer').notNull(),
+    state: text('state').notNull().default('sent'),
+    at: integer('at').notNull(),
+    /** The bank owner the report routes to, resolved when it is sent (LMS-219 rule 2). */
+    bankOwnerId: text('bank_owner_id'),
+    /** When the learner was told the outcome, so they hear it once (LMS-219 rule 4). */
+    outcomeSeenAt: integer('outcome_seen_at'),
+  },
+  (t) => [
+    primaryKey({ columns: [t.workspaceId, t.id] }),
+    index('item_reports_item_idx').on(t.workspaceId, t.itemId, t.at),
+    index('item_reports_state_idx').on(t.workspaceId, t.state, t.at),
+  ],
+)
+export type ItemReportRow = typeof itemReports.$inferSelect
+
+/** A correction accepted from one report (LMS-219 rule 3). One per report, never edited. */
+export const itemCorrections = table(
+  'item_corrections',
+  {
+    id: text('id').notNull(),
+    workspaceId: text('workspace_id').notNull(),
+    itemId: text('item_id').notNull(),
+    correct: text('correct').notNull(),
+    at: integer('at').notNull(),
+    fromReportId: text('from_report_id').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.workspaceId, t.id] }),
+    uniqueIndex('item_corrections_report_uq').on(t.workspaceId, t.fromReportId),
+  ],
+)
+export type ItemCorrectionRow = typeof itemCorrections.$inferSelect
+
+/**
+ * Property conversions an author may undo (DBS-064): one row per conversion, holding the undo entry
+ * the rule built. `undo` is that entry verbatim, so undoing needs no second rule.
+ */
+export const dbPropertyConversions = table('db_property_conversions', {
+  id: text('id').primaryKey(),
+  workspaceId: text('workspace_id').notNull(),
+  databaseId: text('database_id').notNull(),
+  propertyId: text('property_id').notNull(),
+  fromType: text('from_type').notNull(),
+  toType: text('to_type').notNull(),
+  undo: text('undo', { mode: 'json' })
+    .$type<import('@learning-hub/core/databases/convert').ConversionUndo>()
+    .notNull(),
+  at: integer('at').notNull(),
+  undoneAt: integer('undone_at'),
+})
+
+/**
+ * Plan shares (spec 19.14, PLN-230 to PLN-237): the row behind a link that lets another person
+ * open one study plan, and the row that withdraws it. The rules live in
+ * `packages/core/src/share/plan-share.ts`; this table is the storage they describe.
+ *
+ * The shape cannot hold a view count, a last-viewed time, an IP or a per-person viewer table
+ * (PLN-237 rule 2). `copy_count` is a total with no identity (PLN-237 rule 5) and `token_hash` is
+ * the sha256 of the token, so a leaked table cannot be turned back into a working link.
+ * A withdrawal never deletes the row: `revoked_at` keeps the token hash reserved (PLN-234 rule 1).
+ */
+export const planShares = table(
+  'plan_shares',
+  {
+    id: text('id').primaryKey(),
+    /** `study_plans.id`: the saved weekly plan this share points at. */
+    planId: integer('plan_id').notNull(),
+    ownerId: text('owner_id').notNull(),
+    tokenHash: text('token_hash').notNull(),
+    /** 'link' | 'invite' (core `PlanShareVisibility`). */
+    visibility: text('visibility').$type<'link' | 'invite'>().notNull(),
+    groupId: text('group_id'),
+    /** 'countdown' | 'plan' (core `PlanShareMode`). */
+    mode: text('mode').$type<'countdown' | 'plan'>().notNull(),
+    includeExamDate: integer('include_exam_date', { mode: 'boolean' }).notNull().default(false),
+    includeTargets: integer('include_targets', { mode: 'boolean' }).notNull().default(false),
+    allowCopy: integer('allow_copy', { mode: 'boolean' }).notNull().default(false),
+    copyCount: integer('copy_count').notNull().default(0),
+    /** Every real countdown/plan switch, with its time (PLN-235 rule 8). JSON, read as `ScopeChange[]`. */
+    scopeChanges: text('scope_changes', { mode: 'json' })
+      .$type<{ at: number; from: string; to: string }[]>()
+      .notNull(),
+    createdAt: integer('created_at').notNull(),
+    revokedAt: integer('revoked_at'),
+    /** 'owner' | 'owner_deleted' | 'plan_deleted' | 'group_deleted' (core `ShareRevokeReason`). */
+    revokedReason: text('revoked_reason'),
+  },
+  (t) => [
+    uniqueIndex('plan_shares_token_uq').on(t.tokenHash),
+    index('plan_shares_plan_idx').on(t.planId),
+    index('plan_shares_owner_idx').on(t.ownerId),
+  ],
+)
+export type PlanShareRow = typeof planShares.$inferSelect
+
+/**
+ * One named recipient's permission to open a plan share (spec 19.14, PLN-231): an expiry, a state
+ * and nothing granted until the named person accepts. The handle is stored exactly as the owner
+ * typed it, because that is what the owner sees later (PLN-237 rule 4); comparison goes through
+ * `normalizeHandle` in core, never through this column.
+ */
+export const planShareInvites = table(
+  'plan_share_invites',
+  {
+    id: text('id').primaryKey(),
+    shareId: text('share_id')
+      .notNull()
+      .references(() => planShares.id, { onDelete: 'cascade' }),
+    recipientHandle: text('recipient_handle').notNull(),
+    /** 'pending' | 'accepted' | 'revoked' | 'expired' (core `InviteState`). */
+    state: text('state').$type<'pending' | 'accepted' | 'revoked' | 'expired'>().notNull(),
+    createdAt: integer('created_at').notNull(),
+    expiresAt: integer('expires_at').notNull(),
+    acceptedAt: integer('accepted_at'),
+    acceptedBy: text('accepted_by'),
+    /** Set by a re-scope after acceptance (PLN-231 rule 7). Null means the share's own mode. */
+    modeOverride: text('mode_override').$type<'countdown' | 'plan'>(),
+  },
+  (t) => [index('plan_share_invites_share_idx').on(t.shareId)],
+)
+export type PlanShareInviteRow = typeof planShareInvites.$inferSelect
+
+/**
+ * One row per account per onboarding tip (spec 13.1328 replay, 13.1339 reset; COL-151 rule 10).
+ *
+ * A tip is shown, can be silenced for good, can be replayed on request and can be reset in one
+ * action. Those four facts need to outlive a reload, so they live here rather than in the browser:
+ * a silenced tip that comes back after a restart is the defect the rule exists to prevent. The row
+ * is keyed by the account and not by the workspace, because a person who joins twenty workspaces
+ * sees the welcome checklist once.
+ *
+ * The rules are in `packages/core/src/onboarding-tips/tips.ts`; this table only remembers.
+ */
+export const onboardingTips = table(
+  'onboarding_tips',
+  {
+    ownerId: text('owner_id').notNull(),
+    tipId: text('tip_id').notNull(),
+    seenCount: integer('seen_count').notNull().default(0),
+    lastSeenAt: text('last_seen_at'),
+    /** Set while the tip is silenced; cleared by a replay or a reset. */
+    silencedAt: text('silenced_at'),
+    updatedAt: text('updated_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.ownerId, t.tipId] })],
+)
+export type OnboardingTipRow = typeof onboardingTips.$inferSelect
+
+/**
+ * One operator console attempt and the record it produced (spec 15.13 SUP-003, spec 27.18
+ * ENC-178). Number 674. No column here can hold a secret value: the console refuses a
+ * secret-shaped parameter before the row is built, and the table has nowhere to put one.
+ */
+export const operatorActions = table('operator_actions', {
+  id: text('id').primaryKey(),
+  actor: text('actor').notNull(),
+  target: text('target').notNull(),
+  action: text('action').notNull(),
+  reason: text('reason').notNull(),
+  allowed: integer('allowed').notNull(),
+  params: text('params', { mode: 'json' })
+    .$type<Record<string, string | number | boolean>>()
+    .notNull(),
+  at: integer('at').notNull(),
+})
+
+// ─── The workspace subscription row (SUB-1, spec 15.61 to 15.63, 15.76, 15.93) ──────────────
+
+/**
+ * The workspace's subscription: the one row that says whether we charge again and when.
+ *
+ * Before this table the tree held entitlements only (a plan id, its grants and its restrictions), so
+ * a period end had no home and eight billing modules could not be wired: cancellation had nothing to
+ * end "at the period's end", the pause pair had no resume date, the trial and renewal reminders had
+ * no end and no renewal date, and the period switch had no current period to leave. This row is that
+ * single source: `packages/core/src/billing/subscription-row.ts` turns it into each module's own
+ * input, and nothing else may answer "will we charge you again, and when".
+ *
+ * Deliberately absent (PLN-005): a price, a discount, a spend meter, a provider reference and a
+ * dispute path. The row carries the period, not the money, which is why `billing-period.ts` still
+ * has no price to quote and its caller says so instead of inventing one.
+ *
+ * Device-local by design (sync.ts SKIP_TABLES), like `workspace_entitlements`: hosted billing state
+ * is mirrored per device, and merging two devices' rows could let a stale copy restore a renewal the
+ * owner cancelled.
+ */
+export const workspaceSubscriptions = table(
+  'workspace_subscriptions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    /** The local app has one workspace; the column exists so hosted rows join later. */
+    workspaceId: text('workspace_id').notNull().default('local'),
+    planId: text('plan_id').notNull(),
+    /** `trialing`, `active`, `paused`, `cancelled` or `ended` (SUB-1's own states). */
+    state: text('state').notNull().default('active'),
+    /** `monthly` or `annual`: the period the pause and the switch count in. */
+    billingPeriod: text('billing_period').notNull().default('monthly'),
+    /** The first instant of the paid period. */
+    periodStart: text('period_start').notNull(),
+    /** The instant the paid terms end: what a cancellation ends at (CNL-001). */
+    periodEnd: text('period_end').notNull(),
+    /** The date the provider charges again; null once renewal has stopped (RNM-001). */
+    renewalAt: text('renewal_at'),
+    /** The trial's own window, so the two trial mails have an end to count back from (TRI-003). */
+    trialStartedAt: text('trial_started_at'),
+    trialEndsAt: text('trial_ends_at'),
+    /** Which trial mails went out, so a trial gets two and no more. */
+    trialRemindersSent: text('trial_reminders_sent', { mode: 'json' })
+      .$type<string[]>()
+      .notNull()
+      .default([]),
+    /** Renewal stopped, the period still runs (CNL-001 rule 2). */
+    cancelAtPeriodEnd: integer('cancel_at_period_end', { mode: 'boolean' })
+      .notNull()
+      .default(false),
+    cancelledAt: text('cancelled_at'),
+    /** The optional reason choice from `cancellation-reason.ts`; the free text stays on the event. */
+    cancelReason: text('cancel_reason'),
+    /** Where a pause ends and the charge resumes (PSB-001). */
+    pauseUntil: text('pause_until'),
+    pausedAt: text('paused_at'),
+    /** When the resume notice went out, so it goes once (PSB-003 rule 1). */
+    resumeNoticedAt: text('resume_noticed_at'),
+    /** The renewal instant the last reminder was sent for (RNM-002 rule 2). */
+    lastRemindedFor: text('last_reminded_for'),
+    /** Seats the period is billed for; the seat limit itself comes from the entitlements. */
+    seats: integer('seats').notNull().default(1),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [uniqueIndex('workspace_subscriptions_workspace_uq').on(t.workspaceId)],
+)
+
+export type WorkspaceSubscriptionRow = typeof workspaceSubscriptions.$inferSelect
+
+// ─── The kept cleaned source (SNAP-1, spec 17.09 CNV-008) ───────────────────────────────────
+
+/**
+ * The cleaned source a capture keeps, and the day it goes.
+ *
+ * A degraded capture always keeps its cleaned source, a lossy one keeps it only when the workspace
+ * turned the setting on, and the snapshot is capped at 8 MB and expires thirty days after it was
+ * kept (`packages/core/src/convert/snapshot.ts` holds those rules). This is a privacy surface, so
+ * the row is device-local (sync.ts SKIP_TABLES): the page a person captured is not carried to
+ * another device by a sync merge, and a deleted snapshot cannot come back from a peer's copy.
+ *
+ * `snapshot_expires_at` is stored rather than recomputed, so changing the retention constant later
+ * cannot shorten or extend a snapshot that already exists.
+ */
+export const captureSourceSnapshots = table(
+  'capture_source_snapshots',
+  {
+    /** The capture this cleaned source belongs to: one snapshot per capture. */
+    captureId: integer('capture_id').primaryKey(),
+    workspaceId: text('workspace_id').notNull().default('local'),
+    /** The cleaned HTML, capped by `snapshotCapped`. */
+    sourceSnapshot: text('source_snapshot').notNull(),
+    /** Its size in bytes, so the screen can say what is stored without reading the document. */
+    snapshotBytes: integer('snapshot_bytes').notNull(),
+    keptAt: text('kept_at').notNull(),
+    /** Exactly thirty days after `keptAt`; the purge deletes at or after this instant. */
+    snapshotExpiresAt: text('snapshot_expires_at').notNull(),
+  },
+  (t) => [index('capture_source_snapshots_expiry_idx').on(t.snapshotExpiresAt)],
+)
+
+export type CaptureSourceSnapshotRow = typeof captureSourceSnapshots.$inferSelect
+
+/**
+ * The per-workspace opt-in for keeping a cleaned source (SNAP-1). Default off, and the row is the
+ * only place the choice lives: the screen, the write path and the conversion all read it here.
+ */
+export const captureSnapshotSettings = table('capture_snapshot_settings', {
+  workspaceId: text('workspace_id').primaryKey(),
+  /** Off by default: a lossy conversion keeps nothing until the person says so. */
+  keepSource: integer('keep_source', { mode: 'boolean' }).notNull().default(false),
+  updatedAt: text('updated_at')
+    .notNull()
+    .$defaultFn(() => new Date().toISOString()),
+  /** The member who changed it, so the choice has an author. */
+  updatedBy: text('updated_by'),
+})
+
+export type CaptureSnapshotSettingRow = typeof captureSnapshotSettings.$inferSelect
+
+/**
+ * One row per deleted snapshot (SNAP-1): what went, when, and why. The retention job writes
+ * `thirty-days` and the person writes `person`, so "did the purge run" and "did they delete it
+ * earlier" are both answerable after the bytes are gone.
+ */
+export const captureSnapshotPurges = table(
+  'capture_snapshot_purges',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    workspaceId: text('workspace_id').notNull().default('local'),
+    captureId: integer('capture_id').notNull(),
+    /** How many bytes were deleted, so the audit says what went and not only that something did. */
+    snapshotBytes: integer('snapshot_bytes').notNull(),
+    purgedAt: text('purged_at').notNull(),
+    /** `thirty-days` for the job, `person` for a reader who deleted it earlier. */
+    reason: text('reason').notNull(),
+    /** A member id, or `system` for the retention job. */
+    actor: text('actor').notNull(),
+  },
+  (t) => [index('capture_snapshot_purges_capture_idx').on(t.captureId)],
+)
+
+export type CaptureSnapshotPurgeRow = typeof captureSnapshotPurges.$inferSelect
+
+/**
+ * Ink regions (migration 673, spec 18.55 ZNE-001..008): a labelled rectangle on an ink page, in page fractions.
+ * Stored with the page it marks (`pageKey` is `ink_pages.page_key`), so the same region means the same place
+ * at any page size. `deletedAt` is a tombstone: sync carries the removal and undo restores the same id.
+ */
+export const inkRegions = table(
+  'ink_regions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    pageKey: text('page_key').notNull(),
+    regionKey: text('region_key').notNull(),
+    label: text('label').notNull(),
+    kind: text('kind').notNull().default('text'),
+    x: real('x').notNull(),
+    y: real('y').notNull(),
+    w: real('w').notNull(),
+    h: real('h').notNull(),
+    /** Recognised or typed text inside the region, searched for the kinds that read their text. */
+    text: text('text').notNull().default(''),
+    noteIdsJson: text('note_ids_json').notNull().default('[]'),
+    authorId: text('author_id').notNull(),
+    createdAt: text('created_at').notNull(),
+    updatedAt: text('updated_at').notNull(),
+    deletedAt: text('deleted_at'),
+  },
+  (t) => [
+    uniqueIndex('ink_regions_key_uq').on(t.pageKey, t.regionKey),
+    index('ink_regions_page_idx').on(t.pageKey),
+  ],
+)
+export type InkRegionRow = typeof inkRegions.$inferSelect
+
+/**
+ * A shared study plan copied into the viewer's own account (PLN-232 rules 4 and 5, LIB-1).
+ *
+ * Deliberately has no share id, source plan id or sharer id: a copy belongs to the viewer and
+ * cannot be traced back to the link it came from. `blocks` is the titles and per-day targets the
+ * viewer was allowed to see, nothing the owner left out.
+ */
+export const planCopies = table(
+  'plan_copies',
+  {
+    id: text('id').primaryKey(),
+    ownerId: text('owner_id').notNull(),
+    title: text('title').notNull(),
+    courseName: text('course_name'),
+    blocks: text('blocks', { mode: 'json' })
+      .$type<{ title: string; dailyTarget: number | null }[]>()
+      .notNull(),
+    examDate: text('exam_date'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [index('plan_copies_owner_idx').on(t.ownerId)],
+)
+export type PlanCopyRow = typeof planCopies.$inferSelect
+
+/**
+ * A sound or scene pack published to the pack marketplace (AUDIO-1, spec 08 file 35 and 38xx).
+ * One row per pack id: the version number readers compare, the state a withdrawal sets and the
+ * author the update rules hold fixed. The manifests live in `audio_pack_versions`.
+ */
+export const audioPackListings = table('audio_pack_listings', {
+  packId: text('pack_id').primaryKey(),
+  workspaceId: text('workspace_id').notNull().default('local'),
+  kind: text('kind').notNull(),
+  name: text('name').notNull(),
+  author: text('author').notNull(),
+  license: text('license').notNull(),
+  currentVersion: integer('current_version').notNull(),
+  /** `available`, `withdrawn` or `withdrawn_safety` (AMB-3803). */
+  state: text('state').notNull().default('available'),
+  withdrawnAt: text('withdrawn_at'),
+  createdAt: text('created_at')
+    .notNull()
+    .$defaultFn(() => new Date().toISOString()),
+  updatedAt: text('updated_at')
+    .notNull()
+    .$defaultFn(() => new Date().toISOString()),
+})
+export type AudioPackListingRow = typeof audioPackListings.$inferSelect
+
+/** Every accepted version of a listing, with the measurements the update rules compare. */
+export const audioPackVersions = table(
+  'audio_pack_versions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    packId: text('pack_id').notNull(),
+    version: integer('version').notNull(),
+    manifest: text('manifest').notNull(),
+    sizeBytes: integer('size_bytes').notNull(),
+    peakDb: real('peak_db').notNull(),
+    maxTransientDb: real('max_transient_db').notNull(),
+    loopPoints: text('loop_points').notNull().default('{}'),
+    /** The one-line change note the details show, or null for a first version (AMB-3802 rule 6). */
+    changeNote: text('change_note'),
+    publishedAt: text('published_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [uniqueIndex('audio_pack_versions_key_uq').on(t.packId, t.version)],
+)
+export type AudioPackVersionRow = typeof audioPackVersions.$inferSelect
+
+/**
+ * The newest write of each account-scope setting (SET-2, migration 696). One row per account and
+ * setting id: the value as the settings shell encodes it, the device that wrote it and the server
+ * clock time it was accepted. Device-scope settings never get a row (the registry keeps them off
+ * sync), and the table is server-local (sync.ts SKIP_TABLES) because it is the sync log itself.
+ */
+export const settingsSyncWrites = table(
+  'settings_sync_writes',
+  {
+    accountId: text('account_id').notNull(),
+    key: text('key').notNull(),
+    value: text('value').notNull(),
+    device: text('device').notNull(),
+    at: integer('at').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.accountId, t.key] }),
+    index('settings_sync_writes_at_idx').on(t.accountId, t.at),
+  ],
+)
+
+export type SettingsSyncWriteRow = typeof settingsSyncWrites.$inferSelect
+
+// ─── Learner placement (LMS-081, spec 20.7) ───────────────────────────────────────────────────
+
+/**
+ * One placement check a learner took in one course. A retake adds a row and the newest row is the
+ * placement; the earlier rows stay as history (LMS-081 rule 5). A skipped check writes no row at
+ * all (rule 8), so a row is always a check that was taken. There is no mark and no grade here: the
+ * row holds the count of right answers, the number of items and the unit the plan starts at.
+ * Number 687.
+ */
+export const placementResults = table(
+  'placement_results',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    userId: text('user_id').notNull(),
+    courseId: integer('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    correctCount: integer('correct_count').notNull(),
+    itemCount: integer('item_count').notNull(),
+    /** The unit the plan starts at; null only if the unit row was removed after the check. */
+    placedUnitId: integer('placed_unit_id'),
+    /** Per unit: slug, items asked, items right, whether it was shown. */
+    perUnit: text('per_unit', { mode: 'json' })
+      .$type<{ unit: string; asked: number; right: number; shown: boolean }[]>()
+      .notNull(),
+    /** The bank version the items came from, so the result says which check it was. */
+    bankVersion: integer('bank_version'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [index('placement_results_user_course_idx').on(t.userId, t.courseId, t.createdAt)],
+)
+export type PlacementResultRow = typeof placementResults.$inferSelect
+
+// ─── Section 6 slice S6-AJ: page shell readers (spec 04.44, 05.17, 05.34, 05 KNW-510) ─────────
+
+/**
+ * The last check of one external address in one workspace (KNW-510). Keyed by the normalized
+ * address, so two spellings of one link share the 14 day recheck window. The state is the closed
+ * list in core `links/external-check.ts`; the final address is kept so a cross-host redirect can be
+ * flagged without a second fetch.
+ */
+export const externalLinkChecks = table(
+  'external_link_checks',
+  {
+    workspaceId: text('workspace_id').notNull(),
+    url: text('url').notNull(),
+    host: text('host').notNull(),
+    state: text('state').notNull(),
+    finalUrl: text('final_url'),
+    checkedAt: integer('checked_at').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.workspaceId, t.url] }),
+    index('external_link_checks_host_idx').on(t.workspaceId, t.host, t.checkedAt),
+  ],
+)
+
+/**
+ * One person's home preferences in one workspace (PGS-550, PGS-551): the section layout they
+ * arranged, their landing choice and the workspace notes they dismissed. Per person, so a shared
+ * workspace never forces one member's home on another.
+ */
+export const homePrefs = table(
+  'home_prefs',
+  {
+    workspaceId: text('workspace_id').notNull(),
+    actorId: text('actor_id').notNull(),
+    layout: text('layout', { mode: 'json' }).$type<unknown>().notNull().default([]),
+    landing: text('landing', { mode: 'json' }).$type<unknown>().notNull().default({}),
+    dismissedNoteIds: text('dismissed_note_ids', { mode: 'json' })
+      .$type<readonly string[]>()
+      .notNull()
+      .default([]),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.workspaceId, t.actorId] })],
+)
+
+/**
+ * The one workspace note an admin pins on every member's home (PGS-553). One row per workspace: a
+ * new note replaces the old one, and its new id shows it again to people who dismissed the last.
+ */
+export const workspaceHomeNotes = table('workspace_home_notes', {
+  workspaceId: text('workspace_id').primaryKey(),
+  id: text('id').notNull(),
+  text: text('text').notNull(),
+  link: text('link'),
+  authorId: text('author_id').notNull(),
+  createdAt: integer('created_at').notNull(),
+  expiresAt: integer('expires_at'),
+  showToGuests: integer('show_to_guests', { mode: 'boolean' }).notNull().default(false),
+})
+
+/**
+ * The workspace's human readable id format and its never-reused counter (KNW-480). The counter
+ * only moves forward, so a purged page's number is never handed out again (rule 6).
+ */
+export const workspaceHumanIds = table('workspace_human_ids', {
+  workspaceId: text('workspace_id').primaryKey(),
+  /** Null until the workspace picks a format; pages keep ULID-only ids till then. */
+  format: text('format', { mode: 'json' }).$type<
+    { kind: 'prefix'; prefix: string } | { kind: 'timestamp' }
+  >(),
+  counter: integer('counter').notNull().default(0),
+  updatedAt: integer('updated_at').notNull(),
+})
+
+/**
+ * The plan history (PLN-186): one row per kept entry. Created by migration 553; declared here so the
+ * backup and restore whitelist covers it (a table the schema does not know is left out of a backup).
+ */
+export const planHistory = table(
+  'plan_history',
+  {
+    seq: integer('seq').primaryKey().notNull(),
+    day: text('day').notNull(),
+    kind: text('kind').notNull(),
+    summary: text('summary').notNull(),
+    counts: text('counts').notNull(),
+    linkDay: text('link_day').notNull(),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [index('plan_history_day_idx').on(t.day)],
+)
+
+/**
+ * Reminder catch-up dismissals (RMD-005). Created by migration 566; declared here so the backup
+ * envelope lists it. Device-local like the sync skip list: a read marker on the device that showed the group.
+ */
+export const reminderCatchupAcks = table(
+  'reminder_catchup_acks',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    reminderKey: text('reminder_key').notNull(),
+    dueAt: text('due_at').notNull(),
+    acknowledgedAt: text('acknowledged_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('reminder_catchup_acks_key_idx').on(t.reminderKey, t.dueAt),
+    index('reminder_catchup_acks_ack_idx').on(t.acknowledgedAt),
+  ],
+)
+/**
  * The text layer of a page, native or recognized (spec 18/15 TLR-003; migration 701).
  *
  * One row per revision, so a re-run keeps the layer a highlight was anchored in. `boxes_json` holds
@@ -12407,52 +13354,7 @@ export const pageTextLayers = table(
   ],
 )
 export type PageTextLayerRow = typeof pageTextLayers.$inferSelect
-// ==== T2: plan shares and import batches (spec 19.14, spec 19.08) ==============================
-/**
- * One shared study plan (19.14, PLN-230 to PLN-237). The token is never stored, only its hash, and
- * a withdrawn share keeps its row and its hash so a dead link cannot come back (PLN-234 rule 1).
- * `scopeJson` is the owner's `PlanShareScope`; `scopeChangesJson` the mode switches and their times
- * (PLN-235 rule 8). No viewer identity is stored anywhere on this table (PLN-237 rules 2 and 5).
- */
-export const planShares = table('plan_shares', {
-  id: text('id').primaryKey(),
-  /** `study_plans.id` at the time of sharing; not a foreign key, because a rebuild replaces the plan row. */
-  planId: integer('plan_id').notNull(),
-  ownerId: text('owner_id').notNull(),
-  tokenHash: text('token_hash').notNull(),
-  /** 'link' | 'invite' */
-  visibility: text('visibility').notNull(),
-  /** A group share, when the share was made to a group rather than to anyone with the link. */
-  groupId: text('group_id'),
-  scopeJson: text('scope_json', { mode: 'json' }).$type<PlanShareScope>().notNull(),
-  scopeChangesJson: text('scope_changes_json', { mode: 'json' }).$type<ScopeChange[]>().notNull().default([]),
-  createdAt: integer('created_at').notNull(),
-  revokedAt: integer('revoked_at'),
-  /** 'owner' | 'owner_deleted' | 'plan_deleted' | 'group_deleted' */
-  revokedReason: text('revoked_reason'),
-})
-export type PlanShareRow = typeof planShares.$inferSelect
-
-/**
- * One named recipient of an invite-only share (19.14, PLN-231). The handle stays as the owner typed
- * it, because that is what the owner sees later (PLN-237 rule 4); comparison is done by the core's
- * `normalizeHandle`, never by changing the stored value.
- */
-export const planShareInvites = table('plan_share_invites', {
-  id: text('id').primaryKey(),
-  shareId: text('share_id').notNull(),
-  recipientHandle: text('recipient_handle').notNull(),
-  /** 'pending' | 'accepted' | 'revoked' | 'expired' */
-  state: text('state').notNull(),
-  createdAt: integer('created_at').notNull(),
-  expiresAt: integer('expires_at').notNull(),
-  acceptedAt: integer('accepted_at'),
-  acceptedBy: text('accepted_by'),
-  /** 'countdown' | 'plan' when a re-scope narrowed an accepted invite (PLN-231 rule 7). */
-  modeOverride: text('mode_override'),
-})
-export type PlanShareInviteRow = typeof planShareInvites.$inferSelect
-
+// ==== T2: import batches (spec 19.08; plan sharing is section 6's S6-J, above) ===================
 /**
  * One task import (19.08, PLN-174). `createdIdsJson` and `filledIdsJson` are what an undo acts on, so
  * it never has to match on titles; `undoneAt` is set once and kept, so a second undo does nothing.

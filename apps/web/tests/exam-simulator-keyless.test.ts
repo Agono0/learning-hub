@@ -17,6 +17,7 @@
  *  - the guard is what produces that: deleting the `continue` in
  *    route.ts makes this file fail, because the card then counts as wrong.
  */
+import { type Body } from './helpers/json'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -65,7 +66,7 @@ async function grade(submissions: Array<{ cardId: number; answer: string }>) {
       json: { action: 'grade', submissions },
     }),
   )
-  return { res, body: (await res.json()) as Record<string, any> }
+  return { res, body: (await res.json()) as Body }
 }
 
 describe('flashcard mock grading with a keyless card', () => {
@@ -114,6 +115,10 @@ describe('flashcard mock grading with a keyless card', () => {
     expect(body.totalQuestions).toBe(1)
     expect(body.correctCount).toBe(0)
     expect(body.score).toBe(0)
-    expect(body.missedCards).toEqual([{ front: '[Exam Miss] Capital of Spain?', back: 'Madrid' }])
+    // The id travels with the miss: it is what the "make cards from the misses" action files under
+    // a deck, and `front`/`back` alone cannot name the card it came from.
+    expect(body.missedCards).toEqual([
+      { cardId: wrongId, front: '[Exam Miss] Capital of Spain?', back: 'Madrid' },
+    ])
   })
 })

@@ -8,6 +8,7 @@
  * server cannot be reached from this sandbox, so the walk is one layer below the socket, not a
  * reading of the guards.
  */
+import { type Body, type RouteModules, routes } from './helpers/json'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -19,10 +20,10 @@ process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-walk-')), 'db.
 
 const MEMBER = 'actor-walk-1'
 
-let H: Record<string, any> = {}
+let H: RouteModules = {}
 
 beforeAll(async () => {
-  H = {
+  H = routes({
     workspaces: await import('@/server/handlers/workspaces/route'),
     pages: await import('@/server/handlers/pages/route'),
     page: await import('@/server/handlers/pages/[id]/route'),
@@ -79,7 +80,7 @@ beforeAll(async () => {
     periodicTemplate: await import('@/server/handlers/periodic-notes/template/route'),
     mentionsIgnore: await import('@/server/handlers/mentions/ignore/route'),
     aiAsk: await import('@/server/handlers/ai/ask/route'),
-  }
+  })
 })
 
 type Row = { route: string; status: string; note: string }
@@ -110,7 +111,7 @@ const memberReq = (path: string, method = 'GET', body?: unknown) =>
 
 const ctx = (params: Record<string, string>) => ({ params: Promise.resolve(params) })
 
-function summary(body: any): string {
+function summary(body: Body): string {
   if (body === null || typeof body !== 'object') return String(body).slice(0, 40)
   const keys = Object.keys(body)
   const arrayKey = keys.find((k) => Array.isArray(body[k]))

@@ -3,6 +3,7 @@
  * filters, the summary banner and the self views. Real handlers over a temp SQLite file, with
  * the owner's credentials on every request.
  */
+import { type Body } from './helpers/json'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -84,7 +85,7 @@ function makeWorkspace() {
   }
   return { ws, ownerId, add }
 }
-const json = async (res: Response) => (await res.json()) as Record<string, any>
+const json = async (res: Response) => (await res.json()) as Body
 
 describe('credentials', () => {
   it('refuses every new route without a principal', async () => {

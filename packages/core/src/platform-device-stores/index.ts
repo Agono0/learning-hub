@@ -20,6 +20,20 @@ export const TASK_TRASH_LIMIT = 200
 export const RECENT_SEARCH_LIMIT = 5
 export const RECENT_SEARCH_MIN_CHARS = 2
 
+/**
+ * The most characters of a query kept on the device. A recents list is a convenience, not an
+ * archive: a pasted paragraph is trimmed to something a person can recognise in a one-line row.
+ */
+export const RECENT_SEARCH_QUERY_MAX = 120
+
+/** Cut a stored query to the stored length, counting characters, not UTF-16 units. */
+export function clampRecentQuery(query: string): string {
+  const chars = Array.from(query)
+  return chars.length > RECENT_SEARCH_QUERY_MAX
+    ? chars.slice(0, RECENT_SEARCH_QUERY_MAX).join('')
+    : query
+}
+
 /** Neither store travels in a sync snapshot (PLAT-968 rule 1, PLAT-969 rule 6). */
 export function storeSyncs(): false {
   return false
@@ -61,11 +75,14 @@ export function emptyTrash(): [] {
   return []
 }
 
-/** Push a query: trim, drop short noise, dedupe case-insensitively to the front, cap (rules 1-3). */
+/** Push a query: trim, clamp, drop short noise, dedupe case-insensitively to the front, cap (rules 1-3). */
 export function pushRecentSearch(list: readonly string[], query: string): string[] {
-  const trimmed = query.trim()
+  const trimmed = clampRecentQuery(query.trim())
   if (trimmed.length < RECENT_SEARCH_MIN_CHARS) return [...list]
-  const withoutDuplicate = list.filter((item) => item.toLowerCase() !== trimmed.toLowerCase())
+  // Existing entries are clamped too, so a long query stored before the cap existed is the same
+  // entry as its cut form instead of a duplicate sitting next to it.
+  const base = list.map((item) => clampRecentQuery(item.trim()))
+  const withoutDuplicate = base.filter((item) => item.toLowerCase() !== trimmed.toLowerCase())
   return [trimmed, ...withoutDuplicate].slice(0, RECENT_SEARCH_LIMIT)
 }
 
@@ -73,6 +90,10 @@ export function pushRecentSearch(list: readonly string[], query: string): string
 export function readRecentSearches(parsed: unknown): string[] {
   if (!Array.isArray(parsed)) return []
   return parsed
-    .filter((item): item is string => typeof item === 'string' && item.trim().length >= 2)
+    .filter(
+      (item): item is string =>
+        typeof item === 'string' && item.trim().length >= RECENT_SEARCH_MIN_CHARS,
+    )
+    .map((item) => clampRecentQuery(item))
     .slice(0, RECENT_SEARCH_LIMIT)
 }

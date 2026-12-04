@@ -7,9 +7,6 @@
  * `cat` never lights up the inside of `concatenate`.
  */
 
-/** Said on a page that cannot show the match (rule 9). */
-export const NO_MATCH_NOTICE = 'Match not shown on this page'
-
 /** The query words a page looks for: quotes removed as the engine removes them, single letters skipped. */
 export function highlightTerms(query: string): string[] {
   return query

@@ -1,6 +1,9 @@
 /**
  * @file index.ts
  * @description Removable storage, container migration, shared-device separation, backup inclusion
+ *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
  * and storage diagnostics (spec 25, PLAT-740..742, PLAT-744, PLAT-745).
  *
  * Pure, no I/O. Removable storage is never where the data lives (PLAT-740 rule 1), a container path

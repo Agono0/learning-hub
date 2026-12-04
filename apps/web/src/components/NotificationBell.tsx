@@ -7,7 +7,7 @@
  * adapter (`@/platform/permissions`), state kept in localStorage. The plugin
  * import stays DYNAMIC: browser bundles never load it.
  */
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useQuery } from '@tanstack/react-query'
 import { Bell, BellOff } from 'lucide-react'

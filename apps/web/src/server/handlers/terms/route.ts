@@ -3,12 +3,21 @@
  *
  * GET  /api/terms?workspaceId=&text=&courseId=&documentId=&tag=   the terms a reader may see, with
  *                                                                  TXM-008's filters and counts
+ * GET  /api/terms?workspaceId=&view=course&courseId=                one course's glossary merged
+ *                                                                  across its documents (TXM-004)
+ * GET  /api/terms?workspaceId=&export=csv                           the glossary as a CSV file (TXM-007)
+ * GET  /api/terms?workspaceId=&lookup=<word>&language=              one word looked up in the
+ *                                                                  workspace's dictionary (TXM-003)
  * POST /api/terms?workspaceId= { action: ... }
  *   add     { term, definition?, documentId?, courseId?, tags?, anchor? }   add one term
  *   edit    { id, definition?, tags?, courseId?, anchor? }                  change its own fields
  *   delete  { id }                                                          drop it and its links
  *   link    { aId, bId }                                                    link two terms both ways
  *   unlink  { aId, bId }                                                    take that link back
+ *   card    { ids }                                                         one review card per term,
+ *                                                                          once (TXM-005)
+ *   import  { csv, courseId?, documentId? }                                 a CSV file read back in
+ *                                                                          (TXM-007)
  *
  * Every handler asks `requirePrincipal` first and then proves the caller holds a seat in the
  * workspace the request names, so a term list is never read across workspaces. The rules (one term
@@ -18,15 +27,30 @@
 import { z } from 'zod'
 import {
   addWorkspaceTerm,
+  createCardsFromTerms,
   deleteWorkspaceTerm,
   editWorkspaceTerm,
+  findOrCreateDeck,
   findTerms,
   getTerm,
   linkWorkspaceTerms,
+  listTerms,
   unlinkWorkspaceTerms,
 } from '@learning-hub/db'
+import {
+  csvToTerms,
+  mergeCourseGlossary,
+  planDictionaryLookup,
+  termKey,
+  termToCard,
+  termsToCsv,
+} from '@learning-hub/core/terms'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
+
+/** The deck a term's card lands in, so the reader finds every glossary card in one place. */
+const GLOSSARY_DECK = 'Glossary'
+const GLOSSARY_DECK_EMOJI = '\u{1F4D6}'
 
 const WORKSPACE_ID = /^[0-9A-HJKMNP-TV-Z]{26}$/
 
@@ -37,6 +61,13 @@ const querySchema = z
     courseId: z.string().max(128).optional(),
     documentId: z.string().max(128).optional(),
     tag: z.string().max(80).optional(),
+    /** `course` answers TXM-004's merged course glossary instead of the flat list. */
+    view: z.literal('course').optional(),
+    /** `csv` answers TXM-007's export as a file. */
+    export: z.literal('csv').optional(),
+    /** TXM-003: the word a reader selected, looked up in the workspace's own dictionary. */
+    lookup: z.string().max(120).optional(),
+    language: z.string().max(16).optional(),
   })
   .strict()
 
@@ -86,6 +117,22 @@ const bodySchema = z.discriminatedUnion('action', [
       bId: z.string().min(1).max(80),
     })
     .strict(),
+  // TXM-005: the reader picked one or more terms and asked for review cards.
+  z
+    .object({
+      action: z.literal('card'),
+      ids: z.array(z.string().min(1).max(80)).min(1).max(100),
+    })
+    .strict(),
+  // TXM-007: a CSV file the reader chose, pasted in as text.
+  z
+    .object({
+      action: z.literal('import'),
+      csv: z.string().min(1).max(500_000),
+      courseId: z.string().max(128).nullable().optional(),
+      documentId: z.string().max(128).nullable().optional(),
+    })
+    .strict(),
 ])
 
 function workspaceOf(req: Request): string {
@@ -100,12 +147,55 @@ function workspaceOf(req: Request): string {
 export const GET = withRoute(async (req: Request) => {
   const workspaceId = workspaceOf(req)
   const query = readQuery(req, querySchema)
-  const result = findTerms(workspaceId, {
+  const filter = {
     text: query.text,
     courseId: query.courseId,
     documentId: query.documentId,
     tag: query.tag,
-  })
+  }
+
+  // TXM-004: one course's glossary, merged across every document that names the course. The merge
+  // rule (one entry per folded spelling, every source kept, two definitions reported as a conflict)
+  // is the module's, so the handler only hands it the terms it already read.
+  if (query.view === 'course') {
+    if (!query.courseId) throw new ApiError(400, 'A courseId is required for the course glossary')
+    const merged = mergeCourseGlossary(findTerms(workspaceId, { courseId: query.courseId }).items)
+    return Response.json({
+      courseId: query.courseId,
+      entries: merged.entries,
+      conflicts: merged.conflicts,
+    })
+  }
+
+  // TXM-007: the glossary as CSV, so a round trip keeps every field.
+  if (query.export === 'csv') {
+    return new Response(termsToCsv(findTerms(workspaceId, filter).items), {
+      headers: {
+        'content-type': 'text/csv; charset=utf-8',
+        'content-disposition': 'attachment; filename="glossary.csv"',
+      },
+    })
+  }
+
+  // TXM-003: one word, looked up in the platform dictionary. The platform dictionary is this
+  // workspace's own glossary: no paid service is called (rule 1), and a workspace with no terms
+  // has no dictionary to answer from, which is the fallback message and never a blank panel.
+  if (query.lookup !== undefined) {
+    const plan = planDictionaryLookup(query.lookup, {
+      language: query.language ?? 'en',
+      available: listTerms(workspaceId).length > 0,
+    })
+    const wanted = termKey(plan.term)
+    const matches =
+      plan.status === 'lookup'
+        ? findTerms(workspaceId, { text: plan.term }).items.filter(
+            (term) => termKey(term.term) === wanted,
+          )
+        : []
+    return Response.json({ plan, matches })
+  }
+
+  const result = findTerms(workspaceId, filter)
   return Response.json({
     terms: result.items,
     counts: result.counts,
@@ -170,6 +260,64 @@ export const POST = withRoute(async (req: Request) => {
       return Response.json({
         a: getTerm(workspaceId, input.aId),
         b: getTerm(workspaceId, input.bId),
+      })
+    }
+    case 'card': {
+      // TXM-005. `termToCard` refuses a term with no definition, because a card that teaches
+      // nothing is worse than no card; the refused ids come back so the reader is told which.
+      const deck = findOrCreateDeck(GLOSSARY_DECK, { emoji: GLOSSARY_DECK_EMOJI })
+      const items: { termId: string; front: string; back: string }[] = []
+      const refused: string[] = []
+      for (const id of input.ids) {
+        const term = getTerm(workspaceId, id)
+        const card = term ? termToCard(term) : null
+        if (!card) {
+          refused.push(id)
+          continue
+        }
+        items.push({ termId: card.termId, front: card.front, back: card.back })
+      }
+      const outcome = createCardsFromTerms(deck.id, items)
+      if (!outcome) throw new ApiError(500, 'The glossary deck could not be opened')
+      return Response.json({
+        deckId: deck.id,
+        deckName: deck.name,
+        created: outcome.created,
+        skippedExisting: outcome.skippedExisting,
+        skippedInvalid: [...refused, ...outcome.skippedInvalid],
+      })
+    }
+    case 'import': {
+      // TXM-007. The parse rule (BOM stripped, header row skipped, a row with no term reported with
+      // its row number) is the module's; every parsed term then takes the same path as a typed one,
+      // so a spelling already in the glossary keeps its definition instead of overwriting it.
+      const parsed = csvToTerms(input.csv, now, {
+        courseId: input.courseId ?? null,
+        documentId: input.documentId ?? null,
+      })
+      let added = 0
+      let existing = 0
+      for (const term of parsed.terms) {
+        const result = addWorkspaceTerm({
+          workspaceId,
+          now,
+          term: {
+            term: term.term,
+            definition: term.definition,
+            documentId: term.documentId,
+            courseId: term.courseId,
+            tags: term.tags,
+            anchor: term.anchor,
+          },
+        })
+        if (result.added) added += 1
+        else existing += 1
+      }
+      return Response.json({
+        rows: parsed.terms.length,
+        added,
+        existing,
+        errors: parsed.errors,
       })
     }
   }

@@ -2,6 +2,9 @@
  * @file index.ts
  * @description AI provider registration contract (spec 25, PLAT-983).
  *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
+ *
  * Pure, no I/O. The five built-in providers register into core's registry when the web server
  * imports the adapters, and every AI route goes through that one module so registration always
  * happens first (rules 1-2). No provider configured is a supported state: every surface shows its

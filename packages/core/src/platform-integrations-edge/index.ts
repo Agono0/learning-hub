@@ -1,6 +1,9 @@
 /**
  * @file index.ts
  * @description Deep-link fallbacks, system search scope, search localization, background network
+ *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
  * limits, certificate pinning and CLI/MCP compatibility
  * (spec 25, PLAT-311..313, PLAT-539, PLAT-542, PLAT-544, PLAT-631, PLAT-694, PLAT-714, PLAT-720,
  * PLAT-757, PLAT-758).

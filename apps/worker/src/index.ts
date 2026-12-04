@@ -17,12 +17,13 @@ import { clientKey, rateLimited } from './rate-limit'
 import { authenticateRequest } from './signed-request'
 import { handleCrashTelemetry } from './telemetry'
 import { parseStatsSync } from './validation'
+import { PUBLISH_MAX_BYTES as CORE_PUBLISH_MAX_BYTES } from '@learning-hub/core/platform-worker-routing/index'
 import { readinessHttpStatus, resolveBuildInfo, runReadiness } from '@learning-hub/core/health'
 
 export { StudyRoom, BossRaid, LeagueRoom, PairingRoom }
 
-/** Largest accepted publish body (a share string plus metadata). Assumed limit. */
-const PUBLISH_MAX_BYTES = 512 * 1024
+/** Largest accepted publish body (a share string plus metadata): held once, in core (spec 25). */
+const PUBLISH_MAX_BYTES = CORE_PUBLISH_MAX_BYTES
 
 function safeTags(raw: unknown): string[] {
   try {

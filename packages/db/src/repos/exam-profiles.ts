@@ -18,6 +18,7 @@ import {
   copyNames,
   deriveDrillPlan,
   draftFromSnapshot,
+  duplicateDraft,
   type ProfileReferenceCounts,
   snapshotFor,
   validateExamProfile,
@@ -386,6 +387,31 @@ export function createExamProfileFromAttempt(
     ok: true,
     profile: createExamProfile(draft.draft, { db, now: opts.now, workspaceId: opts.workspaceId }),
   }
+}
+
+/**
+ * ARE-018 rule 1: a duplicate is an independent draft. The copy rule is `duplicateDraft` in core
+ * ("copy of" in both languages, inside the 120 character name limit, and a config object with no
+ * shared references), so the editor's Duplicate action and the rule cannot drift apart. The copy
+ * always starts unshared: sharing is not part of a draft. Null when the source is not in the
+ * caller's workspace.
+ */
+export function duplicateExamProfile(
+  profileId: number,
+  opts: ExamWorkspaceOptions,
+): ExamProfile | null {
+  const db = opts.db ?? getDb()
+  const source = getExamProfile(profileId, { db, workspaceId: opts.workspaceId })
+  if (!source) return null
+  const draft = duplicateDraft({
+    nameEn: source.nameEn,
+    nameAr: source.nameAr,
+    regionTag: source.regionTag,
+    language: source.language,
+    sourceNote: source.sourceNote,
+    config: source.config,
+  })
+  return createExamProfile(draft, opts)
 }
 
 /** Every stored version of a profile in the caller's workspace, oldest first. */

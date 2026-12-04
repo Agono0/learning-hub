@@ -128,11 +128,16 @@ import { DiagnosticsSection } from '@/components/settings/DiagnosticsSection'
 import { PracticeSection } from './sections/PracticeSection'
 import { OfflineQueueSection } from './sections/OfflineQueueSection'
 import { PerformanceSection } from './sections/PerformanceSection'
+import { EditorPrefsSection } from '@/components/editor-prefs/EditorPrefsSection'
 import { CachedReadsSection } from './sections/CachedReadsSection'
 import { PlaybackSection } from './sections/PlaybackSection'
 import { MotionSection } from './sections/MotionSection'
 import { CalendarSection } from './sections/CalendarSection'
 import { AppearanceSection } from './sections/AppearanceSection'
+import { SimpleModeSection } from './sections/SimpleModeSection'
+import { CognitivePrefsSection } from './sections/CognitivePrefsSection'
+import { OnboardingTipsSection } from './sections/OnboardingTipsSection'
+import { SimpleModeGate } from '@/components/cognitive/SimpleModeGate'
 import { InAppNotices } from '@/components/settings/InAppNotices'
 import { StudyDefaultsSection } from './sections/StudyDefaultsSection'
 import { DiscoverySyncSection } from './sections/DiscoverySyncSection'
@@ -142,6 +147,8 @@ import { PrivacySection } from './sections/PrivacySection'
 import { SharedSpace } from '@/components/settings/SharedSpace'
 import { SoundControls } from '@/components/settings/SoundControls'
 import { SettingsSearchBar } from '@/components/settings/SettingsSearchBar'
+import { SettingsStateShell } from '@/components/settings/SettingsStateShell'
+import { UnsavedChanges } from '@/components/settings/UnsavedChanges'
 import { HistoryRetentionSection } from '@/components/settings/HistoryRetentionSection'
 import { DetoxWizard } from '@/components/DetoxWizard'
 import { queryKeys } from '@/lib/query-keys'
@@ -485,7 +492,7 @@ export default function SettingsPage() {
   const quietHoursRef = useGsapReveal<HTMLDivElement>({ y: 10, stagger: 0.04 })
   const triggersRef = useGsapReveal<HTMLDivElement>({ y: 10, stagger: 0.04 })
 
-  useEffect(() => {
+  const hydrate = () => {
     if (!s) return
     setProvider(s.aiProvider)
     setModel(s.aiModel ?? '')
@@ -505,7 +512,47 @@ export default function SettingsPage() {
     if (s.remindersQuietEnd) setRemindersQuietEnd(s.remindersQuietEnd)
     if (s.remindersDailyCap) setRemindersDailyCap(s.remindersDailyCap)
     if (Array.isArray(s.remindersKinds)) setRemindersKinds(s.remindersKinds)
-  }, [s])
+  }
+  useEffect(hydrate, [s])
+
+  // The page saves with one button, so it is a saved page: it says what is unsaved, warns before
+  // it is left, and can go back to what is stored (BIN-002).
+  const unsavedKeys: string[] = []
+  if (s) {
+    const differs: Array<[string, boolean]> = [
+      ['aiProvider', provider !== s.aiProvider],
+      ['aiModel', model !== (s.aiModel ?? '')],
+      ['aiBaseUrl', baseUrl !== (s.aiBaseUrl ?? '')],
+      ['aiApiKey', apiKey !== ''],
+      ['aiHeaders', headers !== ''],
+      ['desiredRetention', retention !== s.desiredRetention],
+      ['sessionMinutes', sessionMinutes !== s.sessionMinutes],
+      ['reviewTarget', Boolean(s.reviewTarget) && reviewTarget !== s.reviewTarget],
+      ['theme', theme !== normalizeThemePreference(s.theme)],
+      ['hapticsEnabled', s.hapticsEnabled !== undefined && hapticsOn !== s.hapticsEnabled],
+      [
+        'remindersEnabled',
+        s.remindersEnabled !== undefined && remindersEnabled !== s.remindersEnabled,
+      ],
+      [
+        'remindersQuietStart',
+        Boolean(s.remindersQuietStart) && remindersQuietStart !== s.remindersQuietStart,
+      ],
+      [
+        'remindersQuietEnd',
+        Boolean(s.remindersQuietEnd) && remindersQuietEnd !== s.remindersQuietEnd,
+      ],
+      [
+        'remindersDailyCap',
+        Boolean(s.remindersDailyCap) && remindersDailyCap !== s.remindersDailyCap,
+      ],
+      [
+        'remindersKinds',
+        Array.isArray(s.remindersKinds) && remindersKinds.join(',') !== s.remindersKinds.join(','),
+      ],
+    ]
+    for (const [key, changed] of differs) if (changed) unsavedKeys.push(key)
+  }
 
   const fsrsAction = useMutation({
     mutationFn: (payload: {
@@ -683,6 +730,7 @@ export default function SettingsPage() {
         <PageHeader title={t('settings.page.title')} subtitle={t('settings.page.subtitle')} />
       </MotionSurface>
 
+      <SettingsStateShell />
       <SectionJumpNav onJump={jumpToSection} />
       <SettingsSearchBar
         anchorForSection={SETTINGS_ANCHOR_FOR_SECTION}
@@ -870,6 +918,7 @@ export default function SettingsPage() {
         <PracticeSection />
         <OfflineQueueSection />
         <PerformanceSection />
+        <EditorPrefsSection />
         <CachedReadsSection />
       </MotionSurface>
 
@@ -964,6 +1013,9 @@ export default function SettingsPage() {
         <LanguageSection />
         <CalendarSection />
         <AppearanceSection />
+        <SimpleModeSection />
+        <CognitivePrefsSection />
+        <OnboardingTipsSection />
         <StudyDefaultsSection />
         <KeyboardSection />
         <BackupSection />
@@ -1303,17 +1355,19 @@ export default function SettingsPage() {
       {/* ── Low-frequency sections (audit L6): collapsed accordion so the page
           scans; the jump chips expand an item before scrolling to it. ── */}
       <MotionSurface id="settings.page" when="view">
-        <Accordion
-          type="multiple"
-          value={openAdvanced}
-          onValueChange={setOpenAdvanced}
-          className="space-y-4"
-        >
-          <OnlineIdentitySection />
-          <PowerToolsSection />
-          <AnkiConnectSection />
-          <WorldSettingsSection />
-        </Accordion>
+        <SimpleModeGate section="advanced">
+          <Accordion
+            type="multiple"
+            value={openAdvanced}
+            onValueChange={setOpenAdvanced}
+            className="space-y-4"
+          >
+            <OnlineIdentitySection />
+            <PowerToolsSection />
+            <AnkiConnectSection />
+            <WorldSettingsSection />
+          </Accordion>
+        </SimpleModeGate>
       </MotionSurface>
 
       <MotionSurface id="settings.page" when="view">
@@ -1332,6 +1386,7 @@ export default function SettingsPage() {
           </Button>
           <p className="text-xs text-tertiary">{t('settings.save.deviceNote')}</p>
         </div>
+        <UnsavedChanges dirty={unsavedKeys} onReset={hydrate} />
       </MotionSurface>
     </div>
   )

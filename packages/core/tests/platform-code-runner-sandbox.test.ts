@@ -17,16 +17,13 @@ const worker = readFileSync(
   'utf8',
 )
 
-const shippedList = (): string[] => {
-  const block =
-    /export const WORKER_BLOCKED_GLOBALS = \[([\s\S]*?)\] as const/.exec(worker)?.[1] ?? ''
-  return [...block.matchAll(/'([^']+)'/g)].map((m) => m[1] as string)
-}
-
 describe('the policy list is the shipped one', () => {
-  it('every shipped name is in this module and nothing extra', () => {
-    expect(shippedList().length).toBeGreaterThan(10)
-    expect([...WORKER_BLOCKED_GLOBALS]).toEqual(shippedList())
+  it('the worker module imports the list from here and holds no copy', () => {
+    expect(WORKER_BLOCKED_GLOBALS.length).toBeGreaterThan(10)
+    expect(worker).toContain(
+      "import { WORKER_BLOCKED_GLOBALS } from '@learning-hub/core/platform-code-runner-sandbox/index'",
+    )
+    expect(worker).not.toMatch(/WORKER_BLOCKED_GLOBALS = \[/)
   })
 })
 

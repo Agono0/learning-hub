@@ -26,7 +26,8 @@ describe('PLAT-1010 worker routing and publish bounds', () => {
   })
 
   it('rule 3: the publish cap matches the entry and rejects before parsing', () => {
-    expect(workerIndex).toContain('PUBLISH_MAX_BYTES = 512 * 1024')
+    expect(workerIndex).toContain("from '@learning-hub/core/platform-worker-routing/index'")
+    expect(workerIndex).not.toContain('512 * 1024')
     expect(PUBLISH_MAX_BYTES).toBe(512 * 1024)
     expect(publishBodyOverCap(PUBLISH_MAX_BYTES)).toBe(false)
     expect(publishBodyOverCap(PUBLISH_MAX_BYTES + 1)).toBe(true)

@@ -1,6 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "ignore": ["**/*.d.mts"],
+  "ignore": ["**/*.d.mts", "apps/web/src/lib/a11y-rules.ts", "apps/web/src/lib/rtl-rules.ts"],
   "workspaces": {
     ".": {
       "entry": ["scripts/*.{mjs,ts}!"],

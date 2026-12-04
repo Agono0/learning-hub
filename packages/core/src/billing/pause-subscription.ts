@@ -1,6 +1,11 @@
 /**
  * Pausing a subscription over a break (SPA-001, spec 15.112).
  *
+ * There is one `decidePause` and one `decideResume`: they live in `pause.ts`, which carries the
+ * provider maximum (rule 5), the free-limits downgrade (rule 1), the retention line (rule 4), the
+ * reminder day (rule 2) and the proration flag on an early resume (rule 3). This module keeps only
+ * what the screen needs around them: the offer, the reminder text and the failed-resume effect.
+ *
  * What a learner or an owner can do between "keep paying" and "cancel" during
  * an exam break. Whether the payment provider offers a pause is `[unverified]`
  * in the spec, so this module is conditional by construction: the pause is only
@@ -29,8 +34,8 @@
 export const PAUSE_UNSUPPORTED_NOTE =
   'Your payment provider does not offer pausing, so this screen does not pretend to.'
 
-/** Days before the resume that the billing contact hears about it (rule 2). */
-export const RESUME_REMINDER_DAYS = 3
+export { RESUME_REMINDER_DAYS } from './pause'
+import { RESUME_REMINDER_DAYS } from './pause'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -40,12 +45,6 @@ export function isDayKey(value: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
   const parsed = new Date(`${value}T00:00:00.000Z`)
   return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value
-}
-
-function daysBetween(from: DayKey, to: DayKey): number {
-  const a = new Date(`${from}T00:00:00.000Z`).getTime()
-  const b = new Date(`${to}T00:00:00.000Z`).getTime()
-  return Math.round((b - a) / DAY_MS)
 }
 
 export function addDays(day: DayKey, days: number): DayKey {
@@ -62,93 +61,6 @@ export function pauseOffer(input: { providerSupportsPause: boolean }): {
   return input.providerSupportsPause
     ? { offerControl: true, note: null }
     : { offerControl: false, note: PAUSE_UNSUPPORTED_NOTE }
-}
-
-export type PauseDecision =
-  | {
-      ok: true
-      resumeOn: DayKey
-      /** Rule 1: the workspace runs on the free limits for the pause's length. */
-      limitsWhilePaused: 'free'
-      deletesStoredOrPublished: false
-      refusesNewOverLimitWrites: true
-      /** Rule 4: retention keeps its own schedule and the screen says so. */
-      retentionKeepsOwnSchedule: true
-      retentionLine: string
-      /** Rule 2: what the screen must state before the pause is committed. */
-      screen: { resumeOn: DayKey; resumesAmountMinor: number; chargedOn: DayKey }
-      reminder: { to: 'billing-contact'; sendOn: DayKey }
-      /** Rule 5: the provider's own maximum, echoed, never invented. */
-      maxResumeOn: DayKey
-    }
-  | { ok: false; reason: string; offerControl: boolean }
-
-/**
- * Decide a pause. The provider's maximum arrives as `providerMaxPauseDays`,
- * read from the provider's API at the time of the request; nothing here knows
- * a number (rule 5).
- */
-export function decidePause(input: {
-  providerSupportsPause: boolean
-  today: DayKey
-  resumeOn: DayKey
-  providerMaxPauseDays: number
-  resumesAmountMinor: number
-  reminderDays?: number
-}): PauseDecision {
-  if (!input.providerSupportsPause) {
-    return { ok: false, reason: PAUSE_UNSUPPORTED_NOTE, offerControl: false }
-  }
-  if (!isDayKey(input.resumeOn)) {
-    return {
-      ok: false,
-      reason: 'the resume date must be a calendar day (YYYY-MM-DD)',
-      offerControl: true,
-    }
-  }
-  if (daysBetween(input.today, input.resumeOn) <= 0) {
-    return {
-      ok: false,
-      reason: 'the resume date must be in the future; cancel instead to stop paying',
-      offerControl: true,
-    }
-  }
-  const maxDays = input.providerMaxPauseDays
-  if (!Number.isInteger(maxDays) || maxDays <= 0) {
-    return {
-      ok: false,
-      reason: 'the provider did not state a maximum pause length',
-      offerControl: true,
-    }
-  }
-  if (daysBetween(input.today, input.resumeOn) > maxDays) {
-    return {
-      ok: false,
-      reason: `your payment provider allows a pause of at most ${maxDays} days`,
-      offerControl: true,
-    }
-  }
-  if (!Number.isInteger(input.resumesAmountMinor) || input.resumesAmountMinor <= 0) {
-    return { ok: false, reason: 'the amount that resumes must be stated', offerControl: true }
-  }
-  const reminderDays = input.reminderDays ?? RESUME_REMINDER_DAYS
-  const sendOn = addDays(input.resumeOn, -reminderDays)
-  return {
-    ok: true,
-    resumeOn: input.resumeOn,
-    limitsWhilePaused: 'free',
-    deletesStoredOrPublished: false,
-    refusesNewOverLimitWrites: true,
-    retentionKeepsOwnSchedule: true,
-    retentionLine: 'Your data keeps its usual retention schedule while paused.',
-    screen: {
-      resumeOn: input.resumeOn,
-      resumesAmountMinor: input.resumesAmountMinor,
-      chargedOn: input.resumeOn,
-    },
-    reminder: { to: 'billing-contact', sendOn: sendOn < input.today ? input.today : sendOn },
-    maxResumeOn: addDays(input.today, maxDays),
-  }
 }
 
 /** The reminder that goes out before the resume, if one is due today. */
@@ -168,34 +80,6 @@ export function resumeReminderDue(input: {
       `The plan resumes at ${(input.resumesAmountMinor / 100).toFixed(2)} on that day.`,
       'Resume early from the billing screen if you are ready before then.',
     ],
-  }
-}
-
-export type ResumeDecision =
-  | {
-      ok: true
-      early: boolean
-      /** Rule 3: the provider prorates an early resume and the app says so. */
-      prorated: boolean
-      statesProration: boolean
-      endsPauseNow: true
-    }
-  | { ok: false; reason: string }
-
-export function decideResume(input: {
-  paused: boolean
-  resumeOn: DayKey
-  today: DayKey
-  providerProrates: boolean
-}): ResumeDecision {
-  if (!input.paused) return { ok: false, reason: 'this subscription is not paused' }
-  const early = input.today < input.resumeOn
-  return {
-    ok: true,
-    early,
-    prorated: early && input.providerProrates,
-    statesProration: early && input.providerProrates,
-    endsPauseNow: true,
   }
 }
 

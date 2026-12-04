@@ -17,6 +17,7 @@ import {
   parseBlock,
   toBlockMap,
 } from '@learning-hub/core/blocks/index'
+import { HISTORY_CAP_BYTES, planHistoryCap } from '@learning-hub/core/history/limits'
 import { PageError, type Page } from '@learning-hub/core/pages/index'
 import {
   DIFF_CACHE_TTL_MS,
@@ -47,6 +48,7 @@ import {
   type StoredBlock,
   type VersionDiff,
 } from '@learning-hub/core/history/index'
+import { countsForVersion, type StoredChangeCounts } from '@learning-hub/core/pages/change-digest'
 import { eventBus } from '@learning-hub/core/events'
 import { getDb, type LearningHubDB } from '../index'
 import {
@@ -118,6 +120,8 @@ function writeRow(
     hash: string
     reason: SnapshotReason
     now: number
+    /** The change digest this version stores, when the caller could count one. */
+    counts?: StoredChangeCounts | null
   },
 ) {
   const blocksJson = JSON.stringify(input.payload.blocks)
@@ -134,6 +138,7 @@ function writeRow(
     bytes: blocksJson.length + removedIdsJson.length + propsJson.length,
     reason: input.reason,
     createdAt: input.now,
+    changeCountsJson: input.counts ? JSON.stringify(input.counts) : null,
   }
   if (input.id) {
     handle.update(pageSnapshots).set(values).where(eq(pageSnapshots.id, input.id)).run()
@@ -164,6 +169,53 @@ export function getHistoryPolicy(handle: LearningHubDB, workspaceId: string): Re
   })
 }
 
+/** The size cap on one page's history in this workspace (VRS-007): the stored one, else 5 MB. */
+export function getHistoryCap(handle: LearningHubDB, workspaceId: string): number {
+  const row = handle
+    .select({ cap: noteSystemSettings.historyCapBytes })
+    .from(noteSystemSettings)
+    .where(eq(noteSystemSettings.workspaceId, workspaceId))
+    .get()
+  const stored = row?.cap
+  return stored === null || stored === undefined ? HISTORY_CAP_BYTES : stored
+}
+
+/**
+ * The versions one page's history loses: what the age and count rules name, then, while the rest
+ * still weigh more than the cap, the oldest of what is left (VRS-007). A pinned version, version 1,
+ * a baseline and the newest version are never cap candidates, the same protection retention gives.
+ */
+export function planPageRemovals(
+  rows: readonly (typeof pageSnapshots.$inferSelect)[],
+  now: number,
+  policy: RetentionPolicy,
+  capBytes: number,
+): Set<number> {
+  const doomed = new Set(
+    planRetention(
+      rows.map((r) => ({
+        version: r.version,
+        createdAt: r.createdAt,
+        pinned: r.pinned === 1,
+        reason: r.reason,
+      })),
+      now,
+      policy,
+    ),
+  )
+  const newest = rows.reduce((max, r) => Math.max(max, r.version), 0)
+  const lines = rows
+    .filter((r) => !doomed.has(r.version))
+    .map((r) => ({
+      id: String(r.version),
+      at: r.version,
+      bytes: r.bytes,
+      pinned: r.pinned === 1 || r.version === 1 || r.reason === 'baseline' || r.version === newest,
+    }))
+  for (const line of planHistoryCap(lines, capBytes).removed) doomed.add(Number(line.id))
+  return doomed
+}
+
 function pageWorkspace(handle: LearningHubDB, pageId: string): string | null {
   return (
     handle
@@ -189,17 +241,11 @@ function applyRetention(
   const effective =
     policy ?? (workspaceId ? getHistoryPolicy(handle, workspaceId) : DEFAULT_RETENTION_POLICY)
   const rows = rowsOf(handle, pageId)
-  const doomed = new Set(
-    planRetention(
-      rows.map((r) => ({
-        version: r.version,
-        createdAt: r.createdAt,
-        pinned: r.pinned === 1,
-        reason: r.reason,
-      })),
-      now,
-      effective,
-    ),
+  const doomed = planPageRemovals(
+    rows,
+    now,
+    effective,
+    workspaceId ? getHistoryCap(handle, workspaceId) : HISTORY_CAP_BYTES,
   )
   if (doomed.size === 0) return { removed: 0, bytesFreed: 0 }
   const bytesFreed = rows.filter((r) => doomed.has(r.version)).reduce((n, r) => n + r.bytes, 0)
@@ -345,6 +391,17 @@ export function recordPageBodySnapshot(
   const replace = decision === 'replace' && input.collapse !== false
   const baseIndex = replace ? rows.length - 2 : rows.length - 1
   const version = replace ? latest.version : latest.version + 1
+  // The counts this version stores (PGS-505): the edits it made against its parent, counted once
+  // here so no reader has to recompute them from the text.
+  const parentRow = baseIndex >= 0 ? rows[baseIndex] : undefined
+  const parentProps = parentRow ? (JSON.parse(parentRow.propsJson) as SnapshotPageProps) : null
+  const counts = countsForVersion({
+    previous: asBlocks(states[baseIndex]) ?? [],
+    next: input.blocks,
+    propsBefore: parentProps?.properties ?? {},
+    propsAfter: input.props.properties ?? {},
+    at: input.now,
+  })
   writeRow(handle, {
     id: replace ? latest.id : undefined,
     pageId: input.pageId,
@@ -355,6 +412,7 @@ export function recordPageBodySnapshot(
     hash,
     reason: 'save',
     now: input.now,
+    counts,
   })
   applyRetention(handle, input.pageId, input.now)
   diffCache.dropPage(input.pageId)

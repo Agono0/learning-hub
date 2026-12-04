@@ -34,7 +34,10 @@ vi.mock('next/link', () => ({
 }))
 // The sweep's own transport stub: it has the whole surface and a fixture per reading route, so the
 // pages mount with a shelf instead of crashing on an empty body.
-vi.mock('@/lib/transport', async () => await import('../../render-preview/sweep/stub-transport-full'))
+vi.mock(
+  '@/lib/transport',
+  async () => await import('../../render-preview/sweep/stub-transport-full'),
+)
 
 /** Fixture words (book titles, passages) are the reader's data, not interface copy. */
 const FIXTURE_TEXT = readFileSync(
@@ -59,11 +62,11 @@ const KNOWN_ENGLISH_LITERALS_ON_READING: string[] = [
   EN_ALL['l6x.kind.pdf']!,
   EN_ALL['l6x.kind.epub']!,
   EN_ALL['l6u.export.markdown']!,
-  "⁨PDF⁩ · ⁨62⁩% · الأولوية ⁨2⁩ · ⁨قيد القراءة⁩",
-  "⁨EPUB⁩ · ⁨18⁩% · الأولوية ⁨1⁩ · ⁨غير مقروء⁩",
-  "⁨The River and Its Delta⁩، لا تظليلات، حُذف في ⁨⁩، يمكن استعادته حتى ⁨⁩",
-  "⁨Notes on Attention⁩، لا تظليلات، حُذف في ⁨⁩، يمكن استعادته حتى ⁨⁩",
-  "⁨Two Columns, One Page⁩، لا تظليلات، حُذف في ⁨⁩، يمكن استعادته حتى ⁨⁩",
+  '⁨PDF⁩ · ⁨62⁩% · الأولوية ⁨2⁩ · ⁨قيد القراءة⁩',
+  '⁨EPUB⁩ · ⁨18⁩% · الأولوية ⁨1⁩ · ⁨غير مقروء⁩',
+  '⁨The River and Its Delta⁩، لا تظليلات، حُذف في ⁨⁩، يمكن استعادته حتى ⁨⁩',
+  '⁨Notes on Attention⁩، لا تظليلات، حُذف في ⁨⁩، يمكن استعادته حتى ⁨⁩',
+  '⁨Two Columns, One Page⁩، لا تظليلات، حُذف في ⁨⁩، يمكن استعادته حتى ⁨⁩',
 ]
 
 /**
@@ -74,9 +77,9 @@ const KNOWN_ENGLISH_LITERALS_ON_READING: string[] = [
 const KNOWN_LATIN_ON_STUDIO: string[] = [
   AR_ALL['l6.cite.format.apaLike']!,
   AR_ALL['l6.cite.format.mlaLike']!,
-  "(main)",
-  "(complementary)",
-  "(navigation)",
+  '(main)',
+  '(complementary)',
+  '(navigation)',
   AR_ALL['l6d.words.exportCsv']!,
 ]
 
@@ -147,7 +150,8 @@ describe('reading routes follow the page language', () => {
     const texts = leafTexts(container)
     // "English" is the option label for the English language, written in its own language on purpose
     // (AnnotationsPanel.tsx and WordsPanel.tsx, `<option value="en">`).
-    const left = (xs: string[]) => xs.filter((t) => t !== CATALOGS.en['settings.language.option.en'])
+    const left = (xs: string[]) =>
+      xs.filter((t) => t !== CATALOGS.en['settings.language.option.en'])
     expect(left(englishLeft(texts))).toEqual([])
     expect(left(latinOnly(texts))).toEqual(KNOWN_LATIN_ON_STUDIO)
   })

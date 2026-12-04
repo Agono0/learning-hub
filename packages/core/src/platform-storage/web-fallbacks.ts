@@ -2,6 +2,9 @@
  * Web and PWA fallback rules (spec 25-platform-specific PLAT-154 rules 1 to 4, PLAT-165 rules 3
  * and 4).
  *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
+ *
  * Two families of "this did not work, and that is fine":
  * - Browser discovery does not exist. Any attempt shows the "use the app" banner once a day at
  *   most, manual pairing codes stay available, and nothing here is a red error screen.

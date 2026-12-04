@@ -7,16 +7,13 @@
  * non-regular files, and turn parse failures into one clear Error.
  */
 import { closeSync, fstatSync, openSync, readSync } from 'node:fs'
+import {
+  InputTooLargeError,
+  MAX_CLI_INPUT_BYTES,
+} from '@learning-hub/core/platform-cli-bounded-input/index'
 
-/** Default cap for a CLI JSON/text payload (8 MiB). */
-export const MAX_CLI_INPUT_BYTES = 8 * 1024 * 1024
-
-export class InputTooLargeError extends Error {
-  constructor(source: string, maxBytes: number) {
-    super(`${source} is larger than the ${maxBytes} byte limit`)
-    this.name = 'InputTooLargeError'
-  }
-}
+// The cap (8 MiB) and the size error are held once, in core (spec 25), and re-exported here.
+export { InputTooLargeError, MAX_CLI_INPUT_BYTES }
 
 /**
  * Read a regular file path, or an already-open descriptor (0 is stdin), as UTF-8 text, never

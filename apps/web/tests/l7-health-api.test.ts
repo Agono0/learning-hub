@@ -1,4 +1,5 @@
 /** Lane L7: the automation index and owner notices through the route handlers. */
+import { type RouteModules, routes } from './helpers/json'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -12,7 +13,7 @@ const Req = (u: string | URL, init: RequestInit = {}) =>
     headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
   })
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'l7-health-')), 'db.sqlite')
-let H: Record<string, any>
+let H: RouteModules
 const req = (path: string, method = 'GET', body?: unknown) =>
   Req(`http://localhost/api/${path}`, {
     method,
@@ -26,12 +27,12 @@ const rule = (name: string) => ({
   actions: [{ type: 'send_notification', params: { title: 'x' } }],
 })
 beforeAll(async () => {
-  H = {
+  H = routes({
     auto: await import('@/server/handlers/automations/route'),
     enable: await import('@/server/handlers/automations/[id]/enable/route'),
     index: await import('@/server/handlers/automation-index/route'),
     notices: await import('@/server/handlers/automation-notices/route'),
-  }
+  })
 })
 
 it('an empty workspace has an empty index', async () => {

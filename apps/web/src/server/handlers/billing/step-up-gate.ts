@@ -1,8 +1,9 @@
 /**
  * The step-up gate in front of every billing write that changes money state (PRM-351, B3).
  *
- * One gate, two routes: `settlements/route.ts` marks and reverses a settlement, `records/route.ts`
- * voids and corrects an invoice. Keeping the check in one module is what stops the next money write
+ * One gate, three routes: `settlements/route.ts` marks and reverses a settlement, `records/route.ts`
+ * voids and corrects an invoice, and `subscription/route.ts` cancels, pauses, uncancels or resumes
+ * the subscription (SUB-1) - every one of those moves when the next charge lands. Keeping the check in one module is what stops the next money write
  * from being written without it, and it is why the four action names live here rather than as string
  * literals at each call site.
  *
@@ -24,6 +25,8 @@ export const MONEY_STEP_UP = {
   reverse: 'billing.reverse',
   void: 'billing.void',
   correct: 'billing.correct',
+  /** SUB-1: cancel, pause, uncancel and resume all move when money next moves. */
+  subscription: 'billing.subscription',
 } as const
 
 export type MoneyStepUpAction = (typeof MONEY_STEP_UP)[keyof typeof MONEY_STEP_UP]
@@ -32,6 +35,7 @@ export type MoneyStepUpAction = (typeof MONEY_STEP_UP)[keyof typeof MONEY_STEP_U
 export const MONEY_STEP_UP_CODES = {
   settlements: 'billing.settlements.step_up_required',
   records: 'billing.records.step_up_required',
+  subscription: 'billing.subscription.step_up_required',
 } as const
 
 export type MoneyProof = StepUpDecision & {

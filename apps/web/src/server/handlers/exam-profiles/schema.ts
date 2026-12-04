@@ -68,10 +68,11 @@ export const examProfileDraftSchema = z.object({
   config: configSchema,
 })
 
-/** Create: either a blank draft or a copy of a bundled preset. */
+/** Create: a blank draft, a copy of a bundled preset, or a duplicate of one profile (ARE-018). */
 export const createExamProfileSchema = z.union([
   z.object({ presetId: z.string().min(1) }),
   z.object({ draft: examProfileDraftSchema }),
+  z.object({ duplicateId: z.number().int().positive() }),
 ])
 
 /** Update: the full draft (the editor always sends the whole paper). */

@@ -3,36 +3,15 @@
  * cast the stored JSON straight to an array; a value that parsed fine but had the wrong shape
  * (an object, a null entry, a record with no localItems) crashed the page on `.map`/`.find`
  * every time it loaded, with no way to recover short of clearing site data.
+ *
+ * The structural check is held once, in `@learning-hub/core/platform-channel-subscriptions` (spec 25).
  */
-export interface StoredSubscriptionShape {
-  manifest: Record<string, unknown>
-  localItems: unknown[]
-  localVersion: number
-}
+import {
+  parseStoredSubscriptions,
+  type StoredSubscriptionShape,
+} from '@learning-hub/core/platform-channel-subscriptions/index'
 
-export function parseStoredSubscriptions<T extends StoredSubscriptionShape>(
-  raw: string | null,
-): T[] {
-  if (!raw) return []
-  let parsed: unknown
-  try {
-    parsed = JSON.parse(raw)
-  } catch {
-    return []
-  }
-  if (!Array.isArray(parsed)) return []
-  return parsed.filter((item): item is T => {
-    if (typeof item !== 'object' || item === null) return false
-    const r = item as Record<string, unknown>
-    return (
-      typeof r['manifest'] === 'object' &&
-      r['manifest'] !== null &&
-      Array.isArray(r['localItems']) &&
-      typeof r['localVersion'] === 'number' &&
-      Number.isFinite(r['localVersion'])
-    )
-  })
-}
+export { parseStoredSubscriptions, type StoredSubscriptionShape }
 
 /** Persist subscriptions; returns false (instead of throwing) when storage is full or blocked. */
 export function writeStoredSubscriptions(key: string, subs: unknown[]): boolean {

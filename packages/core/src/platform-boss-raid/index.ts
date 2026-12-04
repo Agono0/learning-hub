@@ -7,20 +7,17 @@
  * byte limit before parsing (rule 2), `isOwnBossKey` separates roster bosses from custom content
  * (rule 3), and a frame acts only as its attached member (rule 4).
  *
- * The frame limit is declared here and checked against `apps/worker/src/raid-validation.ts` by the
- * test, because the raid-bounds rule module (PLAT-1005) lives in its own change.
+ * The frame limit and the byte-length rule come from the raid-bounds module (PLAT-1005), which the
+ * worker's `raid-validation.ts` also imports: one copy, not two.
  */
 import { BOSS_ROSTER } from '../boss'
+import { RAID_BOUNDS, frameByteLength } from '../platform-raid-bounds/index'
 
-/** UTF-8 bytes of one raw socket frame, matching the shipped raid bounds (rule 2). */
-export const RAID_FRAME_MAX_BYTES = 1024
+/** UTF-8 bytes of one raw socket frame: the raid bounds' limit, read from there (rule 2). */
+export const RAID_FRAME_MAX_BYTES = RAID_BOUNDS.maxFrameBytes
 
-const encoder = new TextEncoder()
-
-/** UTF-8 byte length of a raw frame (rule 2). */
-export function frameByteLength(message: string | ArrayBuffer): number {
-  return typeof message === 'string' ? encoder.encode(message).byteLength : message.byteLength
-}
+/** UTF-8 byte length of a raw frame (rule 2): one rule, held in the raid bounds module. */
+export { frameByteLength }
 
 /** A frame over the byte limit is dropped before any parsing (rule 2, acceptance 1). */
 export function frameDroppedBeforeParse(message: string | ArrayBuffer): boolean {

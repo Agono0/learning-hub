@@ -70,7 +70,10 @@ describe('the marks', () => {
   it('marks every palette the picker offers, at the chosen level', () => {
     const src = web('src/components/settings/PaletteContrastMarks.tsx')
     expect(src).toContain('PALETTES.map((p) => checkPalette(p.id, readPaletteTokens(p.id), level))')
-    expect(src).toContain("useStoredSetting<string>('appearance.contrast-level')")
+    expect(src).toContain('useContrastLevel()')
+    expect(web('src/lib/contrast-level.ts')).toContain(
+      "useStoredSetting<string>('appearance.contrast-level')",
+    )
     expect(PALETTE_IDS.length).toBeGreaterThanOrEqual(7)
   })
 

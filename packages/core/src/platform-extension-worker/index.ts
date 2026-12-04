@@ -2,6 +2,9 @@
  * @file index.ts
  * @description Focus enforcer service worker rules (spec 25, PLAT-1015).
  *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
+ *
  * Pure, no I/O. DNR rules are built in core (`buildDnrRules`) and the worker only applies them
  * (rule 1), which the import graph asserts (acceptance 3). An uncertain state during an active lock
  * keeps the blocking posture (rule 2), chrome awareness stays in this one layer (rule 3), session

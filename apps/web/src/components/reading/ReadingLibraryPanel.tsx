@@ -102,9 +102,7 @@ export function ReadingLibraryPanel(props: Props) {
           {t('l6.rlib.refreshFromStart')}
         </button>
       </div>
-      <p className="text-xs text-secondary">
-        {t('l6.rlib.searchOnlyNote')}
-      </p>
+      <p className="text-xs text-secondary">{t('l6.rlib.searchOnlyNote')}</p>
       {selectedOutsideLibrary(props.activeId, sources) && (
         <p className="text-xs" role="note">
           {t('l6.rlib.outsideNote')}
@@ -131,13 +129,7 @@ export function ReadingLibraryPanel(props: Props) {
               ? t('l6.rcopy.libMoreAvailable', { count: sources.length })
               : t('l6.rcopy.libLoaded', { count: sources.length })}
           </p>
-          {!sources.length && (
-            <p>
-              {filters
-                ? t('l6.rcopy.libNoMatch')
-                : t('l6.rcopy.libEmpty')}
-            </p>
-          )}
+          {!sources.length && <p>{filters ? t('l6.rcopy.libNoMatch') : t('l6.rcopy.libEmpty')}</p>}
           <div className="space-y-2">
             {sources.map((source) => (
               <div key={source.id}>
@@ -176,9 +168,7 @@ export function ReadingLibraryPanel(props: Props) {
               </div>
             ))}
           </div>
-          {props.moreError && (
-            <p role="alert">{t('l6x.lib.moreError')}</p>
-          )}
+          {props.moreError && <p role="alert">{t('l6x.lib.moreError')}</p>}
           {props.hasMore && (
             <button className="btn w-full" disabled={props.fetchingMore} onClick={props.onMore}>
               {props.fetchingMore
@@ -188,9 +178,7 @@ export function ReadingLibraryPanel(props: Props) {
                   : t('l6.rcopy.libLoadMore')}
             </button>
           )}
-          {!!sources.length && !props.hasMore && (
-            <p className="text-xs">{t('l6x.lib.end')}</p>
-          )}
+          {!!sources.length && !props.hasMore && <p className="text-xs">{t('l6x.lib.end')}</p>}
         </>
       )}
     </div>

@@ -76,11 +76,13 @@ import { en as en_are_board } from './are-board'
 import { en as en_are_content } from './are-content'
 import { en as en_are_disputes } from './are-disputes'
 import { en as en_are_sitting } from './are-sitting'
+import { en as en_audio_packs_S6_AC } from './audio-packs-S6-AC'
 import { en as en_aue_quota } from './aue-quota'
 import { en as en_aue_usage } from './aue-usage'
 import { en as en_axs_planner_keyboard } from './axs-planner-keyboard'
 import { en as en_bil_documents } from './bil-documents'
 import { en as en_bil_integrity } from './bil-integrity'
+import { en as en_bulk_share_S6_U } from './bulk-share-S6-U'
 import { en as en_c1_capture_intake } from './c1-capture-intake'
 import { en as en_c3_page_canvas } from './c3-page-canvas'
 import { en as en_c4_focus_scene } from './c4-focus-scene'
@@ -94,6 +96,9 @@ import { en as en_cap_i18n } from './cap-i18n'
 import { en as en_cap_i18n_core } from './cap-i18n-core'
 import { en as en_cap_provenance } from './cap-provenance'
 import { en as en_cap_settings } from './cap-settings'
+import { en as en_cognitive_prefs_S6_U } from './cognitive-prefs-S6-U'
+import { en as en_editor_mixed_S6_V } from './editor-mixed-S6-V'
+import { en as en_editor_prefs_S6_C } from './editor-prefs-S6-C'
 import { en as en_ext_render } from './ext-render'
 import { en as en_foc_block_start } from './foc-block-start'
 import { en as en_foc_end } from './foc-end'
@@ -105,6 +110,8 @@ import { en as en_foc_strip } from './foc-strip'
 import { en as en_foc_week } from './foc-week'
 import { en as en_foc_writeback } from './foc-writeback'
 import { en as en_fpf_forms_prefill } from './fpf-forms-prefill'
+import { en as en_history_cap_S6_X } from './history-cap-S6-X'
+import { en as en_history_company_S6_X } from './history-company-S6-X'
 import { en as en_insights_method } from './insights-method'
 import { en as en_l1_editor_databases } from './l1-editor-databases'
 import { en as en_l10a_arena_economy } from './l10a-arena-economy'
@@ -147,11 +154,13 @@ import { en as en_l15b_admin_console } from './l15b-admin-console'
 import { en as en_l15c_c8_workspace_admin } from './l15c-c8-workspace-admin'
 import { en as en_l18_ocr_text_layer } from './l18-ocr-text-layer'
 import { en as en_l18_terms_glossary } from './l18-terms-glossary'
+import { en as en_l18_terms_glossary_S6_I } from './l18-terms-glossary-S6-I'
 import { en as en_l19_vault_shred } from './l19-vault-shred'
 import { en as en_l1c_editor_ui } from './l1c-editor-ui'
 import { en as en_l2_pages_collab } from './l2-pages-collab'
 import { en as en_l2_pages_graph } from './l2-pages-graph'
 import { en as en_l20_billing } from './l20-billing'
+import { en as en_l24_exam_profiles_S6_I } from './l24-exam-profiles-S6-I'
 import { en as en_l26_timezone } from './l26-timezone'
 import { en as en_l3_design_marketplace } from './l3-design-marketplace'
 import { en as en_l3_designer_settings } from './l3-designer-settings'
@@ -180,7 +189,13 @@ import { en as en_l5e_principals } from './l5e-principals'
 import { en as en_l5s_billing_settle } from './l5s-billing-settle'
 import { en as en_l5v_billing_tax } from './l5v-billing-tax'
 import { en as en_l5v_vault_erase } from './l5v-vault-erase'
+import { en as en_l6_capture_triage_S6 } from './l6-capture-triage-S6'
+import { en as en_l6_ink_S6_H } from './l6-ink-S6-H'
+import { en as en_l6_ink_pen_S6_W } from './l6-ink-pen-S6-W'
+import { en as en_l6_ink_zones_S6_Q } from './l6-ink-zones-S6-Q'
+import { en as en_l6_ink_zones_S6_T } from './l6-ink-zones-S6-T'
 import { en as en_l6_learning_capture } from './l6-learning-capture'
+import { en as en_l6_mix_layering_S6_N } from './l6-mix-layering-S6-N'
 import { en as en_l6_reading_literals } from './l6-reading-literals'
 import { en as en_l6_reading_sq3r } from './l6-reading-sq3r'
 import { en as en_l6_retention_planner } from './l6-retention-planner'
@@ -213,11 +228,14 @@ import { en as en_l9_courses_social } from './l9-courses-social'
 import { en as en_l9b_tutor_attendance } from './l9b-tutor-attendance'
 import { en as en_l9c_tutor_counter } from './l9c-tutor-counter'
 import { en as en_l9d_tutor_lifecycle } from './l9d-tutor-lifecycle'
+import { en as en_onboarding_tips_S6_G } from './onboarding-tips-S6-G'
 import { en as en_p1_designer_panels } from './p1-designer-panels'
 import { en as en_p2_page_building } from './p2-page-building'
 import { en as en_pln_workload } from './pln-workload'
 import { en as en_pro_guest_reader } from './pro-guest-reader'
 import { en as en_quotes_library } from './quotes-library'
+import { en as en_relation_edges_S6_X } from './relation-edges-S6-X'
+import { en as en_relations_S6_X } from './relations-S6-X'
 import { en as en_remedial_panel } from './remedial-panel'
 import { en as en_rfg_retrieval_page } from './rfg-retrieval-page'
 import { en as en_s39_settings_states } from './s39-settings-states'
@@ -242,6 +260,20 @@ import { en as en_s57_hud_keys } from './s57-hud-keys'
 import { en as en_s58_hud_states } from './s58-hud-states'
 import { en as en_s5ink_layers } from './s5ink-layers'
 import { en as en_s60_metrics } from './s60-metrics'
+import { en as en_s6a_settings } from './s6a-settings'
+import { en as en_s6ad_library_copy } from './s6ad-library-copy'
+import { en as en_s6aj_home_links } from './s6aj-home-links'
+import { en as en_s6ak_operator_areas } from './s6ak-operator-areas'
+import { en as en_s6al_pause_notes } from './s6al-pause-notes'
+import { en as en_s6am_surgery_prefs } from './s6am-surgery-prefs'
+import { en as en_s6an_placement } from './s6an-placement'
+import { en as en_s6b_search_library } from './s6b-search-library'
+import { en as en_s6d_page_shell } from './s6d-page-shell'
+import { en as en_s6e_workspace_rules } from './s6e-workspace-rules'
+import { en as en_s6f_operator_console } from './s6f-operator-console'
+import { en as en_s6j_product_areas } from './s6j-product-areas'
+import { en as en_s6l_billing_snapshot } from './s6l-billing-snapshot'
+import { en as en_s6m_inbox } from './s6m-inbox'
 import { en as en_t1_study_sync } from './t1-study-sync'
 import { en as en_t2_plan_sharing } from './t2-plan-sharing'
 import { en as en_t4_reachability } from './t4-reachability'
@@ -250,6 +282,7 @@ import { en as en_t7_ambient_resurface } from './t7-ambient-resurface'
 import { en as en_transport_panel } from './transport-panel'
 import { en as en_tutor_page } from './tutor-page'
 import { en as en_vlt_epoch } from './vlt-epoch'
+import { en as en_wiring_S6_AE } from './wiring-S6-AE'
 
 export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_a11_calibration_panel,
@@ -324,11 +357,13 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_are_content,
   en_are_disputes,
   en_are_sitting,
+  en_audio_packs_S6_AC,
   en_aue_quota,
   en_aue_usage,
   en_axs_planner_keyboard,
   en_bil_documents,
   en_bil_integrity,
+  en_bulk_share_S6_U,
   en_c1_capture_intake,
   en_c3_page_canvas,
   en_c4_focus_scene,
@@ -342,6 +377,9 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_cap_i18n_core,
   en_cap_provenance,
   en_cap_settings,
+  en_cognitive_prefs_S6_U,
+  en_editor_mixed_S6_V,
+  en_editor_prefs_S6_C,
   en_ext_render,
   en_foc_block_start,
   en_foc_end,
@@ -353,6 +391,8 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_foc_week,
   en_foc_writeback,
   en_fpf_forms_prefill,
+  en_history_cap_S6_X,
+  en_history_company_S6_X,
   en_insights_method,
   en_l1_editor_databases,
   en_l10a_arena_economy,
@@ -395,11 +435,13 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_l15c_c8_workspace_admin,
   en_l18_ocr_text_layer,
   en_l18_terms_glossary,
+  en_l18_terms_glossary_S6_I,
   en_l19_vault_shred,
   en_l1c_editor_ui,
   en_l2_pages_collab,
   en_l2_pages_graph,
   en_l20_billing,
+  en_l24_exam_profiles_S6_I,
   en_l26_timezone,
   en_l3_design_marketplace,
   en_l3_designer_settings,
@@ -428,7 +470,13 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_l5s_billing_settle,
   en_l5v_billing_tax,
   en_l5v_vault_erase,
+  en_l6_capture_triage_S6,
+  en_l6_ink_S6_H,
+  en_l6_ink_pen_S6_W,
+  en_l6_ink_zones_S6_Q,
+  en_l6_ink_zones_S6_T,
   en_l6_learning_capture,
+  en_l6_mix_layering_S6_N,
   en_l6_reading_literals,
   en_l6_reading_sq3r,
   en_l6_retention_planner,
@@ -461,11 +509,14 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_l9b_tutor_attendance,
   en_l9c_tutor_counter,
   en_l9d_tutor_lifecycle,
+  en_onboarding_tips_S6_G,
   en_p1_designer_panels,
   en_p2_page_building,
   en_pln_workload,
   en_pro_guest_reader,
   en_quotes_library,
+  en_relation_edges_S6_X,
+  en_relations_S6_X,
   en_remedial_panel,
   en_rfg_retrieval_page,
   en_s39_settings_states,
@@ -490,6 +541,20 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_s58_hud_states,
   en_s5ink_layers,
   en_s60_metrics,
+  en_s6a_settings,
+  en_s6ad_library_copy,
+  en_s6aj_home_links,
+  en_s6ak_operator_areas,
+  en_s6al_pause_notes,
+  en_s6am_surgery_prefs,
+  en_s6an_placement,
+  en_s6b_search_library,
+  en_s6d_page_shell,
+  en_s6e_workspace_rules,
+  en_s6f_operator_console,
+  en_s6j_product_areas,
+  en_s6l_billing_snapshot,
+  en_s6m_inbox,
   en_t1_study_sync,
   en_t2_plan_sharing,
   en_t4_reachability,
@@ -498,4 +563,5 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_transport_panel,
   en_tutor_page,
   en_vlt_epoch,
+  en_wiring_S6_AE,
 ]

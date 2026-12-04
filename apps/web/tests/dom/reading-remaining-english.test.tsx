@@ -27,7 +27,10 @@ vi.mock('next/link', () => ({
     </a>
   ),
 }))
-vi.mock('@/lib/transport', async () => await import('../../render-preview/sweep/stub-transport-full'))
+vi.mock(
+  '@/lib/transport',
+  async () => await import('../../render-preview/sweep/stub-transport-full'),
+)
 
 const lanes = Object.values(LANE_FILES)
 const EN_ALL: Record<string, string> = Object.assign({}, ...lanes.map((l) => l.en))
@@ -274,7 +277,14 @@ describe('reading page: the last English literals are keyed (RV5q)', () => {
 
   it('a status or kind the catalog does not know reads as a word, never as its key', async () => {
     const sources = [
-      { id: 9, title: 'Mystery Document', kind: 'scroll', status: 'archived', priority: 3, position: 40 },
+      {
+        id: 9,
+        title: 'Mystery Document',
+        kind: 'scroll',
+        status: 'archived',
+        priority: 3,
+        position: 40,
+      },
       { id: 1, title: 'Known Source', kind: 'pdf', status: 'reading', priority: 2, position: 62 },
     ]
     const { container } = wrap(

@@ -14,6 +14,7 @@ const t = (key: string, params?: Record<string, string | number>) =>
 
 const view = (over: Partial<HistorySettingsView> = {}): HistorySettingsView => ({
   policy: { maxAgeDays: 90, maxVersions: 200 },
+  capBytes: 5_242_880,
   usage: { totalBytes: 2_097_152, totalVersions: 40 },
   costs: [
     { maxAgeDays: 30, bytes: 1_048_576, versions: 20 },

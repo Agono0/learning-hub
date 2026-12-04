@@ -14,26 +14,23 @@
  * Lengths are UTF-16 code units (JS string length), the unit zod's .max() counts. The frame
  * limit is in UTF-8 bytes of the raw message.
  */
+import { RAID_BOUNDS, frameByteLength } from '@learning-hub/core/platform-raid-bounds/index'
 import { ROOM_MAX_PARTICIPANTS, type Validated } from './validation'
 
+// The bounds and the byte-length rule are held once, in core (spec 25, PLAT-1005).
+export { frameByteLength }
+
 export const RAID_LIMITS = {
-  idMax: 64,
-  aliasMax: 40,
-  bossKeyMax: 40,
+  idMax: RAID_BOUNDS.idMax,
+  aliasMax: RAID_BOUNDS.aliasMax,
+  bossKeyMax: RAID_BOUNDS.bossKeyMax,
   maxMembers: ROOM_MAX_PARTICIPANTS,
   /** Worst legitimate join is measured in the tests; this leaves room above it. */
-  maxFrameBytes: 1024,
+  maxFrameBytes: RAID_BOUNDS.maxFrameBytes,
   combatLogEntries: 25,
 } as const
 
 const CONTROL = /[\u0000-\u001f\u007f-\u009f]/
-
-const encoder = new TextEncoder()
-
-/** UTF-8 byte length of a raw socket message (string or binary). */
-export function frameByteLength(message: string | ArrayBuffer): number {
-  return typeof message === 'string' ? encoder.encode(message).byteLength : message.byteLength
-}
 
 function cleanText(v: unknown, max: number): string | null {
   if (typeof v !== 'string' || v.length === 0 || v.length > max || CONTROL.test(v)) return null

@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { exemptionTaxLine } from '@learning-hub/core/billing/tax-exemption'
+import { en as billingEn } from '../../core/src/i18n/catalogs/lanes/l20-billing'
 import { initDb, setDb, type LearningHubDB } from '../src/index'
 import {
   exemptionForInvoice,
@@ -18,6 +19,17 @@ import {
 import { taxExemptionClaimsMigration } from '../src/migrations/618-tax-exemption-claims'
 
 let db: LearningHubDB
+/** A refusal carries a catalog key; this reads the English sentence the key stands for. */
+const refusalText = (fn: () => unknown): string => {
+  try {
+    fn()
+  } catch (e) {
+    const key = (e as Error).message
+    return billingEn[key as keyof typeof billingEn] ?? key
+  }
+  return ''
+}
+
 const ws = 'ws-txe'
 const claim = {
   kind: 'nonprofit',
@@ -46,7 +58,7 @@ describe('TXE-001 filing', () => {
   })
 
   it('refuses a non-owner, a missing piece of evidence, and a second claim while one waits', () => {
-    expect(() => file({ actorIsOwner: false })).toThrow(/only the owner/)
+    expect(refusalText(() => file({ actorIsOwner: false }))).toMatch(/^Only the owner files/)
     expect(() => file({ claim: { ...claim, evidenceRef: ' ' } })).toThrow(/evidence/)
     file()
     expect(() => file()).toThrow(/already waiting/)
@@ -88,14 +100,16 @@ describe('TXE-001 the outcome', () => {
     )
     expect(out).toMatchObject({ state: 'rejected', verifiedAt: null })
     expect(exemptionForInvoice(ws, '2026-12-05T00:00:00.000Z')).toEqual({ state: 'none' })
-    expect(() =>
-      recordTaxExemptionOutcome({
-        workspaceId: ws,
-        claimId: saved.id,
-        verified: true,
-        decidedBy: 'provider',
-      }),
-    ).toThrow(/only a pending claim/)
+    expect(
+      refusalText(() =>
+        recordTaxExemptionOutcome({
+          workspaceId: ws,
+          claimId: saved.id,
+          verified: true,
+          decidedBy: 'provider',
+        }),
+      ),
+    ).toMatch(/^Only a pending claim/)
     expect(() =>
       recordTaxExemptionOutcome({
         workspaceId: ws,

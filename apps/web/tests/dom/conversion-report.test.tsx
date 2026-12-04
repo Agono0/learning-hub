@@ -57,6 +57,20 @@ describe('the conversion report', () => {
       />,
     )
     expect(screen.getByText('This page converted fully.')).toBeTruthy()
+    // Rule 4: the counts are in the report in this shape too, not only beside the list.
+    expect(screen.getByText('2400 characters in, 2380 stored')).toBeTruthy()
+    expect(screen.queryByRole('list')).toBeNull()
+  })
+
+  it('says parts were not kept when a degraded capture recorded no kind, and badges it', () => {
+    const degraded = { state: 'degraded', losses: {}, sourceChars: 18420, textChars: 1200 }
+    render(<ConversionBadge conversion={degraded} />)
+    expect(screen.getByText('Not fully kept')).toBeTruthy()
+    cleanup()
+    render(<ConversionReport id={905} conversion={degraded} />)
+    expect(screen.getByText('Parts of this page were not kept as text.')).toBeTruthy()
+    expect(screen.getByText('18420 characters in, 1200 stored')).toBeTruthy()
+    expect(screen.queryByText('This page converted fully.')).toBeNull()
     expect(screen.queryByRole('list')).toBeNull()
   })
 

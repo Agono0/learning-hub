@@ -2,6 +2,9 @@
  * @file index.ts
  * @description Arena server-issued settlement contract (spec 25, PLAT-1040).
  *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
+ *
  * Pure, no I/O. The server deals the queue and issues the run, so the client cannot choose what it
  * settles (rule 1). A settlement is accepted only against that run and only for cards it dealt
  * (rule 2), the reward is recomputed from the reported log rather than read from the client

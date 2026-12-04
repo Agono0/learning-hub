@@ -12,11 +12,14 @@
 /** The key root; every curriculum query derives from it (rule 2). */
 export const CURRICULUM_KEY_ROOT = ['curriculum-v2'] as const
 
+/** The keys the app reads. `courses` is a function like the rest, so a call site never mixes shapes. */
 export const curriculumKeys = {
   all: CURRICULUM_KEY_ROOT,
-  courses: ['curriculum-v2', 'courses'] as const,
-  course: (courseId: number) => ['curriculum-v2', 'course', courseId] as const,
-  lessons: (courseId: number) => ['curriculum-v2', 'lessons', courseId] as const,
+  courses: () => [...CURRICULUM_KEY_ROOT, 'courses'] as const,
+  course: (id: number) => [...CURRICULUM_KEY_ROOT, 'course', id] as const,
+  lesson: (id: number) => [...CURRICULUM_KEY_ROOT, 'lesson', id] as const,
+  exam: (id: number) => [...CURRICULUM_KEY_ROOT, 'exam', id] as const,
+  certificate: (id: number) => [...CURRICULUM_KEY_ROOT, 'certificate', id] as const,
 } as const
 
 /** A curriculum write invalidates the root, not one derived key (rule 2, acceptance 2). */

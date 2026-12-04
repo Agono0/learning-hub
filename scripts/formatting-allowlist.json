@@ -41,6 +41,13 @@
       "reason": "reads one field out of a named zone with formatToParts; the value read is a number, not text on a screen"
     }
   ],
+  "apps/web/src/server/workspace-rules.ts": [
+    {
+      "rule": "hardcoded-format-locale",
+      "max": 1,
+      "reason": "builds a YYYY-MM-DD day key in the viewer's zone for rule comparison; en-CA is the ISO date shape, not text on a screen"
+    }
+  ],
   "packages/core/src/automations/templates.ts": [
     {
       "rule": "hardcoded-format-locale",

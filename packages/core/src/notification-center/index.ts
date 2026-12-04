@@ -50,6 +50,10 @@ export const NOTIFICATION_CHANNEL_IDS = [
   'collab_assignment',
   'collab_review_request',
   'capture_waiting',
+  // SUB-1: the renewal date, the trial's two mails, the resume after a pause and the end of a
+  // cancelled period all arrive on one channel, because they are one question: when does the money
+  // next move, and does it still.
+  'billing_renewal',
 ] as const
 
 export type NotificationChannelId = (typeof NOTIFICATION_CHANNEL_IDS)[number]
@@ -192,6 +196,15 @@ export const NOTIFICATION_CHANNELS: Readonly<
     category: 'system',
     defaultEnabled: true,
     defaultViaOs: true,
+  },
+  billing_renewal: {
+    id: 'billing_renewal',
+    title: 'Subscription dates',
+    description:
+      'The renewal date before a charge, the two trial reminders, the resume after a pause and the end of a cancelled period.',
+    category: 'system',
+    defaultEnabled: true,
+    defaultViaOs: false,
   },
   league: {
     id: 'league',

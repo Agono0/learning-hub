@@ -220,9 +220,7 @@ describe('AccessibleFlashcard Screen-Reader Flip Transitions', () => {
     const html = renderToStaticMarkup(
       h(AccessibleFlashcard, {
         id: 'card-101',
-        front: 'What is Cognitive Load Theory?',
         frontText: 'What is Cognitive Load Theory?',
-        back: 'A framework identifying intrinsic, extraneous, and germane cognitive load.',
         backText: 'A framework identifying intrinsic, extraneous, and germane cognitive load.',
         currentIndex: 0,
         totalCount: 5,

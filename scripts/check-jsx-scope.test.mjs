@@ -90,3 +90,13 @@ test('a destructured prop or parameter is in scope', () => {
   ].join('\n')
   assert.deepEqual(names(source), [])
 })
+
+test('createImageBitmap is a browser global, not a missing import', () => {
+  const source = [
+    'export async function f(file) {',
+    '  const bitmap = await createImageBitmap(file)',
+    '  return bitmap.width',
+    '}',
+  ].join('\n')
+  assert.deepEqual(names(source), [])
+})

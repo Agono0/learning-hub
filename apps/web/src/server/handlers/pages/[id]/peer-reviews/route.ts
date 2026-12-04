@@ -165,7 +165,7 @@ function requestView(requestId: string, currentVersionId: string | null, now: nu
 }
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  const principal = requirePrincipal(req)
+  requirePrincipal(req)
   const pageId = await routeId(ctx)
   const workspaceId = pageScope(req)
   readQuery(req, querySchema)

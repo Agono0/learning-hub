@@ -30,8 +30,6 @@ let owner: TestOwner
 let ownSessionId: string
 let foreignSessionId: string
 
-const at = (path: string) => new URL(path, ORIGIN)
-
 beforeAll(async () => {
   dbm = await import('@learning-hub/db')
   await dbm.initDb({ path: process.env.LEARNING_HUB_DB })

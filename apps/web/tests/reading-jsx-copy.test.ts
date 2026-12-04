@@ -77,7 +77,11 @@ describe('the reading body copy', () => {
 
   it('renders with no English left in the Arabic', () => {
     const html = renderToString(
-      h('ul', null, KEYS.map((key) => h('li', { key, lang: 'ar', dir: 'rtl' }, ar[key]))),
+      h(
+        'ul',
+        null,
+        KEYS.map((key) => h('li', { key, lang: 'ar', dir: 'rtl' }, ar[key])),
+      ),
     )
     for (const key of KEYS) {
       expect(latinWords(ar[key]), `${key} still carries English words`).toEqual([])

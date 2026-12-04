@@ -2,6 +2,9 @@
  * @file index.ts
  * @description API error presentation rules (spec 25, PLAT-993).
  *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
+ *
  * Pure, no I/O beyond core's classifier. The hook classifies with core's `classifyError` and adds
  * presentation only, so every surface describes the same failure the same way (rule 2). It exposes
  * the latest classified error for inline callouts and an optional toast (rule 3), and pages stop

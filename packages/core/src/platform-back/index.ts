@@ -2,6 +2,9 @@
  * @file index.ts
  * @description Android back order and clipboard copy rules (spec 25, PLAT-008, PLAT-087).
  *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
+ *
  * Pure, no I/O. The Android shell maps hardware and gesture back to one documented order, and the
  * web build keeps browser back behavior; both ask this module what a back press means before
  * anything is popped, closed or navigated.

@@ -2,6 +2,9 @@
  * @file index.ts
  * @description HTML import size refusal mapping (spec 25, PLAT-965).
  *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
+ *
  * Pure, no I/O. Only the parser's own size refusal maps here (rule 1); the message is fixed text
  * with two variants (rule 2) and never echoes the content, the chapter title, the measured size
  * or the limit (rule 3); no partial import is offered (rule 4); the status is always 422 (rule 5).

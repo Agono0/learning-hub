@@ -30,6 +30,8 @@ export const en: Record<string, string> = {
   'capture.conversion.reconverted': 'Converted again with the newer converter.',
   'capture.conversion.reportLabel': 'What conversion kept',
   'capture.conversion.badge': '{count} lost',
+  'capture.conversion.badgeState': 'Not fully kept',
+  'capture.conversion.notFullyKept': 'Parts of this page were not kept as text.',
   'capture.conversion.counts': '{source} characters in, {text} stored',
   'capture.conversion.dismiss': 'Hide this report',
 }

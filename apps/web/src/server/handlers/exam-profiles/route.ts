@@ -5,7 +5,9 @@
  *      the catalog key for their disclaimer. `?archived=1` lists the archived
  *      ones instead. Each profile carries its reference counts and whether it
  *      can be deleted outright (ARE-019 rule 1).
- * POST /api/exam-profiles - create from a blank draft or from a preset copy.
+ * POST /api/exam-profiles - create from a blank draft, from a preset copy, or
+ *      as a duplicate of an existing profile (ARE-018: the copy is independent
+ *      and starts unshared).
  *
  * Saving runs both layers: zod rejects a malformed body, then
  * `validateExamProfile` rejects a well-typed but invalid paper and returns every
@@ -55,10 +57,15 @@ function draftFromPreset(presetId: string): ExamProfileDraft {
   }
 }
 
-/** POST /api/exam-profiles { presetId } | { draft }. */
+/** POST /api/exam-profiles { presetId } | { draft } | { duplicateId }. */
 export const POST = withRoute(async (req: Request) => {
   const { workspaceId } = await examRequest(req)
   const body = await readJson(req, createExamProfileSchema)
+  if ('duplicateId' in body) {
+    const copy = examProfilesRepo.duplicateExamProfile(body.duplicateId, { workspaceId })
+    if (!copy) return Response.json({ error: 'Exam profile not found' }, { status: 404 })
+    return Response.json({ profile: copy }, { status: 201 })
+  }
   const fromPreset = 'presetId' in body
   const draft = fromPreset ? draftFromPreset(body.presetId) : body.draft
   const violations = validateExamProfile(draft)

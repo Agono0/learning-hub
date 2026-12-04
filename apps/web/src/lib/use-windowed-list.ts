@@ -13,43 +13,15 @@
  * Rows must be uniform height (`rowHeight`) — the fixed-height assumption
  * is what keeps the math O(1); variable-height lists need measurement
  * machinery that is not worth a dependency here.
+ *
+ * The window math is held once, in `@learning-hub/core/platform-windowed-list` (spec 25,
+ * PLAT-995), and re-exported here so callers keep their import path.
  */
 import { useCallback, useRef, useState } from 'react'
+import { windowRange, type WindowRange } from '@learning-hub/core/platform-windowed-list/index'
 
-/** The visible-window math for one scroll position (pure, unit-tested). */
-export interface WindowRange {
-  /** First row index to render (clamped to 0). */
-  startIndex: number
-  /** One-past the last row index to render (clamped to itemCount). */
-  endIndex: number
-  /** Pixel offset for the absolutely-positioned slice. */
-  offsetY: number
-  /** The spacer's height = itemCount × rowHeight. */
-  totalHeight: number
-}
-
-/** Clamp helper. */
-const clamp = (v: number, min: number, max: number): number => Math.max(min, Math.min(max, v))
-
-export function windowRange(opts: {
-  scrollTop: number
-  viewportHeight: number
-  rowHeight: number
-  itemCount: number
-  overscan?: number
-}): WindowRange {
-  const { scrollTop, viewportHeight, rowHeight, itemCount, overscan = 4 } = opts
-  const totalHeight = itemCount * rowHeight
-  if (itemCount === 0 || rowHeight <= 0) {
-    return { startIndex: 0, endIndex: 0, offsetY: 0, totalHeight: 0 }
-  }
-  const firstVisible = Math.floor(Math.max(0, scrollTop) / rowHeight)
-  const startIndex = clamp(firstVisible - overscan, 0, itemCount)
-  const visibleCount = Math.ceil(viewportHeight / rowHeight) + 1
-  const endIndex = clamp(firstVisible + visibleCount + overscan, 0, itemCount)
-  const offsetY = startIndex * rowHeight
-  return { startIndex, endIndex, offsetY, totalHeight }
-}
+export { windowRange }
+export type { WindowRange }
 
 /**
  * What the list says it is showing, for the reader who cannot see the scroll position:

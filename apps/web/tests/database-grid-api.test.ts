@@ -1,11 +1,12 @@
 /** DBS-228: multi-cell paste and fill through the batched cells route. */
+import { type RouteModules, routes } from './helpers/json'
 import { ownerHeaders } from './helpers/principal'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, expect, it } from 'vitest'
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'grid-api-')), 'db.sqlite')
-let H: Record<string, any>
+let H: RouteModules
 let dbm: typeof import('@learning-hub/db')
 const req = (path: string, method = 'GET', body?: unknown) =>
   new Request(`http://localhost/api/${path}`, {
@@ -19,13 +20,13 @@ const req = (path: string, method = 'GET', body?: unknown) =>
 const ctx = (id: string) => ({ params: Promise.resolve({ id }) })
 beforeAll(async () => {
   dbm = await import('@learning-hub/db')
-  H = {
+  H = routes({
     root: await import('@/server/handlers/databases/route'),
     cells: await import('@/server/handlers/databases/[id]/cells/route'),
     rows: await import('@/server/handlers/databases/[id]/rows/route'),
     props: await import('@/server/handlers/databases/[id]/properties/route'),
     workspaces: await import('@/server/handlers/workspaces/route'),
-  }
+  })
 })
 async function setup() {
   const { workspace: w } = await (

@@ -314,6 +314,7 @@ import * as mindmaps from '../server/handlers/mindmaps/route'
 import * as notesId from '../server/handlers/notes/[id]/route'
 import * as notes from '../server/handlers/notes/route'
 import * as pages from '../server/handlers/pages/route'
+import * as pagesBulk from '../server/handlers/pages/bulk/route'
 import * as vaultExport from '../server/handlers/vault/export/route'
 import * as vaultImport from '../server/handlers/vault/import/route'
 import * as vaultRuns from '../server/handlers/vault/runs/route'
@@ -332,6 +333,8 @@ import * as pagesDailyTemplate from '../server/handlers/pages/daily/template/rou
 import * as noteSystemNoteTags from '../server/handlers/note-tags/route'
 import * as noteSystemNoteSearch from '../server/handlers/note-search/route'
 import * as searchShared from '../server/handlers/search/shared/route'
+import * as searchLibrary from '../server/handlers/search/library/route'
+import * as searchInk from '../server/handlers/search/ink/route'
 import * as noteSystemNoteProperties from '../server/handlers/note-properties/route'
 import * as noteSystemNotePropertiesId from '../server/handlers/note-properties/[id]/route'
 import * as noteSystemNoteTemplates from '../server/handlers/note-templates/route'
@@ -340,6 +343,10 @@ import * as noteSystemPeriodicNotes from '../server/handlers/periodic-notes/rout
 import * as noteSystemPeriodicNotesTemplate from '../server/handlers/periodic-notes/template/route'
 import * as pagesId from '../server/handlers/pages/[id]/route'
 import * as pagesGraph from '../server/handlers/pages/graph/route'
+import * as pagesDeadEndsRoute from '../server/handlers/pages/dead-ends/route'
+import * as pagesHumanIdRoute from '../server/handlers/pages/human-id/route'
+import * as pagesIdExternalLinksRoute from '../server/handlers/pages/[id]/external-links/route'
+import * as pagesIdHeadingAnchorsRoute from '../server/handlers/pages/[id]/heading-anchors/route'
 import * as pagesIdGraph from '../server/handlers/pages/[id]/graph/route'
 import * as pagesIdMentions from '../server/handlers/pages/[id]/mentions/route'
 import * as pagesIdLinks from '../server/handlers/pages/[id]/links/route'
@@ -375,6 +382,8 @@ import * as examAttemptStatistics from '../server/handlers/exam-attempts/statist
 import * as blocksIdDirection from '../server/handlers/blocks/[id]/route'
 import * as pagesIdUnread from '../server/handlers/pages/[id]/unread/route'
 import * as pagesIdSeen from '../server/handlers/pages/[id]/seen/route'
+import * as pagesIdChanges from '../server/handlers/pages/[id]/changes/route'
+import * as pagesIdSurgery from '../server/handlers/pages/[id]/surgery/route'
 import * as linkIndexDiagnostics from '../server/handlers/link-index/diagnostics/route'
 // L8c: diagnostics screens read a written measurement (22.10, 22.22).
 import * as diagnosticsSpecHonesty from '../server/handlers/diagnostics/spec-honesty/route'
@@ -404,6 +413,9 @@ import * as auditRoute from '../server/handlers/audit/route'
 import * as pagesIdLinkAnnotations from '../server/handlers/pages/[id]/link-annotations/route'
 import * as pagesSlugs from '../server/handlers/pages/slugs/route'
 import * as homeRoute from '../server/handlers/home/route'
+import * as homeLandingRoute from '../server/handlers/home/landing/route'
+import * as homeLayoutRoute from '../server/handlers/home/layout/route'
+import * as homeNoteRoute from '../server/handlers/home/note/route'
 import * as pagesGraphBridges from '../server/handlers/pages/graph/bridges/route'
 import * as pagesGraphOrphans from '../server/handlers/pages/graph/orphans/route'
 import * as pagesGraphPairs from '../server/handlers/pages/graph/pairs/route'
@@ -431,6 +443,8 @@ import * as pagesHistoryVersion from '../server/handlers/pages/[id]/history/[ver
 import * as pagesHistoryRestore from '../server/handlers/pages/[id]/history/[version]/restore/route'
 import * as pagesHistoryPin from '../server/handlers/pages/[id]/history/[version]/pin/route'
 import * as pagesHistoryExport from '../server/handlers/pages/[id]/history/[version]/export/route'
+import * as pagesHistoryCompany from '../server/handlers/pages/[id]/history/company/route'
+import * as pagesRelationsView from '../server/handlers/pages/[id]/relations-view/route'
 import * as settingsHistory from '../server/handlers/settings/history/route'
 import * as pagesHistoryRetention from '../server/handlers/pages/[id]/history/retention/route'
 import * as pagesHistoryRepair from '../server/handlers/pages/[id]/history/repair/route'
@@ -1051,6 +1065,13 @@ add('pages/[id]/anchors', pagesIdAnchors)
 add('pages/[id]/blocks', pagesIdBlocks)
 add('pages/[id]/archive', pagesIdArchive)
 add('pages/[id]/move', pagesMove)
+add('home/landing', homeLandingRoute)
+add('home/layout', homeLayoutRoute)
+add('home/note', homeNoteRoute)
+add('pages/dead-ends', pagesDeadEndsRoute)
+add('pages/human-id', pagesHumanIdRoute)
+add('pages/[id]/external-links', pagesIdExternalLinksRoute)
+add('pages/[id]/heading-anchors', pagesIdHeadingAnchorsRoute)
 add('pages/[id]/restore', pagesRestore)
 // The literal `diff` segment is registered before `[version]`: both are dynamic routes, so the
 // first match wins and `history/diff` must not be read as a version number.
@@ -1060,6 +1081,8 @@ add('pages/[id]/history/[version]', pagesHistoryVersion)
 add('pages/[id]/history/[version]/restore', pagesHistoryRestore)
 add('pages/[id]/history/[version]/pin', pagesHistoryPin)
 add('pages/[id]/history/[version]/export', pagesHistoryExport)
+add('pages/[id]/history/company', pagesHistoryCompany)
+add('pages/[id]/relations-view', pagesRelationsView)
 add('pages/[id]/history/retention', pagesHistoryRetention)
 add('settings/history', settingsHistory)
 add('pages/[id]/history/repair', pagesHistoryRepair)
@@ -1124,6 +1147,8 @@ add('pages/daily/template', pagesDailyTemplate)
 add('note-tags', noteSystemNoteTags)
 add('note-search', noteSystemNoteSearch)
 add('search/shared', searchShared)
+add('search/library', searchLibrary)
+add('search/ink', searchInk)
 add('note-properties', noteSystemNoteProperties)
 add('note-properties/[id]', noteSystemNotePropertiesId)
 add('note-templates', noteSystemNoteTemplates)
@@ -1520,7 +1545,10 @@ add('billing/tax-exemption', billingTaxExemption)
 add('vault/shred', vaultShred)
 add('blocks/[id]', blocksIdDirection)
 add('pages/[id]/unread', pagesIdUnread)
+add('pages/bulk', pagesBulk)
 add('pages/[id]/seen', pagesIdSeen)
+add('pages/[id]/changes', pagesIdChanges)
+add('pages/[id]/surgery', pagesIdSurgery)
 add('link-index/diagnostics', linkIndexDiagnostics)
 add('diagnostics/spec-honesty', diagnosticsSpecHonesty)
 add('diagnostics/capacity', diagnosticsCapacity)
@@ -1560,26 +1588,12 @@ add('pages/graph/export', pagesGraphExport)
 add('pages/learning-path', pagesLearningPath)
 add('pages/learning-path/bottlenecks', pagesBottlenecks)
 // L6: pasted markdown list bulk create (spec 17.76).
-import * as studyPlanShares from '../server/handlers/study-plan/shares/route'
-import * as studyPlanSharesId from '../server/handlers/study-plan/shares/[shareId]/route'
-import * as studyPlanSharesInvites from '../server/handlers/study-plan/shares/[shareId]/invites/route'
-import * as studyPlanSharesInviteId from '../server/handlers/study-plan/shares/[shareId]/invites/[inviteId]/route'
-import * as sharedPlanToken from '../server/handlers/shared-plan/[token]/route'
-import * as sharedPlanTokenAccept from '../server/handlers/shared-plan/[token]/accept/route'
-import * as sharedPlanTokenCopy from '../server/handlers/shared-plan/[token]/copy/route'
 import * as tasksImport from '../server/handlers/tasks/import/route'
 import * as tasksImportCommit from '../server/handlers/tasks/import/commit/route'
 import * as tasksImportUndo from '../server/handlers/tasks/import/[batchId]/undo/route'
 import * as tasksPaste from '../server/handlers/tasks/paste/route'
 import * as tasksTrashRestore from '../server/handlers/tasks-trash/route'
 import * as tasksArchiveBrowse from '../server/handlers/tasks-archive/route'
-add('study-plan/shares', studyPlanShares)
-add('study-plan/shares/[shareId]', studyPlanSharesId)
-add('study-plan/shares/[shareId]/invites', studyPlanSharesInvites)
-add('study-plan/shares/[shareId]/invites/[inviteId]', studyPlanSharesInviteId)
-add('shared-plan/[token]', sharedPlanToken)
-add('shared-plan/[token]/accept', sharedPlanTokenAccept)
-add('shared-plan/[token]/copy', sharedPlanTokenCopy)
 add('tasks/import', tasksImport)
 add('tasks/import/commit', tasksImportCommit)
 add('tasks/import/[batchId]/undo', tasksImportUndo)
@@ -2228,6 +2242,73 @@ add('support/bundle', supportBundleRoute)
 add('support/crash-report', supportCrashReportRoute)
 add('support/log-export', supportLogExportRoute)
 
+// Section 6 (#2065 area 6): course authoring, database lock and property conversion, planner reminders.
+import * as s6AdminWorkspaceRulesRoute from '../server/handlers/admin/workspace-rules/route'
+import * as s6SharePlanRoute from '../server/handlers/share/plan/route'
+import * as s6ShareBulkRoute from '../server/handlers/share/bulk/route'
+import * as s6SharePlanWithdrawRoute from '../server/handlers/share/plan/withdraw/route'
+import * as s6SharePlanInviteRoute from '../server/handlers/share/plan/invite/route'
+import * as s6SharePlanInviteAcceptRoute from '../server/handlers/share/plan/invite/accept/route'
+import * as s6SharePlanViewRoute from '../server/handlers/share/plan/view/route'
+import * as s6WorkspaceWelcomeRoute from '../server/handlers/workspace-welcome/route'
+import * as s6OnboardingPlacementRoute from '../server/handlers/onboarding/placement/route'
+import * as s6OnboardingPlacementResultRoute from '../server/handlers/onboarding/placement/result/route'
+import * as s6OnboardingTipsRoute from '../server/handlers/onboarding/tips/route'
+import * as s6AdminLimitWarningsRoute from '../server/handlers/admin/limit-warnings/route'
+import * as s6AdminInviteMailRoute from '../server/handlers/admin/invite-mail/route'
+import * as s6AdminInviteMailEventsRoute from '../server/handlers/admin/invite-mail/events/route'
+import * as settingsAtRest from '../server/handlers/settings/at-rest/route'
+import * as s6OperatorActionsRoute from '../server/handlers/operator/actions/route'
+import * as s6OperatorAreasRoute from '../server/handlers/operator/areas/route'
+import * as s6OperatorAuditRoute from '../server/handlers/operator/audit/route'
+import * as s6OperatorGrantsRoute from '../server/handlers/operator/grants/route'
+import * as s6OperatorGrantsReadsRoute from '../server/handlers/operator/grants/reads/route'
+import * as s6BillingSubscriptionRoute from '../server/handlers/billing/subscription/route'
+import * as s6SnapshotsRoute from '../server/handlers/snapshots/route'
+import * as s6InkRegionsRoute from '../server/handlers/ink/[ownerType]/[ownerId]/regions/route'
+import * as s6CourseAuthoringRoute from '../server/handlers/course-authoring/route'
+import * as s6DatabaseLockRoute from '../server/handlers/databases/[id]/lock/route'
+import * as s6DatabaseConvertRoute from '../server/handlers/databases/[id]/properties/convert/route'
+import * as s6PlannerRemindersRoute from '../server/handlers/planner/reminders/route'
+import * as soundPacksRoute from '../server/handlers/marketplace/sound-packs/route'
+import * as soundPacksWithdrawRoute from '../server/handlers/marketplace/sound-packs/withdraw/route'
+import * as soundPacksUpdatesRoute from '../server/handlers/marketplace/sound-packs/updates/route'
+import * as s6amSettingsSync from '../server/handlers/settings/sync/route'
+import * as s6SharePlanCopyRoute from '../server/handlers/share/plan/copy/route'
+import * as s6AccessWorkspaceGrantsRoute from '../server/handlers/access/workspace-grants/route'
+add('admin/workspace-rules', s6AdminWorkspaceRulesRoute)
+add('share/plan', s6SharePlanRoute)
+add('share/bulk', s6ShareBulkRoute)
+add('share/plan/withdraw', s6SharePlanWithdrawRoute)
+add('marketplace/sound-packs', soundPacksRoute)
+add('marketplace/sound-packs/withdraw', soundPacksWithdrawRoute)
+add('marketplace/sound-packs/updates', soundPacksUpdatesRoute)
+add('settings/sync', s6amSettingsSync)
+add('share/plan/copy', s6SharePlanCopyRoute)
+add('access/workspace-grants', s6AccessWorkspaceGrantsRoute)
+add('share/plan/invite', s6SharePlanInviteRoute)
+add('share/plan/invite/accept', s6SharePlanInviteAcceptRoute)
+add('share/plan/view', s6SharePlanViewRoute)
+add('workspace-welcome', s6WorkspaceWelcomeRoute)
+add('onboarding/placement', s6OnboardingPlacementRoute)
+add('onboarding/placement/result', s6OnboardingPlacementResultRoute)
+add('onboarding/tips', s6OnboardingTipsRoute)
+add('admin/limit-warnings', s6AdminLimitWarningsRoute)
+add('admin/invite-mail', s6AdminInviteMailRoute)
+add('admin/invite-mail/events', s6AdminInviteMailEventsRoute)
+add('operator/actions', s6OperatorActionsRoute)
+add('settings/at-rest', settingsAtRest)
+add('operator/areas', s6OperatorAreasRoute)
+add('operator/audit', s6OperatorAuditRoute)
+add('operator/grants', s6OperatorGrantsRoute)
+add('operator/grants/reads', s6OperatorGrantsReadsRoute)
+add('billing/subscription', s6BillingSubscriptionRoute)
+add('snapshots', s6SnapshotsRoute)
+add('ink/[ownerType]/[ownerId]/regions', s6InkRegionsRoute)
+add('course-authoring', s6CourseAuthoringRoute)
+add('databases/[id]/lock', s6DatabaseLockRoute)
+add('databases/[id]/properties/convert', s6DatabaseConvertRoute)
+add('planner/reminders', s6PlannerRemindersRoute)
 // S5-RV5A: search inside a document's stored text layers, and the write path for recognized text
 // (spec 18/15 TLR-002 to TLR-004; migration 701).
 import * as readerDocSearchRoute from '../server/handlers/reader/documents/[id]/search/route'

@@ -16,6 +16,8 @@
  * Pure: no clipboard, no storage, no DOM.
  */
 
+import { firstStrongDirection } from '../editor/direction'
+
 export const PAYLOAD_APP = 'learning-hub'
 export const PAYLOAD_VERSION = 1
 export const PROGRESS_BLOCK_THRESHOLD = 500
@@ -54,7 +56,19 @@ export interface PayloadRead {
   newer: boolean
 }
 
-const KNOWN_FIELDS = new Set(['id', 'type', 'text', 'checked', 'level', 'language', 'children'])
+const KNOWN_FIELDS = new Set([
+  'id',
+  'type',
+  'text',
+  'checked',
+  'level',
+  'language',
+  'children',
+  'props',
+  'dir',
+  'hidden',
+  'synced',
+])
 
 /** A newer payload keeps the blocks it understands and counts the fields it drops. */
 export function readPayload(raw: string): PayloadRead | null {
@@ -103,11 +117,13 @@ export const ALLOWED_TAGS = [
   'img',
 ]
 
+/** `data-language` is the code language tag a copy writes, so a paste back restores it. */
+const KEPT_ATTRS = new Set(['dir', 'lang', 'href', 'src', 'alt', 'data-language'])
+
 /** A disallowed tag is unwrapped, so its text survives; `dir` and `lang` always survive. */
 export function sanitizeNode(node: HtmlNode): HtmlNode[] {
   const attrs: Record<string, string> = {}
-  for (const [k, v] of Object.entries(node.attrs ?? {}))
-    if (k === 'dir' || k === 'lang' || k === 'href' || k === 'src' || k === 'alt') attrs[k] = v
+  for (const [k, v] of Object.entries(node.attrs ?? {})) if (KEPT_ATTRS.has(k)) attrs[k] = v
   const children = (node.children ?? []).flatMap((c) => sanitizeNode(c))
   if (ALLOWED_TAGS.includes(node.tag)) {
     return [
@@ -130,6 +146,48 @@ export function urlChoices(input: { blockText: string; url: string }): UrlChoice
   const only = input.blockText.trim()
   if (only !== '' && only !== input.url.trim()) return null
   return ['bookmark', 'inline-link', 'plain']
+}
+
+/**
+ * The address a paste carries when the whole clipboard is one web address: a single line, http or
+ * https, no spaces. Anything else (a sentence with a link in it, two lines, a mail address) is not
+ * offered the choices, so only a bare address is ever intercepted.
+ */
+export function pastedUrl(plain: string | undefined): string | null {
+  const text = (plain ?? '').trim()
+  if (text === '' || text.length > 2048 || /\s/.test(text)) return null
+  let parsed: URL
+  try {
+    parsed = new URL(text)
+  } catch {
+    return null
+  }
+  return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? text : null
+}
+
+/** The name a bookmark or an inline link shows: the host without a leading `www.`. */
+export function urlLabel(url: string): string {
+  try {
+    return new URL(url).host.replace(/^www\./, '')
+  } catch {
+    return url
+  }
+}
+
+/** What a chosen paste writes: text into the block, or the block becomes a one row link list. */
+export type UrlPasteResult =
+  | { kind: 'text'; text: string }
+  | { kind: 'links'; props: { rows: { name: string; address: string }[] } }
+
+/**
+ * Applies one of the three choices. A bookmark is a link list block with one row (the app never
+ * fetches a page title, so the name is the host); an inline link is `[host](url)`; plain keeps the
+ * address as typed text.
+ */
+export function applyUrlChoice(choice: UrlChoice, url: string): UrlPasteResult {
+  if (choice === 'plain') return { kind: 'text', text: url }
+  if (choice === 'inline-link') return { kind: 'text', text: `[${urlLabel(url)}](${url})` }
+  return { kind: 'links', props: { rows: [{ name: urlLabel(url), address: url }] } }
 }
 
 export type PastePlan =
@@ -178,15 +236,7 @@ export function plainTextBlocks(plain: string): string[] {
 
 export type Direction = 'ltr' | 'rtl'
 
-const RTL =
-  /[\u0590-\u05ff\u0600-\u06ff\u0700-\u074f\u0750-\u077f\u08a0-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/
-const LTR = /[A-Za-z\u00c0-\u024f\u0370-\u03ff\u0400-\u04ff]/
-
 /** Direction comes from the first strong character, so a mixed paste lands the way it reads. */
 export function directionOf(text: string): Direction {
-  for (const ch of text) {
-    if (RTL.test(ch)) return 'rtl'
-    if (LTR.test(ch)) return 'ltr'
-  }
-  return 'ltr'
+  return firstStrongDirection(text) ?? 'ltr'
 }

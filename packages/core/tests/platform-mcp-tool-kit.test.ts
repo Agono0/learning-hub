@@ -29,11 +29,13 @@ describe('PLAT-1020 MCP tool kit', () => {
   })
 
   it('rule 3: the argument cap matches the shipped kit', () => {
-    expect(kitSource).toContain('MAX_TOOL_ARGS_BYTES = 1_000_000')
+    expect(kitSource).not.toContain('MAX_TOOL_ARGS_BYTES = ')
+    expect(kitSource).toContain("from '@learning-hub/core/platform-mcp-tool-kit/index'")
     expect(MAX_TOOL_ARGS_BYTES).toBe(1_000_000)
   })
 
   it('rule 1: the entry shape is core’s contract, not a local copy', () => {
-    expect(kitSource).toContain('export type RegisteredTool = McpToolContribution')
+    expect(kitSource).not.toContain('export type RegisteredTool = ')
+    expect(kitSource).toMatch(/type RegisteredTool/)
   })
 })

@@ -103,7 +103,11 @@ describe('the note reads like a person wrote it', () => {
   })
 
   it('says it in Arabic with the right plural form', () => {
-    const hours = (n: number) => overrideRemainingText(T0 + n * 60 * 60 * 1000, T0, ar)
+    // The translator wraps each interpolated number in directional isolates (U+2066 to U+2069) so
+    // a digit run cannot reorder inside Arabic text. They are invisible; the words are what the
+    // reader sees, so compare without them.
+    const hours = (n: number) =>
+      overrideRemainingText(T0 + n * 60 * 60 * 1000, T0, ar).replace(/[\u2066-\u2069]/g, '')
     expect(hours(1)).toContain('ساعة أخرى')
     expect(hours(2)).toContain('ساعتين')
     expect(hours(5)).toContain('ساعات')

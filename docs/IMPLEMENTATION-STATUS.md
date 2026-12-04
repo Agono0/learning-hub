@@ -331,3 +331,28 @@ Spec boxes are ticked in the spec branch (`docs/product-spec-1`) when an impleme
 - Tests: `packages/core/tests/focus-scene.test.ts` (22) for the clock, contrast, dimming, windows, room clock, clock-change note, extension limits and day split, plus the lane B suites; the whole focus family runs 41 files and 418 tests on this branch.
 - Gate: `npm run check:callers` exit 0 on the branch, ratchet holds at 373 against the 393 baseline after the barrel fix, and no module under `core/src/focus` or `core/src/focus-lock` reports no reader surface. The focus family runs 41 test files and 418 tests.
 - Gaps stated: the apps/web typecheck partition for the new panel was killed at 1726 MB peak on this 1993 MB box (exit 137, did not fit, not a failure), so the TSX has lint and prettier verdicts but no type verdict. `/sessions` in the tree is the signed-in sessions screen, not a focus report, so the focus report lives on `/focus` where the session history already is.
+
+## Section 6 of board #2065 (PR #2088), 2026-12-04
+
+Product areas no other section covers. Built end to end (core rule, storage, route, screen, tests written):
+
+- SET-1, SET-2 (S6-A): the settings registry and its state rules, with the accessibility screen and unsaved-changes guard. Settings sync API at /api/settings/sync (migration 696) and the client in lib/settings-sync.ts; editor preferences (the per-user blob) still persist on the device only.
+- SET-3, SET-4 (S6-G): simple mode and the onboarding tip settings. The budget, defaults, distraction and forgiving rules have no reader; help links point to /help pages that do not exist; persistence is localStorage only.
+- SRCH-1 (S6-B): library search and handwriting search (migration 665).
+- PAGE-1, PAGE-2 (S6-D): the page shell and change digest (migration 661). Bulk share has the /share/bulk screen and a nav entry; extract and passage are in the page surgery panel. Eight page-shell modules still have no reader (`pages/home-layout`, `pages/human-id`, `history/limits`, `history/undo`, `history/version-export`, `knowledge/anchors`, `links/dead-ends`, `links/external-check`).
+- Editor (S6-C): clipboard, paste, autoformat, editor prefs and block direction. The message-direction, numerals, remote-cursor, selection-bidi and shaping modules and URL paste choices are wired in the block editor; Vim keys are an optional layer (editor preference Vim keys) for lists and navigation, not a modal editing mode inside text.
+- INK (S6-H): pen hints, local-first sync and the knowledge graph edges. The typed-relation half is not built.
+- INK zones (S6-Q, migration 673): ZNE-001 to ZNE-006 built (ink regions, labels, edit, library search, list export). ZNE-004 and ZNE-005 were built later in S6-T; as first built, note links were storage and core only, ZNE-007 pen handles, grid snap and palm rejection are not built.
+- PRINT-1 (S6-K) and DEF-2 (S6-P): one print route, drawn without the app shell, with a way back. print-shots.spec.ts is written, not run.
+- LEARN-1, LEARN-2 (S6-I, S6-I2; migrations 666 to 668 and 671): courses, terms, exam profiles, structure lock, planner reminders, checklist, property type change with undo. ReportWrongAnswer mounts on the course exam result through ReportMarkedAnswer (S6-AD), only for bank-drawn exams and only when a workspace is active, and checklist block add, toggle and move overlap the blocks rules.
+- WS-1, WS-2 (S6-E; migrations 662 to 664): workspace rules, suspension, deletion answer, terms gate on join, plan limit warnings and invitation mail state. The runbook check is not wired, the operator-only WS-2 parts sit behind OPS-1, and with LEARNING_HUB_MAIL_WEBHOOK_TOKEN unset invitations read "sending".
+- PLAT-1, PLAT-2 (S6-E, S6-F): 25 of 34 app twins now import core; 54 no-twin modules are marked as contracts for a platform that does not exist yet.
+- OPS-1 (S6-F, migration 674): the operator console from the support action catalogue. The screen was never rendered, and there is no break-glass panel.
+- LIB-1, LIB-2, ONB-1 (S6-J; migrations 669 and 670): plan shares (`plan_shares`, five routes, `/share/plan` and `/share/plan/[token]`; `collab_sessions` stays unwritten), the welcome screen for an invited member, and per-account tips. Learner placement (LMS-081) is built in S6-AN (migration 687, `/courses/placement`, `/api/onboarding/placement`); LMS-080 first run and LMS-082 goals are not building. The course outline and plan export start at the placement, and the course page links to the check. Copy into account exists for plan shares the owner allowed to copy (S6-AD), and group shares are refused.
+- SUB-1, SNAP-1 (S6-L; migrations 672 and 676): one subscription row the billing modules read (`billing.subscription` is now a step-up action), and the cleaned source kept 30 days, opt-in per workspace.
+- CONV-1 (S6-M): the conversion report reads the state, and the inbox page literals are translated.
+
+Held: S6-N (AUDIO-1, DEF-3) until sections 4 and 5 merge. MOTION-1 is done: the legacy entrance exports are gone from `lib/motion.tsx` and `app/review/page.tsx` imports `MotionSurface` and `MotionItem`. Migration 675 is unused.
+
+- INK zones follow-up (S6-T, no migration): ZNE-004 PNG per region and ZNE-005 note links are wired on /ink. ZNE-007 (pen handles, grid snap, palm rejection) is still open, and the notes page has no panel for the two way link.
+- Follow-up slices (S6-R to S6-W): the render sweep is DOM-only; ZNE-007 pen handles, grid snap and palm rejection, the note-side region panel, the mixed-direction editor modules, the calm-screens, forgiving-input, remember-recent and step-hint settings, and bulk page share are built. Not browser-rendered.

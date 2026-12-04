@@ -29,7 +29,6 @@ import {
   validateExamDate,
   type AcademicCalendarDraft,
   type AcademicCalendarWithPeriods,
-  type AcademicPeriodDraft,
   type ExamDate,
   type ExamDateDraft,
   type ExamDateViolation,

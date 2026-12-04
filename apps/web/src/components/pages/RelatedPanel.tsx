@@ -319,7 +319,7 @@ export function RelatedPanel({
               value={pick}
               onChange={(e) => setPick(e.target.value)}
               aria-label={t('related.pin.placeholder')}
-              className="min-w-0 flex-1 rounded-lg border border-neutral-300 bg-white px-2 py-1.5 text-sm dark:border-neutral-600 dark:bg-neutral-900"
+              className="min-w-40! max-w-full flex-1 rounded-lg border border-neutral-300 bg-white px-2 py-1.5 text-sm dark:border-neutral-600 dark:bg-neutral-900"
             >
               <option value="">{t('related.pin.placeholder')}</option>
               {options.map((o) => (

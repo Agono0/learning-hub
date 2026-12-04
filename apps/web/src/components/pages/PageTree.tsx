@@ -25,6 +25,9 @@ export function PageTree({
   onCopyLink,
   pinnedIds,
   onTogglePin,
+  selectedIds,
+  onSelect,
+  onVisibleRows,
 }: {
   pages: Page[]
   workspaceId: string
@@ -41,6 +44,11 @@ export function PageTree({
   /** Favorites: the ids the person pinned, and the menu action that adds or removes one. */
   pinnedIds?: ReadonlySet<string>
   onTogglePin?: (id: string, pinned: boolean) => void
+  /** The bulk selection (spec 04.31 PGS-420): rows already selected, and how a click selects. */
+  selectedIds?: ReadonlySet<string>
+  onSelect?: (id: string, mode: 'toggle' | 'range' | 'clear') => void
+  /** Publishes the visible rows in visual order, which the shift range and select-all need. */
+  onVisibleRows?: (ids: readonly string[]) => void
 }) {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
@@ -84,6 +92,9 @@ export function PageTree({
     windowHeight = 352,
     start = Math.max(0, Math.floor(scrollTop / height) - 3),
     end = Math.min(rows.length, start + 15)
+  useEffect(() => {
+    onVisibleRows?.(rows.map((r) => r.page.id))
+  }, [rows, onVisibleRows])
   const selectedIndex = rows.findIndex((r) => r.page.id === active)
   const currentIndex = selectedIndex < 0 ? 0 : selectedIndex
   const current = rows[currentIndex]
@@ -109,11 +120,12 @@ export function PageTree({
   }
   const activeRendered = currentIndex >= start && currentIndex < end
   return (
-    <nav aria-label="Workspace pages">
+    <nav aria-label={t('pagesWs.tree.label')}>
       <div
         ref={viewport}
         role="tree"
-        aria-label={search ? 'Matching workspace pages' : 'Page tree'}
+        aria-multiselectable={onSelect ? true : undefined}
+        aria-label={search ? t('pagesWs.tree.matches') : t('pagesWs.tree.tree')}
         tabIndex={0}
         aria-activedescendant={
           current && activeRendered ? `page-tree-${current.page.id}` : undefined
@@ -146,6 +158,11 @@ export function PageTree({
             setMenu(null)
             return
           }
+          if (e.key === 'Escape' && onSelect && (selectedIds?.size ?? 0) > 0) {
+            e.preventDefault()
+            onSelect(current.page.id, 'clear')
+            return
+          }
           if (['ArrowDown', 'ArrowUp', 'Home', 'End', forward, back, 'Enter', ' '].includes(e.key))
             e.preventDefault()
           if (e.key === 'ArrowDown') focusIndex(currentIndex + 1)
@@ -162,6 +179,9 @@ export function PageTree({
               if (i >= 0) focusIndex(i)
             }
           } else if (e.key === 'Enter') onOpen(current.page.id)
+          else if (e.key === ' ' && e.shiftKey && onSelect) onSelect(current.page.id, 'range')
+          else if (e.key === ' ' && onSelect && !current.hasChildren)
+            onSelect(current.page.id, 'toggle')
           else if (e.key === ' ' && current.hasChildren) toggle(current.page.id)
         }}
       >
@@ -176,6 +196,7 @@ export function PageTree({
               aria-posinset={row.index}
               aria-expanded={row.hasChildren ? expanded.has(row.page.id) : undefined}
               aria-selected={row.page.id === selectedId}
+              aria-checked={onSelect ? (selectedIds?.has(row.page.id) ?? false) : undefined}
               draggable={Boolean(onMove) && !search && !row.page.locked}
               onDragStart={(e) => {
                 setDrag(row.page.id)
@@ -225,7 +246,7 @@ export function PageTree({
               {row.hasChildren ? (
                 <button
                   tabIndex={-1}
-                  aria-label={`${expanded.has(row.page.id) ? 'Collapse' : 'Expand'} ${row.page.title || 'Untitled page'}`}
+                  aria-label={`${expanded.has(row.page.id) ? t('pagesWs.tree.collapse') : t('pagesWs.tree.expand')} ${row.page.title || t('pagesWs.untitledPage')}`}
                   className="h-11 w-8 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 shrink-0"
                   onClick={() => {
                     setActive(row.page.id)
@@ -238,19 +259,36 @@ export function PageTree({
               ) : (
                 <span className="w-8 shrink-0" />
               )}
+              {onSelect && (
+                <input
+                  type="checkbox"
+                  aria-label={`${t('s6d.bulk.selectRow')}: ${row.page.title || t('pagesWs.untitledPage')}`}
+                  className="h-4 w-4 shrink-0"
+                  checked={selectedIds?.has(row.page.id) ?? false}
+                  onChange={() => onSelect(row.page.id, 'toggle')}
+                />
+              )}
               <button
                 tabIndex={-1}
                 className="h-11 min-w-0 flex-1 truncate px-2 text-start text-sm"
-                title={row.page.title || 'Untitled page'}
-                onClick={() => {
+                title={row.page.title || t('pagesWs.untitledPage')}
+                onClick={(event) => {
                   setActive(row.page.id)
+                  if (onSelect && (event.metaKey || event.ctrlKey)) {
+                    onSelect(row.page.id, 'toggle')
+                    return
+                  }
+                  if (onSelect && event.shiftKey) {
+                    onSelect(row.page.id, 'range')
+                    return
+                  }
                   onOpen(row.page.id)
                   viewport.current?.focus()
                 }}
               >
                 <span dir="auto">
                   {row.page.icon ? `${row.page.icon} ` : ''}
-                  {row.page.title || 'Untitled page'}
+                  {row.page.title || t('pagesWs.untitledPage')}
                 </span>
                 {row.page.locked && <span className="ms-1 text-xs">(locked)</span>}
               </button>
@@ -327,7 +365,7 @@ export function PageTree({
       </p>
       {rows.length === 0 && (
         <p className="px-3 py-5 text-sm opacity-70">
-          {search ? 'No matching pages.' : 'No pages yet. Create one to begin.'}
+          {search ? t('pagesWs.tree.noMatches') : t('pagesWs.tree.empty')}
         </p>
       )}
     </nav>

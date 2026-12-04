@@ -3,7 +3,7 @@
  * shape as the exam profile handlers: `[id]` segments arrive as a promise of
  * params.
  */
-import { examDatesRepo, examRemindersRepo } from '@learning-hub/db'
+import { examRemindersRepo } from '@learning-hub/db'
 import { planExamReminders, type ExamDate } from '@learning-hub/core/exam-dates'
 
 export type IdContext = { params: Promise<{ id: string }> }

@@ -24,7 +24,7 @@ import {
 } from '@learning-hub/core/shells/unavailable'
 import type { Shell } from '@learning-hub/core/shells/shells'
 import { MotionSurface } from '@/motion'
-import { Badge, Callout, PageHeader, Toggle } from '@/ui'
+import { Callout, PageHeader, Toggle } from '@/ui'
 import { readStoredSetting, useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { detectShell } from '@/lib/platform-surface-facts'
 import { useAppTranslator } from '@/lib/use-app-translator'

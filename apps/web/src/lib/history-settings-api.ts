@@ -16,6 +16,8 @@ export interface HistoryRetentionPolicy {
 
 export interface HistorySettingsView {
   policy: HistoryRetentionPolicy
+  /** VRS-007: the size cap on one page's history, in bytes. The server always sends it; a preview fixture may omit it and the section hides the choice. */
+  capBytes?: number
   usage: { totalBytes: number; totalVersions: number }
   /** Per choice: the bytes and versions the stored history would keep if that choice applied now. */
   costs: { maxAgeDays: number | null; bytes: number; versions: number }[]
@@ -24,6 +26,7 @@ export interface HistorySettingsView {
 
 export interface HistorySettingsResult {
   policy: HistoryRetentionPolicy
+  capBytes: number
   applied: boolean
   wouldDelete: { versions: number; bytes: number }
   freed: { versions: number; bytes: number }
@@ -32,6 +35,7 @@ export interface HistorySettingsResult {
 export interface HistorySettingsPatch {
   maxAgeDays?: number | null
   maxVersions?: number
+  capBytes?: number
   confirm?: boolean
 }
 

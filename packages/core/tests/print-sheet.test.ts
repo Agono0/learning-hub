@@ -193,6 +193,13 @@ describe('stylesheet', () => {
     expect(css).toContain('@page { size: 210mm 297mm; margin: 0; }')
   })
 
+  it('scrolls the paper inside the sheet on a screen narrower than it, keeping its start edge reachable (S6-AG render fix)', () => {
+    const screenRules = css.slice(css.indexOf('@media screen'))
+    expect(screenRules).toContain('align-items: safe center;')
+    expect(screenRules).toContain('max-inline-size: 100%;')
+    expect(screenRules).toContain('overflow-x: auto;')
+  })
+
   it('breaks after every page but the last', () => {
     expect(css).toContain('break-after: page;')
     expect(css).toContain('.lh-sheet-page:last-child { break-after: auto;')

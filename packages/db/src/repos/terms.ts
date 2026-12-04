@@ -19,7 +19,8 @@ import {
   type TermInput,
 } from '@learning-hub/core/terms/index'
 import { getDb, type LearningHubDB } from '../index'
-import { terms } from '../schema'
+import { cards, decks, terms } from '../schema'
+import { withTransaction } from '../transaction'
 
 const toTerm = (row: typeof terms.$inferSelect): Term => ({
   id: row.id,
@@ -158,4 +159,80 @@ export function unlinkWorkspaceTerms(
     if (was && was.links.join() !== term.links.join()) save(input.workspaceId, term, db)
   }
   return after
+}
+
+/** The tag a glossary card carries in `cards.source`, so one term makes one card (TXM-005). */
+export function termCardSource(termId: string): string {
+  return `term:${termId}`
+}
+
+export interface TermCardInput {
+  termId: string
+  front: string
+  back: string
+}
+
+export interface TermCardOutcome {
+  created: { termId: string; cardId: number }[]
+  /** Terms whose card was already in the deck: a second press adds nothing. */
+  skippedExisting: string[]
+  /** Terms with no front or no back, which would teach nothing. */
+  skippedInvalid: string[]
+}
+
+/**
+ * TXM-005: turn terms into review cards in one deck, one card per term. The card keeps the term id
+ * in its `source` column, which is how a second press is a no-op without a new column on `terms`
+ * and without a migration. The rules that decide front and back stay in `@learning-hub/core/terms`
+ * (`termToCard`): this function only writes what the caller already decided. Returns null when the
+ * deck is gone, so the caller states a failure instead of writing a dangling card.
+ */
+export function createCardsFromTerms(
+  deckId: number,
+  items: readonly TermCardInput[],
+  opts: { now?: Date; db?: LearningHubDB } = {},
+): TermCardOutcome | null {
+  const db = opts.db ?? getDb()
+  const [deck] = db.select().from(decks).where(eq(decks.id, deckId)).limit(1).all()
+  if (!deck) return null
+  const due = (opts.now ?? new Date()).toISOString()
+  const outcome: TermCardOutcome = { created: [], skippedExisting: [], skippedInvalid: [] }
+  const seen = new Set<string>()
+  withTransaction((tx) => {
+    for (const item of items) {
+      if (seen.has(item.termId)) continue
+      seen.add(item.termId)
+      const front = item.front.trim()
+      const back = item.back.trim()
+      if (!front || !back) {
+        outcome.skippedInvalid.push(item.termId)
+        continue
+      }
+      const source = termCardSource(item.termId)
+      const [existing] = tx
+        .select({ id: cards.id })
+        .from(cards)
+        .where(and(eq(cards.deckId, deckId), eq(cards.source, source)))
+        .limit(1)
+        .all()
+      if (existing) {
+        outcome.skippedExisting.push(item.termId)
+        continue
+      }
+      const [card] = tx
+        .insert(cards)
+        .values({
+          deckId,
+          type: 'basic',
+          content: { basic: { front, back } },
+          due,
+          source,
+        })
+        .returning()
+        .all()
+      if (card) outcome.created.push({ termId: item.termId, cardId: card.id })
+    }
+    return outcome
+  }, db)
+  return outcome
 }

@@ -36,12 +36,7 @@ export default function HighlightsPage() {
       </p>
       <h1 className="mb-1 text-3xl font-semibold">{t('s5rv5y.hl.title')}</h1>
       <p className="mb-4 text-sm text-tertiary">{t('s5rv5y.hl.subtitle')}</p>
-      <HighlightPalette
-        colors={colors}
-        names={names}
-        onMeaning={setMeaning}
-        className="mb-4"
-      />
+      <HighlightPalette colors={colors} names={names} onMeaning={setMeaning} className="mb-4" />
       <ResurfacePanel className="mb-4" />
       {/* 18/22 ARV-008: the same highlights as a Markdown file, grouped by page. */}
       <NotesExportPanel className="mb-4" />

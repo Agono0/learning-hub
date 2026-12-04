@@ -7,9 +7,10 @@
  * idempotent, so a second visit lands on the accepted card (rule 5).
  */
 import { useCallback, useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { Button, Callout } from '@/ui'
 import { MotionSurface } from '@/motion/MotionSurface'
-import { apiGet, apiSend } from '@/lib/transport'
+import { HubApiError, apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
@@ -26,9 +27,13 @@ interface LinkView {
 export function InviteAcceptance({ token }: { token: string }) {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
+  const router = useRouter()
   const [view, setView] = useState<LinkView | null>(null)
   const [invalid, setInvalid] = useState(false)
   const [busy, setBusy] = useState(false)
+  /** TOU-001: the owner's terms, shown in full once the server says this workspace has them. */
+  const [terms, setTerms] = useState<{ version: number; text: string } | null>(null)
+  const [agreed, setAgreed] = useState(false)
 
   useEffect(() => {
     let live = true
@@ -51,12 +56,26 @@ export function InviteAcceptance({ token }: { token: string }) {
         token,
         signedInEmail: null,
         acceptedBy: 'self',
+        acceptTerms: agreed,
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
       })
       setView((v) => (v ? { ...v, state: 'accepted' } : v))
+      // The first screen inside the workspace (COL-151): the token the person holds is its credential.
+      router.push(`/shared/welcome?token=${encodeURIComponent(token)}`)
+    } catch (error) {
+      const detail =
+        error instanceof HubApiError
+          ? (error.detail as { terms?: { version: number; text: string } } | undefined)
+          : undefined
+      if (error instanceof HubApiError && error.code === 'terms_required' && detail?.terms) {
+        setTerms(detail.terms)
+        return
+      }
+      throw error
     } finally {
       setBusy(false)
     }
-  }, [token])
+  }, [token, agreed, router])
 
   if (invalid) {
     return (
@@ -79,7 +98,24 @@ export function InviteAcceptance({ token }: { token: string }) {
         <section data-testid="invite-state-acceptable">
           <h1>{t('invite.acceptable.title', params)}</h1>
           <p>{t('invite.acceptable.body', params)}</p>
-          <Button onClick={accept} disabled={busy}>
+          {terms ? (
+            <div className="my-3 space-y-2">
+              <h2>{t('s6e.invite.terms.title')}</h2>
+              <pre className="max-h-64 overflow-auto whitespace-pre-wrap text-sm" dir="auto">
+                {terms.text}
+              </pre>
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={agreed}
+                  onChange={(event) => setAgreed(event.target.checked)}
+                />
+                {t('s6e.invite.terms.agree')}
+              </label>
+              <p className="text-xs">{t('s6e.invite.terms.decline')}</p>
+            </div>
+          ) : null}
+          <Button onClick={accept} disabled={busy || (terms !== null && !agreed)}>
             {t('invite.acceptable.action')}
           </Button>
         </section>

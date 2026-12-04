@@ -3,6 +3,12 @@
 import { ACCENT_PROPERTY, accentPropertyValue } from '@learning-hub/core'
 import { useEffect, useSyncExternalStore } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import {
+  THEME_STORAGE_KEY,
+  normalizeThemePreference,
+  resolveIsDark as coreResolveIsDark,
+  type ThemePreference,
+} from '@learning-hub/core/platform-calm-sensory/index'
 import { apiGet } from '@/lib/transport'
 import { setHapticsEnabled } from '@/platform/haptics'
 import { queryKeys } from '@/lib/query-keys'
@@ -14,9 +20,10 @@ import {
 } from '@/lib/theme-schedule-store'
 import { SETTINGS_CHANGED_EVENT, readStoredSetting } from '@/lib/settings-store'
 
-export type ThemePreference = 'dark' | 'light' | 'system' | 'e-ink' | 'schedule'
-
-export { THEME_STORAGE_KEY } from '@/lib/theme-keys'
+// The preference union, its storage key and the two pure rules are held once, in core
+// (spec 25, PLAT-964); re-exported here because every caller already imports them from this module.
+// A surface that needs only the key imports the lighter `@/lib/theme-keys` instead.
+export { THEME_STORAGE_KEY, normalizeThemePreference, type ThemePreference }
 import { THEME_STORAGE_KEY as THEME_KEY } from '@/lib/theme-keys'
 
 export const PALETTE_STORAGE_KEY = 'lh-palette'
@@ -33,19 +40,12 @@ export {
   type PaletteId,
 } from '@/lib/palettes'
 
-export function normalizeThemePreference(raw: string | null | undefined): ThemePreference {
-  if (raw === 'light' || raw === 'system' || raw === 'e-ink' || raw === 'schedule') return raw
-  return 'dark'
-}
-
 export function resolveIsDark(pref: ThemePreference): boolean {
-  if (pref === 'e-ink') return false
-  if (pref === 'dark') return true
-  if (pref === 'light') return false
-  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
-    return window.matchMedia('(prefers-color-scheme: dark)').matches
-  }
-  return true
+  const systemPrefersDark =
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-color-scheme: dark)').matches
+      : true
+  return coreResolveIsDark(pref, systemPrefersDark)
 }
 
 export function applyThemePreference(pref: ThemePreference): void {
@@ -147,8 +147,7 @@ export function ThemeSync() {
   }, [])
 
   useEffect(() => {
-    const stored =
-      data?.settings?.theme == null ? window.localStorage.getItem(THEME_KEY) : null
+    const stored = data?.settings?.theme == null ? window.localStorage.getItem(THEME_KEY) : null
     const effective = normalizeThemePreference(data?.settings?.theme ?? stored)
     applyThemePreference(effective)
     if (effective === 'schedule') {

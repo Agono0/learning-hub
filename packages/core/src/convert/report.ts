@@ -41,10 +41,12 @@ export interface ReportLine {
 
 export interface ConversionReport {
   show: boolean
+  state: ConversionState
   collapsed: boolean
   count: number
   lines: ReportLine[]
   fullLine: string | null
+  stateLine: string | null
   counts: { sourceChars: number; textChars: number }
   offerOpenSource: boolean
   openSourceTemplate: string
@@ -60,12 +62,21 @@ export function conversionReport(input: ReportInput): ConversionReport {
     template: LOSS_WORD_KEYS[entry.kind],
   }))
   const clean = lines.length === 0
+  // Rule 3 is about a clean capture, not about an empty list. A capture is degraded when under 40
+  // percent of its text survived (loss.ts rule 5), and a page the converter could not read leaves
+  // that verdict with no entry per dropped construct, so an empty list with state `degraded` still
+  // lost most of the page: it gets the plain sentence that parts were not kept, never the claim that
+  // the page converted fully.
+  const fullLine = clean && input.state === 'clean' ? 'capture.conversion.convertedFully' : null
+  const stateLine = clean && input.state !== 'clean' ? 'capture.conversion.notFullyKept' : null
   return {
     show: !input.dismissed,
+    state: input.state,
     collapsed: true,
     count: lines.reduce((sum, line) => sum + line.count, 0),
     lines,
-    fullLine: clean ? 'capture.conversion.convertedFully' : null,
+    fullLine,
+    stateLine,
     counts: { sourceChars: input.sourceChars, textChars: input.textChars },
     offerOpenSource: input.hasSnapshot,
     openSourceTemplate: input.hasSnapshot

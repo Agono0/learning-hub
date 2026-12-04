@@ -19,6 +19,7 @@ import { ExerciseInput, defaultAnswer, isAnswerReady, type AnswerValue } from '@
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { MotionSurface } from '@/motion'
+import { ReportMarkedAnswer } from '@/components/course-authoring/ReportMarkedAnswer'
 
 /**
  * GSAP moment for this page: the exam score counts up from the previous value
@@ -223,6 +224,7 @@ function Exam() {
                   {exercise.explanation && (
                     <Markdown className="text-secondary">{exercise.explanation}</Markdown>
                   )}
+                  {data.itemKeys?.[i] ? <ReportMarkedAnswer itemId={data.itemKeys[i]!} /> : null}
                 </div>
               )}
             </Panel>

@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
+  cacheAgeParts,
   cachedReadState,
   isShowingStaleData,
   loadCachedRead,
   readKey,
-  staleNotice,
 } from '@/lib/offline-reads'
 import { MAX_FRESH_AGE_MS, putCachedRead, type ReadStorage } from '@/lib/read-cache'
 
@@ -120,16 +120,9 @@ describe('cachedReadState', () => {
 })
 
 describe('the stale notice', () => {
-  it('says how old the data is and that the server was not reached', () => {
-    const notice = staleNotice({
-      status: 'stale',
-      data: null,
-      ageMs: 120_000,
-      ageLabel: '2 minutes ago',
-      error: null,
-    })
-    expect(notice).toContain('2 minutes ago')
-    expect(notice).toContain('The server could not be reached.')
+  it('splits the age into the unit and count the plural catalog key takes', () => {
+    expect(cacheAgeParts(120_000)).toEqual({ unit: 'minutes', n: 2 })
+    expect(cacheAgeParts(5_000)).toEqual({ unit: 'moments', n: 0 })
   })
 
   it('only matches the stale state', () => {

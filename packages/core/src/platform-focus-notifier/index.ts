@@ -2,6 +2,9 @@
  * @file index.ts
  * @description Max Focus notifier rules (spec 25, PLAT-992).
  *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
+ *
  * Pure, no I/O. One app-wide watcher routes the lock's transitions through the notification gate
  * on the `max_focus` channel (rule 4). Engaged is a persistent toast carrying `requireInteraction`
  * and a shared tag, so it replaces itself instead of stacking (rule 1); unlock replaces the same

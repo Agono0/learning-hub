@@ -24,6 +24,8 @@ export const ar: Record<string, string> = {
   'capture.conversion.reconverted': 'حُوّل مرة أخرى بالمحوّل الأحدث.',
   'capture.conversion.reportLabel': 'ما احتُفظ به عند التحويل',
   'capture.conversion.badge': 'فُقد {count}',
+  'capture.conversion.badgeState': 'لم تُحفظ بالكامل',
+  'capture.conversion.notFullyKept': 'أجزاء من هذه الصفحة لم تُحفظ كنص.',
   'capture.conversion.counts': '{source} حرفًا في المصدر، {text} محفوظًا',
   'capture.conversion.dismiss': 'إخفاء هذا التقرير',
 }

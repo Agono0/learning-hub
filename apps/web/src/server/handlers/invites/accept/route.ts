@@ -16,6 +16,7 @@ import {
   getDb,
   issueMemberSession,
   memberSeatLapsed,
+  workspaceRulesRepo,
   writeAudit,
 } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
@@ -25,6 +26,9 @@ const bodySchema = z.object({
   token: z.string().trim().min(10).max(300),
   signedInEmail: z.string().trim().email().max(320).nullable().default(null),
   acceptedBy: z.string().trim().min(1).max(320),
+  /** TOU-001 rule 2: an explicit act on the terms shown in full; never pre-ticked, never implied. */
+  acceptTerms: z.boolean().default(false),
+  timezone: z.string().trim().min(1).max(60).default('UTC'),
 })
 
 export const POST = withRoute(async (req: Request) => {
@@ -33,7 +37,28 @@ export const POST = withRoute(async (req: Request) => {
   // joining a second workspace is the ordinary case.
   const principal = requirePrincipal(req, { allowMember: true })
   const body = await readJson(req, bodySchema)
-  const joined = acceptInvite({ ...body, actorId: principal.actorId })
+  // TOU-001: a workspace with terms gates the join on an explicit acceptance of the current text;
+  // one with none has no gate and no record (rule 5). The refusal carries the text to show.
+  const gate = workspaceRulesRepo.termsGateForInviteToken(body.token)
+  if (gate && !body.acceptTerms) {
+    throw new ApiError(
+      409,
+      'This workspace asks members to accept its terms before joining.',
+      { terms: gate.terms },
+      'terms_required',
+    )
+  }
+  const { acceptTerms, timezone, ...accept } = body
+  const joined = acceptInvite({ ...accept, actorId: principal.actorId })
+  if (gate) {
+    workspaceRulesRepo.recordTermsAcceptance({
+      workspaceId: gate.workspaceId,
+      memberId: joined.memberId,
+      invitationId: gate.invitationId,
+      timezone,
+      explicitlyAccepted: acceptTerms,
+    })
+  }
   if (principal.isOwner) {
     return Response.json(joined, { status: 201 })
   }

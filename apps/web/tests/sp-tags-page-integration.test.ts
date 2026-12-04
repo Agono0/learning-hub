@@ -13,7 +13,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { filterTasksByTags, workContextTotals, type TagFilterMode } from '@learning-hub/core'
 import TagsPage from '../app/tasks/tags/page'
-import { ownerInit } from './helpers/principal'
 
 function stubPendingFetch(): void {
   vi.stubGlobal(

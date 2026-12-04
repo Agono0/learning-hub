@@ -46,6 +46,12 @@ import {
   peerLabel,
 } from '@learning-hub/core'
 import { createStaleSweeper, type StaleSweeper } from '@learning-hub/core/local-sync/stale-sweep'
+import { SyncHealthMetrics } from '@learning-hub/core/local-sync/metrics'
+import {
+  outcomeForFailure,
+  outcomeForSuccess,
+  type SyncOutcome,
+} from '@learning-hub/core/local-sync/outcome'
 import type { SessionSummary, SyncSessionRecord } from '@learning-hub/core'
 import {
   backupAll,
@@ -78,6 +84,28 @@ function labelFor(pairId: string): string {
 /** How much history the sheet reads back, and how long records are kept. */
 const RECENT_RECORDS_LIMIT = 50
 const RECORD_RETENTION_MS = 30 * 24 * 60 * 60_000
+
+/**
+ * Sync health, one row per device per day, and the outcome of each recent session (LSYN-041,
+ * LSYN-037). Both live in this process on purpose: a rollup row names a device by slot and carries
+ * no name, address, key or pairing id, and the outcome is a set of message keys and counts. A
+ * restart loses the counts for this process, never a person's data, and the session records
+ * themselves are still in `sync_sessions`.
+ */
+const syncHealth = new SyncHealthMetrics()
+const recentOutcomes = new Map<string, SyncOutcome>()
+const RECENT_OUTCOME_LIMIT = 50
+
+/** Keeps the newest outcomes only, so a long-lived process cannot grow this map without a bound. */
+function rememberOutcome(id: string, outcome: SyncOutcome): void {
+  recentOutcomes.delete(id)
+  recentOutcomes.set(id, outcome)
+  while (recentOutcomes.size > RECENT_OUTCOME_LIMIT) {
+    const oldest = recentOutcomes.keys().next()
+    if (oldest.done) break
+    recentOutcomes.delete(oldest.value)
+  }
+}
 
 interface PresentedRecord extends SyncSessionRecord {
   peerLabel: string
@@ -160,6 +188,33 @@ const admission = new SessionAdmission({
       tombstoned: summary?.tombstoned ?? 0,
       cardsToReplay: summary?.cardsToReplay ?? 0,
     })
+
+    // The health rollup and the words the sheet shows when the session ends (LSYN-041, LSYN-037).
+    const endedAt = entry.endedAt ?? Date.now()
+    syncHealth.record({
+      peerKey: entry.peerId,
+      at: endedAt,
+      ok: entry.state === 'done',
+      ...(entry.lastError ? { code: entry.lastError.code } : {}),
+      bytesIn: entry.bytesIn,
+      bytesOut: entry.bytesOut,
+      durationMs: Math.max(0, endedAt - entry.startedAt),
+    })
+    rememberOutcome(
+      entry.id,
+      entry.state === 'done'
+        ? outcomeForSuccess(
+            summary ?? {
+              inserted: 0,
+              updated: 0,
+              tombstoned: 0,
+              cardsToReplay: 0,
+              bytesIn: entry.bytesIn,
+              bytesOut: entry.bytesOut,
+            },
+          )
+        : outcomeForFailure(entry.lastError?.code ?? 'abandoned'),
+    )
   },
 })
 
@@ -293,13 +348,18 @@ function isLocalNetworkHost(host: string): boolean {
 
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
-  admission.prune(Date.now())
+  const now = Date.now()
+  admission.prune(now)
+  syncHealth.prune(now)
   return Response.json({
     ok: true,
     sessions: admission.active(),
     records: recentRecords(),
     hosting: hostingView(),
     queue: admission.queueSnapshot(),
+    // The daily rollup and the newest outcome per session, so the sheet can say what happened.
+    health: syncHealth.dailyRollup(),
+    outcomes: Object.fromEntries(recentOutcomes),
   })
 })
 

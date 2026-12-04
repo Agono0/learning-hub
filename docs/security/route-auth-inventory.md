@@ -40,7 +40,7 @@ the second group and wants `requirePrincipal` plus a 401 test.
 
 Checked before treating any of the rows below as a hole. There is no global session check for API routes.
 
-- **`apps/web/proxy.ts`** (Next 16 middleware) runs on `/api/:path*` and enforces only the host and origin guard from `src/lib/host-guard.ts`. It refuses a foreign Host or a cross-site Origin. It never looks at a session, a cookie or a principal.
+- **`apps/web/proxy.ts`** (Next 16 middleware) runs on `/api/:path*` and enforces only the host and origin guard from `@learning-hub/core/platform-host-guard` (`packages/core/src/platform-host-guard/index.ts`, the only copy). It refuses a foreign Host or a cross-site Origin. It never looks at a session, a cookie or a principal.
 - **`apps/web/app/layout.tsx`** is the UI shell (fonts, providers, `FirstRunGate`). It renders no API route and cannot protect one.
 - **No server-action wrapper**: API routes are plain `withRoute(...)` handlers, and `withRoute` maps errors to JSON without touching identity.
 - **Shared helpers do guard, but only in two areas.** `src/server/curriculum-identity.ts` (`courseActor`, `bindCourseActor`, `readCourseJson`) and `src/server/social/identity.ts` (`callerOf`, `bindCaller`, `callerAlias`, `withSessionAlias`) both call `requirePrincipal` internally, so a route that imports one is covered without naming the check itself.

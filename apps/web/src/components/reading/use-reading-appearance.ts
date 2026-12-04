@@ -83,7 +83,8 @@ export function applyReadingAppearance(): ReaderAppearance | null {
   const root = document.documentElement
   const resolved = readingRootState(appearance)
   for (const [name, value] of Object.entries(resolved.attributes)) root.setAttribute(name, value)
-  for (const [name, value] of Object.entries(resolved.properties)) root.style.setProperty(name, value)
+  for (const [name, value] of Object.entries(resolved.properties))
+    root.style.setProperty(name, value)
   return appearance
 }
 

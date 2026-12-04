@@ -9,7 +9,7 @@
  * a learner id from the request, and nothing here decides who may open a lesson — the overview's
  * own `locked` flags are passed straight through.
  */
-import { getCourseOverview } from '@learning-hub/db'
+import { getCourseOverview, latestPlacement } from '@learning-hub/db'
 import {
   auditCourseOutline,
   buildCourseOutline,
@@ -85,8 +85,11 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
       },
     })
   }
+  // Where this learner was placed, so the plan can start there. The syllabus itself keeps course order.
+  const placed = id ? latestPlacement(principal.actorId, id)?.placedUnit : null
   return Response.json({
     outline,
+    placement: placed ? { placedModuleId: placed.id, title: placed.title } : null,
     findings,
     progress: summariseOutlineProgress(outline),
     stats: summariseOutlineStats(outline),

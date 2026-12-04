@@ -2,6 +2,9 @@
  * @file index.ts
  * @description ChromeOS rules (spec 25, PLAT-462, PLAT-826..829, PLAT-831..833, PLAT-887).
  *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
+ *
  * Pure, no I/O. ChromeOS runs the Android container and the Linux container on one device, and a
  * convertible can flip between laptop and tablet mid-session. The rules here keep work and window
  * state intact across those flips (PLAT-826 rule 2, PLAT-887 rule 1) and keep every container

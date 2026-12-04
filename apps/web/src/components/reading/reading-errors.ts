@@ -109,7 +109,8 @@ const RESPONSE_STATUS_KEYS: Readonly<Record<number, string>> = {
 /** The catalog key for a failure, or null when only the server's own text is left to show. */
 export function readingErrorKey(input: unknown): string | null {
   if (input instanceof HubApiError) {
-    if (typeof input.code === 'string' && KNOWN_CODES.has(input.code)) return readingCodeKey(input.code)
+    if (typeof input.code === 'string' && KNOWN_CODES.has(input.code))
+      return readingCodeKey(input.code)
     return statusKey(input.status)
   }
   // A thrown TypeError from fetch is a request that never got an answer.

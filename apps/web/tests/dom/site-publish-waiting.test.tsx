@@ -1,5 +1,5 @@
 /** COL-038 rule 5 on the sites screen: a refused publish lists the pages that wait for approval. */
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup } from '@testing-library/react'
 import { HubApiError } from '../../src/lib/transport'
 

@@ -11,6 +11,7 @@ const cursor = (userId: string, over: Partial<RemoteCursor> = {}): RemoteCursor 
   blockId: 'b1',
   anchor: 0,
   head: 0,
+  movedAtMs: 0,
   color: '#0b7285',
   state: 'editing',
   ...over,

@@ -2,6 +2,9 @@
  * @file index.ts
  * @description Client crash telemetry rules (spec 25, PLAT-964).
  *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
+ *
  * Pure, no I/O. Privacy comes before diagnostics value: text is sanitized before it leaves the
  * device (rule 1), a repeated failure inside the deduplication window sends nothing (rule 2),
  * the payload shape is fixed and carries no user identifier (rule 4), and reporting is

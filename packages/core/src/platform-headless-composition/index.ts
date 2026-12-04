@@ -2,6 +2,9 @@
  * @file index.ts
  * @description Headless route composition guard (spec 25, PLAT-1042).
  *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
+ *
  * Pure, no I/O. `apps/server/src/index.ts` resolves `./routes` to `routes.ts`, not
  * `routes/index.ts`, under bundler resolution, so the split only works while `routes.ts` stays a
  * pure re-export (rule 1). A resurrection of the monolith compiles and passes every test on the

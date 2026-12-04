@@ -46,7 +46,8 @@ import {
 import { useStoredSetting } from '@/lib/settings-store'
 import { caretRect } from './caret'
 import { SegmentView } from './SegmentView'
-import { RefHandlersContext } from './RefHandlersContext'
+import { RefHandlersContext, DigitDisplayContext } from './RefHandlersContext'
+import { useEditorPrefs } from '@/lib/editor-prefs-store'
 import type { LivePreviewEditorProps, LocalUndoStep, TriggerEvent } from './contract'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../pages-lane-catalogs'
@@ -65,9 +66,12 @@ function blockIdOf(text: string, index: number): string {
 }
 
 export function LivePreviewEditor(props: LivePreviewEditorProps) {
+  const { prefs } = useEditorPrefs()
   return (
     <RefHandlersContext.Provider value={props.refs ?? null}>
-      <LivePreviewEditorInner {...props} />
+      <DigitDisplayContext.Provider value={prefs.digits}>
+        <LivePreviewEditorInner {...props} />
+      </DigitDisplayContext.Provider>
     </RefHandlersContext.Provider>
   )
 }
@@ -105,6 +109,8 @@ function LivePreviewEditorInner(props: LivePreviewEditorProps) {
 
   const activeIndex = segmentIndexAt(segments, Math.min(caret, value.length))
   const active = segments[activeIndex]
+  const activeStartRef = useRef(0)
+  activeStartRef.current = active?.start ?? 0
 
   const fallbackDir = props.dir === 'ltr' || props.dir === 'rtl' ? props.dir : null
   const dirOf = (text: string): 'ltr' | 'rtl' => textDirection(text) ?? fallbackDir ?? 'ltr'
@@ -128,6 +134,14 @@ function LivePreviewEditorInner(props: LivePreviewEditorProps) {
         stepId.current = null
         applyEntry(currentEntry(prior))
         return true
+      },
+      getSelection: () => {
+        const el = areaRef.current
+        if (!el || el.selectionStart === el.selectionEnd) return null
+        return {
+          start: activeStartRef.current + el.selectionStart,
+          end: activeStartRef.current + el.selectionEnd,
+        }
       },
     }),
     [],

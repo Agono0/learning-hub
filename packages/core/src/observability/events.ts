@@ -38,6 +38,17 @@ export const FREE_TEXT_FIELD_NAMES = [
 
 export const EVENT_REGISTRY: readonly EventEntry[] = [
   {
+    // Kept in step with PLACEMENT_EVENT_ENTRY in courses/placement.ts; importing it here would
+    // make a module cycle, because placement.ts reads EventEntry and recordEvent from this file.
+    name: 'placement.check.completed',
+    meaning: 'A learner finished a placement check in a course and was placed at a unit.',
+    fields: [
+      { name: 'courseId', kind: 'id' },
+      { name: 'correctCount', kind: 'count' },
+      { name: 'itemCount', kind: 'count' },
+    ],
+  },
+  {
     name: 'review.card.graded',
     meaning: 'A card was graded and its next interval set.',
     fields: [

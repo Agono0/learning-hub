@@ -1,9 +1,13 @@
-import { listStoredPages, storedLinkGraph } from '@learning-hub/db'
+import { listStoredPages, storedLinkGraphWithFacts } from '@learning-hub/db'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope, readableForCaller } from '../route'
 
-/** GET /api/pages/graph?workspaceId=  every live page as a node, resolved links as collapsed edges. */
+/**
+ * GET /api/pages/graph?workspaceId=  every live page as a node, resolved links as collapsed edges.
+ * Nodes carry the facts the graph controls filter and group on (KNW-360/KNW-361): kind, the stored
+ * times as ISO strings and the page properties.
+ */
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req, { allowMember: true })
   return pageAction(() => {
@@ -14,6 +18,6 @@ export const GET = withRoute(async (req: Request) => {
       workspaceId,
       listStoredPages(workspaceId).map((p) => p.id),
     )
-    return Response.json(storedLinkGraph(workspaceId, undefined, readable))
+    return Response.json(storedLinkGraphWithFacts(workspaceId, undefined, readable))
   })
 })

@@ -2,6 +2,9 @@
  * @file index.ts
  * @description Bounded outbound fetch rules (spec 25, PLAT-1030).
  *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
+ *
  * Pure, no I/O. Only http/https to a public destination is admitted, and anything else is refused
  * before a request is made (rule 1). The byte cap cancels the read at the cap instead of buffering
  * the rest (rule 2), a redirect is bounded like a direct request (rule 3), and every call carries a

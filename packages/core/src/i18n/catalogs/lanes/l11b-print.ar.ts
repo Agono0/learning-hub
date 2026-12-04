@@ -11,6 +11,7 @@ export const ar: Record<string, string> = {
   'l11b.print.empty': 'لا شيء يطابق هذا الاختيار، فلا شيء للطباعة.',
   'l11b.print.err': 'تعذّرت قراءة البطاقات، فلم يُهيَّأ شيء للطباعة.',
   'l11b.print.menu': 'اطبع البطاقات',
+  'l11b.print.back': 'رجوع',
   'l11b.print.page': 'صفحة {page} من {total}',
   'l11b.print.side.fronts': 'الوجوه · صفحة {page} من {total}',
   'l11b.print.side.backs': 'الظهور · صفحة {page} من {total}',

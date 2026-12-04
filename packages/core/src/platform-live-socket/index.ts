@@ -2,6 +2,9 @@
  * @file index.ts
  * @description Live study socket contract (spec 25, PLAT-957).
  *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
+ *
  * Pure, no I/O. Reconnect is bounded so a dead server is not hammered forever (rule 1); the
  * join payload is rebuilt on every open, never replayed from a cache (rule 2); a server refusal
  * surfaces once and stops the reconnect loop (rule 4); status is the four-state union the UI

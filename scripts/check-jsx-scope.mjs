@@ -59,6 +59,7 @@ const GLOBALS = new Set([
   'clearTimeout',
   'setInterval',
   'clearInterval',
+  'createImageBitmap',
   'requestAnimationFrame',
   'cancelAnimationFrame',
   'queueMicrotask',

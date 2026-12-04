@@ -92,6 +92,10 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
     'the address is the capability, a revocable random publicId, same as api/s/[publicId]',
   'api/share/[token]':
     'a share link is its own credential; an anonymous visitor has no session to present',
+  'api/share/plan/view':
+    'PUBLIC_BY_DESIGN: a plan share link is its own credential, the same rule as api/share/[token]; the token is random, stored only as a sha256 hash, a withdrawn and an unknown link answer the same 404, and the answer is the named payload buildSharedPayload produced (never a plan row, never a viewer count, which the schema has no column for). It reads a session when one is sent, for one question only - does this account hold an accepted invite on an invite-only share - and only to answer a read. It writes nothing.',
+  'api/admin/invite-mail/events':
+    'PUBLIC_BY_DESIGN: the mail system posts delivery events with no session; the route checks the x-learning-hub-mail-token header against LEARNING_HUB_MAIL_WEBHOOK_TOKEN and answers 503 while that variable is unset, so it never acts on an unproven caller',
   'api/s/[publicId]/plain':
     'PUBLIC_BY_DESIGN: a published site page, read as plain HTML when JavaScript is off',
   'api/s/[publicId]/plain/search':
@@ -133,6 +137,12 @@ export const GUARDED_ROUTES: Readonly<Record<string, string>> = {
     'admin-only: the workspace health summary reads meters, retention, webhook deliveries and the last backup across the workspace, so it requires a session and the members.read capability for that workspace',
   'api/admin/agreements':
     'admin-only: reading the accepted agreement version names who accepted it, so the read requires members.read; accepting one writes the workspace setting, so it requires settings.workspace for that workspace',
+  'api/admin/limit-warnings':
+    "admin-only: GET reads each metered plan limit with its numbers and POST records the owner's dismissal, so both require members.read for the workspace and a seat in it",
+  'api/admin/invite-mail':
+    "admin-only: GET reads each open invitation's mail delivery state and POST resends one, so GET requires members.read and POST requires members.invite for the workspace",
+  'api/admin/workspace-rules':
+    "admin-only: GET reads the suspension, deletion and terms state and the coarse member activity marker, so it requires members.read for the workspace and a seat in it; POST sets terms, pauses or lifts the owner's own pause, so it requires settings.workspace for that workspace",
   'api/admin/members/import':
     'admin-only: the dry run classifies every address in a CSV against this workspace and creates nothing, but the classification names existing members and pending invites, so it requires the members.read capability for that workspace',
   'api/admin/members/import/commit':

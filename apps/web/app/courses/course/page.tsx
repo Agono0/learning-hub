@@ -40,6 +40,7 @@ import { CertificatePanel } from '@/components/CertificatePanel'
 import { RecertificationPanel } from '@/components/RecertificationPanel'
 import { CompletionAuditPanel } from '@/components/CompletionAuditPanel'
 import { CourseOutlinePanel } from '@/components/CourseOutlinePanel'
+import { PlacementLink } from '@/components/PlacementLink'
 import { LearnerExportPanel } from '@/components/LearnerExportPanel'
 import { LearnerRecordPanel } from '@/components/LearnerRecordPanel'
 import { CourseEnrolmentPanel } from '@/components/CourseEnrolmentPanel'
@@ -292,6 +293,7 @@ function Course() {
           >
             <Shuffle className="h-4 w-4" /> Mixed practice
           </Link>
+          <PlacementLink courseId={course.id} locale={locale} />
         </Panel>
       </MotionSurface>
 

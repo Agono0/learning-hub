@@ -2,6 +2,9 @@
  * @file index.ts
  * @description Shared audio graph and cue sequencer rules (spec 25, PLAT-962, PLAT-963).
  *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
+ *
  * Pure, no I/O. One AudioContext per page with every output routed through the master gain
  * (PLAT-962); the sequencer's cancellation is total, covering the cue still waiting out its
  * pause, and pauses are capped so a session keeps moving (PLAT-963).

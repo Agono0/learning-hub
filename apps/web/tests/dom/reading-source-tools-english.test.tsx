@@ -9,7 +9,14 @@ import { ar } from '@learning-hub/core/i18n/catalogs/lanes/l6-learning-capture.a
 import { writeStoredSetting } from '@/lib/settings-store'
 import { ReadingSourceTools } from '@/components/reading/ReadingSourceTools'
 
-const source = { id: 1, title: 'Doc', kind: 'text', content: 'hello world', position: 0, status: 'unread' }
+const source = {
+  id: 1,
+  title: 'Doc',
+  kind: 'text',
+  content: 'hello world',
+  position: 0,
+  status: 'unread',
+}
 const highlights = [{ id: 7, text: 'hello', note: 'a note', cardId: 3 }]
 const ENGLISH = [
   'What this item stores',
@@ -38,7 +45,12 @@ afterEach(cleanup)
 describe('ReadingSourceTools in Arabic', () => {
   it('has no English in the tree, collapsed or in the delete flow', async () => {
     const { container } = render(
-      <ReadingSourceTools source={source} highlights={highlights} onChanged={() => {}} onDeleted={() => {}} />,
+      <ReadingSourceTools
+        source={source}
+        highlights={highlights}
+        onChanged={() => {}}
+        onDeleted={() => {}}
+      />,
     )
     act(() => {
       writeStoredSetting('language.locale', 'ar')

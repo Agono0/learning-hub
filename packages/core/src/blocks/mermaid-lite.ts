@@ -328,11 +328,29 @@ function layoutFlow(
   }
 
   const byId = new Map(out.map((n) => [n.id, n]))
+  /**
+   * Where the line from a node's centre leaves its box. An edge drawn centre to centre runs
+   * through the box it ends in, so a stacked flowchart shows the arrow crossing the target's own
+   * label; stopping at the border keeps the words clear.
+   */
+  const borderPoint = (n: MermaidNode, towards: { x: number; y: number }) => {
+    const cx = n.x + n.w / 2
+    const cy = n.y + n.h / 2
+    const dx = towards.x - cx
+    const dy = towards.y - cy
+    if (dx === 0 && dy === 0) return { x: cx, y: cy }
+    const sx = dx === 0 ? Number.POSITIVE_INFINITY : n.w / 2 / Math.abs(dx)
+    const sy = dy === 0 ? Number.POSITIVE_INFINITY : n.h / 2 / Math.abs(dy)
+    const s = Math.min(sx, sy)
+    return { x: cx + dx * s, y: cy + dy * s }
+  }
   const outEdges: MermaidEdge[] = edges.map((e) => {
     const a = byId.get(e.from)!
     const b = byId.get(e.to)!
-    const p1 = { x: a.x + a.w / 2, y: a.y + a.h / 2 }
-    const p2 = { x: b.x + b.w / 2, y: b.y + b.h / 2 }
+    const ac = { x: a.x + a.w / 2, y: a.y + a.h / 2 }
+    const bc = { x: b.x + b.w / 2, y: b.y + b.h / 2 }
+    const p1 = borderPoint(a, bc)
+    const p2 = borderPoint(b, ac)
     return { from: e.from, to: e.to, label: e.label, style: e.style, points: [p1, p2] }
   })
 

@@ -11,6 +11,7 @@
  * search.
  */
 import { searchSettings, type SettingsSearchEntry } from '../i18n/settings-search'
+import { buildSettingsSearchIndex } from '../i18n/settings-search'
 import type { SettingDef } from '../settings/registry'
 
 /** Rule 2: every setting carries at least two synonyms per language. */
@@ -29,6 +30,12 @@ export interface DiscoveryFixture {
   states?: Readonly<Record<string, string>>
   /** The Tab order the settings page produces, as setting ids. */
   tabOrder: readonly string[]
+  /**
+   * What the Tab budget counts from. `page` (the default) counts from the top of the page;
+   * `section` counts from the section's own heading, which the jump index and the settings
+   * search both link to, so a reader starts there rather than at the top.
+   */
+  tabBudgetFrom?: 'page' | 'section'
 }
 
 export interface DiscoveryFinding {
@@ -89,8 +96,13 @@ export function checkArabicSynonyms(fixture: DiscoveryFixture): DiscoveryFinding
 /** Rule 5: Tab order reaches every setting within the budget. */
 export function checkTabReach(fixture: DiscoveryFixture, budget = MAX_TABS): DiscoveryFinding[] {
   const findings: DiscoveryFinding[] = []
+  const bySection = fixture.tabBudgetFrom === 'section'
+  const sectionOf = new Map(fixture.settings.map((def) => [def.id, def.section]))
   fixture.settings.forEach((def) => {
-    const position = fixture.tabOrder.indexOf(def.id)
+    const order = bySection
+      ? fixture.tabOrder.filter((id) => sectionOf.get(id) === def.section)
+      : fixture.tabOrder
+    const position = order.indexOf(def.id)
     if (position === -1 || position + 1 > budget) {
       findings.push({ code: `tab_unreachable:${def.id}`, settingId: def.id })
     }
@@ -154,4 +166,27 @@ export function runDiscoveryChecks(fixture: DiscoveryFixture): DiscoveryFinding[
     ...checkAccessibleNames(fixture),
     ...checkDuplicateLabels(fixture),
   ]
+}
+
+/**
+ * The fixture for the real registry: labels come from the catalogs, the Tab order is the order
+ * the settings page lists rows in (registry order), and the budget counts from the section
+ * heading. The same checks that fail a broken fixture then run over what ships.
+ */
+export function buildRegistryFixture(
+  registry: ReadonlyMap<string, SettingDef>,
+  catalogs: Readonly<Record<'en' | 'ar', Readonly<Record<string, string>>>>,
+): DiscoveryFixture {
+  const settings = [...registry.values()]
+  const labels: Record<string, Record<string, string>> = {}
+  for (const def of settings) {
+    labels[def.id] = { en: catalogs.en[def.labelKey] ?? '', ar: catalogs.ar[def.labelKey] ?? '' }
+  }
+  return {
+    settings,
+    index: buildSettingsSearchIndex(settings, catalogs),
+    labels,
+    tabOrder: settings.map((def) => def.id),
+    tabBudgetFrom: 'section',
+  }
 }

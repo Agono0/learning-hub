@@ -25,6 +25,12 @@ import {
   workspacePages,
 } from '../schema'
 import { appendPageAudit } from './page-audit'
+import {
+  PINNED_ONE_WAY_PROPERTY,
+  PINNED_PROPERTY,
+  applyRelationEdit,
+  relationTargets,
+} from './page-relation-edges'
 
 export type PinProblem = 'self' | 'not-found' | 'limit' | 'exists'
 
@@ -108,6 +114,23 @@ export function pinRelation(
         createdAt: now,
       })
       .run()
+    // KNW-531: the pin is a relation, so its stored edge is written as the diff against the edges
+    // the relation already has. A two-way pin's reverse edge stays virtual.
+    const property = input.oneWay === true ? PINNED_ONE_WAY_PROPERTY : PINNED_PROPERTY
+    const handle = tx as unknown as LearningHubDB
+    applyRelationEdit(
+      {
+        workspaceId: input.workspaceId,
+        sourceId: input.pageId,
+        propertyName: property,
+        targets: [
+          ...relationTargets(input.workspaceId, input.pageId, property, handle),
+          input.otherId,
+        ],
+        now,
+      },
+      handle,
+    )
     // Rule 7: the pin is logged in page activity, as ids only.
     appendPageAudit({
       workspaceId: input.workspaceId,
@@ -136,6 +159,21 @@ export function unpinRelation(
       tx.delete(pageRelations)
         .where(and(eq(pageRelations.pageId, row.pageId), eq(pageRelations.otherId, row.otherId)))
         .run()
+    const handle = tx as unknown as LearningHubDB
+    for (const row of rows) {
+      const property = row.oneWay ? PINNED_ONE_WAY_PROPERTY : PINNED_PROPERTY
+      applyRelationEdit(
+        {
+          workspaceId: input.workspaceId,
+          sourceId: row.pageId,
+          propertyName: property,
+          targets: relationTargets(input.workspaceId, row.pageId, property, handle).filter(
+            (target) => target !== row.otherId,
+          ),
+        },
+        handle,
+      )
+    }
     appendPageAudit({
       workspaceId: input.workspaceId,
       pageId: input.pageId,

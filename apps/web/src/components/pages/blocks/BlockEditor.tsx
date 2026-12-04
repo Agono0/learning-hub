@@ -19,7 +19,6 @@ import { ChevronRight, GripVertical, Redo2, Undo2 } from 'lucide-react'
 import {
   BLOCK_MENU_ITEMS,
   CALLOUT_KINDS,
-  detectAutoformat,
   newBlockId,
   detectBlockMenu,
   editRuns,
@@ -41,6 +40,8 @@ import { planRemoteText } from '../../collab/remote-text'
 import { useCollabSession } from '../../collab/useCollabSession'
 import { useLiveFlag } from '../../collab/useLiveFlag'
 import { useRemoteCursors } from '../../collab/useRemoteCursors'
+import { copiedText, deleteDiacritic } from '@learning-hub/core/editor/index'
+import { resolveDirection } from '@learning-hub/core/editor/direction'
 import { fetchPageBlocks, sendBlockOps, type BlockOp } from '@/lib/blocks-api'
 import { EditorMenuPopup } from '../editor/menus/EditorMenuPopup'
 import { FlashcardBlock } from './FlashcardBlock'
@@ -64,8 +65,36 @@ import {
   withInsertIds,
   type History,
 } from './undo'
-import { useStoredSetting } from '@/lib/settings-store'
+import { useStoredSettingHydrated } from '@/lib/settings-store'
 import { readDirection } from '@/lib/use-direction'
+import { useEditorPrefs } from '@/lib/editor-prefs-store'
+import {
+  liveAutoformat,
+  liveInlineMark,
+  liveSmartPunctuation,
+} from '@learning-hub/core/blocks/autoformat-bridge'
+import { readClipboard } from '@learning-hub/core/blocks/clipboard-bridge'
+import {
+  applyUrlChoice,
+  pastedUrl,
+  urlChoices,
+  type UrlChoice,
+} from '@learning-hub/core/blocks/paste'
+import { autoformatFamilies, editorColumnStyle } from '@learning-hub/core/blocks/editor-prefs'
+import { stripDirectionControls } from '@learning-hub/core/blocks/bidi'
+import type { Autoformat } from '@learning-hub/core/blocks/autoformat'
+import {
+  copyRows,
+  copyText,
+  cutMoveOps,
+  parseClipboardHtml,
+  pasteAfter,
+  pasteOps,
+  readClipboardData,
+  writeClipboardData,
+  type PasteResult,
+} from './block-clipboard'
+import { PageLayoutControls } from './PageLayoutControls'
 import { blocksEditorEnabled } from './flag'
 import {
   hiddenProps,
@@ -78,7 +107,7 @@ import {
 import { hiddenList } from '@learning-hub/core/blocks/hidden'
 import { HiddenBlocksBar } from '../designer/HiddenBlocksBar'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import '../pages-lane-catalogs'
+import { Skeleton } from '@/ui/Feedback'
 
 const ROW_TEXT: Record<string, string> = {
   paragraph: 'text-base',
@@ -236,8 +265,27 @@ export function BlockEditor({
   /** Text a key press already put on the wire, so the row it came from does not send it again. */
   const heldText = useRef<Record<string, string>>({})
   const enabled = blocksEditorEnabled()
-  const locale = useStoredSetting<string>('language.locale')
+  // The editor's own chrome (the layout controls, the row hints, the menu) is words, so it waits for
+  // the locale instead of painting in the registry default for one frame.
+  const storedLocale = useStoredSettingHydrated<string>('language.locale')
+  const locale = storedLocale.value
   const { t } = useAppTranslator(locale)
+  const { prefs: editorPrefs } = useEditorPrefs(pageId)
+  const families = useMemo(() => autoformatFamilies(editorPrefs), [editorPrefs])
+  /** The row an IME composition is open in: no autoformat rule fires while it is. */
+  const composingId = useRef<string | null>(null)
+  /** Rows cut and waiting for their paste, with the payload the cut wrote, so only that paste moves them. */
+  const [cut, setCut] = useState<{ ids: string[]; internal: string } | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
+  // A bare address pasted into an empty row waits here for one of the three choices. The last
+  // choice made stays first for the rest of the session (spec 02.05, the paste choices).
+  const [urlPaste, setUrlPaste] = useState<{
+    blockId: string
+    url: string
+    el: HTMLTextAreaElement
+    choices: UrlChoice[]
+  } | null>(null)
+  const lastUrlChoice = useRef<UrlChoice | null>(null)
 
   useEffect(() => {
     let live = true
@@ -246,7 +294,7 @@ export function BlockEditor({
         if (live) setBlocks(next)
       })
       .catch((e: unknown) => {
-        if (live) setError(t('blocks.loadFailed'))
+        if (live) setError(e instanceof Error ? e.message : t('blocks.loadFailed'))
       })
       .finally(() => {
         if (live) setLoaded(true)
@@ -341,7 +389,7 @@ export function BlockEditor({
         await send(ops)
         if (focus) setFocusId(focus)
       } catch (e: unknown) {
-        setError('The change was refused')
+        setError(e instanceof Error ? e.message : 'The change was refused')
       } finally {
         setBusy(false)
       }
@@ -362,7 +410,7 @@ export function BlockEditor({
         setHistory(settleStep(taken.rest, direction, reverse))
       } catch (e: unknown) {
         syncAll.current = false
-        setError(t('blocks.refused'))
+        setError(e instanceof Error ? e.message : t('blocks.refused'))
       } finally {
         setBusy(false)
       }
@@ -383,7 +431,7 @@ export function BlockEditor({
         // caret does not jump and a keystroke that arrives after the response is not dropped.
         if (first) setDraftBlockId(first.id)
       } catch (e: unknown) {
-        setError(t('blocks.refused'))
+        setError(e instanceof Error ? e.message : t('blocks.refused'))
       } finally {
         setBusy(false)
       }
@@ -405,7 +453,7 @@ export function BlockEditor({
         const added = liveBlocks(next)[live.length]
         if (added) setFocusId(added.id)
       } catch (e: unknown) {
-        setError(t('blocks.refused'))
+        setError(e instanceof Error ? e.message : t('blocks.refused'))
         throw e
       } finally {
         setBusy(false)
@@ -499,7 +547,7 @@ export function BlockEditor({
             previousValue + (current.startsWith(joined) ? current.slice(joined.length) : '')
           setFocusId(block.id)
         }
-        setError(t('blocks.refused'))
+        setError(e instanceof Error ? e.message : t('blocks.refused'))
       } finally {
         setBusy(false)
       }
@@ -551,10 +599,7 @@ export function BlockEditor({
     void save(ops, focus)
   }
 
-  const applyAutoformat = (block: Block, el: HTMLTextAreaElement): boolean => {
-    if (busy || block.type === 'code') return false
-    const found = detectAutoformat(block.type, el.value, el.selectionStart)
-    if (!found) return false
+  const applyFound = (block: Block, el: HTMLTextAreaElement, found: Autoformat): void => {
     el.value = found.text
     fit(el)
     const ops: BlockOp[] = [
@@ -572,7 +617,51 @@ export function BlockEditor({
       focus = id
     }
     void save(ops, focus)
-    return true
+  }
+
+  /** Block rules fire on the completing character, inline marks on the closing delimiter. */
+  const applyAutoformat = (block: Block, el: HTMLTextAreaElement): boolean => {
+    if (busy || block.type === 'code') return false
+    const composing = composingId.current === block.id
+    const found = liveAutoformat({
+      blockType: block.type,
+      text: el.value,
+      caret: el.selectionStart,
+      composing,
+      prefs: families,
+    })
+    if (found) {
+      applyFound(block, el, found)
+      return true
+    }
+    const inline = liveInlineMark({
+      blockType: block.type,
+      text: el.value,
+      caret: el.selectionStart,
+      runs: block.text ?? [],
+      composing,
+      prefs: families,
+    })
+    if (inline) {
+      el.value = inline.text
+      el.setSelectionRange(inline.caret, inline.caret)
+      fit(el)
+      void save([{ kind: 'update', id: block.id, text: inline.runs as { t: string }[] }], block.id)
+      return true
+    }
+    const smart = liveSmartPunctuation({
+      blockType: block.type,
+      text: el.value,
+      caret: el.selectionStart,
+      composing,
+      prefs: families,
+    })
+    if (smart) {
+      el.value = smart.text
+      el.setSelectionRange(smart.caret, smart.caret)
+      return true
+    }
+    return false
   }
 
   const onInput = (event: React.FormEvent<HTMLTextAreaElement>, block: Block) => {
@@ -620,6 +709,22 @@ export function BlockEditor({
   const onRowKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>, block: Block) => {
     const el = event.currentTarget
     const mod = event.metaKey || event.ctrlKey
+    // COL-1214: Backspace or Delete on an Arabic diacritic removes the mark and keeps its letter.
+    if (
+      !readOnly &&
+      !mod &&
+      !event.nativeEvent.isComposing &&
+      (event.key === 'Backspace' || event.key === 'Delete')
+    ) {
+      const edit = deleteDiacritic(el.value, el.selectionStart, el.selectionEnd, event.key)
+      if (edit) {
+        event.preventDefault()
+        el.value = edit.value
+        el.setSelectionRange(edit.caret, edit.caret)
+        el.dispatchEvent(new Event('input', { bubbles: true }))
+        return
+      }
+    }
     if (menu !== null && menu.id === block.id) {
       if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
         event.preventDefault()
@@ -668,6 +773,22 @@ export function BlockEditor({
       return
     }
     if (block.type === 'code' && event.key === 'Enter' && !mod) return
+    if (event.key === 'Enter' && !mod && !event.shiftKey && !busy) {
+      // A code fence is the one rule that waits for Enter, so a language can be typed after it.
+      const fence = liveAutoformat({
+        blockType: block.type,
+        text: el.value,
+        caret: el.selectionStart,
+        enter: true,
+        composing: composingId.current === block.id,
+        prefs: families,
+      })
+      if (fence) {
+        event.preventDefault()
+        applyFound(block, el, fence)
+        return
+      }
+    }
     if (
       (event.key === 'ArrowUp' && el.value.slice(0, el.selectionStart).includes('\n')) ||
       (event.key === 'ArrowDown' && el.value.slice(el.selectionEnd).includes('\n'))
@@ -701,6 +822,125 @@ export function BlockEditor({
       return
     }
     void onKeyDown(event, block)
+  }
+
+  /** What a paste answered: a refusal says how many rows it would have added, a batch is saved whole. */
+  const finishPaste = (result: PasteResult, read: { newer: boolean; dropped: number }) => {
+    if (result.kind === 'refuse') {
+      setError(t('editor.paste.refused', { count: result.wouldAdd, limit: result.limit }))
+      return
+    }
+    if (result.kind !== 'ops') return
+    setNotice(
+      read.newer || read.dropped > 0 ? t('editor.paste.newer', { count: read.dropped }) : null,
+    )
+    void save(result.ops, result.focus)
+  }
+
+  const onRowCopy = (event: React.ClipboardEvent<HTMLTextAreaElement>, cutting: boolean) => {
+    const el = event.currentTarget
+    if (el.selectionStart === el.selectionEnd) return
+    // A part of a row's text writes the text formats only, never a block payload.
+    event.preventDefault()
+    writeClipboardData(
+      event.clipboardData,
+      copyText(copiedText(el.value, el.selectionStart, el.selectionEnd)),
+    )
+    if (cutting && !readOnly) {
+      el.setRangeText('', el.selectionStart, el.selectionEnd, 'end')
+      el.dispatchEvent(new Event('input', { bubbles: true }))
+    }
+  }
+
+  /** Carries out the choice made for a pasted address, or the plain text when it is dismissed. */
+  const finishUrlPaste = (choice: UrlChoice) => {
+    const pending = urlPaste
+    setUrlPaste(null)
+    if (pending === null) return
+    lastUrlChoice.current = choice
+    const applied = applyUrlChoice(choice, pending.url)
+    if (applied.kind === 'links') {
+      void save(
+        [{ kind: 'convert', id: pending.blockId, type: 'links', props: applied.props }],
+        pending.blockId,
+      )
+      return
+    }
+    const el = pending.el
+    el.setRangeText(applied.text, el.selectionStart, el.selectionEnd, 'end')
+    el.dispatchEvent(new Event('input', { bubbles: true }))
+    el.focus()
+  }
+
+  const onRowPaste = (event: React.ClipboardEvent<HTMLTextAreaElement>, block: Block) => {
+    // A code block always takes the text as it is.
+    if (readOnly || busy || block.type === 'code') return
+    const clip = readClipboardData(event.clipboardData)
+    const address = clip.internal ? null : pastedUrl(clip.plain)
+    const offered =
+      address === null ? null : urlChoices({ blockText: event.currentTarget.value, url: address })
+    if (address !== null && offered !== null) {
+      event.preventDefault()
+      const last = lastUrlChoice.current
+      const choices = last === null ? offered : [last, ...offered.filter((c) => c !== last)]
+      setUrlPaste({ blockId: block.id, url: address, el: event.currentTarget, choices })
+      return
+    }
+    const read = readClipboard(clip, parseClipboardHtml(clip.html ?? ''))
+    if (read === null) return
+    const el = event.currentTarget
+    event.preventDefault()
+    if (cut !== null && clip.internal !== undefined && clip.internal === cut.internal) {
+      // The first paste of cut rows moves them and clears the marks.
+      const ops = cutMoveOps(live, cut.ids, block, 'after')
+      setCut(null)
+      void save(ops, block.id)
+      return
+    }
+    const result = pasteOps({
+      live,
+      target: block,
+      value: el.value,
+      selStart: el.selectionStart,
+      selEnd: el.selectionEnd,
+      read,
+      pageCount: blocks.length,
+    })
+    if (result.kind === 'inline') {
+      const text = read.format === 'plain' ? stripDirectionControls(clip.plain ?? '') : result.text
+      el.setRangeText(text, el.selectionStart, el.selectionEnd, 'end')
+      el.dispatchEvent(new Event('input', { bubbles: true }))
+      return
+    }
+    finishPaste(result, read)
+  }
+
+  /** Rows selected as rows (the list has focus): copy, cut and paste work on whole rows. */
+  const onListCopy = (event: React.ClipboardEvent<HTMLUListElement>, cutting: boolean) => {
+    if (event.target !== event.currentTarget || selected.length === 0) return
+    event.preventDefault()
+    const write = copyRows(live, selected)
+    writeClipboardData(event.clipboardData, write)
+    if (cutting && !readOnly) setCut({ ids: [...selected], internal: write.internal ?? '' })
+  }
+
+  const onListPaste = (event: React.ClipboardEvent<HTMLUListElement>) => {
+    if (event.target !== event.currentTarget || selected.length === 0 || readOnly || busy) return
+    const clip = readClipboardData(event.clipboardData)
+    const read = readClipboard(clip, parseClipboardHtml(clip.html ?? ''))
+    if (read === null) return
+    event.preventDefault()
+    const last = live.find((b) => b.id === selected[selected.length - 1])
+    if (!last) return
+    if (cut !== null && clip.internal !== undefined && clip.internal === cut.internal) {
+      const ops = cutMoveOps(live, cut.ids, last, 'after')
+      setCut(null)
+      clearSelection()
+      void save(ops, last.id)
+      return
+    }
+    clearSelection()
+    finishPaste(pasteAfter({ live, after: last, read, pageCount: blocks.length }), read)
   }
 
   const onListKeyDown = (event: React.KeyboardEvent<HTMLUListElement>) => {
@@ -1007,6 +1247,13 @@ export function BlockEditor({
         type === 'heading'
           ? (HEADING_TEXT[level] ?? ROW_TEXT.heading)
           : (ROW_TEXT[type] ?? 'text-base')
+      /**
+       * The row's own direction. A marker, a tick or a code block has to sit on the edge the words
+       * start from, not on the page's edge: on an Arabic page an English bullet would otherwise
+       * draw its dot at the far right of a 640px row with its text at the far left. Code is LTR
+       * whatever the page is, because a right-aligned `const` line is unreadable.
+       */
+      const rowDir = type === 'code' ? 'ltr' : resolveDirection(block?.dir ?? 'auto', text, 'ltr')
       const area = (
         <textarea
           ref={(el) => {
@@ -1017,19 +1264,28 @@ export function BlockEditor({
           aria-label={t('blocks.editor.blockLabel', { type })}
           aria-controls={menu !== null && block && menu.id === block.id ? 'block-menu' : undefined}
           onCompositionStart={() => {
-            if (block) compositionGate.current.begin(block.id)
+            if (block) {
+              composingId.current = block.id
+              compositionGate.current.begin(block.id)
+            }
           }}
           onCompositionEnd={() => {
             if (!block) return
+            composingId.current = null
             for (const held of compositionGate.current.end(block.id)) onRemoteText(held)
           }}
           rows={1}
           readOnly={readOnly}
-          dir="auto"
+          dir={rowDir}
           wrap={type === 'code' && props.wrap !== true ? 'off' : 'soft'}
-          spellCheck={type !== 'code'}
+          spellCheck={type !== 'code' && editorPrefs.spellcheck}
+          onCopy={(event) => onRowCopy(event, false)}
+          onCut={(event) => onRowCopy(event, true)}
+          onPaste={(event) => {
+            if (block) onRowPaste(event, block)
+          }}
           defaultValue={block ? text : (pendingRow?.text ?? '')}
-          className={`min-w-0 flex-1 resize-none bg-transparent p-1 outline-none ${textClass}`}
+          className={`min-w-0 flex-1 resize-none bg-transparent p-1 outline-none ${textClass} ${type === 'callout' ? 'min-w-56' : ''}`}
           onInput={(event) => {
             if (block) {
               onInput(event, block)
@@ -1057,7 +1313,8 @@ export function BlockEditor({
       const kind = typeof props.kind === 'string' ? props.kind : 'note'
       body = (
         <div
-          className={`flex min-w-0 flex-1 items-start gap-2 ${
+          dir={rowDir}
+          className={`flex min-w-0 flex-1 items-start gap-2 ${type === 'callout' ? 'flex-wrap' : ''} ${
             type === 'quote' ? 'border-s-4 border-neutral-300 ps-3 dark:border-(--hub-border)' : ''
           } ${
             type === 'callout'
@@ -1151,7 +1408,7 @@ export function BlockEditor({
         style={{ paddingInlineStart: depth * 24 }}
         className={`group relative flex min-w-0 items-start gap-1 rounded ${
           isSelected ? 'bg-indigo-100/70 dark:bg-indigo-500/20' : ''
-        } ${dropLine === 'before' ? 'shadow-[0_-2px_0_0_var(--color-indigo-500,#6366f1)]' : ''} ${
+        } ${block !== null && cut?.ids.includes(block.id) ? 'opacity-50' : ''} ${dropLine === 'before' ? 'shadow-[0_-2px_0_0_var(--color-indigo-500,#6366f1)]' : ''} ${
           dropLine === 'after' ? 'shadow-[0_2px_0_0_var(--color-indigo-500,#6366f1)]' : ''
         }`}
         onDragOver={(event) => {
@@ -1175,6 +1432,8 @@ export function BlockEditor({
             cursors={cursors.cursors.filter((c) => c.blockId === block.id)}
             self={cursors.self}
             rowWidthPx={refs.current[block.id]?.clientWidth ?? 320}
+            text={text}
+            nowMs={Date.now()}
             t={t}
           />
         ) : null}
@@ -1260,6 +1519,26 @@ export function BlockEditor({
                     <hr className="my-1 border-neutral-200 dark:border-(--hub-border)" />
                   </>
                 ) : null}
+                <p className="px-2 py-1 text-xs font-medium text-neutral-500 dark:text-neutral-400">
+                  {t('editor.block.direction')}
+                </p>
+                {(['auto', 'ltr', 'rtl'] as const).map((choice) => (
+                  <button
+                    key={choice}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={(block.dir ?? 'auto') === choice}
+                    className="block w-full rounded-md px-2 py-1.5 text-start hover:bg-neutral-100 aria-checked:font-medium dark:hover:bg-neutral-800"
+                    onClick={() => {
+                      setHandleMenu(null)
+                      if ((block.dir ?? 'auto') !== choice)
+                        void save([{ kind: 'update', id: block.id, dir: choice }], block.id)
+                    }}
+                  >
+                    {t(`editor.block.direction.${choice}`)}
+                  </button>
+                ))}
+                <hr className="my-1 border-neutral-200 dark:border-(--hub-border)" />
                 <button
                   type="button"
                   role="menuitem"
@@ -1293,8 +1572,24 @@ export function BlockEditor({
     )
   }
 
+  // One frame with no language to write the chrome in. A skeleton here is honest; English that
+  // becomes Arabic a frame later is not.
+  if (!storedLocale.ready)
+    return (
+      <section aria-busy data-testid="blocks-editor-skeleton" className="min-w-0 space-y-2">
+        <Skeleton className="h-4 w-2/3" />
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="h-4 w-5/6" />
+        <Skeleton className="h-4 w-1/2" />
+      </section>
+    )
   return (
-    <section aria-label={t('blocks.section')} aria-busy={busy} className="min-w-0 space-y-1">
+    <section
+      aria-label={t('blocks.section')}
+      aria-busy={busy}
+      style={editorColumnStyle(editorPrefs)}
+      className="min-w-0 space-y-1"
+    >
       {error !== null && (
         <p role="alert" className="rounded border border-rose-300 p-2 text-sm">
           {error}
@@ -1305,6 +1600,34 @@ export function BlockEditor({
           {t('blocks.loading')}
         </p>
       )}
+      {urlPaste !== null && (
+        <div
+          role="group"
+          aria-label={t('s6am.urlPaste.label')}
+          className="flex flex-wrap items-center gap-2 text-xs"
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') finishUrlPaste('plain')
+          }}
+        >
+          <span>{t('s6am.urlPaste.label')}</span>
+          {urlPaste.choices.map((choice, index) => (
+            <button
+              key={choice}
+              type="button"
+              autoFocus={index === 0}
+              className="rounded border border-neutral-300 px-2 py-1 dark:border-neutral-700"
+              onClick={() => finishUrlPaste(choice)}
+            >
+              {t(`s6am.urlPaste.${choice}`)}
+            </button>
+          ))}
+        </div>
+      )}
+      {notice !== null ? (
+        <span role="status" className="block text-xs opacity-70">
+          {notice}
+        </span>
+      ) : null}
       {loaded && busy && (
         // A span, not a paragraph: the page workspace owns the paragraph status line.
         <span role="status" className="block text-xs opacity-70">
@@ -1320,6 +1643,7 @@ export function BlockEditor({
           {t(`collab.live.status.${collab.status}`)}
         </span>
       )}
+      {loaded && !readOnly ? <PageLayoutControls pageId={pageId} locale={locale} /> : null}
       {loaded && (history.undo.length > 0 || history.redo.length > 0) ? (
         <div className="flex justify-end gap-1">
           <button
@@ -1365,6 +1689,9 @@ export function BlockEditor({
         tabIndex={selected.length > 0 ? 0 : -1}
         className="min-w-0 space-y-1 outline-none"
         onKeyDown={onListKeyDown}
+        onCopy={(event) => onListCopy(event, false)}
+        onCut={(event) => onListCopy(event, true)}
+        onPaste={onListPaste}
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget as Node | null)) clearSelection()
         }}

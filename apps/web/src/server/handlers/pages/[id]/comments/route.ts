@@ -9,17 +9,20 @@
  *   { body, threadId?, replyToId?, mentions?[] } — a comment on an existing thread, or a footer
  *   comment when no thread id is given. A reply to a resolved thread reopens it.
  */
+import { isNull } from 'drizzle-orm'
 import { z } from 'zod'
 import { aggregateReactions } from '@learning-hub/core/comments/index'
 import {
   addThreadComment,
   countPageComments,
+  db,
   ensureFooterThread,
   listCommentReactions,
   listCommentThreads,
   listMentionedThreadIds,
   listPageDiscussion,
   listThreadComments,
+  workspaceMembers,
 } from '@learning-hub/db'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -32,6 +35,22 @@ import {
   scopedPage,
   type IdContext,
 } from '../../_collab'
+
+/**
+ * The names behind the comment authors. A comment stores the actor id, so a panel that prints the id
+ * shows a reader "u2" where a person's name belongs. Active members only, never a removed row; an
+ * unknown actor keeps its id.
+ */
+function commenterNames(): Map<string, string> {
+  const rows = db
+    .select({ actorId: workspaceMembers.actorId, displayName: workspaceMembers.displayName })
+    .from(workspaceMembers)
+    .where(isNull(workspaceMembers.removedAt))
+    .all()
+  const nameOf = new Map<string, string>()
+  for (const row of rows) if (row.actorId) nameOf.set(row.actorId, row.displayName)
+  return nameOf
+}
 
 const querySchema = z
   .object({
@@ -63,6 +82,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
             },
             {},
           )
+    const nameOf = commenterNames()
     const discussion =
       query.scope === 'inline'
         ? []
@@ -70,6 +90,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
             id: comment.id,
             body: comment.body,
             authorId: comment.authorId,
+            authorName: nameOf.get(comment.authorId) ?? null,
             createdAt: comment.createdAt,
             editedAt: comment.editedAt,
             deletedAt: comment.deletedAt,
@@ -85,6 +106,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
         ...thread,
         comments: listThreadComments(thread.id, {}).map((comment) => ({
           ...comment,
+          authorName: nameOf.get(comment.authorId) ?? null,
           reactions: aggregateReactions({
             rows: reactionRows,
             commentId: comment.id,

@@ -67,7 +67,12 @@ beforeAll(async () => {
   db.storeBookPages({
     sourceId: fixedId,
     pages: [
-      { href: 'p0.png', mediaType: 'image/png', bytes: new Uint8Array([1, 2, 3, 4]), textLayer: 'lighthouse keeper' },
+      {
+        href: 'p0.png',
+        mediaType: 'image/png',
+        bytes: new Uint8Array([1, 2, 3, 4]),
+        textLayer: 'lighthouse keeper',
+      },
       { href: 'p1.png', mediaType: 'image/png', bytes: new Uint8Array([9]), textLayer: null },
     ],
   })
@@ -129,7 +134,12 @@ describe('GET /api/reading/[id]/search', () => {
 describe('/api/reading/exposure', () => {
   it('records an encounter and lists the word back', async () => {
     const res = await exposureRoute.POST(
-      json('POST', { action: 'record', token: 'serendipity', sourceType: 'reading', contextSnippet: 'a happy accident' }),
+      json('POST', {
+        action: 'record',
+        token: 'serendipity',
+        sourceType: 'reading',
+        contextSnippet: 'a happy accident',
+      }),
     )
     expect(res.status).toBe(200)
     const list = await (await exposureRoute.GET(get('?limit=50'))).json()
@@ -137,26 +147,38 @@ describe('/api/reading/exposure', () => {
   })
 
   it('refuses a token with no letters or digits, and an unknown action', async () => {
-    expect((await exposureRoute.POST(json('POST', { action: 'record', token: '!!!', sourceType: 'reading' }))).status).toBe(400)
+    expect(
+      (
+        await exposureRoute.POST(
+          json('POST', { action: 'record', token: '!!!', sourceType: 'reading' }),
+        )
+      ).status,
+    ).toBe(400)
     expect((await exposureRoute.POST(json('POST', { action: 'nope' }))).status).toBe(400)
     expect((await exposureRoute.GET(get('?limit=0'))).status).toBe(400)
   })
 
   it('analyzes a long text through POST', async () => {
-    const res = await exposureRoute.POST(json('POST', { action: 'analyze', text: 'the quick brown fox' }))
+    const res = await exposureRoute.POST(
+      json('POST', { action: 'analyze', text: 'the quick brown fox' }),
+    )
     expect(res.status).toBe(200)
     expect((await res.json()).coverageAnalysis).toBeTruthy()
   })
 
   it('promotes a word to a card once and answers 409 the second time', async () => {
-    const first = await exposureRoute.POST(json('POST', { action: 'promote', token: 'ephemeral', back: 'short-lived' }))
+    const first = await exposureRoute.POST(
+      json('POST', { action: 'promote', token: 'ephemeral', back: 'short-lived' }),
+    )
     expect(first.status).toBe(201)
     const again = await exposureRoute.POST(json('POST', { action: 'promote', token: 'ephemeral' }))
     expect(again.status).toBe(409)
   })
 
   it('answers 404 when the requested deck does not exist', async () => {
-    const res = await exposureRoute.POST(json('POST', { action: 'promote', token: 'nodeckword', deckId: 987654 }))
+    const res = await exposureRoute.POST(
+      json('POST', { action: 'promote', token: 'nodeckword', deckId: 987654 }),
+    )
     expect(res.status).toBe(404)
   })
 })
@@ -183,9 +205,15 @@ describe('/api/reading/sq3r', () => {
 
   it('refuses a missing sourceId and an invalid body with 400', async () => {
     expect((await sq3rRoute.GET(get())).status).toBe(400)
-    expect((await sq3rRoute.PUT(json('PUT', { sourceId: reflowId, completedSteps: ['nope'] }))).status).toBe(400)
     expect(
-      (await sq3rRoute.PUT(json('PUT', { sourceId: reflowId, questions: [{ id: 'x', question: '' }] }))).status,
+      (await sq3rRoute.PUT(json('PUT', { sourceId: reflowId, completedSteps: ['nope'] }))).status,
+    ).toBe(400)
+    expect(
+      (
+        await sq3rRoute.PUT(
+          json('PUT', { sourceId: reflowId, questions: [{ id: 'x', question: '' }] }),
+        )
+      ).status,
     ).toBe(400)
   })
 
@@ -203,15 +231,25 @@ describe('/api/reading/sq3r', () => {
 
 describe('/api/reading/[id]', () => {
   it('reads, patches the exact word position and deletes a source', async () => {
-    const src = db.createSource({ kind: 'article', title: 'to delete', content: 'some words to read' })
+    const src = db.createSource({
+      kind: 'article',
+      title: 'to delete',
+      content: 'some words to read',
+    })
     const read = await sourceRoute.GET(get(), params({ id: src.id }))
     expect(read.status).toBe(200)
 
-    const patched = await sourceRoute.PATCH(json('PATCH', { position: 40, positionWord: 7 }), params({ id: src.id }))
+    const patched = await sourceRoute.PATCH(
+      json('PATCH', { position: 40, positionWord: 7 }),
+      params({ id: src.id }),
+    )
     expect(patched.status).toBe(200)
     expect((await patched.json()).source).toMatchObject({ position: 40, positionWord: 7 })
 
-    const cleared = await sourceRoute.PATCH(json('PATCH', { positionWord: null }), params({ id: src.id }))
+    const cleared = await sourceRoute.PATCH(
+      json('PATCH', { positionWord: null }),
+      params({ id: src.id }),
+    )
     expect((await cleared.json()).source.positionWord).toBeNull()
 
     expect((await sourceRoute.DELETE(get(), params({ id: src.id }))).status).toBe(200)
@@ -219,9 +257,16 @@ describe('/api/reading/[id]', () => {
   })
 
   it('refuses an out-of-range position and a bad id with 400, an unknown source with 404', async () => {
-    expect((await sourceRoute.PATCH(json('PATCH', { position: 101 }), params({ id: reflowId }))).status).toBe(400)
-    expect((await sourceRoute.PATCH(json('PATCH', { positionWord: 1.5 }), params({ id: reflowId }))).status).toBe(400)
+    expect(
+      (await sourceRoute.PATCH(json('PATCH', { position: 101 }), params({ id: reflowId }))).status,
+    ).toBe(400)
+    expect(
+      (await sourceRoute.PATCH(json('PATCH', { positionWord: 1.5 }), params({ id: reflowId })))
+        .status,
+    ).toBe(400)
     expect((await sourceRoute.GET(get(), params({ id: 'x' }))).status).toBe(400)
-    expect((await sourceRoute.PATCH(json('PATCH', { position: 1 }), params({ id: 987654 }))).status).toBe(404)
+    expect(
+      (await sourceRoute.PATCH(json('PATCH', { position: 1 }), params({ id: 987654 }))).status,
+    ).toBe(404)
   })
 })

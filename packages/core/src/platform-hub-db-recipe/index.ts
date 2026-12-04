@@ -2,6 +2,9 @@
  * @file index.ts
  * @description Hub worker DB recipe rules (spec 25, PLAT-1000).
  *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
+ *
  * Pure, no I/O. `initDb` cannot opt into a VFS (`DbInitOptions` never forwards the driver's `vfs`
  * option) and opfs-sahpool must be installed and registered as the default first, so the worker
  * wires the sequence by hand (rules 1-2). The recipe comment is the authority; do not simplify it

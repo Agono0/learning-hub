@@ -2,6 +2,9 @@
  * @file index.ts
  * @description Worker public input validation rules (spec 25, PLAT-1004).
  *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
+ *
  * Pure, no I/O. Public worker endpoints refuse invalid input with a message and never clamp it into
  * range (rule 1). Bounds carry their provenance: integer-ness and the lower bounds follow the shared
  * client contract, while the upper bounds are generous sanity limits this repo does not otherwise

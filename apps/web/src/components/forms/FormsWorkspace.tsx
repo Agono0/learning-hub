@@ -7,13 +7,16 @@
  * storage (counts, burst archive, daily cap) and settings (notification mode,
  * file uploads).
  */
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { apiGet } from '@/lib/transport'
 import { databaseRequest } from '@/lib/databases-api'
 import { publicLink } from '@/lib/form-owner'
 import { Badge, SelectField, Tabs } from '@/ui'
+import type { FormListSort } from '@learning-hub/core/forms'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import type { SnapshotProperty } from '@/lib/form-editor'
 import { FormAbusePanel } from './FormAbusePanel'
+import { FormListSearch } from './FormListSearch'
 import { FormPublishBar } from './FormPublishBar'
 import { FormFieldsEditor } from './FormFieldsEditor'
 import { FormOpeningPanel } from './FormOpeningPanel'
@@ -23,7 +26,6 @@ import { FormSettingsPanel } from './FormSettingsPanel'
 import { FormEmbedPanel } from './FormEmbedPanel'
 import { FormVersions } from './FormVersions'
 import { localizedFailureText } from '@/lib/localized-failure'
-import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface FormSummary {
   id: string
@@ -53,6 +55,12 @@ export function FormsWorkspace() {
   const [databases, setDatabases] = useState<{ id: string; title: string }[]>([])
   const [databaseId, setDatabaseId] = useState('')
   const [forms, setForms] = useState<FormSummary[]>([])
+  const [total, setTotal] = useState(0)
+  const [query, setQuery] = useState('')
+  const [sort, setSort] = useState<FormListSort>('activity')
+  // The open form stays open when a search filters it out of the list (FLS-001 rule 3).
+  const openForm = useRef<FormSummary | null>(null)
+  const tr = useAppTranslator()
   const [formId, setFormId] = useState('')
   const [tab, setTab] = useState<Tab>('fields')
   const [error, setError] = useState('')
@@ -89,20 +97,29 @@ export function FormsWorkspace() {
       return
     }
     try {
-      const r = await apiGet<{ forms: FormSummary[] }>(
-        `/api/forms?databaseId=${encodeURIComponent(databaseId)}`,
+      const r = await apiGet<{ forms: FormSummary[]; total?: number }>(
+        `/api/forms?databaseId=${encodeURIComponent(databaseId)}&q=${encodeURIComponent(query.trim())}&sort=${sort}`,
       )
       setForms(r.forms)
-      setFormId((cur) => (r.forms.some((f) => f.id === cur) ? cur : (r.forms[0]?.id ?? '')))
+      setTotal(r.total ?? r.forms.length)
+      // Searching never moves the selection; only an empty search picks a default.
+      if (query.trim() === '') {
+        setFormId((cur) => (r.forms.some((f) => f.id === cur) ? cur : (r.forms[0]?.id ?? '')))
+      }
     } catch (e) {
       setError(localizedFailureText('load', e, t('s4.el.failure.what.this'), t))
     }
-  }, [databaseId])
+  }, [databaseId, query, sort])
   useEffect(() => {
-    void loadForms()
-  }, [loadForms])
+    // A typed query waits for a pause; a changed database or sort loads at once.
+    const timer = window.setTimeout(() => void loadForms(), query === '' ? 0 : 200)
+    return () => window.clearTimeout(timer)
+  }, [loadForms, query])
 
-  const form = forms.find((f) => f.id === formId)
+  const listed = forms.find((f) => f.id === formId)
+  if (listed) openForm.current = listed
+  else if (openForm.current && openForm.current.id !== formId) openForm.current = null
+  const form = listed ?? openForm.current ?? undefined
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-semibold">{t('s4.el.forms.title')}</h1>
@@ -146,6 +163,20 @@ export function FormsWorkspace() {
           ))}
         </SelectField>
       </div>
+      {databaseId ? (
+        <FormListSearch
+          t={tr.t}
+          locale={tr.locale}
+          forms={forms}
+          total={total}
+          query={query}
+          sort={sort}
+          selectedId={formId || null}
+          onQuery={setQuery}
+          onSort={setSort}
+          onSelect={setFormId}
+        />
+      ) : null}
       {!form ? (
         <p>{t('s4.el.forms.empty')}</p>
       ) : (

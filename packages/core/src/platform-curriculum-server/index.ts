@@ -2,6 +2,9 @@
  * @file index.ts
  * @description Generated-course persistence rules (spec 25, PLAT-982).
  *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
+ *
  * Pure, no I/O. Both generation routes call one inserter, because two write paths for a generated
  * course drift (rule 1). The whole hierarchy lands in one transaction, so a partial course never
  * exists (rule 2), and the call returns the created ids so a caller can link or redirect without

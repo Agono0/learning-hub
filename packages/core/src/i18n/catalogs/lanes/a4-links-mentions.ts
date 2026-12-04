@@ -24,4 +24,9 @@ export const en: Record<string, string> = {
   'links.mentions.skip.read_only_snapshot': 'imported notes are read-only',
   'links.mentions.failed':
     'That text could not be linked. It may have changed or the page is locked.',
+  'links.outgoing': 'Outgoing links ({count})',
+  'links.outgoing.empty': 'This page links nowhere yet.',
+  'links.localGraph': 'Local graph',
+  'links.depth': 'Depth',
+  'links.localGraph.empty': 'No linked pages to draw.',
 }

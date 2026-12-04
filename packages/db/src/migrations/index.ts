@@ -127,7 +127,6 @@ import { captureAttachmentsMigration } from './632-capture-attachments'
 import { capturePrivateContextMigration } from './640-capture-private-context'
 import { captureProvenanceMigration } from './641-capture-provenance'
 import { dropApiTokensMigration } from './642-drop-api-tokens'
-import { planSharesMigration } from './704-plan-shares'
 import { importBatchesMigration } from './705-import-batches'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
@@ -410,6 +409,32 @@ import { examWorkspaceScopeMigration } from './608-exam-workspace-scope'
 import { invoiceSettlementsMigration } from './609-invoice-settlements'
 import { vaultShredProofChainMigration } from './615-vault-shred-proof-chain'
 import { workspaceVaultEpochMigration } from './616-workspace-vault-epoch'
+import { pageShellDigestMigration } from './661-s6d-page-shell'
+import { workspaceRulesMigration } from './662-workspace-rules'
+import { limitWarningLedgerMigration } from './663-limit-warning-ledger'
+import { inviteMailEventsMigration } from './664-invite-mail-events'
+import { inkSearchMigration } from './665-ink-search'
+import { databaseStructureLockMigration } from './666-database-structure-lock'
+import { courseAuthoringMigration } from './667-course-authoring'
+import { itemReportsMigration } from './668-item-reports'
+import { planSharesMigration } from './669-plan-shares'
+import { onboardingStateMigration } from './670-onboarding-state'
+import { workspaceSubscriptionsMigration } from './672-workspace-subscriptions'
+import { inkRegionsMigration } from './673-ink-regions'
+import { operatorActionsMigration } from './674-operator-actions'
+import { captureSnapshotMigration } from './676-capture-snapshot'
+import { placementResultsMigration } from './687-placement-results'
+import { audioPackMarketplaceMigration } from './684-audio-pack-marketplace'
+import { vaultAtRestLogMigration } from './685-vault-at-rest-log'
+import { planCopiesMigration } from './686-plan-copies'
+import { historyCapMigration } from './689-history-cap'
+import { relationEdgesMigration } from './690-relation-edges'
+import { externalLinkChecksMigration } from './691-external-link-checks'
+import { homePrefsMigration } from './692-home-prefs'
+import { workspaceHomeNotesMigration } from './693-workspace-home-notes'
+import { workspaceHumanIdsMigration } from './694-workspace-human-ids'
+import { settingsSyncWritesMigration } from './696-settings-sync-writes'
+import { databasePropertyConversionsMigration } from './671-database-property-conversions'
 
 export const MIGRATIONS: readonly Migration[] = [
   // stood for every learner on the course. Reserved number 503 (docs/migrations/reserved.md).
@@ -900,8 +925,57 @@ export const MIGRATIONS: readonly Migration[] = [
   // The fake credential system is gone: personal API tokens authenticated nothing (api_keys is the
   // real one). Number 642, section 4 slice S56: drops the api_tokens table 097 created.
   dropApiTokensMigration,
+  // Page shell change digest and dismissals (PAGE-2). Number 661, section 6 slice S6-D.
+  pageShellDigestMigration,
+  // Workspace suspension, legal hold, terms and acceptances (WS-1). Number 662, section 6 slice S6-E.
+  workspaceRulesMigration,
+  // Limit warning ledger and invitation mail events (WS-2). Numbers 663 and 664, section 6 slice S6-E.
+  limitWarningLedgerMigration,
+  inviteMailEventsMigration,
+  // Handwriting in search: the notebooks the reader opted in and their recognized text (SRCH-1). Number 665.
+  inkSearchMigration,
+  // Structure lock on a database (LEARN-1). Number 666, section 6 slice S6-I.
+  databaseStructureLockMigration,
+  // Course authoring: changelog, release note, feedback inbox (LEARN-2). Number 667.
+  courseAuthoringMigration,
+  // Item reports: a wrong answer reported from the exam surface (LEARN-2). Number 668.
+  itemReportsMigration,
+  // Plan shares and invites (PLN-230 to PLN-237). Number 669, section 6 slice S6-J (LIB-1).
+  planSharesMigration,
+  // Onboarding state (COL-151 rule 9). Number 670, section 6 slice S6-J (LIB-2, ONB-1).
+  onboardingStateMigration,
+  // A database property type change with a plan and an undo (LEARN-1). Number 671.
+  databasePropertyConversionsMigration,
+  // The workspace subscription row the billing modules read (SUB-1). Number 672, section 6 slice S6-L.
+  workspaceSubscriptionsMigration,
+  // The operator console's action record (OPS-1). Number 674, section 6 slice S6-F.
+  // Ink regions: labelled rectangles on an ink page (ZNE-001..008). Number 673, section 6 slice S6-Q.
+  inkRegionsMigration,
+  operatorActionsMigration,
+  // Cleaned source kept for thirty days, its setting and purge audit (SNAP-1). Number 676, slice S6-L.
+  captureSnapshotMigration,
   // Reading source trash. Number 683, section 5 slice S5-RV5j: one snapshot row per deleted source.
   sourceTrashMigration,
+  // Sound pack marketplace: listings and versions (AUDIO-1). Number 684, slice S6-AC.
+  audioPackMarketplaceMigration,
+  vaultAtRestLogMigration,
+  // A shared plan copied into the viewer's account (LIB-1). Number 686, slice S6-AD.
+  planCopiesMigration,
+  // Learner placement results (ONB-1, LMS-081). Number 687, slice S6-AN.
+  placementResultsMigration,
+  // A stored size cap on one page's history (VRS-007). Number 689, slice S6-X.
+  historyCapMigration,
+  // Stored relation edges for pins, backfilled from page_relations (KNW-531). Number 690, slice S6-X.
+  relationEdgesMigration,
+  // External link check results (PAGE-2). Number 691, section 6 slice S6-AJ.
+  externalLinkChecksMigration,
+  // Per-person home layout, landing and note dismissals (PAGE-2). Number 692, slice S6-AJ.
+  homePrefsMigration,
+  // The admin-written workspace home note (PAGE-2). Number 693, slice S6-AJ.
+  workspaceHomeNotesMigration,
+  // Human readable page id format and counter (PAGE-2). Number 694, slice S6-AJ.
+  workspaceHumanIdsMigration,
+  settingsSyncWritesMigration,
   // The text layer of a page, native or recognized (TLR-003). Number 701, section 5 slice S5-RV5w:
   // one row per revision, with the word boxes in page space and TLR-008's stale mark.
   pageTextLayersMigration,
@@ -911,9 +985,6 @@ export const MIGRATIONS: readonly Migration[] = [
   // The depth a chapter's book navigation nests it at (section 5 slice S5-RV5B). Number 703: one nullable integer,
   // so a reopened book keeps the nesting the nav document declared, which the stored Markdown cannot reproduce.
   readingChapterDepthMigration,
-  // Plan sharing (spec 19.14): the tables behind share/plan-share and share/plan-invite. Number 704,
-  // the next free number above main's 703 at merge time (renumbered off 621).
-  planSharesMigration,
   // One row per task import (spec 19.08). Number 705.
   importBatchesMigration,
 ]

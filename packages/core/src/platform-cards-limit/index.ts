@@ -2,6 +2,9 @@
  * @file index.ts
  * @description Cards list limit cap rules (spec 25, PLAT-1033).
  *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
+ *
  * Pure, no I/O. The cap is 500 per request and larger values clamp to it (rule 1). A negative value
  * can never widen the query, because SQLite reads LIMIT -1 as unlimited, and a non-numeric value
  * falls back to the default instead of binding NaN (rules 2-3). The route-level proof lives in

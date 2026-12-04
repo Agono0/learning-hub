@@ -2,6 +2,9 @@
  * @file index.ts
  * @description Code runner stop semantics (spec 25, PLAT-1039).
  *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
+ *
  * Pure, no I/O. Stopping terminates the worker and a timeout terminates it the same way, but the
  * two report different reasons (rule 2). A terminated run never reports completion, so the result
  * follows the worker's actual end state (rule 3), and the next run starts with a fresh worker so no

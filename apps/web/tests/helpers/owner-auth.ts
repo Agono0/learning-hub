@@ -24,13 +24,17 @@ export async function testOwnerId(): Promise<string> {
 
 export async function ownerAuth(orig: () => Promise<Record<string, unknown>>) {
   const actual = (await orig()) as typeof import('../../src/lib/auth')
+  // Resolve the owner here, while the factory is still async, so the replacement below can stay
+  // synchronous like the real `requirePrincipal`. An async stand-in hands handlers a Promise, and
+  // `const { actorId } = requirePrincipal(req)` then reads `undefined`: the actor silently becomes
+  // nobody and per-learner rows are written under one id and read under another.
+  const o = await theOwner()
   return {
     ...actual,
-    requirePrincipal: async (
+    requirePrincipal: (
       req: Request,
-      opts?: { capability?: string; workspaceId?: string },
+      opts?: { capability?: string; workspaceId?: string; allowMember?: boolean },
     ) => {
-      const o = await theOwner()
       const authed = o.request(new URL(req.url).pathname + new URL(req.url).search, {
         method: req.method,
       })

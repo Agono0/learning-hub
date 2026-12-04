@@ -46,9 +46,9 @@ describe('PLAT-1013 extension state reader', () => {
 
   it('rule 5: one reader, and the labels match the shipped source', () => {
     expect(readers()).toBe(1)
-    expect(stateSource).toContain(`DEFAULT_PORT = ${DEFAULT_PORT}`)
-    expect(stateSource).toContain(
-      "export type LockSource = 'loopback-verified' | 'fallback-verified' | 'legacy'",
-    )
+    // The extension state imports the defaults, the labels and the port check from here: one copy.
+    expect(stateSource).toContain("from '@learning-hub/core/platform-extension-state/index'")
+    expect(stateSource).not.toContain('DEFAULT_PORT = ')
+    expect(stateSource).not.toContain("export type LockSource = '")
   })
 })

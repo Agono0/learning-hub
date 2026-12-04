@@ -1258,7 +1258,11 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
                 {renderLines(bodyLines, 'a', placeHit(ordinal, lines))}
               </article>
               {spreadSecond && (
-                <article data-font={type.font.id} data-page-slot="second" className="lh-reading-text">
+                <article
+                  data-font={type.font.id}
+                  data-page-slot="second"
+                  className="lh-reading-text"
+                >
                   {renderLines(secondBodyLines, 'b')}
                 </article>
               )}

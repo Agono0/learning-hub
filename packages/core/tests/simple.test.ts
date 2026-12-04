@@ -9,6 +9,7 @@ import {
   SIMPLE_MODE_SETTING,
   hiddenSettings,
   isHiddenInSimpleMode,
+  isSectionHiddenInSimpleMode,
   isSimpleMode,
   searchInSimpleMode,
   visibleSettings,
@@ -63,5 +64,23 @@ describe('what simple mode shows', () => {
     const hits = searchInSimpleMode(index, 'tokens', defs, { simple: true })
     expect(hits).toEqual([{ id: 'api-tokens', section: 'advanced', hidden: true }])
     expect(searchInSimpleMode(index, 'theme', defs, { simple: true })[0]!.hidden).toBe(false)
+  })
+})
+
+describe('the advanced flag (SET-3 registry metadata)', () => {
+  it('hides a row that declares itself advanced even in an ordinary section', () => {
+    const flagged = { ...basic, id: 'flagged', advanced: true }
+    expect(isHiddenInSimpleMode(flagged)).toBe(true)
+    expect(visibleSettings([basic, flagged], { simple: true }).map((d) => d.id)).toEqual(['theme'])
+    expect(visibleSettings([basic, flagged], { simple: false })).toHaveLength(2)
+  })
+
+  it('never reads an id list: a row with neither the section nor the flag stays visible', () => {
+    expect(isHiddenInSimpleMode({ ...basic, advanced: false })).toBe(false)
+  })
+
+  it('names the sections it hides', () => {
+    expect(isSectionHiddenInSimpleMode('advanced')).toBe(true)
+    expect(isSectionHiddenInSimpleMode('appearance')).toBe(false)
   })
 })

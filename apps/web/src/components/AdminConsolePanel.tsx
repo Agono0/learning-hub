@@ -21,6 +21,9 @@ import { SecurityPolicyPanel } from './SecurityPolicyPanel'
 import { RestorePointsPanel } from './admin/RestorePointsPanel'
 import { StoragePanel } from './admin/StoragePanel'
 import { ManagedPolicyPanel } from './admin/ManagedPolicyPanel'
+import { WorkspaceRulesPanel } from './admin/WorkspaceRulesPanel'
+import { LimitWarningsPanel } from './admin/LimitWarningsPanel'
+import { InviteMailPanel } from './admin/InviteMailPanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
@@ -741,6 +744,9 @@ export function AdminConsolePanel({ locale = 'en' }: { locale?: string }) {
               <RestorePointsPanel workspaceId={workspaceId} t={t} />
               <StoragePanel workspaceId={workspaceId} t={t} />
               <ManagedPolicyPanel workspaceId={workspaceId} t={t} />
+              <LimitWarningsPanel workspaceId={workspaceId} t={t} />
+              <InviteMailPanel workspaceId={workspaceId} t={t} />
+              <WorkspaceRulesPanel workspaceId={workspaceId} t={t} />
             </>
           )}
         </div>

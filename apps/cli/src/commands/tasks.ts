@@ -19,6 +19,7 @@ import {
 } from '@learning-hub/db'
 import { panel } from './ui'
 import type { RegisteredCommand } from './registry'
+import { FlagError } from '@learning-hub/core/platform-cli-flags/index'
 
 const USAGE =
   'Usage: learning-hub tasks [list [--project <id>|inbox] [--all] [--limit N] | add "<title>" ' +
@@ -28,8 +29,6 @@ function fail(message: string): void {
   console.error(`✖ ${message}`)
   process.exitCode = 1
 }
-
-class FlagError extends Error {}
 
 /** Value of `--flag <value>`; undefined when absent. A flag with no value, or one followed by another flag, is an error. */
 function parseFlag(args: string[], flag: string): string | undefined {

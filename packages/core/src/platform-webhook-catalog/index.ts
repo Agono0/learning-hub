@@ -2,6 +2,9 @@
  * @file index.ts
  * @description Webhook event catalog validation rules (spec 25, PLAT-1029).
  *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
+ *
  * Pure, no I/O. Event names validate against the `HubEventMap` catalog at subscription time, so a
  * typo surfaces at startup rather than when the event should have fired (rules 1-2). An unknown name
  * is warned about and skipped without stopping the valid entries (rules 1, 4). The catalog is core's,

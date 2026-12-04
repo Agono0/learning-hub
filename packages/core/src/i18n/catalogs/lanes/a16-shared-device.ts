@@ -17,7 +17,7 @@ export const en: Record<string, string> = {
   'settings.privacy.notifyTitles.label': 'Show titles in notifications',
   'settings.privacy.notifyTitles.description':
     'Off means a notification says the app has something for you. On means it names it, which anyone looking at the screen can read.',
-  'settings.privacy.quietHours.label': 'Quiet hours',
+  'settings.privacy.quietHours.label': 'Quiet hours for notifications',
   'settings.privacy.quietHours.description':
     'A period like 22-7 in your own time, when no notification is sent. Empty means none.',
 

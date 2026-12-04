@@ -165,7 +165,8 @@ export const en: Record<string, string> = {
   'capture.camera.close': 'Close camera',
   'capture.camera.shoot': 'Take photo',
   'capture.camera.guide': 'Fit the page inside the dashed frame.',
-  'capture.camera.denied': "Camera access was refused. You can allow it in your browser's site settings.",
+  'capture.camera.denied':
+    "Camera access was refused. You can allow it in your browser's site settings.",
   'capture.camera.deniedImport': 'You can still import photos from a file.',
   'capture.camera.unavailable': 'No camera is available here. Import photos from a file instead.',
   'capture.camera.cropHint': 'Dashed box: a suggested crop. Nothing is cropped for you.',

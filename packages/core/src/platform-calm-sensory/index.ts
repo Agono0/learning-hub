@@ -9,8 +9,8 @@
  * nothing here touches storage or a device, so SSR renders neither (rule 5).
  */
 
-/** The four preferences the app ships. */
-export type ThemePreference = 'dark' | 'light' | 'system' | 'e-ink'
+/** The five preferences the app ships; `schedule` is a wall-clock window the app resolves (THM-002). */
+export type ThemePreference = 'dark' | 'light' | 'system' | 'e-ink' | 'schedule'
 
 /** One storage key holds the preference. */
 export const THEME_STORAGE_KEY = 'lh-theme'
@@ -32,15 +32,28 @@ export type HapticIntent = (typeof HAPTIC_INTENTS)[number]
 
 /** Normalize a stored value: a known preference passes, anything else is the default (rule 1). */
 export function normalizeThemePreference(raw: string | null | undefined): ThemePreference {
-  if (raw === 'light' || raw === 'system' || raw === 'e-ink' || raw === 'dark') return raw
+  if (
+    raw === 'light' ||
+    raw === 'system' ||
+    raw === 'e-ink' ||
+    raw === 'dark' ||
+    raw === 'schedule'
+  )
+    return raw
   return DEFAULT_THEME_PREFERENCE
 }
 
 /** Resolve the effective dark state from the preference and the system setting (rule 2). */
-export function resolveIsDark(pref: ThemePreference, systemPrefersDark = false): boolean {
+export function resolveIsDark(
+  pref: ThemePreference,
+  systemPrefersDark = false,
+  /** What the schedule says now; the app reads it from its schedule store (THM-002). */
+  scheduledDark?: boolean,
+): boolean {
   if (pref === 'e-ink') return false
   if (pref === 'dark') return true
   if (pref === 'light') return false
+  if (pref === 'schedule') return scheduledDark ?? systemPrefersDark
   return systemPrefersDark
 }
 

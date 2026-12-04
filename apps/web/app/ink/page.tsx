@@ -17,6 +17,10 @@ import { newInkIdPrefix } from '@learning-hub/core/ink/editor'
 import type { InkPreset } from '@learning-hub/core/ink/presets'
 import { Button, Callout, PageHeader, Skeleton } from '@/ui'
 import { VectorInkPad, inkToSvg } from '@/ui/VectorInkPad'
+import { HandwritingSearch } from '@/components/ink/HandwritingSearch'
+import { InkPenSettings, useSeenPointers } from '@/components/ink/InkPenSettings'
+import { RegionLayer, RegionsPanel, useInkRegions } from '@/components/ink/InkRegions'
+import { useInkPenPrefs } from '@/lib/ink-pen-prefs'
 import { useStoredSetting } from '@/lib/settings-store'
 import { MotionSurface } from '@/motion'
 import { HubApiError, apiGet, apiSend } from '@/lib/transport'
@@ -26,6 +30,8 @@ import './ink-lane-catalogs'
 const LEGACY_KEY = 'lh.ink.page.v1'
 const STROKES_URL = '/api/ink/page/ink-main/strokes'
 const PAGE = { width: 1000, height: 640 }
+/** Regions are stored with the same page the strokes are: owner `page`, id `ink-main`, page 0. */
+const REGION_OWNER = { ownerType: 'page', ownerId: 'ink-main' } as const
 const SAVE_DELAY_MS = 600
 const RETRY_DELAY_MS = 3000
 
@@ -56,6 +62,12 @@ export default function InkPage() {
   const { t } = useAppTranslator(locale)
   const [strokes, setStrokes] = useState<InkStroke[] | null>(null)
   const [presets, setPresets] = useState<InkPreset[] | null>(null)
+  /** This device's pen: its curve, its hover preview and its snap switch (HNG-001..003). */
+  const [penPrefs, setPenPrefs] = useInkPenPrefs()
+  /** Every pointer kind the pad has seen, so the pen test pad appears only after a pen. */
+  const [seenPointers, notePointer] = useSeenPointers()
+  /** Reduced motion: the hover preview is drawn without animating. */
+  const [reducedMotion, setReducedMotion] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [saveState, setSaveState] = useState<SaveState>('saved')
   const [padKey, setPadKey] = useState(0)
@@ -65,6 +77,25 @@ export default function InkPage() {
   const inFlight = useRef(false)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const presetsStored = useRef(false)
+  const getStrokes = useCallback(() => latest.current, [])
+  const regions = useInkRegions({
+    ...REGION_OWNER,
+    getStrokes,
+    pageSize: PAGE,
+    pen: { handle: penPrefs.handle, grid: penPrefs.grid, palm: penPrefs.palm },
+    t,
+  })
+  /** `/ink?region=<id>` (a search result) selects and highlights that region once the list has loaded. */
+  const [highlightId, setHighlightId] = useState<string | null>(null)
+  const { regions: regionList, loaded: regionsLoaded, select: selectRegion } = regions
+  useEffect(() => {
+    if (!regionsLoaded) return
+    const wanted = new URLSearchParams(window.location.search).get('region')
+    if (wanted && regionList.some((r) => r.id === wanted)) {
+      setHighlightId(wanted)
+      selectRegion(wanted)
+    }
+  }, [regionsLoaded, regionList, selectRegion])
 
   const flush = useCallback(async () => {
     if (inFlight.current) return
@@ -106,6 +137,14 @@ export default function InkPage() {
       timer.current = setTimeout(() => void flush(), RETRY_DELAY_MS)
     }
   }, [t])
+
+  useEffect(() => {
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)')
+    setReducedMotion(query.matches)
+    const onChangeMotion = () => setReducedMotion(query.matches)
+    query.addEventListener('change', onChangeMotion)
+    return () => query.removeEventListener('change', onChangeMotion)
+  }, [])
 
   useEffect(() => {
     let alive = true
@@ -176,7 +215,6 @@ export default function InkPage() {
   )
 
   const putPreset = (p: InkPreset) => apiSend('/api/ink/presets', 'PUT', { preset: p })
-
   const onPresetsChange = useCallback(
     async (all: InkPreset[], changed: InkPreset | null) => {
       try {
@@ -246,10 +284,19 @@ export default function InkPage() {
           onChange={onChange}
           presets={presets}
           onPresetsChange={(all, changed) => void onPresetsChange(all, changed)}
+          penCurve={penPrefs.curve}
+          hoverPreviewEnabled={penPrefs.hover}
+          snapEnabled={penPrefs.snap}
+          reducedMotion={reducedMotion}
+          onPointerKind={notePointer}
+          overlay={<RegionLayer state={regions} t={t} highlightId={highlightId} />}
         />
       ) : (
         <Skeleton className="h-[420px] w-full rounded-2xl" />
       )}
+      <RegionsPanel state={regions} t={t} />
+      <InkPenSettings prefs={penPrefs} onChange={setPenPrefs} seenPointers={seenPointers} t={t} />
+      <HandwritingSearch pageId="ink-main" notebookId="ink-main" t={t} />
     </MotionSurface>
   )
 }

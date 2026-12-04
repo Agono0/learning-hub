@@ -339,7 +339,12 @@ ${named}
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
-.lh-pb--items li { break-inside: avoid; page-break-inside: avoid; }
+/* A list item is its own block on the sheet: the page sheet plans one block per item, so the
+   break falls between items and never inside one (DSG-9501.5). The rule lands on the block element
+   the renderer emits - it draws a div per block, so the earlier ".lh-pb--items li" selector could
+   never match anything. It is written after .lh-pb--flow so it outranks it: an item long enough to
+   be breakable is still never cut. */
+.lh-pb--items { break-inside: avoid; page-break-inside: avoid; }
 .lh-pb img { max-inline-size: 100%; block-size: auto; break-inside: avoid; }
 
 /* Paper has no dark mode: the sheet is light and its words dark whatever the screen shows

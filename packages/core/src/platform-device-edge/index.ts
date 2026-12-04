@@ -1,6 +1,9 @@
 /**
  * @file index.ts
  * @description Device and install rules: scope root, Samsung One UI, software rendering, web
+ *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
  * memory, the low-resource lab, passkeys, trackpad gestures, first run, side-by-side installs,
  * store review, the Android back contract and sideload consent
  * (spec 25, PLAT-000, 441, 774, 775, 777, 784, 785, 804, 859, 861, 862, 868, 870).

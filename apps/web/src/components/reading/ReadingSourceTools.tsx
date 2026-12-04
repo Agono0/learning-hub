@@ -23,10 +23,7 @@ import React, { useMemo, useState } from 'react'
 import { Eraser, HardDrive, Trash2 } from 'lucide-react'
 import { apiSend } from '@/lib/transport'
 import { Button } from '@/ui'
-import {
-  readingErrorDetail,
-  readingErrorMessage,
-} from '@/components/reading/reading-errors'
+import { readingErrorDetail, readingErrorMessage } from '@/components/reading/reading-errors'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
 import { foldForSearch } from '@learning-hub/core/reading/diacritics'
 import {
@@ -233,8 +230,7 @@ export function ReadingSourceTools({
                   {row.sizeBytes > 0
                     ? t('l6.rcopy.srcSizeKb', { size: Math.ceil(row.sizeBytes / 1024) })
                     : t('l6.rcopy.srcEmpty')}{' '}
-                  ·{' '}
-                  {t(row.consequenceKey)}
+                  · {t(row.consequenceKey)}
                 </span>
               </span>
               <span className="text-tertiary">
@@ -272,9 +268,7 @@ export function ReadingSourceTools({
             >
               {confirmCleanup ? t('l6.rcopy.srcRemoveThem') : t('l6.rcopy.srcReview')}
             </Button>
-            <span className="text-xs text-tertiary">
-              {t('l6.rcopy.srcFeedsReview')}
-            </span>
+            <span className="text-xs text-tertiary">{t('l6.rcopy.srcFeedsReview')}</span>
           </div>
         )}
       </section>

@@ -34,6 +34,7 @@ import type { NoteDestination } from '@/lib/note-editor-session'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface, MotionItem } from '@/motion'
+import { NoteRegionsPanel } from '@/components/ink/NoteRegionsPanel'
 import './notes-lane-catalogs'
 
 interface Note {
@@ -460,6 +461,7 @@ export default function NotesPage() {
                 <RelatedPanel kind="note" refId={activeId} />
               </div>
             )}
+            {activeId != null && <NoteRegionsPanel noteId={activeId} t={t} />}
           </aside>
 
           <CardMinerSheet

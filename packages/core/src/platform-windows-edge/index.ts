@@ -2,6 +2,9 @@
  * @file index.ts
  * @description Windows runtime, packaging and firewall rules (spec 25, PLAT-810..813, PLAT-815).
  *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
+ *
  * Pure, no I/O. Windows ships two packaging channels over one WebView2 runtime, and the runtime
  * itself can be absent, old or corrupted (PLAT-810). The rules here decide what the app offers in
  * each state and what it records, so the repair path is guidance, never a silent reinstall

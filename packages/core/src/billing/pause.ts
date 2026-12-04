@@ -40,7 +40,20 @@ export interface PauseInput {
   alreadyPaused: boolean
   /** The provider can suspend collection; otherwise our own scheduling skips the charge (rule 2). */
   providerSupportsPause: boolean
+  /**
+   * The provider's own longest pause in days, read from the provider at the time of the request and
+   * never hard-coded (SPA-001 rule 5). When given with `now`, a pause whose resume date lies further
+   * out than this is refused. Omit both to apply only the one-to-three-period rule.
+   */
+  providerMaxPauseDays?: number
+  /** The instant the pause is requested; the provider maximum is counted from it. */
+  now?: string
 }
+
+/** Days before the resume that the billing contact hears about it (SPA-001 rule 2). */
+export const RESUME_REMINDER_DAYS = 3
+
+const DAY_MS = 86_400_000
 
 export type PauseDecision =
   | { allowed: false; reason: string }
@@ -51,6 +64,15 @@ export type PauseDecision =
       mechanismNote: string
       /** What happens if the owner says nothing: the stated plan resumes (rule 5 of PSB-003). */
       onSilence: 'resume-on-the-date'
+      /** SPA-001 rule 1: a stated downgrade, nothing stored or published is deleted. */
+      limitsWhilePaused: 'free'
+      deletesStoredOrPublished: false
+      refusesNewOverLimitWrites: true
+      /** SPA-001 rule 4: retention keeps its own schedule and the screen says so. */
+      retentionKeepsOwnSchedule: true
+      retentionLine: string
+      /** SPA-001 rule 2: the day the billing contact is reminded before the resume. */
+      reminderOn: string
     }
 
 export function decidePause(i: PauseInput): PauseDecision {
@@ -68,17 +90,43 @@ export function decidePause(i: PauseInput): PauseDecision {
   if (!(PAUSE_PERIODS as readonly number[]).includes(i.periods)) {
     return { allowed: false, reason: 'a pause lasts one, two or three periods' }
   }
+  const resumeAt = addPeriods(i.nextChargeAt, i.period, i.periods)
+  if (i.providerMaxPauseDays !== undefined && i.now !== undefined) {
+    const max = i.providerMaxPauseDays
+    if (!Number.isInteger(max) || max <= 0) {
+      return { allowed: false, reason: 'the provider did not state a maximum pause length' }
+    }
+    const days = Math.ceil((new Date(resumeAt).getTime() - new Date(i.now).getTime()) / DAY_MS)
+    if (days > max) {
+      return {
+        allowed: false,
+        reason: `your payment provider allows a pause of at most ${max} days`,
+      }
+    }
+  }
   const mechanism = i.providerSupportsPause
     ? 'provider-suspends-collection'
     : 'app-skips-the-charge'
+  const reminderAt = new Date(new Date(resumeAt).getTime() - RESUME_REMINDER_DAYS * DAY_MS)
+  const reminderOn = (
+    i.now !== undefined && reminderAt < new Date(i.now) ? new Date(i.now) : reminderAt
+  )
+    .toISOString()
+    .slice(0, 10)
   return {
     allowed: true,
-    resumeAt: addPeriods(i.nextChargeAt, i.period, i.periods),
+    resumeAt,
     mechanism,
     mechanismNote: i.providerSupportsPause
       ? 'The payment provider is asked to suspend collection until the resume date.'
       : 'The payment provider cannot pause collection, so the next charges are skipped by our own scheduling until the resume date.',
     onSilence: 'resume-on-the-date',
+    limitsWhilePaused: 'free',
+    deletesStoredOrPublished: false,
+    refusesNewOverLimitWrites: true,
+    retentionKeepsOwnSchedule: true,
+    retentionLine: 'Your data keeps its usual retention schedule while paused.',
+    reminderOn,
   }
 }
 
@@ -109,6 +157,8 @@ export interface ResumeInput {
   resumeAt: string
   /** Owner-initiated early resume. */
   early?: { actorIsOwner: boolean; reauthenticated: boolean }
+  /** Whether the provider prorates an early resume (SPA-001 rule 3); the app says so when it does. */
+  providerProrates?: boolean
 }
 
 export type ResumeDecision =
@@ -118,6 +168,8 @@ export type ResumeDecision =
       chargesFrom: string
       kind: 'on-the-date' | 'early'
       audited: boolean
+      /** An early resume the provider prorates, and the screen states it. */
+      prorated: boolean
       confirmationMail: true
     }
 
@@ -133,6 +185,7 @@ export function decideResume(i: ResumeInput): ResumeDecision {
       chargesFrom: i.now,
       kind: 'early',
       audited: true,
+      prorated: i.providerProrates === true,
       confirmationMail: true,
     }
   }
@@ -142,6 +195,7 @@ export function decideResume(i: ResumeInput): ResumeDecision {
       chargesFrom: i.resumeAt,
       kind: 'on-the-date',
       audited: true,
+      prorated: false,
       confirmationMail: true,
     }
   }

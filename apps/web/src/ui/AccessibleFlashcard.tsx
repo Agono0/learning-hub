@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, type ReactNode } from 'react'
+import React, { useState } from 'react'
 import {
   createFlashcardA11yState,
   flipCardA11y,
@@ -14,12 +14,8 @@ import { MathText } from '@/ui/MathText'
 
 export interface AccessibleFlashcardProps {
   id: string
-  /** Content displayed on front (question) face. */
-  front: ReactNode
   /** Plain text string representation of front face for screen reader announcements. */
   frontText: string
-  /** Content displayed on back (answer) face. */
-  back: ReactNode
   /** Plain text string representation of back face for screen reader announcements. */
   backText: string
   /** Optional hint text. */
@@ -54,9 +50,7 @@ export interface AccessibleFlashcardProps {
  */
 export function AccessibleFlashcard({
   id,
-  front,
   frontText,
-  back,
   backText,
   hint,
   currentIndex,

@@ -18,12 +18,24 @@ import { HubApiError } from '@/lib/transport'
 import { readingErrorKey } from '@/components/reading/reading-errors'
 import { ReadingSourceTools } from '@/components/reading/ReadingSourceTools'
 
-const source = { id: 1, title: 'Doc', kind: 'text', content: 'hello world', position: 0, status: 'unread' }
+const source = {
+  id: 1,
+  title: 'Doc',
+  kind: 'text',
+  content: 'hello world',
+  position: 0,
+  status: 'unread',
+}
 
 async function failDelete(error: unknown) {
   send.mockRejectedValueOnce(error)
   const { container } = render(
-    <ReadingSourceTools source={source} highlights={[]} onChanged={() => {}} onDeleted={() => {}} />,
+    <ReadingSourceTools
+      source={source}
+      highlights={[]}
+      onChanged={() => {}}
+      onDeleted={() => {}}
+    />,
   )
   act(() => {
     writeStoredSetting('language.locale', 'ar')

@@ -1,4 +1,5 @@
 import { toPlainText, textToRuns, type Block } from '@learning-hub/core/blocks/index'
+import { inheritsDirection } from '@learning-hub/core/editor/direction'
 import { isBlockLocked } from '@learning-hub/core/blocks/locked'
 import type { BlockOp } from '@/lib/blocks-api'
 
@@ -140,6 +141,8 @@ export function opsForIntent(
             index: at + 1,
             type: block.type,
             text: textToRuns(right),
+            // A new block copies the direction of the one before it (COL-1210).
+            ...(block.dir && block.dir !== 'auto' ? { dir: inheritsDirection(block.dir) } : {}),
           },
         ],
         focus: null,

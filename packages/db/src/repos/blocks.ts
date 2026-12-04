@@ -1,4 +1,5 @@
 import { copyBlockTree } from '@learning-hub/core/blocks/copy'
+import { PAGE_BLOCK_LIMIT } from '@learning-hub/core/blocks/clipboard-bridge'
 /**
  * Block storage (bundle 1b): one row per block in `workspace_blocks`, built on the pure tree
  * operations in `@learning-hub/core/blocks`.
@@ -56,7 +57,7 @@ import { rebuildWorkspacePageLinks } from './page-links'
 import { reindexPageTags } from './note-tag-index'
 
 /** Proposed limits from BLK-008. They are constants here, not measured values. */
-export const MAX_PAGE_BLOCKS = 20_000
+export const MAX_PAGE_BLOCKS = PAGE_BLOCK_LIMIT
 export const MAX_BLOCK_TEXT_CHARS = 100_000
 export const MAX_BLOCK_PROPS_BYTES = 64 * 1024
 
@@ -299,8 +300,10 @@ export type PageBlockOp =
       type: string
       text?: Runs
       props?: unknown
+      /** The block's own direction (spec 09 COL-1210); absent leaves it auto. */
+      dir?: 'auto' | 'ltr' | 'rtl'
     }
-  | { kind: 'update'; id: string; text?: Runs; props?: unknown }
+  | { kind: 'update'; id: string; text?: Runs; props?: unknown; dir?: 'auto' | 'ltr' | 'rtl' }
   | { kind: 'move'; id: string; parentId: string | null; index: number }
   | { kind: 'convert'; id: string; type: string; props?: unknown }
   | { kind: 'delete'; id: string }
@@ -314,12 +317,13 @@ function applyOneBlockOp(
   opts: { maxDepth?: number; now?: number },
 ): OpResult {
   switch (op.kind) {
-    case 'insert':
-      return insertBlock(
+    case 'insert': {
+      const id = op.id ?? newBlockId()
+      const inserted = insertBlock(
         defaultRegistry,
         blocks,
         {
-          id: op.id ?? newBlockId(),
+          id,
           pageId,
           type: op.type,
           parentId: op.parentId ?? null,
@@ -329,12 +333,19 @@ function applyOneBlockOp(
         },
         opts.maxDepth,
       )
+      if (op.dir === undefined) return inserted
+      // The direction is an ordinary edit on the new row, so it takes the same path as an update.
+      const directed = updateBlock(defaultRegistry, inserted.blocks, id, { dir: op.dir }, opts.now)
+      const changed = new Map(inserted.changed.map((b) => [b.id, b]))
+      for (const b of directed.changed) changed.set(b.id, b)
+      return { blocks: directed.blocks, changed: [...changed.values()] }
+    }
     case 'update':
       return updateBlock(
         defaultRegistry,
         blocks,
         op.id,
-        { text: op.text, props: op.props },
+        { text: op.text, props: op.props, ...(op.dir === undefined ? {} : { dir: op.dir }) },
         opts.now,
       )
     case 'move':

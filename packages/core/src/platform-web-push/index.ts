@@ -8,26 +8,17 @@
  * removes that subscription so the set self-cleans (rule 4).
  */
 
-/** The project contact used when no VAPID subject is configured (rule 1). */
-export const DEFAULT_VAPID_SUBJECT = 'mailto:hub@learning-hub.local'
-
-/** Push is configured only when both keys are present (rule 1, acceptance 3). */
-export function isPushConfigured(env: {
-  VAPID_PUBLIC_KEY?: string
-  VAPID_PRIVATE_KEY?: string
-}): boolean {
-  return Boolean(env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY)
-}
-
-/** The subject to send, falling back to the project address. */
-export function vapidSubject(env: { VAPID_SUBJECT?: string }): string {
-  return env.VAPID_SUBJECT ?? DEFAULT_VAPID_SUBJECT
-}
-
-/** A gone or missing subscription is removed; anything else is kept (rule 4, acceptance 1). */
-export function shouldRemoveSubscription(status: number): boolean {
-  return status === 404 || status === 410
-}
+/**
+ * The rules are held once, in `platform-server/push`, which `apps/server/src/push.ts` imports:
+ * the default subject, the both-keys check, the subject lookup and the 404/410 prune test. This
+ * module keeps the spec 25 names for them and adds no second copy.
+ */
+export {
+  DEFAULT_VAPID_SUBJECT,
+  isPushConfigured,
+  vapidSubject,
+  shouldPruneSubscription as shouldRemoveSubscription,
+} from '../platform-server/push'
 
 /** A push failure never fails the job that triggered it (rule 3, acceptance 2). */
 export function throwsOnDeliveryFailure(): false {

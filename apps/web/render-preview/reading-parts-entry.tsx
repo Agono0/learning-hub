@@ -34,11 +34,7 @@ function Parts() {
     <main className="mx-auto w-full max-w-3xl space-y-4 p-4">
       <ReadingEmptyState kind="library" />
       <ReadingEmptyState kind="notes" />
-      <HighlightPalette
-        colors={colors}
-        names={names}
-        onMeaning={setMeaning}
-      />
+      <HighlightPalette colors={colors} names={names} onMeaning={setMeaning} />
     </main>
   )
 }

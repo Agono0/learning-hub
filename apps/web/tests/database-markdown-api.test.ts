@@ -1,11 +1,12 @@
 /** DBS-306: Markdown files imported as rows through the import/markdown route. */
+import { type Body, type RouteModules, routes } from './helpers/json'
 import { ownerHeaders } from './helpers/principal'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, expect, it } from 'vitest'
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'md-api-')), 'db.sqlite')
-let H: Record<string, any>
+let H: RouteModules
 let dbm: typeof import('@learning-hub/db')
 const req = (path: string, method = 'GET', body?: unknown) =>
   new Request(`http://localhost/api/${path}`, {
@@ -19,12 +20,12 @@ const req = (path: string, method = 'GET', body?: unknown) =>
 const ctx = (id: string) => ({ params: Promise.resolve({ id }) })
 beforeAll(async () => {
   dbm = await import('@learning-hub/db')
-  H = {
+  H = routes({
     root: await import('@/server/handlers/databases/route'),
     md: await import('@/server/handlers/databases/[id]/import/markdown/route'),
     rollback: await import('@/server/handlers/databases/[id]/import/rollback/route'),
     workspaces: await import('@/server/handlers/workspaces/route'),
-  }
+  })
 })
 async function setup() {
   const { workspace: w } = await (
@@ -77,9 +78,9 @@ it('resolves wiki links between files imported together', async () => {
   const { post, w } = await setup()
   const p = await post({ files: FILES })
   await post({ files: FILES, fingerprint: p.plan.fingerprint })
-  const { getDb, workspacePageLinks } = dbm as any
+  const { getDb, workspacePageLinks } = dbm as unknown as Body
   const links = getDb().select().from(workspacePageLinks).all()
-  expect(links.some((l: any) => l.rawTarget === 'ب' && l.targetPageId)).toBe(true)
+  expect(links.some((l: Body) => l.rawTarget === 'ب' && l.targetPageId)).toBe(true)
   expect(w.id).toBeTruthy()
 })
 
@@ -115,9 +116,9 @@ it('imports converted Notion pages: ids stripped, a Notion link resolved to the 
   const preview = await post({ files })
   expect(preview.plan.rows.map((r: { title: string }) => r.title).sort()).toEqual(['Other', 'Plan'])
   await post({ files, fingerprint: preview.plan.fingerprint })
-  const { getDb, workspacePageLinks, workspacePages } = dbm as any
+  const { getDb, workspacePageLinks, workspacePages } = dbm as unknown as Body
   const pages = getDb().select().from(workspacePages).all()
-  const other = pages.find((p: any) => p.title === 'Other' && p.workspaceId === w.id)
+  const other = pages.find((p: Body) => p.title === 'Other' && p.workspaceId === w.id)
   const links = getDb().select().from(workspacePageLinks).all()
-  expect(links.some((l: any) => l.rawTarget === 'Other' && l.targetPageId === other.id)).toBe(true)
+  expect(links.some((l: Body) => l.rawTarget === 'Other' && l.targetPageId === other.id)).toBe(true)
 })

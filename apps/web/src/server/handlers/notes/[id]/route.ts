@@ -3,7 +3,13 @@
  * links + bullet sync plan), delete.
  */
 import { z } from 'zod'
-import { deleteNote, getNoteDetail, logDeletion, updateNote } from '@learning-hub/db'
+import {
+  deleteNote,
+  getNoteDetail,
+  inkRegionsRepo,
+  logDeletion,
+  updateNote,
+} from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -50,6 +56,8 @@ export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id
   const detail = getNoteDetail(noteId)
   if (!detail) return Response.json({ error: 'not found' }, { status: 404 })
   deleteNote(noteId)
+  // ZNE-005 rule 2: no ink region keeps a link to the note that was just deleted.
+  inkRegionsRepo.dropNoteLinks(String(noteId))
   // HIS-073: note deletes are hard deletes with no trash entry, so the row is permanent.
   logDeletion({ itemType: 'note', itemId: id, title: detail.note.title, permanent: true })
   return Response.json({ ok: true })

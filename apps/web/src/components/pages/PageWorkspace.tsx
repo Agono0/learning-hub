@@ -3,6 +3,8 @@ import { useConfirm } from '@/components/ui/use-confirm'
 import React, { useEffect, useRef, useState } from 'react'
 import type { Page } from '@learning-hub/core/pages/index'
 import { PageTree } from './PageTree'
+import { PageTreeBulkBar } from './PageTreeBulkBar'
+import { useTreeSelection } from './useTreeSelection'
 import { ArchivedPageList } from './designer/ArchivedPageList'
 import { activePageList, archivedPageList } from '@learning-hub/core/pages/archive'
 import { Breadcrumbs } from './Breadcrumbs'
@@ -47,6 +49,11 @@ import { SynthesisPanel } from './SynthesisPanel'
 import { StoragePressurePanel } from './StoragePressurePanel'
 import { PageSlugPanel } from './PageSlugPanel'
 import { WorkspaceHomePanel } from './WorkspaceHomePanel'
+import { DeadEndsPanel } from './DeadEndsPanel'
+import { ExternalLinksPanel } from './ExternalLinksPanel'
+import { HeadingAnchorsPanel } from './HeadingAnchorsPanel'
+import { HumanIdPanel } from './HumanIdPanel'
+import { HomeCustomizePanel } from './HomeCustomizePanel'
 import { AuditLogPanel } from './AuditLogPanel'
 import { LinkTypesPanel } from './LinkTypesPanel'
 import { TemplateGalleryPanel } from './TemplateGallery'
@@ -58,6 +65,8 @@ import { WorkspaceBackupPanel } from './WorkspaceBackupPanel'
 import { BackupHealthPanel } from './BackupHealth'
 import { A11yPanel } from './A11yPanel'
 import { HistoryPanel } from './HistoryPanel'
+import { PageSurgeryPanel } from './PageSurgeryPanel'
+import { PageChangeBanner } from './PageChangeBanner'
 import { SyncStatusBar } from './SyncStatusBar'
 import { LearningPathPanel } from './LearningPathPanel'
 import { LivePreviewEditor } from './editor/LivePreviewEditor'
@@ -94,7 +103,7 @@ import { DeletePageUndo } from './designer/DeletePageUndo'
 import { savePageFile } from './designer/savePageFile'
 import { pageExportFile } from '@learning-hub/core/pages/export'
 import { fetchPageBlocks } from '@/lib/blocks-api'
-import { useStoredSetting } from '@/lib/settings-store'
+import { useStoredSettingHydrated } from '@/lib/settings-store'
 import { writeDeviceStorage } from '@/lib/device-storage'
 import { VersionList } from '@/components/history/VersionList'
 import {
@@ -108,8 +117,7 @@ import { RecentsList } from './RecentsList'
 import { pagesRequest, type StoredPageDetail, type WorkspaceSummary } from '@/lib/pages-api'
 import { requireWorkspace } from '@learning-hub/core/workspaces'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './pages-lane-catalogs'
-import { writeFailureText } from '@/lib/write-failure'
+import { Skeleton } from '@/ui/Feedback'
 
 /**
  * The empty backlink line (PRM-037 rule 6). It says what the reader can see, never that nothing
@@ -168,6 +176,25 @@ function coverForView(cover: Record<string, unknown> | null | undefined) {
 function pageDate(page: Page): string | null {
   const date = page.properties?.date
   return typeof date === 'string' && date.trim().length > 0 ? date : null
+}
+
+/**
+ * The selected text of the page body as offsets in its Markdown. The text editor answers from its
+ * live textarea. The block surface has no offsets, so there the selected text is looked up in the
+ * Markdown and used only when it occurs exactly once; a selection that could mean two places is
+ * refused (null) rather than guessed.
+ */
+function selectionInBody(
+  editor: LivePreviewEditorHandle | null,
+  markdown: string,
+): { start: number; end: number } | null {
+  const own = editor?.getSelection?.() ?? null
+  if (own) return own
+  const text = typeof window === 'undefined' ? '' : (window.getSelection()?.toString() ?? '')
+  if (text.trim() === '') return null
+  const at = markdown.indexOf(text)
+  if (at < 0 || markdown.indexOf(text, at + 1) >= 0) return null
+  return { start: at, end: at + text.length }
 }
 
 export function PageWorkspace() {
@@ -239,6 +266,8 @@ export function PageWorkspace() {
   const [tagVersion, setTagVersion] = useState(0)
   const [propsVersion, setPropsVersion] = useState(0)
   const favorites = usePins(workspaceId)
+  // The tree's bulk selection (spec 04.31 PGS-420). The rules are `core/pages/tree-selection`.
+  const treeSelection = useTreeSelection()
   const [searchSeed, setSearchSeed] = useState<{ query: string; n: number } | null>(null)
   const [templateSignal, setTemplateSignal] = useState(0)
   const seedSearch = (query: string) => setSearchSeed((s) => ({ query, n: (s?.n ?? 0) + 1 }))
@@ -316,7 +345,11 @@ export function PageWorkspace() {
   // An archived page keeps its row and its blocks; it leaves the tree and waits in the list below.
   const livePages = activePageList(pages)
   const archivedPages = archivedPageList(pages)
-  const uiLocale = useStoredSetting<string>('language.locale')
+  // The locale is read before anything is painted: see `useStoredSettingHydrated`. The shell used to
+  // paint in the registry default and swap a frame later, so an Arabic reader got one frame of
+  // English chrome and a screenshot of that frame was a screenshot of the wrong language.
+  const locale = useStoredSettingHydrated<string>('language.locale')
+  const uiLocale = locale.value
   const translator = useAppTranslator(uiLocale)
   // "?" opens the shortcut sheet from anywhere in the page workspace, the way the command says.
   useEffect(() => {
@@ -456,7 +489,7 @@ export function PageWorkspace() {
         }
       })
       .catch((e) => {
-        if (current) setError(writeFailureText(e, 'that page change'))
+        if (current) setError(String(e.message))
       })
     return () => {
       current = false
@@ -482,7 +515,7 @@ export function PageWorkspace() {
         }
       })
       .catch((e) => {
-        if (current) setError(writeFailureText(e, 'that page change'))
+        if (current) setError(e.message)
       })
     return () => {
       current = false
@@ -509,7 +542,7 @@ export function PageWorkspace() {
         }
       })
       .catch((e) => {
-        if (current) setError(writeFailureText(e, 'that page change'))
+        if (current) setError(e.message)
       })
     return () => {
       current = false
@@ -565,7 +598,7 @@ export function PageWorkspace() {
     try {
       await fn()
     } catch (e) {
-      setError(tr('pagesWs.failed'))
+      setError(e instanceof Error ? e.message : tr('pagesWs.failed'))
     } finally {
       setBusy(false)
     }
@@ -631,6 +664,31 @@ export function PageWorkspace() {
   // legacy note keep the read-only Markdown view they had.
   const blocksOn = blocksEditorEnabled() && !readOnly
   bodyRef.current = { markdown, caret, readOnly }
+  // One frame, before this device has been read, with no language to write the shell in. A skeleton
+  // is honest about that; an English frame that turns into Arabic is not.
+  if (!locale.ready)
+    return (
+      <div className="mx-auto max-w-7xl px-4 pt-8 pb-28 sm:px-6" data-testid="pages-shell-skeleton">
+        <Skeleton className="h-3 w-24" />
+        <Skeleton className="mt-3 h-8 w-64" />
+        <Skeleton className="mt-3 h-4 w-full max-w-xl" />
+        <div className="mt-8 grid gap-6 md:grid-cols-[260px_minmax(0,1fr)]">
+          <div className="space-y-3">
+            <Skeleton className="h-9 w-full" />
+            <Skeleton className="h-5 w-40" />
+            <Skeleton className="h-5 w-48" />
+            <Skeleton className="h-5 w-36" />
+            <Skeleton className="h-5 w-44" />
+          </div>
+          <div className="space-y-3">
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-11/12" />
+            <Skeleton className="h-4 w-10/12" />
+          </div>
+        </div>
+      </div>
+    )
   return (
     <div
       dir={translator.dir}
@@ -649,7 +707,7 @@ export function PageWorkspace() {
         )}
       </header>
       {error && (
-        <p dir="auto" role="alert" className="mb-4 rounded-xl border border-rose-400 p-3 text-sm">
+        <p role="alert" className="mb-4 rounded-xl border border-rose-400 p-3 text-sm">
           {error}
         </p>
       )}
@@ -669,8 +727,8 @@ export function PageWorkspace() {
           {notice}
         </p>
       )}
-      <div className="grid gap-6 md:grid-cols-[260px_minmax(0,1fr)]">
-        <aside className="order-2 rounded-2xl border border-neutral-200 p-3 md:order-1 dark:border-neutral-700">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[260px_minmax(0,1fr)] md:rtl:grid-cols-[20rem_minmax(0,1fr)]">
+        <aside className="order-2 min-w-0 rounded-2xl border border-neutral-200 p-3 md:order-1 dark:border-neutral-700">
           <label className="mb-2 block text-sm font-medium" htmlFor="page-workspace">
             {tr('pagesWs.workspace')}
           </label>
@@ -765,6 +823,7 @@ export function PageWorkspace() {
           />
           <DailyNotes
             workspaceId={workspaceId}
+            t={(key, params) => translator.t(key, params)}
             disabled={busy}
             classes={classes}
             mayLeave={mayLeave}
@@ -841,6 +900,15 @@ export function PageWorkspace() {
           />
           <PageTree
             search={search}
+            selectedIds={new Set(treeSelection.selected)}
+            onSelect={(id, mode) =>
+              mode === 'toggle'
+                ? treeSelection.toggle(id)
+                : mode === 'range'
+                  ? treeSelection.range(id)
+                  : treeSelection.clear()
+            }
+            onVisibleRows={treeSelection.setVisibleRows}
             pinnedIds={new Set(favorites.pins.map((p) => p.pageId))}
             onTogglePin={(id, pinned) => void (pinned ? favorites.unpin(id) : favorites.pin(id))}
             pages={pages}
@@ -866,6 +934,26 @@ export function PageWorkspace() {
               setNotice,
               tr,
             })}
+          />
+          <p role="status" aria-live="polite" className="px-1 text-xs">
+            {treeSelection.announceCount === null
+              ? ''
+              : tr('s6d.bulk.announce', { count: treeSelection.announceCount })}
+          </p>
+          <PageTreeBulkBar
+            workspaceId={workspaceId}
+            pages={pages}
+            selected={treeSelection.selected}
+            limit={treeSelection.limit}
+            onClear={treeSelection.clear}
+            run={action}
+            ask={ask}
+            onDone={async () => {
+              await refresh(workspaceId)
+            }}
+            onNotice={setNotice}
+            onError={setError}
+            t={tr}
           />
           <RecentsList
             recents={recents}
@@ -1192,13 +1280,20 @@ export function PageWorkspace() {
                   <ScreenHeaderLine
                     title={title}
                     headerDate={detail.page.headerDate}
-                    locale={uiLocale ?? 'en'}
+                    locale={uiLocale}
+                  />
+                  <PageChangeBanner
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    locale={uiLocale}
+                    onOpenHistory={() => setShowHistory(true)}
+                    t={tr}
                   />
                   <PageWorkflow
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
                     readOnly={readOnly}
-                    locale={uiLocale ?? 'en'}
+                    locale={uiLocale}
                     t={(key, params) => translator.t(key, params)}
                   />
                   <PageApprovals
@@ -1224,7 +1319,7 @@ export function PageWorkspace() {
                   <PageInsightsPanel
                     pageId={detail.page.id}
                     markdown={markdown}
-                    locale={uiLocale ?? 'en'}
+                    locale={uiLocale}
                     t={(key, params) => translator.t(key, params)}
                     onJump={(from, to) => editorRef.current?.scrollToOffset(from, to)}
                   />
@@ -1267,7 +1362,7 @@ export function PageWorkspace() {
                       {menus.menu}
                     </>
                   )}
-                  <ScreenFooterLine footer={detail.page.footer} locale={uiLocale ?? 'en'} />
+                  <ScreenFooterLine footer={detail.page.footer} locale={uiLocale} />
                   <AttachmentStrip workspaceId={workspaceId} markdown={markdown} />
                   {!detail.legacyNoteId && (
                     <TemplatePicker
@@ -1519,6 +1614,14 @@ export function PageWorkspace() {
                     pageId={detail.page.id}
                     t={(key, params) => translator.t(key, params)}
                   />
+                  <PageSurgeryPanel
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    readOnly={readOnly}
+                    onDone={() => void reloadAfterRestore(detail.page.id)}
+                    getSelection={() => selectionInBody(editorRef.current, markdown)}
+                    t={(key, params) => translator.t(key, params)}
+                  />
                   <LearningPathPanel
                     workspaceId={workspaceId}
                     t={(key, params) => translator.t(key, params)}
@@ -1553,6 +1656,36 @@ export function PageWorkspace() {
                     onOpen={(id) => void openPage(id)}
                     t={(key, params) => translator.t(key, params)}
                   />
+                  <HomeCustomizePanel
+                    workspaceId={workspaceId}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <DeadEndsPanel
+                    workspaceId={workspaceId}
+                    onOpen={(id) => void openPage(id)}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <ExternalLinksPanel
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <HeadingAnchorsPanel
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <HumanIdPanel
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    humanId={
+                      typeof detail.page.properties.humanId === 'string'
+                        ? detail.page.properties.humanId
+                        : null
+                    }
+                    canEdit={!readOnly}
+                    t={(key, params) => translator.t(key, params)}
+                  />
                   <AuditLogPanel
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
@@ -1578,7 +1711,7 @@ export function PageWorkspace() {
                     workspaceId={workspaceId}
                     page={detail.page}
                     onSaved={(page) => setDetail({ ...detail, page: { ...detail.page, ...page } })}
-                    locale={uiLocale ?? 'en'}
+                    locale={uiLocale}
                     t={(key, params) => translator.t(key, params)}
                   />
                   <LinkTypesPanel
@@ -1641,7 +1774,11 @@ export function PageWorkspace() {
                     pageId={detail.page.id}
                     t={(key, params) => translator.t(key, params)}
                   />
-                  <DiscussionFooter workspaceId={workspaceId} pageId={detail.page.id} />
+                  <DiscussionFooter
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    t={(key, params) => translator.t(key, params)}
+                  />
                   <LinksPanel
                     workspaceId={workspaceId}
                     pageId={detail.page.id}

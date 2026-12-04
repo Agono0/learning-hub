@@ -122,6 +122,11 @@ export interface LivePreviewEditorHandle {
    * read-only page. Replaying a step this way reports no new step.
    */
   undoTo?: (entryId: string) => boolean
+  /**
+   * The text selected inside the block being edited, as document offsets [start, end), or null when
+   * nothing is selected. Reads the live textarea, so it still answers after focus moved to a button.
+   */
+  getSelection?: () => { start: number; end: number } | null
 }
 
 /**

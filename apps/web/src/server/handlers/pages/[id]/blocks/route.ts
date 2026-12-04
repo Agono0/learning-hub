@@ -306,6 +306,7 @@ const blockOpSchema = z.discriminatedUnion('kind', [
       type: z.string().min(1).max(80),
       text: runsSchema.optional(),
       props: z.unknown().optional(),
+      dir: z.enum(['auto', 'ltr', 'rtl']).optional(),
     })
     .strict(),
   z
@@ -314,6 +315,7 @@ const blockOpSchema = z.discriminatedUnion('kind', [
       id: z.string().min(1),
       text: runsSchema.optional(),
       props: z.unknown().optional(),
+      dir: z.enum(['auto', 'ltr', 'rtl']).optional(),
     })
     .strict(),
   z

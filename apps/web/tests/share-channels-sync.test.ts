@@ -3,6 +3,7 @@
  * manifest through the pinned outbound fetch, merges the new version into the
  * stored copy, and records the sync.
  */
+import { type Body } from './helpers/json'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -16,7 +17,7 @@ type Handler = { POST: (req: Request) => Promise<Response> }
 let route: Handler
 let setPinnedFetch: typeof import('@/server/bounded-fetch').setPinnedFetch
 
-async function post(body: unknown): Promise<{ status: number; json: any }> {
+async function post(body: unknown): Promise<{ status: number; json: Body }> {
   const res = await route.POST(
     new Request('http://localhost/api/share-channels', {
       method: 'POST',

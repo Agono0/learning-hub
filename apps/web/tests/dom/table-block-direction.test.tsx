@@ -13,7 +13,7 @@
  */
 import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render } from '@testing-library/react'
 import { TableBlock } from '../../src/components/pages/blocks/TableBlock'
 
 const real = window.getComputedStyle.bind(window)

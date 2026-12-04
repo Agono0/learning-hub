@@ -2,6 +2,7 @@
  * Uploads, rate limit and challenge through the real handlers (bundle 9
  * slice 9b-3: FFM-006, FRS-005 rules 2 to 6).
  */
+import { type Body, type RouteModules, routes } from './helpers/json'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -23,11 +24,11 @@ const json = (method: string, body: unknown, headers: Record<string, string> = {
   headers: { 'content-type': 'application/json', ...headers },
   body: JSON.stringify(body),
 })
-const readJson = async (res: Response) => (await res.json()) as Record<string, any>
+const readJson = async (res: Response) => (await res.json()) as Body
 
-let H: Record<string, any>
+let H: RouteModules
 beforeAll(async () => {
-  H = {
+  H = routes({
     forms: await import('@/server/handlers/forms/route'),
     formId: await import('@/server/handlers/forms/[id]/route'),
     fields: await import('@/server/handlers/forms/[id]/fields/route'),
@@ -36,7 +37,7 @@ beforeAll(async () => {
     upload: await import('@/server/handlers/f/[publicId]/upload/route'),
     serve: await import('@/server/handlers/forms/uploads/[hash]/route'),
     responses: await import('@/server/handlers/forms/[id]/responses/route'),
-  }
+  })
 })
 
 const properties = [

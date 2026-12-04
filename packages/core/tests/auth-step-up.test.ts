@@ -52,6 +52,9 @@ describe('the list', () => {
       'billing.reverse',
       'billing.void',
       'billing.correct',
+      // SUB-1: moving the next charge (cancel, pause, uncancel, resume) is a money write with its
+      // own proof key, so it is a listed action of its own.
+      'billing.subscription',
     ])
     expect(new Set(STEP_UP_ACTIONS).size).toBe(STEP_UP_ACTIONS.length)
   })

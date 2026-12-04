@@ -9,6 +9,7 @@ import {
   rememberPageFilter,
   type ThreadFilter,
 } from '@/lib/comment-threads'
+import { messageDirection } from '@learning-hub/core/editor/message-direction'
 import type { DiscussionComment } from './DiscussionFooter'
 import type { Translate } from './SuggestionPanel'
 import './pages-lane-catalogs'
@@ -140,16 +141,14 @@ export function ThreadPanelView({
               aria-pressed={active}
               data-testid={`thread-filter-${option}`}
               onClick={() => onFilter?.(option)}
-              className={`min-h-11 rounded-xl border px-3 text-sm ${
+              className={`inline-flex min-h-11 items-center gap-2 rounded-xl border px-3 text-sm ${
                 active
                   ? 'border-neutral-900 bg-neutral-900 text-white dark:border-white dark:bg-white dark:text-neutral-900'
                   : 'border-neutral-300/80 text-neutral-800 dark:border-neutral-600/80 dark:text-neutral-200'
               }`}
             >
               {t(`threads.filter.${option}`)}
-              {count === undefined ? null : (
-                <span className="ms-2 text-xs opacity-70">{count}</span>
-              )}
+              {count === undefined ? null : <span className="text-xs opacity-70">{count}</span>}
             </button>
           )
         })}
@@ -191,9 +190,10 @@ export function ThreadPanelView({
                   <li
                     key={comment.id}
                     data-testid={`comment-${comment.id}`}
+                    dir={messageDirection(comment.body)}
                     className="text-sm text-start text-neutral-700 dark:text-neutral-300"
                   >
-                    <span className="font-medium">{comment.authorId}</span>{' '}
+                    <bdi className="font-medium">{comment.authorName ?? comment.authorId}</bdi>{' '}
                     {comment.deletedAt
                       ? t('threads.panel.deleted')
                       : comment.hiddenAt
@@ -293,6 +293,7 @@ export function ThreadPanelView({
                     <input
                       id={`reply-${thread.id}`}
                       value={draft}
+                      dir={messageDirection(draft)}
                       onChange={(event) => onDraftChange(thread.id, event.target.value)}
                       placeholder={t('threads.panel.reply')}
                       className="min-h-11 flex-1 rounded-xl border border-neutral-200/80 bg-white/80 px-3 text-sm text-start text-neutral-800 placeholder:text-neutral-400 dark:border-neutral-700/70 dark:bg-neutral-900/70 dark:text-neutral-100"

@@ -2,6 +2,9 @@
  * @file index.ts
  * @description Device identity outside the database (spec 25, PLAT-956).
  *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
+ *
  * Pure, no I/O. The identity lives in localStorage rather than the database because sync
  * snapshots travel between devices wholesale and a database-resident identity would collide
  * (rule 1). The id is stable per device and not a secret (rule 6); platform detection is a

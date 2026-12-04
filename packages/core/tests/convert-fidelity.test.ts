@@ -340,7 +340,27 @@ describe('CNV-007 conversion report', () => {
     })
     expect(report.lines).toEqual([])
     expect(report.fullLine).toBe('capture.conversion.convertedFully')
+    expect(report.stateLine).toBeNull()
+    expect(report.state).toBe('clean')
     expect(report.openSourceTemplate).toBe('capture.conversion.noSnapshot')
+  })
+
+  it('never claims a full conversion for a degraded capture that recorded no kind', () => {
+    // A page the converter could not read leaves the degraded verdict and no per-kind entry (loss.ts
+    // rule 5), and rule 3's single line is about a clean capture, not about an empty list.
+    const report = conversionReport({
+      state: 'degraded',
+      losses: {},
+      sourceChars: 18420,
+      textChars: 1200,
+      hasSnapshot: false,
+      dismissed: false,
+    })
+    expect(report.lines).toEqual([])
+    expect(report.fullLine).toBeNull()
+    expect(report.stateLine).toBe('capture.conversion.notFullyKept')
+    expect(report.count).toBe(0)
+    expect(report.counts).toEqual({ sourceChars: 18420, textChars: 1200 })
   })
 
   it('offers the source when a snapshot exists and hides on dismiss without losing data', () => {

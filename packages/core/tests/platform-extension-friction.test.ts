@@ -52,8 +52,8 @@ describe('PLAT-1012 extension friction capture', () => {
 
   it('acceptance 3 / rule 3: the decision is pure and silent', () => {
     expect(showsPopup()).toBe(false)
-    // The scheme check runs first, so only an http(s) string that fails to parse is invalid-url.
+    // A string that does not parse is invalid-url before its scheme is judged, as the shipped worker does.
     expect(decideFriction(lock, 'http://', now, 0).reason).toBe('invalid-url')
-    expect(decideFriction(lock, 'not a url', now, 0).reason).toBe('loopback-page')
+    expect(decideFriction(lock, 'not a url', now, 0).reason).toBe('invalid-url')
   })
 })

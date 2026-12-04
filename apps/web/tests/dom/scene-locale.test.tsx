@@ -94,7 +94,9 @@ describe('the scene page chrome follows the locale setting', () => {
     await waitFor(() => expect(settingsButton()).not.toBeNull())
     // The Arabic value is a different string from the English one, so this cannot pass by accident.
     expect(ar_ambient_prefs['ambient.prefs.open']).not.toBe(en_ambient_prefs['ambient.prefs.open'])
-    expect(screen.queryByRole('button', { name: en_ambient_prefs['ambient.prefs.open'] })).toBeNull()
+    expect(
+      screen.queryByRole('button', { name: en_ambient_prefs['ambient.prefs.open'] }),
+    ).toBeNull()
     expect(screen.getByText(ar_designer_settings['ambient.scenes.label'])).toBeTruthy()
   })
 

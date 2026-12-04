@@ -27,7 +27,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. The six moo
   - [ ] Pair test passes.
 - **Test plan:** unit (every `PALETTES` id resolves to its own mood), manual script (switch each palette on the world page).
 - **Sources:** `apps/web/src/lib/three/WorldMood.ts`, `apps/web/src/components/ThemeSync.tsx`.
-- **Baseline:** `[x]` `WORLD_MOODS` holds calm, forest, ocean, sunset, blossom and midnight, `PALETTES` holds the same six ids, and `resolveWorldMood` returns calm for an unknown id; `[ ]` no test ties the two lists, so a new palette would not fail one, at commit 37105ab.
+- **Baseline:** `[x]` `WORLD_MOODS` holds calm, forest, ocean, sunset, blossom and midnight, `PALETTES` holds the same six ids, and `resolveWorldMood` returns calm for an unknown id; `[ ]` no test ties the two lists, so a new palette would not fail one, at commit 37105ab. Re-checked at 97b23303: both lists now hold seven ids (atelier came with the Atelier theme), each palette still has its own mood, and rule 1's list of six palettes is one short.
 - **Arabic and RTL:** The mood labels are translated.
 
 ### MKT-39501 A mood that ignores light, dark and e-ink

@@ -70,6 +70,34 @@ This replaces the single-writer rule that used to stand here ("lanes read this f
 | 640 | section 4 slice S11 `feat/section-4-design` | `capture-private-context`, CAP-27, allocated 04 Dec |
 | 641 | section 4 slice S24 `feat/section-4-design` | `capture-provenance`, CAP-35, allocated 04 Dec |
 | 642 | section 4 slice S56 `feat/section-4-design` | `drop-api-tokens`, drops the fake `api_tokens` table from 097; taken from the section 4 run after 641, no written allocation, integrator to confirm |
+| 661 | section 6 slice S6-D `feat/section-6-product-areas` | `s6d-page-shell`, PAGE-2 change digest and dismissals, allocated 04 Dec |
+| 662 | section 6 slice S6-E | `workspace-rules`, WS-1 suspension, legal hold, terms and acceptances, allocated 04 Dec |
+| 663 | section 6 slice S6-E | `limit-warning-ledger`, WS-2, allocated 04 Dec |
+| 664 | section 6 slice S6-E | `invite-mail-events`, WS-2, allocated 04 Dec |
+| 665 | section 6 slice S6-B | `ink-search`, SRCH-1 handwriting opt-in and recognized text, allocated 04 Dec |
+| 666 | section 6 slice S6-I | `database-structure-lock`, LEARN-1, allocated 04 Dec |
+| 667 | section 6 slice S6-I | `course-authoring`, LEARN-2 changelog, release note, feedback inbox, allocated 04 Dec |
+| 668 | section 6 slice S6-I | `item-reports`, LEARN-2 wrong-answer reports, allocated 04 Dec |
+| 669 | section 6 slice S6-J | `plan-shares`, LIB-1 plan shares and invites, allocated 04 Dec |
+| 670 | section 6 slice S6-J | onboarding state `workspace_members.onboarded_at`, `onboarding_tips` (LIB-2, ONB-1), reserved |
+| 671 | section 6 slice S6-I | `database-property-conversions`, LEARN-1 property type change with undo, allocated 04 Dec |
+| 672 | section 6 slice S6-L | `workspace-subscriptions`, SUB-1 subscription row, allocated 04 Dec |
+| 673 | section 6 slice S6-Q | `ink-regions`, ZNE-001..008 ink region table, allocated 04 Dec |
+| 674 | section 6 slice S6-F | `operator-actions`, OPS-1 operator console action record, allocated 04 Dec |
+| 676 | section 6 slice S6-L | `capture-snapshot`, SNAP-1 snapshot retention, allocated 04 Dec |
+| 677-679 | section 6 slice S6-T | reserved for ZNE-004 and ZNE-005, unused numbers are returned, allocated 04 Dec |
+| 680-682 | section 6 slice S6-U | reserved for SET-3 readers and bulk share, unused numbers are returned, allocated 04 Dec |
+| 684 | section 6 slice S6-AC | `audio-pack-marketplace`, AUDIO-1 sound pack listings and versions, allocated 04 Dec (685 taken by S6-AE) |
+| 685 | section 6 slice S6-AE | `vault-at-rest-log`, ENC-062 at-rest conversion log, allocated 04 Dec |
+| 686 | section 6 slice S6-AD | `plan-copies`, LIB-1 copy into account, allocated 04 Dec (688 returned unused; 687 taken by S6-AN) |
+| 687 | section 6 slice S6-AN | `placement-results`, ONB-1 learner placement (LMS-081), allocated 04 Dec |
+| 689 | section 6 slice S6-X | `history-cap`, VRS-007 note_system_settings.history_cap_bytes, allocated 04 Dec |
+| 690 | section 6 slice S6-X | `relation-edges`, KNW-531 page_relation_edges with a backfill from page_relations, allocated 04 Dec |
+| 691 | section 6 slice S6-AJ | `external-link-checks`, PAGE-2 external link check results, allocated 04 Dec |
+| 692 | section 6 slice S6-AJ | `home-prefs`, PAGE-2 home layout and pinned cards, allocated 04 Dec |
+| 693 | section 6 slice S6-AJ | `workspace-home-notes`, PAGE-2 the home note, allocated 04 Dec |
+| 694 | section 6 slice S6-AJ | `workspace-human-ids`, PAGE-2 the workspace human id format, allocated 04 Dec |
+| 696 | section 6 slice S6-AM | `settings_sync_writes`, SET-2 sync log, allocated 04 Dec |
 
 517 and 518 were allocated on 03 Dec to #1058 and #1238. 519 to 522 were allocated to #1318 the same night and released again before it merged: #1318 turned out to duplicate #1072's four tables, so #1072 keeps 511 to 514 and #1318 rebases with no migrations of its own, and 460 to 463 retire with the move it no longer needs. #1438 had claimed 518 to 522 on its head; 518 is #1238's, 519 and 520 are #1197's and the ceiling is 547, so its five took 561 to 565 from the 561-575 block and it renumbered before merging. The ceiling on main is 506, the allocated ceiling is 518, and the next number to hand out is 519. 508 is #1378's `pages-no-copy`. 509 was taken twice in one pass, by #1387's `509-vault-shred-log-vault` and #1393's `509-search-index-scope`, before either was in this table. It is resolved: #1387 keeps 509 and #1393 renamed to `510-search-index-scope.ts` with `id: 510` at `a35b665b8`, so 510 is theirs and nothing else takes it. Six numbers above the old ceiling were already on heads when these rows were written: 511 to 514 are one lane's four migrations on #1072, 515 is #1400, 516 is a draft. Each has a single owner and none collides with another head, so they are recorded rather than renumbered. Rows 503 and 506 are main's own, merged as #1360 and #1194. 554 is main's own too, merged as #1873. Two lanes picked a number off this file's stale row tonight: 504 before it was allocated, and 507 by slice 4 after, which is why this table is on main rather than only on a resolution map.
 

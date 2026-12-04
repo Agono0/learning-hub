@@ -12,7 +12,7 @@
  *
  * All three render from src/components/nav.ts.
  */
-import { Suspense, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { Suspense, useEffect, useId, useRef, useState } from 'react'
 import { createSyncBatcher, type SyncBatcher } from '@/lib/sync-batcher'
 import Link from 'next/link'
 import { RouteFocus } from './RouteFocus'
@@ -21,7 +21,11 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { motion } from '@/motion'
 import { ArrowLeft, Cloud, Home, Menu, RefreshCw, Search, Settings, X } from 'lucide-react'
+
+import { isShellFreeRoute } from '@learning-hub/core/print-route/shell'
 import { useStoredSetting } from '@/lib/settings-store'
+import { startSettingsSync } from '@/lib/settings-sync'
+import { startVimKeys } from '@/lib/vim-keys'
 import {
   DEFAULT_COLLAPSED_GROUPS,
   NAV,
@@ -61,8 +65,6 @@ import { AppearanceApplier } from './AppearanceApplier'
 import { SnoozeRunner } from './NotificationSnooze'
 import { DigestRunner } from './NotificationDigest'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
-import { writeFailureText } from '@/lib/write-failure'
 
 // v2: the 'Practice studios' group was added to the defaults in the IA
 // restructure (docs/ux-audit.md P1-2); existing saved arrays predate it, so a
@@ -160,7 +162,7 @@ function useQuickCloudSync() {
       })
     },
     onError: (e: Error) => {
-      toast({ title: writeFailureText(e, 'that change'), tone: 'danger' })
+      toast({ title: e.message, tone: 'danger' })
     },
   })
 
@@ -197,6 +199,11 @@ function Sidebar({ pathname }: { pathname: string | null }) {
   // persisted groups AFTER hydration (an initializer reading localStorage here
   // was the source of an aria-expanded/chevron hydration mismatch).
   const [collapsed, setCollapsed] = useState<string[]>(DEFAULT_COLLAPSED_GROUPS)
+
+  // Account and workspace scope settings follow the person across devices (SET-2).
+  useEffect(() => startSettingsSync(), [])
+  // Optional Vim keys, off until the editor preference turns them on (KLM-004).
+  useEffect(() => startVimKeys(), [])
 
   useEffect(() => {
     try {
@@ -735,13 +742,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // sidebar, no onboarding, no owner tools around it (FRS-009 rule 1).
   const isPublicForm = pathname === '/f' || pathname?.startsWith('/f/') === true
 
+  // A printed document is not a screen: `/print` draws its sheet alone, with no sidebar, rail or
+  // phone bar beside it and no skip link to content that has no navigation to skip (PRK-001 rule 1,
+  // DEF-2). Hiding the chrome with `print:hidden` made paper right and the page wrong - the
+  // navigation landmark was still in the DOM and the chrome was still on screen next to the sheet.
+  // The list of such routes is read from core, so the route, the shell and the specs that prove
+  // either answer agree instead of each spelling the path out.
+  const isPaper = isShellFreeRoute(pathname)
+
   useEffect(() => {
-    if (isPublicForm) return
+    // Neither a published form nor a sheet on paper runs the app's background runners: both are
+    // documents, and a reminder landing on one of them would be a toast on a sheet of paper.
+    if (isPublicForm || isPaper) return
     const teardown = initReminderScheduler()
     return teardown
-  }, [isPublicForm])
+  }, [isPublicForm, isPaper])
 
-  if (isPublicForm) return <>{children}</>
+  if (isPublicForm || isPaper) return <>{children}</>
 
   return (
     <LiveAnnouncerProvider>

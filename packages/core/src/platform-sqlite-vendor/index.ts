@@ -2,6 +2,9 @@
  * @file index.ts
  * @description Vendored sqlite-wasm asset pipeline rules (spec 25, PLAT-998).
  *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
+ *
  * Pure, no I/O. The package's browser build contains dynamic `new Worker(new URL(...))` paths the
  * bundler refuses, and the hub worker uses neither, so the untouched dist files serve as static
  * assets (rule 2) and are imported at runtime (rules 1-2). The wasm sits beside index.mjs and is

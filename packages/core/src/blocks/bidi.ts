@@ -12,20 +12,18 @@
  * Pure: no DOM, no storage.
  */
 
+import { firstStrongDirection, type BlockDirection } from '../editor/direction'
+
 export type Direction = 'ltr' | 'rtl'
-export type DirectionSetting = 'auto' | 'ltr' | 'rtl'
+export type DirectionSetting = BlockDirection
 
-const RTL =
-  /[\u0590-\u05ff\u0600-\u06ff\u0700-\u074f\u0750-\u077f\u08a0-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/
-const LTR = /[A-Za-z\u00c0-\u024f\u0370-\u03ff\u0400-\u04ff]/
-
-/** The first strong character decides, which is Unicode bidi rule P2. */
+/**
+ * The first strong character decides, which is Unicode bidi rule P2. There is one implementation of
+ * this rule for the editor, `editor/direction.ts` (it is also what the stored block direction of
+ * migration 483 and the shared-editing modules read); this is its name in the block model.
+ */
 export function directionOfText(text: string): Direction | null {
-  for (const ch of text) {
-    if (RTL.test(ch)) return 'rtl'
-    if (LTR.test(ch)) return 'ltr'
-  }
-  return null
+  return firstStrongDirection(text)
 }
 
 /** The page default follows the page language setting. */

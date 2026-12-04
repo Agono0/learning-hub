@@ -20,11 +20,11 @@ This file details the UXS block: how tips are worded. Every entry follows the en
 - **Repo placement:** Settings -> Interface; display.
 - **Dependencies:** the Settings interface options.
 - **Acceptance:**
-  - [ ] Style choices behavior (unit tests).
-  - [ ] Style choices display (UI test).
+  - [x] Style choices behavior (unit tests).
+  - [x] Style choices display (UI test).
 - **Test plan:** Unit; UI.
 - **Sources:** Platform and typography knowledge.
-- **Baseline:** [ ] not built.
+- **Baseline:** [x] built (section 6 slice G, SET-4): `packages/core/src/tips/prefs.ts`, `apps/web/app/settings/sections/OnboardingTipsSection.tsx`, read by `ArenaCoachMarks`.
 - **Arabic and RTL:** Layout follows the reading direction.
 
 ### UXS-002 Plain words
@@ -43,11 +43,11 @@ This file details the UXS block: how tips are worded. Every entry follows the en
 - **Repo placement:** Settings -> Interface; display.
 - **Dependencies:** UXS-001, the Settings interface options.
 - **Acceptance:**
-  - [ ] Plain words behavior (unit tests).
-  - [ ] Plain words display (UI test).
+  - [x] Plain words behavior (unit tests).
+  - [x] Plain words display (UI test).
 - **Test plan:** Unit; UI.
 - **Sources:** Platform and typography knowledge.
-- **Baseline:** [ ] not built.
+- **Baseline:** [x] built (section 6 slice G, SET-4): `packages/core/src/tips/prefs.ts`, `apps/web/app/settings/sections/OnboardingTipsSection.tsx`, read by `ArenaCoachMarks`.
 - **Arabic and RTL:** Direction independent.
 
 ### UXS-003 Screen readers
@@ -66,11 +66,11 @@ This file details the UXS block: how tips are worded. Every entry follows the en
 - **Repo placement:** Settings -> Interface; display.
 - **Dependencies:** UXS-001, the Settings interface options.
 - **Acceptance:**
-  - [ ] Screen readers behavior (unit tests).
-  - [ ] Screen readers display (UI test).
+  - [x] Screen readers behavior (unit tests).
+  - [x] Screen readers display (UI test).
 - **Test plan:** Unit; UI.
 - **Sources:** Platform and typography knowledge.
-- **Baseline:** [ ] not built.
+- **Baseline:** [x] built (section 6 slice G, SET-4): `packages/core/src/tips/prefs.ts`, `apps/web/app/settings/sections/OnboardingTipsSection.tsx`, read by `ArenaCoachMarks`.
 - **Arabic and RTL:** Direction independent.
 
 ### UXS-004 Scope
@@ -89,11 +89,11 @@ This file details the UXS block: how tips are worded. Every entry follows the en
 - **Repo placement:** Settings -> Interface; display.
 - **Dependencies:** UXS-001, the Settings interface options.
 - **Acceptance:**
-  - [ ] Scope behavior (unit tests).
-  - [ ] Scope display (UI test).
+  - [x] Scope behavior (unit tests).
+  - [x] Scope display (UI test).
 - **Test plan:** Unit; UI.
 - **Sources:** Platform and typography knowledge.
-- **Baseline:** [ ] not built.
+- **Baseline:** [x] built (section 6 slice G, SET-4): `packages/core/src/tips/prefs.ts`, `apps/web/app/settings/sections/OnboardingTipsSection.tsx`, read by `ArenaCoachMarks`.
 - **Arabic and RTL:** Direction independent.
 
 ### UXS-005 Reset
@@ -112,9 +112,9 @@ This file details the UXS block: how tips are worded. Every entry follows the en
 - **Repo placement:** Settings -> Interface; display.
 - **Dependencies:** UXS-001, the Settings interface options.
 - **Acceptance:**
-  - [ ] Reset behavior (unit tests).
-  - [ ] Reset display (UI test).
+  - [x] Reset behavior (unit tests).
+  - [x] Reset display (UI test).
 - **Test plan:** Unit; UI.
 - **Sources:** Platform and typography knowledge.
-- **Baseline:** [ ] not built.
+- **Baseline:** [x] built (section 6 slice G, SET-4): `packages/core/src/tips/prefs.ts`, `apps/web/app/settings/sections/OnboardingTipsSection.tsx`, read by `ArenaCoachMarks`.
 - **Arabic and RTL:** Label localizes.

@@ -12,6 +12,7 @@ All notable changes to Learning HUB are documented here. The format follows [Kee
 
 - **Push notifications are now per device.** Web Push subscriptions (`push_subscriptions`) are no longer included in backups or sync, and a restore or sync merge never imports them. After restoring a backup or setting up a new device, re-enable reminders notifications on that device. Subscriptions already merged from another device by an earlier build cannot be told apart from this device's own, so they are not removed automatically.
 - **Release signing has no default key.** Android release builds fail unless the real keystore and its passwords are provided (no auto-generated keystore, no built-in password).
+- **The mail webhook token is checked at boot.** `POST /api/admin/invite-mail/events` is authenticated by `LEARNING_HUB_MAIL_WEBHOOK_TOKEN` (header `x-learning-hub-mail-token`). Boot now refuses to start when the variable is set but empty, whitespace-padded or under 16 characters, instead of answering every delivery with a silent 503. An env file carrying an empty `LEARNING_HUB_MAIL_WEBHOOK_TOKEN=` line stops the app until the line is removed or given a usable value; unset stays legal and the route answers 503.
 
 ### Cognitive Power Expansion & Metacognitive Systems
 

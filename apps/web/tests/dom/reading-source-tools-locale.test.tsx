@@ -14,7 +14,14 @@ import { ar } from '@learning-hub/core/i18n/catalogs/lanes/l6-learning-capture.a
 import { writeStoredSetting } from '@/lib/settings-store'
 import { ReadingSourceTools } from '@/components/reading/ReadingSourceTools'
 
-const source = { id: 1, title: 'Doc', kind: 'text', content: 'hello world', position: 0, status: 'unread' }
+const source = {
+  id: 1,
+  title: 'Doc',
+  kind: 'text',
+  content: 'hello world',
+  position: 0,
+  status: 'unread',
+}
 
 beforeEach(() => window.localStorage.clear())
 afterEach(cleanup)
@@ -30,7 +37,12 @@ describe('ReadingSourceTools locale', () => {
 
   it('shows the sentence, not a key tail, and follows a live locale switch', async () => {
     const { container } = render(
-      <ReadingSourceTools source={source} highlights={[]} onChanged={() => {}} onDeleted={() => {}} />,
+      <ReadingSourceTools
+        source={source}
+        highlights={[]}
+        onChanged={() => {}}
+        onDeleted={() => {}}
+      />,
     )
     const sentence = en['l6.data.consequence.positions']
     await waitFor(() => expect(container.textContent).toContain(sentence))

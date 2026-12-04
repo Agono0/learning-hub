@@ -2,6 +2,12 @@
  * Printing cards (spec 10.104 PRK-001): the print view in both layouts, in English and Arabic. Seeds a
  * deck whose cards carry Arabic and English text, opens /print with the deck, proofs that the sheet
  * carries the cards and one quiet header line and no app navigation, and captures both layouts.
+ *
+ * DEF-2: `/print` draws without the app shell, so the absence of navigation is asserted on screen
+ * rather than only under print media - the chrome is not merely hidden on paper, it is not rendered
+ * around the sheet at all. The switch row above the sheet is the screen's own control and is the one
+ * thing that must disappear on paper. The last case is the control for that: the app's own screens
+ * still carry the frame, so a shell that stopped framing everything could not pass both.
  */
 import { expect, test, type APIRequestContext } from '@playwright/test'
 import { LOOKS, applyLook, fitsViewport, prepare, shotPath } from './studios-shots-helpers'
@@ -60,13 +66,18 @@ for (const look of LOOKS) {
     await page.goto(`/print?deckId=${deckId}`, { waitUntil: 'domcontentloaded' })
     await applyLook(page, look)
 
-    // The sheet carries the cards and one header line, and no app navigation (PRK-001.1, .5).
+    // The sheet carries the cards and one header line (PRK-001.1, .5).
     await expect(page.getByText(t.front, { exact: false }).first()).toBeVisible({ timeout: 25_000 })
-    // The shell's navigation carries print:hidden, so it is absent on paper and present on screen.
+    // DEF-2: the route draws alone. No navigation landmark on screen, not just on paper.
+    await expect(page.getByRole('navigation')).toHaveCount(0)
+    expect(await fitsViewport(page)).toBe(true)
+    // The switch is the screen's own control: visible here, and gone on paper.
+    const sheetSwitch = page.getByTestId('print-sheet-switch')
+    await expect(sheetSwitch).toBeVisible()
     await page.emulateMedia({ media: 'print' })
     await expect(page.getByRole('navigation')).toHaveCount(0)
+    await expect(sheetSwitch).toBeHidden()
     await page.emulateMedia({ media: 'screen' })
-    expect(await fitsViewport(page)).toBe(true)
     await page.screenshot({ path: shotPath('print', 'pairs', look), fullPage: true })
 
     await page.getByRole('button', { name: t.duplex }).click()
@@ -77,3 +88,11 @@ for (const look of LOOKS) {
     await page.screenshot({ path: shotPath('print', 'duplex', look), fullPage: true })
   })
 }
+
+test('the control: the app’s own screens still carry the shell', async ({ page }) => {
+  await page.setViewportSize({ width: 1100, height: 900 })
+  await page.goto('/decks', { waitUntil: 'domcontentloaded' })
+  // A screen is framed: the sidebar's navigation landmark is there, which is what `/print` lacks.
+  await expect(page.getByRole('navigation').first()).toBeVisible({ timeout: 25_000 })
+  await expect(page.locator('#main-content')).toHaveCount(1)
+})

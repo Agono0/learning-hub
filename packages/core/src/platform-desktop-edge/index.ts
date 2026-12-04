@@ -1,6 +1,9 @@
 /**
  * @file index.ts
  * @description Desktop shell rules: focus watchdog, macOS local network, notifications, tray,
+ *
+ * Contract only. No app file reads this: it is a contract for a platform that does
+ * not exist yet, and its only reader is `packages/core/tests/`.
  * power and sleep, macOS storage locations, macOS window grouping
  * (spec 25, PLAT-045, PLAT-062, PLAT-065..067, PLAT-163, PLAT-888).
  *

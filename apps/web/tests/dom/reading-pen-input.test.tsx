@@ -148,8 +148,14 @@ describe('palm rejection', () => {
   it('ignores a touch that lands while the pen is drawing', () => {
     const { svg, last } = mount()
     fireEvent.pointerDown(svg, ev(0))
-    fireEvent.pointerDown(svg, ev(0, { pointerId: 2, pointerType: 'touch', clientX: 500, clientY: 300 }))
-    fireEvent.pointerMove(svg, ev(1, { pointerId: 2, pointerType: 'touch', clientX: 520, clientY: 320 }))
+    fireEvent.pointerDown(
+      svg,
+      ev(0, { pointerId: 2, pointerType: 'touch', clientX: 500, clientY: 300 }),
+    )
+    fireEvent.pointerMove(
+      svg,
+      ev(1, { pointerId: 2, pointerType: 'touch', clientX: 520, clientY: 320 }),
+    )
     fireEvent.pointerUp(svg, ev(1, { pointerId: 2, pointerType: 'touch', buttons: 0 }))
     fireEvent.pointerMove(svg, ev(1))
     fireEvent.pointerUp(svg, { ...ev(1), buttons: 0 })
