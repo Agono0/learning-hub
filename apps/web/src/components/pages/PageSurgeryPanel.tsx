@@ -1,6 +1,7 @@
 'use client'
 import React, { useState } from 'react'
-import { apiGet, apiSend } from '@/lib/transport'
+import { apiGet, apiSend, HubApiError } from '@/lib/transport'
+import { PASSAGE_TEXT_MAX } from '@learning-hub/core/knowledge/passage'
 import type { Translate } from './SuggestionPanel'
 
 /**
@@ -35,11 +36,16 @@ export function PageSurgeryPanel({
   workspaceId,
   pageId,
   onDone,
+  getSelection,
+  readOnly = false,
   t,
 }: {
   workspaceId: string
   pageId: string
   onDone?: () => void
+  /** The text selected in the page body, as offsets in its Markdown, or null when nothing is. */
+  getSelection?: () => { start: number; end: number } | null
+  readOnly?: boolean
   t: Translate
 }) {
   const [open, setOpen] = useState(false)
@@ -51,6 +57,8 @@ export function PageSurgeryPanel({
   const [level, setLevel] = useState<1 | 2 | 3>(2)
   const [status, setStatus] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [extractMode, setExtractMode] = useState<'link' | 'embed'>('link')
+  const [passage, setPassage] = useState<{ wiki: string; url: string } | null>(null)
 
   const search = async (text: string) => {
     setQuery(text)
@@ -98,8 +106,64 @@ export function PageSurgeryPanel({
           : []
       setStatus(t(doneKey, { title: created[0]?.title ?? '', count: created.length }))
       onDone?.()
-    } catch {
-      setStatus(t('s6d.surgery.failed'))
+    } catch (err) {
+      // A refusal from the core (an empty or too long selection) arrives as a 409 with its code.
+      const code = err instanceof HubApiError ? err.code : undefined
+      setStatus(
+        code && body.action === 'extract'
+          ? t(`s6d.extract.refused.${code}`)
+          : t('s6d.surgery.failed'),
+      )
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  /** The current selection, or a line saying there is none. */
+  const selection = (): { start: number; end: number } | null => {
+    const picked = getSelection?.() ?? null
+    if (!picked || picked.end <= picked.start) {
+      setStatus(t('s6d.extract.noSelection'))
+      return null
+    }
+    return picked
+  }
+
+  const extract = async () => {
+    const picked = selection()
+    if (!picked) return
+    await run(
+      { action: 'extract', start: picked.start, end: picked.end, mode: extractMode },
+      's6d.extract.done',
+    )
+  }
+
+  const copyPassage = async () => {
+    const picked = selection()
+    if (!picked) return
+    setBusy(true)
+    setStatus(null)
+    setPassage(null)
+    try {
+      const result = await apiSend<{ ok: boolean; wiki: string; url: string }>(
+        `/api/pages/${encodeURIComponent(pageId)}/surgery?workspaceId=${encodeURIComponent(workspaceId)}`,
+        'POST',
+        { action: 'passage', start: picked.start, end: picked.end, base: window.location.origin },
+      )
+      setPassage({ wiki: result.wiki, url: result.url })
+      try {
+        await navigator.clipboard.writeText(result.url)
+        setStatus(t('s6am.passage.copied'))
+      } catch {
+        setStatus(t('s6am.passage.copyBlocked'))
+      }
+    } catch (err) {
+      const code = err instanceof HubApiError ? err.code : undefined
+      setStatus(
+        code === 'empty' || code === 'cross-block' || code === 'too-long' || code === 'no-note'
+          ? t(`s6am.passage.refused.${code}`, { count: PASSAGE_TEXT_MAX })
+          : t('s6d.surgery.failed'),
+      )
     } finally {
       setBusy(false)
     }
@@ -226,6 +290,53 @@ export function PageSurgeryPanel({
         >
           {t('s6d.split.commit')}
         </button>
+      </div>
+
+      <div className="mt-3 border-t border-neutral-300 pt-2 text-xs dark:border-neutral-700">
+        <h4 className="mb-1 font-medium">{t('s6d.extract.title')}</h4>
+        <label className="flex items-center gap-2">
+          <input
+            type="radio"
+            name="extract-mode"
+            checked={extractMode === 'link'}
+            onChange={() => setExtractMode('link')}
+          />
+          {t('s6d.extract.mode.link')}
+        </label>
+        <label className="flex items-center gap-2">
+          <input
+            type="radio"
+            name="extract-mode"
+            checked={extractMode === 'embed'}
+            onChange={() => setExtractMode('embed')}
+          />
+          {t('s6d.extract.mode.embed')}
+        </label>
+        <button
+          type="button"
+          disabled={busy || readOnly}
+          className="mt-1 rounded border border-neutral-300 px-2 py-1 disabled:opacity-50 dark:border-neutral-700"
+          onClick={() => void extract()}
+        >
+          {t('s6d.extract.commit')}
+        </button>
+      </div>
+
+      <div className="mt-3 border-t border-neutral-300 pt-2 text-xs dark:border-neutral-700">
+        <h4 className="mb-1 font-medium">{t('s6am.passage.title')}</h4>
+        <button
+          type="button"
+          disabled={busy}
+          className="rounded border border-neutral-300 px-2 py-1 disabled:opacity-50 dark:border-neutral-700"
+          onClick={() => void copyPassage()}
+        >
+          {t('s6d.passage.copy')}
+        </button>
+        {passage && (
+          <p className="mt-1 break-all" dir="auto">
+            {t('s6am.passage.wiki', { wiki: passage.wiki })}
+          </p>
+        )}
       </div>
 
       {status && (

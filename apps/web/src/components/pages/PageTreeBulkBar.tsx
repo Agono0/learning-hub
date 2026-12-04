@@ -189,6 +189,7 @@ export function PageTreeBulkBar({
           type="button"
           className="min-h-9 rounded-lg border border-rose-300 px-3 text-xs text-rose-700 dark:border-rose-500/60 dark:text-rose-300"
           disabled={count === 0 || !typedOk}
+          data-vim-delete=""
           onClick={() => void confirmThen('trash', selected)}
         >
           {t('s6d.bulk.trash')}

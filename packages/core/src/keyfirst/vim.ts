@@ -65,3 +65,39 @@ export function vimConflicts(bindings: readonly VimBinding[] = VIM_BINDINGS): st
 export function chordTimeoutMs(): number {
   return 500
 }
+
+/** The state of a half typed chord: the keys so far and when the last one arrived. */
+export interface VimPending {
+  keys: string
+  at: number
+}
+
+export interface VimStep {
+  /** The binding that fired, or null when the key started a chord, was dropped or matched nothing. */
+  binding: VimBinding | null
+  /** What to carry to the next key press. */
+  pending: VimPending | null
+  /** True when the key belongs to the layer, so the host stops it reaching the page. */
+  consumed: boolean
+}
+
+/**
+ * One key press through the layer. A single key that is also the start of a longer binding (g in
+ * gg, d in dd) waits `chordTimeoutMs` for the second key; a second key that does not finish the
+ * chord drops it and is read again on its own. Pure over the bindings and the clock it is given.
+ */
+export function stepVim(
+  pending: VimPending | null,
+  key: string,
+  now: number,
+  bindings: readonly VimBinding[],
+): VimStep {
+  const live = pending !== null && now - pending.at <= chordTimeoutMs() ? pending.keys : ''
+  const typed = live + key
+  const exact = bindings.find((b) => b.keys === typed)
+  const longer = bindings.some((b) => b.keys.length > typed.length && b.keys.startsWith(typed))
+  if (exact && !longer) return { binding: exact, pending: null, consumed: true }
+  if (longer) return { binding: null, pending: { keys: typed, at: now }, consumed: true }
+  if (live !== '') return stepVim(null, key, now, bindings)
+  return { binding: null, pending: null, consumed: false }
+}

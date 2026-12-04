@@ -24,6 +24,8 @@ import { ArrowLeft, Cloud, Home, Menu, RefreshCw, Search, Settings, X } from 'lu
 
 import { isShellFreeRoute } from '@learning-hub/core/print-route/shell'
 import { useStoredSetting } from '@/lib/settings-store'
+import { startSettingsSync } from '@/lib/settings-sync'
+import { startVimKeys } from '@/lib/vim-keys'
 import {
   DEFAULT_COLLAPSED_GROUPS,
   NAV,
@@ -197,6 +199,11 @@ function Sidebar({ pathname }: { pathname: string | null }) {
   // persisted groups AFTER hydration (an initializer reading localStorage here
   // was the source of an aria-expanded/chevron hydration mismatch).
   const [collapsed, setCollapsed] = useState<string[]>(DEFAULT_COLLAPSED_GROUPS)
+
+  // Account and workspace scope settings follow the person across devices (SET-2).
+  useEffect(() => startSettingsSync(), [])
+  // Optional Vim keys, off until the editor preference turns them on (KLM-004).
+  useEffect(() => startVimKeys(), [])
 
   useEffect(() => {
     try {

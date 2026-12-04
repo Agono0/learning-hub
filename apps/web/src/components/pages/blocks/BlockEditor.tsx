@@ -73,6 +73,12 @@ import {
   liveSmartPunctuation,
 } from '@learning-hub/core/blocks/autoformat-bridge'
 import { readClipboard } from '@learning-hub/core/blocks/clipboard-bridge'
+import {
+  applyUrlChoice,
+  pastedUrl,
+  urlChoices,
+  type UrlChoice,
+} from '@learning-hub/core/blocks/paste'
 import { autoformatFamilies, editorColumnStyle } from '@learning-hub/core/blocks/editor-prefs'
 import { stripDirectionControls } from '@learning-hub/core/blocks/bidi'
 import type { Autoformat } from '@learning-hub/core/blocks/autoformat'
@@ -266,6 +272,15 @@ export function BlockEditor({
   /** Rows cut and waiting for their paste, with the payload the cut wrote, so only that paste moves them. */
   const [cut, setCut] = useState<{ ids: string[]; internal: string } | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+  // A bare address pasted into an empty row waits here for one of the three choices. The last
+  // choice made stays first for the rest of the session (spec 02.05, the paste choices).
+  const [urlPaste, setUrlPaste] = useState<{
+    blockId: string
+    url: string
+    el: HTMLTextAreaElement
+    choices: UrlChoice[]
+  } | null>(null)
+  const lastUrlChoice = useRef<UrlChoice | null>(null)
 
   useEffect(() => {
     let live = true
@@ -832,10 +847,40 @@ export function BlockEditor({
     }
   }
 
+  /** Carries out the choice made for a pasted address, or the plain text when it is dismissed. */
+  const finishUrlPaste = (choice: UrlChoice) => {
+    const pending = urlPaste
+    setUrlPaste(null)
+    if (pending === null) return
+    lastUrlChoice.current = choice
+    const applied = applyUrlChoice(choice, pending.url)
+    if (applied.kind === 'links') {
+      void save(
+        [{ kind: 'convert', id: pending.blockId, type: 'links', props: applied.props }],
+        pending.blockId,
+      )
+      return
+    }
+    const el = pending.el
+    el.setRangeText(applied.text, el.selectionStart, el.selectionEnd, 'end')
+    el.dispatchEvent(new Event('input', { bubbles: true }))
+    el.focus()
+  }
+
   const onRowPaste = (event: React.ClipboardEvent<HTMLTextAreaElement>, block: Block) => {
     // A code block always takes the text as it is.
     if (readOnly || busy || block.type === 'code') return
     const clip = readClipboardData(event.clipboardData)
+    const address = clip.internal ? null : pastedUrl(clip.plain)
+    const offered =
+      address === null ? null : urlChoices({ blockText: event.currentTarget.value, url: address })
+    if (address !== null && offered !== null) {
+      event.preventDefault()
+      const last = lastUrlChoice.current
+      const choices = last === null ? offered : [last, ...offered.filter((c) => c !== last)]
+      setUrlPaste({ blockId: block.id, url: address, el: event.currentTarget, choices })
+      return
+    }
     const read = readClipboard(clip, parseClipboardHtml(clip.html ?? ''))
     if (read === null) return
     const el = event.currentTarget
@@ -1530,6 +1575,29 @@ export function BlockEditor({
         <p role="status" className="text-sm text-tertiary">
           {t('blocks.loading')}
         </p>
+      )}
+      {urlPaste !== null && (
+        <div
+          role="group"
+          aria-label={t('s6am.urlPaste.label')}
+          className="flex flex-wrap items-center gap-2 text-xs"
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') finishUrlPaste('plain')
+          }}
+        >
+          <span>{t('s6am.urlPaste.label')}</span>
+          {urlPaste.choices.map((choice, index) => (
+            <button
+              key={choice}
+              type="button"
+              autoFocus={index === 0}
+              className="rounded border border-neutral-300 px-2 py-1 dark:border-neutral-700"
+              onClick={() => finishUrlPaste(choice)}
+            >
+              {t(`s6am.urlPaste.${choice}`)}
+            </button>
+          ))}
+        </div>
       )}
       {notice !== null ? (
         <span role="status" className="block text-xs opacity-70">

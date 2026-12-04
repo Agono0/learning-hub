@@ -420,6 +420,7 @@ import { audioPackMarketplaceMigration } from './684-audio-pack-marketplace'
 import { planCopiesMigration } from './686-plan-copies'
 import { historyCapMigration } from './689-history-cap'
 import { relationEdgesMigration } from './690-relation-edges'
+import { settingsSyncWritesMigration } from './696-settings-sync-writes'
 import { databasePropertyConversionsMigration } from './671-database-property-conversions'
 
 export const MIGRATIONS: readonly Migration[] = [
@@ -940,6 +941,7 @@ export const MIGRATIONS: readonly Migration[] = [
   historyCapMigration,
   // Stored relation edges for pins, backfilled from page_relations (KNW-531). Number 690, slice S6-X.
   relationEdgesMigration,
+  settingsSyncWritesMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

@@ -148,6 +148,48 @@ export function urlChoices(input: { blockText: string; url: string }): UrlChoice
   return ['bookmark', 'inline-link', 'plain']
 }
 
+/**
+ * The address a paste carries when the whole clipboard is one web address: a single line, http or
+ * https, no spaces. Anything else (a sentence with a link in it, two lines, a mail address) is not
+ * offered the choices, so only a bare address is ever intercepted.
+ */
+export function pastedUrl(plain: string | undefined): string | null {
+  const text = (plain ?? '').trim()
+  if (text === '' || text.length > 2048 || /\s/.test(text)) return null
+  let parsed: URL
+  try {
+    parsed = new URL(text)
+  } catch {
+    return null
+  }
+  return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? text : null
+}
+
+/** The name a bookmark or an inline link shows: the host without a leading `www.`. */
+export function urlLabel(url: string): string {
+  try {
+    return new URL(url).host.replace(/^www\./, '')
+  } catch {
+    return url
+  }
+}
+
+/** What a chosen paste writes: text into the block, or the block becomes a one row link list. */
+export type UrlPasteResult =
+  | { kind: 'text'; text: string }
+  | { kind: 'links'; props: { rows: { name: string; address: string }[] } }
+
+/**
+ * Applies one of the three choices. A bookmark is a link list block with one row (the app never
+ * fetches a page title, so the name is the host); an inline link is `[host](url)`; plain keeps the
+ * address as typed text.
+ */
+export function applyUrlChoice(choice: UrlChoice, url: string): UrlPasteResult {
+  if (choice === 'plain') return { kind: 'text', text: url }
+  if (choice === 'inline-link') return { kind: 'text', text: `[${urlLabel(url)}](${url})` }
+  return { kind: 'links', props: { rows: [{ name: urlLabel(url), address: url }] } }
+}
+
 export type PastePlan =
   | { action: 'insert-blocks'; blocks: number; progress: boolean }
   | { action: 'split-insert'; before: string; after: string; blocks: number }

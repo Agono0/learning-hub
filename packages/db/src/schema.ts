@@ -13125,3 +13125,26 @@ export const audioPackVersions = table(
   (t) => [uniqueIndex('audio_pack_versions_key_uq').on(t.packId, t.version)],
 )
 export type AudioPackVersionRow = typeof audioPackVersions.$inferSelect
+
+/**
+ * The newest write of each account-scope setting (SET-2, migration 696). One row per account and
+ * setting id: the value as the settings shell encodes it, the device that wrote it and the server
+ * clock time it was accepted. Device-scope settings never get a row (the registry keeps them off
+ * sync), and the table is server-local (sync.ts SKIP_TABLES) because it is the sync log itself.
+ */
+export const settingsSyncWrites = table(
+  'settings_sync_writes',
+  {
+    accountId: text('account_id').notNull(),
+    key: text('key').notNull(),
+    value: text('value').notNull(),
+    device: text('device').notNull(),
+    at: integer('at').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.accountId, t.key] }),
+    index('settings_sync_writes_at_idx').on(t.accountId, t.at),
+  ],
+)
+
+export type SettingsSyncWriteRow = typeof settingsSyncWrites.$inferSelect

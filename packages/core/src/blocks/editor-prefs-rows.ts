@@ -5,8 +5,8 @@
  * Arabic translation live in `editor-prefs-S6-C.*`), its current value reader and its writer, both
  * pure over `EditorPrefs`.
  *
- * Vim mode is stored by `editor-prefs.ts` but has no row: nothing in the editor reads it yet, and a
- * switch that changes nothing would be a placeholder.
+ * Vim mode has its row since the key layer reads it (`keyfirst/vim.ts` through the app's Vim key
+ * hook): off by default, and never active while a text field has focus.
  */
 import { DEFAULT_PREFS, FAMILIES, type Family } from './autoformat/index'
 import {
@@ -88,6 +88,15 @@ export const EDITOR_PREF_ROWS: readonly EditorPrefRow[] = [
     perPage: false,
     read: (prefs) => prefs.spellcheck,
     write: (prefs, on) => setPref(prefs, 'spellcheck', on),
+  },
+  {
+    kind: 'switch',
+    id: 'editor.vimMode',
+    labelKey: 's6am.vim.label',
+    hintKey: 's6am.vim.hint',
+    perPage: false,
+    read: (prefs) => prefs.vimMode,
+    write: (prefs, on) => setPref(prefs, 'vimMode', on),
   },
   ...FAMILIES.map(familyRow),
 ]

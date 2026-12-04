@@ -108,6 +108,8 @@ function LivePreviewEditorInner(props: LivePreviewEditorProps) {
 
   const activeIndex = segmentIndexAt(segments, Math.min(caret, value.length))
   const active = segments[activeIndex]
+  const activeStartRef = useRef(0)
+  activeStartRef.current = active?.start ?? 0
 
   const fallbackDir = props.dir === 'ltr' || props.dir === 'rtl' ? props.dir : null
   const dirOf = (text: string): 'ltr' | 'rtl' => textDirection(text) ?? fallbackDir ?? 'ltr'
@@ -131,6 +133,14 @@ function LivePreviewEditorInner(props: LivePreviewEditorProps) {
         stepId.current = null
         applyEntry(currentEntry(prior))
         return true
+      },
+      getSelection: () => {
+        const el = areaRef.current
+        if (!el || el.selectionStart === el.selectionEnd) return null
+        return {
+          start: activeStartRef.current + el.selectionStart,
+          end: activeStartRef.current + el.selectionEnd,
+        }
       },
     }),
     [],

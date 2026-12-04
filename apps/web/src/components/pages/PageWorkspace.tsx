@@ -172,6 +172,25 @@ function pageDate(page: Page): string | null {
   return typeof date === 'string' && date.trim().length > 0 ? date : null
 }
 
+/**
+ * The selected text of the page body as offsets in its Markdown. The text editor answers from its
+ * live textarea. The block surface has no offsets, so there the selected text is looked up in the
+ * Markdown and used only when it occurs exactly once; a selection that could mean two places is
+ * refused (null) rather than guessed.
+ */
+function selectionInBody(
+  editor: LivePreviewEditorHandle | null,
+  markdown: string,
+): { start: number; end: number } | null {
+  const own = editor?.getSelection?.() ?? null
+  if (own) return own
+  const text = typeof window === 'undefined' ? '' : (window.getSelection()?.toString() ?? '')
+  if (text.trim() === '') return null
+  const at = markdown.indexOf(text)
+  if (at < 0 || markdown.indexOf(text, at + 1) >= 0) return null
+  return { start: at, end: at + text.length }
+}
+
 export function PageWorkspace() {
   const { ask, confirmDialog } = useConfirm()
   const confirmRef = useRef(ask)
@@ -1562,6 +1581,9 @@ export function PageWorkspace() {
                   <PageSurgeryPanel
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
+                    readOnly={readOnly}
+                    onDone={() => void reloadAfterRestore(detail.page.id)}
+                    getSelection={() => selectionInBody(editorRef.current, markdown)}
                     t={(key, params) => translator.t(key, params)}
                   />
                   <LearningPathPanel

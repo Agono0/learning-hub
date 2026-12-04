@@ -125,6 +125,8 @@ export const SKIP_TABLES = new Set([
   // Sound pack marketplace listings and versions (AUDIO-1, migration 684): published on this device, like design listings.
   'audio_pack_listings',
   'audio_pack_versions',
+  // The settings sync log (SET-2, migration 696): the log devices sync through, so it is not itself synced.
+  'settings_sync_writes',
   // Study sessions and their correction audit (lane L6, migrations 325 and 326): per-device sittings, like the practice studio.
   'study_sessions',
   'study_session_edits',
