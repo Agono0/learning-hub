@@ -119,7 +119,7 @@ export function ListExportPanel({ className }: { className?: string }) {
             onChange={setIncludeNotes}
           />
           <pre
-            className="max-h-48 overflow-auto rounded-lg border border-(--hub-border) p-2 text-xs whitespace-pre-wrap break-words"
+            className="max-h-48 overflow-auto rounded-lg border border-black/10 p-2 dark:border-(--hub-border) text-xs whitespace-pre-wrap break-words"
             dir="auto"
           >
             {text}
@@ -229,7 +229,7 @@ export function ListStateFileSection({ lists }: { lists: ListsApi }) {
   }
 
   return (
-    <section className="mt-3 space-y-2 border-t border-(--hub-border) pt-3" data-testid="list-state-file">
+    <section className="mt-3 space-y-2 border-t border-black/10 pt-3 dark:border-(--hub-border)" data-testid="list-state-file">
       <p className="text-sm font-medium">{t('l6u.state.title')}</p>
       <p className="text-xs text-tertiary">{t('l6u.state.intro')}</p>
       <div className="flex flex-wrap items-center gap-2">

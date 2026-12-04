@@ -41,7 +41,9 @@ export function ReadingSubNav({ current }: ReadingSubNavProps) {
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
                 className={`inline-flex min-h-11 items-center rounded-xl px-3 text-sm ${
-                  active ? 'bg-(--hub-panel) text-primary' : 'text-secondary hover:text-primary'
+                  active
+                    ? 'bg-neutral-100 font-medium text-secondary dark:bg-(--hub-panel)'
+                    : 'text-tertiary hover:text-secondary'
                 }`}
               >
                 {t(item.key)}
