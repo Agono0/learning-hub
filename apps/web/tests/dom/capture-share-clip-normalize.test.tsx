@@ -31,8 +31,9 @@ const SAVED_KEY = 'lh.clip.saved.v1'
 const TRACKED = 'https://Example.com:443/paper?utm_source=news&b=2&a=1#top'
 const CANONICAL = 'https://example.com/paper?a=1&b=2'
 
-function clipper(): HTMLElement {
-  const heading = screen.getByText('Clip a page', { selector: 'h2' })
+/** The clipper is a lazy chunk (18182e6ab): its heading arrives after the tab opens. */
+async function clipper(): Promise<HTMLElement> {
+  const heading = await screen.findByText('Clip a page', { selector: 'h2' })
   const section = heading.closest('section')
   if (section === null) throw new Error('no clipper panel')
   return section as HTMLElement
@@ -56,7 +57,7 @@ describe('/capture/share - the clipper normalises the address', () => {
   it('sends the canonical address instead of the tracked one and says so first', async () => {
     render(<CaptureSharePage />)
     fireEvent.click(screen.getByRole('tab', { name: 'Clip a page' }))
-    const clip = clipper()
+    const clip = await clipper()
 
     fireEvent.change(within(clip).getByLabelText('Page address'), { target: { value: TRACKED } })
     await waitFor(() =>
@@ -76,7 +77,7 @@ describe('/capture/share - the clipper normalises the address', () => {
     window.localStorage.setItem(SAVED_KEY, JSON.stringify([CANONICAL]))
     render(<CaptureSharePage />)
     fireEvent.click(screen.getByRole('tab', { name: 'Clip a page' }))
-    const clip = clipper()
+    const clip = await clipper()
 
     // A different spelling of the same page: the duplicate is caught on the canonical form.
     fireEvent.change(within(clip).getByLabelText('Page address'), {
@@ -106,7 +107,7 @@ describe('/capture/share - the clipper normalises the address', () => {
   it('records the saved address where the clip queue already looks', async () => {
     render(<CaptureSharePage />)
     fireEvent.click(screen.getByRole('tab', { name: 'Clip a page' }))
-    const clip = clipper()
+    const clip = await clipper()
 
     fireEvent.change(within(clip).getByLabelText('Page address'), { target: { value: TRACKED } })
     await act(async () => {

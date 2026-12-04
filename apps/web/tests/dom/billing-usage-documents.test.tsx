@@ -27,6 +27,7 @@ vi.mock('../../src/lib/transport', async (importOriginal) => {
 import { BillingUsageSection } from '../../src/components/billing/BillingUsageSection'
 import { PlanLimitNotice } from '../../src/components/billing/PlanLimitNotice'
 import { BillingRecordsPanel } from '../../src/components/billing/BillingRecordsPanel'
+import { writeFailureText } from '../../src/lib/write-failure'
 
 const meter = (over: Record<string, unknown>) => ({
   limitKey: 'ai_requests_monthly',
@@ -266,13 +267,19 @@ describe('the invoice download', () => {
     )
   })
 
-  it('says why a download failed, in the reason the route gave', async () => {
-    apiDownload.mockRejectedValue(new Error('Invoice INV-1 is inconsistent'))
+  it('says a fixed sentence when a download fails, and never leaks the raw route message', async () => {
+    const raw = 'Invoice INV-1 is inconsistent'
+    const err = new Error(raw)
+    apiDownload.mockRejectedValue(err)
     render(<BillingRecordsPanel workspaceId="ws1" />)
     fireEvent.click(await screen.findByRole('button', { name: 'Download invoice INV-2026-000001' }))
+    // b631d32b5: a failed action says writeFailureText's fixed sentence, not the raw error.
     expect(
-      await screen.findByText('The invoice could not be downloaded: Invoice INV-1 is inconsistent'),
+      await screen.findByText(
+        `The invoice could not be downloaded: ${writeFailureText(err, 'that change')}`,
+      ),
     ).toBeTruthy()
+    expect(document.body.textContent ?? '').not.toContain(raw)
   })
 })
 

@@ -36,8 +36,9 @@ function queued(): Array<Record<string, unknown>> {
   >
 }
 
-function panel(title: string): HTMLElement {
-  const heading = screen.getByText(title, { selector: 'h2' })
+/** Panels past the quick box are lazy chunks (18182e6ab), so the heading arrives after the tab opens. */
+async function panel(title: string): Promise<HTMLElement> {
+  const heading = await screen.findByText(title, { selector: 'h2' })
   const section = heading.closest('section')
   if (section === null) throw new Error(`no panel titled ${title}`)
   return section as HTMLElement
@@ -87,7 +88,7 @@ describe('/capture/share - the capture tools', () => {
 
     expect(window.localStorage.getItem(DRAFT_KEY)).toBe('Half a thought')
     expect(apiSend).not.toHaveBeenCalled()
-    expect(panel('Quick capture').textContent).toContain('Draft kept: Half a thought')
+    expect((await panel('Quick capture')).textContent).toContain('Draft kept: Half a thought')
   })
 
   it('saves a selection with its source and quote, and undo takes the queued item back', async () => {
@@ -98,7 +99,7 @@ describe('/capture/share - the capture tools', () => {
     render(<CaptureSharePage />)
     openTab('From a selection')
 
-    fireEvent.change(screen.getByLabelText('Selected text'), {
+    fireEvent.change(await screen.findByLabelText('Selected text'), {
       target: { value: 'The mitochondrion is the powerhouse of the cell.' },
     })
     fireEvent.change(screen.getByLabelText('Page address'), {
@@ -123,7 +124,7 @@ describe('/capture/share - the capture tools', () => {
   it('says the microphone is missing rather than recording nothing, and the cap starts off', async () => {
     render(<CaptureSharePage />)
     openTab('Voice')
-    const voice = panel('Voice capture')
+    const voice = await panel('Voice capture')
     expect(within(voice).getByText('transcription off')).toBeTruthy()
 
     await act(async () => {
@@ -162,7 +163,7 @@ describe('/capture/share - the capture tools', () => {
     )
     render(<CaptureSharePage />)
     openTab('Queue')
-    const queue = panel('Capture queue')
+    const queue = await panel('Capture queue')
     await waitFor(() => expect(within(queue).getAllByTestId('capture-console-row').length).toBe(1))
     // The demo form that let a person type a URL into the queue is gone, and no row shows its text.
     expect(within(queue).queryByLabelText('Clip address')).toBeNull()
@@ -172,7 +173,7 @@ describe('/capture/share - the capture tools', () => {
   it('installs a gallery template as a copy, refuses a paid one, and blocks apply until it has a title', async () => {
     render(<CaptureSharePage />)
     openTab('Templates')
-    const templates = panel('Capture templates')
+    const templates = await panel('Capture templates')
 
     const lectureRow = within(templates)
       .getByText(/Lecture note · v1\.0\.0/)
@@ -207,7 +208,7 @@ describe('/capture/share - the capture tools', () => {
   it('marks a broken template and fixes it in one click', async () => {
     render(<CaptureSharePage />)
     openTab('Template structure')
-    const structure = panel('Template structure')
+    const structure = await panel('Template structure')
 
     await act(async () => {
       fireEvent.click(within(structure).getByRole('button', { name: 'Simulate a schema change' }))
@@ -227,7 +228,7 @@ describe('/capture/share - the capture tools', () => {
     apiSend.mockImplementation(async () => ({ markdown: '# The page' }))
     render(<CaptureSharePage />)
     openTab('Clip a page')
-    const clip = panel('Clip a page')
+    const clip = await panel('Clip a page')
 
     fireEvent.change(within(clip).getByLabelText('Page address'), {
       target: { value: 'https://example.com/article' },
