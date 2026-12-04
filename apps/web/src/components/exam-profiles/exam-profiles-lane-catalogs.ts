@@ -25,6 +25,7 @@ import { en as en_are_content } from '@learning-hub/core/i18n/catalogs/lanes/are
 import { en as en_are_disputes } from '@learning-hub/core/i18n/catalogs/lanes/are-disputes'
 import { en as en_are_sitting } from '@learning-hub/core/i18n/catalogs/lanes/are-sitting'
 import { en as en_l8_platform_a11y } from '@learning-hub/core/i18n/catalogs/lanes/l8-platform-a11y'
+import { en as en_l24_exam_profiles_S6_I } from '@learning-hub/core/i18n/catalogs/lanes/l24-exam-profiles-S6-I'
 
 registerLaneCatalogs({
   'a16-exam-a11y': en_a16_exam_a11y,
@@ -34,4 +35,5 @@ registerLaneCatalogs({
   'are-disputes': en_are_disputes,
   'are-sitting': en_are_sitting,
   'l8-platform-a11y': en_l8_platform_a11y,
+  'l24-exam-profiles-S6-I': en_l24_exam_profiles_S6_I,
 })

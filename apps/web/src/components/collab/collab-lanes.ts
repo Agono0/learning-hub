@@ -14,7 +14,8 @@
  * no file under this directory uses is a lane the surface pays for and never paints.
  */
 export const COMPONENT_COLLAB_LANES = [
-  'l4c-collab',
-  'l4c-collab-editing',
-  'l4c-collab-status',
-] as const
+  "l4c-collab",
+  "l4c-collab-editing",
+  "l4c-collab-status",
+  "l6-ink-S6-H",
+] as const;

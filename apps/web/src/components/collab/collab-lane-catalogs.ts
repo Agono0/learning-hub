@@ -21,9 +21,11 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_l4c_collab } from '@learning-hub/core/i18n/catalogs/lanes/l4c-collab'
 import { en as en_l4c_collab_editing } from '@learning-hub/core/i18n/catalogs/lanes/l4c-collab-editing'
 import { en as en_l4c_collab_status } from '@learning-hub/core/i18n/catalogs/lanes/l4c-collab-status'
+import { en as en_l6_ink_S6_H } from '@learning-hub/core/i18n/catalogs/lanes/l6-ink-S6-H'
 
 registerLaneCatalogs({
   'l4c-collab': en_l4c_collab,
   'l4c-collab-editing': en_l4c_collab_editing,
   'l4c-collab-status': en_l4c_collab_status,
+  'l6-ink-S6-H': en_l6_ink_S6_H,
 })

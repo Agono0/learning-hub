@@ -31,6 +31,17 @@ import { en as en_l3p_page_designer_blocks } from '@learning-hub/core/i18n/catal
 import { en as en_l4c_collab } from '@learning-hub/core/i18n/catalogs/lanes/l4c-collab'
 import { en as en_l4d_p10_collab } from '@learning-hub/core/i18n/catalogs/lanes/l4d-p10-collab'
 import { en as en_l5_security_vault } from '@learning-hub/core/i18n/catalogs/lanes/l5-security-vault'
+import { en as en_a4_external_links } from '@learning-hub/core/i18n/catalogs/lanes/a4-external-links'
+import { en as en_a4_heading_anchors } from '@learning-hub/core/i18n/catalogs/lanes/a4-heading-anchors'
+import { en as en_a4_link_relations } from '@learning-hub/core/i18n/catalogs/lanes/a4-link-relations'
+import { en as en_editor_prefs_S6_C } from '@learning-hub/core/i18n/catalogs/lanes/editor-prefs-S6-C'
+import { en as en_history_company_S6_X } from '@learning-hub/core/i18n/catalogs/lanes/history-company-S6-X'
+import { en as en_relation_edges_S6_X } from '@learning-hub/core/i18n/catalogs/lanes/relation-edges-S6-X'
+import { en as en_relations_S6_X } from '@learning-hub/core/i18n/catalogs/lanes/relations-S6-X'
+import { en as en_s4_english_leftovers } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers'
+import { en as en_s6aj_home_links } from '@learning-hub/core/i18n/catalogs/lanes/s6aj-home-links'
+import { en as en_s6am_surgery_prefs } from '@learning-hub/core/i18n/catalogs/lanes/s6am-surgery-prefs'
+import { en as en_s6d_page_shell } from '@learning-hub/core/i18n/catalogs/lanes/s6d-page-shell'
 
 registerLaneCatalogs({
   'a4-links-mentions': en_a4_links_mentions,
@@ -46,4 +57,15 @@ registerLaneCatalogs({
   'l4c-collab': en_l4c_collab,
   'l4d-p10-collab': en_l4d_p10_collab,
   'l5-security-vault': en_l5_security_vault,
+  'a4-external-links': en_a4_external_links,
+  'a4-heading-anchors': en_a4_heading_anchors,
+  'a4-link-relations': en_a4_link_relations,
+  'editor-prefs-S6-C': en_editor_prefs_S6_C,
+  'history-company-S6-X': en_history_company_S6_X,
+  'relation-edges-S6-X': en_relation_edges_S6_X,
+  'relations-S6-X': en_relations_S6_X,
+  's6aj-home-links': en_s6aj_home_links,
+  's6am-surgery-prefs': en_s6am_surgery_prefs,
+  's4-english-leftovers': en_s4_english_leftovers,
+  's6d-page-shell': en_s6d_page_shell,
 })

@@ -25,6 +25,8 @@ import { en as en_l4c_search_export } from '@learning-hub/core/i18n/catalogs/lan
 import { en as en_l4c_search_links } from '@learning-hub/core/i18n/catalogs/lanes/l4c-search-links'
 import { en as en_l4c_search_results } from '@learning-hub/core/i18n/catalogs/lanes/l4c-search-results'
 import { en as en_l4c_search_share } from '@learning-hub/core/i18n/catalogs/lanes/l4c-search-share'
+import { en as en_l6_learning_capture } from '@learning-hub/core/i18n/catalogs/lanes/l6-learning-capture'
+import { en as en_s6b_search_library } from '@learning-hub/core/i18n/catalogs/lanes/s6b-search-library'
 
 registerLaneCatalogs({
   'l4c-page-find': en_l4c_page_find,
@@ -34,4 +36,6 @@ registerLaneCatalogs({
   'l4c-search-links': en_l4c_search_links,
   'l4c-search-results': en_l4c_search_results,
   'l4c-search-share': en_l4c_search_share,
+  'l6-learning-capture': en_l6_learning_capture,
+  's6b-search-library': en_s6b_search_library,
 })

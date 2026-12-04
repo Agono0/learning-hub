@@ -22,6 +22,9 @@ import React, { lazy, Suspense, useEffect, useState } from 'react'
 import { printRouteRequest, type PrintRouteRequest } from '@learning-hub/core/print-route'
 import { PrintDeckSheet } from '@/components/print/PrintDeckSheet'
 import { PrintSheetSwitch } from '@/components/print/PrintSheetSwitch'
+// The lazy sheets register no lanes themselves; this module is the route graph that carries
+// l11b-print, so the sheets paint words instead of keys (./print-lane-catalogs).
+import './print-lane-catalogs'
 
 const PrintPageSheet = lazy(() =>
   import('@/components/print/PrintPageSheet').then((m) => ({ default: m.PrintPageSheet })),

@@ -14,11 +14,12 @@
  * no file under this directory uses is a lane the surface pays for and never paints.
  */
 export const COMPONENT_AMBIENT_LANES = [
-  'a6-ambient-blocklist',
-  'a6-scene-tasks',
-  'l11c-ambient-presets',
-  'l3-designer-settings',
-  'l6v-ambient-prefs',
-  'l8d-platform',
-  't7-ambient-resurface',
-] as const
+  "a6-ambient-blocklist",
+  "a6-scene-tasks",
+  "l11c-ambient-presets",
+  "l3-designer-settings",
+  "l6-mix-layering-S6-N",
+  "l6v-ambient-prefs",
+  "l8d-platform",
+  "t7-ambient-resurface",
+] as const;

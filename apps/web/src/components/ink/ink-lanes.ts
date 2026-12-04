@@ -13,4 +13,9 @@
  * `apps/web/tests/surface-lane-manifests.test.ts` holds the other direction: a lane named here that
  * no file under this directory uses is a lane the surface pays for and never paints.
  */
-export const COMPONENT_INK_LANES = ['s5ink-layers'] as const
+export const COMPONENT_INK_LANES = [
+  "l6-ink-S6-H",
+  "l6-ink-pen-S6-W",
+  "l6-ink-zones-S6-Q",
+  "s5ink-layers",
+] as const;

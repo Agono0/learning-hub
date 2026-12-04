@@ -204,3 +204,137 @@ for (const surface of [...surfaces.values()].sort((a, b) => a.dir.localeCompare(
     })
   })
 }
+
+/**
+ * The catalogs half of the split, checked against the manifest: the direction that shows a
+ * person a raw key. A lane the manifest names but the surface's `*-lane-catalogs.ts` never
+ * imports is not in the route's module graph, so it arrives after paint at best - and stayed a
+ * key for good before `useAppTranslator` subscribed to the catalogs version. Every manifest
+ * lane must be registered there.
+ *
+ * The reverse holds too, with named exceptions. A registration the manifest cannot name is a
+ * lane whose keys the derivation cannot see: a camelCase segment or a hyphenated first segment
+ * fails the scan's key shape, and a key built at runtime (`t(keyFor(x))`) is no literal at all.
+ * Each exception below carries its reason, either a rendered page that showed the raw keys or a
+ * note where it is registered. `scripts/gen-surface-manifests.mjs` regenerates the manifests
+ * from the files; this list is what keeps a registration the generator can never explain from
+ * drifting silently.
+ */
+const CATALOGS_EXTRAS: Record<string, Record<string, string>> = {
+  app: {
+    'a6f-focus-goal':
+      'focusGoal.* keys are camelCase and invisible to the derivation; the render sweep found them raw on /focus/goals',
+    'bulk-share-S6-U':
+      'bulkShare.* keys are camelCase; the render sweep found them raw on /share/bulk',
+    's6j-product-areas':
+      'planShare.* keys are camelCase; the render sweep found them raw on /share/plan/accept and /shared/welcome',
+    'wiring-S6-AE':
+      'the render sweep found its keys raw on /srl; several are camelCase and invisible to the derivation',
+  },
+  'app/courses': {
+    's6an-placement':
+      'placementCheck.* keys are camelCase; the render sweep found them raw on /courses/placement',
+  },
+  'app/design': {
+    'p1-designer-panels':
+      'designerPanels.* keys are camelCase; the render sweep found them raw on /design/layouts',
+  },
+  'app/print': {
+    'l11b-print':
+      'the print sheets are lazy components (src/components/print) that register nothing themselves; this module is the route graph that carries their lane',
+  },
+  'app/reading': {
+    'l6-reading-literals':
+      'l6x.* keys are camelCase (l6x.page.addSource and friends) and invisible to the derivation; the reading library calls them through its idle translator',
+  },
+  'app/workspace-admin': {
+    'l7-forms-export':
+      'no key is visibly called under app/workspace-admin; kept pending owner review rather than risk a runtime-built key',
+  },
+  'src/components': {
+    'a15-route-focus':
+      'shell.skipNav fails the scan key shape (camelCase); the skip link AppShell paints, documented in the catalogs file',
+  },
+  'src/components/capture': {
+    'a16-capture-accessibility':
+      'the keys in use are camelCase (capture.a11y.notify.reasonFailed, capture.a11y.alt.savedPhoto) and invisible to the derivation',
+    'a16-capture-ocr':
+      'the render sweep found capture.ocr.* keys raw on /ingest; most of them are camelCase',
+  },
+  'src/components/designer': {
+    'a15-route-focus':
+      'shell.skipNav fails the scan key shape (camelCase); the skip link FocusManager paints, documented in the catalogs file',
+  },
+  'src/components/reading': {
+    'l18-ocr-text-layer':
+      'read.ocr.* keys are built at runtime by kindLabelKey/bandLabelKey (DocTextSearch, which also registers the lane itself)',
+    'l6-source-trash':
+      'l6.sourceTrash.* keys are camelCase and invisible to the derivation; SourceTrashPanel and ReadingSourceTools call them',
+    's5-rv5x-importer':
+      's5-rv5x-importer.contents.sectionCount fails the scan key shape (hyphenated first segment); ReaderBook renders it',
+  },
+  'src/ui': {
+    'a15-settings-a11y':
+      'ui.toggle.on/off are built at runtime as t(toggleStateKey(checked)) in Toggle.tsx, documented in the catalogs file',
+    'l18-ocr-text-layer':
+      'no key is visibly called under src/ui; kept pending owner review rather than risk a runtime-built key',
+  },
+}
+
+const catalogsFiles = files.filter((file) =>
+  /-lane-catalogs\.ts$/.test(file.split(sep).pop() ?? ''),
+)
+const registrations = new Map<string, string[]>()
+for (const file of catalogsFiles) {
+  const text = readFileSync(file, 'utf8')
+  const registered: string[] = []
+  for (const block of text.matchAll(/registerLaneCatalogs\(\{([^}]*)\}\)/gs)) {
+    for (const match of block[1].matchAll(/['"]([^'"]+)['"]\s*:/g)) registered.push(match[1])
+  }
+  registrations.set(dirname(file), registered)
+}
+
+it('every lane catalogs file belongs to a surface with a manifest', () => {
+  const orphans = catalogsFiles.filter((file) => !surfaces.has(dirname(file)))
+  expect(orphans.map((file) => relative(WEB, file))).toEqual([])
+})
+
+for (const surface of [...surfaces.values()].sort((a, b) => a.dir.localeCompare(b.dir))) {
+  const label = relative(WEB, surface.dir) || '.'
+  const manifest = new Set(surface.lanes)
+  const registered = new Set(registrations.get(surface.dir) ?? [])
+  const allowed = CATALOGS_EXTRAS[label] ?? {}
+
+  describe(`the ${label} lane catalogs`, () => {
+    it('registers every lane the manifest names', () => {
+      const missing = surface.lanes.filter((lane) => !registered.has(lane))
+      expect(
+        missing,
+        'a manifest lane the catalogs file never imports renders as raw keys at first paint',
+      ).toEqual([])
+    })
+
+    it('registers real lanes only', () => {
+      const unknown = [...registered].filter((lane) => !laneKeys.has(lane))
+      expect(unknown, 'catalogs lanes with no catalog file').toEqual([])
+    })
+
+    it('registers no lane the manifest cannot name, beyond the named exceptions', () => {
+      const unexplained = [...registered].filter(
+        (lane) => !manifest.has(lane) && !(lane in allowed),
+      )
+      expect(
+        unexplained,
+        'a registration the manifest cannot name belongs in CATALOGS_EXTRAS with its reason',
+      ).toEqual([])
+    })
+
+    it('carries no stale exception', () => {
+      const stale = Object.keys(allowed).filter((lane) => !registered.has(lane))
+      expect(
+        stale,
+        'a CATALOGS_EXTRAS entry for a lane the catalogs file no longer registers',
+      ).toEqual([])
+    })
+  })
+}

@@ -20,8 +20,10 @@
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_l14b_graph_history_empty } from '@learning-hub/core/i18n/catalogs/lanes/l14b-graph-history-empty'
 import { en as en_l2_pages_graph } from '@learning-hub/core/i18n/catalogs/lanes/l2-pages-graph'
+import { en as en_l6_ink_S6_H } from '@learning-hub/core/i18n/catalogs/lanes/l6-ink-S6-H'
 
 registerLaneCatalogs({
   'l14b-graph-history-empty': en_l14b_graph_history_empty,
   'l2-pages-graph': en_l2_pages_graph,
+  'l6-ink-S6-H': en_l6_ink_S6_H,
 })

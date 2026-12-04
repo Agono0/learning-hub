@@ -25,6 +25,7 @@ import { en as en_l3_designer_settings } from '@learning-hub/core/i18n/catalogs/
 import { en as en_l6v_ambient_prefs } from '@learning-hub/core/i18n/catalogs/lanes/l6v-ambient-prefs'
 import { en as en_l8d_platform } from '@learning-hub/core/i18n/catalogs/lanes/l8d-platform'
 import { en as en_t7_ambient_resurface } from '@learning-hub/core/i18n/catalogs/lanes/t7-ambient-resurface'
+import { en as en_l6_mix_layering_S6_N } from '@learning-hub/core/i18n/catalogs/lanes/l6-mix-layering-S6-N'
 
 registerLaneCatalogs({
   'a6-ambient-blocklist': en_a6_ambient_blocklist,
@@ -34,4 +35,5 @@ registerLaneCatalogs({
   'l6v-ambient-prefs': en_l6v_ambient_prefs,
   'l8d-platform': en_l8d_platform,
   't7-ambient-resurface': en_t7_ambient_resurface,
+  'l6-mix-layering-S6-N': en_l6_mix_layering_S6_N,
 })
