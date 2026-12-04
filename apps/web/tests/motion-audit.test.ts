@@ -179,6 +179,20 @@ describe('registry honesty', () => {
     }
     expect(missing).toEqual([])
   })
+
+  it("points a *.page surface at that route's own page.tsx", () => {
+    // `courses.certificate.page` is the route app/courses/certificate, so its motion is declared
+    // in app/courses/certificate/page.tsx and nowhere else (not a shared hook or a sibling page).
+    const wrong: string[] = []
+    for (const [id, spec] of Object.entries(SURFACE_NOTES) as [string, MotionSurfaceNote][]) {
+      if (!id.endsWith('.page') || !spec.implementedIn) continue
+      const route = id.slice(0, -'.page'.length).split('.').join('/')
+      const path = spec.implementedIn.split(' (')[0]
+      if (path !== `app/${route}/page.tsx`)
+        wrong.push(`${id} -> ${path} (expected app/${route}/page.tsx)`)
+    }
+    expect(wrong).toEqual([])
+  })
 })
 
 describe('registry bundle split', () => {

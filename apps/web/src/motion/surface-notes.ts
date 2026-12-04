@@ -569,8 +569,8 @@ export const SURFACE_NOTES = {
     implementedIn: 'src/components/ui/accordion.tsx',
   },
   'kit.chip-picker': {
-    purpose: 'confirm interaction',
-    note: 'components/ui/chip-picker.tsx: selection confirms on the chip itself; no entrance motion.',
+    purpose: 'static',
+    note: 'components/ui/chip-picker.tsx: no entrance and no choreography; selection confirms on the chip itself with a colour change.',
     implementedIn: 'src/components/ui/chip-picker.tsx',
   },
   'kit.toast': {
@@ -584,8 +584,8 @@ export const SURFACE_NOTES = {
     implementedIn: 'src/ui/Button.tsx (CSS transitions)',
   },
   'kit.stat-card': {
-    purpose: 'confirm interaction',
-    note: 'StatCard.tsx: the value fill transitions width at duration.slow; the card itself stays still.',
+    purpose: 'static',
+    note: 'StatCard.tsx: the card itself stays still; only the progress fill transitions its width.',
     implementedIn: 'src/ui/StatCard.tsx (CSS transitions)',
   },
   'copy.bar': {
@@ -752,7 +752,7 @@ export const SURFACE_NOTES = {
   'canvas.page': {
     purpose: 'explain hierarchy',
     note: 'The page reveals through the GSAP reveal hook (useGsapReveal), which cleans up with gsap.context().revert(); it is not on the framer foundation. Opacity and transform only.',
-    implementedIn: 'src/lib/useGsapReveal.ts (useGsapReveal)',
+    implementedIn: 'app/canvas/page.tsx (useGsapReveal)',
   },
   'categorization.page': {
     purpose: 'explain hierarchy',
@@ -809,7 +809,7 @@ export const SURFACE_NOTES = {
   'games.page': {
     purpose: 'explain hierarchy',
     note: 'The page reveals through the GSAP reveal hook (useGsapReveal), which cleans up with gsap.context().revert(); it is not on the framer foundation. Opacity and transform only.',
-    implementedIn: 'src/lib/useGsapReveal.ts (useGsapReveal)',
+    implementedIn: 'app/games/page.tsx (useGsapReveal)',
   },
   'habits.page': {
     purpose: 'explain hierarchy',
@@ -822,7 +822,7 @@ export const SURFACE_NOTES = {
   'ingest.page': {
     purpose: 'explain hierarchy',
     note: 'The page reveals through the GSAP reveal hook (useGsapReveal), which cleans up with gsap.context().revert(); it is not on the framer foundation. Opacity and transform only.',
-    implementedIn: 'src/lib/useGsapReveal.ts (useGsapReveal)',
+    implementedIn: 'app/ingest/page.tsx (useGsapReveal)',
   },
   'interleaving.page': {
     purpose: 'explain hierarchy',
@@ -855,12 +855,12 @@ export const SURFACE_NOTES = {
   'palace.page': {
     purpose: 'explain hierarchy',
     note: 'The page reveals through the GSAP reveal hook (useGsapReveal), which cleans up with gsap.context().revert(); it is not on the framer foundation. Opacity and transform only.',
-    implementedIn: 'src/lib/useGsapReveal.ts (useGsapReveal)',
+    implementedIn: 'app/palace/page.tsx (useGsapReveal)',
   },
   'palace-3d.page': {
     purpose: 'explain hierarchy',
     note: 'The page reveals through the GSAP reveal hook (useGsapReveal), which cleans up with gsap.context().revert(); it is not on the framer foundation. Opacity and transform only.',
-    implementedIn: 'src/lib/useGsapReveal.ts (useGsapReveal)',
+    implementedIn: 'app/palace-3d/page.tsx (useGsapReveal)',
   },
   'permissions.page': {
     purpose: 'explain hierarchy',
@@ -869,7 +869,7 @@ export const SURFACE_NOTES = {
   'pretest.page': {
     purpose: 'explain hierarchy',
     note: 'The page reveals through the GSAP reveal hook (useGsapReveal), which cleans up with gsap.context().revert(); it is not on the framer foundation. Opacity and transform only.',
-    implementedIn: 'src/lib/useGsapReveal.ts (useGsapReveal)',
+    implementedIn: 'app/pretest/page.tsx (useGsapReveal)',
   },
   'prototype-exemplar.page': {
     purpose: 'explain hierarchy',
