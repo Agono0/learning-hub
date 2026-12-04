@@ -40,13 +40,17 @@ describe('response count on the form list', () => {
 
   it('writes Arabic-Indic digits when the preference is arab', () => {
     const text = listText('arab', 12)
-    expect(text).toContain('١٢ ردود')
-    expect(text).not.toContain('12 ردود')
+    // 12 is the Arabic "many" form (11 to 99), not "few" (3 to 10): the catalog plural says ردًّا.
+    expect(text).toContain('١٢ ردًّا')
+    expect(text).not.toContain('12 ردًّا')
+    // And the state badge is a word, not the raw key.
+    expect(text).not.toContain('l7.forms.list.state')
   })
 
   it('writes Latin digits when it is latn, and by default', () => {
     const text = listText('latn', 12)
-    expect(text).toContain('12 ردود')
+    expect(text).toContain('12 ردًّا')
+    expect(text).not.toContain('l7.forms.list.state')
     expect(text).not.toMatch(/[٠-٩]/)
   })
 })
