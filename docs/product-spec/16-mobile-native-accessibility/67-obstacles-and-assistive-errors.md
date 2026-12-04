@@ -87,7 +87,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Recent values prefilled.
 - **Test plan:** UI test.
 - **Sources:** our design
-- **Baseline:** `[~]` the recent-value memory is now owned by `packages/core/src/cognitive/defaults.ts` (verified by running, 7 cases in `packages/core/tests/defaults.test.ts`): `recordRecentValue` keeps one entry per value, folded so `Cairo` and `  cairo ` are the same entry, newest first and capped at `RECENT_VALUES_PER_FIELD` (5); `prefillField` and `prefillForm` fill a form from it and report `source: 'recent'`; `choiceOptions` lists past values ahead of the caller's suggestions so the field offers a list instead of a blank box; `clearFieldDefaults` forgets one field and `resetDefaults` forgets everything. Still open: no form in the app calls it yet, so no screen prefills today.
+- **Baseline:** `[~]` the recent-value memory is now owned by `packages/core/src/cognitive/defaults.ts` (verified by running, 7 cases in `packages/core/tests/defaults.test.ts`): `recordRecentValue` keeps one entry per value, folded so `Cairo` and ` cairo` are the same entry, newest first and capped at `RECENT_VALUES_PER_FIELD` (5); `prefillField` and `prefillForm` fill a form from it and report `source: 'recent'`; `choiceOptions` lists past values ahead of the caller's suggestions so the field offers a list instead of a blank box; `clearFieldDefaults` forgets one field and `resetDefaults` forgets everything. Still open: no form in the app calls it yet, so no screen prefills today.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OBS-005 Distraction control
