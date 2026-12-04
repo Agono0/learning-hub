@@ -489,6 +489,7 @@ in batch B.
 | `/settings/admin`              | settings                  | static: dense table                                                                                                                      |
 | `/settings/billing`            | settings                  | static: operational                                                                                                                      |
 | `/settings/browser`            | settings                  | static: form                                                                                                                             |
+| `/settings/capture`            | settings                  | static: form                                                                                                                             |
 | `/settings/compliance`         | settings                  | static: operational                                                                                                                      |
 | `/settings/deletions`          | settings                  | static: form                                                                                                                             |
 | `/settings/developer`          | settings                  | `webhooks.delivery-log` (static), `webhooks.inbound-list` (list-stagger), `webhooks.manage-list` (list-stagger)                          |

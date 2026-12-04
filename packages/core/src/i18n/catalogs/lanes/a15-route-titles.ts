@@ -88,4 +88,7 @@ export const en: Record<string, string> = {
   'route.title.terms': 'Terms glossary',
   'route.title.themes.collections': 'Theme collections',
   'route.title.courses.catalogue': 'Course catalogue',
+  'route.title.billing': 'Billing',
+  'route.title.settings.billing': 'Billing settings',
+  'route.title.pages.designer': 'Page designer',
 }
