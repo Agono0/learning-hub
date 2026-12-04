@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-04",
-  "unreachable": 447,
+  "unreachable": 445,
   "modules": [
     "packages/core/src/a11y/error-prevention.ts",
     "packages/core/src/account/signin-history.ts",
@@ -140,13 +140,11 @@
     "packages/core/src/focus/partner/shared-device.ts",
     "packages/core/src/focus/partner/timing.ts",
     "packages/core/src/focus/plan-handoff/suggestion.ts",
-    "packages/core/src/focus/plan-handoff/weekly-view.ts",
     "packages/core/src/focus/plan-handoff/write-back.ts",
     "packages/core/src/focus/resume/device-move.ts",
     "packages/core/src/focus/resume/room-presence.ts",
     "packages/core/src/focus/start/planner-handoff.ts",
     "packages/core/src/focus/start/room-start.ts",
-    "packages/core/src/focus/weekly-review.ts",
     "packages/core/src/footnotes/export.ts",
     "packages/core/src/footnotes/index.ts",
     "packages/core/src/footnotes/popover.ts",

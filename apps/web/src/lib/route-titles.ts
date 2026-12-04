@@ -99,6 +99,7 @@ export const ROUTE_TITLE_KEYS: Readonly<Record<string, string>> = {
   '/flexibility': 'shell.nav.flexibility',
   '/focus': 'shell.nav.focus',
   '/focus/goals': 'focusGoal.title',
+  '/focus/review': 'focWeek.title',
   '/forms': 'route.title.forms',
   '/free-recall': 'shell.nav.free-recall',
   '/games': 'shell.nav.games',
