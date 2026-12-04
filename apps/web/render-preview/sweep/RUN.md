@@ -1,0 +1,62 @@
+# Page render sweep
+
+Photographs **every page** in `apps/web/app`, at 360 and 1280, in light and dark, and records what
+each one did. It exists because a page can bundle and still be broken: `/online` shipped
+`<InstalledThemesPanel />` with no import, `/planner` shipped `useEffect` and `hydratePlannerDay`
+with no import. esbuild bundles all of that happily. A render does not.
+
+This is the page-level sibling of the harness next door (`../RUN.md`), which photographs one
+component at a time with hand-written fixtures. Same stubs, same CSS build, same Chromium.
+
+## Shoot one page
+
+```bash
+cd apps/web
+node render-preview/sweep/build-css-sweep.mjs          # once, or after a class change
+node render-preview/sweep/sweep.cjs --pages=app/planner/page.tsx --shoot
+```
+
+`--pages` is a comma list of path substrings. Without `--shoot` it only bundles, which is the fast
+pass over the whole app.
+
+## Shoot everything
+
+```bash
+cd apps/web
+node render-preview/sweep/build-css-sweep.mjs
+node render-preview/sweep/sweep.cjs --shoot                # all pages, four variants each
+node render-preview/sweep/sweep.cjs --from=60 --limit=40 --shoot   # a batch, when a full run is
+                                                                   # too long for one call
+```
+
+A full run is about three seconds per page for four variants, so ~12 minutes for the app. Run it in
+batches if your session has a time limit; each batch re-bundles only what it shoots.
+
+## Output
+
+- Screenshots: `/downloads/sweep/<slug>-<width>-<theme>.png`, where slug is the page path with
+  non-alphanumerics turned into dashes.
+- Results: `/tmp/sweep-results.json`, one row per page: `status` (`bundled`, `server-component`,
+  `cannot-bundle`), `crashed`, `empty`, `errors`, and per-variant `probe` with node count, text
+  length, the computed body background and colour, and overflow.
+
+Read `crashed` as "the browser threw". A `pageerror` with `ReferenceError: X is not defined` is a
+missing import and a real bug. A `TypeError: Cannot read properties of undefined (reading 'x')` is
+usually the empty `fetch` stub this sweep installs, not the page: give the page fixtures before
+filing it.
+
+## What it can and cannot see
+
+- It mounts a page's **default export** when the page is a client component. The 98 server
+  components in `app/` cannot be mounted here at all and are reported as `server-component`: untried,
+  not fine. Mount their client children directly if you need them.
+- No HTTP layer, no Next runtime, no auth: `next/navigation`, `next/headers`, `next/font/google`,
+  `next/image` and `server-only` are stubbed (`stub-next.tsx`), and `@/lib/transport` is replaced by
+  `stub-transport-full.ts`, which has the whole transport surface and answers every call with an
+  empty object. A page that needs data will render its empty state or throw; that is the harness
+  limit.
+- Playwright's bundled Chromium is not installed on this box. The runner launches
+  `/usr/bin/google-chrome` when it exists and falls back to Playwright's own binary.
+- The palette is the `dark` class on `<html>`, which is what `app/globals.css` keys on. The sweep
+  sets it per variant and never trusts a class string: it reports the computed `background-color`
+  and `color` from the rendered page.

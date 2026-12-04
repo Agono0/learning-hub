@@ -2,7 +2,8 @@
  * /api/collab/presence (spec 09-collaboration COL-002, COL-003).
  *
  * GET    ?workspaceId=&pageId=                      who is on the page now: one entry per person with the
- *        most active state, device and tab counts and a colour, plus the other people's live cursors.
+ *        most active state, device and tab counts, a colour and one row per device (state, tab count,
+ *        last seen), plus the other people's live cursors.
  * POST   ?workspaceId=  { pageId, deviceId, tabId, state, cursor? }   a heartbeat, every 15 s while the tab
  *        is visible. It answers with the same snapshot, so one round trip refreshes the avatar stack.
  * DELETE ?workspaceId=&pageId=&deviceId=&tabId=     a clean close of one tab.
@@ -23,6 +24,7 @@ import {
   heartbeatSchema,
   type TabRow,
 } from '@learning-hub/core/collab-presence'
+import { groupDeviceRows } from '@learning-hub/core/collaborative'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../../pages/route'
@@ -69,6 +71,7 @@ function snapshot(pageId: string, selfId: string) {
     joinedAt: s.joinedAt,
   }))
   const participants = collapseParticipants(rows, { now })
+  const devicesByUser = groupDeviceRows(rows, now)
   const colors = assignColors(participants.map((p) => p.userId))
   const cursors = sessions
     .filter((s) => s.userId !== selfId && s.cursorJson)
@@ -79,7 +82,11 @@ function snapshot(pageId: string, selfId: string) {
         head: number
         updatedAt: number
       }
-      return cursorVisible(c, now) ? [{ userId: s.userId, tabId: s.tabId, ...c }] : []
+      // The state travels with the cursor: a viewer's state is clamped to viewing above, and a
+      // viewing participant never produces an edit hint (COL-006 rule 3).
+      return cursorVisible(c, now)
+        ? [{ userId: s.userId, tabId: s.tabId, state: s.state, ...c }]
+        : []
     })
   return {
     ok: true,
@@ -88,6 +95,8 @@ function snapshot(pageId: string, selfId: string) {
     participants: participants.map((p) => ({
       ...p,
       color: colors.get(p.userId) ?? COLLAB_PALETTE[0],
+      // One row per device, for the panel's device list. No name: the table has no name column.
+      devices: devicesByUser.get(p.userId) ?? [],
     })),
     cursors,
   }

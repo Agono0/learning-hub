@@ -1,7 +1,7 @@
 'use client'
 import React from 'react'
 import { initialsOf, stackLayout, type PresenceState } from '@learning-hub/core/collab-presence'
-import type { PresenceSettings } from '@learning-hub/core/collaborative'
+import type { DeviceSessionRow, PresenceSettings } from '@learning-hub/core/collaborative'
 import { PresencePrivacySettings } from './PresencePrivacySettings'
 import { QueueSizeChip, type QueueFacts } from './QueueSizeChip'
 import { MotionSurface } from '@/motion'
@@ -14,6 +14,8 @@ export interface PresencePerson {
   deviceCount: number
   tabCount: number
   color: string
+  /** One row per device, when the host has session rows to group. No name: see `groupDeviceRows`. */
+  devices?: DeviceSessionRow[]
 }
 
 const t0: Translate = (key) => key
@@ -104,6 +106,7 @@ export function PresencePanelView({
   t?: Translate
 }) {
   const others = people.filter((p) => p.userId !== self)
+  const now = Date.now()
   return (
     <MotionSurface id="collab.presence-panel" as="div" className="contents">
       <section
@@ -168,6 +171,31 @@ export function PresencePanelView({
                 <span className="text-xs text-neutral-500 dark:text-neutral-400">
                   {t('collab.presence.tabs', { count: p.tabCount })}
                 </span>
+              ) : null}
+              {p.devices && p.devices.length > 0 ? (
+                <ul data-testid={`presence-devices-${p.userId}`} className="w-full space-y-1 ps-5">
+                  {p.devices.map((device) => {
+                    const seconds = Math.max(0, Math.round((now - device.lastSeenAt) / 1000))
+                    return (
+                      <li
+                        key={device.deviceId}
+                        data-testid="presence-device-row"
+                        data-state={device.state}
+                        className="flex flex-wrap items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400"
+                      >
+                        <span>{t(`collab.presence.state.${device.state}`)}</span>
+                        {device.tabCount > 1 ? (
+                          <span>{t('collab.presence.tabs', { count: device.tabCount })}</span>
+                        ) : null}
+                        <span>
+                          {seconds <= 5
+                            ? t('collab.presence.device.now')
+                            : t('collab.presence.device.seen', { seconds })}
+                        </span>
+                      </li>
+                    )
+                  })}
+                </ul>
               ) : null}
             </li>
           ))}

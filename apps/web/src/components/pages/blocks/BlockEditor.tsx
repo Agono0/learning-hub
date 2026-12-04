@@ -32,7 +32,12 @@ import {
   type BlockMenuItem,
 } from '@learning-hub/core/blocks/index'
 import { codePointOffset, diffText, mapOffset, utf16Offset } from '@learning-hub/core/collab-merge'
+import { OVERLAP_MS } from '@learning-hub/core/collaborative'
 import { RowCursors } from '../../collab/RowCursors'
+import { EditHintChip } from '../../collab/EditHint'
+import { hintsByBlock } from '../../collab/edit-hints-view'
+import { BlockCompositionGate } from '../../collab/composition-gate'
+import { planRemoteText } from '../../collab/remote-text'
 import { useCollabSession } from '../../collab/useCollabSession'
 import { useLiveFlag } from '../../collab/useLiveFlag'
 import { useRemoteCursors } from '../../collab/useRemoteCursors'
@@ -157,16 +162,36 @@ export function BlockEditor({
   pageId,
   workspaceId,
   revision = 0,
+  readOnly = false,
+  collabPaused = false,
 }: {
   pageId: string
   workspaceId: string
   /** Bumped by the page workspace after a saved Markdown body rewrote the tree. */
   revision?: number
+  /**
+   * The caller may read this page and not write it (COL-010 rule 3). The rows render as text and the
+   * field refuses typing, so a viewer cannot fill a row with words the save then refuses - and a
+   * read-only client has no local edit to send, which is the state rule 3 describes.
+   */
+  readOnly?: boolean
+  /**
+   * Co-editing is off for this page right now even though the workspace switch is on (COL-010 rule 8):
+   * a page whose history is being restored has its whole body replaced, so a live session would be
+   * reconciling operations against a tree that is about to be swapped underneath it. The page shows
+   * the reason; this only stops the session and the cursor channel from running.
+   */
+  collabPaused?: boolean
 }) {
   const [blocks, setBlocks] = useState<Block[]>([])
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [focusId, setFocusId] = useState<string | null>(null)
+  /**
+   * The row the local user last typed into, and when. It turns a hint on that row into the overlap
+   * form for 5 s (COL-006 rule 5), and it is only ever read while a hint is already there.
+   */
+  const [typedRow, setTypedRow] = useState<{ blockId: string; at: number } | null>(null)
   /**
    * The block that grew out of the first row of an empty page. That row keeps its textarea when the
    * insert lands, so the caret, the focus and anything typed while the request was on the wire stay
@@ -754,37 +779,89 @@ export function BlockEditor({
    */
   const onRemoteText = useCallback(
     ({ blockId, text }: { blockId: string; text: string }) => {
+      const block = blocksRef.current.find((b) => b.id === blockId)
+      // A row ref can be a divider's focusable div, which has no text field at all: narrow before
+      // touching value or selection, or a remote op on a divider row throws on setSelectionRange.
       const el = asArea(refs.current[blockId])
-      if (!el || el.value === text) return
-      const change = diffText(el.value, text)
-      const focused = document.activeElement === el
-      const start = codePointOffset(el.value, el.selectionStart)
-      const end = codePointOffset(el.value, el.selectionEnd)
-      el.value = text
-      if (focused && change) {
-        el.setSelectionRange(
-          utf16Offset(text, mapOffset(start, change)),
-          utf16Offset(text, mapOffset(end, change)),
-        )
+      const plan = planRemoteText({
+        hasField: Boolean(el),
+        fieldValue: el?.value ?? null,
+        currentText: block ? toPlainText(block.text ?? []) : '',
+        mergedText: text,
+      })
+      if (plan.persistText === null) return
+      if (el && plan.fieldWrite !== null) {
+        const change = diffText(el.value, plan.fieldWrite)
+        const focused = document.activeElement === el
+        const start = codePointOffset(el.value, el.selectionStart)
+        const end = codePointOffset(el.value, el.selectionEnd)
+        el.value = plan.fieldWrite
+        if (focused && change) {
+          el.setSelectionRange(
+            utf16Offset(plan.fieldWrite, mapOffset(start, change)),
+            utf16Offset(plan.fieldWrite, mapOffset(end, change)),
+          )
+        }
+      }
+      // A row with no field on screen has no debounce to wait on and nothing to read back later:
+      // its merged text is persisted now, or the op is lost (COL-010).
+      if (!el) {
+        if (!block) return
+        heldText.current[blockId] = plan.persistText
+        void save([
+          { kind: 'update', id: blockId, text: editRuns(block.text ?? [], plan.persistText) },
+        ])
+        return
       }
       window.clearTimeout(persistTimers.current[blockId])
       persistTimers.current[blockId] = window.setTimeout(() => {
-        const block = blocksRef.current.find((b) => b.id === blockId)
+        const current = blocksRef.current.find((b) => b.id === blockId)
         const field = asArea(refs.current[blockId])
-        if (!block || !field || field.value === toPlainText(block.text ?? [])) return
+        if (!current || !field || field.value === toPlainText(current.text ?? [])) return
         heldText.current[blockId] = field.value
-        void save([{ kind: 'update', id: blockId, text: editRuns(block.text ?? [], field.value) }])
+        void save([
+          { kind: 'update', id: blockId, text: editRuns(current.text ?? [], field.value) },
+        ])
       }, 800)
     },
     [save],
   )
+  /**
+   * Remote text waits while the local user is mid-composition in that row (COL-006 rule 6): writing
+   * into the field under an active IME composition cancels the composition and loses their input.
+   */
+  const compositionGate = useRef(new BlockCompositionGate<{ blockId: string; text: string }>())
+  const receiveRemoteText = useCallback(
+    (change: { blockId: string; text: string }) => {
+      for (const ready of compositionGate.current.push(change.blockId, change)) onRemoteText(ready)
+    },
+    [onRemoteText],
+  )
   const collab = useCollabSession({
     workspaceId,
     pageId,
-    enabled: liveFlag.live && loaded,
-    onRemoteText,
+    enabled: liveFlag.live && loaded && !collabPaused,
+    onRemoteText: receiveRemoteText,
   })
-  const cursors = useRemoteCursors({ workspaceId, pageId, enabled: liveFlag.live && loaded })
+  const cursors = useRemoteCursors({
+    workspaceId,
+    pageId,
+    enabled: liveFlag.live && loaded && !collabPaused,
+  })
+  // Who else is in a row right now, as the soft hint COL-006 asks for. Advisory: it never blocks a
+  // keystroke and it is empty unless live editing is on and someone else is in the row.
+  const hints = hintsByBlock(cursors.cursors, {
+    selfUserId: cursors.self,
+    now: Date.now(),
+    visibleBlockIds: new Set(live.map((b) => b.id)),
+    typedBlockId: typedRow?.blockId,
+    typedAt: typedRow?.at,
+  })
+  useEffect(() => {
+    if (!typedRow) return
+    const timer = window.setTimeout(() => setTypedRow(null), OVERLAP_MS)
+    return () => window.clearTimeout(timer)
+  }, [typedRow])
   useEffect(
     () => () => {
       Object.values(persistTimers.current).forEach((id) => window.clearTimeout(id))
@@ -938,7 +1015,15 @@ export function BlockEditor({
           }}
           aria-label={t('blocks.editor.blockLabel', { type })}
           aria-controls={menu !== null && block && menu.id === block.id ? 'block-menu' : undefined}
+          onCompositionStart={() => {
+            if (block) compositionGate.current.begin(block.id)
+          }}
+          onCompositionEnd={() => {
+            if (!block) return
+            for (const held of compositionGate.current.end(block.id)) onRemoteText(held)
+          }}
           rows={1}
+          readOnly={readOnly}
           dir="auto"
           wrap={type === 'code' && props.wrap !== true ? 'off' : 'soft'}
           spellCheck={type !== 'code'}
@@ -948,6 +1033,7 @@ export function BlockEditor({
             if (block) {
               onInput(event, block)
               collab.localEdit(block.id, event.currentTarget.value)
+              setTypedRow({ blockId: block.id, at: Date.now() })
             } else fit(event.currentTarget)
           }}
           onSelect={(event) => {
@@ -1088,6 +1174,14 @@ export function BlockEditor({
             cursors={cursors.cursors.filter((c) => c.blockId === block.id)}
             self={cursors.self}
             rowWidthPx={refs.current[block.id]?.clientWidth ?? 320}
+            t={t}
+          />
+        ) : null}
+        {block ? (
+          // COL-006 rule 8: the chip while the block is open, the margin dot once it is collapsed.
+          <EditHintChip
+            hint={hints.get(block.id) ?? null}
+            collapsed={type === 'toggle' && props.open !== true}
             t={t}
           />
         ) : null}

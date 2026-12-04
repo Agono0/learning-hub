@@ -25,6 +25,7 @@ import {
   retirePublishToken,
   revokePublishedDescendants,
   savePublishedPage,
+  setLevelMeter,
 } from '@learning-hub/db'
 import {
   PUBLIC_EXPOSURE_RULES,
@@ -41,6 +42,8 @@ import {
 import { isPrivateBlock } from '@learning-hub/core/pages/public-render'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { guardHostedWrite } from '@/server/plan-guard'
+import { currentCycleByLimit } from '@/server/usage-readings'
 import {
   conflict,
   pageAction,
@@ -204,6 +207,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
     const previous = getPublishedPage(pageId)
     const pages = listStoredPages(workspaceId)
 
+
     if (input.regenerate) {
       const retired = previous?.token ?? null
       const plan = planRegenerateToken({ record: previous, token: freshToken(), now })
@@ -235,6 +239,20 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
         throw new ApiError(400, 'Invalid expiry', { messageId: plan.refusal })
       refuse(plan.refusal)
     }
+    // The plan check runs on a publish that would otherwise succeed, so a page that cannot be
+    // published at all still answers with its own refusal and never with a limit refusal.
+    // A page that is not live yet costs one of the plan's published pages; re-publishing or changing
+    // a setting does not (USE-001 rule 8). The level is the live row count in this request, so the
+    // check is exact before any meter row exists.
+    if (!input.regenerate && (!previous || publishStatus(previous, now) !== 'live')) {
+      guardHostedWrite({
+        limitKey: 'published_pages',
+        usage: listLivePublishedPages(workspaceId, now).length,
+        pending: 1,
+        now: new Date(now).toISOString(),
+      })
+    }
+
     const record: PublishedPageRecord = {
       ...plan.record,
       workspaceId,
@@ -274,6 +292,15 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
         now,
       })
     }
+    // The meter is written only after the rows exist, so the usage screen and the rows agree.
+    setLevelMeter({
+      workspaceId,
+      limitKey: 'published_pages',
+      windowStart: currentCycleByLimit('UTC', new Date(now).toISOString()).published_pages,
+      windowEnd: null,
+      unit: 'count',
+      value: listLivePublishedPages(workspaceId, now).length,
+    })
     return Response.json({ publish: stateOf(record, now), publishedChildren })
   })
 })

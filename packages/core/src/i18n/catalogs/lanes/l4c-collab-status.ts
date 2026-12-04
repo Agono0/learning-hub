@@ -1,0 +1,24 @@
+/**
+ * Message keys owned by the co-editing status line: the merge notice (COL-007), the divergence
+ * counter a reconnect reports (COL-010 rule 7), and the recovery action beside a collaboration
+ * error (COL-018). The error sentence itself is not here: core carries
+ * one English and one Arabic sentence per code in `COLLAB_ERRORS`, and the surface shows that one.
+ */
+export const en: Record<string, string> = {
+  'collab.status.merge.info':
+    '{count, plural, one {1 change from another device was merged} other {# changes from another device were merged}}',
+  'collab.status.merge.warning':
+    '{count, plural, one {1 change was merged} other {# changes were merged}}, and {conflicts, plural, one {1 conflict needs a look} other {# conflicts need a look}}',
+  'collab.status.merge.queued': 'Your changes will be merged when focus mode ends.',
+  'collab.status.divergence':
+    '{count, plural, one {Reconnected after a divergence; this page now shows the server version} other {Reconnected after # divergences; this page now shows the server version}}',
+  'collab.status.dismiss': 'Dismiss',
+  'collab.status.action.retry': 'Try again',
+  'collab.status.action.join-read-only': 'Join read-only',
+  'collab.status.action.update-app': 'Update the app',
+  'collab.status.action.wait': 'Wait a moment',
+  'collab.status.action.sign-in-again': 'Sign in again',
+  'collab.status.action.export-and-free-space': 'Export and free space',
+  'collab.status.action.open-read-only-copy': 'Open a read-only copy',
+  'collab.status.action.leave': 'Leave this page',
+}

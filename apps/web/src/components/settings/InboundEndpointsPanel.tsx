@@ -18,6 +18,7 @@ import {
   type InboundEndpointView,
 } from '@/lib/webhooks-api'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 
 interface WorkspaceRow {
   id: string

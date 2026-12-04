@@ -24,6 +24,9 @@ export const API_ERROR_CODES: Readonly<Record<string, number>> = {
   payload_too_large: 413,
   server_error: 500,
   unsupported_version: 400,
+  // A hosted plan limit refused the write (ENT-003; the same code LIMIT_REFUSAL_CODE carries, so a
+  // client keys off one code and not a second spelling of it).
+  'plan.limit.exceeded': 403,
 }
 
 export function statusFor(code: string): number {

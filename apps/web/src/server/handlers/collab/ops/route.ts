@@ -13,11 +13,11 @@
  * usable when the payloads are encrypted later. A page outside the principal's workspace answers 404.
  */
 import { z } from 'zod'
-import { collabOpsRepo } from '@learning-hub/db'
+import { appendPageAudit, collabOpsRepo } from '@learning-hub/db'
 import { opCreatedBy, opStorageKey, opsBatchSchema, type Op } from '@learning-hub/core/collab-merge'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { pageAction, pageScope } from '../../pages/route'
+import { pageAction, pageScope, requireWorkspaceWriteSeat } from '../../pages/route'
 import { scopedPage } from '../../pages/_collab'
 
 const noStore = { 'cache-control': 'no-store' }
@@ -62,7 +62,15 @@ export const GET = withRoute(async (req: Request) => {
     return Response.json(
       {
         ok: true,
-        ops: page.map((r) => ({ seq: r.id, replica: r.replica, op: JSON.parse(r.opJson) as Op })),
+        // The actor travels with the op (COL-010 rule 5): an activity entry that names nobody is not
+        // an activity entry, and a client showing "who changed this" cannot recover the person from
+        // the replica, which is a browser. Null on ops written before migration 540.
+        ops: page.map((r) => ({
+          seq: r.id,
+          replica: r.replica,
+          actor: r.actorId ?? null,
+          op: JSON.parse(r.opJson) as Op,
+        })),
         lastSeq: collabOpsRepo.lastSeq(query.pageId),
         nextAfter: page.length ? page[page.length - 1]!.id : query.after,
         hasMore,
@@ -74,10 +82,12 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true })
-  // LH-AUTH: writing ops is a page edit, so the page role is the gate. The workspace is authorised
-  // before the body is read, so a caller with no seat gets 403 rather than a schema complaint.
-  readQuery(req, postQuery)
-  pageScope(req, 'content.edit')
+  // LH-AUTH: writing ops is a page edit, and the workspace is authorised before the body is read, so a
+  // caller with no seat gets 403 rather than a schema complaint. The refusal is 403 for a seat that may
+  // read and not write, not the page 404 (COL-010 rule 3): a sync client that sees 404 drops its queue
+  // as though the page were gone. A page in another workspace still answers 404 below, in scopedPage.
+  const query = readQuery(req, postQuery)
+  requireWorkspaceWriteSeat(principal, query.workspaceId)
   const body = await readJson(req, opsBatchSchema)
   return pageAction(() => {
     scoped(req, principal, body.pageId, 'content.edit')
@@ -89,8 +99,21 @@ export const POST = withRoute(async (req: Request) => {
       opKey: opStorageKey(op as Op),
       replica: body.replica,
       opJson: JSON.stringify(op),
+      // The principal settled above is the author of every op in this batch: a replica posts only its
+      // own (checked immediately above), so the batch has one person behind it.
+      actorId: principal.actorId,
     }))
     const result = collabOpsRepo.appendOps(body.pageId, stored)
+    // LH-AUTH: appending ops is a page edit, and the caller settled above is the author of the ops
+    // in this batch - a replica posts only its own. Without this row a remote edit landed on the
+    // page with nobody's name on it, while the blocks save path recorded the persister.
+    appendPageAudit({
+      workspaceId: query.workspaceId,
+      pageId: body.pageId,
+      action: 'edit',
+      actorId: principal.actorId,
+      detail: `ops: ${body.ops.length} ${body.ops.length === 1 ? 'op' : 'ops'}`,
+    })
     return Response.json({ ok: true, ...result }, { status: 201, headers: noStore })
   })
 })

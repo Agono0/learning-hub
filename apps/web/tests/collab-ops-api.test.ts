@@ -32,7 +32,7 @@ const read = async (after = 0, limit?: number) =>
       ),
     )
   ).json()) as {
-    ops: { seq: number; replica: string; op: Op }[]
+    ops: { seq: number; replica: string; actor: string | null; op: Op }[]
     lastSeq: number
     nextAfter: number
     hasMore: boolean
@@ -146,5 +146,69 @@ describe('/api/collab/ops', () => {
     const ok = { k: 'bi', id: { c: 1, r: 'A' }, after: null, block: 'x' }
     expect((await append([ok], {}, `?workspaceId=${w2.workspace.id}`)).status).toBe(404)
     expect((await append([ok], {}, '')).status).toBe(400)
+  })
+
+  it('answers 403, not 404, when the caller may read the page and not write it (COL-010 rule 3)', async () => {
+    const db = await import('@learning-hub/db')
+    const viewer = db.createVerifiedSession({
+      actorId: 'a-viewer',
+      kind: 'browser',
+      deviceLabel: 'v',
+    })
+    const workspaceId = new URLSearchParams(scope).get('workspaceId')!
+    db.addPageWorkspaceMember({ workspaceId, principalId: 'a-viewer', role: 'viewer' })
+    const headers = {
+      cookie: `lh_session=${encodeURIComponent(viewer.token)}`,
+      host: 'localhost',
+      'sec-fetch-site': 'same-origin',
+    }
+    const ok = { k: 'bi', id: { c: 950, r: 'A' }, after: null, block: 'refused' }
+    const res = await H.POST(req(`?${scope}`, 'POST', { pageId, replica: 'A', ops: [ok] }, headers))
+    expect(res.status).toBe(403)
+    expect((await res.json()).code).toBe('read_only')
+    expect((await read()).ops.some((o) => o.op.k === 'bi' && o.op.id.c === 950)).toBe(false)
+  })
+
+  it('credits the posting caller as the author of the batch in the page audit', async () => {
+    const db = await import('@learning-hub/db')
+    const ok = { k: 'bi', id: { c: 900, r: 'A' }, after: null, block: 'audited' }
+    const res = await append([ok, { ...ok, id: { c: 901, r: 'A' } }])
+    expect(res.status).toBe(201)
+    const edit = db.listPageAudit(pageId).find((row) => row.detail === 'ops: 2 ops')
+    expect(edit?.action).toBe('edit')
+    expect(edit?.actorId).toBe(db.getOwnerActorId())
+  })
+
+  it('names the settled principal on every op it returns, not the replica (COL-010 rule 5)', async () => {
+    const db = await import('@learning-hub/db')
+    const start = (await read()).lastSeq
+    const mine = { k: 'bi', id: { c: 700, r: 'A' }, after: null, block: 'attributed' }
+    expect((await append([mine])).status).toBe(201)
+    const first = await read(start)
+    expect(first.ops).toHaveLength(1)
+    expect(first.ops[0]!.actor).toBe(db.getOwnerActorId())
+
+    // A member's op carries the member, not the workspace owner, and not the replica: the replica id
+    // names a browser, and every client of a shared page posts with replica 'A'.
+    const workspaceId = new URLSearchParams(scope).get('workspaceId')!
+    const writer = db.createVerifiedSession({
+      actorId: 'a-writer',
+      kind: 'browser',
+      deviceLabel: 'w',
+    })
+    db.addPageWorkspaceMember({ workspaceId, principalId: 'a-writer', role: 'editor' })
+    const headers = {
+      cookie: `lh_session=${encodeURIComponent(writer.token)}`,
+      host: 'localhost',
+      'sec-fetch-site': 'same-origin',
+    }
+    const theirs = { k: 'bi', id: { c: 701, r: 'A' }, after: null, block: 'member' }
+    const res = await H.POST(
+      req(`?${scope}`, 'POST', { pageId, replica: 'A', ops: [theirs] }, headers),
+    )
+    expect(res.status).toBe(201)
+    const all = await read(start)
+    expect(all.ops.find((o) => o.op.k === 'bi' && o.op.id.c === 701)?.actor).toBe('a-writer')
+    expect(all.ops.every((o) => o.actor !== 'A')).toBe(true)
   })
 })

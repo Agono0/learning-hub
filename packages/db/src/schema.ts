@@ -2237,6 +2237,61 @@ export const quickCaptures = table(
   ],
 )
 
+export type QuickCaptureRow = typeof quickCaptures.$inferSelect
+
+/**
+ * Idempotency records for capture requests (migration 611, spec 17.8 CRL-001, CRL-003).
+ *
+ * One row per client generated input id: the item it produced, the hash of what was sent and the
+ * extension version that sent it. A repeat inside 30 days answers with the stored item; different
+ * content under the same id is a 409. Only the hash is kept, never the capture text, so a row here
+ * adds nothing readable to a backup.
+ */
+export const captureInputs = table(
+  'capture_inputs',
+  {
+    /** The client generated input id (26 character Crockford id, or a client id an older client sends). */
+    id: text('id').primaryKey(),
+    /** The `quick_captures` row the first request created. */
+    itemId: integer('item_id').notNull(),
+    contentHash: text('content_hash').notNull(),
+    /** The version the sending client named, when it named one (CRL-003 rule 3). */
+    clientVersion: text('client_version'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    /** `createdAt` plus 30 days; a repeat after this is a new capture (CRL-001 rule 4). */
+    expiresAt: text('expires_at').notNull(),
+  },
+  (t) => [index('capture_inputs_expiry_idx').on(t.expiresAt)],
+)
+export type CaptureInputRow = typeof captureInputs.$inferSelect
+
+/**
+ * The log of automatic merges (migration 611, spec 17.8 CRL-004): two devices capturing the same URL
+ * inside ten minutes make one item, and this row is what makes that reversible for 24 hours.
+ *
+ * `original` is the second capture as it arrived, so undo can put it back as its own item. Separate
+ * from `capture_merges`, which records the manual organize merge and its own 30 day window; two
+ * different merges, two different windows, two tables.
+ */
+export const captureMergeLog = table(
+  'capture_merge_log',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    /** The `quick_captures` row that kept the capture. */
+    keptItemId: integer('kept_item_id').notNull(),
+    /** The input id the second capture carried, kept so a repeat of it still answers. */
+    mergedInputId: text('merged_input_id').notNull(),
+    mergedAt: text('merged_at').notNull(),
+    /** The second capture as a JSON `CaptureVersion`, which undo restores. */
+    original: text('original', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+    undoneAt: text('undone_at'),
+  },
+  (t) => [index('capture_merge_log_kept_idx').on(t.keptItemId)],
+)
+export type CaptureMergeLogRow = typeof captureMergeLog.$inferSelect
+
 export const cardEmbeddings = table(
   'card_embeddings',
   {
@@ -7346,6 +7401,10 @@ export const communityItems = table(
     author: text('author').notNull(),
     language: text('language').notNull(),
     licenceLine: text('licence_line'),
+    /** What the person publishing called it (migration 611). Null on rows written before it. */
+    title: text('title'),
+    /** The item's own version when it was shared (migration 611). Null on older rows. */
+    version: integer('version'),
     snapshot: text('snapshot').notNull(),
     copyCount: integer('copy_count').notNull().default(0),
     state: text('state')
@@ -8432,6 +8491,11 @@ export const marketplaceListings = table(
     id: integer('id').primaryKey({ autoIncrement: true }),
     listingId: text('listing_id').notNull(),
     version: integer('version').notNull().default(1),
+    /**
+     * The publisher's own major for the current version (MKT-903 rule 3). The counter above never
+     * carries one, so this is the only thing a major decision can be read from.
+     */
+    major: integer('major').notNull().default(1),
     /** 'own' (published here) or 'imported' (a listing pack from someone else). */
     source: text('source').$type<'own' | 'imported'>().notNull().default('own'),
     doc: text('doc', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
@@ -8455,6 +8519,8 @@ export const marketplaceInstalls = table(
     listingId: text('listing_id').notNull(),
     designId: text('design_id').notNull(),
     version: integer('version').notNull(),
+    /** The major this device installed; the queue compares it with the listing's (MKT-903 rule 3). */
+    major: integer('major').notNull().default(1),
     fingerprint: text('fingerprint').notNull(),
     /** Total installs of this listing on this device, kept across removals. */
     installs: integer('installs').notNull().default(1),
@@ -10619,6 +10685,8 @@ export const collabOps = table(
     opKey: text('op_key').notNull(),
     replica: text('replica').notNull(),
     opJson: text('op_json').notNull(),
+    /** The settled principal that wrote the op (migration 613); null on rows written before it. */
+    actorId: text('actor_id'),
     createdAt: integer('created_at').notNull(),
   },
   (t) => [

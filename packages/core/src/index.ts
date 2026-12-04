@@ -215,6 +215,23 @@ export { enqueue } from './leagues'
 export { type SearchHit, restoreFromTrash } from './tasks'
 export { type RetentionPlan, planRetention } from './retention/schedule'
 export { type EnqueueResult } from './local-sync/session-queue'
+
+// The co-editing modules under ./collaborative declare seven names this barrel already owns, so the
+// star above would make each of them an ambiguous export (TS2308) the moment they land. The star
+// stays, because a star is how a new module under collaborative/ reaches this barrel without anyone
+// remembering to add it here, and a collision that does occur is then a loud compile error rather
+// than a silent miss. The pins below are that error's answer: the name keeps the owner it had before,
+// and collaborative/'s own copy stays reachable as '@learning-hub/core/collaborative', which is where
+// the co-editing surfaces import it from.
+export { type SessionPhase } from './focus/session'
+export { type SessionMode } from './review'
+export { type SessionRecord } from './successive-relearning/successive-relearning-engine'
+export { type UndoEntry } from './tasks/undo'
+export { type JoinResult } from './knowledge-graph/compute-cache'
+export { SessionRegistry } from './local-sync/session'
+// A signed-request window has one home, and the co-editing session imports it from there rather than
+// declaring a second copy: a signed-request window is not a display string.
+export { SIGNED_REQUEST_WINDOW_MS } from './identity-crypto'
 export * from './exam-sim'
 export * from './settings/appearance'
 export * from './settings/font-assets'
@@ -229,6 +246,10 @@ export * from './private-vault'
 export { type Conflict } from './planner'
 export { type ConflictLogEntry, conflictLogEntry } from './local-sync/conflicts'
 export { findPlaintextColumns } from './vault/metadata'
+// The co-editing presence fan-out names the same helper `deviceLabel` as the vault's own device
+// notice does. The vault's one keeps the package-level name, because it had it first and its callers
+// already reach for it; the co-editing copy stays reachable as '@learning-hub/core/collaborative'.
+export { deviceLabel } from './private-vault/notifications'
 export * from './regions'
 export * from './vault/logs'
 export * from './vault/metadata'

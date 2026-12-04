@@ -10,12 +10,14 @@ export interface RemoteCursor {
   anchor: number
   head: number
   color: string
+  /** What the person is doing on the page. A viewer never produces an edit hint. */
+  state: string
 }
 
 interface Snapshot {
   self: string
   participants: { userId: string; color: string }[]
-  cursors: { userId: string; blockId: string; anchor: number; head: number }[]
+  cursors: { userId: string; blockId: string; anchor: number; head: number; state: string }[]
 }
 
 const POLL_MS = 1000
@@ -59,6 +61,7 @@ export function useRemoteCursors({
               anchor: c.anchor,
               head: c.head,
               color: colors.get(c.userId) ?? '#555555',
+              state: c.state,
             })),
           )
         })
