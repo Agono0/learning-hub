@@ -4,6 +4,7 @@
  * as a second caller needs it.
  */
 export * from './arena'
+export * from './storage-usage'
 export * from './widget-presets'
 export * from './marketplace-trust'
 export * from './template-packs'
