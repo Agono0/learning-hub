@@ -10,16 +10,22 @@
  * Uses `{ behavior: 'immediate' }` (BEGIN IMMEDIATE) to acquire the write lock immediately,
  * preventing SQLite lock-upgrade deadlocks under concurrent multi-process access.
  */
-import type { BetterSQLiteTransaction } from 'drizzle-orm/better-sqlite3'
-import type { ExtractTablesWithRelations } from 'drizzle-orm/relations'
-import * as schema from './schema'
 import { getDb, type LearningHubDB } from './index'
 
-/** Transaction handle `withTransaction` callbacks receive (sync SQLite transaction). */
-export type Transaction = BetterSQLiteTransaction<
-  typeof schema,
-  ExtractTablesWithRelations<typeof schema>
->
+/**
+ * The transaction handle `withTransaction` callbacks receive (sync SQLite transaction).
+ *
+ * Derived from the database handle rather than written out as
+ * `BetterSQLiteTransaction<typeof schema, ExtractTablesWithRelations<typeof schema>>`.
+ * Written out, the second argument makes the checker expand the 600-table relations map inside
+ * every member of the transaction class it instantiates, and the instantiation budget is spent:
+ * TS2589 "Type instantiation is excessively deep and possibly infinite", in every workspace that
+ * touches this file. Read off `LearningHubDB['transaction']`, the same class is instantiated the
+ * way `drizzle()` and `LearningHubDB` already instantiate it, which the checker settles once, so
+ * the map is never re-expanded. It is the same type, not a lookalike: it is the parameter type of
+ * the very callback `withTransaction` passes to `targetDb.transaction`.
+ */
+export type Transaction = Parameters<Parameters<LearningHubDB['transaction']>[0]>[0]
 
 /** Excludes promise-like types, so an async callback is a compile-time error. */
 export type NonPromise<T> = T extends PromiseLike<unknown> ? never : T
