@@ -100,3 +100,62 @@ describe('source trash', () => {
     expect(deleteSource(9999, { db })).toBe(false)
   })
 })
+
+describe('source trash keeps the reading position and the annotation log', () => {
+  it('puts both back under the old source id, and a snapshot without them still restores', () => {
+    const s = make()
+    const h = createManualHighlight({ sourceId: s.id, text: 'logged' }, { db })!
+    const raw = db.$client
+    raw
+      .prepare(
+        `INSERT OR REPLACE INTO reading_positions (source_id, ordinal, char_offset, percent, updated_at) VALUES (?,3,120,0.4,'2026-11-01T09:00:00.000Z')`,
+      )
+      .run(s.id)
+    raw
+      .prepare(
+        `INSERT INTO annotation_log (annotation_id, source_id, at, field, before, after, size) VALUES (?,?,?,?,?,?,0)`,
+      )
+      .run(h.id, s.id, '2026-11-01T09:01:00.000Z', 'note', null, 'n')
+    const logBefore = raw
+      .prepare(`SELECT COUNT(*) n FROM annotation_log WHERE source_id=?`)
+      .get(s.id) as { n: number }
+    expect(logBefore.n).toBeGreaterThan(0)
+    deleteSource(s.id, { now: NOW, db })
+    expect(
+      raw.prepare(`SELECT COUNT(*) n FROM reading_positions WHERE source_id=?`).get(s.id),
+    ).toEqual({ n: 0 })
+    expect(
+      raw.prepare(`SELECT COUNT(*) n FROM annotation_log WHERE source_id=?`).get(s.id),
+    ).toEqual({ n: 0 })
+    const [row] = listSourceTrash({ now: NOW, db })
+    expect(restoreSource(row!.id, { now: NOW, db }).ok).toBe(true)
+    expect(
+      raw
+        .prepare(`SELECT ordinal, char_offset, percent FROM reading_positions WHERE source_id=?`)
+        .get(s.id),
+    ).toEqual({
+      ordinal: 3,
+      char_offset: 120,
+      percent: 0.4,
+    })
+    expect(
+      raw.prepare(`SELECT COUNT(*) n FROM annotation_log WHERE source_id=?`).get(s.id),
+    ).toEqual(logBefore)
+  })
+
+  it('restores a snapshot written before the two tables were kept', () => {
+    const s = make()
+    deleteSource(s.id, { now: NOW, db })
+    const [row] = listSourceTrash({ now: NOW, db })
+    const full = db.$client
+      .prepare(`SELECT snapshot_json j FROM source_trash WHERE id=?`)
+      .get(row!.id) as { j: string }
+    const snap = JSON.parse(full.j)
+    delete snap.children.reading_positions
+    delete snap.children.annotation_log
+    db.$client
+      .prepare(`UPDATE source_trash SET snapshot_json=? WHERE id=?`)
+      .run(JSON.stringify(snap), row!.id)
+    expect(restoreSource(row!.id, { now: NOW, db })).toMatchObject({ ok: true, sourceId: s.id })
+  })
+})

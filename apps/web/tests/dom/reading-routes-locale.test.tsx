@@ -165,4 +165,21 @@ describe('reading routes follow the page language', () => {
     // sentence (PDF, EPUB, Markdown, SQ3R, the percent and priority figures), not English copy.
     expect(latinOnly(texts)).toEqual(KNOWN_ENGLISH_LITERALS_ON_READING)
   })
+
+  it('/reading: the empty deleted-sources state is Arabic (RV5u)', async () => {
+    // The sweep stub answers `/api/reading/trash` with the shelf, so the panel always has rows there;
+    // an empty trash needs its own answer, handed in through the stub's fixture hook.
+    const hook = globalThis as { __sweepFixtures?: Record<string, unknown> }
+    hook.__sweepFixtures = { '/api/reading/trash': { sources: [] } }
+    try {
+      const Page = (await import('../../app/reading/page')).default
+      const { container } = wrap(Page)
+      await waitFor(() => expect(container.textContent).toContain(AR_ALL['l6.sourceTrash.empty']!))
+      const texts = leafTexts(container)
+      expect(texts).toContain(AR_ALL['l6.sourceTrash.empty'])
+      expect(texts).not.toContain(EN_ALL['l6.sourceTrash.empty'])
+    } finally {
+      delete hook.__sweepFixtures
+    }
+  })
 })

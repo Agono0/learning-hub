@@ -7,6 +7,9 @@
  * `purgeSourceTrash` end the window for good; a highlight whose source was purged is refused by
  * `restoreHighlight` with 'source-gone'.
  *
+ * The snapshot also keeps the reading position and the annotation log. A snapshot written before
+ * they were added has no such keys and restores as it always did (`?? []`).
+ *
  * The snapshot holds raw rows (column names as stored), so a restore does not depend on the drizzle
  * column set of the day: columns that no longer exist are dropped, new ones take their default.
  */
@@ -27,6 +30,11 @@ const CHILD_TABLES = [
   'reading_book_pages',
   'highlights',
   'sq3r_sessions',
+  // The stored reading position (drizzle `readingOffsets`, table `reading_positions`, one row per
+  // source) and the annotation change log. Both hang off `source_id`; a restore without them lost
+  // where the reader was and the history of every highlight edit. No migration: the tables exist.
+  'reading_positions',
+  'annotation_log',
 ] as const
 
 type RawRow = Record<string, unknown>
