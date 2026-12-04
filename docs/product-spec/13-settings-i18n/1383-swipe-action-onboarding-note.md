@@ -24,7 +24,7 @@ This file details the ZAJ block: whether a first use note shows. Every entry fol
   - [ ] Style choices display (UI test).
 - **Test plan:** Unit; UI.
 - **Sources:** Platform and typography knowledge.
-- **Baseline:** [ ] not built.
+- **Baseline:** not building. Reason: the only surface that swipes is the reader (`apps/web/src/components/reading/ReaderBook.tsx`, `FixedLayoutSpread.tsx`), which the reading section owns, and no first-use note for a swipe exists there to switch off. A setting with no note behind it would be a dead toggle. Revisit when the reading section adds the note.
 - **Arabic and RTL:** Layout follows the reading direction.
 
 ### ZAJ-002 Honesty
@@ -47,7 +47,7 @@ This file details the ZAJ block: whether a first use note shows. Every entry fol
   - [ ] Honesty display (UI test).
 - **Test plan:** Unit; UI.
 - **Sources:** Platform and typography knowledge.
-- **Baseline:** [ ] not built.
+- **Baseline:** not building. Reason: the only surface that swipes is the reader (`apps/web/src/components/reading/ReaderBook.tsx`, `FixedLayoutSpread.tsx`), which the reading section owns, and no first-use note for a swipe exists there to switch off. A setting with no note behind it would be a dead toggle. Revisit when the reading section adds the note.
 - **Arabic and RTL:** Direction independent.
 
 ### ZAJ-003 Screen readers
@@ -70,7 +70,7 @@ This file details the ZAJ block: whether a first use note shows. Every entry fol
   - [ ] Screen readers display (UI test).
 - **Test plan:** Unit; UI.
 - **Sources:** Platform and typography knowledge.
-- **Baseline:** [ ] not built.
+- **Baseline:** not building. Reason: the only surface that swipes is the reader (`apps/web/src/components/reading/ReaderBook.tsx`, `FixedLayoutSpread.tsx`), which the reading section owns, and no first-use note for a swipe exists there to switch off. A setting with no note behind it would be a dead toggle. Revisit when the reading section adds the note.
 - **Arabic and RTL:** Direction independent.
 
 ### ZAJ-004 Scope
@@ -93,7 +93,7 @@ This file details the ZAJ block: whether a first use note shows. Every entry fol
   - [ ] Scope display (UI test).
 - **Test plan:** Unit; UI.
 - **Sources:** Platform and typography knowledge.
-- **Baseline:** [ ] not built.
+- **Baseline:** not building. Reason: the only surface that swipes is the reader (`apps/web/src/components/reading/ReaderBook.tsx`, `FixedLayoutSpread.tsx`), which the reading section owns, and no first-use note for a swipe exists there to switch off. A setting with no note behind it would be a dead toggle. Revisit when the reading section adds the note.
 - **Arabic and RTL:** Direction independent.
 
 ### ZAJ-005 Reset
@@ -116,5 +116,5 @@ This file details the ZAJ block: whether a first use note shows. Every entry fol
   - [ ] Reset display (UI test).
 - **Test plan:** Unit; UI.
 - **Sources:** Platform and typography knowledge.
-- **Baseline:** [ ] not built.
+- **Baseline:** not building. Reason: the only surface that swipes is the reader (`apps/web/src/components/reading/ReaderBook.tsx`, `FixedLayoutSpread.tsx`), which the reading section owns, and no first-use note for a swipe exists there to switch off. A setting with no note behind it would be a dead toggle. Revisit when the reading section adds the note.
 - **Arabic and RTL:** Label localizes.

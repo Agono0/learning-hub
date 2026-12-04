@@ -11,48 +11,39 @@
  * Honesty rule: every step describes the arena as a presentation layer over
  * real reviews — never as a separate game with its own economy.
  */
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Heart, Shield, Swords, Trophy, Zap } from 'lucide-react'
-import { Badge, Button, Panel } from '@/ui'
+import { Panel, Button } from '@/ui'
 import { writeDeviceStorage } from '@/lib/device-storage'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import { useReducedMotion } from '@/lib/useReducedMotion'
+import { ARENA_TIP_DISMISSED_KEY, useTipPrefs } from '@/lib/tip-prefs'
+import { StepGroup, useStepFlow } from '@/components/cognitive/FlowFrame'
+import {
+  effectiveTipMotion,
+  shouldSpeakTip,
+  showReplayControl,
+  skipLabelKey,
+  spokenTip,
+  tipBodyKey,
+  tipTitleKey,
+} from '@learning-hub/core/tips/prefs'
 
-const DISMISSED_KEY = 'lh-arena-coach-dismissed'
+/**
+ * The tip card's wording is catalog text in two styles (short and detailed, from the onboarding tip
+ * settings), so the steps carry an id and an icon; the words come from the catalog.
+ */
+const STEPS = [
+  { id: 'duel', icon: 'duel' },
+  { id: 'guardian', icon: 'guardian' },
+  { id: 'crit', icon: 'crit' },
+  { id: 'shield', icon: 'shield' },
+  { id: 'boss', icon: 'boss' },
+] as const
 
-interface CoachStep {
-  title: string
-  body: string
-  icon: 'duel' | 'guardian' | 'crit' | 'shield' | 'boss'
-}
+type StepIconId = (typeof STEPS)[number]['icon']
 
-const STEPS: CoachStep[] = [
-  {
-    title: 'Your review queue, as a duel',
-    body: 'The arena deals the same due cards your normal review session would. Every grade you give here is a real review: scheduling, streaks and mastery update exactly as usual.',
-    icon: 'duel',
-  },
-  {
-    title: 'The guardian is your queue',
-    body: 'Its health bar is the cards left in this run. Clear every card and you win — the guardian never ends your session early, and you always review the whole queue.',
-    icon: 'guardian',
-  },
-  {
-    title: 'Strikes and criticals',
-    body: 'A correct answer strikes. Fast, confident and correct lands a critical for bonus score. Score is only feedback: coins and XP always come from honest retrieval.',
-    icon: 'crit',
-  },
-  {
-    title: 'Shields and counters',
-    body: 'Again and Hard answers let the guardian counter. Your shield soaks the first hits, and correct-answer combos repair it. If your HP runs out the run ends in defeat — the reviews still count.',
-    icon: 'shield',
-  },
-  {
-    title: 'Bosses and the daily twist',
-    body: 'Runs of 15+ challenges face a boss that escalates through three phases as its HP falls. A daily modifier reshapes the rules every day — the gate banner always shows the active twist.',
-    icon: 'boss',
-  },
-]
-
-function StepIcon({ icon }: { icon: CoachStep['icon'] }) {
+function StepIcon({ icon }: { icon: StepIconId }) {
   const cls = 'h-5 w-5'
   switch (icon) {
     case 'duel':
@@ -68,24 +59,30 @@ function StepIcon({ icon }: { icon: CoachStep['icon'] }) {
   }
 }
 
-/** Read the dismissal flag once on mount (SSR-safe: effect only). */
+/** Read the dismissal flag once on mount (SSR-safe: effect only); a tip reset clears it live. */
 function useCoachDismissed(): [boolean | null, () => void] {
   const [dismissed, setDismissed] = useState<boolean | null>(null)
   useEffect(() => {
-    setDismissed(window.localStorage.getItem(DISMISSED_KEY) === '1')
+    const read = () => setDismissed(window.localStorage.getItem(ARENA_TIP_DISMISSED_KEY) === '1')
+    read()
+    window.addEventListener('lh-tips-reset', read)
+    return () => window.removeEventListener('lh-tips-reset', read)
   }, [])
   const dismiss = () => {
-    writeDeviceStorage(DISMISSED_KEY, '1')
+    writeDeviceStorage(ARENA_TIP_DISMISSED_KEY, '1')
     setDismissed(true)
   }
   return [dismissed, dismiss]
 }
 
-/** Reopenable trigger for the setup gate. */
+/** Reopenable trigger for the setup gate. Not offered when the replay option is off. */
 export function ArenaCoachReopenButton({ onOpen }: { onOpen: () => void }) {
+  const prefs = useTipPrefs()
+  const { t } = useAppTranslator()
+  if (!showReplayControl(prefs)) return null
   return (
     <Button variant="ghost" onClick={onOpen} data-testid="arena-coach-reopen">
-      How the arena works
+      {t('tips.replayButton')}
     </Button>
   )
 }
@@ -99,70 +96,78 @@ export function ArenaCoachMarks({
   onClose?: () => void
 }) {
   const [dismissed, dismiss] = useCoachDismissed()
-  const [step, setStep] = useState(0)
+  const { flow, back, forward, reset } = useStepFlow(STEPS.length)
+  const prefs = useTipPrefs()
+  const reducedMotion = useReducedMotion()
+  const { t } = useAppTranslator()
+  const spoken = useRef<string | null>(null)
+
+  const current = STEPS[flow.step - 1]!
+  const visible = dismissed !== null && (!dismissed || forceOpen)
+  const title = t(tipTitleKey(current.id))
+  const body = t(tipBodyKey(current.id, prefs.wording))
+
+  // Audio is opt in and uses the device voice; one utterance per step shown, never repeated on re-render.
+  useEffect(() => {
+    if (!visible) {
+      spoken.current = null
+      return
+    }
+    const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window
+    if (!shouldSpeakTip(prefs.audio, canSpeak)) return
+    const marker = `${current.id}:${prefs.wording}`
+    if (spoken.current === marker) return
+    spoken.current = marker
+    window.speechSynthesis.cancel()
+    window.speechSynthesis.speak(new SpeechSynthesisUtterance(spokenTip(title, body)))
+    return () => window.speechSynthesis.cancel()
+  }, [visible, prefs.audio, prefs.wording, current.id, title, body])
 
   // null = not yet read (SSR/first paint): render nothing rather than flash.
-  if (dismissed === null) return null
-  if (dismissed && !forceOpen) return null
-
-  const current = STEPS[step]!
-  const last = step === STEPS.length - 1
+  if (!visible) return null
 
   const close = () => {
     dismiss()
-    setStep(0)
+    reset()
     onClose?.()
   }
+  const motion = effectiveTipMotion(prefs.motion, reducedMotion)
 
   return (
-    <Panel className="p-4" data-testid="arena-coach">
-      <div className="flex items-start justify-between gap-3">
+    <Panel
+      className={`p-4${motion === 'fade' ? ' animate-fade-in' : ''}`}
+      data-testid="arena-coach"
+      data-motion={motion}
+      role="region"
+      aria-label={t('tips.arena.region')}
+    >
+      <StepGroup
+        flow={flow}
+        onBack={back}
+        onNext={forward}
+        onFinish={close}
+        finishLabel={t('tips.arena.finish')}
+        extra={{
+          id: 'cancel',
+          label: t(skipLabelKey(prefs.skipWording)),
+          onClick: close,
+          testId: 'arena-coach-skip',
+        }}
+      >
         <div className="flex items-center gap-2">
           <StepIcon icon={current.icon} />
           <p className="text-sm font-semibold" data-testid="arena-coach-step-title">
-            {current.title}
+            {title}
           </p>
         </div>
-        <Badge tone="neutral" data-testid="arena-coach-progress">
-          {step + 1} of {STEPS.length}
-        </Badge>
-      </div>
-      <p className="mt-2 text-sm text-secondary" data-testid="arena-coach-step-body">
-        {current.body}
-      </p>
-      <div className="mt-3 flex items-center gap-2">
-        <div className="flex gap-1" aria-hidden="true">
-          {STEPS.map((s, i) => (
-            <span
-              key={s.title}
-              className={`h-1.5 w-4 rounded-full ${
-                i === step ? 'bg-indigo-500' : 'bg-neutral-200 dark:bg-(--hub-border)'
-              }`}
-            />
-          ))}
-        </div>
-        <div className="ms-auto flex gap-2">
-          {step > 0 ? (
-            <Button variant="ghost" onClick={() => setStep(step - 1)}>
-              Back
-            </Button>
-          ) : null}
-          {last ? (
-            <Button onClick={close} data-testid="arena-coach-finish">
-              Enter the arena
-            </Button>
-          ) : (
-            <>
-              <Button variant="ghost" onClick={close} data-testid="arena-coach-skip">
-                Skip
-              </Button>
-              <Button onClick={() => setStep(step + 1)} data-testid="arena-coach-next">
-                Next
-              </Button>
-            </>
-          )}
-        </div>
-      </div>
+        <p
+          className="text-sm text-secondary"
+          data-testid="arena-coach-step-body"
+          aria-live="polite"
+        >
+          {body}
+        </p>
+      </StepGroup>
     </Panel>
   )
 }
