@@ -19,6 +19,7 @@ import { Button, Callout, PageHeader, Skeleton } from '@/ui'
 import { VectorInkPad, inkToSvg } from '@/ui/VectorInkPad'
 import { HandwritingSearch } from '@/components/ink/HandwritingSearch'
 import { InkPenSettings, useSeenPointers } from '@/components/ink/InkPenSettings'
+import { RegionLayer, RegionsPanel, useInkRegions } from '@/components/ink/InkRegions'
 import { useInkPenPrefs } from '@/lib/ink-pen-prefs'
 import { useStoredSetting } from '@/lib/settings-store'
 import { MotionSurface } from '@/motion'
@@ -28,6 +29,8 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 const LEGACY_KEY = 'lh.ink.page.v1'
 const STROKES_URL = '/api/ink/page/ink-main/strokes'
 const PAGE = { width: 1000, height: 640 }
+/** Regions are stored with the same page the strokes are: owner `page`, id `ink-main`, page 0. */
+const REGION_OWNER = { ownerType: 'page', ownerId: 'ink-main' } as const
 const SAVE_DELAY_MS = 600
 const RETRY_DELAY_MS = 3000
 
@@ -73,6 +76,24 @@ export default function InkPage() {
   const inFlight = useRef(false)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const presetsStored = useRef(false)
+  const getStrokes = useCallback(() => latest.current, [])
+  const regions = useInkRegions({
+    ...REGION_OWNER,
+    getStrokes,
+    pageSize: PAGE,
+    t,
+  })
+  /** `/ink?region=<id>` (a search result) selects and highlights that region once the list has loaded. */
+  const [highlightId, setHighlightId] = useState<string | null>(null)
+  const { regions: regionList, loaded: regionsLoaded, select: selectRegion } = regions
+  useEffect(() => {
+    if (!regionsLoaded) return
+    const wanted = new URLSearchParams(window.location.search).get('region')
+    if (wanted && regionList.some((r) => r.id === wanted)) {
+      setHighlightId(wanted)
+      selectRegion(wanted)
+    }
+  }, [regionsLoaded, regionList, selectRegion])
 
   const flush = useCallback(async () => {
     if (inFlight.current) return
@@ -266,10 +287,12 @@ export default function InkPage() {
           snapEnabled={penPrefs.snap}
           reducedMotion={reducedMotion}
           onPointerKind={notePointer}
+          overlay={<RegionLayer state={regions} t={t} highlightId={highlightId} />}
         />
       ) : (
         <Skeleton className="h-[420px] w-full rounded-2xl" />
       )}
+      <RegionsPanel state={regions} t={t} />
       <InkPenSettings prefs={penPrefs} onChange={setPenPrefs} seenPointers={seenPointers} t={t} />
       <HandwritingSearch pageId="ink-main" notebookId="ink-main" t={t} />
     </MotionSurface>

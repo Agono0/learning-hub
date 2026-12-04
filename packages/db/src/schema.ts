@@ -13000,3 +13000,35 @@ export const captureSnapshotPurges = table(
 )
 
 export type CaptureSnapshotPurgeRow = typeof captureSnapshotPurges.$inferSelect
+
+/**
+ * Ink regions (migration 673, spec 18.55 ZNE-001..008): a labelled rectangle on an ink page, in page fractions.
+ * Stored with the page it marks (`pageKey` is `ink_pages.page_key`), so the same region means the same place
+ * at any page size. `deletedAt` is a tombstone: sync carries the removal and undo restores the same id.
+ */
+export const inkRegions = table(
+  'ink_regions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    pageKey: text('page_key').notNull(),
+    regionKey: text('region_key').notNull(),
+    label: text('label').notNull(),
+    kind: text('kind').notNull().default('text'),
+    x: real('x').notNull(),
+    y: real('y').notNull(),
+    w: real('w').notNull(),
+    h: real('h').notNull(),
+    /** Recognised or typed text inside the region, searched for the kinds that read their text. */
+    text: text('text').notNull().default(''),
+    noteIdsJson: text('note_ids_json').notNull().default('[]'),
+    authorId: text('author_id').notNull(),
+    createdAt: text('created_at').notNull(),
+    updatedAt: text('updated_at').notNull(),
+    deletedAt: text('deleted_at'),
+  },
+  (t) => [
+    uniqueIndex('ink_regions_key_uq').on(t.pageKey, t.regionKey),
+    index('ink_regions_page_idx').on(t.pageKey),
+  ],
+)
+export type InkRegionRow = typeof inkRegions.$inferSelect

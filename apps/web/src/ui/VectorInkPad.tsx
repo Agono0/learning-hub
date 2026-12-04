@@ -59,11 +59,7 @@ import {
   type PointerKind,
   type PressureCurve,
 } from '@learning-hub/core/penhints/pressure'
-import {
-  snapShape,
-  undoSnape,
-  type SnapShape,
-} from '@learning-hub/core/penhints/shapes'
+import { snapShape, undoSnape, type SnapShape } from '@learning-hub/core/penhints/shapes'
 import { useStoredSetting } from '@/lib/settings-store'
 import { cx } from './cx'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -98,6 +94,8 @@ export interface VectorInkPadProps {
   reducedMotion?: boolean
   /** Every pointer kind the pad sees, so a pen test pad appears only after a pen has drawn (HNG-001 rule 5). */
   onPointerKind?: (kind: PointerKind) => void
+  /** A layer drawn over the page, inside the same box as the drawing (ink regions, S6-Q). It owns its own pointer events. */
+  overlay?: React.ReactNode
 }
 
 /** Which of the three input kinds a pointer event is. A pen, a finger and a mouse behave differently. */
@@ -171,6 +169,7 @@ export function VectorInkPad({
   snapEnabled = true,
   reducedMotion = false,
   onPointerKind,
+  overlay,
 }: VectorInkPadProps) {
   const [state, dispatch] = useReducer(inkReducer, initialStrokes ?? [], (s) =>
     initialInkState(s, { idPrefix: newInkIdPrefix() }),
@@ -822,6 +821,7 @@ export function VectorInkPad({
             />
           )}
         </svg>
+        {overlay}
 
         {empty && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-6 text-center text-sm text-tertiary">
