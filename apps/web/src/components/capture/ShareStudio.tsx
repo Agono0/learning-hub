@@ -74,7 +74,6 @@ import {
 import {
   SHEET_INTERACTIVE_MS,
   SLOW_OPEN_MS,
-  initialisation,
   languageSource,
   slowOpen,
   withinTarget,
@@ -84,6 +83,7 @@ import { apiGet } from '@/lib/transport'
 import { Badge, Callout } from '@/ui/Feedback'
 import { Button } from '@/ui/Button'
 import { Panel } from '@/ui/Panel'
+import { pickerDestinations, useDestinationPrefs } from '@/lib/capture-destination-store'
 import { TextArea } from '@/ui/Field'
 import { useToast } from '@/ui/Toast'
 
@@ -182,14 +182,19 @@ export function ShareStudio() {
   const [recovered, setRecovered] = useState<{ delivered: number; dropped: number } | null>(null)
 
   const decks = useQueryDecks()
-  const chips = useMemo(
-    () =>
-      destinationChips(
-        decks.map((deck) => ({ id: String(deck.id), name: deck.name, writable: deck.writable })),
-        [],
-      ),
-    [decks],
-  )
+  // CST-002: the person's pins, labels and forgotten decks decide which three chips show.
+  const destinationPrefs = useDestinationPrefs()
+  const chips = useMemo(() => {
+    const writable = new Map(decks.map((deck) => [String(deck.id), deck.writable]))
+    return destinationChips(
+      pickerDestinations(decks, destinationPrefs).map((entry) => ({
+        id: entry.id,
+        name: entry.name,
+        writable: writable.get(entry.id) ?? true,
+      })),
+      [],
+    )
+  }, [decks, destinationPrefs])
 
   const refresh = useCallback(async () => {
     setOutbox(await localOutboxStore.list())
@@ -402,11 +407,13 @@ export function ShareStudio() {
     <Panel
       title="Share sheet"
       actions={
-        openMs !== null && (
+        // The sheet's open budget is a spec claim (SNB-001), not product copy: /capture/share is a
+        // shipped route, so the readout stays in development builds only.
+        process.env.NODE_ENV !== 'production' && openMs !== null ? (
           <Badge tone={withinTarget(openMs) ? 'success' : 'warning'}>
             opened in {openMs} ms (target {SHEET_INTERACTIVE_MS} ms)
           </Badge>
-        )
+        ) : null
       }
     >
       <div ref={sheetRef} className="space-y-3">
@@ -524,8 +531,8 @@ export function ShareStudio() {
       <div className="space-y-2 rounded-[16px] border border-white/10 p-3 text-sm">
         <div className="font-medium">While the sheet is open</div>
         <p className="text-tertiary">
-          No database and no sync engine start here: {JSON.stringify(initialisation())}. Language
-          comes from{' '}
+          Nothing opens behind the sheet: no database and no sync engine start here, and it is
+          styled from design tokens alone. Language comes from{' '}
           {languageSource(false, typeof navigator === 'undefined' ? 'en' : navigator.language)}{' '}
           until the account settings arrive.
         </p>
@@ -609,7 +616,7 @@ export function ShareStudio() {
   )
 }
 
-/** The last three decks, which is what the chip row offers (SHR-007). */
+/** The decks the chip row picks from; the preferences then choose the three it shows (SHR-007, CST-002). */
 function useQueryDecks(): { id: number; name: string; writable: boolean }[] {
   const [decks, setDecks] = useState<{ id: number; name: string; writable: boolean }[]>([])
   useEffect(() => {
@@ -618,7 +625,7 @@ function useQueryDecks(): { id: number; name: string; writable: boolean }[] {
       .then((reply) => {
         if (!live) return
         setDecks(
-          (reply.decks ?? []).slice(0, 3).map((deck) => ({
+          (reply.decks ?? []).map((deck) => ({
             id: deck.id,
             name: deck.name,
             writable: true,

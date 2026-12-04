@@ -97,7 +97,7 @@ import {
   Toggle,
   useToast,
 } from '@/ui'
-import { ClayIn, Reveal, motionOK } from '@/lib/motion'
+import { motionOK } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import {
   Accordion,
@@ -118,6 +118,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { IconTile } from '@/components/ui/icon-tile'
+import { MotionSurface } from '@/motion'
 import { KeyMetricRow } from '@/components/ui/key-metric-row'
 import { SectionHeader } from '@/components/ui/section-header'
 import { AmbientSection } from './sections/AmbientSection'
@@ -677,9 +678,9 @@ export default function SettingsPage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-5">
-      <ClayIn>
+      <MotionSurface id="settings.page">
         <PageHeader title={t('settings.page.title')} subtitle={t('settings.page.subtitle')} />
-      </ClayIn>
+      </MotionSurface>
 
       <SectionJumpNav onJump={jumpToSection} />
       <SettingsSearchBar
@@ -687,7 +688,7 @@ export default function SettingsPage() {
         onJump={prepareSearchJump}
       />
 
-      <Reveal>
+      <MotionSurface id="settings.page" when="view">
         <section id="settings-ai" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
           <SectionHeader title={t('settings.ai.heading')} />
 
@@ -800,31 +801,31 @@ export default function SettingsPage() {
             )}
           </div>
         </section>
-      </Reveal>
+      </MotionSurface>
 
-      <Reveal>
+      <MotionSurface id="settings.page" when="view">
         <DetoxWizard />
-      </Reveal>
+      </MotionSurface>
 
-      <Reveal>
+      <MotionSurface id="settings.page" when="view">
         <SemanticIndexPanel />
-      </Reveal>
+      </MotionSurface>
 
-      <Reveal>
+      <MotionSurface id="settings.page" when="view">
         <PushSettingsPanel />
-      </Reveal>
+      </MotionSurface>
 
       {/* ── Add a device (lane L5): one-time code that signs another browser in ── */}
-      <Reveal>
+      <MotionSurface id="settings.page" when="view">
         <AddDevicePanel />
-      </Reveal>
+      </MotionSurface>
 
       {/* ── Learner profile (onboarding engine; tunes the knobs below) ── */}
-      <Reveal>
+      <MotionSurface id="settings.page" when="view">
         <LearnerProfileSection />
-      </Reveal>
+      </MotionSurface>
 
-      <Reveal>
+      <MotionSurface id="settings.page" when="view">
         <section id="settings-scheduler" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
           <SectionHeader title={t('settings.scheduler.heading')} />
           <Slider
@@ -860,23 +861,23 @@ export default function SettingsPage() {
           />
           <p className="mt-1 text-xs text-tertiary">{t('settings.scheduler.reviewTargetHint')}</p>
         </section>
-      </Reveal>
+      </MotionSurface>
 
       {/* Ambient mixer settings: registry-backed rows, live apply (SET-006). */}
-      <Reveal>
+      <MotionSurface id="settings.page" when="view">
         <AmbientSection />
         <PracticeSection />
         <OfflineQueueSection />
         <PerformanceSection />
         <CachedReadsSection />
-      </Reveal>
+      </MotionSurface>
 
       {/* Playback and per-surface volumes (spec 13.46, 13.81). */}
-      <Reveal>
+      <MotionSurface id="settings.page" when="view">
         <PlaybackSection />
-      </Reveal>
+      </MotionSurface>
 
-      <Reveal>
+      <MotionSurface id="settings.page" when="view">
         <section id="settings-appearance" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
           <SectionHeader title={t('settings.appearance.heading')} />
 
@@ -956,9 +957,9 @@ export default function SettingsPage() {
         </section>
 
         <MotionSection />
-      </Reveal>
+      </MotionSurface>
 
-      <Reveal>
+      <MotionSurface id="settings.page" when="view">
         <LanguageSection />
         <CalendarSection />
         <AppearanceSection />
@@ -975,34 +976,34 @@ export default function SettingsPage() {
         <section id="settings-sounds" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
           <SoundControls />
         </section>
-      </Reveal>
+      </MotionSurface>
 
       {/* Nearby devices and local sync (spec 26, LSYN-021 to LSYN-028). */}
-      <Reveal>
+      <MotionSurface id="settings.page" when="view">
         <DiscoverySyncSection />
-      </Reveal>
+      </MotionSurface>
 
       {/* Page history retention: the window, the storage each choice keeps (spec 12 HIS-022). */}
-      <Reveal>
+      <MotionSurface id="settings.page" when="view">
         <section className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
           <HistoryRetentionSection t={t} />
         </section>
-      </Reveal>
+      </MotionSurface>
 
       {/* Command hotkeys: remap, chords, conflicts, import/export (PR E). */}
-      <Reveal>
+      <MotionSurface id="settings.page" when="view">
         <HotkeysSection />
-      </Reveal>
+      </MotionSurface>
 
       {/* Diagnostics: local log and the support bundle (spec 22/01). */}
-      <Reveal>
+      <MotionSurface id="settings.page" when="view">
         <section className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
           <DiagnosticsSection />
         </section>
-      </Reveal>
+      </MotionSurface>
 
       {/* Sensory — haptics opt-out (F-06): vibration feedback stays calm by default. */}
-      <Reveal>
+      <MotionSurface id="settings.page" when="view">
         <section id="settings-haptics" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
           {/* Kit Toggle (audit C4) — 44px ARIA switch; state mapping unchanged. */}
           <Toggle
@@ -1017,9 +1018,9 @@ export default function SettingsPage() {
             description={t('settings.haptics.description')}
           />
         </section>
-      </Reveal>
+      </MotionSurface>
 
-      <Reveal>
+      <MotionSurface id="settings.page" when="view">
         <section id="settings-fsrs" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
           <SectionHeader
             title={t('settings.fsrs.heading')}
@@ -1144,9 +1145,9 @@ export default function SettingsPage() {
             </p>
           )}
         </section>
-      </Reveal>
+      </MotionSurface>
 
-      <Reveal>
+      <MotionSurface id="settings.page" when="view">
         <section id="settings-reminders" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
           {/* Audit: the long action used to clip at the right viewport edge on
               390px and fought the sentence-case law (it inherited the header's
@@ -1260,16 +1261,16 @@ export default function SettingsPage() {
             </div>
           )}
         </section>
-      </Reveal>
+      </MotionSurface>
 
       {/* ── While the app is open (SET-006 follow-up): the in-app notice channel,
           deliberately separate from the reminder controls above it. ── */}
-      <Reveal>
+      <MotionSurface id="settings.page" when="view">
         <InAppNotices />
-      </Reveal>
+      </MotionSurface>
 
       {/* ── Device Permissions (summary → Permission Center) ── */}
-      <Reveal>
+      <MotionSurface id="settings.page" when="view">
         <section id="settings-permissions" className="panel scroll-mt-32 space-y-3 md:scroll-mt-24">
           <SectionHeader
             icon={LockKeyhole}
@@ -1286,21 +1287,21 @@ export default function SettingsPage() {
           <p className="text-xs text-tertiary">{t('settings.permissions.intro')}</p>
           <PermissionSummaryLine />
         </section>
-      </Reveal>
+      </MotionSurface>
 
       {/* ── Updates (O1-14): channel + cadence, device-local (audit L7a) ── */}
-      <Reveal>
+      <MotionSurface id="settings.page" when="view">
         <UpdatesSettingsSection />
-      </Reveal>
+      </MotionSurface>
 
       {/* ── Keyboard shortcuts (S3-35): the task-shortcut map, per device ── */}
-      <Reveal>
+      <MotionSurface id="settings.page" when="view">
         <ShortcutsSection />
-      </Reveal>
+      </MotionSurface>
 
       {/* ── Low-frequency sections (audit L6): collapsed accordion so the page
           scans; the jump chips expand an item before scrolling to it. ── */}
-      <Reveal>
+      <MotionSurface id="settings.page" when="view">
         <Accordion
           type="multiple"
           value={openAdvanced}
@@ -1312,9 +1313,9 @@ export default function SettingsPage() {
           <AnkiConnectSection />
           <WorldSettingsSection />
         </Accordion>
-      </Reveal>
+      </MotionSurface>
 
-      <Reveal>
+      <MotionSurface id="settings.page" when="view">
         {settingsLocked && (
           <Callout tone="warning" title={t('settings.lock.title')}>
             {t('settings.lock.body')}
@@ -1330,7 +1331,7 @@ export default function SettingsPage() {
           </Button>
           <p className="text-xs text-tertiary">{t('settings.save.deviceNote')}</p>
         </div>
-      </Reveal>
+      </MotionSurface>
     </div>
   )
 }

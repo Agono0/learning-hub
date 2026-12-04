@@ -192,7 +192,7 @@ export function ReaderNavigator({
             </label>
             <input
               id="reader-go-to"
-              className="input w-20 text-sm"
+              className="input w-32 text-sm"
               inputMode="numeric"
               placeholder={t('l6b.nav.pageNumber')}
               value={goTo}

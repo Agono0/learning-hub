@@ -25,12 +25,15 @@
  * yet, so this route does not claim it is one.
  */
 import { z } from 'zod'
+import { renderMessage } from '@learning-hub/core/i18n/message'
+import { createAppTranslator } from '@/lib/app-translator'
 import {
   decideIssue,
   recordPayState,
   recordsScreen,
   voidView,
   correctionView,
+  todayIn,
   type RecordsInput,
   type StoredRecord,
 } from '@learning-hub/core/billing/records'
@@ -123,6 +126,11 @@ const bodySchema = z.discriminatedUnion('action', [
     .strict(),
 ])
 
+/** The language the caller asked for, from the header the browser and the client already send. */
+function localeFor(req: Request): string {
+  return req.headers.get('accept-language')?.split(',')[0]?.trim() ?? 'en'
+}
+
 function settingValue(rows: { key: string; value: unknown }[], key: string): unknown {
   const row = rows.find((r) => r.key === key)
   return row ? row.value : workspaceSettingDef(key)?.default
@@ -165,12 +173,7 @@ function recordsInput(workspaceId: string, role: 'owner' | 'admin' | 'member'): 
   const now = new Date().toISOString()
   const currency = String(settingValue(settings, 'billingCurrency') ?? 'USD')
   const timeZone = String(settingValue(settings, 'billingTimezone') ?? 'UTC')
-  const today = new Intl.DateTimeFormat('en-CA', {
-    timeZone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(new Date(now))
+  const today = todayIn(now, timeZone)
   const members = listMembers(workspaceId)
   const owner = members.find((member) => member.role === 'owner') ?? members[0]
   const plan = resolveWorkspaceEntitlements(now, { workspaceId }).set.plan
@@ -265,8 +268,17 @@ export const POST = withRoute(async (req: Request) => {
       periodEnd: body.periodEnd,
       dueOn: body.dueOn,
     })
-    if (!decision.ok)
-      throw new ApiError(422, decision.refusals.join(' '), undefined, 'billing.records.refused')
+    if (!decision.ok) {
+      // The rule modules hand back catalog keys, so a refusal reaches an Arabic owner in Arabic
+      // while the payload keeps the keys: a log or a test still sees structure, not a sentence.
+      const { t } = createAppTranslator(localeFor(req), 'latn')
+      throw new ApiError(
+        422,
+        decision.refusals.map((refusal) => renderMessage(refusal, t)).join(' '),
+        decision.refusals,
+        'billing.records.refused',
+      )
+    }
     const plan = decision.plan
     const saved = recordInvoice({
       workspaceId,
@@ -320,8 +332,15 @@ export const POST = withRoute(async (req: Request) => {
       reason: body.reason,
       attemptInFlight: false,
     })
-    if (!view.allowed)
-      throw new ApiError(422, view.reason ?? 'refused', undefined, 'billing.records.void_refused')
+    if (!view.allowed) {
+      const { t } = createAppTranslator(localeFor(req), 'latn')
+      throw new ApiError(
+        422,
+        view.reason ? renderMessage(view.reason, t) : 'refused',
+        view.reason,
+        'billing.records.void_refused',
+      )
+    }
     const voided = markInvoiceVoided({ workspaceId, invoiceId: record.id })
     if (!voided.ok)
       throw new ApiError(422, voided.reason, undefined, 'billing.records.void_refused')
@@ -341,8 +360,15 @@ export const POST = withRoute(async (req: Request) => {
     correctedAmountMinor: body.correctedAmountMinor,
     correctedPosition: body.correctedPosition,
   })
-  if (!correction.ok)
-    throw new ApiError(422, correction.message, undefined, 'billing.records.correction_refused')
+  if (!correction.ok) {
+    const { t } = createAppTranslator(localeFor(req), 'latn')
+    throw new ApiError(
+      422,
+      renderMessage(correction.message, t),
+      correction.message,
+      'billing.records.correction_refused',
+    )
+  }
   const saved = recordInvoice({
     workspaceId,
     number: correction.number,

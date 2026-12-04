@@ -39,6 +39,7 @@ export const en: Record<string, string> = {
   'route.title.settings.storage': 'Storage',
   'route.title.settings.telemetry': 'Telemetry',
   'route.title.settings.vault-metadata': 'Vault metadata',
+  'route.title.settings.capture': 'Capture settings',
   'route.title.shared.detail': 'Shared item',
   'route.title.shared.join': 'Join a shared item',
   'route.title.tags': 'Tags',
@@ -87,4 +88,7 @@ export const en: Record<string, string> = {
   'route.title.terms': 'Terms glossary',
   'route.title.themes.collections': 'Theme collections',
   'route.title.courses.catalogue': 'Course catalogue',
+  'route.title.billing': 'Billing',
+  'route.title.settings.billing': 'Billing settings',
+  'route.title.pages.designer': 'Page designer',
 }

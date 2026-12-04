@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { duration, ease, spring, story } from '../src/motion/tokens'
 import { MOTION_SURFACES, type MotionArchetype } from '../src/motion/surfaces'
+import { SURFACE_NOTES } from '../src/motion/surface-notes'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const css = readFileSync(resolve(here, '../app/globals.css'), 'utf8').replace(
@@ -75,15 +76,22 @@ describe('the surface registry stays honest', () => {
 
   it('gives every surface an archetype, a purpose and a note', () => {
     for (const [id, spec] of Object.entries(MOTION_SURFACES)) {
+      const notes = (SURFACE_NOTES as Record<string, { purpose: string; note: string }>)[id]
+      expect(notes, `${id} has an entry in surface-notes.ts`).toBeDefined()
       expect(archetypes.has(spec.archetype), `${id} archetype`).toBe(true)
-      expect(spec.purpose.length, `${id} purpose`).toBeGreaterThan(0)
-      expect(spec.note.length, `${id} note`).toBeGreaterThan(10)
+      expect(notes.purpose.length, `${id} purpose`).toBeGreaterThan(0)
+      expect(notes.note.length, `${id} note`).toBeGreaterThan(10)
     }
+  })
+
+  it('keeps the notes module and the runtime registry on the same ids', () => {
+    expect(Object.keys(SURFACE_NOTES).sort()).toEqual(Object.keys(MOTION_SURFACES).sort())
   })
 
   it('marks static surfaces as static', () => {
     for (const [id, spec] of Object.entries(MOTION_SURFACES)) {
-      if (spec.archetype === 'static') expect(spec.purpose, `${id}`).toBe('static')
+      const purpose = (SURFACE_NOTES as Record<string, { purpose: string }>)[id].purpose
+      if (spec.archetype === 'static') expect(purpose, `${id}`).toBe('static')
     }
   })
 

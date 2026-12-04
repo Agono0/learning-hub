@@ -20,6 +20,7 @@
  * - The result is byte-stable for a closed period (rule 5): asking twice for the
  *   same closed year gives the same archive.
  */
+import { message, type Message } from '../i18n/message'
 
 export const ARCHIVE_PERIOD_PRESETS = [
   'this-year',
@@ -110,7 +111,7 @@ export type ArchiveRequestDecision =
       linkExpiresOn: string
       deletionLogged: true
     }
-  | { ok: false; reason: string }
+  | { ok: false; reason: Message }
 
 /** Request an archive. Owners and the billing contact only (rule 1). */
 export function decideArchiveRequest(input: {
@@ -122,7 +123,7 @@ export function decideArchiveRequest(input: {
   if (input.role !== 'owner' && input.role !== 'billing-contact') {
     return {
       ok: false,
-      reason: 'only the owner and the billing contact download the invoice archive',
+      reason: message('billing.records.refusal.archive-roles'),
     }
   }
   const period = resolvePeriod({ preset: input.preset, today: input.today })

@@ -478,6 +478,7 @@ export const en: Record<string, string> = {
   'shell.nav.settings-residency': 'Data residency',
   'shell.nav.settings-log-redaction': 'Log contents',
   'shell.nav.settings-vault-metadata': 'Vault metadata',
+  'shell.nav.settings-capture': 'Capture settings',
   'shell.nav.settings-vault-erasure': 'Erase vault',
   'shell.nav.settings-telemetry': 'Telemetry',
   'shell.nav.feedback-studio': 'Feedback Studio',

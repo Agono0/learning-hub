@@ -28,10 +28,11 @@ module.exports = {
       severity: 'error',
       from: {
         path: '^packages/core/',
-        // Ratchet: the one known violation is allowlisted by name, any new one fails.
-        // TODO(injection refactor): packages/core/src/ai/settings.ts should receive its store
-        // by injection instead of importing the db package; delete this entry when it does.
-        pathNot: '^packages/core/src/ai/settings\\.ts$',
+        // Ratchet: the one known exception is allowlisted by name, any new one fails.
+        // The injection refactor is done: ai/settings.ts takes its store by registration and imports
+        // nothing from db. node/ai-settings.ts is the Node-only adapter that is handed to it, and it
+        // loads the db package lazily; that is the adapter's whole job, so it is the one file that may.
+        pathNot: '^packages/core/src/node/ai-settings\\.ts$',
       },
       to: { path: '^packages/db/' },
     },
@@ -49,7 +50,9 @@ module.exports = {
       comment: 'Production code must not import test files.',
       severity: 'error',
       from: { pathNot: TESTS },
-      to: { path: TESTS },
+      // A route file is a URL, not a test: /api/webhooks/inbound/:id/test is a production endpoint whose
+      // path segment happens to be named "test", and a route's name cannot change. Nothing else is exempt.
+      to: { path: TESTS, pathNot: '^apps/web/src/server/handlers/.*/route\\.ts$' },
     },
     {
       name: 'no-orphans',

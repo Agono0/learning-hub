@@ -17,10 +17,21 @@
  * metering outage must not stop the product.
  */
 import { LIMIT_REFUSAL_CODE, checkHostedWrite } from '@learning-hub/core/plans'
-import { resolveWorkspaceEntitlements } from '@learning-hub/db'
+import { isPubliclyVisible } from '@learning-hub/core/forms'
+import {
+  listFormsByWorkspace,
+  listLivePublishedPages,
+  resolveWorkspaceEntitlements,
+  setLevelMeter,
+  sitesRepo,
+  workspaceStorageBytes,
+} from '@learning-hub/db'
 import { ApiError } from '@/lib/api'
+import { currentCycleByLimit } from '@/server/usage-readings'
 
 export interface HostedWriteCheck {
+  /** The workspace the write belongs to: the plan that applies is that workspace's own (ENT-002). */
+  workspaceId: string
   limitKey: string
   /** Current usage for this workspace, or null when the usage could not be read. */
   usage: number | null
@@ -37,7 +48,7 @@ export interface HostedWriteCheck {
  */
 export function guardHostedWrite(input: HostedWriteCheck): void {
   const now = input.now ?? new Date().toISOString()
-  const resolved = resolveWorkspaceEntitlements(now)
+  const resolved = resolveWorkspaceEntitlements(now, { workspaceId: input.workspaceId })
   const check = checkHostedWrite({
     limitKey: input.limitKey,
     entitlements: resolved.set,
@@ -64,4 +75,79 @@ export function guardHostedWrite(input: HostedWriteCheck): void {
   }
   // The logged line travels with the decision, so a caller cannot keep one and drop the other.
   if ('meterOutage' in check && check.meterOutage) console.warn(`[plan-guard] ${check.meterOutage}`)
+}
+
+/**
+ * The published-pages level, in the unit the spec names (USE-001 rule 8: "Publishing counts hosted
+ * pages that exist, not publish actions, so re-publishing does not consume a quota", and the limit
+ * table's own note: "hosted pages that exist"). The unit is a page, so:
+ *
+ * - a standalone published page costs one;
+ * - a live site costs its live page count, with a floor of one, because a live site with no pages is
+ *   still a hosted address;
+ * - a page that is both published alone and inside a live site is one hosted page and is counted
+ *   once, which is why the ids are unioned rather than the counts added.
+ *
+ * Everything this counts is guarded by a route and everything guarded is counted here, so the number
+ * the usage screen shows and the number a refusal is measured against are the same number. Forms
+ * join this count when their publish route is guarded.
+ */
+export function publishedPageLevel(workspaceId: string, now: number): number {
+  const hosted = new Set(listLivePublishedPages(workspaceId, now).map((row) => row.pageId))
+  const liveSites = sitesRepo
+    .listSites(workspaceId)
+    .filter((site) => site.publishedAt !== null && site.unpublishedAt === null)
+  let floor = 0
+  for (const site of liveSites) {
+    const ids = sitesRepo.sitePageIds(site.id)
+    if (ids.length === 0) floor += 1
+    for (const id of ids) hosted.add(id)
+  }
+  // Forms are their own hosted address and never a page inside a site, so they add rather than join
+  // the union above.
+  const forms = listFormsByWorkspace(workspaceId).filter(
+    (form) => form.publicId !== null && isPubliclyVisible(form.state),
+  ).length
+  return hosted.size + floor + forms
+}
+
+/**
+ * Write the hosted-storage level after an upload succeeded, so the usage screen shows the bytes that
+ * exist. Like the published-pages level this is written from the rows, never read back for a check.
+ */
+export function recordHostedStorageLevel(workspaceId: string, now: number): void {
+  setLevelMeter({
+    workspaceId,
+    limitKey: 'hosted_storage_bytes',
+    windowStart: currentCycleByLimit('UTC', new Date(now).toISOString()).hosted_storage_bytes,
+    windowEnd: null,
+    unit: 'bytes',
+    value: workspaceStorageBytes(workspaceId),
+  })
+}
+
+/**
+ * Rewrite the level for each workspace an expiry sweep took pages out of. The sweep runs on a public
+ * read, which is the only takedown path with no owner behind it, so the usage screen would otherwise
+ * keep showing a page that stopped answering until the owner's next publish.
+ */
+export function recordExpiredPageLevels(expired: { workspaceId: string }[], now: number): void {
+  for (const workspaceId of new Set(expired.map((row) => row.workspaceId))) {
+    recordPublishedPageLevel(workspaceId, now)
+  }
+}
+
+/**
+ * Write the level meter after a publish succeeded, so the usage screen agrees with the rows. Never
+ * read this back for a check: the check computes the level from the rows (see the header).
+ */
+export function recordPublishedPageLevel(workspaceId: string, now: number): void {
+  setLevelMeter({
+    workspaceId,
+    limitKey: 'published_pages',
+    windowStart: currentCycleByLimit('UTC', new Date(now).toISOString()).published_pages,
+    windowEnd: null,
+    unit: 'count',
+    value: publishedPageLevel(workspaceId, now),
+  })
 }

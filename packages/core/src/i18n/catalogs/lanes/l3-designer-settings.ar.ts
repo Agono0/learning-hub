@@ -468,6 +468,7 @@ export const ar: Record<string, string> = {
   'shell.nav.settings-residency': 'موقع تخزين البيانات',
   'shell.nav.settings-log-redaction': 'محتوى السجلات',
   'shell.nav.settings-vault-metadata': 'بيانات الخزنة الوصفية',
+  'shell.nav.settings-capture': 'إعدادات الالتقاط',
   'shell.nav.settings-vault-erasure': 'محو الخزنة',
   'shell.nav.settings-telemetry': 'القياس عن بُعد',
   'shell.nav.feedback-studio': 'استوديو الملاحظات',

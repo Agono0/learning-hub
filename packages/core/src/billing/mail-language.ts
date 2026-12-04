@@ -16,6 +16,7 @@
  * - Figures, dates and currency inside the mail follow the workspace's billing
  *   format rules whatever the mail language (rule 4).
  */
+import { message, type Message } from '../i18n/message'
 
 /**
  * The languages the app ships. Kept local rather than imported so this module
@@ -115,10 +116,13 @@ export function decideMailLanguageChange(input: {
 export function mailLanguageNote(input: {
   override: BillingMailLanguage | null
   invoiceLanguage: BillingMailLanguage
-}): string {
+}): Message {
   return input.override === null
-    ? `Billing mail follows the invoice language (${input.invoiceLanguage}).`
-    : `Billing mail is written in ${input.override}, while invoices stay in ${input.invoiceLanguage}.`
+    ? message('billing.records.mail.follows', { language: input.invoiceLanguage })
+    : message('billing.records.mail.override', {
+        mail: input.override,
+        invoice: input.invoiceLanguage,
+      })
 }
 
 /**

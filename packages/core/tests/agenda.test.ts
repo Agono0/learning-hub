@@ -15,6 +15,9 @@ import { buildNotifications } from '../src/notifications'
 import { parseDayKey } from '../src/time-prefs/zone'
 import { createTranslator } from '../src/i18n/index'
 
+/** The catalog wraps every interpolated value in FSI/PDI for Arabic (src/i18n/isolate.ts); these cases assert the wrapped form. */
+const iso = (value: string | number) => `\u2068${value}\u2069`
+
 const base: AgendaInput = {
   dueCount: 0,
   exams: [],
@@ -254,7 +257,7 @@ describe('row message keys (AGD-115)', () => {
     const exam = rows.find((r) => r.kind === 'exam')!
     expect(en.t(exam.detailKey!, exam.detailParams)).toBe('in 3 days')
     const lesson = rows.find((r) => r.kind === 'lesson')!
-    expect(ar.t(lesson.titleKey, lesson.titleParams)).toBe('تابع: درس')
+    expect(ar.t(lesson.titleKey, lesson.titleParams)).toBe(`تابع: ${iso('درس')}`)
   })
 })
 

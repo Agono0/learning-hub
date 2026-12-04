@@ -5,11 +5,12 @@
  * (FFM-008 rule 2) and returns the public link.
  */
 import { getForm, listFormFields, publishFormVersion, updateForm } from '@learning-hub/db'
-import { fieldHealth } from '@learning-hub/core/forms'
+import { fieldHealth, isPubliclyVisible } from '@learning-hub/core/forms'
 import type { FormField } from '@learning-hub/core/forms'
 import { z } from 'zod'
 import { readJson, withRoute } from '@/lib/api'
 import { assertClaim, requirePrincipal } from '@/lib/auth'
+import { guardHostedWrite, publishedPageLevel, recordPublishedPageLevel } from '@/server/plan-guard'
 import { formParams, notFound } from '../../guard'
 
 const bodySchema = z.object({ actorId: z.string().trim().min(1).max(200) })
@@ -33,8 +34,22 @@ export const POST = withRoute(async (req: Request) => {
       { error: 'The form has broken fields', brokenFields: broken },
       { status: 400 },
     )
+  // A published form is a hosted page that exists (USE-001 rule 8), so it costs one of the plan's
+  // published pages. Only a form that is not already served is charged: re-publishing one that is
+  // already live does not consume a quota, and the check runs before the version row is written so a
+  // refusal leaves the form exactly as it was.
+  if (form.publicId === null || !isPubliclyVisible(form.state)) {
+    guardHostedWrite({
+      workspaceId: form.workspaceId,
+      limitKey: 'published_pages',
+      usage: publishedPageLevel(form.workspaceId, Date.now()),
+      pending: 1,
+      now: new Date().toISOString(),
+    })
+  }
   publishFormVersion(id, actorId)
   if (form.state !== 'published') updateForm(id, { state: 'published', closedReason: null })
+  recordPublishedPageLevel(form.workspaceId, Date.now())
   const updated = getForm(id)!
   return Response.json({ publicId: updated.publicId, state: updated.state })
 })

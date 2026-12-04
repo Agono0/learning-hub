@@ -2230,6 +2230,16 @@ export const quickCaptures = table(
     autoTags: text('auto_tags', { mode: 'json' }).$type<string[]>(),
     /** Auto tags (migration 328): tags the person removed from this capture, which no pattern adds back. */
     removedTags: text('removed_tags', { mode: 'json' }).$type<string[]>(),
+    /** Conversion (migration 619, CNV-001): the per-kind counts the fidelity converter dropped, `{"link":3}`. Null when the row was never converted, which is every hand-typed capture. */
+    conversionLoss: text('conversion_loss', { mode: 'json' }).$type<Record<
+      string,
+      number
+    > | null>(),
+    /** Conversion (migration 619): `clean`, `lossy` or `degraded`, from the converter's own state. */
+    conversionState: text('conversion_state'),
+    /** Conversion (migration 619, CNV-007 rule 4): the character count of the page and of the stored text. */
+    sourceChars: integer('source_chars'),
+    textChars: integer('text_chars'),
   },
   (t) => [
     index('quick_captures_processed_idx').on(t.processed),
@@ -2291,6 +2301,93 @@ export const captureMergeLog = table(
   (t) => [index('capture_merge_log_kept_idx').on(t.keptItemId)],
 )
 export type CaptureMergeLogRow = typeof captureMergeLog.$inferSelect
+
+/**
+ * The capture email addresses and their aliases (migration 619, spec 17.4 EML-001, 17.12 WFD-007).
+ *
+ * `local_part` is random and never derived from the account. An alias carries its own destination
+ * and tags. `revoked_at` ends an address at once; `expires_at` is the end of the 24 hour grace a
+ * rotation gives the old address. The address never goes into an export or a backup file.
+ */
+export const captureMailAddresses = table(
+  'capture_mail_addresses',
+  {
+    id: text('id').primaryKey(),
+    localPart: text('local_part').notNull(),
+    label: text('label').notNull(),
+    destinationId: text('destination_id'),
+    tags: text('tags', { mode: 'json' }).$type<string[]>().notNull().default([]),
+    createdAt: text('created_at').notNull(),
+    revokedAt: text('revoked_at'),
+    expiresAt: text('expires_at'),
+  },
+  (t) => [uniqueIndex('capture_mail_addresses_local_idx').on(t.localPart)],
+)
+export type CaptureMailAddressRow = typeof captureMailAddresses.$inferSelect
+
+/** Sender allow and block rules (migration 619): a full address or a domain, one list per kind. */
+export const captureMailRules = table(
+  'capture_mail_rules',
+  {
+    rule: text('rule').notNull(),
+    kind: text('kind').$type<'allow' | 'block'>().notNull(),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.kind, t.rule] })],
+)
+
+/**
+ * Every message the receiver took or held (migration 619). The pair (address, message id) is the
+ * duplicate key, and the rows are what the daily and hourly limits count. `capture_id` is set only
+ * for a message that became a capture; a held message is not a capture.
+ */
+export const captureMailMessages = table(
+  'capture_mail_messages',
+  {
+    addressId: text('address_id').notNull(),
+    messageId: text('message_id').notNull(),
+    sender: text('sender').notNull(),
+    byteSize: integer('byte_size').notNull(),
+    receivedAt: text('received_at').notNull(),
+    outcome: text('outcome').$type<'captured' | 'held'>().notNull(),
+    captureId: integer('capture_id'),
+  },
+  (t) => [
+    primaryKey({ columns: [t.addressId, t.messageId] }),
+    index('capture_mail_messages_received_idx').on(t.receivedAt),
+  ],
+)
+
+/** Mail held over a limit (migration 619). Kept apart from `quick_captures` so it is never counted as one. */
+export const captureMailHeld = table(
+  'capture_mail_held',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    addressId: text('address_id').notNull(),
+    messageId: text('message_id').notNull(),
+    sender: text('sender').notNull(),
+    subject: text('subject').notNull(),
+    body: text('body').notNull(),
+    byteSize: integer('byte_size').notNull(),
+    reason: text('reason').notNull(),
+    receivedAt: text('received_at').notNull(),
+    releasedAt: text('released_at'),
+    deletedAt: text('deleted_at'),
+  },
+  (t) => [index('capture_mail_held_open_idx').on(t.releasedAt, t.deletedAt)],
+)
+export type CaptureMailHeldRow = typeof captureMailHeld.$inferSelect
+
+/** What the receiver refused, for the repeated abuse report (migration 619). No content, only the kind and the time. */
+export const captureMailEvents = table(
+  'capture_mail_events',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    kind: text('kind').$type<'blocked-sender' | 'unauthorized' | 'burst'>().notNull(),
+    at: text('at').notNull(),
+  },
+  (t) => [index('capture_mail_events_at_idx').on(t.at)],
+)
 
 export const cardEmbeddings = table(
   'card_embeddings',
@@ -11691,6 +11788,28 @@ export const invoiceSettlements = table(
   (t) => [index('invoice_settlements_invoice_idx').on(t.workspaceId, t.invoiceId, t.recordedAt)],
 )
 export type InvoiceSettlementRow = typeof invoiceSettlements.$inferSelect
+
+/**
+ * A tax exemption claim (TXE-001, spec 15.45). Filed `pending` by the owner with the kind, the
+ * issuing authority's identifier and the evidence reference. The outcome is stored, the reasoning
+ * is not. `verifiedAt` is the instant a verified claim starts to apply: invoices issued before it
+ * keep charging tax.
+ */
+export const taxExemptionClaims = table(
+  'tax_exemption_claims',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    kind: text('kind').notNull(),
+    authorityId: text('authority_id').notNull(),
+    evidenceRef: text('evidence_ref').notNull(),
+    state: text('state').$type<'pending' | 'verified' | 'rejected'>().notNull().default('pending'),
+    verifiedAt: text('verified_at'),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [index('tax_exemption_claims_workspace_idx').on(t.workspaceId, t.createdAt)],
+)
+export type TaxExemptionClaimRow = typeof taxExemptionClaims.$inferSelect
 
 /** One line of a stored invoice (BIL-001): what the charge says it is for. */
 export const invoiceLines = table(

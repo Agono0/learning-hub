@@ -5,6 +5,7 @@
  * same line shape as every other line, never recurs, never changes entitlements and never sits inside the
  * recurring total. Issuing one is a team-only act with a reason. Amounts are integer minor units.
  */
+import { message, type Message } from '../i18n/message'
 
 export type LinePeriod = 'one-time' | { start: string; end: string }
 
@@ -58,7 +59,7 @@ export function carriedToNextInvoice(lines: readonly InvoiceLine[]): InvoiceLine
 }
 
 export type OneOffAct =
-  | { ok: false; reason: string }
+  | { ok: false; reason: Message }
   | {
       ok: true
       placement: 'own-invoice' | 'next-recurring-invoice'
@@ -79,17 +80,17 @@ export function decideOneOffAct(i: {
   reason: string
   placement: 'own-invoice' | 'next-recurring-invoice' | null
 }): OneOffAct {
-  if (!i.actorIsTeam) return { ok: false, reason: 'only the team can issue a one-off charge' }
+  if (!i.actorIsTeam) return { ok: false, reason: message('billing.records.refusal.charge-team') }
   if (i.description.trim().length === 0)
-    return { ok: false, reason: 'a one-off charge needs a description' }
+    return { ok: false, reason: message('billing.records.refusal.charge-description') }
   if (!Number.isInteger(i.amountMinor) || i.amountMinor <= 0)
-    return { ok: false, reason: 'the amount must be a positive whole amount' }
+    return { ok: false, reason: message('billing.records.refusal.charge-amount') }
   if (i.reason.trim().length === 0)
-    return { ok: false, reason: 'a one-off charge needs a recorded reason' }
+    return { ok: false, reason: message('billing.records.refusal.charge-reason') }
   if (!i.placement)
     return {
       ok: false,
-      reason: 'choose whether it is its own invoice or a line on the next recurring invoice',
+      reason: message('billing.records.refusal.charge-placement'),
     }
   return {
     ok: true,

@@ -71,8 +71,9 @@ export default function CaptureSharePage() {
 
   const queue = useCallback(
     async (body: unknown) => {
+      const clientId = newClientId()
       const r = await enqueueCapture(localOutboxStore, {
-        clientId: newClientId(),
+        clientId,
         accountId: OUTBOX_ACCOUNT,
         path: CAPTURE_PATH,
         body,
@@ -80,6 +81,12 @@ export default function CaptureSharePage() {
       })
       if (!r.ok) {
         setStatus(t('l6c.share.full'))
+        return
+      }
+      // The device can refuse the write (full, or storage blocked). Saying "saved" then is a lie
+      // about a capture that will not survive a reload, so the surface says held instead.
+      if (localOutboxStore.isHeld(clientId)) {
+        setStatus(t('l6c.share.held'))
         return
       }
       const res = await drainLocalOutbox()

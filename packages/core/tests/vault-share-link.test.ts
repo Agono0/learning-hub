@@ -12,7 +12,7 @@ import {
   sentItemLink,
   shareLinkLimits,
   vaultTheRecipientCannotOpen,
-} from '../src/private-vault'
+} from '../src/private-vault/share-link'
 
 describe('share link limits', () => {
   it('states the six things a sent item cannot promise', () => {

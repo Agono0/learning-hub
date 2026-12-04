@@ -111,6 +111,9 @@ import { onlineThemesMigration } from './610-online-themes'
 import { collabOpsActorMigration } from './613-collab-ops-actor'
 import { captureInputsAndMergeLogMigration } from './614-capture-inputs-and-merge-log'
 import { sessionAwaySecondsMigration } from './617-session-away-seconds'
+import { taxExemptionClaimsMigration } from './618-tax-exemption-claims'
+import { captureMailMigration } from './619-capture-mail'
+import { captureConversionMigration } from './620-capture-conversion'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
 import { focusPinAttemptsMigration } from './124-focus-pin-attempts'
@@ -828,6 +831,16 @@ export const MIGRATIONS: readonly Migration[] = [
   workspaceVaultEpochMigration,
   // Break time past the 40 percent cap on a focus session record (spec 08 AMB-2504 rule 4).
   sessionAwaySecondsMigration,
+  // Tax exemption claims, filed pending and verified or rejected once (spec 15.45 TXE-001).
+  // Number 618, the next free number above 617.
+  taxExemptionClaimsMigration,
+  // The capture mail receiver's five tables (spec 17.04 EML-001..004, 17.12 WFD-007, WFD-008).
+  // Number 619, the next free number above 618.
+  captureMailMigration,
+  // The conversion a capture keeps: per-kind losses, the state and the two character counts
+  // (spec 17.09 CNV-001, CNV-007). Number 620, renumbered off 619 at merge: lane 19's capture mail
+  // tables took 619 first (035ed139).
+  captureConversionMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

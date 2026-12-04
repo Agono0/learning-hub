@@ -56,6 +56,8 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
   'api/courses/shared/[token]':
     'PUBLIC_BY_DESIGN: a shared course link is readable by whoever holds the token, before they have an account; the token is the only credential, and a withdrawn and an unknown link answer the same 404',
   'api/hooks/[pathToken]': 'an inbound webhook call, verified by its path token or signature',
+  'api/capture/mail/inbound':
+    'PUBLIC_BY_DESIGN: the mail provider delivers to a capture address before any session exists and cannot hold a cookie; the call is authenticated by the per-address token plus the provider shared secret, both compared in constant time, and a refusal is a code with no content',
   'api/f/[publicId]/submit':
     "PUBLIC_BY_DESIGN: a submission to a published form, sent by whoever holds the form link; the form's own schema decides what it accepts",
   'api/f/[publicId]/start':
@@ -140,17 +142,17 @@ export const GUARDED_ROUTES: Readonly<Record<string, string>> = {
   'api/marketplace/moderators':
     'owner-only (workspace rule 11): the handler refuses any principal that is not the install owner with a 403 owner_required, because this route grants and revokes the moderator allowlist and the allowlist cannot bootstrap itself',
   'api/nearby/conflicts':
-    'owner-only: the handler calls requirePrincipal before it reads a body, which refuses a caller with no principal (401) and any principal that is not the owner (403 actor_not_owner); a sync conflict names this device\'s own prose disagreements with the peers it paired, and settling one chooses which side of this device\'s data won',
+    "owner-only: the handler calls requirePrincipal before it reads a body, which refuses a caller with no principal (401) and any principal that is not the owner (403 actor_not_owner); a sync conflict names this device's own prose disagreements with the peers it paired, and settling one chooses which side of this device's data won",
   'api/nearby/history':
-    'owner-only: the handler calls requirePrincipal before it answers, which refuses a caller with no principal (401) and any principal that is not the owner (403 actor_not_owner); the sync history is this device\'s own record of what it sent and received, and POST prunes or clears it',
+    "owner-only: the handler calls requirePrincipal before it answers, which refuses a caller with no principal (401) and any principal that is not the owner (403 actor_not_owner); the sync history is this device's own record of what it sent and received, and POST prunes or clears it",
   'api/nearby/history/search':
     'owner-only: the handler calls requirePrincipal before it answers, which refuses a caller with no principal (401) and any principal that is not the owner (403 actor_not_owner); searching the sync history reads the same this-device record the list route reads',
   'api/chunks':
-    "per-learner: the handler calls requirePrincipal with allowMember before it reads a body or touches the database, which refuses a caller with no principal (401); any signed-in learner, owner or member, reaches only the record keyed by their own principal.actorId and never by anything in the request, a key must hold study.state, and a write from a stale revision is refused with 409",
+    'per-learner: the handler calls requirePrincipal with allowMember before it reads a body or touches the database, which refuses a caller with no principal (401); any signed-in learner, owner or member, reaches only the record keyed by their own principal.actorId and never by anything in the request, a key must hold study.state, and a write from a stale revision is refused with 409',
   'api/resurface':
-    "per-learner: the handler calls requirePrincipal with allowMember before it reads a body or touches the database, which refuses a caller with no principal (401); any signed-in learner, owner or member, reaches only the record keyed by their own principal.actorId and never by anything in the request, a key must hold study.state, and a write from a stale revision is refused with 409",
+    'per-learner: the handler calls requirePrincipal with allowMember before it reads a body or touches the database, which refuses a caller with no principal (401); any signed-in learner, owner or member, reaches only the record keyed by their own principal.actorId and never by anything in the request, a key must hold study.state, and a write from a stale revision is refused with 409',
   'api/nearby/preview':
-    'owner-only: the handler calls requirePrincipal before it answers, which refuses a caller with no principal (401) and any principal that is not the owner (403 actor_not_owner); the preview reports what this device would send and predicts a merge against a change set, so it reads this device\'s own sync state',
+    "owner-only: the handler calls requirePrincipal before it answers, which refuses a caller with no principal (401) and any principal that is not the owner (403 actor_not_owner); the preview reports what this device would send and predicts a merge against a change set, so it reads this device's own sync state",
 }
 
 /** True when a route path is declared, either public or guarded with a named rule. */

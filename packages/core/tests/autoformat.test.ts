@@ -8,7 +8,7 @@ import {
   blockedContext,
   reverseText,
   smartPunctuation,
-} from '../src/blocks/autoformat'
+} from '../src/blocks/autoformat/index'
 
 const type = (
   text: string,

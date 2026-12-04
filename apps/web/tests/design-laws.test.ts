@@ -344,3 +344,78 @@ describe('design laws: custom properties resolve', () => {
     expect(undefinedTokenUses(planted, definedCustomProperties())).toEqual([])
   })
 })
+
+// --- dark-only tokens (§3.3, the house pattern) ---------------------------------------------
+
+/**
+ * Tokens that exist only in the dark palette. `app/theme-palettes.css` defines them per palette and
+ * the default palette is dark, so an unprefixed use resolves to navy even on a light page: the
+ * Scenario field and the three assumption cards on model inquiry were dark boxes on a white page
+ * because of exactly this. `docs/ui-design-signature.md` 3.3 states the pattern (a light utility
+ * with the token behind `dark:`); this is the gate that makes breaking it fail.
+ */
+const DARK_ONLY_TOKEN =
+  'hub-panel|hub-panel-2|hub-sunken|hub-bg|hub-border|hub-border-strong|glass-bg|glass-bg-strong'
+
+const DARK_TOKEN_UTILITY = new RegExp(
+  `(?:^|[\\s"\'\`])((?:[a-z-]+:)*)(?:bg|text|border|from|to|via|ring|fill|stroke|divide|outline|shadow)-(?:\\[var\\(--(?:${DARK_ONLY_TOKEN})\\)\\]|\\(--(?:${DARK_ONLY_TOKEN})\\))`,
+  'g',
+)
+
+/** Every unprefixed use of a dark-palette token in a source, by line. */
+function unprefixedDarkTokens(src: string): { line: number; token: string }[] {
+  const out: { line: number; token: string }[] = []
+  stripComments(src)
+    .split('\n')
+    .forEach((text, i) => {
+      for (const m of text.matchAll(DARK_TOKEN_UTILITY)) {
+        const variants = m[1] ?? ''
+        if (variants.split(':').includes('dark')) continue
+        out.push({ line: i + 1, token: m[0].trim() })
+      }
+    })
+  return out
+}
+
+describe('design laws: a dark-only token carries dark:', () => {
+  it('no file uses a dark-palette token without the dark: variant, beyond its baseline', () => {
+    // A ratchet, like the rose law: each file may not carry more than the baseline records, and a
+    // file that has been cleaned must have its row removed rather than left to rot. Raise a row
+    // only with a reason in the PR, and prefer the pattern: `bg-white dark:bg-(--hub-panel)`.
+    const counts: Record<string, number> = {}
+    for (const [file, src] of sourceOf) {
+      const n = unprefixedDarkTokens(src).length
+      if (n > 0) counts[rel(file)] = n
+    }
+    const baseline = JSON.parse(
+      readFileSync(join(WEB, 'tests/design-laws-dark-token-baseline.json'), 'utf8'),
+    ) as Record<string, number>
+    const grew = Object.entries(counts)
+      .filter(([f, n]) => n > (baseline[f] ?? 0))
+      .map(([f, n]) => `${f}: ${n} unprefixed dark tokens, baseline ${baseline[f] ?? 0}`)
+    expect(
+      grew,
+      `dark-palette tokens used without dark: beyond the baseline:\n${grew.join('\n')}`,
+    ).toEqual([])
+    const stale = Object.keys(baseline)
+      .filter((f) => (counts[f] ?? 0) < baseline[f]!)
+      .map((f) => `${f}: baseline ${baseline[f]}, now ${counts[f] ?? 0} - prune the row`)
+    expect(stale, `baseline rows that no longer match:\n${stale.join('\n')}`).toEqual([])
+  })
+
+  it('the matcher still fires on an unprefixed token', () => {
+    const planted = '<div className="border border-[var(--hub-border)] bg-[var(--hub-sunken)]" />'
+    expect(unprefixedDarkTokens(planted)).toEqual([
+      { line: 1, token: 'border-[var(--hub-border)]' },
+      { line: 1, token: 'bg-[var(--hub-sunken)]' },
+    ])
+  })
+
+  it('accepts the house pattern and the Tailwind v4 shorthand behind dark:', () => {
+    const planted = [
+      '<div className="bg-white dark:bg-[var(--hub-panel)]" />',
+      '<div className="border-neutral-200 dark:border-(--hub-border)" />',
+    ].join('\n')
+    expect(unprefixedDarkTokens(planted)).toEqual([])
+  })
+})

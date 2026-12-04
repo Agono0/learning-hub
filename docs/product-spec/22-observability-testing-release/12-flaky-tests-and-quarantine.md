@@ -45,7 +45,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Data:** `flake_report_runs` (`new`): ran_at, test_count, unowned_count.
 - **API and events:** none public.
 - **UI:** internal console report.
-- **Repo placement:** `packages/core/src/tests/flake-report.ts` (`new`).
+- **Repo placement:** `packages/core/src/test-support/flake-report.ts` (`new`).
 - **Dependencies:** REL-1401, REL-101, REL-202.
 - **Acceptance:**
   - [ ] The order uses flake count times job duration.
@@ -73,7 +73,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Data:** the quarantine list as a repository file; `quarantine_events` (`new`): test_name, action, actor, created_at.
 - **API and events:** none.
 - **UI:** none beyond the report row.
-- **Repo placement:** the quarantine file plus `packages/core/src/tests/quarantine.ts` (`new`).
+- **Repo placement:** the quarantine file plus `packages/core/src/test-support/quarantine.ts` (`new`).
 - **Dependencies:** REL-1402, REL-403, REL-201.
 - **Acceptance:**
   - [ ] A quarantine entry has an owner, a reason and an end date of at most 30 days.
@@ -129,7 +129,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Data:** `flake_signals` (`new`): retry_id, signal, value, classified_by.
 - **API and events:** none.
 - **UI:** the report shows the split.
-- **Repo placement:** `packages/core/src/tests/flake-signals.ts` (`new`).
+- **Repo placement:** `packages/core/src/test-support/flake-signals.ts` (`new`).
 - **Dependencies:** REL-1401, REL-1402, REL-1404.
 - **Acceptance:**
   - [ ] A classification names one of the four signals.
@@ -185,7 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Data:** `suite_durations` (`new`): commit, job, duration_seconds, timeout_seconds, slowest (jsonb).
 - **API and events:** none.
 - **UI:** internal console report.
-- **Repo placement:** `packages/core/src/tests/durations.ts` (`new`).
+- **Repo placement:** `packages/core/src/test-support/durations.ts` (`new`).
 - **Dependencies:** REL-1406, REL-1103, REL-202.
 - **Acceptance:**
   - [ ] The suite duration and the slowest 20 tests are recorded per run.

@@ -8,7 +8,8 @@
  * session. It does READ a session when one is sent, and for one question only: does this reader hold
  * a seat in the workspace that published the page? A member is served the page; a reader with no
  * seat is a guest, and the workspace's guest switch decides whether a guest is served at all. A
- * session here can open a read and nothing else: this route writes no state.
+ * session here can open a read and nothing else. The one write it can make is the usage meter
+ * rewrite after an expiry sweep takes a page down: the rows changed, so the level follows them.
  *
  * What leaves here is only what `buildPublicView` produced: no comments, no history, no backlinks,
  * no private block and no internal address. The response carries no cookie and asks for none.
@@ -26,6 +27,7 @@ import {
   readPageBlocks,
 } from '@learning-hub/db'
 import { pageWorkspaceAllowsGuests } from '@learning-hub/db'
+import { recordExpiredPageLevels } from '@/server/plan-guard'
 import {
   isPublishedLive,
   isValidPublishToken,
@@ -83,10 +85,21 @@ export const GET = withRoute(async (req: Request, ctx: TokenContext) => {
   if (!isValidPublishToken(token)) return gone()
 
   // Expiry is enforced on read, so an address stops answering at its date without a scheduler.
-  expirePublishedPages(now)
+  // A sweep that took pages down rewrites those workspaces' level, so the usage screen matches the
+  // rows even though no owner was here to publish.
+  const expired = expirePublishedPages(now)
+  if (expired.length > 0) recordExpiredPageLevels(expired, now)
 
   const record = getPublishedPageByToken(token)
-  if (!record || !isPublishedLive(record, now)) return gone()
+  if (!record || !isPublishedLive(record, now)) {
+      if (record && record.revokedAt === null && record.expiresAt !== null && record.expiresAt <= now) {
+    // The sweep above is throttled, so a page past its date can still be in the table. The level is
+    // computed from the rows and already leaves this page out, so it is rewritten here rather than
+    // waiting for the next sweep to make the usage screen agree.
+    recordExpiredPageLevels([record], now)
+  }
+  return gone()
+  }
 
   let page
   try {

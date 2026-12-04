@@ -8,9 +8,11 @@ import {
 } from '../src/exam-rules/transliterate'
 import {
   dismissHint,
+  onScreenKeyboard,
   parseDismissals,
   serializeDismissals,
   shouldOfferTransliteration,
+  switchInputMode,
 } from '../src/exam-rules/input-hints'
 import {
   digitBidiClass,
@@ -194,5 +196,19 @@ describe('exam numerals (ARE-065)', () => {
   it('isolates number runs for RTL sentences in both families', () => {
     expect(isolateNumbers('الدرجة 87.5 من 100')).toBe('الدرجة \u206687.5\u2069 من \u2066100\u2069')
     expect(isolateNumbers('الدرجة ٨٧٫٥')).toBe('الدرجة \u2066٨٧٫٥\u2069')
+  })
+})
+
+describe('the on-screen Arabic keyboard (ARE-062)', () => {
+  it('is offered, never opened by itself', () => {
+    expect(onScreenKeyboard(false, 'desktop')).toEqual({ show: false, autoOpened: false })
+    expect(onScreenKeyboard(false, 'touch')).toEqual({ show: true, autoOpened: false })
+    expect(onScreenKeyboard(true, 'desktop')).toEqual({ show: true, autoOpened: false })
+  })
+
+  it('keeps the typed answer when the mode changes', () => {
+    const answer = 'الإجابة الصحيحة'
+    expect(switchInputMode(answer, 'on-screen')).toEqual({ text: answer, mode: 'on-screen' })
+    expect(switchInputMode(answer, 'arabic-keyboard').text).toBe(answer)
   })
 })

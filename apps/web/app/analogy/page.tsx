@@ -14,9 +14,9 @@
 import React from 'react'
 import { Brain, GitCompare, Layers, Sparkles, Target } from 'lucide-react'
 import { PageHeader } from '@/ui'
-import { ClayIn } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { AnalogicalTransferStudio } from '@/components/AnalogicalTransferStudio'
+import { MotionSurface } from '@/motion'
 
 export default function AnalogyPage() {
   // GSAP moment for this page: the studio workbench rises in with a capped
@@ -24,7 +24,7 @@ export default function AnalogyPage() {
   // container — one animation owner per element).
   const studioRevealRef = useGsapReveal<HTMLDivElement>()
   return (
-    <ClayIn as="div" className="space-y-6">
+    <MotionSurface id="analogy.page" as="div" className="space-y-6">
       {/* Page Header */}
       <PageHeader
         title="Analogical Transfer & Schema Induction Studio"
@@ -90,6 +90,6 @@ export default function AnalogyPage() {
       <div ref={studioRevealRef}>
         <AnalogicalTransferStudio />
       </div>
-    </ClayIn>
+    </MotionSurface>
   )
 }

@@ -21,10 +21,11 @@ import { partialRoundBody } from '@/lib/commute-round'
 import { AudioCommuteStudio } from '@/components/AudioCommuteStudio'
 import { Button, Callout, EmptyState, PageHeader, Panel, SelectField, Skeleton } from '@/ui'
 import { AudioDigestCard } from '@/components/AudioDigestCard'
-import { ClayIn, staggerDelay } from '@/lib/motion'
+import { staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { reportWriteFailure } from '@/lib/write-failure'
+import { MotionSurface } from '@/motion'
 
 interface AudioCue {
   cardId: number
@@ -357,16 +358,16 @@ export default function AudioCommutePage() {
           (mode switch / new round); phase changes inside it never re-animate.
           SSR-safe — ClayIn renders the final state server-side and animates
           client-side only when motionOK() allows. */}
-      <ClayIn>
+      <MotionSurface id="audio-commute.page">
         <PageHeader
           title="Hands-Free Commute Audio"
           subtitle="Spaced repetition for walking and commuting. Each card's recall pause scales with how well you already know it."
           icon={<Headphones className="h-5 w-5" />}
         />
-      </ClayIn>
+      </MotionSurface>
 
       {/* Studio View Mode Switcher */}
-      <ClayIn delayS={staggerDelay(1)}>
+      <MotionSurface id="audio-commute.page" delayS={staggerDelay(1)}>
         <div className="border-b border-(--glass-border) pb-3">
           <ChipPicker<'studio' | 'classic'>
             label="Audio commute view"
@@ -386,14 +387,14 @@ export default function AudioCommutePage() {
             onChange={setViewMode}
           />
         </div>
-      </ClayIn>
+      </MotionSurface>
 
-      <ClayIn delayS={staggerDelay(2)}>
+      <MotionSurface id="audio-commute.page" delayS={staggerDelay(2)}>
         <AudioDigestCard />
-      </ClayIn>
+      </MotionSurface>
 
       {viewMode === 'studio' ? (
-        <ClayIn delayS={staggerDelay(3)}>
+        <MotionSurface id="audio-commute.page" delayS={staggerDelay(3)}>
           <AudioCommuteStudio
             cards={cues.map((c) => ({
               id: c.cardId,
@@ -408,9 +409,9 @@ export default function AudioCommutePage() {
               if (inputs.length > 0) saveSession.mutate(inputs)
             }}
           />
-        </ClayIn>
+        </MotionSurface>
       ) : (
-        <ClayIn>
+        <MotionSurface id="audio-commute.page">
           <>
             {isLoading ? (
               <Skeleton className="h-64" />
@@ -547,7 +548,7 @@ export default function AudioCommutePage() {
               </Panel>
             )}
           </>
-        </ClayIn>
+        </MotionSurface>
       )}
     </div>
   )

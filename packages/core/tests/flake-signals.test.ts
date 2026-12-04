@@ -8,7 +8,7 @@ import {
   splitByJob,
   timeoutIsEnvironmental,
   type FlakeClassification,
-} from '../src/tests/flake-signals'
+} from '../src/test-support/flake-signals'
 
 const NOW = '2026-12-01T12:00:00.000Z'
 

@@ -10,6 +10,9 @@
 import { describe, expect, it } from 'vitest'
 import { createTranslator, formatNumber } from '../src'
 
+/** The catalog wraps every interpolated value in FSI/PDI for Arabic (src/i18n/isolate.ts); these cases assert the wrapped form. */
+const iso = (value: string | number) => `\u2068${value}\u2069`
+
 const ar = createTranslator('ar')
 const en = createTranslator('en')
 
@@ -44,29 +47,31 @@ describe('catch-up badge, Arabic', () => {
   })
 
   it('few', () => {
-    expect(arBadge(4)).toBe('4 تذكيرات فائتة')
-    expect(arBadge(10)).toBe('10 تذكيرات فائتة')
+    expect(arBadge(4)).toBe(`${iso(4)} تذكيرات فائتة`)
+    expect(arBadge(10)).toBe(`${iso(10)} تذكيرات فائتة`)
     clean(arBadge(4))
   })
 
   it('many', () => {
-    expect(arBadge(11)).toBe('11 تذكيرًا فائتًا')
-    expect(arBadge(99)).toBe('99 تذكيرًا فائتًا')
+    expect(arBadge(11)).toBe(`${iso(11)} تذكيرًا فائتًا`)
+    expect(arBadge(99)).toBe(`${iso(99)} تذكيرًا فائتًا`)
     clean(arBadge(11))
   })
 
   it('other', () => {
-    expect(arBadge(100)).toBe('100 تذكير فائت')
+    expect(arBadge(100)).toBe(`${iso(100)} تذكير فائت`)
     clean(arBadge(100))
   })
 
   it('keeps the counted noun first and the digits Latin', () => {
-    expect(arBadge(4)).toMatch(/^\d+ تذكيرات فائتة$/)
+    expect(arBadge(4)).toMatch(/^\u2068\d+\u2069 تذكيرات فائتة$/)
   })
 
   it('takes the digits from the formatted string, not from #', () => {
     // A caller that wants Arabic-Indic digits can supply them without touching the category.
-    expect(ar.t('l13b.catchup.count', { count: 4, countText: '٤' })).toBe('٤ تذكيرات فائتة')
+    expect(ar.t('l13b.catchup.count', { count: 4, countText: '٤' })).toBe(
+      `${iso('٤')} تذكيرات فائتة`,
+    )
   })
 
   it('a preformatted count alone is the trap this avoids', () => {

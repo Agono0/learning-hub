@@ -4,8 +4,8 @@
  */
 
 import React from 'react'
-import { ClayIn } from '@/lib/motion'
 import { ArgumentationStudio } from '@/components/ArgumentationStudio'
+import { MotionSurface } from '@/motion'
 
 export const metadata = {
   title: 'Epistemic Argumentation Studio | Learning HUB',
@@ -15,8 +15,8 @@ export const metadata = {
 
 export default function ArgumentationPage() {
   return (
-    <ClayIn as="div" className="container mx-auto space-y-5">
+    <MotionSurface id="argumentation.page" as="div" className="container mx-auto space-y-5">
       <ArgumentationStudio />
-    </ClayIn>
+    </MotionSurface>
   )
 }

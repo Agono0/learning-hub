@@ -52,6 +52,7 @@ import {
   existsSync,
   rmSync,
 } from 'node:fs'
+import { execFileSync } from 'node:child_process'
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -167,6 +168,64 @@ export function packageBreakdown(startPath, outputs, base = WEB) {
     }
   }
   return Object.entries(packages).sort((a, b) => b[1] - a[1])
+}
+
+/**
+ * A baseline that has lost its routes fails every route as "new" and reads as a hundred regressions
+ * (scripts/route-bytes-baseline.json went from 253 routes to none in one commit, #1922, and the gate
+ * failed everywhere for a day and a half without anyone seeing why). Two guards, both loud, both with
+ * the counts:
+ *  - coverage: a tree that measures MIN_ROWS or more routes needs a baseline that records at least
+ *    half of them;
+ *  - shrink: against the baseline on the base branch, no more than MAX_DROPPED routes that still exist
+ *    in the tree may disappear from it in one change. A route deleted from the tree may.
+ */
+export const BASELINE_MIN_ROWS = 20
+export const BASELINE_MIN_COVERAGE = 0.5
+export const BASELINE_MAX_DROPPED = 5
+
+export function baselineGuards(rows, baseline, previousRoutes = null) {
+  const failures = []
+  const recorded = new Set(Object.keys(baseline.routes ?? {}))
+  const measured = new Set(rows.map((row) => row.route))
+  if (rows.length >= BASELINE_MIN_ROWS && recorded.size < rows.length * BASELINE_MIN_COVERAGE) {
+    failures.push({
+      route: 'scripts/route-bytes-baseline.json',
+      kind: 'baseline-empty',
+      before: recorded.size,
+      after: rows.length,
+    })
+  }
+  if (previousRoutes) {
+    const dropped = previousRoutes.filter((route) => !recorded.has(route) && measured.has(route))
+    if (dropped.length > BASELINE_MAX_DROPPED) {
+      failures.push({
+        route: 'scripts/route-bytes-baseline.json',
+        kind: 'baseline-shrank',
+        before: previousRoutes.length,
+        after: recorded.size,
+        count: dropped.length,
+      })
+    }
+  }
+  return failures
+}
+
+/** The routes recorded by the baseline on the base branch, or null when git cannot say. */
+function previousBaselineRoutes() {
+  for (const ref of ['origin/main', 'main']) {
+    try {
+      const text = execFileSync('git', ['show', `${ref}:scripts/route-bytes-baseline.json`], {
+        cwd: ROOT,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+      })
+      return Object.keys(JSON.parse(text).routes ?? {})
+    } catch {
+      // try the next ref
+    }
+  }
+  return null
 }
 
 /**
@@ -320,7 +379,12 @@ function main(argv) {
     const baseline = existsSync(BASELINE)
       ? JSON.parse(readFileSync(BASELINE, 'utf8'))
       : { esbuild: esbuildVersion, routes: {} }
-    const failures = strict ? regressions(rows, baseline, { pct, kb, newRouteKb }) : []
+    const failures = strict
+      ? [
+          ...baselineGuards(rows, baseline, previousBaselineRoutes()),
+          ...regressions(rows, baseline, { pct, kb, newRouteKb }),
+        ]
+      : []
     const total = rows.reduce((sum, row) => sum + row.bytes, 0)
     const median = rows.length ? rows[Math.floor(rows.length / 2)].bytes : 0
 
@@ -396,9 +460,13 @@ function main(argv) {
           ? `grew ${kbf(failure.growth)} (${kbf(failure.was)} -> ${kbf(failure.bytes)})`
           : failure.kind === 'accepted-route-grew'
             ? `grew past its accepted bytes ${kbf(failure.growth)} (${kbf(failure.was)} -> ${kbf(failure.bytes)}). What pays this entry down: ${failure.removal}`
-            : failure.kind === 'accepted-cap-exceeded'
-              ? `has ${failure.count} accepted entries and the cap is ${failure.limit}. The cap is a limit, not a suggestion: a PR adding one must remove another. acceptedCapReason records why the cap sits where it does; it does not lift it.`
-              : `is a new route at ${kbf(failure.bytes)} (over ${kbf(failure.limit)})`
+            : failure.kind === 'baseline-empty'
+              ? `records ${failure.before} route(s) but the tree measures ${failure.after}. A baseline that lost its routes makes every route read as new; restore it from git history or regenerate it with --write-baseline.`
+              : failure.kind === 'baseline-shrank'
+                ? `went from ${failure.before} to ${failure.after} recorded route(s), dropping ${failure.count} that still exist. Restore them, or regenerate with --write-baseline and say why in the PR.`
+                : failure.kind === 'accepted-cap-exceeded'
+                  ? `has ${failure.count} accepted entries and the cap is ${failure.limit}. The cap is a limit, not a suggestion: a PR adding one must remove another. acceptedCapReason records why the cap sits where it does; it does not lift it.`
+                  : `is a new route at ${kbf(failure.bytes)} (over ${kbf(failure.limit)})`
       console.log(`FAIL ${failure.route} ${detail}`)
     }
     if (failures.length) {

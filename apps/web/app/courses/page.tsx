@@ -38,11 +38,12 @@ import {
   Skeleton,
 } from '@/ui'
 import { queryKeys } from '@/lib/query-keys'
-import { ClayIn, Stagger, StaggerItem, staggerDelay } from '@/lib/motion'
+import { staggerDelay } from '@/lib/motion'
 import { SectionHeader } from '@/components/ui/section-header'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { MotionSurface, MotionItem } from '@/motion'
 
 interface StarterCourseItem {
   slug: string
@@ -195,7 +196,8 @@ function StarterRow({
             <Badge>{sc.track}</Badge>
             <Badge>{sc.level}</Badge>
             <span>
-              {sc.lessonsCount} lessons · {sc.exercisesCount} exercises · ~{sc.estHours}h
+              {sc.lessonsCount} lessons · {sc.exercisesCount} exercises
+              {sc.estHours ? ` · ~${sc.estHours}h` : ''}
             </span>
           </div>
         </div>
@@ -323,14 +325,14 @@ export default function CoursesPage() {
     <div className="space-y-5">
       {/* Page entrance: the header is the first beat; SSR-safe — ClayIn renders
           the final state server-side and animates client-side only when motionOK(). */}
-      <ClayIn>
+      <MotionSurface id="courses.page">
         <PageHeader
           icon={<GraduationCap className="h-6 w-6 text-ac-text" />}
           title="Courses"
           subtitle="Structured courses with theory, practice that sticks, projects and certificates."
           actions={actions}
         />
-      </ClayIn>
+      </MotionSurface>
 
       {error && (
         <Callout tone="danger" title="Could not load courses">
@@ -340,7 +342,7 @@ export default function CoursesPage() {
       {isLoading && <CatalogSkeleton />}
 
       {courses && courses.length === 0 && (
-        <ClayIn delayS={staggerDelay(1)}>
+        <MotionSurface id="courses.page" delayS={staggerDelay(1)}>
           <div className="space-y-4">
             <Panel className="space-y-3 border-indigo-500/30">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -385,11 +387,11 @@ export default function CoursesPage() {
               with lessons, exercises, projects and a certificate.
             </EmptyState>
           </div>
-        </ClayIn>
+        </MotionSurface>
       )}
 
       {active && (
-        <ClayIn delayS={staggerDelay(1)}>
+        <MotionSurface id="courses.page" delayS={staggerDelay(1)}>
           <div className="bento">
             <ContinueHero course={active} />
             <CourseStatTile
@@ -403,7 +405,7 @@ export default function CoursesPage() {
               detail={`of ${(courses ?? []).length} courses · ${(courses ?? []).filter((c) => c.certified).length} certified`}
             />
           </div>
-        </ClayIn>
+        </MotionSurface>
       )}
 
       {/* Track sections rise in sequence; each course-card grid staggers its
@@ -418,19 +420,25 @@ export default function CoursesPage() {
       />
 
       {[...byTrack.entries()].map(([track, list], i) => (
-        <ClayIn key={track} as="section" className="space-y-2" delayS={staggerDelay(i)}>
+        <MotionSurface
+          id="courses.page"
+          key={track}
+          as="section"
+          className="space-y-2"
+          delayS={staggerDelay(i)}
+        >
           <SectionHeader title={track} count={list.length} />
           {trackLanguageState(list.map((c) => c.language)) === 'mixed' ? (
             <p className="text-xs text-tertiary">{t.t('l9.lang.trackMixed')}</p>
           ) : null}
-          <Stagger className="grid gap-2 md:grid-cols-2">
+          <MotionSurface id="courses.page.list" className="grid gap-2 md:grid-cols-2">
             {list.map((c, ci) => (
-              <StaggerItem key={c.id} index={ci} className="grid">
+              <MotionItem key={c.id} index={ci} className="grid">
                 <CourseCard course={c} t={t} />
-              </StaggerItem>
+              </MotionItem>
             ))}
-          </Stagger>
-        </ClayIn>
+          </MotionSurface>
+        </MotionSurface>
       ))}
 
       {courses && courses.length > 0 && (

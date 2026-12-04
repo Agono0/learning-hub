@@ -212,6 +212,23 @@ applies; `npm run check:route-handlers` loads every route's handler module and a
 name the route re-exports is a function, public routes included, so a route over a stale import
 fails here instead of at the first request.
 
+### A new `page.tsx` — four things in the same PR
+
+Three gates went red on main in one night for exactly this reason: `/reading/studio`, `/reading/split` and `/reading/lists` each arrived without a row, and `/settings/capture` after them. A PR that adds a page adds all four, and a review blocks on a missing one:
+
+| what                                    | where                                                                                             | who notices                                                     |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| a route title entry                     | `ROUTE_TITLE_KEYS` in `apps/web/src/lib/route-titles.ts` (or `OWN_METADATA_ROUTES` with a reason) | `tests/route-titles.test.ts` fails by route name                |
+| a motion blueprint row                  | the placement map in `docs/motion-blueprint.md` §6.2, one row per route                           | `tests/motion-coverage.test.ts` fails by route name             |
+| a nav entry, or a link people can reach | `ALL_NAV_ITEMS` in `apps/web/src/components/nav.ts`, or the page that links to it                 | review only: no test covers every page, so a reviewer checks it |
+| its English and Arabic keys             | the lane catalogue, in both locales; the title key must exist in both and stay within 60 chars    | `check:i18n` and `tests/route-titles.test.ts`                   |
+
+A title may reuse the page header's own key rather than a new one. Titles must be distinct per route.
+
+### `scripts/module-callers-baseline.json` — the wiring ratchet, and only ever down
+
+`npm run check:callers` (part of `check:members`) fails on a module with no reader that the baseline does not list, on a baseline line for a module that now has a reader, and on a baseline that grew against its base. A PR that wires or deletes modules runs `npx tsx scripts/module-callers.mjs --ratchet --prune-baseline` on the head it merges, because the file changes under every merge to main. On a conflict in the baseline, take main's file and prune again.
+
 ### `packages/db/src/migrations/` and its `index.ts` — numbers are assigned at merge
 
 One file per migration, `NNN-name.ts`, exporting `<name>Migration`, appended to `MIGRATIONS` with
@@ -238,6 +255,15 @@ Arabic text quality.
 `packages/core/src/ai/transport.ts` (`AI_FEATURES`) and `packages/core/src/ai/manual.ts`
 (`MANUAL_MODES`). A new AI feature is added to both, or the manual-mode test fails: the app has to
 work with `provider: 'none'`.
+
+### PR bodies, commit messages and comments — built from a file, never a double-quoted string
+
+Prose with backticks or `$` in it is not safe in a double-quoted shell string: the shell runs it.
+A PR body built with `-d "{\"body\":\"… `file.ts` …\"}"` executes `file.ts`, and its error text lands in
+the body instead of the sentence. Build the text in a file or a quoted heredoc (`<<'EOF'`), then pass
+the file (`--body-file`, `--data-binary @file.json`, `--message-stdin`). Same for a commit message
+(`-m` only for one plain line; otherwise `-F file`) and for a comment. Nothing in the body is worth
+the minute of red that a backtick costs.
 
 ### `docs/decisions/DECISIONS.md` — append-only
 

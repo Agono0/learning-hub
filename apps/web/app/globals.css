@@ -620,16 +620,38 @@ html.theme-e-ink .panel-solid {
      disabled secondary button looked exactly like an enabled one; the other two
      only carried the Tailwind opacity utility, which `variant="bare"` (no `.btn`
      class) never got. */
+  /* A faded fill also fades the label, and a white label on a half transparent indigo fill measured
+     under 2:1 in light and grey on dark purple in dark: unreadable exactly when the form is empty
+     and the label is the only thing saying why nothing happens. Disabled keeps a solid, muted fill
+     with a legible label instead, and the whole family shares it. */
+  /* A faded fill fades the label with it: white on a half transparent indigo measured under 2:1 in
+     light, and grey on dark purple in dark. Disabled keeps the variant's own fill and label, dimmed
+     by a filter instead of an opacity, so the label stays legible while the button still reads as
+     unavailable. The filled variant is separated from the flat ones because a transparent fill needs
+     the muted label, not white. */
   .btn:disabled,
-  .btn-secondary:disabled,
-  .btn-ghost:disabled,
-  .btn[aria-disabled='true'],
-  .btn-secondary[aria-disabled='true'],
-  .btn-ghost[aria-disabled='true'] {
-    opacity: var(--state-disabled-opacity);
+  .btn[aria-disabled='true'] {
+    opacity: 1;
+    color: #fff;
+    filter: grayscale(0.35) brightness(0.9);
+    box-shadow: none;
     pointer-events: none;
     transform: none;
-    box-shadow: var(--clay-shadow-sm);
+    cursor: not-allowed;
+  }
+
+  .btn-secondary:disabled,
+  .btn-ghost:disabled,
+  .btn-secondary[aria-disabled='true'],
+  .btn-ghost[aria-disabled='true'] {
+    opacity: 1;
+    color: var(--text-secondary);
+    background: transparent;
+    border-color: var(--hub-border);
+    box-shadow: none;
+    pointer-events: none;
+    transform: none;
+    cursor: not-allowed;
   }
 
   /* DESIGN.md §6 "secondary": subdued fill + hairline, for the 2nd..nth action. */

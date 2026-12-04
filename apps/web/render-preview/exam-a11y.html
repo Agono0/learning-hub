@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>exam a11y harness</title>
+    <link rel="stylesheet" href="panel.css" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      // file:// has no localStorage in Chrome, and the settings store reads the locale from it.
+      try {
+        localStorage.setItem('__probe', '1')
+        localStorage.removeItem('__probe')
+      } catch (error) {
+        const mem = new Map()
+        Object.defineProperty(window, 'localStorage', {
+          configurable: true,
+          value: {
+            getItem: (k) => (mem.has(String(k)) ? mem.get(String(k)) : null),
+            setItem: (k, v) => mem.set(String(k), String(v)),
+            removeItem: (k) => mem.delete(String(k)),
+            clear: () => mem.clear(),
+            key: (i) => [...mem.keys()][i] ?? null,
+            get length() {
+              return mem.size
+            },
+          },
+        })
+      }
+      localStorage.setItem('language.locale', JSON.stringify('ar'))
+      window.localStorage.setItem('exam.a11y.aids', JSON.stringify({}))
+
+      const SITTING = {
+        attempt: {
+          id: 9,
+          profileId: 3,
+          profileVersion: 1,
+          status: 'running',
+          startedAt: new Date(Date.now() - 600000).toISOString(),
+          endsAt: new Date(Date.now() + 3000000).toISOString(),
+          submittedAt: null,
+          score: null,
+          passed: null,
+          bandNameEn: null,
+          bandNameAr: null,
+          answers: [],
+        },
+        profile: { nameEn: 'Physics final', nameAr: 'الفيزياء النهائي', language: 'ar' },
+        sections: [{ id: 's1', nameEn: 'Section one', nameAr: 'القسم الأول', lockOnLeave: false }],
+        paper: {
+          seed: 1,
+          order: ['s1'],
+          sections: [
+            {
+              id: 's1',
+              questions: [
+                {
+                  cardId: 1,
+                  sectionId: 's1',
+                  type: 'mcq',
+                  prompt: 'ما ناتج جمع ٣ و ٤؟',
+                  options: ['٧', '٨', '٩'],
+                },
+                {
+                  cardId: 2,
+                  sectionId: 's1',
+                  type: 'mcq',
+                  prompt: 'ما عاصمة مصر؟',
+                  options: ['القاهرة', 'أسوان'],
+                },
+                {
+                  cardId: 3,
+                  sectionId: 's1',
+                  type: 'mcq',
+                  prompt: 'ما وحدة قياس القوة؟',
+                  options: ['نيوتن', 'جول'],
+                },
+              ],
+            },
+          ],
+          report: null,
+        },
+      }
+
+      const PROFILE = {
+        id: 3,
+        nameEn: 'Physics final',
+        nameAr: 'الفيزياء النهائي',
+        regionTag: 'any',
+        language: 'ar',
+        sourceNote: '',
+        archivedAt: null,
+        config: {
+          timing: { totalMinutes: 120, allowPause: false, randomSectionOrder: false },
+          scoring: {
+            pointsPerQuestion: 1,
+            negativeFraction: 0,
+            partialCredit: 'none',
+            sectionWeights: null,
+            passFraction: null,
+            bands: [],
+          },
+          sections: [
+            {
+              id: 's1',
+              nameEn: 'Section one',
+              nameAr: 'القسم الأول',
+              count: 3,
+              minutes: null,
+              mix: [{ type: 'mcq', weight: 1 }],
+              lockOnLeave: false,
+            },
+          ],
+        },
+        references: { attempts: 0, packs: 0 },
+        deletable: true,
+      }
+
+      const byPath = (url) => {
+        const path = String(url)
+        if (path.includes('/api/exam-attempts?id=')) return SITTING
+        if (path.includes('/api/exam-attempts')) return { timeline: [] }
+        if (path.includes('/api/exam-profiles'))
+          return { profiles: [PROFILE], presets: [], disclaimerKey: 'exam.profiles.disclaimer' }
+        if (path.includes('/api/decks')) return { decks: [{ id: 1, name: 'أساسيات الفيزياء' }] }
+        if (path.includes('/api/settings')) return { settings: {} }
+        return {}
+      }
+
+      window.fetch = async (url) =>
+        new Response(JSON.stringify(byPath(url)), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        })
+    </script>
+    <script src="exam-a11y-bundle.js"></script>
+  </body>
+</html>

@@ -1,18 +1,13 @@
 /**
  * Wrap up for interrupted sessions (spec 08 file 16, AMB-1605). What actually
  * happened is recorded and said plainly, with no blame.
+ *
+ * Rules 1 and 4's numbers are not here. The checkpoint cadence is
+ * `STATE_WRITE_INTERVAL_SECONDS` in `../interruption` and the sub-minute floor is
+ * `MIN_SESSION_SECONDS` with `shouldDiscardSession` in `../session-record`, both
+ * live and both tested there. A second copy of either number is how two screens
+ * come to disagree about what counts as a session.
  */
-
-/** Rule 1: the elapsed time runs to the last checkpoint, written this often. */
-export const CHECKPOINT_SECONDS = 15
-
-/** Rule 4: an interruption this close to the start is not recorded at all. */
-export const MIN_RECORDED_SECONDS = 60
-
-/** Rule 4: too short to be worth a record. */
-export function recordedInterrupted(elapsedSeconds: number): boolean {
-  return elapsedSeconds >= MIN_RECORDED_SECONDS
-}
 
 /** Rule 3: interrupted time counts toward focus minutes but not toward completed sessions. */
 export function countsTowardFocusMinutes(): true {

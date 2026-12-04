@@ -94,7 +94,7 @@
     "test:update-manifest": "node --test scripts/update-manifest.test.mjs",
     "check:wiring": "node scripts/check-wiring.mjs",
     "check:unused": "knip --production",
-    "check:deps": "depcruise apps packages --config .dependency-cruiser.cjs",
+    "check:deps": "node scripts/depcruise-shared.mjs",
     "check:spec-map": "node scripts/spec-map.mjs",
     "check:workflow-routing": "node scripts/check-workflow-routing.mjs",
     "check:route-bytes": "node scripts/check-route-bytes.mjs --strict",

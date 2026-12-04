@@ -1,28 +1,17 @@
 /** Wrap up for interrupted sessions (spec 08 file 16, AMB-1605). */
 import { describe, expect, it } from 'vitest'
 import {
-  CHECKPOINT_SECONDS,
-  MIN_RECORDED_SECONDS,
   continueOffer,
   countsTowardCompletedSessions,
   countsTowardFocusMinutes,
-  recordedInterrupted,
   repeatedInterruptionNote,
   streakMessage,
   wrapUpWording,
 } from '../src/focus/end/interrupted-end'
 
 describe('what is recorded', () => {
-  it('checkpoints every fifteen seconds', () => {
-    expect(CHECKPOINT_SECONDS).toBe(15)
-  })
-
-  it('does not record an interruption within a minute of the start', () => {
-    expect(MIN_RECORDED_SECONDS).toBe(60)
-    expect(recordedInterrupted(59)).toBe(false)
-    expect(recordedInterrupted(60)).toBe(true)
-  })
-
+  // The checkpoint cadence and the sub-minute floor live in `interruption` and
+  // `session-record` and are tested there; this file no longer restates them.
   it('counts toward focus minutes but not toward completed sessions', () => {
     expect(countsTowardFocusMinutes()).toBe(true)
     expect(countsTowardCompletedSessions()).toBe(false)

@@ -25,7 +25,6 @@ import {
   retirePublishToken,
   revokePublishedDescendants,
   savePublishedPage,
-  setLevelMeter,
 } from '@learning-hub/db'
 import {
   PUBLIC_EXPOSURE_RULES,
@@ -42,8 +41,7 @@ import {
 import { isPrivateBlock } from '@learning-hub/core/pages/public-render'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { guardHostedWrite } from '@/server/plan-guard'
-import { currentCycleByLimit } from '@/server/usage-readings'
+import { guardHostedWrite, publishedPageLevel, recordPublishedPageLevel } from '@/server/plan-guard'
 import {
   conflict,
   pageAction,
@@ -246,8 +244,9 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
     // check is exact before any meter row exists.
     if (!input.regenerate && (!previous || publishStatus(previous, now) !== 'live')) {
       guardHostedWrite({
+        workspaceId,
         limitKey: 'published_pages',
-        usage: listLivePublishedPages(workspaceId, now).length,
+        usage: publishedPageLevel(workspaceId, now),
         pending: 1,
         now: new Date(now).toISOString(),
       })
@@ -293,14 +292,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
       })
     }
     // The meter is written only after the rows exist, so the usage screen and the rows agree.
-    setLevelMeter({
-      workspaceId,
-      limitKey: 'published_pages',
-      windowStart: currentCycleByLimit('UTC', new Date(now).toISOString()).published_pages,
-      windowEnd: null,
-      unit: 'count',
-      value: listLivePublishedPages(workspaceId, now).length,
-    })
+    recordPublishedPageLevel(workspaceId, now)
     return Response.json({ publish: stateOf(record, now), publishedChildren })
   })
 })
@@ -362,6 +354,9 @@ export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
       reason: 'parent_unpublished',
       now,
     })
+    // The rows just changed, so the level is rewritten: a usage screen that still shows the page
+    // the owner just took down is the number they argue with.
+    recordPublishedPageLevel(workspaceId, now)
     return Response.json({ publish: stateOf(plan.record, now), revokedChildren })
   })
 })

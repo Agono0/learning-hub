@@ -114,6 +114,23 @@ export const en: Record<string, string> = {
   'exam.sitting.saveFailed': 'That answer did not save. Try again.',
   'exam.sitting.saving': 'Saving…',
   'exam.sitting.saved': 'Saved',
+  'exam.sitting.aids': 'Accessibility aids',
+  'exam.sitting.aidsHint': 'These change how the paper looks, never what it grades.',
+  'exam.sitting.aidsAlwaysOn':
+    'Screen-reader announcements, one question per screen and 44 pixel targets are always on.',
+  'exam.sitting.aidsExtraTime': 'Extra time is set by the exam, not on this screen.',
+  'exam.sitting.readingSupport': 'Larger text and wider spacing',
+  'exam.sitting.tashkeel': 'Diacritics',
+  'exam.sitting.tashkeelHide': 'Hide diacritics',
+  'exam.sitting.tashkeelShow': 'Show diacritics',
+  'exam.sitting.simplifiedResults': 'Short result first',
+  'exam.sitting.showBreakdown': 'Show the full breakdown',
+  'exam.sitting.submitShortcut': 'Or press {shortcut} to submit.',
+  'exam.sitting.keysHint': 'Keyboard: F flags, arrows move, M opens the map.',
+  'exam.sitting.selfCheckHint':
+    'Five checks on this device before you start. Nothing here leaves it.',
+  'exam.sitting.selfCheckNotRun': 'Not checked yet',
+  'exam.sitting.selfCheckSummary': '{passed} working, {failed} to fix, {unknown} not checked.',
   'exam.sitting.confirmTitle': 'Submit this paper?',
   'exam.sitting.keepWorking': 'Keep working',
   'exam.sitting.closed': 'This sitting is closed.',
@@ -286,7 +303,7 @@ export const en: Record<string, string> = {
   'exam.review.practiceUnavailable':
     '{count, plural, one {# missed question cannot be reviewed now: suspended or buried.} other {# missed questions cannot be reviewed now: suspended or buried.}}',
   'exam.review.practiceCapped':
-    'The review queue takes {limit, plural, one {# card} other {# cards}} at a time: this is the first {count, plural, one {of {total}} other {# of {total}}}.',
+    'The review queue takes {limit, plural, one {# card} other {# cards}} at a time: this is the first {count, plural, one {} other {# }}of {total}.',
   'exam.review.practiceWrong': '{count, plural, one {# wrong} other {# wrong}}',
   'exam.review.practiceBlank': '{count, plural, one {# not answered} other {# not answered}}',
   'exam.review.practiceLate':

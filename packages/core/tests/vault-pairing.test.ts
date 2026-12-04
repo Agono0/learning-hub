@@ -17,7 +17,7 @@ import {
   unexpectedPairing,
   watchedNetwork,
   whatMoves,
-} from '../src/private-vault'
+} from '../src/private-vault/pairing'
 
 describe('pairing limits', () => {
   it('states the six things pairing cannot promise', () => {

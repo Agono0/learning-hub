@@ -60,3 +60,23 @@ filing it.
 - The palette is the `dark` class on `<html>`, which is what `app/globals.css` keys on. The sweep
   sets it per variant and never trusts a class string: it reports the computed `background-color`
   and `color` from the rendered page.
+
+## Fixtures
+
+`stub-transport-full.ts` answers every `apiGet` from one `FIXTURES` map keyed by request path.
+The longest matching key wins, so `/api/arena/history` beats `/api/arena`.
+
+A page that reads a field one level down throws on the bare `{}` the stub would otherwise return, and
+that throw says nothing about the page. Give the route its own payload shape instead of guessing one:
+read the handler's `Response.json({...})` under `src/server/handlers/**/route.ts`, copy the keys, and
+leave a comment naming the page line each shape serves.
+
+**The sweep owns `stub-transport-full.ts`.** Send a page's entry to the sweep's owner instead of
+editing the file alongside another lane; two lanes editing one map lose one of the edits in the merge.
+
+## A page that only renders with a permissive stub
+
+`--lenient` swaps in `stub-transport-lenient.ts`, whose `apiGet` hands back a permissive proxy: every
+missing property reads as another proxy, so a page that dereferences a field it was never given still
+renders. Use it to judge layout, never to clear a page. Strict stays the default, and a page that
+renders only under `--lenient` keeps its crash on the record as "renders only with a permissive stub".

@@ -94,6 +94,22 @@ describe('Coherence, Audio Commute & Sleep TMR Integration Surfaces', () => {
 
       expect(html).toContain('No recent cards queued')
     })
+
+    it('scopes the dark token ramp to the studio and HUD roots', () => {
+      // Intentional dark surface (ux-audit D1, the documented night-mode sleep screen).
+      // Without the `dark` scope, light mode measured 1.28-4.45:1 on token text over the
+      // dark panels (AA floor 4.5:1); with it, /sleep-tmr measures 0 failing text leaves in
+      // both themes. The HUD adds bg-(--hub-bg) under its translucent gradient for the same
+      // reason.
+      const html = renderToString(
+        React.createElement(SleepConsolidationStudio, {
+          cues: [],
+          sleepHours: 7,
+        }),
+      )
+
+      expect(html).toContain('dark relative flex flex-col justify-between overflow-hidden')
+    })
   })
 
   describe('AudioCommuteStudio Component', () => {
