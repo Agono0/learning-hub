@@ -145,6 +145,8 @@ apps/web/tsconfig.gate-*.json` deleted a tracked file that belonged to another l
 and if a file you did not create shows up as deleted or modified, stop and say so rather than
 resolving it yourself.
 
+A tracked generated config may be deleted when it is named individually in the PR body, nothing references it, and it cannot work in any checkout (it hardcodes `/home/...` or points at a `/tmp` stub).
+
 ## 6. No workflow produces a check run for a pull request
 
 `ci.yml` runs on pushes to `main` and on `workflow_dispatch`; `native-check.yml` on pushes to
