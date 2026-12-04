@@ -1,6 +1,6 @@
 {
   "generatedAt": "2026-12-04T16:19:57.458Z",
-  "note": "Per-route bytes from scripts/check-route-bytes.mjs: esbuild static eager-reach, an upper bound on first-load JS, not a browser measurement. Regenerate with --write-baseline when a change legitimately moves a route, and say why in the PR. 2026-12-04 (section 3, re-recorded after merging section 2's main 54181d61): /settings/capture carries the en+ar catalog tail since the CAP-5 storage row translates through useAppTranslator (1,676,210 -> 3,453,000 bytes), and /reading/studio grew about 50 KB because this section's new lane keys (capture.storage, capture.console, capture.scan) merge into the shared catalogs every translating route loads. Removal condition for both: the lazy lane merge, then re-measure.",
+  "note": "Per-route bytes from scripts/check-route-bytes.mjs: esbuild static eager-reach, an upper bound on first-load JS, not a browser measurement. Regenerate with --write-baseline when a change legitimately moves a route, and say why in the PR. 2026-12-04 (section 3, re-recorded after merging section 2's main 54181d61): /settings/capture carries the en+ar catalog tail since the CAP-5 storage row translates through useAppTranslator (1,676,210 -> 3,453,000 bytes), and /reading/studio grew about 50 KB because this section's new lane keys (capture.storage, capture.console, capture.scan) merge into the shared catalogs every translating route loads. Removal condition for both: the lazy lane merge, then re-measure. 2026-12-04 (section 6): eight new routes recorded at their measured bytes (/course-authoring/changelog, /course-authoring/report, /settings/accessibility, /settings/operator, /share/plan, /share/plan/[token], /share/plan/accept, /shared/welcome); existing entries untouched.",
   "esbuild": "0.28.2",
   "routes": {
     "/scene": 5105189,
@@ -266,7 +266,15 @@
     "/dev/accessibility-overlays": 124895,
     "/settings/browser": 122015,
     "/settings/direction": 118293,
-    "/settings/platform-runtime": 4092
+    "/settings/platform-runtime": 4092,
+    "/settings/accessibility": 4141497,
+    "/course-authoring/changelog": 2507429,
+    "/share/plan": 2498964,
+    "/course-authoring/report": 2496798,
+    "/share/plan/[token]": 2496327,
+    "/shared/welcome": 2495358,
+    "/share/plan/accept": 2493800,
+    "/settings/operator": 1600559
   },
   "accepted": {
     "/courses/course/progress": {

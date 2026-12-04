@@ -140,6 +140,18 @@ export const NAV: NavGroup[] = [
         icon: Route,
         shortLabel: 'Path',
       },
+      {
+        href: '/course-authoring/changelog',
+        label: 'Course changelog',
+        icon: ListOrdered,
+        shortLabel: 'Changelog',
+      },
+      {
+        href: '/course-authoring/report',
+        label: 'Report a wrong answer',
+        icon: Repeat,
+        shortLabel: 'Report',
+      },
       { href: '/reading', label: 'Reading', icon: BookOpen },
       { href: '/chunks', label: 'Chunks', icon: ListOrdered },
       { href: '/resurface', label: 'Resurface', icon: Repeat },
