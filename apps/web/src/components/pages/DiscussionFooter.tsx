@@ -8,6 +8,8 @@ export interface DiscussionComment {
   id: string
   body: string
   authorId: string
+  /** The actor's member name, when the route could resolve one; the id is the fallback. */
+  authorName?: string | null
   createdAt: number
   editedAt: number | null
   deletedAt: number | null
@@ -93,7 +95,7 @@ export function DiscussionView({
             <li key={comment.id} className="rounded-xl bg-neutral-900/[0.03] p-3 dark:bg-white/5">
               <div className="flex items-baseline justify-between gap-3">
                 <span className="text-sm font-medium text-neutral-800 dark:text-neutral-200">
-                  {comment.authorId}
+                  {comment.authorName ?? comment.authorId}
                 </span>
                 <time
                   dateTime={new Date(comment.createdAt).toISOString()}

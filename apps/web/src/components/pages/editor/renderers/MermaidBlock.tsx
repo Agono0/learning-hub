@@ -23,7 +23,9 @@ function FlowchartSvg({ model }: { model: MermaidFlowchart }) {
   return (
     <svg
       viewBox={`0 0 ${model.width} ${model.height}`}
-      className="h-auto w-full"
+      // A tall flowchart is drawn at its own aspect ratio; the cap keeps a three-node column from
+      // filling a page at 1280 while the width still follows the column.
+      className="mx-auto h-auto max-h-[28rem] w-full"
       role="presentation"
     >
       <defs>
@@ -114,7 +116,9 @@ function SequenceSvg({ model }: { model: MermaidSequence }) {
   return (
     <svg
       viewBox={`0 0 ${model.width} ${model.height}`}
-      className="h-auto w-full"
+      // A tall flowchart is drawn at its own aspect ratio; the cap keeps a three-node column from
+      // filling a page at 1280 while the width still follows the column.
+      className="mx-auto h-auto max-h-[28rem] w-full"
       role="presentation"
     >
       <defs>

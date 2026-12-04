@@ -63,14 +63,24 @@ export function NoteRegionsPanel({ noteId, t }: { noteId: number; t: Translate }
       )}
       <ul className="space-y-1">
         {(regions ?? []).map((r) => (
-          <li key={r.id} data-testid="note-region" className="flex items-center gap-2 text-xs">
-            <a href={`/ink?region=${encodeURIComponent(r.id)}`} className="underline" dir="auto">
+          <li
+            key={r.id}
+            data-testid="note-region"
+            className="flex items-start gap-2 text-xs sm:items-center"
+          >
+            <a
+              href={`/ink?region=${encodeURIComponent(r.id)}`}
+              className="min-w-0 flex-1 break-words underline"
+              dir="auto"
+            >
               {r.label}
             </a>
-            <span className="text-tertiary">{t('l6.note.regions.page', { page: r.page + 1 })}</span>
+            <span className="shrink-0 whitespace-nowrap text-tertiary">
+              {t('l6.note.regions.page', { page: r.page + 1 })}
+            </span>
             <button
               type="button"
-              className="ms-auto [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
+              className="ms-auto shrink-0 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
               aria-label={t('l6.note.regions.unlink', { label: r.label })}
               onClick={() => void unlink(r)}
             >

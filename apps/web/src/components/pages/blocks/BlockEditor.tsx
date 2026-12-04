@@ -41,6 +41,7 @@ import { useCollabSession } from '../../collab/useCollabSession'
 import { useLiveFlag } from '../../collab/useLiveFlag'
 import { useRemoteCursors } from '../../collab/useRemoteCursors'
 import { copiedText, deleteDiacritic } from '@learning-hub/core/editor/index'
+import { resolveDirection } from '@learning-hub/core/editor/direction'
 import { fetchPageBlocks, sendBlockOps, type BlockOp } from '@/lib/blocks-api'
 import { EditorMenuPopup } from '../editor/menus/EditorMenuPopup'
 import { FlashcardBlock } from './FlashcardBlock'
@@ -1242,6 +1243,14 @@ export function BlockEditor({
         type === 'heading'
           ? (HEADING_TEXT[level] ?? ROW_TEXT.heading)
           : (ROW_TEXT[type] ?? 'text-base')
+      /**
+       * The row's own direction. A marker, a tick or a code block has to sit on the edge the words
+       * start from, not on the page's edge: on an Arabic page an English bullet would otherwise
+       * draw its dot at the far right of a 640px row with its text at the far left. Code is LTR
+       * whatever the page is, because a right-aligned `const` line is unreadable.
+       */
+      const rowDir =
+        type === 'code' ? 'ltr' : resolveDirection(block?.dir ?? 'auto', text, 'ltr')
       const area = (
         <textarea
           ref={(el) => {
@@ -1264,7 +1273,7 @@ export function BlockEditor({
           }}
           rows={1}
           readOnly={readOnly}
-          dir={block?.dir === 'ltr' || block?.dir === 'rtl' ? block.dir : 'auto'}
+          dir={rowDir}
           wrap={type === 'code' && props.wrap !== true ? 'off' : 'soft'}
           spellCheck={type !== 'code' && editorPrefs.spellcheck}
           onCopy={(event) => onRowCopy(event, false)}
@@ -1273,7 +1282,7 @@ export function BlockEditor({
             if (block) onRowPaste(event, block)
           }}
           defaultValue={block ? text : (pendingRow?.text ?? '')}
-          className={`min-w-0 flex-1 resize-none bg-transparent p-1 outline-none ${textClass}`}
+          className={`min-w-0 flex-1 resize-none bg-transparent p-1 outline-none ${textClass} ${type === 'callout' ? 'min-w-56' : ''}`}
           onInput={(event) => {
             if (block) {
               onInput(event, block)
@@ -1301,7 +1310,8 @@ export function BlockEditor({
       const kind = typeof props.kind === 'string' ? props.kind : 'note'
       body = (
         <div
-          className={`flex min-w-0 flex-1 items-start gap-2 ${
+          dir={rowDir}
+          className={`flex min-w-0 flex-1 items-start gap-2 ${type === 'callout' ? 'flex-wrap' : ''} ${
             type === 'quote' ? 'border-s-4 border-neutral-300 ps-3 dark:border-(--hub-border)' : ''
           } ${
             type === 'callout'

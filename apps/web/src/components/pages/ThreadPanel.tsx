@@ -140,16 +140,14 @@ export function ThreadPanelView({
               aria-pressed={active}
               data-testid={`thread-filter-${option}`}
               onClick={() => onFilter?.(option)}
-              className={`min-h-11 rounded-xl border px-3 text-sm ${
+              className={`inline-flex min-h-11 items-center gap-2 rounded-xl border px-3 text-sm ${
                 active
                   ? 'border-neutral-900 bg-neutral-900 text-white dark:border-white dark:bg-white dark:text-neutral-900'
                   : 'border-neutral-300/80 text-neutral-800 dark:border-neutral-600/80 dark:text-neutral-200'
               }`}
             >
               {t(`threads.filter.${option}`)}
-              {count === undefined ? null : (
-                <span className="ms-2 text-xs opacity-70">{count}</span>
-              )}
+              {count === undefined ? null : <span className="text-xs opacity-70">{count}</span>}
             </button>
           )
         })}
@@ -194,7 +192,7 @@ export function ThreadPanelView({
                     dir={messageDirection(comment.body)}
                     className="text-sm text-start text-neutral-700 dark:text-neutral-300"
                   >
-                    <bdi className="font-medium">{comment.authorId}</bdi>{' '}
+                    <bdi className="font-medium">{comment.authorName ?? comment.authorId}</bdi>{' '}
                     {comment.deletedAt
                       ? t('threads.panel.deleted')
                       : comment.hiddenAt

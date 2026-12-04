@@ -125,6 +125,31 @@ function InlineRuns({ text }: { text: string }) {
   return <>{out}</>
 }
 
+/**
+ * An inline footnote reference (`[^1]`) as the superscript the note's own definition uses. The
+ * markers are core's (FTR-001), so the preview and the export agree on what counts as one; the
+ * brackets are Markdown syntax, not words a reader should see.
+ */
+const FOOTNOTE_REF = /\[\^([^\]\s]{1,16})\]/g
+
+function FootnoteRefs({ text }: { text: string }) {
+  const out: React.ReactNode[] = []
+  let at = 0
+  for (const match of text.matchAll(FOOTNOTE_REF)) {
+    const start = match.index ?? 0
+    if (start > at) out.push(text.slice(at, start))
+    out.push(
+      <sup key={start} className="text-[0.7em] text-blue-600 dark:text-blue-400">
+        {match[1]}
+      </sup>,
+    )
+    at = start + match[0].length
+  }
+  if (out.length === 0) return <>{text}</>
+  if (at < text.length) out.push(text.slice(at))
+  return <>{out}</>
+}
+
 function PlainRuns({ text }: { text: string }) {
   const digits = useContext(DigitDisplayContext)
   const runs: Run[] = markdownToRuns(text)
@@ -139,6 +164,8 @@ function PlainRuns({ text }: { text: string }) {
         // COL-1213: digits are drawn in the member's chosen style; the stored text is untouched.
         let node: React.ReactNode = typeof shown === 'string' ? shownDigits(shown, digits) : shown
         const m = r.m
+        // Inside a code span a `[^1]` is the code, not a reference.
+        if (typeof node === 'string' && !m?.code) node = <FootnoteRefs text={node} />
         if (m?.code)
           node = (
             <code className="rounded bg-neutral-100 px-1 font-mono text-[0.9em] dark:bg-neutral-800">
@@ -204,7 +231,11 @@ export function SegmentView(p: SegmentViewProps) {
       const indent = m[1]!.length
       const checked = m[3] ? /x/i.test(m[3]) : false
       return (
-        <div className={`${base} flex gap-2`} style={{ paddingInlineStart: `${indent * 0.5}rem` }}>
+        <div
+          dir={dir}
+          className={`${base} flex gap-2`}
+          style={{ paddingInlineStart: `${indent * 0.5}rem` }}
+        >
           {s.kind === 'task' ? (
             <input
               type="checkbox"
@@ -227,6 +258,7 @@ export function SegmentView(p: SegmentViewProps) {
     case 'quote':
       return (
         <blockquote
+          dir={dir}
           className={`${base} border-s-4 border-neutral-300 ps-3 text-neutral-600 dark:border-neutral-600 dark:text-neutral-300`}
         >
           <InlineRuns text={s.text.replace(/^>\s?/gm, '')} />

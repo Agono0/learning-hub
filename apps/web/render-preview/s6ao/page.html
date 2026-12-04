@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="atelier">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>S6-AO harness</title>
+    <link rel="stylesheet" href="panel.css" />
+    <script>
+      // Before the bundle, the way app/layout.tsx's boot script does it: locale, dark class,
+      // the atelier palette and color-scheme (native checkboxes and scrollbars read it).
+      var q = new URLSearchParams(location.search)
+      var lang = q.get('lang') === 'ar' ? 'ar' : 'en'
+      var dark = q.get('theme') === 'dark'
+      localStorage.setItem('language.locale', JSON.stringify(lang))
+      document.documentElement.lang = lang
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'
+      document.documentElement.classList.toggle('dark', dark)
+      document.documentElement.dataset.theme = 'atelier'
+      document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script src="bundle.js"></script>
+  </body>
+</html>
