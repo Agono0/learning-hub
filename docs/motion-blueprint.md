@@ -527,6 +527,9 @@ in batch B.
 | `/system-dynamics`             | system-dynamics           | `studio.system-dynamics` (static)                                                                                                        |
 | `/tags`                        | tags                      | static: form                                                                                                                             |
 | `/tasks`                       | tasks                     | `tasks.page` (static)                                                                                                                    |
+| `/tasks/import`                | tasks                     | static: form (preview then commit)                                                                                                       |
+| `/study-plan/share`            | study plan                | static: form (create, list, withdraw)                                                                                                    |
+| `/shared/plan/[token]`         | study plan                | static: form (a read-out with one action)                                                                                                |
 | `/tasks/finish-day`            | tasks                     | static: operational                                                                                                                      |
 | `/tasks/projects`              | tasks                     | static: dense table                                                                                                                      |
 | `/tasks/projects/detail`       | tasks                     | static: dense table                                                                                                                      |

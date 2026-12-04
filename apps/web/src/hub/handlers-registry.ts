@@ -1520,6 +1520,7 @@ import * as studyPlanSharesInvites from '../server/handlers/study-plan/shares/[s
 import * as studyPlanSharesInviteId from '../server/handlers/study-plan/shares/[shareId]/invites/[inviteId]/route'
 import * as sharedPlanToken from '../server/handlers/shared-plan/[token]/route'
 import * as sharedPlanTokenAccept from '../server/handlers/shared-plan/[token]/accept/route'
+import * as sharedPlanTokenCopy from '../server/handlers/shared-plan/[token]/copy/route'
 import * as tasksImport from '../server/handlers/tasks/import/route'
 import * as tasksImportCommit from '../server/handlers/tasks/import/commit/route'
 import * as tasksImportUndo from '../server/handlers/tasks/import/[batchId]/undo/route'
@@ -1532,6 +1533,7 @@ add('study-plan/shares/[shareId]/invites', studyPlanSharesInvites)
 add('study-plan/shares/[shareId]/invites/[inviteId]', studyPlanSharesInviteId)
 add('shared-plan/[token]', sharedPlanToken)
 add('shared-plan/[token]/accept', sharedPlanTokenAccept)
+add('shared-plan/[token]/copy', sharedPlanTokenCopy)
 add('tasks/import', tasksImport)
 add('tasks/import/commit', tasksImportCommit)
 add('tasks/import/[batchId]/undo', tasksImportUndo)
