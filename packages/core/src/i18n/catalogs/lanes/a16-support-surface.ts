@@ -9,6 +9,7 @@ export const en: Record<string, string> = {
   'settings.privacy.crashReportsMode.description':
     'What this device may send when the app stops working. Saved here and not synced.',
 
+  'shell.nav.settings-support': 'Help and support',
   'support.title': 'Help and support',
   'support.intro':
     'Check the app yourself, put together a file for support, and read what support will and will not ask you for. Everything here runs on this device.',

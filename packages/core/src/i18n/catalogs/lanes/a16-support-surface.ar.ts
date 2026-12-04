@@ -4,6 +4,7 @@ export const ar: Record<string, string> = {
   'settings.privacy.crashReportsMode.description':
     'ما قد يرسله هذا الجهاز عندما يتوقف التطبيق عن العمل. يُحفظ هنا ولا يُزامن.',
 
+  'shell.nav.settings-support': 'المساعدة والدعم',
   'support.title': 'المساعدة والدعم',
   'support.intro':
     'افحص التطبيق بنفسك، وجمّع ملفاً للدعم، واقرأ ما سيطلبه الدعم منك وما لن يطلبه. كل ما في هذه الصفحة يعمل على هذا الجهاز.',
