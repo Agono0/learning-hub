@@ -19,6 +19,7 @@ import { useEffect } from 'react'
 import { ensureCatalog, isCatalogLoaded } from '@learning-hub/core/i18n/index'
 import { SETTINGS_CHANGED_EVENT, readStoredSetting } from '@/lib/settings-store'
 import { bootDirection, resolveDocumentLocale } from '@/lib/locale-init'
+import { announceCatalogsChanged } from '@/lib/use-app-translator'
 
 function applyDocumentLocale(): void {
   const locale = readStoredSetting<string>('language.locale')
@@ -43,9 +44,10 @@ async function loadStoredCatalog(): Promise<void> {
   const locale = readStoredSetting<string>('language.locale')
   if (isCatalogLoaded(locale)) return
   if (await ensureCatalog(locale)) {
-    window.dispatchEvent(
-      new CustomEvent(SETTINGS_CHANGED_EVENT, { detail: { id: 'language.locale' } }),
-    )
+    // The version bump, not only the event: a screen whose every state re-reads the same stored
+    // value bails out of the event's render, and its English strings would stay for good
+    // (use-app-translator.ts).
+    announceCatalogsChanged()
   }
 }
 
