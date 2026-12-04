@@ -59,6 +59,7 @@ export function useSurfaceMotion(): SurfaceContextValue {
 
 const TAGS = {
   div: motion.div,
+  main: motion.main,
   section: motion.section,
   ul: motion.ul,
   li: motion.li,
@@ -71,6 +72,8 @@ export interface MotionSurfaceProps {
   className?: string
   /** Rendered tag. Defaults to `div`. */
   as?: keyof typeof TAGS
+  /** The element's text direction, for a surface that is the page's own landmark. */
+  dir?: 'ltr' | 'rtl' | 'auto'
   /**
    * Seconds to wait before the entrance starts. Capped at the stagger ceiling
    * (`staggerDelay`), so a page cannot schedule a late block by passing a big number.
@@ -94,6 +97,7 @@ export function MotionSurface({
   children,
   className,
   as = 'div',
+  dir,
   delayS,
   y,
   when = 'mount',
@@ -137,17 +141,19 @@ export function MotionSurface({
 
   if (spec.archetype === 'static') {
     const Plain =
-      as === 'section'
-        ? 'section'
-        : as === 'ul'
-          ? 'ul'
-          : as === 'li'
-            ? 'li'
-            : as === 'article'
-              ? 'article'
-              : 'div'
+      as === 'main'
+        ? 'main'
+        : as === 'section'
+          ? 'section'
+          : as === 'ul'
+            ? 'ul'
+            : as === 'li'
+              ? 'li'
+              : as === 'article'
+                ? 'article'
+                : 'div'
     return (
-      <Plain className={className} data-motion={id} data-motion-archetype={spec.archetype}>
+      <Plain className={className} dir={dir} data-motion={id} data-motion-archetype={spec.archetype}>
         <SurfaceContext.Provider value={{ animate: false, capability }}>
           {children}
         </SurfaceContext.Provider>
@@ -161,6 +167,7 @@ export function MotionSurface({
       initial={false}
       animate={controls}
       className={className}
+      dir={dir}
       data-motion={id}
       data-motion-archetype={spec.archetype}
     >

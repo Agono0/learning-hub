@@ -117,7 +117,7 @@ export function LibraryProgressPanel({ className }: { className?: string }) {
       setSources((prev) =>
         (prev ?? []).map((source) =>
           String(source.id) === next.id
-            ? { ...source, status: next.status, position: next.percent }
+            ? { ...source, status: next.status, position: next.percent ?? source.position }
             : source,
         ),
       )

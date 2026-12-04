@@ -30,6 +30,7 @@ export interface MetacognitiveCalibrationHUDProps {
 
 const ILLUSION_NAMES: Record<CognitiveIllusionType, string> = {
   fluency_illusion: 'Fluency Illusion (Koriat 2005)',
+  base_rate_neglect: 'Base Rate Neglect (Kahneman & Tversky 1973)',
   intuitive_physics_bias: 'Intuitive Physics Bias (McCloskey 1983)',
   conjunction_fallacy: 'Conjunction Fallacy (Tversky 1983)',
   lexical_familiarity: 'Lexical Familiarity Illusion (Rozenblit 2002)',
