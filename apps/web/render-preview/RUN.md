@@ -131,6 +131,22 @@ sets it). Light here means no `.dark` and no `data-theme`, which falls back to t
 and every palette in `theme-palettes.css` defines dark surfaces, so a "light" shot is still a dark
 surface. Colour work for a light theme has to come after a light palette exists.
 
+### /settings/operator, the areas and the break-glass panel (S6-AK)
+
+`operator-entry.tsx` mounts `OperatorAreas` with the `s6ak-operator-areas` lane merged into the
+live catalogs (the lane ships unregistered until the integrator applies it), the locale and theme
+from the query string: `?theme=light|dark&lang=en|ar`. `fixtures-operator.js` populates every
+panel: a failing runbook check, secrets inventory gaps, a due rotation rehearsal and two grants,
+one used and one not. Build into `operator-bundle.js` with the same esbuild line as the billing
+entry, then:
+
+```bash
+BROWSER_RENDER_CHROME=/usr/bin/google-chrome node render-preview/shoot-operator.cjs --out /downloads
+```
+
+The runner shoots 360 and 1280, light and dark, en and ar, and prints sideways scroll, raw
+untranslated `s6ak.` keys, controls under 44px tall and overflowing elements.
+
 ## What is in here
 
 - `build-css.mjs` — compiles the app's real Tailwind/PostCSS output to `panel.css`.

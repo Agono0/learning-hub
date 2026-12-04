@@ -230,6 +230,22 @@ export const regions = [
 ]
 
 export const cursors = [
-  { userId: 'mariam', blockId: 'b2', anchor: 4, head: 26, color: '#e11d48', movedAtMs: Date.now(), state: 'typing' },
-  { userId: 'youssef', blockId: 'b2', anchor: 30, head: 30, color: '#0d9488', movedAtMs: Date.now(), state: 'idle' },
+  {
+    userId: 'mariam',
+    blockId: 'b2',
+    anchor: 4,
+    head: 26,
+    color: '#e11d48',
+    movedAtMs: Date.now(),
+    state: 'typing',
+  },
+  {
+    userId: 'youssef',
+    blockId: 'b2',
+    anchor: 30,
+    head: 30,
+    color: '#0d9488',
+    movedAtMs: Date.now(),
+    state: 'idle',
+  },
 ]

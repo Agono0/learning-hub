@@ -4,7 +4,8 @@ import { HubApiError } from '../sweep/stub-transport-full'
 import { regions } from './fixtures'
 
 function answer(path: string, params?: Record<string, unknown>): unknown {
-  if (path.includes('/regions')) return { regions: regions.filter((r) => params?.note === '12' || !params?.note) }
+  if (path.includes('/regions'))
+    return { regions: regions.filter((r) => params?.note === '12' || !params?.note) }
   return {}
 }
 

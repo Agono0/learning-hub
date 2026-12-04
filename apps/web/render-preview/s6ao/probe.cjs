@@ -17,7 +17,12 @@ const { chromium } = require('playwright')
     const r = (el) => {
       if (!el) return null
       const b = el.getBoundingClientRect()
-      return { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height) }
+      return {
+        x: Math.round(b.x),
+        y: Math.round(b.y),
+        w: Math.round(b.width),
+        h: Math.round(b.height),
+      }
     }
     const rows = [...document.querySelectorAll('li[data-block-type]')].map((li) => {
       const area = li.querySelector('textarea')
@@ -31,7 +36,9 @@ const { chromium } = require('playwright')
         dir: area ? area.getAttribute('dir') : null,
         computedDir: cs ? cs.direction : null,
         align: cs ? cs.textAlign : null,
-        scroll: area ? [area.scrollWidth, area.clientWidth, area.scrollHeight, area.clientHeight] : null,
+        scroll: area
+          ? [area.scrollWidth, area.clientWidth, area.scrollHeight, area.clientHeight]
+          : null,
         text: area ? area.value.slice(0, 40) : (li.textContent || '').slice(0, 40),
       }
     })

@@ -2,8 +2,7 @@
 import type { Block } from '@learning-hub/core/blocks/index'
 import { blocks } from './fixtures'
 
-export type BlockOp =
-  | { kind: string; id?: string; [key: string]: unknown }
+export type BlockOp = { kind: string; id?: string; [key: string]: unknown }
 
 export async function fetchPageBlocks(): Promise<Block[]> {
   return blocks

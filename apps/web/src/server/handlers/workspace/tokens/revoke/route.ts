@@ -8,7 +8,7 @@
  * invalid-token error afterwards, because the caller may be the attacker.
  */
 import { z } from 'zod'
-import { listApiTokens, listMembers, revokeApiToken } from '@learning-hub/db'
+import { listApiTokens, listMembers, memberIdForActor, revokeApiToken } from '@learning-hub/db'
 import { revokeDecision } from '@learning-hub/core/workspace/tokens'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -26,8 +26,9 @@ export const POST = withRoute(async (req: Request) => {
   const token = listApiTokens(body.workspaceId).find((row) => row.id === body.tokenId)
   if (!token) throw new ApiError(404, 'No token with that id.', undefined, 'token_not_found')
   const members = listMembers(body.workspaceId)
-  const actorIsOwner =
-    members.find((member) => member.actorId === principal.actorId)?.role === 'owner'
+  // listMembers projects actorId away, so find the caller's row through their member id.
+  const selfMemberId = memberIdForActor(body.workspaceId, principal.actorId)
+  const actorIsOwner = members.find((member) => member.id === selfMemberId)?.role === 'owner'
   const decision = revokeDecision({
     actorIsOwner,
     actorIsTokenOwner: token.creatorId === principal.actorId,

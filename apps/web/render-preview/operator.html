@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>operator areas harness</title>
+    <link rel="stylesheet" href="panel.css" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script src="fixtures-operator.js"></script>
+    <script>
+      window.fetch = async function (url) {
+        const href = String(url)
+        const f = window.__OPERATOR__
+        const json = (data) => ({
+          ok: true,
+          status: 200,
+          headers: { get: () => 'application/json' },
+          json: async () => data,
+          text: async () => JSON.stringify(data),
+        })
+        if (/\/api\/workspaces/.test(href)) return json(f.workspaces)
+        if (/\/api\/operator\/areas/.test(href)) return json(f.areas)
+        if (/\/api\/operator\/grants/.test(href)) return json(f.grants)
+        return json({ ok: true })
+      }
+    </script>
+    <script src="operator-bundle.js"></script>
+  </body>
+</html>

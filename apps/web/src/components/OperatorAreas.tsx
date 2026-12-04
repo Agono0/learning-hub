@@ -94,6 +94,7 @@ export function OperatorAreas() {
   const [hours, setHours] = useState(1)
   const [approverId, setApproverId] = useState('')
   const [busy, setBusy] = useState(false)
+  const [readingGrantId, setReadingGrantId] = useState('')
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
 
@@ -101,10 +102,9 @@ export function OperatorAreas() {
     if (!id) return
     const [areasBody, grantsBody] = await Promise.all([
       apiGet<AreasPayload>('/api/operator/areas', { workspaceId: id }),
-      apiGet<{ grants: GrantRow[]; reasons: string[]; maxHours: number }>(
-        '/api/operator/grants',
-        { workspaceId: id },
-      ),
+      apiGet<{ grants: GrantRow[]; reasons: string[]; maxHours: number }>('/api/operator/grants', {
+        workspaceId: id,
+      }),
     ])
     setPayload(areasBody)
     setGrants(grantsBody.grants ?? [])
@@ -151,16 +151,32 @@ export function OperatorAreas() {
     }
   }
 
+  async function recordRead(grantId: string) {
+    setReadingGrantId(grantId)
+    setError('')
+    setMessage('')
+    try {
+      await apiSend('/api/operator/grants/reads', 'POST', { workspaceId, grantId })
+      setMessage(t('s6ak.grants.readRecorded'))
+      await load(workspaceId)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t('s6ak.grants.refused'))
+    } finally {
+      setReadingGrantId('')
+    }
+  }
+
   if (!payload) {
     return (
       <section className="mx-auto flex w-full max-w-4xl flex-col gap-2 p-6">
         <h2 className="text-lg font-semibold">{t('s6ak.areas.title')}</h2>
-        {error ? <p className="text-sm text-red-600">{error}</p> : null}
+        {error ? <p className="text-sm text-red-600 dark:text-red-400">{error}</p> : null}
       </section>
     )
   }
   const { areas } = payload
-  const canOpen = reason.length > 0 && approverId.trim().length > 0 && hours >= 1 && hours <= maxHours
+  const canOpen =
+    reason.length > 0 && approverId.trim().length > 0 && hours >= 1 && hours <= maxHours
 
   return (
     <section className="mx-auto flex w-full max-w-4xl flex-col gap-6 p-6">
@@ -173,7 +189,7 @@ export function OperatorAreas() {
       <label className="flex flex-col gap-1 text-sm">
         <span>{t('s6f.operator.workspace')}</span>
         <select
-          className="rounded border border-current/20 bg-transparent p-2"
+          className="min-h-11 rounded border border-current/20 bg-transparent p-2"
           value={workspaceId}
           onChange={(event) => setWorkspaceId(event.target.value)}
         >
@@ -230,7 +246,7 @@ export function OperatorAreas() {
         {areas.runbooks.check.ok ? (
           <p className="text-sm">{t('s6ak.runbooks.ok')}</p>
         ) : (
-          <ul className="list-disc ps-5 text-sm text-red-600">
+          <ul className="list-disc ps-5 text-sm text-red-600 dark:text-red-400">
             {(areas.runbooks.check.missing ?? []).map((line) => (
               <li key={line}>{line}</li>
             ))}
@@ -305,7 +321,7 @@ export function OperatorAreas() {
           <label className="flex flex-col gap-1 text-sm">
             <span>{t('s6ak.grants.reason')}</span>
             <select
-              className="rounded border border-current/20 bg-transparent p-2"
+              className="min-h-11 rounded border border-current/20 bg-transparent p-2"
               value={reason}
               onChange={(event) => setReason(event.target.value)}
             >
@@ -323,7 +339,7 @@ export function OperatorAreas() {
               type="number"
               min={1}
               max={maxHours}
-              className="w-24 rounded border border-current/20 bg-transparent p-2"
+              className="min-h-11 w-24 rounded border border-current/20 bg-transparent p-2"
               value={hours}
               onChange={(event) => setHours(Number(event.target.value))}
             />
@@ -331,7 +347,7 @@ export function OperatorAreas() {
           <label className="flex flex-col gap-1 text-sm">
             <span>{t('s6ak.grants.approver')}</span>
             <input
-              className="rounded border border-current/20 bg-transparent p-2"
+              className="min-h-11 rounded border border-current/20 bg-transparent p-2"
               value={approverId}
               placeholder={t('s6ak.grants.approverHint')}
               onChange={(event) => setApproverId(event.target.value)}
@@ -339,7 +355,7 @@ export function OperatorAreas() {
           </label>
           <button
             type="button"
-            className="rounded border border-current/30 px-3 py-2 text-sm disabled:opacity-50"
+            className="min-h-11 rounded border border-current/30 px-3 py-2 text-sm disabled:opacity-50"
             disabled={!canOpen || busy}
             onClick={openBreakGlass}
           >
@@ -347,7 +363,7 @@ export function OperatorAreas() {
           </button>
         </div>
         {message ? <p className="text-sm">{message}</p> : null}
-        {error ? <p className="text-sm text-red-600">{error}</p> : null}
+        {error ? <p className="text-sm text-red-600 dark:text-red-400">{error}</p> : null}
         {grants.length === 0 ? (
           <p className="text-sm opacity-70">{t('s6ak.grants.empty')}</p>
         ) : (
@@ -362,6 +378,16 @@ export function OperatorAreas() {
                   {grant.operatorId} · {t('s6ak.grants.approvedBy')} {grant.approverId} ·{' '}
                   {t('s6ak.grants.expires', { at: grant.expiresAt })}
                 </p>
+                <button
+                  type="button"
+                  className="mt-1 min-h-11 rounded border border-current/30 px-3 py-2 text-sm disabled:opacity-50"
+                  disabled={readingGrantId === grant.id}
+                  onClick={() => recordRead(grant.id)}
+                >
+                  {readingGrantId === grant.id
+                    ? t('s6ak.grants.readRecording')
+                    : t('s6ak.grants.recordRead')}
+                </button>
               </li>
             ))}
           </ul>

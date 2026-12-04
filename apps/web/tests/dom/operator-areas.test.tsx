@@ -148,6 +148,50 @@ describe('operator areas panel', () => {
     )
   })
 
+  it('records a read through the grant endpoint and shows the used flag', async () => {
+    const grant = {
+      id: 'g1',
+      operatorId: 'operator-one',
+      approverId: 'second-operator',
+      reason: 'customer_requested_restore',
+      openedAt: '2026-12-04T18:00:00.000Z',
+      expiresAt: '2026-12-04T22:00:00.000Z',
+      summary: { used: false },
+    }
+    let used = false
+    apiGet.mockImplementation((path: string) => {
+      if (path === '/api/workspaces')
+        return Promise.resolve({ workspaces: [{ id: 'w1', name: 'One' }] })
+      if (path === '/api/operator/areas') return Promise.resolve(areasPayload)
+      if (path === '/api/operator/grants')
+        return Promise.resolve({
+          grants: [{ ...grant, summary: { used } }],
+          reasons: ['customer_requested_restore'],
+          maxHours: 8,
+        })
+      return Promise.reject(new Error(`unexpected ${path}`))
+    })
+    apiSend.mockImplementation(async (path: string, _method: string, body: unknown) => {
+      if (path === '/api/operator/grants/reads') {
+        used = true
+        return {}
+      }
+      throw new Error(`unexpected send ${path} ${JSON.stringify(body)}`)
+    })
+
+    render(<OperatorAreas />)
+    await waitFor(() => expect(screen.getByText(enAk['s6ak.grants.unused'])).toBeTruthy())
+
+    fireEvent.click(screen.getByText(enAk['s6ak.grants.recordRead']))
+    await waitFor(() =>
+      expect(apiSend).toHaveBeenCalledWith('/api/operator/grants/reads', 'POST', {
+        workspaceId: 'w1',
+        grantId: 'g1',
+      }),
+    )
+    await waitFor(() => expect(screen.getByText(enAk['s6ak.grants.used'])).toBeTruthy())
+  })
+
   it('renders no secret value anywhere', async () => {
     const { container } = render(<OperatorAreas />)
     await waitFor(() => expect(screen.getByText(enAk['s6ak.secrets.title'])).toBeTruthy())
