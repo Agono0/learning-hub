@@ -45,6 +45,7 @@ import { resolveDirection } from '@learning-hub/core/editor/direction'
 import { fetchPageBlocks, sendBlockOps, type BlockOp } from '@/lib/blocks-api'
 import { EditorMenuPopup } from '../editor/menus/EditorMenuPopup'
 import { FlashcardBlock } from './FlashcardBlock'
+import { CardEmbedBlock } from './CardEmbedBlock'
 import { TableBlock } from './TableBlock'
 import {
   deleteSelectionOps,
@@ -1172,6 +1173,14 @@ export function BlockEditor({
           t={t}
           registerFocus={register}
           onChange={(cards) => void save([{ kind: 'update', id: block.id, props: { cards } }])}
+        />
+      )
+    } else if (block && type === 'card_embed') {
+      body = (
+        <CardEmbedBlock
+          workspaceId={workspaceId}
+          props={block.props}
+          onChange={(next) => void save([{ kind: 'update', id: block.id, props: next }])}
         />
       )
     } else if (block && type === 'equation') {

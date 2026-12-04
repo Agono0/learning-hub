@@ -101,7 +101,7 @@ describe('entity links (KNW-320)', () => {
     const long = cardReference({ front: 'x'.repeat(REFERENCE_FRONT_LIMIT + 5) })
     expect(long).toEqual({
       kind: 'live',
-      front: 'x'.repeat(REFERENCE_FRONT_LIMIT),
+      front: `${'x'.repeat(REFERENCE_FRONT_LIMIT)}\u2026`,
       tooltip: 'x'.repeat(REFERENCE_FRONT_LIMIT + 5),
     })
     expect(cardReference({ front: 'new front' }, 'shown')).toEqual({

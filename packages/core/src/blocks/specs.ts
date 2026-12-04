@@ -361,4 +361,32 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
         .join('\n')
     },
   },
+  {
+    type: 'card_embed',
+    label: 'Card',
+    icon: 'layers',
+    keywords: ['card', 'reference', 'embed', 'flashcard'],
+    /**
+     * A reference to a deck card by its stable id (KNW-320). The id is stored as text because it is
+     * an identity, not a number to count with: a card renamed, retyped or moved keeps the reference.
+     * `displayText` is the author's own words when they set them; the card's front is shown otherwise.
+     * An empty id is a block that has not picked a card yet, which is how a new one is inserted (the
+     * picker shows); the link index skips it.
+     * The block holds no card text of its own, so it can never drift from the card it points at.
+     */
+    propsSchema: z.object({
+      cardId: z.string().max(32),
+      displayText: z.string().max(500).optional(),
+    }),
+    defaultProps: { cardId: '' },
+    holdsText: false,
+    allowsChildren: false,
+    markdown: { carrierOnly: true },
+    toPlainText: (b) => {
+      const props = b.props as { cardId?: unknown; displayText?: unknown }
+      if (typeof props.displayText === 'string' && props.displayText.trim() !== '')
+        return props.displayText.trim()
+      return typeof props.cardId === 'string' ? props.cardId : ''
+    },
+  },
 ]
