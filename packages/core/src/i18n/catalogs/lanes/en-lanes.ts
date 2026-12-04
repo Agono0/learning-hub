@@ -177,6 +177,7 @@ import { en as en_l5v_billing_tax } from './l5v-billing-tax'
 import { en as en_l5v_vault_erase } from './l5v-vault-erase'
 import { en as en_l6_ink_S6_H } from './l6-ink-S6-H'
 import { en as en_l6_ink_zones_S6_Q } from './l6-ink-zones-S6-Q'
+import { en as en_l6_ink_zones_S6_T } from './l6-ink-zones-S6-T'
 import { en as en_l6_learning_capture } from './l6-learning-capture'
 import { en as en_l6_mix_layering_S6_N } from './l6-mix-layering-S6-N'
 import { en as en_l6_retention_planner } from './l6-retention-planner'
@@ -406,6 +407,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_l5v_vault_erase,
   en_l6_ink_S6_H,
   en_l6_ink_zones_S6_Q,
+  en_l6_ink_zones_S6_T,
   en_l6_learning_capture,
   en_l6_mix_layering_S6_N,
   en_l6_retention_planner,

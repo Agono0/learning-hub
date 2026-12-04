@@ -178,6 +178,7 @@ import { en as en_l5v_billing_tax } from './l5v-billing-tax'
 import { en as en_l5v_vault_erase } from './l5v-vault-erase'
 import { en as en_l6_ink_S6_H } from './l6-ink-S6-H'
 import { en as en_l6_ink_zones_S6_Q } from './l6-ink-zones-S6-Q'
+import { en as en_l6_ink_zones_S6_T } from './l6-ink-zones-S6-T'
 import { en as en_l6_learning_capture } from './l6-learning-capture'
 import { en as en_l6_mix_layering_S6_N } from './l6-mix-layering-S6-N'
 import { en as en_l6_retention_planner } from './l6-retention-planner'
@@ -405,6 +406,7 @@ import { ar as ar_l5v_billing_tax } from './l5v-billing-tax.ar'
 import { ar as ar_l5v_vault_erase } from './l5v-vault-erase.ar'
 import { ar as ar_l6_ink_S6_H } from './l6-ink-S6-H.ar'
 import { ar as ar_l6_ink_zones_S6_Q } from './l6-ink-zones-S6-Q.ar'
+import { ar as ar_l6_ink_zones_S6_T } from './l6-ink-zones-S6-T.ar'
 import { ar as ar_l6_learning_capture } from './l6-learning-capture.ar'
 import { ar as ar_l6_mix_layering_S6_N } from './l6-mix-layering-S6-N.ar'
 import { ar as ar_l6_retention_planner } from './l6-retention-planner.ar'
@@ -643,6 +645,7 @@ export const LANE_FILES: Record<
   'l5v-vault-erase': { en: en_l5v_vault_erase, ar: ar_l5v_vault_erase },
   'l6-ink-S6-H': { en: en_l6_ink_S6_H, ar: ar_l6_ink_S6_H },
   'l6-ink-zones-S6-Q': { en: en_l6_ink_zones_S6_Q, ar: ar_l6_ink_zones_S6_Q },
+  'l6-ink-zones-S6-T': { en: en_l6_ink_zones_S6_T, ar: ar_l6_ink_zones_S6_T },
   'l6-learning-capture': { en: en_l6_learning_capture, ar: ar_l6_learning_capture },
   'l6-mix-layering-S6-N': { en: en_l6_mix_layering_S6_N, ar: ar_l6_mix_layering_S6_N },
   'l6-retention-planner': { en: en_l6_retention_planner, ar: ar_l6_retention_planner },

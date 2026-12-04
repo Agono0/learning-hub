@@ -342,7 +342,7 @@ Product areas no other section covers. Built end to end (core rule, storage, rou
 - PAGE-1, PAGE-2 (S6-D): the page shell and change digest (migration 661). Bulk share is not exposed, and the extract and passage actions have no panel.
 - Editor (S6-C): clipboard, paste, autoformat, editor prefs and block direction. The message-direction, numerals, remote-cursor, selection-bidi and shaping modules and URL paste choices are not wired. There is no Vim mode.
 - INK (S6-H): pen hints, local-first sync and the knowledge graph edges. The typed-relation half is not built.
-- INK zones (S6-Q, migration 673): ZNE-001 to ZNE-006 built (ink regions, labels, edit, library search, list export). ZNE-004 PNG per region is not built, ZNE-005 note links are storage and core only, ZNE-007 pen handles, grid snap and palm rejection are not built.
+- INK zones (S6-Q, migration 673): ZNE-001 to ZNE-006 built (ink regions, labels, edit, library search, list export). ZNE-004 and ZNE-005 were built later in S6-T; as first built, note links were storage and core only, ZNE-007 pen handles, grid snap and palm rejection are not built.
 - PRINT-1 (S6-K) and DEF-2 (S6-P): one print route, drawn without the app shell, with a way back. print-shots.spec.ts is written, not run.
 - LEARN-1, LEARN-2 (S6-I, S6-I2; migrations 666 to 668 and 671): courses, terms, exam profiles, structure lock, planner reminders, checklist, property type change with undo. The ReportWrongAnswer component has no mount point, and checklist block add, toggle and move overlap the blocks rules.
 - WS-1, WS-2 (S6-E; migrations 662 to 664): workspace rules, suspension, deletion answer, terms gate on join, plan limit warnings and invitation mail state. The runbook check is not wired, the operator-only WS-2 parts sit behind OPS-1, and with LEARNING_HUB_MAIL_WEBHOOK_TOKEN unset invitations read "sending".
@@ -353,3 +353,5 @@ Product areas no other section covers. Built end to end (core rule, storage, rou
 - CONV-1 (S6-M): the conversion report reads the state, and the inbox page literals are translated.
 
 Held: S6-N (AUDIO-1, MOTION-1, DEF-3) until sections 4 and 5 merge. Migration 675 is unused.
+
+- INK zones follow-up (S6-T, no migration): ZNE-004 PNG per region and ZNE-005 note links are wired on /ink. ZNE-007 (pen handles, grid snap, palm rejection) is still open, and the notes page has no panel for the two way link.
