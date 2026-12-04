@@ -8,7 +8,6 @@ en and ar identical), `check-i18n-keys-used` 11 keys used but not defined, 0 of 
 
 Keys, 17, present in en and ar:
 
-
 - s4.page.peer.title, s4.page.peer.subtitle (/peer-instruction h1)
 - s4.page.pf.title, s4.page.pf.subtitle (/productive-failure h1)
 - s4.failure.retry (retry button in LocalizedLoadFailure)
