@@ -139,6 +139,8 @@
     "api/backup/schedule",
     "api/backup/workspace",
     "api/billing/invoices",
+    "api/billing/invoices/[id]/document",
+    "api/billing/invoices/archive",
     "api/billing/records",
     "api/billing/settings",
     "api/billing/settlements",
