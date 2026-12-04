@@ -103,7 +103,7 @@ export function PlanImportPanel({
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left opacity-70">
+                <tr className="text-start opacity-70">
                   <th className="py-1 pe-2">#</th>
                   <th className="py-1 pe-2">{t.t('planShare.import.col.title')}</th>
                   <th className="py-1 pe-2">{t.t('planShare.import.col.due')}</th>
