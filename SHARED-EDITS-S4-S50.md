@@ -6,13 +6,8 @@ At merge run `node scripts/gen-lane-catalogs.mjs` and commit its output. Until t
 render as their key names. With the registry regenerated locally: `check-i18n-parity` ok (18015 keys,
 en and ar identical), `check-i18n-keys-used` 11 keys used but not defined, 0 of them outside the baseline.
 
-<<<<<<< HEAD
-Keys (en and ar both present):
-
-=======
 Keys, 17, present in en and ar:
 
-> > > > > > > fix(web): load failures name what failed in the reader's language
 
 - s4.page.peer.title, s4.page.peer.subtitle (/peer-instruction h1)
 - s4.page.pf.title, s4.page.pf.subtitle (/productive-failure h1)
