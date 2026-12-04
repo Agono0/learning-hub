@@ -1884,7 +1884,7 @@ function ReviewPageInner() {
                           <StaggerItem key={g.grade} index={gradeIdx}>
                             <Button
                               variant="bare"
-                              className={`${g.color} text-white ${isSuggested ? 'ring-2 ring-amber-400 ring-offset-2' : ''}`}
+                              className={`${g.color} text-strong dark:text-white ${isSuggested ? 'ring-2 ring-amber-400 ring-offset-2' : ''}`}
                               onClick={() => commit(g.grade)}
                               disabled={gradeMutation.isPending}
                             >
@@ -2702,7 +2702,7 @@ function OcclusionView({ card, revealed }: { card: CardRow; revealed: boolean })
               }}
             >
               {(revealed || !isMasked) && rect.label && (
-                <span className="absolute inset-0 grid place-items-center text-xs font-semibold text-white drop-shadow">
+                <span className="absolute inset-0 grid place-items-center text-xs font-semibold text-strong dark:text-white drop-shadow">
                   {rect.label}
                 </span>
               )}

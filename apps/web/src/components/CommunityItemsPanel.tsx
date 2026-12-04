@@ -126,12 +126,12 @@ export function ItemRow({
 }) {
   return (
     <li
-      className="space-y-1 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur transition-colors duration-200"
+      className="space-y-1 rounded-2xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-4 py-3 backdrop-blur transition-colors duration-200"
       data-testid="community-item"
     >
       <div className="flex flex-wrap items-center gap-2">
         <p className="text-sm font-medium">{t.t(`l9.community.kind.${item.kind}`)}</p>
-        <span className="rounded-full border border-white/10 px-2 py-0.5 text-xs text-faint">
+        <span className="rounded-full border border-black/10 dark:border-white/10 px-2 py-0.5 text-xs text-faint">
           {t.t(STATE_KEY[item.state])}
         </span>
         <span className="text-xs text-faint">
@@ -183,7 +183,7 @@ export function CopiesSection({
           {copies.map((copy) => (
             <li
               key={copy.id}
-              className="space-y-1 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur transition-colors duration-200"
+              className="space-y-1 rounded-2xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-4 py-3 backdrop-blur transition-colors duration-200"
               data-testid="community-copy"
             >
               <p className="text-sm">{copy.credit ?? t.t('l9.community.creditHidden')}</p>
@@ -307,7 +307,7 @@ export function CommunityItemsPanel({
                 <select
                   value={kind}
                   onChange={(e) => setKind(e.target.value as CommunityItemView['kind'])}
-                  className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                  className="rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
                 >
                   <option value="deck">{t.t('l9.community.kind.deck')}</option>
                   <option value="card_set">{t.t('l9.community.kind.card_set')}</option>
@@ -319,7 +319,7 @@ export function CommunityItemsPanel({
                 <input
                   value={language}
                   onChange={(e) => setLanguage(e.target.value)}
-                  className="w-24 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                  className="w-24 rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
                   autoComplete="off"
                 />
               </label>
@@ -328,7 +328,7 @@ export function CommunityItemsPanel({
                 <input
                   value={licence}
                   onChange={(e) => setLicence(e.target.value)}
-                  className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                  className="w-full rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
                   autoComplete="off"
                 />
               </label>
@@ -340,7 +340,7 @@ export function CommunityItemsPanel({
                 onChange={(e) => setCardsText(e.target.value)}
                 rows={4}
                 dir="auto"
-                className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                className="w-full rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
               />
             </label>
             <label className="flex items-center gap-2 text-sm">
@@ -393,7 +393,7 @@ export function CommunityItemsPanel({
                 setReportTarget(null)
                 setReportNote('')
               }}
-              className="space-y-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur"
+              className="space-y-2 rounded-2xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-4 py-3 backdrop-blur"
             >
               <p className="text-sm font-medium">{t.t('l9.community.reportTitle')}</p>
               <div className="flex flex-wrap items-end gap-2">
@@ -402,7 +402,7 @@ export function CommunityItemsPanel({
                   <select
                     value={reportReason}
                     onChange={(e) => setReportReason(e.target.value)}
-                    className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                    className="rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
                   >
                     <option value="wrong_answers">{t.t('l9.community.reportReason.wrong')}</option>
                     <option value="copied_content">
@@ -418,7 +418,7 @@ export function CommunityItemsPanel({
                   <input
                     value={reportNote}
                     onChange={(e) => setReportNote(e.target.value)}
-                    className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                    className="w-full rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
                     autoComplete="off"
                   />
                 </label>
@@ -449,7 +449,7 @@ export function CommunityItemsPanel({
                 <select
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
-                  className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                  className="w-full rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
                 >
                   <option value="safety">{t.t('l9.community.reason.safety')}</option>
                   <option value="no_answer">{t.t('l9.community.reason.noAnswer')}</option>
@@ -465,7 +465,7 @@ export function CommunityItemsPanel({
                   {view.queue.map((item) => (
                     <li
                       key={item.id}
-                      className="space-y-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur transition-colors duration-200"
+                      className="space-y-2 rounded-2xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-4 py-3 backdrop-blur transition-colors duration-200"
                       data-testid="community-queue-item"
                     >
                       <p className="text-sm font-medium">{t.t(`l9.community.kind.${item.kind}`)}</p>

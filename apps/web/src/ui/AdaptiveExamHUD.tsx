@@ -73,12 +73,12 @@ export function AdaptiveExamHUD({
     <MotionSurface
       id="hud.adaptive-exam"
       className={cx(
-        'relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-slate-900/90 shadow-2xl backdrop-blur-xl transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
+        'relative flex flex-col overflow-hidden rounded-2xl border border-black/10 dark:border-white/10 bg-slate-900/90 shadow-2xl backdrop-blur-xl transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
         className,
       )}
     >
       {/* Top Telemetry Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-3.5 bg-slate-950/40">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/10 dark:border-white/10 px-5 py-3.5 bg-white/70 dark:bg-slate-950/40">
         <div className="flex items-center gap-2.5">
           <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-500/20 text-indigo-400 border border-indigo-500/30">
             <Target className="h-4 w-4" />
@@ -87,7 +87,7 @@ export function AdaptiveExamHUD({
             <span className="text-10 font-bold uppercase tracking-wider text-faint block">
               Item Response Theory (CAT 3PL)
             </span>
-            <span className="text-xs font-bold text-white">
+            <span className="text-xs font-bold text-strong dark:text-white">
               Question {questionNumber} of {totalQuestionsLimit} (Adaptive Route)
             </span>
           </div>
@@ -106,7 +106,7 @@ export function AdaptiveExamHUD({
               Remediation Needed
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-11 font-semibold text-secondary">
+            <span className="inline-flex items-center gap-1 rounded-full border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-2.5 py-1 text-11 font-semibold text-secondary">
               <Activity className="h-3.5 w-3.5 text-status-info-text" />
               Converging Trajectory
             </span>
@@ -123,14 +123,14 @@ export function AdaptiveExamHUD({
       </div>
 
       {/* Real-Time IRT Measurement Gauges */}
-      <div className="grid grid-cols-2 divide-x divide-white/5 border-b border-white/5 sm:grid-cols-4 bg-slate-900/50 text-center text-xs">
+      <div className="grid grid-cols-2 divide-x divide-black/[0.06] dark:divide-white/5 border-b border-black/[0.06] dark:border-white/5 sm:grid-cols-4 bg-white/70 dark:bg-slate-900/50 text-center text-xs">
         {/* Latent Ability (Theta) */}
         <div className="p-3">
           <span className="text-10 uppercase font-semibold text-faint block mb-0.5">
             Latent Ability (θ)
           </span>
           <div className="flex items-center justify-center gap-1.5">
-            <span className="font-mono text-base font-black text-white">
+            <span className="font-mono text-base font-black text-strong dark:text-white">
               {currentTheta > 0 ? `+${currentTheta.toFixed(2)}` : currentTheta.toFixed(2)}
             </span>
             <span className={cx('rounded-md border px-1.5 py-0.5 text-10 font-bold', abilityColor)}>
@@ -145,7 +145,7 @@ export function AdaptiveExamHUD({
             Measurement Precision (SEM)
           </span>
           <div className="flex items-center justify-center gap-1.5">
-            <span className="font-mono text-base font-black text-white">
+            <span className="font-mono text-base font-black text-strong dark:text-white">
               ±{currentSem.toFixed(2)}
             </span>
             <span className="text-10 text-faint font-mono">(target ≤ {targetSem.toFixed(2)})</span>
@@ -161,7 +161,7 @@ export function AdaptiveExamHUD({
             <span className="font-mono text-xs font-bold text-slate-200">
               {semProgress}% Converged
             </span>
-            <div className="h-1.5 w-24 overflow-hidden rounded-full bg-white/10">
+            <div className="h-1.5 w-24 overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/10">
               <div
                 className="h-full bg-indigo-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-500"
                 style={{ width: `${semProgress}%` }}
@@ -176,7 +176,7 @@ export function AdaptiveExamHUD({
             Item Difficulty (b)
           </span>
           <div className="flex items-center justify-center gap-1.5">
-            <span className="font-mono text-base font-black text-white">
+            <span className="font-mono text-base font-black text-strong dark:text-white">
               {currentItem
                 ? currentItem.difficulty > 0
                   ? `+${currentItem.difficulty.toFixed(2)}`

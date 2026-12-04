@@ -504,7 +504,7 @@ export function EpistemicNetworkStudio() {
                           return (
                             <span
                               key={cId}
-                              className="px-2 py-0.5 rounded-full text-10 font-semibold text-white"
+                              className="px-2 py-0.5 rounded-full text-10 font-semibold text-strong dark:text-white"
                               style={{ backgroundColor: code?.color || '#4f46e5' }}
                             >
                               {code?.label || cId}

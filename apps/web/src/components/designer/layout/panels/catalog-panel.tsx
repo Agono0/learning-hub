@@ -99,7 +99,7 @@ export function CatalogPanel({
                   <button
                     type="button"
                     onClick={() => suggestion.widget && onAdd(suggestion.widget)}
-                    className="rounded-xl border border-neutral-900/10 px-2.5 py-1 text-xs text-secondary hover:bg-neutral-900/5 focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:border-white/10"
+                    className="rounded-xl border border-neutral-900/10 px-2.5 py-1 text-xs text-secondary hover:bg-white/70 dark:hover:bg-neutral-900/5 focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:border-white/10"
                   >
                     {suggestion.id === 'template'
                       ? t('designerPanels.catalog.suggestTemplate')

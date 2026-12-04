@@ -90,7 +90,7 @@ export function CertificateVerify({ locale = 'en' }: { locale?: string }) {
             maxLength={64}
             value={code}
             onChange={(e) => setCode(e.target.value)}
-            className="[@media(pointer:coarse)]:min-h-11 w-56 rounded-xl border border-white/10 bg-white/5 px-3 py-2 font-mono text-sm text-current"
+            className="[@media(pointer:coarse)]:min-h-11 w-56 rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 font-mono text-sm text-current"
           />
         </label>
         <Button type="submit" disabled={busy || code.trim() === ''}>

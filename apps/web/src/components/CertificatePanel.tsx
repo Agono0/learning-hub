@@ -256,7 +256,7 @@ export function CertificatePanel({
   }
 
   const field =
-    '[@media(pointer:coarse)]:min-h-11 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current'
+    '[@media(pointer:coarse)]:min-h-11 rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current'
 
   return (
     <Panel className="space-y-4 rounded-3xl" dir={t.dir} data-testid="certificate-panel">

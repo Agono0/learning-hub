@@ -98,7 +98,7 @@ export function reachLineText(line: ReachLineView, t: ReturnType<typeof createTr
 }
 
 const input =
-  'w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur [@media(pointer:coarse)]:min-h-11'
+  'w-full rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur [@media(pointer:coarse)]:min-h-11'
 
 const EMPTY: ItemForm = {
   prompt: '',
@@ -253,7 +253,7 @@ export function QuestionBankEditor({
         {load === 'ok' && bank && (
           <>
             <p className="text-sm text-tertiary">{t.t('l9.bank.intro')}</p>
-            <ul className="divide-y divide-white/5">
+            <ul className="divide-y divide-black/[0.06] dark:divide-white/5">
               {live.length === 0 && (
                 <li className="py-2 text-sm text-tertiary">{t.t('l9.bank.noItems')}</li>
               )}

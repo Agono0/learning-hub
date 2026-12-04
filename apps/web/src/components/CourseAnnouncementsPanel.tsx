@@ -63,7 +63,7 @@ export function AnnouncementList({
   return (
     <ul className="space-y-3">
       {announcements.map((a) => (
-        <li key={a.id} className="space-y-1 rounded-2xl border border-white/10 p-3">
+        <li key={a.id} className="space-y-1 rounded-2xl border border-black/10 dark:border-white/10 p-3">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h3 className="text-sm font-semibold" dir="auto">
               {a.title}
@@ -175,7 +175,7 @@ export function CourseAnnouncementsPanel({
               value={title}
               maxLength={ANNOUNCEMENT_TITLE_MAX}
               onChange={(e) => setTitle(e.target.value)}
-              className="[@media(pointer:coarse)]:min-h-11 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+              className="[@media(pointer:coarse)]:min-h-11 w-full rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
             />
           </label>
           <label className="block space-y-1 text-xs text-faint">
@@ -185,7 +185,7 @@ export function CourseAnnouncementsPanel({
               maxLength={ANNOUNCEMENT_BODY_MAX}
               rows={3}
               onChange={(e) => setBody(e.target.value)}
-              className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+              className="w-full rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
             />
           </label>
           <p className="text-xs text-faint" data-testid="announcement-recipients">

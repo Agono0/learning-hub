@@ -74,7 +74,7 @@ export function SecondMarkNote({ view, t }: { view: ModerationView; t: Translato
 }
 
 const input =
-  'w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur'
+  'w-full rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur'
 
 /**
  * What the panel shows when the server does not verify a course-staff session: the boundary, and no
@@ -372,7 +372,7 @@ export function CourseModerationPanel({
                 {release.holds.map((hold) => (
                   <li
                     key={hold.learnerId}
-                    className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-xs"
+                    className="flex items-center justify-between rounded-2xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-4 py-2 text-xs"
                   >
                     <span>
                       {hold.learnerId} · {hold.reason}

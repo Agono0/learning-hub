@@ -106,7 +106,7 @@ export function SafeguardingPanel({ alias, locale = 'en' }: { alias: string; loc
                 return (
                   <li
                     key={check}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-sm backdrop-blur transition-colors duration-200"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-4 py-2 text-sm backdrop-blur transition-colors duration-200"
                     data-testid="safety-check"
                   >
                     <span>{t.t(`l9.safety.check.${check}`)}</span>
@@ -153,7 +153,7 @@ export function SafeguardingPanel({ alias, locale = 'en' }: { alias: string; loc
                 <input
                   value={sessionId}
                   onChange={(e) => setSessionId(e.target.value)}
-                  className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                  className="w-full rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
                   autoComplete="off"
                 />
               </label>
@@ -162,7 +162,7 @@ export function SafeguardingPanel({ alias, locale = 'en' }: { alias: string; loc
                 <input
                   value={other}
                   onChange={(e) => setOther(e.target.value)}
-                  className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                  className="w-full rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
                   autoComplete="off"
                 />
               </label>
@@ -203,7 +203,7 @@ export function SafeguardingPanel({ alias, locale = 'en' }: { alias: string; loc
                 {view.links.map((l) => (
                   <li
                     key={l.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-sm backdrop-blur"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-4 py-2 text-sm backdrop-blur"
                     data-testid="guardian-link"
                   >
                     <span className="truncate">{l.id}</span>

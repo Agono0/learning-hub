@@ -707,7 +707,7 @@ export default function TasksPage() {
       {undoEntry !== null ? (
         <div
           role="status"
-          className="fixed inset-x-0 bottom-4 z-40 mx-auto flex w-fit items-center gap-3 rounded-2xl border border-white/15 bg-neutral-900/95 px-4 py-2 text-sm text-white shadow-lg"
+          className="fixed inset-x-0 bottom-4 z-40 mx-auto flex w-fit items-center gap-3 rounded-2xl border border-black/15 dark:border-white/15 bg-neutral-900/95 px-4 py-2 text-sm text-strong dark:text-white shadow-lg"
         >
           <span className="max-w-[60vw] truncate">{undoEntry.label}</span>
           <Button variant="ghost" onClick={() => void undoLast()}>

@@ -122,7 +122,7 @@ export function SiteBlockList() {
             onChange={(event) => setPattern(event.target.value)}
             placeholder={t('focus.block.add.placeholder')}
             dir="ltr"
-            className="rounded-md border border-white/10 bg-black/30 px-2 py-1.5 text-xs text-strong"
+            className="rounded-md border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-black/30 px-2 py-1.5 text-xs text-strong"
             aria-label={t('focus.block.add')}
           />
         </label>
@@ -132,14 +132,14 @@ export function SiteBlockList() {
             value={note}
             onChange={(event) => setNote(event.target.value)}
             maxLength={BLOCKLIST_LIMITS.noteMaxLength}
-            className="rounded-md border border-white/10 bg-black/30 px-2 py-1.5 text-xs text-strong"
+            className="rounded-md border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-black/30 px-2 py-1.5 text-xs text-strong"
             aria-label={t('focus.block.add.note')}
           />
         </label>
         <button
           type="submit"
           disabled={add.isPending || !pattern.trim() || atLimit}
-          className="inline-flex items-center gap-1.5 rounded-md bg-rose-500/90 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-md bg-rose-500/90 px-3 py-1.5 text-xs font-semibold text-strong dark:text-white disabled:opacity-50"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           {t('focus.block.add.save')}
@@ -163,12 +163,12 @@ export function SiteBlockList() {
       )}
 
       {entries.length === 0 ? (
-        <div className="rounded-md border border-dashed border-white/10 p-3">
+        <div className="rounded-md border border-dashed border-black/10 dark:border-white/10 p-3">
           <p className="font-medium text-strong">{t('focus.block.empty.title')}</p>
           <p className="text-tertiary">{t('focus.block.empty.body')}</p>
         </div>
       ) : (
-        <ul className="divide-y divide-white/5">
+        <ul className="divide-y divide-black/[0.06] dark:divide-white/5">
           {entries.map((row) => {
             const count = hits.get(row.pattern) ?? 0
             return (
@@ -194,7 +194,7 @@ export function SiteBlockList() {
                   onClick={() => setPendingRemoval({ id: row.id, pattern: row.pattern })}
                   disabled={remove.isPending}
                   aria-label={`${t('focus.block.remove')} ${row.pattern}`}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-md border border-white/10 px-2 py-1 text-tertiary hover:text-rose-300"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-md border border-black/10 dark:border-white/10 px-2 py-1 text-tertiary hover:text-rose-300"
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   {t('focus.block.remove')}

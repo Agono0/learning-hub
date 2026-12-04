@@ -39,7 +39,7 @@ export function ResultCard({ result }: { result: LearnerResult }) {
         {result.criteria.map((criterion) => (
           <li
             key={criterion.criterionId}
-            className="rounded-2xl border border-white/10 bg-white/5 px-4 py-2"
+            className="rounded-2xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-4 py-2"
           >
             <p className="text-sm font-medium">
               {criterion.criterionId} · {criterion.level} · {criterion.points}

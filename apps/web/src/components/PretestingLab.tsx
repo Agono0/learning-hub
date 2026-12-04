@@ -133,7 +133,7 @@ export function PretestingLab({ candidates, className }: PretestingLabProps) {
     <div className={cx('space-y-4', className)} data-testid="pretesting-lab">
       {/* Protocol banner */}
       <div className="rounded-2xl border border-indigo-500/25 bg-indigo-500/5 p-4">
-        <h3 className="flex items-center gap-2 text-sm font-bold text-white">
+        <h3 className="flex items-center gap-2 text-sm font-bold text-strong dark:text-white">
           <FlaskConical className="h-4 w-4 text-indigo-400" /> The pretesting protocol
         </h3>
         <p className="mt-1 text-xs leading-relaxed text-faint">
@@ -169,7 +169,7 @@ export function PretestingLab({ candidates, className }: PretestingLabProps) {
 
           {sessionState.phase === 'pretest' && (
             <div className="mt-3 space-y-3">
-              <p className="text-base font-semibold leading-relaxed text-white">{active.prompt}</p>
+              <p className="text-base font-semibold leading-relaxed text-strong dark:text-white">{active.prompt}</p>
               <textarea
                 value={guess}
                 onChange={(e) => {
@@ -231,7 +231,7 @@ export function PretestingLab({ candidates, className }: PretestingLabProps) {
                 <span className="text-10 font-bold uppercase tracking-wider text-faint">
                   Study this now
                 </span>
-                <p className="mt-1.5 text-sm font-semibold text-white">{candidate.target}</p>
+                <p className="mt-1.5 text-sm font-semibold text-strong dark:text-white">{candidate.target}</p>
                 <p className="mt-1 text-xs text-faint">Original question: {candidate.front}</p>
               </div>
               <button
@@ -251,7 +251,7 @@ export function PretestingLab({ candidates, className }: PretestingLabProps) {
                   Successive relearning · {active.successfulRecalls}/{active.criterionRecalls}{' '}
                   consecutive recalls
                 </span>
-                <p className="mt-1.5 text-sm font-semibold text-white">{candidate.front}</p>
+                <p className="mt-1.5 text-sm font-semibold text-strong dark:text-white">{candidate.front}</p>
               </div>
               <input
                 type="text"
@@ -288,7 +288,7 @@ export function PretestingLab({ candidates, className }: PretestingLabProps) {
       ) : (
         <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-6 text-center">
           <Brain className="mx-auto h-8 w-8 text-status-success-text" />
-          <h3 className="mt-2 text-base font-bold text-white">
+          <h3 className="mt-2 text-base font-bold text-strong dark:text-white">
             {candidates.length === 0
               ? 'No pretest candidates yet'
               : 'All criteria met — session complete'}
@@ -341,7 +341,7 @@ export function PretestingLab({ candidates, className }: PretestingLabProps) {
 
       {report.hypercorrectionTargets.length > 0 && (
         <div className="rounded-2xl border border-amber-500/25 bg-amber-500/5 p-4">
-          <h3 className="flex items-center gap-2 text-sm font-bold text-white">
+          <h3 className="flex items-center gap-2 text-sm font-bold text-strong dark:text-white">
             <Target className="h-4 w-4 text-status-warning-text" /> Retest these confident misses
             first
           </h3>

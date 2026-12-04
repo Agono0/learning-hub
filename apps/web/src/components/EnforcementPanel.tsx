@@ -68,7 +68,7 @@ export function ActionRow({
   const [body, setBody] = useState('')
   return (
     <li
-      className="space-y-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur transition-colors duration-200"
+      className="space-y-2 rounded-2xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-4 py-3 backdrop-blur transition-colors duration-200"
       data-testid="enforcement-row"
     >
       <p className="text-sm font-medium">{t.t(`l9.enforce.kind.${action.kind}`)}</p>
@@ -85,7 +85,7 @@ export function ActionRow({
             <input
               value={body}
               onChange={(e) => setBody(e.target.value)}
-              className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+              className="w-full rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
               autoComplete="off"
             />
           </label>
@@ -229,7 +229,7 @@ export function EnforcementPanel({
                   {view.appeals.map((action) => (
                     <li
                       key={action.id}
-                      className="space-y-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur"
+                      className="space-y-2 rounded-2xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-4 py-3 backdrop-blur"
                     >
                       <p className="text-sm font-medium">
                         {t.t(`l9.enforce.kind.${action.kind}`)} · {action.target}
@@ -273,7 +273,7 @@ export function EnforcementPanel({
                   <input
                     value={target}
                     onChange={(e) => setTarget(e.target.value)}
-                    className="w-36 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                    className="w-36 rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
                     autoComplete="off"
                   />
                 </label>
@@ -282,7 +282,7 @@ export function EnforcementPanel({
                   <select
                     value={kind}
                     onChange={(e) => setKind(e.target.value)}
-                    className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                    className="rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
                   >
                     {ENFORCEMENT_KINDS.map((k) => (
                       <option key={k} value={k}>
@@ -299,7 +299,7 @@ export function EnforcementPanel({
                       min="1"
                       value={hours}
                       onChange={(e) => setHours(e.target.value)}
-                      className="w-24 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                      className="w-24 rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
                     />
                   </label>
                 )}
@@ -308,7 +308,7 @@ export function EnforcementPanel({
                   <input
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
-                    className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                    className="w-full rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
                     autoComplete="off"
                   />
                 </label>

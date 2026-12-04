@@ -150,7 +150,7 @@ export function SubjectReportPanel({
                 <select
                   value={subjectKind}
                   onChange={(e) => setSubjectKind(e.target.value as 'group' | 'room' | 'person')}
-                  className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                  className="rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
                 >
                   <option value="group">{t.t('l9.reports.subject.group')}</option>
                   <option value="room">{t.t('l9.reports.subject.room')}</option>
@@ -162,7 +162,7 @@ export function SubjectReportPanel({
                 <input
                   value={subjectId}
                   onChange={(e) => setSubjectId(e.target.value)}
-                  className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                  className="w-full rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
                   autoComplete="off"
                 />
               </label>
@@ -171,7 +171,7 @@ export function SubjectReportPanel({
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                  className="rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
                 >
                   <option value="harassment">{t.t('l9.reports.category.harassment')}</option>
                   <option value="hate">{t.t('l9.reports.category.hate')}</option>
@@ -190,7 +190,7 @@ export function SubjectReportPanel({
                 rows={3}
                 dir="auto"
                 maxLength={1000}
-                className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                className="w-full rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
               />
             </label>
             <label className="block space-y-1 text-xs text-faint">
@@ -199,7 +199,7 @@ export function SubjectReportPanel({
                 value={attachmentText}
                 onChange={(e) => setAttachmentText(e.target.value)}
                 dir="ltr"
-                className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                className="w-full rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
                 autoComplete="off"
               />
             </label>
@@ -218,7 +218,7 @@ export function SubjectReportPanel({
                 {reports.map((report) => (
                   <li
                     key={report.id}
-                    className="space-y-1 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur transition-colors duration-200"
+                    className="space-y-1 rounded-2xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-4 py-3 backdrop-blur transition-colors duration-200"
                     data-testid="subject-report"
                   >
                     <p className="text-sm">

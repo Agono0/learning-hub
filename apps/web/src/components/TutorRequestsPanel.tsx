@@ -108,7 +108,7 @@ export function IncomingRow({
 }) {
   return (
     <li
-      className="space-y-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur transition-colors duration-200"
+      className="space-y-2 rounded-2xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-4 py-3 backdrop-blur transition-colors duration-200"
       data-testid="ask-row"
     >
       <p className="text-sm font-medium">{request.course}</p>
@@ -122,7 +122,7 @@ export function IncomingRow({
         <select
           value={reason}
           onChange={(e) => onReason(e.target.value)}
-          className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+          className="w-full rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
         >
           {DECLINE_REASONS.map((r) => (
             <option key={r} value={r}>
@@ -251,7 +251,7 @@ export function TutorRequestsPanel({ alias, locale = 'en' }: { alias: string; lo
               <input
                 value={tutor}
                 onChange={(e) => setTutor(e.target.value)}
-                className="w-40 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                className="w-40 rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
                 autoComplete="off"
               />
             </label>
@@ -260,7 +260,7 @@ export function TutorRequestsPanel({ alias, locale = 'en' }: { alias: string; lo
               <input
                 value={course}
                 onChange={(e) => setCourse(e.target.value)}
-                className="w-40 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                className="w-40 rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
                 autoComplete="off"
               />
             </label>
@@ -269,7 +269,7 @@ export function TutorRequestsPanel({ alias, locale = 'en' }: { alias: string; lo
               <input
                 value={topic}
                 onChange={(e) => setTopic(e.target.value)}
-                className="w-40 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                className="w-40 rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
                 autoComplete="off"
               />
             </label>
@@ -279,7 +279,7 @@ export function TutorRequestsPanel({ alias, locale = 'en' }: { alias: string; lo
                 type="datetime-local"
                 value={from}
                 onChange={(e) => setFrom(e.target.value)}
-                className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                className="rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
               />
             </label>
             <label className="space-y-1 text-xs text-faint">
@@ -288,7 +288,7 @@ export function TutorRequestsPanel({ alias, locale = 'en' }: { alias: string; lo
                 type="datetime-local"
                 value={to}
                 onChange={(e) => setTo(e.target.value)}
-                className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                className="rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
               />
             </label>
             <label className="space-y-1 text-xs text-faint">
@@ -296,7 +296,7 @@ export function TutorRequestsPanel({ alias, locale = 'en' }: { alias: string; lo
               <select
                 value={mode}
                 onChange={(e) => setMode(e.target.value === 'open' ? 'open' : 'single')}
-                className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                className="rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
               >
                 <option value="single">{t.t('l9.ask.mode.single')}</option>
                 <option value="open">{t.t('l9.ask.mode.open')}</option>
@@ -334,7 +334,7 @@ export function TutorRequestsPanel({ alias, locale = 'en' }: { alias: string; lo
               {view.mine.map((r) => (
                 <li
                   key={r.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-2 backdrop-blur"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-4 py-2 backdrop-blur"
                 >
                   <span className="text-sm">
                     {r.course} · {r.tutor}

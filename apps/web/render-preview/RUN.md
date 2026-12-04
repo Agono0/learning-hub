@@ -156,3 +156,22 @@ surface. Colour work for a light theme has to come after a light palette exists.
 - The source lives in the tree; the output does not. `panel.css`, `bundle.js`, `admin-bundle.js` and
   `capacity-bundle.js` are generated and gitignored by path, so a fresh clone runs the harness from
   the committed source and produces them on the spot.
+
+### The light-theme sweep (`light-entry.tsx`, `shoot-light.cjs`)
+
+Mounts any component or page by path with no props and a fetch stub whose payload is empty at every
+depth, so the empty state paints. List the paths one per line, then:
+
+```bash
+cd apps/web
+node render-preview/light-targets.mjs LIST      # writes light-targets.ts
+./render-preview/build-light.sh                 # panel.css + light-bundle.js
+BROWSER_RENDER_CHROME=/usr/bin/google-chrome node render-preview/shoot-light.cjs \
+  --targets LIST --out DIR --json RESULT.json   # --dir BUILD_DIR to photograph an older build
+```
+
+Both modes get `data-theme="atelier"` on `<html>`. It prints, per target, whether it mounted (a throw is
+"not mounted", never clean) and how many text elements fall under 3:1 and 4.5:1 against the colour they
+are really painted on, composited through translucent ancestors. Elements on a gradient are flagged
+`unresolved` in the JSON. Dark fingerprints (`fp`) are noisy while a transition runs; compare
+alpha-bearing entries only.

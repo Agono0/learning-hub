@@ -164,7 +164,7 @@ export function CourseBankPinPanel({
           <div className="flex flex-wrap items-center gap-2">
             <select
               id="bank-pick"
-              className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current [@media(pointer:coarse)]:min-h-11"
+              className="rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current [@media(pointer:coarse)]:min-h-11"
               value={pick}
               onChange={(e) => setPick(e.target.value)}
             >

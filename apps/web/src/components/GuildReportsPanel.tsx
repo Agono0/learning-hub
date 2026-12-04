@@ -50,7 +50,7 @@ export function QueueRow({
 }) {
   return (
     <li
-      className="space-y-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur transition-colors duration-200"
+      className="space-y-2 rounded-2xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-4 py-3 backdrop-blur transition-colors duration-200"
       data-testid="report-row"
     >
       <p className="text-sm font-medium">{t.t(`l9.reports.reason.${report.reason}`)}</p>
@@ -61,7 +61,7 @@ export function QueueRow({
         <input
           value={note}
           onChange={(e) => onNote(e.target.value)}
-          className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+          className="w-full rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
         />
       </label>
       <div className="flex flex-wrap gap-2">
@@ -194,7 +194,7 @@ export function GuildReportsPanel({
               <input
                 value={itemKey}
                 onChange={(e) => setItemKey(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                className="w-full rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
                 autoComplete="off"
               />
             </label>
@@ -203,7 +203,7 @@ export function GuildReportsPanel({
               <select
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
-                className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                className="rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
               >
                 {REPORT_REASONS.map((r) => (
                   <option key={r} value={r}>
@@ -217,7 +217,7 @@ export function GuildReportsPanel({
               <input
                 value={text}
                 onChange={(e) => setText(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                className="w-full rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
                 autoComplete="off"
               />
             </label>

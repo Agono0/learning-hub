@@ -77,7 +77,7 @@ export function AuditResultView({
           </p>
           <ul className="space-y-2">
             {(r.items ?? []).map((i) => (
-              <li key={i.key} className="rounded-2xl border border-white/10 p-3 text-sm">
+              <li key={i.key} className="rounded-2xl border border-black/10 dark:border-white/10 p-3 text-sm">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <span className="font-medium">{t.t(`l9.audit.item.${i.key}`)}</span>
                   <span>{i.met ? t.t('l9.audit.met') : t.t('l9.audit.notMet')}</span>
@@ -159,7 +159,7 @@ export function CompletionAuditPanel({
   }
 
   const field =
-    '[@media(pointer:coarse)]:min-h-11 w-24 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current'
+    '[@media(pointer:coarse)]:min-h-11 w-24 rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current'
 
   return (
     <Panel className="space-y-4 rounded-3xl" dir={t.dir} data-testid="completion-audit">

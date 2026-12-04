@@ -204,7 +204,7 @@ export function SkillsStudio() {
                 className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
                   selectedCategory === c.id
                     ? 'bg-indigo-600 text-white shadow-sm'
-                    : 'bg-white/5 text-tertiary hover:bg-white/10 hover:text-white'
+                    : 'bg-black/[0.04] dark:bg-white/5 text-tertiary hover:bg-black/[0.06] dark:hover:bg-white/10 hover:text-strong dark:hover:text-white'
                 }`}
               >
                 {c.label}
@@ -231,12 +231,12 @@ export function SkillsStudio() {
                 }}
                 className={`flex flex-col justify-between rounded-xl border p-3.5 text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${                  isSelected
                     ? 'border-indigo-500 bg-indigo-500/15 shadow-md shadow-indigo-500/10 ring-1 ring-indigo-500/30'
-                    : 'border-white/10 bg-white/5 hover:border-white/20 hover:bg-white/10'
+                    : 'border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 hover:border-black/15 dark:hover:border-white/20 hover:bg-black/[0.06] dark:hover:bg-white/10'
                 }`}
               >
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-bold text-white flex items-center gap-1">
+                    <span className="font-mono text-xs font-bold text-strong dark:text-white flex items-center gap-1">
                       /{s.meta.name}
                     </span>
                     <Badge tone={isSelected ? 'accent' : 'neutral'}>{s.meta.category}</Badge>
@@ -249,7 +249,7 @@ export function SkillsStudio() {
                   </p>
                 </div>
 
-                <div className="mt-3 flex items-center justify-between border-t border-white/5 pt-2 text-10 text-tertiary">
+                <div className="mt-3 flex items-center justify-between border-t border-black/[0.06] dark:border-white/5 pt-2 text-10 text-tertiary">
                   <span>v{s.meta.version}</span>
                   <span className="flex items-center gap-1 font-semibold text-indigo-400">
                     {isSelected ? 'Active' : 'Run Skill'}{' '}
@@ -298,7 +298,7 @@ export function SkillsStudio() {
                   value={topic}
                   onChange={(e) => setTopic(e.target.value)}
                   placeholder="e.g. Distributed Spaced Repetition Workload Balancer"
-                  className="w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-xs text-white placeholder-neutral-500 focus:border-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
+                  className="w-full rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-black/30 px-3 py-2 text-xs text-strong dark:text-white placeholder-neutral-500 focus:border-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
                   required
                 />
               </div>
@@ -318,7 +318,7 @@ export function SkillsStudio() {
                     value={filepath}
                     onChange={(e) => setFilepath(e.target.value)}
                     placeholder="apps/web/src/server/handlers/workload/route.ts"
-                    className="w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-xs text-white placeholder-neutral-500 focus:border-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
+                    className="w-full rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-black/30 px-3 py-2 text-xs text-strong dark:text-white placeholder-neutral-500 focus:border-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
                   />
                 </div>
               )}
@@ -341,7 +341,7 @@ export function SkillsStudio() {
                   value={context}
                   onChange={(e) => setContext(e.target.value)}
                   placeholder="Provide context, constraints, or code snippets..."
-                  className="w-full rounded-xl border border-white/10 bg-black/30 p-3 text-xs text-white font-mono placeholder-neutral-500 focus:border-indigo-500 focus:outline-none resize-none leading-relaxed focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
+                  className="w-full rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-black/30 p-3 text-xs text-strong dark:text-white font-mono placeholder-neutral-500 focus:border-indigo-500 focus:outline-none resize-none leading-relaxed focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
                 />
               </div>
 
@@ -386,14 +386,14 @@ export function SkillsStudio() {
               <p className="text-11 text-tertiary leading-relaxed">
                 Instructions provided to autonomous agents executing this skill:
               </p>
-              <pre className="max-h-48 overflow-y-auto rounded-lg bg-black/40 p-3 font-mono text-10 text-status-success-text/90 whitespace-pre-wrap leading-relaxed border border-white/5">
+              <pre className="max-h-48 overflow-y-auto rounded-lg bg-black/[0.04] dark:bg-black/40 p-3 font-mono text-10 text-status-success-text/90 whitespace-pre-wrap leading-relaxed border border-black/[0.06] dark:border-white/5">
                 {activeSkill.systemPrompt}
               </pre>
               <div className="flex justify-end">
                 <button
                   type="button"
                   onClick={handleDownloadSkillMd}
-                  className="flex items-center gap-1.5 text-11 font-semibold text-indigo-400 hover:text-white"
+                  className="flex items-center gap-1.5 text-11 font-semibold text-indigo-400 hover:text-strong dark:hover:text-white"
                 >
                   <Download className="h-3 w-3" />
                   Download SKILL.md
@@ -414,14 +414,14 @@ export function SkillsStudio() {
                 </div>
 
                 {/* Artifact View Tabs */}
-                <div className="flex rounded-lg border border-white/10 bg-black/30 p-0.5">
+                <div className="flex rounded-lg border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-black/30 p-0.5">
                   <button
                     type="button"
                     onClick={() => setActiveTab('output')}
                     className={`px-2.5 py-1 text-11 font-semibold rounded-md transition ${
                       activeTab === 'output'
                         ? 'bg-indigo-600 text-white'
-                        : 'text-tertiary hover:text-white'
+                        : 'text-tertiary hover:text-strong dark:hover:text-white'
                     }`}
                   >
                     Report
@@ -433,7 +433,7 @@ export function SkillsStudio() {
                       className={`px-2.5 py-1 text-11 font-semibold rounded-md transition ${
                         activeTab === 'tickets'
                           ? 'bg-indigo-600 text-white'
-                          : 'text-tertiary hover:text-white'
+                          : 'text-tertiary hover:text-strong dark:hover:text-white'
                       }`}
                     >
                       Tickets ({currentResult.tickets.length})
@@ -446,7 +446,7 @@ export function SkillsStudio() {
                       className={`px-2.5 py-1 text-11 font-semibold rounded-md transition ${
                         activeTab === 'audit'
                           ? 'bg-indigo-600 text-white'
-                          : 'text-tertiary hover:text-white'
+                          : 'text-tertiary hover:text-strong dark:hover:text-white'
                       }`}
                     >
                       Audit
@@ -459,7 +459,7 @@ export function SkillsStudio() {
                       className={`px-2.5 py-1 text-11 font-semibold rounded-md transition ${
                         activeTab === 'cards'
                           ? 'bg-indigo-600 text-white'
-                          : 'text-tertiary hover:text-white'
+                          : 'text-tertiary hover:text-strong dark:hover:text-white'
                       }`}
                     >
                       Cards ({currentResult.generatedCards.length})
@@ -471,7 +471,7 @@ export function SkillsStudio() {
                     className={`px-2.5 py-1 text-11 font-semibold rounded-md transition ${
                       activeTab === 'skillmd'
                         ? 'bg-indigo-600 text-white'
-                        : 'text-tertiary hover:text-white'
+                        : 'text-tertiary hover:text-strong dark:hover:text-white'
                     }`}
                   >
                     SKILL.md
@@ -494,7 +494,7 @@ export function SkillsStudio() {
               {/* Tab 1: Rendered Markdown Output */}
               {activeTab === 'output' && (
                 <div className="space-y-3">
-                  <div className="rounded-xl border border-white/5 bg-black/30 p-4 min-h-[300px]">
+                  <div className="rounded-xl border border-black/[0.06] dark:border-white/5 bg-black/[0.04] dark:bg-black/30 p-4 min-h-[300px]">
                     <Markdown>{currentResult.rawOutput}</Markdown>
                   </div>
 
@@ -522,14 +522,14 @@ export function SkillsStudio() {
                   {currentResult.tickets.map((ticket) => (
                     <div
                       key={ticket.id}
-                      className="rounded-xl border border-white/10 bg-black/30 p-4 space-y-2.5"
+                      className="rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-black/30 p-4 space-y-2.5"
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <span className="rounded bg-indigo-500/20 px-2 py-0.5 font-mono text-xs font-bold text-indigo-300">
                             {ticket.id}
                           </span>
-                          <h4 className="text-xs font-bold text-white">{ticket.title}</h4>
+                          <h4 className="text-xs font-bold text-strong dark:text-white">{ticket.title}</h4>
                         </div>
                         <Badge tone={ticket.priority === 'P0' ? 'danger' : 'warning'}>
                           {ticket.priority}
@@ -549,14 +549,14 @@ export function SkillsStudio() {
                         </ul>
                       </div>
 
-                      <div className="rounded-lg bg-black/40 p-2 text-10 font-mono text-status-success-text border border-white/5 flex items-center justify-between">
+                      <div className="rounded-lg bg-black/[0.04] dark:bg-black/40 p-2 text-10 font-mono text-status-success-text border border-black/[0.06] dark:border-white/5 flex items-center justify-between">
                         <span>Test: {ticket.testRecipe}</span>
                         <IconButton
                           label="Copy test recipe"
                           size="sm"
                           variant="bare"
                           onClick={() => handleCopy(ticket.testRecipe)}
-                          className="hover:text-white"
+                          className="hover:text-strong dark:hover:text-white"
                         >
                           <Copy className="h-3 w-3" />
                         </IconButton>
@@ -575,7 +575,7 @@ export function SkillsStudio() {
                     return violations.length === 0 ? (
                       <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-6 text-center space-y-2">
                         <ShieldCheck className="h-8 w-8 text-status-success-text mx-auto" />
-                        <h4 className="text-sm font-bold text-white">
+                        <h4 className="text-sm font-bold text-strong dark:text-white">
                           Clean Architectural Compliance
                         </h4>
                         <p className="text-xs text-neutral-300 max-w-md mx-auto">
@@ -602,7 +602,7 @@ export function SkillsStudio() {
                               <Badge tone="danger">Line {v.line ?? '?'}</Badge>
                             </div>
                             <p className="text-neutral-200">{v.message}</p>
-                            <div className="rounded bg-black/40 p-2 text-11 font-mono text-status-success-text border border-white/5">
+                            <div className="rounded bg-black/[0.04] dark:bg-black/40 p-2 text-11 font-mono text-status-success-text border border-black/[0.06] dark:border-white/5">
                               <strong>Remedy:</strong> {v.remedy}
                             </div>
                           </div>
@@ -634,7 +634,7 @@ export function SkillsStudio() {
                   {currentResult.generatedCards.map((card, i) => (
                     <div
                       key={i}
-                      className="rounded-xl border border-white/10 bg-black/30 p-4 space-y-2"
+                      className="rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-black/30 p-4 space-y-2"
                     >
                       <div className="text-xs font-semibold text-neutral-200">
                         <span className="text-10 text-indigo-400 font-mono uppercase block">
@@ -642,7 +642,7 @@ export function SkillsStudio() {
                         </span>
                         <MathText text={card.front} />
                       </div>
-                      <div className="text-xs text-neutral-300 border-t border-white/5 pt-2">
+                      <div className="text-xs text-neutral-300 border-t border-black/[0.06] dark:border-white/5 pt-2">
                         <span className="text-10 text-status-success-text font-mono uppercase block">
                           Answer (Back):
                         </span>
@@ -656,7 +656,7 @@ export function SkillsStudio() {
               {/* Tab 5: Raw SKILL.md Specification */}
               {activeTab === 'skillmd' && (
                 <div className="space-y-3">
-                  <pre className="max-h-[400px] overflow-y-auto rounded-xl bg-black/40 p-4 font-mono text-11 text-neutral-300 whitespace-pre-wrap leading-relaxed border border-white/5">
+                  <pre className="max-h-[400px] overflow-y-auto rounded-xl bg-black/[0.04] dark:bg-black/40 p-4 font-mono text-11 text-neutral-300 whitespace-pre-wrap leading-relaxed border border-black/[0.06] dark:border-white/5">
                     {renderSkillMarkdown(activeSkill)}
                   </pre>
                   <div className="flex justify-end gap-2">

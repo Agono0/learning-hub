@@ -65,13 +65,13 @@ export function FadedScaffoldingHUD({
     <MotionSurface
       id="hud.faded-scaffolding"
       className={cx(
-        'relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-slate-900/90 shadow-2xl backdrop-blur-xl transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
-        isOverloaded ? 'border-amber-500/40 shadow-amber-950/20' : 'border-white/10',
+        'relative flex flex-col overflow-hidden rounded-2xl border border-black/10 dark:border-white/10 bg-slate-900/90 shadow-2xl backdrop-blur-xl transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
+        isOverloaded ? 'border-amber-500/40 shadow-amber-950/20' : 'border-black/10 dark:border-white/10',
         className,
       )}
     >
       {/* Top Banner: Context and Intervention */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-3.5 bg-slate-950/40">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/10 dark:border-white/10 px-5 py-3.5 bg-white/70 dark:bg-slate-950/40">
         <div className="flex items-center gap-2.5">
           <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-500/20 text-indigo-400 border border-indigo-500/30">
             <Brain className="h-4 w-4" />
@@ -80,7 +80,7 @@ export function FadedScaffoldingHUD({
             <span className="text-10 font-bold uppercase tracking-wider text-faint block">
               Cognitive Load Theory (Renkl-Atkinson Fading)
             </span>
-            <span className="text-xs font-bold text-white">
+            <span className="text-xs font-bold text-strong dark:text-white">
               {domain.replace('_', ' ').toUpperCase()} • {problemTitle}
             </span>
           </div>
@@ -110,7 +110,7 @@ export function FadedScaffoldingHUD({
       </div>
 
       {/* Cognitive Load Telemetry Bar */}
-      <div className="grid grid-cols-2 divide-x divide-white/5 border-b border-white/5 sm:grid-cols-4 bg-slate-900/50 text-center text-xs">
+      <div className="grid grid-cols-2 divide-x divide-black/[0.06] dark:divide-white/5 border-b border-black/[0.06] dark:border-white/5 sm:grid-cols-4 bg-white/70 dark:bg-slate-900/50 text-center text-xs">
         <div className="p-3">
           <span className="text-10 uppercase font-semibold text-faint block mb-0.5">
             Intrinsic Load (IL)
@@ -200,14 +200,14 @@ export function FadedScaffoldingHUD({
                   'flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-medium transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] text-xs',
                   isActive
                     ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
-                    : 'bg-white/5 text-secondary hover:bg-white/10 hover:text-white',
+                    : 'bg-black/[0.04] dark:bg-white/5 text-secondary hover:bg-black/[0.06] dark:hover:bg-white/10 hover:text-strong dark:hover:text-white',
                 )}
                 title={s.desc}
               >
                 {isActive ? (
                   <CheckCircle2 className="h-3.5 w-3.5 text-indigo-200" />
                 ) : (
-                  <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-white/10 text-9 font-bold">
+                  <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-black/[0.06] dark:bg-white/10 text-9 font-bold">
                     {s.stage}
                   </span>
                 )}
@@ -228,7 +228,7 @@ export function FadedScaffoldingHUD({
                   'rounded-md px-2.5 py-1 text-11 font-bold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
                   strategy === 'backward'
                     ? 'bg-indigo-600 text-white'
-                    : 'text-faint hover:text-white',
+                    : 'text-faint hover:text-strong dark:hover:text-white',
                 )}
               >
                 Backward (Atkinson)
@@ -239,7 +239,7 @@ export function FadedScaffoldingHUD({
                   'rounded-md px-2.5 py-1 text-11 font-bold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
                   strategy === 'forward'
                     ? 'bg-indigo-600 text-white'
-                    : 'text-faint hover:text-white',
+                    : 'text-faint hover:text-strong dark:hover:text-white',
                 )}
               >
                 Forward / Lemma
@@ -251,12 +251,12 @@ export function FadedScaffoldingHUD({
 
       {/* Recommended Intervention Banner when needed */}
       {recommendedIntervention !== 'optimal_flow' && (
-        <div className="border-t border-white/5 bg-indigo-950/30 px-5 py-2 text-xs text-indigo-300 flex items-center justify-between">
+        <div className="border-t border-black/[0.06] dark:border-white/5 bg-indigo-950/30 px-5 py-2 text-xs text-indigo-300 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Sparkles className="h-3.5 w-3.5 text-indigo-400" />
             <span>
               Adaptive Scaffolding Recommendation:{' '}
-              <strong className="text-white">
+              <strong className="text-strong dark:text-white">
                 {recommendedIntervention === 'fade_faster'
                   ? 'Expertise Reversal Detected — advance to Stage 3 or 4 to eliminate redundant explanations.'
                   : recommendedIntervention === 'add_worked_example'

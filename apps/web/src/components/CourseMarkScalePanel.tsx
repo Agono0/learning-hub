@@ -54,7 +54,7 @@ export function ScaleLine({ line, t }: { line: string | null; t: Translator }) {
 }
 
 const input =
-  'w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur'
+  'w-full rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur'
 
 export function CourseMarkScalePanel({
   courseId,
@@ -333,7 +333,7 @@ export function CourseMarkScalePanel({
                 type="checkbox"
                 checked={halfMarks}
                 onChange={(e) => setHalfMarks(e.target.checked)}
-                className="size-4 rounded-md border border-white/10 bg-white/5"
+                className="size-4 rounded-md border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5"
               />
               {t.t('l9.scale.half')}
             </label>
@@ -347,7 +347,7 @@ export function CourseMarkScalePanel({
                 e.preventDefault()
                 void saveRubric()
               }}
-              className="space-y-2 border-t border-white/10 pt-3"
+              className="space-y-2 border-t border-black/10 dark:border-white/10 pt-3"
             >
               <p className="text-xs font-medium">{t.t('l9.scale.rubric')}</p>
               <p className="text-xs text-faint">{t.t('l9.scale.rubric.hint')}</p>

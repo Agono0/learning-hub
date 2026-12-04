@@ -286,7 +286,7 @@ export function CaptureClipStudio() {
           </Callout>
         )}
 
-        <div className="space-y-2 rounded-[16px] border border-white/10 p-3">
+        <div className="space-y-2 rounded-[16px] border border-black/10 dark:border-white/10 p-3">
           <p className="text-sm font-medium">Tags and properties</p>
           <p className="text-xs text-tertiary">
             Only the properties a page can hold are shown:{' '}
@@ -364,7 +364,7 @@ export function CaptureClipStudio() {
           </div>
         </div>
 
-        <div className="space-y-2 rounded-[16px] border border-white/10 p-3">
+        <div className="space-y-2 rounded-[16px] border border-black/10 dark:border-white/10 p-3">
           <p className="text-sm font-medium">The fragment that would be stored</p>
           <TextArea
             label="Paste the page fragment (optional)"
@@ -399,7 +399,7 @@ export function CaptureClipStudio() {
           </label>
         </div>
 
-        <div className="space-y-2 rounded-[16px] border border-white/10 p-3">
+        <div className="space-y-2 rounded-[16px] border border-black/10 dark:border-white/10 p-3">
           <p className="text-sm font-medium">What the extension asks for</p>
           <ul className="list-disc space-y-1 ps-5 text-xs">
             {EXTENSION_PERMISSIONS.map((line) => (

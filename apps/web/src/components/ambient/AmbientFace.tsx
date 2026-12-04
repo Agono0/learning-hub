@@ -202,11 +202,11 @@ export function AmbientFace({
           ) : null}
         </div>
         {empty && face.empty.hintKey ? (
-          <div className="flex flex-col items-center gap-1 text-sm text-white">
+          <div className="flex flex-col items-center gap-1 text-sm text-strong dark:text-white">
             <p>{t(face.empty.hintKey)}</p>
             <button
               type="button"
-              className="rounded-full border border-white bg-white/10 px-3 py-0.5 text-white"
+              className="rounded-full border border-white bg-black/[0.06] dark:bg-white/10 px-3 py-0.5 text-strong dark:text-white"
               onClick={() => setSettings({ ...settings, hintSeen: true })}
             >
               {t('t7.face.dismiss')}
@@ -215,14 +215,14 @@ export function AmbientFace({
         ) : null}
         <button
           type="button"
-          className="rounded-full bg-black/40 px-3 py-1 text-xs text-white"
+          className="rounded-full bg-black/[0.04] dark:bg-black/40 px-3 py-1 text-xs text-strong dark:text-white"
           onClick={() => setPanel((p) => !p)}
           aria-expanded={panel}
         >
           {t('t7.face.settings')}
         </button>
         {panel ? (
-          <div className="space-y-2 rounded-2xl bg-black/60 p-4 text-start text-xs text-white/90">
+          <div className="space-y-2 rounded-2xl bg-black/[0.04] dark:bg-black/60 p-4 text-start text-xs text-white/90">
             <label className="flex items-center gap-2">
               <input
                 type="checkbox"

@@ -706,7 +706,7 @@ export function WorkedExampleStudio({
     <div className={`flex flex-col gap-6 ${className || ''}`}>
       <MotionSurface id="studio.worked-example" className="flex flex-col gap-6">
       {/* Top Controls & Problem Switcher */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-slate-900/60 p-4 backdrop-blur-md">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-black/10 dark:border-white/10 bg-white/70 dark:bg-slate-900/60 p-4 backdrop-blur-md">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-bold uppercase tracking-wider text-faint">
             Calibrated Problem:
@@ -721,7 +721,7 @@ export function WorkedExampleStudio({
                   className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                     isSelected
                       ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30'
-                      : 'bg-white/5 text-secondary hover:bg-white/10 hover:text-white'
+                      : 'bg-black/[0.04] dark:bg-white/5 text-secondary hover:bg-black/[0.06] dark:hover:bg-white/10 hover:text-strong dark:hover:text-white'
                   }`}
                 >
                   {p.title.split(' ')[0]} ({p.domain.replace('_', ' ')})
@@ -737,13 +737,13 @@ export function WorkedExampleStudio({
             label={audioMuted ? 'Unmute audio feedback' : 'Mute audio feedback'}
             title={audioMuted ? 'Unmute Earcons' : 'Mute Earcons'}
             onClick={() => setAudioMuted(!audioMuted)}
-            className="rounded-xl border border-white/10 bg-white/5 text-faint hover:bg-white/10 hover:text-white"
+            className="rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 text-faint hover:bg-black/[0.06] dark:hover:bg-white/10 hover:text-strong dark:hover:text-white"
           >
             {audioMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
           </IconButton>
           <button
             onClick={handleResetSession}
-            className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-secondary hover:bg-white/10 hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
+            className="flex items-center gap-1.5 rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-1.5 text-xs font-semibold text-secondary hover:bg-black/[0.06] dark:hover:bg-white/10 hover:text-strong dark:hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
             title="Reset Derivation Progression"
           >
             <RotateCcw className="h-3.5 w-3.5" />
@@ -776,7 +776,7 @@ export function WorkedExampleStudio({
       )}
 
       {/* Tab Navigation */}
-      <div className="flex border-b border-white/10 text-xs font-bold overflow-x-auto [&>button]:shrink-0 [&>button]:whitespace-nowrap">
+      <div className="flex border-b border-black/10 dark:border-white/10 text-xs font-bold overflow-x-auto [&>button]:shrink-0 [&>button]:whitespace-nowrap">
         <button
           onClick={() => {
             setActiveTab('derivation')
@@ -847,7 +847,7 @@ export function WorkedExampleStudio({
       {activeTab === 'derivation' && (
         <div className="flex flex-col gap-5">
           {/* Problem Statement Card */}
-          <div className="rounded-2xl border border-white/10 bg-slate-900/80 p-5 shadow-xl backdrop-blur-md">
+          <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/70 dark:bg-slate-900/80 p-5 shadow-xl backdrop-blur-md">
             <span className="text-10 font-bold uppercase tracking-wider text-indigo-400 block mb-1">
               Problem Statement
             </span>
@@ -859,7 +859,7 @@ export function WorkedExampleStudio({
               {currentProblem.prerequisites.map((pre, idx) => (
                 <span
                   key={idx}
-                  className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-11 text-secondary"
+                  className="rounded-md border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-2 py-0.5 text-11 text-secondary"
                 >
                   {pre}
                 </span>
@@ -891,11 +891,11 @@ export function WorkedExampleStudio({
                       ? 'border-indigo-500 bg-slate-900/90 shadow-xl shadow-indigo-500/10'
                       : isCompleted
                         ? 'border-emerald-500/40 bg-slate-950/70'
-                        : 'border-white/5 bg-slate-950/40 opacity-70'
+                        : 'border-black/[0.06] dark:border-white/5 bg-white/70 dark:bg-slate-950/40 opacity-70'
                   }`}
                 >
                   {/* Step Header */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/5 px-5 py-3 bg-white/[0.02]">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/[0.06] dark:border-white/5 px-5 py-3 bg-black/[0.02] dark:bg-white/[0.02]">
                     <div className="flex items-center gap-2.5">
                       <span
                         className={`flex h-6 w-6 items-center justify-center rounded-lg text-xs font-black ${
@@ -903,7 +903,7 @@ export function WorkedExampleStudio({
                             ? 'bg-emerald-500/20 text-status-success-text border border-emerald-500/30'
                             : isCurrent
                               ? 'bg-indigo-500 text-white'
-                              : 'bg-white/10 text-faint'
+                              : 'bg-black/[0.06] dark:bg-white/10 text-faint'
                         }`}
                       >
                         {isCompleted ? <CheckCircle2 className="h-4 w-4" /> : step.stepIndex}
@@ -912,7 +912,7 @@ export function WorkedExampleStudio({
                         <span className="text-10 font-bold uppercase tracking-wider text-faint block">
                           Sub-Goal Chunk
                         </span>
-                        <h4 className="text-xs font-bold text-white">{step.subgoalLabel}</h4>
+                        <h4 className="text-xs font-bold text-strong dark:text-white">{step.subgoalLabel}</h4>
                       </div>
                     </div>
 
@@ -925,7 +925,7 @@ export function WorkedExampleStudio({
                         label="Export Step to FSRS Spaced Repetition Card"
                         size="sm"
                         onClick={() => handleExportFlashcard(step.stepIndex)}
-                        className="rounded-lg border border-white/10 bg-white/5 text-faint hover:bg-white/10 hover:text-white"
+                        className="rounded-lg border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 text-faint hover:bg-black/[0.06] dark:hover:bg-white/10 hover:text-strong dark:hover:text-white"
                       >
                         <Sparkles className="h-3.5 w-3.5 text-status-success-text" />
                       </IconButton>
@@ -970,15 +970,15 @@ export function WorkedExampleStudio({
                                   onClick={() => setSelectedChoiceIndex(optIdx)}
                                   className={`flex items-start gap-3 rounded-xl border p-3 text-start font-mono text-xs transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                                     isSelected
-                                      ? 'border-indigo-500 bg-indigo-500/20 text-white font-bold shadow-md shadow-indigo-500/20'
-                                      : 'border-white/10 bg-slate-900/60 text-slate-300 hover:bg-white/5 hover:text-white'
+                                      ? 'border-indigo-500 bg-indigo-500/20 text-strong dark:text-white font-bold shadow-md shadow-indigo-500/20'
+                                      : 'border-black/10 dark:border-white/10 bg-white/70 dark:bg-slate-900/60 text-slate-300 hover:bg-black/[0.04] dark:hover:bg-white/5 hover:text-strong dark:hover:text-white'
                                   }`}
                                 >
                                   <span
                                     className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-10 font-bold ${
                                       isSelected
                                         ? 'bg-indigo-500 text-white'
-                                        : 'bg-white/10 text-faint'
+                                        : 'bg-black/[0.06] dark:bg-white/10 text-faint'
                                     }`}
                                   >
                                     {String.fromCharCode(65 + optIdx)}
@@ -1044,7 +1044,7 @@ export function WorkedExampleStudio({
                           <button
                             onClick={handleRequestHint}
                             disabled={hintPending}
-                            className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold text-secondary hover:bg-white/10 hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
+                            className="flex items-center gap-1.5 rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-xs font-semibold text-secondary hover:bg-black/[0.06] dark:hover:bg-white/10 hover:text-strong dark:hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
                           >
                             <Lightbulb className="h-3.5 w-3.5 text-status-warning-text" />
                             <span>Request Hint ({2 - sessionState.hintsUsed} remaining)</span>
@@ -1086,7 +1086,7 @@ export function WorkedExampleStudio({
           {sessionState.isCompleted && (
             <div className="rounded-2xl border border-emerald-500/40 bg-emerald-950/40 p-6 text-center backdrop-blur-md">
               <Award className="mx-auto h-12 w-12 text-status-success-text mb-2 animate-bounce" />
-              <h3 className="text-base font-black text-white">Derivation Successfully Mastered!</h3>
+              <h3 className="text-base font-black text-strong dark:text-white">Derivation Successfully Mastered!</h3>
               <p className="text-xs text-secondary max-w-lg mx-auto mt-1">
                 You progressed through the Renkl-Atkinson scaffolding continuum, internalized the
                 governing theoretical invariants, and maintained working memory capacity balance.
@@ -1100,7 +1100,7 @@ export function WorkedExampleStudio({
                 </button>
                 <button
                   onClick={() => setActiveTab('fsrs_export')}
-                  className="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-xs font-bold text-slate-200 hover:bg-white/10 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
+                  className="rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-4 py-2 text-xs font-bold text-slate-200 hover:bg-black/[0.06] dark:hover:bg-white/10 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
                 >
                   Export All Steps to FSRS Deck
                 </button>
@@ -1113,7 +1113,7 @@ export function WorkedExampleStudio({
       {/* Tab 2: Self-Explanation Lab (Chi et al. 1989) */}
       {activeTab === 'self_explanation' && (
         <div className="flex flex-col gap-5">
-          <div className="rounded-2xl border border-white/10 bg-slate-900/80 p-5 shadow-xl backdrop-blur-md">
+          <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/70 dark:bg-slate-900/80 p-5 shadow-xl backdrop-blur-md">
             <span className="text-10 font-bold uppercase tracking-wider text-indigo-400 block mb-1">
               Chi et al. (1989) Principle-Based Self-Explanation
             </span>
@@ -1138,7 +1138,7 @@ export function WorkedExampleStudio({
                 className={`rounded-xl px-4 py-2 text-xs font-bold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                   activePromptIndex === pIdx
                     ? 'bg-indigo-600 text-white'
-                    : 'bg-white/5 text-faint hover:bg-white/10 hover:text-white'
+                    : 'bg-black/[0.04] dark:bg-white/5 text-faint hover:bg-black/[0.06] dark:hover:bg-white/10 hover:text-strong dark:hover:text-white'
                 }`}
               >
                 Prompt #{pIdx + 1} ({p.promptType.replace('_', ' ')})
@@ -1148,9 +1148,9 @@ export function WorkedExampleStudio({
 
           {/* Prompt Card */}
           {currentProblem.selfExplanationPrompts[activePromptIndex] && (
-            <div className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-slate-900/90 p-5">
+            <div className="flex flex-col gap-4 rounded-2xl border border-black/10 dark:border-white/10 bg-slate-900/90 p-5">
               <div className="flex items-start justify-between gap-3">
-                <h4 className="text-sm font-bold text-white">
+                <h4 className="text-sm font-bold text-strong dark:text-white">
                   {currentProblem.selfExplanationPrompts[activePromptIndex].promptText}
                 </h4>
                 <span className="rounded-md border border-indigo-500/30 bg-indigo-500/10 px-2 py-0.5 text-10 font-mono text-indigo-300">
@@ -1160,7 +1160,7 @@ export function WorkedExampleStudio({
               </div>
 
               {/* Guiding Rubric Hints */}
-              <div className="rounded-xl border border-white/5 bg-slate-950/60 p-3 text-xs text-tertiary">
+              <div className="rounded-xl border border-black/[0.06] dark:border-white/5 bg-white/70 dark:bg-slate-950/60 p-3 text-xs text-tertiary">
                 <span className="font-semibold text-secondary block mb-1">
                   Required Rubric Coverage:
                 </span>
@@ -1196,9 +1196,9 @@ export function WorkedExampleStudio({
 
               {/* Evaluation Results */}
               {selfExplanationResult && (
-                <div className="mt-2 flex flex-col gap-3 rounded-xl border border-white/10 bg-slate-950/80 p-4">
+                <div className="mt-2 flex flex-col gap-3 rounded-xl border border-black/10 dark:border-white/10 bg-white/70 dark:bg-slate-950/80 p-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-white">
+                    <span className="text-xs font-bold text-strong dark:text-white">
                       Rigor Score: {Math.round(selfExplanationResult.score * 100)}%
                     </span>
                     <span
@@ -1261,7 +1261,7 @@ export function WorkedExampleStudio({
                   className={`rounded-xl px-4 py-2 text-xs font-bold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                     activeErroneousIndex === vIdx
                       ? 'bg-amber-600 text-white'
-                      : 'bg-white/5 text-faint hover:bg-white/10 hover:text-white'
+                      : 'bg-black/[0.04] dark:bg-white/5 text-faint hover:bg-black/[0.06] dark:hover:bg-white/10 hover:text-strong dark:hover:text-white'
                   }`}
                 >
                   Flawed Case #{vIdx + 1}
@@ -1271,7 +1271,7 @@ export function WorkedExampleStudio({
           )}
 
           {currentProblem.erroneousVariants[activeErroneousIndex] && (
-            <div className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-slate-900/90 p-5">
+            <div className="flex flex-col gap-4 rounded-2xl border border-black/10 dark:border-white/10 bg-slate-900/90 p-5">
               <h4 className="text-xs font-bold text-secondary">
                 A flawed proof variant was introduced. Pinpoint the flawed step and classify the
                 root misconception:
@@ -1293,7 +1293,7 @@ export function WorkedExampleStudio({
                     className={`rounded-lg px-3 py-1 text-xs font-bold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       selectedFlawedStep === st.stepIndex
                         ? 'bg-indigo-600 text-white'
-                        : 'bg-white/5 text-faint hover:bg-white/10 hover:text-white'
+                        : 'bg-black/[0.04] dark:bg-white/5 text-faint hover:bg-black/[0.06] dark:hover:bg-white/10 hover:text-strong dark:hover:text-white'
                     }`}
                   >
                     Step {st.stepIndex}
@@ -1320,7 +1320,7 @@ export function WorkedExampleStudio({
                     className={`rounded-lg px-2.5 py-1 text-11 font-bold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       selectedMisconception === cat
                         ? 'bg-amber-600 text-white'
-                        : 'bg-white/5 text-faint hover:bg-white/10 hover:text-white'
+                        : 'bg-black/[0.04] dark:bg-white/5 text-faint hover:bg-black/[0.06] dark:hover:bg-white/10 hover:text-strong dark:hover:text-white'
                     }`}
                   >
                     {cat.replace('_', ' ')}
@@ -1350,9 +1350,9 @@ export function WorkedExampleStudio({
 
               {/* Erroneous Diagnostic Result */}
               {erroneousResult && (
-                <div className="rounded-xl border border-white/10 bg-slate-950/80 p-4 flex flex-col gap-2">
+                <div className="rounded-xl border border-black/10 dark:border-white/10 bg-white/70 dark:bg-slate-950/80 p-4 flex flex-col gap-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-white">
+                    <span className="text-xs font-bold text-strong dark:text-white">
                       Diagnostic Rigor: {Math.round(erroneousResult.compositeScore * 100)}%
                     </span>
                     <span
@@ -1379,7 +1379,7 @@ export function WorkedExampleStudio({
       {/* Tab 4: FSRS Spaced Repetition Bridge */}
       {activeTab === 'fsrs_export' && (
         <div className="flex flex-col gap-5">
-          <div className="rounded-2xl border border-white/10 bg-slate-900/80 p-5 shadow-xl backdrop-blur-md">
+          <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/70 dark:bg-slate-900/80 p-5 shadow-xl backdrop-blur-md">
             <span className="text-10 font-bold uppercase tracking-wider text-status-success-text block mb-1">
               FSRS v5 Spaced Repetition Flashcard Bridge
             </span>
@@ -1403,24 +1403,24 @@ export function WorkedExampleStudio({
               return (
                 <div
                   key={step.id}
-                  className="flex flex-col justify-between rounded-2xl border border-white/10 bg-slate-900/90 p-5 shadow-lg backdrop-blur-md"
+                  className="flex flex-col justify-between rounded-2xl border border-black/10 dark:border-white/10 bg-slate-900/90 p-5 shadow-lg backdrop-blur-md"
                 >
                   <div className="flex flex-col gap-2">
                     <div className="flex items-center justify-between">
                       <span className="text-10 font-mono uppercase text-indigo-400 font-bold">
                         Step {step.stepIndex} • {step.subgoalLabel}
                       </span>
-                      <span className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-10 text-secondary font-mono">
+                      <span className="rounded-md border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-2 py-0.5 text-10 text-secondary font-mono">
                         Diff: {card.suggestedDifficulty}/10
                       </span>
                     </div>
 
-                    <div className="rounded-xl border border-white/5 bg-slate-950/80 p-3 text-xs text-slate-300">
+                    <div className="rounded-xl border border-black/[0.06] dark:border-white/5 bg-white/70 dark:bg-slate-950/80 p-3 text-xs text-slate-300">
                       <strong>Card Front:</strong>
                       <p className="mt-1 text-11 text-faint line-clamp-3">{card.front}</p>
                     </div>
 
-                    <div className="rounded-xl border border-white/5 bg-slate-950/80 p-3 text-xs text-slate-300">
+                    <div className="rounded-xl border border-black/[0.06] dark:border-white/5 bg-white/70 dark:bg-slate-950/80 p-3 text-xs text-slate-300">
                       <strong>Card Back:</strong>
                       <p className="mt-1 text-11 text-status-success-text/90 line-clamp-3">
                         {card.back}
@@ -1428,7 +1428,7 @@ export function WorkedExampleStudio({
                     </div>
                   </div>
 
-                  <div className="mt-4 flex items-center justify-between pt-3 border-t border-white/5">
+                  <div className="mt-4 flex items-center justify-between pt-3 border-t border-black/[0.06] dark:border-white/5">
                     <div className="flex gap-1">
                       {card.tags.map((t, tIdx) => (
                         <span key={tIdx} className="text-10 text-tertiary">

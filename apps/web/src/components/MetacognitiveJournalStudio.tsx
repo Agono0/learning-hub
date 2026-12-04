@@ -121,14 +121,14 @@ export function MetacognitiveJournalStudio({
   return (
     <MotionSurface id="studio.metacognitive-journal" className="space-y-6">
       {/* Framework Selector Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-white/10 pb-3">
+      <div className="flex flex-wrap gap-2 border-b border-black/10 dark:border-white/10 pb-3">
         <button
           type="button"
           onClick={() => setActiveTab('gibbs')}
           className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
             activeTab === 'gibbs'
               ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30'
-              : 'bg-white/5 text-faint hover:bg-white/10 hover:text-white'
+              : 'bg-black/[0.04] dark:bg-white/5 text-faint hover:bg-black/[0.06] dark:hover:bg-white/10 hover:text-strong dark:hover:text-white'
           }`}
         >
           <RefreshCw className="h-4 w-4" />
@@ -141,7 +141,7 @@ export function MetacognitiveJournalStudio({
           className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
             activeTab === 'friction_audit'
               ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30'
-              : 'bg-white/5 text-faint hover:bg-white/10 hover:text-white'
+              : 'bg-black/[0.04] dark:bg-white/5 text-faint hover:bg-black/[0.06] dark:hover:bg-white/10 hover:text-strong dark:hover:text-white'
           }`}
         >
           <Zap className="h-4 w-4" />
@@ -154,7 +154,7 @@ export function MetacognitiveJournalStudio({
           className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
             activeTab === 'calibration'
               ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30'
-              : 'bg-white/5 text-faint hover:bg-white/10 hover:text-white'
+              : 'bg-black/[0.04] dark:bg-white/5 text-faint hover:bg-black/[0.06] dark:hover:bg-white/10 hover:text-strong dark:hover:text-white'
           }`}
         >
           <Gauge className="h-4 w-4" />
@@ -167,23 +167,23 @@ export function MetacognitiveJournalStudio({
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div className="panel-inset p-3">
             <span className="text-10 uppercase font-semibold text-faint">Reviews Done</span>
-            <div className="text-xl font-bold text-white mt-0.5">{weeklyStats.totalReviews}</div>
+            <div className="text-xl font-bold text-strong dark:text-white mt-0.5">{weeklyStats.totalReviews}</div>
           </div>
           <div className="panel-inset p-3">
             <span className="text-10 uppercase font-semibold text-faint">Deep Focus</span>
-            <div className="text-xl font-bold text-white mt-0.5">
+            <div className="text-xl font-bold text-strong dark:text-white mt-0.5">
               {weeklyStats.totalFocusMinutes}m
             </div>
           </div>
           <div className="panel-inset p-3">
             <span className="text-10 uppercase font-semibold text-faint">Habit Streaks</span>
-            <div className="text-xl font-bold text-white mt-0.5">
+            <div className="text-xl font-bold text-strong dark:text-white mt-0.5">
               {weeklyStats.habitsDone} check-ins
             </div>
           </div>
           <div className="panel-inset p-3">
             <span className="text-10 uppercase font-semibold text-faint">Avg Mood</span>
-            <div className="text-xl font-bold text-white mt-0.5">
+            <div className="text-xl font-bold text-strong dark:text-white mt-0.5">
               {weeklyStats.moodAvg ? `${weeklyStats.moodAvg}/5` : '—'}
             </div>
           </div>
@@ -431,11 +431,11 @@ export function MetacognitiveJournalStudio({
             </div>
 
             {/* Calibration Verdict Card */}
-            <div className="rounded-xl border border-white/10 bg-black/20 p-4 space-y-3">
+            <div className="rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-black/20 p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Brain className="h-5 w-5 text-indigo-400" />
-                  <span className="text-sm font-bold text-white">Calibration Verdict</span>
+                  <span className="text-sm font-bold text-strong dark:text-white">Calibration Verdict</span>
                 </div>
 
                 <Badge

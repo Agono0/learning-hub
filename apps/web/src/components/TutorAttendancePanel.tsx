@@ -73,7 +73,7 @@ export function AttendanceRow({
 }) {
   return (
     <li
-      className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur"
+      className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-4 py-3 backdrop-blur"
       data-testid="attendance-row"
     >
       <div className="min-w-0">
@@ -226,7 +226,7 @@ export function TutorAttendancePanel({ alias, locale }: { alias: string; locale?
           ))}
         </ul>
       )}
-      <div className="space-y-2 border-t border-white/10 pt-3">
+      <div className="space-y-2 border-t border-black/10 dark:border-white/10 pt-3">
         <h3 className="text-sm font-semibold">{t.t('l9.cap.title')}</h3>
         <p className="text-xs text-faint">{t.t('l9.cap.intro')}</p>
         <div className="flex flex-wrap items-end gap-2">
@@ -236,7 +236,7 @@ export function TutorAttendancePanel({ alias, locale }: { alias: string; locale?
               inputMode="numeric"
               value={capText}
               onChange={(e) => setCapText(e.target.value)}
-              className="block w-24 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+              className="block w-24 rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
             />
           </label>
           <Button type="button" variant="secondary" disabled={busy} onClick={() => void saveCap()}>

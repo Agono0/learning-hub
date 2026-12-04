@@ -98,7 +98,7 @@ export function LimitList({
       {operations.map((op) => (
         <li
           key={op.key}
-          className="rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-xs"
+          className="rounded-2xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-4 py-2 text-xs"
         >
           <p>{t.t(op.key)}</p>
           <p className="text-faint">{t.t(op.does)}</p>
@@ -135,7 +135,7 @@ export function RetiredLine({
 }
 
 const field =
-  'w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur'
+  'w-full rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur'
 
 export function CourseLifecyclePanel({
   courseId,
@@ -293,7 +293,7 @@ export function CourseLifecyclePanel({
       {canManage ? null : (
         <p
           role="status"
-          className="rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-xs text-faint"
+          className="rounded-2xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-4 py-2 text-xs text-faint"
         >
           {t.t('l9.life.noAuthority')}
         </p>
@@ -452,7 +452,7 @@ export function CourseLifecyclePanel({
                     {t.t('l9.life.copy')}
                   </Button>
                   {plan ? (
-                    <div className="space-y-1 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-xs">
+                    <div className="space-y-1 rounded-2xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-4 py-3 text-xs">
                       <p>{plan.line}</p>
                       <p className="text-faint">
                         {t.t('l9.life.brings')}: {plan.brings.join(', ')}
@@ -567,7 +567,7 @@ export function CourseLifecyclePanel({
                 </p>
               ) : null}
               {deleted ? null : deleteStage === 'confirm' ? (
-                <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-3">
+                <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-4 py-3">
                   <p className="min-w-0 flex-1 text-xs">{t.t('l9.del.confirm')}</p>
                   <Button type="button" disabled={busy} onClick={() => void removeCourse()}>
                     {t.t('l9.del.confirmYes')}
@@ -603,7 +603,7 @@ export function CourseLifecyclePanel({
                 {workspace.rows.map((row) => (
                   <li
                     key={row.courseId}
-                    className="flex flex-wrap items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-xs"
+                    className="flex flex-wrap items-center gap-2 rounded-2xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-4 py-2 text-xs"
                   >
                     <span className="min-w-0 flex-1">
                       {row.title} · {t.t(`l9.life.state.${row.state}`)} · {row.learnerCount}{' '}
@@ -625,7 +625,7 @@ export function CourseLifecyclePanel({
                 {courses.map((course) => (
                   <li
                     key={course.courseId}
-                    className="flex flex-wrap items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-xs"
+                    className="flex flex-wrap items-center gap-2 rounded-2xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-4 py-2 text-xs"
                   >
                     <span className="min-w-0 flex-1">
                       {course.position}. {course.title}

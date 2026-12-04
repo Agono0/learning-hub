@@ -221,11 +221,11 @@ export function SceneScreen({
 
       {/* Timer: always visible while running, on a contrast backing. */}
       <div className="absolute left-1/2 top-16 -translate-x-1/2 rounded-2xl bg-black/45 px-8 py-4 text-center backdrop-blur-sm">
-        <p className="text-6xl font-light tabular-nums text-white">
+        <p className="text-6xl font-light tabular-nums text-strong dark:text-white">
           {formatNumber(Math.floor(remaining / 60), locale)}:
           {String(remaining % 60).padStart(2, '0')}
         </p>
-        <p className="mt-1 text-xs uppercase tracking-widest text-white/70">{sceneLabel}</p>
+        <p className="mt-1 text-xs uppercase tracking-widest text-secondary dark:text-white/70">{sceneLabel}</p>
       </div>
 
       <AmbientFace
@@ -286,7 +286,7 @@ export function SceneScreen({
             onClick={onClick}
             aria-label={label}
             title={label}
-            className="rounded-full bg-black/50 p-3 text-white/90 backdrop-blur-sm transition-colors hover:bg-black/70"
+            className="rounded-full bg-black/[0.04] dark:bg-black/50 p-3 text-white/90 backdrop-blur-sm transition-colors hover:bg-black/[0.04] dark:hover:bg-black/70"
           >
             <Icon className="h-5 w-5" />
           </button>

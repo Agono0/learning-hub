@@ -146,7 +146,7 @@ export function ItemPreviewModal({
             <IconButton
               label="Close preview"
               onClick={onClose}
-              className="absolute top-3 end-3 border border-slate-700/50 bg-slate-950/70 text-slate-300 backdrop-blur hover:text-white"
+              className="absolute top-3 end-3 border border-slate-700/50 bg-white/70 dark:bg-slate-950/70 text-slate-300 backdrop-blur hover:text-strong dark:hover:text-white"
             >
               <X className="w-4 h-4" />
             </IconButton>

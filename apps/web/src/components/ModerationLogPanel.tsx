@@ -46,7 +46,7 @@ export function logErrorKey(code: unknown): string {
 export function LogEntryRow({ row, t }: { row: LogRow; t: Translator }) {
   return (
     <li
-      className="flex flex-wrap items-baseline justify-between gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-2 backdrop-blur transition-colors duration-200"
+      className="flex flex-wrap items-baseline justify-between gap-2 rounded-2xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-4 py-2 backdrop-blur transition-colors duration-200"
       data-testid="log-row"
     >
       <span className="text-sm">{t.t(`l9.modlog.kind.${row.kind}`)}</span>
@@ -168,7 +168,7 @@ export function ModerationLogPanel({
                   <input
                     value={targetId}
                     onChange={(e) => setTargetId(e.target.value)}
-                    className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                    className="w-full rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
                     autoComplete="off"
                   />
                 </label>
@@ -189,7 +189,7 @@ export function ModerationLogPanel({
               {view.mine.map((row) => (
                 <li
                   key={row.id}
-                  className="flex flex-wrap items-baseline justify-between gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-2 backdrop-blur"
+                  className="flex flex-wrap items-baseline justify-between gap-2 rounded-2xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-4 py-2 backdrop-blur"
                 >
                   <span className="text-sm">{t.t(`l9.modlog.kind.${row.kind}`)}</span>
                   <span className="text-xs text-faint">

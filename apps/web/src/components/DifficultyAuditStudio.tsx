@@ -184,7 +184,7 @@ export function DifficultyAuditStudio({
       {activeTab === 'log' && (
         <div className="space-y-4">
           <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5">
-            <h3 className="text-sm font-bold text-white">How did you actually study this week?</h3>
+            <h3 className="text-sm font-bold text-strong dark:text-white">How did you actually study this week?</h3>
             <p className="mt-1 text-xs leading-relaxed text-faint">
               Log honest minutes per technique. Rereading and highlighting are invisible to the
               app's telemetry — only you can see them, which is exactly why the evidence table
@@ -238,7 +238,7 @@ export function DifficultyAuditStudio({
             </div>
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
               <span className="text-xs text-faint">
-                Logged <strong className="font-mono text-white">{totalLogged}</strong> min this
+                Logged <strong className="font-mono text-strong dark:text-white">{totalLogged}</strong> min this
                 window
               </span>
               <button
@@ -269,7 +269,7 @@ export function DifficultyAuditStudio({
       {activeTab === 'mix' && report && (
         <div className="space-y-4">
           <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5">
-            <h3 className="text-sm font-bold text-white">Your technique mix</h3>
+            <h3 className="text-sm font-bold text-strong dark:text-white">Your technique mix</h3>
             <p className="mt-1 text-xs text-faint">{report.mix.guidance}</p>
             <ul className="mt-3 space-y-2">
               {report.mix.shares.map((s) => (
@@ -285,7 +285,7 @@ export function DifficultyAuditStudio({
                       >
                         {s.utility} · {s.utilityScore}
                       </span>
-                      <span className="font-mono font-bold text-white">
+                      <span className="font-mono font-bold text-strong dark:text-white">
                         {s.minutes} min · {Math.round(s.share * 100)}%
                       </span>
                     </span>
@@ -307,7 +307,7 @@ export function DifficultyAuditStudio({
               ))}
             </ul>
             <p className="panel-inset mt-3 p-2.5 text-11 leading-relaxed text-secondary">
-              <strong className="text-white">
+              <strong className="text-strong dark:text-white">
                 Difficulty Dividend {report.mix.difficultyDividend}:
               </strong>{' '}
               utility-weighted mean over your logged minutes (Dunlosky table: high 90+, moderate
@@ -316,7 +316,7 @@ export function DifficultyAuditStudio({
           </div>
 
           <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5">
-            <h3 className="text-sm font-bold text-white">Fluency-illusion risk drivers</h3>
+            <h3 className="text-sm font-bold text-strong dark:text-white">Fluency-illusion risk drivers</h3>
             <ul className="mt-2 space-y-1.5 text-xs text-secondary">
               {report.risk.drivers.map((d, i) => (
                 <li key={i} className="flex items-start gap-2">
@@ -337,7 +337,7 @@ export function DifficultyAuditStudio({
         <div className="space-y-4">
           <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="flex items-center gap-2 text-sm font-bold text-white">
+              <h3 className="flex items-center gap-2 text-sm font-bold text-strong dark:text-white">
                 <Clock3 className="h-4 w-4 text-indigo-400" /> Spacing (measured)
               </h3>
               <span
@@ -373,7 +373,7 @@ export function DifficultyAuditStudio({
 
           <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="flex items-center gap-2 text-sm font-bold text-white">
+              <h3 className="flex items-center gap-2 text-sm font-bold text-strong dark:text-white">
                 <Shuffle className="h-4 w-4 text-status-info-text" /> Interleaving (measured)
               </h3>
               <span
@@ -397,7 +397,7 @@ export function DifficultyAuditStudio({
       {activeTab === 'substitutions' && report && report.substitutions.length > 0 && (
         <div className="space-y-3">
           <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/5 p-5">
-            <h3 className="text-sm font-bold text-white">
+            <h3 className="text-sm font-bold text-strong dark:text-white">
               Substitution plan — same hours, higher utility
             </h3>
             <p className="mt-1 text-xs text-faint">

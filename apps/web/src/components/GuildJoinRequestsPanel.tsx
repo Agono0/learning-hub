@@ -69,7 +69,7 @@ export function JoinRequestRow({
 }) {
   return (
     <li
-      className="space-y-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur transition-colors duration-200"
+      className="space-y-2 rounded-2xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-4 py-3 backdrop-blur transition-colors duration-200"
       data-testid="join-request"
     >
       <p className="truncate text-sm font-medium">{request.userId}</p>
@@ -81,7 +81,7 @@ export function JoinRequestRow({
             <input
               value={reason}
               onChange={(e) => onReason(e.target.value)}
-              className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+              className="w-full rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
             />
           </label>
           <Button type="button" onClick={() => onDecide(request.id, 'approved')}>
@@ -203,7 +203,7 @@ export function GuildJoinRequestsPanel({
       ) : (
         <>
           {canManage ? (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-4 py-3 backdrop-blur">
               <div className="min-w-0 space-y-1">
                 <p className="text-sm">{t.t('l9.requests.approval')}</p>
                 <p className="text-xs text-faint">{t.t('l9.requests.approvalHint')}</p>
@@ -254,7 +254,7 @@ export function GuildJoinRequestsPanel({
                   {view.decided.map((r) => (
                     <li
                       key={r.id}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-sm backdrop-blur"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-4 py-2 text-sm backdrop-blur"
                       data-testid="join-request-decided"
                     >
                       <span className="truncate">{r.userId}</span>

@@ -423,7 +423,7 @@ export function QuickHudModal() {
                                   setDueCards([])
                                 }
                               }}
-                              className={`rounded px-2.5 py-1 text-xs font-medium text-white hover:opacity-90 ${item.color}`}
+                              className={`rounded px-2.5 py-1 text-xs font-medium text-strong dark:text-white hover:opacity-90 ${item.color}`}
                             >
                               {item.label}
                             </button>

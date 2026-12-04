@@ -446,7 +446,7 @@ export function ShareStudio() {
         )}
 
         {pickerOpen && chips.length > 0 && (
-          <div className="space-y-2 rounded-[16px] border border-white/10 p-3">
+          <div className="space-y-2 rounded-[16px] border border-black/10 dark:border-white/10 p-3">
             <p className="text-sm text-tertiary">
               The last decks you used. A deck gets a note unless you ask for a card.
             </p>
@@ -521,7 +521,7 @@ export function ShareStudio() {
         </Callout>
       )}
 
-      <div className="space-y-2 rounded-[16px] border border-white/10 p-3 text-sm">
+      <div className="space-y-2 rounded-[16px] border border-black/10 dark:border-white/10 p-3 text-sm">
         <div className="font-medium">While the sheet is open</div>
         <p className="text-tertiary">
           No database and no sync engine start here: {JSON.stringify(initialisation())}. Language
@@ -531,7 +531,7 @@ export function ShareStudio() {
         </p>
       </div>
 
-      <div className="space-y-2 rounded-[16px] border border-white/10 p-3 text-sm">
+      <div className="space-y-2 rounded-[16px] border border-black/10 dark:border-white/10 p-3 text-sm">
         <div className="font-medium">Waiting shares</div>
         <p>
           {waiting.count === 0

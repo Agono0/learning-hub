@@ -268,7 +268,7 @@ export function SchemaDistillationStudio({
     <div className={`flex flex-col gap-6 ${className || ''}`}>
       <MotionSurface id="studio.schema-distillation" className="flex flex-col gap-6">
       {/* Top Header Controls: Schema Selector */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-slate-900/60 p-4 backdrop-blur-md">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-black/10 dark:border-white/10 bg-white/70 dark:bg-slate-900/60 p-4 backdrop-blur-md">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-bold uppercase tracking-wider text-faint">
             Schema Domain:
@@ -283,7 +283,7 @@ export function SchemaDistillationStudio({
                   className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                     isSelected
                       ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30'
-                      : 'bg-white/5 text-secondary hover:bg-white/10 hover:text-white'
+                      : 'bg-black/[0.04] dark:bg-white/5 text-secondary hover:bg-black/[0.06] dark:hover:bg-white/10 hover:text-strong dark:hover:text-white'
                   }`}
                 >
                   {s.title} ({s.domain.replace('_', ' ')})
@@ -299,13 +299,13 @@ export function SchemaDistillationStudio({
             label={audioMuted ? 'Unmute audio feedback' : 'Mute audio feedback'}
             title={audioMuted ? 'Unmute Earcons' : 'Mute Earcons'}
             onClick={() => setAudioMuted(!audioMuted)}
-            className="rounded-xl border border-white/10 bg-white/5 text-faint hover:bg-white/10 hover:text-white"
+            className="rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 text-faint hover:bg-black/[0.06] dark:hover:bg-white/10 hover:text-strong dark:hover:text-white"
           >
             {audioMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
           </IconButton>
           <button
             onClick={handleResetSchema}
-            className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-secondary hover:bg-white/10 hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
+            className="flex items-center gap-1.5 rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-1.5 text-xs font-semibold text-secondary hover:bg-black/[0.06] dark:hover:bg-white/10 hover:text-strong dark:hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
             title="Reset Schema to Default"
           >
             <RotateCcw className="h-3.5 w-3.5" />
@@ -323,7 +323,7 @@ export function SchemaDistillationStudio({
       />
 
       {/* Tab Navigation */}
-      <div className="flex border-b border-white/10 text-xs font-bold overflow-x-auto [&>button]:shrink-0 [&>button]:whitespace-nowrap">
+      <div className="flex border-b border-black/10 dark:border-white/10 text-xs font-bold overflow-x-auto [&>button]:shrink-0 [&>button]:whitespace-nowrap">
         <button
           onClick={() => {
             setActiveTab('hierarchy_web')
@@ -412,7 +412,7 @@ export function SchemaDistillationStudio({
               return (
                 <div
                   key={lvl}
-                  className="rounded-2xl border border-white/10 bg-slate-900/80 p-5 shadow-xl backdrop-blur-md"
+                  className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/70 dark:bg-slate-900/80 p-5 shadow-xl backdrop-blur-md"
                 >
                   <span className="text-10 font-bold uppercase tracking-wider text-indigo-400 block mb-3">
                     {levelLabel}
@@ -432,17 +432,17 @@ export function SchemaDistillationStudio({
                           className={`cursor-pointer rounded-xl border p-4 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                             isSelected
                               ? 'border-indigo-500 bg-indigo-500/15 shadow-lg shadow-indigo-500/20'
-                              : 'border-white/5 bg-slate-950/60 hover:border-white/20 hover:bg-white/[0.03]'
+                              : 'border-black/[0.06] dark:border-white/5 bg-white/70 dark:bg-slate-950/60 hover:border-black/15 dark:hover:border-white/20 hover:bg-black/[0.02] dark:hover:bg-white/[0.03]'
                           }`}
                         >
                           <div className="flex items-center justify-between mb-1.5">
-                            <h4 className="text-xs font-bold text-white flex items-center gap-1.5">
+                            <h4 className="text-xs font-bold text-strong dark:text-white flex items-center gap-1.5">
                               {node.isAnchor && (
                                 <Sparkles className="h-3 w-3 text-status-warning-text" />
                               )}
                               <span>{node.label}</span>
                             </h4>
-                            <span className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-9 font-mono text-faint">
+                            <span className="rounded-md border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-2 py-0.5 text-9 font-mono text-faint">
                               {incidentLinks.length} props
                             </span>
                           </div>
@@ -451,7 +451,7 @@ export function SchemaDistillationStudio({
                             {node.definition}
                           </p>
 
-                          <div className="mt-3 flex items-center justify-between pt-2 border-t border-white/5 text-10 text-tertiary">
+                          <div className="mt-3 flex items-center justify-between pt-2 border-t border-black/[0.06] dark:border-white/5 text-10 text-tertiary">
                             <span className="capitalize">
                               {node.subsumptionRole.replace('_', ' ')}
                             </span>
@@ -475,14 +475,14 @@ export function SchemaDistillationStudio({
                     <span className="text-10 font-bold uppercase tracking-wider text-indigo-400">
                       Concept Inspector
                     </span>
-                    <h3 className="text-sm font-bold text-white mt-0.5">{activeConcept.label}</h3>
+                    <h3 className="text-sm font-bold text-strong dark:text-white mt-0.5">{activeConcept.label}</h3>
                   </div>
                   <span className="rounded-lg border border-indigo-500/20 bg-indigo-500/10 px-2.5 py-1 text-10 font-bold text-indigo-300">
                     Level {activeConcept.hierarchicalLevel}
                   </span>
                 </div>
 
-                <p className="text-xs text-slate-300 leading-relaxed bg-slate-950/70 p-3 rounded-xl border border-white/5">
+                <p className="text-xs text-slate-300 leading-relaxed bg-white/70 dark:bg-slate-950/70 p-3 rounded-xl border border-black/[0.06] dark:border-white/5">
                   {activeConcept.definition}
                 </p>
 
@@ -496,7 +496,7 @@ export function SchemaDistillationStudio({
                       {activeConcept.examples.map((ex, exIdx) => (
                         <span
                           key={exIdx}
-                          className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-10 text-secondary"
+                          className="rounded-md border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-2 py-0.5 text-10 text-secondary"
                         >
                           {ex}
                         </span>
@@ -524,7 +524,7 @@ export function SchemaDistillationStudio({
                         return (
                           <div
                             key={l.id}
-                            className="flex items-start justify-between gap-2 rounded-xl border border-white/5 bg-slate-950/70 p-2.5 text-xs"
+                            className="flex items-start justify-between gap-2 rounded-xl border border-black/[0.06] dark:border-white/5 bg-white/70 dark:bg-slate-950/70 p-2.5 text-xs"
                           >
                             <div className="flex flex-col gap-1">
                               <span className="text-10 text-faint font-mono">
@@ -532,9 +532,9 @@ export function SchemaDistillationStudio({
                                 {l.propositionType.replace('_', ' ')})
                               </span>
                               <p className="text-11 text-slate-200">
-                                <strong className="text-white">{activeConcept.label}</strong>{' '}
+                                <strong className="text-strong dark:text-white">{activeConcept.label}</strong>{' '}
                                 <em className="text-indigo-300 font-semibold">{l.linkingPhrase}</em>{' '}
-                                <strong className="text-white">
+                                <strong className="text-strong dark:text-white">
                                   {otherNode?.label || 'Target'}
                                 </strong>
                               </p>
@@ -544,7 +544,7 @@ export function SchemaDistillationStudio({
                               label="Delete Proposition"
                               size="sm"
                               onClick={() => handleRemoveProposition(l.id)}
-                              className="rounded-lg hover:bg-white/10 hover:text-danger-text"
+                              className="rounded-lg hover:bg-black/[0.06] dark:hover:bg-white/10 hover:text-danger-text"
                             >
                               <Trash2 className="h-3 w-3" />
                             </IconButton>
@@ -568,7 +568,7 @@ export function SchemaDistillationStudio({
                 </button>
               </div>
             ) : (
-              <div className="rounded-2xl border border-dashed border-white/10 p-8 text-center text-xs text-tertiary">
+              <div className="rounded-2xl border border-dashed border-black/10 dark:border-white/10 p-8 text-center text-xs text-tertiary">
                 Select any concept node to inspect its subsumption links and scientific
                 propositions.
               </div>
@@ -580,7 +580,7 @@ export function SchemaDistillationStudio({
       {/* Tab 2: Proposition Builder */}
       {activeTab === 'proposition_builder' && (
         <div className="flex flex-col gap-5">
-          <div className="rounded-2xl border border-white/10 bg-slate-900/80 p-5 shadow-xl backdrop-blur-md">
+          <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/70 dark:bg-slate-900/80 p-5 shadow-xl backdrop-blur-md">
             <span className="text-10 font-bold uppercase tracking-wider text-indigo-400 block mb-1">
               Novak (1984) Semantic Proposition Synthesizer
             </span>
@@ -591,7 +591,7 @@ export function SchemaDistillationStudio({
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 rounded-2xl border border-white/10 bg-slate-900/90 p-6 shadow-xl">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 rounded-2xl border border-black/10 dark:border-white/10 bg-slate-900/90 p-6 shadow-xl">
             {/* Source and Target Concept Selectors */}
             <div className="flex flex-col gap-4">
               <div>
@@ -652,7 +652,7 @@ export function SchemaDistillationStudio({
                       className={`rounded-lg px-2.5 py-1 text-11 font-bold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                         builderType === t
                           ? 'bg-indigo-600 text-white'
-                          : 'bg-white/5 text-faint hover:bg-white/10 hover:text-white'
+                          : 'bg-black/[0.04] dark:bg-white/5 text-faint hover:bg-black/[0.06] dark:hover:bg-white/10 hover:text-strong dark:hover:text-white'
                       }`}
                     >
                       {t.replace('_', ' ')}
@@ -781,11 +781,11 @@ export function SchemaDistillationStudio({
                               : 'text-status-warning-text'
                           }`}
                         />
-                        <span className="text-xs font-bold text-white uppercase tracking-wider">
+                        <span className="text-xs font-bold text-strong dark:text-white uppercase tracking-wider">
                           {anomaly.anomalyType.replace('_', ' ')}
                         </span>
                       </div>
-                      <span className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-10 uppercase font-bold text-faint">
+                      <span className="rounded-md border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-2 py-0.5 text-10 uppercase font-bold text-faint">
                         Severity: {anomaly.severity}
                       </span>
                     </div>
@@ -794,13 +794,13 @@ export function SchemaDistillationStudio({
                       {anomaly.description}
                     </p>
 
-                    <div className="rounded-xl border border-white/5 bg-slate-950/70 p-3 text-xs text-slate-300 mb-3">
+                    <div className="rounded-xl border border-black/[0.06] dark:border-white/5 bg-white/70 dark:bg-slate-950/70 p-3 text-xs text-slate-300 mb-3">
                       <strong>Suggested Repair:</strong> {anomaly.suggestedRepair}
                     </div>
 
                     {/* Interactive Repair Input if linked */}
                     {!isRepaired && targetLink && (
-                      <div className="flex items-center gap-2 pt-2 border-t border-white/5">
+                      <div className="flex items-center gap-2 pt-2 border-t border-black/[0.06] dark:border-white/5">
                         <input
                           type="text"
                           value={repairPhraseMap[targetLink] || ''}
@@ -825,7 +825,7 @@ export function SchemaDistillationStudio({
           ) : (
             <div className="rounded-2xl border border-emerald-500/30 bg-emerald-950/20 p-8 text-center backdrop-blur-md">
               <CheckCircle2 className="mx-auto h-12 w-12 text-status-success-text mb-2" />
-              <h4 className="text-sm font-bold text-white">No Schema Anomalies Detected</h4>
+              <h4 className="text-sm font-bold text-strong dark:text-white">No Schema Anomalies Detected</h4>
               <p className="text-xs text-secondary max-w-md mx-auto mt-1">
                 Your concept map exhibits strict hierarchical consistency, zero circular
                 tautologies, and scientifically substantive propositions.
@@ -838,7 +838,7 @@ export function SchemaDistillationStudio({
       {/* Tab 4: FSRS Flashcard Tree */}
       {activeTab === 'fsrs_tree' && (
         <div className="flex flex-col gap-5">
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-slate-900/80 p-5 shadow-xl backdrop-blur-md">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-black/10 dark:border-white/10 bg-white/70 dark:bg-slate-900/80 p-5 shadow-xl backdrop-blur-md">
             <div>
               <span className="text-10 font-bold uppercase tracking-wider text-status-success-text block mb-1">
                 FSRS v5 Relational Spaced Repetition Bridge
@@ -863,24 +863,24 @@ export function SchemaDistillationStudio({
             {exportSchemaToFSRSCards(currentSchema).map((card, cIdx) => (
               <div
                 key={cIdx}
-                className="flex flex-col justify-between rounded-2xl border border-white/10 bg-slate-900/90 p-5 shadow-lg backdrop-blur-md"
+                className="flex flex-col justify-between rounded-2xl border border-black/10 dark:border-white/10 bg-slate-900/90 p-5 shadow-lg backdrop-blur-md"
               >
                 <div className="flex flex-col gap-2.5">
                   <div className="flex items-center justify-between">
                     <span className="text-10 font-mono uppercase text-indigo-400 font-bold">
                       {card.metadata.sourceConcept} → {card.metadata.targetConcept}
                     </span>
-                    <span className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-10 text-secondary font-mono">
+                    <span className="rounded-md border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-2 py-0.5 text-10 text-secondary font-mono">
                       Diff: {card.suggestedDifficulty}/10 • Stab: {card.suggestedStability}d
                     </span>
                   </div>
 
-                  <div className="rounded-xl border border-white/5 bg-slate-950/80 p-3 text-xs text-slate-300">
+                  <div className="rounded-xl border border-black/[0.06] dark:border-white/5 bg-white/70 dark:bg-slate-950/80 p-3 text-xs text-slate-300">
                     <strong>Prompt:</strong>
                     <p className="mt-1 text-11 text-faint line-clamp-3">{card.front}</p>
                   </div>
 
-                  <div className="rounded-xl border border-white/5 bg-slate-950/80 p-3 text-xs text-slate-300">
+                  <div className="rounded-xl border border-black/[0.06] dark:border-white/5 bg-white/70 dark:bg-slate-950/80 p-3 text-xs text-slate-300">
                     <strong>Propositional Link:</strong>
                     <p className="mt-1 text-11 text-status-success-text font-semibold line-clamp-3">
                       {card.back}
@@ -888,7 +888,7 @@ export function SchemaDistillationStudio({
                   </div>
                 </div>
 
-                <div className="mt-4 flex items-center justify-between pt-3 border-t border-white/5 text-10 text-tertiary">
+                <div className="mt-4 flex items-center justify-between pt-3 border-t border-black/[0.06] dark:border-white/5 text-10 text-tertiary">
                   <div className="flex gap-1.5">
                     {card.tags.map((t, tIdx) => (
                       <span key={tIdx}>#{t}</span>

@@ -631,13 +631,13 @@ export function MemoryPalace3DStudio({
       )"
     >
       {/* Palace Studio Header */}
-      <div className="relative z-20 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-slate-900/80 px-6 py-4 backdrop-blur-md">
+      <div className="relative z-20 flex flex-wrap items-center justify-between gap-3 border-b border-black/10 dark:border-white/10 bg-white/70 dark:bg-slate-900/80 px-6 py-4 backdrop-blur-md">
         <div className="flex items-center gap-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500/20 text-status-warning-text border border-amber-500/30">
             <Box className="h-4 w-4" />
           </div>
           <div>
-            <h2 className="text-sm font-bold text-white tracking-tight">{palaceTitle}</h2>
+            <h2 className="text-sm font-bold text-strong dark:text-white tracking-tight">{palaceTitle}</h2>
             <p className="text-11 text-faint">
               3D Spatial Memory Palace & WebXR Immersive Loci Walkthrough (Simonides 477 BC)
             </p>
@@ -649,7 +649,7 @@ export function MemoryPalace3DStudio({
           <select
             value={archetype}
             onChange={(e) => handleSwitchArchetype(e.target.value as EnvironmentArchetype)}
-            className="rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-200 outline-none focus-visible:ring-2 focus-visible:ring-(--ac-strong)"
+            className="rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-200 outline-none focus-visible:ring-2 focus-visible:ring-(--ac-strong)"
           >
             <option value="roman_villa" className="bg-slate-900">
               Roman Villa
@@ -679,7 +679,7 @@ export function MemoryPalace3DStudio({
               'flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm',
               isTourActive
                 ? 'border-indigo-500/40 bg-indigo-600/30 text-indigo-200'
-                : 'border-white/10 bg-white/5 text-secondary hover:text-white',
+                : 'border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 text-secondary hover:text-strong dark:hover:text-white',
             )}
           >
             {isTourActive ? (
@@ -701,7 +701,7 @@ export function MemoryPalace3DStudio({
               'flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm',
               isReviewActive
                 ? 'border-emerald-500/40 bg-emerald-600/30 text-emerald-200'
-                : 'border-white/10 bg-white/5 text-faint hover:text-white',
+                : 'border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 text-faint hover:text-strong dark:hover:text-white',
             )}
             title="Toggle Active Review Mode"
           >
@@ -730,7 +730,7 @@ export function MemoryPalace3DStudio({
             label="Toggle Spatial Audio"
             size="sm"
             onClick={() => setSoundEnabled((p) => !p)}
-            className="rounded-xl border border-white/10 bg-white/5 text-faint hover:text-white"
+            className="rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 text-faint hover:text-strong dark:hover:text-white"
           >
             {soundEnabled ? (
               <Volume2 className="h-4 w-4 text-indigo-400" />
@@ -749,7 +749,7 @@ export function MemoryPalace3DStudio({
               setIsTourActive(false)
               setTourProgress(0)
             }}
-            className="rounded-xl border border-white/10 bg-white/5 text-faint hover:text-white"
+            className="rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 text-faint hover:text-strong dark:hover:text-white"
           >
             <RotateCcw className="h-4 w-4" />
           </IconButton>
@@ -759,7 +759,7 @@ export function MemoryPalace3DStudio({
             label={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}
             size="sm"
             onClick={() => setIsFullscreen((prev) => !prev)}
-            className="rounded-xl border border-white/10 bg-white/5 text-faint hover:text-white"
+            className="rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 text-faint hover:text-strong dark:hover:text-white"
           >
             {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
           </IconButton>
@@ -797,7 +797,7 @@ export function MemoryPalace3DStudio({
 
         {/* Guided Tour Progress Indicator */}
         {isTourActive && (
-          <div className="absolute top-4 start-4 z-20 flex items-center gap-2 rounded-xl border border-white/10 bg-slate-900/80 px-3 py-1.5 backdrop-blur-md text-xs text-slate-300">
+          <div className="absolute top-4 start-4 z-20 flex items-center gap-2 rounded-xl border border-black/10 dark:border-white/10 bg-white/70 dark:bg-slate-900/80 px-3 py-1.5 backdrop-blur-md text-xs text-slate-300">
             <Compass className="h-3.5 w-3.5 text-status-info-text animate-spin" />
             <span>Tour Progress: {Math.round(tourProgress * 100)}%</span>
             <span className="text-tertiary">|</span>
@@ -812,12 +812,12 @@ export function MemoryPalace3DStudio({
         )}
 
         {/* On-Screen Mobile / Desktop Walking Navigation Pad */}
-        <div className="absolute bottom-4 start-4 z-20 flex flex-col items-center gap-1 rounded-2xl border border-white/10 bg-slate-900/80 p-2 backdrop-blur-md">
+        <div className="absolute bottom-4 start-4 z-20 flex flex-col items-center gap-1 rounded-2xl border border-black/10 dark:border-white/10 bg-white/70 dark:bg-slate-900/80 p-2 backdrop-blur-md">
           <IconButton
             label="Walk Forward (W)"
             size="sm"
             onClick={() => handleWalkButton('forward')}
-            className="rounded-lg bg-white/5 text-secondary hover:bg-white/10 hover:text-white"
+            className="rounded-lg bg-black/[0.04] dark:bg-white/5 text-secondary hover:bg-black/[0.06] dark:hover:bg-white/10 hover:text-strong dark:hover:text-white"
           >
             <ArrowUp className="h-4 w-4" />
           </IconButton>
@@ -826,7 +826,7 @@ export function MemoryPalace3DStudio({
               label="Strafe Left (A)"
               size="sm"
               onClick={() => handleWalkButton('left')}
-              className="rounded-lg bg-white/5 text-secondary hover:bg-white/10 hover:text-white"
+              className="rounded-lg bg-black/[0.04] dark:bg-white/5 text-secondary hover:bg-black/[0.06] dark:hover:bg-white/10 hover:text-strong dark:hover:text-white"
             >
               <ArrowLeft className="h-4 w-4 rtl:-scale-x-100" />
             </IconButton>
@@ -834,7 +834,7 @@ export function MemoryPalace3DStudio({
               label="Walk Backward (S)"
               size="sm"
               onClick={() => handleWalkButton('backward')}
-              className="rounded-lg bg-white/5 text-secondary hover:bg-white/10 hover:text-white"
+              className="rounded-lg bg-black/[0.04] dark:bg-white/5 text-secondary hover:bg-black/[0.06] dark:hover:bg-white/10 hover:text-strong dark:hover:text-white"
             >
               <ArrowDown className="h-4 w-4" />
             </IconButton>
@@ -842,7 +842,7 @@ export function MemoryPalace3DStudio({
               label="Strafe Right (D)"
               size="sm"
               onClick={() => handleWalkButton('right')}
-              className="rounded-lg bg-white/5 text-secondary hover:bg-white/10 hover:text-white"
+              className="rounded-lg bg-black/[0.04] dark:bg-white/5 text-secondary hover:bg-black/[0.06] dark:hover:bg-white/10 hover:text-strong dark:hover:text-white"
             >
               <ArrowRight className="h-4 w-4 rtl:-scale-x-100" />
             </IconButton>
@@ -851,7 +851,7 @@ export function MemoryPalace3DStudio({
       </div>
 
       {/* Footer Info & Insights Bar */}
-      <div className="relative z-20 flex flex-wrap items-center justify-between gap-3 border-t border-white/5 bg-slate-950/80 px-6 py-3 text-xs text-tertiary">
+      <div className="relative z-20 flex flex-wrap items-center justify-between gap-3 border-t border-black/[0.06] dark:border-white/5 bg-white/70 dark:bg-slate-950/80 px-6 py-3 text-xs text-tertiary">
         <div className="flex items-center gap-4">
           <span className="flex items-center gap-1.5">
             <Sparkles className="h-3.5 w-3.5 text-status-warning-text" />

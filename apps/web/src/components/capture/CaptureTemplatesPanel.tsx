@@ -203,7 +203,7 @@ export function CaptureTemplatesPanel() {
   return (
     <Panel title="Capture templates" actions={<FileText className="h-4 w-4 text-indigo-400" />}>
       <div className="space-y-3">
-        <div className="space-y-2 rounded-[16px] border border-white/10 p-3">
+        <div className="space-y-2 rounded-[16px] border border-black/10 dark:border-white/10 p-3">
           <p className="text-sm font-medium">Gallery</p>
           <ul className="space-y-2 text-sm">
             {GALLERY.map((entry) => {
@@ -257,7 +257,7 @@ export function CaptureTemplatesPanel() {
           </ul>
         </div>
 
-        <div className="space-y-2 rounded-[16px] border border-white/10 p-3">
+        <div className="space-y-2 rounded-[16px] border border-black/10 dark:border-white/10 p-3">
           <p className="text-sm font-medium">Write a template</p>
           <TextField label="Name" value={name} onChange={(e) => setName(e.target.value)} />
           <TextArea label="Body" value={body} onChange={(e) => setBody(e.target.value)} rows={4} />
@@ -289,7 +289,7 @@ export function CaptureTemplatesPanel() {
             </Button>
           </div>
           <pre
-            className="max-h-40 overflow-auto whitespace-pre-wrap rounded-[12px] border border-white/10 p-3 text-xs"
+            className="max-h-40 overflow-auto whitespace-pre-wrap rounded-[12px] border border-black/10 dark:border-white/10 p-3 text-xs"
             dir={direction.direction}
           >
             {preview.text}
@@ -301,7 +301,7 @@ export function CaptureTemplatesPanel() {
           )}
         </div>
 
-        <div className="space-y-2 rounded-[16px] border border-white/10 p-3">
+        <div className="space-y-2 rounded-[16px] border border-black/10 dark:border-white/10 p-3">
           <p className="text-sm font-medium">Apply it to a capture</p>
           <SelectField
             label="Destination"
@@ -335,7 +335,7 @@ export function CaptureTemplatesPanel() {
               The save is blocked until {blockers.missing.join(', ')} has a value.
             </Callout>
           )}
-          <pre className="whitespace-pre-wrap rounded-[12px] border border-white/10 p-3 text-xs">
+          <pre className="whitespace-pre-wrap rounded-[12px] border border-black/10 dark:border-white/10 p-3 text-xs">
             {rendered.text}
           </pre>
           {rendered.missing.length > 0 && (
@@ -352,7 +352,7 @@ export function CaptureTemplatesPanel() {
           </Button>
         </div>
 
-        <div className="space-y-2 rounded-[16px] border border-white/10 p-3">
+        <div className="space-y-2 rounded-[16px] border border-black/10 dark:border-white/10 p-3">
           <p className="text-sm font-medium">Move it between workspaces</p>
           <div className="flex flex-wrap gap-2">
             <Button variant="secondary" onClick={exportFile}>

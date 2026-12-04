@@ -276,7 +276,7 @@ export function AudioCommuteStudio({
       )}
     >
       {/* Top Bar: Progress & Audio Rate */}
-      <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 border-b border-black/10 dark:border-white/10 pb-4">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/20 border border-indigo-500/40 text-indigo-400">
             <Car className="h-5 w-5" />
@@ -305,7 +305,7 @@ export function AudioCommuteStudio({
                 type="button"
                 onClick={() => setSpeechRate(rate)}
                 className={cx(
-                  'rounded-lg px-2.5 py-1 text-11 font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',                  speechRate === rate ? 'bg-indigo-600 text-white' : 'text-faint hover:text-white',
+                  'rounded-lg px-2.5 py-1 text-11 font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',                  speechRate === rate ? 'bg-indigo-600 text-white' : 'text-faint hover:text-strong dark:hover:text-white',
                 )}
               >
                 {rate}x
@@ -321,7 +321,7 @@ export function AudioCommuteStudio({
               'rounded-xl border',
               isListening
                 ? 'bg-rose-500/20 border-rose-500 text-danger-text animate-pulse'
-                : 'bg-white/5 border-white/10 text-faint hover:text-white',
+                : 'bg-black/[0.04] dark:bg-white/5 border-black/10 dark:border-white/10 text-faint hover:text-strong dark:hover:text-white',
             )}
           >
             {isListening ? <Mic className="h-4 w-4" /> : <MicOff className="h-4 w-4" />}
@@ -342,11 +342,11 @@ export function AudioCommuteStudio({
         </div>
 
         {/* Card Front Question */}
-        <div className="rounded-2xl border border-white/10 bg-slate-900/90 p-8 shadow-xl max-w-xl w-full">
+        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-slate-900/90 p-8 shadow-xl max-w-xl w-full">
           <p className="text-xs uppercase font-semibold text-faint tracking-wider mb-2">
             Prompt (Front)
           </p>
-          <h3 className="text-xl sm:text-2xl font-bold text-white leading-relaxed">
+          <h3 className="text-xl sm:text-2xl font-bold text-strong dark:text-white leading-relaxed">
             {currentCard.front}
           </h3>
 
@@ -362,7 +362,7 @@ export function AudioCommuteStudio({
 
           {/* Revealed Back Answer */}
           {isRevealed && (
-            <div className="mt-6 border-t border-white/10 pt-6 animate-fade-in">
+            <div className="mt-6 border-t border-black/10 dark:border-white/10 pt-6 animate-fade-in">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs uppercase font-semibold text-status-success-text tracking-wider">
                   Target Answer (Back)
@@ -382,7 +382,7 @@ export function AudioCommuteStudio({
       </div>
 
       {/* Spoken Grading & Hands-Free Action Dock */}
-      <div className="relative z-10 mt-4 border-t border-white/10 pt-4">
+      <div className="relative z-10 mt-4 border-t border-black/10 dark:border-white/10 pt-4">
         {isRevealed ? (
           <div className="grid grid-cols-4 gap-2 sm:gap-3">
             <button
@@ -431,7 +431,7 @@ export function AudioCommuteStudio({
             <button
               type="button"
               onClick={handleNextCard}
-              className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-xs font-semibold text-secondary hover:bg-white/10 hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] active:scale-95"
+              className="flex items-center gap-1.5 rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-4 py-3 text-xs font-semibold text-secondary hover:bg-black/[0.06] dark:hover:bg-white/10 hover:text-strong dark:hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] active:scale-95"
             >
               <SkipForward className="h-4 w-4" />
               <span>Skip (&quot;Skip&quot;)</span>
@@ -456,7 +456,7 @@ export function AudioCommuteStudio({
             </button>
           </div>
           <span>
-            Graded: <strong className="text-white">{gradedCardsCount}</strong> cards
+            Graded: <strong className="text-strong dark:text-white">{gradedCardsCount}</strong> cards
           </span>
         </div>
       </div>

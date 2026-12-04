@@ -259,7 +259,7 @@ export function CaptureQueuePanel() {
               return (
                 <li
                   key={clip.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-white/10 p-2 text-sm"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-black/10 dark:border-white/10 p-2 text-sm"
                 >
                   <span className="min-w-0 flex-1 truncate" dir="ltr">
                     {clip.url}

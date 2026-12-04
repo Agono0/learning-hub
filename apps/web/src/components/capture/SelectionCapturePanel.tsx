@@ -139,7 +139,7 @@ export function SelectionCapturePanel() {
           <span className="text-xs text-tertiary">{front.front.length} characters</span>
         </div>
         {front.front !== '' && (
-          <pre className="max-h-40 overflow-auto whitespace-pre-wrap rounded-[12px] border border-white/10 p-3 text-xs">
+          <pre className="max-h-40 overflow-auto whitespace-pre-wrap rounded-[12px] border border-black/10 dark:border-white/10 p-3 text-xs">
             {front.front}
           </pre>
         )}

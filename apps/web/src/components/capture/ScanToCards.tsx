@@ -164,7 +164,7 @@ export function ScanToCards() {
             {visible.map((candidate) => (
               <li
                 key={candidate.id}
-                className="space-y-2 rounded-[12px] border border-white/10 p-2 text-sm"
+                className="space-y-2 rounded-[12px] border border-black/10 dark:border-white/10 p-2 text-sm"
               >
                 <p dir="auto">{candidate.sentence}</p>
                 <div className="flex flex-wrap gap-2">

@@ -153,7 +153,7 @@ export default function CaptureSharePage() {
           dir="ltr"
         />
         {scan && (
-          <div className="space-y-3 rounded-[16px] border border-white/10 p-3">
+          <div className="space-y-3 rounded-[16px] border border-black/10 dark:border-white/10 p-3">
             <Badge tone={scan.kind === 'blocked' ? 'danger' : 'neutral'}>
               {t(`l6c.scan.kind.${scan.kind}`)}
             </Badge>

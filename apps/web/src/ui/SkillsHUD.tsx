@@ -71,17 +71,17 @@ export function SkillsHUD({
 
   return (
     <div
-      className={`rounded-2xl border border-white/10 bg-white/5 p-4 sm:p-5 backdrop-blur-md space-y-4 ${className}`}
+      className={`rounded-2xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 p-4 sm:p-5 backdrop-blur-md space-y-4 ${className}`}
     >
       {/* Header bar: Identity, Author, Version */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/10 dark:border-white/10 pb-3">
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/20 text-indigo-400 border border-indigo-500/30">
             <Cpu className="h-4 w-4" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="text-sm font-bold text-white">{skill.meta.title}</h3>
+              <h3 className="text-sm font-bold text-strong dark:text-white">{skill.meta.title}</h3>
               <Badge tone={cat.tone}>
                 <span className="flex items-center gap-1">
                   {cat.icon}
@@ -100,7 +100,7 @@ export function SkillsHUD({
           {skill.meta.tags.slice(0, 4).map((tag) => (
             <span
               key={tag}
-              className="rounded-full bg-white/5 px-2 py-0.5 text-10 font-mono text-tertiary border border-white/5"
+              className="rounded-full bg-black/[0.04] dark:bg-white/5 px-2 py-0.5 text-10 font-mono text-tertiary border border-black/[0.06] dark:border-white/5"
             >
               #{tag}
             </span>
@@ -111,7 +111,7 @@ export function SkillsHUD({
       {/* Real-time Telemetry Gauges */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {/* Clarity Index */}
-        <div className="rounded-xl border border-white/10 bg-black/20 p-3 space-y-1">
+        <div className="rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-black/20 p-3 space-y-1">
           <span className="text-10 font-semibold uppercase text-tertiary flex items-center gap-1">
             <Sparkles className="h-3 w-3 text-status-warning-text" /> Socratic Clarity
           </span>
@@ -121,7 +121,7 @@ export function SkillsHUD({
         </div>
 
         {/* Rigor Score */}
-        <div className="rounded-xl border border-white/10 bg-black/20 p-3 space-y-1">
+        <div className="rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-black/20 p-3 space-y-1">
           <span className="text-10 font-semibold uppercase text-tertiary flex items-center gap-1">
             <ShieldCheck className="h-3 w-3 text-status-success-text" /> Invariant Rigor
           </span>
@@ -131,11 +131,11 @@ export function SkillsHUD({
         </div>
 
         {/* Phases Completed */}
-        <div className="rounded-xl border border-white/10 bg-black/20 p-3 space-y-1">
+        <div className="rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-black/20 p-3 space-y-1">
           <span className="text-10 font-semibold uppercase text-tertiary flex items-center gap-1">
             <Layers className="h-3 w-3 text-indigo-400" /> Pipeline Stage
           </span>
-          <div className="text-xl font-bold font-mono text-white">
+          <div className="text-xl font-bold font-mono text-strong dark:text-white">
             {phases.length > 0 ? `${currentPhaseIndex + 1}/${phases.length}` : 'Direct'}
           </div>
           <ProgressBar
@@ -146,7 +146,7 @@ export function SkillsHUD({
         </div>
 
         {/* Required Tools */}
-        <div className="rounded-xl border border-white/10 bg-black/20 p-3 space-y-1">
+        <div className="rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-black/20 p-3 space-y-1">
           <span className="text-10 font-semibold uppercase text-tertiary flex items-center gap-1">
             <Wrench className="h-3 w-3 text-status-info-text" /> Active Capabilities
           </span>
@@ -183,10 +183,10 @@ export function SkillsHUD({
                   key={p.id}
                   className={`rounded-lg border p-2 text-xs transition ${
                     isCurrent
-                      ? 'border-indigo-500/50 bg-indigo-500/10 text-white'
+                      ? 'border-indigo-500/50 bg-indigo-500/10 text-strong dark:text-white'
                       : isPast
                         ? 'border-emerald-500/30 bg-emerald-500/5 text-neutral-300'
-                        : 'border-white/5 bg-black/10 text-tertiary'
+                        : 'border-black/[0.06] dark:border-white/5 bg-black/[0.04] dark:bg-black/10 text-tertiary'
                   }`}
                 >
                   <div className="flex items-center gap-1.5 font-semibold text-11">
@@ -220,7 +220,7 @@ export function SkillsHUD({
             <button
               type="button"
               onClick={() => onSelectNextSkill(lastResult.suggestedNextSkill!)}
-              className="flex items-center gap-1 text-11 font-semibold hover:text-white"
+              className="flex items-center gap-1 text-11 font-semibold hover:text-strong dark:hover:text-white"
             >
               Activate <ArrowRight className="h-3 w-3 rtl:-scale-x-100" />
             </button>

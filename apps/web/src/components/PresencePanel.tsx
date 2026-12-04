@@ -40,13 +40,13 @@ export function PresenceStrip({ view, t }: { view: PresenceView; t: Translator }
           {view.listed.map((person) => (
             <li
               key={person.alias}
-              className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs backdrop-blur"
+              className="rounded-full border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-1 text-xs backdrop-blur"
             >
               <span dir="auto">{person.alias}</span>
             </li>
           ))}
           {view.rest > 0 ? (
-            <li className="rounded-full border border-white/10 px-3 py-1 text-xs text-faint">
+            <li className="rounded-full border border-black/10 dark:border-white/10 px-3 py-1 text-xs text-faint">
               {t.t('l9.presence.rest').replace('{n}', String(view.rest))}
             </li>
           ) : null}
@@ -204,7 +204,7 @@ export function PresencePanel({
                 value={joinCode}
                 onChange={(e) => setJoinCode(e.target.value)}
                 dir="ltr"
-                className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                className="w-full rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
                 autoComplete="off"
               />
             </label>

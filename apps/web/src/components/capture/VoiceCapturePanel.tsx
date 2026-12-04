@@ -178,7 +178,7 @@ export function VoiceCapturePanel() {
         )}
 
         {audioUrl !== null && note !== null && (
-          <div className="space-y-2 rounded-[16px] border border-white/10 p-3">
+          <div className="space-y-2 rounded-[16px] border border-black/10 dark:border-white/10 p-3">
             <audio
               ref={audio}
               src={audioUrl}
@@ -255,7 +255,7 @@ export function VoiceCapturePanel() {
           </div>
         )}
 
-        <div className="space-y-2 rounded-[16px] border border-white/10 p-3">
+        <div className="space-y-2 rounded-[16px] border border-black/10 dark:border-white/10 p-3">
           <p className="text-sm font-medium">Transcription</p>
           <p className="text-xs text-tertiary">
             {plan.offersTranscription

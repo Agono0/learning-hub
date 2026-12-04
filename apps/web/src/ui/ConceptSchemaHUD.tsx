@@ -62,7 +62,7 @@ export function ConceptSchemaHUD({
       )}
     >
       {/* Top Banner: Schema Context & Meaningful Learning Index */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-3.5 bg-slate-950/50">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/10 dark:border-white/10 px-5 py-3.5 bg-white/70 dark:bg-slate-950/50">
         <div className="flex items-center gap-2.5">
           <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-500/20 text-indigo-400 border border-indigo-500/30">
             <Network className="h-4 w-4" />
@@ -71,7 +71,7 @@ export function ConceptSchemaHUD({
             <span className="text-10 font-bold uppercase tracking-wider text-faint block">
               Ausubel-Novak Propositional Schema
             </span>
-            <span className="text-xs font-bold text-white">
+            <span className="text-xs font-bold text-strong dark:text-white">
               {domain.replace('_', ' ').toUpperCase()} • {schemaTitle}
             </span>
           </div>
@@ -102,7 +102,7 @@ export function ConceptSchemaHUD({
       </div>
 
       {/* Telemetry Metric Grid */}
-      <div className="grid grid-cols-2 divide-x divide-white/5 border-b border-white/5 sm:grid-cols-4 bg-slate-900/50 text-center text-xs">
+      <div className="grid grid-cols-2 divide-x divide-black/[0.06] dark:divide-white/5 border-b border-black/[0.06] dark:border-white/5 sm:grid-cols-4 bg-white/70 dark:bg-slate-900/50 text-center text-xs">
         {/* Metric 1: Propositional Validity Score */}
         <div className="p-3">
           <span className="text-10 uppercase font-semibold text-faint block mb-0.5">
@@ -165,7 +165,7 @@ export function ConceptSchemaHUD({
             Dominant Assimilation
           </span>
           <div className="flex items-center justify-center gap-1">
-            <span className="font-mono text-xs font-bold text-white">
+            <span className="font-mono text-xs font-bold text-strong dark:text-white">
               {formatRoleLabel(dominantAssimilationMode)}
             </span>
           </div>
@@ -181,7 +181,7 @@ export function ConceptSchemaHUD({
           <Sparkles className="h-3.5 w-3.5 text-indigo-400" />
           <span>
             Ausubelian Assimilation:{' '}
-            <strong className="text-white">
+            <strong className="text-strong dark:text-white">
               Meaningful learning subsumes concepts into hierarchical propositions rather than rote
               associations.
             </strong>

@@ -305,15 +305,15 @@ export function SocraticDialecticStudio({
       )"
     >
       {/* Studio Header */}
-      <div className="relative z-20 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-slate-900/80 px-6 py-4 backdrop-blur-md">
+      <div className="relative z-20 flex flex-wrap items-center justify-between gap-3 border-b border-black/10 dark:border-white/10 bg-white/70 dark:bg-slate-900/80 px-6 py-4 backdrop-blur-md">
         <div className="flex items-center gap-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-500/20 text-indigo-400 border border-indigo-500/30">
             <Scale className="h-4 w-4" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-sm font-bold text-white tracking-tight">{activeCase.title}</h2>
-              <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-10 font-semibold text-secondary">
+              <h2 className="text-sm font-bold text-strong dark:text-white tracking-tight">{activeCase.title}</h2>
+              <span className="rounded-full border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-2 py-0.5 text-10 font-semibold text-secondary">
                 {activeCase.domain}
               </span>
             </div>
@@ -328,7 +328,7 @@ export function SocraticDialecticStudio({
           <select
             value={selectedCaseSlug}
             onChange={(e) => handleCaseChange(e.target.value)}
-            className="rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-200 outline-none focus-visible:ring-2 focus-visible:ring-(--ac-strong)"
+            className="rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-200 outline-none focus-visible:ring-2 focus-visible:ring-(--ac-strong)"
           >
             {DEEP_DIALECTIC_CASES.map((c) => (
               <option key={c.slug} value={c.slug} className="bg-slate-900">
@@ -348,7 +348,7 @@ export function SocraticDialecticStudio({
             label="Toggle Audio Cues"
             size="sm"
             onClick={() => setSoundEnabled((p) => !p)}
-            className="rounded-xl border border-white/10 bg-white/5 text-faint hover:text-white"
+            className="rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 text-faint hover:text-strong dark:hover:text-white"
           >
             {soundEnabled ? (
               <Volume2 className="h-4 w-4 text-indigo-400" />
@@ -360,14 +360,14 @@ export function SocraticDialecticStudio({
       </div>
 
       {/* Navigation Tabs */}
-      <div className="flex border-b border-white/10 bg-slate-900/40 px-6 text-xs font-semibold text-tertiary overflow-x-auto [&>button]:shrink-0 [&>button]:whitespace-nowrap">
+      <div className="flex border-b border-black/10 dark:border-white/10 bg-white/70 dark:bg-slate-900/40 px-6 text-xs font-semibold text-tertiary overflow-x-auto [&>button]:shrink-0 [&>button]:whitespace-nowrap">
         <button
           type="button"
           onClick={() => setActiveTab('arena')}
           className={cx(
             'flex items-center gap-2 border-b-2 px-4 py-3 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
             activeTab === 'arena'
-              ? 'border-indigo-500 text-white'
+              ? 'border-indigo-500 text-strong dark:text-white'
               : 'border-transparent hover:text-slate-200',
           )}
         >
@@ -380,7 +380,7 @@ export function SocraticDialecticStudio({
           className={cx(
             'flex items-center gap-2 border-b-2 px-4 py-3 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
             activeTab === 'toulmin'
-              ? 'border-indigo-500 text-white'
+              ? 'border-indigo-500 text-strong dark:text-white'
               : 'border-transparent hover:text-slate-200',
           )}
         >
@@ -393,7 +393,7 @@ export function SocraticDialecticStudio({
           className={cx(
             'flex items-center gap-2 border-b-2 px-4 py-3 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
             activeTab === 'lakatos'
-              ? 'border-indigo-500 text-white'
+              ? 'border-indigo-500 text-strong dark:text-white'
               : 'border-transparent hover:text-slate-200',
           )}
         >
@@ -406,7 +406,7 @@ export function SocraticDialecticStudio({
           className={cx(
             'flex items-center gap-2 border-b-2 px-4 py-3 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
             activeTab === 'protege'
-              ? 'border-indigo-500 text-white'
+              ? 'border-indigo-500 text-strong dark:text-white'
               : 'border-transparent hover:text-slate-200',
           )}
         >
@@ -484,11 +484,11 @@ export function SocraticDialecticStudio({
             </div>
 
             {/* Right Col: Fallacy Spotter Radar */}
-            <div className="space-y-4 rounded-2xl border border-white/10 bg-slate-900/80 p-5 backdrop-blur-xl">
-              <div className="flex items-center justify-between border-b border-white/5 pb-3">
+            <div className="space-y-4 rounded-2xl border border-black/10 dark:border-white/10 bg-white/70 dark:bg-slate-900/80 p-5 backdrop-blur-xl">
+              <div className="flex items-center justify-between border-b border-black/[0.06] dark:border-white/5 pb-3">
                 <div className="flex items-center gap-2">
                   <AlertCircle className="h-4 w-4 text-status-warning-text" />
-                  <h3 className="text-sm font-bold text-white tracking-tight">
+                  <h3 className="text-sm font-bold text-strong dark:text-white tracking-tight">
                     Fallacy Spotter Radar
                   </h3>
                 </div>
@@ -513,7 +513,7 @@ export function SocraticDialecticStudio({
               </select>
 
               {flaggedFallacyKey && (
-                <div className="rounded-xl border border-white/5 bg-slate-950/70 p-3 text-xs space-y-1.5 animate-fade-in">
+                <div className="rounded-xl border border-black/[0.06] dark:border-white/5 bg-white/70 dark:bg-slate-950/70 p-3 text-xs space-y-1.5 animate-fade-in">
                   <span className="text-10 font-bold uppercase tracking-wider text-indigo-400 block">
                     Fallacy Definition
                   </span>
@@ -530,7 +530,7 @@ export function SocraticDialecticStudio({
                 type="button"
                 disabled={!flaggedFallacyKey}
                 onClick={handleEvaluateFallacyFlag}
-                className="flex w-full items-center justify-center gap-2 rounded-xl border border-indigo-500/30 bg-indigo-600/30 py-2.5 text-xs font-bold text-white hover:bg-indigo-600/50 disabled:opacity-40 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-indigo-500/30 bg-indigo-600/30 py-2.5 text-xs font-bold text-strong dark:text-white hover:bg-indigo-600/50 disabled:opacity-40 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
               >
                 <Gavel className="h-4 w-4 text-indigo-300" />
                 <span>Flag Fallacy & Score (+35 XP)</span>
@@ -582,7 +582,7 @@ export function SocraticDialecticStudio({
             />
 
             {/* Quick Add Node Form */}
-            <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-5 space-y-3">
+            <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white/70 dark:bg-slate-900/60 p-5 space-y-3">
               <span className="text-xs font-bold uppercase tracking-wider text-secondary">
                 Attach New Toulmin Element
               </span>
@@ -614,7 +614,7 @@ export function SocraticDialecticStudio({
                 <button
                   type="button"
                   onClick={handleAddGraphNode}
-                  className="flex items-center gap-1.5 rounded-xl border border-indigo-500/30 bg-indigo-600/30 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-600/50 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
+                  className="flex items-center gap-1.5 rounded-xl border border-indigo-500/30 bg-indigo-600/30 px-4 py-2 text-xs font-bold text-strong dark:text-white hover:bg-indigo-600/50 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>Attach Node</span>
@@ -630,7 +630,7 @@ export function SocraticDialecticStudio({
             <div className="rounded-2xl border border-amber-500/20 bg-amber-500/5 p-5 space-y-3">
               <div className="flex items-center gap-2">
                 <Flame className="h-5 w-5 text-status-warning-text" />
-                <h3 className="text-sm font-bold text-white tracking-tight">
+                <h3 className="text-sm font-bold text-strong dark:text-white tracking-tight">
                   Imre Lakatos Proofs & Refutations Crucible (1976)
                 </h3>
               </div>
@@ -645,7 +645,7 @@ export function SocraticDialecticStudio({
 
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
               {/* Challenge Box */}
-              <div className="space-y-4 rounded-2xl border border-white/10 bg-slate-900/60 p-5">
+              <div className="space-y-4 rounded-2xl border border-black/10 dark:border-white/10 bg-white/70 dark:bg-slate-900/60 p-5">
                 <span className="text-10 font-bold uppercase tracking-wider text-faint block">
                   Step 1: Primitive Conjecture
                 </span>
@@ -674,7 +674,7 @@ export function SocraticDialecticStudio({
               </div>
 
               {/* Tactic & Refinement Box */}
-              <div className="space-y-4 rounded-2xl border border-white/10 bg-slate-900/60 p-5">
+              <div className="space-y-4 rounded-2xl border border-black/10 dark:border-white/10 bg-white/70 dark:bg-slate-900/60 p-5">
                 <span className="text-10 font-bold uppercase tracking-wider text-faint block">
                   Step 3: Select Your Dialectical Tactic
                 </span>
@@ -700,7 +700,7 @@ export function SocraticDialecticStudio({
                         className={cx(
                           'rounded-xl border p-2.5 text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
                           isSelected
-                            ? 'border-indigo-500 bg-indigo-500/20 text-white shadow-md'
+                            ? 'border-indigo-500 bg-indigo-500/20 text-strong dark:text-white shadow-md'
                             : 'border-white/5 bg-slate-950 text-tertiary hover:text-slate-200',
                         )}
                       >
@@ -765,7 +765,7 @@ export function SocraticDialecticStudio({
                 <User className="h-5 w-5" />
               </div>
               <div className="space-y-0.5">
-                <h3 className="text-sm font-bold text-white tracking-tight">
+                <h3 className="text-sm font-bold text-strong dark:text-white tracking-tight">
                   Teach Alex (The Protégé Effect, Chase et al. 2009)
                 </h3>
                 <p className="text-xs text-secondary">
@@ -775,7 +775,7 @@ export function SocraticDialecticStudio({
               </div>
             </div>
 
-            <div className="space-y-3 rounded-2xl border border-white/10 bg-slate-900/60 p-5">
+            <div className="space-y-3 rounded-2xl border border-black/10 dark:border-white/10 bg-white/70 dark:bg-slate-900/60 p-5">
               <span className="text-11 font-bold uppercase tracking-wider text-faint block">
                 Alex's Inquiry:
               </span>
@@ -828,11 +828,11 @@ export function SocraticDialecticStudio({
         )}
 
         {/* Synthesis & Export Footer Bar */}
-        <div className="mt-8 border-t border-white/10 pt-6 space-y-4">
+        <div className="mt-8 border-t border-black/10 dark:border-white/10 pt-6 space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Gavel className="h-4 w-4 text-indigo-400" />
-              <h3 className="text-sm font-bold text-white tracking-tight">
+              <h3 className="text-sm font-bold text-strong dark:text-white tracking-tight">
                 Learner Closing Verdict (Bloom Level 6 Synthesis)
               </h3>
             </div>
@@ -849,14 +849,14 @@ export function SocraticDialecticStudio({
               placeholder="State the conditional synthesis under which each side is right (e.g. 'Thesis holds when..., whereas Antithesis holds unless...')"
               value={learnerVerdict}
               onChange={(e) => setLearnerVerdict(e.target.value)}
-              className="flex-1 rounded-xl border border-white/10 bg-slate-900/80 p-3 text-xs text-white placeholder-slate-500 outline-none focus-visible:ring-2 focus-visible:ring-(--ac-strong)"
+              className="flex-1 rounded-xl border border-black/10 dark:border-white/10 bg-white/70 dark:bg-slate-900/80 p-3 text-xs text-strong dark:text-white placeholder-slate-500 outline-none focus-visible:ring-2 focus-visible:ring-(--ac-strong)"
             />
             <div className="flex sm:flex-col gap-2 shrink-0">
               <button
                 type="button"
                 disabled={!learnerVerdict.trim()}
                 onClick={handleAssessVerdict}
-                className="flex items-center justify-center gap-1.5 rounded-xl border border-indigo-500/30 bg-indigo-600/30 px-4 py-2.5 text-xs font-bold text-white hover:bg-indigo-600/50 disabled:opacity-40 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
+                className="flex items-center justify-center gap-1.5 rounded-xl border border-indigo-500/30 bg-indigo-600/30 px-4 py-2.5 text-xs font-bold text-strong dark:text-white hover:bg-indigo-600/50 disabled:opacity-40 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
               >
                 <Sparkles className="h-3.5 w-3.5 text-indigo-300" />
                 <span>Evaluate Verdict</span>
@@ -865,7 +865,7 @@ export function SocraticDialecticStudio({
               <button
                 type="button"
                 onClick={handleExportFlashcards}
-                className="flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold text-slate-200 hover:text-white hover:bg-white/10 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
+                className="flex items-center justify-center gap-1.5 rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-4 py-2 text-xs font-semibold text-slate-200 hover:text-strong dark:hover:text-white hover:bg-black/[0.06] dark:hover:bg-white/10 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
                 title="Convert into FSRS Spaced Repetition Cards"
               >
                 <Download className="h-3.5 w-3.5 text-status-success-text" />

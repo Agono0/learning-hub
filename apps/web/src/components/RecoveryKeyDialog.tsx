@@ -84,20 +84,20 @@ export function RecoveryKeyDialog({
     >
       <div className="flex flex-col gap-4">
         <div
-          className="rounded-2xl border border-white/10 bg-white/5 p-4"
+          className="rounded-2xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 p-4"
           data-recovery-card
           aria-label={t('vaultkeys.recovery.cardTitle')}
         >
-          <p className="text-xs text-white/60">{t('vaultkeys.recovery.keyLabel')}</p>
+          <p className="text-xs text-tertiary dark:text-white/60">{t('vaultkeys.recovery.keyLabel')}</p>
           <code
             dir="ltr"
-            className="mt-2 block select-all break-all font-mono text-lg tracking-wider text-white"
+            className="mt-2 block select-all break-all font-mono text-lg tracking-wider text-strong dark:text-white"
           >
             {recoveryKey}
           </code>
         </div>
         {limit ? (
-          <p className="text-sm text-white/70" data-recovery-limit>
+          <p className="text-sm text-secondary dark:text-white/70" data-recovery-limit>
             {limit}
           </p>
         ) : null}
@@ -110,11 +110,11 @@ export function RecoveryKeyDialog({
           </Button>
         </div>
         {copy === 'failed' && (
-          <p role="status" className="text-sm text-white/70">
+          <p role="status" className="text-sm text-secondary dark:text-white/70">
             {t('vaultkeys.recovery.copyFailed')}
           </p>
         )}
-        <label className="flex min-h-11 items-center gap-3 text-sm text-white">
+        <label className="flex min-h-11 items-center gap-3 text-sm text-strong dark:text-white">
           <input
             type="checkbox"
             checked={saved}

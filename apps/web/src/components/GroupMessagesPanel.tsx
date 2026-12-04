@@ -63,7 +63,7 @@ export function MessageRow({
 }) {
   return (
     <li
-      className="space-y-1 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur transition-colors duration-200"
+      className="space-y-1 rounded-2xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-4 py-3 backdrop-blur transition-colors duration-200"
       data-testid="group-message"
     >
       <p className="text-xs text-faint">{message.author}</p>
@@ -147,7 +147,7 @@ export function GroupMessagesPanel({
         <h2 className="text-base font-semibold">{t.t('l9.messages.title')}</h2>
         {unread > 0 ? (
           <span
-            className="rounded-full border border-white/10 px-2 py-0.5 text-xs text-faint"
+            className="rounded-full border border-black/10 dark:border-white/10 px-2 py-0.5 text-xs text-faint"
             data-testid="group-unread"
           >
             {badgeText(unread)}
@@ -231,7 +231,7 @@ export function GroupMessagesPanel({
                 rows={3}
                 dir="auto"
                 maxLength={500}
-                className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                className="w-full rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
               />
             </label>
             <p className="text-xs text-faint">{t.t('l9.messages.mentionHint')}</p>

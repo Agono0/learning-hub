@@ -790,7 +790,7 @@ export function OntologicalShiftStudio() {
                 <button
                   type="button"
                   onClick={() => setIsSimRunning((p) => !p)}
-                  className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
+                  className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-black/[0.06] dark:bg-white/10 hover:bg-black/[0.08] dark:hover:bg-white/20 text-strong dark:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
                 >
                   {isSimRunning ? 'Pause Sim' : 'Run Micro-Sim'}
                 </button>
@@ -802,7 +802,7 @@ export function OntologicalShiftStudio() {
                     setSimStep(0)
                     setIsSimRunning(false)
                   }}
-                  className="rounded-lg text-white bg-white/10 hover:bg-white/20"
+                  className="rounded-lg text-strong dark:text-white bg-black/[0.06] dark:bg-white/10 hover:bg-black/[0.08] dark:hover:bg-white/20"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                 </IconButton>
@@ -810,7 +810,7 @@ export function OntologicalShiftStudio() {
             </div>
 
             {/* SVG Particle Aggregation Canvas */}
-            <div className="w-full h-36 rounded-lg bg-black/60 relative overflow-hidden flex items-center justify-center border border-white/10">
+            <div className="w-full h-36 rounded-lg bg-black/[0.04] dark:bg-black/60 relative overflow-hidden flex items-center justify-center border border-white/10">
               <svg className="w-full h-full" viewBox="0 0 400 120">
                 {/* 40 stochastic autonomous particles */}
                 {Array.from({ length: 40 }).map((_, i) => {
@@ -850,7 +850,7 @@ export function OntologicalShiftStudio() {
             </div>
 
             <p className="text-xs text-neutral-300 leading-relaxed">
-              <strong className="text-white">Emergent Mechanism:</strong>{' '}
+              <strong className="text-strong dark:text-white">Emergent Mechanism:</strong>{' '}
               {scenario.emergenceMechanismSummary}
             </p>
           </div>

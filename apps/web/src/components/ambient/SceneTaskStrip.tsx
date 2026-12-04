@@ -107,34 +107,34 @@ export function SceneTaskStrip({ className = '' }: { className?: string }) {
   return (
     <section
       aria-label={t('ambient.tasks.title')}
-      className={`w-72 rounded-2xl bg-black/45 p-3 text-white backdrop-blur-sm ${className}`}
+      className={`w-72 rounded-2xl bg-black/[0.04] dark:bg-black/45 p-3 text-strong dark:text-white backdrop-blur-sm ${className}`}
     >
       <header className="mb-2 flex items-center justify-between gap-2">
-        <h2 className="text-xs font-medium uppercase tracking-widest text-white/70">
+        <h2 className="text-xs font-medium uppercase tracking-widest text-secondary dark:text-white/70">
           {t('ambient.tasks.title')}
         </h2>
-        <span className="text-11 text-white/50">
+        <span className="text-11 text-tertiary dark:text-white/50">
           {t('ambient.tasks.progress', { done: strip.done, open: strip.open })}
         </span>
       </header>
 
       {failed ? (
         <div className="space-y-2">
-          <p className="text-xs text-white/80">{t('ambient.tasks.error')}</p>
+          <p className="text-xs text-secondary dark:text-white/80">{t('ambient.tasks.error')}</p>
           <button
             type="button"
             onClick={() => void load()}
-            className="rounded-lg bg-white/10 px-3 py-2 text-xs text-white hover:bg-white/20"
+            className="rounded-lg bg-black/[0.06] dark:bg-white/10 px-3 py-2 text-xs text-strong dark:text-white hover:bg-black/[0.08] dark:hover:bg-white/20"
           >
             {t('ambient.tasks.retry')}
           </button>
         </div>
       ) : tasks === null ? (
-        <p className="flex items-center gap-2 py-3 text-xs text-white/60">
+        <p className="flex items-center gap-2 py-3 text-xs text-tertiary dark:text-white/60">
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
         </p>
       ) : strip.rows.length === 0 ? (
-        <p className="py-2 text-xs text-white/70">{t('ambient.tasks.empty')}</p>
+        <p className="py-2 text-xs text-secondary dark:text-white/70">{t('ambient.tasks.empty')}</p>
       ) : (
         <ul className="space-y-1">
           {strip.rows.map((row) => (
@@ -148,7 +148,7 @@ export function SceneTaskStrip({ className = '' }: { className?: string }) {
                   minHeight: SCENE_TASK_LIMITS.touchTargetPx,
                   minWidth: SCENE_TASK_LIMITS.touchTargetPx,
                 }}
-                className="flex shrink-0 items-center justify-center rounded-lg text-white/70 hover:bg-white/10 hover:text-white disabled:opacity-50"
+                className="flex shrink-0 items-center justify-center rounded-lg text-secondary dark:text-white/70 hover:bg-black/[0.06] dark:hover:bg-white/10 hover:text-strong dark:hover:text-white disabled:opacity-50"
               >
                 {busyId === row.id ? (
                   <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
@@ -163,7 +163,7 @@ export function SceneTaskStrip({ className = '' }: { className?: string }) {
                 aria-label={t('ambient.tasks.setCurrent', { title: row.title })}
                 style={{ minHeight: SCENE_TASK_LIMITS.touchTargetPx }}
                 className={`flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2 text-start text-sm leading-tight ${
-                  row.current ? 'bg-white/20 font-medium' : 'hover:bg-white/10'
+                  row.current ? 'bg-black/[0.08] dark:bg-white/20 font-medium' : 'hover:bg-black/[0.06] dark:hover:bg-white/10'
                 }`}
               >
                 {row.current ? (
@@ -177,7 +177,7 @@ export function SceneTaskStrip({ className = '' }: { className?: string }) {
       )}
 
       {strip.hidden > 0 ? (
-        <p className="mt-2 text-11 text-white/50">
+        <p className="mt-2 text-11 text-tertiary dark:text-white/50">
           {t('ambient.tasks.hidden', { count: strip.hidden })}
         </p>
       ) : null}
@@ -198,7 +198,7 @@ export function SceneTaskStrip({ className = '' }: { className?: string }) {
             aria-label={t('ambient.tasks.addPlaceholder')}
             maxLength={200}
             style={{ minHeight: SCENE_TASK_LIMITS.touchTargetPx }}
-            className="min-w-0 flex-1 rounded-lg bg-white/10 px-2 text-sm text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-white/40"
+            className="min-w-0 flex-1 rounded-lg bg-black/[0.06] dark:bg-white/10 px-2 text-sm text-strong dark:text-white placeholder:text-faint dark:placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-black/20 dark:focus:ring-white/40"
           />
           <button
             type="submit"
@@ -208,7 +208,7 @@ export function SceneTaskStrip({ className = '' }: { className?: string }) {
               minHeight: SCENE_TASK_LIMITS.touchTargetPx,
               minWidth: SCENE_TASK_LIMITS.touchTargetPx,
             }}
-            className="flex items-center justify-center rounded-lg bg-white/20 px-2 text-white hover:bg-white/30 disabled:opacity-50"
+            className="flex items-center justify-center rounded-lg bg-black/[0.08] dark:bg-white/20 px-2 text-strong dark:text-white hover:bg-black/[0.08] dark:hover:bg-white/30 disabled:opacity-50"
           >
             {saving ? (
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
@@ -227,7 +227,7 @@ export function SceneTaskStrip({ className = '' }: { className?: string }) {
               minHeight: SCENE_TASK_LIMITS.touchTargetPx,
               minWidth: SCENE_TASK_LIMITS.touchTargetPx,
             }}
-            className="flex items-center justify-center rounded-lg text-white/70 hover:bg-white/10"
+            className="flex items-center justify-center rounded-lg text-secondary dark:text-white/70 hover:bg-black/[0.06] dark:hover:bg-white/10"
           >
             <X className="h-4 w-4" aria-hidden />
           </button>
@@ -237,7 +237,7 @@ export function SceneTaskStrip({ className = '' }: { className?: string }) {
           type="button"
           onClick={() => setAdding(true)}
           style={{ minHeight: SCENE_TASK_LIMITS.touchTargetPx }}
-          className="mt-2 flex w-full items-center justify-center gap-1 rounded-lg border border-white/15 text-xs text-white/70 hover:bg-white/10 hover:text-white"
+          className="mt-2 flex w-full items-center justify-center gap-1 rounded-lg border border-black/15 dark:border-white/15 text-xs text-secondary dark:text-white/70 hover:bg-black/[0.06] dark:hover:bg-white/10 hover:text-strong dark:hover:text-white"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden />
           {t('ambient.tasks.add')}

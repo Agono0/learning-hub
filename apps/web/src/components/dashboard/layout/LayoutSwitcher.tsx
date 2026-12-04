@@ -244,7 +244,7 @@ export function LayoutSwitcher({
         ))}
       </div>
 
-      <div className="mt-2 space-y-0.5 border-t border-white/10 pt-2">
+      <div className="mt-2 space-y-0.5 border-t border-black/10 dark:border-white/10 pt-2">
         {renaming ? (
           <div className="space-y-2 px-1 py-1">
             <TextField

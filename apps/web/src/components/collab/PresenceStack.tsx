@@ -49,7 +49,7 @@ export function PresenceStack({
             data-state={p.state}
             title={`${name}, ${t(`collab.presence.state.${p.state}`)}`}
             style={{ backgroundColor: p.color }}
-            className={`relative flex h-8 w-8 items-center justify-center rounded-full border-2 border-white text-xs font-semibold text-white dark:border-neutral-900 ${p.state === 'offline' || p.state === 'away' ? 'border-dashed' : ''}`}
+            className={`relative flex h-8 w-8 items-center justify-center rounded-full border-2 border-white text-xs font-semibold text-strong dark:text-white dark:border-neutral-900 ${p.state === 'offline' || p.state === 'away' ? 'border-dashed' : ''}`}
           >
             <span dir="auto">{initialsOf(name)}</span>
             {p.deviceCount > 1 ? (

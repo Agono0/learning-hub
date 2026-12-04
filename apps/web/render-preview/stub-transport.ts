@@ -46,3 +46,17 @@ export async function apiSend<T>(path: string, method: string, body?: unknown): 
 export async function apiUpload<T>(path: string, body?: unknown): Promise<T> {
   return read<T>(await fetch(path, { method: 'POST', body: body as BodyInit }))
 }
+
+export function hubStoragePersistent(): boolean | null {
+  return true
+}
+
+export function onHubStoragePersistence(): () => void {
+  return () => {}
+}
+
+export async function apiStream(): Promise<void> {}
+
+export async function apiDownload(): Promise<string | null> {
+  return null
+}

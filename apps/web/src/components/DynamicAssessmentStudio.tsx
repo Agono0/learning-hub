@@ -280,7 +280,7 @@ export function DynamicAssessmentStudio() {
                     : 'bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary'
                 }`}
               >
-                <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-10">
+                <span className="w-5 h-5 rounded-full bg-black/[0.08] dark:bg-white/20 flex items-center justify-center text-10">
                   1
                 </span>
                 <span>Pre-Test (ADL Baseline)</span>
@@ -300,7 +300,7 @@ export function DynamicAssessmentStudio() {
                     : 'bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary'
                 }`}
               >
-                <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-10">
+                <span className="w-5 h-5 rounded-full bg-black/[0.08] dark:bg-white/20 flex items-center justify-center text-10">
                   2
                 </span>
                 <span>Graduated Mediation (MLE)</span>
@@ -320,7 +320,7 @@ export function DynamicAssessmentStudio() {
                     : 'bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary'
                 }`}
               >
-                <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-10">
+                <span className="w-5 h-5 rounded-full bg-black/[0.08] dark:bg-white/20 flex items-center justify-center text-10">
                   3
                 </span>
                 <span>Post-Test (PDL Gain)</span>

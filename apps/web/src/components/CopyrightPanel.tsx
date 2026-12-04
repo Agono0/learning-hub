@@ -58,7 +58,7 @@ export function ReportRow({
 }) {
   return (
     <li
-      className="space-y-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur transition-colors duration-200"
+      className="space-y-2 rounded-2xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-4 py-3 backdrop-blur transition-colors duration-200"
       data-testid="copyright-row"
     >
       <p className="text-sm font-medium">{report.originalWork}</p>
@@ -157,7 +157,7 @@ export function CopyrightPanel({
             <input
               value={itemId}
               onChange={(e) => setItemId(e.target.value)}
-              className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+              className="w-full rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
               autoComplete="off"
             />
           </label>
@@ -186,7 +186,7 @@ export function CopyrightPanel({
               <input
                 value={licence}
                 onChange={(e) => setLicence(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                className="w-full rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
                 autoComplete="off"
               />
             </label>
@@ -210,7 +210,7 @@ export function CopyrightPanel({
               <input
                 value={original}
                 onChange={(e) => setOriginal(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                className="w-full rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
                 autoComplete="off"
               />
             </label>
@@ -219,7 +219,7 @@ export function CopyrightPanel({
               <input
                 value={relationship}
                 onChange={(e) => setRelationship(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                className="w-full rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
                 autoComplete="off"
               />
             </label>
@@ -273,7 +273,7 @@ export function CopyrightPanel({
               <input
                 value={response}
                 onChange={(e) => setResponse(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                className="w-full rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
                 autoComplete="off"
               />
             </label>

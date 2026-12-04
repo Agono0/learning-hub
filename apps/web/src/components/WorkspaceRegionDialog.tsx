@@ -87,7 +87,7 @@ export function WorkspaceRegionDialog({ locale = 'en', onCreated, onClose }: Pro
         role="dialog"
         aria-modal="true"
         aria-labelledby="region-dialog-title"
-        className="w-full max-w-md rounded-2xl border border-white/10 bg-white/90 p-5 shadow-xl backdrop-blur dark:bg-slate-900/90"
+        className="w-full max-w-md rounded-2xl border border-black/10 dark:border-white/10 bg-white/90 p-5 shadow-xl backdrop-blur dark:bg-slate-900/90"
       >
         <h2
           id="region-dialog-title"

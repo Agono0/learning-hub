@@ -42,7 +42,7 @@ export function RowCursors({
               role="img"
               aria-label={t('collab.cursor.here', { name: c.userId })}
               style={{ backgroundColor: c.color }}
-              className="rounded px-1 text-10 font-semibold leading-4 text-white"
+              className="rounded px-1 text-10 font-semibold leading-4 text-strong dark:text-white"
             >
               <span dir="auto">{fits ? label : initialsOf(c.userId)}</span>
             </span>

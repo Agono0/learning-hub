@@ -38,7 +38,7 @@ export function waitlistErrorKey(code: unknown): string {
 export function WaitlistRow({ row, t }: { row: WaitlistRowView; t: Translator }) {
   return (
     <li
-      className="flex items-center justify-between gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-sm backdrop-blur transition-colors duration-200"
+      className="flex items-center justify-between gap-2 rounded-2xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-4 py-2 text-sm backdrop-blur transition-colors duration-200"
       data-testid="waitlist-row"
     >
       <span className="truncate">
@@ -202,7 +202,7 @@ export function GuildWaitlistPanel({
                   onChange={(e) => setLimit(e.target.value)}
                   inputMode="numeric"
                   placeholder={t.t('l9.waitlist.limitHint')}
-                  className="w-28 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                  className="w-28 rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
                 />
               </label>
               <Button type="submit" variant="secondary" disabled={busy}>

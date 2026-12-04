@@ -140,7 +140,7 @@ export function DualCodingAnalyzer({ className }: DualCodingAnalyzerProps) {
           </div>
           <div className="flex items-center justify-between">
             <span className="text-tertiary dark:text-faint">Recommended modality</span>
-            <span className="font-mono font-bold text-white">{analysis.recommendedModality}</span>
+            <span className="font-mono font-bold text-strong dark:text-white">{analysis.recommendedModality}</span>
           </div>
           <p className="rounded-lg border border-indigo-500/20 bg-indigo-500/5 p-2 leading-relaxed text-neutral-600 dark:text-secondary">
             {analysis.visualPromptSuggestion}

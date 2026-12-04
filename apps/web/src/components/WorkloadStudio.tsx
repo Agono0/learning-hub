@@ -160,7 +160,7 @@ export function WorkloadStudio() {
           <span className="text-10 font-semibold uppercase text-faint flex items-center gap-1">
             <Layers className="h-3 w-3 text-indigo-400" /> Total Active Cards
           </span>
-          <div className="text-2xl font-bold font-mono text-white">{totalCards}</div>
+          <div className="text-2xl font-bold font-mono text-strong dark:text-white">{totalCards}</div>
           <p className="text-10 text-tertiary">Scheduled in spaced repetition</p>
         </div>
 
@@ -168,7 +168,7 @@ export function WorkloadStudio() {
           <span className="text-10 font-semibold uppercase text-faint flex items-center gap-1">
             <BarChart3 className="h-3 w-3 text-status-success-text" /> {forecastDays}-Day Forecast
           </span>
-          <div className="text-2xl font-bold font-mono text-white">{stats.total}</div>
+          <div className="text-2xl font-bold font-mono text-strong dark:text-white">{stats.total}</div>
           <p className="text-10 text-tertiary">~{stats.avg} reviews / day average</p>
         </div>
 
@@ -182,7 +182,7 @@ export function WorkloadStudio() {
 
         <div
           className={`rounded-xl border p-4 space-y-1 transition ${
-            overdueCount > 0 ? 'border-rose-500/30 bg-rose-500/10' : 'border-white/10 bg-white/5'
+            overdueCount > 0 ? 'border-rose-500/30 bg-rose-500/10' : 'border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5'
           }`}
         >
           <span className="text-10 font-semibold uppercase text-faint flex items-center gap-1">
@@ -300,7 +300,7 @@ export function WorkloadStudio() {
               </select>
 
               {/* Horizon Selector */}
-              <div className="flex rounded-lg border border-white/10 bg-black/20 p-0.5">
+              <div className="flex rounded-lg border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-black/20 p-0.5">
                 {FORECAST_DAY_OPTIONS.map((days) => (
                   <button
                     key={days}
@@ -309,7 +309,7 @@ export function WorkloadStudio() {
                     className={`px-2 py-0.5 text-11 font-semibold rounded-md transition ${
                       forecastDays === days
                         ? 'bg-indigo-600 text-white shadow-sm'
-                        : 'text-faint hover:text-white'
+                        : 'text-faint hover:text-strong dark:hover:text-white'
                     }`}
                   >
                     {days}d
@@ -324,7 +324,7 @@ export function WorkloadStudio() {
           {forecast.length > 0 ? (
             <div className="overflow-x-auto pb-2">
               <div className="min-w-[700px] space-y-2">
-                <div className="grid grid-flow-col auto-cols-fr gap-1 items-end h-40 px-2 bg-black/20 rounded-xl p-2.5 border border-white/5">
+                <div className="grid grid-flow-col auto-cols-fr gap-1 items-end h-40 px-2 bg-black/[0.04] dark:bg-black/20 rounded-xl p-2.5 border border-black/[0.06] dark:border-white/5">
                   {forecast.map((item) => {
                     const dateObj = new Date(item.day + 'T00:00:00')
                     const weekday = dateObj.getDay()
@@ -364,7 +364,7 @@ export function WorkloadStudio() {
                         />
 
                         {/* Date label */}
-                        <span className="text-8 mt-1 font-mono text-tertiary group-hover:text-white">
+                        <span className="text-8 mt-1 font-mono text-tertiary group-hover:text-strong dark:group-hover:text-white">
                           {item.day.slice(8)}
                         </span>
                       </div>
@@ -439,7 +439,7 @@ export function WorkloadStudio() {
                       className={`h-9 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-12 rounded-xl text-xs font-semibold transition ${
                         active
                           ? 'bg-indigo-600 text-white shadow-sm ring-1 ring-indigo-400'
-                          : 'bg-white/5 text-faint border border-white/10 hover:bg-white/10 hover:text-white'
+                          : 'bg-black/[0.04] dark:bg-white/5 text-faint border border-black/10 dark:border-white/10 hover:bg-black/[0.06] dark:hover:bg-white/10 hover:text-strong dark:hover:text-white'
                       }`}
                     >
                       {name}
@@ -483,7 +483,7 @@ export function WorkloadStudio() {
             </div>
           </div>
 
-          <div className="pt-3 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="pt-3 border-t border-black/10 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <span className="text-xs text-faint">
               Retention Invariant: Only shifts due dates by at most 2 days or 5% of interval (Rule 7
               compliant).

@@ -86,7 +86,7 @@ export function TemplateStructurePanel() {
   return (
     <Panel title="Template structure" actions={<Wrench className="h-4 w-4 text-indigo-400" />}>
       <div className="space-y-3">
-        <div className="space-y-2 rounded-[16px] border border-white/10 p-3">
+        <div className="space-y-2 rounded-[16px] border border-black/10 dark:border-white/10 p-3">
           <p className="text-sm font-medium">Schema</p>
           <TextArea
             label="Template body"
@@ -148,7 +148,7 @@ export function TemplateStructurePanel() {
           )}
         </div>
 
-        <div className="space-y-2 rounded-[16px] border border-white/10 p-3">
+        <div className="space-y-2 rounded-[16px] border border-black/10 dark:border-white/10 p-3">
           <p className="text-sm font-medium">Dynamic blocks</p>
           <ul className="space-y-1 text-sm">
             {blocks.map((block, index) => {
@@ -218,7 +218,7 @@ export function TemplateStructurePanel() {
           </p>
         </div>
 
-        <div className="space-y-2 rounded-[16px] border border-white/10 p-3">
+        <div className="space-y-2 rounded-[16px] border border-black/10 dark:border-white/10 p-3">
           <p className="text-sm font-medium">Defaults</p>
           <div className="flex flex-wrap items-end gap-2">
             <TextField

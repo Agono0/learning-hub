@@ -225,7 +225,7 @@ export function SleepConsolidationStudio({
       )"
     >
       {/* Top Header / Mode Bar */}
-      <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 border-b border-black/10 dark:border-white/10 pb-4">
         <div className="flex items-center gap-3">
           <div
             className={cx(
@@ -263,7 +263,7 @@ export function SleepConsolidationStudio({
               'flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
               redShiftMode
                 ? 'bg-amber-500/20 border-amber-500/50 text-status-warning-text'
-                : 'bg-white/5 border-white/10 text-faint hover:text-white',
+                : 'bg-black/[0.04] dark:bg-white/5 border-black/10 dark:border-white/10 text-faint hover:text-strong dark:hover:text-white',
             )}
           >
             {redShiftMode ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
@@ -346,7 +346,7 @@ export function SleepConsolidationStudio({
               return (
                 <div
                   key={cue.cardId}
-                  className="flex items-center justify-between rounded-xl border border-white/5 bg-white/5 px-3.5 py-2.5 text-xs transition-colors hover:bg-white/10"
+                  className="flex items-center justify-between rounded-xl border border-black/[0.06] dark:border-white/5 bg-black/[0.04] dark:bg-white/5 px-3.5 py-2.5 text-xs transition-colors hover:bg-black/[0.06] dark:hover:bg-white/10"
                 >
                   <div className="flex items-center gap-2.5">
                     <IconButton
@@ -358,7 +358,7 @@ export function SleepConsolidationStudio({
                         'rounded-lg border',
                         isPlaying
                           ? 'bg-emerald-500/20 border-emerald-500 text-status-success-text'
-                          : 'bg-white/10 border-white/10 text-secondary hover:text-white',
+                          : 'bg-black/[0.06] dark:bg-white/10 border-black/10 dark:border-white/10 text-secondary hover:text-strong dark:hover:text-white',
                       )}
                     >
                       {isPlaying ? (
@@ -434,7 +434,7 @@ export function SleepConsolidationStudio({
       </div>
 
       {/* Bottom Night Mode Activation CTA */}
-      <div className="relative z-10 mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-t border-white/10 pt-4">
+      <div className="relative z-10 mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-t border-black/10 dark:border-white/10 pt-4">
         <div className="text-xs text-faint">
           {isNightActive ? (
             <span className="text-status-success-text font-semibold flex items-center gap-1.5">

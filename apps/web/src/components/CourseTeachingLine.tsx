@@ -197,7 +197,7 @@ export function CourseTeachingLine({
                 <input
                   value={teacherId}
                   onChange={(e) => setTeacherId(e.target.value)}
-                  className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur [@media(pointer:coarse)]:min-h-11"
+                  className="w-full rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur [@media(pointer:coarse)]:min-h-11"
                 />
               </label>
               <label className="min-w-0 flex-1 space-y-1 text-xs text-faint">
@@ -205,7 +205,7 @@ export function CourseTeachingLine({
                 <input
                   value={teacherName}
                   onChange={(e) => setTeacherName(e.target.value)}
-                  className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur [@media(pointer:coarse)]:min-h-11"
+                  className="w-full rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur [@media(pointer:coarse)]:min-h-11"
                 />
               </label>
               <label className="space-y-1 text-xs text-faint">
@@ -213,7 +213,7 @@ export function CourseTeachingLine({
                 <select
                   value={role}
                   onChange={(e) => setRole(e.target.value as TeachingRole)}
-                  className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur [@media(pointer:coarse)]:min-h-11"
+                  className="rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur [@media(pointer:coarse)]:min-h-11"
                 >
                   <option value="owner">{t.t('l9.teach.role.owner')}</option>
                   <option value="co_teacher">{t.t('l9.teach.role.coTeacher')}</option>

@@ -97,13 +97,13 @@ export function SceneAudioControl({ mixer }: { mixer: MixerState }) {
       {status === 'blocked' && (
         <div
           role="status"
-          className="absolute inset-x-4 top-24 mx-auto flex max-w-md items-center justify-between gap-3 rounded-xl bg-black/60 px-4 py-2.5 text-sm text-white backdrop-blur"
+          className="absolute inset-x-4 top-24 mx-auto flex max-w-md items-center justify-between gap-3 rounded-xl bg-black/[0.04] dark:bg-black/60 px-4 py-2.5 text-sm text-white backdrop-blur"
         >
           <span>{t('audio.session.resumeBanner')}</span>
           <button
             type="button"
             onClick={resume}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-white/15 px-3 py-1.5 text-xs font-medium hover:bg-white/25"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-black/[0.08] dark:bg-white/15 px-3 py-1.5 text-xs font-medium hover:bg-black/[0.08] dark:hover:bg-white/25"
           >
             <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
             {t('audio.session.resume')}
@@ -116,7 +116,7 @@ export function SceneAudioControl({ mixer }: { mixer: MixerState }) {
           type="button"
           onClick={pause}
           aria-label={t('audio.session.pause')}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-black/50 text-white/90 backdrop-blur hover:bg-black/70"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-black/[0.04] dark:bg-black/50 text-white/90 backdrop-blur hover:bg-black/[0.04] dark:hover:bg-black/70"
         >
           <Pause className="h-5 w-5" aria-hidden="true" />
         </button>
@@ -125,7 +125,7 @@ export function SceneAudioControl({ mixer }: { mixer: MixerState }) {
           type="button"
           onClick={status === 'paused' || status === 'blocked' ? resume : start}
           aria-label={t('audio.session.play')}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-black/50 text-white/90 backdrop-blur hover:bg-black/70"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-black/[0.04] dark:bg-black/50 text-white/90 backdrop-blur hover:bg-black/[0.04] dark:hover:bg-black/70"
         >
           <Play className="h-5 w-5" aria-hidden="true" />
         </button>

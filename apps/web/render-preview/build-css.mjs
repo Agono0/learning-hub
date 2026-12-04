@@ -10,7 +10,7 @@ const sources = [
   path.join(web, 'render-preview/entry.tsx'),
   path.join(web, 'src/ui'),
   path.join(web, 'src/components'),
-  path.join(web, 'app/diagnostics'),
+  path.join(web, 'app'),
 ]
   .map((p) => `@source ${JSON.stringify(p)};`)
   .join('\n')

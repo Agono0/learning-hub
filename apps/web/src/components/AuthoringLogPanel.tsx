@@ -60,7 +60,7 @@ export function AuthoringLogPanel({
                   <li
                     key={row.id}
                     data-testid="authoring-log-row"
-                    className="flex flex-wrap items-baseline justify-between gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm"
+                    className="flex flex-wrap items-baseline justify-between gap-2 rounded-xl border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-white/5 px-3 py-2 text-sm"
                   >
                     <span>{t.t(row.line.key, row.line.params)}</span>
                     <span dir="ltr" className="text-xs text-faint">
