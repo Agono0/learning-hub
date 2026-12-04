@@ -5,6 +5,8 @@
  * copy and the RTL layout instead of a mock. State comes from the query string:
  *   ?locale=ar&changed=1   Arabic, with the wrap up note showing
  *   ?locale=en             English
+ *   ?numerals=arab         the reader's own digit choice (default: Latin, what 'auto' writes)
+ *   ?now=04:20             pins the clock, so a shot reads the same range tomorrow
  */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
@@ -21,11 +23,20 @@ registerCatalog('ar', ar)
 const params = new URLSearchParams(window.location.search)
 const locale = params.get('locale') ?? 'en'
 const changed = params.get('changed') === '1'
+const numerals = params.get('numerals') ?? 'auto'
+const digits = numerals === 'arab' ? 'arab' : 'latn'
 document.documentElement.lang = locale
 document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr'
 
 const day = localDayKey(new Date())
-const now = new Date()
+const now = (() => {
+  const pinned = params.get('now')
+  if (!pinned) return new Date()
+  const [h, m] = pinned.split(':').map(Number)
+  const at = new Date()
+  at.setHours(h, m, 0, 0)
+  return at
+})()
 const nowMinute = now.getHours() * 60 + now.getMinutes()
 const block = (offsetMin: number, minutes: number, label: string): PlanBlockRow => ({
   id: offsetMin,
@@ -50,8 +61,9 @@ createRoot(document.getElementById('root')!).render(
   <div className="mx-auto max-w-2xl p-6">
     <FocusPlanStrip
       plan={plan}
-      t={createAppTranslator(locale, 'latn').t}
+      t={createAppTranslator(locale, digits).t}
       locale={locale}
+      numerals={numerals}
       planChanged={changed}
       onStart={() => {}}
     />

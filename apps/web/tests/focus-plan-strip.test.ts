@@ -38,6 +38,7 @@ const html = (locale: 'en' | 'ar', over: Partial<React.ComponentProps<typeof Foc
       plan,
       t: createAppTranslator(locale, 'latn').t,
       locale,
+      numerals: 'latn',
       onStart: () => {},
       planChanged: false,
       ...over,
@@ -62,12 +63,34 @@ describe('the plan strip', () => {
     expect(out).not.toContain('Today&#x27;s plan')
   })
 
+  it('keeps one numeral system on the card, the reader own preference', () => {
+    // Latin by default (what the app writes when nobody chose), Arabic-Indic when the reader chose
+    // it, and in both cases the times and the durations agree with each other. Bidi isolation marks
+    // come off first: the translator wraps an RTL value in them, and they are not part of the digit.
+    const plain = (markup: string) => markup.replace(/[\u2066-\u2069]/g, '')
+
+    const latin = plain(html('ar', { numerals: 'latn', t: createAppTranslator('ar', 'latn').t }))
+    expect(latin).toMatch(/[0-9]{2}:[0-9]{2}/)
+    expect(latin).toMatch(/[0-9]+ دقيقة/)
+    expect(latin).not.toMatch(/[\u0660-\u0669]/)
+
+    const arabic = plain(html('ar', { numerals: 'arab', t: createAppTranslator('ar', 'arab').t }))
+    expect(arabic).toMatch(/[\u0660-\u0669]{2}:[\u0660-\u0669]{2}/)
+    expect(arabic).toMatch(/[\u0660-\u0669]+ دقيقة/)
+    expect(arabic).not.toMatch(/[0-9]{2}:[0-9]{2}/)
+  })
+
+  it('says a single remaining block as a word, not a digit in a phrase', () => {
+    const out = html('ar')
+    expect(out).toContain('كتلة أخرى في خطتك')
+  })
+
   it('shows the running block, then three upcoming ones and what the cap left out', () => {
     const out = html('en')
     expect(out.match(/data-testid="focus-plan-block"/g)).toHaveLength(3)
     expect(out).toContain('Linear algebra')
     expect(out).toContain('data-testid="focus-plan-more"')
-    expect(out).toContain('1 more in your plan')
+    expect(out).toContain('One more in your plan')
   })
 
   it('renders nothing at all when the day has no blocks', () => {

@@ -45,5 +45,37 @@ const shots = [
       await context.close()
     }
   }
+  // One block row, cropped at 2x, in each digit system. The clock is pinned so the range in the
+  // crop is the same tomorrow, and the row text is printed beside it: the crop is the evidence,
+  // this line says what it reads.
+  for (const [numerals, name] of [
+    ['auto', 'focus-plan-row-ar.png'],
+    ['arab', 'focus-plan-row-ar-arab.png'],
+  ]) {
+    const context = await browser.newContext({
+      viewport: { width: 1280, height: 900 },
+      deviceScaleFactor: 2,
+      colorScheme: 'light',
+      locale: 'ar-EG',
+    })
+    const page = await context.newPage()
+    await page.goto(
+      `file://${path.join(__dirname, 'focus-plan.html')}?locale=ar&changed=1&now=04:20&numerals=${numerals}`,
+      { waitUntil: 'load' },
+    )
+    await page.waitForTimeout(600)
+    const row = page.locator('[data-testid="focus-plan-block"]').first()
+    const box = await row.boundingBox()
+    // A little margin around the row: the range sits flush against its trailing edge, and a clip on
+    // the box alone shaves the last glyph.
+    await page.screenshot({
+      path: `/downloads/${name}`,
+      clip: { x: box.x - 10, y: box.y - 8, width: box.width + 20, height: box.height + 16 },
+    })
+    const rowText = await row.innerText()
+    const currentText = await page.locator('[data-testid="focus-plan-current"]').innerText()
+    console.log('row', numerals, JSON.stringify(rowText), '| current:', JSON.stringify(currentText))
+    await context.close()
+  }
   await browser.close()
 })()

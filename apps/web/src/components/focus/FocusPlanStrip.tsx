@@ -10,6 +10,7 @@
 
 import { CalendarClock, Play } from 'lucide-react'
 import { Button } from '@/ui'
+import { formatMoment } from '@/lib/app-locale'
 import type { PlanBlockView } from '@learning-hub/core/focus/plan-handoff/ambient-read'
 import { MIN_PLANNED_MINUTES } from '@learning-hub/core/focus/plan-handoff/plan-start'
 import {
@@ -23,13 +24,33 @@ import {
 type Translate = (key: string, vars?: Record<string, string | number>) => string
 
 /**
- * The clock time a block starts and ends at, in the reader's own locale. The caller wraps it in
- * dir="ltr": a range reads start then end, and in an RTL paragraph the two would otherwise swap.
+ * The digits this card uses: the reader's own preference, and Latin when they have not chosen one,
+ * which is what the app already does for every other number (`language.numerals` 'auto' writes a
+ * number the way `String()` does). One card, one system, whichever they picked.
  */
-function timeRange(view: PlanBlockView, locale: string): string {
-  const tag = locale === 'ar' ? 'ar-EG' : 'en-GB'
-  const format = (iso: string) =>
-    new Intl.DateTimeFormat(tag, { hour: '2-digit', minute: '2-digit' }).format(new Date(iso))
+function digitsFor(numerals: string): 'arab' | 'latn' {
+  return numerals === 'arab' ? 'arab' : 'latn'
+}
+
+/**
+ * The clock time a block starts and ends at. Both ends go through the app's own moment formatter
+ * with those same digits, so the times and the durations on one row cannot disagree. The caller
+ * wraps it in `dir="ltr"`: a range reads start then end, and in an RTL paragraph the two would
+ * otherwise swap.
+ */
+function timeRange(view: PlanBlockView, locale: string, numerals: string): string {
+  const format = (iso: string) => {
+    const time =
+      formatMoment(iso, locale, 'time', {
+        numerals: digitsFor(numerals),
+        format: { hour: '2-digit', minute: '2-digit' },
+      }) ?? ''
+    // Each end is its own isolated run, in the direction the app already writes a time in Arabic: the
+    // meridiem sits on the same side of the digits for either numeral system. Without the isolation
+    // the two meridiems swap around the dash, and `05:00 ص - 05:45 ص` lays out as `05:00 ص 05:45 - ص`,
+    // which reads end before start.
+    return `\u2067${time}\u2069`
+  }
   return `${format(view.startsAt)} - ${format(view.endsAt)}`
 }
 
@@ -37,12 +58,15 @@ export function FocusPlanStrip({
   plan,
   t,
   locale,
+  numerals,
   onStart,
   planChanged,
 }: {
   plan: FocusPlan
   t: Translate
   locale: string
+  /** The reader's `language.numerals` preference; 'auto' and anything unknown read as Latin. */
+  numerals: string
   /** Pre-fill the start screen from this block. The learner still starts the session themselves. */
   onStart: (view: PlanBlockView) => void
   /** Whether the plan changed while a session ran, so the wrap up carries the note. */
@@ -68,7 +92,7 @@ export function FocusPlanStrip({
           <span className="text-tertiary">{t('focus.plan.now')}</span>{' '}
           <span className="font-medium">{plan.current.title}</span>{' '}
           <span className="text-tertiary" dir="ltr">
-            {timeRange(plan.current, locale)}
+            {timeRange(plan.current, locale, numerals)}
           </span>
         </p>
       )}
@@ -82,7 +106,7 @@ export function FocusPlanStrip({
               data-testid="focus-plan-block"
             >
               <span className="text-tertiary" dir="ltr">
-                {timeRange(view, locale)}
+                {timeRange(view, locale, numerals)}
               </span>
               <span className="font-medium">{view.title}</span>
               <span className="text-tertiary">

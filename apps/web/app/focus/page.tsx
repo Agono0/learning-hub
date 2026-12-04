@@ -405,6 +405,8 @@ export default function FocusPage() {
   // timer keeps running.
   const sharedOn = useStoredSetting<boolean>('focus.shared.enabled') === true
   const hideTitleOn = useStoredSetting<boolean>('focus.shared.hide-title') === true
+  // The digits every number on the screen uses, the plan strip included (spec 13.11 FMT-001).
+  const numeralsPref = useStoredSetting<string>('language.numerals') ?? 'auto'
   const privacy: DisplayPrivacy = { shared: sharedOn, hideTitle: hideTitleOn }
   const { t: tShared } = useAppTranslator(locale ?? 'en')
   // Study-room membership (spec 08 file 13, AMB-1304). The locked screen renders
@@ -953,6 +955,7 @@ export default function FocusPage() {
                     plan={plan}
                     t={tShared}
                     locale={locale ?? 'en'}
+                    numerals={numeralsPref}
                     planChanged={planChanged}
                     onStart={(view) => {
                       const start = startFromBlock(view)
