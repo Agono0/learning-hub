@@ -5,6 +5,7 @@ Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-
 **The claim.** `restoreAll` (`packages/db/src/backup.ts:313`) takes every table that is present and reinserts the file's rows: it deletes every non-device-local table in reverse dependency order and then inserts what the backup carries. Every decision about what must not travel, or must be re-evaluated rather than restored, therefore has to be written as an explicit exclusion, or the restore silently overrides it. One blanket export keeps producing defects that look unrelated.
 
 **The two exclusions that do work**, and they are the model for any fix:
+
 - `DEVICE_LOCAL_TABLES` (`packages/db/src/backup.ts:89`): exported as empty and never deleted or overwritten by a restore. Credentials, keys and this device's push endpoints stay put.
 - `findIdentifiers` (`packages/db/src/backup-file.ts:56`) with ENC-050 rule 3: refuses a key that names an account, a device or a host, so a backup cannot carry one at all.
 
