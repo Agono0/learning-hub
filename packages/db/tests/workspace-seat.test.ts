@@ -196,20 +196,37 @@ describe('the creator has a seat in a workspace they just created', () => {
     expect(principalLookup({ db }).actorOwnsOrBelongs('', 'anything')).toBe(false)
   })
 
-  it('an owner-pinned key on a page workspace is refused; the same key on a tenant works', () => {
+  it('a key on a page workspace authenticates only for a seated principal', () => {
     const page = createPageWorkspace('Key target', db)
-    const bad = createApiKey(
-      { workspaceId: page.id, principalId: OWNER, label: 'k', scopes: ['row:read'], now: 0 },
+    const lookup = principalLookup({ db })
+    // The install owner is seated in its own page workspaces, so its key authenticates there and
+    // its scopes still bound what it may do (PRM-004).
+    const ownerKey = createApiKey(
+      { workspaceId: page.id, principalId: OWNER, label: 'k', scopes: ['page:read'], now: 0 },
       db,
     )
-    const res = principalLookup({ db }).authenticateKey(bad.value, 'GET /api/v1/rows', 5)
-    expect(res.ok).toBe(false)
+    const res = lookup.authenticateKey(ownerKey.value, 'GET /api/pages', 5)
+    expect(res.ok).toBe(true)
+    expect(res.ok && res.scopes).toEqual(['page:read'])
+    // A key whose principal has no seat in the page workspace is refused.
+    const stranger = createApiKey(
+      {
+        workspaceId: page.id,
+        principalId: 'actor-stranger-00000000000099',
+        label: 'k-stranger',
+        scopes: ['page:read'],
+        now: 0,
+      },
+      db,
+    )
+    expect(lookup.authenticateKey(stranger.value, 'GET /api/pages', 5).ok).toBe(false)
+    // The same owner key on a tenant workspace works.
     const ws = tenant(OWNER, 'keyok')
     const good = createApiKey(
       { workspaceId: ws, principalId: OWNER, label: 'k2', scopes: ['row:read'], now: 0 },
       db,
     )
-    expect(principalLookup({ db }).authenticateKey(good.value, 'GET /api/v1/rows', 5).ok).toBe(true)
+    expect(lookup.authenticateKey(good.value, 'GET /api/v1/rows', 5).ok).toBe(true)
   })
 
   it('a deleted tenant workspace seats nobody; held-for-support and read-only-deleting still do', () => {
