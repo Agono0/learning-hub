@@ -99,6 +99,12 @@ const postSessionSchema = z.object({
     })
     .optional(),
   restored: z.boolean().optional(),
+  /** The session ended before its planned length (AMB-2300 rule 1). */
+  endedEarly: z.boolean().optional(),
+  /** Automatic pause was off, so interruptions were not tracked (AMB-2906). */
+  interruptionsUntracked: z.boolean().optional(),
+  /** The plan block the session was started from (F13). */
+  blockId: z.string().min(1).max(80).optional(),
   /** Session notes written during the session; attached once the record exists. */
   sessionNoteIds: z.array(z.string().max(80)).max(200).optional(),
 })
@@ -122,6 +128,9 @@ export const POST = withRoute(async (req: Request) => {
     noteId: body.noteId,
     interruptions: body.interruptions,
     restored: body.restored,
+    endedEarly: body.endedEarly,
+    interruptionsUntracked: body.interruptionsUntracked,
+    blockId: body.blockId,
     sceneName: body.sceneName,
     habitId: body.habitId,
   })
