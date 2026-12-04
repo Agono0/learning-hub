@@ -221,7 +221,7 @@ export function ConceptInspectorHUD({
       )}
 
       {/* Meta Specs */}
-      <div className="mb-4 flex items-center justify-between text-xs text-faint px-1">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs text-faint px-1">
         <span>
           Lapses: <strong className="text-neutral-900 dark:text-white">{lapses}</strong>
         </span>
