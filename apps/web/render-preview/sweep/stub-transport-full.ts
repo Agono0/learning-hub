@@ -119,6 +119,32 @@ const FIXTURES: Record<string, unknown> = {
       },
     ],
   },
+  // One body per shelf row: `/api/reading/<id>` is what the studio and the split panes load for a
+  // document. Longest key wins, so these beat the shelf list above.
+  '/api/reading/1': {
+    source: {
+      id: 1,
+      title: 'The River and Its Delta',
+      content:
+        '# The river\n\nRivers carry sediment downstream and build deltas where they meet the sea.\n\n# The delta\n\nThe delta is the record of everything the river dropped on the way. A delta grows where the current slows, and its shape is the shape of the floods that made it.\n\n# Field notes\n\nMeasure the bank at the same stake every year and the change is the river telling you what it carried.',
+    },
+  },
+  '/api/reading/2': {
+    source: {
+      id: 2,
+      title: 'Notes on Attention',
+      content:
+        '# A budget\n\nAttention is a budget, not a virtue.\n\n# What it buys\n\nWhat you spend it on is what you remember, and what you remember is what you can think with.\n\n# Night\n\nOne chapter, then stop: the last hour of the day is the hour that fixes the rest.',
+    },
+  },
+  '/api/reading/3': {
+    source: {
+      id: 3,
+      title: 'Two Columns, One Page',
+      content:
+        '# Two columns\n\nA two-column page reads down the left column and then down the right.\n\n# Extraction\n\nExtraction that runs across both columns scrambles the sentence, and the scramble is invisible until you read it back.',
+    },
+  },
   // Empty arena: /debate reads debates[0]/cases[0] in an effect and crashes on a bare {}.
   '/api/dialectic/arena': { debates: [], cases: [], fallacyCatalog: [] },
   // The shapes below come from each route's own handler (its Response.json payload), not from
