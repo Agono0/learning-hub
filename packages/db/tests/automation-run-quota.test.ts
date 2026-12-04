@@ -57,3 +57,34 @@ it('counts a started run, not a dropped duplicate, not a retry, not a plan', asy
   auto.claimRun({ ruleId: rule.id, workspaceId: 'w', sourceId: 'e2', now: now + 2 }, db.getDb())
   expect(auto.countRunsSince('w', now - 1000, db.getDb())).toBe(2)
 })
+
+it('a drop does not move the count, and drops are per period', async () => {
+  const db = await import('../src/index')
+  const rule = auto.createRule({ workspaceId: 'w2', ownerId: 'u', draft }, db.getDb())
+  const now = Date.now()
+  const periodStart = '2026-12-01T00:00:00.000Z'
+
+  auto.claimRun({ ruleId: rule.id, workspaceId: 'w2', sourceId: 'e1', now }, db.getDb())
+  expect(auto.countRunsSince('w2', now - 1000, db.getDb())).toBe(1)
+
+  // The refused claim is recorded as a drop, and the count it was refused by does not move.
+  auto.recordRunDrop(
+    { workspaceId: 'w2', ruleId: rule.id, runKey: 'k2', periodStart, now },
+    db.getDb(),
+  )
+  expect(auto.countRunsSince('w2', now - 1000, db.getDb())).toBe(1)
+  expect(auto.dropsInPeriod('w2', periodStart, db.getDb())).toHaveLength(1)
+
+  // A second drop in the same period is a second row, which is what "tell the owner once per
+  // period" counts; a drop in another period is not in this period's list.
+  auto.recordRunDrop(
+    { workspaceId: 'w2', ruleId: rule.id, runKey: 'k3', periodStart, now: now + 1 },
+    db.getDb(),
+  )
+  auto.recordRunDrop(
+    { workspaceId: 'w2', ruleId: rule.id, runKey: 'k4', periodStart: '2027-01-01T00:00:00.000Z', now },
+    db.getDb(),
+  )
+  expect(auto.dropsInPeriod('w2', periodStart, db.getDb())).toHaveLength(2)
+  expect(auto.countRunsSince('w2', now - 1000, db.getDb())).toBe(1)
+})
