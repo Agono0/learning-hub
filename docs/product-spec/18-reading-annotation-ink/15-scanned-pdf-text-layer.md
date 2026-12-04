@@ -2,7 +2,9 @@
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover documents that are images of pages: how we tell, how we make them searchable on request, and how the resulting text is kept honest. Verified baseline: no text extraction or OCR module exists in `packages/core/src` today, so every entry here is `[ ]` except where it reuses the anchoring model in `packages/core/src/anchored/`.
 As built (S8): `packages/core/src/pdf/text-state.ts` holds the state reading of TLR-001, and the reader says a scan is a
-scan once, in one line; recognition, storage, search over recognized text and export are still absent. Research: `research/audit-learning-ink.md` (verified). Camera capture OCR for the capture folder is a separate concern in 17.5 (OCR-001 to OCR-005); this file is about existing documents.
+scan once, in one line; recognition, storage, search over recognized text and export are still absent.
+As built (S5-RV5w): `packages/core/src/ocr/` holds the rules of TLR-002 to TLR-008 as pure functions with tests, and
+none of them has a caller: there is still no model, no run, no `page_text_layers` row and no export. Research: `research/audit-learning-ink.md` (verified). Camera capture OCR for the capture folder is a separate concern in 17.5 (OCR-001 to OCR-005); this file is about existing documents.
 
 ### TLR-001 Tell the user a document has no text
 
@@ -59,7 +61,8 @@ scan once, in one line; recognition, storage, search over recognized text and ex
 - **Test plan:** unit on the run state machine, manual run and cancel on a 40 page scan, check of background completion.
 - **Sources:** our design; the capture OCR pipeline in 17.5 is the reference for page handling.
 - **Baseline:** `[ ]` no recognition exists.
-- **Not built:** recognition needs a local OCR model, a run state machine, a worker job and three tables (`ocr_runs`, `ocr_pages`, `documents.ocr_language`); none of them exists in this tree, and the migrations reserved for this section are not needed by anything else in area 1.
+- **As built (S5-RV5w):** `packages/core/src/ocr/run.ts` is the run as a value: the default range is the pages without text (rule 2), a second run over a range an active run covers is refused and that run is named (rule 7), a range over 200 pages asks once with an estimate in milliseconds (rule 8), cancel stops after the page in flight and keeps the pages already done (rule 4), a failed page is marked failed and the run carries on with a retry of its own (rule 6), progress is a count with the page in flight named (rule 3), and a finished run owes one notice after the reader has left (rule 5). `packages/core/tests/ocr-run.test.ts` holds 12 cases.
+- **Not built:** recognition itself: there is no local model, no `apps/worker` job, no `POST /api/reading/docs/:id/ocr` route and no table (`ocr_runs`, `ocr_pages`, `documents.ocr_language`), so nothing here starts a run on a device. The range picker, the progress row and the per page states in the grid are UI this slice did not build, because they would have no run to show.
 - **Arabic and RTL:** Arabic recognition is offered only when the device model supports it, and the language choice is explicit per document rather than guessed from the text direction.
 
 ### TLR-003 Store the text layer with its positions
@@ -87,7 +90,8 @@ scan once, in one line; recognition, storage, search over recognized text and ex
 - **Test plan:** unit on box coordinates after rotation, manual highlight on a recognized page, storage size check on a 400 page scan.
 - **Sources:** `packages/core/src/anchored/` (verified anchoring model).
 - **Baseline:** `[ ]` no recognized text layer is stored.
-- **Not built:** a recognized layer needs word boxes from a run that does not exist, and `page_text_layers` to hold them; the text layer the reader shows is the one the extractor wrote at import, which is the native kind only.
+- **As built (S5-RV5w):** `packages/core/src/ocr/layer.ts` is the layer and the rules over it: word boxes in unrotated page space with `boxToPageSpace`, which takes a box measured on a rotated display back to the page so a rotation cannot invalidate it (rule 2), the kind and its label (rule 3), the searchable question a native and a recognized layer answer the same way (rule 4), the delete with the page and the keep on reorder (rule 6), and a re-run that keeps the previous layer as an older revision (rule 7). `packages/core/tests/ocr-layer.test.ts` holds 8 cases.
+- **Not built:** `page_text_layers` and its migration, so nothing writes a layer; a recognized layer needs word boxes from a run that does not exist. The recognized mark in the page header and in the export options is UI.
 - **Arabic and RTL:** boxes are page coordinates and never mirrored; recognized Arabic text keeps its logical order, and a right-to-left page stores boxes in visual order with a direction flag.
 
 ### TLR-004 Search inside the document, including recognized text
@@ -117,7 +121,8 @@ scan once, in one line; recognition, storage, search over recognized text and ex
 - **Sources:** `packages/core/src/anchored/` (verified), our design.
 - **Baseline:** `[~]` search over the native text layer exists and says no text yet on a scan; recognized hits do not.
 - **As built:** `packages/core/src/pdf/search.ts` searches the stored pages and `PdfReader.tsx` shows the result as a counter with previous and next, folding Arabic as the shared normalizer does; on a scan the empty result is the no text yet line rather than no match (TLR-001 rule 5).
-- **Not built:** the hits from recognized text (there is none to find), the grouping by page with a count per page, the jump that flashes the box, the crop reveal and the three character minimum; the search that exists is the reader's counter, not a grouped result list.
+- **As built (S5-RV5w):** `packages/core/src/ocr/search.ts` merges the two kinds of layer: hits grouped by page in page order with a count per page (rule 1), a recognized hit carrying its confidence band and a native one carrying none (rule 2), one line of context with the match offset so the reader can mark it (rule 3), the three character minimum as a hint rather than a scan (rule 8), and the no text yet answer for a document with no layer at all (rule 6). Folding is the reader's existing `foldForSearch`, and the match length is mapped back through it, so an Arabic hit is reported against the text as it was written (rule 7). `packages/core/tests/doc-search.test.ts` holds 8 cases.
+- **Not built:** the grouped result list, the jump that flashes the box and the crop reveal; the search that exists in the reader today is still its counter, and this module has no caller yet.
 - **Arabic and RTL:** the search field follows interface direction and accepts Arabic input; results show the original Arabic with the match marked.
 
 ### TLR-005 Quality, confidence and language choice
@@ -145,7 +150,8 @@ scan once, in one line; recognition, storage, search over recognized text and ex
 - **Test plan:** unit on band thresholds, manual run on a mixed Arabic and English page, review of the summary wording.
 - **Sources:** our design; no vendor accuracy number is adopted, per the template rule.
 - **Baseline:** `[ ]` no confidence is recorded.
-- **Not built:** a confidence band is a property of a recognition run, and no run exists; nothing here may claim an accuracy figure before there is one to band.
+- **As built (S5-RV5w):** `packages/core/src/ocr/quality.ts`: the bands are cut at 0.85 and 0.6 (rule 1), a page with no reading is low rather than high, low pages are named with counts by band (rule 2), the language list puts the device language first and always offers Arabic and English (rule 3), a language change is offered only on a low band (rule 5), and the only statement about quality is a band key, so no percentage can be written (rule 7). `packages/core/tests/ocr-quality.test.ts` holds 7 cases.
+- **Not built:** nothing records a confidence, because no run exists to produce one; the grid mark, the language picker and the low confidence summary are UI.
 - **Arabic and RTL:** Arabic recognition is offered explicitly and never inferred from the user's locale or from the script detected in a sample.
 
 ### TLR-006 Recognized text in copy, export and citations
@@ -172,7 +178,8 @@ scan once, in one line; recognition, storage, search over recognized text and ex
 - **Test plan:** unit on the note builder, manual copy and paste into a plain editor, check of the exported file metadata.
 - **Sources:** our design.
 - **Baseline:** `[ ]` no export option exists.
-- **Not built:** the recognized mark in copy, export and citation needs recognized text first and an export that writes a text layer (INX-002), neither of which exists.
+- **As built (S5-RV5w):** `packages/core/src/ocr/export-note.ts`: one note key is the sentence for all three surfaces (rule 6), a copy of more than one line carries it and a single line copies bare (rule 1), the note setting turns the paste note off (rule 7), a citation from a recognized page carries the key and its original page number (rule 4), and the export metadata is written whatever the setting says and names the model version (rule 2). `packages/core/tests/export-text.test.ts` holds 6 cases.
+- **Not built:** an export that writes a text layer (INX-002), so no PDF is produced with a recognized mark yet, and the copy and citation surfaces that would show the note.
 - **Arabic and RTL:** the note is written in the interface language and pastes with correct direction marks.
 
 ### TLR-007 Page images stay on the device
@@ -200,7 +207,8 @@ scan once, in one line; recognition, storage, search over recognized text and ex
 - **Test plan:** network inspection during a local run, unit on the consent guard, manual consent and revoke.
 - **Sources:** our design; privacy posture per `packages/core/src/permissions/index.ts` (verified).
 - **Baseline:** `[ ]` no recognition exists.
-- **Not built:** the consent guard belongs to a run, and a local run is the only path this product allows; with no run and no server option there is nothing to consent to, and nothing leaves the device today because nothing runs.
+- **As built (S5-RV5w):** `packages/core/src/ocr/consent.ts` is the guard: a device answers local or unavailable (rule 2), no server consent exists until the user gives one (rule 3), a server run passes only for the document and the pages the consent names and only before it expires (rules 3 and 4), a consent that names no pages, no purpose or no retention is refused rather than stored, the run row keeps what the run was sent under (rule 5), turning the option off names every held page (rule 7), and no consent permits training (rule 6). `packages/core/tests/ocr-consent.test.ts` holds 8 cases.
+- **Not built:** there is no server path to guard and no run row to write, so nothing leaves the device today because nothing runs; the consent block in the run dialog is UI.
 - **Arabic and RTL:** the consent text follows interface language and states the language of recognition explicitly.
 
 ### TLR-008 Re-recognize after the pages change
@@ -228,5 +236,6 @@ scan once, in one line; recognition, storage, search over recognized text and ex
 - **Test plan:** unit on the four change kinds, manual rebuild after a file update, check of a highlight after rebuild.
 - **Sources:** our design; the anchoring model from `packages/core/src/anchored/` (verified).
 - **Baseline:** `[ ]` no layer can be stale, because no layer is recognized.
-- **Not built:** staleness is about a recognized layer surviving a page change; with no recognized layer there is nothing to mark, and the four change kinds have no layer to compare against.
+- **As built (S5-RV5w):** `packages/core/src/ocr/staleness.ts`: a rotation, a crop and a reorder leave every layer matching its page, while a replace or an insert marks that page and a re-filed document marks all of them (rules 1 to 3), a stale layer still answers search and says it is stale (rule 4), a rebuild plan is the stale pages only and each clears as it finishes (rules 5 and 7), and a highlight whose box no longer sits on a word is listed for review rather than moved (rule 6). `packages/core/tests/ocr-staleness.test.ts` holds 8 cases.
+- **Not built:** `page_text_layers.stale_at` and the rebuild route, so no layer can be stale in the tree yet; the stale mark in the grid and the rebuild action are UI.
 - **Arabic and RTL:** no direction-specific behavior beyond the layer rules in TLR-003.
