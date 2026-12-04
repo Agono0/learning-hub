@@ -123,6 +123,14 @@ export default tseslint.config(
       ],
     },
   },
+  // The handler registry is a server-side routing table: every handler it names touches the
+  // database, and no client module reaches it (scripts/check-registry-server-only.mjs walks every
+  // `use client` module and fails if one ever does). The Node-only rule above covers
+  // `apps/web/src/hub/**` because hub code may run in the native webview; this file may not.
+  {
+    files: ['apps/web/src/hub/handlers-registry.ts'],
+    rules: { 'no-restricted-imports': 'off' },
+  },
   // AGENTS.md rule 1: No raw fetch in UI code.
   // Raw fetch silently breaks native apps — use apiGet/apiSend/apiUpload/apiStream/apiDownload from @/lib/transport.
   {
