@@ -191,6 +191,12 @@ export const NAV: NavGroup[] = [
         icon: BarChart3,
         shortLabel: 'Stats',
       },
+      {
+        href: '/exam-sim/board',
+        label: 'Exam board',
+        icon: BarChart3,
+        shortLabel: 'Board',
+      },
       { href: '/feynman', label: 'Feynman', icon: NotebookPen },
       {
         href: '/audio-commute',

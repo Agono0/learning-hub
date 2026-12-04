@@ -1673,10 +1673,16 @@ add('exam-profiles/templates/[id]/start', examProfileTemplateStart)
 add('exam-attempts', examAttempts)
 import * as examDates from '../server/handlers/exam-dates/route'
 import * as examDate from '../server/handlers/exam-dates/[id]/route'
+import * as examDateReminders from '../server/handlers/exam-dates/[id]/reminders/route'
+import * as examDateRemindersDispatch from '../server/handlers/exam-dates/reminders/dispatch/route'
+import * as examsBoard from '../server/handlers/exams/board/route'
 import * as academicCalendars from '../server/handlers/academic-calendars/route'
 import * as academicCalendar from '../server/handlers/academic-calendars/[id]/route'
 add('exam-dates', examDates)
 add('exam-dates/[id]', examDate)
+add('exam-dates/[id]/reminders', examDateReminders)
+add('exam-dates/reminders/dispatch', examDateRemindersDispatch)
+add('exams/board', examsBoard)
 add('academic-calendars', academicCalendars)
 add('academic-calendars/[id]', academicCalendar)
 add('devices/pairing', devicesPairing)

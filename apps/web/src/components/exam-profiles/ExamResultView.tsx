@@ -95,7 +95,7 @@ export function ExamResultView({ attemptId }: { attemptId: number | null }) {
   }
   if (attemptQuery.isLoading) return <Skeleton className="m-4 h-64" />
   if (attemptQuery.isError || !attemptQuery.data) {
-    return <Callout tone="warning">{t('exam.result.failed')}</Callout>
+    return <Callout tone="warning">{t('exam.result.loadFailed')}</Callout>
   }
 
   const { attempt, profile, sections } = attemptQuery.data

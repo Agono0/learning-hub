@@ -117,6 +117,7 @@ import { captureConversionMigration } from './620-capture-conversion'
 import { automationRunDropsMigration } from './621-automation-run-drops'
 import { vaultContentEpochMigration } from './622-vault-content-epoch'
 import { examTemplateWorkspaceMigration } from './623-exam-template-workspace'
+import { examDateRemindersMigration } from './624-exam-date-reminders'
 import { examIntegrityEventsMigration } from './625-exam-integrity-events'
 import { examDisputesMigration } from './626-exam-disputes'
 import { examCertificatesMigration } from './627-exam-certificates'
@@ -856,6 +857,9 @@ export const MIGRATIONS: readonly Migration[] = [
   // The workspace an exam template belongs to (B4). Number 623, reserved for S8: one text column,
   // defaulted to the install's own workspace so rows written before it keep the scope they have.
   examTemplateWorkspaceMigration,
+  // Pending reminders for an exam date (C3). Number 624, reserved for S9: one table of what will
+  // fire and when, rewritten when the date moves.
+  examDateRemindersMigration,
   // Integrity events and consent for a sitting (C7). Number 625, reserved for S10; one migration
   // covers both of its tables and is idempotent.
   examIntegrityEventsMigration,
