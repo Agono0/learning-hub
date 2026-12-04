@@ -31,12 +31,7 @@ jobs:
   shots:
     name: Render the section's screens
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    env:
-      # The production build is what the specs run against, the same way the ui job in ci.yml runs.
-      LH_PROD: '1'
-      # next build aborts with exit 134 (heap OOM) below this on a 7 GB runner.
-      NODE_OPTIONS: --max-old-space-size=6144
+    timeout-minutes: 60
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -59,10 +54,12 @@ jobs:
       - name: Install Playwright browsers
         run: bash scripts/ci-retry.sh npx playwright install --with-deps chromium
 
-      - name: Build
-        run: |
-          set -o pipefail
-          npm run build 2>&1 | tee "$RUNNER_TEMP/next-build.log"
+      # Rendered against `next dev`, not the production bundle the ui job in ci.yml uses, because
+      # `next build` does not complete on this tree today: Turbopack fails the app-client worker
+      # chunk for apps/web/src/hub/worker.ts (renameSync, unlinkSync and writeFileSync from node:fs
+      # are not exported for the browser target). That is a product build defect, reported to the
+      # orchestra rather than worked around here. Once it is fixed, put the build step back and set
+      # LH_PROD: '1', and the job renders the production bundle like the merge gate does.
 
       # The section's surfaces and the two screens that had no browser spec before this branch.
       - name: Playwright shots at 1280 and 360
