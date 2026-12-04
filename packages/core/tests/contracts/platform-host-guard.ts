@@ -9,7 +9,7 @@
  * absent config is deny-by-default rather than open (rule 4).
  *
  * Conformance harness, not a feature: no shipped code imports this module, and the package build
- * excludes it. It exists to hold the spec line and apps/web/src/lib/host-guard.ts together, so a change
+ * excludes it. It exists to hold the spec line and packages/core/src/platform-host-guard together, so a change
  * on either side fails the test that reads that file.
  */
 

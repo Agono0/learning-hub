@@ -193,3 +193,23 @@ export function checkRequest(request: GuardRequest, config: GuardConfig): GuardV
   }
   return { ok: true }
 }
+
+function envList(value: string | undefined): string[] {
+  return (value ?? '')
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter(Boolean)
+}
+
+/**
+ * Read the guard settings from an environment record. `TAURI_DEV_HOST` (native dev on a LAN IP) is
+ * served as a host, nothing else. This is the only reader: the Next proxy imports it from here, so
+ * the web server cannot run a different rule than the one tested (rule 4).
+ */
+export function readGuardConfig(env: Readonly<Record<string, string | undefined>>): GuardConfig {
+  return {
+    allowedHosts: [...envList(env.LEARNING_HUB_ALLOWED_HOSTS), ...envList(env.TAURI_DEV_HOST)],
+    allowedOrigins: envList(env.LEARNING_HUB_ALLOWED_ORIGINS),
+    extensionIds: envList(env.LEARNING_HUB_EXTENSION_IDS),
+  }
+}

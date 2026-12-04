@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest'
 import {
   checkRequest,
   isSecretRoute,
-  parseHost,
+  parseHostValue as parseHost,
   readGuardConfig,
   type GuardConfig,
   type GuardRequest,
-} from '../src/lib/host-guard'
+} from '@learning-hub/core/platform-host-guard'
 
 const cfg = (over: Partial<GuardConfig> = {}): GuardConfig => ({
   allowedHosts: [],
@@ -247,4 +247,15 @@ describe('one guard, the stricter rules (backslash paths and malformed hosts)', 
       expect(checkRequest({ ...base, host }, cfg)).toMatchObject({ ok: false, status: 421 })
     },
   )
+})
+
+describe('one guard, one copy', () => {
+  it('the proxy imports the core module and the app keeps no second implementation', async () => {
+    const { existsSync, readFileSync } = await import('node:fs')
+    const { resolve } = await import('node:path')
+    const proxy = readFileSync(resolve(__dirname, '../proxy.ts'), 'utf8')
+    expect(proxy).toContain("from '@learning-hub/core/platform-host-guard'")
+    expect(proxy).not.toMatch(/from '\.\/src\/lib\/host-guard'/)
+    expect(existsSync(resolve(__dirname, '../src/lib/host-guard.ts'))).toBe(false)
+  })
 })

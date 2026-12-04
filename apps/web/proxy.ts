@@ -1,10 +1,10 @@
 /**
  * Next 16 proxy (formerly middleware): refuses requests whose Host or Origin this server does not
- * serve. Logic and limits live in src/lib/host-guard.ts. Only runs for the Node web target; the
+ * serve. Logic and limits live in @learning-hub/core/platform-host-guard, the only copy. Only runs for the Node web target; the
  * Tauri static export has no server (`pageExtensions: ['tsx']` also drops this file there).
  */
 import { NextResponse, type NextRequest } from 'next/server'
-import { checkRequest, readGuardConfig } from './src/lib/host-guard'
+import { checkRequest, readGuardConfig } from '@learning-hub/core/platform-host-guard'
 
 const guardConfig = readGuardConfig(process.env)
 
