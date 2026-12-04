@@ -38,6 +38,7 @@ import { ar as ar_a16_private_vault_offline } from './a16-private-vault-offline.
 import { ar as ar_a16_settings_state } from './a16-settings-state.ar'
 import { ar as ar_a16_shared_device } from './a16-shared-device.ar'
 import { ar as ar_a16_site_access } from './a16-site-access.ar'
+import { ar as ar_a16_support_surface } from './a16-support-surface.ar'
 import { ar as ar_a16_time_limits } from './a16-time-limits.ar'
 import { ar as ar_a16_watched_folders } from './a16-watched-folders.ar'
 import { ar as ar_a16b_cognitive_forms } from './a16b-cognitive-forms.ar'
@@ -226,6 +227,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_a16_settings_state,
   ar_a16_shared_device,
   ar_a16_site_access,
+  ar_a16_support_surface,
   ar_a16_time_limits,
   ar_a16_watched_folders,
   ar_a16b_cognitive_forms,

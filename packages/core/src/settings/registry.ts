@@ -529,6 +529,20 @@ export const SETTINGS_REGISTRY = defineRegistry([
     apply: 'live',
   },
   {
+    // What the app may send when it crashes (spec 27.47, ENC-464 rules 3 and 4). A per-device
+    // choice, because a shared machine's crash belongs to the machine, and the default is review:
+    // nothing leaves before a person has seen the report.
+    id: 'privacy.crash-reports.mode',
+    section: 'privacy',
+    labelKey: 'settings.privacy.crashReportsMode.label',
+    descriptionKey: 'settings.privacy.crashReportsMode.description',
+    type: 'enum',
+    options: ['review', 'automatic', 'off'],
+    default: 'review',
+    scope: 'device',
+    apply: 'live',
+  },
+  {
     // The quieter default is the safe one (privacy/notify-shared rule 1): a notification says the
     // app has something rather than what it is, until the person asks for titles.
     id: 'privacy.notify.show-titles',
