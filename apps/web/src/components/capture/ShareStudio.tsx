@@ -90,6 +90,7 @@ import { createShareRetryScheduler, type ShareRetryScheduler } from '@/lib/share
 import { OUTBOX_ACCOUNT, drainLocalOutbox, localOutboxStore } from '@/lib/capture-outbox-store'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import type { Translator } from '@learning-hub/core/i18n'
 import {
   captureNotification,
   queueSharedFile,
@@ -120,9 +121,15 @@ function formatContainerSize(bytes: number): string {
 }
 
 /** What a refused share says: which limit, and how many have been refused so far. */
-function refusalLine(refusal: 'items' | 'bytes' | null, dropped: number): string {
-  const limit = refusal === 'items' ? 'ten shares' : '20 MB'
-  return `The handoff container is full (${limit}), so this share was refused. ${dropped} refused so far.`
+function refusalLine(
+  t: Translator['t'],
+  refusal: 'items' | 'bytes' | null,
+  dropped: number,
+): string {
+  const limit = t(
+    refusal === 'items' ? 'capture.i18n.share.limitItems' : 'capture.i18n.share.limitBytes',
+  )
+  return t('capture.i18n.share.refusalFull', { limit, dropped })
 }
 
 function newClientId(): string {
@@ -161,7 +168,11 @@ interface Arrived {
  * The payload that arrived with the share. The GET path reads the address; the POST path reads the
  * handoff meta the route kept. Both go through `buildSharePayload` and then `shareToItem`.
  */
-function arrivedFrom(q: URLSearchParams, handoff: ShareHandoffMeta | null): Arrived {
+function arrivedFrom(
+  t: Translator['t'],
+  q: URLSearchParams,
+  handoff: ShareHandoffMeta | null,
+): Arrived {
   const refused = q.get('refused')
   const handoffId = q.get('handoff')
   if (refused === 'too-large') {
@@ -170,7 +181,7 @@ function arrivedFrom(q: URLSearchParams, handoff: ShareHandoffMeta | null): Arri
   if (refused === 'unsupported-mime') {
     return {
       item: null,
-      refusal: 'This app shared a file type the capture target cannot take.',
+      refusal: t('capture.i18n.share.refuseUnsupported'),
       sourceApp: null,
       handoffId: null,
     }
@@ -178,7 +189,7 @@ function arrivedFrom(q: URLSearchParams, handoff: ShareHandoffMeta | null): Arri
   if (refused === 'empty') {
     return {
       item: null,
-      refusal: 'The share carried nothing to save.',
+      refusal: t('capture.i18n.share.refuseEmpty'),
       sourceApp: null,
       handoffId: null,
     }
@@ -191,8 +202,8 @@ function arrivedFrom(q: URLSearchParams, handoff: ShareHandoffMeta | null): Arri
       item: null,
       refusal:
         result.reason === 'unsupported-mime'
-          ? 'This app shared a file type the capture target cannot take.'
-          : 'The share carried nothing to save.',
+          ? t('capture.i18n.share.refuseUnsupported')
+          : t('capture.i18n.share.refuseEmpty'),
       sourceApp,
       handoffId: id,
     }
@@ -200,7 +211,7 @@ function arrivedFrom(q: URLSearchParams, handoff: ShareHandoffMeta | null): Arri
   return { item: result.item, refusal: null, sourceApp, handoffId: id }
 }
 
-function readShareFromAddress(): Arrived {
+function readShareFromAddress(t: Translator['t']): Arrived {
   if (typeof window === 'undefined') {
     return { item: null, refusal: null, sourceApp: null, handoffId: null }
   }
@@ -209,7 +220,7 @@ function readShareFromAddress(): Arrived {
   if (isHandoffId(q.get('handoff'))) {
     return { item: null, refusal: null, sourceApp: null, handoffId: q.get('handoff') }
   }
-  return arrivedFrom(q, null)
+  return arrivedFrom(t, q, null)
 }
 
 export function ShareStudio() {
@@ -219,7 +230,7 @@ export function ShareStudio() {
   const sheetRef = useRef<HTMLDivElement | null>(null)
   const saveRef = useRef<HTMLDivElement | null>(null)
 
-  const [arrived, setArrived] = useState<Arrived>(readShareFromAddress)
+  const [arrived, setArrived] = useState<Arrived>(() => readShareFromAddress(t))
   const item = arrived.item
   const [text, setText] = useState(() =>
     arrived.item !== null && arrived.item.kind !== 'link'
@@ -293,7 +304,7 @@ export function ShareStudio() {
   /** Read the handoff container a previous launch left behind (SHR-003 rules 1 and 2). */
   const recoverHandoff = useCallback(async () => {
     // The sheet's own POST share (the id in the address) is shown to the person, not drained.
-    const shown = readShareFromAddress().handoffId
+    const shown = readShareFromAddress(t).handoffId
     const { items, dropped } = await shareHandoffStore.peek()
     const waiting = items.filter((item) => item.entry.id !== shown)
     if (waiting.length === 0 && dropped === 0) {
@@ -324,7 +335,7 @@ export function ShareStudio() {
     if (delivered > 0) await drainLocalOutbox()
     setRecovered({ delivered, dropped })
     await refresh()
-  }, [refresh])
+  }, [refresh, t])
 
   useEffect(() => {
     void recoverHandoff()
@@ -340,7 +351,7 @@ export function ShareStudio() {
       try {
         const meta = await apiGet<ShareHandoffMeta>(HANDOFF_PATH, { handoff: id })
         if (!live) return
-        const next = arrivedFrom(new URLSearchParams(window.location.search), meta)
+        const next = arrivedFrom(t, new URLSearchParams(window.location.search), meta)
         setArrived(next)
         if (next.item !== null && next.item.kind !== 'link') {
           setText(normaliseSharedText(next.item.body))
@@ -365,18 +376,18 @@ export function ShareStudio() {
           if (admitted.accepted && !byReference) {
             void apiSend(`${HANDOFF_PATH}?handoff=${id}`, 'DELETE').catch(() => undefined)
           } else if (!admitted.accepted) {
-            setStatus(refusalLine(admitted.refusal, admitted.dropped))
+            setStatus(refusalLine(t, admitted.refusal, admitted.dropped))
           }
           setContainerBytes(await shareHandoffStore.sizeBytes())
         }
       } catch {
-        if (live) setStatus('The shared file is no longer here. Share it again from the other app.')
+        if (live) setStatus(t('capture.i18n.share.fileGone'))
       }
     })()
     return () => {
       live = false
     }
-  }, [arrived.handoffId, arrived.item])
+  }, [arrived.handoffId, arrived.item, t])
 
   // SHR-008: the sheet is measured, not asserted. The number is the time until the save button is
   // laid out and clickable, which is what a person waits for.
@@ -406,11 +417,11 @@ export function ShareStudio() {
     if (item === null) return
     const trimmed = trimThenRefuse(item.kind === 'link' ? item.body : text)
     if (trimmed.kind === 'refuse') {
-      setStatus('Nothing to save: the share was empty once trimmed.')
+      setStatus(t('capture.i18n.share.emptyTrimmed'))
       return
     }
     if (item.kind === 'link' && !isShareableUrl(item.body)) {
-      setStatus('That address is not one this app can open, so it was not saved.')
+      setStatus(t('capture.i18n.share.badAddress'))
       return
     }
     if (item.byteSize !== null && tooLarge(item.byteSize, SHARE_MAX_BYTES)) {
@@ -462,10 +473,10 @@ export function ShareStudio() {
       )
       setContainerBytes(await shareHandoffStore.sizeBytes())
       if (!admitted.accepted) {
-        setStatus(refusalLine(admitted.refusal, admitted.dropped))
+        setStatus(refusalLine(t, admitted.refusal, admitted.dropped))
         return
       }
-      setStatus('The outbox is full, so this share waits for the next launch.')
+      setStatus(t('capture.i18n.share.outboxFull'))
       return
     }
     // CAP-11: the shared photo follows its capture on the outbox, so the bytes are not lost.
@@ -491,14 +502,14 @@ export function ShareStudio() {
     if (action.dismisses) setDismissed(true)
     const where =
       destination === null
-        ? 'Saved to the inbox.'
-        : `Saved as a ${effect.creates} in ${destination.name}.`
+        ? t('capture.i18n.share.savedInbox')
+        : t(`capture.i18n.share.savedAs.${effect.creates}`, { deck: destination.name })
     setStatus(
       cleanedUrl !== null && cleanedUrl !== item.body
-        ? `${where} The address was cleaned to ${cleanedUrl}, without the tracking parameters.`
+        ? t('capture.i18n.share.cleaned', { where, url: cleanedUrl })
         : where,
     )
-    toast({ title: 'Share saved', tone: 'success' })
+    toast({ title: t('capture.i18n.share.toast'), tone: 'success' })
   }
 
   const chooseDestination = (chip: DestinationChip) => {
@@ -506,8 +517,8 @@ export function ShareStudio() {
     if (!tap.opens) {
       setStatus(
         tap.template === 'capture.share.destination.readOnly'
-          ? `${chip.name} is read only, so it cannot take this share.`
-          : 'That destination cannot take this share.',
+          ? t('capture.i18n.share.readOnlyStatus', { name: chip.name })
+          : t('capture.i18n.share.cannotTake'),
       )
       return
     }
@@ -521,8 +532,11 @@ export function ShareStudio() {
     setPickerOpen(sheetAction('choose-destination').kind === 'open-picker')
     setStatus(
       memory.remembered
-        ? `${chip.name} is remembered for ${arrived.sourceApp ?? 'this app'} and offered next time.`
-        : `Destination: ${chip.name}.`,
+        ? t('capture.i18n.share.rememberedFor', {
+            name: chip.name,
+            app: arrived.sourceApp ?? t('capture.i18n.share.thisApp'),
+          })
+        : t('capture.i18n.share.destination', { name: chip.name }),
     )
   }
 
@@ -578,11 +592,11 @@ export function ShareStudio() {
 
   if (dismissed) {
     return (
-      <Panel title="Share sheet">
+      <Panel title={t('capture.i18n.share.title')}>
         <Callout tone="success">
-          Saved.{' '}
+          {t('capture.i18n.share.savedDone')}{' '}
           <a className="underline" href="/inbox">
-            Open the inbox
+            {t('capture.i18n.share.openInbox')}
           </a>
         </Callout>
       </Panel>
@@ -591,23 +605,20 @@ export function ShareStudio() {
 
   return (
     <Panel
-      title="Share sheet"
+      title={t('capture.i18n.share.title')}
       actions={
         // The sheet's open budget is a spec claim (SNB-001), not product copy: /capture/share is a
         // shipped route, so the readout stays in development builds only.
         process.env.NODE_ENV !== 'production' && openMs !== null ? (
           <Badge tone={withinTarget(openMs) ? 'success' : 'warning'}>
-            opened in {openMs} ms (target {SHEET_INTERACTIVE_MS} ms)
+            {t('capture.i18n.share.openBudget', { ms: openMs, target: SHEET_INTERACTIVE_MS })}
           </Badge>
         ) : null
       }
     >
       <div ref={sheetRef} className="space-y-3">
         {item === null ? (
-          <p className="text-sm text-tertiary">
-            Nothing was shared with this screen. Share a link, a text or a file from another app and
-            it lands here.
-          </p>
+          <p className="text-sm text-tertiary">{t('capture.i18n.share.nothingShared')}</p>
         ) : (
           <>
             <div className="flex flex-wrap items-center gap-2">
@@ -621,31 +632,25 @@ export function ShareStudio() {
             </div>
             {item.kind !== 'link' && (
               <TextArea
-                label="What will be saved"
+                label={t('capture.i18n.share.whatSaved')}
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 rows={4}
-                hint="Kept as it arrived: only line endings are normalised."
+                hint={t('capture.i18n.share.whatSavedHint')}
               />
             )}
             {item.kind !== 'link' && mixesDirection(text) && (
-              <p className="text-xs text-tertiary">
-                This text mixes Arabic and Latin letters, so each run keeps its own direction.
-              </p>
+              <p className="text-xs text-tertiary">{t('capture.i18n.share.mixesDirection')}</p>
             )}
             {trimmedTitle.truncated && (
-              <Callout tone="warning">
-                The title was cut at 300 characters; the cut never splits a character.
-              </Callout>
+              <Callout tone="warning">{t('capture.i18n.share.titleCut')}</Callout>
             )}
           </>
         )}
 
         {pickerOpen && chips.length > 0 && (
           <div className="space-y-2 rounded-[16px] border border-white/10 p-3">
-            <p className="text-sm text-tertiary">
-              The last decks you used. A deck gets a note unless you ask for a card.
-            </p>
+            <p className="text-sm text-tertiary">{t('capture.i18n.share.lastDecks')}</p>
             <div className="flex flex-wrap gap-2">
               {chips.map((chip) => (
                 <Button
@@ -655,9 +660,9 @@ export function ShareStudio() {
                   aria-disabled={!chip.writable}
                 >
                   {chip.name}
-                  {!chip.writable ? ' (read only)' : ''}
+                  {!chip.writable ? ` ${t('capture.i18n.share.readOnlyChip')}` : ''}
                   {rememberedChip(rememberedTargetId, target?.id ?? null).offered
-                    ? ' · remembered'
+                    ? ` · ${t('capture.i18n.share.rememberedChip')}`
                     : ''}
                 </Button>
               ))}
@@ -668,7 +673,7 @@ export function ShareStudio() {
                 checked={makeCard}
                 onChange={(e) => setMakeCard(e.target.checked)}
               />
-              Make a card instead of a note
+              {t('capture.i18n.share.makeCard')}
             </label>
           </div>
         )}
@@ -681,17 +686,17 @@ export function ShareStudio() {
           className="flex flex-wrap gap-2"
         >
           <Button loading={false} disabled={item === null} onClick={() => void saved(target)}>
-            Save
+            {t('capture.i18n.share.save')}
           </Button>
           <Button
             variant="secondary"
             disabled={item === null}
             onClick={() => {
               setPickerOpen(sheetAction('choose-destination').keepsPayload)
-              setStatus('Choose where this goes. The share is kept while you pick.')
+              setStatus(t('capture.i18n.share.choosePrompt'))
             }}
           >
-            Choose destination
+            {t('capture.i18n.share.chooseDestination')}
           </Button>
           <Button
             variant="ghost"
@@ -700,58 +705,62 @@ export function ShareStudio() {
               if (action.dismisses) setDismissed(true)
             }}
           >
-            Dismiss
+            {t('capture.i18n.share.dismiss')}
           </Button>
         </div>
         {position.covered && (
           <p className="text-xs text-tertiary">
-            The save button is raised {position.raisedBy} px so the keyboard cannot cover it.
+            {t('capture.i18n.share.keyboardRaised', { px: position.raisedBy })}
           </p>
         )}
       </div>
 
       {slow !== null && slow.log && (
         <Callout tone="warning">
-          This sheet took longer than {SLOW_OPEN_MS} ms to open. Trace id share-
-          {Math.round((openMs ?? 0) / 1000)}-{openMs} is recorded so the device can be found later.
+          {t('capture.i18n.share.slowOpen', {
+            limit: SLOW_OPEN_MS,
+            trace: `share-${Math.round((openMs ?? 0) / 1000)}-${openMs}`,
+          })}
         </Callout>
       )}
 
       <div className="space-y-2 rounded-[16px] border border-white/10 p-3 text-sm">
-        <div className="font-medium">While the sheet is open</div>
+        <div className="font-medium">{t('capture.i18n.share.openHeading')}</div>
         <p className="text-tertiary">
-          Nothing opens behind the sheet: no database and no sync engine start here, and it is
-          styled from design tokens alone. Language comes from{' '}
-          {languageSource(false, typeof navigator === 'undefined' ? 'en' : navigator.language)}{' '}
-          until the account settings arrive.
+          {t('capture.i18n.share.openBody', {
+            source: languageSource(
+              false,
+              typeof navigator === 'undefined' ? 'en' : navigator.language,
+            ),
+          })}
         </p>
       </div>
 
       <div className="space-y-2 rounded-[16px] border border-white/10 p-3 text-sm">
-        <div className="font-medium">Waiting shares</div>
+        <div className="font-medium">{t('capture.i18n.share.waitingHeading')}</div>
         <p>
           {waiting.count === 0
-            ? 'Nothing is waiting.'
-            : `${waiting.count} ${waiting.count === 1 ? 'item is' : 'items are'} waiting to send.`}{' '}
-          {waiting.includesTitle || waiting.includesText
-            ? ''
-            : 'The notification names the count and nothing about the content.'}
+            ? t('capture.i18n.share.nothingWaiting')
+            : t('capture.i18n.share.waitingCount', { count: waiting.count })}{' '}
+          {waiting.includesTitle || waiting.includesText ? '' : t('capture.i18n.share.countOnly')}
         </p>
         {failure !== null && (
           <p className="text-tertiary">
-            A share failed: {failure.reason}.{' '}
-            {lockScreenThumbnail() === null ? 'No preview is shown on the lock screen.' : ''}
+            {t('capture.i18n.share.failedLine', { reason: failure.reason })}{' '}
+            {lockScreenThumbnail() === null ? t('capture.i18n.share.noLockPreview') : ''}
           </p>
         )}
         {firstFailure !== undefined && (
           <div className="space-y-2">
             <p className="text-tertiary">
               {nextAttempt !== null && nextAttempt.kind === 'retry'
-                ? `Next automatic attempt in ${Math.round(nextAttempt.delayMs / 1000)} s.`
-                : 'The automatic attempts are spent; the item stays here as failed.'}{' '}
+                ? t('capture.i18n.share.nextAttempt', {
+                    seconds: Math.round(nextAttempt.delayMs / 1000),
+                  })
+                : t('capture.i18n.share.attemptsSpent')}{' '}
               {payloadLife !== null && payloadLife.keep
-                ? `The payload is kept for ${SHARE_FAILED_KEEP_DAYS} days after the failure.`
-                : 'The payload passed its seven day window and goes with one notice.'}
+                ? t('capture.i18n.share.payloadKept', { days: SHARE_FAILED_KEEP_DAYS })
+                : t('capture.i18n.share.payloadPassed')}
             </p>
             <Button
               variant="secondary"
@@ -764,48 +773,43 @@ export function ShareStudio() {
                   .then(refresh)
               }}
             >
-              Retry this share
+              {t('capture.i18n.share.retry')}
             </Button>
             <a
               className="underline"
               href={`/inbox?selected=${notificationTap(firstFailure.clientId).selectedItemId}`}
             >
-              Open it in the inbox
+              {t('capture.i18n.share.openInInbox')}
             </a>
           </div>
         )}
         {droppedNotice > 0 && (
           <p className="text-tertiary" role="status">
-            A failed share was removed after {SHARE_FAILED_KEEP_DAYS} days.
+            {t('capture.i18n.share.removedAfter', { days: SHARE_FAILED_KEEP_DAYS })}
           </p>
         )}
         {sizeRefusalRetried() === false && (
-          <p className="text-xs text-tertiary">
-            A share refused for its size is never retried, because waiting does not shrink it.
-          </p>
+          <p className="text-xs text-tertiary">{t('capture.i18n.share.sizeNeverRetried')}</p>
         )}
         {privacySettingApplies('share') && (
-          <p className="text-xs text-tertiary">
-            The lock screen privacy setting covers share notifications too.
-          </p>
+          <p className="text-xs text-tertiary">{t('capture.i18n.share.lockPrivacy')}</p>
         )}
       </div>
 
       {recovered !== null && recovered.delivered + recovered.dropped > 0 && (
         <Callout tone="neutral">
-          {recovered.delivered} share{recovered.delivered === 1 ? '' : 's'} recovered from the last
-          launch
+          {t('capture.i18n.share.recovered', { count: recovered.delivered })}
           {recovered.dropped > 0
-            ? `, and ${recovered.dropped} more ${recovered.dropped === 1 ? 'was' : 'were'} refused by the container limit`
+            ? ` ${t('capture.i18n.share.recoveredDropped', { count: recovered.dropped })}`
             : ''}
-          .
         </Callout>
       )}
       {blocksOnMainApp() === false && (
         <p className="text-xs text-tertiary">
-          The handoff never waits for the main app: the container holds ten shares and 20 MB, and a
-          share past either limit is refused with the count shown here. Container now:{' '}
-          {formatContainerSize(containerBytes)} of {formatContainerSize(HANDOFF_MAX_BYTES)}.
+          {t('capture.i18n.share.handoff', {
+            used: formatContainerSize(containerBytes),
+            max: formatContainerSize(HANDOFF_MAX_BYTES),
+          })}
         </p>
       )}
     </Panel>

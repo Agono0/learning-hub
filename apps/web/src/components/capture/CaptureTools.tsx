@@ -83,19 +83,19 @@ export function CaptureTools() {
         </p>
       )}
       <Tabs<Tool>
-        label="Capture tool"
+        label={t('capture.i18n.tools.label')}
         value={tool}
         onChange={setTool}
         items={[
-          { key: 'quick', label: 'Quick box' },
-          { key: 'clip', label: 'Clip a page' },
-          { key: 'selection', label: 'From a selection' },
-          { key: 'templates', label: 'Templates' },
-          { key: 'structure', label: 'Template structure' },
-          { key: 'voice', label: 'Voice' },
+          { key: 'quick', label: t('capture.i18n.tools.quick') },
+          { key: 'clip', label: t('capture.i18n.tools.clip') },
+          { key: 'selection', label: t('capture.i18n.tools.selection') },
+          { key: 'templates', label: t('capture.i18n.tools.templates') },
+          { key: 'structure', label: t('capture.i18n.tools.structure') },
+          { key: 'voice', label: t('capture.i18n.tools.voice') },
           { key: 'scan', label: t('capture.scan.tab.scan') },
           { key: 'extras', label: t('capture.scan.tab.extras') },
-          { key: 'queue', label: 'Queue' },
+          { key: 'queue', label: t('capture.i18n.tools.queue') },
         ]}
       />
       {tool === 'quick' && <QuickCaptureBox />}
