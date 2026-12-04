@@ -114,7 +114,9 @@ export { ToastProvider, useToast, type ToastInput, type ToastTone } from './Toas
 export { ProgressBar, ProgressRing } from './Progress'
 export { InkPad, type InkPadProps } from './InkPad'
 export { RelatedPanel } from './RelatedPanel'
-export { Markdown } from './Markdown'
+// Markdown is deliberately NOT re-exported here: it is the only thing in this barrel that reaches
+// the maths renderer (katex), and a barrel import from any of 500 files then pays for it. Import it
+// directly: `import { Markdown } from '@/ui/Markdown'`.
 export { cx } from './cx'
 export { PermissionGate } from './PermissionGate'
 export { ErrorBoundary } from './ErrorBoundary'

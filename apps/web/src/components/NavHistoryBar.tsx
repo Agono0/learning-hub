@@ -7,6 +7,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { canGoBack, canGoForward } from '@learning-hub/core/nav/index'
 import { IconButton } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
+import { readDirection } from '@/lib/use-direction'
 import {
   getHistorySnapshot,
   serverHistorySnapshot,
@@ -44,7 +45,7 @@ export function NavHistoryBar() {
     const onKey = (e: KeyboardEvent) => {
       if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
-      const rtl = document.documentElement.dir === 'rtl'
+      const rtl = readDirection() === 'rtl'
       const back = (e.key === 'ArrowLeft') !== rtl
       e.preventDefault()
       step(back ? 'back' : 'forward')

@@ -27,8 +27,8 @@ import {
   Button,
   Panel,
   ProgressBar,
-  Markdown,
 } from '@/ui'
+import { Markdown } from '@/ui/Markdown'
 import { apiGet } from '@/lib/transport'
 import { MetacognitionRealDataPanel } from './MetacognitionRealDataPanel'
 import { getSharedAudioContext } from '@/lib/audio-graph'

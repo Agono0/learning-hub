@@ -22,7 +22,8 @@ import {
   GenerativeChallengeItem,
 } from '@learning-hub/core/generation'
 import { GenerationTier } from '@learning-hub/core/generation'
-import { Badge, Button, DesirableDifficultyHUD, Markdown, Panel, ProgressBar } from '@/ui'
+import { Badge, Button, DesirableDifficultyHUD, Panel, ProgressBar } from '@/ui'
+import { Markdown } from '@/ui/Markdown'
 import { getSharedAudioContext } from '@/lib/audio-graph'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
 import {

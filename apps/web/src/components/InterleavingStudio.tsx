@@ -24,7 +24,8 @@ import {
   ProblemCategory,
   StructuralInvarianceSession,
 } from '@learning-hub/core/interleaving/structural-invariance-engine'
-import { Badge, Button, InterleavingHUD, Markdown, Panel, ProgressBar } from '@/ui'
+import { Badge, Button, InterleavingHUD, Panel, ProgressBar } from '@/ui'
+import { Markdown } from '@/ui/Markdown'
 import { apiGet, apiSend } from '@/lib/transport'
 import { getSharedAudioContext } from '@/lib/audio-graph'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'

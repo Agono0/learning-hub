@@ -139,7 +139,7 @@ export function StartSearchSessionSheet({
               className={[
                 'flex cursor-pointer items-start gap-2 rounded-2xl border p-3 text-sm',
                 mode === value
-                  ? 'border-rose-300 bg-rose-50/60 dark:border-rose-500/40 dark:bg-rose-500/10'
+                  ? 'border-(--ac-mid) bg-(--ac-mid)/10'
                   : 'border-neutral-200 dark:border-(--hub-border)',
               ].join(' ')}
             >
@@ -149,7 +149,7 @@ export function StartSearchSessionSheet({
                 value={value}
                 checked={mode === value}
                 onChange={() => setMode(value)}
-                className="mt-1 accent-rose-600"
+                className="mt-1 accent-(--ac-strong)"
               />
               <span>
                 <span className="block font-medium">{t(`l6.searchSession.mode.${value}`)}</span>
@@ -173,7 +173,7 @@ export function StartSearchSessionSheet({
                 className={[
                   'rounded-full border px-3 py-1 text-xs',
                   order === value
-                    ? 'border-rose-300 bg-rose-50/60 text-rose-700 dark:border-rose-500/40 dark:bg-rose-500/10 dark:text-rose-300'
+                    ? 'border-(--ac-mid) bg-(--ac-soft) text-(--ac-strong)'
                     : 'border-neutral-200 text-secondary dark:border-(--hub-border)',
                 ].join(' ')}
               >
@@ -214,7 +214,7 @@ export function StartSearchSessionSheet({
                 <button
                   type="button"
                   onClick={() => search && onWiden(search.query)}
-                  className="text-sm font-medium text-rose-600 hover:underline dark:text-rose-400"
+                  className="text-sm font-medium text-(--ac-strong) underline-offset-2 hover:underline dark:text-(--ac-text)"
                 >
                   {t('l6.searchSession.empty.widen')}
                 </button>
@@ -229,7 +229,7 @@ export function StartSearchSessionSheet({
                 <button
                   type="button"
                   onClick={() => setMode('practice')}
-                  className="text-sm font-medium text-rose-600 hover:underline dark:text-rose-400"
+                  className="text-sm font-medium text-(--ac-strong) underline-offset-2 hover:underline dark:text-(--ac-text)"
                 >
                   {t('l6.searchSession.excluded.practise')}
                 </button>

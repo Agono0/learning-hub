@@ -107,6 +107,7 @@ import { exportScheduleRunsMigration } from './108-export-schedule-runs'
 import { pageWidthMigration } from './109-page-width'
 import { pageFooterHeaderDateMigration } from './534-page-footer-header-date'
 import { certificateLearnerKeyMigration } from './542-certificate-learner-key'
+import { onlineThemesMigration } from './610-online-themes'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
 import { focusPinAttemptsMigration } from './124-focus-pin-attempts'
@@ -797,6 +798,8 @@ export const MIGRATIONS: readonly Migration[] = [
   // merge: 543 is main's session-notes-followups and 607 is main's learner-study-state.
   examWorkspaceScopeMigration,
   invoiceSettlementsMigration,
+  // Installed community themes (spec 07.03 MKT-701), number 610 (renumbered from 537 at merge; 609 was main's highest).
+  onlineThemesMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

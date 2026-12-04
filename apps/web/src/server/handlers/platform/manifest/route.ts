@@ -2,12 +2,12 @@
  * GET /api/platform/manifest — the web app manifest the browser and an install
  * prompt fetch (PWS-002).
  *
- * The shipped file is `apps/web/public/manifest.webmanifest`, and it stays the
- * single source of the members it already carries: name, icons, start URL,
- * scope, share target. This route adds the members PWS-002 requires and the
- * static file cannot express on its own - a language, a direction, and the two
+ * The members come from `shipped.ts`, the single source: name, icons, start URL, scope, share
+ * target. This route adds the members PWS-002 requires - a language, a direction, and the two
  * launcher shortcuts - through `withAccessibleInstall`, so the rule lives in
- * `packages/core/src/platform/manifest.ts` and not in a copy of it here.
+ * `packages/core/src/platform/manifest.ts` and not in a copy of it here. The static file
+ * `apps/web/public/manifest.webmanifest` (for the static export and native shells) is generated from
+ * the same document by `npm run gen:manifest`, and a test compares its bytes with it.
  *
  * Public by design: the browser fetches this before anyone has a session, and
  * it carries no workspace or learner data. It is declared in PUBLIC_ROUTES with

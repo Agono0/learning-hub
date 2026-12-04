@@ -757,7 +757,7 @@ export function ProductiveFailureStudio() {
                 step={1}
                 value={affectiveRating}
                 onChange={(e) => setAffectiveRating(Number(e.target.value))}
-                className="w-full accent-rose-500 cursor-pointer"
+                className="w-full accent-(--ac-strong) cursor-pointer"
               />
               <p className="text-11 text-tertiary">
                 Kapur (2016) demonstrated that learners who experience authentic epistemic impasse

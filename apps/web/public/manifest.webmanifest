@@ -28,6 +28,15 @@
       "purpose": "any"
     }
   ],
+  "share_target": {
+    "action": "/capture/share",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  },
   "lang": "en",
   "dir": "ltr",
   "shortcuts": [
@@ -40,13 +49,4 @@
       "url": "/reading/continue"
     }
   ]
-  "share_target": {
-    "action": "/capture/share",
-    "method": "GET",
-    "params": {
-      "title": "title",
-      "text": "text",
-      "url": "url"
-    }
-  }
 }

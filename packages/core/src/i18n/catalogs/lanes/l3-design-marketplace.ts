@@ -296,6 +296,15 @@ export const en: Record<string, string> = {
   'design.policy.refused.member_theme': 'This workspace keeps one design, so members cannot pick.',
   'design.policy.refused.surface_override': 'Surface overrides are off in this workspace.',
   'design.policy.refused.contrast': 'This design misses the contrast level the admin set.',
+  'design.printSet.title': 'Print set for exports',
+  'design.printSet.inherited': 'This design has no print set of its own, so the neutral set is used for export.',
+  'design.printSet.from': 'Exports use the print set {name} stores, version {v}.',
+  'design.printSet.role.text': 'Body text',
+  'design.printSet.role.muted': 'Secondary text',
+  'design.printSet.role.rule': 'Rules',
+  'design.printSet.role.accent': 'Accent',
+  'design.printSet.role.surface': 'Paper',
+  'design.printSet.role.code': 'Code background',
 }
 
 export const ar: Record<string, string> = {
@@ -581,4 +590,13 @@ export const ar: Record<string, string> = {
   'design.policy.refused.member_theme': 'مساحة العمل هذه تحتفظ بتصميم واحد، فلا يختار الأعضاء.',
   'design.policy.refused.surface_override': 'تجاوزات السطح مُطفأة في مساحة العمل هذه.',
   'design.policy.refused.contrast': 'هذا التصميم لا يبلغ مستوى التباين الذي حدده المشرف.',
+  'design.printSet.title': 'مجموعة الطباعة للتصدير',
+  'design.printSet.inherited': 'هذا التصميم ليس له مجموعة طباعة خاصة به، لذا تُستخدم المجموعة المحايدة عند التصدير.',
+  'design.printSet.from': 'التصدير يستخدم مجموعة الطباعة التي يحفظها {name}، الإصدار {v}.',
+  'design.printSet.role.text': 'نص المتن',
+  'design.printSet.role.muted': 'النص الثانوي',
+  'design.printSet.role.rule': 'الخطوط الفاصلة',
+  'design.printSet.role.accent': 'اللون المميز',
+  'design.printSet.role.surface': 'الورق',
+  'design.printSet.role.code': 'خلفية الشيفرة',
 }
