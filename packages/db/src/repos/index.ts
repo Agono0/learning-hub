@@ -173,6 +173,7 @@ export { applyStoredPageRetention, planStoredPageRetention } from './page-histor
 export * from './page-slugs'
 export * from './page-audit'
 export * from './page-link-annotations'
+export * as pageRelationEdgesRepo from './page-relation-edges'
 export * from './backup-schedule'
 export * from './page-templates'
 export * from './new-page-settings'

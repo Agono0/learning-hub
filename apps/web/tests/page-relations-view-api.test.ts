@@ -18,6 +18,7 @@ let H: {
   links: typeof import('@/server/handlers/pages/[id]/links/route')
   annotations: typeof import('@/server/handlers/pages/[id]/link-annotations/route')
   view: typeof import('@/server/handlers/pages/[id]/relations-view/route')
+  pins: typeof import('@/server/handlers/pages/[id]/relations/route')
 }
 const req = (path: string, method = 'GET', body?: unknown) =>
   new Request(`http://localhost/api/${path}`, {
@@ -38,6 +39,7 @@ beforeAll(async () => {
     links: await import('@/server/handlers/pages/[id]/links/route'),
     annotations: await import('@/server/handlers/pages/[id]/link-annotations/route'),
     view: await import('@/server/handlers/pages/[id]/relations-view/route'),
+    pins: await import('@/server/handlers/pages/[id]/relations/route'),
   }
 })
 
@@ -122,4 +124,27 @@ it('warns when one page contradicts and the other says something else back', asy
   await typeFirstLink(scope, b.id, 'supports')
   const view = await read(scope, a.id)
   expect(view.rows.some((r) => r.warning === 'contradiction')).toBe(true)
+})
+
+it('lists a pinned page as a stored relation edge on both pages, and drops it on unpin', async () => {
+  const { scope, a, b } = await setup('Relations pinned')
+  const pin = await H.pins.POST(
+    req(`pages/${a.id}/relations?${scope}`, 'POST', { otherId: b.id }),
+    ctx(a.id),
+  )
+  expect(pin.status).toBe(201)
+  const read = async (id: string) =>
+    (await (await H.view.GET(req(`pages/${id}/relations-view?${scope}`), ctx(id))).json()) as {
+      edges: { otherId: string; otherTitle: string | null; direction: string; dimmed: boolean }[]
+    }
+  expect((await read(a.id)).edges).toEqual([
+    { otherId: b.id, otherTitle: 'Beta', propertyName: 'pinned', direction: 'both', dimmed: false },
+  ])
+  expect((await read(b.id)).edges[0]).toMatchObject({ otherId: a.id, direction: 'both' })
+  const gone = await H.pins.DELETE(
+    req(`pages/${a.id}/relations?${scope}&otherId=${b.id}`, 'DELETE'),
+    ctx(a.id),
+  )
+  expect(gone.status).toBe(200)
+  expect((await read(a.id)).edges).toEqual([])
 })

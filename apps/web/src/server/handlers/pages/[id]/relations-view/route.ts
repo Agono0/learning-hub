@@ -4,7 +4,11 @@
  * a pair that disagrees carries a warning, and a prerequisite loop is flagged. Computed on read:
  * nothing is stored, so an edit on one side cannot leave a stale warning behind.
  */
-import { listWorkspaceTypedRelations, pageTitlesIn } from '@learning-hub/db'
+import {
+  listWorkspaceTypedRelations,
+  pageRelationEdgesRepo,
+  pageTitlesIn,
+} from '@learning-hub/db'
 import { mutualPairs, relationRows } from '@learning-hub/core/knowledge-graph/link-inverse'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -22,6 +26,8 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
   )
   return Response.json({
     rows: rows.map((row) => ({ ...row, otherTitle: titles.get(row.otherId) ?? null })),
+    // KNW-531: the stored relation edges that touch this page, the reverse of a two-way pin included.
+    edges: pageRelationEdgesRepo.listPageRelationEdges(workspaceId, id),
     mutualPairs: mutualPairs(relations.filter((r) => r.from === id || r.to === id)),
   })
 })

@@ -24,6 +24,12 @@ const FALLBACK: Record<string, string> = {
   'relations.empty': 'No typed relations on this page yet.',
   'relations.untitled': 'Untitled page',
   'relations.failed': 'The relations could not be read.',
+  'relations.pinned-title': 'Pinned pages',
+  'relations.pinned.out': 'Pinned from this page',
+  'relations.pinned.in': 'Pinned from the other page',
+  'relations.pinned.both': 'Pinned both ways',
+  'relations.pinned.one-way': 'one way',
+  'relations.pinned.trashed': 'In the trash',
 }
 
 const t0: Translate = (key, params) => {
@@ -37,6 +43,15 @@ const t0: Translate = (key, params) => {
 
 export type RelationViewRow = RelationRow & { otherTitle: string | null }
 
+/** One stored relation edge touching the page (KNW-531): a pinned page, either side, or both. */
+export interface RelationEdgeRow {
+  otherId: string
+  otherTitle: string | null
+  propertyName: string
+  direction: 'out' | 'in' | 'both'
+  dimmed: boolean
+}
+
 /**
  * The relations this page sits in, read from both sides (KNW-182): what this page wrote reads as
  * its own word, what only the other page wrote reads as the inverse, and the pair that disagrees or
@@ -44,9 +59,11 @@ export type RelationViewRow = RelationRow & { otherTitle: string | null }
  */
 export function RelationsView({
   rows,
+  edges = [],
   t = t0,
 }: {
   rows: readonly RelationViewRow[]
+  edges?: readonly RelationEdgeRow[]
   t?: Translate
 }) {
   return (
@@ -58,11 +75,12 @@ export function RelationsView({
       <h2 className="text-sm font-medium text-neutral-800 dark:text-neutral-200">
         {t('relations.title')}
       </h2>
-      {rows.length === 0 ? (
+      {rows.length === 0 && edges.length === 0 ? (
         <p className="mt-2 text-xs text-neutral-500 dark:text-neutral-400">
           {t('relations.empty')}
         </p>
-      ) : (
+      ) : null}
+      {rows.length === 0 ? null : (
         <ul className="mt-2 space-y-2">
           {rows.map((row) => (
             <li
@@ -91,6 +109,36 @@ export function RelationsView({
           ))}
         </ul>
       )}
+      {edges.length === 0 ? null : (
+        <div className="mt-3">
+          <h3 className="text-xs font-medium text-neutral-600 dark:text-neutral-400">
+            {t('relations.pinned-title')}
+          </h3>
+          <ul className="mt-1 space-y-1">
+            {edges.map((edge) => (
+              <li
+                key={`${edge.otherId}:${edge.propertyName}`}
+                data-direction={edge.direction}
+                data-dimmed={edge.dimmed ? 'true' : 'false'}
+                className={`flex flex-wrap items-center gap-x-2 text-xs text-neutral-700 dark:text-neutral-300 ${edge.dimmed ? 'opacity-60' : ''}`}
+              >
+                <span className="font-medium">{edge.otherTitle ?? t('relations.untitled')}</span>
+                <span className="text-neutral-500 dark:text-neutral-400">
+                  {t(`relations.pinned.${edge.direction}`)}
+                  {edge.propertyName === 'pinned-one-way'
+                    ? `, ${t('relations.pinned.one-way')}`
+                    : ''}
+                </span>
+                {edge.dimmed ? (
+                  <span className="text-amber-700 dark:text-amber-400">
+                    {t('relations.pinned.trashed')}
+                  </span>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </section>
   )
 }
@@ -110,16 +158,21 @@ export function RelationsPanel({
 }) {
   const translate = t ?? t0
   const [rows, setRows] = useState<RelationViewRow[]>([])
+  const [edges, setEdges] = useState<RelationEdgeRow[]>([])
   const [failed, setFailed] = useState(false)
   useEffect(() => {
     if (!workspaceId || !pageId) return
     let live = true
-    apiGet<{ rows: RelationViewRow[] }>(`/api/pages/${encodeURIComponent(pageId)}/relations-view`, {
-      workspaceId,
-    })
+    apiGet<{ rows: RelationViewRow[]; edges: RelationEdgeRow[] }>(
+      `/api/pages/${encodeURIComponent(pageId)}/relations-view`,
+      {
+        workspaceId,
+      },
+    )
       .then((body) => {
         if (!live) return
         setRows(body.rows)
+        setEdges(body.edges)
         setFailed(false)
       })
       .catch(() => {
@@ -135,5 +188,5 @@ export function RelationsPanel({
         {translate('relations.failed')}
       </p>
     )
-  return <RelationsView rows={rows} t={translate} />
+  return <RelationsView rows={rows} edges={edges} t={translate} />
 }

@@ -2,7 +2,11 @@
 import { describe, expect, it } from 'vitest'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { RelationsView, type RelationViewRow } from '../src/components/pages/RelationsPanel'
+import {
+  RelationsView,
+  type RelationEdgeRow,
+  type RelationViewRow,
+} from '../src/components/pages/RelationsPanel'
 
 const row = (over: Partial<RelationViewRow> = {}): RelationViewRow => ({
   pageId: 'a',
@@ -17,8 +21,8 @@ const row = (over: Partial<RelationViewRow> = {}): RelationViewRow => ({
   cycle: false,
   ...over,
 })
-const render = (rows: RelationViewRow[]) =>
-  renderToStaticMarkup(React.createElement(RelationsView, { rows }))
+const render = (rows: RelationViewRow[], edges: RelationEdgeRow[] = []) =>
+  renderToStaticMarkup(React.createElement(RelationsView, { rows, edges }))
 
 describe('relations panel', () => {
   it('says there are none', () => {
@@ -37,5 +41,24 @@ describe('relations panel', () => {
   })
   it('names an untitled page', () => {
     expect(render([row({ otherTitle: null })])).toContain('Untitled page')
+  })
+  it('lists pinned pages with their direction, and dims one in the trash', () => {
+    const edge = (over: Partial<RelationEdgeRow> = {}): RelationEdgeRow => ({
+      otherId: 'b',
+      otherTitle: 'Beta',
+      propertyName: 'pinned',
+      direction: 'both',
+      dimmed: false,
+      ...over,
+    })
+    const html = render(
+      [],
+      [edge(), edge({ otherId: 'c', otherTitle: 'Gamma', direction: 'out', propertyName: 'pinned-one-way', dimmed: true })],
+    )
+    expect(html).not.toContain('No typed relations on this page yet.')
+    expect(html).toContain('Pinned both ways')
+    expect(html).toContain('Pinned from this page, one way')
+    expect(html).toContain('data-dimmed="true"')
+    expect(html).toContain('In the trash')
   })
 })

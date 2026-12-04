@@ -11265,6 +11265,26 @@ export const pageRelations = table(
 )
 export type PageRelationRow = typeof pageRelations.$inferSelect
 
+/**
+ * Stored edges of kind `relation` (KNW-531, migration 690): one row per target of a relation, kept
+ * in step by diffing each edit. A two-way relation's reverse edge is virtual and has no row.
+ */
+export const pageRelationEdges = table(
+  'page_relation_edges',
+  {
+    workspaceId: text('workspace_id').notNull(),
+    sourceId: text('source_id').notNull(),
+    targetId: text('target_id').notNull(),
+    kind: text('kind').notNull().default('relation'),
+    propertyName: text('property_name').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.sourceId, t.targetId, t.kind, t.propertyName] }),
+    index('page_relation_edges_target_idx').on(t.workspaceId, t.targetId),
+  ],
+)
+
 /** A related-panel row one person hid (spec 04.36 PGS-471 rule 5, migration 203). */
 export const relatedHidden = table(
   'related_hidden',
