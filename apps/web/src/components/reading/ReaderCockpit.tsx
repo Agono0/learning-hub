@@ -26,7 +26,7 @@ import {
   Sun,
 } from 'lucide-react'
 import type { CockpitState } from '@learning-hub/core/reading/cockpit'
-import { autoScrollSpeeds } from '@learning-hub/core/reading/cockpit'
+import { autoScrollSpeeds, exitControlVisible } from '@learning-hub/core/reading/cockpit'
 import type { PageFlowMode } from '@learning-hub/core/reading/flow'
 
 const chip =
@@ -87,6 +87,10 @@ export function ReaderCockpit({
 }) {
   const speeds = autoScrollSpeeds()
   const hidden = state.focus.active || state.fullscreen.active
+  // Full screen hides the way out on the second tap and puts it back on the next one; focus never
+  // does, because a session the reader cannot leave is a trap. The rule is the cockpit's, so this
+  // strip cannot invent a second answer to it.
+  const exitVisible = exitControlVisible(state)
 
   return (
     <section
@@ -98,18 +102,21 @@ export function ReaderCockpit({
       data-flow={state.flow}
       data-focus={state.focus.active ? 'on' : 'off'}
       data-fullscreen={state.fullscreen.active ? 'on' : 'off'}
+      data-exit-visible={exitVisible ? 'on' : 'off'}
     >
       {hidden ? (
         <div className="flex items-center justify-between gap-2">
           <p className="text-xs text-secondary">{labels.focusNote}</p>
-          <button type="button" className={chip} onClick={onExit} data-testid="reader-exit">
-            {state.fullscreen.active ? (
-              <Minimize className="h-4 w-4" aria-hidden />
-            ) : (
-              <Focus className="h-4 w-4" aria-hidden />
-            )}
-            {labels.exit}
-          </button>
+          {exitVisible && (
+            <button type="button" className={chip} onClick={onExit} data-testid="reader-exit">
+              {state.fullscreen.active ? (
+                <Minimize className="h-4 w-4" aria-hidden />
+              ) : (
+                <Focus className="h-4 w-4" aria-hidden />
+              )}
+              {labels.exit}
+            </button>
+          )}
         </div>
       ) : (
         <>

@@ -124,6 +124,45 @@ describe('the look before an EPUB is imported', () => {
   })
 })
 
+describe('what the conversion will do to the opening chapter', () => {
+  it('counts the notes it keeps, the link that leaves, and the marker whose note is missing', () => {
+    const result = preflightEpub(
+      book({
+        'OEBPS/text/one.xhtml':
+          '<html><body><p>The cell divides.' +
+          '<a epub:type="noteref" href="#n1"><sup>1</sup></a>' +
+          '<a epub:type="noteref" href="#n9"><sup>9</sup></a>' +
+          '<a href="https://example.com">the site</a></p>' +
+          '<aside epub:type="footnote" id="n1"><p>See chapter three.</p></aside></body></html>',
+      }),
+    )
+    expect(result.preview).toEqual({
+      notes: 1,
+      losses: ['footnote target missing'],
+      hasExternalLink: true,
+    })
+  })
+
+  it('reads the chapter the book opens on, not the navigation document the manifest lists first', () => {
+    // The nav is an xhtml file too, and it is listed first in the manifest; a preview built from it
+    // would count nothing and promise nothing.
+    const result = preflightEpub(book())
+    expect(result.preview).toEqual({ notes: 0, losses: [], hasExternalLink: false })
+  })
+
+  it('has no preview when the archive names no chapter it can read', () => {
+    const result = preflightEpub(
+      archive({
+        mimetype: 'application/epub+zip',
+        'META-INF/container.xml': CONTAINER,
+        'OEBPS/content.opf':
+          '<?xml version="1.0"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0"><manifest></manifest></package>',
+      }),
+    )
+    expect(result.preview).toBeNull()
+  })
+})
+
 describe('the parsers on their own', () => {
   it('ignores a nav link that points outside the book or at a fragment', () => {
     const chapters = chaptersFromNavDocument(

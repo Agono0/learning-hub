@@ -18,17 +18,24 @@ import React, {
 } from 'react'
 import {
   FIT_VIEW,
+  PAGE_MAX_ZOOM,
+  PAGE_MIN_ZOOM,
+  clampScale,
   firstPageSide,
   pageCounter,
   panBy,
+  pinchScale,
   prefetchPages,
   swipeDirection,
   swipeTurnsPage,
   toggleZoom,
+  zoomAt,
   spreadAt,
   turnFrom,
   type FixedPage,
   type PageSide,
+  type ZoomBox,
+  type ZoomPoint,
   type ZoomState,
 } from '@learning-hub/core'
 import type { BookDirection } from '@learning-hub/core'
@@ -64,6 +71,9 @@ export interface FixedLayoutSpreadProps {
     zoomReset: string
     /** The zoom as a percent, read out so a zoomed page is not mistaken for a fitted one. */
     zoomLevel: (percent: number) => string
+    /** One step in, and one step out, for a screen with no pinch (a desktop, a keyboard, a mouse). */
+    zoomIn: string
+    zoomOut: string
   }
   /** The reader that embeds this spread already draws its own header; it turns this off rather than draw two. */
   showHeader?: boolean
@@ -80,9 +90,15 @@ export function FixedLayoutSpread(props: FixedLayoutSpreadProps) {
   const [zoom, setZoom] = useState<ZoomState>(FIT_VIEW)
   const stage = useRef<HTMLDivElement | null>(null)
   const drag = useRef<{ x: number; y: number; startX: number; moved: number } | null>(null)
+  // Every finger on the page, by pointer id, and the pinch it started: two fingers are a scale
+  // change anchored between them, one finger is a drag. Keeping the start state means the scale is
+  // always the start scale times the finger ratio, never a running product that drifts.
+  const fingers = useRef(new Map<number, ZoomPoint>())
+  const pinch = useRef<{ distance: number; state: ZoomState } | null>(null)
+  const pinched = useRef(false)
   const boxOf = () => {
     const r = stage.current?.getBoundingClientRect()
-    const box = { width: r?.width ?? 0, height: r?.height ?? 0 }
+    const box: ZoomBox = { width: r?.width ?? 0, height: r?.height ?? 0 }
     return { box, rect: r }
   }
   // A new spread starts fitted: the zoom was for the page the reader was on.
@@ -108,12 +124,55 @@ export function FixedLayoutSpread(props: FixedLayoutSpreadProps) {
     setZoom((z) => toggleZoom(z, focal, box, box))
   }
   const onPointerDown = (e: PointerEvent) => {
-    drag.current = { x: e.clientX, y: e.clientY, startX: e.clientX, moved: 0 }
+    fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
     ;(e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId)
+    if (fingers.current.size >= 2) {
+      // The second finger ends any drag and starts the pinch: a page dragged and pinched at once
+      // goes where nobody asked, and the scale is measured from the fingers as they landed.
+      pinched.current = true
+      drag.current = null
+      const [first, second] = [...fingers.current.values()]
+      pinch.current =
+        first && second
+          ? { distance: Math.hypot(first.x - second.x, first.y - second.y), state: zoom }
+          : null
+      return
+    }
+    drag.current = { x: e.clientX, y: e.clientY, startX: e.clientX, moved: 0 }
   }
   const onPointerMove = (e: PointerEvent) => {
+    if (fingers.current.has(e.pointerId)) {
+      fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    }
+    if (fingers.current.size >= 2) {
+      const [first, second] = [...fingers.current.values()]
+      if (!first || !second) return
+      const { box, rect } = boxOf()
+      if (!rect) return
+      const distance = Math.hypot(first.x - second.x, first.y - second.y)
+      const centre = { x: (first.x + second.x) / 2, y: (first.y + second.y) / 2 }
+      const focal: ZoomPoint = {
+        x: centre.x - (rect.left + rect.width / 2),
+        y: centre.y - (rect.top + rect.height / 2),
+      }
+      if (pinch.current === null) {
+        pinch.current = { distance, state: zoom }
+        return
+      }
+      const start = pinch.current
+      setZoom(
+        zoomAt(
+          start.state,
+          pinchScale(start.state.scale, start.distance, distance),
+          focal,
+          box,
+          box,
+        ),
+      )
+      return
+    }
     const d = drag.current
-    if (!d || zoom.scale <= 1) return
+    if (!d || zoom.scale <= PAGE_MIN_ZOOM) return
     const { box } = boxOf()
     const delta = { x: e.clientX - d.x, y: e.clientY - d.y }
     d.x = e.clientX
@@ -122,15 +181,26 @@ export function FixedLayoutSpread(props: FixedLayoutSpreadProps) {
     setZoom((z) => panBy(z, delta, box, box))
   }
   const onPointerUp = (e: PointerEvent) => {
+    fingers.current.delete(e.pointerId)
+    if (fingers.current.size === 0) pinch.current = null
+    const wasPinching = pinched.current
+    if (fingers.current.size === 0) pinched.current = false
     const d = drag.current
     drag.current = null
-    if (!d) return
+    if (!d || wasPinching) return
     const { box } = boxOf()
     const dx = e.clientX - d.startX
     // Only a clear horizontal flick turns the page, and only when the zoomed page is already at that edge.
     if (Math.abs(dx) < 60 || !swipeTurnsPage(zoom, dx, box, box)) return
     const turn = swipeDirection(direction, dx)
     if (turn) props.onTurn?.(turn === 'next' ? 'next' : 'prev')
+  }
+
+  // A page with no pinch still needs a way in: one press is half again, and the scale rule decides where it stops.
+  const stepZoom = (direction: 1 | -1) => {
+    const { box } = boxOf()
+    const centre: ZoomPoint = { x: 0, y: 0 }
+    setZoom((z) => zoomAt(z, clampScale(z.scale + direction * 0.5), centre, box, box))
   }
 
   // Render in reading order and let the container's own direction place the pages: in an RTL block the first child is
@@ -251,14 +321,40 @@ export function FixedLayoutSpread(props: FixedLayoutSpreadProps) {
             ))}
           </div>
         </div>
-        {zoom.scale > 1 && (
-          <div className="mt-2 flex items-center justify-between gap-2 text-xs text-secondary">
-            <span data-zoom-level>{labels.zoomLevel(Math.round(zoom.scale * 100))}</span>
-            <button type="button" className="btn-ghost px-3 py-1" onClick={() => setZoom(FIT_VIEW)}>
+        <div className="mt-2 flex items-center justify-between gap-2 text-xs text-secondary">
+          <span data-zoom-level>{labels.zoomLevel(Math.round(zoom.scale * 100))}</span>
+          <span className="flex items-center gap-1">
+            <button
+              type="button"
+              className="btn-ghost px-3 py-1"
+              onClick={() => stepZoom(-1)}
+              disabled={zoom.scale <= PAGE_MIN_ZOOM}
+              aria-label={labels.zoomOut}
+              data-zoom-out
+            >
+              −
+            </button>
+            <button
+              type="button"
+              className="btn-ghost px-3 py-1"
+              onClick={() => stepZoom(1)}
+              disabled={zoom.scale >= PAGE_MAX_ZOOM}
+              aria-label={labels.zoomIn}
+              data-zoom-in
+            >
+              +
+            </button>
+            <button
+              type="button"
+              className="btn-ghost px-3 py-1"
+              onClick={() => setZoom(FIT_VIEW)}
+              disabled={zoom.scale <= PAGE_MIN_ZOOM}
+              data-zoom-reset
+            >
               {labels.zoomReset}
             </button>
-          </div>
-        )}
+          </span>
+        </div>
         <div className="mt-5 flex items-center justify-between border-t border-black/5 pt-3">
           {button('prev')}
           {button('next')}

@@ -28,12 +28,22 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { BookOpen, List, Search, Settings2, Share2, SlidersHorizontal, X } from 'lucide-react'
+import {
+  BookOpen,
+  List,
+  Search,
+  Settings2,
+  Share2,
+  SlidersHorizontal,
+  Undo2,
+  X,
+} from 'lucide-react'
 import {
   applyType,
   imageOnlyNotice,
   pageStyle,
   renderChapter,
+  scriptFor,
   swipeTurn,
   turnForKey,
   DEFAULT_READER_SETTINGS,
@@ -46,7 +56,13 @@ import {
 } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, PageHeader } from '@/ui'
-import { ARABIC_FONTS } from '@learning-hub/core/reading/arabic-fonts'
+import { ARABIC_FONTS, PREVIEW_KEY, fontsFor } from '@learning-hub/core/reading/arabic-fonts'
+import {
+  emptyBackStack,
+  popPosition,
+  pushPosition,
+  type BackStack,
+} from '@learning-hub/core/reading/epub-links'
 import { bannerKey } from '@learning-hub/core/reading/guest'
 import { locateInLines, markRun } from '@learning-hub/core/reading/book-search'
 import { currentSession } from '@/lib/reading-guest'
@@ -60,6 +76,8 @@ import {
   focusTick,
   handleCockpitKey,
   interruptAutoScroll,
+  KEEP_AWAKE_NOTE_KEY,
+  flowChoices,
   keepAwakeLine,
   notifyWhileFocused,
   readCockpit,
@@ -71,12 +89,16 @@ import {
   tapInFullscreen,
   tickAutoScroll,
   toggleAutoScroll,
+  spreadSize,
   turnStep,
   enterReaderFullscreen,
   leaveReaderFullscreen,
   type CockpitState,
+  type FocusEnding,
+  type KeyResult,
+  type Place,
 } from '@learning-hub/core/reading/cockpit'
-import { PAGE_FLOW_MODES, type PageFlowMode } from '@learning-hub/core/reading/flow'
+import type { PageFlowMode } from '@learning-hub/core/reading/flow'
 import { initialScrollPercent } from '@learning-hub/core/reading/reader-position'
 import { ReaderCockpit } from '@/components/reading/ReaderCockpit'
 import { ReaderToolsSheet } from '@/components/reading/ReaderToolsSheet'
@@ -256,6 +278,9 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
   const [settings, setSettings] = useState<ReaderSettings | null>(null)
   const [directionPreference, setDirectionPreference] = useState<DirectionPreference>('auto')
   const [cockpit, setCockpit] = useCockpit(sourceId)
+  // Where the reader was before a jump. A chapter link in a book is a place they leave, so the
+  // stack keeps the place they left and the Back control returns to it.
+  const [backStack, setBackStack] = useState<BackStack>(emptyBackStack)
   // A guest session writes nothing that outlives it (RDX-008): the position, the settings and the
   // direction are refused here, at the one place that saves them.
   const guest = useMemo(() => currentSession().kind === 'guest', [])
@@ -412,8 +437,12 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
 
   const chapter = book?.chapters[ordinal] ?? null
   const step = fixed ? PAGES_PER_SPREAD : turnStep(cockpit, width)
+  // What is drawn beside the current chapter is the spread rule's answer, not the turn's: the two
+  // agree today, and a screen that assumed they always will is how they stop agreeing.
   const spreadSecond =
-    !fixed && cockpit.flow === 'paged' && step === 2 ? (book?.chapters[ordinal + 1] ?? null) : null
+    !fixed && cockpit.flow === 'paged' && spreadSize(cockpit, width) === 2
+      ? (book?.chapters[ordinal + 1] ?? null)
+      : null
   const lines = useMemo(
     () => (chapter ? renderChapter(chapter.markdown, direction) : []),
     [chapter, direction],
@@ -451,6 +480,32 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
     },
     [count, savePosition],
   )
+
+  // A jump is a chapter link in the reader's own sense: the contents, the map, a search hit and a
+  // lost mark all take the reader somewhere else, so the place they left goes on the stack. Landing
+  // on the page already shown is not a move and does not push, or Back would step through nothing.
+  const pushPlace = useCallback(() => {
+    if (chapter === null) return
+    setBackStack((stack) => pushPosition(stack, { chapterId: chapter.id, offset: 0 }))
+  }, [chapter])
+
+  const jumpTo = useCallback(
+    (page: number) => {
+      if (page !== ordinal) pushPlace()
+      landOn(page)
+    },
+    [landOn, ordinal, pushPlace],
+  )
+
+  // Back pops one place and lands on it; an empty stack has nowhere to go and the control is not drawn.
+  const goBack = useCallback(() => {
+    const popped = popPosition(backStack)
+    setBackStack(popped.stack)
+    const to = popped.to
+    if (to === null) return
+    const index = (book?.chapters ?? []).findIndex((entry) => entry.id === to.chapterId)
+    if (index >= 0) landOn(index)
+  }, [backStack, book, landOn])
 
   // The layout resolves against the reading surface's real width, so "two columns only when the
   // screen is wide enough for both" is measured rather than assumed.
@@ -576,7 +631,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
       if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return
       setCockpit(interruptAutoScroll(cockpit, 'key'))
       if (settingsOpen || tocOpen || searchOpen) return
-      const result = handleCockpitKey(cockpit, event.key)
+      const result: KeyResult = handleCockpitKey(cockpit, event.key)
       if (result.handled) {
         event.preventDefault()
         setCockpit(result.state)
@@ -689,11 +744,8 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
     const fraction = scrollRef.current
       ? scrollRef.current.scrollTop / max
       : ordinal / Math.max(1, count)
-    const next = setFlow(cockpit, mode, {
-      page: ordinal + 1,
-      pageCount: Math.max(1, count),
-      fraction,
-    })
+    const place: Place = { page: ordinal + 1, pageCount: Math.max(1, count), fraction }
+    const next = setFlow(cockpit, mode, place)
     setCockpit(next.state)
     landOn(next.land.page - 1)
   }
@@ -707,7 +759,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
   }
 
   const exitEverything = () => {
-    const ending = endFocus(cockpit)
+    const ending: FocusEnding = endFocus(cockpit)
     setCockpit(leaveReaderFullscreen(ending.state))
     if (ending.deliver.length > 0) {
       setHeldNotice(t('l6.focus.held', { value: ending.deliver.length }))
@@ -897,7 +949,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
         labels={{
           toolbar: t('l6.reader.cockpit.toolbar'),
           flow: t('l6.reader.flow.title'),
-          flowChoices: PAGE_FLOW_MODES.map((choice) => ({
+          flowChoices: flowChoices().map((choice) => ({
             id: choice.id,
             name: t(choice.nameKey),
             hint: t(choice.hintKey),
@@ -909,7 +961,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
           autoScrollRefused: t('l6.reader.autoScroll.scrollOnly'),
           keepAwake: t('l6.reader.keepAwake.title'),
           keepAwakeLine: t(keepAwake.key, keepAwake.params),
-          keepAwakeNote: t('l6.reader.keepAwake.battery'),
+          keepAwakeNote: t(KEEP_AWAKE_NOTE_KEY),
           focus: t('l6.reader.focus.start'),
           focusNote: t('l6.reader.focus.note'),
           fullscreen: t('l6.reader.fullscreen.enter'),
@@ -958,6 +1010,8 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
             pageAlt: (number) => t('l6.reader.pageNumber', { number }),
             zoomReset: t('l6.reader.zoom.reset'),
             zoomLevel: (percent) => t('l6.reader.zoom.level', { percent }),
+            zoomIn: t('s5.reading-callers.zoom.in'),
+            zoomOut: t('s5.reading-callers.zoom.out'),
           }}
         />
       ) : (
@@ -984,6 +1038,18 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
               aria-valuemax={100}
             />
           </div>
+
+          {backStack.entries.length > 0 && (
+            <button
+              type="button"
+              className="mt-2 inline-flex items-center gap-1 text-xs text-secondary underline"
+              onClick={goBack}
+              data-reader-back
+            >
+              <Undo2 className="h-3.5 w-3.5" aria-hidden />
+              {t('s5.reading-callers.back')}
+            </button>
+          )}
 
           {scrolled ? (
             <div
@@ -1050,7 +1116,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
               title: entry.title,
               markdown: entry.markdown,
             }))}
-            onJump={landOn}
+            onJump={jumpTo}
             labels={{
               title: t('l6.reader.lostMarks'),
               find: t('l6.reader.findMark'),
@@ -1103,7 +1169,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
             headings={(book.chapters ?? []).map((entry) => entry.title)}
             marks={marks}
             direction={direction}
-            onJump={(unit) => landOn(unit)}
+            onJump={jumpTo}
           />
         </div>
       )}
@@ -1124,7 +1190,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
         currentOrdinal={ordinal}
         onJump={(target) => {
           setTocOpen(false)
-          landOn(target)
+          jumpTo(target)
         }}
         labels={{ title: t('l6.reader.contents') }}
       />
@@ -1137,6 +1203,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
         fixed={fixed}
         onJump={(target, hit) => {
           setSearchOpen(false)
+          if (target !== ordinal) pushPlace()
           setOrdinal(target)
           setFoundHit(hit && !fixed ? { ordinal: target, ...hit } : null)
           savePosition.mutate({ ordinal: target, charOffset: hit && !fixed ? hit.start : 0 })
@@ -1164,7 +1231,14 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
         typeControls={!fixed}
         note={fixed ? t('l6.reader.fixedNote') : undefined}
         savedNote={fixed ? t('l6.reader.savedEverywhereFixed') : undefined}
-        fonts={ARABIC_FONTS.map((font) => ({ id: font.id, label: t(font.labelKey) }))}
+        fonts={ARABIC_FONTS.map((font) => ({
+          id: font.id,
+          label: t(font.labelKey),
+          usable: fontsFor(scriptFor(direction)).some((each) => each.id === font.id),
+        }))}
+        fontNotice={type.noticeKey === null ? null : t(type.noticeKey)}
+        previewText={t(PREVIEW_KEY)}
+        previewStyle={pageStyle(type)}
         onFont={(fontId) => saveSettings.mutate({ fontId })}
         onSize={(sizeLevel) => saveSettings.mutate({ sizeLevel })}
         onLineHeight={(lineHeight) => saveSettings.mutate({ lineHeight })}

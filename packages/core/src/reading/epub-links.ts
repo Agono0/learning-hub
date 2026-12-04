@@ -11,7 +11,8 @@
  * loss, because a silent disappearance is how a reader loses trust in the whole book.
  */
 
-export const BACK_STACK_MAX = 50
+/** The stack holds fifty places; the oldest falls off rather than the reader losing the recent ones. */
+const BACK_STACK_MAX = 50
 
 export interface ConvertedChapter {
   markdown: string
@@ -29,7 +30,7 @@ function stripTags(html: string): string {
 }
 
 /** Superscripts become `^x^` and subscripts `~x~`, so an exponent is never a footnote marker. */
-export function convertScripts(html: string): string {
+function convertScripts(html: string): string {
   return html
     .replace(/<sup>([\s\S]*?)<\/sup>/gi, (_m, inner: string) => `^${stripTags(inner)}^`)
     .replace(/<sub>([\s\S]*?)<\/sub>/gi, (_m, inner: string) => `~${stripTags(inner)}~`)
@@ -77,11 +78,6 @@ export function convertChapter(html: string): ConvertedChapter {
   return { markdown, losses, hasExternalLink }
 }
 
-/** The definition for one note, placed at the end of its chapter. */
-export function footnoteDefinition(id: string, text: string): string {
-  return `[^${id}]: ${text}`
-}
-
 export interface ChapterNote {
   id: string
   /** The book's own label, as written: a book with Arabic numerals keeps them. */
@@ -118,7 +114,7 @@ export function chapterNotes(markdown: string): ChapterNote[] {
 }
 
 /** The number a footnote shows is the book's own label, which may be Arabic digits and is kept as written. */
-export function footnoteLabel(label: string): string {
+function footnoteLabel(label: string): string {
   return label
 }
 
@@ -164,9 +160,12 @@ export function externalLinkPrompt(url: string): { key: string; host: string } {
   return { key: 'l6.epub.leaveApp', host }
 }
 
-/** Footnote references are buttons: focus moves into the popover, Escape closes it and focus returns. */
-export const FOOTNOTE_KEYS = ['Enter', ' ', 'Escape'] as const
-
+/**
+ * Footnote references are buttons: Enter and space open, Escape closes and focus returns.
+ *
+ * The keys live in this one function rather than in a list beside it: a second copy of the same three keys is how a
+ * screen's keyboard drifts from the rule, which is what `ReaderNotes` reads this for.
+ */
 export function footnoteKeyAction(key: string): 'open' | 'close' | 'none' {
   if (key === 'Enter' || key === ' ') return 'open'
   if (key === 'Escape') return 'close'

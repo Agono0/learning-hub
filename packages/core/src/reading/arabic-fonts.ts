@@ -9,7 +9,8 @@
  * Licence facts are recorded per font because a bundled font is a distribution question, not a style question.
  */
 
-export type FontSource = 'system' | 'bundled' | 'download'
+/** Where a face comes from: the platform, the bundle, or a download under a cap. */
+type FontSource = 'system' | 'bundled' | 'download'
 export type Script = 'arabic' | 'latin'
 
 export interface ArabicFont {
@@ -77,7 +78,8 @@ export function findFont(id: string): ArabicFont | null {
   return ARABIC_FONTS.find((font) => font.id === id) ?? null
 }
 
-export interface FontChoice {
+/** The face that will render, and why it is not the one that was asked for when it is not. */
+interface FontChoice {
   font: ArabicFont
   /** Set when the chosen font could not be used, so the settings panel can say why it moved. */
   noticeKey: string | null

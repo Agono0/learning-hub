@@ -12,6 +12,11 @@
  * A refusal is a sentence, not a failure: DRM, too large and "not an EPUB" each say which one it
  * is. An accepted book shows what was found and waits for the reader to say import, so nobody
  * discovers the chapter list after the upload.
+ *
+ * The summary also says what the conversion will do to the first chapter, from the import's own
+ * `convertChapter`: how many notes it carries, whether a link would leave the book, and how many
+ * notes lose their text. A loss counted here is a loss the reader was told about before the book
+ * landed in their library, which is the difference between a summary and an apology.
  */
 import React, { useRef, useState } from 'react'
 import { FileText, Upload } from 'lucide-react'
@@ -108,6 +113,17 @@ export function EpubImportCheck({
           </p>
           {check.scriptFiles > 0 && (
             <p>{t('l6.epub.preflight.scripts', { count: check.scriptFiles })}</p>
+          )}
+          {check.preview !== null && (
+            <p data-epub-preview>
+              {t('s5.reading-callers.epub.notes', { count: check.preview.notes })}
+              {check.preview.hasExternalLink ? ` · ${t('s5.reading-callers.epub.leaving')}` : ''}
+            </p>
+          )}
+          {check.preview !== null && check.preview.losses.length > 0 && (
+            <p role="note" data-epub-losses>
+              {t('s5.reading-callers.epub.losses', { count: check.preview.losses.length })}
+            </p>
           )}
           <Button
             variant="primary"

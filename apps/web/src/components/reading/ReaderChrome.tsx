@@ -17,10 +17,14 @@ import {
   type ReaderSettings,
   type TurnAction,
 } from '@learning-hub/core'
+import {
+  ARABIC_SIZES,
+  LATIN_SIZES,
+  LINE_HEIGHT_MAX,
+  LINE_HEIGHT_MIN,
+} from '@learning-hub/core/reading/arabic-fonts'
+import { scriptFor } from '@learning-hub/core/reading/reader-typography'
 import { Sheet } from '@/ui/Sheet'
-
-/** The six size steps, from the smallest to the largest. */
-export const SIZE_STEPS = [0, 1, 2, 3, 4, 5]
 
 export interface ReaderTurnLabels {
   next: string
@@ -158,6 +162,9 @@ export function ReaderSettingsSheet({
   typeControls = true,
   note,
   savedNote,
+  fontNotice = null,
+  previewText,
+  previewStyle,
   labels,
 }: {
   open: boolean
@@ -173,13 +180,26 @@ export function ReaderSettingsSheet({
   note?: string
   /** The footer line; a fixed book has less to save, and says only what it saves. */
   savedNote?: string
-  fonts: readonly { id: string; label: string }[]
+  /**
+   * The faces to offer, each saying whether it can set this book's script: a Latin-only face is
+   * listed but not selectable for Arabic text, because choosing it only moves the reader to a face
+   * they did not pick.
+   */
+  fonts: readonly { id: string; label: string; usable?: boolean }[]
+  /** The applied face could not be used and moved: the reason, in the reader's words. */
+  fontNotice?: string | null
+  /** A sentence set in the face the page will use, so the choice is seen rather than guessed. */
+  previewText?: string
+  previewStyle?: { fontFamily: string; fontSize: string; lineHeight: string }
   onFont: (fontId: string) => void
   onSize: (sizeLevel: number) => void
   onLineHeight: (lineHeight: number) => void
   onDirection: (preference: DirectionPreference) => void
   labels: ReaderSettingsLabels
 }) {
+  // The steps are the script's own scale, not six identical numbers: Arabic at the size that suits
+  // Latin is small, so the same level is a larger size for Arabic text.
+  const sizes = scriptFor(direction) === 'arabic' ? ARABIC_SIZES : LATIN_SIZES
   return (
     <Sheet open={open} onClose={onClose} title={labels.title} dir={direction}>
       <div className="space-y-4 text-sm">
@@ -190,20 +210,37 @@ export function ReaderSettingsSheet({
         )}
 
         {typeControls && (
-          <label className="block">
-            {labels.font}
-            <select
-              className="input mt-1 w-full"
-              value={settings.fontId}
-              onChange={(event) => onFont(event.target.value)}
-            >
-              {fonts.map((font) => (
-                <option key={font.id} value={font.id}>
-                  {font.label}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div>
+            <label className="block">
+              {labels.font}
+              <select
+                className="input mt-1 w-full"
+                value={settings.fontId}
+                onChange={(event) => onFont(event.target.value)}
+              >
+                {fonts.map((font) => (
+                  <option key={font.id} value={font.id} disabled={font.usable === false}>
+                    {font.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {fontNotice ? (
+              <p className="mt-1 text-xs text-secondary" role="note" data-font-notice>
+                {fontNotice}
+              </p>
+            ) : null}
+            {previewText ? (
+              <p
+                className="mt-2 rounded border border-black/10 p-2 text-secondary"
+                style={previewStyle}
+                dir={direction}
+                data-font-preview
+              >
+                {previewText}
+              </p>
+            ) : null}
+          </div>
         )}
 
         {typeControls && (
@@ -211,15 +248,17 @@ export function ReaderSettingsSheet({
             <div>
               <div className="label mb-1">{labels.size}</div>
               <div className="flex flex-wrap gap-1">
-                {SIZE_STEPS.map((step) => (
+                {sizes.map((size, step) => (
                   <button
                     key={step}
                     type="button"
                     className={`btn-ghost px-3 py-1 text-sm ${settings.sizeLevel === step ? 'font-bold underline' : ''}`}
                     onClick={() => onSize(step)}
                     aria-pressed={settings.sizeLevel === step}
+                    data-size-level={step}
+                    data-size-px={size}
                   >
-                    {step + 1}
+                    {size}
                   </button>
                 ))}
               </div>
@@ -230,8 +269,8 @@ export function ReaderSettingsSheet({
               <input
                 className="mt-1 w-full"
                 type="range"
-                min={1.4}
-                max={2.2}
+                min={LINE_HEIGHT_MIN}
+                max={LINE_HEIGHT_MAX}
                 step={0.1}
                 value={settings.lineHeight}
                 onChange={(event) => onLineHeight(Number(event.target.value))}

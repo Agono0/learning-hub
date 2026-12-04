@@ -17,6 +17,7 @@ import {
   chapterNotes,
   externalLinkPrompt,
   footnoteKeyAction,
+  type ChapterNote,
 } from '@learning-hub/core/reading/epub-links'
 
 const firstUrl = (text: string): string | null => {
@@ -37,7 +38,7 @@ export function ReaderNotes({
   openLinkLabel: string
   cancelLabel: string
 }) {
-  const notes = React.useMemo(() => chapterNotes(markdown), [markdown])
+  const notes = React.useMemo<ChapterNote[]>(() => chapterNotes(markdown), [markdown])
   const [open, setOpen] = React.useState<string | null>(null)
   const [pendingLink, setPendingLink] = React.useState<{ url: string; host: string } | null>(null)
 

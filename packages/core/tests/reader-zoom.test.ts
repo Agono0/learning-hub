@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import {
   FIT_VIEW,
   PAGE_MAX_ZOOM,
-  clampOffset,
   clampScale,
   panBy,
   pinchScale,
@@ -30,18 +29,26 @@ describe('scale', () => {
   })
 })
 
+// The offset rule is exercised through the two things a finger does with it, pan and pinch, because the clamp itself
+// is not a surface: a fitted page cannot be dragged, a zoomed one stops at its edge, and an axis the page does not fill
+// stays centred.
 describe('offset', () => {
   it('cannot move a fitted page', () => {
-    expect(clampOffset({ x: 50, y: -50 }, 1, page, view)).toEqual({ x: 0, y: 0 })
+    const dragged = panBy({ scale: 1, offset: { x: 0, y: 0 } }, { x: 50, y: -50 }, page, view)
+    expect(dragged).toEqual({ scale: 1, offset: { x: 0, y: 0 } })
   })
   it('keeps a zoomed page covering the viewport', () => {
-    expect(clampOffset({ x: 999, y: -999 }, 2, page, view)).toEqual({ x: 200, y: -300 })
+    const dragged = panBy({ scale: 2, offset: { x: 0, y: 0 } }, { x: 999, y: -999 }, page, view)
+    expect(dragged.offset).toEqual({ x: 200, y: -300 })
   })
   it('centres an axis where the page is smaller than the viewport', () => {
-    expect(clampOffset({ x: 40, y: 40 }, 1.5, { width: 100, height: 600 }, view)).toEqual({
-      x: 0,
-      y: 40,
-    })
+    const dragged = panBy(
+      { scale: 1.5, offset: { x: 0, y: 0 } },
+      { x: 40, y: 40 },
+      { width: 100, height: 600 },
+      view,
+    )
+    expect(dragged.offset).toEqual({ x: 0, y: 40 })
   })
 })
 
