@@ -17,7 +17,9 @@
  * metering outage must not stop the product.
  */
 import { LIMIT_REFUSAL_CODE, checkHostedWrite } from '@learning-hub/core/plans'
+import { isPubliclyVisible } from '@learning-hub/core/forms'
 import {
+  listFormsByWorkspace,
   listLivePublishedPages,
   resolveWorkspaceEntitlements,
   setLevelMeter,
@@ -27,6 +29,8 @@ import { ApiError } from '@/lib/api'
 import { currentCycleByLimit } from '@/server/usage-readings'
 
 export interface HostedWriteCheck {
+  /** The workspace the write belongs to: the plan that applies is that workspace's own (ENT-002). */
+  workspaceId: string
   limitKey: string
   /** Current usage for this workspace, or null when the usage could not be read. */
   usage: number | null
@@ -43,7 +47,7 @@ export interface HostedWriteCheck {
  */
 export function guardHostedWrite(input: HostedWriteCheck): void {
   const now = input.now ?? new Date().toISOString()
-  const resolved = resolveWorkspaceEntitlements(now)
+  const resolved = resolveWorkspaceEntitlements(now, { workspaceId: input.workspaceId })
   const check = checkHostedWrite({
     limitKey: input.limitKey,
     entitlements: resolved.set,
@@ -98,7 +102,12 @@ export function publishedPageLevel(workspaceId: string, now: number): number {
     if (ids.length === 0) floor += 1
     for (const id of ids) hosted.add(id)
   }
-  return hosted.size + floor
+  // Forms are their own hosted address and never a page inside a site, so they add rather than join
+  // the union above.
+  const forms = listFormsByWorkspace(workspaceId).filter(
+    (form) => form.publicId !== null && isPubliclyVisible(form.state),
+  ).length
+  return hosted.size + floor + forms
 }
 
 /**

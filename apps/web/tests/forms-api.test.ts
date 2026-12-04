@@ -54,6 +54,11 @@ type Handlers = {
 let H: Handlers
 
 beforeAll(async () => {
+  // This suite is about forms, not plans: it publishes more forms than the free plan's five
+  // published pages, so its workspace is given the paid set once here. The plan limit itself is
+  // proved at the route in plan-forms-limit.test.ts.
+  const db = await import('@learning-hub/db')
+  db.saveEntitlementInputs({ workspaceId: 'ws-api', planId: 'paid', grants: [], restrictions: [], source: 'local-default' })
   H = {
     forms: await import('@/server/handlers/forms/route'),
     formId: await import('@/server/handlers/forms/[id]/route'),
