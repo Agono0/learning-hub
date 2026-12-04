@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { CATALOGS, createTranslator } from '@learning-hub/core/i18n/index'
-import { en, ar } from '../../../packages/core/src/i18n/catalogs/lanes/quotes-library'
+import { en } from '../../../packages/core/src/i18n/catalogs/lanes/quotes-library'
+import { ar } from '../../../packages/core/src/i18n/catalogs/lanes/quotes-library.ar'
 
 /**
  * The quotes library page under Arabic (area 34, QTS-301 to QTS-305 and QTS-603).

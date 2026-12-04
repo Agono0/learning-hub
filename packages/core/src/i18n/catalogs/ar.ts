@@ -4,7 +4,7 @@
  * The tonal disclosure is worded to avoid implying treatment in Arabic too
  * (AMB-105 Arabic note).
  */
-import { LANE_AR } from './lanes'
+import { LANE_AR } from './lanes/ar'
 
 export const ar: Record<string, string> = {
   'database.timeline.title': 'المخطط الزمني',

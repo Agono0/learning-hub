@@ -14,10 +14,3 @@ export const en: Record<string, string> = {
   'install.action': 'Add to home screen',
   'install.dismiss': 'Not now',
 }
-
-export const ar: Record<string, string> = {
-  'install.title': 'احتفظ بـ Learning HUB على هذا الهاتف',
-  'install.body': 'يُفتح دون شريط المتصفح، وتبقى الصفحات التي حفظتها معه.',
-  'install.action': 'أضف إلى الشاشة الرئيسية',
-  'install.dismiss': 'ليس الآن',
-}

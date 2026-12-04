@@ -126,7 +126,8 @@ describe('import review', () => {
   })
 })
 
-import { en as laneEn, ar as laneAr } from '../src/i18n/catalogs/lanes/l3-designer-settings'
+import { en as laneEn } from '../src/i18n/catalogs/lanes/l3-designer-settings'
+import { ar as laneAr } from '../src/i18n/catalogs/lanes/l3-designer-settings.ar'
 it('every import review reason key exists in both locales', () => {
   for (const k of ['embed', 'volume', 'motion', 'links', 'pack']) {
     expect(laneEn[`ambient.import.reason.${k}`]).toBeTruthy()
