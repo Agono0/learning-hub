@@ -39,7 +39,10 @@ export function DanglingFixes({ course, onFixed }: Props) {
       </p>
       <ul className="mt-2 space-y-2" data-testid="dangling-fixes">
         {entries.map((ref, index) => (
-          <li key={`${ref.text}-${index}`} className="rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2) px-2.5 py-2">
+          <li
+            key={`${ref.text}-${index}`}
+            className="rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2) px-2.5 py-2"
+          >
             <p className="text-sm" data-testid="dangling-ref">
               {ref.text}
             </p>

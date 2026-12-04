@@ -189,7 +189,10 @@ function Widget({
             )}
             <tbody>
               {table.rows.map((row, r) => (
-                <tr key={r} className="border-b border-neutral-200 dark:border-(--hub-border) last:border-0">
+                <tr
+                  key={r}
+                  className="border-b border-neutral-200 dark:border-(--hub-border) last:border-0"
+                >
                   {row.map((cell, c) => (
                     <td key={c} dir="auto" className="px-3 py-2 text-secondary">
                       {cell}

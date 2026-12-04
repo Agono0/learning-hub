@@ -710,7 +710,9 @@ export function WorkedExampleStudio({
     // dark panels and washes the translucent ones to gray mud: measured 1.03-2.54:1 on
     // /scaffolding light (AA floor 4.5:1). In dark mode the wrapper paints --hub-bg on
     // --hub-bg, so the dark render is pixel-identical.
-    <div className={`dark flex flex-col gap-6 rounded-2xl bg-neutral-900 dark:bg-(--hub-bg) ${className || ''}`}>
+    <div
+      className={`dark flex flex-col gap-6 rounded-2xl bg-neutral-900 dark:bg-(--hub-bg) ${className || ''}`}
+    >
       <MotionSurface id="studio.worked-example" className="flex flex-col gap-6">
         {/* Top Controls & Problem Switcher */}
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-slate-900/60 p-4 backdrop-blur-md">

@@ -38,7 +38,10 @@ export function DuplicateDismissals({ findings, dismissedCount, onDismiss, onRes
       {findings.length > 0 && (
         <ul className="space-y-2" data-testid="duplicate-findings">
           {findings.map((f) => (
-            <li key={`${f.ruleId}-${f.path}`} className="rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2) px-2.5 py-2">
+            <li
+              key={`${f.ruleId}-${f.path}`}
+              className="rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2) px-2.5 py-2"
+            >
               <p className="text-sm">{f.message}</p>
               <p className="mt-0.5 text-xs opacity-80">{f.evidence}</p>
               <Button
