@@ -2227,6 +2227,9 @@ import * as s6SharePlanInviteAcceptRoute from '../server/handlers/share/plan/inv
 import * as s6SharePlanViewRoute from '../server/handlers/share/plan/view/route'
 import * as s6WorkspaceWelcomeRoute from '../server/handlers/workspace-welcome/route'
 import * as s6OnboardingTipsRoute from '../server/handlers/onboarding/tips/route'
+import * as s6AdminLimitWarningsRoute from '../server/handlers/admin/limit-warnings/route'
+import * as s6AdminInviteMailRoute from '../server/handlers/admin/invite-mail/route'
+import * as s6AdminInviteMailEventsRoute from '../server/handlers/admin/invite-mail/events/route'
 import * as s6CourseAuthoringRoute from '../server/handlers/course-authoring/route'
 import * as s6DatabaseLockRoute from '../server/handlers/databases/[id]/lock/route'
 import * as s6DatabaseConvertRoute from '../server/handlers/databases/[id]/properties/convert/route'
@@ -2239,6 +2242,9 @@ add('share/plan/invite/accept', s6SharePlanInviteAcceptRoute)
 add('share/plan/view', s6SharePlanViewRoute)
 add('workspace-welcome', s6WorkspaceWelcomeRoute)
 add('onboarding/tips', s6OnboardingTipsRoute)
+add('admin/limit-warnings', s6AdminLimitWarningsRoute)
+add('admin/invite-mail', s6AdminInviteMailRoute)
+add('admin/invite-mail/events', s6AdminInviteMailEventsRoute)
 add('course-authoring', s6CourseAuthoringRoute)
 add('databases/[id]/lock', s6DatabaseLockRoute)
 add('databases/[id]/properties/convert', s6DatabaseConvertRoute)

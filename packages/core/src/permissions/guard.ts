@@ -135,6 +135,12 @@ export const GUARDED_ROUTES: Readonly<Record<string, string>> = {
     'admin-only: the workspace health summary reads meters, retention, webhook deliveries and the last backup across the workspace, so it requires a session and the members.read capability for that workspace',
   'api/admin/agreements':
     'admin-only: reading the accepted agreement version names who accepted it, so the read requires members.read; accepting one writes the workspace setting, so it requires settings.workspace for that workspace',
+  'api/admin/limit-warnings':
+    "admin-only: GET reads each metered plan limit with its numbers and POST records the owner's dismissal, so both require members.read for the workspace and a seat in it",
+  'api/admin/invite-mail':
+    "admin-only: GET reads each open invitation's mail delivery state and POST resends one, so GET requires members.read and POST requires members.invite for the workspace",
+  'api/admin/invite-mail/events':
+    'mail-system only: authenticated by the x-learning-hub-mail-token header against LEARNING_HUB_MAIL_WEBHOOK_TOKEN, never by a person; answers 503 while that variable is unset',
   'api/admin/workspace-rules':
     "admin-only: GET reads the suspension, deletion and terms state and the coarse member activity marker, so it requires members.read for the workspace and a seat in it; POST sets terms, pauses or lifts the owner's own pause, so it requires settings.workspace for that workspace",
   'api/admin/members/import':

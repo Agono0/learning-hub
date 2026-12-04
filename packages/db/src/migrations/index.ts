@@ -404,6 +404,8 @@ import { vaultShredProofChainMigration } from './615-vault-shred-proof-chain'
 import { workspaceVaultEpochMigration } from './616-workspace-vault-epoch'
 import { pageShellDigestMigration } from './661-s6d-page-shell'
 import { workspaceRulesMigration } from './662-workspace-rules'
+import { limitWarningLedgerMigration } from './663-limit-warning-ledger'
+import { inviteMailEventsMigration } from './664-invite-mail-events'
 import { inkSearchMigration } from './665-ink-search'
 import { databaseStructureLockMigration } from './666-database-structure-lock'
 import { courseAuthoringMigration } from './667-course-authoring'
@@ -897,6 +899,9 @@ export const MIGRATIONS: readonly Migration[] = [
   pageShellDigestMigration,
   // Workspace suspension, legal hold, terms and acceptances (WS-1). Number 662, section 6 slice S6-E.
   workspaceRulesMigration,
+  // Limit warning ledger and invitation mail events (WS-2). Numbers 663 and 664, section 6 slice S6-E.
+  limitWarningLedgerMigration,
+  inviteMailEventsMigration,
   // Handwriting in search: the notebooks the reader opted in and their recognized text (SRCH-1). Number 665.
   inkSearchMigration,
   // Structure lock on a database (LEARN-1). Number 666, section 6 slice S6-I.

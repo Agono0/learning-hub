@@ -69,6 +69,8 @@ This replaces the single-writer rule that used to stand here ("lanes read this f
 | 632 | section 3 slice S11 `feat/s3-camera-batch` | `capture-attachments`, capture attachments, allocated 04 Dec |
 | 661 | section 6 slice S6-D `feat/section-6-product-areas` | `s6d-page-shell`, PAGE-2 change digest and dismissals, allocated 04 Dec |
 | 662 | section 6 slice S6-E | `workspace-rules`, WS-1 suspension, legal hold, terms and acceptances, allocated 04 Dec |
+| 663 | section 6 slice S6-E | `limit-warning-ledger`, WS-2, allocated 04 Dec |
+| 664 | section 6 slice S6-E | `invite-mail-events`, WS-2, allocated 04 Dec |
 | 665 | section 6 slice S6-B | `ink-search`, SRCH-1 handwriting opt-in and recognized text, allocated 04 Dec |
 | 666 | section 6 slice S6-I | `database-structure-lock`, LEARN-1, allocated 04 Dec |
 | 667 | section 6 slice S6-I | `course-authoring`, LEARN-2 changelog, release note, feedback inbox, allocated 04 Dec |
