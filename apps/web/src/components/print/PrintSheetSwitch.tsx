@@ -18,6 +18,7 @@ import {
   type PrintRouteRequest,
   type PrintSheetKind,
 } from '@learning-hub/core/print-route'
+import { isShellFreeRoute } from '@learning-hub/core/print-route/shell'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 /**
@@ -43,7 +44,7 @@ function useBackHref(): string {
   React.useEffect(() => {
     try {
       const from = new URL(document.referrer)
-      if (from.origin === window.location.origin && !from.pathname.startsWith('/print')) {
+      if (from.origin === window.location.origin && !isShellFreeRoute(from.pathname)) {
         setHref(`${from.pathname}${from.search}`)
       }
     } catch {
