@@ -19,6 +19,7 @@ export const ar: Record<string, string> = {
   'capture.console.code.server': 'حدثت مشكلة في الخادم',
   'capture.console.code.not_found': 'لم يعد العنصر موجودًا',
   'capture.console.code.validation': 'يحتاج هذا إلى تعديل صغير',
+  'capture.console.code.tooLarge': 'أكبر من أن يُرسل',
   'capture.console.code.unauthorized': 'تحتاج إلى تسجيل الدخول من جديد',
   'capture.console.code.timeout': 'استغرق وقتًا طويلًا',
   'capture.console.code.storage': 'مساحتك ممتلئة',

@@ -141,25 +141,28 @@ describe('/capture/share - the capture tools', () => {
     await waitFor(() => expect(voice.textContent).toContain('0 / 30 min'))
   })
 
-  it('queues a clip offline and sends it when Send now is pressed', async () => {
+  it('shows the real outbox in the queue tab instead of a form that invents rows', async () => {
+    window.localStorage.setItem(
+      OUTBOX_KEY,
+      JSON.stringify([
+        {
+          clientId: 'c-parked',
+          accountId: 'local',
+          path: '/api/hud/capture',
+          body: { text: 'a capture that failed' },
+          queuedAt: 1_700_000_000_000,
+          tries: 5,
+          state: 'failed',
+        },
+      ]),
+    )
     render(<CaptureSharePage />)
     openTab('Queue')
-    const queue = panel('Clip queue')
-    fireEvent.change(within(queue).getByLabelText('Clip address'), {
-      target: { value: 'https://example.com/paper' },
-    })
-    await act(async () => {
-      fireEvent.click(within(queue).getByRole('button', { name: 'Add to queue' }))
-    })
-
-    expect(queue.textContent).toContain('https://example.com/paper')
-    expect(queue.textContent).toContain('pending')
-
-    await act(async () => {
-      fireEvent.click(within(queue).getByRole('button', { name: 'Send now' }))
-    })
-    await waitFor(() => expect(queue.textContent).toContain('Sent.'))
-    expect(queue.textContent).toContain('sent')
+    const queue = panel('Capture queue')
+    await waitFor(() => expect(within(queue).getAllByTestId('capture-console-row').length).toBe(1))
+    // The demo form that let a person type a URL into the queue is gone, and no row shows its text.
+    expect(within(queue).queryByLabelText('Clip address')).toBeNull()
+    expect(queue.textContent).not.toContain('a capture that failed')
   })
 
   it('installs a gallery template as a copy, refuses a paid one, and blocks apply until it has a title', async () => {

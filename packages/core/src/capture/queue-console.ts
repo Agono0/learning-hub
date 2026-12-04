@@ -67,6 +67,7 @@ export interface ConsoleOutboxShape {
 const OUTBOX_REASON_CODES: Record<string, string> = {
   offline_or_server_error: 'offline',
   rejected: 'validation',
+  too_large: 'tooLarge',
 }
 
 /** The kind a capture path stands for: the last segment, so `/api/hud/capture` reads `capture`. */

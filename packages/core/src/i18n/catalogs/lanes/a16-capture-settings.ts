@@ -24,6 +24,7 @@ export const en: Record<string, string> = {
   'capture.console.code.server': 'The server had a problem',
   'capture.console.code.not_found': 'The item no longer exists',
   'capture.console.code.validation': 'This needs a small edit',
+  'capture.console.code.tooLarge': 'Too large to send',
   'capture.console.code.unauthorized': 'You need to sign in again',
   'capture.console.code.timeout': 'It took too long',
   'capture.console.code.storage': 'Your storage is full',
