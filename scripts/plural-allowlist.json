@@ -2,5 +2,8 @@
   "database.calendar.undated": "the count follows a colon; no counted noun in the sentence, so no category changes it",
   "database.timeline.undated": "the count follows a colon; no counted noun in the sentence, so no category changes it",
   "database.views.count": "the count follows a colon; no counted noun in the sentence, so no category changes it",
-  "database.mapping.title": "the count sits alone in parentheses as a label, not in a sentence"
+  "database.mapping.title": "the count sits alone in parentheses as a label, not in a sentence",
+  "onboardingTips.step": "position in a sequence: Step {n} of {total}",
+  "placement.item": "position in a sequence: Question {n} of {total}",
+  "placement.result.body": "score fraction: {correct} of {total} right, the total has no noun"
 }

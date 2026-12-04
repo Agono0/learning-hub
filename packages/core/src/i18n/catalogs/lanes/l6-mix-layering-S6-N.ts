@@ -1,7 +1,8 @@
 /** English for the saved mixes and the layering note on the ambient mixer (section 6 slice N, AMB-202, AMB-205, AMB-206). */
 export const en: Record<string, string> = {
   'l6.mix.title': 'Saved mixes',
-  'l6.mix.count': '{count} of {max} saved on this device',
+  'l6.mix.count':
+    '{count, plural, one {# of {max} saved on this device} other {# of {max} saved on this device}}',
   'l6.mix.empty': 'No saved mixes yet. Set the sounds and levels you like, then save them here.',
   'l6.mix.nameLabel': 'Mix name',
   'l6.mix.namePlaceholder': 'Name this mix',

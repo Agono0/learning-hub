@@ -106,7 +106,7 @@ export function SavedMixes({
       <div className="mt-2 space-y-2">
         <p className="text-11 text-tertiary">
           {t('l6.mix.count', {
-            count: formatNumber(mixes.length, locale),
+            count: mixes.length,
             max: formatNumber(MAX_SAVED_MIXES, locale),
           })}
         </p>
