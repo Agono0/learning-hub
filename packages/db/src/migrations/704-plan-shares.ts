@@ -1,7 +1,7 @@
 import type { Migration } from './runner'
 
 /**
- * 643, the tables behind plan sharing (19.14, PLN-230 to PLN-237).
+ * 704, the tables behind plan sharing (19.14, PLN-230 to PLN-237).
  *
  * `packages/core/src/share/plan-share.ts` and `plan-invite.ts` have taken these rows as input since
  * they were written, and `plan-view.ts` builds the viewer's payload from them, but no table existed,
@@ -23,12 +23,12 @@ import type { Migration } from './runner'
  *
  * Number: written as 614 when main was at 613. In the hours since, 615 (shred proof chain), 617
  * (session away), 618 (tax exemption) and 619 (capture mail) all landed, so the pair took 621 and
- * 622, then main took 621 to 642 and the pair was renumbered to 643 and 644.
+ * 622, then main took 621 to 703 and the pair was renumbered to 704 and 705.
  *
  * Additive: no existing table changes. An install with no shares reads as "nothing shared".
  */
 export const planSharesMigration: Migration = {
-  id: 643,
+  id: 704,
   name: 'plan-shares',
   up(ctx) {
     ctx.raw.exec(`
