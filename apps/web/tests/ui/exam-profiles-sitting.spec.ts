@@ -576,6 +576,25 @@ async function mock(page: Page, opts: { emptyProfiles?: boolean } = {}) {
           summary: { leaves: 0, totalAwayMs: 0, longestAwayMs: 0 },
         },
       })
+    // The result page's dispute section reads appeal.state from this view, and the attempt shape
+    // left it undefined, which put the page on the boundary.
+    if (method === 'GET' && url.pathname.endsWith('/disputes'))
+      return route.fulfill({
+        json: {
+          flags: [],
+          disputes: [],
+          summary: {
+            total: 0,
+            open: 0,
+            inReview: 0,
+            decided: 0,
+            withdrawn: 0,
+            escalated: 0,
+            regraded: 0,
+          },
+          appeal: { state: 'open', closesAtMs: Date.now() + 5 * 86_400_000, daysLeft: 5 },
+        },
+      })
     if (method === 'GET' && url.pathname.endsWith('/certificates'))
       return route.fulfill({ json: { certificates: [] } })
     if (method === 'GET' && url.searchParams.get('tzOffset') !== null)
