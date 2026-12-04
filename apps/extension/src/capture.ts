@@ -10,6 +10,7 @@ import { selectionFront } from '@learning-hub/core/capture/selection'
 import { normalizeCaptureUrl, pickClipUrl } from '@learning-hub/core/capture'
 import { drainBudget, orderedQueue, recordFailure } from '@learning-hub/core/capture/queue-order'
 import { staleQueuePrompt } from '@learning-hub/core/capture/reconcile'
+import { markPrivate, syncPrivateItem } from '@learning-hub/core/capture/access/private-context'
 
 /** Max characters of a selection we turn into a card front (avoid giant cards). */
 export const MAX_CARD_FRONT = 1000
@@ -106,7 +107,7 @@ export async function sendToFirst(
   req: CaptureRequest,
   headers: Record<string, string> = {},
 ): Promise<{ base: string; res: Response } | null> {
-  for (const base of bases) {
+  for (const base of basesForRequest(bases, req)) {
     try {
       const res = await fetchFn(`${base}${req.path}`, {
         method: 'POST',
@@ -156,12 +157,15 @@ export function buildClipCapture(input: {
   title?: string
   canonical?: string | null
   clientId?: string
+  /** CAP-27: the tab was in a private window. The payload carries the mark; the server stores it. */
+  incognito?: boolean
 }): (CaptureRequest & { clientId?: string }) | null {
   const url = input.pageUrl ? pickClipUrl(input.pageUrl, input.canonical) : null
   if (!url) return null
   const title = input.title?.replace(/\s+/g, ' ').trim().slice(0, 300) ?? ''
   const selection = input.selection?.trim().slice(0, MAX_CLIP_TEXT) ?? ''
   const text = selection || title || url
+  const mark = markPrivate({ incognito: input.incognito === true })
   return {
     path: '/api/hud/capture',
     clientId: input.clientId,
@@ -170,8 +174,55 @@ export function buildClipCapture(input: {
       sourceUrl: url,
       ...(title ? { sourceTitle: title } : {}),
       tags: selection ? ['web-clip', 'selection'] : ['web-clip'],
+      ...(mark.privateContext ? { privateContext: true } : {}),
     },
   }
+}
+
+/**
+ * CAP-25 and CAP-27: "Save page". A normal tab goes to the reader as before. A private window has no
+ * reader item to mark, so it becomes an inbox clip that carries the private mark instead of an
+ * unmarked reader save.
+ */
+export function buildSavePage(input: {
+  url?: string
+  title?: string
+  incognito?: boolean
+  clientId?: string
+}): (CaptureRequest & { clientId?: string }) | null {
+  if (input.incognito === true) {
+    return buildClipCapture({
+      pageUrl: input.url,
+      title: input.title,
+      clientId: input.clientId,
+      incognito: true,
+    })
+  }
+  return buildReaderIngest(input.url, input.title)
+}
+
+/** True for a payload the extension marked as coming from a private window. */
+export function isPrivateRequest(req: CaptureRequest): boolean {
+  return (req.body as { privateContext?: unknown } | null)?.privateContext === true
+}
+
+/** A base that is this machine: the native loopback bridge or the local dev server. */
+export function isLoopbackBase(base: string): boolean {
+  try {
+    return ['127.0.0.1', 'localhost', '[::1]'].includes(new URL(base).hostname)
+  } catch {
+    return false
+  }
+}
+
+/**
+ * CAP-27 rule 7: a private marked item is not sent past this device. Sync refuses it through
+ * `syncPrivateItem`, so only a loopback base is a candidate, and a request with none of them left
+ * stays queued with the message that says why.
+ */
+export function basesForRequest(bases: string[], req: CaptureRequest): string[] {
+  if (!isPrivateRequest(req) || syncPrivateItem(true).allowed) return bases
+  return bases.filter(isLoopbackBase)
 }
 
 export interface QueuedClip {
@@ -204,7 +255,7 @@ export async function sendOutcome(
 ): Promise<SendOutcome> {
   let refused: number | null = null
   let answered = false
-  for (const base of bases) {
+  for (const base of basesForRequest(bases, req)) {
     try {
       const res = await fetchFn(`${base}${req.path}`, {
         method: 'POST',

@@ -42,4 +42,8 @@ export const ar: Record<string, string> = {
   'capture.a11y.audit.lostOwnOrigin': 'تحتاج قواعد نطاق التطبيق إلى منح أوسع.',
   'capture.a11y.audit.lostBackend': 'لا تستطيع الإضافة الوصول إلى التطبيق المحلي.',
   'capture.a11y.audit.lostSaveFile': 'لا يمكن لمسار الحفظ كتابة الملف.',
+  'capture.a11y.audit.scripting': 'قراءة النص المحدد في الصفحة لإنشاء بطاقة',
+  'capture.a11y.audit.navigation': 'تسجيل الزيارة المحجوبة لالتقاط الاحتكاك',
+  'capture.a11y.audit.lostScripting': 'تفقد البطاقات المأخوذة من تحديد الجداول وأسطر الشيفرة.',
+  'capture.a11y.audit.lostNavigation': 'لا تُسجَّل الزيارات المحجوبة.',
 }

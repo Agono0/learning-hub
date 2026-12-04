@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Learning HUB extension settings</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #09090f;
+        --card: #12121c;
+        --border: #2a2a40;
+        --text: #f4f4f8;
+        --muted: #b0b0c4;
+        --primary: #6366f1;
+        --warn: #fbbf24;
+        --ok: #34d399;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 24px 16px 48px;
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+      h1 {
+        font-size: 20px;
+        margin: 0 0 16px;
+      }
+      section {
+        margin-top: 16px;
+        padding: 14px 16px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+      }
+      h2 {
+        font-size: 15px;
+        margin: 0 0 8px;
+      }
+      p {
+        margin: 6px 0;
+        color: var(--muted);
+      }
+      label.mode {
+        display: block;
+        padding: 6px 0;
+      }
+      button {
+        background: var(--primary);
+        color: #fff;
+        border: 0;
+        border-radius: 8px;
+        padding: 6px 12px;
+        font: inherit;
+        cursor: pointer;
+      }
+      button.secondary {
+        background: transparent;
+        border: 1px solid var(--border);
+        color: var(--muted);
+      }
+      button:focus-visible,
+      input:focus-visible {
+        outline: 2px solid var(--primary);
+        outline-offset: 2px;
+      }
+      input[type='text'] {
+        background: var(--bg);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 6px 8px;
+        font: inherit;
+      }
+      ul.sites {
+        list-style: none;
+        margin: 8px 0;
+        padding: 0;
+      }
+      ul.sites li {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 8px 0;
+        border-top: 1px solid var(--border);
+      }
+      .meta {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .confirm {
+        margin-top: 8px;
+        padding: 10px 12px;
+        border: 1px solid var(--warn);
+        border-radius: 8px;
+        color: var(--warn);
+      }
+      .status {
+        min-height: 1.4em;
+        color: var(--ok);
+      }
+      .status.warn {
+        color: var(--warn);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <h1 id="title"></h1>
+
+    <section aria-labelledby="access-title">
+      <h2 id="access-title"></h2>
+      <div id="modes" role="radiogroup" aria-labelledby="access-title"></div>
+      <div id="all-sites-confirm" class="confirm" role="alertdialog" style="display: none">
+        <p id="all-sites-text" style="color: var(--warn)"></p>
+        <button type="button" id="all-sites-yes"></button>
+        <button type="button" id="all-sites-no" class="secondary"></button>
+      </div>
+    </section>
+
+    <section aria-labelledby="sites-title">
+      <h2 id="sites-title"></h2>
+      <ul id="sites" class="sites"></ul>
+      <p id="sites-empty"></p>
+      <button type="button" id="remove-all" class="secondary"></button>
+      <p id="remove-all-note" class="meta"></p>
+    </section>
+
+    <section aria-labelledby="shortcut-title">
+      <h2 id="shortcut-title"></h2>
+      <p id="shortcut-current"></p>
+      <label for="shortcut-input" id="shortcut-label"></label>
+      <input type="text" id="shortcut-input" autocomplete="off" spellcheck="false" />
+      <button type="button" id="shortcut-check"></button>
+      <button type="button" id="shortcut-open" class="secondary"></button>
+    </section>
+
+    <section aria-labelledby="version-title">
+      <h2 id="version-title"></h2>
+      <p id="version-line"></p>
+      <button type="button" id="version-check"></button>
+    </section>
+
+    <section aria-labelledby="private-title">
+      <h2 id="private-title"></h2>
+      <p id="private-body"></p>
+    </section>
+
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+    <script src="options.js"></script>
+  </body>
+</html>

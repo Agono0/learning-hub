@@ -19,6 +19,8 @@ declare namespace chrome {
     }
     function sendMessage(msg: unknown): Promise<unknown>
     function getURL(path: string): string
+    function openOptionsPage(): Promise<void>
+    function requestUpdateCheck(): Promise<{ status: string; version?: string }>
     const id: string
   }
   namespace declarativeNetRequest {
@@ -78,12 +80,15 @@ declare namespace chrome {
       url?: string
       title?: string
       status?: string
+      /** CAP-27: true for a tab in a private window. */
+      incognito?: boolean
     }
     interface TabChangeInfo {
       status?: string
       url?: string
     }
     function update(tabId: number, updateProperties: { url?: string }): Promise<Tab>
+    function create(createProperties: { url?: string }): Promise<Tab>
     function query(queryInfo: { active?: boolean; currentWindow?: boolean }): Promise<Tab[]>
     const onUpdated: {
       addListener(cb: (tabId: number, changeInfo: TabChangeInfo, tab: Tab) => void): void
@@ -122,7 +127,23 @@ declare namespace chrome {
     }
   }
   namespace commands {
+    interface Command {
+      name?: string
+      description?: string
+      shortcut?: string
+    }
+    function getAll(): Promise<Command[]>
     const onCommand: { addListener(cb: (command: string) => void): void }
+  }
+  namespace permissions {
+    interface Permissions {
+      origins?: string[]
+      permissions?: string[]
+    }
+    function contains(permissions: Permissions): Promise<boolean>
+    function request(permissions: Permissions): Promise<boolean>
+    function remove(permissions: Permissions): Promise<boolean>
+    function getAll(): Promise<Permissions>
   }
   namespace action {
     function setBadgeText(details: { text: string }): Promise<void>

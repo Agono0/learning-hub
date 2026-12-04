@@ -12,6 +12,7 @@ await build({
     join(__dirname, 'src', 'service-worker.ts'),
     join(__dirname, 'src', 'popup.ts'),
     join(__dirname, 'src', 'blocked.ts'),
+    join(__dirname, 'src', 'options.ts'),
   ],
   bundle: true,
   outdir,
@@ -24,5 +25,6 @@ await build({
 copyFileSync(join(__dirname, 'src', 'manifest.json'), join(outdir, 'manifest.json'))
 copyFileSync(join(__dirname, 'src', 'blocked.html'), join(outdir, 'blocked.html'))
 copyFileSync(join(__dirname, 'src', 'popup.html'), join(outdir, 'popup.html'))
+copyFileSync(join(__dirname, 'src', 'options.html'), join(outdir, 'options.html'))
 
 console.log('✅ Extension built into apps/extension/dist')

@@ -65,6 +65,8 @@ export function createQuickCaptureOnce(
     tags?: string[]
     clientId?: string | null
     conversion?: CaptureConversion | null
+    /** CAP-27: the clip came from a private window. */
+    privateContext?: boolean
   },
   opts: { db?: LearningHubDB } = {},
 ): { capture: QuickCaptureBasics; duplicate: boolean } {
@@ -87,6 +89,7 @@ export function createQuickCaptureOnce(
       tags: data.tags ?? [],
       processed: false,
       clientId: data.clientId ?? null,
+      privateContext: data.privateContext === true,
       ...conversionColumns(data.conversion ?? null),
     })
     .returning()

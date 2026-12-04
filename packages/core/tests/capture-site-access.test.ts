@@ -282,10 +282,11 @@ describe('CPA-007 restricted pages', () => {
 
 describe('CPA-008 capability audit', () => {
   it('has a row for every permission and marks the unused ones removable', () => {
-    expect(CAPABILITY_AUDIT.filter((row) => row.kind === 'permission')).toHaveLength(6)
+    expect(CAPABILITY_AUDIT.filter((row) => row.kind === 'permission')).toHaveLength(8)
     expect(CAPABILITY_AUDIT.filter((row) => row.kind === 'native')).toHaveLength(2)
     expect(missingRows(['storage', 'alarms', 'contextMenus', 'tabs'])).toEqual([])
-    expect(missingRows(['storage', 'scripting'])).toEqual(['scripting'])
+    expect(missingRows(['storage', 'scripting'])).toEqual([])
+    expect(missingRows(['storage', 'notifications'])).toEqual(['notifications'])
     expect(removableWithDates().map((row) => row.capability)).toContain('declarativeNetRequest')
   })
 

@@ -32,6 +32,7 @@ import {
   ConversionReport,
   type ItemConversion,
 } from '@/components/capture/ConversionReport'
+import { PrivateBadge } from '@/components/capture/PrivateBadge'
 import { QuickCapturePanel, captureEntryFromUrl } from '@/components/capture/QuickCapturePanel'
 import { InboxFilterBar } from '@/components/capture/inbox/InboxFilterBar'
 import { TriageKeys } from '@/components/capture/inbox/TriageKeys'
@@ -57,6 +58,8 @@ interface Item {
   acceptedRef: string | null
   /** CNV-001: what the page lost when it became this item's text, null for a capture typed by hand. */
   conversion: ItemConversion | null
+  /** CAP-27: clipped from a private window; shown with a badge and kept out of exports by default. */
+  privateContext?: boolean
 }
 
 interface DeckOption {
@@ -158,6 +161,7 @@ function CaptureRow({
             {item.text}
           </p>
           <ConversionBadge conversion={item.conversion} />
+          <PrivateBadge privateContext={item.privateContext} />
         </div>
       </div>
       <p className="text-xs text-tertiary">

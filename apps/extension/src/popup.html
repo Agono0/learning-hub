@@ -177,6 +177,42 @@
       .err:empty {
         display: none;
       }
+      .panel {
+        margin-top: 10px;
+        padding: 10px 12px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .panel h3 {
+        margin: 0 0 6px;
+        font-size: 12px;
+        color: var(--text);
+      }
+      .panel p,
+      .panel ul {
+        margin: 4px 0;
+      }
+      .panel ul {
+        padding-left: 16px;
+      }
+      table.caps {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      table.caps th,
+      table.caps td {
+        text-align: left;
+        padding: 3px 0;
+        font-weight: 400;
+      }
+      table.caps td.state {
+        text-align: right;
+        color: var(--text);
+        font-weight: 600;
+      }
     </style>
   </head>
   <body>
@@ -192,6 +228,31 @@
       style="display: none; margin-top: 10px; font-size: 12px; color: var(--muted)"
     >
       Ends at: <span id="ends-at" style="color: var(--text); font-weight: 600"></span>
+    </div>
+
+    <div id="first-run" class="panel" style="display: none">
+      <h3 id="first-run-title"></h3>
+      <ul id="first-run-list"></ul>
+      <p id="first-run-blocking"></p>
+      <button type="button" id="first-run-dismiss" class="secondary"></button>
+    </div>
+
+    <div id="save-panel" class="panel">
+      <button type="button" id="save-page"></button>
+      <div id="access-ask" style="display: none">
+        <p id="access-origin"></p>
+        <p id="access-action"></p>
+        <ul id="access-excludes"></ul>
+        <button type="button" id="access-allow"></button>
+        <button type="button" id="access-without" class="secondary"></button>
+      </div>
+      <p id="access-note" role="status" style="display: none"></p>
+      <button type="button" id="open-options" class="secondary"></button>
+    </div>
+
+    <div class="panel">
+      <h3 id="caps-title"></h3>
+      <table class="caps" id="caps-table"></table>
     </div>
 
     <form id="pairing-form">

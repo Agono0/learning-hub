@@ -50,6 +50,8 @@ export interface InboxItem {
   acceptedAt: string | null
   acceptedRef: string | null
   discardedAt: string | null
+  /** CAP-27: clipped from a private window. The inbox badges it and an export leaves it out by default. */
+  privateContext: boolean
   /**
    * What the page lost when it became this item's text (CNV-001, CNV-007). Null for a capture typed
    * by hand and for every row stored before migration 619: nothing was converted, so nothing is
@@ -107,6 +109,7 @@ function toItem(row: CaptureRow, today: string): InboxItem {
     acceptedAt: row.acceptedAt,
     acceptedRef: row.acceptedRef,
     discardedAt: row.discardedAt,
+    privateContext: row.privateContext === true,
     conversion:
       row.conversionState === null || row.conversionState === undefined
         ? null

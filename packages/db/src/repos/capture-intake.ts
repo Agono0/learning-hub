@@ -15,7 +15,7 @@
  * looks like, and `undoMerge` decides whether the 24 hour window still allows a restore. This file
  * reads and writes rows for those answers and makes no rule of its own.
  */
-import { and, desc, eq, gte, isNull, lt } from 'drizzle-orm'
+import { and, desc, eq, gte, isNull, lt, or } from 'drizzle-orm'
 import type { IdempotencyRecord } from '@learning-hub/core/capture/idempotency'
 import {
   undoMerge,
@@ -133,6 +133,8 @@ export function recentCapturesByUrl(
         eq(quickCaptures.sourceUrl, data.url),
         gte(quickCaptures.createdAt, new Date(data.since).toISOString()),
         isNull(quickCaptures.discardedAt),
+        // CAP-27: a private clip is never merged into, and never merged into another item.
+        or(isNull(quickCaptures.privateContext), eq(quickCaptures.privateContext, false)),
       ),
     )
     .orderBy(desc(quickCaptures.createdAt))

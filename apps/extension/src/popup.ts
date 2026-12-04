@@ -17,6 +17,7 @@ import { formatEnd, pickLocale } from './blocked-view'
 import { checkConnection } from './sync'
 import { staleClipCount } from './capture'
 import type { QueuedClip } from './capture'
+import { renderCapabilities, renderFirstRun, wireSavePage } from './popup-access'
 
 /**
  * The words for the template keys the a11y modules return. Which message applies is the modules'
@@ -117,6 +118,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       say('They will go out on the next sync.', false)
     })
   }
+
+  // CAP-26: first run lines, Save page with its access ask, and the capability table.
+  await renderFirstRun()
+  wireSavePage(say)
+  await renderCapabilities()
 
   // The way to unpair: validation refuses an empty token, so removing it is its own control.
   document.getElementById('disconnect')?.addEventListener('click', async () => {

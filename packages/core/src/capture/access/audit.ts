@@ -63,6 +63,22 @@ export const CAPABILITY_AUDIT: AuditRow[] = [
     lostWithout: 'capture.a11y.audit.lostOwnOrigin',
   },
   {
+    capability: 'scripting',
+    kind: 'permission',
+    usedBy: 'capture.a11y.audit.scripting',
+    removable: false,
+    removeBy: null,
+    lostWithout: 'capture.a11y.audit.lostScripting',
+  },
+  {
+    capability: 'webNavigation',
+    kind: 'permission',
+    usedBy: 'capture.a11y.audit.navigation',
+    removable: false,
+    removeBy: null,
+    lostWithout: 'capture.a11y.audit.lostNavigation',
+  },
+  {
     capability: 'http:default',
     kind: 'native',
     usedBy: 'capture.a11y.audit.localBackend',

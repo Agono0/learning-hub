@@ -13,7 +13,7 @@ import {
   drainClipQueue,
   enqueueClip,
   type QueuedClip,
-  buildReaderIngest,
+  buildSavePage,
   captureEndpoints,
   resolveDeck,
   sendToFirst,
@@ -28,6 +28,7 @@ import {
   type ExtensionState,
 } from './state'
 import { runSync } from './sync'
+import { recordClip } from './site-access'
 
 const ALARM_NAME = 'lh-focus-poll'
 
@@ -200,6 +201,19 @@ function refusedTarget(url: string | undefined): boolean {
   return true
 }
 
+function newClientId(): string {
+  return `clip-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
+}
+
+/** CAP-25: a saved clip counts against its site. A private window never reaches the list (CAP-27). */
+async function countClip(url: string | undefined, incognito: boolean): Promise<void> {
+  try {
+    await recordClip(chrome.storage.local, { url, incognito }, Date.now())
+  } catch {
+    // The count is a convenience: a storage error never turns a saved clip into a failure.
+  }
+}
+
 /** CPA-006: the one declared command saves the active tab with the same builder as the menu item. */
 chrome.commands?.onCommand.addListener(async (command) => {
   if (command !== SAVE_PAGE_COMMAND.name) return
@@ -207,8 +221,12 @@ chrome.commands?.onCommand.addListener(async (command) => {
   if (!tab || refusedTarget(tab.url)) return
   const state = await getState()
   const bases = captureEndpoints(state.loopbackPort || DEFAULT_PORT, appOriginOf(state))
-  const req = buildReaderIngest(tab.url, tab.title)
-  if (req) await sendToFirst(fetch, bases, req, extensionHeaders())
+  // CAP-27: a private window's tab is saved as a marked inbox clip, never as an unmarked reader item.
+  const incognito = tab.incognito === true
+  const req = buildSavePage({ url: tab.url, title: tab.title, incognito, clientId: newClientId() })
+  if (!req) return
+  const sent = await sendToFirst(fetch, bases, req, extensionHeaders())
+  if (sent) await countClip(tab.url, incognito)
 })
 
 chrome.contextMenus?.onClicked.addListener(async (info, tab) => {
@@ -220,22 +238,28 @@ chrome.contextMenus?.onClicked.addListener(async (info, tab) => {
     const targetUrl = info.linkUrl || info.pageUrl || tab?.url
     const title = info.linkUrl ? undefined : tab?.title
     if (refusedTarget(targetUrl)) return
-    const req = buildReaderIngest(targetUrl, title)
-    if (req) await sendToFirst(fetch, bases, req, extensionHeaders())
+    const incognito = tab?.incognito === true
+    const req = buildSavePage({ url: targetUrl, title, incognito, clientId: newClientId() })
+    if (!req) return
+    const sent = await sendToFirst(fetch, bases, req, extensionHeaders())
+    if (sent) await countClip(targetUrl, incognito)
     return
   }
 
   if (info.menuItemId === 'lh-clip-inbox') {
     if (refusedTarget(info.pageUrl || tab?.url)) return
-    const clientId = `clip-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
+    const clientId = newClientId()
+    const incognito = tab?.incognito === true
     const req = buildClipCapture({
       selection: info.selectionText,
       pageUrl: info.pageUrl || tab?.url,
       title: tab?.title,
       clientId,
+      incognito,
     })
     if (!req) return
     const sent = await sendToFirst(fetch, bases, req, extensionHeaders())
+    if (sent) await countClip(info.pageUrl || tab?.url, incognito)
     if (!sent) {
       // Offline clip queue: keep it and retry on the next alarm (spec 17.1 CLP-010).
       const stored = await chrome.storage.local.get(['clipQueue', 'confirmStaleQueue'])
@@ -247,6 +271,12 @@ chrome.contextMenus?.onClicked.addListener(async (info, tab) => {
   }
 
   if (info.menuItemId === 'lh-create-card') {
+    // CAP-27: a flashcard has no private mark to carry, so a selection from a private window is
+    // refused here rather than saved unmarked.
+    if (tab?.incognito === true) {
+      void chrome.action?.setBadgeText?.({ text: '!' })
+      return
+    }
     const target = await resolveDeck(fetch, bases)
     if (!target) return // no backend reachable, or no deck to put the card in
     // The structure of the selection lives in the page, not in the context menu's plain text.

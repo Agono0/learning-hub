@@ -2305,6 +2305,8 @@ export const quickCaptures = table(
     /** Conversion (migration 619, CNV-007 rule 4): the character count of the page and of the stored text. */
     sourceChars: integer('source_chars'),
     textChars: integer('text_chars'),
+    /** Private window (migration 640, CAP-27): the clip was made in an incognito window. Nullable with a default, so an older device's merged row does not fail; null reads as false. */
+    privateContext: integer('private_context', { mode: 'boolean' }).default(false),
   },
   (t) => [
     index('quick_captures_processed_idx').on(t.processed),
