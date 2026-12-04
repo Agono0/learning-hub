@@ -17,6 +17,7 @@ import { focusAfterDeletion } from '@learning-hub/core/platform-accessibility'
 import { Button, TextField } from '@/ui'
 import { cx } from '@/ui/cx'
 import { duplicateName, templateChoices, type LayoutSummaryRow } from '@/lib/layout-switcher'
+import '../dashboard-lane-catalogs'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 

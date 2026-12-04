@@ -8,6 +8,7 @@ import { MotionSurface } from '@/motion'
 import { pagesRequest } from '@/lib/pages-api'
 import { HubApiError } from '@/lib/transport'
 import type { Translate } from './SuggestionPanel'
+import './pages-lane-catalogs'
 
 /**
  * The page workflow bar (spec 04.35 PGS-460 to PGS-465): the status chip with its menu, a review

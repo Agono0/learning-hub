@@ -11,6 +11,7 @@ import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { apiGet, hubFetch } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../capture-lane-catalogs'
 
 interface AttachmentMeta {
   id: number

@@ -18,6 +18,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { Callout, EmptyState, IconButton, PageHeader, Panel, Skeleton } from '@/ui'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './collections-lane-catalogs'
 
 interface CollectionRow {
   id: string

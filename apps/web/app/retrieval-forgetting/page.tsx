@@ -13,6 +13,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { EmptyState, PageHeader, Panel } from '@/ui'
 import type { RescueItem, RifAudit, RifReport } from '@learning-hub/core/retrieval-forgetting'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './retrieval-forgetting-lane-catalogs'
 
 const API = '/api/retrieval-forgetting'
 

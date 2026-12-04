@@ -12,6 +12,7 @@ import { loadActiveWorkspaceId } from '@/lib/active-workspace'
 import { SitesWorkspace } from '@/components/sites/SitesWorkspace'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
+import './sites-lane-catalogs'
 
 export default function SitesPage() {
   const { t, dir } = useAppTranslator()

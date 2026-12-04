@@ -32,6 +32,7 @@ import { pageLink } from '@/lib/page-navigation'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, EmptyState, IconButton, PageHeader, Panel, Skeleton } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 interface BookmarkRow {
   id: string

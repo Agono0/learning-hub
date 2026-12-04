@@ -5,6 +5,7 @@ import type { DeviceSessionRow, PresenceSettings } from '@learning-hub/core/coll
 import { PresencePrivacySettings } from './PresencePrivacySettings'
 import { QueueSizeChip, type QueueFacts } from './QueueSizeChip'
 import { MotionSurface } from '@/motion'
+import './collab-lane-catalogs'
 
 export type Translate = (key: string, params?: Record<string, string | number>) => string
 

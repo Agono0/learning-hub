@@ -34,6 +34,7 @@ import { playChime } from '@/lib/audio-engine'
 import { isSpeechAvailable, speak, stopSpeaking } from '@/lib/speech'
 import { writeDeviceStorage } from '@/lib/device-storage'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './focus-lane-catalogs'
 
 type CueMode = 'silent' | 'tones' | 'voice'
 

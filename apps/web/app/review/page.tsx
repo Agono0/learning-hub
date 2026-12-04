@@ -118,6 +118,7 @@ import {
 } from '@/motion'
 import { motionOK, staggerDelay } from '@/lib/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './review-lane-catalogs'
 
 /** Physics contract (blueprint §3): the signature moments read tokens, never ad-hoc numbers. */
 const settleEase: [number, number, number, number] = [...ease.settle]

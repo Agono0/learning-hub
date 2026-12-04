@@ -13,6 +13,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { cx } from '@/ui/cx'
 import type { BlockRenderProps } from '../contract'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../../pages-lane-catalogs'
 
 export function MathBlock({ meta, activate }: BlockRenderProps) {
   const locale = useStoredSetting<string>('language.locale')

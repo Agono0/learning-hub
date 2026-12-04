@@ -5,6 +5,7 @@ import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 
 import { ToggleFrame } from './rows'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../settings-lane-catalogs'
 
 export function BackupSection() {
   const locale = useStoredSetting<string>('language.locale')

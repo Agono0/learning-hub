@@ -17,6 +17,7 @@ import { changesToText, diffChanges, diffWords, navigateChange } from '@learning
 import type { StudioSource } from '@/components/reading/studio/use-studio-sources'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
 import { useDocumentText } from './use-document-text'
+import '../reading-lane-catalogs'
 
 export function ComparePanel({
   sources,

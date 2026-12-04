@@ -15,6 +15,7 @@ import {
 } from '@learning-hub/core/pages/page-width'
 import { cx } from '@/ui/cx'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../pages-lane-catalogs'
 
 export function PageWidthControl({
   width,

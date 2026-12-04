@@ -25,6 +25,7 @@ import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
+import '../courses-lane-catalogs'
 
 function displayExpiry(expiresAt: string | null): 'issued' | 'expired' {
   return expiresAt !== null && Date.parse(expiresAt) <= Date.now() ? 'expired' : 'issued'

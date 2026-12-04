@@ -1,6 +1,7 @@
 'use client'
 import React, { useRef, useState } from 'react'
 import { readXlsx, sheetToCsv, type XlsxWorkbook } from '@learning-hub/core/databases/import-xlsx'
+import './databases-lane-catalogs'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 

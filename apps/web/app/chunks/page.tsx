@@ -74,6 +74,7 @@ import { MotionSurface } from '@/motion'
 import { SyncStatusLine } from '@/components/study-sync/SyncStatusLine'
 import { useSurfaceSync } from '@/lib/use-surface-sync'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './chunks-lane-catalogs'
 
 /** The key this screen kept its whole state under before it was saved to the server. */
 const LEGACY_STORE = 'lh.chunks.reader.v1'

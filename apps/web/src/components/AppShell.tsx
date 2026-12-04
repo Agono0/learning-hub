@@ -61,6 +61,7 @@ import { AppearanceApplier } from './AppearanceApplier'
 import { SnoozeRunner } from './NotificationSnooze'
 import { DigestRunner } from './NotificationDigest'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 // v2: the 'Practice studios' group was added to the defaults in the IA
 // restructure (docs/ux-audit.md P1-2); existing saved arrays predate it, so a

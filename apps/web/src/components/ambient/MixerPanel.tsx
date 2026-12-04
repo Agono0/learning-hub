@@ -56,6 +56,7 @@ import {
 import { apiSend } from '@/lib/transport'
 import { writeDeviceStorage } from '@/lib/device-storage'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './ambient-lane-catalogs'
 
 const STORAGE_KEY = 'ambient.mixer.v1'
 

@@ -24,6 +24,7 @@ import {
 import { Badge, Button, Callout, Panel, SelectField, Skeleton } from '@/ui'
 import { apiGet, apiSend, HubApiError } from '@/lib/transport'
 import type { PanelProps } from './WorkspaceAdminConsole'
+import './workspace-admin-lane-catalogs'
 
 interface TokenRow {
   id?: string

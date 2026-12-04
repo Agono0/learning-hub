@@ -14,6 +14,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { cx } from '@/ui/cx'
 import { useModalOverlay } from '@/lib/modal-overlay'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './designer-lane-catalogs'
 
 export function SettingsPanel({
   widgetTitle,

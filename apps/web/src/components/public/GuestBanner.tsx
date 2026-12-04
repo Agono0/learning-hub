@@ -11,6 +11,7 @@
 import React from 'react'
 import { MotionSurface } from '@/motion'
 import type { GuestView } from '@learning-hub/core/privacy/guest'
+import './public-lane-catalogs'
 
 export function GuestBanner({
   view,

@@ -147,6 +147,7 @@ import { DetoxWizard } from '@/components/DetoxWizard'
 import { queryKeys } from '@/lib/query-keys'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './settings-lane-catalogs'
 
 /** One-line live summary of device permission status (linked center holds the detail). */
 function PermissionSummaryLine() {

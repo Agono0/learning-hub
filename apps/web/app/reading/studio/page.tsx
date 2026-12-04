@@ -13,6 +13,7 @@ import { ArrowLeft } from 'lucide-react'
 import { PageHeader } from '@/ui/PageHeader'
 import { ReadingStudio } from '@/components/reading/studio/ReadingStudio'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
+import '../reading-lane-catalogs'
 
 export default function ReadingStudioPage() {
   const { t } = useReadingTranslator()

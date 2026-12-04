@@ -10,6 +10,7 @@ import type { Page } from '@learning-hub/core/pages/index'
 import { periodicNotes } from '@/lib/notes-system-api'
 import { localDateString } from './DailyNotes'
 import { useNotesText } from './useNotesText'
+import './pages-lane-catalogs'
 
 interface Props {
   workspaceId: string

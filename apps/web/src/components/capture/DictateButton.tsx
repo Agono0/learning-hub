@@ -39,6 +39,7 @@ import {
 } from '@/lib/speech-engine-ui'
 import { VoiceConsentDialog } from './VoiceConsentDialog'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './capture-lane-catalogs'
 
 const CONSENT_SETTING = 'voice.speech-consent'
 /** A dictated capture is a thought, not a lecture; the model gets half a minute at most. */

@@ -16,6 +16,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion/MotionSurface'
+import './decks-lane-catalogs'
 
 type Choice = 'default' | 'in_app' | 'push' | 'none'
 /** What the three buttons say. 'off' is the label; the stored channel for it is 'none'. */

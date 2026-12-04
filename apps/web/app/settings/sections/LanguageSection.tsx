@@ -20,6 +20,7 @@ import { useAppFormatters } from '@/lib/format'
 import { ReloadPendingBadge } from '@/components/settings/ReloadPendingBadge'
 import { AudienceNote } from '@/components/settings/AudienceNote'
 import { createAppTranslator } from '@/lib/app-translator'
+import '../settings-lane-catalogs'
 
 interface EnumRowProps {
   id: string

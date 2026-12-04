@@ -4,6 +4,7 @@ import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { apiGet, apiSend } from '@/lib/transport'
 import { groupByDay } from '@learning-hub/core/history/index'
 import type { Translate } from './SuggestionPanel'
+import './pages-lane-catalogs'
 
 const FALLBACK: Record<string, string> = {
   'history.title': 'Version history',

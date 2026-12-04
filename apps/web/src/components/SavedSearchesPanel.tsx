@@ -28,6 +28,7 @@ import { Button } from '@/ui'
 import { cx } from '@/ui/cx'
 import { StartSearchSessionSheet } from '@/components/StartSearchSessionSheet'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 const HISTORY_KEY = 'lh.capture.searchHistory.v1'
 const HISTORY_OFF_KEY = 'lh.capture.searchHistoryOff.v1'

@@ -24,6 +24,7 @@ import {
   type DeviceStorageFailure,
 } from '@/lib/device-storage'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 export function StorageFailureNotice() {
   const locale = useStoredSetting<string>('language.locale')

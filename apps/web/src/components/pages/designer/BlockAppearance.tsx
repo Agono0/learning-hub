@@ -11,6 +11,7 @@ import {
 } from '@learning-hub/core/design-tokens/block-appearance'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../pages-lane-catalogs'
 
 /** A block keeps its place even when empty. Appearance never evaluates imported CSS. */
 export function DesignerBlockFrame({

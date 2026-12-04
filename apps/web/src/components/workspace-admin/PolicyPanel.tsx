@@ -27,6 +27,7 @@ import {
 import { Callout, Panel, SelectField, Skeleton, Toggle } from '@/ui'
 import { apiGet, apiSend, HubApiError } from '@/lib/transport'
 import type { PanelProps } from './WorkspaceAdminConsole'
+import './workspace-admin-lane-catalogs'
 
 interface SettingsResponse {
   /** Rows of { key, value }: the settings endpoint returns the stored rows, not a map. */

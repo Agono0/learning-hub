@@ -12,6 +12,7 @@ import {
 } from '@learning-hub/core/pages/identity'
 import { PageFooterLine } from './designer/PageFooterLine'
 import type { Translate } from './SuggestionPanel'
+import './pages-lane-catalogs'
 
 const FALLBACK: Record<string, string> = {
   'identity.title': 'Page look',

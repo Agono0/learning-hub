@@ -15,6 +15,7 @@ import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { bankErrorCode, bankErrorKey, type MyBankRow } from './CourseBankPinPanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 export interface ReachLineView {
   courseId: string

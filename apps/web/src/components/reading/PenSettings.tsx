@@ -17,6 +17,7 @@ import {
 } from '@learning-hub/core/ink/pen-settings'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
 import { PenSettingsSheet } from '@/components/reading/PenSettingsSheet'
+import './reading-lane-catalogs'
 
 export const PEN_STORE_KEY = 'reading.pen'
 const DEVICE_KEY = 'reading.studio.device'

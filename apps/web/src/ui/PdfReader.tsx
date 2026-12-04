@@ -82,6 +82,7 @@ import {
   type PageDirection,
 } from '@learning-hub/core/reading/ink-rtl'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './ui-lane-catalogs'
 
 interface PageRecord {
   page: number

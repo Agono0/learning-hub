@@ -8,6 +8,7 @@
  * order and not a bundle.
  */
 import React from 'react'
+import './themes-lane-catalogs'
 
 export interface CollectionRowView {
   id: string

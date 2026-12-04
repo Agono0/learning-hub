@@ -12,6 +12,7 @@ import { OutlineProgressView } from '@/components/OutlineProgressView'
 import { useIdParam } from '@/lib/use-id-param'
 import { apiGet } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../../courses-lane-catalogs'
 
 interface OutlineResponse {
   outline: CourseOutline

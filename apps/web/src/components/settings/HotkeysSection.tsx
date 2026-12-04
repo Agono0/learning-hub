@@ -38,6 +38,7 @@ import { useOverrides } from '@/lib/use-hotkeys'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './settings-lane-catalogs'
 
 type ProblemKey = 'invalid' | 'reserved' | 'bare-key-in-field' | 'too-long'
 

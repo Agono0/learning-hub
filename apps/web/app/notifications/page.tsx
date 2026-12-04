@@ -15,6 +15,7 @@ import { PlatformDeliveryPanel } from '@/components/PlatformDeliveryPanel'
 import { PageHeader } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
+import './notifications-lane-catalogs'
 
 export default function NotificationsPage() {
   const { t } = useAppTranslator()

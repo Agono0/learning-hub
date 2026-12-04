@@ -4,6 +4,7 @@ import { AdminConsolePanel } from '@/components/AdminConsolePanel'
 import { AdminRuntimePanel } from '@/components/AdminRuntimePanel'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../settings-lane-catalogs'
 
 export default function AdminConsoleSettingsPage() {
   const locale = useStoredSetting<string>('language.locale')

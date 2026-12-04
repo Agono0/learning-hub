@@ -7,6 +7,7 @@ import type {
 } from '@learning-hub/core/collaborative'
 import type { DivergenceReport } from '@learning-hub/core/collab-merge'
 import type { Translate } from './PresenceStack'
+import './collab-lane-catalogs'
 
 const t0: Translate = (key) => key
 

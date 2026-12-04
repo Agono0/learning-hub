@@ -15,6 +15,7 @@ import { NextUpPanel } from '@/components/reading/lists/NextUpPanel'
 import { ListViewsPanel } from '@/components/reading/lists/ListViewsPanel'
 import { ListExportPanel } from '@/components/reading/lists/ListExportPanel'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
+import '../reading-lane-catalogs'
 
 export default function ReadingListsPage() {
   const { t } = useReadingTranslator()

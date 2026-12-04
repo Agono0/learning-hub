@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { apiGet, apiSend } from '@/lib/transport'
 import type { Translate } from './SuggestionPanel'
+import './pages-lane-catalogs'
 
 const FALLBACK: Record<string, string> = {
   'backup.health.title': 'Backup health',

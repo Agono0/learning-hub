@@ -18,6 +18,7 @@ import type { HeaderPart, PrintCard, PrintFace } from '@learning-hub/core/cards/
 import { sheetFooter, type SheetSection } from '@learning-hub/core/cards/print-sheet'
 import { failedImageOutput } from '@learning-hub/core/platform-print/layout'
 import { MathText } from '@/ui/MathText'
+import './decks-lane-catalogs'
 
 type Translate = (key: string, values?: Record<string, string | number>) => string
 

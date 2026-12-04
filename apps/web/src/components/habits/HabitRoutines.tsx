@@ -27,6 +27,7 @@ import {
   type RoutineRun,
 } from '@learning-hub/core'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../shared-lane-catalogs'
 
 const ROUTINES_KEY = 'habit.routines.v1'
 const RUN_KEY = 'habit.routine-run.v1'

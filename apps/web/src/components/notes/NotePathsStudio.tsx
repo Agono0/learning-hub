@@ -42,6 +42,7 @@ import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Callout, EmptyState, PageHeader, Panel, TextField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './notes-lane-catalogs'
 
 interface PageRow {
   id: string

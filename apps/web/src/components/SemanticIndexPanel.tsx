@@ -11,6 +11,7 @@ import { Boxes, Loader2 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { getEmbeddingEngine } from '@/lib/embeddings-client'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 interface IndexStatus {
   ok: boolean

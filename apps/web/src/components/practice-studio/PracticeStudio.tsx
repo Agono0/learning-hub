@@ -19,6 +19,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, PageHeader, Panel, SelectField, TextField } from '@/ui'
 import { reasonCode, studioTranslator } from './strings'
+import '../shared-lane-catalogs'
 
 const API = '/api/practice-studio/sessions'
 

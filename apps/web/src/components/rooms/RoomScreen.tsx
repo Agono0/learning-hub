@@ -41,6 +41,7 @@ import { ROOM_MEMBERSHIP_KEY, readRoomMembership, writeRoomMembership } from '@/
 import { RoomHostPanel, type RoomHostAction } from './RoomHostPanel'
 import { mayUseHostTools, seatCounts } from '@/lib/rooms-host-view'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './rooms-lane-catalogs'
 
 interface RoomInfo {
   ok: boolean

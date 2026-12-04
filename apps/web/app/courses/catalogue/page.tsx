@@ -21,6 +21,7 @@ import type {
 import { apiGet } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
+import '../courses-lane-catalogs'
 
 /**
  * The bounds a band label needs. Each band key names the bound it uses, so a band without a lower or

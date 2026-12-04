@@ -11,6 +11,7 @@
 import React from 'react'
 import { PRINT_ROLES, type PrintRole } from '@learning-hub/core/design-tokens/print'
 import { Panel } from '@/ui'
+import './marketplace-lane-catalogs'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 

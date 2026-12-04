@@ -30,6 +30,7 @@ import {
 } from '@learning-hub/core/ink/visibility'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import type { LayerKind } from '@learning-hub/core/ink/layers'
+import './ink-lane-catalogs'
 
 export interface InkLayerPanelProps {
   /** Everything the open page holds, one entry per object. The panel counts them by kind. */

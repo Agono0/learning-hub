@@ -78,6 +78,7 @@ import {
 import { hiddenList } from '@learning-hub/core/blocks/hidden'
 import { HiddenBlocksBar } from '../designer/HiddenBlocksBar'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../pages-lane-catalogs'
 
 const ROW_TEXT: Record<string, string> = {
   paragraph: 'text-base',

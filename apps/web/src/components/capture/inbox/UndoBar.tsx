@@ -15,6 +15,7 @@ import { toastLine, undoPlan, type CaptureUndoAction } from '@learning-hub/core/
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../capture-lane-catalogs'
 
 export function UndoBar({
   action,

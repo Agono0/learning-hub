@@ -1,6 +1,7 @@
 'use client'
 import React, { useCallback, useEffect, useState } from 'react'
 import { pagesRequest } from '@/lib/pages-api'
+import './pages-lane-catalogs'
 
 export type SuggestionState = 'open' | 'accepted' | 'rejected' | 'stale'
 

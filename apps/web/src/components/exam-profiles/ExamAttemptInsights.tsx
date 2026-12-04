@@ -31,6 +31,7 @@ import { Button, Callout, Panel } from '@/ui'
 import { MathText } from '@/ui/MathText'
 import { plainMathText } from '@learning-hub/core/notation'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './exam-profiles-lane-catalogs'
 
 type T = (key: string, vars?: Record<string, string | number>) => string
 

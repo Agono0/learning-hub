@@ -1,3 +1,4 @@
+import './platform-lane-catalogs'
 /**
  * Updater failure kinds and plain copy (spec 25/10 PLAT-156). The updater
  * plugin throws strings or Errors with free text, so the match is on common

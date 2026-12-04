@@ -15,6 +15,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { Button, SelectField, TextField } from '@/ui'
 import { useStudyDays } from './use-study-days'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './planner-lane-catalogs'
 
 interface Preview {
   diff: { date: string; before: number; after: number }[]

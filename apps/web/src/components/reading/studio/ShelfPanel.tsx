@@ -76,6 +76,7 @@ import {
   useStudioSources,
   type StudioSource,
 } from '@/components/reading/studio/use-studio-sources'
+import '../reading-lane-catalogs'
 
 const COLLECTIONS_KEY = 'reading.studio.collections'
 const META_KEY = 'reading.studio.meta'

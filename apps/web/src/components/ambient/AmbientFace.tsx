@@ -17,6 +17,7 @@ import { useLocalJson } from '@/lib/local-json'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useScenePower } from './useScenePower'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './ambient-lane-catalogs'
 
 export interface FaceSettings {
   clock: ClockSettings

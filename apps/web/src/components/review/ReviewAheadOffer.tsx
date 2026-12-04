@@ -26,6 +26,7 @@ import {
   type AheadRefusal,
 } from '@learning-hub/core/review/ahead'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './review-lane-catalogs'
 
 export interface AheadCardRow {
   id: number

@@ -16,6 +16,7 @@ import { Badge, Button, Callout, Panel, Sheet, Skeleton } from '@/ui'
 import { apiGet } from '@/lib/transport'
 import type { PanelProps } from './WorkspaceAdminConsole'
 import { freshness, isReduction, limitValueLabel } from '@/lib/workspace-admin-controller'
+import './workspace-admin-lane-catalogs'
 
 interface CurrentResponse {
   plan?: string

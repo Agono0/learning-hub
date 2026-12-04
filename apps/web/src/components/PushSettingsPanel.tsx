@@ -14,6 +14,7 @@ import { PermissionGate } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 export function PushSettingsPanel() {
   const { t } = useAppTranslator()

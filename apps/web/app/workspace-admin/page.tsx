@@ -11,6 +11,7 @@ import { PageHeader } from '@/ui'
 import { WorkspaceAdminConsole } from '@/components/workspace-admin/WorkspaceAdminConsole'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
+import './workspace-admin-lane-catalogs'
 
 export default function WorkspaceAdminPage() {
   const { t, dir } = useAppTranslator()

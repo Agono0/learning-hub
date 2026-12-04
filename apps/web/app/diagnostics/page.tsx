@@ -31,6 +31,7 @@ import { PageHeader } from '@/ui'
 import { PlatformServerPanel } from '@/components/PlatformServerPanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { formatBytes } from '@learning-hub/core/integrity'
+import './diagnostics-lane-catalogs'
 
 interface IntegritySummaryResponse {
   summary: {

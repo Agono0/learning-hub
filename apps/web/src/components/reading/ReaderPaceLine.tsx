@@ -13,6 +13,7 @@
 import React from 'react'
 import { estimate, type ReadingSession } from '@learning-hub/core/reading/pace'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
+import './reading-lane-catalogs'
 
 export interface ReaderPaceLineProps {
   remainingWords: number

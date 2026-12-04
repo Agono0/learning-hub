@@ -33,6 +33,7 @@ import { apiGet } from '@/lib/transport'
 import { Button, Callout, EmptyState, Skeleton } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
 import { createAppTranslator } from '@/lib/app-translator'
+import './focus-lane-catalogs'
 
 /** This lane's catalog, in both locales; see the note in LongSessionStudio. */
 const LANE_CATALOGS = { en: LANE_EN, ar: LANE_AR }

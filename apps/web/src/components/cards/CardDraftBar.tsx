@@ -10,6 +10,7 @@
 import React, { useMemo } from 'react'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './cards-lane-catalogs'
 
 export function CardDraftBar({
   takenAt,

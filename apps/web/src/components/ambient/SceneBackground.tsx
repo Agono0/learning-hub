@@ -26,6 +26,7 @@ import { useEmbedAllowed } from '@/lib/embed-policy'
 import { useScenePower } from './useScenePower'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './ambient-lane-catalogs'
 
 /** CSS gradient string for the gradient kind. */
 function gradientCss(background: Extract<SceneBackground, { kind: 'gradient' }>): string {

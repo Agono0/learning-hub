@@ -2,6 +2,7 @@ import type { PlannerResult } from '@learning-hub/core'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { pct } from './types'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './retention-planner-lane-catalogs'
 
 export function AssumptionsBlock({ r, truncated }: { r: PlannerResult; truncated: boolean }) {
   const { t } = useAppTranslator()

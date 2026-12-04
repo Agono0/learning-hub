@@ -45,6 +45,7 @@ import { TextArea, TextField } from '@/ui/Field'
 import { PageHeader } from '@/ui/PageHeader'
 import { Panel } from '@/ui/Panel'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../capture-lane-catalogs'
 
 const CAPTURE_PATH = '/api/hud/capture'
 const DRAIN_MS = 30_000

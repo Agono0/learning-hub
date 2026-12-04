@@ -104,6 +104,7 @@ import { SessionStartSummary } from './SessionStartSummary'
 import { CountdownOverlay } from './CountdownOverlay'
 import { BreakPanel, WrapUpPanel } from './SessionOverlays'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './focus-lane-catalogs'
 
 /** An open-ended break: the state the panel renders when no fixed length was set. */
 const OPEN_BREAK = startBreak({ sessionSeconds: 0, lengthMinutes: null, keepSound: true })

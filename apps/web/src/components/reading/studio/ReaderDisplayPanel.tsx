@@ -43,6 +43,7 @@ import {
   type ReadingThemeId,
 } from '@learning-hub/core/reading/themes'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
+import '../reading-lane-catalogs'
 
 const THEME_KEY = 'reading.studio.theme'
 const DISPLAY_KEY = 'reading.studio.display'

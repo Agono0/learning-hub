@@ -17,6 +17,7 @@ import { DeckPicker } from './DeckPicker'
 import { InviteManager } from './InviteManager'
 import type { ChannelManifestView, DeckOptionView, HostedChannelView } from './types'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './share-lane-catalogs'
 
 interface ProposalView {
   id: string

@@ -20,6 +20,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { pagesRequest, type StoredPageDetail } from '@/lib/pages-api'
 import { PrintSheets, loadedFromStored, type Loaded } from './PrintSheets'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './pages-lane-catalogs'
 
 const btn = 'min-h-11 rounded-lg border border-neutral-300 px-3 py-2 dark:border-neutral-600'
 const field =

@@ -12,6 +12,7 @@ import { Callout } from '@/ui/Feedback'
 import { TextField } from '@/ui/Field'
 import { Panel } from '@/ui/Panel'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './capture-lane-catalogs'
 
 const QUIET = 4
 

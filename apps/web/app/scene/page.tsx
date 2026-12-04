@@ -24,6 +24,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { writeDeviceStorage } from '@/lib/device-storage'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { useSceneLayout } from '@/components/ambient/useSceneLayout'
+import './scene-lane-catalogs'
 
 const CURRENT_SCENE_KEY = 'ambient.current-scene'
 

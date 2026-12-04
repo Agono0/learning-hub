@@ -19,6 +19,7 @@ import {
   type ExportScheduleView,
   type ScheduleRunView,
 } from '@/lib/l7-api'
+import './automations-lane-catalogs'
 
 /** A short, local date and time for a stored timestamp. */
 const when = (ms: number) => formatMoment(new Date(ms), currentAppLocale(), 'date-time') ?? ''

@@ -16,6 +16,7 @@ import { languageOwnName } from '@learning-hub/core/sites'
 import type { Translator } from '@learning-hub/core/i18n/index'
 import { Badge, Button, Callout, SelectField, TextField, Toggle } from '@/ui'
 import { sitesApi, type SiteLanguageReportView } from '@/lib/sites-api'
+import './sites-lane-catalogs'
 
 export function SiteLanguagesPanel({ t, siteId }: { t: Translator['t']; siteId: string }) {
   const [report, setReport] = useState<SiteLanguageReportView | null>(null)

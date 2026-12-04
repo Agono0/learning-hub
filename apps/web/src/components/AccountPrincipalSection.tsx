@@ -15,6 +15,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
+import './shared-lane-catalogs'
 
 type HandleState = 'idle' | 'checking' | 'available' | 'taken'
 

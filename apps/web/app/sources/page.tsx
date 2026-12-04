@@ -24,6 +24,7 @@ import {
   useToast,
 } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './sources-lane-catalogs'
 
 type SourceKind = 'web' | 'book' | 'article' | 'document'
 interface Source {

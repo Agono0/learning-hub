@@ -20,6 +20,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { useModalOverlay } from '@/lib/modal-overlay'
 import { FocusTrap } from '@/ui/FocusTrap'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './cards-lane-catalogs'
 
 interface PreviewResponse {
   ok: boolean

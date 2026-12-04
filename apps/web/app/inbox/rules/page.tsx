@@ -30,6 +30,7 @@ import {
   useToast,
 } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../inbox-lane-catalogs'
 
 interface PreviewHit {
   ruleId: string

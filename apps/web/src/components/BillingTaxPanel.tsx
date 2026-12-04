@@ -28,6 +28,7 @@ import { Badge, Button, Callout, Panel, TextField } from '@/ui'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { PrivateVaultController, type VaultStatus } from '@/lib/private-vault-controller'
+import './shared-lane-catalogs'
 
 /**
  * The one private-vault controller for this page load.

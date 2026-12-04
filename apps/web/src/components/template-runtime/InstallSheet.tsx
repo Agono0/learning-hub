@@ -13,6 +13,7 @@
 import React, { useEffect, useId, useRef } from 'react'
 import { Button, Callout } from '@/ui'
 import type { Licence, RecipientLevel } from '@learning-hub/core/template-package'
+import './template-runtime-lane-catalogs'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 

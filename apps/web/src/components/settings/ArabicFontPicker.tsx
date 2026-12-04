@@ -30,6 +30,7 @@ import {
 import { Button } from '@/ui'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './settings-lane-catalogs'
 
 const SETTING_ID = 'appearance.arabic-face'
 

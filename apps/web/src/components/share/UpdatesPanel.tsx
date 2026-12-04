@@ -22,6 +22,7 @@ import type {
   SyncRecordView,
 } from './types'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './share-lane-catalogs'
 
 /**
  * One pending version's line in the subscriber's log (UPN-001.2): the publisher's own words when

@@ -7,6 +7,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { bulkDatabase, type BulkResponse } from '@/lib/databases-api'
 import { DatabaseCellEditor } from './DatabaseCellEditor'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './databases-lane-catalogs'
 const control =
   'min-h-11 min-w-0 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-600'
 export function DatabaseBulkActions({

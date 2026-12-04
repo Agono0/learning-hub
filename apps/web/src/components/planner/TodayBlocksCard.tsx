@@ -23,6 +23,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { Button, SelectField } from '@/ui'
 import { useStudyDays } from './use-study-days'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './planner-lane-catalogs'
 
 interface Block {
   /** The stored block's id, which the focus screen opens it by (F14). */

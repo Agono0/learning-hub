@@ -2,6 +2,7 @@
 import React, { useState } from 'react'
 import type { DuplicateGroup } from '@learning-hub/core/databases/duplicates'
 import type { CellValue, DatabaseState } from '@learning-hub/core/databases/index'
+import './databases-lane-catalogs'
 type Translate = (key: string, vars?: Record<string, string | number>) => string
 
 /** Property types whose values combine across the group instead of picking one row's value. */

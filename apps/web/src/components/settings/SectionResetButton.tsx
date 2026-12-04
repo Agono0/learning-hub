@@ -25,6 +25,7 @@ import {
   writeStoredSetting,
 } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './settings-lane-catalogs'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 

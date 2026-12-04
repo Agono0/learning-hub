@@ -19,6 +19,7 @@ import { appLog, type DiagnosticsLog, type LogEntry } from '@/lib/log'
 import { APP_VERSION } from '@/lib/updates'
 import { Badge, Button, EmptyState } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './settings-lane-catalogs'
 
 export interface DiagnosticsSectionProps {
   /** Counts the app can supply (tables, cards, decks); missing ones export as zero. */

@@ -22,6 +22,7 @@ import {
 import { MotionSurface } from '@/motion'
 import { SiteLanguagesPanel } from './SiteLanguagesPanel'
 import { HubApiError } from '@/lib/transport'
+import './sites-lane-catalogs'
 
 /** A page that still needs approval before its site can publish (spec 09 COL-038 rule 5). */
 export interface WaitingPage {

@@ -9,6 +9,7 @@ import { PageHeader } from '@/ui'
 import { FocusGoalCard } from '@/components/focus/FocusGoalCard'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../../shell-lane-catalogs'
 
 export default function FocusGoalsPage() {
   const locale = useStoredSetting<string>('language.locale')

@@ -58,6 +58,7 @@ import {
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { ExamSelfCheck } from './ExamSelfCheck'
 import { ExamContentPanel } from './ExamContentPanel'
+import './exam-profiles-lane-catalogs'
 
 /** A profile as the list returns it: its reference counts and whether it can be deleted. */
 type ProfileRow = ExamProfile & { references: ProfileReferenceCounts; deletable: boolean }

@@ -45,6 +45,7 @@ import {
   type RowSelection,
 } from '@/lib/database-selection'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './databases-lane-catalogs'
 const control =
   'min-h-11 min-w-0 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-600'
 type Summary = { id: string; title: string; pageId: string }

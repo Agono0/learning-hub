@@ -28,6 +28,7 @@ import type { SceneTaskLike } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './ambient-lane-catalogs'
 
 /** The slice of a task row this strip reads (the API returns the whole item). */
 interface TaskApiRow extends SceneTaskLike {

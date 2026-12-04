@@ -21,6 +21,7 @@ import {
   type ExportItem,
 } from '@learning-hub/core/reading/notes-export'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
+import './reading-lane-catalogs'
 
 interface AnnotationRow {
   id: number

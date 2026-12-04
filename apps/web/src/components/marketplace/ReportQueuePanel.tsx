@@ -20,6 +20,7 @@ import {
 } from '@learning-hub/core/online/moderation'
 import { Badge, Button, Callout, Panel, SelectField, Skeleton, TextArea, useToast } from '@/ui'
 import { apiGet, apiSend, HubApiError } from '@/lib/transport'
+import './marketplace-lane-catalogs'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 

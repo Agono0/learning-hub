@@ -30,6 +30,7 @@ import { Button, Sheet, Toggle } from '@/ui'
 import { apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './ambient-lane-catalogs'
 
 export function SceneShareSheetBody({
   scene,

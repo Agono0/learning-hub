@@ -6,6 +6,7 @@
  * a note switch keeps the current layout settings (KNW-601 rule 6).
  */
 import React from 'react'
+import './knowledge-lane-catalogs'
 
 export interface LocalListNode {
   id: string

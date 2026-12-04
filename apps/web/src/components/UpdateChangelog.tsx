@@ -21,6 +21,7 @@ import { Skeleton } from '@/ui'
 import { Markdown } from '@/ui/Markdown'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 interface ChangelogState {
   status: 'loading' | 'ready' | 'unavailable'

@@ -15,6 +15,7 @@ import {
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../pages-lane-catalogs'
 
 /** The same control fits the page header and its list row; actions use the caller's existing paths. */
 export function DesignerPageMenu({

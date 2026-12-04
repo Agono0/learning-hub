@@ -17,6 +17,7 @@ import {
   type ReadingMarker,
 } from '@learning-hub/core/reading/marker'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
+import './reading-lane-catalogs'
 
 export interface ReaderResumeMarkerProps {
   stored: { paragraphId: string | null; page: number } | null

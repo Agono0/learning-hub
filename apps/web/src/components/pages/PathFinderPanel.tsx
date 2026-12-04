@@ -2,6 +2,7 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { apiGet } from '@/lib/transport'
 import type { Translate } from './SuggestionPanel'
+import './pages-lane-catalogs'
 
 const FALLBACK: Record<string, string> = {
   'graph.path.title': 'How two pages are connected',

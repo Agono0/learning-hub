@@ -41,6 +41,7 @@ import {
 import { SectionHeader } from '@/components/ui/section-header'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../settings-lane-catalogs'
 
 const REDUCED_ID = 'appearance.reduced-motion'
 

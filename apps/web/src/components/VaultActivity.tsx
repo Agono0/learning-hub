@@ -11,6 +11,7 @@ import type { AccessAction, AccessRow } from '@learning-hub/core'
 import { Skeleton } from '@/ui'
 import { useAppFormatters } from '@/lib/format'
 import type { PrivateVaultController } from '@/lib/private-vault-controller'
+import './shared-lane-catalogs'
 
 type T = (key: string, vars?: Record<string, string | number>) => string
 

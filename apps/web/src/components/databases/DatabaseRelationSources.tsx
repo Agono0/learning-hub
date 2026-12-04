@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react'
 import type { Translator } from '@learning-hub/core/i18n/index'
 import { relationSources } from '@/lib/databases-api'
+import './databases-lane-catalogs'
 
 /**
  * What points at this row (DBS-120 rule 4).

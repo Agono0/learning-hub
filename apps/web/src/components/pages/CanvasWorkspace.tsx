@@ -54,6 +54,7 @@ import {
   type VaultFile,
 } from '@/lib/vault-api'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './pages-lane-catalogs'
 
 const btn = 'min-h-11 rounded-lg border border-neutral-300 px-3 py-2 dark:border-neutral-600'
 const field =

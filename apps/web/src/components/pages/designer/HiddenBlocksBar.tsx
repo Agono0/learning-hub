@@ -10,6 +10,7 @@ import { HIDDEN_SHOW_KEY, HIDDEN_UNHIDE_KEY, hiddenList } from '@learning-hub/co
 import type { Block } from '@learning-hub/core/blocks/tree'
 import { cx } from '@/ui/cx'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../pages-lane-catalogs'
 
 export function HiddenBlocksBar({
   blocks,

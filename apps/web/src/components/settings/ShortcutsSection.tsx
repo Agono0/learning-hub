@@ -21,6 +21,7 @@ import { loadShortcutOverrides, saveShortcutOverrides } from '@/lib/shortcut-ove
 import { apiGet, apiSend } from '@/lib/transport'
 import { Button } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './settings-lane-catalogs'
 
 /** The combo currently being captured (the settings row awaiting a key). */
 type Capturing = string | null

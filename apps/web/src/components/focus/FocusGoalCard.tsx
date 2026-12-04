@@ -31,6 +31,7 @@ import { readFocusGoalSettings, writeFocusGoalSettings } from '@/lib/focus-goal-
 import { Badge, Button, Callout, Panel, Skeleton } from '@/ui'
 import { ProgressRing } from '@/ui/Progress'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './focus-lane-catalogs'
 
 interface GoalResponse {
   todayKey: string

@@ -23,6 +23,7 @@ import { detectShell } from '@/lib/platform-surface-facts'
 import { FocusTrap } from '@/ui/FocusTrap'
 import { useModalOverlay } from '@/lib/modal-overlay'
 import { chordWords } from '@learning-hub/core/pages/index'
+import './pages-lane-catalogs'
 
 const FALLBACK: Record<string, string> = {
   'help.overlay.title': 'Keyboard shortcuts',

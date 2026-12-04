@@ -26,6 +26,7 @@ import { fetchAutomationUsage, type AutomationUsageView } from '@/lib/automation
 import { Badge, Button, Callout, EmptyState, Panel, ProgressBar, Skeleton } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { useBillingFormat } from './billing-format'
+import './billing-lane-catalogs'
 
 interface UsagePayload {
   plan: string

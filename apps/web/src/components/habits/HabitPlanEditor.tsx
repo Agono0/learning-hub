@@ -20,6 +20,7 @@ import {
 } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../shared-lane-catalogs'
 
 interface PlanDto {
   schedule: HabitSchedule

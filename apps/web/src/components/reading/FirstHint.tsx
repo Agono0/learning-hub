@@ -7,6 +7,7 @@
  */
 import React from 'react'
 import { hintFor, type HintId, type HintState } from '@learning-hub/core/firstread/hints'
+import './reading-lane-catalogs'
 
 export function FirstHint({
   id,

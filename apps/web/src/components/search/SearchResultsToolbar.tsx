@@ -1,6 +1,7 @@
 import React from 'react'
 import { SEARCH_EXPORT_FORMATS, type SearchExportFormat } from '@learning-hub/core/search/export'
 import { senderNotice, type ShareOpenView } from '@learning-hub/core/search/share'
+import './search-lane-catalogs'
 
 /**
  * The bar above a result set (spec 09 COL-432 rule 6, COL-433): how many rows, the export, and the

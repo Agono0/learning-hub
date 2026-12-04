@@ -7,6 +7,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { Button, Callout } from '@/ui'
 import { APPLIED_KEY, pct, type AppliedRecord } from './types'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './retention-planner-lane-catalogs'
 
 interface SettingsRes {
   settings: { desiredRetention: number }

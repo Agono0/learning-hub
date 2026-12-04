@@ -14,6 +14,7 @@ import { useAppFormatters } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 import { DatabaseCellEditor } from './DatabaseCellEditor'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './databases-lane-catalogs'
 
 /** A feed reads top to bottom as a timeline: entries share a date heading (DBS-204 feed rules). */
 export function DatabaseFeed({

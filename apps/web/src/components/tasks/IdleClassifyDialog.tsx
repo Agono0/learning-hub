@@ -17,6 +17,7 @@ import { Button, Sheet } from '@/ui'
 import { type IdleClassification } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './tasks-lane-catalogs'
 
 /** One of the three S3-78 actions. */
 export type IdleAction = 'assign' | 'break' | 'discard'

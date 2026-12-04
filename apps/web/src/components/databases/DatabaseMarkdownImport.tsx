@@ -9,6 +9,7 @@ import {
   type MarkdownFileInput,
   type MarkdownImportPreview,
 } from '@/lib/databases-api'
+import './databases-lane-catalogs'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 

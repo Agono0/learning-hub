@@ -13,6 +13,7 @@ import { Button } from '@/ui'
 import { apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
+import './settings-lane-catalogs'
 
 export function AddDevicePanel() {
   const { t, dir } = useAppTranslator()

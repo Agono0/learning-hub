@@ -43,6 +43,7 @@ import type { StoredOutboxItem } from '@/lib/capture-outbox-idb'
 import { Button } from '@/ui/Button'
 import { Badge, Callout } from '@/ui/Feedback'
 import { Panel } from '@/ui/Panel'
+import './capture-lane-catalogs'
 
 /** "8 KB" or "1.4 MB" in the reader's digits. Under 1 MB it says KB, and never "0 KB" for a real size. */
 function sizeLabel(bytes: number, locale: string): string {

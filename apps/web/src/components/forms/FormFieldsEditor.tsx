@@ -30,6 +30,7 @@ import {
 import { FormPrefillLinkBuilder } from './FormPrefillLinkBuilder'
 import { Badge, Button, Callout, SelectField, TextArea, TextField, Toggle } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './forms-lane-catalogs'
 
 export function FormFieldsEditor({
   formId,

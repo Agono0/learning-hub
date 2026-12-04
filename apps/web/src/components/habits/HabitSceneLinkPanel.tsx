@@ -24,6 +24,7 @@ import {
 } from '@learning-hub/core'
 import { apiGet } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../shared-lane-catalogs'
 
 /** One signed-in owner today; a shared device mode does not exist yet. */
 export const HABIT_LINK_OWNER = 'local'

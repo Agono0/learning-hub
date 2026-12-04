@@ -16,6 +16,7 @@ import {
 } from '@learning-hub/core'
 import { Toggle } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
+import '../settings-lane-catalogs'
 
 export type T = (key: string, params?: Record<string, string | number>) => string
 

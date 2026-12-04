@@ -26,6 +26,7 @@ import {
 } from '@/lib/last-import'
 import { Button, Callout, Modal, useToast } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../shared-lane-catalogs'
 
 /** The Cancel button's id: the dialog moves focus here once it has its content. */
 const CANCEL_ID = 'import-undo-cancel'

@@ -24,6 +24,7 @@ import { preflightEpub, type EpubPreflight } from '@learning-hub/core/reading/ep
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './reading-lane-catalogs'
 
 export function EpubImportCheck({
   busy,

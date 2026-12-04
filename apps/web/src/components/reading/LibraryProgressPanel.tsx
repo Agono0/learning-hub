@@ -35,6 +35,7 @@ import {
   type SourceRow as ProgressSource,
 } from '@learning-hub/core/reading/progress-export'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
+import './reading-lane-catalogs'
 
 /** One row of `/api/reading`'s list answer, narrowed to what the progress view reads. */
 interface LibrarySource {

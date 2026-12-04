@@ -16,6 +16,7 @@ import {
 } from '@learning-hub/core/pages/cover'
 import { cx } from '@/ui/cx'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../pages-lane-catalogs'
 
 export function PageCover({
   cover,

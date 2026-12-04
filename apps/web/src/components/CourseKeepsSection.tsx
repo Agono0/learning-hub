@@ -6,6 +6,7 @@ import {
 } from '@learning-hub/core/courses'
 import { Panel } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 /**
  * What a course never keeps about a learner (LMS-206). One short section on the course page, in the

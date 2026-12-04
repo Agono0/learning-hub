@@ -23,6 +23,7 @@ import { useConfirm } from '@/components/ui/use-confirm'
 import { MotionSurface } from '@/motion'
 import { Button, Callout } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './forms-lane-catalogs'
 
 export function FormPublishBar({
   formId,

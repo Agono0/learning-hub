@@ -11,6 +11,7 @@ import {
   pasteBody,
   type GridAnchor,
 } from '@/lib/database-grid-ui'
+import './databases-lane-catalogs'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 interface Status {

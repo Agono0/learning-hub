@@ -17,6 +17,7 @@ import { CaptureQueuePanel } from './CaptureQueuePanel'
 import { QuickCaptureBox } from './QuickCaptureBox'
 import { CodeScanPanel } from './CodeScanPanel'
 import { ScanExtrasPanel } from './ScanExtrasPanel'
+import './capture-lane-catalogs'
 
 type Tool =
   'quick' | 'clip' | 'selection' | 'templates' | 'structure' | 'voice' | 'scan' | 'extras' | 'queue'

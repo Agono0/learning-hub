@@ -16,6 +16,7 @@ import {
   type MetacognitionResponse,
 } from '@/lib/metacognition-view'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 

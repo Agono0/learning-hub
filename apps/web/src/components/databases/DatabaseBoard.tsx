@@ -14,6 +14,7 @@ import {
 import { useStoredSetting } from '@/lib/settings-store'
 import { DatabaseCheckbox } from './DatabaseCheckbox'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './databases-lane-catalogs'
 
 const control =
   'min-h-11 w-full min-w-28 rounded border border-neutral-300 bg-transparent px-2 py-2 text-sm dark:border-neutral-600'

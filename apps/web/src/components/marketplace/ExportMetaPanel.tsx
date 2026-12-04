@@ -12,6 +12,7 @@
 import React from 'react'
 import { DEVICE_STATE_KEYS } from '@learning-hub/core/design-systems/export-meta'
 import { Panel } from '@/ui'
+import './marketplace-lane-catalogs'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 

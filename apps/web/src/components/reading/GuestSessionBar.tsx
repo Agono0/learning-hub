@@ -14,6 +14,7 @@ import { currentSession, enterGuest, signOutGuest } from '@/lib/reading-guest'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './reading-lane-catalogs'
 
 export function GuestSessionBar({ onChange }: { onChange?: (guest: boolean) => void }) {
   const locale = useStoredSetting<string>('language.locale')

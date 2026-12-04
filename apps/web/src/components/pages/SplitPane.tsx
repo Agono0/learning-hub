@@ -4,6 +4,7 @@ import { Markdown } from '@/ui/Markdown'
 import { useStoredSetting } from '@/lib/settings-store'
 import { pagesRequest, type StoredPageDetail } from '@/lib/pages-api'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './pages-lane-catalogs'
 
 export interface SplitPaneProps {
   workspaceId: string

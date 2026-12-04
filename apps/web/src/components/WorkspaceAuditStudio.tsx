@@ -36,6 +36,7 @@ import {
   type AuditRowView,
 } from '@/lib/workspace-audit-controller'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 interface WorkspaceRow {
   id: string

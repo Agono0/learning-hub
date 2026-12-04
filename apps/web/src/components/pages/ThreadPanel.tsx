@@ -11,6 +11,7 @@ import {
 } from '@/lib/comment-threads'
 import type { DiscussionComment } from './DiscussionFooter'
 import type { Translate } from './SuggestionPanel'
+import './pages-lane-catalogs'
 
 export interface CommentReactionCount {
   emoji: string

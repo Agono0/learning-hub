@@ -91,6 +91,7 @@ import { StyleSection } from './StyleSection'
 import { TemplateActionHost } from '../template-runtime/TemplateActionHost'
 import { TemplateRender } from '../template-runtime/TemplateRender'
 import { useWindowedList } from '@/lib/use-windowed-list'
+import './template-studio-lane-catalogs'
 
 type Pane = 'structure' | 'preview' | 'settings'
 type Size = 'phone' | 'tablet' | 'desktop'

@@ -2,6 +2,7 @@
 import React, { useMemo } from 'react'
 import { checkPageA11y, type A11yReport } from '@learning-hub/core/a11y/page-rules'
 import type { Translate } from './SuggestionPanel'
+import './pages-lane-catalogs'
 
 const FALLBACK: Record<string, string> = {
   'a11y.panel.title': 'Accessibility checks',

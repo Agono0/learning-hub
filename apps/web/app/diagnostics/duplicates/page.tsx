@@ -22,6 +22,7 @@ import { measuredAtText } from '@/lib/measurement-time'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../diagnostics-lane-catalogs'
 
 interface DuplicateGroup {
   key: string

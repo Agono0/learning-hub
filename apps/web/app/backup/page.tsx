@@ -61,6 +61,7 @@ import {
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
+import '../shell-lane-catalogs'
 
 type SyncProviderKind = 'none' | 'dropbox' | 'github' | 'gdrive' | 'webdav'
 

@@ -17,6 +17,7 @@ import { appOrigin } from '@/lib/share-links'
 import { shareAction } from './api'
 import { itemTitle, type ChannelManifestView } from './types'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './share-lane-catalogs'
 
 type Stage = 'loading' | 'error' | 'closed' | 'ready' | 'joining' | 'joined'
 

@@ -63,6 +63,7 @@ import { heldMailNotification, showCaptureNotification } from '@/lib/share-attac
 import { Button } from '@/ui/Button'
 import { Panel } from '@/ui/Panel'
 import { Toggle } from '@/ui/Toggle'
+import './capture-lane-catalogs'
 
 type Deck = { id: number; name: string }
 

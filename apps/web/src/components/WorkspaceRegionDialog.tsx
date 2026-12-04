@@ -21,6 +21,7 @@ import { useModalOverlay } from '@/lib/modal-overlay'
 import { apiSend, HubApiError } from '@/lib/transport'
 import { MAX_WORKSPACES } from '@learning-hub/core/workspaces'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 /**
  * What the dialog says when the create is refused. A cap is not a transient failure: it is a fact

@@ -12,6 +12,7 @@ import { useState } from 'react'
 import { Button, Callout, Panel, TextArea } from '@/ui'
 import { shareAction } from './api'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './share-lane-catalogs'
 
 const KINDS = ['typo', 'wrongAnswer', 'unclear', 'other'] as const
 type Kind = (typeof KINDS)[number]

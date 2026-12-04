@@ -31,6 +31,7 @@ import { queryKeys } from '@/lib/query-keys'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './dashboard-lane-catalogs'
 
 const ICONS: Record<AgendaItem['kind'], typeof Brain> = {
   exam: CalendarClock,

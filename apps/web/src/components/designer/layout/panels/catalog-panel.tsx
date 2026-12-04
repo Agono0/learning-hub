@@ -28,6 +28,7 @@ import {
 } from '@learning-hub/core/designer/onboarding'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../../designer-lane-catalogs'
 
 export function CatalogPanel({
   catalog,

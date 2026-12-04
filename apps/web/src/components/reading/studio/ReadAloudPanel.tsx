@@ -39,6 +39,7 @@ import {
   type TtsState,
 } from '@learning-hub/core/reading/tts'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
+import '../reading-lane-catalogs'
 
 const RATE_KEY = 'reading.studio.rate'
 

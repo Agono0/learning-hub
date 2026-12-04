@@ -8,6 +8,7 @@ import React from 'react'
 import Link from 'next/link'
 import { emptyStateFor, type EmptyKind } from '@learning-hub/core/firstread/empty'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
+import './reading-lane-catalogs'
 
 export function ReadingEmptyState({ kind }: { kind: EmptyKind }) {
   const { t } = useReadingTranslator()

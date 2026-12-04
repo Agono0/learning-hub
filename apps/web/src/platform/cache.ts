@@ -26,6 +26,7 @@ import { withNumberingSystem } from '@learning-hub/core/i18n/format-options'
 import type { ConnectivityState } from '@learning-hub/core/platform-network/network'
 import { readStoredSetting } from '@/lib/settings-store'
 import { createAppTranslator } from '@/lib/app-translator'
+import './platform-lane-catalogs'
 
 /** Where a value came from. The read path sets this; nothing else may guess it. */
 export type ReadSource = 'live' | 'cache'

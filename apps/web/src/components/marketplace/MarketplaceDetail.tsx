@@ -36,6 +36,7 @@ import { clearQueuedUpdate } from '@/lib/marketplace-update-queue'
 import { UPDATES_CHANGED_EVENT } from './UpdateQueuePanel'
 import { QUEUE_CHANGED_EVENT, QUEUE_FLUSHED_EVENT } from './InstallQueuePanel'
 import { formatNumber } from '@learning-hub/core'
+import './marketplace-lane-catalogs'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 

@@ -16,6 +16,7 @@ import { MotionSurface } from '@/motion'
 import { EpubReader } from '@/ui/EpubReader'
 import { PdfReader } from '@/ui/PdfReader'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './ui-lane-catalogs'
 
 interface SourceDetail {
   source?: { id: number; title?: string | null; kind?: string | null; content?: string | null }

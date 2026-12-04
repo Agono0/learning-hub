@@ -17,6 +17,7 @@ import type { BlastRadius } from '@learning-hub/core/admin/restore'
 import type { SnapshotRow } from '@learning-hub/core/admin/snapshots'
 import { Button, Callout, Panel, Skeleton, TextField } from '@/ui'
 import { apiGet, apiSend, HubApiError } from '@/lib/transport'
+import './admin-lane-catalogs'
 
 interface PointsResponse {
   workspaceId: string

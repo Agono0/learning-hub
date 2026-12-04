@@ -34,6 +34,7 @@ import type { Rgb } from '@learning-hub/core/design-tokens'
 import { useStoredSetting } from '@/lib/settings-store'
 import { a11yInputsFor } from '../widget-settings'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../../designer-lane-catalogs'
 
 export function A11yPanel({
   items,

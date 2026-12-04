@@ -35,6 +35,7 @@ import { HistoryPanel } from './panels/history-panel'
 import { PrintPanel } from './panels/print-panel'
 import { SafeModePanel } from './panels/safe-mode-panel'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../designer-lane-catalogs'
 
 type Tab = 'catalog' | 'settings' | 'a11y' | 'validation' | 'preview' | 'history' | 'print' | 'safe'
 

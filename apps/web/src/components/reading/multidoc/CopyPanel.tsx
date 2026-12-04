@@ -15,6 +15,7 @@ import { Button, Panel, SelectField, TextArea, TextField } from '@/ui'
 import { copyQuote, quoteCitation, undoCopy, type CopyTarget } from '@learning-hub/core/multidoc'
 import type { StudioSource } from '@/components/reading/studio/use-studio-sources'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
+import '../reading-lane-catalogs'
 
 export function CopyPanel({ sources, className }: { sources: StudioSource[]; className?: string }) {
   const { t } = useReadingTranslator()

@@ -16,6 +16,7 @@ import { useAppFormatters } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './databases-lane-catalogs'
 
 /** Core's week-start names to the grid's day index (0 Sunday, 1 Monday, 6 Saturday). */
 const weekStartIndex = (start: string): 0 | 1 | 6 => (start === 'sat' ? 6 : start === 'sun' ? 0 : 1)

@@ -14,6 +14,7 @@ import {
   tourKey,
   type TourState,
 } from '@learning-hub/core/firstread/tour'
+import './reading-lane-catalogs'
 
 export function ReadingTour({
   state,

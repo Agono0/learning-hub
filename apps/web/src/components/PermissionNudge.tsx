@@ -25,6 +25,7 @@ import {
   usePermissionSnapshot,
   useRequestPermission,
 } from '@/lib/use-permissions'
+import './shared-lane-catalogs'
 
 export function PermissionNudge() {
   const snapshot = usePermissionSnapshot()

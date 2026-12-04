@@ -8,6 +8,7 @@ import { StudyTogetherPanel } from '@/components/rooms/StudyTogetherPanel'
 import { MAX_SESSION_CARDS } from '@/components/study-session/types'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './study-session-lane-catalogs'
 
 export default function StudySessionPage() {
   const locale = useStoredSetting<string>('language.locale')

@@ -56,6 +56,7 @@ import {
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, SelectField, TextArea, Toggle } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../capture-lane-catalogs'
 
 /** The shape the browser's own detector returns; it is not in the DOM lib yet. */
 interface DetectedBlock {

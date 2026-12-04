@@ -11,6 +11,7 @@ import { PAGE_ACCENT_STEPS, pageAccent, type AccentStep } from '@learning-hub/co
 import { useStoredSetting } from '@/lib/settings-store'
 import { cx } from '@/ui/cx'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../pages-lane-catalogs'
 
 export function PageAccentPicker({
   value,

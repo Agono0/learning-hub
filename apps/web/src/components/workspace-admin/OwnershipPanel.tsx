@@ -21,6 +21,7 @@ import {
   ownershipProblem,
   successorRoleChoices,
 } from '@/lib/workspace-admin-controller'
+import './workspace-admin-lane-catalogs'
 
 export function OwnershipPanel({ workspaceId, members, selfMemberId, t, reload }: PanelProps) {
   const self = members.find((m) => m.id === selfMemberId) ?? null

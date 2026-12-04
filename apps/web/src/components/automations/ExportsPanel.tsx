@@ -16,6 +16,7 @@ import { Badge, Button, Callout, EmptyState, SelectField, Sheet, TextField, Togg
 import { l7, L7Error, type AuditExportRow, type ExportContext } from '@/lib/l7-api'
 import { SecretOnce } from './SecretOnce'
 import { BundlesCard } from './BundlesCard'
+import './automations-lane-catalogs'
 
 /** `YYYY-MM-DD` for a Date in the viewer's own timezone, so the picker shows local days. */
 function localDay(d: Date): string {

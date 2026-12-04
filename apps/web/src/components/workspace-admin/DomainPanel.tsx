@@ -36,6 +36,7 @@ import {
   roleChoices,
   verificationRecord,
 } from '@/lib/workspace-admin-controller'
+import './workspace-admin-lane-catalogs'
 
 interface DomainRow {
   id: string

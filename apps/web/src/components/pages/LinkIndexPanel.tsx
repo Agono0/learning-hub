@@ -15,6 +15,7 @@ import {
 import { useConfirm } from '@/components/ui/use-confirm'
 import type { DiagnosticsAction } from '@learning-hub/core/link-index/diagnostics'
 import type { Translate } from './SuggestionPanel'
+import './pages-lane-catalogs'
 
 export interface CorruptionView {
   total: number

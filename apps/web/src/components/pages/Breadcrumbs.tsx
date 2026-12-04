@@ -8,6 +8,7 @@ import {
 } from '@learning-hub/core/pages/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './pages-lane-catalogs'
 
 export interface BreadcrumbsProps {
   pages: readonly Page[]

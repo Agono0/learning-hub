@@ -18,6 +18,7 @@ import {
   type VaultFileUsage,
 } from '@/lib/vault-api'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './pages-lane-catalogs'
 
 /** Human size: 1.5 KB, 3.2 MB. Plain math, no locale dependence in the unit. */
 export function formatBytes(n: number): string {

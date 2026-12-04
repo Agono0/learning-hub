@@ -8,6 +8,7 @@ import type {
 } from '@learning-hub/core/pages/learning-path'
 import { apiGet, apiSend } from '@/lib/transport'
 import type { Translate } from './SuggestionPanel'
+import './pages-lane-catalogs'
 
 const FALLBACK: Record<string, string> = {
   'path.title': 'Learning path',

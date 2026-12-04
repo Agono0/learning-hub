@@ -19,6 +19,7 @@ import {
 import { Callout, Toggle } from '@/ui'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 /** "22-7" to quiet hours; anything else is no quiet period rather than a guess. */
 export function parseQuietHours(raw: string): QuietHours | null {

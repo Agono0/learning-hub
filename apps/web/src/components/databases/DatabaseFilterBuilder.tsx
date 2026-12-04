@@ -19,6 +19,7 @@ import {
   newCondition,
   replaceFilter,
 } from '@/lib/database-view-drafts'
+import './databases-lane-catalogs'
 type Translate = (key: string, vars?: Record<string, string | number>) => string
 const control =
   'min-h-11 min-w-0 rounded border border-neutral-300 bg-transparent px-2 py-2 text-sm dark:border-neutral-600'

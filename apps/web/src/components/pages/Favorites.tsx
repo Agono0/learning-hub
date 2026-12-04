@@ -5,6 +5,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import type { PinRow } from './usePins'
 import { writeDeviceStorage } from '@/lib/device-storage'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './pages-lane-catalogs'
 
 export interface FavoritesProps {
   pages: readonly Page[]

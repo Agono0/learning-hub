@@ -32,6 +32,7 @@ import {
   renamePlan,
   typedConfirmation,
 } from '@learning-hub/core/capture/tag-settings'
+import '../inbox-lane-catalogs'
 
 interface OrganizeItem {
   id: number

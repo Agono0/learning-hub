@@ -8,6 +8,7 @@
 import React, { useState } from 'react'
 import type { Translator } from '@learning-hub/core/i18n/index'
 import { Button, Callout, Sheet } from '@/ui'
+import './automations-lane-catalogs'
 
 export function SecretOnce({
   open,

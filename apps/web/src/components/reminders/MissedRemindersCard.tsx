@@ -19,6 +19,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { useAppFormatters } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './reminders-lane-catalogs'
 
 interface CatchupPayload {
   ok: boolean

@@ -34,6 +34,7 @@ import {
   roleChoices,
   transferRecipients,
 } from '@/lib/workspace-admin-controller'
+import './workspace-admin-lane-catalogs'
 
 export function MembersPanel({ workspaceId, members, selfMemberId, t, reload }: PanelProps) {
   const self = members.find((m) => m.id === selfMemberId) ?? null

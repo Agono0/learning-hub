@@ -10,6 +10,7 @@ import { embedKindForName } from '@learning-hub/core/vault/mime'
 import { findFileEmbeds } from '@learning-hub/core/vault/embeds'
 import { readFile } from '@/lib/vault-api'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './pages-lane-catalogs'
 
 interface Loaded {
   name: string

@@ -13,6 +13,7 @@ import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { installNetworkGuard, parseBlocked, serializeBlocked } from '@/lib/network-policy'
 import { AudienceNote } from '@/components/settings/AudienceNote'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 export function PrivacyNetworkPanel({ locale = 'en' }: { locale?: string }) {
   const { t } = useAppTranslator(locale)

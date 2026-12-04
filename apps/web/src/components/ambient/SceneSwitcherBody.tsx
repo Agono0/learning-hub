@@ -22,6 +22,7 @@ import { SceneBackgroundView } from './SceneBackground'
 import { sceneLabel } from '@/lib/scene-labels'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { reportWriteFailure } from '@/lib/write-failure'
+import './ambient-lane-catalogs'
 
 interface SceneRow {
   id: string

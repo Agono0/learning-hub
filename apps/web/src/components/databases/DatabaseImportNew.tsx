@@ -2,6 +2,7 @@
 import React, { useRef, useState } from 'react'
 import { decodeUtf8 } from '@learning-hub/core/import/encoding'
 import { importWholeDatabase } from '@/lib/databases-api'
+import './databases-lane-catalogs'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 /** Whole-database JSON files can be larger than a CSV; the server caps them at 4M characters. */

@@ -11,6 +11,7 @@ import { MotionSurface } from '@/motion'
 import { pagesRequest, searchPages } from '@/lib/pages-api'
 import { HubApiError } from '@/lib/transport'
 import type { Translate } from './SuggestionPanel'
+import './pages-lane-catalogs'
 
 /**
  * The related pages panel (spec 04.36 PGS-470 to PGS-475). It loads after the page body and never

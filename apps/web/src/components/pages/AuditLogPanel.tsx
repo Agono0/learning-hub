@@ -4,6 +4,7 @@ import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { apiGet } from '@/lib/transport'
 import { AUDIT_ACTIONS, type AuditAction } from '@learning-hub/core/pages/audit'
 import type { Translate } from './SuggestionPanel'
+import './pages-lane-catalogs'
 
 const FALLBACK: Record<string, string> = {
   'audit.title': 'Page activity',

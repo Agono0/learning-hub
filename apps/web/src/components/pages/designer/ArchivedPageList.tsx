@@ -5,6 +5,7 @@ import { formatDay } from '@learning-hub/core/blocks/date'
 import type { Page } from '@learning-hub/core/pages/types'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../pages-lane-catalogs'
 
 /** The day a page was archived, as the calendar day the person saw, in the shape the app stores days. */
 export function archiveDay(archivedAt: number): string {

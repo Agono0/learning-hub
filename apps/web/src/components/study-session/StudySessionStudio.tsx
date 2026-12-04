@@ -29,6 +29,7 @@ import {
   type StudySessionDto,
 } from './types'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './study-session-lane-catalogs'
 
 const ENDPOINT = '/api/study-session/preview'
 

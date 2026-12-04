@@ -52,6 +52,7 @@ import { SceneBackgroundView } from './SceneBackground'
 import { SceneOverlays } from './SceneOverlays'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { useSceneLayout } from './useSceneLayout'
+import './ambient-lane-catalogs'
 
 /** Fixed focus durations for the named timer presets. */
 const PRESET_FOCUS_MINUTES: Record<string, number | undefined> = {

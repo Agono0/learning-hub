@@ -13,6 +13,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { pagesRequest } from '@/lib/pages-api'
 import { useModalOverlay } from '@/lib/modal-overlay'
 import { FocusTrap } from '@/ui/FocusTrap'
+import './pages-lane-catalogs'
 
 export type PublishStatus = 'off' | 'live' | 'gone'
 

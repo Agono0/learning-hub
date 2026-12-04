@@ -15,6 +15,7 @@ import {
   type GraphGroupColor,
 } from '@learning-hub/core/knowledge-graph/filter'
 import { ConditionRows, defaultCondition, type Translate } from './FilterPanel'
+import './graph-lane-catalogs'
 
 export interface GroupLegendEntry {
   name: string

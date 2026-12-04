@@ -9,6 +9,7 @@ import { ArrowLeft } from 'lucide-react'
 import { PageHeader } from '@/ui/PageHeader'
 import { PenSettings } from '@/components/reading/PenSettings'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
+import '../reading-lane-catalogs'
 
 export default function ReadingPenPage() {
   const { t } = useReadingTranslator()

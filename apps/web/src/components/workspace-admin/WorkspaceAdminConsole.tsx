@@ -31,6 +31,7 @@ import { HandoverPanel } from './HandoverPanel'
 import { ActivityNote } from './ActivityNote'
 import { DangerZonePanel } from './DangerZonePanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './workspace-admin-lane-catalogs'
 
 export interface WorkspaceRow {
   id: string

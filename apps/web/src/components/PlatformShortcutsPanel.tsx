@@ -28,6 +28,7 @@ import { Badge, Callout, PageHeader, Toggle } from '@/ui'
 import { readStoredSetting, useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { detectShell } from '@/lib/platform-surface-facts'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 const GROUPS: ShortcutGroup[] = ['navigation', 'editing', 'capture']
 const GLOBAL_CAPTURE_SETTING = 'platform.shortcuts.global-capture'

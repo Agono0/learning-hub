@@ -22,6 +22,7 @@ import {
   type NodeAction,
   type SourceResult,
 } from '@learning-hub/core/template-runtime'
+import './template-runtime-lane-catalogs'
 
 /** kebab-case declaration names become React style keys. Custom properties are never produced. */
 export function cssToStyle(css: Record<string, string>): CSSProperties {

@@ -35,6 +35,7 @@ import { useAccess } from '@/lib/use-access'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
+import './shared-lane-catalogs'
 
 interface WorkspaceRow {
   id: string

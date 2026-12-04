@@ -29,6 +29,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { formatMinuteOfDay } from '@/lib/planner-day-blocks'
 import { Badge } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './planner-lane-catalogs'
 
 export function ConflictBanner({
   blocks,

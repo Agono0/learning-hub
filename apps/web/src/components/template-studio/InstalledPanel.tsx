@@ -13,6 +13,7 @@ import {
 } from '@learning-hub/core/template-package'
 import type { StoredDraft, StoredRelease } from '@learning-hub/core/template-editor'
 import { Badge, Callout, IconButton, Panel, Button } from '@/ui'
+import './template-studio-lane-catalogs'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 const SHOWN = 8

@@ -30,6 +30,7 @@ import {
   type PublicWidgetInput,
 } from '@learning-hub/core/pages/index'
 import { PageFindPanel } from '@/components/search/PageFindPanel'
+import './public-lane-catalogs'
 
 export interface ReaderSpan {
   t: string

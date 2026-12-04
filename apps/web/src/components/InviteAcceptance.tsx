@@ -12,6 +12,7 @@ import { MotionSurface } from '@/motion/MotionSurface'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 interface LinkView {
   state: 'acceptable' | 'expired' | 'revoked' | 'accepted'

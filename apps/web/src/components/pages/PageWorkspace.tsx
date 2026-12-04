@@ -108,6 +108,7 @@ import { RecentsList } from './RecentsList'
 import { pagesRequest, type StoredPageDetail, type WorkspaceSummary } from '@/lib/pages-api'
 import { requireWorkspace } from '@learning-hub/core/workspaces'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './pages-lane-catalogs'
 
 /**
  * The empty backlink line (PRM-037 rule 6). It says what the reader can see, never that nothing

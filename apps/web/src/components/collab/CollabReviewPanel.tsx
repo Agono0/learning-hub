@@ -4,6 +4,7 @@ import { ConflictLog } from './ConflictLog'
 import { UndoGroups } from './UndoGroups'
 import type { Translate } from './PresenceStack'
 import type { CollabReviewFacts } from './collab-review-store'
+import './collab-lane-catalogs'
 
 // The facts are the store's type, not a second copy of it: the page hands the panel what
 // `useCollabReview` returned, and two structurally identical declarations read as two types the

@@ -15,6 +15,7 @@ import { Button } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './cards-lane-catalogs'
 
 interface VersionRow {
   id: number

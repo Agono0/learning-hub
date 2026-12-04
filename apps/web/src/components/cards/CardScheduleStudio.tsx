@@ -20,6 +20,7 @@ import { Modal } from '@/ui/Modal'
 import { apiGet, apiSend, HubApiError } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './cards-lane-catalogs'
 
 type Translate = ReturnType<typeof createTranslator>['t']
 

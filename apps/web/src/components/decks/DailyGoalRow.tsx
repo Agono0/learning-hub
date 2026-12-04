@@ -16,6 +16,7 @@ import { Button, TextField } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './decks-lane-catalogs'
 
 interface GoalResponse {
   ok: boolean

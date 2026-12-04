@@ -17,6 +17,7 @@ import { apiGet } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, PageHeader, Panel, Skeleton, TextField } from '@/ui'
+import '../verify-lane-catalogs'
 
 function VerificationFromParams() {
   const params = useSearchParams()

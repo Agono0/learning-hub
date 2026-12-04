@@ -9,6 +9,7 @@ import { CourseGradebookPanel } from '@/components/CourseGradebookPanel'
 import { CourseAccommodationsPanel } from '@/components/CourseAccommodationsPanel'
 import { CourseResultPanel } from '@/components/CourseResultPanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../courses-lane-catalogs'
 
 /** The gradebook desk: category weights, the course total, and the accommodations that apply to it. */
 function Desk() {

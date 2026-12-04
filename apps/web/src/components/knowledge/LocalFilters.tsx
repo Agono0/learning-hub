@@ -9,6 +9,7 @@
  */
 import React from 'react'
 import { normalizeArabic } from '@learning-hub/core/designer/entity-picker'
+import './knowledge-lane-catalogs'
 
 export interface LocalGraphGroupRule {
   name: string

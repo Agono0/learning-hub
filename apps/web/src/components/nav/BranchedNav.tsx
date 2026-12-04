@@ -48,6 +48,7 @@ import {
 } from '@/components/nav'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { MotionSurface } from '@/motion'
+import './nav-lane-catalogs'
 
 /** Geometry of the branch drawing, in CSS pixels. Constant so the SVG can be laid out
  * without measuring: the panel height follows from the row count, not from the DOM. */

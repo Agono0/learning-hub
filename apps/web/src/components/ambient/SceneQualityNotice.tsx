@@ -31,6 +31,7 @@ import { qualityPlan } from '@learning-hub/core/ambient/quality'
 import { lowBatteryLine } from '@learning-hub/core/ambient/scene-states'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './ambient-lane-catalogs'
 
 function deviceClass(): DeviceClass {
   if (typeof window === 'undefined') return 'desktop'

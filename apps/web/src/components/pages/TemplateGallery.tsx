@@ -16,6 +16,7 @@ import {
 import { templateFormVariables } from '@learning-hub/core/templates/variables'
 import { starterValues } from '@learning-hub/core/templates/builtins/index'
 import type { Translate } from './SuggestionPanel'
+import './pages-lane-catalogs'
 
 const FALLBACK: Record<string, string> = {
   'template.gallery.title': 'Templates',

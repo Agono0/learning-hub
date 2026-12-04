@@ -9,6 +9,7 @@
  * (rule 8).
  */
 import React, { useState } from 'react'
+import './graph-lane-catalogs'
 
 export interface GrowthPointRow {
   month: string

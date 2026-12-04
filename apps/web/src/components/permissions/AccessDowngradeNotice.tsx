@@ -20,6 +20,7 @@ import { decideAccessChange, type AccessSnapshot } from '@learning-hub/core/perm
 import { useStoredSetting } from '@/lib/settings-store'
 import { Callout, useToast } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './permissions-lane-catalogs'
 
 /** Built-in role names are translated; a custom role id is shown as it is, since it has no name. */
 const ROLE_KEYS: Record<string, string> = {

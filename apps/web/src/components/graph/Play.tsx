@@ -10,6 +10,7 @@
  * playing never changes data (rule 8).
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react'
+import './graph-lane-catalogs'
 
 export const PLAY_SPEEDS = [1, 2, 5, 10] as const
 export type PlaySpeed = (typeof PLAY_SPEEDS)[number]

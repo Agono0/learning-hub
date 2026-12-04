@@ -10,6 +10,7 @@ import {
   type StoragePressure,
 } from '@learning-hub/core/pages/storage-pressure'
 import type { Translate } from './SuggestionPanel'
+import './pages-lane-catalogs'
 
 const FALLBACK: Record<string, string> = {
   'storage.title': 'Storage',

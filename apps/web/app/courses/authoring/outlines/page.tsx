@@ -15,6 +15,7 @@ import { outlineHealthToCsv, type OutlineHealth } from '@learning-hub/core/cours
 import { apiGet } from '@/lib/transport'
 import { Button } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../../courses-lane-catalogs'
 
 interface HealthResponse {
   health: OutlineHealth

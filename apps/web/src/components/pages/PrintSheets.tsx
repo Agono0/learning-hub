@@ -13,6 +13,7 @@ import {
 import { useAppFormatters } from '@/lib/format'
 import { PagePrintSheet } from './PagePrintSheet'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './pages-lane-catalogs'
 
 /** The page tree, so each page's sheets can carry its address (DSG-9500.3, DSG-10103). */
 interface PageLink {

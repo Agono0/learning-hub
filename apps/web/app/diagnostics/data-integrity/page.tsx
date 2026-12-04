@@ -22,6 +22,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, PageHeader, Skeleton } from '@/ui'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../diagnostics-lane-catalogs'
 
 type CheckId =
   | 'orphan-bytes'

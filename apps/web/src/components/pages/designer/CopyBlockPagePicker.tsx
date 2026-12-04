@@ -4,6 +4,7 @@ import React, { useState } from 'react'
 import { copyPageChoices, type CopyPageChoice } from '@learning-hub/core/blocks/copy'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../pages-lane-catalogs'
 
 /** The caller supplies only pages from the active workspace, with editability resolved. */
 export function CopyBlockPagePicker({

@@ -29,6 +29,7 @@ import {
   formatMinuteOfDay,
 } from '@/lib/planner-day-blocks'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './planner-lane-catalogs'
 
 export interface DayBlock extends PlannerBlock {
   /** What the block is for: a task label, a course name, or nothing. */

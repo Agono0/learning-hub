@@ -11,6 +11,7 @@ import { PageHeader } from '@/ui'
 import { ExportsPanel } from '@/components/automations/ExportsPanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
+import './exports-lane-catalogs'
 
 export default function ExportsPage() {
   const { t, dir } = useAppTranslator()

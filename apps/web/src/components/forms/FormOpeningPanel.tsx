@@ -19,6 +19,7 @@ import { apiSend } from '@/lib/transport'
 import { MotionSurface } from '@/motion'
 import { Button, Callout, SelectField, TextField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './forms-lane-catalogs'
 
 /**
  * Zones offered in the picker. Not every zone on earth: the list covers the

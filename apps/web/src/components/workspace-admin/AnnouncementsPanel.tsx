@@ -26,6 +26,7 @@ import {
 import { Button, Callout, Panel, Skeleton, TextArea, TextField } from '@/ui'
 import { apiGet, apiSend, HubApiError } from '@/lib/transport'
 import type { PanelProps } from './WorkspaceAdminConsole'
+import './workspace-admin-lane-catalogs'
 
 interface AnnouncementValue {
   live: Announcement | null

@@ -42,6 +42,7 @@ import {
 } from '@/lib/switcher-sources'
 import { Highlight } from './Highlight'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './notes-lane-catalogs'
 
 const RECENTS_KEY = 'lh:switcher-recents'
 const WORKSPACE_KEY = 'pages-active-workspace'

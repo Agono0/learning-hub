@@ -127,6 +127,7 @@ import { FixedLayoutSpread } from '@/components/reading/FixedLayoutSpread'
 import { ReaderSearchSheet } from '@/components/reading/ReaderSearchSheet'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { reportWriteFailure } from '@/lib/write-failure'
+import './reading-lane-catalogs'
 
 interface ReaderBookPayload {
   sourceId: number

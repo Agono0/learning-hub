@@ -38,6 +38,7 @@ import { apiDownload, apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './notes-lane-catalogs'
 
 export type TransferFormat = 'archive' | 'markdown' | 'csv'
 export type RepeatChoice = 'skip' | 'update' | 'copy'

@@ -2,6 +2,7 @@
 import React from 'react'
 import type { ReadOnlyReason } from '@learning-hub/core/collaborative'
 import type { Translate } from './PresenceStack'
+import './collab-lane-catalogs'
 
 /**
  * What the offline queue is holding, as one status chip (COL-014 UI). It reads a snapshot and never

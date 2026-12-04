@@ -24,6 +24,7 @@ import { apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './ambient-lane-catalogs'
 
 /** A coarse tier from what the browser reports; anything unknown is treated as a medium device. */
 function deviceTier(): DeviceTier {

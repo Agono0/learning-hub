@@ -25,6 +25,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { cx } from '@/ui/cx'
 import { LinkWords } from './LinkWords'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../pages-lane-catalogs'
 
 export interface BlockTextLineProps {
   runs: readonly Run[]

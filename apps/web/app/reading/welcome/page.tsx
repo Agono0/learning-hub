@@ -9,6 +9,7 @@ import { ArrowLeft } from 'lucide-react'
 import { PageHeader } from '@/ui/PageHeader'
 import { ReadingWelcome } from '@/components/reading/ReadingWelcome'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
+import '../reading-lane-catalogs'
 
 export default function ReadingWelcomePage() {
   const { t } = useReadingTranslator()

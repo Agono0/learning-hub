@@ -22,6 +22,7 @@ import { SplitPanel } from '@/components/reading/multidoc/SplitPanel'
 import { TabsPanel } from '@/components/reading/multidoc/TabsPanel'
 import { ComparePanel } from '@/components/reading/multidoc/ComparePanel'
 import { CopyPanel } from '@/components/reading/multidoc/CopyPanel'
+import '../reading-lane-catalogs'
 
 export default function ReadingSplitPage() {
   const { t } = useReadingTranslator()

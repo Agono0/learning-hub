@@ -29,6 +29,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { pageLink } from '@/lib/page-navigation'
 import { Panel } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './knowledge-lane-catalogs'
 
 interface PageRow {
   id: string

@@ -24,6 +24,7 @@ import {
 import { Button } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 type Hours = { start: string; end: string }
 

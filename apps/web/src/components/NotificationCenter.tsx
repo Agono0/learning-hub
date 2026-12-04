@@ -36,6 +36,7 @@ import { DigestPanel } from './NotificationDigest'
 import { detectDeviceZone, type NotificationLogEntry } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 interface PrefsPayload {
   ok: boolean

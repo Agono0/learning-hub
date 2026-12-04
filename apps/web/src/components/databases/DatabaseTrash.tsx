@@ -5,6 +5,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { databaseRequest } from '@/lib/databases-api'
 import { DatabaseBulkActions } from './DatabaseBulkActions'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './databases-lane-catalogs'
 export function DatabaseTrash({
   database,
   revision,

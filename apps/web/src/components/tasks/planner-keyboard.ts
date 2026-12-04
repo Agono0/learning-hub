@@ -1,3 +1,4 @@
+import './tasks-lane-catalogs'
 /**
  * Keyboard route for the planner board (spec 69 AXS-104 rule 4). A learner picks a task from the
  * Unscheduled tray with a real button, then presses a real "Schedule here" button on a day. The

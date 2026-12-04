@@ -20,6 +20,7 @@ import {
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, TextField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../capture-lane-catalogs'
 
 export function InboxFilterBar({ onParsed }: { onParsed: (parsed: ParsedQuery | null) => void }) {
   const locale = useStoredSetting<string>('language.locale')

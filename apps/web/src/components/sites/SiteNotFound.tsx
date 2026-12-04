@@ -9,6 +9,7 @@ import React from 'react'
 import type { Translator } from '@learning-hub/core/i18n/index'
 import { MotionSurface } from '@/motion/MotionSurface'
 import { SiteMenuLinks, type MenuItemView } from './SiteMenuLinks'
+import './sites-lane-catalogs'
 
 export function SiteNotFound({
   t,

@@ -20,6 +20,7 @@ import { deliverLocalNotification } from '@/platform/permissions'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { reportWriteFailure } from '@/lib/write-failure'
+import './shared-lane-catalogs'
 
 /**
  * The digest's "next run" label, formatted the way the rest of the app formats dates.

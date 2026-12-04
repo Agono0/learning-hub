@@ -54,6 +54,7 @@ import {
   type FirstReadState,
 } from '@learning-hub/core/firstread/state'
 import { TOUR_IDLE, startTour, type TourState } from '@learning-hub/core/firstread/tour'
+import './reading-lane-catalogs'
 
 const HINT_FOR_TYPE: Record<SampleAnnotationType, HintId> = {
   highlight: 'select',

@@ -62,6 +62,7 @@ import { ArenaExportButtons } from '@/components/arena/ArenaExportButtons'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import type { ArenaCanvasHandle } from '@/ui/ArenaCanvas'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './arena-3d-lane-catalogs'
 
 const ArenaCanvas = dynamic(() => import('@/ui/ArenaCanvas').then((m) => m.ArenaCanvas), {
   ssr: false,

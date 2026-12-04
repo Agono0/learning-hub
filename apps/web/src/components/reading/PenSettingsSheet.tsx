@@ -28,6 +28,7 @@ import {
 } from '@learning-hub/core/ink/pen-settings'
 import { hoverPreview } from '@learning-hub/core/penhints/hover'
 import type { PointerKind } from '@learning-hub/core/penhints/pressure'
+import './reading-lane-catalogs'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 

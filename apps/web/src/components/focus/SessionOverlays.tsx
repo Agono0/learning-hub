@@ -38,6 +38,7 @@ import {
   endsOnItsOwn,
 } from '@learning-hub/core/focus/breaks/break-state'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './focus-lane-catalogs'
 
 function mmss(totalSeconds: number): string {
   const m = Math.floor(totalSeconds / 60)

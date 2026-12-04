@@ -54,6 +54,7 @@ import {
   type Autosaver,
 } from '@/lib/session-notes-client'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './focus-lane-catalogs'
 
 type Tr = (key: string, params?: Record<string, string | number>) => string
 

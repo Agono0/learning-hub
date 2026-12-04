@@ -21,6 +21,7 @@ import { apiGet } from '@/lib/transport'
 import { useAppFormatters } from '@/lib/format'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { vaultDeviceId } from '@/lib/vault-epoch-reporter'
+import '../settings-lane-catalogs'
 
 interface DeviceRow {
   deviceId: string

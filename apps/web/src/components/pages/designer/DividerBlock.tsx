@@ -16,6 +16,7 @@ import {
 } from '@learning-hub/core/blocks/divider'
 import { cx } from '@/ui/cx'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../pages-lane-catalogs'
 
 const RULE = 'h-px flex-1 bg-current opacity-20'
 

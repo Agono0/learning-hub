@@ -23,6 +23,7 @@ import { ReaderDisplayPanel } from './ReaderDisplayPanel'
 import { ReadAloudPanel } from './ReadAloudPanel'
 import { useStudioSources } from './use-studio-sources'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
+import '../reading-lane-catalogs'
 
 const DEVICE_KEY = 'reading.studio.device'
 

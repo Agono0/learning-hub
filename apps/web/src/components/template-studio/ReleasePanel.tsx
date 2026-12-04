@@ -18,6 +18,7 @@ import type { TemplateDocument } from '@learning-hub/core/template-doc'
 import { Badge, Button, Callout, Panel, TextField } from '@/ui'
 import { getTemplateChannelKey } from '@/lib/template-channel-key'
 import { publishTemplateRelease, readAuthorHandle } from '@/lib/template-publish'
+import './template-studio-lane-catalogs'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 const SHOWN = 12

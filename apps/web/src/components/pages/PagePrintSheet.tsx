@@ -20,6 +20,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { SegmentView } from './editor/SegmentView'
 import { editorRenderers } from './editor/renderers'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './pages-lane-catalogs'
 
 export interface PagePrintSheetProps {
   /** Position in the printed stack, which gives the page its own named page and its own address. */

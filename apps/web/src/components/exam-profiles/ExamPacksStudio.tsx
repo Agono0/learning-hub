@@ -35,6 +35,7 @@ import {
   Skeleton,
 } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './exam-profiles-lane-catalogs'
 
 interface PacksResponse {
   packs: ExamPackSummary[]

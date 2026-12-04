@@ -35,6 +35,7 @@ import {
 } from '@learning-hub/core/layout-engine'
 import { Button, Callout, TextField, useToast } from '@/ui'
 import { WIDGET_SIZE, readDraft, writeDraft, type WidgetMeta } from '@/lib/dashboard-layout'
+import '../dashboard-lane-catalogs'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 const ROW_PX = 24

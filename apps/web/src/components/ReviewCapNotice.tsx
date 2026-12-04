@@ -9,6 +9,7 @@ import React from 'react'
 import { Hourglass } from 'lucide-react'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 export function ReviewCapNotice({ remainder }: { remainder: number | undefined }) {
   const locale = useStoredSetting<string>('language.locale')

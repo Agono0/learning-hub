@@ -35,6 +35,7 @@ import { DeviceReportView } from '@/components/DeviceReportView'
 import { readStoredSetting } from '@/lib/settings-store'
 import { readDirection } from '@/lib/use-direction'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 const VISITS_KEY = 'platform.device.visits'
 const DISMISSED_KEY = 'platform.device.install-dismissed-at'

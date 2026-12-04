@@ -8,6 +8,7 @@ import {
   type ImportRunSummary,
 } from '@/lib/databases-api'
 import { exportFormatLabel, importSourceLabel, whenLabel } from '@/lib/database-transfer-ui'
+import './databases-lane-catalogs'
 
 /**
  * DBS-314 / DBS-177: past imports (with Undo while the 7 day window is open)

@@ -15,6 +15,7 @@ import {
   type FilterOperator,
   type GraphFilter,
 } from '@learning-hub/core/knowledge-graph/filter'
+import './graph-lane-catalogs'
 
 export type Translate = (key: string, vars?: Record<string, string | number>) => string
 

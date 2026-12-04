@@ -37,6 +37,7 @@ import {
 } from '@learning-hub/core/reading/stats'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
 import { useStudioSources } from '@/components/reading/studio/use-studio-sources'
+import '../reading-lane-catalogs'
 
 const SESSIONS_KEY = 'reading.studio.sessions'
 const GOAL_KEY = 'reading.studio.goal'

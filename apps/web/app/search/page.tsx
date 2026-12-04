@@ -42,6 +42,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { JournalSearchNotice } from '@/components/JournalSearchNotice'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface, MotionItem } from '@/motion'
+import './search-lane-catalogs'
 
 interface SearchHit {
   kind: string

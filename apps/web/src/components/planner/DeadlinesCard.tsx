@@ -14,6 +14,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { Button, SelectField, TextField } from '@/ui'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './planner-lane-catalogs'
 
 interface Deadline {
   id: string

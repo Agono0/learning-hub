@@ -16,6 +16,7 @@ import React from 'react'
 import { SETTINGS_REGISTRY, type createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './settings-lane-catalogs'
 
 type T = ReturnType<typeof createTranslator>['t']
 

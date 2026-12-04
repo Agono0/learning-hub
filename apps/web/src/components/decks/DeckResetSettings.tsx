@@ -14,6 +14,7 @@ import { MotionSurface } from '@/motion/MotionSurface'
 import { apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './decks-lane-catalogs'
 
 interface SettingChange {
   key: string

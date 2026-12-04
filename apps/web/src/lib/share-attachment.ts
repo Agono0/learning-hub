@@ -27,6 +27,7 @@ import {
 } from '@learning-hub/core/notification-center'
 import { OUTBOX_ACCOUNT } from '@/lib/capture-outbox-store'
 import { apiGet, hubFetch } from '@/lib/transport'
+import './lib-lane-catalogs'
 
 export const ATTACHMENT_PATH = '/api/capture/attachments'
 const HANDOFF_FILE_PATH = '/capture/share-target'

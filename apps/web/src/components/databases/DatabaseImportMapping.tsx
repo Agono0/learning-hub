@@ -8,6 +8,7 @@ import {
   type DelimitedInput,
 } from '@learning-hub/core/databases/csv-import'
 import type { Translator } from '@learning-hub/core/i18n/index'
+import './databases-lane-catalogs'
 const control =
   'min-h-11 w-full min-w-0 rounded-lg border border-neutral-300 bg-transparent px-2 dark:border-neutral-600'
 export function DatabaseImportMapping({

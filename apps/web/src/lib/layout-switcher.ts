@@ -3,6 +3,7 @@
  * the ordering, the fallback after a delete and the duplicate naming are testable without a DOM.
  */
 import { LAYOUT_TEMPLATES, nextLayoutId } from '@learning-hub/core/layout-engine'
+import './lib-lane-catalogs'
 
 export interface LayoutSummaryRow {
   id: string

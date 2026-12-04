@@ -35,6 +35,7 @@ import {
 } from '@learning-hub/core/platform-policy'
 import { Badge, Callout, Panel, SelectField, Skeleton, Toggle } from '@/ui'
 import { apiGet, apiSend, HubApiError } from '@/lib/transport'
+import './admin-lane-catalogs'
 
 type PolicyValues = Record<string, boolean | string>
 

@@ -12,6 +12,7 @@ import React from 'react'
 import type { DeviceSection } from '@learning-hub/core/platform-report'
 import { Badge, Panel } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 export function DeviceReportView({
   sections,

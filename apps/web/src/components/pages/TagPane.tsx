@@ -3,6 +3,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { flattenTagTree, expandedPathFor, type TagNode } from '@learning-hub/core/note-system/index'
 import { noteTags, type TaggedPage } from '@/lib/notes-system-api'
 import { useNotesText } from './useNotesText'
+import './pages-lane-catalogs'
 
 interface Props {
   workspaceId: string

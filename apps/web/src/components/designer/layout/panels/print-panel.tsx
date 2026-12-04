@@ -24,6 +24,7 @@ import {
 } from '@learning-hub/core/designer/print-preview'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../../designer-lane-catalogs'
 
 const KIND: Record<string, PrintWidgetKind> = {
   'analytics-glimpse': 'chart',

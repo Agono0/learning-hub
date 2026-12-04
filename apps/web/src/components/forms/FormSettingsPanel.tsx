@@ -23,6 +23,7 @@ import { formatBytes } from '@/lib/form-fill'
 import { platformMarkState } from '@learning-hub/core/forms'
 import { Button, Callout, SelectField, TextField, Toggle } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './forms-lane-catalogs'
 
 const MB = 1024 * 1024
 

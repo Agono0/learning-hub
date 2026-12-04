@@ -4,6 +4,7 @@ import { SecurityPolicyPanel } from '@/components/SecurityPolicyPanel'
 import { AppLockPanel } from '@/components/AppLockPanel'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../settings-lane-catalogs'
 
 export default function SecuritySettingsPage() {
   const locale = useStoredSetting<string>('language.locale')

@@ -35,6 +35,7 @@ import {
   type ReviewRecordLike,
   type SkipRecord,
 } from '@learning-hub/core/focus/weekly-review'
+import './focus-lane-catalogs'
 
 /** Monday, as 0 is Sunday here; `/api/metrics/focus` defaults to the same first day. */
 export const REVIEW_FIRST_DAY_OF_WEEK = 1

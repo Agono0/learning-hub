@@ -20,6 +20,7 @@ import {
   type BrowseResponse,
 } from '@/lib/marketplace-client'
 import { ListingCard } from './ListingCard'
+import './marketplace-lane-catalogs'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 

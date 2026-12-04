@@ -23,6 +23,7 @@ import {
   stateLabelKey,
 } from '@/lib/session-region-controller'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 interface RegionView {
   region: KnownRegion | null

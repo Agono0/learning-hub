@@ -10,6 +10,7 @@
  * out. The result says how many joined and nothing about who.
  */
 import React from 'react'
+import './community-lane-catalogs'
 
 export interface RaidView {
   id: string

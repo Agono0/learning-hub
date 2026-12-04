@@ -18,6 +18,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, SelectField, TextField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './decks-lane-catalogs'
 
 interface Preset {
   id: number

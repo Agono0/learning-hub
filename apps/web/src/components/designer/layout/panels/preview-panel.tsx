@@ -38,6 +38,7 @@ import {
 } from '@learning-hub/core/designer/perf-budget'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../../designer-lane-catalogs'
 
 const WALK: readonly WidgetEvent[] = ['loaded', 'went_stale', 'failed', 'retry', 'loaded']
 

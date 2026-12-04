@@ -13,6 +13,7 @@ import { Button } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { formatLeft } from '@/lib/shared-timer-view'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './ambient-lane-catalogs'
 
 export function SharedTimerChip({
   roomName,

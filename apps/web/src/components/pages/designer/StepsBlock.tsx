@@ -21,6 +21,7 @@ import {
 } from '@learning-hub/core/blocks/steps'
 import { cx } from '@/ui/cx'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../pages-lane-catalogs'
 
 /** A step's own text, wrapping inside the block and never cut at its edge. */
 function StepField({

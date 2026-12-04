@@ -25,6 +25,7 @@ import { SearchResultsToolbar } from '@/components/search/SearchResultsToolbar'
 import type { SearchExportFormat } from '@learning-hub/core/search/export'
 import { shareTarget } from '@learning-hub/core/search/share'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './pages-lane-catalogs'
 
 interface Props {
   workspaceId: string

@@ -2,6 +2,7 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { pagesRequest } from '@/lib/pages-api'
 import type { Translate } from './SuggestionPanel'
+import './pages-lane-catalogs'
 
 export type GuestLevel = 'view' | 'comment' | 'edit'
 

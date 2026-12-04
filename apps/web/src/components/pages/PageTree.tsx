@@ -10,6 +10,7 @@ import {
 import { useStoredSetting } from '@/lib/settings-store'
 import { visiblePageRows } from '@/lib/page-navigation'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './pages-lane-catalogs'
 
 /** Fixed-height windowing keeps the DOM small; children are flattened only on expansion. */
 export function PageTree({

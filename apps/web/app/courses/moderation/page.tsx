@@ -8,6 +8,7 @@ import { CourseStaffPage } from '@/components/CourseStaffPage'
 import { CourseModerationPanel } from '@/components/CourseModerationPanel'
 import { CourseGradingPanel } from '@/components/CourseGradingPanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../courses-lane-catalogs'
 
 /** The second-marking desk: a stated submission, its second mark, the adjudication and the release. */
 function Desk() {

@@ -25,6 +25,7 @@ import {
   TextArea,
   TextField,
 } from '@/ui'
+import './exam-profiles-lane-catalogs'
 
 interface QueueRow {
   dispute: Dispute

@@ -9,6 +9,7 @@ import { QuestionBankListPanel } from '@/components/QuestionBankListPanel'
 import { useStoredSetting } from '@/lib/settings-store'
 import { PageHeader } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../courses-lane-catalogs'
 
 export default function BanksPage() {
   const locale = useStoredSetting<string>('language.locale')

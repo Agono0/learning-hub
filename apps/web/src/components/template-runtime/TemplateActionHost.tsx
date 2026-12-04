@@ -22,6 +22,7 @@ import {
   runAction,
   type ActionContext,
 } from './action-runner'
+import './template-runtime-lane-catalogs'
 
 const LINK_REFUSED_KEY: Record<TemplateLinkProblem, string> = {
   invalid: 'l11c.link.refused.invalid',

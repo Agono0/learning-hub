@@ -10,6 +10,7 @@
  */
 import React from 'react'
 import type { Translate } from './FilterPanel'
+import './graph-lane-catalogs'
 
 export interface DisplayOptions {
   labels: 'always' | 'zoom' | 'hover'

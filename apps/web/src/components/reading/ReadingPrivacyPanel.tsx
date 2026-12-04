@@ -41,6 +41,7 @@ import {
   type RetentionPrefs,
 } from '@learning-hub/core/reading/retention'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
+import './reading-lane-catalogs'
 
 const STATS_KEY = 'reading.stats-privacy'
 const RETENTION_KEY = 'reading.retention'

@@ -12,6 +12,7 @@ import type { Page } from '@learning-hub/core/pages/index'
 import { downloadVault } from '@/lib/vault-api'
 import { Button, SelectField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './pages-lane-catalogs'
 
 export function VaultExportOptions({
   workspaceId,

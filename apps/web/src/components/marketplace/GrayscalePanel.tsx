@@ -10,6 +10,7 @@
  */
 import React from 'react'
 import { Panel } from '@/ui'
+import './marketplace-lane-catalogs'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 

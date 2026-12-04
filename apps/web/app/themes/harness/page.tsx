@@ -15,6 +15,7 @@ import { useSearchParams } from 'next/navigation'
 import { HarnessReportPanel, type HarnessReportView } from '@/components/themes/HarnessReport'
 import { apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../themes-lane-catalogs'
 
 const EXAMPLE = JSON.stringify(
   {

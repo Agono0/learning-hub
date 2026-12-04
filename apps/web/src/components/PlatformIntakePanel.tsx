@@ -19,6 +19,7 @@ import {
   type StorageHealth,
 } from '@/platform/storage-health'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import './shared-lane-catalogs'
 
 interface IntakeState {
   events: {

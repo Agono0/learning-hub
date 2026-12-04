@@ -85,6 +85,7 @@ import {
 } from '@learning-hub/core/reading/threads'
 import { codeLabel, formulaLabel } from '@learning-hub/core/reading/announce'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
+import '../reading-lane-catalogs'
 
 const MARKS_KEY = 'reading.studio.bookmarks'
 const COLOR_KEY = 'reading.studio.bookmark-colors'

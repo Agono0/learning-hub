@@ -12,6 +12,7 @@ import { Badge, Button, Callout, EmptyState, Sheet, TextField } from '@/ui'
 import { useConfirm } from '@/components/ui/use-confirm'
 import { l7, type KeyView, type ScopeView } from '@/lib/l7-api'
 import { SecretOnce } from './SecretOnce'
+import './automations-lane-catalogs'
 
 export function KeysPanel({
   t,

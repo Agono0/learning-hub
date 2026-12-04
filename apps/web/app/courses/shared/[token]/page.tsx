@@ -18,6 +18,7 @@ import {
 } from '@/components/community/SharedCoursePanel'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import '../../courses-lane-catalogs'
 
 function SharedCourse() {
   const params = useParams<{ token: string }>()

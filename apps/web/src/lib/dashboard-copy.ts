@@ -7,6 +7,7 @@
 import { type createTranslator, isolate } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { createAppTranslator } from '@/lib/app-translator'
+import './lib-lane-catalogs'
 
 export type DashCopy = {
   locale: string
