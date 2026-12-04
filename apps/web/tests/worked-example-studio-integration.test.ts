@@ -79,5 +79,19 @@ describe('Cognitive Load & Worked-Example Scaffolding Web Surfaces', () => {
       expect(html).toContain('FSRS Flashcard Bridge')
       expect(html).toContain('Establish Quorum Intersection Invariant')
     })
+
+    it('scopes the dark token ramp and an opaque dark backdrop to the studio root', () => {
+      // The studio is an intentional dark surface (ux-audit D1). Without the `dark` scope and
+      // the --hub-bg backdrop, light mode measured 1.03-2.54:1 on its token text (AA floor
+      // 4.5:1); with them, /scaffolding measures 0 failing text leaves in both themes.
+      const html = renderToString(
+        React.createElement(WorkedExampleStudio, {
+          initialProblemId: 'raft_leader_election',
+          initialStage: 2,
+        }),
+      )
+
+      expect(html).toContain('dark flex flex-col gap-6 rounded-2xl bg-(--hub-bg)')
+    })
   })
 })

@@ -703,7 +703,14 @@ export function WorkedExampleStudio({
   }
 
   return (
-    <div className={`flex flex-col gap-6 ${className || ''}`}>
+    // Intentional dark surface (ux-audit D1): the studio is designed dark in both themes, so
+    // the `dark` class scopes the dark token ramp to this subtree and bg-(--hub-bg) gives the
+    // translucent panels (bg-slate-900/60..90) the opaque dark backdrop they assume. Without
+    // both, light mode resolves text-tertiary/faint/secondary to dark inks on the hardcoded
+    // dark panels and washes the translucent ones to gray mud: measured 1.03-2.54:1 on
+    // /scaffolding light (AA floor 4.5:1). In dark mode the wrapper paints --hub-bg on
+    // --hub-bg, so the dark render is pixel-identical.
+    <div className={`dark flex flex-col gap-6 rounded-2xl bg-(--hub-bg) ${className || ''}`}>
       <MotionSurface id="studio.worked-example" className="flex flex-col gap-6">
       {/* Top Controls & Problem Switcher */}
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-slate-900/60 p-4 backdrop-blur-md">
@@ -902,8 +909,8 @@ export function WorkedExampleStudio({
                           isCompleted
                             ? 'bg-emerald-500/20 text-status-success-text border border-emerald-500/30'
                             : isCurrent
-                              ? 'bg-indigo-500 text-white'
-                              : 'bg-white/10 text-faint'
+                              ? 'bg-indigo-600 text-white'
+                              : 'bg-white/10 text-secondary'
                         }`}
                       >
                         {isCompleted ? <CheckCircle2 className="h-4 w-4" /> : step.stepIndex}
@@ -977,8 +984,8 @@ export function WorkedExampleStudio({
                                   <span
                                     className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-10 font-bold ${
                                       isSelected
-                                        ? 'bg-indigo-500 text-white'
-                                        : 'bg-white/10 text-faint'
+                                        ? 'bg-indigo-600 text-white'
+                                        : 'bg-white/10 text-secondary'
                                     }`}
                                   >
                                     {String.fromCharCode(65 + optIdx)}
