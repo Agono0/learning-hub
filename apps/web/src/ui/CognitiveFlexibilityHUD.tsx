@@ -36,7 +36,6 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import { Badge } from './Feedback'
 import { ProgressBar } from './Progress'
 import { MotionSurface } from '@/motion'
-import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface CognitiveFlexibilityHUDProps {
   evaluation: CognitiveFlexibilityEvaluation
