@@ -168,10 +168,11 @@ export function WorkloadStudio() {
 
         <div className="panel p-4 space-y-1">
           <span className="text-10 font-semibold uppercase text-faint flex items-center gap-1">
-            <BarChart3 className="h-3 w-3 text-status-success-text" /> {forecastDays}-Day Forecast
+            <BarChart3 className="h-3 w-3 text-status-success-text" />{' '}
+            {t('s4n.workload.forecastTitle', { n: forecastDays })}
           </span>
           <div className="text-2xl font-bold font-mono text-strong">{stats.total}</div>
-          <p className="text-10 text-tertiary">~{stats.avg} reviews / day average</p>
+          <p className="text-10 text-tertiary">{t('s4n.workload.avg', { n: stats.avg })}</p>
         </div>
 
         <div className="panel p-4 space-y-1">
@@ -179,7 +180,9 @@ export function WorkloadStudio() {
             <Flame className="h-3 w-3 text-status-warning-text" /> {t('s4m.workload.05')}
           </span>
           <div className="text-2xl font-bold font-mono text-status-warning-text">{stats.max}</div>
-          <p className="text-10 text-tertiary">{stats.peakDay ? `on ${stats.peakDay}` : 'None'}</p>
+          <p className="text-10 text-tertiary">
+            {stats.peakDay ? t('s4n.workload.on', { day: stats.peakDay }) : t('s4n.workload.none')}
+          </p>
         </div>
 
         <div
@@ -193,7 +196,7 @@ export function WorkloadStudio() {
             <AlertTriangle
               className={`h-3 w-3 ${overdueCount > 0 ? 'text-danger-text' : 'text-tertiary'}`}
             />{' '}
-            Overdue Backlog
+            {t('s4n.workload.overdue')}
           </span>
           <div
             className={`text-2xl font-bold font-mono ${overdueCount > 0 ? 'text-danger-text' : 'text-strong'}`}
@@ -201,7 +204,7 @@ export function WorkloadStudio() {
             {overdueCount}
           </div>
           <p className="text-10 text-tertiary">
-            {overdueCount > 0 ? 'Urgent attention needed' : 'Zero overdue cards'}
+            {overdueCount > 0 ? t('s4n.workload.urgent') : t('s4n.workload.zeroOverdue')}
           </p>
         </div>
       </div>
@@ -223,7 +226,7 @@ export function WorkloadStudio() {
             <div className="flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 text-danger-text" />
               <span>{t('s4m.workload.06')}</span>
-              <Badge tone="danger">{overdueCount} Cards Pending</Badge>
+              <Badge tone="danger">{t('s4n.workload.pending', { n: overdueCount })}</Badge>
             </div>
           }
         >
@@ -237,7 +240,7 @@ export function WorkloadStudio() {
                     {t('s4m.workload.08')}
                   </label>
                   <span className="text-xs font-mono font-bold text-danger-text">
-                    {dailyBacklogCap} cards/day
+                    {t('s4n.workload.perDay', { n: dailyBacklogCap })}
                   </span>
                 </div>
                 <input
@@ -262,7 +265,9 @@ export function WorkloadStudio() {
                 disabled={catchUpMutation.isPending}
               >
                 <Zap className="h-4 w-4 me-1.5 text-status-warning-text" />
-                {catchUpMutation.isPending ? 'Rescheduling...' : 'Reschedule Backlog Gently'}
+                {catchUpMutation.isPending
+                  ? t('s4n.workload.resched')
+                  : t('s4n.workload.reschedGo')}
               </Button>
             </div>
           </div>
@@ -309,7 +314,7 @@ export function WorkloadStudio() {
                         : 'text-faint hover:text-strong'
                     }`}
                   >
-                    {days}d
+                    {t('s4n.workload.range', { n: days })}
                   </button>
                 ))}
               </div>
@@ -347,7 +352,7 @@ export function WorkloadStudio() {
                         {/* Tooltip */}
                         <div className="absolute -top-12 z-20 hidden group-hover:flex flex-col items-center bg-neutral-900 border border-white/20 text-10 text-white px-2 py-1 rounded shadow-xl pointer-events-none whitespace-nowrap">
                           <span className="font-bold">
-                            {item.day} ({WEEKDAYS[weekday]})
+                            {item.day} ({t(`s4n.workload.wd.${weekday}`)})
                           </span>
                           <span className="text-faint">
                             {item.count} cards {isEasy ? '· Easy Day' : ''}
@@ -440,7 +445,7 @@ export function WorkloadStudio() {
                           : 'bg-white text-faint border border-neutral-200 hover:bg-neutral-100 hover:text-strong dark:bg-white/5 dark:border-white/10 dark:hover:bg-white/10 dark:hover:text-white'
                       }`}
                     >
-                      {name}
+                      {t(`s4n.workload.wd.${i}`)}
                     </button>
                   )
                 })}
@@ -455,7 +460,7 @@ export function WorkloadStudio() {
                   {t('s4m.workload.15')}
                 </label>
                 <span className="text-xs font-mono font-bold text-status-success-text">
-                  {maxPerDay} cards/day
+                  {t('s4n.workload.perDay', { n: maxPerDay })}
                 </span>
               </div>
               <input
@@ -481,7 +486,7 @@ export function WorkloadStudio() {
               disabled={balanceMutation.isPending || forecast.length === 0}
             >
               <Sparkles className="h-4 w-4 me-1.5 text-status-warning-text" />
-              {balanceMutation.isPending ? 'Smoothing Spikes...' : 'Smooth Review Spikes'}
+              {balanceMutation.isPending ? t('s4n.workload.smoothing') : t('s4n.workload.smooth')}
             </Button>
           </div>
         </div>

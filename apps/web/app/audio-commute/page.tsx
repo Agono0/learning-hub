@@ -376,12 +376,12 @@ export default function AudioCommutePage() {
             items={[
               {
                 value: 'studio',
-                label: 'Hands-Free Voice Studio',
+                label: t('s4n.commute.tabStudio'),
                 icon: <Mic className="h-4 w-4" aria-hidden />,
               },
               {
                 value: 'classic',
-                label: 'Classic Audio & Beats',
+                label: t('s4n.commute.tabClassic'),
                 icon: <Headphones className="h-4 w-4" aria-hidden />,
               },
             ]}

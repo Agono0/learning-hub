@@ -332,9 +332,11 @@ export function DesirableDifficultyStudio({
                     }`}
                   >
                     <span className="text-10 font-bold uppercase tracking-wider text-tertiary">
-                      Tier {meta.level}
+                      {t('s4n.tier.n', { n: meta.level })}
                     </span>
-                    <span className="text-xs font-semibold text-strong">{meta.label}</span>
+                    <span className="text-xs font-semibold text-strong">
+                      {t(`s4n.tier.${tier}.label`)}
+                    </span>
                     <span className="mt-0.5 text-10 font-mono font-bold text-ac-text">
                       {meta.multiplier}
                     </span>
@@ -347,9 +349,11 @@ export function DesirableDifficultyStudio({
             <Panel className="p-5">
               <div className="flex items-center justify-between border-b border-neutral-200/40 dark:border-(--hub-border)/40 pb-3">
                 <div className="flex items-center gap-2">
-                  <Badge tone="violet">Tier {TIER_META[sessionState.currentTier].level}</Badge>
+                  <Badge tone="violet">
+                    {t('s4n.tier.n', { n: TIER_META[sessionState.currentTier].level })}
+                  </Badge>
                   <span className="text-xs font-medium text-tertiary">
-                    {TIER_META[sessionState.currentTier].label}
+                    {t(`s4n.tier.${sessionState.currentTier}.label`)}
                   </span>
                 </div>
                 <Badge tone="neutral">{currentChallenge.domain.replace('_', ' ')}</Badge>
@@ -529,7 +533,9 @@ export function DesirableDifficultyStudio({
                       {t('s4m.desirabledifficulty.14')}
                     </span>
                     <span className="font-semibold text-strong">
-                      {sessionState.lastTelemetry.isDesirablyDifficult ? 'Mastered ✨' : 'Standard'}
+                      {sessionState.lastTelemetry.isDesirablyDifficult
+                        ? t('s4q.desir.017')
+                        : t('s4q.desir.018')}
                     </span>
                   </div>
                 </div>
@@ -952,7 +958,7 @@ export function DesirableDifficultyStudio({
                       key={tier}
                       className="flex items-center justify-between border-b border-neutral-200/30 dark:border-(--hub-border)/30 pb-1"
                     >
-                      <span className="text-strong">{meta.label}</span>
+                      <span className="text-strong">{t(`s4n.tier.${tier}.label`)}</span>
                       <span className="font-mono font-bold text-ac-text">{meta.multiplier}</span>
                     </div>
                   )

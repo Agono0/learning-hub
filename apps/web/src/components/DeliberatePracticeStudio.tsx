@@ -620,7 +620,7 @@ export function DeliberatePracticeStudio() {
                           <Badge tone="danger">{checkpoint.bugClass.replace('_', ' ')}</Badge>
                         </div>
                         <Badge tone={isRepaired ? 'success' : 'neutral'}>
-                          {isRepaired ? 'Repaired' : 'Impasse Active'}
+                          {isRepaired ? t('s4q.delib.015') : t('s4q.delib.016')}
                         </Badge>
                       </div>
 

@@ -316,7 +316,7 @@ export function ReflectiveEquilibriumStudio({
                       Dissonant Triad: {triad.conflictDescription.split('.')[0]}
                     </span>
                     <Badge tone={currentStrategy ? 'success' : 'warning'}>
-                      {currentStrategy ? 'Resolved' : 'Conflict Active'}
+                      {currentStrategy ? t('s4q.refle.001') : t('s4q.refle.002')}
                     </Badge>
                   </div>
 
@@ -408,7 +408,7 @@ export function ReflectiveEquilibriumStudio({
                                   isChosen ? 'text-status-success-text' : 'text-slate-600'
                                 }`}
                               />
-                              <span>{isChosen ? 'Active Strategy' : 'Select Strategy'}</span>
+                              <span>{isChosen ? t('s4q.refle.003') : t('s4q.refle.004')}</span>
                             </div>
                           </button>
                         )
@@ -554,7 +554,7 @@ export function ReflectiveEquilibriumStudio({
                             : 'danger'
                         }
                       >
-                        {pred.actualOutcome ? 'TRUE' : 'FALSE'} (Your Conf:{' '}
+                        {pred.actualOutcome ? t('s4q.refle.005') : t('s4q.refle.006')} (Your Conf:{' '}
                         {Math.round(recorded.subjectiveConfidence * 100)}%)
                       </Badge>
                     )}
@@ -658,7 +658,7 @@ export function ReflectiveEquilibriumStudio({
                       onClick={() => handleCopyCard(card)}
                     >
                       <Copy className="me-1.5 h-3.5 w-3.5" />
-                      <span>{isCopied ? 'Copied!' : 'Copy Card'}</span>
+                      <span>{isCopied ? t('s4q.refle.007') : t('s4q.refle.008')}</span>
                     </Button>
                   </div>
                 </div>

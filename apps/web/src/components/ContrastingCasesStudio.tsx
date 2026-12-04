@@ -308,7 +308,7 @@ export function ContrastingCasesStudio() {
                     <div className="flex items-center justify-between">
                       <span className="font-medium text-strong">{dim.name}</span>
                       <Badge tone={isSelected ? 'accent' : 'neutral'}>
-                        {isSelected ? 'Selected' : 'Unselected'}
+                        {isSelected ? t('s4q.contr.021') : t('s4q.contr.022')}
                       </Badge>
                     </div>
                     <p className="text-11 text-secondary leading-snug">{dim.description}</p>

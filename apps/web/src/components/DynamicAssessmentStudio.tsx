@@ -245,22 +245,22 @@ export function DynamicAssessmentStudio() {
         items={[
           {
             key: 'sandwich_workbench',
-            label: 'Test-Mediate-Retest Workbench',
+            label: t('s4n.dyn.tab1'),
             icon: <Activity className="w-4 h-4" />,
           },
           {
             key: 'zpd_radar',
-            label: 'ZPD Radar & Modifiability',
+            label: t('s4n.dyn.tab2'),
             icon: <Layers className="w-4 h-4" />,
           },
           {
             key: 'transfer_crucible',
-            label: 'Transfer Distance Crucible',
+            label: t('s4n.dyn.tab3'),
             icon: <Compass className="w-4 h-4" />,
           },
           {
             key: 'fsrs_deck',
-            label: 'FSRS-6 Mediated Deck',
+            label: t('s4n.dyn.tab4'),
             icon: <Zap className="w-4 h-4" />,
           },
         ]}
@@ -1255,9 +1255,7 @@ export function DynamicAssessmentStudio() {
                 className="flex items-center gap-1.5"
               >
                 <Zap className="w-4 h-4 text-status-warning-text" />
-                <span>
-                  {deckExported ? 'Deck Synchronized with FSRS' : 'Export Deck to Review Queue'}
-                </span>
+                <span>{deckExported ? t('s4q.dynam.019') : t('s4q.dynam.020')}</span>
               </Button>
             </div>
 
@@ -1311,7 +1309,11 @@ export function DynamicAssessmentStudio() {
                     </div>
 
                     <div className="flex items-center justify-between pt-3 border-t border-neutral-200 dark:border-(--hub-border) text-11 text-tertiary">
-                      <span>Click to {isFlipped ? 'view prompt' : 'reveal resolution'}</span>
+                      <span>
+                        {t('s4n.dyn.click', {
+                          what: isFlipped ? t('s4n.dyn.prompt') : t('s4n.dyn.reveal'),
+                        })}
+                      </span>
                       <div className="flex gap-1">
                         {card.tags.slice(0, 2).map((t) => (
                           <span

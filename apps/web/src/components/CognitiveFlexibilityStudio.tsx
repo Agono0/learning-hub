@@ -394,7 +394,7 @@ export function CognitiveFlexibilityStudio({
                       <CheckCircle2
                         className={`h-3 w-3 ${isSelected ? 'text-status-success-text' : 'text-slate-600'}`}
                       />
-                      <span>{isSelected ? 'Node Criss-Crossed' : 'Click to Criss-Cross'}</span>
+                      <span>{isSelected ? t('s4q.cogni.009') : t('s4q.cogni.010')}</span>
                     </div>
                   </button>
                 )
@@ -567,7 +567,7 @@ export function CognitiveFlexibilityStudio({
                       className="text-xs px-2.5 py-1"
                       onClick={() => handleToggleTrap(trap.id)}
                     >
-                      {isDiagnosed ? 'Trap Disproven ✓' : 'Mark as Diagnosed'}
+                      {isDiagnosed ? t('s4q.cogni.011') : t('s4q.cogni.012')}
                     </Button>
                   </div>
 
@@ -679,7 +679,7 @@ export function CognitiveFlexibilityStudio({
                       onClick={() => handleCopyCard(card)}
                     >
                       <Copy className="me-1.5 h-3.5 w-3.5" />
-                      <span>{isCopied ? 'Copied!' : 'Copy Card'}</span>
+                      <span>{isCopied ? t('s4q.cogni.013') : t('s4q.cogni.014')}</span>
                     </Button>
                   </div>
                 </div>
