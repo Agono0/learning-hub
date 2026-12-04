@@ -23,7 +23,7 @@ import {
   TrendingDown,
   Zap,
 } from 'lucide-react'
-import { PageHeader, StatCard, Callout, Skeleton } from '@/ui'
+import { LoadFailure, PageHeader, StatCard, Skeleton } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { reportWriteFailure } from '@/lib/write-failure'
@@ -175,14 +175,16 @@ export default function WeeklyPage() {
         icon={<BarChart3 className="h-6 w-6 text-indigo-400" />}
         title="Weekly Review"
         subtitle={
-          m ? `${m.weekStart} → ${m.weekEnd} · your last 7 local days` : 'Loading your week…'
+          m
+            ? `${m.weekStart} → ${m.weekEnd} · your last 7 local days`
+            : q.isError
+              ? 'Your last 7 local days'
+              : 'Loading your week…'
         }
       />
 
       {q.isError ? (
-        <Callout tone="danger" title="Couldn't compute your week">
-          {(q.error as Error | null)?.message ?? 'Please try again in a moment.'}
-        </Callout>
+        <LoadFailure error={q.error} what="your week" onRetry={() => void q.refetch()} />
       ) : null}
 
       {/* metric tiles */}

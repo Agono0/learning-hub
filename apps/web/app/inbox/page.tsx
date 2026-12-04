@@ -6,6 +6,7 @@
  * no default), deferred up to 30 days, or discarded. A discard can be undone right away, and stays
  * restorable from the Discarded tab.
  */
+import { classifyError } from '@learning-hub/core/errors'
 import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Inbox as InboxIcon } from 'lucide-react'
@@ -349,7 +350,7 @@ export default function InboxPage() {
       setSelected(new Set())
       refresh()
     },
-    onError: (e: Error) => toast({ title: e.message, tone: 'danger' }),
+    onError: (e: Error) => toast({ title: classifyError(e).recovery, tone: 'danger' }),
   })
 
   // One item, discarded from the keyboard, through the same route the row's own button uses.
@@ -360,7 +361,7 @@ export default function InboxPage() {
       setUndoAction({ kind: 'delete', itemId: String(id), at: Date.now() })
       refresh()
     },
-    onError: (e: Error) => toast({ title: e.message, tone: 'danger' }),
+    onError: (e: Error) => toast({ title: classifyError(e).recovery, tone: 'danger' }),
   })
 
   const undo = useMutation({

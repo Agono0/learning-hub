@@ -160,7 +160,7 @@ export function WorkloadStudio() {
           <span className="text-10 font-semibold uppercase text-faint flex items-center gap-1">
             <Layers className="h-3 w-3 text-indigo-400" /> Total Active Cards
           </span>
-          <div className="text-2xl font-bold font-mono text-white">{totalCards}</div>
+          <div className="text-2xl font-bold font-mono text-strong">{totalCards}</div>
           <p className="text-10 text-tertiary">Scheduled in spaced repetition</p>
         </div>
 
@@ -168,7 +168,7 @@ export function WorkloadStudio() {
           <span className="text-10 font-semibold uppercase text-faint flex items-center gap-1">
             <BarChart3 className="h-3 w-3 text-status-success-text" /> {forecastDays}-Day Forecast
           </span>
-          <div className="text-2xl font-bold font-mono text-white">{stats.total}</div>
+          <div className="text-2xl font-bold font-mono text-strong">{stats.total}</div>
           <p className="text-10 text-tertiary">~{stats.avg} reviews / day average</p>
         </div>
 
@@ -182,7 +182,9 @@ export function WorkloadStudio() {
 
         <div
           className={`rounded-xl border p-4 space-y-1 transition ${
-            overdueCount > 0 ? 'border-rose-500/30 bg-rose-500/10' : 'border-white/10 bg-white/5'
+            overdueCount > 0
+              ? 'border-rose-500/30 bg-rose-500/10'
+              : 'border-neutral-200 bg-white dark:border-white/10 dark:bg-white/5'
           }`}
         >
           <span className="text-10 font-semibold uppercase text-faint flex items-center gap-1">
@@ -192,7 +194,7 @@ export function WorkloadStudio() {
             Overdue Backlog
           </span>
           <div
-            className={`text-2xl font-bold font-mono ${overdueCount > 0 ? 'text-danger-text' : 'text-white'}`}
+            className={`text-2xl font-bold font-mono ${overdueCount > 0 ? 'text-danger-text' : 'text-strong'}`}
           >
             {overdueCount}
           </div>
@@ -233,10 +235,7 @@ export function WorkloadStudio() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl border border-rose-500/20 bg-rose-500/5">
               <div className="space-y-1.5 flex-1">
                 <div className="flex justify-between items-center max-w-xs">
-                  <label
-                    htmlFor={backlogCapSliderId}
-                    className="text-xs font-semibold text-neutral-200"
-                  >
+                  <label htmlFor={backlogCapSliderId} className="text-xs font-semibold text-strong">
                     Daily Catch-up Quota:
                   </label>
                   <span className="text-xs font-mono font-bold text-danger-text">
@@ -289,7 +288,7 @@ export function WorkloadStudio() {
                 onChange={(e) =>
                   setSelectedDeckId(e.target.value === 'all' ? 'all' : Number(e.target.value))
                 }
-                className="input text-xs py-1 px-2.5 bg-neutral-900 border-white/10"
+                className="input text-xs py-1 px-2.5 bg-white text-strong border-neutral-200 dark:bg-neutral-900 dark:border-white/10"
               >
                 <option value="all">All Decks</option>
                 {decksQ.data?.decks.map((deck) => (
@@ -300,7 +299,7 @@ export function WorkloadStudio() {
               </select>
 
               {/* Horizon Selector */}
-              <div className="flex rounded-lg border border-white/10 bg-black/20 p-0.5">
+              <div className="flex rounded-lg border border-neutral-200 bg-neutral-100 dark:border-white/10 dark:bg-black/20 p-0.5">
                 {FORECAST_DAY_OPTIONS.map((days) => (
                   <button
                     key={days}
@@ -309,7 +308,7 @@ export function WorkloadStudio() {
                     className={`px-2 py-0.5 text-11 font-semibold rounded-md transition ${
                       forecastDays === days
                         ? 'bg-indigo-600 text-white shadow-sm'
-                        : 'text-faint hover:text-white'
+                        : 'text-faint hover:text-strong'
                     }`}
                   >
                     {days}d
@@ -364,7 +363,7 @@ export function WorkloadStudio() {
                         />
 
                         {/* Date label */}
-                        <span className="text-8 mt-1 font-mono text-tertiary group-hover:text-white">
+                        <span className="text-8 mt-1 font-mono text-tertiary group-hover:text-strong">
                           {item.day.slice(8)}
                         </span>
                       </div>
@@ -425,7 +424,7 @@ export function WorkloadStudio() {
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             {/* Easy Days Selector */}
             <div className="space-y-2">
-              <label className="text-xs font-semibold text-neutral-200 block">
+              <label className="text-xs font-semibold text-strong block">
                 Select Easy Days (Reduced / Zero Weekend Volume):
               </label>
               <div className="flex flex-wrap gap-2">
@@ -439,7 +438,7 @@ export function WorkloadStudio() {
                       className={`h-9 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-12 rounded-xl text-xs font-semibold transition ${
                         active
                           ? 'bg-indigo-600 text-white shadow-sm ring-1 ring-indigo-400'
-                          : 'bg-white/5 text-faint border border-white/10 hover:bg-white/10 hover:text-white'
+                          : 'bg-white text-faint border border-neutral-200 hover:bg-neutral-100 hover:text-strong dark:bg-white/5 dark:border-white/10 dark:hover:bg-white/10 dark:hover:text-white'
                       }`}
                     >
                       {name}
@@ -456,10 +455,7 @@ export function WorkloadStudio() {
             {/* Daily Maximum Capacity Target */}
             <div className="space-y-2">
               <div className="flex justify-between items-center">
-                <label
-                  htmlFor={maxPerDaySliderId}
-                  className="text-xs font-semibold text-neutral-200"
-                >
+                <label htmlFor={maxPerDaySliderId} className="text-xs font-semibold text-strong">
                   Target Daily Review Cap:
                 </label>
                 <span className="text-xs font-mono font-bold text-status-success-text">
@@ -483,7 +479,7 @@ export function WorkloadStudio() {
             </div>
           </div>
 
-          <div className="pt-3 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="pt-3 border-t border-neutral-200 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <span className="text-xs text-faint">
               Retention Invariant: Only shifts due dates by at most 2 days or 5% of interval (Rule 7
               compliant).
