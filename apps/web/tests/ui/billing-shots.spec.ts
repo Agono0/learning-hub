@@ -202,8 +202,10 @@ async function mock(page: Page) {
 
 /** The whole screen: header, totals, the invoice table and the panels below it. */
 async function billing(page: Page, look: Look) {
-  await prepare(page, look)
+  // The mock's `**/api/**` catch-all must be registered first: Playwright runs the last route that
+  // matches, and prepare() answers /api/settings with the look's theme.
   await mock(page)
+  await prepare(page, look)
   // The screen reads the workspace the reader is in from storage, the way the databases screen does.
   await page.addInitScript(
     (id) => window.localStorage.setItem('pages-active-workspace', id),
@@ -216,6 +218,10 @@ async function billing(page: Page, look: Look) {
   // Real copy, never a bare catalog key.
   const table = page.getByRole('table').first()
   await expect(table).toBeVisible({ timeout: 60_000 })
+  // A light look has to render light: the dark class on <html> must match the look once the screen has settled.
+  await expect(page.locator('html')).toHaveClass(
+    look.theme === 'dark' ? /\bdark\b/ : /^(?!.*\bdark\b).*$/,
+  )
   await expect(page.locator('body')).not.toContainText('billing.')
   // A frame with a failed-read callout in it is not a billing screen.
   await expect(page.locator('body')).not.toContainText('could not be loaded')
