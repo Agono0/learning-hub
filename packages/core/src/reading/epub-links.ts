@@ -149,6 +149,58 @@ export function popPosition(stack: BackStack): {
   return { stack: { entries }, to }
 }
 
+export type LinkResolution =
+  | { kind: 'chapter'; ordinal: number; fragment: string | null }
+  | { kind: 'external'; url: string }
+  | { kind: 'missing' }
+
+/** A spine item as the file named it: no folders, no extension, no fragment, no query, lower case. */
+function itemStem(path: string): string {
+  const name = path.split('#')[0]!.split('?')[0]!.split('/').pop() ?? ''
+  let decoded = name
+  try {
+    decoded = decodeURIComponent(name)
+  } catch {
+    // A name with a stray percent sign is compared as written.
+  }
+  return decoded.replace(/\.[a-z0-9]+$/i, '').toLowerCase()
+}
+
+/** Only these leave the app. A script or file address in a book is never opened. */
+const OPENABLE = /^(https?:|mailto:|\/\/)/i
+
+/**
+ * Where an in-prose link goes. A `chapter:` target names a spine item by file (`ch2.xhtml#s3`), a bare `#x` stays in
+ * the chapter being read, and an address with a scheme leaves the book. The importer flattens chapters to text, so a
+ * fragment cannot place the reader inside the chapter; it is returned so the surface can say so, and the reader lands
+ * on the chapter. A target that matches no chapter is `missing`, never an exception.
+ */
+export function resolveLink(
+  target: string,
+  chapters: readonly { id: string }[],
+  currentOrdinal: number,
+): LinkResolution {
+  const raw = target.trim()
+  if (raw === '') return { kind: 'missing' }
+  if (/^[a-z][a-z0-9+.-]*:/i.test(raw) && !/^chapter:/i.test(raw)) {
+    return OPENABLE.test(raw) ? { kind: 'external', url: raw } : { kind: 'missing' }
+  }
+  if (raw.startsWith('//')) return { kind: 'external', url: `https:${raw}` }
+  const path = raw.replace(/^chapter:/i, '')
+  const hash = path.indexOf('#')
+  const fragment = hash >= 0 && hash < path.length - 1 ? path.slice(hash + 1) : null
+  const file = hash >= 0 ? path.slice(0, hash) : path
+  if (file === '') {
+    return currentOrdinal >= 0 && currentOrdinal < chapters.length
+      ? { kind: 'chapter', ordinal: currentOrdinal, fragment }
+      : { kind: 'missing' }
+  }
+  const stem = itemStem(file)
+  const exact = chapters.findIndex((chapter) => chapter.id.toLowerCase() === file.toLowerCase())
+  const index = exact >= 0 ? exact : chapters.findIndex((chapter) => itemStem(chapter.id) === stem)
+  return index >= 0 ? { kind: 'chapter', ordinal: index, fragment } : { kind: 'missing' }
+}
+
 /** Leaving the app for a link is a question, never a silent navigation. */
 export function externalLinkPrompt(url: string): { key: string; host: string } {
   let host = url

@@ -19,7 +19,7 @@
  * page the reader left off rather than loading everything first.
  */
 import Link from 'next/link'
-import {
+import React, {
   useCallback,
   useEffect,
   useMemo,
@@ -59,12 +59,15 @@ import { Badge, Button, PageHeader } from '@/ui'
 import { ARABIC_FONTS, PREVIEW_KEY, fontsFor } from '@learning-hub/core/reading/arabic-fonts'
 import {
   emptyBackStack,
+  externalLinkPrompt,
   popPosition,
   pushPosition,
+  resolveLink,
   type BackStack,
 } from '@learning-hub/core/reading/epub-links'
 import { bannerKey } from '@learning-hub/core/reading/guest'
 import { locateInLines, markRun } from '@learning-hub/core/reading/book-search'
+import { splitRunByLinks, type ProseLink } from '@learning-hub/core/reading/reader-line'
 import { currentSession } from '@/lib/reading-guest'
 import {
   INITIAL_COCKPIT,
@@ -286,6 +289,9 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
   // direction are refused here, at the one place that saves them.
   const guest = useMemo(() => currentSession().kind === 'guest', [])
   const [heldNotice, setHeldNotice] = useState<string | null>(null)
+  const [linkNotice, setLinkNotice] = useState<string | null>(null)
+  /** An external link waits here for the reader's yes; nothing opens before it. */
+  const [leaving, setLeaving] = useState<{ url: string; host: string; key: string } | null>(null)
   const [scrollPercent, setScrollPercent] = useState(0)
   const [lastTouchAt, setLastTouchAt] = useState(() => Date.now())
   // 18/42 PTN-005, PTN-002, 18/30 PRG-005: the choices that change what the page looks like.
@@ -472,9 +478,13 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
     [book, count, ordinal, step, savePosition],
   )
 
+  // In continuous scroll every chapter is on the page, so landing on one has to bring it into view.
+  const [landed, setLanded] = useState<{ ordinal: number; seq: number } | null>(null)
+
   const landOn = useCallback(
     (page: number) => {
       const next = Math.min(Math.max(0, page), Math.max(0, count - 1))
+      setLanded((was) => ({ ordinal: next, seq: (was?.seq ?? 0) + 1 }))
       setOrdinal(next)
       setFoundHit(null)
       savePosition.mutate({ ordinal: next, charOffset: 0 })
@@ -507,6 +517,34 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
     const index = (book?.chapters ?? []).findIndex((entry) => entry.id === to.chapterId)
     if (index >= 0) landOn(index)
   }, [backStack, book, landOn])
+
+  useEffect(() => {
+    if (landed === null) return
+    const section = scrollRef.current?.querySelector(`[data-chapter="${landed.ordinal}"]`)
+    if (section instanceof HTMLElement && typeof section.scrollIntoView === 'function') {
+      section.scrollIntoView({ block: 'start' })
+    }
+  }, [landed])
+
+  // An in-prose link: inside the book it moves like the contents do (the place left goes on the stack), outside it asks
+  // before leaving, and a target that is nowhere says so instead of doing nothing.
+  const followLink = useCallback(
+    (target: string) => {
+      const found = resolveLink(target, book?.chapters ?? [], ordinal)
+      if (found.kind === 'chapter') {
+        setLinkNotice(null)
+        jumpTo(found.ordinal)
+        return
+      }
+      if (found.kind === 'external') {
+        setLinkNotice(null)
+        setLeaving({ url: found.url, ...externalLinkPrompt(found.url) })
+        return
+      }
+      setLinkNotice(t('l6.epub.linkMissing'))
+    },
+    [book, ordinal, jumpTo, t],
+  )
 
   // The layout resolves against the reading surface's real width, so "two columns only when the
   // screen is wide enough for both" is measured rather than assumed.
@@ -823,24 +861,43 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
     return line.runs.map((run, runIndex) => {
       const start = runStart
       runStart += run.text.length
-      const pieces = place ? markRun(run.text, start, place.start, place.end) : null
+      const parts = splitRunByLinks(run.text, start, line.links)
       return (
         <span key={runIndex} dir={run.dir} data-run={run.kind}>
-          {pieces
-            ? pieces.map((piece, pieceIndex) =>
-                piece.marked ? (
-                  <mark
-                    key={pieceIndex}
-                    data-book-search-hit
-                    className="rounded bg-yellow-200 text-inherit dark:bg-yellow-700/50"
-                  >
-                    {piece.text}
-                  </mark>
-                ) : (
-                  piece.text
-                ),
-              )
-            : run.text}
+          {parts.map((part, partIndex) => {
+            const pieces = place ? markRun(part.text, part.start, place.start, place.end) : null
+            const body = pieces
+              ? pieces.map((piece, pieceIndex) =>
+                  piece.marked ? (
+                    <mark
+                      key={pieceIndex}
+                      data-book-search-hit
+                      className="rounded bg-yellow-200 text-inherit dark:bg-yellow-700/50"
+                    >
+                      {piece.text}
+                    </mark>
+                  ) : (
+                    piece.text
+                  ),
+                )
+              : part.text
+            if (part.link === null) return <React.Fragment key={partIndex}>{body}</React.Fragment>
+            const link = (line.links as ProseLink[])[part.link]!
+            return (
+              <a
+                key={partIndex}
+                href={link.target}
+                data-prose-link
+                className="underline"
+                onClick={(event) => {
+                  event.preventDefault()
+                  followLink(link.target)
+                }}
+              >
+                {body}
+              </a>
+            )
+          })}
         </span>
       )
     })
@@ -934,6 +991,36 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
         </p>
       )}
 
+      {leaving && (
+        <div
+          className="panel flex flex-wrap items-center gap-3 text-sm"
+          role="alertdialog"
+          aria-label={t(leaving.key, { host: leaving.host })}
+          data-leave-prompt
+        >
+          <span>{t(leaving.key, { host: leaving.host })}</span>
+          <Button
+            variant="primary"
+            onClick={() => {
+              window.open(leaving.url, '_blank', 'noopener,noreferrer')
+              setLeaving(null)
+            }}
+          >
+            {t('l6.epub.leaveOpen')}
+          </Button>
+          <Button variant="ghost" onClick={() => setLeaving(null)}>
+            {t('l6.reader.dismiss')}
+          </Button>
+        </div>
+      )}
+      {linkNotice && (
+        <p className="panel text-sm" role="status" data-link-notice>
+          {linkNotice}{' '}
+          <button type="button" className="underline" onClick={() => setLinkNotice(null)}>
+            {t('l6.reader.dismiss')}
+          </button>
+        </p>
+      )}
       {heldNotice && (
         <p className="panel text-sm" role="status" data-held-notice>
           {heldNotice}{' '}

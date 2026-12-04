@@ -30,6 +30,7 @@ import {
   trashExpiry,
   type RestoreRefusal,
 } from '@learning-hub/core/history/highlight-trash'
+import { rankLibraryTitles } from '@learning-hub/core/reading/book-search'
 import { pendingKeyChangeTombstone, pendingTombstone } from '../sync'
 import { recordDeletionTombstone } from './sync-meta'
 import { getDb, type LearningHubDB } from '../index'
@@ -131,12 +132,31 @@ export function listSourceLibrary(opts: SourceLibraryScope = {}) {
   const offset = rowLimit(opts.offset ?? 0, 0, 100000)
   const query = (opts.query ?? '').trim().slice(0, 200)
   const filters: SQL[] = []
-  if (query) {
-    const escaped = query.replace(/[\\%_]/g, (value) => `\\${value}`)
-    filters.push(sql`${sources.title} LIKE ${`%${escaped}%`} ESCAPE '\\'`)
-  }
   if (opts.kind && opts.kind !== 'all') filters.push(eq(sources.kind, opts.kind as SourceKind))
   if (opts.status && opts.status !== 'all') filters.push(eq(sources.status, opts.status))
+  if (query) {
+    // A search is ranked, so the order cannot come from the table: titles are read (id, title, priority only),
+    // ranked with the Arabic fold, and the page is cut from the ranked ids. Rows are then read by id, in that order.
+    const titles = db
+      .select({ id: sources.id, title: sources.title, priority: sources.priority })
+      .from(sources)
+      .where(and(...filters))
+      .all()
+    const ranked = rankLibraryTitles(titles, query)
+    const pageIds = ranked.slice(offset, offset + limit).map((row) => row.id)
+    const byId = new Map(
+      (pageIds.length === 0
+        ? []
+        : db.select().from(sources).where(inArray(sources.id, pageIds)).all()
+      ).map((row) => [row.id, row] as const),
+    )
+    const hasMore = ranked.length > offset + limit
+    return {
+      sources: pageIds.flatMap((id) => byId.get(id) ?? []),
+      hasMore,
+      nextOffset: hasMore ? offset + limit : null,
+    }
+  }
   const rows = db
     .select()
     .from(sources)

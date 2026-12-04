@@ -152,3 +152,47 @@ export function markRun(text: string, runStart: number, start: number, end: numb
   if (to < text.length) out.push({ text: text.slice(to), marked: false })
   return out
 }
+
+export interface LibraryTitle {
+  id: number
+  title: string
+  /** The queue priority; it breaks ties between equal matches so the order is stable and meaningful. */
+  priority: number
+}
+
+export const LIBRARY_SCORE = { exact: 100, prefix: 80, wordStart: 60, contains: 40, allWords: 20 } as const
+
+function titleScore(title: string, key: string, words: readonly string[]): number {
+  if (title === key) return LIBRARY_SCORE.exact
+  if (title.startsWith(key)) return LIBRARY_SCORE.prefix
+  if (title.split(' ').some((word) => word.startsWith(key))) return LIBRARY_SCORE.wordStart
+  if (title.includes(key)) return LIBRARY_SCORE.contains
+  if (words.length > 1 && words.every((word) => title.includes(word))) return LIBRARY_SCORE.allWords
+  return 0
+}
+
+/**
+ * Library search over titles, best match first. The same Arabic fold as the in-book search, so a vocalized title is
+ * found by its bare word. An exact title beats a prefix, a prefix beats a word start, a word start beats a match in
+ * the middle, and a query of several words matches a title holding all of them in any order. Equal scores keep the
+ * queue order (priority, then newest). A source listed twice is returned once. A blank query or one that matches
+ * nothing returns an empty list: the caller shows the library as it is, or the empty state.
+ */
+export function rankLibraryTitles(
+  entries: readonly LibraryTitle[],
+  rawQuery: string,
+): { id: number; score: number }[] {
+  const key = normalizeArabic(cleanBookQuery(rawQuery))
+  if (key === '') return []
+  const words = key.split(' ').filter(Boolean)
+  const best = new Map<number, { entry: LibraryTitle; score: number }>()
+  for (const entry of entries) {
+    const score = titleScore(normalizeArabic(entry.title), key, words)
+    if (score === 0) continue
+    const kept = best.get(entry.id)
+    if (!kept || score > kept.score) best.set(entry.id, { entry, score })
+  }
+  return [...best.values()]
+    .sort((a, b) => b.score - a.score || b.entry.priority - a.entry.priority || b.entry.id - a.entry.id)
+    .map(({ entry, score }) => ({ id: entry.id, score }))
+}
