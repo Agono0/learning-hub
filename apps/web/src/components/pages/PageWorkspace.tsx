@@ -119,6 +119,7 @@ import { RecentsList } from './RecentsList'
 import { pagesRequest, type StoredPageDetail, type WorkspaceSummary } from '@/lib/pages-api'
 import { requireWorkspace } from '@learning-hub/core/workspaces'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { localizedFailureText } from '@/lib/localized-failure'
 import { Skeleton } from '@/ui/Feedback'
 
 /**
@@ -491,7 +492,7 @@ export function PageWorkspace() {
         }
       })
       .catch((e) => {
-        if (current) setError(String(e.message))
+        if (current) setError(localizedFailureText('load', e, tr('s4.el.failure.what.this'), tr))
       })
     return () => {
       current = false
@@ -517,7 +518,7 @@ export function PageWorkspace() {
         }
       })
       .catch((e) => {
-        if (current) setError(e.message)
+        if (current) setError(localizedFailureText('load', e, tr('s4.el.failure.what.this'), tr))
       })
     return () => {
       current = false
@@ -544,7 +545,7 @@ export function PageWorkspace() {
         }
       })
       .catch((e) => {
-        if (current) setError(e.message)
+        if (current) setError(localizedFailureText('load', e, tr('s4.el.failure.what.this'), tr))
       })
     return () => {
       current = false
@@ -600,7 +601,7 @@ export function PageWorkspace() {
     try {
       await fn()
     } catch (e) {
-      setError(e instanceof Error ? e.message : tr('pagesWs.failed'))
+      setError(localizedFailureText('write', e, tr('s4.el.failure.what.change'), tr))
     } finally {
       setBusy(false)
     }
