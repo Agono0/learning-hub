@@ -44,6 +44,7 @@ import { CaptureAttachments } from '@/components/capture/inbox/CaptureAttachment
 import { captureMode, type CaptureEntry } from '@learning-hub/core/capture/lock-capture'
 import { inboxEmptyState, type InboxCounts } from '@learning-hub/core/capture/inbox-empty'
 import { bulkSummary } from '@learning-hub/core/capture/bulk'
+import { aliasDeckFor } from '@/lib/alias-deck'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
 import { writeFailureText } from '@/lib/write-failure'
@@ -56,6 +57,7 @@ interface Item {
   sourceUrl: string | null
   sourceTitle: string | null
   tags: string[]
+  folder?: string | null
   createdAt: string
   state: State
   deferredUntil: string | null
@@ -117,6 +119,7 @@ function CaptureRow({
   const { toast } = useToast()
   const [mode, setMode] = useState<'none' | 'card' | 'defer'>('none')
   const [deckId, setDeckId] = useState('')
+  const aliasDeck = aliasDeckFor(item, decks)
   const [front, setFront] = useState('')
   const [back, setBack] = useState('')
   const [date, setDate] = useState(localDate(1))
@@ -210,16 +213,17 @@ function CaptureRow({
           className="space-y-3"
           onSubmit={(e) => {
             e.preventDefault()
-            if (!deckId) return setError(t('s6m.inbox.chooseDeckFirst'))
+            const chosen = deckId !== '' ? deckId : aliasDeck !== null ? String(aliasDeck.id) : ''
+            if (!chosen) return setError(t('s6m.inbox.chooseDeckFirst'))
             run.mutate({
               kind: 'accept',
-              body: { destination: 'card', deckId: Number(deckId), front, back },
+              body: { destination: 'card', deckId: Number(chosen), front, back },
             })
           }}
         >
           <SelectField
             label={t('s6m.inbox.deck')}
-            value={deckId}
+            value={deckId === '' && aliasDeck !== null ? String(aliasDeck.id) : deckId}
             onChange={(e) => setDeckId(e.target.value)}
           >
             <option value="">{t('s6m.inbox.chooseDeck')}</option>
