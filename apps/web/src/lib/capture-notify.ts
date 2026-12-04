@@ -35,6 +35,7 @@ import type { DeliveryDecision } from '@learning-hub/core/notification-center'
 import type { Translator } from '@learning-hub/core/i18n'
 import { createAppTranslator } from '@/lib/app-translator'
 import { readStoredSetting } from '@/lib/settings-store'
+import { captureNotificationsEnabled } from '@/components/capture/settings/store'
 import {
   captureNoticeDecision,
   captureNotification,
@@ -174,6 +175,8 @@ export async function notifyCaptureOutcome(
   const kind: NotificationKind =
     outcome.kind === 'failure' ? 'failure' : outcome.kind === 'held-digest' ? 'held-digest' : 'success'
   if (!shouldNotify(kind)) return { sent: false, reason: 'never-on-success' }
+  // The "Notifications for capture" row (CAP-24, settings home) is the owner of this preference.
+  if (!captureNotificationsEnabled()) return { sent: false, reason: 'suppress_channel' }
 
   const now = deps.now()
   let note: CaptureNotification | null = null
@@ -217,6 +220,7 @@ export async function flushQuietSummary(
   suppressedNow: boolean,
   deps: CaptureNotifyDeps = defaultDeps,
 ): Promise<CaptureNotifyResult> {
+  if (!captureNotificationsEnabled()) return { sent: false, reason: 'suppress_channel' }
   const queued = quietSummary(deps.store)
   const due = quietSummaryDue(queued, suppressedNow)
   if (!due.send) return { sent: false, reason: queued === null ? 'nothing-queued' : 'queued-summary' }

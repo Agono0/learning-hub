@@ -88,6 +88,8 @@ import { en as en_c4c_focus_movement } from './c4c-focus-movement'
 import { en as en_c4c_focus_wiring } from './c4c-focus-wiring'
 import { en as en_c6_platform_server } from './c6-platform-server'
 import { en as en_cap_capture_organize } from './cap-capture-organize'
+import { en as en_cap_consent } from './cap-consent'
+import { en as en_cap_settings } from './cap-settings'
 import { en as en_foc_block_start } from './foc-block-start'
 import { en as en_foc_end } from './foc-end'
 import { en as en_foc_notes } from './foc-notes'
@@ -302,6 +304,8 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_c4c_focus_wiring,
   en_c6_platform_server,
   en_cap_capture_organize,
+  en_cap_consent,
+  en_cap_settings,
   en_foc_block_start,
   en_foc_end,
   en_foc_notes,

@@ -52,6 +52,7 @@ import {
   transcriptsKeptOnOff,
 } from '@learning-hub/core/capture/transcription-policy'
 import { OUTBOX_ACCOUNT, drainLocalOutbox, localOutboxStore } from '@/lib/capture-outbox-store'
+import { recordAudio } from '@/components/capture/settings/audio-ledger'
 import {
   forgetConsent,
   permissionState,
@@ -233,6 +234,13 @@ export function VoiceCapturePanel() {
         sourceTitle: label.machineMade ? 'Voice note (machine transcript)' : 'Voice note',
       },
       now: Date.now(),
+    })
+    // The settings audio ledger counts the recording that stays on this device (CAP-32).
+    recordAudio({
+      id: note.id,
+      recordedAt: Date.now(),
+      byteSize: note.byteSize,
+      transcript: transcript.trim() === '' ? null : transcript,
     })
     await drainLocalOutbox()
     setUsedMinutes((prev) => prev + Math.max(1, Math.round(note.durationMs / 60000)))

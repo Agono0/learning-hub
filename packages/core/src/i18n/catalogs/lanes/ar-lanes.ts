@@ -87,6 +87,8 @@ import { ar as ar_c4c_focus_movement } from './c4c-focus-movement.ar'
 import { ar as ar_c4c_focus_wiring } from './c4c-focus-wiring.ar'
 import { ar as ar_c6_platform_server } from './c6-platform-server.ar'
 import { ar as ar_cap_capture_organize } from './cap-capture-organize.ar'
+import { ar as ar_cap_consent } from './cap-consent.ar'
+import { ar as ar_cap_settings } from './cap-settings.ar'
 import { ar as ar_foc_block_start } from './foc-block-start.ar'
 import { ar as ar_foc_end } from './foc-end.ar'
 import { ar as ar_foc_notes } from './foc-notes.ar'
@@ -301,6 +303,8 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_c4c_focus_wiring,
   ar_c6_platform_server,
   ar_cap_capture_organize,
+  ar_cap_consent,
+  ar_cap_settings,
   ar_foc_block_start,
   ar_foc_end,
   ar_foc_notes,

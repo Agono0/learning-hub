@@ -243,6 +243,8 @@ import * as captureRulesRoute from '../server/handlers/capture/rules/route'
 import * as captureRulesPreviewRoute from '../server/handlers/capture/rules/preview/route'
 import * as captureRulesUndoRoute from '../server/handlers/capture/rules/undo/route'
 import * as captureOrganizeItemsRoute from '../server/handlers/capture/organize/items/route'
+import * as captureSettingsExportRoute from '../server/handlers/capture/settings/export/route'
+import * as captureSettingsImportRoute from '../server/handlers/capture/settings/import/route'
 import * as captureOrganizeMergeRoute from '../server/handlers/capture/organize/merge/route'
 import * as captureOrganizeMergePreviewRoute from '../server/handlers/capture/organize/merge/preview/route'
 import * as captureOrganizeMergesRoute from '../server/handlers/capture/organize/merges/route'
@@ -951,6 +953,8 @@ add('capture/rules/undo', captureRulesUndoRoute)
 // Capture organize: merge/split/folders/tags (17.26), bulk tools (17.57), stale and archive
 // (17.53), digest (17.55); migration 523.
 add('capture/organize/items', captureOrganizeItemsRoute)
+add('capture/settings/export', captureSettingsExportRoute)
+add('capture/settings/import', captureSettingsImportRoute)
 add('capture/organize/merge', captureOrganizeMergeRoute)
 add('capture/organize/merge/preview', captureOrganizeMergePreviewRoute)
 add('capture/organize/merges', captureOrganizeMergesRoute)
