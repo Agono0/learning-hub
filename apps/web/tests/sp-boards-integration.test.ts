@@ -207,4 +207,57 @@ describe('device-local custom views (@/lib/board-views)', () => {
     store.set('lh-board-views', JSON.stringify([{ nope: 1 }]))
     expect(loadBoardViews()).toEqual([])
   })
+
+  it('drops the record whose column or chip is broken and keeps the sound one beside it', () => {
+    const store = stubWindowStorage()
+    const sound = {
+      id: 'custom-1',
+      name: 'Exam sprint',
+      kind: 'custom',
+      columns: [
+        {
+          id: 'custom-1-c0',
+          label: 'High',
+          chip: {
+            id: 'preset:high',
+            label: 'High',
+            filter: { priority: ['high'] },
+            apply: { priority: 'high' },
+          },
+        },
+      ],
+    }
+    const brokenFilter = {
+      ...sound,
+      id: 'custom-2',
+      columns: [
+        { id: 'c0', label: 'High', chip: { id: 'c', label: 'c', filter: { priority: 'high' } } },
+      ],
+    }
+    const builtinKind = { ...sound, id: 'custom-3', kind: 'kanban' }
+    const noColumns = { ...sound, id: 'custom-4', columns: [] }
+    const noChip = { ...sound, id: 'custom-5', columns: [{ id: 'c0', label: 'High' }] }
+    const impossibleApply = {
+      ...sound,
+      id: 'custom-6',
+      columns: [
+        {
+          id: 'c0',
+          label: 'High',
+          chip: { id: 'c', label: 'c', filter: {}, apply: { clearDue: true, due: '2026-12-01' } },
+        },
+      ],
+    }
+    store.set(
+      'lh-board-views',
+      JSON.stringify([brokenFilter, builtinKind, noColumns, noChip, impossibleApply, sound]),
+    )
+    expect(loadBoardViews()).toEqual([sound])
+  })
+
+  it('a view that is not a usable board is not stored, and does not throw', () => {
+    stubWindowStorage()
+    expect(() => putBoardView({ id: 'custom-9', name: 'Empty', columns: [] })).not.toThrow()
+    expect(loadBoardViews()).toEqual([])
+  })
 })

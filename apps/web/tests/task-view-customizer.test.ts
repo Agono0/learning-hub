@@ -5,11 +5,16 @@
  * fallback). The settings store is window-guarded, so off-storage reads
  * exercise the default path in node.
  */
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { defaultTaskViewSettings, taskViewSettingsSchema } from '../src/lib/task-view-settings'
+import {
+  defaultTaskViewSettings,
+  loadTaskViewSettings,
+  narrowTaskViewSettings,
+  saveTaskViewSettings,
+} from '../src/lib/task-view-settings'
 import { TaskViewCustomizer } from '../src/components/tasks/TaskViewCustomizer'
 import { SaveViewBar } from '../src/components/tasks/SaveViewBar'
 
@@ -28,10 +33,49 @@ describe('task-view settings store (S3-44)', () => {
     })
   })
 
-  it('rejects unknown sort/group keys (zod at the boundary)', () => {
-    expect(taskViewSettingsSchema.safeParse({ sortBy: 'random' }).success).toBe(false)
-    expect(taskViewSettingsSchema.safeParse({ groupBy: 'assignee' }).success).toBe(false)
-    expect(taskViewSettingsSchema.safeParse({ sortBy: 'priority' }).success).toBe(true)
+  it('an unknown sort/group key falls back to its default instead of throwing', () => {
+    expect(narrowTaskViewSettings({ sortBy: 'random' })).toEqual(defaultTaskViewSettings())
+    expect(narrowTaskViewSettings({ groupBy: 'assignee' })).toEqual(defaultTaskViewSettings())
+    expect(narrowTaskViewSettings({ sortBy: 'priority' }).sortBy).toBe('priority')
+  })
+
+  it('a malformed stored payload reads as the defaults, a sound field beside a broken one survives', () => {
+    expect(narrowTaskViewSettings('nonsense')).toEqual(defaultTaskViewSettings())
+    expect(narrowTaskViewSettings(null)).toEqual(defaultTaskViewSettings())
+    expect(narrowTaskViewSettings([])).toEqual(defaultTaskViewSettings())
+    expect(narrowTaskViewSettings({ showProject: 'yes' })).toEqual(defaultTaskViewSettings())
+    expect(narrowTaskViewSettings({ sortBy: 'priority', showProject: 'yes' })).toEqual({
+      ...defaultTaskViewSettings(),
+      sortBy: 'priority',
+    })
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('a corrupted record in storage loads as the defaults and saves narrowed', () => {
+    const store = new Map<string, string>()
+    vi.stubGlobal('window', {
+      localStorage: {
+        getItem: (key: string) => store.get(key) ?? null,
+        setItem: (key: string, value: string) => {
+          store.set(key, value)
+        },
+      },
+    })
+    store.set('lh:task-view-settings:today', 'not json{')
+    expect(loadTaskViewSettings('today')).toEqual(defaultTaskViewSettings())
+    store.set('lh:task-view-settings:today', JSON.stringify({ sortBy: 'random', showTags: false }))
+    expect(loadTaskViewSettings('today')).toEqual({
+      ...defaultTaskViewSettings(),
+      showTags: false,
+    })
+    saveTaskViewSettings('today', { ...defaultTaskViewSettings(), showTags: false })
+    expect(JSON.parse(store.get('lh:task-view-settings:today') ?? '{}')).toEqual({
+      ...defaultTaskViewSettings(),
+      showTags: false,
+    })
   })
 })
 
