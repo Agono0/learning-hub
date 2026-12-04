@@ -1,6 +1,6 @@
 /**
  * Diagnostics > Translations. Runs the message lint (FMT-004) over every English message in the
- * whole catalog and hands the result to the report.
+ * whole catalog and hands the result to the report. It also lists the lanes whose Arabic half lacks keys the English half has.
  *
  * This is a server component on purpose. The whole English catalog (the legacy keys plus every lane)
  * is too large to ship to a reader, which is why no ordinary route imports it. Here it is read once,
@@ -9,9 +9,11 @@
  * the parity scripts.
  */
 import { en } from '@learning-hub/core/i18n/catalogs/en'
+import { LANE_FILES } from '@learning-hub/core/i18n/catalogs/lanes/files'
 import { blockingIssues, lintMessage } from '@learning-hub/core/i18n/message-lint'
 import {
   TranslationLintReport,
+  type LaneCoverage,
   type LintFinding,
 } from '@/components/diagnostics/TranslationLintReport'
 
@@ -33,8 +35,20 @@ export default function TranslationsDiagnosticsPage() {
       if (errors.length < LISTED) errors.push({ key, rule: issue.rule, message: issue.message })
     }
   }
+  // Arabic coverage per lane, from the generated lane list that holds both halves of every lane.
+  // Only this server page reads it, so the Arabic half never reaches a browser.
+  const lanes: LaneCoverage[] = Object.entries(LANE_FILES)
+    .map(([lane, maps]) => {
+      const english = Object.keys(maps.en)
+      const missing = english.filter((key) => maps.ar[key] === undefined).length
+      return { lane, keys: english.length, missing }
+    })
+    .filter((row) => row.missing > 0)
+    .sort((a, b) => b.missing - a.missing)
   return (
     <TranslationLintReport
+      lanes={lanes}
+      laneCount={Object.keys(LANE_FILES).length}
       total={keys.length}
       errorCount={errorCount}
       warningCount={warningCount}

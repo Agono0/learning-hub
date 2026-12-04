@@ -1,8 +1,8 @@
 'use client'
 
 /**
- * Entry points from Settings > Developer to three screens that were only reachable by typing the
- * address: the embed site list, the feature flag list and the translation lint. Copy is in both
+ * Entry points from Settings > Developer to four screens that were only reachable by typing the
+ * address: the embed site list, the feature flag list, the direction audit and the translation lint. Copy is in both
  * interface languages here because the shared settings catalogs belong to another lane.
  */
 import Link from 'next/link'
@@ -18,6 +18,11 @@ const LINKS = [
     href: '/diagnostics/flags',
     en: ['Feature flags', 'Declared flags, kill switches and list hygiene.'],
     ar: ['مفاتيح الميزات', 'المفاتيح المعلنة ومفاتيح الإيقاف وسلامة القائمة.'],
+  },
+  {
+    href: '/diagnostics/direction',
+    en: ['Direction audit', 'Find physical left and right classes in a snippet.'],
+    ar: ['فحص الاتجاه', 'اكتشاف أصناف اليمين واليسار الفيزيائية في مقطع كود.'],
   },
   {
     href: '/diagnostics/translations',

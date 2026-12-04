@@ -11,6 +11,12 @@ import { Languages } from 'lucide-react'
 import { Badge, Callout, EmptyState, PageHeader } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 
+export interface LaneCoverage {
+  lane: string
+  keys: number
+  missing: number
+}
+
 export interface LintFinding {
   key: string
   rule: string
@@ -27,6 +33,10 @@ const COPY = {
     cleanTitle: 'No blocking errors',
     cleanBody: 'Every message parses. Warnings, if any, are listed in the build output.',
     listIntro: 'First errors, by message key:',
+    arabicTitle: 'Arabic coverage',
+    arabicAll: (n: number) => `All ${n} lanes have every key in Arabic.`,
+    arabicMissing: (lane: string, missing: number, keys: number) =>
+      `${lane}: ${missing} of ${keys} keys have no Arabic`,
   },
   ar: {
     title: 'الترجمات',
@@ -37,6 +47,10 @@ const COPY = {
     cleanTitle: 'لا أخطاء تمنع البناء',
     cleanBody: 'كل الرسائل سليمة التركيب. التحذيرات، إن وُجدت، تظهر في مخرجات البناء.',
     listIntro: 'أول الأخطاء بحسب مفتاح الرسالة:',
+    arabicTitle: 'تغطية العربية',
+    arabicAll: (n: number) => `كل المسارات (${n.toLocaleString('ar-EG')}) فيها كل المفاتيح بالعربية.`,
+    arabicMissing: (lane: string, missing: number, keys: number) =>
+      `${lane}: ${missing.toLocaleString('ar-EG')} من ${keys.toLocaleString('ar-EG')} مفتاحًا بلا ترجمة عربية`,
   },
 } as const
 
@@ -45,7 +59,11 @@ export function TranslationLintReport({
   errorCount,
   warningCount,
   findings,
+  lanes,
+  laneCount,
 }: {
+  lanes: readonly LaneCoverage[]
+  laneCount: number
   total: number
   errorCount: number
   warningCount: number
@@ -84,6 +102,20 @@ export function TranslationLintReport({
           </ul>
         </Callout>
       )}
+      <section className="space-y-2">
+        <h2 className="text-sm font-medium">{words.arabicTitle}</h2>
+        {lanes.length === 0 ? (
+          <p className="text-sm text-secondary">{words.arabicAll(laneCount)}</p>
+        ) : (
+          <ul className="space-y-1 text-xs">
+            {lanes.slice(0, 40).map((row) => (
+              <li key={row.lane} dir="ltr" className="font-mono break-all">
+                {words.arabicMissing(row.lane, row.missing, row.keys)}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </main>
   )
 }

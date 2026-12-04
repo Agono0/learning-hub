@@ -50,6 +50,7 @@ import { StoragePressurePanel } from './StoragePressurePanel'
 import { PageSlugPanel } from './PageSlugPanel'
 import { WorkspaceHomePanel } from './WorkspaceHomePanel'
 import { DeadEndsPanel } from './DeadEndsPanel'
+import { EmbedTreePanel } from './EmbedTreePanel'
 import { ExternalLinksPanel } from './ExternalLinksPanel'
 import { HeadingAnchorsPanel } from './HeadingAnchorsPanel'
 import { HumanIdPanel } from './HumanIdPanel'
@@ -1670,6 +1671,7 @@ export function PageWorkspace() {
                     pageId={detail.page.id}
                     t={(key, params) => translator.t(key, params)}
                   />
+                  <EmbedTreePanel workspaceId={workspaceId} pageId={detail.page.id} />
                   <HeadingAnchorsPanel
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
