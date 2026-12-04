@@ -336,7 +336,7 @@ export function ExamProfilesStudio() {
                       ·{' '}
                       {t('exam.profiles.minutes', { minutes: profile.config.timing.totalMinutes })}
                       {profile.regionTag && profile.regionTag !== 'any'
-                        ? ` · ${profile.regionTag}`
+                        ? ` · ${profile.regionTag.toUpperCase()}`
                         : ''}
                     </p>
                     {!showArchived && !profile.deletable && (
