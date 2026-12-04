@@ -268,6 +268,22 @@ const FIXTURES: Record<string, unknown> = {
   '/api/focus/allowlists': { ok: true, allowlists: [] },
   '/api/focus/bridge': { pairingToken: null, lastHeartbeatAt: null },
   '/api/focus': { sessions: [], running: null },
+  // constellation/page.tsx:117-118 read data.nodes/data.edges off GET /api/cognitive/gkt;
+  // shape from GktResponse at app/constellation/page.tsx:48-52.
+  '/api/cognitive/gkt': {
+    ok: true,
+    nodes: [
+      { id: 'fractions', title: 'Fractions', masteryProb: 0.86 },
+      { id: 'decimals', title: 'Decimals', masteryProb: 0.64 },
+      { id: 'ratios', title: 'Ratios', masteryProb: 0.41 },
+      { id: 'percent', title: 'Percent', masteryProb: 0.22 },
+    ],
+    edges: [
+      { prerequisiteId: 'fractions', dependentId: 'decimals', weight: 0.9 },
+      { prerequisiteId: 'fractions', dependentId: 'ratios', weight: 0.8 },
+      { prerequisiteId: 'decimals', dependentId: 'percent', weight: 0.75 },
+    ],
+  },
   // Empty palace shelf: /palace-3d reads palaces[0] in an effect and crashes on a bare {}.
   '/api/palace': { palaces: [] },
 }
