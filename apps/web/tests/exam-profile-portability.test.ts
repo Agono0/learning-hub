@@ -86,7 +86,7 @@ describe('GET /api/exam-profiles/[id]/export', () => {
     )
     const doc = (await res.json()) as Record<string, unknown>
     expect(doc.format).toBe('lh-exam-profile')
-    expect(doc.formatVersion).toBe(1)
+    expect(doc.formatVersion).toBe(2)
     expect(doc.nameAr).toBe('ورقة قابلة للنقل')
   })
 
@@ -126,11 +126,11 @@ describe('POST /api/exam-profiles/import', () => {
   it('refuses a newer format version with 422 and both numbers named', async () => {
     const doc = await exportedDoc()
     const before = count()
-    const res = await IMPORT.POST(importReq({ ...doc, formatVersion: 2 }))
+    const res = await IMPORT.POST(importReq({ ...doc, formatVersion: 3 }))
     expect(res.status).toBe(422)
     const body = (await res.json()) as { code: string; params: Record<string, number> }
     expect(body.code).toBe('format_version_newer')
-    expect(body.params).toEqual({ found: 2, supported: 1 })
+    expect(body.params).toEqual({ found: 3, supported: 2 })
     expect(count()).toBe(before)
   })
 
@@ -181,7 +181,7 @@ describe('POST /api/exam-profiles/import', () => {
   })
 
   it('rejects a document over the body limit', async () => {
-    const res = await IMPORT.POST(importReq('x'.repeat(300 * 1024)))
+    const res = await IMPORT.POST(importReq('x'.repeat(1100 * 1024)))
     expect(res.status).toBe(413)
   })
 

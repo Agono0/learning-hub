@@ -18,12 +18,27 @@ import type { ExamLanguage, ExamProfile, ExamProfileConfig, ExamProfileDraft } f
 import { canonicalJson } from './versions'
 import { validateExamProfile, type ExamProfileViolation } from './validate'
 import { EXAM_PROFILE_PRESETS } from './presets'
+import {
+  readDocumentCorpus,
+  toPortablePassage,
+  toPortableQuestion,
+  type CorpusDocumentViolation,
+  type PortablePassage,
+  type PortableQuestion,
+} from './portable-questions'
+
+export * from './portable-questions'
 
 /** The `format` tag every exported file carries. */
 export const EXAM_PROFILE_FORMAT = 'lh-exam-profile'
 
-/** The document version this build writes and the newest one it reads. */
-export const EXAM_PROFILE_FORMAT_VERSION = 1
+/**
+ * The document version this build writes and the newest one it reads. Version 2
+ * adds the profile's authored questions and passages; a version 1 file (config
+ * only) still reads, as a profile with no questions. A version 1 build refuses a
+ * version 2 file rather than importing the paper and silently losing its questions.
+ */
+export const EXAM_PROFILE_FORMAT_VERSION = 2
 
 /** File suffix, after the slug and the version. */
 export const EXAM_PROFILE_FILE_SUFFIX = '.lh-exam-profile.json'
@@ -46,6 +61,10 @@ export interface ExamProfileDocument {
    * re-links to the preset instead of presenting the copy as hand-built.
    */
   presetId: string | null
+  /** Authored questions, newest revision, without ids or timestamps. Absent in a version 1 file. */
+  questions?: PortableQuestion[]
+  /** The passages those questions read from. Absent in a version 1 file. */
+  passages?: PortablePassage[]
   /** ISO time the caller stamped the export with, when it passed one. */
   exportedAt?: string
 }
@@ -70,6 +89,9 @@ export type ExamProfileImportRefusal =
 export interface ExamProfileImportSuccess {
   ok: true
   draft: ExamProfileDraft
+  /** Questions and passages the document carried, already checked against the corpus rules. */
+  questions: PortableQuestion[]
+  passages: PortablePassage[]
   /** The bundled preset this document names, when this build ships it. */
   presetLink: string | null
   /** True when the document named a preset id this build does not ship. */
@@ -93,6 +115,10 @@ export type ExamProfileImportResult = ExamProfileImportSuccess | ExamProfileImpo
 export interface ExamProfileExportOptions {
   /** Stamped onto the document; never read from a clock here. */
   exportedAt?: string
+  /** Live questions to carry. Omit to export the paper structure only. */
+  questions?: readonly Parameters<typeof toPortableQuestion>[0][]
+  /** Live passages those questions read from. */
+  passages?: readonly Parameters<typeof toPortablePassage>[0][]
 }
 
 export interface ExamProfileImportOptions {
@@ -153,6 +179,8 @@ export function toExamProfileDocument(
     sourceNote: profile.sourceNote,
     config: profile.config,
     presetId,
+    ...(opts.questions !== undefined ? { questions: opts.questions.map(toPortableQuestion) } : {}),
+    ...(opts.passages !== undefined ? { passages: opts.passages.map(toPortablePassage) } : {}),
     ...(opts.exportedAt !== undefined ? { exportedAt: opts.exportedAt } : {}),
   }
 }
@@ -172,6 +200,8 @@ function documentContent(doc: ExamProfileDocument): string {
     sourceNote: doc.sourceNote,
     config: doc.config,
     presetId: doc.presetId,
+    questions: [...(doc.questions ?? [])].sort((a, b) => a.stableId.localeCompare(b.stableId)),
+    passages: [...(doc.passages ?? [])].sort((a, b) => a.stableId.localeCompare(b.stableId)),
   })
 }
 
@@ -421,14 +451,17 @@ export function importExamProfileDocument(
     config: normalizeConfig(raw.config as Record<string, unknown>),
   }
   const paper: ExamProfileViolation[] = validateExamProfile(draft)
-  if (paper.length > 0) {
+  const corpus = readDocumentCorpus(raw)
+  const corpusViolations: CorpusDocumentViolation[] = corpus.ok ? [] : corpus.violations
+  if (paper.length > 0 || corpusViolations.length > 0) {
     return {
       ok: false,
       refusal: 'invalid_profile',
       messageKey: 'exam.profile.import.error.invalid_profile',
-      violations: paper,
+      violations: [...paper, ...corpusViolations],
     }
   }
+  if (!corpus.ok) throw new Error('unreachable: corpus violations were returned above')
 
   const known = opts.presetIds ?? EXAM_PROFILE_PRESETS.map((p) => p.id)
   const named = isText(raw.presetId) ? raw.presetId : null
@@ -436,8 +469,87 @@ export function importExamProfileDocument(
   return {
     ok: true,
     draft,
+    questions: corpus.corpus.questions,
+    passages: corpus.corpus.passages,
     presetLink,
     presetLinkDropped: named !== null && presetLink === null,
     violations: [],
   }
+}
+
+// ─── a learner's own exam data (spec 24/25 ARE-242) ─────────────────────────
+
+/** The `format` tag on a full export of one profile and the learner's sittings of it. */
+export const EXAM_DATA_FORMAT = 'lh-exam-data'
+
+/** File suffix for that export. */
+export const EXAM_DATA_FILE_SUFFIX = '.lh-exam-data.json'
+
+/** One closed sitting as the data export carries it: results and answers, never the paper. */
+export interface ExamDataSitting {
+  status: 'submitted' | 'expired'
+  startedAt: string
+  submittedAt: string | null
+  /** True for a one-section drill, so a reader can tell practice from a sitting of the paper. */
+  drill: boolean
+  fraction: number | null
+  passed: boolean | null
+  bandNameEn: string | null
+  bandNameAr: string | null
+  answers: { value: string | number | null; savedAtMs: number; changes?: number; cardId: number }[]
+}
+
+export interface ExamDataDocument {
+  format: typeof EXAM_DATA_FORMAT
+  formatVersion: 1
+  /** The profile and its questions, in the same document `lh-exam-profile` files use. */
+  profile: ExamProfileDocument
+  /** Closed sittings, oldest first. A sitting still open has no result and is left out. */
+  sittings: ExamDataSitting[]
+  exportedAt?: string
+}
+
+/**
+ * Build the data export. Sittings still running are dropped here, in core, so no route can
+ * forget to: an open sitting's stored paper holds the answer key, and a half-finished sitting
+ * is not data a learner can use elsewhere.
+ */
+export function buildExamDataDocument(input: {
+  profile: ExamProfileDocument
+  sittings: readonly (Omit<ExamDataSitting, 'status'> & {
+    status: ExamDataSitting['status'] | 'running'
+  })[]
+  exportedAt?: string
+}): ExamDataDocument {
+  const sittings = input.sittings
+    .filter((s): s is ExamDataSitting => s.status !== 'running')
+    .map((s) => ({
+      status: s.status,
+      startedAt: s.startedAt,
+      submittedAt: s.submittedAt,
+      drill: s.drill,
+      fraction: s.fraction,
+      passed: s.passed,
+      bandNameEn: s.bandNameEn,
+      bandNameAr: s.bandNameAr,
+      answers: s.answers.map((a) => ({
+        cardId: a.cardId,
+        value: a.value,
+        savedAtMs: a.savedAtMs,
+        ...(a.changes === undefined ? {} : { changes: a.changes }),
+      })),
+    }))
+    .sort((a, b) => a.startedAt.localeCompare(b.startedAt))
+  return {
+    format: EXAM_DATA_FORMAT,
+    formatVersion: 1,
+    profile: input.profile,
+    sittings,
+    ...(input.exportedAt !== undefined ? { exportedAt: input.exportedAt } : {}),
+  }
+}
+
+/** Download name for the data export. */
+export function examDataFileName(profile: { nameEn: string }): string {
+  return `${examProfileSlug(profile.nameEn)}${EXAM_DATA_FILE_SUFFIX}`
 }
