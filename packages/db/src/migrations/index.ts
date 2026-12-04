@@ -115,6 +115,7 @@ import { taxExemptionClaimsMigration } from './618-tax-exemption-claims'
 import { captureMailMigration } from './619-capture-mail'
 import { captureConversionMigration } from './620-capture-conversion'
 import { automationRunDropsMigration } from './621-automation-run-drops'
+import { vaultContentEpochMigration } from './622-vault-content-epoch'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
 import { focusPinAttemptsMigration } from './124-focus-pin-attempts'
@@ -845,6 +846,9 @@ export const MIGRATIONS: readonly Migration[] = [
   // One row per automation run the plan's monthly quota refused (AUE-009 rules 5 to 7, spec 14.5).
   // Number 621, the next free number above 620.
   automationRunDropsMigration,
+  // The vault epoch: every sealed content row says which epoch sealed it, so a device the owner
+  // removes stops being able to open what it sealed (D1, D2). Number 622, reserved for S6.
+  vaultContentEpochMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
