@@ -94,6 +94,7 @@ for (const [path, code] of source) {
   const isSystemFile = MOTION_LIB_ALLOWED.some((re) => re.test(path))
   if (
     added.has(path) &&
+    path.endsWith('.tsx') &&
     !isSystemFile &&
     !code.includes('@/motion') &&
     !/motionSurface|MOTION_SURFACES/.test(code)
