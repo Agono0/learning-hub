@@ -134,7 +134,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Catalogue test enforces the four kinds.
 - **Test plan:** unit (catalogue test), copy review, review (no re engagement path).
 - **Sources:** our design.
-- **Baseline:** `[x]` `packages/core/src/notifications/prohibited.ts` holds the named prohibited kinds (streak, missed day, habit, goal, comparison, reminder to use, digest, summary email, re engagement, another person's activity, note, reflection, journal), the catalogue test that keeps the shipped list to the four allowed kinds, the urgency wording list, and the one block of help text; the help block in notification settings is not built.
+- **Baseline:** `[x]` `packages/core/src/focus/session-notices.ts` holds the named prohibited kinds (streak, missed day, habit, goal, comparison, reminder to use, digest, summary email, re engagement, another person's activity, note, reflection, journal), the catalogue test that keeps the shipped list to the four allowed kinds, the urgency wording list, and the one block of help text; the help block in notification settings is not built. The `notifications/prohibited.ts` copy was a test-only duplicate and was deleted.
 - **Arabic and RTL:** The list is translated with the same promises; no softer wording in translation.
 
 ### AMB-3205 Notification timing and quiet hours
@@ -188,5 +188,5 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Appears once.
 - **Test plan:** copy review, unit (no device API import), review (permissions requested).
 - **Sources:** our design.
-- **Baseline:** `[x]` `packages/core/src/notifications/dnd-statement.ts` holds the sentence that the setting quiets this app only, the prohibited claims list with its wording check, no device notification permission request, no device notification API call, and the start screen help placement rather than a modal; the help line is not built.
+- **Baseline:** `[x]` `packages/core/src/focus/session-notices.ts` holds the sentence that the setting quiets this app only, the prohibited claims list with its wording check, no device notification permission request, no device notification API call, and the start screen help placement rather than a modal; the help line is not built. The `notifications/dnd-statement.ts` copy was a test-only duplicate and was deleted.
 - **Arabic and RTL:** The line is translated with the same limits; no stronger promise in translation.
