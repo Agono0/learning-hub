@@ -2,6 +2,7 @@
 
 Run `node scripts/gen-lane-catalogs.mjs` after merge (221 lanes with this one). It adds, in
 packages/core/src/i18n/catalogs/lanes/en-lanes.ts, ar-lanes.ts and files.ts:
+
 - import for `s4-english-leftovers` (en from './s4-english-leftovers', ar from './s4-english-leftovers.ar') plus its entry in each map/list.
 
 Until that is run, the `s4.el.*` keys do not resolve in the real app (check:i18n fails with "used in source but in no catalog").
