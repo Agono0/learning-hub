@@ -13,6 +13,7 @@
  */
 import { z } from 'zod'
 import { gradeExercise } from '@learning-hub/core/practice'
+import { examEligible } from '@learning-hub/core/courses'
 import type { Exercise } from '@learning-hub/core/practice'
 import type { LhcfCourse } from '@learning-hub/core/curriculum'
 import {
@@ -49,7 +50,9 @@ function examIdsOf(courseId: number): number[] {
 function examOf(courseId: number) {
   const row = db.select({ spec: courses.spec }).from(courses).where(eq(courses.id, courseId)).get()
   const spec = (row?.spec as LhcfCourse | null)?.finalExam ?? null
-  const bank = examItemsForCourse(courseId)
+  const frozen = examItemsForCourse(courseId)
+  // Items tagged for the placement check are not graded here (LMS-081 rule 7).
+  const bank = frozen ? { ...frozen, items: examEligible(frozen.items) } : null
   if (bank && bank.items.length > 0) {
     return {
       passScore: spec?.passScore ?? 0.8,

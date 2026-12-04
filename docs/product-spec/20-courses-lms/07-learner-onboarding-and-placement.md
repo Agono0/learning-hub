@@ -43,19 +43,19 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - 6. The placement affects which lessons the plan schedules first and never locks a lesson; every published lesson stays open.
   - 7. Items in the check are drawn from the course's own bank (LMS-073) and are not reused in a graded quiz in the same course.
   - 8. A learner who skips the check is never shown a placement result later as if they had taken it.
-- **Data:** `placement_results` (`new`): user_id, course_id, correct_count, item_count, placed_unit_id, created_at.
-- **API and events:** `POST /api/onboarding/placement`, `GET /api/onboarding/placement/result`. Events: `placement.completed` (`new`).
-- **UI:** placement screens in the onboarding flow and a result page.
-- **Repo placement:** `packages/core/src/onboarding/placement.ts` (`new`).
+- **Data:** `placement_results` (migration 687, built): id, user_id, course_id, correct_count, item_count, placed_unit_id, per_unit (json), bank_version, created_at. A retake adds a row; the newest row is the placement; a skipped check writes no row.
+- **API and events:** `GET` and `POST /api/onboarding/placement` (the check, the submission, the skip), `GET /api/onboarding/placement/result` (newest result and history), built. Event `placement.completed` is not emitted yet.
+- **UI:** `apps/web/app/courses/placement/page.tsx` and `apps/web/src/components/PlacementCheck.tsx` (built). The check lives on its own course page; LMS-080's first-run flow is not built, so nothing links to it from onboarding yet.
+- **Repo placement:** `packages/core/src/courses/placement.ts` (rules), `packages/db/src/repos/placement.ts` (storage and grading), `apps/web/src/server/handlers/onboarding/placement/` (routes).
 - **Dependencies:** LMS-080, LMS-073, LMS-001..008, PLN-110.
 - **Acceptance:**
-  - [ ] The check is optional and skipping starts at the first lesson.
-  - [ ] The result places at a unit and shows no grade.
-  - [ ] Placement never locks a lesson.
-  - [ ] A skipped check produces no result row.
+  - [x] The check is optional and skipping starts at the first lesson.
+  - [x] The result places at a unit and shows no grade.
+  - [x] Placement never locks a lesson.
+  - [x] A skipped check produces no result row.
 - **Test plan:** unit tests for the placement calculation over fixture answer sets; a test that no lesson access changes; a test that skipping writes nothing.
 - **Sources:** our design; placement ideas compared with `../research/moodle-inventory-01.md` (official docs, not tested).
-- **Baseline:** not building. Reason: section 6 (ONB-1) built the tips wizard (`apps/web/src/components/OnboardingWizard.tsx`, `apps/web/app/api/onboarding/tips/route.ts`), which teaches the app and holds no placement, goals or learner first-run questions, and nothing references LMS-081. The learner placement flow needs the LMS course bank (LMS-073) and a planner start point, so it waits for the courses section. Revisit then.
+- **Baseline:** `[x]` built (section 6 slice S6-AN, ONB-1). Items join the check when their bank exercise carries a `placementUnit` key naming a unit slug of the course; only multiple choice, multiple answer and true or false items are drawn, at most 15, spread over the units in course order, and those items are kept out of the course's graded exam (rule 7). The placement is the first unit with items that was not shown (at least 60 percent right, a proposal). Gaps: the planner does not read the placement yet (`scheduleOrder` in `placement.ts` is the rule it will call, and rule 6 holds because nothing locks a lesson), the `placement.completed` event is not emitted, and no screen links to the check from first run because LMS-080 is not building. LMS-080 and LMS-082 stay not building.
 - **Arabic and RTL:** Items follow their own direction; the result page reads right to left; counts use locale digits.
 
 ### LMS-082 Goals and study preferences, captured once

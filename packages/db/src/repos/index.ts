@@ -432,3 +432,4 @@ export * from './workspace-grants'
 
 export * from './onboarding-tips'
 export * from './workspace-welcome'
+export * from './placement'
