@@ -38,7 +38,7 @@ export function clearReport(): { removedLocalText: true; claimsBackupErased: fal
 }
 
 /** Rule 6: past notes are hidden; only the current session shows. */
-export function visibleNotes(notes: SharedNote[], currentSessionId: string): SharedNote[] {
+export function visibleNotes<T extends SharedNote>(notes: T[], currentSessionId: string): T[] {
   return notes.filter((note) => note.sessionId === currentSessionId)
 }
 
