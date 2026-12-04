@@ -15,9 +15,9 @@
 import React from 'react'
 import { Grid3X3, Shuffle, Target } from 'lucide-react'
 import { Badge, PageHeader } from '@/ui'
-import { ClayIn } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { InterleavingStudio } from '@/components/InterleavingStudio'
+import { MotionSurface } from '@/motion'
 
 export default function InterleavingPage() {
   // GSAP moment: the evidence section rises in on scroll (framer owns the
@@ -25,7 +25,11 @@ export default function InterleavingPage() {
   const revealRef = useGsapReveal()
 
   return (
-    <ClayIn as="div" className="mx-auto flex w-full max-w-6xl flex-col gap-6">
+    <MotionSurface
+      id="interleaving.page"
+      as="div"
+      className="mx-auto flex w-full max-w-6xl flex-col gap-6"
+    >
       {/* Page Header */}
       <PageHeader
         title="Interleaved Problem Solving & Structural Invariance Studio"
@@ -95,6 +99,6 @@ export default function InterleavingPage() {
           </div>
         </div>
       </div>
-    </ClayIn>
+    </MotionSurface>
   )
 }

@@ -8,14 +8,14 @@
  */
 import { Building2 } from 'lucide-react'
 import { PageHeader } from '@/ui'
-import { ClayIn } from '@/lib/motion'
 import { WorkspaceAdminConsole } from '@/components/workspace-admin/WorkspaceAdminConsole'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { MotionSurface } from '@/motion'
 
 export default function WorkspaceAdminPage() {
   const { t, dir } = useAppTranslator()
   return (
-    <ClayIn as="div" className="space-y-5 pb-8">
+    <MotionSurface id="workspace-admin.page" as="div" className="space-y-5 pb-8">
       <div dir={dir} className="space-y-5">
         <PageHeader
           title={t('l7.admin.page.title')}
@@ -24,6 +24,6 @@ export default function WorkspaceAdminPage() {
         />
         <WorkspaceAdminConsole />
       </div>
-    </ClayIn>
+    </MotionSurface>
   )
 }

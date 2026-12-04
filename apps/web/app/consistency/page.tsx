@@ -14,9 +14,9 @@ import { useQuery } from '@tanstack/react-query'
 import { Flame } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
 import { Button, Callout, PageHeader, Skeleton } from '@/ui'
-import { ClayIn } from '@/lib/motion'
 import { ConsistencyView, type ConsistencyReport } from '@/components/consistency/ConsistencyView'
 import { useConsistencyCopy } from '@/components/consistency/copy'
+import { MotionSurface } from '@/motion'
 
 export default function ConsistencyPage() {
   const { t } = useConsistencyCopy()
@@ -66,8 +66,8 @@ export default function ConsistencyPage() {
   }
 
   return (
-    <ClayIn>
+    <MotionSurface id="consistency.page">
       <ConsistencyView report={q.data} />
-    </ClayIn>
+    </MotionSurface>
   )
 }

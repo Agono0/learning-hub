@@ -16,9 +16,9 @@
 import React from 'react'
 import { Activity, Cpu, Flame, Sparkles } from 'lucide-react'
 import { PageHeader, Panel } from '@/ui'
-import { ClayIn } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { CognitiveLoadStudio } from '@/components/CognitiveLoadStudio'
+import { MotionSurface } from '@/motion'
 
 export default function CognitiveLoadPage() {
   // GSAP moment for this page: the studio workbench rises in with a capped
@@ -26,7 +26,7 @@ export default function CognitiveLoadPage() {
   // container — one animation owner per element).
   const studioRevealRef = useGsapReveal<HTMLDivElement>()
   return (
-    <ClayIn as="div" className="space-y-6">
+    <MotionSurface id="cognitive-load.page" as="div" className="space-y-6">
       {/* Page Header */}
       <PageHeader
         title="Cognitive Load & Flow State Balancer"
@@ -101,6 +101,6 @@ export default function CognitiveLoadPage() {
           </div>
         </div>
       </Panel>
-    </ClayIn>
+    </MotionSurface>
   )
 }
