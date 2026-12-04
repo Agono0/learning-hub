@@ -866,6 +866,7 @@ export const en: Record<string, string> = {
   'l7.forms.list.responses.none': 'No responses',
   'l7.forms.list.responses.one': '{count} response',
   'l7.forms.list.responses.other': '{count} responses',
+  'l7.upload.plan.unavailable': 'This form cannot take uploads right now.',
   'l7.forms.list.state.hint':
     'Each form shows its state, so a closed or archived form never looks open.',
 }
