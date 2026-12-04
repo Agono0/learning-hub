@@ -17,12 +17,11 @@ import { en as en_pen } from '@learning-hub/core/i18n/catalogs/lanes/s5-reading-
 import { VectorInkPad } from '../../src/ui/VectorInkPad'
 
 /**
- * The width the pad draws with before a preset is picked (its own default, `state.width`). The preset
- * below declares 4, but the pad only applies a preset's width when the reader picks it, so the first
- * stroke on a freshly mounted pad is 3 wide. That is recorded in section-5-renders.md as an
- * observation; this test pins the behaviour as it is.
+ * The width the pad draws with before the reader picks a preset: the first preset's own width, because
+ * RV-5p made the reducer start from it. This constant used to be 3, pinning the defect the render pass
+ * found (a fresh pad drew at 3 while its preset declared 4); changing it is how the fix shows up here.
  */
-const BASE_WIDTH = 3
+const BASE_WIDTH = 4
 const PRESET_WIDTH = 4
 const FLOOR = 0.2
 const preset: InkPreset = {

@@ -33,6 +33,7 @@ import {
   initialInkState,
   newInkIdPrefix,
   inkReducer,
+  type InkAction,
   type InkTool,
 } from '@learning-hub/core/ink/editor'
 import {
@@ -104,6 +105,11 @@ const WIDTHS = [
 
 const ERASER_RADIUS = 10
 
+/** The pad width a preset draws with: a highlighter keeps a quarter of its preset width. */
+function presetWidth(p: InkPreset): number {
+  return p.tool === 'highlighter' ? p.width / 4 : p.width
+}
+
 function pathOf(points: readonly InkPoint[]): string {
   if (points.length === 1) {
     const p = points[0]!
@@ -122,9 +128,19 @@ export function VectorInkPad({
   presets: presetsProp,
   onPresetsChange,
 }: VectorInkPadProps) {
-  const [state, dispatch] = useReducer(inkReducer, initialStrokes ?? [], (s) =>
-    initialInkState(s, { idPrefix: newInkIdPrefix() }),
-  )
+  const [state, dispatch] = useReducer(inkReducer, initialStrokes ?? [], (s) => {
+    const fresh = initialInkState(s, { idPrefix: newInkIdPrefix() })
+    // With presets the first one is selected from the start, so the first stroke is drawn with its
+    // tool, color, width and pattern, the same values applyPreset sets for every later pick.
+    if (presetsProp === undefined) return fresh
+    const first = resolvePresets(presetsProp)[0]!
+    return [
+      { type: 'tool', tool: first.tool },
+      { type: 'color', color: first.colorSlots[0]! },
+      { type: 'width', width: presetWidth(first) },
+      { type: 'pattern', pattern: first.pattern },
+    ].reduce((acc, a) => inkReducer(acc, a as InkAction), fresh)
+  })
   const locale = useStoredSetting<string>('language.locale')
   const { t, dir } = useAppTranslator(locale)
   const svgRef = useRef<SVGSVGElement | null>(null)
@@ -148,19 +164,32 @@ export function VectorInkPad({
 
   // The parent loads presets after the first render; follow them, keeping the active one when it survives.
   const incoming = useRef(presetsProp)
+  const activeRef = useRef(activeId)
+  activeRef.current = activeId
+  const drewRef = useRef(false)
+  drewRef.current = state.strokes.length > 0 || state.past.length > 0
   useEffect(() => {
     if (presetsProp === undefined || incoming.current === presetsProp) return
     incoming.current = presetsProp
     const next = resolvePresets(presetsProp)
     setPresets(next)
-    setActiveId((id) => (next.some((p) => p.id === id) ? id : next[0]!.id))
+    const kept = next.find((p) => p.id === activeRef.current)
+    const nextActive = kept ?? next[0]!
+    setActiveId(nextActive.id)
+    // Nothing drawn yet: the pen takes the loaded preset's values now, so the first stroke uses them.
+    if (!drewRef.current) {
+      dispatch({ type: 'tool', tool: nextActive.tool })
+      dispatch({ type: 'color', color: nextActive.colorSlots[0]! })
+      dispatch({ type: 'width', width: presetWidth(nextActive) })
+      dispatch({ type: 'pattern', pattern: nextActive.pattern })
+    }
   }, [presetsProp])
 
   const applyPreset = useCallback((p: InkPreset) => {
     setActiveId(p.id)
     dispatch({ type: 'tool', tool: p.tool })
     dispatch({ type: 'color', color: p.colorSlots[0]! })
-    dispatch({ type: 'width', width: p.tool === 'highlighter' ? p.width / 4 : p.width })
+    dispatch({ type: 'width', width: presetWidth(p) })
     dispatch({ type: 'pattern', pattern: p.pattern })
   }, [])
 
