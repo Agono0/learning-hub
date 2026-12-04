@@ -438,15 +438,22 @@ export function CaptureSettingsPanel() {
                   )}
                 </Button>
               </div>
-            ) : entry.key === 'storage' && entry.state === 'warning' ? (
+            ) : entry.key === 'storage' && (entry.state === 'warning' || clearNote !== null) ? (
               <div className="mt-1 flex flex-wrap items-center gap-2">
-                <Button variant="secondary" onClick={() => void clearCache()}>
-                  {t('capture.storage.clear')}
-                </Button>
-                {entry.actionHref !== null && (
+                {entry.state === 'warning' && (
+                  <Button variant="secondary" onClick={() => void clearCache()}>
+                    {t('capture.storage.clear')}
+                  </Button>
+                )}
+                {entry.state === 'warning' && entry.actionHref !== null && (
                   <Link href={entry.actionHref} className="text-sm underline">
                     {t('capture.storage.openShare')}
                   </Link>
+                )}
+                {clearNote !== null && (
+                  <p role="status" className="w-full text-sm">
+                    {clearNote}
+                  </p>
                 )}
               </div>
             ) : null

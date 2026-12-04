@@ -189,8 +189,12 @@ describe('the cap-settings lane', () => {
   })
 
   it('takes no key the merged catalog already owns', () => {
-    const taken = new Set([...Object.keys(mergedEn), ...Object.keys(mergedAr)])
-    expect(Object.keys(laneEn).filter((key) => taken.has(key))).toEqual([])
+    // The lane is registered, so the merged catalogs hold its keys. What must not happen is another lane
+    // owning the same key with different words: every key must still resolve to this lane's text.
+    const en = mergedEn as Record<string, string>
+    const ar = mergedAr as Record<string, string>
+    expect(Object.keys(laneEn).filter((key) => en[key] !== laneEn[key])).toEqual([])
+    expect(Object.keys(laneAr).filter((key) => ar[key] !== laneAr[key])).toEqual([])
   })
 
   it('names every row the panel renders', () => {
