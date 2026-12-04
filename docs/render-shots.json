@@ -1,6 +1,6 @@
 {
   "generated": "scripts/ux-shots.mjs",
-  "commit": "fae37f443f85786ef10909e4b0f795ed63768735",
+  "commit": "494386a3cd0ab77f3d5a11f3b7b9820108f427fc",
   "shots": 1202,
   "routes": [
     {
@@ -2139,7 +2139,7 @@
     {
       "route": "tasks/projects",
       "name": "tasks-projects",
-      "sha": "c4d617f38b54039c8df09eb6e9df868b5cd09d91",
+      "sha": "5a2b7c1f760a370d93c2c572a58781102e340f65",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
