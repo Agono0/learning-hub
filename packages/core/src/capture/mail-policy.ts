@@ -11,6 +11,15 @@ export function automationFromMailDefault(): { automation: false } {
   return { automation: false }
 }
 
+/**
+ * Whether a trigger event is a mail event, which is what makes a rule a rule that reads mail.
+ * Kept here beside `mailRule` so the vocabulary of "names mail" is one function, not a string
+ * check copied into the automation model.
+ */
+export function namesMailEvent(event: string): boolean {
+  return event.startsWith('capture.mail.')
+}
+
 /** A rule that names mail can only be created by the person, with a warning on save (rule 2). */
 export function mailRule(
   source: 'person' | 'imported' | 'template',

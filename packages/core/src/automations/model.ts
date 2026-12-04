@@ -10,6 +10,7 @@
  * shapes live in `triggers.ts`, condition evaluation in `conditions.ts`, the closed action
  * list in `actions.ts`, and running in `runner.ts`.
  */
+import { mailRule, namesMailEvent } from '../capture/mail-policy'
 import { CONDITION_OPERATORS, type ConditionOperator } from '../forms/conditions'
 
 /** Error with a stable machine code (API-005), the same style as `FormError`. */
@@ -169,7 +170,10 @@ const chars = (s: string) => [...s].length
  * rule 2). Catalog checks (is the event real, does the path exist) are in `triggers.ts`
  * and `actions.ts`; `validateRuleFully` there runs all of them.
  */
-export function validateRule(draft: unknown): RuleDraft {
+/** Where a draft came from: a person, an import, or a starter template (EML-005 rule 2). */
+export type RuleSource = 'person' | 'imported' | 'template'
+
+export function validateRule(draft: unknown, options: { source?: RuleSource } = {}): RuleDraft {
   if (typeof draft !== 'object' || draft === null)
     throw new AutomationError('rule_shape', 'A rule is an object')
   const d = draft as Record<string, unknown>
@@ -184,6 +188,21 @@ export function validateRule(draft: unknown): RuleDraft {
   const type = (trigger as { type?: unknown }).type
   if (typeof type !== 'string' || !TRIGGER_TYPES.includes(type as TriggerKind))
     throw new AutomationError('rule_trigger', `Unknown trigger type: ${String(type)}`)
+
+  // EML-005 rule 2: a rule that reads mail can only be made by the person. This runs before the
+  // event catalog check so a template or an import that names mail is refused with the rule it
+  // broke, not with "unknown event", and so the reason survives even if a mail event is ever
+  // added to the catalog.
+  const event = (trigger as { event?: unknown }).event
+  if (typeof event === 'string' && namesMailEvent(event)) {
+    const verdict = mailRule(options.source ?? 'person', true)
+    if (!verdict.allowed) {
+      throw new AutomationError(
+        'rule_mail_needs_person',
+        'Only you can make a rule that reads mail.',
+      )
+    }
+  }
 
   const name = typeof d['name'] === 'string' ? d['name'].trim() : ''
   if (name === '' || chars(name) > AUTOMATION_LIMITS.nameChars)

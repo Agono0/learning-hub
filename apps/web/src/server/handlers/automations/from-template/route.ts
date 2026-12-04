@@ -39,6 +39,8 @@ export const POST = withRoute(async (req: Request) => {
       ownerId: actorId,
       draft,
       template: { id: template.id, version: template.version },
+      // A template is not the person: a template that reads mail is refused (EML-005 rule 2).
+      source: 'template',
     }),
   )
   return Response.json({ rule }, { status: 201 })
