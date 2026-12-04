@@ -27,7 +27,10 @@ let otherKey: string
 let readKey: string
 let writeKey: string
 
+let PAGES: typeof import('../src/server/handlers/pages/route')
 let requirePageAccess: (typeof import('../src/server/handlers/pages/route'))['requirePageAccess']
+let DETAIL: typeof import('../src/server/handlers/pages/[id]/route')
+let WORKSPACES: typeof import('../src/server/handlers/workspaces/route')
 let DECKS: typeof import('../src/server/handlers/decks/route')
 let KEYS: typeof import('../src/server/handlers/api-keys/route')
 let KEY: typeof import('../src/server/handlers/api-keys/[id]/route')
@@ -55,7 +58,10 @@ const refusal = async (res: Response) => (await res.json()) as Refusal
 
 beforeAll(async () => {
   const db = await import('@learning-hub/db')
-  requirePageAccess = (await import('../src/server/handlers/pages/route')).requirePageAccess
+  PAGES = await import('../src/server/handlers/pages/route')
+  requirePageAccess = PAGES.requirePageAccess
+  DETAIL = await import('../src/server/handlers/pages/[id]/route')
+  WORKSPACES = await import('../src/server/handlers/workspaces/route')
   DECKS = await import('../src/server/handlers/decks/route')
   KEYS = await import('../src/server/handlers/api-keys/route')
   KEY = await import('../src/server/handlers/api-keys/[id]/route')
@@ -73,6 +79,78 @@ beforeAll(async () => {
   otherKey = mint('automations only', ['automation:read'])
   readKey = mint('deck reader', ['deck:read'])
   writeKey = mint('deck writer', ['deck:write'])
+})
+
+/**
+ * A key pinned to a page workspace: the second line of D3's bound, proven at both steps.
+ *
+ * `authenticateKey` used to answer 401 for any key pinned to a page workspace, so a `page:read` key
+ * could not reach a page at all and the scope bound was unreachable. With the key path's page seat in
+ * place (owner-auth, the orchestra's change) the key authenticates and the scope decides: the read
+ * key reads, and the same key is refused the write with `capability_missing` rather than a 401.
+ */
+describe('a key in a page workspace authenticates, then is bounded by its scope', () => {
+  let pageWorkspaceId: string
+  let pageId: string
+  let pageReadKey: string
+  let pageWriteKey: string
+  const path = () => `/api/pages/${pageId}?workspaceId=${pageWorkspaceId}`
+
+  beforeAll(async () => {
+    const db = await import('@learning-hub/db')
+    const made = await WORKSPACES.POST(
+      owner.request('/api/workspaces', {
+        method: 'POST',
+        json: { action: 'create', name: 'Key bound page workspace' },
+      }),
+    )
+    pageWorkspaceId = ((await made.json()) as { workspace: { id: string } }).workspace.id
+    const page = await PAGES.POST(
+      owner.request(`/api/pages?workspaceId=${pageWorkspaceId}`, {
+        method: 'POST',
+        json: { title: 'Bound page', markdown: 'body' },
+      }),
+    )
+    pageId = ((await page.json()) as { page: { id: string } }).page.id
+    const mint = (label: string, scopes: string[]) =>
+      db.apiKeysRepo.createApiKey({
+        workspaceId: pageWorkspaceId,
+        principalId: owner.actorId,
+        label,
+        scopes,
+      }).value
+    pageReadKey = mint('page reader', ['page:read'])
+    pageWriteKey = mint('page writer', ['page:write'])
+  })
+
+  it('gets through authentication and reads, where it used to be refused with a 401', async () => {
+    const res = await DETAIL.GET(asKey(pageReadKey, path()), ctx(pageId))
+    expect(res.status).toBe(200)
+  })
+
+  it('is refused the write by its scope, not by authentication', async () => {
+    const res = await DETAIL.PATCH(
+      asKey(pageReadKey, path(), patchBody({ title: 'Renamed by a reader' })),
+      ctx(pageId),
+    )
+    expect(res.status).toBe(403)
+    const body = await refusal(res)
+    expect(body.code).toBe('capability_missing')
+    expect(body.detail?.capability).toBe('content.edit')
+    expect(body.detail?.scopes).toContain('page:write')
+  })
+
+  it('lets a page:write key in the same page workspace write', async () => {
+    const res = await DETAIL.PATCH(
+      asKey(pageWriteKey, path(), patchBody({ title: 'Renamed by the writer' })),
+      ctx(pageId),
+    )
+    expect(res.status).toBe(200)
+    const after = await DETAIL.GET(asKey(pageReadKey, path()), ctx(pageId))
+    expect(((await after.json()) as { page: { title: string } }).page.title).toBe(
+      'Renamed by the writer',
+    )
+  })
 })
 
 describe('a key is bounded by its scopes on a read route', () => {
