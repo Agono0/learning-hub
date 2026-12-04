@@ -12,31 +12,34 @@
       >
         <div class="flex flex-wrap items-baseline justify-between gap-2">
           <div>
-            <h2 id="platform-server-title" class="text-sm font-semibold">Platform server</h2>
+            <h2 id="platform-server-title" class="text-sm font-semibold">خادم المنصّة</h2>
             <p class="text-xs opacity-70">
-              The headless server this app sits on: bind, guard, routes and policy.
+              الخادم الذي يعمل عليه هذا التطبيق: الربط، والحماية، والمسارات، والسياسة.
             </p>
           </div>
           <a class="text-xs underline opacity-80" href="/diagnostics/platform-server"
-            >Open the full server surface</a
+            >افتح سطح الخادم الكامل</a
           >
         </div>
         <div class="mt-3 space-y-2 text-xs">
           <p class="opacity-80">
-            Listening on http://127.0.0.1:4317 (host from default, port from env:LEARNING_HUB_PORT)
+            يستمع على ⁨http://127.0.0.1:4317⁩ (المضيف من ⁨default⁩، والمنفذ من
+            ⁨env:LEARNING_HUB_PORT⁩)
           </p>
-          <p class="opacity-70">This bind only accepts connections from this machine.</p>
+          <p class="opacity-70">هذا الربط لا يقبل الاتصال إلا من هذا الجهاز.</p>
           <p class="opacity-70">
-            Composition root: apps/server/src/routes.ts re-exports 31 routes, 0 violations
+            ملف التركيب: ⁨apps/server/src/routes.ts re-exports 31 routes, 0 violations⁩
           </p>
-          <p class="opacity-70">3 route areas, no shadows</p>
-          <p class="opacity-70">Host parity: 2 gaps, 1 entry only one host declares</p>
-          <p class="opacity-60">gap: GET /api/world/state (server only)</p>
-          <p class="opacity-60">unique: POST /api/platform/digest (app only)</p>
+          <p class="opacity-70">⁨3⁩ منطقة مسارات، و⁨0⁩ تعارض</p>
+          <p class="opacity-70">تكافؤ المضيفين: ⁨2⁩ فجوة، و⁨1⁩ عنصر يعلنه مضيف واحد</p>
+          <p class="opacity-60"><bdi dir="auto">gap: GET /api/world/state (server only)</bdi></p>
+          <p class="opacity-60">
+            <bdi dir="auto">unique: POST /api/platform/digest (app only)</bdi>
+          </p>
           <p class="opacity-70">
-            Managed policy: 3 keys, update channel stable, install allowed yes
+            السياسة المُدارة: ⁨3⁩ مفتاح، قناة التحديث ⁨stable⁩، التثبيت مسموح ⁨نعم⁩
           </p>
-          <p class="opacity-70">Database: data/learning-hub.db</p>
+          <p class="opacity-70">قاعدة البيانات: ⁨data/learning-hub.db⁩</p>
         </div>
       </section>
       <div

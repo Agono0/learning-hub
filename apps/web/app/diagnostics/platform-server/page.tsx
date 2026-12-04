@@ -106,7 +106,9 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
       <span className="text-tertiary">{label}</span>
       {/* A machine value can be a webhook URL with no break opportunity inside it, and at 360 the row
           then ran 137px past the viewport. The value shrinks and breaks instead of pushing the page. */}
-      <span className="min-w-0 break-words text-start font-medium text-strong">{value}</span>
+      <span className="min-w-0 break-words text-start font-medium text-strong">
+        <bdi dir="auto">{value}</bdi>
+      </span>
     </div>
   )
 }
@@ -154,13 +156,15 @@ function measuredLine(
 function Section({
   title,
   note,
+  locale,
   children,
 }: {
   title: string
   note?: string
+  locale?: string
   children: React.ReactNode
 }) {
-  const { t } = useAppTranslator()
+  const { t } = useAppTranslator(locale)
   return (
     <section className="panel space-y-2 p-4">
       <h2 className="text-sm font-semibold text-strong">{title}</h2>
@@ -172,11 +176,11 @@ function Section({
   )
 }
 
-export default function PlatformServerDiagnosticsPage() {
+export default function PlatformServerDiagnosticsPage({ locale }: { locale?: string } = {}) {
   // The screen's copy is English on purpose, but a date is still read by a person: the shared
   // formatter keeps the reader's calendar and numerals here exactly as it does everywhere else.
   const when = useAppFormatters()
-  const { t } = useAppTranslator()
+  const { t } = useAppTranslator(locale)
   const report = useQuery({
     queryKey: ['diagnostics', 'platform-server'],
     queryFn: () => apiGet<Report>('/api/diagnostics/platform-server'),
@@ -203,7 +207,7 @@ export default function PlatformServerDiagnosticsPage() {
 
       {data ? (
         <SectionBoundary message={t('s4.el.platformServer.boundary.report')}>
-          <Sections data={data} when={when} t={t} />
+          <Sections data={data} when={when} t={t} locale={locale} />
         </SectionBoundary>
       ) : null}
 
@@ -225,10 +229,12 @@ function Sections({
   data,
   when,
   t,
+  locale,
 }: {
   data: Report
   when: ReturnType<typeof useAppFormatters>
   t: ReturnType<typeof useAppTranslator>['t']
+  locale?: string
 }) {
   // The server reports a few labels and reasons as English text or codes. A known one is shown in
   // the person's language; an unknown one is shown as the server sent it.
@@ -259,6 +265,7 @@ function Sections({
   return (
     <>
       <Section
+        locale={locale}
         title={t('s4.el.platformServer.server.title')}
         note={t('s4.el.platformServer.server.note')}
       >
@@ -303,6 +310,7 @@ function Sections({
       </Section>
 
       <Section
+        locale={locale}
         title={t('s4.el.platformServer.digest.title')}
         note={t('s4.el.platformServer.digest.note')}
       >
@@ -346,6 +354,7 @@ function Sections({
       </Section>
 
       <Section
+        locale={locale}
         title={t('s4.el.platformServer.delivery.title')}
         note={t('s4.el.platformServer.delivery.note')}
       >
@@ -399,6 +408,7 @@ function Sections({
       </Section>
 
       <Section
+        locale={locale}
         title={t('s4.el.platformServer.push.title')}
         note={t('s4.el.platformServer.push.note')}
       >
@@ -418,6 +428,7 @@ function Sections({
       </Section>
 
       <Section
+        locale={locale}
         title={t('s4.el.platformServer.guard.title')}
         note={t('s4.el.platformServer.guard.note')}
       >
@@ -460,6 +471,7 @@ function Sections({
       </Section>
 
       <Section
+        locale={locale}
         title={t('s4.el.platformServer.routes.title')}
         note={t('s4.el.platformServer.routes.note')}
       >
@@ -491,6 +503,7 @@ function Sections({
       </Section>
 
       <Section
+        locale={locale}
         title={t('s4.el.platformServer.http.title')}
         note={t('s4.el.platformServer.http.note')}
       >
@@ -511,6 +524,7 @@ function Sections({
       </Section>
 
       <Section
+        locale={locale}
         title={t('s4.el.platformServer.secrets.title')}
         note={t('s4.el.platformServer.secrets.note')}
       >

@@ -60,10 +60,10 @@ function decisionLabel(
   return has(key) ? t(key) : decision
 }
 
-export function PlatformDeliveryPanel() {
-  const locale = useStoredSetting<string>('language.locale')
+export function PlatformDeliveryPanel({ locale }: { locale?: string } = {}) {
+  const stored = useStoredSetting<string>('language.locale')
   const format = useAppFormatters()
-  const { t, has } = useAppTranslator(locale)
+  const { t, has } = useAppTranslator(locale ?? stored)
   const deliveries = useQuery({
     queryKey: ['platform-deliveries'],
     queryFn: () => apiGet<DeliveriesResponse>('/api/platform/deliveries'),
@@ -89,7 +89,9 @@ export function PlatformDeliveryPanel() {
             <ul className="space-y-0.5">
               {data.push.endpoints.map((endpoint) => (
                 <li key={endpoint}>
-                  <code className="break-all">{endpoint}</code>
+                  <code className="break-all">
+                    <bdi dir="auto">{endpoint}</bdi>
+                  </code>
                 </li>
               ))}
             </ul>
@@ -115,11 +117,17 @@ export function PlatformDeliveryPanel() {
                 <tbody>
                   {data.records.map((record) => (
                     <tr key={record.id} className="border-t border-black/5 dark:border-white/10">
-                      <td className="whitespace-nowrap px-1 py-1">{record.outcome}</td>
-                      <td className="whitespace-nowrap px-1">{record.status ?? '—'}</td>
+                      <td className="whitespace-nowrap px-1 py-1">
+                        <bdi dir="auto">{record.outcome}</bdi>
+                      </td>
+                      <td className="whitespace-nowrap px-1">
+                        <bdi dir="auto">{record.status ?? '—'}</bdi>
+                      </td>
                       <td className="whitespace-nowrap px-1">{record.attempt}</td>
                       <td className="break-words px-1 opacity-70">
-                        {record.reason ?? record.message ?? record.redirectHost ?? '—'}
+                        <bdi dir="auto">
+                          {record.reason ?? record.message ?? record.redirectHost ?? '—'}
+                        </bdi>
                         {record.nextAttemptAt
                           ? ` · ${t('c6.delivery.nextRetry', {
                               at: format.date(new Date(record.nextAttemptAt), {
@@ -168,7 +176,9 @@ export function PlatformDeliveryPanel() {
                             timeStyle: 'short',
                           })}
                         </td>
-                        <td className="break-words px-1">{entry.body}</td>
+                        <td className="break-words px-1">
+                          <bdi dir="auto">{entry.body}</bdi>
+                        </td>
                         <td className="whitespace-nowrap px-1 opacity-70">
                           {decisionLabel(t, has, entry.decision)}
                         </td>

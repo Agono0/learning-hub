@@ -12,114 +12,122 @@
             <h1
               class="flex items-center gap-2.5 text-2xl font-bold tracking-tight text-strong sm:text-3xl"
             >
-              Platform server
+              خادم المنصة
             </h1>
             <p class="mt-1.5 max-w-prose text-sm text-secondary">
-              What this server would do with the configuration it actually has: who a digest
-              reaches, what a failed delivery does next, and what the guard refuses.
+              ما سيفعله هذا الخادم بالإعدادات التي لديه فعلًا: من يصله الملخص، وماذا يحدث عند فشل
+              التسليم، وما الذي يرفضه الحارس.
             </p>
           </div>
         </header>
-        <p class="text-xs text-tertiary">Measured Dec 3, 2026, 7:00 AM.</p>
+        <p class="text-xs text-tertiary">قِيس في ⁨Dec 3, 2026, 7:00 AM⁩.</p>
         <section class="panel space-y-2 p-4">
-          <h2 class="text-sm font-semibold text-strong">Server</h2>
+          <h2 class="text-sm font-semibold text-strong">الخادم</h2>
           <p class="text-xs text-tertiary">
-            Host and port are resolved the way the headless server resolves them, so the source
-            column says which of the three inputs won.
+            يُحسم المضيف والمنفذ بالطريقة نفسها التي يحسمهما الخادم بلا واجهة، لذلك يبيّن عمود المصدر
+            أي المدخلات الثلاثة فاز.
           </p>
           <div
             class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
           >
-            <span class="text-tertiary">Name and version</span
+            <span class="text-tertiary">الاسم والإصدار</span
             ><span class="min-w-0 break-words text-start font-medium text-strong"
-              >learning-hub-server 0.9.0</span
+              ><bdi dir="auto">learning-hub-server 0.9.0</bdi></span
             >
           </div>
           <div
             class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
           >
-            <span class="text-tertiary">Bind</span
+            <span class="text-tertiary">الربط</span
             ><span class="min-w-0 break-words text-start font-medium text-strong"
-              >127.0.0.1:4317</span
+              ><bdi dir="auto">127.0.0.1:4317</bdi></span
             >
           </div>
           <div
             class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
           >
-            <span class="text-tertiary">Host source</span
-            ><span class="min-w-0 break-words text-start font-medium text-strong">default</span>
-          </div>
-          <div
-            class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
-          >
-            <span class="text-tertiary">Port source</span
+            <span class="text-tertiary">مصدر المضيف</span
             ><span class="min-w-0 break-words text-start font-medium text-strong"
-              >env:LEARNING_HUB_PORT</span
+              ><bdi dir="auto">default</bdi></span
             >
           </div>
           <div
             class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
           >
-            <span class="text-tertiary">Base URL</span
+            <span class="text-tertiary">مصدر المنفذ</span
             ><span class="min-w-0 break-words text-start font-medium text-strong"
-              >http://127.0.0.1:4317</span
+              ><bdi dir="auto">env:LEARNING_HUB_PORT</bdi></span
             >
           </div>
           <div
             class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
           >
-            <span class="text-tertiary">Loopback only</span
-            ><span class="min-w-0 break-words text-start font-medium text-strong">yes</span>
+            <span class="text-tertiary">الرابط الأساسي</span
+            ><span class="min-w-0 break-words text-start font-medium text-strong"
+              ><bdi dir="auto">http://127.0.0.1:4317</bdi></span
+            >
           </div>
           <div
             class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
           >
-            <span class="text-tertiary">Database path</span
+            <span class="text-tertiary">محلي فقط</span
             ><span class="min-w-0 break-words text-start font-medium text-strong"
-              >data/learning-hub.db</span
+              ><bdi dir="auto">نعم</bdi></span
+            >
+          </div>
+          <div
+            class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
+          >
+            <span class="text-tertiary">مسار قاعدة البيانات</span
+            ><span class="min-w-0 break-words text-start font-medium text-strong"
+              ><bdi dir="auto">data/learning-hub.db</bdi></span
             >
           </div>
         </section>
         <section class="panel space-y-2 p-4">
-          <h2 class="text-sm font-semibold text-strong">Digest</h2>
+          <h2 class="text-sm font-semibold text-strong">الملخص</h2>
           <p class="text-xs text-tertiary">
-            The plan for the next weekly digest over the subscribers this machine is configured
-            with. No webhook is contacted and no digest is sent by this screen.
+            خطة الملخص الأسبوعي القادم على المشتركين المهيأين في هذا الجهاز. لا تتصل هذه الشاشة بأي
+            خطاف ولا ترسل أي ملخص.
           </p>
           <div
             class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
           >
-            <span class="text-tertiary">Window</span
+            <span class="text-tertiary">النافذة</span
             ><span class="min-w-0 break-words text-start font-medium text-strong"
-              >Nov 26, 2026 → Dec 3, 2026</span
+              ><bdi dir="auto">Nov 26, 2026 → Dec 3, 2026</bdi></span
             >
           </div>
           <div
             class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
           >
-            <span class="text-tertiary">Subscribers</span
-            ><span class="min-w-0 break-words text-start font-medium text-strong">2</span>
-          </div>
-          <div
-            class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
-          >
-            <span class="text-tertiary">Targets</span
+            <span class="text-tertiary">المشتركون</span
             ><span class="min-w-0 break-words text-start font-medium text-strong"
-              >sub-101ea571, sub-6edd53ed</span
+              ><bdi dir="auto">2</bdi></span
             >
           </div>
           <div
             class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
           >
-            <span class="text-tertiary">Skipped</span
-            ><span class="min-w-0 break-words text-start font-medium text-strong">none</span>
+            <span class="text-tertiary">الأهداف</span
+            ><span class="min-w-0 break-words text-start font-medium text-strong"
+              ><bdi dir="auto">sub-101ea571, sub-6edd53ed</bdi></span
+            >
           </div>
           <div
             class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
           >
-            <span class="text-tertiary">Failure is fatal</span
+            <span class="text-tertiary">المتخطَّون</span
             ><span class="min-w-0 break-words text-start font-medium text-strong"
-              >no — best effort</span
+              ><bdi dir="auto">لا شيء</bdi></span
+            >
+          </div>
+          <div
+            class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
+          >
+            <span class="text-tertiary">الفشل قاتل</span
+            ><span class="min-w-0 break-words text-start font-medium text-strong"
+              ><bdi dir="auto">لا — بذل قصارى</bdi></span
             >
           </div>
           <ul class="mt-2 space-y-1 text-xs text-tertiary">
@@ -132,149 +140,158 @@
           </ul>
         </section>
         <section class="panel space-y-2 p-4">
-          <h2 class="text-sm font-semibold text-strong">Delivery and retry</h2>
+          <h2 class="text-sm font-semibold text-strong">التسليم وإعادة المحاولة</h2>
           <p class="text-xs text-tertiary">
-            What the policy does after one attempt, for a retryable and a non-retryable answer. The
-            server&#x27;s own delivery is one attempt with a timeout, so these are the rule rather
-            than the behaviour in force.
+            ما تفعله السياسة بعد محاولة واحدة، لردٍّ قابل لإعادة المحاولة ولردٍّ غير قابل. تسليم الخادم
+            نفسه محاولة واحدة بمهلة، لذا هذه هي القاعدة لا السلوك الساري.
           </p>
           <div
             class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
           >
-            <span class="text-tertiary">Timeout</span
-            ><span class="min-w-0 break-words text-start font-medium text-strong">10000 ms</span>
-          </div>
-          <div
-            class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
-          >
-            <span class="text-tertiary">Policy</span
+            <span class="text-tertiary">المهلة</span
             ><span class="min-w-0 break-words text-start font-medium text-strong"
-              >5 attempts, 1000 ms base, 60000 ms cap</span
+              ><bdi dir="auto">⁨10000⁩ م.ث</bdi></span
             >
           </div>
           <div
             class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
           >
-            <span class="text-tertiary">Schedule</span
+            <span class="text-tertiary">السياسة</span
             ><span class="min-w-0 break-words text-start font-medium text-strong"
-              >1000 ms → 2000 ms → 4000 ms → 8000 ms</span
+              ><bdi dir="auto">⁨5⁩ محاولات، أساس ⁨1000⁩ م.ث، سقف ⁨60000⁩ م.ث</bdi></span
             >
           </div>
           <div
             class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
           >
-            <span class="text-tertiary">Total wait</span
-            ><span class="min-w-0 break-words text-start font-medium text-strong">15 s</span>
-          </div>
-          <div
-            class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
-          >
-            <span class="text-tertiary">Endpoint answers 200</span
-            ><span class="min-w-0 break-words text-start font-medium text-strong">delivered</span>
-          </div>
-          <div
-            class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
-          >
-            <span class="text-tertiary">Endpoint answers 429</span
+            <span class="text-tertiary">الجدول</span
             ><span class="min-w-0 break-words text-start font-medium text-strong"
-              >retry after 1000 ms</span
+              ><bdi dir="auto">⁨1000⁩ م.ث → ⁨2000⁩ م.ث → ⁨4000⁩ م.ث → ⁨8000⁩ م.ث</bdi></span
             >
           </div>
           <div
             class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
           >
-            <span class="text-tertiary">Endpoint answers 503</span
+            <span class="text-tertiary">إجمالي الانتظار</span
             ><span class="min-w-0 break-words text-start font-medium text-strong"
-              >retry after 1000 ms</span
+              ><bdi dir="auto">⁨15⁩ ث</bdi></span
             >
           </div>
           <div
             class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
           >
-            <span class="text-tertiary">Endpoint answers 404</span
+            <span class="text-tertiary">نقطة نهاية تجيب بـ ⁨200⁩</span
             ><span class="min-w-0 break-words text-start font-medium text-strong"
-              >give up (not-retryable)</span
+              ><bdi dir="auto">سُلّم</bdi></span
             >
           </div>
           <div
             class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
           >
-            <span class="text-tertiary">3xx counts as delivered</span
+            <span class="text-tertiary">نقطة نهاية تجيب بـ ⁨429⁩</span
             ><span class="min-w-0 break-words text-start font-medium text-strong"
-              >no — a redirect is not a delivery</span
+              ><bdi dir="auto">إعادة محاولة بعد ⁨1000⁩ م.ث</bdi></span
+            >
+          </div>
+          <div
+            class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
+          >
+            <span class="text-tertiary">نقطة نهاية تجيب بـ ⁨503⁩</span
+            ><span class="min-w-0 break-words text-start font-medium text-strong"
+              ><bdi dir="auto">إعادة محاولة بعد ⁨1000⁩ م.ث</bdi></span
+            >
+          </div>
+          <div
+            class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
+          >
+            <span class="text-tertiary">نقطة نهاية تجيب بـ ⁨404⁩</span
+            ><span class="min-w-0 break-words text-start font-medium text-strong"
+              ><bdi dir="auto">توقّف (⁨غير قابل لإعادة المحاولة⁩)</bdi></span
+            >
+          </div>
+          <div
+            class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
+          >
+            <span class="text-tertiary">يُحسب 3xx تسليمًا</span
+            ><span class="min-w-0 break-words text-start font-medium text-strong"
+              ><bdi dir="auto">لا — إعادة التوجيه ليست تسليمًا</bdi></span
             >
           </div>
         </section>
         <section class="panel space-y-2 p-4">
-          <h2 class="text-sm font-semibold text-strong">Push</h2>
+          <h2 class="text-sm font-semibold text-strong">الدفع</h2>
           <p class="text-xs text-tertiary">
-            Whether the optional web-push leg has a VAPID pair on this machine.
+            هل يملك مسار دفع الويب الاختياري زوج VAPID على هذا الجهاز.
           </p>
           <div
             class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
           >
-            <span class="text-tertiary">Configured</span
+            <span class="text-tertiary">مهيأ</span
             ><span class="min-w-0 break-words text-start font-medium text-strong"
-              >no — the digest is webhook-only</span
+              ><bdi dir="auto">لا — الملخص عبر الخطافات فقط</bdi></span
             >
           </div>
           <div
             class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
           >
-            <span class="text-tertiary">VAPID subject</span
+            <span class="text-tertiary">موضوع VAPID</span
             ><span class="min-w-0 break-words text-start font-medium text-strong"
-              >mailto:ops@example.com</span
+              ><bdi dir="auto">mailto:ops@example.com</bdi></span
             >
           </div>
           <div
             class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
           >
-            <span class="text-tertiary">Default subject</span
+            <span class="text-tertiary">الموضوع الافتراضي</span
             ><span class="min-w-0 break-words text-start font-medium text-strong"
-              >mailto:admin@localhost</span
+              ><bdi dir="auto">mailto:admin@localhost</bdi></span
             >
           </div>
         </section>
         <section class="panel space-y-2 p-4">
-          <h2 class="text-sm font-semibold text-strong">Guard verdicts</h2>
+          <h2 class="text-sm font-semibold text-strong">أحكام الحارس</h2>
           <p class="text-xs text-tertiary">
-            The verdict ladder applied to three representative requests against this machine&#x27;s
-            guard configuration, in the order the checks fire.
+            سلّم الأحكام مطبَّق على ثلاثة طلبات تمثيلية مقابل إعدادات حارس هذا الجهاز، بترتيب إطلاق
+            الفحوص.
           </p>
           <div
             class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
           >
-            <span class="text-tertiary">Token configured</span
-            ><span class="min-w-0 break-words text-start font-medium text-strong">yes</span>
-          </div>
-          <div
-            class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
-          >
-            <span class="text-tertiary">Allowed hosts</span
+            <span class="text-tertiary">الرمز مهيأ</span
             ><span class="min-w-0 break-words text-start font-medium text-strong"
-              >loopback and IP literals only</span
+              ><bdi dir="auto">نعم</bdi></span
             >
           </div>
           <div
             class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
           >
-            <span class="text-tertiary">Allowed origins</span
+            <span class="text-tertiary">المضيفون المسموحون</span
             ><span class="min-w-0 break-words text-start font-medium text-strong"
-              >http://localhost:3000</span
+              ><bdi dir="auto">المحلي والعناوين الرقمية فقط</bdi></span
+            >
+          </div>
+          <div
+            class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
+          >
+            <span class="text-tertiary">المصادر المسموحة</span
+            ><span class="min-w-0 break-words text-start font-medium text-strong"
+              ><bdi dir="auto">http://localhost:3000</bdi></span
             >
           </div>
           <div
             class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
           >
             <span class="text-tertiary">Same-origin page request</span
-            ><span class="min-w-0 break-words text-start font-medium text-strong">allowed</span>
+            ><span class="min-w-0 break-words text-start font-medium text-strong"
+              ><bdi dir="auto">مسموح</bdi></span
+            >
           </div>
           <div
             class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
           >
             <span class="text-tertiary">Request from an unlisted origin</span
             ><span class="min-w-0 break-words text-start font-medium text-strong"
-              >refused 403 (origin not allowed)</span
+              ><bdi dir="auto">مرفوض ⁨403⁩ (⁨origin not allowed⁩)</bdi></span
             >
           </div>
           <div
@@ -282,107 +299,122 @@
           >
             <span class="text-tertiary">Request with no token</span
             ><span class="min-w-0 break-words text-start font-medium text-strong"
-              >refused 401 (missing bearer token)</span
+              ><bdi dir="auto">مرفوض ⁨401⁩ (⁨missing bearer token⁩)</bdi></span
             >
           </div>
         </section>
         <section class="panel space-y-2 p-4">
-          <h2 class="text-sm font-semibold text-strong">Routes</h2>
+          <h2 class="text-sm font-semibold text-strong">المسارات</h2>
           <p class="text-xs text-tertiary">
-            The system surface as the server declares it, turned into a manifest. Matcher routes are
-            counted rather than listed, so this is a description of the surface and not a complete
-            one.
+            سطح النظام كما يعلنه الخادم، محوَّلًا إلى بيان. مسارات المطابقة تُعدّ ولا تُدرج، لذا هذا وصف
+            للسطح لا قائمة كاملة به.
           </p>
           <div
             class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
           >
-            <span class="text-tertiary">System routes</span
+            <span class="text-tertiary">مسارات النظام</span
             ><span class="min-w-0 break-words text-start font-medium text-strong"
-              >GET /health (guarded), GET /ready (guarded), GET /readyz (public), GET /healthz
-              (public), GET /plugins (guarded)</span
+              ><bdi dir="auto"
+                >GET /health (guarded), GET /ready (guarded), GET /readyz (public), GET /healthz
+                (public), GET /plugins (guarded)</bdi
+              ></span
             >
           </div>
           <div
             class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
           >
-            <span class="text-tertiary">Public</span
+            <span class="text-tertiary">العامة</span
             ><span class="min-w-0 break-words text-start font-medium text-strong"
-              >/readyz, /healthz</span
+              ><bdi dir="auto">/readyz, /healthz</bdi></span
             >
           </div>
           <div
             class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
           >
-            <span class="text-tertiary">Manifest entries</span
-            ><span class="min-w-0 break-words text-start font-medium text-strong">5</span>
-          </div>
-          <div
-            class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
-          >
-            <span class="text-tertiary">Matcher routes</span
-            ><span class="min-w-0 break-words text-start font-medium text-strong">0</span>
-          </div>
-          <div
-            class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
-          >
-            <span class="text-tertiary">Duplicate keys</span
-            ><span class="min-w-0 break-words text-start font-medium text-strong">none</span>
-          </div>
-          <div
-            class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
-          >
-            <span class="text-tertiary">Unknown path answers</span
+            <span class="text-tertiary">مدخلات البيان</span
             ><span class="min-w-0 break-words text-start font-medium text-strong"
-              >{&quot;error&quot;:{&quot;code&quot;:&quot;not_found&quot;,&quot;message&quot;:&quot;No
-              route for this path&quot;}}</span
+              ><bdi dir="auto">5</bdi></span
             >
           </div>
-        </section>
-        <section class="panel space-y-2 p-4">
-          <h2 class="text-sm font-semibold text-strong">HTTP envelope</h2>
-          <p class="text-xs text-tertiary">
-            What a failure looks like on the wire, and the largest body the server accepts.
-          </p>
           <div
             class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
           >
-            <span class="text-tertiary">Max body</span
-            ><span class="min-w-0 break-words text-start font-medium text-strong">1024 KiB</span>
+            <span class="text-tertiary">مسارات المطابقة</span
+            ><span class="min-w-0 break-words text-start font-medium text-strong"
+              ><bdi dir="auto">0</bdi></span
+            >
           </div>
           <div
             class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
           >
-            <span class="text-tertiary">Example error</span
+            <span class="text-tertiary">المفاتيح المكررة</span
             ><span class="min-w-0 break-words text-start font-medium text-strong"
-              ><span class="break-all font-mono text-xs"
-                >{&quot;error&quot;:{&quot;code&quot;:&quot;invalid_body&quot;,&quot;message&quot;:&quot;Request
-                body is not valid JSON&quot;}}</span
+              ><bdi dir="auto">لا شيء</bdi></span
+            >
+          </div>
+          <div
+            class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
+          >
+            <span class="text-tertiary">إجابة المسار المجهول</span
+            ><span class="min-w-0 break-words text-start font-medium text-strong"
+              ><bdi dir="auto"
+                >{&quot;error&quot;:{&quot;code&quot;:&quot;not_found&quot;,&quot;message&quot;:&quot;No
+                route for this path&quot;}}</bdi
               ></span
             >
           </div>
         </section>
         <section class="panel space-y-2 p-4">
-          <h2 class="text-sm font-semibold text-strong">Secrets</h2>
-          <p class="text-xs text-tertiary">
-            Webhook URLs can carry a token in the path or the query, so this screen reports the log
-            prefix and never the URL.
-          </p>
+          <h2 class="text-sm font-semibold text-strong">غلاف HTTP</h2>
+          <p class="text-xs text-tertiary">شكل الفشل على السلك، وأكبر جسم يقبله الخادم.</p>
           <div
             class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
           >
-            <span class="text-tertiary">Rule</span
+            <span class="text-tertiary">أقصى جسم</span
             ><span class="min-w-0 break-words text-start font-medium text-strong"
-              >webhook URLs are reported by host only; every secret fragment is stripped</span
+              ><bdi dir="auto">⁨1024⁩ ك.ب</bdi></span
             >
           </div>
           <div
             class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
           >
-            <span class="text-tertiary">Fragments withheld per subscriber</span
-            ><span class="min-w-0 break-words text-start font-medium text-strong">2, 1</span>
+            <span class="text-tertiary">مثال خطأ</span
+            ><span class="min-w-0 break-words text-start font-medium text-strong"
+              ><bdi dir="auto"
+                ><span class="break-all font-mono text-xs"
+                  >{&quot;error&quot;:{&quot;code&quot;:&quot;invalid_body&quot;,&quot;message&quot;:&quot;Request
+                  body is not valid JSON&quot;}}</span
+                ></bdi
+              ></span
+            >
           </div>
         </section>
-        <section class="panel space-y-3 p-4" dir="ltr">
+        <section class="panel space-y-2 p-4">
+          <h2 class="text-sm font-semibold text-strong">الأسرار</h2>
+          <p class="text-xs text-tertiary">
+            قد تحمل روابط الخطافات رمزًا في المسار أو الاستعلام، لذا تعرض هذه الشاشة بادئة السجل ولا
+            تعرض الرابط أبدًا.
+          </p>
+          <div
+            class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
+          >
+            <span class="text-tertiary">القاعدة</span
+            ><span class="min-w-0 break-words text-start font-medium text-strong"
+              ><bdi dir="auto"
+                >webhook URLs are reported by host only; every secret fragment is stripped</bdi
+              ></span
+            >
+          </div>
+          <div
+            class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
+          >
+            <span class="text-tertiary">الأجزاء المحجوبة لكل مشترك</span
+            ><span class="min-w-0 break-words text-start font-medium text-strong"
+              ><bdi dir="auto">2, 1</bdi></span
+            >
+          </div>
+        </section>
+        <section class="panel space-y-3 p-4">
           <div>
             <h2 class="text-sm font-semibold text-strong">Ask the rules</h2>
             <p class="text-xs text-tertiary">
@@ -422,7 +454,7 @@
               <div
                 class="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
               >
-                <span class="text-tertiary">Bound to 127.0.0.1:4317</span
+                <span class="text-tertiary">Bound to ⁨127.0.0.1:4317⁩</span
                 ><span class="font-medium text-strong"
                   >loopback only, so the exposed-bind warning cannot fire here</span
                 >
@@ -445,7 +477,7 @@
               >
                 <span class="text-tertiary">GET /api/platform/server-surface</span
                 ><span class="font-medium text-strong"
-                  >/api/platform/server-surface at position 735</span
+                  >⁨/api/platform/server-surface⁩ at position 735</span
                 >
               </div>
               <div

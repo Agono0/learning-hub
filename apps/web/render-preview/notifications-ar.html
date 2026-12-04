@@ -10,16 +10,16 @@
         class="rounded-2xl border border-neutral-200/60 dark:border-(--hub-border)/60 bg-white/40 dark:bg-(--hub-panel)/40 backdrop-blur-md p-4"
         aria-labelledby="platform-delivery-title"
       >
-        <h2 id="platform-delivery-title" class="text-sm font-semibold">Outbound deliveries</h2>
-        <p class="text-xs opacity-70">
-          Every webhook attempt the digest made, with the verdict it got.
-        </p>
+        <h2 id="platform-delivery-title" class="text-sm font-semibold">الإرسال الصادر</h2>
+        <p class="text-xs opacity-70">كل محاولة ويب هوك أجراها الملخّص، مع الحكم الذي نالته.</p>
         <div class="mt-3 space-y-3 text-xs">
-          <p class="opacity-70">Push devices: 1</p>
+          <p class="opacity-70">أجهزة الإشعارات: ⁨1⁩</p>
           <ul class="space-y-0.5">
             <li>
               <code class="break-all"
-                >https://updates.push.services.mozilla.com/wpush/v2/gAAAAABm-example-endpoint</code
+                ><bdi dir="auto"
+                  >https://updates.push.services.mozilla.com/wpush/v2/gAAAAABm-example-endpoint</bdi
+                ></code
               >
             </li>
           </ul>
@@ -27,57 +27,63 @@
             <table class="w-full text-start">
               <thead class="opacity-60">
                 <tr>
-                  <th class="whitespace-nowrap px-1 py-1 text-start">Outcome</th>
-                  <th class="whitespace-nowrap px-1 text-start">Status</th>
-                  <th class="whitespace-nowrap px-1 text-start">Attempt</th>
-                  <th class="px-1 text-start">Reason</th>
+                  <th class="whitespace-nowrap px-1 py-1 text-start">النتيجة</th>
+                  <th class="whitespace-nowrap px-1 text-start">الحالة</th>
+                  <th class="whitespace-nowrap px-1 text-start">المحاولة</th>
+                  <th class="px-1 text-start">السبب</th>
                 </tr>
               </thead>
               <tbody>
                 <tr class="border-t border-black/5 dark:border-white/10">
-                  <td class="whitespace-nowrap px-1 py-1">delivered</td>
-                  <td class="whitespace-nowrap px-1">200</td>
+                  <td class="whitespace-nowrap px-1 py-1"><bdi dir="auto">delivered</bdi></td>
+                  <td class="whitespace-nowrap px-1"><bdi dir="auto">200</bdi></td>
                   <td class="whitespace-nowrap px-1">1</td>
-                  <td class="break-words px-1 opacity-70">—</td>
+                  <td class="break-words px-1 opacity-70"><bdi dir="auto">—</bdi></td>
                 </tr>
                 <tr class="border-t border-black/5 dark:border-white/10">
-                  <td class="whitespace-nowrap px-1 py-1">retry</td>
-                  <td class="whitespace-nowrap px-1">503</td>
+                  <td class="whitespace-nowrap px-1 py-1"><bdi dir="auto">retry</bdi></td>
+                  <td class="whitespace-nowrap px-1"><bdi dir="auto">503</bdi></td>
                   <td class="whitespace-nowrap px-1">2</td>
                   <td class="break-words px-1 opacity-70">
-                    retryable status · Next retry at 12/3/26, 7:05 AM
+                    <bdi dir="auto">retryable status</bdi> · الإعادة القادمة في ⁨12/3/26, 7:05 AM⁩
                   </td>
                 </tr>
                 <tr class="border-t border-black/5 dark:border-white/10">
-                  <td class="whitespace-nowrap px-1 py-1">give-up</td>
-                  <td class="whitespace-nowrap px-1">404</td>
+                  <td class="whitespace-nowrap px-1 py-1"><bdi dir="auto">give-up</bdi></td>
+                  <td class="whitespace-nowrap px-1"><bdi dir="auto">404</bdi></td>
                   <td class="whitespace-nowrap px-1">5</td>
-                  <td class="break-words px-1 opacity-70">endpoint returned 404 Not Found</td>
+                  <td class="break-words px-1 opacity-70">
+                    <bdi dir="auto">endpoint returned 404 Not Found</bdi>
+                  </td>
                 </tr>
               </tbody>
             </table>
           </div>
           <div>
-            <p class="opacity-60">Digest notifications</p>
+            <p class="opacity-60">إشعارات الملخّص</p>
             <div class="-mx-1 overflow-x-auto">
               <table class="w-full text-start">
                 <thead class="opacity-60">
                   <tr>
-                    <th class="whitespace-nowrap px-1 py-1 text-start">When</th>
-                    <th class="px-1 text-start">Notification</th>
-                    <th class="whitespace-nowrap px-1 text-start">Decision</th>
+                    <th class="whitespace-nowrap px-1 py-1 text-start">الوقت</th>
+                    <th class="px-1 text-start">الإشعار</th>
+                    <th class="whitespace-nowrap px-1 text-start">القرار</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr class="border-t border-black/5 dark:border-white/10">
                     <td class="whitespace-nowrap px-1 py-1 opacity-70">11/26/26, 7:00 AM</td>
-                    <td class="break-words px-1">42 reviews, 1,290.5 XP this week</td>
-                    <td class="whitespace-nowrap px-1 opacity-70">Delivered</td>
+                    <td class="break-words px-1">
+                      <bdi dir="auto">42 reviews, 1,290.5 XP this week</bdi>
+                    </td>
+                    <td class="whitespace-nowrap px-1 opacity-70">أُرسل</td>
                   </tr>
                   <tr class="border-t border-black/5 dark:border-white/10">
                     <td class="whitespace-nowrap px-1 py-1 opacity-70">11/19/26, 7:00 AM</td>
-                    <td class="break-words px-1">31 reviews, 940 XP this week</td>
-                    <td class="whitespace-nowrap px-1 opacity-70">Suppressed, quiet hours</td>
+                    <td class="break-words px-1">
+                      <bdi dir="auto">31 reviews, 940 XP this week</bdi>
+                    </td>
+                    <td class="whitespace-nowrap px-1 opacity-70">مُنع، ساعات الهدوء</td>
                   </tr>
                 </tbody>
               </table>
