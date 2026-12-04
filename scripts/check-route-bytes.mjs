@@ -18,6 +18,11 @@
  * a client barrel can look heavier here than Turbopack will make it. An upper bound is the right
  * shape for a ratchet: it can over-report, it cannot miss a new eager import.
  *
+ * Read the ceiling with that in mind: if this instrument over-counts (zod's 64 locale tables, 258 KB, and the
+ * core barrel's namespace objects are suspected, see docs/perf/route-bytes-findings-and-catalog-split.md), the
+ * new-route ceiling and every baseline derived from it are in inflated units, so the gate may have passed
+ * things it should not have. A real `next build` on a bigger box is what settles it.
+ *
  * It is NOT a budget claim. Never quote a number from this file as "first-load JS in the browser";
  * quote it as "esbuild static eager-reach, an upper bound". The real budget stays
  * `check-bundle-budget.mjs`, on a box where the build fits.
@@ -179,6 +184,12 @@ export function packageBreakdown(startPath, outputs, base = WEB) {
  *    half of them;
  *  - shrink: against the baseline on the base branch, no more than MAX_DROPPED routes that still exist
  *    in the tree may disappear from it in one change. A route deleted from the tree may.
+ *
+ * What the guards cannot see. The shrink guard compares with origin/main, so it protects a branch:
+ * once a wipe is merged, origin/main IS the wiped file and the comparison finds nothing. On main only
+ * the count check (coverage) can see a wipe, and it sees one only while the baseline holds fewer than
+ * half the measured routes; a baseline cut from 253 routes to 130 passes it. Do not trust either guard
+ * further than that. When git cannot name a base branch the shrink guard does not run, silently.
  */
 export const BASELINE_MIN_ROWS = 20
 export const BASELINE_MIN_COVERAGE = 0.5
