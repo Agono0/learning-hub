@@ -3,6 +3,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { bannerMessage } from '@/lib/reachability'
+import { en } from '../../../packages/core/src/i18n/catalogs/lanes/t4-reachability'
 
 /**
  * The offline queue had a drain and no fill: `flushQueuedWrites`, `sendQueuedWrite` and
@@ -46,10 +47,14 @@ describe('the page save is the one write that survives a dead connection', () =>
   })
 
   it('the banner promises only what the queue keeps', () => {
+    // `bannerMessage` names a catalog key rather than carrying the sentence, so the promise it makes
+    // is now the words behind that key. The check follows the key the module actually returns.
     for (const state of ['offline', 'unreachable'] as const) {
-      const line = bannerMessage(state, 0) ?? ''
-      expect(line).toContain('Page saves are kept')
-      expect(line).not.toContain('. Saves are kept')
+      const line = bannerMessage(state, 0)
+      expect(line, state).not.toBeNull()
+      const text = en[line!.key] ?? ''
+      expect(text, line!.key).toContain('Page saves are kept')
+      expect(text, line!.key).not.toContain('. Saves are kept')
     }
   })
 })
