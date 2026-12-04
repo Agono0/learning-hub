@@ -34,7 +34,8 @@
     "api/s/[publicId]/search",
     "api/s/[publicId]/sitemap.xml",
     "api/share/[token]",
-    "api/verify/certificate"
+    "api/verify/certificate",
+    "api/verify/exam-certificate"
   ],
   "undeclared": [
     "api/academic-calendars",
@@ -907,7 +908,6 @@
     "api/vault/runs",
     "api/vault/runs/[id]",
     "api/vault/shred",
-    "api/verify/exam-certificate",
     "api/webhooks",
     "api/webhooks/[id]",
     "api/webhooks/[id]/deliveries",
