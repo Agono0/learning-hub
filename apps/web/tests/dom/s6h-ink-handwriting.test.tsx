@@ -7,7 +7,7 @@
  */
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
-import { HandwritingSearch } from '../src/components/ink/HandwritingSearch'
+import { HandwritingSearch } from '../../src/components/ink/HandwritingSearch'
 
 const t = (key: string, params?: Record<string, string | number>) =>
   params ? `${key}:${JSON.stringify(params)}` : key

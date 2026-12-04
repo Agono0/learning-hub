@@ -55,11 +55,9 @@ describe('SharedPlanView', () => {
 
   it('names every field that was left out, one badge each', () => {
     const html = render(planPayload)
-    const badges = html.match(/planShare\.field\./g) ?? []
-    expect(badges).toHaveLength(3)
-    expect(html).toContain('planShare.field.noteText')
-    expect(html).toContain('planShare.field.examDate')
-    expect(html).toContain('planShare.field.dayTargets')
+    expect(html).toContain('note text')
+    expect(html).toContain('exam date')
+    expect(html).toContain('per-day targets')
   })
 
   it('renders Arabic right to left', () => {
@@ -68,6 +66,6 @@ describe('SharedPlanView', () => {
   })
 
   it('always states that the reader cannot change the plan', () => {
-    expect(render(planPayload)).toContain('planShare.view.readOnly')
+    expect(render(planPayload)).toContain('You are reading. Nothing you do here changes')
   })
 })

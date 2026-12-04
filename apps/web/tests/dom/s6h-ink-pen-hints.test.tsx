@@ -7,7 +7,7 @@
  */
 import { act, cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
-import { VectorInkPad } from '../src/ui/VectorInkPad'
+import { VectorInkPad } from '../../src/ui/VectorInkPad'
 
 const BOX = {
   left: 0,

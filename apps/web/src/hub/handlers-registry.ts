@@ -2234,6 +2234,7 @@ import * as s6OperatorActionsRoute from '../server/handlers/operator/actions/rou
 import * as s6OperatorAuditRoute from '../server/handlers/operator/audit/route'
 import * as s6BillingSubscriptionRoute from '../server/handlers/billing/subscription/route'
 import * as s6SnapshotsRoute from '../server/handlers/snapshots/route'
+import * as s6InkRegionsRoute from '../server/handlers/ink/[ownerType]/[ownerId]/regions/route'
 import * as s6CourseAuthoringRoute from '../server/handlers/course-authoring/route'
 import * as s6DatabaseLockRoute from '../server/handlers/databases/[id]/lock/route'
 import * as s6DatabaseConvertRoute from '../server/handlers/databases/[id]/properties/convert/route'
@@ -2253,6 +2254,7 @@ add('operator/actions', s6OperatorActionsRoute)
 add('operator/audit', s6OperatorAuditRoute)
 add('billing/subscription', s6BillingSubscriptionRoute)
 add('snapshots', s6SnapshotsRoute)
+add('ink/[ownerType]/[ownerId]/regions', s6InkRegionsRoute)
 add('course-authoring', s6CourseAuthoringRoute)
 add('databases/[id]/lock', s6DatabaseLockRoute)
 add('databases/[id]/properties/convert', s6DatabaseConvertRoute)

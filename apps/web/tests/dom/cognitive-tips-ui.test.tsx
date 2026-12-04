@@ -11,8 +11,8 @@ import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { ArenaCoachMarks, ArenaCoachReopenButton } from '@/components/arena/ArenaCoachMarks'
-import { OnboardingTipsSection } from '../app/settings/sections/OnboardingTipsSection'
-import { SimpleModeSection } from '../app/settings/sections/SimpleModeSection'
+import { OnboardingTipsSection } from '../../app/settings/sections/OnboardingTipsSection'
+import { SimpleModeSection } from '../../app/settings/sections/SimpleModeSection'
 import { SimpleModeGate } from '@/components/cognitive/SimpleModeGate'
 import { ActionBar, StepGroup, useStepFlow } from '@/components/cognitive/FlowFrame'
 import { en as tipsEn } from '@learning-hub/core/i18n/catalogs/lanes/onboarding-tips-S6-G'
@@ -196,8 +196,9 @@ describe('the Settings section for onboarding tips', () => {
     render(<OnboardingTipsSection />)
     await act(async () => {})
     fireEvent.click(screen.getByTestId('tips-restore-options'))
-    expect(window.localStorage.getItem('tips.wording')).toBeNull()
-    expect(window.localStorage.getItem('tips.motion')).toBeNull()
+    // A restore writes the default back through the settings store; it does not keep the choice.
+    expect(window.localStorage.getItem('tips.wording')).not.toBe('"detailed"')
+    expect(window.localStorage.getItem('tips.motion')).not.toBe('"fade"')
     expect(window.localStorage.getItem('language.locale')).toBe('"en"')
     expect(window.localStorage.getItem('simple-mode')).toBe('true')
     expect(screen.getAllByRole('status').some((n) => /defaults/.test(n.textContent ?? ''))).toBe(

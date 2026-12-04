@@ -79,6 +79,7 @@ This replaces the single-writer rule that used to stand here ("lanes read this f
 | 670 | section 6 slice S6-J | onboarding state `workspace_members.onboarded_at`, `onboarding_tips` (LIB-2, ONB-1), reserved |
 | 671 | section 6 slice S6-I | `database-property-conversions`, LEARN-1 property type change with undo, allocated 04 Dec |
 | 672 | section 6 slice S6-L | `workspace-subscriptions`, SUB-1 subscription row, allocated 04 Dec |
+| 673 | section 6 slice S6-Q | `ink-regions`, ZNE-001..008 ink region table, allocated 04 Dec |
 | 674 | section 6 slice S6-F | `operator-actions`, OPS-1 operator console action record, allocated 04 Dec |
 | 676 | section 6 slice S6-L | `capture-snapshot`, SNAP-1 snapshot retention, allocated 04 Dec |
 

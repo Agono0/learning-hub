@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-04",
-  "unreachable": 324,
+  "unreachable": 318,
   "modules": [
     "packages/core/src/a11y/error-prevention.ts",
     "packages/core/src/account/signin-history.ts",
@@ -314,14 +314,8 @@
     "packages/core/src/watch/removal.ts",
     "packages/core/src/watch/scan.ts",
     "packages/core/src/webhooks/catalog.ts",
-    "packages/core/src/zones/export.ts",
-    "packages/core/src/zones/index.ts",
     "packages/core/src/zones/links.ts",
-    "packages/core/src/zones/mark.ts",
     "packages/core/src/zones/pixels.ts",
-    "packages/core/src/zones/search.ts",
-    "packages/core/src/zones/suggest.ts",
-    "packages/core/src/zones/types.ts",
     "packages/db/src/driver/sqlite-wasm-drizzle.ts",
     "packages/db/src/migrations/reading-book.ts",
     "packages/db/src/push.ts",

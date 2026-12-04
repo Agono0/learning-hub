@@ -102,7 +102,7 @@ describe('GET /api/search/library', () => {
     const r = await search(`q=loci&workspaceId=${ws.id}`)
     expect(r.body.state).toBe('building')
     expect(r.body.indexState).toBe('missing')
-    expect(r.body.skippedKinds).toEqual(['attachment'])
+    expect(r.body.skippedKinds).toEqual(['attachment', 'ext:ink-regions'])
     expect(r.body.groups.map((g: any) => g.kind)).toContain('document')
   })
 

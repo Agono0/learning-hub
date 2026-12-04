@@ -142,22 +142,18 @@ describe('region labels in library search (ZNE-003)', () => {
     ])
   })
 
-  it('is found by the unified search once registered, through the library route', async () => {
+  it('is found by the unified search, registered at start-up, through the library route', async () => {
     const { searchSources } = await import('@/server/search-sources')
-    expect(searchSources.register(S.inkRegionsSourceProvider)).toEqual({ ok: true })
-    try {
-      const lib = await import('@/server/handlers/search/library/route')
-      const res = await lib.GET(
-        new Request('http://localhost/api/search/library?q=cell&kind=ext:ink-regions', {
-          headers: ownerHeaders(),
-        }),
-      )
-      expect(res.status).toBe(200)
-      const body = (await res.json()) as { groups: { kind: string; hits: { title: string }[] }[] }
-      expect(body.groups[0]?.kind).toBe('ext:ink-regions')
-      expect(body.groups[0]?.hits[0]?.title).toBe('Cell')
-    } finally {
-      searchSources.unregister('ink-regions')
-    }
+    expect(searchSources.providers().map((p) => p.id)).toContain('ink-regions')
+    const lib = await import('@/server/handlers/search/library/route')
+    const res = await lib.GET(
+      new Request('http://localhost/api/search/library?q=cell&kind=ext:ink-regions', {
+        headers: ownerHeaders(),
+      }),
+    )
+    expect(res.status).toBe(200)
+    const body = (await res.json()) as { groups: { kind: string; hits: { title: string }[] }[] }
+    expect(body.groups[0]?.kind).toBe('ext:ink-regions')
+    expect(body.groups[0]?.hits[0]?.title).toBe('Cell')
   })
 })

@@ -4,5 +4,7 @@
  * search. The rules a provider must meet are in `@learning-hub/core/search/source-hook`.
  */
 import { createSourceRegistry } from '@learning-hub/core/search/source-hook'
+import { inkRegionsSourceProvider } from './ink-regions-source'
 
 export const searchSources = createSourceRegistry()
+searchSources.register(inkRegionsSourceProvider)
