@@ -8,7 +8,6 @@ import {
   isLoopbackBind,
   LIVENESS_PATH,
   NATIVE_ORIGINS,
-  parseHost,
   readGuardConfig,
   requiresToken,
   SAFE_METHODS,

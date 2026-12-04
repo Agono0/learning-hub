@@ -922,7 +922,6 @@ function PrototypeExemplarWidget(_props: WidgetProps) {
 /* ── registry ─────────────────────────────────────────────────────────────── */
 
 import { timerWidgetDef } from './TimerWidget'
-import { formatAppNumber } from '@/lib/format'
 
 export const BUILT_IN_WIDGETS: WidgetDef[] = [
   { id: 'daily-loop', title: 'Review loop', span: 'full', component: DailyLoopWidget },

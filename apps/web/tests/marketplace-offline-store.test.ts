@@ -17,7 +17,6 @@ import {
   loadResults,
   saveQueue,
 } from '@/lib/marketplace-offline-store'
-import { offlineCopy } from '@/lib/marketplace-offline-copy'
 import { allOfflineStrings, offlineCopy } from '@/lib/marketplace-offline-copy'
 import { queueInstall, type QueuedInstall } from '@learning-hub/core/marketplace'
 

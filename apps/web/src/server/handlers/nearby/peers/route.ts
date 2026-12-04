@@ -8,8 +8,6 @@
  */
 import { z } from 'zod'
 import { SYNC_MODES, peerLabel, sortPeersForDisplay } from '@learning-hub/core'
-import { trustedPeersRepo } from '@learning-hub/db'
-import { peerLabel, sortPeersForDisplay } from '@learning-hub/core'
 import { syncSessionsRepo, trustedPeersRepo } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '../access'
