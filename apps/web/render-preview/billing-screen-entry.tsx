@@ -178,7 +178,22 @@ const recordsSnapshot = {
   correctionReasons: ['wrong-amount', 'wrong-buyer'],
 }
 
+/**
+ * `/api/admin/settings` answers the four seller keys. The settings screen reads them separately from
+ * the currency, and a failed read is drawn as "the seller block could not be saved" - so an
+ * unstubbed GET made both settings shots report a read failure as a save failure.
+ */
+const registry = {
+  values: [
+    { key: 'billingSellerLegalName', value: 'Learning Hub for Education SARL' },
+    { key: 'billingSellerAddress', value: '12 Sharia El Nil, Cairo, Egypt' },
+    { key: 'billingSellerRegistration', value: 'EG-204-8891' },
+    { key: 'billingSellerContact', value: 'billing@learning-hub.example' },
+  ],
+}
+
 function payload(url: string): unknown {
+  if (url.includes('/api/admin/settings')) return registry
   if (url.includes('/api/billing/records')) return state === 'populated' ? recordsSnapshot : {}
   if (url.includes('/api/billing/settings'))
     return state === 'editable' ? settingsEditable : settingsLocked
@@ -192,7 +207,8 @@ function payload(url: string): unknown {
 const realFetch = window.fetch.bind(window)
 window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
   const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
-  if (!url.includes('/api/billing/')) return realFetch(input as RequestInfo, init)
+  const stubbed = url.includes('/api/billing/') || url.includes('/api/admin/settings')
+  if (!stubbed) return realFetch(input as RequestInfo, init)
   return new Response(JSON.stringify(payload(url)), {
     status: 200,
     headers: { 'content-type': 'application/json' },
