@@ -843,6 +843,7 @@
     "api/sites/[id]/rotate",
     "api/sites/[id]/search",
     "api/sites/[id]/unpublish",
+    "api/skill-graph",
     "api/skills",
     "api/snapshots",
     "api/social/buddies",

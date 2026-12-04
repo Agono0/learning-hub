@@ -2339,3 +2339,7 @@ add('widgets/snapshot', l6WidgetsSnapshotRoute)
 // KNW-282: a page's other names, edited from the page itself.
 import * as pagesIdAliasesRoute from '../server/handlers/pages/[id]/aliases/route'
 add('pages/[id]/aliases', pagesIdAliasesRoute)
+
+// KNW-351: the subject skill graph the editor draws.
+import * as skillGraphRoute from '../server/handlers/skill-graph/route'
+add('skill-graph', skillGraphRoute)
