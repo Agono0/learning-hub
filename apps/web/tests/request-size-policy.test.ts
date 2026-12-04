@@ -14,6 +14,7 @@ const HANDLERS = join(__dirname, '..', 'src', 'server', 'handlers')
 
 /** Routes allowed to read a body larger than the default, with the reason. */
 const MAX_BYTES_EXCEPTIONS = [
+  'capture/attachments/route.ts', // the photo a capture keeps, as base64: 8 MiB of image is about 11 MiB of JSON, and the CAP-012 table caps an image at 25 MiB
   'import/route.ts', // Anki .apkg arrives as base64, capped at 50 MiB of payload
   'curriculum/import/bundle/route.ts', // a course folder as text, capped at 20 MiB of files plus JSON overhead
   'curriculum/import/route.ts', // LHCF source up to 5M characters
