@@ -5983,7 +5983,9 @@ export const linkIndexRows = table(
     id: text('id').primaryKey(),
     workspaceId: text('workspace_id').notNull(),
     pageId: text('page_id').notNull(),
-    targetKind: text('target_kind').$type<'page' | 'block' | 'heading' | 'alias'>().notNull(),
+    targetKind: text('target_kind')
+      .$type<'page' | 'block' | 'heading' | 'alias' | 'card'>()
+      .notNull(),
     targetId: text('target_id').notNull(),
     linkType: text('link_type').$type<'link' | 'embed' | 'mention'>().notNull(),
     context: text('context').notNull(),
@@ -5992,7 +5994,7 @@ export const linkIndexRows = table(
     contentHash: text('content_hash').notNull(),
     /** Which step of the fixed resolution order matched (KNW-247). */
     resolvedKind: text('resolved_kind').$type<
-      'page-id' | 'block-id' | 'heading-id' | 'alias' | 'title' | 'none'
+      'page-id' | 'block-id' | 'heading-id' | 'alias' | 'title' | 'none' | 'card-id'
     >(),
     /** The text the person typed, kept so a rename needs no re-parse. */
     typedTarget: text('typed_target'),
@@ -6001,6 +6003,8 @@ export const linkIndexRows = table(
   (t) => [
     index('link_index_rows_page_idx').on(t.workspaceId, t.pageId),
     index('link_index_rows_target_idx').on(t.workspaceId, t.targetId),
+    /** One card's references are read by kind and id (KNW-320, migration 712). */
+    index('link_index_rows_card_idx').on(t.workspaceId, t.targetKind, t.targetId),
   ],
 )
 export type LinkIndexRow = typeof linkIndexRows.$inferSelect

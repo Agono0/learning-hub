@@ -153,6 +153,14 @@ export const BLOCK_MENU_ITEMS: readonly BlockMenuItem[] = [
     keywords: ['flashcard', 'card', 'deck', 'study'],
     group: 'learning',
   },
+  {
+    id: 'card-embed',
+    type: 'card_embed',
+    props: { cardId: '' },
+    label: 'Reference a card',
+    keywords: ['reference', 'embed', 'link'],
+    group: 'learning',
+  },
 ]
 
 export interface BlockMenuTrigger {

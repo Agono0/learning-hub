@@ -66,7 +66,7 @@ function cut(text: string): string {
   const chars = Array.from(text.trim())
   return chars.length <= REFERENCE_FRONT_LIMIT
     ? chars.join('')
-    : chars.slice(0, REFERENCE_FRONT_LIMIT).join('')
+    : `${chars.slice(0, REFERENCE_FRONT_LIMIT).join('').trimEnd()}\u2026`
 }
 
 /** References shown for one card, grouped over 50. */

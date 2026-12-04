@@ -93,7 +93,38 @@ export function parsePageIndex(input: {
       line: mention.index,
       contentHash,
     }))
-    return { pageId: input.pageId, contentHash, rows: [...rows, ...mentionRows] }
+    // A card embed names its card by id, so it indexes as a card edge: the page points at the card,
+    // which is what a card's own surface reads to say where it is referenced (KNW-320).
+    const cardRows = input.blocks
+      .filter(
+        (block) =>
+          block.deletedAt === null && block.pageId === input.pageId && block.type === 'card_embed',
+      )
+      .flatMap((block) => {
+        const props = block.props as { cardId?: unknown; displayText?: unknown }
+        const cardId = typeof props.cardId === 'string' ? props.cardId.trim() : ''
+        if (cardId === '') return []
+        return [
+          {
+            workspaceId: input.workspaceId,
+            pageId: input.pageId,
+            targetKind: 'card' as const,
+            targetId: cardId,
+            resolvedKind: 'card-id' as const,
+            typedTarget: null,
+            linkType: 'link' as const,
+            context: block.id,
+            displayText: typeof props.displayText === 'string' ? props.displayText : '',
+            line: 0,
+            contentHash,
+          },
+        ]
+      })
+    return {
+      pageId: input.pageId,
+      contentHash,
+      rows: [...rows, ...mentionRows, ...cardRows],
+    }
   } catch (error) {
     return {
       pageId: input.pageId,

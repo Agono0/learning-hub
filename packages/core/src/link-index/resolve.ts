@@ -8,7 +8,15 @@
  */
 import { normalizePageTarget } from '../pages/links'
 
-export type ResolvedKind = 'page-id' | 'block-id' | 'heading-id' | 'alias' | 'title' | 'none'
+export type ResolvedKind =
+  | 'page-id'
+  | 'block-id'
+  | 'heading-id'
+  | 'alias'
+  | 'title'
+  | 'none'
+  /** A card embed block names its card by id (KNW-320), so nothing has to be guessed. */
+  | 'card-id'
 
 /** Everything resolution may match against, built once per read. */
 export interface TargetIndex {
@@ -167,6 +175,7 @@ export function resolutionCounts(rows: readonly RepairRow[]): Record<ResolvedKin
     alias: 0,
     title: 0,
     none: 0,
+    'card-id': 0,
   }
   for (const row of rows) counts[row.resolvedKind ?? 'none'] += 1
   return counts

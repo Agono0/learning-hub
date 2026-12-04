@@ -461,6 +461,7 @@ export const ar: Record<string, string> = {
   'diagnostics.resolution-alias': 'بالاسم البديل: {count}',
   'diagnostics.resolution-title': 'بالعنوان النصي: {count}',
   'diagnostics.resolution-none': 'غير محلولة: {count}',
+  'diagnostics.resolution-card-id': 'ببطاقة: {count}',
   'diagnostics.repair': 'إصلاحات أبلغ عنها إعادة البناء',
   'diagnostics.repair-alias-removed': 'الاسم البديل {alias} لم يبق موجودًا، فالرابط إليه غير محلول.',
   'diagnostics.stale': 'تغيرت {pages} صفحة منذ آخر بناء كامل، وأقدمها قبل {seconds} ثانية.',
