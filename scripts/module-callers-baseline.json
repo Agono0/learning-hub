@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-04",
-  "unreachable": 518,
+  "unreachable": 507,
   "modules": [
     "packages/core/src/a11y/error-prevention.ts",
     "packages/core/src/account/signin-history.ts",
@@ -260,14 +260,9 @@
     "packages/core/src/motion/shared-display.ts",
     "packages/core/src/motion/transitions.ts",
     "packages/core/src/notification-center/workspace-mute.ts",
-    "packages/core/src/notifications/away-notice.ts",
-    "packages/core/src/notifications/break-notices.ts",
-    "packages/core/src/notifications/catalogue.ts",
     "packages/core/src/notifications/dnd-statement.ts",
-    "packages/core/src/notifications/dnd.ts",
     "packages/core/src/notifications/prohibited.ts",
     "packages/core/src/notifications/push.ts",
-    "packages/core/src/notifications/quiet-hours.ts",
     "packages/core/src/observability/contributor-docs.baseline.ts",
     "packages/core/src/observability/contributor-docs.ts",
     "packages/core/src/observability/docs-links.baseline.ts",
