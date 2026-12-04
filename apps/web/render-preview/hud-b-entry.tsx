@@ -117,7 +117,7 @@ const VIEWS: Record<string, () => React.ReactNode> = {
   spatiallocus: () => <MemoryPalace3DStudio />,
   successive: () => <SuccessiveRelearningStudio />,
   systemdynamics: () => <SystemDynamicsStudio />,
-  techniqueaudit: () => <DifficultyAuditStudio {...({} as never)} />,
+  techniqueaudit: () => <DifficultyAuditStudio {...({} as React.ComponentProps<typeof DifficultyAuditStudio>)} />,
   threshold: () => <ThresholdStudio />,
   toulmin: () => <SocraticDialecticStudio />,
   'locus-hud': () => (
