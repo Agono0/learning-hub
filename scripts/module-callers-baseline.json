@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-04",
-  "unreachable": 367,
+  "unreachable": 364,
   "modules": [
     "packages/core/src/a11y/error-prevention.ts",
     "packages/core/src/account/signin-history.ts",
@@ -318,9 +318,6 @@
     "packages/core/src/secrets/rotate.ts",
     "packages/core/src/sessions/breaks.ts",
     "packages/core/src/sessions/summary.ts",
-    "packages/core/src/share/plan-invite.ts",
-    "packages/core/src/share/plan-share.ts",
-    "packages/core/src/share/plan-view.ts",
     "packages/core/src/shelf/covers.ts",
     "packages/core/src/shelf/dupes.ts",
     "packages/core/src/shelf/metadata.ts",

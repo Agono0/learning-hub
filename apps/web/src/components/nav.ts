@@ -451,6 +451,7 @@ export const NAV: NavGroup[] = [
       { href: '/inbox/automation', label: 'Inbox automation', icon: ListFilter },
       { href: '/ink', label: 'Ink', icon: PenTool },
       { href: '/shared', label: 'Shared Materials', icon: Share2, shortLabel: 'Shared' },
+      { href: '/share/plan', label: 'Share a plan', icon: Share2, shortLabel: 'Share' },
       { href: '/graph', label: 'Graph', icon: Network },
       { href: '/canvas', label: 'Canvas', icon: Images },
       { href: '/palace', label: 'Palace', icon: Map },

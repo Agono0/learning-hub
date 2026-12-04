@@ -12636,6 +12636,8 @@ export const dbPropertyConversions = table('db_property_conversions', {
   at: integer('at').notNull(),
   undoneAt: integer('undone_at'),
 })
+
+/**
  * Plan shares (spec 19.14, PLN-230 to PLN-237): the row behind a link that lets another person
  * open one study plan, and the row that withdraws it. The rules live in
  * `packages/core/src/share/plan-share.ts`; this table is the storage they describe.

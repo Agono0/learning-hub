@@ -2220,11 +2220,21 @@ add('support/log-export', supportLogExportRoute)
 
 // Section 6 (#2065 area 6): course authoring, database lock and property conversion, planner reminders.
 import * as s6AdminWorkspaceRulesRoute from '../server/handlers/admin/workspace-rules/route'
+import * as s6SharePlanRoute from '../server/handlers/share/plan/route'
+import * as s6SharePlanWithdrawRoute from '../server/handlers/share/plan/withdraw/route'
+import * as s6SharePlanInviteRoute from '../server/handlers/share/plan/invite/route'
+import * as s6SharePlanInviteAcceptRoute from '../server/handlers/share/plan/invite/accept/route'
+import * as s6SharePlanViewRoute from '../server/handlers/share/plan/view/route'
 import * as s6CourseAuthoringRoute from '../server/handlers/course-authoring/route'
 import * as s6DatabaseLockRoute from '../server/handlers/databases/[id]/lock/route'
 import * as s6DatabaseConvertRoute from '../server/handlers/databases/[id]/properties/convert/route'
 import * as s6PlannerRemindersRoute from '../server/handlers/planner/reminders/route'
 add('admin/workspace-rules', s6AdminWorkspaceRulesRoute)
+add('share/plan', s6SharePlanRoute)
+add('share/plan/withdraw', s6SharePlanWithdrawRoute)
+add('share/plan/invite', s6SharePlanInviteRoute)
+add('share/plan/invite/accept', s6SharePlanInviteAcceptRoute)
+add('share/plan/view', s6SharePlanViewRoute)
 add('course-authoring', s6CourseAuthoringRoute)
 add('databases/[id]/lock', s6DatabaseLockRoute)
 add('databases/[id]/properties/convert', s6DatabaseConvertRoute)

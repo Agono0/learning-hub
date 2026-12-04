@@ -408,6 +408,7 @@ import { inkSearchMigration } from './665-ink-search'
 import { databaseStructureLockMigration } from './666-database-structure-lock'
 import { courseAuthoringMigration } from './667-course-authoring'
 import { itemReportsMigration } from './668-item-reports'
+import { planSharesMigration } from './669-plan-shares'
 import { databasePropertyConversionsMigration } from './671-database-property-conversions'
 
 export const MIGRATIONS: readonly Migration[] = [
@@ -903,6 +904,8 @@ export const MIGRATIONS: readonly Migration[] = [
   courseAuthoringMigration,
   // Item reports: a wrong answer reported from the exam surface (LEARN-2). Number 668.
   itemReportsMigration,
+  // Plan shares and invites (PLN-230 to PLN-237). Number 669, section 6 slice S6-J (LIB-1).
+  planSharesMigration,
   // A database property type change with a plan and an undo (LEARN-1). Number 671.
   databasePropertyConversionsMigration,
 ]
