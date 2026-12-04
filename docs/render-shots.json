@@ -1,6 +1,6 @@
 {
   "generated": "scripts/ux-shots.mjs",
-  "commit": "90b51c9264bbae21509b330ba12ec095957b9b06",
+  "commit": "97c541117259b26e58e92eb9a635d4a360f091c9",
   "shots": 1118,
   "routes": [
     {
@@ -933,7 +933,7 @@
     {
       "route": "focus",
       "name": "focus",
-      "sha": "6a65e66ec1988818d215c65f2c5a5dde43d928ec",
+      "sha": "91ee783979ed418eb66aca91d8f8836a31af23b2",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
@@ -1005,7 +1005,7 @@
     {
       "route": "habits",
       "name": "habits",
-      "sha": "92423c37452f86f6459db78ed3dae76aa8abd1f1",
+      "sha": "d581f8ea6d709d9c45eb0fcc6bce24cf41a4183e",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
@@ -1014,10 +1014,10 @@
     {
       "route": "ideas",
       "name": "ideas",
-      "sha": "4454320bb2126e52b08bfc062f1f6a9e164be563",
+      "sha": "bcba1f6bcddebb7b1a0c4d32e9408e0a522add82",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "rendered",
+      "verdict": "unrun",
       "states": []
     },
     {
@@ -1140,7 +1140,7 @@
     {
       "route": "journal",
       "name": "journal",
-      "sha": "ea0fcac029226ee87c1a32564831ae476a8595bc",
+      "sha": "c4ec55bee9562ba5dd3806a1c20e87e084bfdf6f",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
