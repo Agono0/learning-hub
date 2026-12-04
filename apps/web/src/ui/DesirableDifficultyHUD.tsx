@@ -216,7 +216,7 @@ export function DesirableDifficultyHUD({
                   </span>
                 </div>
                 <ProgressBar value={retrievalStrength} />
-                <div className="mt-1 flex items-center justify-between text-10 text-tertiary">
+                <div className="mt-1 flex flex-wrap items-center justify-between gap-x-2 text-10 text-tertiary">
                   <span>Accessibility: {retrievalStrength < 0.5 ? 'Effortful' : 'Immediate'}</span>
                   <span>{retrievalStrength < 0.6 ? 'High Potentiation' : 'Low Delta'}</span>
                 </div>
@@ -266,7 +266,7 @@ export function DesirableDifficultyHUD({
                   Active: Tier {TIERS.find((t) => t.id === activeTier)?.level}
                 </span>
               </div>
-              <div className="grid grid-cols-4 gap-1.5">
+              <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
                 {TIERS.map((tier) => {
                   const isActive = tier.id === activeTier
                   return (

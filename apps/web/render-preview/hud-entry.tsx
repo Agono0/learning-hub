@@ -294,8 +294,12 @@ const HUDS: Record<string, () => React.ReactNode> = {
   ),
 }
 
-document.documentElement.lang = 'en'
-document.documentElement.dir = 'ltr'
+const lang = new URLSearchParams(window.location.search).get('lang') === 'ar' ? 'ar' : 'en'
+try {
+  window.localStorage.setItem('language.locale', JSON.stringify(lang))
+} catch {}
+document.documentElement.lang = lang
+document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'
 createRoot(document.getElementById('root') as HTMLElement).render(
   <main className="min-h-screen bg-neutral-50 text-neutral-900 dark:bg-(--hub-bg) dark:text-neutral-100">
     <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 space-y-6">

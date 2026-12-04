@@ -95,7 +95,7 @@ export function ConceptSchemaHUD({
           {activeConceptLabel && (
             <div className="panel-inset flex items-center gap-1.5 px-3 py-1 text-xs font-mono font-bold text-indigo-700 dark:text-indigo-300">
               <Brain className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
-              <span>{activeConceptLabel}</span>
+              <span className="whitespace-nowrap">{activeConceptLabel}</span>
             </div>
           )}
         </div>

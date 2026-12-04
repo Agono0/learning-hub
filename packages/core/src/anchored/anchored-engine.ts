@@ -294,7 +294,7 @@ export function evaluateAnchoredSolution(
           subGoalFeedback.push({
             subGoalId: sg.id,
             status: 'optimal',
-            message: `Optimal calculation: ${learnerVal} matches expected ${sg.expectedValue}.`,
+            message: `Optimal calculation: you got ${learnerVal}, expected ${sg.expectedValue}.`,
           })
         } else {
           subGoalFeedback.push({

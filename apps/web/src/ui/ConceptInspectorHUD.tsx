@@ -155,7 +155,9 @@ export function ConceptInspectorHUD({
             <span>Curriculum Bottleneck</span>
           </div>
           {bottleneckReason && (
-            <p className="mt-1 text-11 text-amber-200/90 leading-relaxed">{bottleneckReason}</p>
+            <p className="mt-1 text-11 text-status-warning-text leading-relaxed">
+              {bottleneckReason}
+            </p>
           )}
         </div>
       )}
@@ -223,13 +225,15 @@ export function ConceptInspectorHUD({
       )}
 
       {/* Meta Specs */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs text-faint px-1">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-faint px-1">
         <span>
           Lapses: <strong className="text-neutral-900 dark:text-white">{lapses}</strong>
         </span>
         {activeStability != null && (
           <>
-            <span>•</span>
+            <span aria-hidden="true" className="hidden sm:inline">
+              •
+            </span>
             <span>
               Stability:{' '}
               <strong className="text-neutral-900 dark:text-white font-mono">
@@ -238,7 +242,9 @@ export function ConceptInspectorHUD({
             </span>
           </>
         )}
-        <span>•</span>
+        <span aria-hidden="true" className="hidden sm:inline">
+          •
+        </span>
         <span>
           Dependents:{' '}
           <strong className="text-neutral-900 dark:text-white">{dependentsCount} concepts</strong>

@@ -78,7 +78,7 @@ export function ElementInteractivityHUD({
       {/* Top Header & Badges */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200/60 dark:border-(--hub-border)/60 pb-3">
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold tracking-wider uppercase text-tertiary">
               Sweller Cognitive Load & Schema Chunking HUD
             </span>

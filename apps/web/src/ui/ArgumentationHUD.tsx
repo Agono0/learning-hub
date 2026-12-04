@@ -177,13 +177,13 @@ export function ArgumentationHUD({
             <span>Erduran-Osborne Toulmin Argument Pattern (TAP) Hierarchy:</span>
             <span className="text-strong font-semibold">Level {evaluation.tapLevel} Achieved</span>
           </div>
-          <div className="grid grid-cols-5 gap-1.5 text-center">
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 text-center">
             {[1, 2, 3, 4, 5].map((lvl) => {
               const isPassed = evaluation.tapLevel >= lvl
               return (
                 <div
                   key={`tap-${lvl}`}
-                  className={`rounded px-1.5 py-1 text-11 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
+                  className={`rounded px-1.5 py-1 text-11 ${lvl === 5 ? 'col-span-2 sm:col-span-1' : ''} transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                     isPassed
                       ? 'bg-(--ac-strong) text-white font-medium shadow-xs'
                       : 'bg-neutral-100 dark:bg-neutral-800 text-secondary'

@@ -129,7 +129,7 @@ export function AnalogicalTransferHUD({
               <span className="text-xs text-faint font-medium">Transfer Forecast</span>
               <Brain className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
             </div>
-            <div className="mt-1 flex items-baseline gap-1.5">
+            <div className="mt-1 flex flex-wrap items-baseline gap-x-1.5">
               <span className="text-xl font-extrabold text-neutral-900 dark:text-slate-100">
                 {transferProb}%
               </span>
