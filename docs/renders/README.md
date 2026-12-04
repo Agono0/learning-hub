@@ -107,3 +107,5 @@ class names. Every layout fault worth finding shows up at 390 first.
 - The render is the component with the app's stylesheet, not a screenshot of the running app. Say so
   when you show it.
 - Delete `.render-preview/`, `apps/web/.render-preview.css` and any generated entry before committing.
+
+A worked pass over a toolbar, a dialog and a settings panel, with the measuring rules: [`layering-pass.md`](layering-pass.md).
