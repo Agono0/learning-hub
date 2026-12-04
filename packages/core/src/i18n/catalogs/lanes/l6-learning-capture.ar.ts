@@ -645,6 +645,7 @@ export const ar: Record<string, string> = {
   'l6.goal.unit.minutes': 'دقيقة',
   'l6.stats.title': 'قراءة هذا الأسبوع',
   'l6.stats.weeks': 'آخر {weeks} أسبوعًا',
+  'l6.motivation.seasonXp': '{xp} نقطة موسم',
   'l6.stats.minutes': 'دقائق القراءة',
   'l6.stats.pages': 'الصفحات المقروءة',
   'l6.stats.finished': 'مستندات أُكملت',

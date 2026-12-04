@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import { formatAppNumber } from '@/lib/format'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   Award,
@@ -34,7 +33,7 @@ import {
 } from '@/components/ui/alert-dialog'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { reportWriteFailure } from '@/lib/write-failure'
-import { formatAppNumber } from '@/lib/format'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface StreakResponse {
   streak: {
@@ -637,6 +636,7 @@ interface SeasonTierItem {
 }
 
 function SeasonalStudyPassSection() {
+  const { t } = useAppTranslator()
   const qc = useQueryClient()
   const seasonQuery = useQuery<{
     ok: boolean
@@ -695,7 +695,7 @@ function SeasonalStudyPassSection() {
 
         <div className="text-end">
           <div className="text-sm font-bold text-status-warning-text">
-            {formatAppNumber(seasonXp)} Season XP
+            {t('l6.motivation.seasonXp', { xp: seasonXp })}
           </div>
           <div className="text-xs text-tertiary">
             {percentToNext}% toward Tier {currentTier + 1}

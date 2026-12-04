@@ -5,7 +5,6 @@
  * Supports lecture transcripts, academic papers, syntax codebases, and markdown study notes.
  */
 import { useEffect, useState } from 'react'
-import { formatAppNumber } from '@/lib/format'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import {
   BookOpen,
@@ -32,8 +31,8 @@ import {
   TextArea,
   TextField,
 } from '@/ui'
-import { formatAppNumber } from '@/lib/format'
 import { MathText } from '@/ui/MathText'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export type IngestMediaType = 'youtube' | 'pdf' | 'code' | 'notes'
 
@@ -126,6 +125,7 @@ Desirable Difficulties :: Learning tasks that require effortful processing and e
   }
 
 export function UniversalIngestStudio() {
+  const { t } = useAppTranslator()
   const [media, setMedia] = useState<IngestMediaType>('youtube')
   const [title, setTitle] = useState(SAMPLE_DATA.youtube.title)
   const [sourceUrl, setSourceUrl] = useState(SAMPLE_DATA.youtube.urlOrFile ?? '')
@@ -342,8 +342,10 @@ export function UniversalIngestStudio() {
 
           <div className="flex items-center justify-between pt-2">
             <span className="text-xs text-tertiary">
-              {formatAppNumber(rawText.length)} characters ·{' '}
-              {rawText.split(/\r?\n/).filter(Boolean).length} lines
+              {t('capture.intake.characters', { count: rawText.length })} ·{' '}
+              {t('capture.intake.lines', {
+                count: rawText.split(/\r?\n/).filter(Boolean).length,
+              })}
             </span>
 
             <Button
