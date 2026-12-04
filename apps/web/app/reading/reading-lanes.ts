@@ -19,6 +19,7 @@ export const APP_READING_LANES = [
   'l6m-multidoc',
   'l6u-reading-lists',
   'l6-reading-literals',
+  'l6-reading-sq3r',
   's5-reading-pen',
   's5-reading-welcome',
 ] as const

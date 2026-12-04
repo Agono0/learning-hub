@@ -174,6 +174,7 @@ import { en as en_l5v_billing_tax } from './l5v-billing-tax'
 import { en as en_l5v_vault_erase } from './l5v-vault-erase'
 import { en as en_l6_learning_capture } from './l6-learning-capture'
 import { en as en_l6_reading_literals } from './l6-reading-literals'
+import { en as en_l6_reading_sq3r } from './l6-reading-sq3r'
 import { en as en_l6_retention_planner } from './l6-retention-planner'
 import { en as en_l6_source_trash } from './l6-source-trash'
 import { en as en_l6b_reading_panels } from './l6b-reading-panels'
@@ -391,6 +392,7 @@ import { ar as ar_l5v_billing_tax } from './l5v-billing-tax.ar'
 import { ar as ar_l5v_vault_erase } from './l5v-vault-erase.ar'
 import { ar as ar_l6_learning_capture } from './l6-learning-capture.ar'
 import { ar as ar_l6_reading_literals } from './l6-reading-literals.ar'
+import { ar as ar_l6_reading_sq3r } from './l6-reading-sq3r.ar'
 import { ar as ar_l6_retention_planner } from './l6-retention-planner.ar'
 import { ar as ar_l6_source_trash } from './l6-source-trash.ar'
 import { ar as ar_l6b_reading_panels } from './l6b-reading-panels.ar'
@@ -619,6 +621,7 @@ export const LANE_FILES: Record<
   'l5v-vault-erase': { en: en_l5v_vault_erase, ar: ar_l5v_vault_erase },
   'l6-learning-capture': { en: en_l6_learning_capture, ar: ar_l6_learning_capture },
   'l6-reading-literals': { en: en_l6_reading_literals, ar: ar_l6_reading_literals },
+  'l6-reading-sq3r': { en: en_l6_reading_sq3r, ar: ar_l6_reading_sq3r },
   'l6-retention-planner': { en: en_l6_retention_planner, ar: ar_l6_retention_planner },
   'l6-source-trash': { en: en_l6_source_trash, ar: ar_l6_source_trash },
   'l6b-reading-panels': { en: en_l6b_reading_panels, ar: ar_l6b_reading_panels },

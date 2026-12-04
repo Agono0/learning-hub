@@ -176,6 +176,7 @@ export const LANE_LOADERS: Record<string, () => Promise<{ en: Record<string, str
   'l5v-vault-erase': () => import('./l5v-vault-erase'),
   'l6-learning-capture': () => import('./l6-learning-capture'),
   'l6-reading-literals': () => import('./l6-reading-literals'),
+  'l6-reading-sq3r': () => import('./l6-reading-sq3r'),
   'l6-retention-planner': () => import('./l6-retention-planner'),
   'l6-source-trash': () => import('./l6-source-trash'),
   'l6b-reading-panels': () => import('./l6b-reading-panels'),
