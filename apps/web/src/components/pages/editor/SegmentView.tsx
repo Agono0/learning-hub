@@ -19,6 +19,7 @@ import {
   type Run,
   type Segment,
 } from '@learning-hub/core/blocks/index'
+import { resolveDirection } from '@learning-hub/core/editor/direction'
 import type { BlockMeta, BlockRenderers } from './contract'
 import { RefHandlersContext } from './RefHandlersContext'
 import { findRefSpans, type RefSpan } from './refLinks'
@@ -63,7 +64,7 @@ function EmbedView({ span }: { span: RefSpan }) {
           <SegmentView
             key={seg.index}
             segment={seg}
-            dir="auto"
+            dir={resolveDirection(excerpt.markdown)}
             readOnly
             placeholder=""
             taskLabel=""
@@ -153,8 +154,7 @@ function PlainRuns({ text }: { text: string }) {
 
 export interface SegmentViewProps {
   segment: Segment
-  /** Passed through to the element's dir attribute, so 'auto' is allowed. */
-  dir: 'ltr' | 'rtl' | 'auto'
+  dir: 'ltr' | 'rtl'
   renderers?: BlockRenderers
   readOnly: boolean
   placeholder: string
