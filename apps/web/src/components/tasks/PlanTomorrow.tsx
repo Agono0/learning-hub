@@ -18,7 +18,7 @@ import { parseShortSyntax, type TaskItem } from '@learning-hub/core'
 import { tomorrowsTasks } from '@learning-hub/core'
 import { apiSend } from '@/lib/transport'
 import { Button, TextField } from '@/ui'
-import { reportWriteFailure } from '@/lib/write-failure'
+import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 
 export interface PlanTomorrowProps {
   /** Client `today` day-key (null until mounted — SSR-safe). */

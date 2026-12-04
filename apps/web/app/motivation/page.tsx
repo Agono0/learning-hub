@@ -31,7 +31,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
-import { reportWriteFailure } from '@/lib/write-failure'
+import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
 

@@ -39,7 +39,7 @@ import {
 } from '@/components/ui/alert-dialog'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { SchemaDistillationStudio } from '@/components/SchemaDistillationStudio'
-import { reportWriteFailure } from '@/lib/write-failure'
+import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 
 const ForceGraph2D = dynamic(() => import('react-force-graph-2d'), { ssr: false })
 

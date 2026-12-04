@@ -13,7 +13,7 @@ import { BookmarkPlus } from 'lucide-react'
 import { useMutation } from '@tanstack/react-query'
 import { apiSend } from '@/lib/transport'
 import { Button, TextField } from '@/ui'
-import { reportWriteFailure } from '@/lib/write-failure'
+import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 
 export interface SaveViewBarProps {
   /** The captured rule-chip filter (rule chips per core/boards.ts). */

@@ -1,6 +1,6 @@
 {
   "generated": "scripts/ux-shots.mjs",
-  "commit": "9f8c6e17e07cb3a512fdb6b79a58bbfc356a1073",
+  "commit": "00bcb15d1c63b0dffb865f88c274d058c840aa43",
   "shots": 1118,
   "routes": [
     {
@@ -294,7 +294,7 @@
     {
       "route": "constellation",
       "name": "constellation",
-      "sha": "099bd99c5e54beb4a1b45fdad7c40310f030bb3d",
+      "sha": "a6f5b547bc5c72d3649e42f09809fb735a48b72a",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
@@ -537,7 +537,7 @@
     {
       "route": "curriculum",
       "name": "curriculum",
-      "sha": "4948a79d60ddd963a2df0e8ac002445615c60dbc",
+      "sha": "f9f0884ceae11a46960e599a790a9ef1016aef50",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
@@ -555,7 +555,7 @@
     {
       "route": "debate",
       "name": "debate",
-      "sha": "fee5865293eae9da53128e1e8f0fb3bd4c87f428",
+      "sha": "8ca0c3a709a910fb68cd56de1b14085225708e41",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
@@ -780,7 +780,7 @@
     {
       "route": "exam-profiles",
       "name": "exam-profiles",
-      "sha": "d1a534617173db9a59c4b840ba4e011ffc158cce",
+      "sha": "c31f8a7bc80c56a7ca76421173ed9b9151c9975c",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
@@ -933,7 +933,7 @@
     {
       "route": "focus",
       "name": "focus",
-      "sha": "3a1d7a0563f2361a27477bffafb6cf7b33871ffb",
+      "sha": "50bc6bea34f2d7a19e14126387b2debf1e28600d",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
@@ -996,7 +996,7 @@
     {
       "route": "graph",
       "name": "graph",
-      "sha": "e9ccda568626739d9db2ba2f2efeac38a6b5b3e5",
+      "sha": "06a1a50560ef3cfac468978c2fa4475d2ba60833",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
@@ -1005,10 +1005,10 @@
     {
       "route": "habits",
       "name": "habits",
-      "sha": "022c7e7ad0349a0ec190e3f05580ecb86fd1f907",
+      "sha": "906efdc268df64cad04dd60f14f0f7556ae25994",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "rendered",
+      "verdict": "unrun",
       "states": []
     },
     {
@@ -1140,10 +1140,10 @@
     {
       "route": "journal",
       "name": "journal",
-      "sha": "192e454cb0e5c2978254e071e3df247f4e4e8e9c",
+      "sha": "ea0fcac029226ee87c1a32564831ae476a8595bc",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "rendered",
+      "verdict": "unrun",
       "states": []
     },
     {
@@ -1194,7 +1194,7 @@
     {
       "route": "mindmap",
       "name": "mindmap",
-      "sha": "43f8970bd75b4f0923a5c5e3b718277a10787c75",
+      "sha": "34427287303a7ea3fc72af707136685e13854e57",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
@@ -1212,7 +1212,7 @@
     {
       "route": "motivation",
       "name": "motivation",
-      "sha": "34702946e64e965ba3dc0f0dd94fae551fe1cfa9",
+      "sha": "2844c0d6f065db69ab547b274b8a876bf6e15291",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
@@ -1356,7 +1356,7 @@
     {
       "route": "palace-3d",
       "name": "palace-3d",
-      "sha": "1417de9ef517ec824a385bcd63cd32ff426ed8e1",
+      "sha": "6075ddd3425d470223487cdc0a671b777096af33",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
@@ -1698,7 +1698,7 @@
     {
       "route": "settings",
       "name": "settings",
-      "sha": "3b725d88bcc2ce5d2b7beac1ef03436e0f1da7c3",
+      "sha": "191e1acbd90acf9588669646ed294565e2e052a4",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",

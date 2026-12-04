@@ -21,7 +21,7 @@ import { PageHeader, Skeleton, useToast } from '@/ui'
 import { MotionSurface } from '@/motion'
 import { staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
-import { reportWriteFailure } from '@/lib/write-failure'
+import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 
 interface Lesson {
   id: number

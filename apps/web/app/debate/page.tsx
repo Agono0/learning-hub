@@ -33,7 +33,7 @@ import {
   TextField,
 } from '@/ui'
 import { useGsapReveal } from '@/lib/useGsapReveal'
-import { reportWriteFailure } from '@/lib/write-failure'
+import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 
 type FallacyKey =
   | 'straw_man'

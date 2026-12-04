@@ -36,7 +36,7 @@ import {
   type ImportDependenciesView,
 } from '@/components/ImportDependencyReport'
 import { queryKeys } from '@/lib/query-keys'
-import { reportWriteFailure } from '@/lib/write-failure'
+import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 const DISMISSED_KEY = 'lh-onboarding-dismissed'

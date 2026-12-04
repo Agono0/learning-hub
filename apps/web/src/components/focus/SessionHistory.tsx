@@ -27,7 +27,7 @@ import {
   type FocusSessionRecord,
 } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
-import { reportWriteFailure } from '@/lib/write-failure'
+import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 type Row = FocusSessionRecord & { deletedAt?: string | null }

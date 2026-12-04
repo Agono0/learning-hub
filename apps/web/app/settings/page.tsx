@@ -145,7 +145,7 @@ import { SettingsSearchBar } from '@/components/settings/SettingsSearchBar'
 import { HistoryRetentionSection } from '@/components/settings/HistoryRetentionSection'
 import { DetoxWizard } from '@/components/DetoxWizard'
 import { queryKeys } from '@/lib/query-keys'
-import { reportWriteFailure } from '@/lib/write-failure'
+import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** One-line live summary of device permission status (linked center holds the detail). */

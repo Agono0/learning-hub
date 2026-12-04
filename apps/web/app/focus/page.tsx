@@ -93,7 +93,7 @@ import { SiteBlockList } from '@/components/focus/SiteBlockList'
 import { copyToClipboard } from '@/lib/share-links'
 import { MaxFocusSessionHistory } from '@/components/MaxFocusSessionHistory'
 import { MaxFocusReportCard } from '@/components/MaxFocusReportCard'
-import { reportWriteFailure } from '@/lib/write-failure'
+import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import {
   DEVICE_OWNER_ADB_COMMAND,
   deviceOwnerStatus,

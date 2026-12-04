@@ -13,7 +13,7 @@ import React, { useEffect, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { apiSend } from '@/lib/transport'
 import { Button, SelectField, Sheet, TextField } from '@/ui'
-import { reportWriteFailure } from '@/lib/write-failure'
+import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 
 /** One repeat-config row as the handlers return it. */
 export interface RepeatCfgRow {
