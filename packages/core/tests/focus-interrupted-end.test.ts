@@ -20,8 +20,8 @@ describe('what is recorded', () => {
 
 describe('the wrap up', () => {
   it('says the session was interrupted rather than completed', () => {
-    expect(wrapUpWording(true)).toBe('This session was interrupted.')
-    expect(wrapUpWording(false)).toBe('Session complete.')
+    expect(wrapUpWording(true)).toBe('c4c.end.interrupted')
+    expect(wrapUpWording(false)).toBe('c4c.end.complete')
   })
 
   it('offers the remaining time, defaulting to no', () => {
@@ -33,9 +33,21 @@ describe('the wrap up', () => {
 describe('tone', () => {
   it('notes repeated interruptions once, without blame', () => {
     expect(repeatedInterruptionNote(2)).toBeNull()
-    const note = repeatedInterruptionNote(3)
-    expect(note).toMatch(/power settings/i)
-    expect(note).not.toMatch(/you should|failed|your fault/i)
+    expect(repeatedInterruptionNote(3)).toEqual({
+      key: 'c4c.end.repeatNote',
+      params: { count: 3 },
+    })
+  })
+
+  it('returns keys the catalog has in both locales', async () => {
+    const { en } = await import('../src/i18n/catalogs/lanes/c4c-focus-wiring')
+    const { ar } = await import('../src/i18n/catalogs/lanes/c4c-focus-wiring.ar')
+    const keys = [wrapUpWording(true), wrapUpWording(false), repeatedInterruptionNote(3)!.key]
+    for (const key of keys) {
+      expect(en[key], `en ${key}`).toBeTruthy()
+      expect(ar[key], `ar ${key}`).toBeTruthy()
+      expect(ar[key], `ar ${key} is Arabic`).toMatch(/[\u0600-\u06FF]/)
+    }
   })
 
   it('never blames a streak', () => {

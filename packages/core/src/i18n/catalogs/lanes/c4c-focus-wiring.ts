@@ -6,4 +6,8 @@
  */
 export const en: Record<string, string> = {
   'c4c.end.startBreakMinutes': 'Start a {n} min break',
+  'c4c.end.interrupted': 'This session was interrupted.',
+  'c4c.end.complete': 'Session complete.',
+  'c4c.end.repeatNote':
+    'Sessions have been interrupted a few times today. Power settings on this device may help.',
 }
