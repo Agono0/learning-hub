@@ -56,6 +56,12 @@ export const ar: Record<string, string> = {
   'capture.console.attempts': '{count} محاولات',
   'capture.console.held': 'محتجَز: الجهاز ممتلئ',
   'capture.console.heldNeeds': 'تحتاج إحدى اللقطات إلى {needed} والمتاح {available} فقط.',
+  'capture.console.server.title': 'محفوظة على الخادم',
+  'capture.console.server.counts': '{waiting} في الانتظار · {parked} متوقفة، ظاهرة من أي جهاز',
+  'capture.console.server.badge': 'على الخادم',
+  'capture.console.server.open': 'افتح',
+  'capture.console.server.retried': 'نُقلت إلى مقدمة قائمة الخادم.',
+  'capture.console.server.retryFailed': 'لم يقبل الخادم إعادة المحاولة. جرّب مرة أخرى.',
   // عنوان الالتقاط وعناوينه البديلة وقوائم المرسلين والبريد المحتفظ به (CST-005، EML-001..004).
   'capture.mail.title': 'عنوان الالتقاط',
   'capture.mail.consequence':

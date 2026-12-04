@@ -30,6 +30,7 @@ import {
   type OutboxRowBackend,
   type StoredOutboxItem,
 } from '@/lib/capture-outbox-idb'
+import { shareRetryDueAt } from '@/lib/share-retry-schedule'
 
 /**
  * The anonymous-device account id: the fallback when nobody is signed in. `local` is only this
@@ -268,13 +269,58 @@ export function heldCaptures(): HeldCapture[] {
  */
 const failureReasons = new Map<string, string>()
 
+/**
+ * A row the server accepted onto its own queue (CAP-8). The local copy stays on the device, because the
+ * server row only points at it (`device:<clientId>`), but the drain no longer sends it: the server line
+ * owns its retries now, and the console shows it as server-held. A person's Retry clears the mark.
+ */
+export type HandedOffItem = StoredOutboxItem & { serverQueued?: boolean }
+
+/** The `bodyRef` a server row carries for a capture whose body is still on the device. */
+export function deviceBodyRef(clientId: string): string {
+  return `device:${clientId}`
+}
+
+/**
+ * Client ids whose last send failed in a way the server saw: a 5xx. Offline and a 4xx the retry cannot
+ * fix are not here, so a capture that never reached the server never becomes a server row.
+ */
+const serverSaw = new Set<string>()
+
+/** The attachment route (CAP-11): it answers 409 until the capture it belongs to is stored. */
+const ATTACHMENT_ROUTE = '/api/capture/attachments'
+
+/** Client ids whose last send got that 409: the row waits and the attempt does not count. */
+const waitingOnCapture = new Set<string>()
+
+/** Puts one outbox row on the server queue. True only when the server accepted it. Never throws. */
+export async function handOffToServer(item: OutboxItem): Promise<boolean> {
+  try {
+    await apiSend('/api/capture/queue', 'POST', {
+      clientId: item.clientId,
+      path: item.path,
+      bodyRef: deviceBodyRef(item.clientId),
+    })
+    return true
+  } catch {
+    return false
+  }
+}
+
 /** Sends one queued capture. A 4xx the retry cannot fix is `failed`; offline and 5xx retry. */
 async function sendOne(item: OutboxItem): Promise<SendOutcome> {
   try {
     await apiSend(item.path, 'POST', { ...(item.body as object), clientId: item.clientId })
     failureReasons.delete(item.clientId)
+    serverSaw.delete(item.clientId)
+    waitingOnCapture.delete(item.clientId)
     return 'sent'
   } catch (e) {
+    if (item.path === ATTACHMENT_ROUTE && e instanceof HubApiError && e.status === 409) {
+      // Its capture is not stored yet: a wait, not a failure.
+      waitingOnCapture.add(item.clientId)
+      return 'retry'
+    }
     if (
       e instanceof HubApiError &&
       e.status >= 400 &&
@@ -283,11 +329,25 @@ async function sendOne(item: OutboxItem): Promise<SendOutcome> {
       e.status !== 429
     ) {
       failureReasons.set(item.clientId, e.status === 413 ? 'too_large' : 'rejected')
+      serverSaw.delete(item.clientId)
       return 'failed'
     }
     failureReasons.delete(item.clientId)
+    if (e instanceof HubApiError && e.status >= 500) serverSaw.add(item.clientId)
+    else serverSaw.delete(item.clientId)
     return 'retry'
   }
+}
+
+/** Options for one drain: the CAP-8 hand-off and the CAP-12 retry wait. */
+export interface DrainOptions {
+  /** Client ids a person asked to retry now; they skip the share retry wait. */
+  force?: ReadonlySet<string>
+  /** When a row's next automatic attempt is due (ms), or null. Defaults to the share retry schedule. */
+  dueAt?: (clientId: string) => number | null
+  now?: () => number
+  /** Puts a row on the server queue; true when the server accepted it. */
+  handOff?: (item: OutboxItem) => Promise<boolean>
 }
 
 /**
@@ -297,17 +357,37 @@ async function sendOne(item: OutboxItem): Promise<SendOutcome> {
  * until the person retries it. A 4xx the retry cannot fix parks at once. A row left `sending` by a
  * crash is sent again with the same client id, so the server stores it once. Rows of another
  * account are left alone. Each row is visited once per drain.
+ *
+ * Three rules from CAP-8 and CAP-12. A row the server already holds (`serverQueued`) is not sent from
+ * here. A row whose share retry is not due yet (`dueAt`, read from the schedule) waits for its turn, so
+ * no drain goes faster than the 2, 8 and 30 second budget; a row in `force` is a person's Retry and goes
+ * now. And when a send fails in a way the server saw, `handOff` puts the row on the server queue and,
+ * once the server accepted it, the row is marked and stops retrying locally.
  */
 export async function drainOutboxDurably(
   store: Pick<OutboxStore, 'list' | 'put' | 'remove'>,
   accountId: string,
   send: (item: OutboxItem) => Promise<SendOutcome>,
+  opts: DrainOptions = {},
 ): Promise<DrainResult> {
+  const dueAt = opts.dueAt ?? ((id: string) => shareRetryDueAt(id))
+  const clock = opts.now ?? Date.now
   const result: DrainResult = { sent: 0, retry: 0, failed: 0, skippedOtherAccount: 0 }
   const all = (await store.list()) as StoredOutboxItem[]
   const mine = all.filter((i) => i.accountId === accountId)
   result.skippedOtherAccount = all.length - mine.length
-  for (const item of outboxDrainOrder(mine)) {
+  const ready = mine.filter((i) => (i as HandedOffItem).serverQueued !== true)
+  const stillHere = new Set(all.map((i) => i.clientId))
+  for (const item of outboxDrainOrder(ready)) {
+    // An attachment waits while its capture's own row is still in the outbox (CAP-11).
+    if (item.path === ATTACHMENT_ROUTE) {
+      const parent = (item.body as { captureClientId?: unknown } | null)?.captureClientId
+      if (typeof parent === 'string' && stillHere.has(parent)) continue
+    }
+    if (opts.force?.has(item.clientId) !== true) {
+      const due = dueAt(item.clientId)
+      if (due !== null && due > clock()) continue
+    }
     await store.put({ ...item, state: 'sending' })
     let outcome: SendOutcome
     try {
@@ -326,9 +406,18 @@ export async function drainOutboxDurably(
         lastReason: failureReasons.get(item.clientId) ?? 'rejected',
       } as OutboxItem)
       result.failed += 1
+    } else if (waitingOnCapture.delete(item.clientId)) {
+      // A 409 from the attachments route: keep the row waiting with its tries as they were.
+      await store.put({ ...item, state: 'waiting' } as OutboxItem)
     } else {
       const { item: next, parked } = outboxAfterFailure(item, 'offline_or_server_error')
       await store.put(next)
+      if (serverSaw.has(item.clientId) && opts.handOff !== undefined) {
+        serverSaw.delete(item.clientId)
+        if (await opts.handOff(next)) {
+          await store.put({ ...next, serverQueued: true } as OutboxItem)
+        }
+      }
       if (parked) result.failed += 1
       else result.retry += 1
     }
@@ -343,14 +432,22 @@ let draining: Promise<DrainResult> | null = null
  * account are left alone, so a drain on sign-in sends only the new account's queue. Safe to call
  * from focus, online and timer events.
  */
-export function drainLocalOutbox(accountId: string = currentOutboxAccount()): Promise<DrainResult> {
+export function drainLocalOutbox(
+  accountId: string = currentOutboxAccount(),
+  opts: { force?: ReadonlySet<string> } = {},
+): Promise<DrainResult> {
   // One drain at a time: a focus event and the timer firing together would send a row twice.
   if (draining) return draining
   // A held row goes back to the device first when there is room again, so it is sent this round.
   draining = localOutboxStore
     .retryAllHeld()
     .catch(() => 0)
-    .then(() => drainOutboxDurably(localOutboxStore, accountId, sendOne))
+    .then(() =>
+      drainOutboxDurably(localOutboxStore, accountId, sendOne, {
+        force: opts.force,
+        handOff: handOffToServer,
+      }),
+    )
     .finally(() => {
       draining = null
     })

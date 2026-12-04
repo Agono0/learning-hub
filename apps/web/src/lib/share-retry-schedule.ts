@@ -49,6 +49,36 @@ export interface ShareRetryDeps {
   onChange?: () => void
 }
 
+/**
+ * When a row's next automatic attempt is due, read from the stored schedule: a time in ms, or null when
+ * the row has no waiting retry (not tracked, or its budget is spent). The drain calls this to skip a row
+ * that is not due yet, so a failed share never goes out faster than the 2, 8 and 30 second budget. The
+ * arithmetic stays in the scheduler; this only reads what it wrote.
+ */
+export function shareRetryDueAt(
+  clientId: string,
+  storage: Pick<Storage, 'getItem'> | null = typeof window === 'undefined'
+    ? null
+    : (() => {
+        try {
+          return window.localStorage
+        } catch {
+          return null
+        }
+      })(),
+): number | null {
+  if (storage === null) return null
+  try {
+    const raw = storage.getItem(SHARE_RETRY_KEY)
+    if (raw === null) return null
+    const parsed = JSON.parse(raw) as Partial<Persisted>
+    const at = parsed.entries?.[clientId]?.nextAttemptAt
+    return typeof at === 'number' ? at : null
+  } catch {
+    return null
+  }
+}
+
 export interface ShareRetryScheduler {
   /** Read the outbox, start tracking new failures, drop expired payloads, arm the timer. */
   sync(): Promise<void>

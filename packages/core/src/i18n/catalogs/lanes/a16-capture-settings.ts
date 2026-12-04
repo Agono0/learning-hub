@@ -61,6 +61,12 @@ export const en: Record<string, string> = {
   'capture.console.attempts': '{count} attempts',
   'capture.console.held': 'Held: the device is full',
   'capture.console.heldNeeds': 'One capture needs {needed} and only {available} is free.',
+  'capture.console.server.title': 'Held on the server',
+  'capture.console.server.counts': '{waiting} waiting · {parked} parked, visible from any device',
+  'capture.console.server.badge': 'Server-held',
+  'capture.console.server.open': 'Open',
+  'capture.console.server.retried': 'Moved to the front of the server line.',
+  'capture.console.server.retryFailed': 'The server did not take that retry. Try again.',
   // The capture address, its aliases, the sender lists and held mail (CST-005, EML-001..004).
   'capture.mail.title': 'Capture address',
   'capture.mail.consequence':

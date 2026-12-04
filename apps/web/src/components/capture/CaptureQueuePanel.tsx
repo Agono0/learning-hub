@@ -12,6 +12,12 @@
  * (`retrySelection`), discard removes the row and says nothing was saved (`discard`), and a row
  * parked at five attempts says why a retry will not help (`parkedReason`). The counts row is
  * `outboxCounts`, the same numbers settings shows, so the two screens cannot disagree.
+ *
+ * Below the local rows sits the server section (CAP-8): the rows the account's server queue holds,
+ * from any device, labelled as server-held. A capture the server saw fail is handed there and
+ * leaves the local list. Its Retry is the existing `POST /api/capture/queue/retry`, which moves the
+ * row to the front of the line; on the device that still has the body it also sends it now. Open goes
+ * to `/inbox?target=<clientId>`. A person's Retry on a local row is exempt from the share retry wait.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ListChecks } from 'lucide-react'
@@ -26,7 +32,13 @@ import {
 import { outboxCounts } from '@learning-hub/core/capture/queue-durability'
 import { formatMoment } from '@/lib/app-locale'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import { drainLocalOutbox, localOutboxStore, type HeldCapture } from '@/lib/capture-outbox-store'
+import {
+  drainLocalOutbox,
+  localOutboxStore,
+  type HandedOffItem,
+  type HeldCapture,
+} from '@/lib/capture-outbox-store'
+import { apiGet, apiSend } from '@/lib/transport'
 import type { StoredOutboxItem } from '@/lib/capture-outbox-idb'
 import { Button } from '@/ui/Button'
 import { Badge, Callout } from '@/ui/Feedback'
@@ -43,6 +55,17 @@ function sizeLabel(bytes: number, locale: string): string {
   return `${nf.format(Math.max(bytes > 0 ? 1 : 0, Math.round(bytes / 1024)))} ${ar ? 'ك.ب' : 'KB'}`
 }
 
+/** A row of the account's server queue, as `GET /api/capture/queue` answers it. */
+interface ServerRow {
+  id: string
+  clientId: string
+  path: string
+  attempts: number
+  state: string
+  parkedReason: string | null
+  queuedAt: string
+}
+
 export function CaptureQueuePanel() {
   const { t, locale } = useAppTranslator()
   const [items, setItems] = useState<StoredOutboxItem[] | null>(null)
@@ -50,9 +73,18 @@ export function CaptureQueuePanel() {
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set())
   const [note, setNote] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [serverRows, setServerRows] = useState<ServerRow[]>([])
 
   const refresh = useCallback(async () => {
-    const list = (await localOutboxStore.list()) as StoredOutboxItem[]
+    const all = (await localOutboxStore.list()) as StoredOutboxItem[]
+    // A row the server holds is shown in the server section, not twice.
+    const list = all.filter((i) => (i as HandedOffItem).serverQueued !== true)
+    try {
+      const answer = await apiGet<{ queue?: ServerRow[] }>('/api/capture/queue')
+      setServerRows(Array.isArray(answer?.queue) ? answer.queue : [])
+    } catch {
+      // Offline or no session: the device rows still show, the server section keeps what it had.
+    }
     setItems(list)
     setHeld(localOutboxStore.held())
     setSelected((prev) => new Set([...prev].filter((id) => list.some((i) => i.clientId === id))))
@@ -80,8 +112,10 @@ export function CaptureQueuePanel() {
             await localOutboxStore.put({ ...item, state: 'waiting', tries: 0 })
           }
         }
-        const result = await drainLocalOutbox()
-        const waiting = (await localOutboxStore.list()).length
+        const result = await drainLocalOutbox(undefined, { force: new Set(retry) })
+        const waiting = (await localOutboxStore.list()).filter(
+          (i) => (i as HandedOffItem).serverQueued !== true,
+        ).length
         await refresh()
         const lines = [t('capture.console.retryResult', { sent: result.sent, waiting })]
         if (refused > 0) {
@@ -117,6 +151,32 @@ export function CaptureQueuePanel() {
       }
     },
     [refresh],
+  )
+
+  /**
+   * Retry on a server row: the existing retry route moves it to the front. When this device still
+   * holds the body, the local copy is released from its server-held mark and sent now.
+   */
+  const retryServerOne = useCallback(
+    async (row: ServerRow) => {
+      setBusy(true)
+      try {
+        await apiSend('/api/capture/queue/retry', 'POST', { id: row.id })
+        const local = (await localOutboxStore.list()).find((i) => i.clientId === row.clientId)
+        if (local !== undefined) {
+          const { serverQueued: _held, ...rest } = local as HandedOffItem
+          await localOutboxStore.put({ ...rest, state: 'waiting', tries: 0 })
+          await drainLocalOutbox(undefined, { force: new Set([row.clientId]) })
+        }
+        setNote(t('capture.console.server.retried'))
+        await refresh()
+      } catch {
+        setNote(t('capture.console.server.retryFailed'))
+      } finally {
+        setBusy(false)
+      }
+    },
+    [refresh, t],
   )
 
   const toggle = useCallback((id: string) => {
@@ -202,6 +262,53 @@ export function CaptureQueuePanel() {
               {t('capture.console.retrySelected', { count: selected.size })}
             </Button>
           </div>
+        )}
+        {serverRows.length > 0 && (
+          <Callout tone="neutral" title={t('capture.console.server.title')}>
+            <p className="text-xs" data-testid="capture-console-server-counts">
+              {t('capture.console.server.counts', {
+                waiting: serverRows.filter((r) => r.state !== 'parked').length,
+                parked: serverRows.filter((r) => r.state === 'parked').length,
+              })}
+            </p>
+            <ul className="mt-1 space-y-1">
+              {serverRows.map((r) => (
+                <li
+                  key={r.id}
+                  className="flex flex-wrap items-center justify-between gap-2"
+                  data-testid="capture-console-server-row"
+                >
+                  <span className="flex flex-wrap items-center gap-2">
+                    <Badge tone={r.state === 'parked' ? 'warning' : 'neutral'}>
+                      {t('capture.console.server.badge')}
+                    </Badge>
+                    <span className="text-xs text-tertiary">
+                      {t('capture.console.attempts', { count: r.attempts })}
+                    </span>
+                    <span className="text-xs text-tertiary">
+                      {formatMoment(Date.parse(r.queuedAt), locale)}
+                    </span>
+                  </span>
+                  <span className="flex gap-2">
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      disabled={busy}
+                      onClick={() => void retryServerOne(r)}
+                    >
+                      {t('capture.console.retry')}
+                    </Button>
+                    <a
+                      className="inline-flex items-center text-sm underline"
+                      href={`/inbox?target=${encodeURIComponent(r.clientId)}`}
+                    >
+                      {t('capture.console.server.open')}
+                    </a>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </Callout>
         )}
         {items === null ? null : rows.length === 0 ? (
           <p className="text-sm text-tertiary">{t('capture.console.empty')}</p>
