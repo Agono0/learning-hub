@@ -51,6 +51,7 @@ import { OnlineIdentityLabel } from '@/components/OnlineIdentityLabel'
 import {
   BundleImportPanel,
   GovernanceChecklistPanel,
+  InstalledThemesPanel,
   LibraryPublishPanel,
   LibraryRating,
   LibraryStatusChip,
