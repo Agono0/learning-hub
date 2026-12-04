@@ -3,6 +3,8 @@ import { useConfirm } from '@/components/ui/use-confirm'
 import React, { useEffect, useRef, useState } from 'react'
 import type { Page } from '@learning-hub/core/pages/index'
 import { PageTree } from './PageTree'
+import { PageTreeBulkBar } from './PageTreeBulkBar'
+import { useTreeSelection } from './useTreeSelection'
 import { ArchivedPageList } from './designer/ArchivedPageList'
 import { activePageList, archivedPageList } from '@learning-hub/core/pages/archive'
 import { Breadcrumbs } from './Breadcrumbs'
@@ -58,6 +60,8 @@ import { WorkspaceBackupPanel } from './WorkspaceBackupPanel'
 import { BackupHealthPanel } from './BackupHealth'
 import { A11yPanel } from './A11yPanel'
 import { HistoryPanel } from './HistoryPanel'
+import { PageSurgeryPanel } from './PageSurgeryPanel'
+import { PageChangeBanner } from './PageChangeBanner'
 import { SyncStatusBar } from './SyncStatusBar'
 import { LearningPathPanel } from './LearningPathPanel'
 import { LivePreviewEditor } from './editor/LivePreviewEditor'
@@ -237,6 +241,8 @@ export function PageWorkspace() {
   const [tagVersion, setTagVersion] = useState(0)
   const [propsVersion, setPropsVersion] = useState(0)
   const favorites = usePins(workspaceId)
+  // The tree's bulk selection (spec 04.31 PGS-420). The rules are `core/pages/tree-selection`.
+  const treeSelection = useTreeSelection()
   const [searchSeed, setSearchSeed] = useState<{ query: string; n: number } | null>(null)
   const [templateSignal, setTemplateSignal] = useState(0)
   const seedSearch = (query: string) => setSearchSeed((s) => ({ query, n: (s?.n ?? 0) + 1 }))
@@ -839,6 +845,15 @@ export function PageWorkspace() {
           />
           <PageTree
             search={search}
+            selectedIds={new Set(treeSelection.selected)}
+            onSelect={(id, mode) =>
+              mode === 'toggle'
+                ? treeSelection.toggle(id)
+                : mode === 'range'
+                  ? treeSelection.range(id)
+                  : treeSelection.clear()
+            }
+            onVisibleRows={treeSelection.setVisibleRows}
             pinnedIds={new Set(favorites.pins.map((p) => p.pageId))}
             onTogglePin={(id, pinned) => void (pinned ? favorites.unpin(id) : favorites.pin(id))}
             pages={pages}
@@ -864,6 +879,26 @@ export function PageWorkspace() {
               setNotice,
               tr,
             })}
+          />
+          <p role="status" aria-live="polite" className="px-1 text-xs">
+            {treeSelection.announceCount === null
+              ? ''
+              : tr('s6d.bulk.announce', { count: treeSelection.announceCount })}
+          </p>
+          <PageTreeBulkBar
+            workspaceId={workspaceId}
+            pages={pages}
+            selected={treeSelection.selected}
+            limit={treeSelection.limit}
+            onClear={treeSelection.clear}
+            run={action}
+            ask={ask}
+            onDone={async () => {
+              await refresh(workspaceId)
+            }}
+            onNotice={setNotice}
+            onError={setError}
+            t={tr}
           />
           <RecentsList
             recents={recents}
@@ -1192,6 +1227,13 @@ export function PageWorkspace() {
                     headerDate={detail.page.headerDate}
                     locale={uiLocale ?? 'en'}
                   />
+                  <PageChangeBanner
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    locale={uiLocale ?? 'en'}
+                    onOpenHistory={() => setShowHistory(true)}
+                    t={tr}
+                  />
                   <PageWorkflow
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
@@ -1513,6 +1555,11 @@ export function PageWorkspace() {
                     t={(key) => translator.t(key)}
                   />
                   <HistoryPanel
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <PageSurgeryPanel
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
                     t={(key, params) => translator.t(key, params)}

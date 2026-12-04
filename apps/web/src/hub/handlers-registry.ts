@@ -315,6 +315,7 @@ import * as mindmaps from '../server/handlers/mindmaps/route'
 import * as notesId from '../server/handlers/notes/[id]/route'
 import * as notes from '../server/handlers/notes/route'
 import * as pages from '../server/handlers/pages/route'
+import * as pagesBulk from '../server/handlers/pages/bulk/route'
 import * as vaultExport from '../server/handlers/vault/export/route'
 import * as vaultImport from '../server/handlers/vault/import/route'
 import * as vaultRuns from '../server/handlers/vault/runs/route'
@@ -376,6 +377,7 @@ import * as examAttemptStatistics from '../server/handlers/exam-attempts/statist
 import * as blocksIdDirection from '../server/handlers/blocks/[id]/route'
 import * as pagesIdUnread from '../server/handlers/pages/[id]/unread/route'
 import * as pagesIdSeen from '../server/handlers/pages/[id]/seen/route'
+import * as pagesIdChanges from '../server/handlers/pages/[id]/changes/route'
 import * as linkIndexDiagnostics from '../server/handlers/link-index/diagnostics/route'
 // L8c: diagnostics screens read a written measurement (22.10, 22.22).
 import * as diagnosticsSpecHonesty from '../server/handlers/diagnostics/spec-honesty/route'
@@ -1519,7 +1521,9 @@ add('billing/tax-exemption', billingTaxExemption)
 add('vault/shred', vaultShred)
 add('blocks/[id]', blocksIdDirection)
 add('pages/[id]/unread', pagesIdUnread)
+add('pages/bulk', pagesBulk)
 add('pages/[id]/seen', pagesIdSeen)
+add('pages/[id]/changes', pagesIdChanges)
 add('link-index/diagnostics', linkIndexDiagnostics)
 add('diagnostics/spec-honesty', diagnosticsSpecHonesty)
 add('diagnostics/capacity', diagnosticsCapacity)

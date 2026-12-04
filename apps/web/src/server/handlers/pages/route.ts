@@ -106,6 +106,7 @@ export function pageIdFromPath(pathname: string): string | null {
  * `tests/pages-literal-segments.test.ts`, so a new fixed route cannot be forgotten here.
  */
 export const PAGES_LITERAL_SEGMENTS: ReadonlySet<string> = new Set([
+  'bulk',
   'daily',
   'graph',
   'learning-path',
