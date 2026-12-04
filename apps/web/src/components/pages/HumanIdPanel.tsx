@@ -171,7 +171,7 @@ export function HumanIdPanel({
   )
   if (failed)
     return (
-      <p data-testid="human-id-failed" className="mt-4 text-xs text-danger-text">
+      <p role="alert" data-testid="human-id-failed" className="mt-4 text-xs text-danger-text">
         {t('s6aj.humanId.failed')}
       </p>
     )

@@ -138,7 +138,7 @@ export function HomeCustomizeView({
       <h2 className="text-sm font-medium text-neutral-800 dark:text-neutral-200">
         {t('s6aj.home.customize')}
       </h2>
-      {failed && <p className="mt-1 text-xs text-danger-text">{t('s6aj.home.failed')}</p>}
+      {failed && <p role="alert" className="mt-1 text-xs text-danger-text">{t('s6aj.home.failed')}</p>}
       <ul className="mt-2 space-y-1 text-xs">
         {layout.map((entry, index) => (
           <li key={entry.kind} className="flex items-center gap-2">

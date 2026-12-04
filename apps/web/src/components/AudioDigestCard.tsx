@@ -114,7 +114,7 @@ export function AudioDigestCard({ className }: AudioDigestCardProps) {
       {q.isLoading ? (
         <div className="h-16 animate-pulse rounded-lg bg-neutral-200 dark:bg-neutral-800" />
       ) : q.isError ? (
-        <p className="text-xs text-danger-text dark:text-danger-text">
+        <p role="alert" className="text-xs text-danger-text dark:text-danger-text">
           {t('s4n.commute.digestErr')}
         </p>
       ) : cues.length === 0 ? (

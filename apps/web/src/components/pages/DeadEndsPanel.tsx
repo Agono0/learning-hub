@@ -128,7 +128,7 @@ export function DeadEndsPanel({
   }, [workspaceId])
   if (failed)
     return (
-      <p data-testid="dead-ends-failed" className="mt-4 text-xs text-danger-text">
+      <p role="alert" data-testid="dead-ends-failed" className="mt-4 text-xs text-danger-text">
         {t('s6aj.deadEnds.failed')}
       </p>
     )
