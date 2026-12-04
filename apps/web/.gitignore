@@ -8,6 +8,7 @@ render-preview/billing-screen-bundle.js
 render-preview/public-reader-bundle.js
 render-preview/practice-bundle.js
 render-preview/schedule-bundle.js
+render-preview/focus-plan-bundle.js
 render-preview/panel-sweep.css
 render-preview/sweep/gen/
 render-preview/exam-a11y-bundle.js

@@ -2,7 +2,7 @@
  * /api/planner/blocks — the dated study blocks a plan becomes (spec 19.2 PLN-110, 19.24 PLN-323).
  *
  * GET  ?from=YYYY-MM-DD&to=YYYY-MM-DD  → the stored blocks of that range, day by day, with the
- *      minutes each day holds.
+ *      minutes each day holds, and `unassigned`: the seconds focused on blocks that no longer exist.
  * POST { days: [...], gapMinutes?, dryRun? }  → place the saved weekly template into the days the
  *      caller passes (study hours, busy intervals, the earliest minute that may be used today).
  *      `dryRun: true` returns the placement only; otherwise the week is replaced in one transaction
@@ -15,7 +15,12 @@
  */
 import { z } from 'zod'
 import { placeWeeklyPlan, type WeeklyPlan } from '@learning-hub/core'
-import { getSavedStudyPlan, listPlannedBlocks, replacePlannedBlocks } from '@learning-hub/db'
+import {
+  getSavedStudyPlan,
+  listPlannedBlocks,
+  replacePlannedBlocks,
+  unassignedSecondsByDay,
+} from '@learning-hub/db'
 import { requirePrincipal } from '@/lib/auth'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 
@@ -59,7 +64,9 @@ export const GET = withRoute(async (req: Request) => {
     day.blocks.push(block)
     days.set(block.date, day)
   }
-  return Response.json({ ok: true, from, to, blocks, days: [...days.values()] })
+  // Focused seconds whose block is gone, per day (F15): shown as "not on a block", never recreated.
+  const unassigned = unassignedSecondsByDay({ from, to })
+  return Response.json({ ok: true, from, to, blocks, days: [...days.values()], unassigned })
 })
 
 /** POST /api/planner/blocks — place the saved template, then store it unless `dryRun`. */

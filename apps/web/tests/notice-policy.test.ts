@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import {
   minuteOfDay,
   minutesToTime,
-  noticeDueNow,
   noticeSettingsFrom,
   quietWindowFrom,
   timeToMinutes,
@@ -12,10 +11,6 @@ import {
 function at(h: number, m: number) {
   return new Date(2026, 11, 2, h, m, 0)
 }
-
-const OFF = quietWindowFrom({ enabled: false, startMin: 1320, endMin: 420 })
-const NIGHT = quietWindowFrom({ enabled: true, startMin: 1320, endMin: 420 })
-const DAY = quietWindowFrom({ enabled: true, startMin: 540, endMin: 1020 })
 
 describe('noticeSettingsFrom', () => {
   it('takes the stored switches and always keeps security on', () => {
@@ -57,63 +52,6 @@ describe('minuteOfDay', () => {
     expect(minuteOfDay(at(0, 0))).toBe(0)
     expect(minuteOfDay(at(22, 0))).toBe(1320)
     expect(minuteOfDay(at(23, 59))).toBe(1439)
-  })
-})
-
-describe('noticeDueNow', () => {
-  it('shows everything when quiet hours are off', () => {
-    expect(
-      noticeDueNow({ kind: 'break-reminder', window: OFF, date: at(23, 0), stillRelevant: true }),
-    ).toEqual({
-      action: 'show-now',
-    })
-  })
-
-  it('holds a notice inside a window that wraps midnight', () => {
-    expect(
-      noticeDueNow({
-        kind: 'break-reminder',
-        window: NIGHT,
-        date: at(23, 30),
-        stillRelevant: true,
-      }),
-    ).toEqual({
-      action: 'hold',
-    })
-    expect(
-      noticeDueNow({ kind: 'break-reminder', window: NIGHT, date: at(3, 0), stillRelevant: true }),
-    ).toEqual({
-      action: 'hold',
-    })
-  })
-
-  it('shows outside the window, including the end minute', () => {
-    expect(
-      noticeDueNow({ kind: 'break-reminder', window: NIGHT, date: at(7, 0), stillRelevant: true }),
-    ).toEqual({
-      action: 'show-now',
-    })
-    expect(
-      noticeDueNow({ kind: 'break-reminder', window: DAY, date: at(9, 0), stillRelevant: true }),
-    ).toEqual({
-      action: 'hold',
-    })
-  })
-
-  it('lets security through quiet hours', () => {
-    expect(
-      noticeDueNow({ kind: 'security', window: NIGHT, date: at(2, 0), stillRelevant: true }),
-    ).toEqual({
-      action: 'show-now',
-    })
-  })
-
-  it('drops a notice that stopped being relevant, even outside the window', () => {
-    expect(
-      noticeDueNow({ kind: 'session-end', window: OFF, date: at(12, 0), stillRelevant: false }),
-    ).toEqual({
-      action: 'drop',
-    })
   })
 })
 

@@ -125,6 +125,13 @@
       "reason": "builds a YYYY-MM-DD date key for grouping, comparison or a file name"
     }
   ],
+  "packages/core/src/focus/plan-handoff/block-mapper.ts": [
+    {
+      "rule": "hardcoded-format-locale",
+      "max": 1,
+      "reason": "reads one field out of a named zone with formatToParts; the value read is a number, not text on a screen"
+    }
+  ],
   "packages/core/src/forms/schedule.ts": [
     {
       "rule": "hardcoded-format-locale",

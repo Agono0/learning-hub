@@ -121,6 +121,7 @@ import { examDateRemindersMigration } from './624-exam-date-reminders'
 import { examIntegrityEventsMigration } from './625-exam-integrity-events'
 import { examDisputesMigration } from './626-exam-disputes'
 import { examCertificatesMigration } from './627-exam-certificates'
+import { focusBlockLinkMigration } from './628-focus-block-link'
 import { captureQueueMigration } from './629-capture-queue'
 import { captureMailNotifiedMigration } from './631-capture-mail-notified'
 import { captureAttachmentsMigration } from './632-capture-attachments'
@@ -870,6 +871,9 @@ export const MIGRATIONS: readonly Migration[] = [
   examDisputesMigration,
   // Certificates issued for a result (C10). Number 627, reserved for S11.
   examCertificatesMigration,
+  // A session names the plan block it ran on, and a block remembers how it went (F13). Number 628,
+  // reserved for S1: four additive columns, no foreign key, because a block row is replaced by day key.
+  focusBlockLinkMigration,
   // The server-side capture queue (CRL-007). Number 629, section 3 slice S2: a row per queued
   // capture so two browsers draining at once are ordered against each other and a parked item is
   // visible from any device.

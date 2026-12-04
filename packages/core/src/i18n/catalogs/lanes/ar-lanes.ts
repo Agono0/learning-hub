@@ -83,9 +83,19 @@ import { ar as ar_c1_capture_intake } from './c1-capture-intake.ar'
 import { ar as ar_c3_page_canvas } from './c3-page-canvas.ar'
 import { ar as ar_c4_focus_scene } from './c4-focus-scene.ar'
 import { ar as ar_c4b_focus_long } from './c4b-focus-long.ar'
+import { ar as ar_c4c_focus_movement } from './c4c-focus-movement.ar'
 import { ar as ar_c4c_focus_wiring } from './c4c-focus-wiring.ar'
 import { ar as ar_c6_platform_server } from './c6-platform-server.ar'
 import { ar as ar_cap_capture_organize } from './cap-capture-organize.ar'
+import { ar as ar_foc_block_start } from './foc-block-start.ar'
+import { ar as ar_foc_end } from './foc-end.ar'
+import { ar as ar_foc_notes } from './foc-notes.ar'
+import { ar as ar_foc_phone } from './foc-phone.ar'
+import { ar as ar_foc_room } from './foc-room.ar'
+import { ar as ar_foc_start } from './foc-start.ar'
+import { ar as ar_foc_strip } from './foc-strip.ar'
+import { ar as ar_foc_week } from './foc-week.ar'
+import { ar as ar_foc_writeback } from './foc-writeback.ar'
 import { ar as ar_fpf_forms_prefill } from './fpf-forms-prefill.ar'
 import { ar as ar_insights_method } from './insights-method.ar'
 import { ar as ar_l1_editor_databases } from './l1-editor-databases.ar'
@@ -287,9 +297,19 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_c3_page_canvas,
   ar_c4_focus_scene,
   ar_c4b_focus_long,
+  ar_c4c_focus_movement,
   ar_c4c_focus_wiring,
   ar_c6_platform_server,
   ar_cap_capture_organize,
+  ar_foc_block_start,
+  ar_foc_end,
+  ar_foc_notes,
+  ar_foc_phone,
+  ar_foc_room,
+  ar_foc_start,
+  ar_foc_strip,
+  ar_foc_week,
+  ar_foc_writeback,
   ar_fpf_forms_prefill,
   ar_insights_method,
   ar_l1_editor_databases,

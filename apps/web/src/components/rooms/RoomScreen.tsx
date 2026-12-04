@@ -10,6 +10,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import type { RoomMessage, StudyRoomState } from '@learning-hub/core/online'
+import {
+  canControlTimer,
+  estimateOffsetMs,
+  offsetStale,
+  type OffsetSample,
+} from '@learning-hub/core/ambient/shared-timer'
+import {
+  NO_ROOM_MEMBERSHIP,
+  ROOM_LEFT_NOTE_KEY,
+  ROOM_MEMBERSHIP_HEARTBEAT_MS,
+  seatedMembership,
+} from '@learning-hub/core/focus/resume/room-presence'
 
 import { apiGet } from '@/lib/transport'
 import {
@@ -22,7 +34,10 @@ import {
 import { createOpenJoiner } from '@/lib/room-join'
 import { roomErrorKey } from '@/lib/room-error'
 import { useStoredSetting } from '@/lib/settings-store'
-import { Button, Callout, Panel, TextField } from '@/ui'
+import { Badge, Button, Callout, Panel, TextField } from '@/ui'
+import { SharedTimerChip } from '@/components/ambient/SharedTimerChip'
+import { timerFromRoom, timerRefusalKey } from '@/lib/shared-timer-view'
+import { ROOM_MEMBERSHIP_KEY, readRoomMembership, writeRoomMembership } from '@/lib/room-membership'
 import { RoomHostPanel, type RoomHostAction } from './RoomHostPanel'
 import { mayUseHostTools, seatCounts } from '@/lib/rooms-host-view'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -32,7 +47,12 @@ interface RoomInfo {
   room: StudyRoomState
   server: string
   joinAssertion?: unknown
+  /** The room object's clock when it answered, for measuring this device's offset. */
+  serverNowMs?: number
 }
+
+/** The offset samples kept; the one with the shortest round trip wins (AMB-803). */
+const OFFSET_SAMPLES_KEPT = 5
 
 export function RoomScreen({ code }: { code: string }) {
   const locale = useStoredSetting<string>('language.locale')
@@ -48,6 +68,11 @@ export function RoomScreen({ code }: { code: string }) {
   const [offer, setOffer] = useState<SeatOfferFrame | null>(null)
   const [chatInput, setChatInput] = useState('')
   const socketRef = useRef<OnlineSocket<StudyRoomState, RoomMessage> | null>(null)
+  const [offsetMs, setOffsetMs] = useState(0)
+  const [following, setFollowing] = useState(true)
+  const [timerNotice, setTimerNotice] = useState<string | null>(null)
+  const samplesRef = useRef<OffsetSample[]>([])
+  const measuredAtRef = useRef<number | null>(null)
 
   const identity = useQuery({
     queryKey: ['online-identity'],
@@ -55,10 +80,40 @@ export function RoomScreen({ code }: { code: string }) {
       apiGet<{ identity: { userId?: string; alias?: string } }>('/api/online/identity'),
   })
 
+  /**
+   * Reads the room and, from the same round trip, one clock sample: the server clock it stamped
+   * against when the request left and when the answer arrived. Server minus client, never a guess.
+   */
+  const fetchInfo = useCallback(async () => {
+    const sentMs = Date.now()
+    const data = await apiGet<RoomInfo>(`/api/online/rooms?code=${encodeURIComponent(code)}`)
+    const receivedMs = Date.now()
+    if (typeof data.serverNowMs === 'number') {
+      samplesRef.current = [
+        ...samplesRef.current.slice(-(OFFSET_SAMPLES_KEPT - 1)),
+        { sentMs, serverMs: data.serverNowMs, receivedMs },
+      ]
+      const next = estimateOffsetMs(samplesRef.current)
+      if (next !== null) {
+        measuredAtRef.current = receivedMs
+        setOffsetMs(next)
+      }
+    }
+    return data
+  }, [code])
+
   const info = useQuery({
     queryKey: ['room', code, 'info'],
-    queryFn: () => apiGet<RoomInfo>(`/api/online/rooms?code=${encodeURIComponent(code)}`),
+    queryFn: fetchInfo,
   })
+
+  // The offset is measured again every 60 seconds, without touching the socket.
+  useEffect(() => {
+    const id = setInterval(() => {
+      if (offsetStale(measuredAtRef.current, Date.now(), false)) void fetchInfo().catch(() => {})
+    }, 15_000)
+    return () => clearInterval(id)
+  }, [fetchInfo])
 
   /** The host refusal codes, said in the reader's language. */
   const hostNotice = useCallback(
@@ -107,12 +162,15 @@ export function RoomScreen({ code }: { code: string }) {
         onChat: (message) => setMessages((prev) => [...prev.slice(-60), message]),
         onWelcome: (welcome) => {
           setOwnId(welcome.participantId)
+          // One-way and unmeasured: used only until a round-trip sample exists.
+          if (measuredAtRef.current === null) setOffsetMs(welcome.serverNowMs - Date.now())
           setWaiting(null)
           setOffer(null)
         },
         onQueued: (frame) => setWaiting(frame),
         onSeatOffered: (frame) => setOffer(frame),
         onHostRefused: (refused) => setNotice(hostNotice(refused)),
+        onTimerRefused: (refused) => setTimerNotice(t(timerRefusalKey(refused))),
         onChatRefused: () => setNotice(t('rooms.chat.muted')),
         onQueueRefused: () => setNotice(t('rooms.queue.refused')),
         onFrameRefused: () => setNotice(t('rooms.frame.failed')),
@@ -140,6 +198,18 @@ export function RoomScreen({ code }: { code: string }) {
     }
   }, [])
 
+  /**
+   * The room object owns the timer and checks who may start, pause or resume it. Nothing is
+   * applied here: the server broadcasts the new block, and a refusal leaves the room as it was.
+   */
+  const sendTimerFrame = (
+    type: 'timer_start' | 'timer_pause' | 'timer_resume',
+    isBreak?: boolean,
+  ) => {
+    setTimerNotice(null)
+    socketRef.current?.send(isBreak === undefined ? { type } : { type, isBreak })
+  }
+
   const sendAction = (action: RoomHostAction) => {
     setNotice(null)
     socketRef.current?.send({ type: 'host_action', ...action })
@@ -151,6 +221,49 @@ export function RoomScreen({ code }: { code: string }) {
     socketRef.current?.send({ type: 'chat', content: chatInput.trim() })
     setChatInput('')
   }
+
+  const seated = room !== null && ownId !== null && room.participants.some((p) => p.id === ownId)
+  const ownIsHost = room !== null && ownId !== null && room.hostId === ownId
+
+  // This device may say it is in this room only while the socket holds a seat. The record is
+  // refreshed on a heartbeat and cleared the moment the seat or the screen goes.
+  useEffect(() => {
+    if (!seated || status !== 'connected') return
+    const write = () => writeRoomMembership(seatedMembership(code, ownIsHost, Date.now()))
+    write()
+    const id = setInterval(write, ROOM_MEMBERSHIP_HEARTBEAT_MS)
+    return () => {
+      clearInterval(id)
+      const stored = readRoomMembership()
+      if (stored.roomCode === code) writeRoomMembership(NO_ROOM_MEMBERSHIP)
+    }
+  }, [seated, status, code, ownIsHost])
+
+  // Leaving from the focus screen clears the record; this screen then really leaves the room.
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== ROOM_MEMBERSHIP_KEY) return
+      let stored = NO_ROOM_MEMBERSHIP
+      try {
+        if (event.newValue) stored = JSON.parse(event.newValue)
+      } catch {
+        return
+      }
+      if (stored.roomCode === code) return
+      socketRef.current?.disconnect()
+      setOwnId(null)
+      setNotice(t(ROOM_LEFT_NOTE_KEY))
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [code, t])
+
+  const roomTimer = room ? timerFromRoom(room) : null
+  const canControl =
+    room !== null &&
+    roomTimer !== null &&
+    ownId !== null &&
+    canControlTimer(roomTimer.permission, ownId, room.hostId)
 
   const counts = room ? seatCounts(room) : null
   const tools = room ? mayUseHostTools(room, ownId) : false
@@ -235,6 +348,67 @@ export function RoomScreen({ code }: { code: string }) {
           </p>
         ) : null}
       </Panel>
+
+      {roomTimer ? (
+        <Panel title={t('rooms.timer.label', { room: room.title })}>
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge tone={room.isBreak ? 'accent' : 'success'}>
+              {room.isBreak ? t('rooms.timer.phase.break') : t('rooms.timer.phase.focus')}
+            </Badge>
+            <SharedTimerChip
+              roomName={room.title}
+              timer={roomTimer}
+              offsetMs={offsetMs}
+              following={following}
+              onFollowingChange={setFollowing}
+            />
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {roomTimer.status === 'running' ? (
+              <Button
+                variant="ghost"
+                disabled={!canControl}
+                onClick={() => sendTimerFrame('timer_pause')}
+              >
+                {t('rooms.timer.action.pause')}
+              </Button>
+            ) : roomTimer.status === 'paused' ? (
+              <Button
+                variant="ghost"
+                disabled={!canControl}
+                onClick={() => sendTimerFrame('timer_resume')}
+              >
+                {t('rooms.timer.action.resume')}
+              </Button>
+            ) : (
+              <>
+                <Button
+                  variant="ghost"
+                  disabled={!canControl}
+                  onClick={() => sendTimerFrame('timer_start', false)}
+                >
+                  {t('rooms.timer.action.start')}
+                </Button>
+                <Button
+                  variant="ghost"
+                  disabled={!canControl}
+                  onClick={() => sendTimerFrame('timer_start', true)}
+                >
+                  {t('rooms.timer.action.startBreak')}
+                </Button>
+              </>
+            )}
+          </div>
+          {!canControl ? (
+            <p className="text-xs text-tertiary">{t('rooms.timer.hostOnly')}</p>
+          ) : null}
+          {timerNotice ? (
+            <p className="text-xs text-danger-text" role="status">
+              {timerNotice}
+            </p>
+          ) : null}
+        </Panel>
+      ) : null}
 
       {tools ? <RoomHostPanel room={room} ownId={ownId} t={t} onAction={sendAction} /> : null}
 
