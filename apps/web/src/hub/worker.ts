@@ -39,6 +39,7 @@ import { getRawDb, initDb } from '@learning-hub/db'
 import { initSqliteWasm } from '@learning-hub/db/src/driver/sqlite-wasm'
 import { matchRoute } from './handlers-registry'
 import type { HubFromWorker, HubInitMessage, HubRequestMessage, HubToWorker } from './protocol'
+import { ensureCatalog } from '@learning-hub/core/i18n/catalogs/registry'
 import { ensurePluginsLoaded } from '@/lib/plugins'
 import { setNetworkFetch } from '@learning-hub/ai-adapters'
 import { setRemoteFetch } from '../server/net'
@@ -138,6 +139,14 @@ async function boot(msg: HubInitMessage): Promise<{ persistent: boolean }> {
   } catch (err) {
     console.warn('[hub-worker] plugin bootstrap skipped:', err)
   }
+
+  // An Arabic device gets Arabic handler messages, which resolve their keys against the live
+  // catalog synchronously. The catalog is a chunk of its own (`import('./ar')` inside
+  // `ensureCatalog`), loaded here instead of at module scope so a device that reads English never
+  // downloads it; a response that lands before it arrives falls back to English for that one
+  // answer, never to a blank string. Not awaited: boot does not wait on a language.
+  const deviceLocale = (globalThis.navigator?.language ?? '').toLowerCase()
+  if (deviceLocale.startsWith('ar')) void ensureCatalog('ar')
 
   ready = true
   return { persistent: poolActive }

@@ -13,12 +13,12 @@
  */
 import { z, ZodError } from 'zod'
 // Catalogs are synchronous on the server: an Arabic response must not come back English, and a
-// handler never boots a locale. Every handler goes through this module, so registering the Arabic
-// catalog here is the one place that covers all of them, and it stays out of the browser graph
-// because nothing a page imports reaches this file (i18n/catalogs/registry.ts explains the split).
-import { ar as arabicCatalog } from '@learning-hub/core/i18n/catalogs/ar'
-import { en as wholeEnglish } from '@learning-hub/core/i18n/catalogs/en'
-import { registerCatalog, registerWholeEnglish } from '@learning-hub/core/i18n/catalogs/registry'
+// handler never boots a locale. That registration used to live HERE, because every handler goes
+// through this module and nothing a page imports reached it. The hub worker is the exception: it is
+// a browser graph that imports this module for `withRoute`, so the static Arabic import put the
+// whole 2.6 MB catalog (ar + every Arabic lane) in the worker's boot payload. It moved to
+// `src/server/register-catalogs.ts`, which the Node server loads from `instrumentation.ts`; the
+// worker loads the same chunk on demand instead (see hub/worker.ts).
 import { errorCode, logLine } from '@learning-hub/core/vault/logs'
 import {
   CardNotFoundError,
@@ -39,9 +39,6 @@ import {
   INVALID_QUERY_MESSAGE,
 } from '@learning-hub/core/platform-server/http'
 
-registerCatalog('ar', arabicCatalog)
-// English lanes load per surface in the browser, but a handler has no surface: it needs every key now.
-registerWholeEnglish(wholeEnglish)
 
 /**
  * Timezone offset in `Date#getTimezoneOffset()` semantics — the client sends

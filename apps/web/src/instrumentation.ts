@@ -22,6 +22,8 @@ export async function register(): Promise<void> {
     import('./server/pinned-sender'),
     import('./server/pinned-fetch-node'),
     import('@learning-hub/core/admin/invite-mail'),
+    // Registers the Arabic catalog for every handler before the first request (see the module).
+    import('./server/register-catalogs'),
   ])
   const tokenProblem = mail.mailWebhookTokenProblem(process.env[mail.MAIL_WEBHOOK_TOKEN_ENV])
   if (tokenProblem) throw new Error(`[mail-webhook] ${tokenProblem}`)
