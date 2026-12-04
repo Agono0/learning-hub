@@ -36,11 +36,12 @@ import {
   canLoadMore,
   type SearchPageState,
 } from '@/lib/scoped-search'
-import { ClayIn, Stagger, StaggerItem, staggerDelay } from '@/lib/motion'
+import { staggerDelay } from '@/lib/motion'
 import { createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import { JournalSearchNotice } from '@/components/JournalSearchNotice'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { MotionSurface, MotionItem } from '@/motion'
 
 interface SearchHit {
   kind: string
@@ -163,13 +164,13 @@ function SearchResultRow({ hit, query }: { hit: SearchHit; query: string }) {
 /** A list of results, animated in one stagger per query. */
 function ResultList({ hits, query }: { hits: SearchHit[]; query: string }) {
   return (
-    <Stagger key={query} className="space-y-2">
+    <MotionSurface id="search.page.list" key={query} className="space-y-2">
       {hits.map((hit, index) => (
-        <StaggerItem key={`${hit.kind}:${hit.id}`} index={index}>
+        <MotionItem key={`${hit.kind}:${hit.id}`} index={index}>
           <SearchResultRow hit={hit} query={query} />
-        </StaggerItem>
+        </MotionItem>
       ))}
-    </Stagger>
+    </MotionSurface>
   )
 }
 
@@ -230,16 +231,16 @@ function SearchPageInner() {
       {/* Entrance beats: header → search panel. SSR-safe — ClayIn renders the
           final state server-side and animates client-side only when motionOK()
           allows (reduced-motion / e-ink never see it). */}
-      <ClayIn>
+      <MotionSurface id="search.page">
         <PageHeader
           title="Search Everything"
           subtitle="Full-text search across all 17 knowledge surfaces plus your tasks — notes, cards, lessons, journal, quotes, reading, mind maps, canvases, palaces, goals, habits, captures and tutor chats."
         />
-      </ClayIn>
+      </MotionSurface>
 
       <JournalSearchNotice locale={locale} />
 
-      <ClayIn delayS={staggerDelay(1)}>
+      <MotionSurface id="search.page" delayS={staggerDelay(1)}>
         <Panel>
           <div className="relative">
             <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" />
@@ -419,7 +420,7 @@ function SearchPageInner() {
             }}
           />
         </Panel>
-      </ClayIn>
+      </MotionSurface>
 
       {/* Results — the hit list staggers in per search (40ms steps, capped by
           the foundation). The Stagger is re-keyed per query+filter so every new
@@ -492,9 +493,13 @@ function SearchPageInner() {
                 )}
               </div>
             )}
-            <Stagger key={`${debounced}|${activeScope}`} className="space-y-2">
+            <MotionSurface
+              id="search.page.list"
+              key={`${debounced}|${activeScope}`}
+              className="space-y-2"
+            >
               {shown.map((hit, i) => (
-                <StaggerItem key={`${hit.kind}:${hit.id}`} index={i}>
+                <MotionItem key={`${hit.kind}:${hit.id}`} index={i}>
                   <Link
                     // Every result is a route: a page of results would prefetch the lot.
                     prefetch={false}
@@ -518,9 +523,9 @@ function SearchPageInner() {
                       <Marked text={hit.snippet} ranges={hit.snippetRanges} />
                     </p>
                   </Link>
-                </StaggerItem>
+                </MotionItem>
               ))}
-            </Stagger>
+            </MotionSurface>
             {!search.more && shown.length >= 5000 && (
               <Callout tone="neutral">
                 You reached the browsing limit. Narrow the query to find more specific records.

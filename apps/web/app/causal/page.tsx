@@ -13,9 +13,9 @@
 import React from 'react'
 import { GitFork, Sparkles, Layers, Compass } from 'lucide-react'
 import { PageHeader } from '@/ui'
-import { ClayIn } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { CounterfactualStudio } from '@/components/CounterfactualStudio'
+import { MotionSurface } from '@/motion'
 
 export default function CausalCounterfactualPage() {
   // GSAP moment for this page: the studio workbench rises in with a capped
@@ -23,7 +23,7 @@ export default function CausalCounterfactualPage() {
   // container — one animation owner per element).
   const studioRevealRef = useGsapReveal<HTMLDivElement>()
   return (
-    <ClayIn as="div" className="space-y-6">
+    <MotionSurface id="causal.page" as="div" className="space-y-6">
       {/* Page Header */}
       <PageHeader
         title="Structural Causal & Counterfactual Studio"
@@ -95,6 +95,6 @@ export default function CausalCounterfactualPage() {
           </div>
         </div>
       </div>
-    </ClayIn>
+    </MotionSurface>
   )
 }

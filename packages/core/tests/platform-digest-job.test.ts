@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { DIGEST_WINDOW_MS, digestWindow } from '../src/platform-server/digest'
 import {
   digestSince,
   digestTargets,
@@ -19,7 +20,11 @@ describe('PLAT-1026 weekly digest job', () => {
     const now = Date.parse('2026-12-02T00:00:00.000Z')
     expect(digestSince(now)).toBe('2026-11-25T00:00:00.000Z')
     expect(DIGEST_WINDOW_DAYS).toBe(7)
-    expect(digestSource).toContain('7 * 24 * 60 * 60 * 1000')
+    // The job takes its window from core's digestWindow, which is the same seven days.
+    const run = new Date('2026-12-02T00:00:00.000Z')
+    expect(digestWindow(run).since).toBe('2026-11-25T00:00:00.000Z')
+    expect(DIGEST_WINDOW_MS).toBe(7 * 24 * 60 * 60 * 1000)
+    expect(digestSource).toContain('digestWindow(now)')
   })
 
   it('acceptance 1: a run with two URLs posts to both', () => {

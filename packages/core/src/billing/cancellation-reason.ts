@@ -16,12 +16,15 @@
 
 export const CANCELLATION_REASONS = [
   'price',
-  'missing feature',
-  'switching tool',
-  'project ended',
+  'missing-feature',
+  'switching-tool',
+  'project-ended',
   'other',
 ] as const
 export type CancellationReason = (typeof CANCELLATION_REASONS)[number]
+
+/** Free text is bounded and never required (XSV-001 rule 1). */
+export const CANCELLATION_TEXT_MAX = 500
 
 export interface Cancellation {
   workspaceId: string
@@ -63,7 +66,9 @@ export function cancel(input: {
       workspaceId: input.workspaceId,
       cancelledAt: input.at,
       reasonChoice: choice,
-      reasonText: input.reasonText?.trim() ? input.reasonText.trim() : null,
+      reasonText: input.reasonText?.trim()
+        ? input.reasonText.trim().slice(0, CANCELLATION_TEXT_MAX)
+        : null,
     },
     samePathWithOrWithoutAnswer: true,
   }
@@ -116,4 +121,90 @@ export function noChurnScoring(): { exists: false; why: string } {
 /** XSV-001 rule 4: the answer is about a moment in the product, not a trait of the person. */
 export function storageBoundary(): { attachedTo: 'the cancellation event'; notTo: 'the profile' } {
   return { attachedTo: 'the cancellation event', notTo: 'the profile' }
+}
+
+/** The answer one cancellation carries once it is checked (decideCancellation). */
+export interface CancellationAnswer {
+  reason: CancellationReason | null
+  text: string | null
+}
+
+export type CancellationDecision =
+  | {
+      ok: true
+      /** Rule: the cancel works identically with or without an answer. */
+      cancelled: true
+      answer: CancellationAnswer | null
+      /** Rule 4: the answer rides the event, never the profile. */
+      storedOn: 'cancellation-event'
+      storedOnProfile: false
+      stepsToCancel: 1
+    }
+  | { ok: false; reason: string }
+
+/**
+ * Cancel with an optional answer. A bad answer never blocks the cancellation:
+ * an unusable answer is dropped, and the cancellation still happens, because the
+ * exit door opens with the same effort whether or not the user talks.
+ */
+export function decideCancellation(input: {
+  answer: { reason: string | null; text: string | null } | null
+}): CancellationDecision {
+  if (input.answer === null) {
+    return {
+      ok: true,
+      cancelled: true,
+      answer: null,
+      storedOn: 'cancellation-event',
+      storedOnProfile: false,
+      stepsToCancel: 1,
+    }
+  }
+  const reason =
+    input.answer.reason !== null &&
+    (CANCELLATION_REASONS as readonly string[]).includes(input.answer.reason)
+      ? (input.answer.reason as CancellationReason)
+      : null
+  const rawText = input.answer.text?.trim() ?? ''
+  const text = rawText === '' ? null : rawText.slice(0, CANCELLATION_TEXT_MAX)
+  const answer: CancellationAnswer | null =
+    reason === null && text === null ? null : { reason, text }
+  return {
+    ok: true,
+    cancelled: true,
+    answer,
+    storedOn: 'cancellation-event',
+    storedOnProfile: false,
+    stepsToCancel: 1,
+  }
+}
+
+/** Rule 2: the confirm screen's shape. */
+export function cancelConfirmShape(): {
+  primaryAction: 'cancel-subscription'
+  questionIsSecondary: true
+  questionRequired: false
+  multiStepSurvey: false
+  extraStepsWhenAnswered: 0
+} {
+  return {
+    primaryAction: 'cancel-subscription',
+    questionIsSecondary: true,
+    questionRequired: false,
+    multiStepSurvey: false,
+    extraStepsWhenAnswered: 0,
+  }
+}
+
+/** Rule 4: what the collected answers are for. */
+export function reasonReporting(): {
+  attachesTo: 'cancellation-event'
+  attachesToPersonProfile: false
+  usedFor: readonly string[]
+} {
+  return {
+    attachesTo: 'cancellation-event',
+    attachesToPersonProfile: false,
+    usedFor: ['reviewing why workspaces leave', 'copy and pricing review'],
+  }
 }

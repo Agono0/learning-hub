@@ -17,8 +17,14 @@
  * metering outage must not stop the product.
  */
 import { LIMIT_REFUSAL_CODE, checkHostedWrite } from '@learning-hub/core/plans'
-import { resolveWorkspaceEntitlements } from '@learning-hub/db'
+import {
+  listLivePublishedPages,
+  resolveWorkspaceEntitlements,
+  setLevelMeter,
+  sitesRepo,
+} from '@learning-hub/db'
 import { ApiError } from '@/lib/api'
+import { currentCycleByLimit } from '@/server/usage-readings'
 
 export interface HostedWriteCheck {
   limitKey: string
@@ -64,4 +70,48 @@ export function guardHostedWrite(input: HostedWriteCheck): void {
   }
   // The logged line travels with the decision, so a caller cannot keep one and drop the other.
   if ('meterOutage' in check && check.meterOutage) console.warn(`[plan-guard] ${check.meterOutage}`)
+}
+
+/**
+ * The published-pages level, in the unit the spec names (USE-001 rule 8: "Publishing counts hosted
+ * pages that exist, not publish actions, so re-publishing does not consume a quota", and the limit
+ * table's own note: "hosted pages that exist"). The unit is a page, so:
+ *
+ * - a standalone published page costs one;
+ * - a live site costs its live page count, with a floor of one, because a live site with no pages is
+ *   still a hosted address;
+ * - a page that is both published alone and inside a live site is one hosted page and is counted
+ *   once, which is why the ids are unioned rather than the counts added.
+ *
+ * Everything this counts is guarded by a route and everything guarded is counted here, so the number
+ * the usage screen shows and the number a refusal is measured against are the same number. Forms
+ * join this count when their publish route is guarded.
+ */
+export function publishedPageLevel(workspaceId: string, now: number): number {
+  const hosted = new Set(listLivePublishedPages(workspaceId, now).map((row) => row.pageId))
+  const liveSites = sitesRepo
+    .listSites(workspaceId)
+    .filter((site) => site.publishedAt !== null && site.unpublishedAt === null)
+  let floor = 0
+  for (const site of liveSites) {
+    const ids = sitesRepo.sitePageIds(site.id)
+    if (ids.length === 0) floor += 1
+    for (const id of ids) hosted.add(id)
+  }
+  return hosted.size + floor
+}
+
+/**
+ * Write the level meter after a publish succeeded, so the usage screen agrees with the rows. Never
+ * read this back for a check: the check computes the level from the rows (see the header).
+ */
+export function recordPublishedPageLevel(workspaceId: string, now: number): void {
+  setLevelMeter({
+    workspaceId,
+    limitKey: 'published_pages',
+    windowStart: currentCycleByLimit('UTC', new Date(now).toISOString()).published_pages,
+    windowEnd: null,
+    unit: 'count',
+    value: publishedPageLevel(workspaceId, now),
+  })
 }

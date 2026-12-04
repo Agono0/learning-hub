@@ -80,13 +80,11 @@ export const MOTION_SURFACES = {
     archetype: 'entrance',
     purpose: 'explain hierarchy',
     note: 'The dashboard lands in slots (header, queue, banners, rows) so the eye reads the order once.',
-    implementedIn: 'app/page.tsx (ClayIn)',
   },
   'dashboard.widget-row': {
     archetype: 'list-stagger',
     purpose: 'explain hierarchy',
     note: 'Widget rows stagger once on first paint; reordering never replays the entrance.',
-    implementedIn: 'app/page.tsx (ClayIn)',
   },
   'review.card-reveal': {
     archetype: 'masked-reveal',
@@ -919,7 +917,6 @@ export const MOTION_SURFACES = {
     archetype: 'entrance',
     purpose: 'explain hierarchy',
     note: 'The page body settles in once on arrival, with staggered children where the page has a list. Still runs on the legacy foundation: it uses a per-block delay the registry component does not offer yet.',
-    implementedIn: 'app/analytics/page.tsx (ClayIn)',
   },
   'arena-3d.page': {
     archetype: 'static',
@@ -972,37 +969,31 @@ export const MOTION_SURFACES = {
     archetype: 'entrance',
     purpose: 'explain hierarchy',
     note: 'The page body settles in once on arrival, with staggered children where the page has a list. Still runs on the legacy foundation: it uses a per-block delay the registry component does not offer yet.',
-    implementedIn: 'app/courses/page.tsx (ClayIn)',
   },
   'courses.certificate.page': {
     archetype: 'entrance',
     purpose: 'explain hierarchy',
     note: 'The page body settles in once on arrival, with staggered children where the page has a list. Still runs on the legacy foundation: it uses a per-block delay the registry component does not offer yet.',
-    implementedIn: 'app/courses/certificate/page.tsx (ClayIn)',
   },
   'courses.course.page': {
     archetype: 'entrance',
     purpose: 'explain hierarchy',
     note: 'The page body settles in once on arrival, with staggered children where the page has a list. Still runs on the legacy foundation: it uses a per-block delay the registry component does not offer yet.',
-    implementedIn: 'app/courses/course/page.tsx (ClayIn)',
   },
   'courses.exam.page': {
     archetype: 'entrance',
     purpose: 'explain hierarchy',
     note: 'The page body settles in once on arrival, with staggered children where the page has a list. Still runs on the legacy foundation: it uses a per-block delay the registry component does not offer yet.',
-    implementedIn: 'app/courses/exam/page.tsx (ClayIn)',
   },
   'courses.lesson.page': {
     archetype: 'entrance',
     purpose: 'explain hierarchy',
     note: 'The page body settles in once on arrival, with staggered children where the page has a list. Still runs on the legacy foundation: it uses a per-block delay the registry component does not offer yet.',
-    implementedIn: 'app/courses/lesson/page.tsx (ClayIn)',
   },
   'courses.new.page': {
     archetype: 'entrance',
     purpose: 'explain hierarchy',
     note: 'The page body settles in once on arrival, with staggered children where the page has a list. Still runs on the legacy foundation: it uses a per-block delay the registry component does not offer yet.',
-    implementedIn: 'app/courses/new/page.tsx (ClayIn)',
   },
   'epistemic.page': {
     archetype: 'entrance',
@@ -1023,7 +1014,6 @@ export const MOTION_SURFACES = {
     archetype: 'entrance',
     purpose: 'explain hierarchy',
     note: 'The page body settles in once on arrival, with staggered children where the page has a list. Still runs on the legacy foundation: it uses a per-block delay the registry component does not offer yet.',
-    implementedIn: 'app/feynman/page.tsx (ClayIn)',
   },
   'games.page': {
     archetype: 'entrance',
@@ -1071,7 +1061,6 @@ export const MOTION_SURFACES = {
     archetype: 'entrance',
     purpose: 'explain hierarchy',
     note: 'The page body settles in once on arrival, with staggered children where the page has a list. Still runs on the legacy foundation: it uses a per-block delay the registry component does not offer yet.',
-    implementedIn: 'app/notes/page.tsx (ClayIn)',
   },
   'notes.transfer.page': {
     archetype: 'entrance',
@@ -1115,13 +1104,11 @@ export const MOTION_SURFACES = {
     archetype: 'entrance',
     purpose: 'explain hierarchy',
     note: 'The page body settles in once on arrival, with staggered children where the page has a list. Still runs on the legacy foundation: it uses a per-block delay the registry component does not offer yet.',
-    implementedIn: 'app/quotes/page.tsx (ClayIn)',
   },
   'search.page': {
     archetype: 'entrance',
     purpose: 'explain hierarchy',
     note: 'The page body settles in once on arrival, with staggered children where the page has a list. Still runs on the legacy foundation: it uses a per-block delay the registry component does not offer yet.',
-    implementedIn: 'app/search/page.tsx (ClayIn)',
   },
   'srl.page': {
     archetype: 'entrance',
@@ -1144,13 +1131,11 @@ export const MOTION_SURFACES = {
     archetype: 'entrance',
     purpose: 'explain hierarchy',
     note: 'The page body settles in once on arrival, with staggered children where the page has a list. Still runs on the legacy foundation: it uses a per-block delay the registry component does not offer yet.',
-    implementedIn: 'app/tutor/page.tsx (ClayIn)',
   },
   'voice-tutor.page': {
     archetype: 'entrance',
     purpose: 'explain hierarchy',
     note: 'The page body settles in once on arrival, with staggered children where the page has a list. Still runs on the legacy foundation: it uses a per-block delay the registry component does not offer yet.',
-    implementedIn: 'app/voice-tutor/page.tsx (ClayIn)',
   },
   'weekly.page': {
     archetype: 'entrance',
@@ -1172,6 +1157,326 @@ export const MOTION_SURFACES = {
     purpose: 'static',
     note: 'This page file carries no entrance of its own. The audit matched it only through shared kit imports (chip-picker, alert-dialog), which register separately. Dense working surface, so it stays still by decision.',
     implementedIn: 'app/world/page.tsx (no entrance)',
+  },
+  'analogy.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/analogy/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'anchored.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/anchored/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'apprenticeship.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/apprenticeship/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'argumentation.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/argumentation/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'audio-commute.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/audio-commute/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'backup.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/backup/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'causal.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/causal/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'collaborative.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/collaborative/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'complex-problem-solving.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/complex-problem-solving/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'conceptual-change.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/conceptual-change/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'contrasting.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/contrasting/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'courses.page.list': {
+    archetype: 'list-stagger',
+    purpose: 'explain hierarchy',
+    note: 'List in app/courses/page.tsx, moved off the legacy Stagger: children land in sequence once, capped at the stagger ceiling; the container itself stays still.',
+  },
+  'curiosity.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/curiosity/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'curriculum.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/curriculum/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'decks.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/decks/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'decks.page.list': {
+    archetype: 'list-stagger',
+    purpose: 'explain hierarchy',
+    note: 'List in app/decks/page.tsx, moved off the legacy Stagger: children land in sequence once, capped at the stagger ceiling; the container itself stays still.',
+  },
+  'deliberate.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/deliberate/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'difficulty.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/difficulty/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'dual-coding.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/dual-coding/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'dual-process.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/dual-process/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'equilibrium.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/equilibrium/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'app.error': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/error.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'exam-sim.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/exam-sim/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'exam-sim.page.list': {
+    archetype: 'list-stagger',
+    purpose: 'explain hierarchy',
+    note: 'List in app/exam-sim/page.tsx, moved off the legacy Stagger: children land in sequence once, capped at the stagger ceiling; the container itself stays still.',
+  },
+  'flexibility.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/flexibility/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'focus.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/focus/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'generation.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/generation/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'implementation-intentions.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/implementation-intentions/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'inbox.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/inbox/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'inquiry.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/inquiry/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'interactivity.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/interactivity/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'knowledge-space.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/knowledge-space/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'mindmap.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/mindmap/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'model-inquiry.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/model-inquiry/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'app.not-found': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/not-found.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'notes.page.list': {
+    archetype: 'list-stagger',
+    purpose: 'explain hierarchy',
+    note: 'List in app/notes/page.tsx, moved off the legacy Stagger: children land in sequence once, capped at the stagger ceiling; the container itself stays still.',
+  },
+  'peer-instruction.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/peer-instruction/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'physiology.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/physiology/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'planner.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/planner/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'productive-failure.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/productive-failure/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'quotes.page.list': {
+    archetype: 'list-stagger',
+    purpose: 'explain hierarchy',
+    note: 'List in app/quotes/page.tsx, moved off the legacy Stagger: children land in sequence once, capped at the stagger ceiling; the container itself stays still.',
+  },
+  'reading.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/reading/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'reciprocal-teaching.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/reciprocal-teaching/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'representations.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/representations/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'scaffolding.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/scaffolding/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'search.page.list': {
+    archetype: 'list-stagger',
+    purpose: 'explain hierarchy',
+    note: 'List in app/search/page.tsx, moved off the legacy Stagger: children land in sequence once, capped at the stagger ceiling; the container itself stays still.',
+  },
+  'self-explanation.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/self-explanation/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'settings.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/settings/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'sites.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/sites/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'skills.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/skills/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'sleep-tmr.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/sleep-tmr/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'spatial.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/spatial/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'successive-relearning.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/successive-relearning/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'system-dynamics.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/system-dynamics/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'threshold.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/threshold/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'weakness.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/weakness/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'weakness.page.list': {
+    archetype: 'list-stagger',
+    purpose: 'explain hierarchy',
+    note: 'List in app/weakness/page.tsx, moved off the legacy Stagger: children land in sequence once, capped at the stagger ceiling; the container itself stays still.',
+  },
+  'workload.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/workload/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'zpd.page': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Entrance for app/zpd/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
+  },
+  'dashboard.analytics-glimpse-widget.list': {
+    archetype: 'list-stagger',
+    purpose: 'explain hierarchy',
+    note: 'List in src/components/dashboard/AnalyticsGlimpseWidget.tsx, moved off the legacy Stagger: children land in sequence once, capped at the stagger ceiling; the container itself stays still.',
+  },
+  'dashboard.daily-loop-widget.list': {
+    archetype: 'list-stagger',
+    purpose: 'explain hierarchy',
+    note: 'List in src/components/dashboard/DailyLoopWidget.tsx, moved off the legacy Stagger: children land in sequence once, capped at the stagger ceiling; the container itself stays still.',
+  },
+  'dashboard.timer-widget.list': {
+    archetype: 'list-stagger',
+    purpose: 'explain hierarchy',
+    note: 'List in src/components/dashboard/TimerWidget.tsx, moved off the legacy Stagger: children land in sequence once, capped at the stagger ceiling; the container itself stays still.',
+  },
+  'exam-sim.score-banner': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The graded report appears after the person submits; it settles in once (opacity and a short rise), instant under reduced motion. Moved off the local ClayPop scale pop.',
+  },
+  'curriculum.client-state': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Content that appears from a client action settles in once (opacity and a short rise), instant under reduced motion. Moved off the local ClayPop scale pop.',
   },
 } as const satisfies Record<string, MotionSurfaceSpec>
 

@@ -7,8 +7,9 @@ import { BarChart3, Route, Target } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
 import { InsightsSection } from '@/components/InsightsSection'
 import { Button, Callout, PageHeader, Skeleton } from '@/ui'
-import { ClayIn, Reveal, staggerDelay } from '@/lib/motion'
+import { staggerDelay } from '@/lib/motion'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
+import { MotionSurface } from '@/motion'
 
 /** Response of GET /api/review/stats (append-only revlog aggregates). */
 interface ReviewStatsResponse {
@@ -188,25 +189,25 @@ export default function AnalyticsPage() {
     // animations are client-only, so hydration output is unchanged. The error
     // callout and loading skeletons above stay instant — never animated.
     <div className="space-y-4">
-      <ClayIn>
+      <MotionSurface id="analytics.page">
         <PageHeader
           icon={<Route className="h-6 w-6 text-indigo-400" />}
           title="Analytics"
           subtitle="Everything computed from your real revlog, focus and physio data."
         />
-      </ClayIn>
+      </MotionSurface>
 
-      <Reveal delayS={staggerDelay(1)}>
+      <MotionSurface id="analytics.page" when="view" delayS={staggerDelay(1)}>
         <InsightsSection />
-      </Reveal>
+      </MotionSurface>
 
       {/* today's counts — /api/review/stats (F-08①) */}
-      <Reveal delayS={staggerDelay(2)}>
+      <MotionSurface id="analytics.page" when="view" delayS={staggerDelay(2)}>
         <TodayStatsPanel />
-      </Reveal>
+      </MotionSurface>
 
       {/* true retention + learning score */}
-      <Reveal className="grid gap-4 sm:grid-cols-2">
+      <MotionSurface id="analytics.page" when="view" className="grid gap-4 sm:grid-cols-2">
         <div className="panel space-y-1 text-center">
           <p className="label">True retention (reviews you passed)</p>
           <p className="text-5xl font-bold tabular-nums text-status-success-text">
@@ -247,10 +248,10 @@ export default function AnalyticsPage() {
             ))}
           </div>
         </div>
-      </Reveal>
+      </MotionSurface>
 
       {/* forecast histogram */}
-      <Reveal className="panel space-y-2">
+      <MotionSurface id="analytics.page" when="view" className="panel space-y-2">
         <p className="label flex items-center gap-2">
           <BarChart3 className="h-3.5 w-3.5" /> Forecast — cards due, next 30 days
         </p>
@@ -272,10 +273,10 @@ export default function AnalyticsPage() {
           <span>+15d</span>
           <span>{d?.forecast.length === 31 ? 'later →' : '+30d'}</span>
         </div>
-      </Reveal>
+      </MotionSurface>
 
       {/* heatmap */}
-      <Reveal className="panel space-y-2">
+      <MotionSurface id="analytics.page" when="view" className="panel space-y-2">
         <p className="label">Review heatmap — last 30 days</p>
         <div className="flex flex-wrap gap-1">
           {(d?.heatmap ?? []).map((h) => (
@@ -292,10 +293,10 @@ export default function AnalyticsPage() {
             <p className="text-sm text-tertiary">No reviews logged yet.</p>
           )}
         </div>
-      </Reveal>
+      </MotionSurface>
 
       {/* calibration */}
-      <Reveal className="panel space-y-4">
+      <MotionSurface id="analytics.page" when="view" className="panel space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <p className="label font-bold text-strong">
@@ -447,10 +448,10 @@ export default function AnalyticsPage() {
             ))}
           </tbody>
         </table>
-      </Reveal>
+      </MotionSurface>
 
       {/* calibration trainer — the confident-wrong drill list */}
-      <Reveal className="panel space-y-2">
+      <MotionSurface id="analytics.page" when="view" className="panel space-y-2">
         <p className="label">Calibration trainer — sure but wrong</p>
         {d && d.calibrationTrainer.cards.length > 0 ? (
           <>
@@ -480,10 +481,10 @@ export default function AnalyticsPage() {
               : 'Answer some reviews (with the sure/unsure mark) and the drill list fills here.'}
           </p>
         )}
-      </Reveal>
+      </MotionSurface>
 
       {/* time of day */}
-      <Reveal className="panel space-y-2">
+      <MotionSurface id="analytics.page" when="view" className="panel space-y-2">
         <p className="label">Time-of-day performance</p>
         <div className="flex h-24 items-end gap-px">
           {(d?.timeOfDay ?? []).map((h) => (
@@ -509,10 +510,10 @@ export default function AnalyticsPage() {
         <p className="text-xs text-tertiary">
           bar height = correct rate · green = your prime hours (≥90%)
         </p>
-      </Reveal>
+      </MotionSurface>
 
       {/* your best hours — hour-of-day recall accuracy (chronotype) */}
-      <Reveal className="panel space-y-2">
+      <MotionSurface id="analytics.page" when="view" className="panel space-y-2">
         <p className="label">Your best hours — recall accuracy by local hour</p>
         <div className="flex h-24 items-end gap-px">
           {(d?.hourAccuracy ?? []).map((h) => (
@@ -533,10 +534,10 @@ export default function AnalyticsPage() {
         </div>
         <p className="text-xs text-tertiary">{bestHoursSentence(d?.hourAccuracy ?? [])}</p>
         <p className="text-xs text-tertiary">grey slots have under 10 reviews — not enough data</p>
-      </Reveal>
+      </MotionSurface>
 
       {/* focus-leak trend */}
-      <Reveal className="panel space-y-2">
+      <MotionSurface id="analytics.page" when="view" className="panel space-y-2">
         <p className="label">Focus leaks — tab switches per day (honesty first)</p>
         {(d?.focusLeakTrend.length ?? 0) === 0 ? (
           <p className="text-sm text-tertiary">No focus sessions yet.</p>
@@ -562,7 +563,7 @@ export default function AnalyticsPage() {
             {l.avgPerSession != null ? `· avg ${l.avgPerSession}` : ''}
           </p>
         ))}
-      </Reveal>
+      </MotionSurface>
     </div>
   )
 }

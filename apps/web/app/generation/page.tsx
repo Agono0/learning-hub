@@ -14,9 +14,9 @@
 import React from 'react'
 import { Award, Compass, Flame, Sparkles } from 'lucide-react'
 import { Badge, PageHeader } from '@/ui'
-import { ClayIn } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { DesirableDifficultyStudio } from '@/components/DesirableDifficultyStudio'
+import { MotionSurface } from '@/motion'
 
 export default function GenerationStudioPage() {
   // GSAP moment: the evidence section rises in on scroll (framer owns the
@@ -24,7 +24,11 @@ export default function GenerationStudioPage() {
   const revealRef = useGsapReveal()
 
   return (
-    <ClayIn as="div" className="mx-auto flex w-full max-w-6xl flex-col gap-6">
+    <MotionSurface
+      id="generation.page"
+      as="div"
+      className="mx-auto flex w-full max-w-6xl flex-col gap-6"
+    >
       {/* Page Header */}
       <PageHeader
         title="Desirable Difficulties & Generative Retrieval Studio"
@@ -91,6 +95,6 @@ export default function GenerationStudioPage() {
           </div>
         </div>
       </div>
-    </ClayIn>
+    </MotionSurface>
   )
 }

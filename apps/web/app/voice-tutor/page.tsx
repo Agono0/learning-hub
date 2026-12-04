@@ -12,9 +12,10 @@ import { hapticLight, hapticWarning } from '@/platform/haptics'
 import { listenForSpeech, playChime, speakText, stopSpeaking } from '@/lib/audio-engine'
 import { Button, Callout, IconButton, PageHeader, Panel, Skeleton, useToast } from '@/ui'
 import { Markdown } from '@/ui/Markdown'
-import { ClayIn, staggerDelay } from '@/lib/motion'
+import { staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { ChipPicker } from '@/components/ui/chip-picker'
+import { MotionSurface } from '@/motion'
 
 interface DialogueTurn {
   role: 'user' | 'assistant'
@@ -213,15 +214,15 @@ function VoiceTutorContent() {
           in when a session starts. The dialogue transcript itself is never
           animated per-turn (chat UX). SSR-safe — ClayIn renders the final state
           server-side and animates client-side only when motionOK() allows. */}
-      <ClayIn>
+      <MotionSurface id="voice-tutor.page">
         <PageHeader
           title="Socratic Voice Tutor"
           subtitle="Oral retrieval practice and voice dialogue guided by the 4-rung Socratic escalation ladder."
         />
-      </ClayIn>
+      </MotionSurface>
 
       {!sessionActive ? (
-        <ClayIn delayS={staggerDelay(1)}>
+        <MotionSurface id="voice-tutor.page" delayS={staggerDelay(1)}>
           <Panel className="p-6 space-y-6">
             <Callout tone="accent" title="The Generation Effect & Oral Retrieval">
               Speaking an explanation aloud engages distinct motor and linguistic retrieval pathways
@@ -291,9 +292,9 @@ function VoiceTutorContent() {
               </Button>
             </div>
           </Panel>
-        </ClayIn>
+        </MotionSurface>
       ) : (
-        <ClayIn>
+        <MotionSurface id="voice-tutor.page">
           <div className="space-y-4">
             {/* Socratic Ladder Tracker Header */}
             <Panel className="p-4">
@@ -452,7 +453,7 @@ function VoiceTutorContent() {
               </Button>
             </div>
           </div>
-        </ClayIn>
+        </MotionSurface>
       )}
     </div>
   )

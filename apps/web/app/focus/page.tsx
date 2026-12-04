@@ -48,8 +48,8 @@ import { Button, IconButton, PageHeader, SelectField, Toggle, useToast } from '@
 import { FocusTrap } from '@/ui/FocusTrap'
 import { useModalOverlay } from '@/lib/modal-overlay'
 import { Callout, EmptyState, Skeleton } from '@/ui'
-import { motion, useAmbientPause } from '@/motion'
-import { ClayIn, Reveal, motionOK } from '@/lib/motion'
+import { motion, useAmbientPause, MotionSurface } from '@/motion'
+import { motionOK } from '@/lib/motion'
 import { KeyMetricRow } from '@/components/ui/key-metric-row'
 import { SectionHeader } from '@/components/ui/section-header'
 import { IconTile } from '@/components/ui/icon-tile'
@@ -780,7 +780,7 @@ export default function FocusPage() {
   const avgMinutes = sessions.length > 0 ? Math.round(totalMinutes / sessions.length) : 0
 
   return (
-    <ClayIn as="div" className="space-y-5">
+    <MotionSurface id="focus.page" as="div" className="space-y-5">
       <PageHeader
         icon={<Timer className="h-6 w-6 text-indigo-400" />}
         title="Focus Studio"
@@ -913,7 +913,7 @@ export default function FocusPage() {
           />
 
           {!running && lifecyclePhase === 'draft' && (
-            <Reveal>
+            <MotionSurface id="focus.page" when="view">
               <div className="panel space-y-4">
                 {/* S3-32: focus strategies over the standard timer — the
                     picker applies the strategy's focus length; countdown
@@ -990,7 +990,7 @@ export default function FocusPage() {
                   </div>
                 </div>
               </div>
-            </Reveal>
+            </MotionSurface>
           )}
 
           {quick.active && (
@@ -1010,7 +1010,7 @@ export default function FocusPage() {
           )}
 
           {running && (
-            <Reveal>
+            <MotionSurface id="focus.page" when="view">
               <div className="panel space-y-4 text-center">
                 <div className="flex items-center justify-between">
                   <p className="label">{sessionTitle(session?.task)}</p>
@@ -1091,7 +1091,7 @@ export default function FocusPage() {
                   </Button>
                 </div>
               </div>
-            </Reveal>
+            </MotionSurface>
           )}
 
           {gate && (
@@ -1173,7 +1173,7 @@ export default function FocusPage() {
 
       {/* ─── TAB 2: MAX FOCUS MODE (BRAIN MAXXING) ────────────────────────── */}
       {activeTab === 'max' && (
-        <Reveal>
+        <MotionSurface id="focus.page" when="view">
           <div className="space-y-4">
             {isMaxFocusActive && activeLock ? (
               /* Active Max Focus Screen */
@@ -1437,11 +1437,11 @@ export default function FocusPage() {
               </div>
             )}
           </div>
-        </Reveal>
+        </MotionSurface>
       )}
 
       {/* ─── SESSION HISTORY (Shared) ─────────────────────────────────────── */}
-      <Reveal>
+      <MotionSurface id="focus.page" when="view">
         <div className="panel space-y-3">
           <SectionHeader
             icon={Timer}
@@ -1497,42 +1497,42 @@ export default function FocusPage() {
             </>
           )}
         </div>
-      </Reveal>
+      </MotionSurface>
 
       {/* ─── MAX FOCUS HISTORY (M2-25) ───────────────────────────────────── */}
-      <Reveal>
+      <MotionSurface id="focus.page" when="view">
         <MaxFocusSessionHistory />
-      </Reveal>
+      </MotionSurface>
 
       {/* ─── DISTRACTION APPS (F-08③) ───────────────────────────────────── */}
-      <Reveal>
+      <MotionSurface id="focus.page" when="view">
         <DistractionAppsPanel />
-      </Reveal>
+      </MotionSurface>
 
       {/* ─── DEVICE OWNER PROVISIONING (M2-10) ───────────────────────────── */}
-      <Reveal>
+      <MotionSurface id="focus.page" when="view">
         <DeviceOwnerPanel />
-      </Reveal>
+      </MotionSurface>
 
       {/* ─── EMERGENCY DIALER (M2-15) ────────────────────────────────────── */}
-      <Reveal>
+      <MotionSurface id="focus.page" when="view">
         <EmergencyDialerTile />
-      </Reveal>
+      </MotionSurface>
 
       {/* ─── SESSION REPORT CARD (M2-34) ─────────────────────────────────── */}
       <MaxFocusReportCard />
 
       {/* ─── LONG SESSIONS (C4 lane B: length, overtime, extensions, the split) ── */}
-      <Reveal>
+      <MotionSurface id="focus.page" when="view">
         <LongSessionStudio />
-      </Reveal>
-      <Reveal>
+      </MotionSurface>
+      <MotionSurface id="focus.page" when="view">
         <SessionReportPanel />
-      </Reveal>
+      </MotionSurface>
 
       {/* ─── DETOX WIZARD (One-Time) ──────────────────────────────────────── */}
       {detox.data && !detox.data.done && (
-        <Reveal>
+        <MotionSurface id="focus.page" when="view">
           <div className="panel space-y-3">
             <p className="label">
               Dopamine detox wizard — one-time setup (
@@ -1569,9 +1569,9 @@ export default function FocusPage() {
               })}
             </ol>
           </div>
-        </Reveal>
+        </MotionSurface>
       )}
-    </ClayIn>
+    </MotionSurface>
   )
 }
 

@@ -26,10 +26,10 @@
 import React, { useEffect, useLayoutEffect } from 'react'
 import Link from 'next/link'
 import { useQuery } from '@tanstack/react-query'
-import { motion, useAnimationControls } from '@/motion'
+import { motion, useAnimationControls, MotionSurface, MotionItem } from '@/motion'
 import { Activity } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
-import { Stagger, StaggerItem, claySpring, motionOK, staggerDelay } from '@/lib/motion'
+import { claySpring, motionOK, staggerDelay } from '@/lib/motion'
 import { Callout, Skeleton } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
 import { HoverLiftSection } from './widgets'
@@ -167,9 +167,12 @@ export function AnalyticsGlimpseWidget(_props: WidgetProps) {
               (index stagger capped at 260ms handles the 30-child overflow).
               Each square is a role="img" with a date+count aria-label (G4). */}
           <div className="scroll-x mt-3">
-            <Stagger className="flex min-w-max gap-1">
+            <MotionSurface
+              id="dashboard.analytics-glimpse-widget.list"
+              className="flex min-w-max gap-1"
+            >
               {heatmap.map((h, i) => (
-                <StaggerItem key={h.date} index={i}>
+                <MotionItem key={h.date} index={i}>
                   {/* `block` keeps the tinted square sizing now that the span
                       sits inside the StaggerItem's flex-item div (a non-flex
                       inline span would ignore h-5/w-5). */}
@@ -182,14 +185,14 @@ export function AnalyticsGlimpseWidget(_props: WidgetProps) {
                       backgroundColor: `color-mix(in oklab, var(--ac-strong) ${heatTintPercent(h.count, heatMax)}%, transparent)`,
                     }}
                   />
-                </StaggerItem>
+                </MotionItem>
               ))}
               {heatmapIsEmpty(heatmap) && (
                 <p className="text-sm text-tertiary">
                   {c('dash.glimpse.empty', 'No reviews yet.')}
                 </p>
               )}
-            </Stagger>
+            </MotionSurface>
           </div>
 
           {/* next-7-days forecast — mini histogram, hub-accent bars. Each bar

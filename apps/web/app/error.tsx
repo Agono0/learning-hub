@@ -6,8 +6,8 @@
  */
 import { useEffect } from 'react'
 import { AlertTriangle, Home, RotateCcw } from 'lucide-react'
-import { ClayIn } from '@/lib/motion'
 import { appLog } from '@/lib/log'
+import { MotionSurface } from '@/motion'
 
 export default function ErrorPage({
   error,
@@ -27,7 +27,7 @@ export default function ErrorPage({
     // Gentle pop: the celebrate card rises 8px + fades once on mount. SSR-safe —
     // ClayIn renders the final state server-side and animates client-side only
     // when motionOK() allows (reduced-motion / e-ink users never see it).
-    <ClayIn y={8}>
+    <MotionSurface id="app.error" y={8}>
       <div className="panel celebrate mx-auto max-w-md space-y-4 py-10 text-center">
         <AlertTriangle className="mx-auto h-10 w-10 text-status-warning-text" />
         <div>
@@ -46,6 +46,6 @@ export default function ErrorPage({
           </a>
         </div>
       </div>
-    </ClayIn>
+    </MotionSurface>
   )
 }

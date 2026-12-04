@@ -13,6 +13,9 @@ import { createTranslator, pluralCategory, validateMessage } from '../src/i18n'
 import { en } from '../src/i18n/catalogs/lanes/l8-platform-a11y'
 import { ar } from '../src/i18n/catalogs/lanes/l8-platform-a11y.ar'
 
+/** The catalog wraps every interpolated value in FSI/PDI for Arabic (src/i18n/isolate.ts); these cases assert the wrapped form. */
+const iso = (value: string | number) => `\u2068${value}\u2069`
+
 const COUNTS = [0, 1, 2, 3, 11, 100]
 const CATEGORIES = ['zero', 'one', 'two', 'few', 'many', 'other']
 
@@ -24,9 +27,9 @@ const ARABIC: Array<{ key: string; text: string[] }> = [
       'تدرّب على الأسئلة المفقودة',
       'تدرّب على سؤال واحد أخطأت فيه',
       'تدرّب على سؤالين أخطأت فيهما',
-      'تدرّب على 3 أسئلة أخطأت فيها',
-      'تدرّب على 11 سؤالا أخطأت فيها',
-      'تدرّب على 100 سؤال أخطأت فيه',
+      `تدرّب على ${iso(3)} أسئلة أخطأت فيها`,
+      `تدرّب على ${iso(11)} سؤالا أخطأت فيها`,
+      `تدرّب على ${iso(100)} سؤال أخطأت فيه`,
     ],
   },
   {
@@ -35,9 +38,9 @@ const ARABIC: Array<{ key: string; text: string[] }> = [
       'لا خاطئة',
       'إجابة واحدة خاطئة',
       'إجابتان خاطئتان',
-      '3 إجابات خاطئة',
-      '11 إجابة خاطئة',
-      '100 إجابة خاطئة',
+      `${iso(3)} إجابات خاطئة`,
+      `${iso(11)} إجابة خاطئة`,
+      `${iso(100)} إجابة خاطئة`,
     ],
   },
   {
@@ -46,9 +49,9 @@ const ARABIC: Array<{ key: string; text: string[] }> = [
       'لا شيء بلا إجابة',
       'سؤال واحد بلا إجابة',
       'سؤالان بلا إجابة',
-      '3 أسئلة بلا إجابة',
-      '11 سؤالا بلا إجابة',
-      '100 سؤال بلا إجابة',
+      `${iso(3)} أسئلة بلا إجابة`,
+      `${iso(11)} سؤالا بلا إجابة`,
+      `${iso(100)} سؤال بلا إجابة`,
     ],
   },
   {
@@ -57,9 +60,9 @@ const ARABIC: Array<{ key: string; text: string[] }> = [
       'لا إجابات متأخرة',
       'إجابة واحدة متأخرة',
       'إجابتان متأخرتان',
-      '3 إجابات متأخرة',
-      '11 إجابة متأخرة',
-      '100 إجابة متأخرة',
+      `${iso(3)} إجابات متأخرة`,
+      `${iso(11)} إجابة متأخرة`,
+      `${iso(100)} إجابة متأخرة`,
     ],
   },
   {
@@ -68,9 +71,9 @@ const ARABIC: Array<{ key: string; text: string[] }> = [
       'لا يمكن مراجعة أي من الأسئلة المفقودة الآن: موقوفة أو مدفونة.',
       'سؤال مفقود واحد لا يمكن مراجعته الآن: موقوف أو مدفون.',
       'سؤالان مفقودان لا يمكن مراجعتهما الآن: موقوفان أو مدفونان.',
-      '3 أسئلة مفقودة لا يمكن مراجعتها الآن: موقوفة أو مدفونة.',
-      '11 سؤالا مفقودا لا يمكن مراجعته الآن: موقوفة أو مدفونة.',
-      '100 سؤال مفقود لا يمكن مراجعته الآن: موقوفة أو مدفونة.',
+      `${iso(3)} أسئلة مفقودة لا يمكن مراجعتها الآن: موقوفة أو مدفونة.`,
+      `${iso(11)} سؤالا مفقودا لا يمكن مراجعته الآن: موقوفة أو مدفونة.`,
+      `${iso(100)} سؤال مفقود لا يمكن مراجعته الآن: موقوفة أو مدفونة.`,
     ],
   },
 ]
@@ -141,12 +144,12 @@ describe('the practice block counters in English', () => {
 
 describe('the answer-change summary in Arabic', () => {
   const text = [
-    'لم تتغير أي إجابة: صارت 4 صحيحة وصارت 2 خاطئة.',
-    'إجابة واحدة تغيرت: صارت 4 صحيحة وصارت 2 خاطئة.',
-    'إجابتان تغيرتا: صارت 4 صحيحة وصارت 2 خاطئة.',
-    '3 إجابات تغيرت: صارت 4 صحيحة وصارت 2 خاطئة.',
-    '11 إجابة تغيرت: صارت 4 صحيحة وصارت 2 خاطئة.',
-    '100 إجابة تغيرت: صارت 4 صحيحة وصارت 2 خاطئة.',
+    `لم تتغير أي إجابة: صارت ${iso(4)} صحيحة وصارت ${iso(2)} خاطئة.`,
+    `إجابة واحدة تغيرت: صارت ${iso(4)} صحيحة وصارت ${iso(2)} خاطئة.`,
+    `إجابتان تغيرتا: صارت ${iso(4)} صحيحة وصارت ${iso(2)} خاطئة.`,
+    `${iso(3)} إجابات تغيرت: صارت ${iso(4)} صحيحة وصارت ${iso(2)} خاطئة.`,
+    `${iso(11)} إجابة تغيرت: صارت ${iso(4)} صحيحة وصارت ${iso(2)} خاطئة.`,
+    `${iso(100)} إجابة تغيرت: صارت ${iso(4)} صحيحة وصارت ${iso(2)} خاطئة.`,
   ]
 
   it('carries all six categories', () => {
@@ -166,11 +169,25 @@ describe('the four counters this lane kept fixed-form until the parity fix lande
   const SIMPLE = [
     {
       key: 'exam.profiles.sections',
-      text: ['لا أقسام', 'قسم واحد', 'قسمان', '3 أقسام', '11 قسمًا', '100 قسم'],
+      text: [
+        'لا أقسام',
+        'قسم واحد',
+        'قسمان',
+        `${iso(3)} أقسام`,
+        `${iso(11)} قسمًا`,
+        `${iso(100)} قسم`,
+      ],
     },
     {
       key: 'exam.cal.periods',
-      text: ['لا فترات', 'فترة واحدة', 'فترتان', '3 فترات', '11 فترة', '100 فترة'],
+      text: [
+        'لا فترات',
+        'فترة واحدة',
+        'فترتان',
+        `${iso(3)} فترات`,
+        `${iso(11)} فترة`,
+        `${iso(100)} فترة`,
+      ],
     },
   ]
 
@@ -186,12 +203,12 @@ describe('the four counters this lane kept fixed-form until the parity fix lande
     const t = createTranslator('ar')
     expect(validateMessage('ar', ar['exam.packs.total'])).toEqual([])
     const text = [
-      'لا حزم، 512 كيلوبايت إجمالا',
-      'حزمة واحدة، 512 كيلوبايت إجمالا',
-      'حزمتان، 512 كيلوبايت إجمالا',
-      '3 حزم، 512 كيلوبايت إجمالا',
-      '11 حزمة، 512 كيلوبايت إجمالا',
-      '100 حزمة، 512 كيلوبايت إجمالا',
+      `لا حزم، ${iso(512)} كيلوبايت إجمالا`,
+      `حزمة واحدة، ${iso(512)} كيلوبايت إجمالا`,
+      `حزمتان، ${iso(512)} كيلوبايت إجمالا`,
+      `${iso(3)} حزم، ${iso(512)} كيلوبايت إجمالا`,
+      `${iso(11)} حزمة، ${iso(512)} كيلوبايت إجمالا`,
+      `${iso(100)} حزمة، ${iso(512)} كيلوبايت إجمالا`,
     ]
     expect(COUNTS.map((count) => t.t('exam.packs.total', { count, kb: 512 }))).toEqual(text)
   })
@@ -205,11 +222,11 @@ describe('the four counters this lane kept fixed-form until the parity fix lande
       ['لا بطاقات', 'لا شيء'],
       ['بطاقة واحدة', 'بطاقة'],
       ['بطاقتين', 'بطاقتين'],
-      ['3 بطاقات', '3 بطاقات'],
-      ['11 بطاقة', '11 بطاقة'],
-      ['100 بطاقة', '100 بطاقة'],
+      [`${iso(3)} بطاقات`, `${iso(3)} بطاقات`],
+      [`${iso(11)} بطاقة`, `${iso(11)} بطاقة`],
+      [`${iso(100)} بطاقة`, `${iso(100)} بطاقة`],
     ]
-    const text = forms.map(([limit, count]) => head + limit + tail + count + ' من 34.')
+    const text = forms.map(([limit, count]) => head + limit + tail + count + ` من ${iso(34)}.`)
     expect(
       COUNTS.map((count) => t.t('exam.review.practiceCapped', { count, limit: count, total: 34 })),
     ).toEqual(text)
@@ -241,49 +258,49 @@ describe('exam.review.practiceCapped renders the sentence a user sees', () => {
       limit: 1,
       count: 0,
       en: 'The review queue takes 1 card at a time: this is the first 0 of 34.',
-      ar: 'قائمة المراجعة تقبل بطاقة واحدة في المرة: هذه أول لا شيء من 34.',
+      ar: `قائمة المراجعة تقبل بطاقة واحدة في المرة: هذه أول لا شيء من ${iso(34)}.`,
     },
     {
       limit: 1,
       count: 1,
       en: 'The review queue takes 1 card at a time: this is the first of 34.',
-      ar: 'قائمة المراجعة تقبل بطاقة واحدة في المرة: هذه أول بطاقة من 34.',
+      ar: `قائمة المراجعة تقبل بطاقة واحدة في المرة: هذه أول بطاقة من ${iso(34)}.`,
     },
     {
       limit: 2,
       count: 0,
       en: 'The review queue takes 2 cards at a time: this is the first 0 of 34.',
-      ar: 'قائمة المراجعة تقبل بطاقتين في المرة: هذه أول لا شيء من 34.',
+      ar: `قائمة المراجعة تقبل بطاقتين في المرة: هذه أول لا شيء من ${iso(34)}.`,
     },
     {
       limit: 2,
       count: 1,
       en: 'The review queue takes 2 cards at a time: this is the first of 34.',
-      ar: 'قائمة المراجعة تقبل بطاقتين في المرة: هذه أول بطاقة من 34.',
+      ar: `قائمة المراجعة تقبل بطاقتين في المرة: هذه أول بطاقة من ${iso(34)}.`,
     },
     {
       limit: 3,
       count: 0,
       en: 'The review queue takes 3 cards at a time: this is the first 0 of 34.',
-      ar: 'قائمة المراجعة تقبل 3 بطاقات في المرة: هذه أول لا شيء من 34.',
+      ar: `قائمة المراجعة تقبل ${iso(3)} بطاقات في المرة: هذه أول لا شيء من ${iso(34)}.`,
     },
     {
       limit: 3,
       count: 1,
       en: 'The review queue takes 3 cards at a time: this is the first of 34.',
-      ar: 'قائمة المراجعة تقبل 3 بطاقات في المرة: هذه أول بطاقة من 34.',
+      ar: `قائمة المراجعة تقبل ${iso(3)} بطاقات في المرة: هذه أول بطاقة من ${iso(34)}.`,
     },
     {
       limit: 11,
       count: 0,
       en: 'The review queue takes 11 cards at a time: this is the first 0 of 34.',
-      ar: 'قائمة المراجعة تقبل 11 بطاقة في المرة: هذه أول لا شيء من 34.',
+      ar: `قائمة المراجعة تقبل ${iso(11)} بطاقة في المرة: هذه أول لا شيء من ${iso(34)}.`,
     },
     {
       limit: 11,
       count: 1,
       en: 'The review queue takes 11 cards at a time: this is the first of 34.',
-      ar: 'قائمة المراجعة تقبل 11 بطاقة في المرة: هذه أول بطاقة من 34.',
+      ar: `قائمة المراجعة تقبل ${iso(11)} بطاقة في المرة: هذه أول بطاقة من ${iso(34)}.`,
     },
   ]
 

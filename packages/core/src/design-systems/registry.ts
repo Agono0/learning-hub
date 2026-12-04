@@ -119,6 +119,23 @@ export const HUB_TOKEN_REGISTRY: readonly TokenSpec[] = [
     definedInCss: true,
   },
 
+  {
+    name: '--hub-surface',
+    family: 'surface',
+    type: 'color',
+    themeable: true,
+    definedInCss: true,
+    note: 'Alias of the neutral 100 step: the surface a card or widget sits on.',
+  },
+  {
+    name: '--hub-surface-hover',
+    family: 'surface',
+    type: 'color',
+    themeable: true,
+    definedInCss: true,
+    note: 'Alias of the neutral 200 step, one step up from --hub-surface.',
+  },
+
   // -- Accent ---------------------------------------------------------------
   {
     name: '--tint',
@@ -139,6 +156,31 @@ export const HUB_TOKEN_REGISTRY: readonly TokenSpec[] = [
     themeable: true,
     definedInCss: true,
     note: 'Accent used as text; must clear AA on the page and panel.',
+  },
+
+  {
+    name: '--hub-primary',
+    family: 'accent',
+    type: 'color',
+    themeable: true,
+    definedInCss: true,
+    note: 'Alias of --ac-text: the accent a primary action is drawn in.',
+  },
+  {
+    name: '--hub-primary-soft',
+    family: 'accent',
+    type: 'color',
+    themeable: true,
+    definedInCss: true,
+    note: 'Translucent accent wash behind a primary action; contrast is measured composited.',
+  },
+  {
+    name: '--hub-accent',
+    family: 'accent',
+    type: 'color',
+    themeable: true,
+    definedInCss: true,
+    note: 'Alias of --ac-text for widgets that read a hub-prefixed accent.',
   },
 
   // -- Neutral ramp (derived from --tint) ----------------------------------
@@ -166,6 +208,23 @@ export const HUB_TOKEN_REGISTRY: readonly TokenSpec[] = [
     note: 'Empty heat cell; a light well in light mode, the border in dark.',
   },
 
+  {
+    name: '--n-500-ink',
+    family: 'neutral',
+    type: 'color',
+    themeable: true,
+    definedInCss: true,
+    note: 'The 500 step darkened so text-neutral-500 clears AA on every palette.',
+  },
+  {
+    name: '--n-400-ink',
+    family: 'neutral',
+    type: 'color',
+    themeable: true,
+    definedInCss: true,
+    note: 'The 400 step darkened so text-neutral-400 clears AA on every palette.',
+  },
+
   // -- Text levels ----------------------------------------------------------
   {
     name: '--text-strong',
@@ -185,6 +244,15 @@ export const HUB_TOKEN_REGISTRY: readonly TokenSpec[] = [
     themeable: true,
     definedInCss: true,
     note: 'Still 4.5:1; "faint" is a step, not an exemption.',
+  },
+
+  {
+    name: '--text-muted',
+    family: 'text',
+    type: 'color',
+    themeable: true,
+    definedInCss: true,
+    note: 'Alias of --text-tertiary for muted labels and metadata.',
   },
 
   // -- Status ---------------------------------------------------------------
@@ -232,6 +300,23 @@ export const HUB_TOKEN_REGISTRY: readonly TokenSpec[] = [
     definedInCss: true,
   },
 
+  {
+    name: '--hub-success',
+    family: 'status',
+    type: 'color',
+    themeable: true,
+    definedInCss: true,
+    note: 'Alias of --status-success-text for widgets that read a hub-prefixed status.',
+  },
+  {
+    name: '--hub-warning',
+    family: 'status',
+    type: 'color',
+    themeable: true,
+    definedInCss: true,
+    note: 'Alias of --status-warning-text.',
+  },
+
   // -- Danger ---------------------------------------------------------------
   {
     name: '--danger-strong',
@@ -255,6 +340,15 @@ export const HUB_TOKEN_REGISTRY: readonly TokenSpec[] = [
     themeable: true,
     definedInCss: true,
     note: 'Translucent tint; contrast is measured composited over its surface.',
+  },
+
+  {
+    name: '--hub-danger',
+    family: 'danger',
+    type: 'color',
+    themeable: true,
+    definedInCss: true,
+    note: 'Alias of --danger-text.',
   },
 
   // -- Depth (shadow ink) ---------------------------------------------------
@@ -380,6 +474,26 @@ export const HUB_TOKEN_REGISTRY: readonly TokenSpec[] = [
     definedInCss: true,
     min: 0,
     max: 1000,
+  },
+  {
+    name: '--duration-press',
+    family: 'motion',
+    type: 'duration',
+    themeable: true,
+    definedInCss: true,
+    min: 0,
+    max: 1000,
+    note: 'Press and hover feedback; the pointer landing, so it stays short.',
+  },
+  {
+    name: '--duration-story',
+    family: 'motion',
+    type: 'duration',
+    themeable: true,
+    definedInCss: true,
+    min: 0,
+    max: 1000,
+    note: 'Story-surface section entrance (blueprint 4.1).',
   },
   { name: '--ease-clay', family: 'motion', type: 'easing', themeable: true, definedInCss: true },
   { name: '--ease-enter', family: 'motion', type: 'easing', themeable: true, definedInCss: true },

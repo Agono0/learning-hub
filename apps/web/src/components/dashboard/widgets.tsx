@@ -24,7 +24,7 @@ import { formatAppNumber } from '@/lib/format'
 import React from 'react'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { motion, useReducedMotion } from '@/motion'
+import { motion, useReducedMotion, MotionSurface, MotionItem } from '@/motion'
 import type { TargetAndTransition } from '@/motion'
 import { levelFromXp, levelProgress } from '@learning-hub/core/xp'
 import {
@@ -52,7 +52,7 @@ import {
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
-import { Stagger, StaggerItem, claySpring } from '@/lib/motion'
+import { claySpring } from '@/lib/motion'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { Badge, Callout, EmptyState, Skeleton, StatCard, useToast } from '@/ui'
@@ -300,11 +300,11 @@ function OpenLoopsWidget({ data: d }: WidgetProps) {
           </EmptyState>
         </div>
       ) : (
-        <Stagger>
+        <MotionSurface id="dashboard.widget-row">
           <ul className="mt-3 space-y-2">
             {d.openLoops.map((loop, i) => (
               <li key={loop.kind + loop.href}>
-                <StaggerItem index={i}>
+                <MotionItem index={i}>
                   <Link
                     href={loop.href}
                     className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm transition-colors hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)"
@@ -325,11 +325,11 @@ function OpenLoopsWidget({ data: d }: WidgetProps) {
                       {c('dash.openLoops.continue', 'continue →')}
                     </span>
                   </Link>
-                </StaggerItem>
+                </MotionItem>
               </li>
             ))}
           </ul>
-        </Stagger>
+        </MotionSurface>
       )}
     </section>
   )
@@ -395,11 +395,11 @@ function AgendaWidget({ data: d }: WidgetProps) {
         count={d.agenda.length > 0 ? d.agenda.length : undefined}
       />
       {d.agenda.length > 0 ? (
-        <Stagger>
+        <MotionSurface id="dashboard.widget-row">
           <ol className="mt-3 space-y-1.5 text-sm text-faint">
             {d.agenda.map((item, i) => (
               <li key={item.kind + item.href}>
-                <StaggerItem index={i}>
+                <MotionItem index={i}>
                   <Link
                     href={item.href}
                     className="flex items-baseline gap-2 rounded px-1 py-0.5 hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)"
@@ -422,11 +422,11 @@ function AgendaWidget({ data: d }: WidgetProps) {
                       )}
                     </span>
                   </Link>
-                </StaggerItem>
+                </MotionItem>
               </li>
             ))}
           </ol>
-        </Stagger>
+        </MotionSurface>
       ) : (
         <p className="mt-3 text-sm text-tertiary">
           {c('dash.agenda.done', 'Everything done for today — rest consolidates it.')}

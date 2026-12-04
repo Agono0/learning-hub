@@ -13,9 +13,9 @@
 import React from 'react'
 import { Brain, GitBranch, Network, Scale, Sparkles, Target } from 'lucide-react'
 import { Badge, PageHeader } from '@/ui'
-import { ClayIn } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { ReflectiveEquilibriumStudio } from '@/components/ReflectiveEquilibriumStudio'
+import { MotionSurface } from '@/motion'
 
 export default function EquilibriumPage() {
   // GSAP moment: the evidence section rises in on scroll (framer owns the
@@ -23,7 +23,11 @@ export default function EquilibriumPage() {
   const revealRef = useGsapReveal()
 
   return (
-    <ClayIn as="div" className="mx-auto flex w-full max-w-6xl flex-col gap-6">
+    <MotionSurface
+      id="equilibrium.page"
+      as="div"
+      className="mx-auto flex w-full max-w-6xl flex-col gap-6"
+    >
       {/* Page Header */}
       <PageHeader
         title="Reflective Equilibrium & Epistemic Calibration Studio"
@@ -84,6 +88,6 @@ export default function EquilibriumPage() {
 
       {/* Main Interactive Studio Workbench */}
       <ReflectiveEquilibriumStudio />
-    </ClayIn>
+    </MotionSurface>
   )
 }

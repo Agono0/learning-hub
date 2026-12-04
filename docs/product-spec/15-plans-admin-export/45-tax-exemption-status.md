@@ -6,7 +6,7 @@ Read in the tree before writing:
 
 - BCT-002 owns what tax details an invoice carries; this file owns the exemption claim that changes whether tax applies, and the two meet only at the invoice's tax line.
 - The billing provider computes tax; the app records the exemption status and passes it through, and TXE-001 states that boundary.
-- No exemption table exists at this reading; the rows are `[ ]` new, migration number placeholder.
+- The claim table exists: `tax_exemption_claims`, migration 618 (TXE-001). The owner files and reads claims at `/api/billing/tax-exemption`; the outcome is stored by `recordTaxExemptionOutcome`, which no owner request can reach. No billing-provider or manual-review path calls it yet, so no claim can become verified in the running app. TXE-002 and TXE-003 rows are still `[ ]`.
 
 ### TXE-001 The owner records an exemption claim with its evidence, and the invoice follows the verified state
 
@@ -21,8 +21,8 @@ Read in the tree before writing:
   - 6. A test files a claim and asserts the pending state with taxed invoices continuing.
   - 7. A test verifies and asserts the next invoice's tax line names the exemption.
   - 8. A test asserts no retroactive change outside the correction path.
-- **Data:** `tax_exemption_claims(id, workspace_id, kind, authority_id, evidence_ref, state, verified_at, created_at)` (`new`), migration number placeholder.
-- **API and events:** `POST /api/workspaces/:id/tax-exemption` (`new`). Events `tax_exemption.verified`, `tax_exemption.rejected`.
+- **Data:** `tax_exemption_claims(id, workspace_id, kind, authority_id, evidence_ref, state, verified_at, created_at)` (migration 618, landed).
+- **API and events:** `POST /api/billing/tax-exemption` and `GET` (landed; the workspace comes from the caller's seat like the other billing routes, not the path). Events `tax_exemption.verified`, `tax_exemption.rejected`.
 - **UI:** the claim form and its state on the billing screen.
 - **Repo placement:** core `packages/core/src/billing/tax-exemption.ts` (`new`), tests (`new`).
 - **Dependencies:** BCT-002, BIL-001, PLN-120.

@@ -255,7 +255,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The report is copyable text.
 - **Test plan:** unit on the log writer, manual self test, review of the report format.
 - **Sources:** our design.
-- **Baseline:** `[x]` the twenty attempt history with kind, size, timing and code and no content, the self test in a hidden destination that cleans up, the failure line naming stage and code, and the copyable report that is never uploaded are in `packages/core/src/capture/diagnostics.ts`, covered by `packages/core/tests/capture-routing-privacy.test.ts`; the diagnostics page is `[ ]`.
+- **Baseline:** `[~]` the diagnostics section on `/settings/capture` lists the share outbox as attempts (kind, size, result, never content) and copies the report as text that nothing uploads, using `diagnosticRow`, `recentAttempts` and `reportText` from `packages/core/src/capture/diagnostics.ts`, covered by `apps/web/tests/dom/capture-settings-panel.test.tsx`. Stage timings come with the first writer that records them, and the self test (`selfTestPlan`) needs a hidden test destination on the server; both are `[ ]`.
 - **Arabic and RTL:** error codes stay Latin and the labels are translated.
 
 ### CAP-011 Capture from a QR code or a printed page

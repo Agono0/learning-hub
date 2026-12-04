@@ -13,9 +13,9 @@
 import React from 'react'
 import { Brain, Compass, Sparkles, Zap } from 'lucide-react'
 import { PageHeader } from '@/ui'
-import { ClayIn } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { InformationGapStudio } from '@/components/InformationGapStudio'
+import { MotionSurface } from '@/motion'
 
 export default function EpistemicCuriosityPage() {
   // GSAP moment for this page: the studio workbench rises in with a capped
@@ -23,7 +23,7 @@ export default function EpistemicCuriosityPage() {
   // container — one animation owner per element).
   const studioRevealRef = useGsapReveal<HTMLDivElement>()
   return (
-    <ClayIn as="div" className="space-y-6">
+    <MotionSurface id="curiosity.page" as="div" className="space-y-6">
       {/* Page Header */}
       <PageHeader
         title="Epistemic Curiosity & Information Gap Studio"
@@ -54,6 +54,6 @@ export default function EpistemicCuriosityPage() {
       <div ref={studioRevealRef}>
         <InformationGapStudio />
       </div>
-    </ClayIn>
+    </MotionSurface>
   )
 }

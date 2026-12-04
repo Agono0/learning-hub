@@ -13,7 +13,7 @@ import {
   platformPasswordManager,
   revealWhileTyping,
   secretField,
-} from '../src/private-vault'
+} from '../src/private-vault/phone-keyboard'
 
 describe('phone keyboard limits', () => {
   it('states the six things a phone keyboard cannot promise', () => {
