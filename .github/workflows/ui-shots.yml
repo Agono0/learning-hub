@@ -54,50 +54,21 @@ jobs:
       - name: Install Playwright browsers
         run: bash scripts/ci-retry.sh npx playwright install --with-deps chromium
 
-      # Turbopack cannot build this tree today: apps/web/src/server/handlers/backup/safety-store.ts
-      # imports renameSync, unlinkSync and writeFileSync from node:fs, the client shim
-      # apps/web/src/platform/shims/node-builtins.ts exports none of the three, and the handler is
-      # reachable from the hub client worker through handlers-registry.ts. Turbopack fails the
-      # build and the dev compile on that chunk; webpack does not resolve the browser target the
-      # same way, so it is tried first. That defect is reported to the orchestra, not patched here.
-      #
-      # If the webpack build produces a BUILD_ID the specs run against the production bundle
-      # (`next start`, what the merge gate serves); if it does not, they run against `next dev`.
-      # The proof step: the exact command the merge gate runs, failing the job if it fails.
-      # S12's original file only ran the webpack fallback with continue-on-error, which cannot tell
-      # us whether the real build works. Turbopack is what failed on the shim names.
-      - name: Build (production command, the proof)
-        # Exactly what .github/workflows/ci.yml runs in its Production build job, which took 3m09s
-        # on 2026-12-02: the root build script, the same heap flag, and pipefail so next's exit code
-        # survives tee. Without the 6144 MB flag the build thrashes on heap pressure and never
-        # finishes, which is what the first two attempts did.
+      # The production build the merge gate serves, built the way ci.yml's Production build job
+      # builds it: the root build script, the same heap flag, and pipefail so next's exit code
+      # survives tee. Rendering against it is the point: a screen that only renders under `next dev`
+      # is not a screen the app ships.
+      - name: Build
         run: |
           set -o pipefail
           npm run build 2>&1 | tee "$RUNNER_TEMP/next-build.log"
         env:
           NODE_OPTIONS: --max-old-space-size=6144
 
-      - name: Build (webpack)
-        id: build
-        continue-on-error: true
-        working-directory: apps/web
-        run: npx next build --webpack
-
-      - name: Pick the server mode
-        id: mode
-        run: |
-          if [ -f apps/web/.next/BUILD_ID ]; then
-            echo "lh_prod=1" >> "$GITHUB_OUTPUT"
-            echo "Serving the production build from the webpack build."
-          else
-            echo "lh_prod=" >> "$GITHUB_OUTPUT"
-            echo "No production build; serving next dev. Turbopack is expected to fail this tree."
-          fi
-
       # The section's surfaces and the two screens that had no browser spec before this branch.
       - name: Playwright shots at 1280 and 360
         env:
-          LH_PROD: ${{ steps.mode.outputs.lh_prod }}
+          LH_PROD: '1'
         run: |
           npm run test:ui --workspace @learning-hub/web -- \
             tests/ui/exam-profiles-sitting.spec.ts \
