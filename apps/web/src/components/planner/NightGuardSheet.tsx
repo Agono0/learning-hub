@@ -93,7 +93,7 @@ export function NightGuardSheet({
 
   return (
     <section
-      className="panel space-y-2 border border-(--hub-border)"
+      className="panel space-y-2 border border-neutral-200 dark:border-(--hub-border)"
       role="dialog"
       aria-labelledby="night-guard-title"
     >

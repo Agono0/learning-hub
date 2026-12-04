@@ -99,7 +99,7 @@ function Dot({ done, label, t }: { done: boolean; label: string; t: Translate })
     <span className="inline-flex items-center gap-1.5 text-xs text-tertiary">
       <span
         aria-hidden="true"
-        className={`h-2 w-2 rounded-full ${done ? 'bg-status-success-text' : 'bg-(--hub-border-strong)'}`}
+        className={`h-2 w-2 rounded-full ${done ? 'bg-status-success-text' : 'bg-neutral-300 dark:bg-(--hub-border-strong)'}`}
       />
       {label}
       <span className="sr-only">
@@ -183,7 +183,7 @@ export function NextUpCard({ data }: { data: DashboardData }) {
     return (
       <section
         aria-label={t('agenda.card.label')}
-        className="panel flex flex-col gap-2 border-(--hub-border-strong)"
+        className="panel flex flex-col gap-2 border-neutral-300 dark:border-(--hub-border-strong)"
       >
         {!partial && (
           <div className="flex items-center gap-3">
@@ -206,7 +206,7 @@ export function NextUpCard({ data }: { data: DashboardData }) {
   return (
     <section
       aria-label={t('agenda.card.label')}
-      className="panel flex flex-col gap-3 border-(--hub-border-strong)"
+      className="panel flex flex-col gap-3 border-neutral-300 dark:border-(--hub-border-strong)"
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-3">
