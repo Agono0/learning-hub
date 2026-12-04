@@ -21,7 +21,7 @@ export interface Autoformat {
 }
 
 /** Block types that autoformat may convert from. Code and the rest keep what is typed in them literally. */
-const SOURCE_TYPES = new Set([
+export const SOURCE_TYPES: ReadonlySet<string> = new Set([
   'paragraph',
   'bulleted_list_item',
   'numbered_list_item',

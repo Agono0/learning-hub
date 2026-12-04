@@ -12,6 +12,7 @@
  *
  * Pure: no storage.
  */
+import { FAMILIES, type Family } from './autoformat/index'
 
 export const BLOCK_WIDTHS = ['narrow', 'wide', 'full'] as const
 export const TEXT_SIZES = ['small', 'default', 'large'] as const
@@ -103,4 +104,56 @@ export function mergePrefs(
   page: Partial<Pick<EditorPrefs, 'width' | 'font'>>,
 ): EditorPrefs {
   return { ...user, ...page }
+}
+
+/** The auto-format switches the rule engine reads: only known families, only real booleans. */
+export function autoformatFamilies(prefs: EditorPrefs): Partial<Record<Family, boolean>> {
+  const out: Partial<Record<Family, boolean>> = {}
+  for (const family of FAMILIES) {
+    const value = prefs.autoformat[family]
+    if (typeof value === 'boolean') out[family] = value
+  }
+  return out
+}
+
+/** One preference changed; every other value and every unknown stored key stays. */
+export function setPref<K extends keyof EditorPrefs>(
+  prefs: EditorPrefs,
+  key: K,
+  value: EditorPrefs[K],
+): EditorPrefs {
+  return { ...prefs, [key]: value }
+}
+
+/** One auto-format family switched on or off. */
+export function setAutoformat(prefs: EditorPrefs, family: Family, on: boolean): EditorPrefs {
+  return { ...prefs, autoformat: { ...prefs.autoformat, [family]: on } }
+}
+
+const WIDTH_REM: Record<BlockWidth, string> = { narrow: '42rem', wide: '64rem', full: 'none' }
+const SIZE_SCALE: Record<TextSize, string> = { small: '0.875', default: '1', large: '1.25' }
+const LEADING: Record<LineSpacing, string> = { compact: '1.3', default: '1.6', relaxed: '1.9' }
+const FONT_STACK: Record<FontFamily, string> = {
+  system: 'inherit',
+  serif: "Georgia, 'Times New Roman', serif",
+  mono: "ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace",
+}
+
+/**
+ * The page column the editor draws in, as CSS values. Rows set their own font size and line height
+ * through utility classes, so the size scales the column (`zoom`) and the line spacing goes in
+ * through the utility classes' own `--tw-leading` variable instead of an inherited property.
+ */
+export function editorColumnStyle(prefs: EditorPrefs): {
+  maxWidth: string
+  zoom: string
+  fontFamily: string
+  '--tw-leading': string
+} {
+  return {
+    maxWidth: WIDTH_REM[prefs.width],
+    zoom: SIZE_SCALE[prefs.textSize],
+    fontFamily: FONT_STACK[prefs.font],
+    '--tw-leading': LEADING[prefs.lineSpacing],
+  }
 }

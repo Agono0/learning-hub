@@ -19,6 +19,14 @@ export interface ClipboardBlock {
   type: string
   text?: string
   language?: string
+  /** Heading level 1 to 3. */
+  level?: number
+  /** To-do state. */
+  checked?: boolean
+  /** An explicit direction override; absent reads as auto. */
+  dir?: 'auto' | 'ltr' | 'rtl'
+  /** The block's typed props, so a paste back into the app restores them. */
+  props?: Record<string, unknown>
   hidden?: boolean
   synced?: { instanceOf: string }
   children?: ClipboardBlock[]
@@ -48,37 +56,50 @@ export function expandSelection(blocks: readonly ClipboardBlock[]): ClipboardBlo
   return out
 }
 
+const HEADING_TYPES = new Set(['heading'])
+const BULLET_TYPES = new Set(['bullet', 'bulleted_list_item'])
+const NUMBER_TYPES = new Set(['number', 'numbered_list_item'])
+const TODO_TYPES = new Set(['todo', 'to_do'])
+
+const headingLevel = (block: ClipboardBlock): number => Math.min(6, Math.max(1, block.level ?? 1))
+
 function toMarkdown(block: ClipboardBlock): string {
   const text = block.text ?? ''
+  if (HEADING_TYPES.has(block.type)) return `${'#'.repeat(headingLevel(block))} ${text}`
+  if (BULLET_TYPES.has(block.type)) return `- ${text}`
+  if (NUMBER_TYPES.has(block.type)) return `1. ${text}`
+  if (TODO_TYPES.has(block.type)) return `- [${block.checked === true ? 'x' : ' '}] ${text}`
   switch (block.type) {
-    case 'heading':
-      return `# ${text}`
     case 'code':
       return `\`\`\`${block.language ?? ''}\n${text}\n\`\`\``
     case 'quote':
       return `> ${text}`
-    case 'todo':
-      return `- [ ] ${text}`
-    case 'bullet':
-      return `- ${text}`
-    case 'number':
-      return `1. ${text}`
     default:
       return text
   }
 }
 
+const dirAttr = (block: ClipboardBlock): string =>
+  block.dir === 'ltr' || block.dir === 'rtl' ? ` dir="${block.dir}"` : ''
+
 function toHtml(block: ClipboardBlock): string {
   const text = escapeHtml(block.text ?? '')
+  const dir = dirAttr(block)
+  if (HEADING_TYPES.has(block.type)) {
+    const level = headingLevel(block)
+    return `<h${level}${dir}>${text}</h${level}>`
+  }
+  if (BULLET_TYPES.has(block.type)) return `<ul><li${dir}>${text}</li></ul>`
+  if (NUMBER_TYPES.has(block.type)) return `<ol><li${dir}>${text}</li></ol>`
+  if (TODO_TYPES.has(block.type))
+    return `<ul><li${dir}>${block.checked === true ? '[x]' : '[ ]'} ${text}</li></ul>`
   switch (block.type) {
-    case 'heading':
-      return `<h2>${text}</h2>`
     case 'code':
       return `<pre><code data-language="${escapeHtml(block.language ?? '')}">${text}</code></pre>`
     case 'quote':
-      return `<blockquote>${text}</blockquote>`
+      return `<blockquote${dir}>${text}</blockquote>`
     default:
-      return `<p>${text}</p>`
+      return `<p${dir}>${text}</p>`
   }
 }
 

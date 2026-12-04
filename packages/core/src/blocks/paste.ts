@@ -16,6 +16,8 @@
  * Pure: no clipboard, no storage, no DOM.
  */
 
+import { firstStrongDirection } from '../editor/direction'
+
 export const PAYLOAD_APP = 'learning-hub'
 export const PAYLOAD_VERSION = 1
 export const PROGRESS_BLOCK_THRESHOLD = 500
@@ -54,7 +56,19 @@ export interface PayloadRead {
   newer: boolean
 }
 
-const KNOWN_FIELDS = new Set(['id', 'type', 'text', 'checked', 'level', 'language', 'children'])
+const KNOWN_FIELDS = new Set([
+  'id',
+  'type',
+  'text',
+  'checked',
+  'level',
+  'language',
+  'children',
+  'props',
+  'dir',
+  'hidden',
+  'synced',
+])
 
 /** A newer payload keeps the blocks it understands and counts the fields it drops. */
 export function readPayload(raw: string): PayloadRead | null {
@@ -103,11 +117,13 @@ export const ALLOWED_TAGS = [
   'img',
 ]
 
+/** `data-language` is the code language tag a copy writes, so a paste back restores it. */
+const KEPT_ATTRS = new Set(['dir', 'lang', 'href', 'src', 'alt', 'data-language'])
+
 /** A disallowed tag is unwrapped, so its text survives; `dir` and `lang` always survive. */
 export function sanitizeNode(node: HtmlNode): HtmlNode[] {
   const attrs: Record<string, string> = {}
-  for (const [k, v] of Object.entries(node.attrs ?? {}))
-    if (k === 'dir' || k === 'lang' || k === 'href' || k === 'src' || k === 'alt') attrs[k] = v
+  for (const [k, v] of Object.entries(node.attrs ?? {})) if (KEPT_ATTRS.has(k)) attrs[k] = v
   const children = (node.children ?? []).flatMap((c) => sanitizeNode(c))
   if (ALLOWED_TAGS.includes(node.tag)) {
     return [
@@ -178,15 +194,7 @@ export function plainTextBlocks(plain: string): string[] {
 
 export type Direction = 'ltr' | 'rtl'
 
-const RTL =
-  /[\u0590-\u05ff\u0600-\u06ff\u0700-\u074f\u0750-\u077f\u08a0-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/
-const LTR = /[A-Za-z\u00c0-\u024f\u0370-\u03ff\u0400-\u04ff]/
-
 /** Direction comes from the first strong character, so a mixed paste lands the way it reads. */
 export function directionOf(text: string): Direction {
-  for (const ch of text) {
-    if (RTL.test(ch)) return 'rtl'
-    if (LTR.test(ch)) return 'ltr'
-  }
-  return 'ltr'
+  return firstStrongDirection(text) ?? 'ltr'
 }
