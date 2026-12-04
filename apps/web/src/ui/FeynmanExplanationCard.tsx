@@ -1,3 +1,5 @@
+'use client'
+
 import { useState } from 'react'
 import type { FeynmanDiagnosticReport, SocraticProbe } from '@learning-hub/core'
 import {
