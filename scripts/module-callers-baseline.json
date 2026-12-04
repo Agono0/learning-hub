@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-04",
-  "unreachable": 466,
+  "unreachable": 465,
   "modules": [
     "packages/core/src/a11y/error-prevention.ts",
     "packages/core/src/account/signin-history.ts",
@@ -131,7 +131,6 @@
     "packages/core/src/editor/selection-bidi.ts",
     "packages/core/src/editor/shaping.ts",
     "packages/core/src/embeds/cycle.ts",
-    "packages/core/src/exam-profiles/duplicate.ts",
     "packages/core/src/focus.ts",
     "packages/core/src/focus/breaks/movement.ts",
     "packages/core/src/focus/breaks/room-breaks.ts",
