@@ -73,6 +73,7 @@ import { StepsBlock } from './StepsBlock'
 import { keepInView, useBlockArrows } from './use-block-arrows'
 import { useAddBlockShortcut } from './use-add-block-shortcut'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { writeFailureText } from '@/lib/write-failure'
 
 const btn = 'min-h-9 rounded-lg border border-neutral-300 px-2 py-1 text-sm dark:border-neutral-600'
 const DEFAULT_WIDTH = 720
@@ -129,7 +130,7 @@ export function PageDesigner() {
         setPages(live)
         setPageId((current) => current || (live[0]?.id ?? ''))
       })
-      .catch((e) => setError(e instanceof Error ? e.message : String(e)))
+      .catch((e) => setError(writeFailureText(e, 'that design change')))
   }, [workspaceId])
 
   useEffect(() => {
@@ -147,7 +148,7 @@ export function PageDesigner() {
         setBlocks(tree)
         setLoaded(true)
       })
-      .catch((e) => alive && setError(e instanceof Error ? e.message : String(e)))
+      .catch((e) => alive && setError(writeFailureText(e, 'that design change')))
     return () => {
       alive = false
     }
@@ -162,7 +163,7 @@ export function PageDesigner() {
         setBlocks(next)
         setError(null)
       } catch (e) {
-        setError(e instanceof Error ? e.message : String(e))
+        setError(writeFailureText(e, 'that design change'))
       } finally {
         setSaving(false)
       }
@@ -188,7 +189,7 @@ export function PageDesigner() {
         }
         setError(null)
       } catch (e) {
-        setError(e instanceof Error ? e.message : String(e))
+        setError(writeFailureText(e, 'that design change'))
       } finally {
         setSaving(false)
       }

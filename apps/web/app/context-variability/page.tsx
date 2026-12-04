@@ -83,7 +83,7 @@ export default function ContextVariabilityPage() {
       await apiSend(API, 'POST', body)
       await load()
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Action failed')
+      setError('Action failed')
     } finally {
       setBusy(false)
     }

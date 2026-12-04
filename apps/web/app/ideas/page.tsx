@@ -30,6 +30,7 @@ import { IdeaLinksPanel } from '@/components/ideas/IdeaLinksPanel'
 import { PromotedProjects, type PromotedProjectView } from '@/components/ideas/PromotedProjects'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
+import { writeFailureText } from '@/lib/write-failure'
 
 interface Idea {
   id: number
@@ -78,7 +79,6 @@ export default function IdeasPage() {
   const {
     data,
     isError,
-    error: queryError,
     refetch,
   } = useQuery<{
     ideas: Idea[]
@@ -155,7 +155,7 @@ export default function IdeasPage() {
       setTitle('')
       invalidate()
     },
-    onError: (e) => setError(e.message),
+    onError: (e) => setError(writeFailureText(e, 'that idea change')),
   })
 
   // Delete lives on the card now; the API was the only way to remove an idea
@@ -167,7 +167,7 @@ export default function IdeasPage() {
       invalidate()
       toast({ title: 'Idea deleted', tone: 'success' })
     },
-    onError: (e) => setError(e.message),
+    onError: (e) => setError(writeFailureText(e, 'that idea change')),
   })
 
   const evolve = useMutation({
@@ -191,7 +191,7 @@ export default function IdeasPage() {
         tone: 'success',
       })
     },
-    onError: (e) => setError(e.message),
+    onError: (e) => setError(writeFailureText(e, 'that idea change')),
   })
 
   const runCouncil = useMutation({
@@ -208,7 +208,7 @@ export default function IdeasPage() {
       setError(null)
       setCouncil(r.responses)
     },
-    onError: (e) => setError(e.message),
+    onError: (e) => setError(writeFailureText(e, 'that idea change')),
   })
 
   const runBrainwrite = useMutation({
@@ -230,7 +230,7 @@ export default function IdeasPage() {
       setError(null)
       setBrainwrite(r)
     },
-    onError: (e) => setError(e.message),
+    onError: (e) => setError(writeFailureText(e, 'that idea change')),
   })
 
   const patchIdea = useMutation({
@@ -247,7 +247,7 @@ export default function IdeasPage() {
       setError(null)
       invalidate()
     },
-    onError: (e) => setError(e.message),
+    onError: (e) => setError(writeFailureText(e, 'that idea change')),
   })
 
   // Core owns the decay math (incubatorScore) and the stale pick
@@ -335,9 +335,6 @@ export default function IdeasPage() {
         // screen forever with no message and no way back.
         <Callout tone="danger" title={tr('ideas.error.title')}>
           <p>{tr('ideas.error.detail')}</p>
-          {queryError instanceof Error && queryError.message && (
-            <p className="mt-1 text-xs text-tertiary">{queryError.message}</p>
-          )}
           <button type="button" className="btn-ghost mt-2 text-xs" onClick={() => void refetch()}>
             {tr('ideas.error.retry')}
           </button>

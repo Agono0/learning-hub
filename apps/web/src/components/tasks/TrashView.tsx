@@ -62,7 +62,7 @@ export function TrashView({ today, onRestored }: TrashViewProps) {
       setError(null)
       onRestored?.(entry.taskId)
     },
-    onError: (e) => setError(e instanceof Error ? e.message : 'Could not restore — try again.'),
+    onError: (e) => setError('Could not restore — try again.'),
   })
 
   const purge = useMutation({
@@ -74,7 +74,7 @@ export function TrashView({ today, onRestored }: TrashViewProps) {
       if (today !== null) setEntries(listTrashEntries(today))
       setError(null)
     },
-    onError: (e) => setError(e instanceof Error ? e.message : 'Could not purge — try again.'),
+    onError: (e) => setError('Could not purge — try again.'),
   })
 
   if (today === null) return null // hydration-safe: clock not mounted yet

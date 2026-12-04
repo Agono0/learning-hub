@@ -36,6 +36,7 @@ import { clearQueuedUpdate } from '@/lib/marketplace-update-queue'
 import { UPDATES_CHANGED_EVENT } from './UpdateQueuePanel'
 import { QUEUE_CHANGED_EVENT, QUEUE_FLUSHED_EVENT } from './InstallQueuePanel'
 import { formatNumber } from '@learning-hub/core'
+import { writeFailureText } from '@/lib/write-failure'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 
@@ -203,7 +204,7 @@ export function MarketplaceDetail({
         return
       }
       setOffline(down)
-      setError(e instanceof Error ? e.message : String(e))
+      setError(writeFailureText(e, 'that change'))
     }
   }, [id])
 
@@ -272,7 +273,7 @@ export function MarketplaceDetail({
       toast({
         tone: 'danger',
         title: t('marketplace.report.failed'),
-        description: e instanceof Error ? e.message : String(e),
+        description: writeFailureText(e, 'that change'),
       })
     } finally {
       setBusy(false)
@@ -292,7 +293,7 @@ export function MarketplaceDetail({
       toast({
         tone: 'danger',
         title: t('marketplace.action.failed'),
-        description: e instanceof Error ? e.message : String(e),
+        description: writeFailureText(e, 'that change'),
       })
       return false
     } finally {

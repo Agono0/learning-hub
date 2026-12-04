@@ -97,7 +97,7 @@ export default function SourcesPage() {
   const dupeIds = new Set(duplicates.flatMap((g) => g.ids))
 
   const refresh = () => void qc.invalidateQueries({ queryKey: ['capture-sources'] })
-  const fail = (e: unknown) => setError(e instanceof Error ? e.message : t('capsrc.error'))
+  const fail = (e: unknown) => setError(t('capsrc.error'))
 
   const payload = () => ({
     kind: form.kind,

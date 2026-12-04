@@ -20,6 +20,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { pagesRequest, type StoredPageDetail } from '@/lib/pages-api'
 import { PrintSheets, loadedFromStored, type Loaded } from './PrintSheets'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { writeFailureText } from '@/lib/write-failure'
 
 const btn = 'min-h-11 rounded-lg border border-neutral-300 px-3 py-2 dark:border-neutral-600'
 const field =
@@ -52,7 +53,7 @@ export function PrintView() {
     if (!workspaceId) return
     pagesRequest<{ pages: Page[] }>('pages', workspaceId)
       .then((r) => setPages(r.pages.filter((p) => p.deletedAt === null)))
-      .catch((e) => setError(e instanceof Error ? e.message : String(e)))
+      .catch((e) => setError(writeFailureText(e, 'the print view')))
   }, [workspaceId])
 
   const ids = useMemo(
@@ -78,7 +79,7 @@ export function PrintView() {
         setLoaded(all.map((entry) => entry.detail))
         setBlockBodies(Object.fromEntries(all.map((entry) => [entry.detail.id, entry.blocks])))
       })
-      .catch((e) => alive && setError(e instanceof Error ? e.message : String(e)))
+      .catch((e) => alive && setError(writeFailureText(e, 'the print view')))
     return () => {
       alive = false
     }

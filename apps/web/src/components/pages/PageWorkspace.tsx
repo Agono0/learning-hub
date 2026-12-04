@@ -108,6 +108,7 @@ import { RecentsList } from './RecentsList'
 import { pagesRequest, type StoredPageDetail, type WorkspaceSummary } from '@/lib/pages-api'
 import { requireWorkspace } from '@learning-hub/core/workspaces'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { writeFailureText } from '@/lib/write-failure'
 
 /**
  * The empty backlink line (PRM-037 rule 6). It says what the reader can see, never that nothing
@@ -454,7 +455,7 @@ export function PageWorkspace() {
         }
       })
       .catch((e) => {
-        if (current) setError(String(e.message))
+        if (current) setError(writeFailureText(e, 'that page change'))
       })
     return () => {
       current = false
@@ -480,7 +481,7 @@ export function PageWorkspace() {
         }
       })
       .catch((e) => {
-        if (current) setError(e.message)
+        if (current) setError(writeFailureText(e, 'that page change'))
       })
     return () => {
       current = false
@@ -507,7 +508,7 @@ export function PageWorkspace() {
         }
       })
       .catch((e) => {
-        if (current) setError(e.message)
+        if (current) setError(writeFailureText(e, 'that page change'))
       })
     return () => {
       current = false
@@ -563,7 +564,7 @@ export function PageWorkspace() {
     try {
       await fn()
     } catch (e) {
-      setError(e instanceof Error ? e.message : tr('pagesWs.failed'))
+      setError(tr('pagesWs.failed'))
     } finally {
       setBusy(false)
     }

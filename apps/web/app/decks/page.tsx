@@ -74,7 +74,7 @@ import {
 import { queryKeys } from '@/lib/query-keys'
 import { staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
-import { reportWriteFailure } from '@/lib/write-failure'
+import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -241,7 +241,7 @@ export default function DecksPage() {
       setTimeout(() => setShareNote(null), 6000)
     },
     onError: (err) => {
-      setShareNote(err instanceof Error ? err.message : t('l7.decks.exportFailed'))
+      setShareNote(t('l7.decks.exportFailed'))
       setTimeout(() => setShareNote(null), 6000)
     },
   })
@@ -1630,7 +1630,7 @@ function OcclusionEditor({
         setUploadError(data.error ?? 'upload failed')
       }
     } catch (e) {
-      setUploadError(e instanceof Error ? e.message : 'upload failed')
+      setUploadError('upload failed')
     } finally {
       setUploading(false)
     }
@@ -1784,7 +1784,7 @@ function BasicImageAttach({
       if (data.ok && data.id) onChange(data.id)
       else setError(data.error ?? 'upload failed')
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'upload failed')
+      setError('upload failed')
     } finally {
       setUploading(false)
     }
@@ -2002,7 +2002,7 @@ function AiGenerateModal({
       setError(null)
       onGenerated()
     },
-    onError: (e) => setError(e instanceof Error ? e.message : String(e)),
+    onError: (e) => setError(writeFailureText(e, 'that deck change')),
   })
 
   const generate = useMutation({

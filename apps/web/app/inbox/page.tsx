@@ -44,6 +44,7 @@ import { inboxEmptyState, type InboxCounts } from '@learning-hub/core/capture/in
 import { bulkSummary } from '@learning-hub/core/capture/bulk'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
+import { writeFailureText } from '@/lib/write-failure'
 
 type State = 'new' | 'deferred' | 'accepted' | 'discarded'
 
@@ -145,7 +146,7 @@ function CaptureRow({
       else if (action.kind === 'defer') toast({ title: 'Capture deferred', tone: 'success' })
       onChanged()
     },
-    onError: (e) => setError(e.message),
+    onError: (e) => setError(writeFailureText(e, 'that capture')),
   })
 
   const open = item.state === 'new' || item.state === 'deferred'

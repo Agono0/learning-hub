@@ -94,7 +94,7 @@ export function HistoryRetentionSection({ t }: { t: T }) {
         setMaxVersions(String(r.policy.maxVersions))
       })
       .catch((e: unknown) => {
-        if (live) setError(e instanceof Error ? e.message : t('history.retention.failed'))
+        if (live) setError(t('history.retention.failed'))
       })
     return () => {
       live = false
@@ -132,7 +132,7 @@ export function HistoryRetentionSection({ t }: { t: T }) {
     } catch (e: unknown) {
       const needs = confirmationRequired(e)
       if (needs) setConfirming(needs)
-      else setError(e instanceof Error ? e.message : t('history.retention.failed'))
+      else setError(t('history.retention.failed'))
     } finally {
       setBusy(false)
     }

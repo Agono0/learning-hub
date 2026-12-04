@@ -223,7 +223,7 @@ export function AddTaskBar({ todayIso, tags, projects, onCreated }: AddTaskBarPr
       setAccepted(null)
       onCreated()
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not add the task — try again.')
+      setError('Could not add the task — try again.')
     } finally {
       setBusy(false)
     }

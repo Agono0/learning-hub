@@ -15,7 +15,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { Check, SkipForward, Trash2 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
-import { Button, EmptyState, PageHeader, Skeleton, useToast } from '@/ui'
+import { Button, EmptyState, LoadFailure, PageHeader, Skeleton, useToast } from '@/ui'
 import {
   applyDecision,
   buildTriageQueue,
@@ -40,19 +40,22 @@ export default function HighlightTriagePage() {
   const [index, setIndex] = useState(0)
   const [decided, setDecided] = useState(0)
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+  const [loadError, setLoadError] = useState<unknown>(null)
   const busy = useRef(false)
+
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     let alive = true
+    setLoading(true)
     void (async () => {
       try {
         const r = await apiGet<{ highlights: HighlightRow[] }>('/api/highlights', { states: 'new' })
         if (!alive) return
         setQueue(buildTriageQueue(r.highlights ?? []))
-        setError('')
+        setLoadError(null)
       } catch (e) {
-        if (alive) setError(e instanceof Error ? e.message : 'Could not load highlights')
+        if (alive) setLoadError(e)
       } finally {
         if (alive) setLoading(false)
       }
@@ -60,7 +63,7 @@ export default function HighlightTriagePage() {
     return () => {
       alive = false
     }
-  }, [])
+  }, [attempt])
 
   const decide = useCallback(
     async (action: TriageDecision) => {
@@ -80,7 +83,7 @@ export default function HighlightTriagePage() {
       } catch (e) {
         // The highlight stays in front of the person, because the server did not take the decision.
         toast({
-          title: e instanceof Error ? e.message : 'That decision did not save',
+          title: 'That decision did not save',
           tone: 'danger',
         })
       } finally {
@@ -122,8 +125,14 @@ export default function HighlightTriagePage() {
 
       {loading ? (
         <Skeleton className="mt-4 h-40" />
-      ) : error ? (
-        <p className="mt-4 text-sm text-danger-text">{error}</p>
+      ) : loadError ? (
+        <div className="mt-4">
+          <LoadFailure
+            error={loadError}
+            what="your highlights"
+            onRetry={() => setAttempt((n) => n + 1)}
+          />
+        </div>
       ) : isFinished(queue, index) || !item ? (
         <EmptyState icon={<Check className="h-6 w-6" aria-hidden />} title="Nothing left to triage">
           {decided > 0

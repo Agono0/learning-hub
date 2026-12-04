@@ -20,6 +20,7 @@ import {
 } from '@learning-hub/core/online/moderation'
 import { Badge, Button, Callout, Panel, SelectField, Skeleton, TextArea, useToast } from '@/ui'
 import { apiGet, apiSend, HubApiError } from '@/lib/transport'
+import { writeFailureText } from '@/lib/write-failure'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 
@@ -286,7 +287,7 @@ export function ReportQueuePanel({ t }: { t: T }) {
         setError(null)
         return
       }
-      setError(e instanceof Error ? e.message : String(e))
+      setError(writeFailureText(e, 'that change'))
     }
   }, [])
 
@@ -314,7 +315,7 @@ export function ReportQueuePanel({ t }: { t: T }) {
       toast({
         tone: 'danger',
         title: t('marketplace.queue.failed'),
-        description: e instanceof Error ? e.message : String(e),
+        description: writeFailureText(e, 'that change'),
       })
     } finally {
       setBusy(false)
