@@ -1,19 +1,18 @@
 /**
- * The members the shipped manifest carries, as data the route can bundle.
+ * The members the app ships, as typed data: the single source of the manifest.
  *
- * `apps/web/public/manifest.webmanifest` is the artifact the app ships and the
- * file anyone can read; it cannot be imported as JSON here (the bundlers treat
- * that extension as an asset URL, not a module), and the hub worker has no
- * filesystem to read it from. So the same members live here as a typed constant
- * and `apps/web/tests/platform-manifest-route.test.ts` asserts this object is
- * deeply equal to the parsed shipped file: the two entries converge, and a
- * change to one without the other is red.
+ * The route answers `withAccessibleInstall(SHIPPED_MANIFEST)`. `apps/web/public/manifest.webmanifest`
+ * is GENERATED from that same document (`npm run gen:manifest`) for the static export and the
+ * native shells, which have no route handler. It is never edited by hand:
+ * `apps/web/tests/platform-manifest-route.test.ts` compares its bytes with the document, so a hand
+ * edit, or a change here without regenerating, is red.
  */
 import type { WebAppManifest } from '@learning-hub/core/platform/manifest'
 
 /** The shipped file also carries a description and a share target. */
 export interface ShippedManifest extends WebAppManifest {
   description?: string
+  id?: string
   share_target?: unknown
 }
 
@@ -22,11 +21,12 @@ export const SHIPPED_MANIFEST: ShippedManifest = {
   short_name: 'Learning HUB',
   description:
     'Research-backed self-learning system: FSRS-6 spaced repetition, interactive courses, active reading, and notes.',
+  id: '/',
   start_url: '/',
   scope: '/',
   display: 'standalone',
-  background_color: '#0a0a0b',
-  theme_color: '#4f46e5',
+  background_color: '#181715',
+  theme_color: '#181715',
   icons: [
     {
       src: '/icon-192.png',

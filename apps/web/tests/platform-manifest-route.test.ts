@@ -2,7 +2,7 @@
  * PWS-002 on the surface that ships it: GET /api/platform/manifest.
  *
  * The rule lives in `packages/core/src/platform/manifest.ts` and the members
- * live in `apps/web/public/manifest.webmanifest`. This test holds the route to
+ * live in `shipped.ts`; `apps/web/public/manifest.webmanifest` is generated from them. This test holds the route to
  * both: the document it answers passes the module's own checks, and it still
  * carries everything the shipped file carries, so the route adds to the manifest
  * rather than replacing it with a second, thinner one.
@@ -12,6 +12,7 @@ import { describe, expect, it } from 'vitest'
 import {
   MANIFEST_SHORTCUTS,
   checkManifest,
+  withAccessibleInstall,
   type WebAppManifest,
 } from '@learning-hub/core/platform/manifest'
 import { GET } from '../src/server/handlers/platform/manifest/route'
@@ -46,8 +47,14 @@ describe('the manifest route (PWS-002)', () => {
     }
   })
 
-  it('carries exactly what the shipped file carries, so the two cannot drift', () => {
-    expect(SHIPPED_MANIFEST).toEqual(shipped)
+  it('serves the same bytes the static file holds, so the two cannot drift', async () => {
+    // The static file is generated from the document the route serves (npm run gen:manifest).
+    const document = JSON.stringify(withAccessibleInstall(SHIPPED_MANIFEST), null, 2)
+    expect(readFileSync(new URL('../public/manifest.webmanifest', import.meta.url), 'utf8')).toBe(
+      `${document}\n`,
+    )
+    const served = await (await GET(new Request('http://localhost/api/platform/manifest'))).text()
+    expect(served).toBe(JSON.stringify(withAccessibleInstall(SHIPPED_MANIFEST)))
   })
 
   it('keeps everything the shipped file already carried', async () => {
