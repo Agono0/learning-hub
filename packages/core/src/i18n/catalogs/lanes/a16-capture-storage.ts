@@ -1,0 +1,20 @@
+/**
+ * Message keys owned by lane A16 for the capture storage row and the handoff size in diagnostics
+ * (spec 17.41 OFL-002, CAP-5). Add this lane's keys here, in both locales, and nowhere else. Keys
+ * must be unique across the whole catalog (tests/i18n-lanes.test.ts).
+ */
+export const en: Record<string, string> = {
+  'capture.storage.value': '{used} of {total} used',
+  'capture.storage.unknown': 'This browser does not report how much storage is used.',
+  'capture.storage.consequence':
+    'Captures stay on this device until they send. If it fills up, a new capture is held in this page only.',
+  'capture.storage.warnConsequence':
+    'Storage is {percent}% full. Clear the offline cache now so new captures can still be saved.',
+  'capture.storage.clear': 'Clear offline cache',
+  'capture.storage.openShare': 'Open the offline cache controls',
+  'capture.storage.freed': 'Cleared. Freed {size}.',
+  'capture.storage.clearedNoChange': 'Cleared. The browser has not reported any freed space yet.',
+  'capture.storage.clearUnavailable': 'There is no offline cache to clear on this device.',
+  'capture.diagnostics.outboxSize': 'Outbox: {size} held on this device.',
+  'capture.diagnostics.handoffSize': 'Share handoff: {size} held on this device.',
+}

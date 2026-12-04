@@ -8,13 +8,19 @@
  * here changes the chips there. Diagnostics list the last twenty share attempts by kind, size and
  * code, never their content, and the report is text to copy that nothing uploads.
  *
- * Copy is English-only for now, like the other settings sections that have no strings yet.
+ * Copy is English-only for now, like the other settings sections that have no strings yet, except
+ * the storage row and the diagnostics sizes, which read the `capture.storage.*` lane catalog.
+ *
+ * The storage row (OFL-002, CAP-5) is `storageRow` below: one exported descriptor, so the shared
+ * row model that rebuilds this panel (CAP-30) can lift it as it is.
  */
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import Link from 'next/link'
 import {
   diagnosticRow,
   recentAttempts,
   reportText,
+  storageLines,
   type Attempt,
 } from '@learning-hub/core/capture/diagnostics'
 import {
@@ -25,7 +31,11 @@ import {
   searchable,
 } from '@learning-hub/core/capture/destination-settings'
 import { resetPlan, row, type SettingRow } from '@learning-hub/core/capture/settings-home'
-import { localOutboxStore } from '@/lib/capture-outbox-store'
+import { quotaShare, splitBytes } from '@learning-hub/core/platform-storage/quota'
+import { clearOfflineCaches, localOutboxStore } from '@/lib/capture-outbox-store'
+import { shareHandoffStore } from '@/lib/share-handoff-idb'
+import { useAppFormatters } from '@/lib/format'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import {
   destinationEntries,
   readDestinationPrefs,
@@ -39,6 +49,46 @@ import { Button } from '@/ui/Button'
 import { Panel } from '@/ui/Panel'
 
 type Deck = { id: number; name: string }
+
+type Translate = ReturnType<typeof useAppTranslator>['t']
+
+/** A settings row with the state the storage row needs: warning styling and where to act. */
+export interface PanelRow extends SettingRow {
+  state: 'ok' | 'warning' | 'unknown'
+  /** Where the offline cache controls are, shown on a warning. */
+  actionHref: string | null
+}
+
+/**
+ * The storage row: used of quota in the app's digit set, one consequence line, and from
+ * `QUOTA_SHED_RATIO` of the quota a warning that says what to do. `size` writes a byte count in the
+ * app's digits. Nothing here reads the browser, so a test can hand it any estimate.
+ */
+export function storageRow(
+  estimate: { usage?: number; quota?: number } | null,
+  t: Translate,
+  size: (bytes: number) => string,
+): PanelRow {
+  const { share, warn, usageBytes, quotaBytes } = quotaShare(estimate)
+  if (share === null || usageBytes === null || quotaBytes === null) {
+    return {
+      ...row('storage', '-', t('capture.storage.unknown')),
+      state: 'unknown',
+      actionHref: null,
+    }
+  }
+  return {
+    ...row(
+      'storage',
+      t('capture.storage.value', { used: size(usageBytes), total: size(quotaBytes) }),
+      warn
+        ? t('capture.storage.warnConsequence', { percent: Math.floor(share * 100) })
+        : t('capture.storage.consequence'),
+    ),
+    state: warn ? 'warning' : 'ok',
+    actionHref: warn ? '/capture/share' : null,
+  }
+}
 
 /** The share outbox as attempts: kind, size and a code, with no content (CAP-010 rule 1). */
 export function outboxAttempts(
@@ -63,6 +113,51 @@ export function CaptureSettingsPanel() {
   const [resetting, setResetting] = useState(false)
   const [note, setNote] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
+  const { t } = useAppTranslator()
+  const fmt = useAppFormatters()
+  const [estimate, setEstimate] = useState<{ usage?: number; quota?: number } | null>(null)
+  const [handoffBytes, setHandoffBytes] = useState<number | null>(null)
+  const [clearNote, setClearNote] = useState<string | null>(null)
+
+  const readEstimate = useCallback(async () => {
+    try {
+      return (await navigator.storage?.estimate?.()) ?? null
+    } catch {
+      return null
+    }
+  }, [])
+
+  const size = (bytes: number) => {
+    const { value, unit } = splitBytes(bytes)
+    return `${fmt.number(value, { maximumFractionDigits: 1 })} ${unit}`
+  }
+
+  const clearCache = async () => {
+    const before = estimate?.usage ?? 0
+    const cleared = await clearOfflineCaches()
+    const after = await readEstimate()
+    setEstimate(after)
+    const freed = Math.max(0, before - (after?.usage ?? before))
+    setClearNote(
+      !cleared
+        ? t('capture.storage.clearUnavailable')
+        : freed > 0
+          ? t('capture.storage.freed', { size: size(freed) })
+          : t('capture.storage.clearedNoChange'),
+    )
+  }
+
+  useEffect(() => {
+    let live = true
+    void readEstimate().then((reading) => live && setEstimate(reading))
+    void shareHandoffStore
+      .sizeBytes()
+      .then((bytes) => live && setHandoffBytes(bytes))
+      .catch(() => undefined)
+    return () => {
+      live = false
+    }
+  }, [readEstimate])
 
   useEffect(() => {
     let live = true
@@ -93,17 +188,26 @@ export function CaptureSettingsPanel() {
   }
 
   const pinned = remembered.filter((entry) => entry.pinned).length
-  const rows: SettingRow[] = [
-    row(
-      'destinations',
-      `${remembered.length} remembered, ${pinned} pinned`,
-      `Pinned destinations come first in the share sheet. Order is kept per ${scopeOf('order')}, pins per ${scopeOf('pinned')}.`,
-    ),
-    row(
-      'diagnostics',
-      `${recentAttempts(attempts).length} recent attempts`,
-      'The list shows kind, size and result, never what you captured.',
-    ),
+  const rows: PanelRow[] = [
+    {
+      ...row(
+        'destinations',
+        `${remembered.length} remembered, ${pinned} pinned`,
+        `Pinned destinations come first in the share sheet. Order is kept per ${scopeOf('order')}, pins per ${scopeOf('pinned')}.`,
+      ),
+      state: 'ok',
+      actionHref: null,
+    },
+    storageRow(estimate, t, size),
+    {
+      ...row(
+        'diagnostics',
+        `${recentAttempts(attempts).length} recent attempts`,
+        'The list shows kind, size and result, never what you captured.',
+      ),
+      state: 'ok',
+      actionHref: null,
+    },
   ]
 
   const labelChanges = Object.fromEntries(
@@ -122,15 +226,45 @@ export function CaptureSettingsPanel() {
   )
   const plan = resetPlan(labelChanges, defaults)
   const report = reportText(attempts)
+  const sizes = storageLines(attempts, handoffBytes)
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-4 p-4">
       <Panel title="Capture settings">
         <ul className="flex flex-col gap-2">
           {rows.map((entry) => (
-            <li key={entry.key} data-testid={`capture-row-${entry.key}`}>
+            <li
+              key={entry.key}
+              data-testid={`capture-row-${entry.key}`}
+              data-state={entry.state}
+              className={
+                entry.state === 'warning' ? 'rounded border border-current p-2' : undefined
+              }
+            >
               <strong>{entry.key}</strong>: {entry.value}
-              <p className="text-sm opacity-70">{entry.consequence}</p>
+              <p
+                className={entry.state === 'warning' ? 'text-sm font-medium' : 'text-sm opacity-70'}
+                role={entry.state === 'warning' ? 'alert' : undefined}
+              >
+                {entry.consequence}
+              </p>
+              {entry.key === 'storage' && entry.state === 'warning' && (
+                <div className="mt-1 flex flex-wrap items-center gap-2">
+                  <Button variant="secondary" onClick={() => void clearCache()}>
+                    {t('capture.storage.clear')}
+                  </Button>
+                  {entry.actionHref !== null && (
+                    <Link href={entry.actionHref} className="text-sm underline">
+                      {t('capture.storage.openShare')}
+                    </Link>
+                  )}
+                </div>
+              )}
+              {entry.key === 'storage' && clearNote !== null && (
+                <p role="status" className="mt-1 text-sm">
+                  {clearNote}
+                </p>
+              )}
             </li>
           ))}
         </ul>
@@ -284,6 +418,12 @@ export function CaptureSettingsPanel() {
             })}
           </ul>
         )}
+        <ul className="mt-2 text-sm" data-testid="capture-diagnostics-sizes">
+          <li>{t('capture.diagnostics.outboxSize', { size: size(sizes.outboxBytes) })}</li>
+          {sizes.handoffBytes !== null && (
+            <li>{t('capture.diagnostics.handoffSize', { size: size(sizes.handoffBytes) })}</li>
+          )}
+        </ul>
         <Button
           variant="ghost"
           onClick={() => {
