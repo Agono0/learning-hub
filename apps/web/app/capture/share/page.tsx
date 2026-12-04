@@ -7,7 +7,7 @@
  * A shared item is written to the device outbox first and then sent, so going offline or a crash
  * never loses it. Scanned text is only classified here: nothing is opened, followed or looked up.
  */
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Share2 } from 'lucide-react'
 import {
   classifyScan,
@@ -18,12 +18,19 @@ import {
   OUTBOX_MAX_ITEMS,
   type OutboxItem,
   type ScanResult,
+  destinationFallback,
+  isLongGap,
+  queuedFromOutbox,
+  reconcile,
+  reconcileLine,
+  summarizeDrain,
   arrivingCountAnnouncement,
   shareTargetAnnouncement,
   sheetControlLabel,
 } from '@learning-hub/core/capture'
 import { ShareStudio } from '@/components/capture/ShareStudio'
 import { CaptureTools } from '@/components/capture/CaptureTools'
+import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
   OUTBOX_ACCOUNT,
@@ -58,6 +65,27 @@ function heldText(h: HeldCapture): string {
   return typeof text === 'string' ? text : JSON.stringify(h.item.body)
 }
 
+/** Folder paths that still exist, or null when they cannot be read (then no destination is judged gone). */
+async function liveDestinations(): Promise<Set<string> | null> {
+  try {
+    const tree = await apiGet<{ root: FolderNodeLike[] }>('/api/capture/organize/folders')
+    const out = new Set<string>()
+    const walk = (nodes: FolderNodeLike[]) =>
+      nodes.forEach((n) => {
+        out.add(n.path)
+        walk(n.children ?? [])
+      })
+    walk(tree.root ?? [])
+    return out
+  } catch {
+    return null
+  }
+}
+interface FolderNodeLike {
+  path: string
+  children?: FolderNodeLike[]
+}
+
 function newClientId(): string {
   return `web-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
 }
@@ -76,10 +104,56 @@ export default function CaptureSharePage() {
     setHeld(localOutboxStore.held?.() ?? [])
   }, [])
 
+  const [summary, setSummary] = useState<string | null>(null)
+  const [movedNote, setMovedNote] = useState<string | null>(null)
+  const reconciling = useRef(false)
+
+  // CAP-6: a drain after a gap of more than an hour reconciles. Rows whose destination is gone go to
+  // the inbox first (with a note), then the drain runs and one line reports the four counts.
   const drain = useCallback(async () => {
-    await drainLocalOutbox()
+    const mine = (await localOutboxStore.list()).filter(
+      (i) => i.accountId === OUTBOX_ACCOUNT && i.state !== 'failed',
+    )
+    const oldest = mine.length > 0 ? Math.min(...mine.map((i) => i.queuedAt)) : null
+    if (reconciling.current || !isLongGap(oldest, Date.now())) {
+      await drainLocalOutbox()
+      await refresh()
+      return
+    }
+    reconciling.current = true
+    try {
+      const live = await liveDestinations()
+      const plan = reconcile(queuedFromOutbox(mine, (id) => live === null || live.has(id)))
+      const gone = new Set(plan.skipped.map((s) => s.split(':')[0]))
+      for (const item of mine) {
+        if (!gone.has(item.clientId)) continue
+        const fb = destinationFallback({
+          id: item.clientId,
+          destinationId: String((item.body as { destinationId?: unknown }).destinationId ?? ''),
+          destinationExists: false,
+          hasAccess: true,
+          duplicateOf: null,
+          queuedAt: item.queuedAt,
+        })
+        await localOutboxStore.put({
+          ...item,
+          body: { ...(item.body as object), destinationId: fb.destinationId, movedFrom: fb.from },
+        })
+      }
+      const res = await drainLocalOutbox()
+      const ids = new Set(mine.map((i) => i.clientId))
+      const reason =
+        (await localOutboxStore.list())
+          .filter((i) => ids.has(i.clientId) && i.state === 'failed')
+          .map((i) => (i as { lastReason?: string }).lastReason)
+          .find((r): r is string => typeof r === 'string') ?? null
+      setSummary(reconcileLine(summarizeDrain(res, plan, reason), activeLocale))
+      setMovedNote(gone.size > 0 ? t('capture.reliability.destinationGone') : null)
+    } finally {
+      reconciling.current = false
+    }
     await refresh()
-  }, [refresh])
+  }, [refresh, t, activeLocale])
 
   // Drain on load, on focus, when the network returns and every 30 seconds while open.
   useEffect(() => {
@@ -304,6 +378,12 @@ export default function CaptureSharePage() {
           outbox.length > 0 ? <Badge tone="neutral">{failedBadge(outbox.length)}</Badge> : undefined
         }
       >
+        {summary !== null && (
+          <p className="text-sm" data-testid="reconcile-summary">
+            {summary}
+            {movedNote !== null && <span className="text-tertiary"> {movedNote}</span>}
+          </p>
+        )}
         {held.length > 0 && (
           <ul className="space-y-2" aria-label={t('l6c.outbox.title')}>
             {held.map((h) => (
