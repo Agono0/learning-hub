@@ -35,6 +35,22 @@ function cloneConfig(config: ExamProfileConfig): ExamProfileConfig {
   return JSON.parse(JSON.stringify(config)) as ExamProfileConfig
 }
 
+/**
+ * The names a copy carries in both languages (ARE-018 rule 2). One prefix rule
+ * for the English name and one for the Arabic name, so a copied profile is a
+ * copy in both: the caller resolves each prefix from the catalog, because the
+ * wording belongs to the interface language and never to this module.
+ */
+export function copyNames(
+  source: { nameEn: string; nameAr: string },
+  prefixes: { en: string; ar: string },
+): { nameEn: string; nameAr: string } {
+  return {
+    nameEn: copyName(source.nameEn, prefixes.en),
+    nameAr: copyName(source.nameAr, prefixes.ar),
+  }
+}
+
 /** The independent draft that "duplicate" writes: the same paper under a "copy of" name. */
 export function duplicateDraft(source: ExamProfileDraft): ExamProfileDraft {
   return {
