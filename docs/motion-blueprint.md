@@ -863,3 +863,18 @@ list-stagger, masked reveal, shared-layout, press, static) already cover every p
 these sources that fits. The study produced one concrete constraint instead: **no vendored
 component code from any of the three**, because React Bits carries the Commons Clause and the
 other two carry no code at all.
+
+## 13. Deleted motion rules (do not re-invent)
+
+MO-4 removed the five rule modules budget, degradation, reduced-motion, shared-display and
+transitions, with their tests, because nothing read them. The rules they held were:
+
+- A scene shows crossfade only. No flash, no strobe.
+- At most 3 layers move at once.
+- Transitions are capped at 60fps.
+- A shared or public display uses the lowest motion level: a still frame, and no flash.
+- A countdown changes at most once a minute.
+- Degraded motion ends with the session. Audio is untouched.
+- The app reduced-motion toggle may only be stricter than the system setting, never looser.
+
+`cues.ts` and `claims.ts` stay: they are wired by gates and have no production reader.
