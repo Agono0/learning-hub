@@ -60,7 +60,6 @@
     "packages/core/src/capture/a11y/alt-text.ts",
     "packages/core/src/capture/access/audit.ts",
     "packages/core/src/capture/access/index.ts",
-    "packages/core/src/capture/provenance.ts",
     "packages/core/src/cognitive/budget.ts",
     "packages/core/src/cognitive/defaults.ts",
     "packages/core/src/cognitive/distraction.ts",

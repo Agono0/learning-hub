@@ -126,6 +126,7 @@ import { captureQueueMigration } from './629-capture-queue'
 import { captureMailNotifiedMigration } from './631-capture-mail-notified'
 import { captureAttachmentsMigration } from './632-capture-attachments'
 import { capturePrivateContextMigration } from './640-capture-private-context'
+import { captureProvenanceMigration } from './641-capture-provenance'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
 import { focusPinAttemptsMigration } from './124-focus-pin-attempts'
@@ -888,6 +889,9 @@ export const MIGRATIONS: readonly Migration[] = [
   // A capture made in a private window says so (CAP-27). Number 640, section 4 slice S11: the column
   // the inbox badge reads and the sync export skips.
   capturePrivateContextMigration,
+  // Where a capture came from: the surface it was made on, the share app and the mail sender
+  // (CAP-35). Number 641, section 4 slice S24.
+  captureProvenanceMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

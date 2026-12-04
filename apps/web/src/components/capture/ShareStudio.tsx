@@ -84,6 +84,7 @@ import {
   slowOpen,
   withinTarget,
 } from '@learning-hub/core/capture/share-performance'
+import { readShareSourceApp, shareSourceField } from '@/lib/capture-share-source'
 import { shareHandoffStore } from '@/lib/share-handoff-idb'
 import { createShareRetryScheduler, type ShareRetryScheduler } from '@/lib/share-retry-schedule'
 import { OUTBOX_ACCOUNT, drainLocalOutbox, localOutboxStore } from '@/lib/capture-outbox-store'
@@ -182,7 +183,7 @@ function arrivedFrom(q: URLSearchParams, handoff: ShareHandoffMeta | null): Arri
     }
   }
   const result = shareToItem(buildSharePayload(q, handoff))
-  const sourceApp = (q.get('app') ?? '').trim() || null
+  const sourceApp = readShareSourceApp(q)
   const id = isHandoffId(handoffId) ? handoffId : null
   if (result.kind === 'refuse') {
     return {
@@ -429,6 +430,7 @@ export function ShareStudio() {
       tags: [] as string[],
       kind: item.kind,
       surface: 'share' as const,
+      ...shareSourceField(arrived.sourceApp),
       ...(item.mimeType !== null ? { mimeType: item.mimeType } : {}),
       ...(item.byteSize !== null ? { byteSize: item.byteSize } : {}),
     }
