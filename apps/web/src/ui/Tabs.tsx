@@ -1,11 +1,12 @@
 'use client'
 
-import React, { useEffect, useId, useRef, useState } from 'react'
+import React, { useEffect, useId, useRef } from 'react'
 import type { KeyboardEvent, ReactNode } from 'react'
 import { cx } from './cx'
 import { duration, ease, motion } from '@/motion'
 import { tabDomId, tabPanelDomId } from '@/lib/control-a11y'
 import { compositeKeyIndex, reconcileCompositeIndex } from '@/lib/composite-navigation'
+import { useScrollEdges } from './scroll-edges'
 
 /** The tab-pill morph: one axis, `duration.micro` / `ease.move` (blueprint §3). */
 const pillEase: [number, number, number, number] = [...ease.move]
@@ -83,37 +84,10 @@ export function Tabs<K extends string>({ items, value, onChange, label, idPrefix
     refs.current[next.index]?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
   }
 
-  const [overflow, setOverflow] = useState<{ start: boolean; end: boolean }>({
-    start: false,
-    end: false,
-  })
-  useEffect(() => {
-    const el = container.current
-    if (!el) return
-    const update = () => {
-      const max = el.scrollWidth - el.clientWidth
-      setOverflow({ start: el.scrollLeft > 1, end: max > 1 && el.scrollLeft < max - 1 })
-    }
-    update()
-    el.addEventListener('scroll', update, { passive: true })
-    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(update) : null
-    ro?.observe(el)
-    return () => {
-      el.removeEventListener('scroll', update)
-      ro?.disconnect()
-    }
-  }, [items.length])
-
   // A strip wider than its parent scrolls, and nothing said so: on a phone the tabs past the edge
-  // simply vanished. The fade below is that signal. It is a mask on the scroller, not an overlay, so
-  // it works over every surface the panel sits on and needs no colour of its own.
-  const fade = overflow.start
-    ? overflow.end
-      ? 'linear-gradient(to right, transparent 0, #000 1.5rem, #000 calc(100% - 1.5rem), transparent 100%)'
-      : 'linear-gradient(to right, transparent 0, #000 1.5rem)'
-    : overflow.end
-      ? 'linear-gradient(to right, #000 calc(100% - 1.5rem), transparent 100%)'
-      : undefined
+  // simply vanished. The fade below is that signal, the same one every wide scroller shows
+  // (`useScrollEdges`): a mask on the scroller, not an overlay, so it needs no colour of its own.
+  const fade = useScrollEdges(container)
 
   // w-fit: the strip is the width of its tabs. Full width, the inset panel reads as an empty field
   // rather than a control at desktop widths, and every page that uses it inherits that.
