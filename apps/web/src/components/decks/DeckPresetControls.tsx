@@ -76,6 +76,7 @@ export function DeckPresetControls({
   const load = async () => {
     const result = await apiGet<PresetsResponse>('/api/deck-presets')
     setPresets(result.presets)
+    return result
   }
   useEffect(() => {
     void load()

@@ -87,7 +87,7 @@ function recordsIntoSink(): {
 interface HostHarness {
   port: number
   server: import('@learning-hub/core').LanSessionServer
-  bridge: BridgeModule['LanBridge']
+  bridge: import('../src/server/nearby/lan-bridge').LanBridge
   close(): Promise<void>
 }
 

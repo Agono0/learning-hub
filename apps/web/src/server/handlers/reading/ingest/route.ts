@@ -258,7 +258,14 @@ export const POST = withRoute(async (req: Request) => {
       priority,
     })
     if (extracted.layout === 'fixed' && extracted.pages.ok) {
-      const fixed = persistImportedFixedBook(source, extracted)
+      // The guard narrows `extracted.pages` to the planned variant; passing `extracted` whole would
+      // hand the writer the union again.
+      const fixed = persistImportedFixedBook(source, {
+        title: extracted.title,
+        author: extracted.author,
+        progression: extracted.progression,
+        pages: extracted.pages,
+      })
       return Response.json({
         ok: true,
         source,

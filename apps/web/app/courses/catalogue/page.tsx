@@ -35,7 +35,7 @@ function bandParams(band: { min?: number; max?: number }): Record<string, number
 
 interface CatalogueResponse extends CatalogueResult {
   levels: readonly CourseLevel[]
-  bands: readonly { id: HoursBandId; label: string }[]
+  bands: readonly { id: HoursBandId; label: string; min?: number; max?: number }[]
   languages: string[]
 }
 

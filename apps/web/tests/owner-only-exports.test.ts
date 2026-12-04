@@ -67,7 +67,7 @@ beforeAll(async () => {
   )
   addPageWorkspaceMember({ workspaceId: W, principalId: 'actor-edit', role: 'editor' })
   addPageWorkspaceMember({ workspaceId: W, principalId: 'actor-view', role: 'viewer' })
-  addPageWorkspaceMember({ workspaceId: W, principalId: 'actor-owner', role: 'owner' })
+  addPageWorkspaceMember({ workspaceId: W, principalId: 'actor-owner', role: 'admin' })
   for (const who of ['actor-edit', 'actor-view', 'actor-owner'])
     tokens[who] = issueMemberSession({ workspaceId: W, principalId: who }).token
 })

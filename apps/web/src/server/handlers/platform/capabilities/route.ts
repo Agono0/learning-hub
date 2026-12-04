@@ -15,6 +15,7 @@
  * 403. The previews are pure and stateless; only the link actions share a rate limiter, which is the
  * same one the intake route uses for arriving links.
  */
+import { z } from 'zod'
 import { getDueCardCount } from '@learning-hub/db'
 import {
   buildCapabilityReport,
@@ -147,18 +148,25 @@ const MAX_BODY_BYTES = 64 * 1024
 
 export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req)
-  let body: unknown
+  // The body is an arbitrary JSON object whose fields the switch below reads by action, so the
+  // schema only says "any JSON value": the per-action checks are the validation, and the object
+  // shape is what every one of them needs first.
+  let body: Record<string, unknown>
   try {
-    body = await readJson(req)
+    const parsed: unknown = await readJson(req, z.unknown())
+    if (!isRecord(parsed)) {
+      return Response.json(
+        { ok: false, error: 'a JSON object body is required' },
+        { status: 400, headers: noStore },
+      )
+    }
+    body = parsed
   } catch {
     // An empty or unreadable body is input this route cannot use: a refusal, not a fault.
     return Response.json(
       { ok: false, error: 'a JSON object body is required' },
       { status: 400, headers: noStore },
     )
-  }
-  if (!body || typeof body !== 'object') {
-    return Response.json({ ok: false, error: 'a JSON object body is required' }, { status: 400, headers: noStore })
   }
   const encoded = JSON.stringify(body)
   if (encoded.length > MAX_BODY_BYTES) {

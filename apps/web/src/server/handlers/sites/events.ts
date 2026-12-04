@@ -55,7 +55,9 @@ export async function emitSiteEvent(
     | 'site.database.published'
     | 'site.database.unpublished'
     | 'site.asset.published'
-    | 'site.asset.refused',
+    | 'site.asset.refused'
+    | 'site.nav.changed'
+    | 'site.redirect.created',
   workspaceId: string,
   data: Record<string, unknown>,
   ownHosts: string[],

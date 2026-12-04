@@ -2,9 +2,9 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest'
 import { createServer, request, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { dispatch } from '../../../apps/server/src/routes'
+import { isJsonContentType } from '../../../packages/core/src/platform-server/guard'
+import { checkRequest } from '../../../packages/core/src/platform-server/verdict'
 import {
-  checkRequest,
-  isJsonContentType,
   isLoopbackBind,
   readGuardConfig,
   withGuard,

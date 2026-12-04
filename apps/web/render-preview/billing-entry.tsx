@@ -1,7 +1,7 @@
-/** Browser harness for the five lane-B billing sections of /settings/billing. */
+/** Browser harness for /settings/billing, whose sections are the BillingSettings screen. */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
-import { BillingOwnerSections } from '@/components/billing/BillingOwnerSections'
+import { BillingSettings } from '@/components/BillingSettings'
 
 document.documentElement.lang = 'en'
 document.documentElement.dir = 'ltr'
@@ -11,6 +11,6 @@ createRoot(document.getElementById('root') as HTMLElement).render(
     <div className="mx-auto max-w-3xl px-4 py-6">
       <h1 className="mb-4 text-2xl font-bold">Billing</h1>
     </div>
-    <BillingOwnerSections />
+    <BillingSettings />
   </div>,
 )

@@ -7,14 +7,14 @@ import { ownerHeaders } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-ol-')), 'api.db')
 
-type Outline = typeof import('@/server/handlers/reader/documents/[documentId]/outline/route')
+type Outline = typeof import('@/server/handlers/reader/documents/[id]/outline/route')
 let O: Outline
 
 beforeAll(async () => {
-  O = await import('@/server/handlers/reader/documents/[documentId]/outline/route')
+  O = await import('@/server/handlers/reader/documents/[id]/outline/route')
 })
 
-const ctx = (documentId: string) => ({ params: Promise.resolve({ documentId }) })
+const ctx = (id: string) => ({ params: Promise.resolve({ id }) })
 const base = (path = '/outline') => `http://localhost/api/reader/documents/7${path}`
 const get = (headers: Record<string, string> = ownerHeaders()) => new Request(base(), { headers })
 const put = (json: unknown, headers: Record<string, string> = ownerHeaders()) =>

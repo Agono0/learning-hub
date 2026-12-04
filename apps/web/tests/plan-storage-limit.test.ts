@@ -67,6 +67,7 @@ async function publishedFormWithCap(capBytes: number): Promise<{ workspaceId: st
     restrictions: [
       { key: 'hosted_storage_bytes', value: capBytes, reason: 'test cap', author: 'test' },
     ],
+    resolvedAt: null,
     source: 'local-default',
   })
   const created = await H.forms.POST(

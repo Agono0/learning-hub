@@ -96,7 +96,9 @@ describe('pageAccessFor', () => {
 
   it('answers a page in another workspace with no role', () => {
     const other = db.createPageWorkspace('Other', db.db).id
-    expect(db.pageAccessFor({ pageId: childId, workspaceId: other, principalId: 'stranger' }).role).toBeNull()
+    const out = db.pageAccessFor({ pageId: childId, workspaceId: other, principalId: 'stranger' })
+    if (typeof out === 'string') throw new Error(`unexpected depth error: ${out}`)
+    expect(out.role).toBeNull()
   })
 
   it('lets a deny on the page beat a grant on an ancestor', () => {

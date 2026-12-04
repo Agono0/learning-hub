@@ -42,7 +42,6 @@ import {
   XCircle,
   Zap,
 } from 'lucide-react'
-import { MathText } from '@/ui/MathText'
 
 export interface InterleavingStudioProps {
   initialCategories?: ProblemCategory[]
@@ -632,9 +631,7 @@ export function InterleavingStudio({
                     <summary className="cursor-pointer text-11 font-semibold text-ac-text">
                       Show invariant
                     </summary>
-                    <Markdown className="mt-1.5 text-xs">
-                      <MathText text={card.back} />
-                    </Markdown>
+                    <Markdown className="mt-1.5 text-xs">{card.back}</Markdown>
                   </details>
                 </div>
               ))}

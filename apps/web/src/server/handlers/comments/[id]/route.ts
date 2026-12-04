@@ -56,7 +56,7 @@ export const DELETE = withRoute(async (req: Request, ctx: Context) => {
     pageId === null ? null : pageAccessFor({ pageId, workspaceId, principalId: principal.actorId })
   const moderates =
     principal.isOwner ||
-    (typeof role === 'object' && (role.role === 'owner' || role.role === 'admin'))
+    (role !== null && typeof role === 'object' && (role.role === 'owner' || role.role === 'admin'))
   if (!self && !moderates) refuse('comments.delete.forbidden')
   const result = deleteThreadComment(id)
   if (!result.deleted) notFound('Comment')

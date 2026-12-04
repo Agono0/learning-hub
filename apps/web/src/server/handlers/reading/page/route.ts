@@ -32,7 +32,9 @@ export const GET = withRoute(
     const page = readBookPage(parseId(id), parseOrdinal(ordinal))
     if (!page) throw new ApiError(404, 'no such page')
 
-    return new Response(page.bytes, {
+    // `page.bytes` is a view over a buffer that may be shared; a body takes an ArrayBuffer, and
+    // this copy is the page's own bytes (one image, already bounded by the import).
+    return new Response(new Uint8Array(page.bytes).buffer, {
       status: 200,
       headers: {
         'content-type': page.mediaType,

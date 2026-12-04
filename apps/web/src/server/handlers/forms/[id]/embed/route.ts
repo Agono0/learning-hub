@@ -47,7 +47,11 @@ function embedState(req: Request, formId: string, hasFileUpload: boolean) {
   // may be embedded, because the single-question route obeys the same policy
   // (rule 5).
   const questions = plainQuestionsOf(form).map((question) => {
-    const single = singleQuestionDecision({ field: question, hasFileUpload })
+    const single = singleQuestionDecision({
+      // A plain question's conditional flag is optional; the subject wants it settled.
+      field: { propertyType: question.propertyType, conditional: question.conditional === true },
+      hasFileUpload,
+    })
     return {
       id: question.id,
       label: question.label,

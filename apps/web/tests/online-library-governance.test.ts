@@ -23,7 +23,7 @@ interface ListAnswer {
 
 async function seed(id: string, licence: string, copyCount: number) {
   const { getDb } = await import('@learning-hub/db')
-  const { communityItems } = await import('@learning-hub/db/schema')
+  const { communityItems } = await import('@learning-hub/db')
   getDb()
     .insert(communityItems)
     .values({

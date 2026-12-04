@@ -19,7 +19,7 @@ import {
 } from '@learning-hub/core/pages/new-page'
 import { renderBuiltInTemplate } from '@learning-hub/core/templates/builtins/index'
 import { createAppTranslator } from '@/lib/app-translator'
-import { roleCan } from '@learning-hub/core/workspace/capabilities'
+import { roleCan, type CapabilityId } from '@learning-hub/core/workspace/capabilities'
 import { hasCapability } from '@learning-hub/core/auth/index'
 import { scopesGranting } from '@learning-hub/core/publicapi'
 import { ApiError, readJson, withRoute } from '@/lib/api'
@@ -35,7 +35,7 @@ import type { Principal } from '@learning-hub/core/auth/index'
  * A refusal is the same 404 an unavailable page answers with, so a probe still cannot map a
  * workspace by status (PRM-085).
  */
-export type PageNeed = 'content.read' | 'content.comment' | 'content.edit' | 'content.delete'
+export type PageNeed = CapabilityId
 
 /** Page contracts fail closed and do not reveal targets outside the requested scope. */
 export async function pageAction<T>(fn: () => T | Promise<T>): Promise<T> {
