@@ -13,6 +13,9 @@ import { requirePrincipal } from '@/lib/auth'
 
 const bodySchema = z.object({ inviteAccepted: z.boolean().optional() })
 
+/** The body an absent or unreadable one stands in for: every field of the schema is optional. */
+const EMPTY_BODY: z.infer<typeof bodySchema> = {}
+
 const STATUS: Record<string, number> = {
   not_found: 404,
   invite_required: 403,
@@ -22,7 +25,7 @@ const STATUS: Record<string, number> = {
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ token: string }> }) => {
   const principal = await requirePrincipal(req)
   const { token } = await ctx.params
-  const body = await readJson(req, bodySchema).catch(() => ({}))
+  const body = await readJson(req, bodySchema).catch(() => EMPTY_BODY)
   const result = enrolThroughShareLink({
     token,
     learnerId: principal.actorId,

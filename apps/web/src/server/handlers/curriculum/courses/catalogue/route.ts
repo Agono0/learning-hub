@@ -22,11 +22,11 @@ import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const url = new URL(req.url)
   const filters = parseCatalogueQuery(url.search)
 
-  const courses: CatalogueCourse[] = listCourses().map((course) => ({
+  const courses: CatalogueCourse[] = listCourses(principal.actorId).map((course) => ({
     id: course.id,
     slug: course.slug ?? '',
     title: course.title,

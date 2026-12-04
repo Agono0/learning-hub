@@ -318,12 +318,22 @@ export const POST = withRoute(async (request: Request) => {
             {
               error: 'Share string is not valid.',
               issues: payload.result.issues,
-              failure: importFailure({ text: body.doc, unreadable: true }),
+              failure: importFailure({
+                text: typeof body.doc === 'string' ? body.doc : undefined,
+                unreadable: true,
+              }),
             },
             { status: 400 },
           )
         }
-        const doc = payload.kind === 'share' ? payload.result.value : payload.doc
+        // Read inside each branch: a share string that decoded carries its document as `value`,
+        // and the guard above has already answered the one that did not.
+        const doc =
+          payload.kind === 'share'
+            ? payload.result.ok
+              ? payload.result.value
+              : body.doc
+            : payload.doc
         try {
           const result = createDesign({ doc, activate: body.activate })
           return Response.json(

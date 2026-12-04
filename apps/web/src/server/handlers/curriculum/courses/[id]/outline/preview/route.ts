@@ -25,9 +25,9 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const id = await routeId(ctx)
-  const overview = id ? getCourseOverview(id) : null
+  const overview = id ? getCourseOverview(id, principal.actorId) : null
   if (!overview) return notFound('course')
   const { markdown } = await readJson(req, bodySchema)
 

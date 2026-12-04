@@ -103,7 +103,7 @@ const mailSchema = z.object({
     .max(50)
     .default([]),
   sizeBytes: z.number().int().nonnegative().default(0),
-  headers: z.record(z.string()).default({}),
+  headers: z.record(z.string(), z.string()).default({}),
 })
 
 type MailBody = z.infer<typeof mailSchema>
