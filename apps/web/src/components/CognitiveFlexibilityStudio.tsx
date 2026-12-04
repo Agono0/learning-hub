@@ -271,7 +271,7 @@ export function CognitiveFlexibilityStudio({
           <Layers className="h-4 w-4" />
           <span>{t('s4m.cognitiveflexibility.03')}</span>
           <Badge tone="neutral" className="text-10">
-            {primaryCase.thematicNodes.length} Themes
+            {t('s4q.cf.themes', { n: primaryCase.thematicNodes.length })}
           </Badge>
         </button>
 
@@ -309,7 +309,7 @@ export function CognitiveFlexibilityStudio({
           <ShieldAlert className="h-4 w-4" />
           <span>{t('s4m.cognitiveflexibility.05')}</span>
           <Badge tone="neutral" className="text-10">
-            {primaryCase.reductiveTraps.length} Traps
+            {t('s4q.cf.traps', { n: primaryCase.reductiveTraps.length })}
           </Badge>
         </button>
 
@@ -328,7 +328,7 @@ export function CognitiveFlexibilityStudio({
           <Sparkles className="h-4 w-4" />
           <span>{t('s4m.cognitiveflexibility.06')}</span>
           <Badge tone="neutral" className="text-10">
-            {exportedCards.length} Cards
+            {t('s4q.cards', { n: exportedCards.length })}
           </Badge>
         </button>
       </div>
@@ -342,7 +342,7 @@ export function CognitiveFlexibilityStudio({
               <div className="flex items-center justify-between">
                 <Badge tone="cyan">{primaryCase.domain}</Badge>
                 <span className="text-xs text-tertiary">
-                  Criss-Cross Coverage: {Math.round(evaluation.crissCrossDensity * 100)}%
+                  {t('s4q.cf.crisscross', { n: Math.round(evaluation.crissCrossDensity * 100) })}
                 </span>
               </div>
               <h3 className="text-lg font-bold text-neutral-900 dark:text-slate-100">
@@ -445,11 +445,13 @@ export function CognitiveFlexibilityStudio({
                         <span className="text-xs font-bold uppercase tracking-wider text-faint">
                           {t('s4m.cognitiveflexibility.12')}
                         </span>
-                        <Badge tone="cyan">{activeHat.replace('_', ' ').toUpperCase()}</Badge>
-                        <Badge tone="neutral">Lens: {activeLens.replace('_', ' ')}</Badge>
+                        <Badge tone="cyan">{t(`s4q.hat.${activeHat}`)}</Badge>
+                        <Badge tone="neutral">
+                          {t('s4q.cf.lensBadge', { l: t(`s4q.lens.${activeLens}`) })}
+                        </Badge>
                       </div>
                       <span className="text-xs text-status-info-text font-mono">
-                        PDI Contribution: +{(1 / 6).toFixed(2)}
+                        {t('s4q.cf.pdi', { n: (1 / 6).toFixed(2) })}
                       </span>
                     </div>
 
@@ -619,8 +621,9 @@ export function CognitiveFlexibilityStudio({
                   {t('s4m.cognitiveflexibility.24')}
                 </span>
                 <Badge tone="success">
-                  {Math.round((1.0 + 0.35 * evaluation.perspectiveDispersionIndex) * 100) / 100}x
-                  Stability Multiplier
+                  {t('s4q.stabMult', {
+                    n: Math.round((1.0 + 0.35 * evaluation.perspectiveDispersionIndex) * 100) / 100,
+                  })}
                 </Badge>
               </div>
               <h3 className="text-base font-bold text-neutral-900 dark:text-slate-100">
@@ -632,7 +635,7 @@ export function CognitiveFlexibilityStudio({
               <div className="flex items-center gap-3">
                 <Button variant="primary" onClick={() => onExportCards?.(exportedCards)}>
                   <Download className="me-2 h-4 w-4" />
-                  <span>Export {exportedCards.length} Cards to Review System</span>
+                  <span>{t('s4q.exportCards', { n: exportedCards.length })}</span>
                 </Button>
                 <Button variant="ghost" onClick={handleResetSession}>
                   <RotateCcw className="me-2 h-4 w-4" />
@@ -655,7 +658,7 @@ export function CognitiveFlexibilityStudio({
                     <div className="flex items-center justify-between">
                       <Badge tone="cyan">{card.hat.replace('_', ' ').toUpperCase()}</Badge>
                       <span className="text-10 font-mono text-status-success-text">
-                        {card.fsrsStabilityMultiplier}x Stability
+                        {t('s4q.stab', { n: card.fsrsStabilityMultiplier })}
                       </span>
                     </div>
 

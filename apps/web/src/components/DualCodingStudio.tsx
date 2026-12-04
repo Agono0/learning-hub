@@ -929,7 +929,7 @@ export function DualCodingStudio({
                         dir="auto"
                         className="font-mono text-xs font-bold text-status-success-text dark:text-status-success-text"
                       >
-                        Initial S: {card.suggestedInitialStability}d
+                        {t('s4q.initS', { n: card.suggestedInitialStability })}
                       </span>
                     </div>
 

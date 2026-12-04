@@ -171,7 +171,10 @@ export function DynamicAssessmentHUD({
           <div className="flex justify-between items-center text-xs">
             <span className="text-secondary font-medium">{t('s4h.dynamicassessmenthud.19')}</span>
             <span className="font-mono font-bold text-strong">
-              {`${(metrics.promptEfficiencyScore * 100).toFixed(0)}% (${metrics.promptsConsumedCount}/5 hints)`}
+              {t('s4n.dyn.hints', {
+                p: `${(metrics.promptEfficiencyScore * 100).toFixed(0)}%`,
+                n: metrics.promptsConsumedCount,
+              })}
             </span>
           </div>
           <ProgressBar
@@ -201,7 +204,7 @@ export function DynamicAssessmentHUD({
           <span>{currentTypology.desc}</span>
         </div>
         <div className="text-11 font-mono text-tertiary shrink-0">
-          Frustration Horizon: ~{metrics.frustrationHorizon}%
+          {t('s4n.dyn.frustration', { n: metrics.frustrationHorizon })}
         </div>
       </div>
     </Panel>

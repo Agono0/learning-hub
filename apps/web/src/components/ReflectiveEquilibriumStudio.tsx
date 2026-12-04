@@ -225,7 +225,7 @@ export function ReflectiveEquilibriumStudio({
           <Scale className="h-4 w-4" />
           <span>{t('s4m.reflectiveequilibrium.02')}</span>
           <Badge tone="neutral" className="text-10">
-            {suite.dissonantTriads.length} Triads
+            {t('s4q.eq.triads', { n: suite.dissonantTriads.length })}
           </Badge>
         </button>
 
@@ -244,7 +244,7 @@ export function ReflectiveEquilibriumStudio({
           <Network className="h-4 w-4" />
           <span>{t('s4m.reflectiveequilibrium.03')}</span>
           <Badge tone="neutral" className="text-10">
-            {suite.nodes.length} Nodes
+            {t('s4q.nodes', { n: suite.nodes.length })}
           </Badge>
         </button>
 
@@ -263,7 +263,7 @@ export function ReflectiveEquilibriumStudio({
           <Target className="h-4 w-4" />
           <span>{t('s4m.reflectiveequilibrium.04')}</span>
           <Badge tone="neutral" className="text-10">
-            {suite.predictionBank.length} Predictions
+            {t('s4q.eq.predictions', { n: suite.predictionBank.length })}
           </Badge>
         </button>
 
@@ -282,7 +282,7 @@ export function ReflectiveEquilibriumStudio({
           <Sparkles className="h-4 w-4" />
           <span>{t('s4m.reflectiveequilibrium.05')}</span>
           <Badge tone="neutral" className="text-10">
-            {exportedCards.length} Cards
+            {t('s4q.cards', { n: exportedCards.length })}
           </Badge>
         </button>
       </div>
@@ -450,7 +450,7 @@ export function ReflectiveEquilibriumStudio({
                     <div className="flex items-center justify-between">
                       <Badge tone="cyan">{node.tier.replace('_', ' ').toUpperCase()}</Badge>
                       <span className="text-xs font-mono text-faint">
-                        Credence: {Math.round(node.initialConfidence * 100)}%
+                        {t('s4q.eq.credence', { n: Math.round(node.initialConfidence * 100) })}
                       </span>
                     </div>
 
@@ -601,7 +601,7 @@ export function ReflectiveEquilibriumStudio({
                   {t('s4m.reflectiveequilibrium.20')}
                 </span>
                 <Badge tone="success">
-                  {exportedCards[0]?.fsrsStabilityMultiplier || 1.0}x Stability Multiplier
+                  {t('s4q.stabMult', { n: exportedCards[0]?.fsrsStabilityMultiplier || 1.0 })}
                 </Badge>
               </div>
               <h3 className="text-base font-bold text-neutral-900 dark:text-slate-100">
@@ -613,7 +613,7 @@ export function ReflectiveEquilibriumStudio({
               <div className="flex items-center gap-3">
                 <Button variant="primary" onClick={() => onExportCards?.(exportedCards)}>
                   <Download className="me-2 h-4 w-4" />
-                  <span>Export {exportedCards.length} Cards to Review System</span>
+                  <span>{t('s4q.exportCards', { n: exportedCards.length })}</span>
                 </Button>
                 <Button variant="ghost" onClick={handleResetSession}>
                   <RotateCcw className="me-2 h-4 w-4" />
@@ -636,7 +636,7 @@ export function ReflectiveEquilibriumStudio({
                     <div className="flex items-center justify-between">
                       <Badge tone="cyan">{card.domain}</Badge>
                       <span className="text-10 font-mono text-status-success-text">
-                        {card.fsrsStabilityMultiplier}x Stability
+                        {t('s4q.stab', { n: card.fsrsStabilityMultiplier })}
                       </span>
                     </div>
 

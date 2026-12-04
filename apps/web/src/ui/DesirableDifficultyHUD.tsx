@@ -10,6 +10,7 @@
  * - Karpicke & Roediger (2008) Testing Effect & Cognitive Effort Index.
  */
 
+import { lit } from '../lib/lane-literal'
 import React from 'react'
 import {
   BjorkMemoryState,
@@ -107,7 +108,7 @@ export function DesirableDifficultyHUD({
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <Badge tone={quadMeta.tone}>{quadMeta.label}</Badge>
+            <Badge tone={quadMeta.tone}>{lit(t, quadMeta.label)}</Badge>
             {isSweetSpot && (
               <span className="flex items-center gap-1 text-xs font-semibold text-status-success-text animate-pulse">
                 <Sparkles className="h-3.5 w-3.5" /> {t('s4h.desirabledifficultyhud.03')}
@@ -123,7 +124,10 @@ export function DesirableDifficultyHUD({
             <div className="flex items-center justify-between text-xs text-tertiary font-medium mb-1">
               <span>{t('s4h.desirabledifficultyhud.04')}</span>
               <span className="font-mono text-10">
-                SS: {Math.round(storageStrength)} | RS: {(retrievalStrength * 100).toFixed(0)}%
+                {t('s4q.dd.ssrs', {
+                  ss: Math.round(storageStrength),
+                  rs: (retrievalStrength * 100).toFixed(0),
+                })}
               </span>
             </div>
 
@@ -141,22 +145,22 @@ export function DesirableDifficultyHUD({
               <div className="absolute top-2 start-2 text-8 font-semibold text-status-success-text/80 dark:text-status-success-text/80">
                 {t('s4h.desirabledifficultyhud.06')}
                 <br />
-                (High SS / Low RS)
+                {t('s4q.dd.q1')}
               </div>
               <div className="absolute top-2 end-2 text-end text-8 font-semibold text-status-info-text/80 dark:text-status-info-text/80">
                 {t('s4h.desirabledifficultyhud.07')}
                 <br />
-                (High SS / High RS)
+                {t('s4q.dd.q2')}
               </div>
               <div className="absolute bottom-3 start-2 text-8 font-semibold text-faint">
                 {t('s4h.desirabledifficultyhud.08')}
                 <br />
-                (Low SS / Low RS)
+                {t('s4q.dd.q3')}
               </div>
               <div className="absolute bottom-3 end-2 text-end text-8 font-semibold text-status-warning-text/80 dark:text-status-warning-text/80">
                 {t('s4h.desirabledifficultyhud.09')}
                 <br />
-                (Low SS / High RS)
+                {t('s4q.dd.q4')}
               </div>
 
               {/* Active Memory Trace Dot with Pulse */}
@@ -177,7 +181,9 @@ export function DesirableDifficultyHUD({
             <div className="mt-1 text-end text-9 uppercase font-bold text-faint tracking-wider">
               {t('s4h.desirabledifficultyhud.10')}
             </div>
-            <p className="mt-2 text-11 text-tertiary leading-tight">{quadMeta.description}</p>
+            <p className="mt-2 text-11 text-tertiary leading-tight">
+              {lit(t, quadMeta.description)}
+            </p>
           </div>
 
           {/* Right Column: Storage, Retrieval, Effort & Delta Metrics (7 cols) */}
@@ -197,7 +203,7 @@ export function DesirableDifficultyHUD({
                 </div>
                 <ProgressBar value={storageStrength / 100} />
                 <div className="mt-1 flex items-center justify-between text-10 text-tertiary">
-                  <span>Half-life: {estimatedHalfLifeHours} hrs</span>
+                  <span>{t('s4q.dd.halfLife', { n: estimatedHalfLifeHours })}</span>
                   <span className="text-status-success-text font-medium">
                     {t('s4h.desirabledifficultyhud.12')}
                   </span>
@@ -217,8 +223,12 @@ export function DesirableDifficultyHUD({
                 </div>
                 <ProgressBar value={retrievalStrength} />
                 <div className="mt-1 flex flex-wrap items-center justify-between gap-x-2 text-10 text-tertiary">
-                  <span>Accessibility: {retrievalStrength < 0.5 ? 'Effortful' : 'Immediate'}</span>
-                  <span>{retrievalStrength < 0.6 ? 'High Potentiation' : 'Low Delta'}</span>
+                  <span>
+                    {t('s4q.dd.access', {
+                      v: lit(t, retrievalStrength < 0.5 ? 'Effortful' : 'Immediate'),
+                    })}
+                  </span>
+                  <span>{lit(t, retrievalStrength < 0.6 ? 'High Potentiation' : 'Low Delta')}</span>
                 </div>
               </div>
             </div>
@@ -236,7 +246,11 @@ export function DesirableDifficultyHUD({
                 </div>
                 <ProgressBar value={effortIndex / 100} />
                 <div className="mt-1 flex items-center justify-between text-10 text-tertiary">
-                  <span>Friction: {effortIndex >= 70 ? 'High Generative' : 'Moderate'}</span>
+                  <span>
+                    {t('s4q.dd.friction', {
+                      v: lit(t, effortIndex >= 70 ? 'High Generative' : 'Moderate'),
+                    })}
+                  </span>
                   <span>{t('s4h.desirabledifficultyhud.15')}</span>
                 </div>
               </div>
@@ -263,7 +277,9 @@ export function DesirableDifficultyHUD({
               <div className="text-11 font-medium text-tertiary mb-2 flex items-center justify-between">
                 <span>{t('s4h.desirabledifficultyhud.18')}</span>
                 <span className="text-10 text-ac-text">
-                  Active: Tier {TIERS.find((t) => t.id === activeTier)?.level}
+                  {t('s4q.dd.activeTier', {
+                    n: TIERS.find((x) => x.id === activeTier)?.level ?? '',
+                  })}
                 </span>
               </div>
               <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
@@ -278,7 +294,9 @@ export function DesirableDifficultyHUD({
                           : 'border-neutral-200/40 dark:border-(--hub-border)/40 bg-white/60 dark:bg-(--hub-panel)/60 opacity-70'
                       }`}
                     >
-                      <div className="text-10 font-semibold text-strong truncate">{tier.name}</div>
+                      <div className="text-10 font-semibold text-strong truncate">
+                        {lit(t, tier.name)}
+                      </div>
                       <div className="text-9 font-mono text-ac-text font-bold">
                         {tier.multiplier}
                       </div>

@@ -26,3 +26,17 @@ Scan of the 19 pages and their studios found no physical left/right classes. Che
 - Remaining JS-literal labels: ENA code names, hat and lens names, DualCoding principle names and status words.
 - /zpd phases 2 and 3, and the studios' interactive states (results after submitting an answer), were not driven.
 - Arabic is machine-quality MSA by me, not reviewed by a native speaker.
+
+## Batch 4: phase flows and post-interaction states (flows-s45.mjs)
+
+Harness: `apps/web/render-preview/flows-s45.mjs` drives the built bundle with fixtures and shoots states, 0 console errors in every run.
+
+Rendered (1280 and 360, light and dark, Arabic): /zpd through pre-test, mediated hint, mediated, post-test, radar, transfer and FSRS deck (28 shots, read).
+Rendered at 1280 light only, read through the latin-run report and not every shot eyeballed: first interaction state of /equilibrium /flexibility /epistemic /deliberate /contrasting /generation (tabs 1-4, buttons clicked blindly; tab names are guesses so some tabs may show the same view).
+
+Keyed this batch (lane s4-ar-studios, prefixes s4n and s4q): ZPD hint/cascade/load/radar/autonomy/transfer-badge/deck messages and a11y announcements (localized at the component, pure helpers untouched), all HUD tier/hat/lens/quadrant/maturity labels, studio count badges, stability multiplier, export button, credence, PDI, deck headings, S/D lines.
+
+Still English by design (seeded or engine data): scenario titles and options, deck card titles with "(NEAR TRANSFER)" suffixes, FSRS card-type ids, hashtags, equilibrium synthesis text ("REFORMULATE THEORY", "Coherence Gain") and "Key Multi-Perspective Insights" which come from core engine output.
+
+Known cosmetic: SVG radar labels "ADL: n٪" place the colon on the wrong side under RTL. Not fixed.
+Not re-shot after this batch: inbox routes (untouched), a /zpd defect-check at 1280 dark only partial. tsc was not run (OOM in this sandbox); esbuild bundle and vitest only.

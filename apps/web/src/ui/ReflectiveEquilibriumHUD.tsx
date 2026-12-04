@@ -10,6 +10,7 @@
  * - Overconfidence Bias & Epistemic Rigidity Detection
  */
 
+import { lit } from '../lib/lane-literal'
 import React from 'react'
 import {
   AlertTriangle,
@@ -88,7 +89,7 @@ export function ReflectiveEquilibriumHUD({
           </div>
           <ProgressBar value={evaluation.coherenceIndex / 100} />
           <span className="text-10 text-tertiary">
-            {evaluation.unresolvedContradictionCount} unresolved contradiction(s)
+            {t('s4q.eq.unresolved', { n: evaluation.unresolvedContradictionCount })}
           </span>
         </div>
 
@@ -103,7 +104,7 @@ export function ReflectiveEquilibriumHUD({
           </div>
           <ProgressBar value={evaluation.brierMetrics.brierCalibrationIndex} />
           <span className="text-10 text-tertiary">
-            Score: {evaluation.brierMetrics.brierScore.toFixed(3)} (0=perfect)
+            {t('s4q.eq.score', { n: evaluation.brierMetrics.brierScore.toFixed(3) })}
           </span>
         </div>
 
@@ -142,8 +143,8 @@ export function ReflectiveEquilibriumHUD({
           <ProgressBar value={evaluation.compositeEpistemicScore / 100} />
           <span className="text-10 text-tertiary">
             {evaluation.isEquilibriumAchieved
-              ? 'Equilibrium Achieved'
-              : 'Reconciliation in progress'}
+              ? lit(t, 'Equilibrium Achieved')
+              : lit(t, 'Reconciliation in progress')}
           </span>
         </div>
       </div>
@@ -206,10 +207,10 @@ export function ReflectiveEquilibriumHUD({
                       isSelected ? 'text-status-info-text' : 'text-neutral-900 dark:text-slate-200'
                     }`}
                   >
-                    {config.label}
+                    {lit(t, config.label)}
                   </span>
                 </div>
-                <span className="text-11 leading-tight text-faint">{config.desc}</span>
+                <span className="text-11 leading-tight text-faint">{lit(t, config.desc)}</span>
               </button>
             )
           })}

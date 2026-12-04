@@ -1,3 +1,4 @@
+import { lit } from '../lib/lane-literal'
 import { useState } from 'react'
 import type { GenerationEvaluationResult, GenerationLadder } from '@learning-hub/core'
 import { ArrowRight, Brain, CheckCircle2, HelpCircle, RotateCcw, Sparkles, Zap } from 'lucide-react'
@@ -77,7 +78,7 @@ export function GenerationMatrixHUD({
               <Brain className="h-4 w-4" />
             </span>
             <h3 className="font-semibold text-neutral-900 dark:text-neutral-100">
-              Generation Effect Matrix: {ladder.concept}
+              {t('s4q.gm.title', { c: ladder.concept })}
             </h3>
           </div>
           <p className="text-xs text-tertiary dark:text-faint">{t('s4h.generationmatrixhud.06')}</p>
@@ -85,7 +86,7 @@ export function GenerationMatrixHUD({
 
         <div className="flex items-center gap-2">
           <Badge tone={activeTier.tone} dot pulse>
-            {activeTier.label}
+            {lit(t, activeTier.label)}
           </Badge>
           <Badge tone="success">
             <bdi dir="ltr">{`+${Math.round((ladder.generationMultiplier - 1.0) * 100)}%`}</bdi>{' '}

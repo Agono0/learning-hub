@@ -216,7 +216,7 @@ export function ContrastingCasesStudio() {
           }`}
         >
           <BookOpen className="h-3.5 w-3.5" />
-          3. A Time for Telling {tellingRevealed && '✓'}
+          {t('s4q.cc.tab3')} {tellingRevealed && '✓'}
         </button>
 
         <button
@@ -513,8 +513,7 @@ export function ContrastingCasesStudio() {
 
             <div className="flex justify-end pt-2">
               <Button onClick={() => setActiveTab('transfer')} variant="primary">
-                Proceed to Far Transfer Challenge{' '}
-                <ChevronRight className="h-3.5 w-3.5 ms-1 rtl:-scale-x-100" />
+                {t('s4q.cc.far')} <ChevronRight className="h-3.5 w-3.5 ms-1 rtl:-scale-x-100" />
               </Button>
             </div>
           </Panel>
@@ -605,7 +604,7 @@ export function ContrastingCasesStudio() {
               <div className="space-y-2 pt-2 border-t border-neutral-200 dark:border-(--hub-border)">
                 <div className="flex items-center justify-between text-xs text-secondary">
                   <span>Deck: {fsrsDeck.setTitle}</span>
-                  <span>{fsrsDeck.cards.length} Calibrated Cards Generated</span>
+                  <span>{t('s4q.cc.calibrated', { n: fsrsDeck.cards.length })}</span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -617,7 +616,10 @@ export function ContrastingCasesStudio() {
                       <div className="flex items-center justify-between">
                         <Badge tone="accent">{card.cardType}</Badge>
                         <span className="text-11 text-secondary">
-                          S: {card.fsrsParameters.stability}d | D: {card.fsrsParameters.difficulty}
+                          {t('s4q.sd', {
+                            s: card.fsrsParameters.stability,
+                            d: card.fsrsParameters.difficulty,
+                          })}
                         </span>
                       </div>
                       <p className="text-strong font-medium line-clamp-2">{card.front}</p>

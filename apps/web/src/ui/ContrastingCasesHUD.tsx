@@ -13,6 +13,7 @@
  * Mode-aware tokens, zero ghost classes, kit-first design.
  */
 
+import { lit } from '../lib/lane-literal'
 import React from 'react'
 import type { ContrastingEvaluation } from '@learning-hub/core/contrasting'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -91,9 +92,11 @@ export function ContrastingCasesHUD({
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          <Badge tone={currentMaturity.tone}>{currentMaturity.label}</Badge>
+          <Badge tone={currentMaturity.tone}>{lit(t, currentMaturity.label)}</Badge>
           <Badge tone={evaluation.impasseProductive ? 'success' : 'neutral'}>
-            {evaluation.impasseProductive ? 'Productive Impasse Primed' : 'Exploration Phase'}
+            {evaluation.impasseProductive
+              ? lit(t, 'Productive Impasse Primed')
+              : lit(t, 'Exploration Phase')}
           </Badge>
         </div>
       </div>
@@ -161,7 +164,7 @@ export function ContrastingCasesHUD({
         <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 space-y-2">
           <h4 className="text-xs font-semibold text-status-success-text dark:text-status-success-text flex items-center gap-1">
             <CheckCircle2 className="h-3.5 w-3.5" />
-            Discriminated Deep Invariants ({evaluation.identifiedDeepDimensions.length})
+            {t('s4q.cc.deep', { n: evaluation.identifiedDeepDimensions.length })}
           </h4>
           {evaluation.identifiedDeepDimensions.length === 0 ? (
             <p className="text-xs text-secondary italic">{t('s4h.contrastingcaseshud.10')}</p>
@@ -179,7 +182,7 @@ export function ContrastingCasesHUD({
         <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 space-y-2">
           <h4 className="text-xs font-semibold text-status-warning-text dark:text-status-warning-text flex items-center gap-1">
             <AlertTriangle className="h-3.5 w-3.5" />
-            Superficial Distractors Flagged ({evaluation.superficialDistractorsChosen.length})
+            {t('s4q.cc.distract', { n: evaluation.superficialDistractorsChosen.length })}
           </h4>
           {evaluation.superficialDistractorsChosen.length === 0 ? (
             <p className="text-xs text-secondary italic">{t('s4h.contrastingcaseshud.11')}</p>

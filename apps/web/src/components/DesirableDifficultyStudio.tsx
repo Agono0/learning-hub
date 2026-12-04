@@ -287,7 +287,8 @@ export function DesirableDifficultyStudio({
               setActiveTab('fsrs_cards')
             }}
           >
-            <Sparkles className="me-1.5 h-4 w-4 text-ac-text" /> FSRS Deck ({fsrsCards.length})
+            <Sparkles className="me-1.5 h-4 w-4 text-ac-text" />{' '}
+            {t('s4q.dd.deck', { n: fsrsCards.length })}
           </Button>
         </div>
 
@@ -429,7 +430,7 @@ export function DesirableDifficultyStudio({
                 <label className="text-xs font-semibold text-strong flex items-center justify-between">
                   <span>{t('s4m.desirabledifficulty.08')}</span>
                   <span className="text-10 font-mono text-tertiary">
-                    {userAttempt.length} chars
+                    {t('s4q.chars', { n: userAttempt.length })}
                   </span>
                 </label>
                 <textarea
@@ -618,22 +619,22 @@ export function DesirableDifficultyStudio({
                   <div className="absolute top-2 start-3 text-9 font-semibold text-status-success-text/70 dark:text-status-success-text/70">
                     {t('s4m.desirabledifficulty.23')}
                     <br />
-                    (High SS / Low RS)
+                    {t('s4q.dd.q1')}
                   </div>
                   <div className="absolute top-2 end-3 text-end text-9 font-semibold text-status-info-text/70 dark:text-status-info-text/70">
                     {t('s4m.desirabledifficulty.24')}
                     <br />
-                    (High SS / High RS)
+                    {t('s4q.dd.q2')}
                   </div>
                   <div className="absolute bottom-4 start-3 text-9 font-semibold text-faint">
                     {t('s4m.desirabledifficulty.25')}
                     <br />
-                    (Low SS / Low RS)
+                    {t('s4q.dd.q3')}
                   </div>
                   <div className="absolute bottom-4 end-3 text-end text-9 font-semibold text-status-warning-text/70 dark:text-status-warning-text/70">
                     {t('s4m.desirabledifficulty.26')}
                     <br />
-                    (Low SS / High RS)
+                    {t('s4q.dd.q4')}
                   </div>
 
                   {/* Render Dots for each Concept in Library */}
@@ -1022,8 +1023,7 @@ export function DesirableDifficultyStudio({
                     setActiveTab('generative_ladder')
                   }}
                 >
-                  Start First Generative Trial{' '}
-                  <ArrowRight className="ms-1.5 h-4 w-4 rtl:-scale-x-100" />
+                  {t('s4q.dd.start')} <ArrowRight className="ms-1.5 h-4 w-4 rtl:-scale-x-100" />
                 </Button>
               </div>
             ) : (

@@ -805,7 +805,7 @@ export function DeliberatePracticeStudio() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="text-base font-semibold text-strong">
-                  FSRS-6 Deliberate Micro-Repair Deck ({exportedCards.length} Cards)
+                  {t('s4q.deckN', { p: t('s4q.deck.deliberate'), n: exportedCards.length })}
                 </h3>
                 <p className="text-xs text-secondary">{t('s4m.deliberatepractice.32')}</p>
               </div>

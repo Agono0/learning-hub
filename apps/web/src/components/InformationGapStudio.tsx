@@ -56,6 +56,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type StudioTab = 'clues' | 'crucible' | 'audit' | 'deck'
 
@@ -72,6 +73,7 @@ interface CuriosityMetricsResponse {
 }
 
 export function InformationGapStudio() {
+  const { t } = useAppTranslator()
   const [selectedMysteryId, setSelectedMysteryId] = useState<string>(
     'quantum_delayed_choice_eraser',
   )
@@ -857,7 +859,7 @@ export function InformationGapStudio() {
             <div>
               <h3 className="text-sm font-bold text-strong flex items-center gap-1.5">
                 <Layers className="h-4 w-4 text-ac-text dark:text-indigo-400" />
-                FSRS-6 Epistemic Curiosity Flashcards ({exportedCards.length} Cards)
+                {t('s4q.deckN', { p: t('s4q.deck.info'), n: exportedCards.length })}
               </h3>
               <p className="text-xs text-secondary">
                 Curiosity-primed flashcards engineered with stability multiplier S₀ based on Kang et

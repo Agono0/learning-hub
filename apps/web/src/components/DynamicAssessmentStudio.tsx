@@ -52,9 +52,47 @@ import { MotionSurface } from '@/motion'
 import { MathText } from '@/ui/MathText'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
+/** Maps the plain-English strings that lib/studio-a11y returns onto the active locale. */
+function loc(t: (k: string, p?: Record<string, string | number>) => string, s: string): string {
+  const exact: Record<string, string> = {
+    Correct: 's4n.a11y.correct',
+    'Not correct': 's4n.a11y.notCorrect',
+    'ADL, actual developmental level': 's4n.a11y.adl',
+    'Pre-test, no hints': 's4n.a11y.adlNote',
+    'PDL, potential developmental level': 's4n.a11y.pdl',
+    'Post-test after mediation': 's4n.a11y.pdlNote',
+    'ZPD bandwidth': 's4n.a11y.bw',
+    'PDL minus ADL': 's4n.a11y.bwNote',
+    'Learning potential score': 's4n.a11y.lps',
+    'Budoff gain ratio, 0 to 1': 's4n.a11y.lpsNote',
+    'Cognitive modifiability index': 's4n.a11y.cmi',
+    'Feuerstein, 0 to 1': 's4n.a11y.cmiNote',
+  }
+  if (exact[s]) return t(exact[s])
+  const step = /^Step (\d+) of (\d+): (.*)$/.exec(s)
+  if (step) {
+    const names: Record<string, string> = {
+      'independent pre-test': 'pre_test',
+      'mediated learning': 'mediated',
+      'independent post-test': 'post_test',
+    }
+    return t('s4n.a11y.step', {
+      i: step[1],
+      n: step[2],
+      name: names[step[3]] ? t(`s4n.a11y.step.${names[step[3]]}`) : step[3],
+    })
+  }
+  const hint = /^Hint (\d+) of (\d+) shown$/.exec(s)
+  if (hint) return t('s4n.a11y.hint', { i: hint[1], n: hint[2] })
+  const wrong = /^Not correct, the answer is (.+)$/.exec(s)
+  if (wrong) return t('s4n.a11y.wrong', { x: wrong[1] })
+  return s
+}
+
 export function DynamicAssessmentStudio() {
   const { t } = useAppTranslator()
-  const announce = useAnnounce()
+  const announce0 = useAnnounce()
+  const announce = (msg: string) => announce0(loc(t, msg))
   const [activeTab, setActiveTab] = useState<
     'sandwich_workbench' | 'zpd_radar' | 'transfer_crucible' | 'fsrs_deck'
   >('sandwich_workbench')
@@ -423,7 +461,7 @@ export function DynamicAssessmentStudio() {
                       </span>
                       <span className="text-strong leading-normal">{opt}</span>
                       <span className="ms-auto shrink-0 text-10 font-bold uppercase tracking-wider">
-                        {resultText}
+                        {loc(t, resultText)}
                       </span>
                     </button>
                   )
@@ -502,7 +540,7 @@ export function DynamicAssessmentStudio() {
                         {t('s4m.dynamicassessment.15')}
                       </Badge>
                       <span className="text-xs font-mono text-secondary">
-                        Tier {currentPromptTier}/5 Unlocked
+                        {t('s4n.dyn.tierUnlocked', { i: currentPromptTier })}
                       </span>
                     </div>
                     <h3 className="text-base font-bold text-strong">
@@ -519,8 +557,8 @@ export function DynamicAssessmentStudio() {
                     <Lightbulb className="w-3.5 h-3.5 text-status-warning-text" />
                     <span>
                       {currentPromptTier === 0
-                        ? 'Request Level 1 Hint'
-                        : `Reveal Next Hint (Tier ${currentPromptTier + 1})`}
+                        ? t('s4n.dyn.hint1')
+                        : t('s4n.dyn.hintN', { i: currentPromptTier + 1 })}
                     </span>
                   </Button>
                 </div>
@@ -541,7 +579,7 @@ export function DynamicAssessmentStudio() {
                   <div className="space-y-3 pt-1 border-t border-neutral-200 dark:border-(--hub-border)">
                     <div className="text-xs font-bold uppercase tracking-wider text-secondary flex items-center gap-1.5">
                       <Sparkles className="w-3.5 h-3.5 text-ac-text" />
-                      <span>Mediated Scaffolding Cascade ({revealedPrompts.length} Active):</span>
+                      <span>{t('s4n.dyn.cascade', { n: revealedPrompts.length })}</span>
                     </div>
 
                     <div className="space-y-2.5">
@@ -558,7 +596,7 @@ export function DynamicAssessmentStudio() {
                               {prompt.title}
                             </span>
                             <span className="text-10 font-mono text-tertiary">
-                              Cognitive Load: {prompt.cognitiveLoadImpact}/10
+                              {t('s4n.dyn.load', { n: prompt.cognitiveLoadImpact })}
                             </span>
                           </div>
                           <p className="text-strong font-medium">{prompt.promptText}</p>
@@ -626,7 +664,7 @@ export function DynamicAssessmentStudio() {
                         </span>
                         <span className="text-strong leading-normal">{opt}</span>
                         <span className="ms-auto shrink-0 text-10 font-bold uppercase tracking-wider">
-                          {resultText}
+                          {loc(t, resultText)}
                         </span>
                       </button>
                     )
@@ -657,9 +695,7 @@ export function DynamicAssessmentStudio() {
                     <div className="flex items-center justify-between w-full">
                       <div className="text-xs text-secondary flex items-center gap-1.5">
                         <CheckCircle2 className="w-4 h-4 text-status-success-text" />
-                        <span>
-                          Mediation cycle complete. Evaluated {revealedPrompts.length} prompt(s).
-                        </span>
+                        <span>{t('s4n.dyn.cycle', { n: revealedPrompts.length })}</span>
                       </div>
                       <Button
                         variant="primary"
@@ -759,7 +795,7 @@ export function DynamicAssessmentStudio() {
                       </span>
                       <span className="text-strong leading-normal">{opt}</span>
                       <span className="ms-auto shrink-0 text-10 font-bold uppercase tracking-wider">
-                        {resultText}
+                        {loc(t, resultText)}
                       </span>
                     </button>
                   )
@@ -921,7 +957,7 @@ export function DynamicAssessmentStudio() {
                   fontSize="11"
                   fontWeight="bold"
                 >
-                  ADL: {metrics.actualDevelopmentalLevel}%
+                  {t('s4n.dyn.adlL', { n: metrics.actualDevelopmentalLevel })}
                 </text>
 
                 {/* PDL Marker */}
@@ -947,7 +983,7 @@ export function DynamicAssessmentStudio() {
                   fontSize="12"
                   fontWeight="bold"
                 >
-                  PDL: {metrics.potentialDevelopmentalLevel}%
+                  {t('s4n.dyn.pdlL', { n: metrics.potentialDevelopmentalLevel })}
                 </text>
 
                 {/* Frustration Horizon Marker */}
@@ -968,7 +1004,7 @@ export function DynamicAssessmentStudio() {
                   fontSize="11"
                   fontWeight="bold"
                 >
-                  Overload: ~{metrics.frustrationHorizon}%
+                  {t('s4n.dyn.overload', { n: metrics.frustrationHorizon })}
                 </text>
 
                 {/* Zone Labels below */}
@@ -992,7 +1028,7 @@ export function DynamicAssessmentStudio() {
                   fontSize="12"
                   fontWeight="bold"
                 >
-                  ⚡ Active ZPD Bandwidth (+{metrics.zpdBandwidth}%)
+                  {t('s4n.dyn.zpdActive', { n: metrics.zpdBandwidth })}
                 </text>
                 <text
                   x={50 + (metrics.frustrationHorizon + 100) * 2.5}
@@ -1031,10 +1067,10 @@ export function DynamicAssessmentStudio() {
                     className="border-t border-neutral-200 dark:border-(--hub-border)"
                   >
                     <th scope="row" className="py-1.5 pe-3 text-start font-semibold text-strong">
-                      {row.label}
+                      {loc(t, row.label)}
                     </th>
                     <td className="py-1.5 pe-3 font-mono text-strong">{row.value}</td>
-                    <td className="py-1.5 text-secondary">{row.note}</td>
+                    <td className="py-1.5 text-secondary">{loc(t, row.note)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -1079,7 +1115,7 @@ export function DynamicAssessmentStudio() {
                 <p className="text-xs text-secondary mt-0.5">{t('s4m.dynamicassessment.42')}</p>
               </div>
               <Badge tone="accent" className="text-xs font-mono">
-                Autonomy Score: {(metrics.transferAutonomyScore * 100).toFixed(0)}%
+                {t('s4n.dyn.autonomy', { n: (metrics.transferAutonomyScore * 100).toFixed(0) })}
               </Badge>
             </div>
 
@@ -1093,9 +1129,9 @@ export function DynamicAssessmentStudio() {
                   string,
                   { label: string; tone: 'neutral' | 'accent' | 'warning' }
                 > = {
-                  near: { label: 'Near Transfer (Surface Change)', tone: 'neutral' },
-                  medium: { label: 'Medium Transfer (Context Shift)', tone: 'accent' },
-                  far: { label: 'Far Transfer (Cross-Domain Isomorphism)', tone: 'warning' },
+                  near: { label: t('s4n.dyn.near'), tone: 'neutral' },
+                  medium: { label: t('s4n.dyn.medium'), tone: 'accent' },
+                  far: { label: t('s4n.dyn.far'), tone: 'warning' },
                 }
 
                 return (
@@ -1196,7 +1232,7 @@ export function DynamicAssessmentStudio() {
                             </span>
                             <span className="text-strong leading-normal">{opt}</span>
                             <span className="ms-auto shrink-0 text-10 font-bold uppercase tracking-wider">
-                              {resultText}
+                              {loc(t, resultText)}
                             </span>
                           </button>
                         )
@@ -1262,11 +1298,7 @@ export function DynamicAssessmentStudio() {
             {deckExported && (
               <div className="p-3.5 rounded-lg border border-status-success-text/40 bg-emerald-50/50 dark:bg-emerald-950/20 text-status-success-text text-xs flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
-                <span>
-                  Successfully synchronized {flashcards.length} mediated review cards into your
-                  active FSRS-6 memory queue! Initial stability intervals calibrated to cognitive
-                  modifiability.
-                </span>
+                <span>{t('s4n.dyn.synced', { n: flashcards.length })}</span>
               </div>
             )}
 
@@ -1287,7 +1319,7 @@ export function DynamicAssessmentStudio() {
                         </span>
                         <div className="flex items-center gap-1.5">
                           <span className="text-10 px-2 py-0.5 rounded-full bg-indigo-500/10 text-ac-text dark:text-indigo-400 font-mono font-bold">
-                            S₀: {card.recommendedStabilityDays}d
+                            {t('s4n.dyn.s0', { n: card.recommendedStabilityDays })}
                           </span>
                         </div>
                       </div>
