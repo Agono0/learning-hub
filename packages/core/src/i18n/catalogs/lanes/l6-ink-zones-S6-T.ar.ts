@@ -7,7 +7,8 @@ export const ar: Record<string, string> = {
   'l6.ink.regions.exportSkipped': 'بعض المناطق بلا مساحة فتم تجاوزها.',
   'l6.ink.regions.exportError': 'تعذّر إنشاء الصور. حاول مرة أخرى.',
   'l6.ink.regions.notesNone': 'لا توجد ملاحظات مرتبطة',
-  'l6.ink.regions.notesCount': 'الملاحظات المرتبطة: {count}',
+  'l6.ink.regions.notesCount':
+    '{count, plural, zero {لا ملاحظات مرتبطة} one {ملاحظة واحدة مرتبطة} two {ملاحظتان مرتبطتان} few {# ملاحظات مرتبطة} many {# ملاحظة مرتبطة} other {# ملاحظة مرتبطة}}',
   'l6.ink.regions.notesList': 'الملاحظات المرتبطة',
   'l6.ink.regions.noteFallback': 'ملاحظة {id}',
   'l6.ink.regions.unlinkNote': 'أزل الرابط إلى {title}',

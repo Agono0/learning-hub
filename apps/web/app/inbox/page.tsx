@@ -421,9 +421,7 @@ export default function InboxPage() {
           {selected.size > 0 && (
             <Callout tone="neutral">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm">
-                  {t('s6m.inbox.selected', { count: String(selected.size) })}
-                </span>
+                <span className="text-sm">{t('s6m.inbox.selected', { count: selected.size })}</span>
                 <Button
                   variant="secondary"
                   loading={bulk.isPending}

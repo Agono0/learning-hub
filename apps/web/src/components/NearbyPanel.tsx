@@ -896,7 +896,7 @@ export function SyncSessionCard({
           <p className="mt-1 text-xs text-white/60">
             {t('nearby.sync.percent', {
               percent: formatNumber(view.percent),
-              total: formatNumber(
+              size: formatNumber(
                 Math.max(session.bytesIn + session.bytesOut, session.bytesTotal ?? 0),
               ),
             })}

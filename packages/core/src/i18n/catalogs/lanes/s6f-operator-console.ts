@@ -25,7 +25,8 @@ export const en: Record<string, string> = {
   's6f.operator.refused': 'Refused: {why}',
   's6f.operator.done': 'Recorded at {at}.',
   's6f.operator.refusedParams': 'Not stored: {names}',
-  's6f.operator.counts': '{total} attempts on this workspace, {refused} refused.',
+  's6f.operator.counts':
+    '{total, plural, one {# attempt} other {# attempts}} on this workspace, {refused} refused.',
   's6f.operator.audit.title': 'Recent operator actions',
   's6f.operator.audit.empty': 'No operator action has been run on this workspace.',
   's6f.operator.audit.allowed': 'Ran',

@@ -7,7 +7,7 @@ export const en: Record<string, string> = {
   'l6.ink.regions.exportSkipped': 'Some regions have no area and were left out.',
   'l6.ink.regions.exportError': 'The pictures could not be made. Try again.',
   'l6.ink.regions.notesNone': 'No linked notes',
-  'l6.ink.regions.notesCount': 'Linked notes: {count}',
+  'l6.ink.regions.notesCount': '{count, plural, one {# linked note} other {# linked notes}}',
   'l6.ink.regions.notesList': 'Linked notes',
   'l6.ink.regions.noteFallback': 'Note {id}',
   'l6.ink.regions.unlinkNote': 'Remove the link to {title}',

@@ -33,7 +33,7 @@ export const en: Record<string, string> = {
   's6d.bulk.reason.missing': 'It no longer exists',
   's6d.bulk.limit': 'You can select up to {limit} pages.',
   's6d.bulk.job': 'This runs as a job, with progress and a cancel button.',
-  's6d.bulk.confirmTitle': '{action} {count} pages?',
+  's6d.bulk.confirmTitle': '{count, plural, one {{action} # page?} other {{action} # pages?}}',
   's6d.bulk.confirmTyped': 'Type {word} to confirm',
   's6d.bulk.externalLinked':
     '{count, plural, one {# of them is linked from another page} other {# of them are linked from other pages}}',

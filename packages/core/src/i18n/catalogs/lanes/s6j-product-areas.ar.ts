@@ -53,8 +53,10 @@ export const ar: Record<string, string> = {
   'planShare.view.blocks': 'الكتل',
   'planShare.view.dailyTarget': '{minutes} دقيقة يوميًا',
   'planShare.view.noBlocks': 'لا توجد كتل في هذه الخطة بعد.',
-  'planShare.view.completion': 'أُنجز {done} من {total} درسًا',
-  'planShare.view.coverage': 'تمت تغطية {percent}٪ ({covered} من {total} وحدة)',
+  'planShare.view.completion':
+    'أُنجز {done} من {total, plural, zero {# دروس} one {درس واحد} two {درسين} few {# دروس} many {# درسًا} other {# درس}}',
+  'planShare.view.coverage':
+    'تمت تغطية {percent}٪ ({covered} من {total, plural, zero {# وحدات} one {وحدة واحدة} two {وحدتين} few {# وحدات} many {# وحدة} other {# وحدة}})',
   'planShare.view.coverageUnknown': 'التغطية غير معروفة لهذه الخطة بعد.',
   'planShare.view.coverageNotPrediction': 'التغطية هي ما أُنجز، وليست توقعًا.',
   'planShare.view.exam': 'تاريخ الاختبار',

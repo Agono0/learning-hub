@@ -25,7 +25,7 @@ export const en: Record<string, string> = {
   'l6.ink.regions.search': 'Find a region',
   'l6.ink.regions.filter': 'Show',
   'l6.ink.regions.filterAll': 'All types',
-  'l6.ink.regions.count': '{shown} of {total} regions',
+  'l6.ink.regions.count': '{shown} of {total, plural, one {# region} other {# regions}}',
   'l6.ink.regions.empty':
     'No regions yet. Choose Mark a region, then drag over a part of the page.',
   'l6.ink.regions.pageNo': 'Page {page}',

@@ -21,7 +21,8 @@ export const ar: Record<string, string> = {
   'l6.ink.regions.search': 'ابحث عن منطقة',
   'l6.ink.regions.filter': 'عرض',
   'l6.ink.regions.filterAll': 'كل الأنواع',
-  'l6.ink.regions.count': '{shown} من {total} منطقة',
+  'l6.ink.regions.count':
+    '{shown} من {total, plural, zero {# مناطق} one {منطقة واحدة} two {منطقتين} few {# مناطق} many {# منطقة} other {# منطقة}}',
   'l6.ink.regions.empty': 'لا توجد مناطق بعد. اختر «حدّد منطقة» ثم اسحب فوق جزء من الصفحة.',
   'l6.ink.regions.pageNo': 'الصفحة {page}',
   'l6.ink.regions.matchedText': 'وُجدت في نصها',

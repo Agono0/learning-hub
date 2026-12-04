@@ -31,6 +31,6 @@ export const en: Record<string, string> = {
   's6m.inbox.tabDeferred': 'Deferred',
   's6m.inbox.tabAccepted': 'Accepted',
   's6m.inbox.tabDiscarded': 'Discarded',
-  's6m.inbox.selected': '{count} selected',
+  's6m.inbox.selected': '{count, plural, one {# selected} other {# selected}}',
   's6m.inbox.selectCapture': 'Select the capture: {text}',
 }

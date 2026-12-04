@@ -38,7 +38,7 @@ export const ar: Record<string, string> = {
   'l6.ink.handwriting.band.medium': 'متوسطة',
   'l6.ink.handwriting.band.low': 'منخفضة',
   'nearby.sync.working': 'جارٍ المزامنة. لم يقل الجهاز الآخر كم بقي بعد.',
-  'nearby.sync.percent': '{percent}٪ من {total}',
+  'nearby.sync.percent': '{percent}٪ من {size}',
   'nearby.sync.stalled': 'لم يتحرك شيء منذ ٣٠ ثانية. لم تُلغَ المزامنة.',
   'sync.outcome.retry.none': 'لن تُعاد المحاولة تلقائيًا.',
   'sync.outcome.retry.automatic': 'ستُعاد المحاولة تلقائيًا.',
@@ -49,7 +49,8 @@ export const ar: Record<string, string> = {
   'nearby.health.empty': 'لم تنتهِ أي جلسة بعد.',
   'nearby.health.row': '{device} في {day}: {sessions} جلسة، فشل {failed}.',
   'nearby.health.bytes': 'استُقبل {received}، وأُرسل {sent}.',
-  'nearby.health.stage': '{stage}: {count}.',
+  'nearby.health.stage':
+    '{stage}: {count, plural, zero {لا إخفاقات} one {إخفاق واحد} two {إخفاقان} few {# إخفاقات} many {# إخفاقًا} other {# إخفاق}}.',
   'nearby.conflicts.bothSides': 'يُحتفظ بالنسختين حتى {date}.',
   'nearby.conflicts.local': 'هذا الجهاز',
   'nearby.conflicts.remote': 'الجهاز الآخر',
@@ -57,7 +58,8 @@ export const ar: Record<string, string> = {
   'nearby.conflicts.winner.remote': 'أبقى الدمج نسخة الجهاز الآخر.',
   'nearby.conflicts.restore.local': 'استعد نسخة هذا الجهاز',
   'nearby.conflicts.restore.remote': 'استعد نسخة الجهاز الآخر',
-  'nearby.conflicts.count': 'لا يزال {count} تعارضًا محفوظًا.',
+  'nearby.conflicts.count':
+    '{count, plural, zero {لا يوجد تعارض محفوظ.} one {لا يزال تعارض واحد محفوظًا.} two {لا يزال تعارضان محفوظان.} few {لا تزال # تعارضات محفوظة.} many {لا يزال # تعارضًا محفوظًا.} other {لا يزال # تعارض محفوظًا.}}',
   'collab.presence.avatar.person': 'لا يوجد حرف للاسم، فيُعرض شكل شخص.',
   'notifications.link.title': 'روابط تصل من خارج التطبيق',
   'notifications.link.hint':
@@ -77,7 +79,8 @@ export const ar: Record<string, string> = {
   'notifications.link.kind.course': 'مقرر',
   'notifications.link.kind.settings': 'قسم إعدادات',
   'graph.edges.title': 'الحواف حسب النوع',
-  'graph.edges.count': '{count} حافة',
+  'graph.edges.count':
+    '{count, plural, zero {لا حواف} one {حافة واحدة} two {حافتان} few {# حواف} many {# حافة} other {# حافة}}',
   'graph.edges.all': 'كل الحواف',
   'graph.edges.kind.link': 'روابط',
   'graph.edges.kind.relation': 'علاقات',

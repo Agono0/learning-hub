@@ -10,8 +10,8 @@ export const en: Record<string, string> = {
   'terms.tab.course': 'Course glossary',
   'terms.tab.lookup': 'Look up a word',
   'terms.card.make': 'Make a card',
-  'terms.card.made': '{count} cards added to {deck}.',
-  'terms.card.made.one': '1 card added to {deck}.',
+  'terms.card.made':
+    '{count, plural, one {1 card added to {deck}.} other {# cards added to {deck}.}}',
   'terms.card.exists': 'That term already has a card, so nothing was added twice.',
   'terms.card.refused': 'A term with no definition cannot become a card. Add a definition first.',
   'terms.card.error': 'The card could not be made.',
@@ -26,7 +26,8 @@ export const en: Record<string, string> = {
     'A course glossary collects the terms of every document attached to the course.',
   'terms.course.conflict': 'Two definitions',
   'terms.course.sources': 'Sources',
-  'terms.course.count': '{count} entries, {conflicts} with more than one definition',
+  'terms.course.count':
+    '{count, plural, one {# entry} other {# entries}}, {conflicts} with more than one definition',
   'terms.lookup.title': 'Look up a word',
   'terms.lookup.placeholder': 'A word from your glossary',
   'terms.lookup.action': 'Look up',

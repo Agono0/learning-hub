@@ -2,8 +2,10 @@
  * Arabic translation of editor-prefs-S6-C.ts.
  */
 export const ar: Record<string, string> = {
-  'editor.paste.refused': 'هذا اللصق سيضيف {count} كتلة والصفحة تسمح بـ {limit}. لم يُلصق شيء.',
-  'editor.paste.newer': 'لُصق من إصدار أحدث. تُركت {count} حقول لا يعرفها هذا الإصدار.',
+  'editor.paste.refused':
+    'هذا اللصق سيضيف {count, plural, zero {# كتل} one {كتلة واحدة} two {كتلتين} few {# كتل} many {# كتلة} other {# كتلة}} والصفحة تسمح بـ {limit}. لم يُلصق شيء.',
+  'editor.paste.newer':
+    '{count, plural, zero {لُصق من إصدار أحدث. لم يُترك أي حقل.} one {لُصق من إصدار أحدث. تُرك حقل واحد لا يعرفه هذا الإصدار.} two {لُصق من إصدار أحدث. تُرك حقلان لا يعرفهما هذا الإصدار.} few {لُصق من إصدار أحدث. تُركت # حقول لا يعرفها هذا الإصدار.} many {لُصق من إصدار أحدث. تُركت # حقلًا لا يعرفها هذا الإصدار.} other {لُصق من إصدار أحدث. تُركت # حقل لا يعرفها هذا الإصدار.}}',
   'editor.block.direction': 'الاتجاه',
   'editor.block.direction.auto': 'تلقائي',
   'editor.block.direction.ltr': 'من اليسار إلى اليمين',

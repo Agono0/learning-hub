@@ -29,10 +29,12 @@ export const ar: Record<string, string> = {
   's6e.rules.members.title': 'آخر نشاط',
   's6e.rules.members.definition':
     'آخر يوم فعل فيه العضو أي شيء في مساحة العمل هذه. التقريب مقصود ولا يظهر هنا أي سجل دراسة.',
-  's6e.rules.members.boundary': 'تُعرض الأرقام الجماعية للمجموعات التي تضم {count} أو أكثر فقط.',
+  's6e.rules.members.boundary':
+    'تُعرض الأرقام الجماعية للمجموعات التي تضم {count, plural, zero {# أعضاء} one {عضوًا واحدًا} two {عضوين} few {# أعضاء} many {# عضوًا} other {# عضو}} أو أكثر فقط.',
   's6e.rules.activity.today': 'اليوم',
   's6e.rules.activity.yesterday': 'أمس',
-  's6e.rules.activity.days': 'قبل {count} أيام',
+  's6e.rules.activity.days':
+    '{count, plural, zero {قبل # أيام} one {قبل يوم} two {قبل يومين} few {قبل # أيام} many {قبل # يومًا} other {قبل # يوم}}',
   's6e.rules.activity.weeks':
     '{count, plural, zero {قبل # أسابيع} one {قبل أسبوع} two {قبل أسبوعين} few {قبل # أسابيع} many {قبل # أسبوعًا} other {قبل # أسبوع}}',
   's6e.rules.activity.months':
@@ -41,7 +43,8 @@ export const ar: Record<string, string> = {
 
   's6e.rules.terms.title': 'شروط مساحة العمل',
   's6e.rules.terms.none': 'لا توجد شروط، فلا بوابة عند الانضمام.',
-  's6e.rules.terms.accepted': 'الإصدار {version}: وافق عليه {accepted} من {total} أعضاء.',
+  's6e.rules.terms.accepted':
+    'الإصدار {version}: وافق عليه {accepted} من {total, plural, zero {# أعضاء} one {عضو واحد} two {عضوين} few {# أعضاء} many {# عضوًا} other {# عضو}}.',
   's6e.rules.terms.label': 'نص الشروط الجديد',
   's6e.rules.terms.hint':
     'بكلماتك أنت، حتى 20,000 حرف. الإصدار الجديد يُطلب من الأعضاء الجدد فقط، والموافقات السابقة تبقى.',
@@ -73,7 +76,8 @@ export const ar: Record<string, string> = {
   's6e.mail.title': 'بريد الدعوات',
   's6e.mail.body': 'ما أفاد به نظام البريد عن كل دعوة، والإجراءات التي تسمح بها حالتها فقط.',
   's6e.mail.none': 'لا توجد دعوة بانتظار بريد.',
-  's6e.mail.sends': 'مرات الإرسال: {count}',
+  's6e.mail.sends':
+    '{count, plural, zero {لم يُرسل بعد} one {أُرسل مرة واحدة} two {أُرسل مرتين} few {أُرسل # مرات} many {أُرسل # مرة} other {أُرسل # مرة}}',
   's6e.mail.state.sending': 'قيد الإرسال',
   's6e.mail.state.sent': 'أُرسل؛ لم يؤكّده خادمهم بعد',
   's6e.mail.state.delivered': 'وصل إلى خادم بريدهم',

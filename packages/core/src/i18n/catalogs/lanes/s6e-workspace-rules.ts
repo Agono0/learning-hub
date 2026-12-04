@@ -36,17 +36,19 @@ export const en: Record<string, string> = {
   's6e.rules.members.title': 'Last active',
   's6e.rules.members.definition':
     'The last day this member did anything in this workspace. It is rounded on purpose and never shows a study record.',
-  's6e.rules.members.boundary': 'Group figures are shown only for groups of {count} or more.',
+  's6e.rules.members.boundary':
+    'Group figures are shown only for groups of {count, plural, one {# member} other {# members}} or more.',
   's6e.rules.activity.today': 'Today',
   's6e.rules.activity.yesterday': 'Yesterday',
-  's6e.rules.activity.days': '{count} days ago',
+  's6e.rules.activity.days': '{count, plural, one {# day ago} other {# days ago}}',
   's6e.rules.activity.weeks': '{count, plural, one {# week ago} other {# weeks ago}}',
   's6e.rules.activity.months': '{count, plural, one {# month ago} other {# months ago}}',
   's6e.rules.activity.hidden': 'Not shown to you',
 
   's6e.rules.terms.title': 'Workspace terms',
   's6e.rules.terms.none': 'No terms are set, so joining has no gate.',
-  's6e.rules.terms.accepted': 'Version {version}: {accepted} of {total} members accepted it.',
+  's6e.rules.terms.accepted':
+    'Version {version}: {accepted} of {total, plural, one {# member} other {# members}} accepted it.',
   's6e.rules.terms.label': 'New terms text',
   's6e.rules.terms.hint':
     'Your own words, up to 20,000 characters. A new version asks new members only; earlier acceptances stay.',
@@ -81,7 +83,7 @@ export const en: Record<string, string> = {
   's6e.mail.body':
     'What the mail system reported for each invitation, and only the actions that state allows.',
   's6e.mail.none': 'No invitation is waiting on mail.',
-  's6e.mail.sends': 'sends: {count}',
+  's6e.mail.sends': '{count, plural, one {sent # time} other {sent # times}}',
   's6e.mail.state.sending': 'Sending',
   's6e.mail.state.sent': 'Sent; their server has not confirmed it yet',
   's6e.mail.state.delivered': 'Delivered to their mail server',

@@ -22,7 +22,8 @@ export const ar: Record<string, string> = {
   's6f.operator.refused': 'مرفوض: {why}',
   's6f.operator.done': 'سُجّل في {at}.',
   's6f.operator.refusedParams': 'لم يُحفظ: {names}',
-  's6f.operator.counts': '{total} محاولة على مساحة العمل هذه، منها {refused} مرفوضة.',
+  's6f.operator.counts':
+    '{total, plural, zero {لا محاولات} one {محاولة واحدة} two {محاولتان} few {# محاولات} many {# محاولة} other {# محاولة}} على مساحة العمل هذه، منها {refused} مرفوضة.',
   's6f.operator.audit.title': 'إجراءات المشغّل الأخيرة',
   's6f.operator.audit.empty': 'لم يُنفَّذ أي إجراء مشغّل على مساحة العمل هذه.',
   's6f.operator.audit.allowed': 'نُفّذ',

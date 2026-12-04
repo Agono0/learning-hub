@@ -57,8 +57,9 @@ export const en: Record<string, string> = {
   'planShare.view.blocks': 'Blocks',
   'planShare.view.dailyTarget': '{minutes} min a day',
   'planShare.view.noBlocks': 'This plan has no blocks yet.',
-  'planShare.view.completion': '{done} of {total} lessons done',
-  'planShare.view.coverage': '{percent}% covered ({covered} of {total} units)',
+  'planShare.view.completion': '{done} of {total, plural, one {# lesson} other {# lessons}} done',
+  'planShare.view.coverage':
+    '{percent}% covered ({covered} of {total, plural, one {# unit} other {# units}})',
   'planShare.view.coverageUnknown': 'Coverage is not known for this plan yet.',
   'planShare.view.coverageNotPrediction': 'Coverage is what has been finished, not a forecast.',
   'planShare.view.exam': 'Exam date',

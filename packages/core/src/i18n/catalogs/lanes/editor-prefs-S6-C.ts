@@ -3,9 +3,9 @@
  */
 export const en: Record<string, string> = {
   'editor.paste.refused':
-    'This paste would add {count} blocks and the page allows {limit}. Nothing was pasted.',
+    'This paste would add {count, plural, one {# block} other {# blocks}} and the page allows {limit}. Nothing was pasted.',
   'editor.paste.newer':
-    'Pasted from a newer version. {count} fields this version does not know were left out.',
+    'Pasted from a newer version. {count, plural, one {# field this version does not know was} other {# fields this version does not know were}} left out.',
   'editor.block.direction': 'Direction',
   'editor.block.direction.auto': 'Automatic',
   'editor.block.direction.ltr': 'Left to right',

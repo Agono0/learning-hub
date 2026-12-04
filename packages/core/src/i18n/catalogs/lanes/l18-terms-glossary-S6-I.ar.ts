@@ -8,8 +8,8 @@ export const ar: Record<string, string> = {
   'terms.tab.course': 'قاموس المقرر',
   'terms.tab.lookup': 'ابحث عن كلمة',
   'terms.card.make': 'أنشئ بطاقة',
-  'terms.card.made': 'أُضيفت {count} بطاقات إلى {deck}.',
-  'terms.card.made.one': 'أُضيفت بطاقة واحدة إلى {deck}.',
+  'terms.card.made':
+    '{count, plural, zero {لم تُضف أي بطاقة إلى {deck}.} one {أُضيفت بطاقة واحدة إلى {deck}.} two {أُضيفت بطاقتان إلى {deck}.} few {أُضيفت # بطاقات إلى {deck}.} many {أُضيفت # بطاقة إلى {deck}.} other {أُضيفت # بطاقة إلى {deck}.}}',
   'terms.card.exists': 'لهذا المصطلح بطاقة بالفعل، فلم يُضف شيء مرتين.',
   'terms.card.refused': 'المصطلح بلا تعريف لا يصير بطاقة. أضف تعريفًا أولًا.',
   'terms.card.error': 'تعذّر إنشاء البطاقة.',
@@ -23,7 +23,8 @@ export const ar: Record<string, string> = {
   'terms.course.empty.hint': 'قاموس المقرر يجمع مصطلحات كل مستند مرتبط بالمقرر.',
   'terms.course.conflict': 'تعريفان',
   'terms.course.sources': 'المصادر',
-  'terms.course.count': '{count} مدخلًا، منها {conflicts} بأكثر من تعريف',
+  'terms.course.count':
+    '{count, plural, zero {لا مداخل} one {مدخل واحد} two {مدخلان} few {# مداخل} many {# مدخلًا} other {# مدخل}}، منها {conflicts} بأكثر من تعريف',
   'terms.lookup.title': 'ابحث عن كلمة',
   'terms.lookup.placeholder': 'كلمة من قاموسك',
   'terms.lookup.action': 'ابحث',

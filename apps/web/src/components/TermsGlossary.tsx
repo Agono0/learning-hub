@@ -202,7 +202,7 @@ export function TermsGlossary() {
           },
         )
         if (result.created.length > 0) {
-          setNotice(t('terms.card.made.one', { deck: result.deckName }))
+          setNotice(t('terms.card.made', { count: result.created.length, deck: result.deckName }))
         } else if (result.skippedExisting.length > 0) {
           setNotice(t('terms.card.exists'))
         } else {

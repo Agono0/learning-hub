@@ -1,12 +1,11 @@
 /** Section 6 slice U: share several pages at once. Keys are unique across the catalog. */
 export const en: Record<string, string> = {
   'bulkShare.title': 'Share several pages',
-  'bulkShare.subtitle':
-    'Pick the pages, choose who can open them, and set every link in one step.',
+  'bulkShare.subtitle': 'Pick the pages, choose who can open them, and set every link in one step.',
   'bulkShare.workspace': 'Workspace',
   'bulkShare.pagesLabel': 'Pages you can share',
   'bulkShare.untitled': 'Untitled page',
-  'bulkShare.selected': '{count} selected',
+  'bulkShare.selected': '{count, plural, one {# selected} other {# selected}}',
   'bulkShare.selectAll': 'Select all',
   'bulkShare.clear': 'Clear selection',
   'bulkShare.who': 'Who can open the link',
@@ -17,11 +16,12 @@ export const en: Record<string, string> = {
   'bulkShare.level.view': 'View',
   'bulkShare.level.comment': 'Comment',
   'bulkShare.confirmAnyone':
-    'I understand these {count} links can be forwarded and anyone who has one can open the page.',
-  'bulkShare.submit': 'Apply to {count} pages',
-  'bulkShare.done': '{count} pages updated',
+    '{count, plural, one {I understand this link can be forwarded and anyone who has it can open the page.} other {I understand these # links can be forwarded and anyone who has one can open the page.}}',
+  'bulkShare.submit': '{count, plural, one {Apply to # page} other {Apply to # pages}}',
+  'bulkShare.done': '{count, plural, one {# page updated} other {# pages updated}}',
   'bulkShare.address': 'Link address: {address}',
-  'bulkShare.skipped': '{count} pages were left as they were',
+  'bulkShare.skipped':
+    '{count, plural, one {# page was left as it was} other {# pages were left as they were}}',
   'bulkShare.reason.missing': 'the page is not in this workspace',
   'bulkShare.reason.trashed': 'the page is in the trash',
   'bulkShare.reason.not-full-access': 'only an owner or admin of the page can share it',

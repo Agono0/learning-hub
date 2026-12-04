@@ -30,11 +30,13 @@ export const ar: Record<string, string> = {
   's6d.bulk.reason.missing': 'لم تعد موجودة',
   's6d.bulk.limit': 'يمكنك تحديد {limit} صفحة كحد أقصى.',
   's6d.bulk.job': 'تُنفَّذ هذه العملية كمهمة، مع شريط تقدم وزر إلغاء.',
-  's6d.bulk.confirmTitle': '{action} {count} صفحة؟',
+  's6d.bulk.confirmTitle':
+    '{count, plural, zero {{action} # صفحات؟} one {{action} صفحة واحدة؟} two {{action} صفحتين؟} few {{action} # صفحات؟} many {{action} # صفحة؟} other {{action} # صفحة؟}}',
   's6d.bulk.confirmTyped': 'اكتب {word} للتأكيد',
   's6d.bulk.externalLinked':
     '{count, plural, zero {لا شيء منها مرتبط من صفحة أخرى} one {واحدة منها مرتبطة من صفحة أخرى} two {اثنتان منها مرتبطتان من صفحات أخرى} few {# منها مرتبطة من صفحات أخرى} many {# منها مرتبطة من صفحات أخرى} other {# منها مرتبطة من صفحات أخرى}}',
-  's6d.bulk.done': 'تم تنفيذ الإجراء على {count} صفحة.',
+  's6d.bulk.done':
+    '{count, plural, zero {لم يُنفَّذ الإجراء على أي صفحة.} one {تم تنفيذ الإجراء على صفحة واحدة.} two {تم تنفيذ الإجراء على صفحتين.} few {تم تنفيذ الإجراء على # صفحات.} many {تم تنفيذ الإجراء على # صفحة.} other {تم تنفيذ الإجراء على # صفحة.}}',
   's6d.bulk.undo': 'تراجع',
   's6d.bulk.undoWindow': 'التراجع متاح {minutes} دقيقة',
   's6d.bulk.none': 'حدّد صفحات لتنفّذ عليها إجراءً واحدًا',
@@ -49,8 +51,10 @@ export const ar: Record<string, string> = {
   's6d.merge.source': 'ادمج هذه الصفحة في',
   's6d.merge.target': 'اختر الصفحة التي تُدمج فيها',
   's6d.merge.preview': 'معاينة',
-  's6d.merge.combined': 'ستنتقل {count} كتلة إلى الصفحة الهدف',
-  's6d.merge.conflicts': '{count} خاصية مختلفة',
+  's6d.merge.combined':
+    '{count, plural, zero {لن تنتقل أي كتلة إلى الصفحة الهدف} one {ستنتقل كتلة واحدة إلى الصفحة الهدف} two {ستنتقل كتلتان إلى الصفحة الهدف} few {ستنتقل # كتل إلى الصفحة الهدف} many {ستنتقل # كتلة إلى الصفحة الهدف} other {ستنتقل # كتلة إلى الصفحة الهدف}}',
+  's6d.merge.conflicts':
+    '{count, plural, zero {لا خصائص مختلفة} one {خاصية واحدة مختلفة} two {خاصيتان مختلفتان} few {# خصائص مختلفة} many {# خاصية مختلفة} other {# خاصية مختلفة}}',
   's6d.merge.conflictRow': '{key}: هنا {target}، وهناك {source}',
   's6d.merge.keepStub': 'اترك ملاحظة في مكان هذه الصفحة',
   's6d.merge.commit': 'دمج',
@@ -60,9 +64,11 @@ export const ar: Record<string, string> = {
   's6d.merge.refused.locked-source': 'هذه الصفحة مقفلة.',
   's6d.split.title': 'التقسيم حسب العناوين',
   's6d.split.level': 'التقسيم عند مستوى العنوان {level}',
-  's6d.split.preview': 'ستُنشأ {count} صفحة',
+  's6d.split.preview':
+    '{count, plural, zero {لن تُنشأ أي صفحة} one {ستُنشأ صفحة واحدة} two {ستُنشأ صفحتان} few {ستُنشأ # صفحات} many {ستُنشأ # صفحة} other {ستُنشأ # صفحة}}',
   's6d.split.commit': 'تقسيم',
-  's6d.split.done': 'أُنشئت {count} صفحة',
+  's6d.split.done':
+    '{count, plural, zero {لم تُنشأ أي صفحة} one {أُنشئت صفحة واحدة} two {أُنشئت صفحتان} few {أُنشئت # صفحات} many {أُنشئت # صفحة} other {أُنشئت # صفحة}}',
   's6d.split.refused.no-sections': 'لا يوجد عنوان بهذا المستوى.',
   's6d.split.refused.too-many-sections': 'سيُنشئ ذلك أكثر من 50 صفحة.',
   's6d.extract.title': 'استخراج التحديد',

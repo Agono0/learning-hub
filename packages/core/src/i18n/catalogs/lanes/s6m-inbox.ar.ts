@@ -31,6 +31,7 @@ export const ar: Record<string, string> = {
   's6m.inbox.tabDeferred': 'مؤجلة',
   's6m.inbox.tabAccepted': 'مقبولة',
   's6m.inbox.tabDiscarded': 'متجاهلة',
-  's6m.inbox.selected': 'تم تحديد {count}',
+  's6m.inbox.selected':
+    '{count, plural, zero {لا شيء محدد} one {تم تحديد عنصر واحد} two {تم تحديد عنصرين} few {تم تحديد # عناصر} many {تم تحديد # عنصرًا} other {تم تحديد # عنصر}}',
   's6m.inbox.selectCapture': 'حدّد الالتقاط: {text}',
 }
