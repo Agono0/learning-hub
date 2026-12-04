@@ -1,6 +1,10 @@
 'use client'
 
 /**
+ * Route: /community/raid/detail?id=<raidId>. The id is a query parameter, not an [id] segment,
+ * because the native apps ship a STATIC export that cannot pre-render a value created at runtime
+ * (src/lib/use-id-param.ts); next.config.ts redirects the old /community/raid/<id>.
+ *
  * One raid (?lang=): reads it, reads its result when there is one, and hands both to RaidPanel. The
  * page owns the fetching and the panel owns the markup, so the markup can be rendered in a test.
  *
@@ -8,7 +12,7 @@
  * the page carries no result and the panel shows the target bar instead.
  */
 import React, { Suspense, useCallback, useEffect, useState } from 'react'
-import { useParams, useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 
 import {
   RaidPanel,
@@ -21,11 +25,10 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import '../../community-lane-catalogs'
 
 function Raid() {
-  const params = useParams<{ id: string }>()
   const search = useSearchParams()
   const lang = search.get('lang') === 'ar' ? 'ar' : 'en'
   const t = useAppTranslator(lang)
-  const id = params.id
+  const id = search.get('id') ?? ''
 
   const [raid, setRaid] = useState<RaidView | null>(null)
   const [result, setResult] = useState<RaidResultView | null>(null)

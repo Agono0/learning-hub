@@ -1,6 +1,10 @@
 'use client'
 
 /**
+ * Route: /courses/shared/detail?token=<token>&lang=ar|en. The token is a query parameter, not a
+ * [token] segment, because the native apps ship a STATIC export that cannot pre-render a value
+ * created at runtime (src/lib/use-id-param.ts); next.config.ts redirects the old /courses/shared/<token>.
+ *
  * A shared course link (?lang=): reads the token and shows the course with one action. The token is the
  * only thing in the URL that identifies the share; the page never learns who is reading it beyond the
  * account flag the link itself carries, so an open link opens for anyone.
@@ -9,7 +13,7 @@
  * saying so is the point of the line.
  */
 import React, { Suspense, useCallback, useEffect, useState } from 'react'
-import { useParams, useSearchParams } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 
 import {
   SharedCoursePanel,
@@ -21,11 +25,10 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import '../../courses-lane-catalogs'
 
 function SharedCourse() {
-  const params = useParams<{ token: string }>()
   const search = useSearchParams()
   const lang = search.get('lang') === 'ar' ? 'ar' : 'en'
   const t = useAppTranslator(lang)
-  const token = params.token
+  const token = search.get('token') ?? ''
 
   const [preview, setPreview] = useState<SharedCoursePreview | null>(null)
   const [access, setAccess] = useState<SharedCourseAccess | null>(null)
