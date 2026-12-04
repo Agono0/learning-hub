@@ -109,6 +109,9 @@ export const SKIP_TABLES = new Set([
   // The server capture queue (migration 629): server-owned state, ordered per account by the
   // server's own clock. A peer device's copy would re-order another account's drain.
   'capture_queue',
+  // Scanned-page images (migration 632): keyed to one device's capture ids, and the bytes are the
+  // device's own copy of a page it already scanned.
+  'capture_attachments',
   // Capture merge audit (migration 523): note ids are remapped per device, so a merge's undo is device-local.
   'capture_merges',
   // Study sessions and their correction audit (lane L6, migrations 325 and 326): per-device sittings, like the practice studio.

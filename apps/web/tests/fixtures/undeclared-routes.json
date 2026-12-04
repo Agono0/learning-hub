@@ -162,6 +162,7 @@
     "api/canvas/[id]",
     "api/canvas/[id]/views",
     "api/canvas/[id]/views/[viewId]",
+    "api/capture/attachments",
     "api/capture/auto-tags",
     "api/capture/items",
     "api/capture/items/[id]/accept",

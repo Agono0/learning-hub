@@ -12323,6 +12323,8 @@ export const captureQueue = table(
   ],
 )
 export type CaptureQueueRow = typeof captureQueue.$inferSelect
+
+/**
  * The image a capture keeps (migration 632, spec 17.05 OCR-001 rule 2). The bytes are base64 text
  * for the reason `form_upload_blobs` is: the schema has no blob column type. `clientId` is the
  * outbox key, so a retried upload returns the row it already made.
