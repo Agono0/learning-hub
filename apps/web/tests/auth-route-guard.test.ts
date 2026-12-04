@@ -75,6 +75,34 @@ const GUARD_CALLS: Record<string, { file: string; seam: RegExp }> = {
     file: 'server/course-delete.ts',
     seam: /function courseDeleteResponse[\s\S]*?callerRefusal\(/,
   },
+  // Each seam below stops at the next top-level declaration, so a helper that stopped calling
+  // requirePrincipal cannot be satisfied by the call in the function that follows it.
+  //
+  // api-keys/_session.ts: requireSessionPrincipal calls requirePrincipal, then refuses a key (403
+  // session_required). The key-management routes call it instead of requirePrincipal on purpose.
+  requireSessionPrincipal: {
+    file: 'server/handlers/api-keys/_session.ts',
+    seam: /function requireSessionPrincipal(?:(?!\n(?:export|function|const)\s)[\s\S])*?requirePrincipal\(/,
+  },
+  // study-state.ts: requireLearner calls requirePrincipal with allowMember, then checks a key's
+  // study.state capability. chunks and resurface call it.
+  requireLearner: {
+    file: 'server/study-state.ts',
+    seam: /function requireLearner(?:(?!\n(?:export|function|const)\s)[\s\S])*?requirePrincipal\(/,
+  },
+  // classroom.ts: classroomStaff calls courseActor (a 401 with no principal), then refuses anyone who
+  // is not staff on the course (403 not_staff) or whose role lacks the power (403 role_power). The
+  // curriculum/classroom routes call it.
+  classroomStaff: {
+    file: 'server/classroom.ts',
+    seam: /function classroomStaff(?:(?!\n(?:export|function|const)\s)[\s\S])*?courseActor\(/,
+  },
+  // exam-profiles/_shared.ts: examRequest awaits requirePrincipal and derives the workspace from
+  // it. Every exam-attempts, exam-packs and exam-profiles route calls it.
+  examRequest: {
+    file: 'server/handlers/exam-profiles/_shared.ts',
+    seam: /function examRequest(?:(?!\n(?:export|function|const)\s)[\s\S])*?requirePrincipal\(/,
+  },
 }
 
 function walk(dir: string, out: string[] = []): string[] {
