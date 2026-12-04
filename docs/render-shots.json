@@ -1,6 +1,6 @@
 {
   "generated": "scripts/ux-shots.mjs",
-  "commit": "90f40214943fc482db4a56790e8fe4877982b203",
+  "commit": "f756e37d6d43808d4bc4c3366ed8a72676a6dcd4",
   "shots": 1118,
   "routes": [
     {
@@ -33,10 +33,10 @@
     {
       "route": "analytics",
       "name": "analytics",
-      "sha": "cea2b286a96755b1b7697daaaf2e569d77ced913",
-      "widths": [360],
+      "sha": "4c5b6f3b9f25deb56b7c91908bc49d230bc1e107",
+      "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "seen",
+      "verdict": "unrun",
       "states": []
     },
     {
@@ -96,7 +96,7 @@
     {
       "route": "backup",
       "name": "backup",
-      "sha": "e40b98cb668628ebc8d256bc07d03357c424d468",
+      "sha": "72422f6c43a593fe338331bc43ee7577161c3a54",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
@@ -195,10 +195,10 @@
     {
       "route": "categorization",
       "name": "categorization",
-      "sha": "ddd480e5edd67f0e2cde81d49f7aa923243bc005",
+      "sha": "a7562bbdc338cfbee2dc8147443d5806a401c6ac",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "rendered",
+      "verdict": "unrun",
       "states": []
     },
     {
@@ -231,10 +231,10 @@
     {
       "route": "collaborative",
       "name": "collaborative",
-      "sha": "0570466790c1c1717f1d780b92f3078e1ea03054",
+      "sha": "4fb76446dc9b042c25de4ae9ae1c143859566e7e",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "rendered",
+      "verdict": "unrun",
       "states": []
     },
     {
@@ -267,10 +267,10 @@
     {
       "route": "complex-problem-solving",
       "name": "complex-problem-solving",
-      "sha": "56156e9b6de1e6161b6dde3b72ba02ec480845cb",
+      "sha": "b394cab784a0a768c030f09c68c574a489e03ab6",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "rendered",
+      "verdict": "unrun",
       "states": []
     },
     {
@@ -681,10 +681,10 @@
     {
       "route": "diagnostics/platform-server",
       "name": "diagnostics-platform-server",
-      "sha": "467875934863839685c2b756262fd2f30afbdbd4",
-      "widths": [360],
+      "sha": "9d58c761eb1046782c29ebd32507420aa356f189",
+      "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "seen",
+      "verdict": "unrun",
       "states": []
     },
     {

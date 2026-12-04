@@ -216,6 +216,8 @@ import { ar as ar_quotes_library } from './quotes-library.ar'
 import { ar as ar_remedial_panel } from './remedial-panel.ar'
 import { ar as ar_rfg_retrieval_page } from './rfg-retrieval-page.ar'
 import { ar as ar_s4_ar_leftovers } from './s4-ar-leftovers.ar'
+import { ar as ar_s4_english_leftovers } from './s4-english-leftovers.ar'
+import { ar as ar_s4_page_titles } from './s4-page-titles.ar'
 import { ar as ar_s4_studio_labels } from './s4-studio-labels.ar'
 import { ar as ar_s4_system_leftovers } from './s4-system-leftovers.ar'
 import { ar as ar_t1_study_sync } from './t1-study-sync.ar'
@@ -440,6 +442,8 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_remedial_panel,
   ar_rfg_retrieval_page,
   ar_s4_ar_leftovers,
+  ar_s4_english_leftovers,
+  ar_s4_page_titles,
   ar_s4_studio_labels,
   ar_s4_system_leftovers,
   ar_t1_study_sync,
