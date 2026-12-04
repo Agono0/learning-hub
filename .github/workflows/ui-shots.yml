@@ -92,7 +92,9 @@ jobs:
         env:
           LH_PROD: '1'
         run: |
-          npm run test:ui --workspace @learning-hub/web -- --timeout=45000 tests/ui/smoke.spec.ts
+          npm run test:ui --workspace @learning-hub/web -- --timeout=45000 \
+            tests/ui/smoke.spec.ts \
+            tests/ui/proof-dashboard-shots.spec.ts
 
       - name: Upload Playwright artifacts
         if: always()
