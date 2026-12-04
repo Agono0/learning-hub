@@ -21,9 +21,11 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_l2_pages_graph } from '@learning-hub/core/i18n/catalogs/lanes/l2-pages-graph'
 import { en as en_l4c_search_links } from '@learning-hub/core/i18n/catalogs/lanes/l4c-search-links'
 import { en as en_remedial_panel } from '@learning-hub/core/i18n/catalogs/lanes/remedial-panel'
+import { en as en_s6b_search_library } from '@learning-hub/core/i18n/catalogs/lanes/s6b-search-library'
 
 registerLaneCatalogs({
   'l2-pages-graph': en_l2_pages_graph,
   'l4c-search-links': en_l4c_search_links,
   'remedial-panel': en_remedial_panel,
+  's6b-search-library': en_s6b_search_library,
 })

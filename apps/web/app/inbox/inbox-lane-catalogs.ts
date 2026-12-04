@@ -20,8 +20,10 @@
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_cap_capture_organize } from '@learning-hub/core/i18n/catalogs/lanes/cap-capture-organize'
 import { en as en_l6_learning_capture } from '@learning-hub/core/i18n/catalogs/lanes/l6-learning-capture'
+import { en as en_s6m_inbox } from '@learning-hub/core/i18n/catalogs/lanes/s6m-inbox'
 
 registerLaneCatalogs({
   'cap-capture-organize': en_cap_capture_organize,
   'l6-learning-capture': en_l6_learning_capture,
+  's6m-inbox': en_s6m_inbox,
 })

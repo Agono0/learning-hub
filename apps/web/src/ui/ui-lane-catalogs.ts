@@ -27,6 +27,10 @@ import { en as en_l3_designer_settings } from '@learning-hub/core/i18n/catalogs/
 import { en as en_l6_learning_capture } from '@learning-hub/core/i18n/catalogs/lanes/l6-learning-capture'
 import { en as en_s5ink_layers } from '@learning-hub/core/i18n/catalogs/lanes/s5ink-layers'
 import { en as en_a15_settings_a11y } from '@learning-hub/core/i18n/catalogs/lanes/a15-settings-a11y'
+import { en as en_s4_ar_studios } from '@learning-hub/core/i18n/catalogs/lanes/s4-ar-studios'
+import { en as en_s54_hud_keys } from '@learning-hub/core/i18n/catalogs/lanes/s54-hud-keys'
+import { en as en_s57_hud_keys } from '@learning-hub/core/i18n/catalogs/lanes/s57-hud-keys'
+import { en as en_s58_hud_states } from '@learning-hub/core/i18n/catalogs/lanes/s58-hud-states'
 
 registerLaneCatalogs({
   'a18-install-affordance': en_a18_install_affordance,
@@ -38,6 +42,10 @@ registerLaneCatalogs({
   'a15-settings-a11y': en_a15_settings_a11y,
   'l18-ocr-text-layer': en_l18_ocr_text_layer,
   's5-rv5a-textsearch': en_s5_rv5a_textsearch,
+  's4-ar-studios': en_s4_ar_studios,
+  's54-hud-keys': en_s54_hud_keys,
+  's57-hud-keys': en_s57_hud_keys,
+  's58-hud-states': en_s58_hud_states,
 })
 
 // 'a15-settings-a11y' holds ui.toggle.on/off, the state words every Toggle paints. The manifest

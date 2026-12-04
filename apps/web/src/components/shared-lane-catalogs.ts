@@ -61,6 +61,25 @@ import { en as en_remedial_panel } from '@learning-hub/core/i18n/catalogs/lanes/
 import { en as en_t7_ambient_resurface } from '@learning-hub/core/i18n/catalogs/lanes/t7-ambient-resurface'
 import { en as en_transport_panel } from '@learning-hub/core/i18n/catalogs/lanes/transport-panel'
 import { en as en_a15_route_focus } from '@learning-hub/core/i18n/catalogs/lanes/a15-route-focus'
+import { en as en_editor_prefs_S6_C } from '@learning-hub/core/i18n/catalogs/lanes/editor-prefs-S6-C'
+import { en as en_l10a_arena_economy } from '@learning-hub/core/i18n/catalogs/lanes/l10a-arena-economy'
+import { en as en_l11b_print } from '@learning-hub/core/i18n/catalogs/lanes/l11b-print'
+import { en as en_l18_terms_glossary_S6_I } from '@learning-hub/core/i18n/catalogs/lanes/l18-terms-glossary-S6-I'
+import { en as en_l6_ink_S6_H } from '@learning-hub/core/i18n/catalogs/lanes/l6-ink-S6-H'
+import { en as en_onboarding_tips_S6_G } from '@learning-hub/core/i18n/catalogs/lanes/onboarding-tips-S6-G'
+import { en as en_s39_settings_states } from '@learning-hub/core/i18n/catalogs/lanes/s39-settings-states'
+import { en as en_s4_ar_studios } from '@learning-hub/core/i18n/catalogs/lanes/s4-ar-studios'
+import { en as en_s4_english_leftovers } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers'
+import { en as en_s4_s50 } from '@learning-hub/core/i18n/catalogs/lanes/s4-s50'
+import { en as en_s40_billing_copy } from '@learning-hub/core/i18n/catalogs/lanes/s40-billing-copy'
+import { en as en_s40_diagnostics_copy } from '@learning-hub/core/i18n/catalogs/lanes/s40-diagnostics-copy'
+import { en as en_s60_metrics } from '@learning-hub/core/i18n/catalogs/lanes/s60-metrics'
+import { en as en_s6ak_operator_areas } from '@learning-hub/core/i18n/catalogs/lanes/s6ak-operator-areas'
+import { en as en_s6e_workspace_rules } from '@learning-hub/core/i18n/catalogs/lanes/s6e-workspace-rules'
+import { en as en_s6f_operator_console } from '@learning-hub/core/i18n/catalogs/lanes/s6f-operator-console'
+import { en as en_s6j_product_areas } from '@learning-hub/core/i18n/catalogs/lanes/s6j-product-areas'
+import { en as en_s6l_billing_snapshot } from '@learning-hub/core/i18n/catalogs/lanes/s6l-billing-snapshot'
+import { en as en_wiring_S6_AE } from '@learning-hub/core/i18n/catalogs/lanes/wiring-S6-AE'
 
 registerLaneCatalogs({
   'a11-calibration-panel': en_a11_calibration_panel,
@@ -106,6 +125,25 @@ registerLaneCatalogs({
   't7-ambient-resurface': en_t7_ambient_resurface,
   'transport-panel': en_transport_panel,
   'a15-route-focus': en_a15_route_focus,
+  'editor-prefs-S6-C': en_editor_prefs_S6_C,
+  'l10a-arena-economy': en_l10a_arena_economy,
+  'l11b-print': en_l11b_print,
+  'l18-terms-glossary-S6-I': en_l18_terms_glossary_S6_I,
+  'l6-ink-S6-H': en_l6_ink_S6_H,
+  'onboarding-tips-S6-G': en_onboarding_tips_S6_G,
+  's39-settings-states': en_s39_settings_states,
+  's4-ar-studios': en_s4_ar_studios,
+  's4-english-leftovers': en_s4_english_leftovers,
+  's4-s50': en_s4_s50,
+  's40-billing-copy': en_s40_billing_copy,
+  's40-diagnostics-copy': en_s40_diagnostics_copy,
+  's60-metrics': en_s60_metrics,
+  's6ak-operator-areas': en_s6ak_operator_areas,
+  's6e-workspace-rules': en_s6e_workspace_rules,
+  's6f-operator-console': en_s6f_operator_console,
+  's6j-product-areas': en_s6j_product_areas,
+  's6l-billing-snapshot': en_s6l_billing_snapshot,
+  'wiring-S6-AE': en_wiring_S6_AE,
 })
 
 // 'a15-route-focus' holds shell.skipNav, the skip link AppShell paints on every route. The

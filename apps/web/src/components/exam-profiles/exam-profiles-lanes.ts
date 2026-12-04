@@ -14,11 +14,12 @@
  * no file under this directory uses is a lane the surface pays for and never paints.
  */
 export const COMPONENT_EXAM_PROFILES_LANES = [
-  'a16-exam-a11y',
-  'are-analytics',
-  'are-board',
-  'are-content',
-  'are-disputes',
-  'are-sitting',
-  'l8-platform-a11y',
-] as const
+  "a16-exam-a11y",
+  "are-analytics",
+  "are-board",
+  "are-content",
+  "are-disputes",
+  "are-sitting",
+  "l24-exam-profiles-S6-I",
+  "l8-platform-a11y",
+] as const;

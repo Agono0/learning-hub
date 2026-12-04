@@ -14,11 +14,13 @@
  * no file under this directory uses is a lane the surface pays for and never paints.
  */
 export const COMPONENT_SEARCH_LANES = [
-  'l4c-page-find',
-  'l4c-saved-search',
-  'l4c-search-ask',
-  'l4c-search-export',
-  'l4c-search-links',
-  'l4c-search-results',
-  'l4c-search-share',
-] as const
+  "l4c-page-find",
+  "l4c-saved-search",
+  "l4c-search-ask",
+  "l4c-search-export",
+  "l4c-search-links",
+  "l4c-search-results",
+  "l4c-search-share",
+  "l6-learning-capture",
+  "s6b-search-library",
+] as const;
