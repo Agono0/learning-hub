@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, type ReactNode } from 'react'
 import { ownFocusTrap } from '../lib/overlay-lifecycle'
+import { inertWithoutOverlay, type InertTarget } from '../lib/overlay-inert'
 export interface FocusTrapProps extends React.HTMLAttributes<HTMLElement> {
   children?: ReactNode
   active?: boolean
@@ -94,7 +95,9 @@ export function FocusTrap({
     // at cleanup time would always see the overlay's own mark and never restore focus. What matters
     // is whether the opener was already inert when the overlay opened, not what the overlay did.
     const openerWasInert = opener
-      ? opener.closest('[inert], [hidden]') !== null || opener.matches(':disabled')
+      ? opener.closest('[hidden]') !== null ||
+        opener.matches(':disabled') ||
+        inertWithoutOverlay(opener as unknown as InertTarget)
       : false
     // The opener's ancestors, taken now. If the opener is removed while the dialog is open, the
     // nearest ancestor that is still in the page is where focus goes back to.
@@ -160,8 +163,17 @@ export function FocusTrap({
       doc.removeEventListener('keydown', onKey, true)
       doc.removeEventListener('focusin', onFocus)
       if (!wasTop || !latest.current.restoreFocus || openerWasInert) return
-      if (opener?.isConnected) opener.focus()
-      else if (opener) focusNearestSurvivor(doc, openerAncestors)
+      // Try now, and again after the effect flush if that did not take. When a dialog closes, React
+      // runs this trap's cleanup (the trap unmounts) before the overlay's own cleanup that lifts
+      // `inert` off the background, so a real browser refuses `focus()` on the still-inert opener and
+      // focus would fall to the body. A microtask runs after the whole passive-effect flush, when the
+      // background is live again.
+      const restore = () => {
+        if (opener?.isConnected) opener.focus()
+        else if (opener) focusNearestSurvivor(doc, openerAncestors)
+      }
+      restore()
+      if (opener?.isConnected && doc.activeElement !== opener) queueMicrotask(restore)
     }
   }, [active])
   // Hand the element to the caller. Child effects run before the parent's, so a parent's
