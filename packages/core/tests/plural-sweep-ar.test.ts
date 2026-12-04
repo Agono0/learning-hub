@@ -4,9 +4,28 @@ import { formatMessage, hasPlural, validateMessage } from '../src/i18n/plural'
 
 /**
  * Arabic count messages that were frozen in one grammatical form and now select on the count
- * (plural sweep, batch 1: the capture lanes; batch 2: l9 courses, social and tutor lanes). Each batch adds its keys here.
+ * (plural sweep, batch 1: the capture lanes; batch 2: l9 courses, social and tutor lanes; batch 3: l7 forms and site-nav). Each batch adds its keys here.
  */
 const SWEPT = [
+  'l7.backfill.confirm',
+  'l7.backfill.count',
+  'l7.backfill.quota',
+  'l7.fileField.more',
+  'l7.forms.list.responses.one',
+  'l7.forms.list.responses.other',
+  'l7.forms.opening.toGo.days',
+  'l7.forms.opening.toGo.hours',
+  'l7.forms.opening.toGo.minutes',
+  'l7.forms.paste.added',
+  'l7.forms.paste.confirm',
+  'l7.forms.paste.preview',
+  'l7.forms.rating.summary.line',
+  'l7.noscript.site.search.partial',
+  'l7.ov.missed',
+  'l7.ov.notice.failing',
+  'l7.ov.streak',
+  'l7.siteReview.count',
+  'l7.sites.lang.gaps.count',
   'l9.ask.err.paused',
   'l9.catalogue.count',
   'l9.collections.count',
@@ -102,6 +121,14 @@ describe('swept Arabic count messages', () => {
       expect(out, `${key} at ${n}`).not.toMatch(/[{}#]/)
       expect(out.trim(), `${key} at ${n}`).not.toBe('')
     }
+  })
+
+  it('uses the singular without tanwin from 100 up and the accusative for 11 to 99', () => {
+    expect(say('l9.shared.lessons', 11)).toBe('11 درسًا')
+    expect(say('l9.shared.lessons', 99)).toBe('99 درسًا')
+    expect(say('l9.shared.lessons', 100)).toBe('100 درس')
+    expect(say('l7.forms.paste.added', 11)).toBe('أُضيف 11 حقلًا.')
+    expect(say('l7.forms.paste.added', 100)).toBe('أُضيف 100 حقل.')
   })
 
   it('agrees the noun in the l9 lanes at 1, 2, 3 and 11', () => {

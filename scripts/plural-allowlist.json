@@ -15,5 +15,7 @@
   "l9.raid.target": "progress fraction, both bare numbers with no noun",
   "l9.sheet.score": "a percentage, not a counted noun",
   "l9.recert.tally": "four bare tallies each governed by a verb, no counted noun agrees with them",
-  "l9.lifecycle.history": "two bare tallies after verbs (\"Stopped 3, 2 declined\"), no counted noun"
+  "l9.lifecycle.history": "two bare tallies after verbs (\"Stopped 3, 2 declined\"), no counted noun",
+  "l7.forms.list.count": "fraction \"Showing {shown} of {total}\", no counted noun",
+  "l7.forms.rating.summary.point": "the count follows a colon after a rating value; no noun agrees with it"
 }
