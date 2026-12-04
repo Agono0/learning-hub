@@ -1,6 +1,6 @@
 {
   "generated": "scripts/ux-shots.mjs",
-  "commit": "37b88f3608a709eb919cb24fb0b559a832224198",
+  "commit": "6ee81f77f802227260893df4b917680fc3cba08b",
   "shots": 1118,
   "routes": [
     {
@@ -168,10 +168,10 @@
     {
       "route": "capture/share",
       "name": "capture-share",
-      "sha": "bd5ed27637f92d43fc01dc60cb0f90107f81de21",
+      "sha": "de3a5f3706a3ff8b2da54ff20e2df590030e5fb7",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "rendered",
+      "verdict": "unrun",
       "states": []
     },
     {
@@ -303,10 +303,10 @@
     {
       "route": "context-variability",
       "name": "context-variability",
-      "sha": "41d8358d23d2d08df5859fa40d3095461db45b74",
+      "sha": "a2d2c1f88c727535d825b122c40a8d31d1d26d7e",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "rendered",
+      "verdict": "unrun",
       "states": []
     },
     {
@@ -564,7 +564,7 @@
     {
       "route": "decks",
       "name": "decks",
-      "sha": "b4ccf74439f913820759146b1ffc87050038bdae",
+      "sha": "598015098768d10ef0a6c585175057ea63086831",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
@@ -1014,7 +1014,7 @@
     {
       "route": "ideas",
       "name": "ideas",
-      "sha": "3df28d20c7d8b9de1aaa38d341a5d025d6ece5a1",
+      "sha": "4454320bb2126e52b08bfc062f1f6a9e164be563",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
@@ -1032,7 +1032,7 @@
     {
       "route": "inbox",
       "name": "inbox",
-      "sha": "015f1c16525f84f74b3d258649f437eff91c5575",
+      "sha": "900cd492dec7d1d933b3258bd7a8a8eb70f8ba2c",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
@@ -1158,10 +1158,10 @@
     {
       "route": "leagues",
       "name": "leagues",
-      "sha": "462dfbaa020e79879a3cd7f1380c02476e69e843",
-      "widths": [360],
+      "sha": "ce59cd6202e3a07b1313d7f33ee7653c7f388fa9",
+      "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "seen",
+      "verdict": "unrun",
       "states": []
     },
     {
@@ -2040,7 +2040,7 @@
     {
       "route": "sources",
       "name": "sources",
-      "sha": "5fd7fb2e388f5b278b1ab630832be041fde539fa",
+      "sha": "29aec7169e44a25ad95a565825f9499823b2e1a8",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
@@ -2148,10 +2148,10 @@
     {
       "route": "tasks/projects/detail",
       "name": "tasks-projects-detail",
-      "sha": "1ec473788bf88524492387c55b9883d46c23208f",
+      "sha": "cbb1fa4ac817bad854c0de189dad64b1febaece0",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "rendered",
+      "verdict": "unrun",
       "states": []
     },
     {
@@ -2166,10 +2166,10 @@
     {
       "route": "tasks/tags/detail",
       "name": "tasks-tags-detail",
-      "sha": "2462d25c8fa16ec61e7d95b43fc5094ecc300274",
+      "sha": "2264519d2e907637720b068329d0a158f8974e71",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "rendered",
+      "verdict": "unrun",
       "states": []
     },
     {
@@ -2229,7 +2229,7 @@
     {
       "route": "triage",
       "name": "triage",
-      "sha": "40dad45d8f06275b7f400b11da4b96bee4bd9bec",
+      "sha": "b7c6703c2f012aae25d0d51e7e12b6cca6cd8e5f",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
