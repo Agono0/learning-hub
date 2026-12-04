@@ -97,7 +97,7 @@ export function WebhooksPanel({
                 variant="secondary"
                 onClick={() =>
                   void l7
-                    .patchEndpoint(e.id, { enabled: !e.enabled })
+                    .patchEndpoint(workspaceId, e.id, { enabled: !e.enabled })
                     .then(load, () => setError(true))
                 }
               >
@@ -140,7 +140,6 @@ export function WebhooksPanel({
                 {deliveries[e.id]!.map((d) => (
                   <li key={d.id} className="flex items-center gap-2">
                     <Badge
-                      dir="auto"
                       tone={
                         d.status === 'succeeded'
                           ? 'success'
@@ -149,7 +148,7 @@ export function WebhooksPanel({
                             : 'danger'
                       }
                     >
-                      {d.responseStatus ?? '-'}
+                      <bdi dir="auto">{d.responseStatus ?? '-'}</bdi>
                     </Badge>
                     <span className="text-tertiary">
                       <bdi dir="ltr">#{d.attempt}</bdi>{' '}
@@ -167,6 +166,7 @@ export function WebhooksPanel({
       {creating && (
         <EndpointSheet
           t={t}
+          workspaceId={workspaceId}
           onClose={() => setCreating(false)}
           onCreated={(s) => {
             setCreating(false)
@@ -190,9 +190,11 @@ export function WebhooksPanel({
 
 function EndpointSheet({
   t,
+  workspaceId,
   onClose,
   onCreated,
 }: {
+  workspaceId: string
   t: Translator['t']
   onClose: () => void
   onCreated: (secret: string) => void
