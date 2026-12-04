@@ -68,6 +68,10 @@ jobs:
         continue-on-error: true
         working-directory: apps/web
         run: npx next build --webpack
+        env:
+          # next build runs out of heap at the default limit on a 7 GB runner; ci.yml's build job
+          # raises it for the same reason.
+          NODE_OPTIONS: --max-old-space-size=6144
 
       - name: Pick the server mode
         id: mode
