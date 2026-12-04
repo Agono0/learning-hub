@@ -1,0 +1,204 @@
+/**
+ * Exam reminder settings and pending reminder rows (spec 24.13 ARE-158+,
+ * 24.53 ARE-426+). The schedule math lives in
+ * `@learning-hub/core/exam-dates/reminders`; this file stores it.
+ *
+ * Invariants kept here:
+ * - a date with no settings row reads as the default cadence (ARE-426 rules
+ *   1 and 5); saving writes the whole cadence, so the per-exam cadence is
+ *   always the override, never the default;
+ * - the reconcile is the only writer of pending rows: it creates what the
+ *   schedule names, moves a pending row whose instant changed, and cancels a
+ *   pending row whose milestone is gone. A delivered or suppressed row is
+ *   history and is never touched;
+ * - settling a due row writes `delivered` or `suppressed` once, guarded in
+ *   the statement, so a milestone cannot fire twice (ARE-158 acceptance).
+ */
+import { and, asc, eq } from 'drizzle-orm'
+import {
+  DEFAULT_REMINDER_SETTINGS,
+  planReminderReconcile,
+  validateReminderSettings,
+  type ExamReminderSettings,
+  type ExamReminderTarget,
+  type PlannedReminder,
+  type StoredReminder,
+} from '@learning-hub/core/exam-dates'
+import { getDb, type LearningHubDB } from '../index'
+import { ValidationError } from '../review-service'
+import { examDateReminderSettings, examDateReminders } from '../schema'
+
+export interface ExamReminderOptions {
+  db?: LearningHubDB
+  now?: Date
+}
+
+const nowIso = (opts: ExamReminderOptions) => (opts.now ?? new Date()).toISOString()
+
+export type StoredExamReminder = typeof examDateReminders.$inferSelect
+
+// ─── Settings (the per-exam cadence) ───────────────────────────────────────
+
+/** The cadence of one exam date: the stored row, or the default when there is none. */
+export function getExamReminderSettings(
+  examDateId: number,
+  opts: ExamReminderOptions = {},
+): ExamReminderSettings {
+  const db = opts.db ?? getDb()
+  const row = db
+    .select()
+    .from(examDateReminderSettings)
+    .where(eq(examDateReminderSettings.examDateId, examDateId))
+    .get()
+  if (!row) return { ...DEFAULT_REMINDER_SETTINGS, milestones: [...DEFAULT_REMINDER_SETTINGS.milestones] }
+  return {
+    milestones: row.milestones,
+    morningOf: row.morningOf,
+    morningTime: row.morningTime,
+  }
+}
+
+/** Save the whole cadence of one exam date. Validation runs here as the backstop. */
+export function saveExamReminderSettings(
+  examDateId: number,
+  settings: ExamReminderSettings,
+  opts: ExamReminderOptions = {},
+): void {
+  const violations = validateReminderSettings(settings)
+  if (violations.length > 0) {
+    throw new ValidationError(
+      `Invalid reminder settings: ${violations.map((v) => v.code).join(', ')}`,
+    )
+  }
+  const db = opts.db ?? getDb()
+  const values = {
+    milestones: [...settings.milestones],
+    morningOf: settings.morningOf,
+    morningTime: settings.morningTime,
+    updatedAt: nowIso(opts),
+  }
+  db.insert(examDateReminderSettings)
+    .values({ examDateId, ...values })
+    .onConflictDoUpdate({ target: examDateReminderSettings.examDateId, set: values })
+    .run()
+}
+
+// ─── Pending rows ──────────────────────────────────────────────────────────
+
+/** Every reminder row of one exam date, pending and settled, soonest first. */
+export function listExamReminders(
+  examDateId: number,
+  opts: ExamReminderOptions = {},
+): StoredExamReminder[] {
+  const db = opts.db ?? getDb()
+  return db
+    .select()
+    .from(examDateReminders)
+    .where(eq(examDateReminders.examDateId, examDateId))
+    .orderBy(asc(examDateReminders.dueAt), asc(examDateReminders.id))
+    .all()
+}
+
+/**
+ * Bring one exam date's stored rows in line with its schedule: create the
+ * named rows, move the pending ones whose instant changed, cancel the
+ * pending ones whose milestone is gone. Settled rows are history and are
+ * left alone (ARE-426 rule 4).
+ */
+export function reconcileExamReminders(
+  target: ExamReminderTarget,
+  desired: readonly PlannedReminder[],
+  opts: ExamReminderOptions = {},
+): { created: number; moved: number; cancelled: number } {
+  const db = opts.db ?? getDb()
+  const stored: StoredReminder[] = listExamReminders(target.id, opts).map((row) => ({
+    id: row.id,
+    reminderKey: row.reminderKey,
+    dueAt: row.dueAt,
+    state: row.state,
+  }))
+  const plan = planReminderReconcile(desired, stored)
+  const at = nowIso(opts)
+  for (const row of plan.create) {
+    db.insert(examDateReminders)
+      .values({
+        examDateId: target.id,
+        reminderKey: row.key,
+        kind: row.kind,
+        daysBefore: row.daysBefore,
+        dueAt: row.dueAt,
+        daysLeft: row.daysLeft,
+        examTime: row.examTime,
+        state: 'pending',
+        decision: null,
+        createdAt: at,
+        updatedAt: at,
+      })
+      .run()
+  }
+  for (const row of plan.move) {
+    db.update(examDateReminders)
+      .set({ dueAt: row.dueAt, daysLeft: row.daysLeft, examTime: row.examTime, updatedAt: at })
+      .where(and(eq(examDateReminders.id, row.id), eq(examDateReminders.state, 'pending')))
+      .run()
+  }
+  for (const id of plan.cancelIds) {
+    db.delete(examDateReminders)
+      .where(and(eq(examDateReminders.id, id), eq(examDateReminders.state, 'pending')))
+      .run()
+  }
+  return { created: plan.create.length, moved: plan.move.length, cancelled: plan.cancelIds.length }
+}
+
+/**
+ * Remove every pending row of an exam date that is being deleted: its
+ * reminders are removed, never fired (C3 done-when). Settled rows stay as
+ * history the notification center already logged.
+ */
+export function cancelExamRemindersFor(examDateId: number, opts: ExamReminderOptions = {}): number {
+  const db = opts.db ?? getDb()
+  return db
+    .delete(examDateReminders)
+    .where(and(eq(examDateReminders.examDateId, examDateId), eq(examDateReminders.state, 'pending')))
+    .returning({ id: examDateReminders.id })
+    .all().length
+}
+
+/** Every pending row due at `nowMs`, across all exam dates, soonest first. */
+export function listDueExamReminders(
+  nowMs: number,
+  opts: ExamReminderOptions = {},
+): StoredExamReminder[] {
+  const db = opts.db ?? getDb()
+  return db
+    .select()
+    .from(examDateReminders)
+    .where(eq(examDateReminders.state, 'pending'))
+    .orderBy(asc(examDateReminders.dueAt), asc(examDateReminders.id))
+    .all()
+    .filter((row) => Date.parse(row.dueAt) <= nowMs)
+}
+
+export type SettleState = 'delivered' | 'suppressed'
+
+/**
+ * Settle one due row with its delivery decision. The state guard is in the
+ * statement, so a row settled by another caller first is reported as missed
+ * rather than settled twice.
+ */
+export function settleExamReminder(
+  id: number,
+  decision: string,
+  state: SettleState,
+  opts: ExamReminderOptions = {},
+): boolean {
+  const db = opts.db ?? getDb()
+  return (
+    db
+      .update(examDateReminders)
+      .set({ state, decision, updatedAt: nowIso(opts) })
+      .where(and(eq(examDateReminders.id, id), eq(examDateReminders.state, 'pending')))
+      .returning({ id: examDateReminders.id })
+      .all().length > 0
+  )
+}
