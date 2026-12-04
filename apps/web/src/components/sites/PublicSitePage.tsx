@@ -14,7 +14,8 @@ import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { useParams } from 'next/navigation'
 import { type Translator } from '@learning-hub/core/i18n/index'
 import { filterUrl } from '@learning-hub/core/sites'
-import { Button, Callout, Markdown, Skeleton, TextField } from '@/ui'
+import { Button, Callout, Skeleton, TextField } from '@/ui'
+import { Markdown } from '@/ui/Markdown'
 import {
   sitesApi,
   type PublicMissView,

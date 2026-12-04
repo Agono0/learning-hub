@@ -116,7 +116,17 @@ describe('library publish handler (no silent downgrade)', () => {
       new Request('http://localhost/api/online/library', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ type: 'deck', title: 'T', shareString: 'LH1:x', tags: [] }),
+        // A licence is required to publish (MKT-206 rule 1); this test is about signing, not licences.
+        body: JSON.stringify({
+          type: 'deck',
+          title: 'T',
+          shareString: 'LH1:x',
+          tags: [],
+          license: 'CC-BY-4.0',
+          // MKT-200 rule 1: a publish is signed at a moment and carries a single-use nonce.
+          timestamp: Date.now(),
+          nonce: Math.random().toString(36).slice(2, 12).padEnd(10, 'x'),
+        }),
       }),
     )
   }

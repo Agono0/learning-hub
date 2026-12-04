@@ -49,18 +49,23 @@ import { createOpenJoiner } from '@/lib/room-join'
 import { roomErrorKey } from '@/lib/room-error'
 import { OnlineIdentityLabel } from '@/components/OnlineIdentityLabel'
 import {
-  Badge,
-  Button,
-  Callout,
-  EmptyState,
-  PageHeader,
-  Panel,
-  ProgressBar,
-  SelectField,
-  Skeleton,
-  Tabs,
-  TextField,
-} from '@/ui'
+  BundleImportPanel,
+  GovernanceChecklistPanel,
+  LibraryPublishPanel,
+  LibraryRating,
+  LibraryStatusChip,
+  PublisherInsightsPanel,
+  licenceLabel,
+} from '@/components/online/LibraryPanels'
+// Direct module imports rather than the '@/ui' barrel: the barrel re-exports Markdown, which
+// pulls the maths renderer (katex) into this page's eager graph for a page that renders none.
+import { Badge, Callout, EmptyState, Skeleton } from '@/ui/Feedback'
+import { Button } from '@/ui/Button'
+import { Panel } from '@/ui/Panel'
+import { PageHeader } from '@/ui/PageHeader'
+import { ProgressBar } from '@/ui/Progress'
+import { SelectField, TextField } from '@/ui/Field'
+import { Tabs } from '@/ui/Tabs'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { GuildInvitesPanel } from '@/components/GuildInvitesPanel'
@@ -135,7 +140,7 @@ export default function OnlinePage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Online Engagement Hub"
+        title="Online Hub"
         subtitle="Live study rooms, multiplayer boss raids, community deck & course library, and accountability buddies."
         actions={
           <div className="flex items-center gap-2">
@@ -956,6 +961,18 @@ function CommunityLibrarySection() {
         </div>
       </Panel>
 
+      <LibraryStatusChip />
+
+      <LibraryPublishPanel onPublished={() => void libraryQuery.refetch()} />
+
+      <BundleImportPanel />
+
+      <InstalledThemesPanel />
+
+      <PublisherInsightsPanel />
+
+      <GovernanceChecklistPanel />
+
       {/* Items Grid */}
       {libraryQuery.isPending ? (
         <div className="grid gap-4 sm:grid-cols-2" aria-hidden="true">
@@ -979,9 +996,12 @@ function CommunityLibrarySection() {
             <Panel key={item.id} className="flex flex-col justify-between space-y-3">
               <div>
                 <div className="flex items-center justify-between">
-                  <Badge tone={item.type === 'deck' ? 'accent' : 'success'}>
-                    {item.type === 'deck' ? 'Deck' : 'Course'}
-                  </Badge>
+                  <span className="flex items-center gap-1.5">
+                    <Badge tone={item.type === 'deck' ? 'accent' : 'success'}>
+                      {item.type === 'deck' ? 'Deck' : 'Course'}
+                    </Badge>
+                    <Badge tone="neutral">{licenceLabel(item.license)}</Badge>
+                  </span>
                   <span className="flex items-center gap-1 text-xs text-tertiary">
                     By{' '}
                     <OnlineIdentityLabel
@@ -1007,25 +1027,32 @@ function CommunityLibrarySection() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between border-t border-neutral-200 pt-3 dark:border-(--hub-border)">
-                <span className="flex items-center gap-1 text-xs text-tertiary">
-                  <Download className="h-3.5 w-3.5" /> {item.downloads} downloads
-                </span>
-                <Button
-                  variant={importedId === item.id ? 'ghost' : 'primary'}
-                  disabled={importMutation.isPending}
-                  onClick={() => importMutation.mutate(item)}
-                >
-                  {importedId === item.id ? (
-                    <>
-                      <Check className="h-4 w-4 text-status-success-text" /> Imported!
-                    </>
-                  ) : (
-                    <>
-                      <Download className="h-4 w-4" /> Import to Library
-                    </>
-                  )}
-                </Button>
+              <div className="space-y-2 border-t border-neutral-200 pt-3 dark:border-(--hub-border)">
+                <LibraryRating
+                  itemId={item.id}
+                  authorKey={item.authorKey}
+                  installed={importedId === item.id}
+                />
+                <div className="flex items-center justify-between">
+                  <span className="flex items-center gap-1 text-xs text-tertiary">
+                    <Download className="h-3.5 w-3.5" /> {item.downloads} downloads
+                  </span>
+                  <Button
+                    variant={importedId === item.id ? 'ghost' : 'primary'}
+                    disabled={importMutation.isPending}
+                    onClick={() => importMutation.mutate(item)}
+                  >
+                    {importedId === item.id ? (
+                      <>
+                        <Check className="h-4 w-4 text-status-success-text" /> Imported!
+                      </>
+                    ) : (
+                      <>
+                        <Download className="h-4 w-4" /> Import to Library
+                      </>
+                    )}
+                  </Button>
+                </div>
               </div>
             </Panel>
           ))}

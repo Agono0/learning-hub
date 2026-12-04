@@ -25,6 +25,7 @@ import { z } from 'zod'
 import { isColor, parseColor } from './color'
 import { isFontKey } from '../fonts/registry'
 import { EASING_KEYWORDS, THEMEABLE_TOKEN_NAMES, tokenSpec, type TokenSpec } from './registry'
+import { PRINT_ROLES, validatePrintSet, type PrintSet } from '../design-tokens/print'
 
 /** Document version. A bump means the migration chain in `migrations.ts` runs. */
 export const DESIGN_DOC_VERSION = 1 as const
@@ -163,6 +164,13 @@ export interface DesignSystem {
   shape: DesignShapeChoices
   motion: DesignMotionChoices
   marks?: DesignMarks
+  /**
+   * The design's own print set (MKT-600), computed from its tokens when it is installed
+   * and carried with the document so an export judges what the theme really declares.
+   */
+  print?: PrintSet
+  /** Bumped whenever an edit recomputes the set, so a stale set is visible as stale. */
+  printVersion?: number
   derivationVersion: number
 }
 
@@ -367,6 +375,8 @@ const designSystemSchema = z.strictObject({
   shape: shapeSchema,
   motion: motionSchema,
   marks: marksSchema.optional(),
+  print: z.record(z.string(), z.string()).optional(),
+  printVersion: z.number().int().min(0).max(100000).optional(),
   derivationVersion: z.number().int().min(1).max(1000),
 })
 
@@ -444,6 +454,22 @@ export function validateDesignSystem(input: unknown): ValidationResult {
     }
   }
 
+  // A stored print set is closed over the six roles: an unknown key or a missing role
+  // is refused here rather than at export, where it would surface as a wrong sheet.
+  if (doc.print) {
+    const check = validatePrintSet(doc.print as Record<string, unknown>)
+    if (!check.ok) {
+      issues.push({
+        path: 'print',
+        message: check.unknown.length
+          ? `unknown print role(s): ${check.unknown.join(', ')}`
+          : `missing print role(s): ${check.missing.join(', ')}`,
+      })
+    } else if (Object.keys(doc.print).length !== PRINT_ROLES.length) {
+      issues.push({ path: 'print', message: 'the print set must hold exactly six roles' })
+    }
+  }
+
   if (issues.length > 0) return { ok: false, issues }
   return { ok: true, value: canonicalize(doc) }
 }
@@ -507,6 +533,8 @@ export function canonicalize(doc: DesignSystem): DesignSystem {
     shape: { ...doc.shape },
     motion: { ...doc.motion },
     ...(doc.marks ? { marks: { ...doc.marks } } : {}),
+    ...(doc.print ? { print: { ...doc.print } } : {}),
+    ...(doc.printVersion === undefined ? {} : { printVersion: doc.printVersion }),
     derivationVersion: doc.derivationVersion,
   }
   return out

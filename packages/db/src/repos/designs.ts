@@ -14,6 +14,7 @@
  * multi-device merge (sync has no tombstone for this table), so removal hides
  * the row and keeps its identity stable.
  */
+import { withPrintSet } from '@learning-hub/core/design-systems'
 import { and, asc, count, desc, eq, isNull } from 'drizzle-orm'
 import {
   DESIGN_DOC_MAX_BYTES,
@@ -135,6 +136,13 @@ function requireId(designId: string): string {
   return id
 }
 
+/** The print version a stored row carries, or 0 for a document written before print sets. */
+function printVersionOf(row: DesignRow): number {
+  const doc = row.doc as { printVersion?: unknown }
+  const version = doc?.printVersion
+  return typeof version === 'number' && Number.isFinite(version) ? version : 0
+}
+
 function findRow(db: Db, designId: string): DesignRow | undefined {
   return db.select().from(designs).where(eq(designs.designId, designId)).get()
 }
@@ -186,7 +194,10 @@ export function createDesign(
     throw new DesignConflictError(`A design with id "${designId}" already exists.`)
   }
   const now = new Date().toISOString()
-  const payload = doc as unknown as Record<string, unknown>
+  // MKT-600 rule 6: the print set is computed at install, not at print time, so the
+  // stored document carries the values an export will judge.
+  const stored = withPrintSet(doc, existing ? printVersionOf(existing) + 1 : 1)
+  const payload = stored as unknown as Record<string, unknown>
   if (existing) {
     if (input.activate) clearActive(db)
     db.update(designs)
@@ -202,7 +213,7 @@ export function createDesign(
       .where(eq(designs.id, existing.id))
       .run()
     const row = findRow(db, designId)!
-    return { design: doc, summary: toSummary(row), restored: true }
+    return { design: stored, summary: toSummary(row), restored: true }
   }
 
   const total = db.select({ n: count() }).from(designs).get()?.n ?? 0
@@ -222,7 +233,7 @@ export function createDesign(
     })
     .run()
   const row = findRow(db, designId)!
-  return { design: doc, summary: toSummary(row), restored: false }
+  return { design: stored, summary: toSummary(row), restored: false }
 }
 
 /**
@@ -244,18 +255,21 @@ export function updateDesign(
       { path: 'id', message: `document id "${doc.id}" does not match "${id}"` },
     ])
   }
+  // An edit recomputes the set and bumps the version, so a reader can tell a set that
+  // was computed from this document from one computed from the last.
+  const stored = withPrintSet(doc, printVersionOf(row) + 1)
   db.update(designs)
     .set({
-      name: doc.name,
-      author: doc.author,
-      license: doc.license,
-      doc: doc as unknown as Record<string, unknown>,
+      name: stored.name,
+      author: stored.author,
+      license: stored.license,
+      doc: stored as unknown as Record<string, unknown>,
       updatedAt: new Date().toISOString(),
     })
     .where(eq(designs.id, row.id))
     .run()
   const next = findRow(db, id)!
-  return { design: doc, summary: toSummary(next) }
+  return { design: stored, summary: toSummary(next) }
 }
 
 /** Hide a design from every list and from the applied slot. Returns whether a row changed. */

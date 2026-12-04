@@ -4,6 +4,7 @@
  * Implements room code generation, wire schemas for live study rooms,
  * party boss raids, community library, and cryptographic signature envelopes.
  */
+import { LICENSES } from './license'
 import { filterContentSafetyText } from './content-safety'
 import { z } from 'zod'
 import { IDLE_TIMER, sharedTimerSchema } from '../ambient/shared-timer'
@@ -143,6 +144,10 @@ export const communityItemSchema = z.object({
   authorVerified: z.boolean().optional(),
   downloads: z.number().int().nonnegative().default(0),
   rating: z.number().min(0).max(5).default(5),
+  /** The licence the publisher declared (MKT-206). Absent on items published before licences. */
+  license: z.enum(LICENSES).optional(),
+  /** The device key that published it, so its author cannot rate it (MKT-203). */
+  authorKey: z.string().optional(),
   tags: z.array(z.string()).default([]),
   shareString: z.string().min(1),
   publishedAt: z.string(),
