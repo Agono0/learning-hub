@@ -434,7 +434,11 @@ Source: Obsidian (footnotes)
 Priority: P3 Effort: S Depends on: BLK-029
 Existing code: none
 Summary: Holds the text of footnotes at page end, one child per footnote.
-Sub-features:
+Acceptance:
+
+- Footnote text renders at the end of the page in reference order, one child per footnote, and survives export.
+- A definition whose reference was deleted stays in place with a broken-link notice instead of being dropped silently.
+  Sub-features:
 
 - [ ] BLK-072.1 Block, auto-create and remove.
 

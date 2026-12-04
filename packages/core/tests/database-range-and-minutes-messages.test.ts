@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { createTranslator } from '../src/i18n/index'
 
+/** The catalog wraps every interpolated value in FSI/PDI for Arabic (src/i18n/isolate.ts); these cases assert the wrapped form. */
+const iso = (value: string | number) => `\u2068${value}\u2069`
+
 /**
  * Two strings that used to be written into JSX in English (RTL audit): the result range under a
  * database grid and the minutes beside a hand-marks plan block. Each is one catalog key with the
@@ -22,12 +25,12 @@ describe('database.workspace.rowRange', () => {
   })
 
   it.each([
-    [0, '0 إلى 0 من أصل صفر صفوف'],
-    [1, '1 إلى 1 من أصل صف واحد'],
-    [2, '1 إلى 2 من أصل صفين'],
-    [3, '1 إلى 3 من أصل 3 صفوف'],
-    [11, '1 إلى 11 من أصل 11 صفًا'],
-    [250, '1 إلى 100 من أصل 250 صفًا'],
+    [0, `${iso(0)} إلى ${iso(0)} من أصل صفر صفوف`],
+    [1, `${iso(1)} إلى ${iso(1)} من أصل صف واحد`],
+    [2, `${iso(1)} إلى ${iso(2)} من أصل صفين`],
+    [3, `${iso(1)} إلى ${iso(3)} من أصل ${iso(3)} صفوف`],
+    [11, `${iso(1)} إلى ${iso(11)} من أصل ${iso(11)} صفًا`],
+    [250, `${iso(1)} إلى ${iso(100)} من أصل ${iso(250)} صفًا`],
   ])('takes the Arabic plural form for a total of %i, with Latin digits', (total, expected) => {
     expect(range('ar', total)).toBe(expected)
   })
@@ -41,7 +44,7 @@ describe('a14.hand.plan.blockMinutes', () => {
   it('reads as the short English unit and as the Arabic word', () => {
     expect(createTranslator('en').t('a14.hand.plan.blockMinutes', { minutes: 45 })).toBe('45 min')
     const ar = createTranslator('ar').t('a14.hand.plan.blockMinutes', { minutes: 45 })
-    expect(ar).toBe('45 دقيقة')
+    expect(ar).toBe(`${iso(45)} دقيقة`)
     expect(ar).not.toMatch(/min/)
   })
 })

@@ -4,6 +4,9 @@ import { INSTANCE_NAME_MAX_CHARS } from '../src/local-sync/settings'
 import { buildSettingsSearchIndex } from '../src/i18n/settings-search'
 import { SETTINGS_REGISTRY, settingDescription } from '../src/settings/registry'
 
+/** The catalog wraps every interpolated value in FSI/PDI for Arabic (src/i18n/isolate.ts); this case asserts the wrapped form. */
+const iso = (value: string | number) => `\u2068${value}\u2069`
+
 describe('a setting description takes its numbers from descriptionParams', () => {
   const def = SETTINGS_REGISTRY.get('discovery.instance-name')!
 
@@ -21,7 +24,7 @@ describe('a setting description takes its numbers from descriptionParams', () =>
   it('renders the Arabic description with the limit and the accusative singular noun', () => {
     const { t } = createTranslator('ar')
     const text = settingDescription(def, t)
-    expect(text).toContain(`حتى ${INSTANCE_NAME_MAX_CHARS} حرفًا`)
+    expect(text).toContain(`حتى ${iso(INSTANCE_NAME_MAX_CHARS)} حرفًا`)
     expect(text).not.toContain('{max}')
   })
 
