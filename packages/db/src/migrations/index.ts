@@ -231,6 +231,7 @@ import { groupLinkPreviewsMigration } from './563-group-link-previews'
 import { courseShareLinksMigration } from './564-course-share-links'
 import { themeCollectionsMigration } from './565-theme-collections'
 import { reminderCatchupAcksMigration } from './566-reminder-catchup'
+import { communityItemTitleVersionMigration } from './611-community-item-title-version'
 import { pageWorkspaceGuestSessionsMigration } from './606-page-workspace-guest-sessions'
 import { termsMigration } from './554-terms'
 import { invoicesMigration } from './555-invoices'
@@ -800,6 +801,9 @@ export const MIGRATIONS: readonly Migration[] = [
   invoiceSettlementsMigration,
   // Installed community themes (spec 07.03 MKT-701), number 610 (renumbered from 537 at merge; 609 was main's highest).
   onlineThemesMigration,
+  // A community item's title and version (SOC-701), number 611: the marketplace governance screen needs
+  // both to show a listing. Additive and nullable; the read side states a fallback for older rows.
+  communityItemTitleVersionMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
