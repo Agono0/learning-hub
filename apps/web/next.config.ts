@@ -44,6 +44,15 @@ const NODE_BUILTINS = [
   // The hub worker is in the web client bundle too, and its handler registry reaches the mDNS
   // packet transport, so node:dgram must resolve for the browser even though it never runs there.
   'node:dgram',
+  // Same reason, found by scripts/check-shim-exports.mjs and by a dead `next build`: the registry
+  // also reaches the LAN bridge (node:http), the link preview (node:dns/promises, node:http,
+  // node:https) and a support bundle (node:crypto). Unaliased, Turbopack treats them as external
+  // modules in a client chunk, which fails the dev boot with "the chunking context does not
+  // support external modules".
+  'node:http',
+  'node:https',
+  'node:dns/promises',
+  'node:crypto',
 ]
 const browserAliases: Record<string, { browser: string }> = {
   'better-sqlite3': { browser: './src/platform/shims/better-sqlite3.ts' },

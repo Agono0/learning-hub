@@ -19,6 +19,9 @@ export const mkdirSync = (): void => unavailable('fs.mkdirSync')
 export const readFileSync = (): never => unavailable('fs.readFileSync')
 export const readdirSync = (): never => unavailable('fs.readdirSync')
 export const statSync = (): never => unavailable('fs.statSync')
+export const renameSync = (): never => unavailable('fs.renameSync')
+export const unlinkSync = (): never => unavailable('fs.unlinkSync')
+export const writeFileSync = (): never => unavailable('fs.writeFileSync')
 // node:fs/promises
 export const mkdir = async (): Promise<never> => unavailable('fs.mkdir')
 export const writeFile = async (): Promise<never> => unavailable('fs.writeFile')
@@ -31,6 +34,17 @@ export const resolve = join
 export const dirname = (p: string): string => p.replace(/\/[^/]*$/, '') || '/'
 export const basename = (p: string): string => p.split('/').pop() ?? ''
 export const extname = (p: string): string => /\.[^./]*$/.exec(p)?.[0] ?? ''
+// node:http and node:https
+// Reached through the hub worker's handler registry (the LAN bridge and the link preview); a
+// browser has no server and no raw socket, so these resolve and then refuse.
+export const createServer = (): never => unavailable('http.createServer')
+export const request = (): never => unavailable('http.request')
+// node:dns/promises
+// Same route: the link preview resolves a hostname before fetching it. Never in a browser.
+export const lookup = async (): Promise<never> => unavailable('dns.lookup')
+// node:crypto
+// The browser has this one for real, so it is implemented rather than stubbed.
+export const randomUUID = (): string => globalThis.crypto.randomUUID()
 // node:module
 export const createRequire = (): never => unavailable('module.createRequire')
 // node:dgram
@@ -46,6 +60,13 @@ export default {
   readFileSync,
   readdirSync,
   statSync,
+  renameSync,
+  unlinkSync,
+  writeFileSync,
+  createServer,
+  request,
+  lookup,
+  randomUUID,
   mkdir,
   writeFile,
   readFile,
