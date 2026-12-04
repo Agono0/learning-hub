@@ -155,6 +155,7 @@ import { en as en_l6b_reading_panels } from './l6b-reading-panels'
 import { en as en_l6c_capture_surfaces } from './l6c-capture-surfaces'
 import { en as en_l6c_card_schedule } from './l6c-card-schedule'
 import { en as en_l6d_reading_studio } from './l6d-reading-studio'
+import { en as en_l6m_multidoc } from './l6m-multidoc'
 import { en as en_l6u_reading_lists } from './l6u-reading-lists'
 import { en as en_l6x_excerpts } from './l6x-excerpts'
 import { en as en_l6x_review_ahead } from './l6x-review-ahead'
@@ -343,6 +344,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_l6c_capture_surfaces,
   en_l6c_card_schedule,
   en_l6d_reading_studio,
+  en_l6m_multidoc,
   en_l6u_reading_lists,
   en_l6x_excerpts,
   en_l6x_review_ahead,

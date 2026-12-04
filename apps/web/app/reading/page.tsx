@@ -23,6 +23,7 @@ import {
   FileText,
   Globe,
   Highlighter,
+  Columns2,
   ListChecks,
   Plus,
   Sparkles,
@@ -650,6 +651,12 @@ export default function ReadingPage() {
                 className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border px-3 text-sm text-secondary"
               >
                 <ListChecks className="h-4 w-4" aria-hidden /> {tIdle('l6u.lists.title')}
+              </Link>
+              <Link
+                href="/reading/split"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border px-3 text-sm text-secondary"
+              >
+                <Columns2 className="h-4 w-4" aria-hidden /> {tIdle('l6m.split.pageTitle')}
               </Link>
               <Button
                 variant="primary"

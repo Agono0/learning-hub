@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "types": ["node"], "incremental": false, "noEmit": true },
+  "include": [
+    "next-env.d.ts",
+    "app/reading/split/page.tsx",
+    "src/components/reading/multidoc/use-multidoc.ts",
+    "src/components/reading/multidoc/SplitPanel.tsx",
+    "src/components/reading/multidoc/TabsPanel.tsx",
+    "src/components/reading/multidoc/ComparePanel.tsx",
+    "src/components/reading/multidoc/CopyPanel.tsx"
+  ]
+}
