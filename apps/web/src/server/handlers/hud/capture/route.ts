@@ -22,6 +22,7 @@
  * - the failure taxonomy: every refusal carries one of the nine codes with its sentence, action and
  *   retryable flag (CRL-006).
  */
+import { creationProvenance } from '@learning-hub/core/capture/provenance'
 import { queryId, queryLimit } from '@/lib/query-params'
 import { z } from 'zod'
 import {
@@ -69,6 +70,8 @@ const captureSchema = z.object({
   /** CAP-012: the kind and the payload facts the size and type table needs. Older clients omit them. */
   kind: z.enum(['text', 'link', 'image', 'file', 'voice', 'scan']).optional(),
   surface: z.enum(['clipper', 'quick', 'share', 'drop', 'mail', 'scan', 'qr']).optional(),
+  /** CAP-35: the app a share came from, read by the share sheet from the address. Stored once at creation. */
+  sourceApp: z.string().max(120).optional(),
   mimeType: z.string().max(120).optional(),
   byteSize: z.number().int().nonnegative().optional(),
   /** CAP-27: the extension clipped this page from a private window. Older clients omit it. */
@@ -181,6 +184,8 @@ export const POST = withRoute(async (req: Request) => {
   // CAP-27 rule 7: sync refuses a private marked item, with the message that says why. A clip posted
   // by the device that made it is the item's one home and is accepted; a replay from sync is not.
   const privateContext = body.privateContext === true
+  // CAP-35: where it came from, written with the row and by no update path.
+  const provenance = creationProvenance({ surface, appName: body.sourceApp ?? null })
   const origin = body.origin ?? (req.headers.get('x-capture-origin') === 'sync' ? 'sync' : 'device')
   if (privateContext && origin === 'sync') {
     const verdict = syncPrivateItem(true)
@@ -345,6 +350,7 @@ export const POST = withRoute(async (req: Request) => {
             clientId,
             conversion: body.conversion ?? null,
             privateContext,
+            provenance,
           },
           recordFor(),
         ),
@@ -369,6 +375,7 @@ export const POST = withRoute(async (req: Request) => {
         clientId,
         conversion: body.conversion ?? null,
         privateContext,
+        provenance,
       },
       recordFor(),
     ),

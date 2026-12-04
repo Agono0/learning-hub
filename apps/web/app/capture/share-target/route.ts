@@ -101,7 +101,9 @@ export async function POST(request: Request): Promise<Response> {
     fileName: file === null ? null : file.name || 'shared-file',
     mimeType,
     byteSize: file === null ? null : file.size,
-    sourceApp: null,
+    // CAP-35: a launcher that names itself sends `app` in the form or the address; the sheet reads it back.
+    sourceApp:
+      text(form.get('app')) ?? new URL(request.url).searchParams.get('app')?.trim() ?? null,
   }
   if (file !== null && file.size > SHARE_MAX_BYTES) {
     return redirect(request, {

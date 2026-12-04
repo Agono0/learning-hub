@@ -2307,6 +2307,13 @@ export const quickCaptures = table(
     textChars: integer('text_chars'),
     /** Private window (migration 640, CAP-27): the clip was made in an incognito window. Nullable with a default, so an older device's merged row does not fail; null reads as false. */
     privateContext: integer('private_context', { mode: 'boolean' }).default(false),
+    /** Provenance (migration 641, CAP-35): written at creation, never updated. All nullable so an older device's merged row does not fail. */
+    surface: text('surface'),
+    /** The app a share came from; null reads as the unknown app. */
+    sourceApp: text('source_app'),
+    /** A mail item's sender address. Never the headers. */
+    senderAddress: text('sender_address'),
+    capturedAt: text('captured_at'),
   },
   (t) => [
     index('quick_captures_processed_idx').on(t.processed),

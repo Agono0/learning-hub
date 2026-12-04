@@ -52,6 +52,13 @@ export interface InboxItem {
   discardedAt: string | null
   /** CAP-27: clipped from a private window. The inbox badges it and an export leaves it out by default. */
   privateContext: boolean
+  /** CAP-35: where it came from, null for an item stored before migration 641. */
+  provenance: {
+    surface: string
+    sourceApp: string | null
+    senderAddress: string | null
+    capturedAt: string
+  } | null
   /**
    * What the page lost when it became this item's text (CNV-001, CNV-007). Null for a capture typed
    * by hand and for every row stored before migration 619: nothing was converted, so nothing is
@@ -110,6 +117,15 @@ function toItem(row: CaptureRow, today: string): InboxItem {
     acceptedRef: row.acceptedRef,
     discardedAt: row.discardedAt,
     privateContext: row.privateContext === true,
+    provenance:
+      row.surface === null || row.surface === undefined
+        ? null
+        : {
+            surface: row.surface,
+            sourceApp: row.sourceApp ?? null,
+            senderAddress: row.senderAddress ?? null,
+            capturedAt: row.capturedAt ?? row.createdAt,
+          },
     conversion:
       row.conversionState === null || row.conversionState === undefined
         ? null

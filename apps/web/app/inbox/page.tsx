@@ -32,6 +32,7 @@ import {
   ConversionReport,
   type ItemConversion,
 } from '@/components/capture/ConversionReport'
+import { ProvenanceRow } from '@/components/capture/ProvenanceRow'
 import { PrivateBadge } from '@/components/capture/PrivateBadge'
 import { QuickCapturePanel, captureEntryFromUrl } from '@/components/capture/QuickCapturePanel'
 import { InboxFilterBar } from '@/components/capture/inbox/InboxFilterBar'
@@ -60,6 +61,12 @@ interface Item {
   conversion: ItemConversion | null
   /** CAP-27: clipped from a private window; shown with a badge and kept out of exports by default. */
   privateContext?: boolean
+  provenance?: {
+    surface: string
+    sourceApp: string | null
+    senderAddress: string | null
+    capturedAt: string
+  } | null
 }
 
 interface DeckOption {
@@ -169,6 +176,7 @@ function CaptureRow({
         {item.deferredUntil ? ` · back on ${item.deferredUntil}` : ''}
         {item.acceptedRef ? ` · ${item.acceptedRef.replace(':', ' #')}` : ''}
       </p>
+      <ProvenanceRow provenance={item.provenance} />
       <CaptureAttachments captureId={item.id} />
       <ConversionReport id={item.id} conversion={item.conversion} />
       {error && <Callout tone="warning">{error}</Callout>}
