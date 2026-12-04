@@ -302,7 +302,11 @@ export function principalLookup(opts: Opts = {}): PrincipalLookup {
       const owner = getOwnerActorId({ db })
       const res = authenticateKey(
         presented,
-        { route, now: nowMs, principalActive: (ws, pid) => principalActive(db, ws, pid, owner, true) },
+        {
+          route,
+          now: nowMs,
+          principalActive: (ws, pid) => principalActive(db, ws, pid, owner, true),
+        },
         db,
       )
       if (!res.ok) return { ok: false, reason: res.refusal }

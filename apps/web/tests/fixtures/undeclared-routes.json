@@ -377,6 +377,7 @@
     "api/exam-attempts/disputes",
     "api/exam-attempts/disputes/[id]",
     "api/exam-attempts/drill",
+    "api/exam-attempts/statistics",
     "api/exam-dates",
     "api/exam-dates/[id]",
     "api/exam-packs",

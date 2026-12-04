@@ -28,7 +28,9 @@ function VerificationFromParams() {
   const q = useQuery({
     queryKey: ['exam-certificate-check', submitted],
     queryFn: () =>
-      apiGet<VerificationAnswer & { message?: string }>('/api/verify/exam-certificate', { code: submitted }),
+      apiGet<VerificationAnswer & { message?: string }>('/api/verify/exam-certificate', {
+        code: submitted,
+      }),
     enabled: submitted !== '',
     refetchOnWindowFocus: false,
   })
@@ -98,7 +100,10 @@ function Answer({
     <Panel className="space-y-2 p-5" data-testid="exam-verify-valid">
       <p className="text-sm font-semibold">{t('exam.verify.valid')}</p>
       <dl className="space-y-1 text-sm">
-        <Row label={t('exam.verify.attested.exam')} value={locale === 'ar' ? a.examNameAr : a.examNameEn} />
+        <Row
+          label={t('exam.verify.attested.exam')}
+          value={locale === 'ar' ? a.examNameAr : a.examNameEn}
+        />
         <Row label={t('exam.verify.attested.issuer')} value={a.issuerName} />
         <Row
           label={t('exam.verify.attested.score')}

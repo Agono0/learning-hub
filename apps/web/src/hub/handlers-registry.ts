@@ -367,6 +367,7 @@ import * as examAttemptDisputes from '../server/handlers/exam-attempts/disputes/
 import * as examAttemptDisputesId from '../server/handlers/exam-attempts/disputes/[id]/route'
 import * as examAttemptCertificates from '../server/handlers/exam-attempts/certificates/route'
 import * as verifyExamCertificate from '../server/handlers/verify/exam-certificate/route'
+import * as examAttemptStatistics from '../server/handlers/exam-attempts/statistics/route'
 import * as blocksIdDirection from '../server/handlers/blocks/[id]/route'
 import * as pagesIdUnread from '../server/handlers/pages/[id]/unread/route'
 import * as pagesIdSeen from '../server/handlers/pages/[id]/seen/route'
@@ -1063,6 +1064,7 @@ add('exam-attempts/disputes', examAttemptDisputes)
 add('exam-attempts/disputes/[id]', examAttemptDisputesId)
 add('exam-attempts/certificates', examAttemptCertificates)
 add('verify/exam-certificate', verifyExamCertificate)
+add('exam-attempts/statistics', examAttemptStatistics)
 add('automations', l7Automations)
 add('automations/[id]', l7AutomationsId)
 add('automations/[id]/enable', l7AutomationsIdEnable)

@@ -68,6 +68,7 @@ import { en as en_a6f_focus_goal } from './a6f-focus-goal'
 import { en as en_a7_history_settings } from './a7-history-settings'
 import { en as en_a8_vault_keys } from './a8-vault-keys'
 import { en as en_api_scopes } from './api-scopes'
+import { en as en_are_analytics } from './are-analytics'
 import { en as en_are_disputes } from './are-disputes'
 import { en as en_are_sitting } from './are-sitting'
 import { en as en_aue_quota } from './aue-quota'
@@ -265,6 +266,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_a7_history_settings,
   en_a8_vault_keys,
   en_api_scopes,
+  en_are_analytics,
   en_are_disputes,
   en_are_sitting,
   en_aue_quota,

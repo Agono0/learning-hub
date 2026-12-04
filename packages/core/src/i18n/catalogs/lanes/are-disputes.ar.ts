@@ -81,6 +81,7 @@ export const ar: Record<string, string> = {
   'exam.certificate.code.no_score': 'لا توجد درجة محفوظة لهذه الجلسة.',
   'exam.certificate.code.already_issued': 'لهذه الجلسة شهادة بالفعل.',
   'exam.certificate.code.no_issuer': 'لا يوجد اسم علني للجهة المصدرة.',
+  'exam.verify.certificate-title': 'تحقّق من شهادة الاختبار',
   'exam.verify.title': 'التحقق من شهادة',
   'exam.verify.subtitle': 'أدخل الرمز المطبوع على الشهادة. لا حاجة إلى حساب.',
   'exam.verify.codeLabel': 'رمز الشهادة',
