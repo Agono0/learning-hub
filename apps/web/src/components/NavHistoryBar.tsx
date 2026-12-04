@@ -7,6 +7,7 @@ import { createTranslator } from '@learning-hub/core/i18n/index'
 import { canGoBack, canGoForward } from '@learning-hub/core/nav/index'
 import { IconButton } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
+import { readDirection } from '@/lib/use-direction'
 import {
   getHistorySnapshot,
   serverHistorySnapshot,
@@ -43,7 +44,7 @@ export function NavHistoryBar() {
     const onKey = (e: KeyboardEvent) => {
       if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
-      const rtl = document.documentElement.dir === 'rtl'
+      const rtl = readDirection() === 'rtl'
       const back = (e.key === 'ArrowLeft') !== rtl
       e.preventDefault()
       step(back ? 'back' : 'forward')
@@ -54,7 +55,11 @@ export function NavHistoryBar() {
   }, [])
 
   return (
-    <div className="mb-2 flex items-center gap-1 print:hidden" role="group" aria-label={t('nav.history.back') + ' / ' + t('nav.history.forward')}>
+    <div
+      className="mb-2 flex items-center gap-1 print:hidden"
+      role="group"
+      aria-label={t('nav.history.back') + ' / ' + t('nav.history.forward')}
+    >
       <IconButton
         label={t('nav.history.back')}
         size="sm"
