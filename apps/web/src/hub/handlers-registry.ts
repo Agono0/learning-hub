@@ -2315,3 +2315,5 @@ import * as readerDocSearchRoute from '../server/handlers/reader/documents/[id]/
 import * as readerDocTextLayersRoute from '../server/handlers/reader/documents/[id]/text-layers/route'
 add('reader/documents/[id]/search', readerDocSearchRoute)
 add('reader/documents/[id]/text-layers', readerDocTextLayersRoute)
+import * as settingsStorageSizeRoute from '../server/handlers/settings/storage-size/route'
+add('settings/storage-size', settingsStorageSizeRoute)
