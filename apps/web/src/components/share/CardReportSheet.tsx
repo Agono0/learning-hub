@@ -76,7 +76,7 @@ export function CardReportSheet({
             onClick={() => setKind(option)}
             className={
               kind === option
-                ? 'rounded border border-(--hub-border-strong) px-2 py-1 text-sm'
+                ? 'rounded border border-neutral-300 dark:border-(--hub-border-strong) px-2 py-1 text-sm'
                 : 'rounded border px-2 py-1 text-sm'
             }
           >

@@ -208,7 +208,7 @@ export function ScenePreferencesSheet({ open, onClose }: { open: boolean; onClos
           <ul className="space-y-1">
             {sheet.rows.map((row) => (
               <li key={row.combo} className="flex items-center gap-2">
-                <kbd className="rounded border border-(--hub-border) px-1.5 py-0.5 text-xs">
+                <kbd className="rounded border border-neutral-200 dark:border-(--hub-border) px-1.5 py-0.5 text-xs">
                   {row.combo}
                 </kbd>
                 <span className="flex-1 truncate">{t(`ambient.shortcut.${row.action}`)}</span>
