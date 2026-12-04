@@ -18,6 +18,7 @@ import {
   Button,
   Callout,
   EmptyState,
+  PageHeader,
   Panel,
   SelectField,
   Skeleton,
@@ -71,20 +72,39 @@ export function ExamDisputeQueue() {
     onError: (err: unknown) => setError(refusalKey(err)),
   })
 
-  if (q.isLoading) return <Skeleton className="h-40" />
-  if (q.isError || !q.data) return <Callout tone="warning">{t('exam.disputeQueue.failed')}</Callout>
+  const header = <PageHeader title={t('exam.disputeQueue.title')} />
+  if (q.isLoading) {
+    return (
+      <div className="space-y-4">
+        {header}
+        <Skeleton className="h-40" />
+      </div>
+    )
+  }
+  if (q.isError || !q.data) {
+    return (
+      <div className="space-y-4">
+        {header}
+        <Callout tone="warning">{t('exam.disputeQueue.failed')}</Callout>
+      </div>
+    )
+  }
   const rows = q.data.queue
   if (rows.length === 0) {
     return (
-      <EmptyState
-        title={t('exam.disputeQueue.empty')}
-        description={t('exam.disputeQueue.emptyBody')}
-      />
+      <div className="space-y-4">
+        {header}
+        <EmptyState
+          title={t('exam.disputeQueue.empty')}
+          description={t('exam.disputeQueue.emptyBody')}
+        />
+      </div>
     )
   }
 
   return (
     <div className="space-y-3" data-testid="exam-dispute-queue">
+      {header}
       {error && <Callout tone="warning">{t(error)}</Callout>}
       {rows.map((row) => (
         <Panel key={row.dispute.id} className="space-y-2 p-4" data-testid="exam-dispute-queue-row">
@@ -99,8 +119,7 @@ export function ExamDisputeQueue() {
           </div>
           <p className="text-sm text-secondary">{row.dispute.reason}</p>
           <p className="text-xs text-tertiary">
-            {t('exam.disputeQueue.openedBy', {
-              who: row.dispute.openedBy,
+            {t('exam.disputeQueue.openedByLearner', {
               date: new Date(row.dispute.openedAt).toISOString().slice(0, 10),
             })}
           </p>

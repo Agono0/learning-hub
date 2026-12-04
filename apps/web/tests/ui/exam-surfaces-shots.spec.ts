@@ -164,7 +164,7 @@ const attemptDisputes = {
   flags: [
     {
       cardId: 102,
-      kind: 'wrong_key',
+      kind: 'suspected_key',
       note: 'The key accepts فاعل only, but the sentence allows the second reading.',
       at: Date.parse('2026-12-02T18:02:00.000Z'),
       by: 'learner:41',
@@ -533,6 +533,8 @@ async function resultPage(page: Page, look: Look) {
   await expect(result).toBeVisible({ timeout: 60_000 })
   await expect(page.getByTestId('exam-result-percent')).toContainText('67%')
   await expect(page.getByTestId('exam-result-sections')).toBeVisible()
+  await expect(page.getByTestId('exam-dispute-section')).toHaveCount(1)
+  await expect(page.getByTestId('exam-result-percent')).not.toContainText('Pass · Passed')
   await expect(result).not.toContainText('exam.')
   expect(await fitsViewport(page)).toBe(true)
   await page.screenshot({ path: shotPath('exam-result-page', 'closed', look), fullPage: true })
@@ -548,6 +550,8 @@ async function disputesPage(page: Page, look: Look) {
   const queue = page.getByTestId('exam-dispute-queue')
   await expect(queue).toBeVisible({ timeout: 60_000 })
   await expect(page.getByTestId('exam-dispute-queue-row')).toHaveCount(2)
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  await expect(queue).not.toContainText('learner:')
   await expect(queue).not.toContainText('exam.')
   expect(await fitsViewport(page)).toBe(true)
   await page.screenshot({ path: shotPath('exam-disputes', 'queue', look), fullPage: true })

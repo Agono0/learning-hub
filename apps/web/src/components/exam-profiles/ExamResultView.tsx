@@ -14,7 +14,7 @@
 import React, { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { AttemptReview, PaperScore } from '@learning-hub/core/exam-profiles'
+import type { PaperScore } from '@learning-hub/core/exam-profiles'
 import { formatVerificationCode, type ExamCertificate } from '@learning-hub/core/exam-profiles'
 import { apiGet, apiSend } from '@/lib/transport'
 import { formatNumber } from '@learning-hub/core/i18n/format-options'
@@ -22,7 +22,6 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, EmptyState, Panel, PageHeader, Skeleton } from '@/ui'
 import { ExamReviewPanel } from './ExamReviewPanel'
-import { ExamDisputeSection, type DisputeQuestion } from './ExamDisputeSection'
 
 interface AttemptView {
   attempt: {
@@ -55,16 +54,6 @@ export function ExamResultView({ attemptId }: { attemptId: number | null }) {
   const attemptQuery = useQuery({
     queryKey: ['exam-attempt', attemptId],
     queryFn: () => apiGet<AttemptView>('/api/exam-attempts', { id: attemptId ?? 0 }),
-    enabled: attemptId !== null,
-    refetchOnWindowFocus: false,
-  })
-  const reviewQuery = useQuery({
-    queryKey: ['exam-attempt-review', attemptId],
-    queryFn: () =>
-      apiGet<{ review: AttemptReview }>('/api/exam-attempts', {
-        id: attemptId ?? 0,
-        review: 1,
-      }),
     enabled: attemptId !== null,
     refetchOnWindowFocus: false,
   })
@@ -110,17 +99,8 @@ export function ExamResultView({ attemptId }: { attemptId: number | null }) {
   }
 
   const { attempt, profile, sections } = attemptQuery.data
-  const review = reviewQuery.data?.review ?? null
   const name = locale === 'ar' ? (profile?.nameAr ?? '') : (profile?.nameEn ?? '')
   const score = attempt.score
-  const questions: DisputeQuestion[] =
-    review?.sections.flatMap((section) =>
-      section.lines.map((line, i) => ({
-        cardId: line.cardId,
-        index: questionsIndexOf(review, section.id, i),
-        prompt: line.prompt,
-      })),
-    ) ?? []
   const sectionName = (id: string) => {
     const section = sections.find((s) => s.id === id)
     return locale === 'ar' ? (section?.nameAr ?? id) : (section?.nameEn ?? id)
@@ -160,10 +140,11 @@ export function ExamResultView({ attemptId }: { attemptId: number | null }) {
             </p>
             <p className="text-sm text-secondary" data-testid="exam-result-percent">
               {t('exam.result.percent', { percent: Math.round(score.fraction * 100) })}
-              {score.band ? ` · ${locale === 'ar' ? score.band.nameAr : score.band.nameEn}` : ''}
-              {score.passed === null
-                ? ` · ${t('exam.result.noPassRule')}`
-                : ` · ${score.passed ? t('exam.result.passed') : t('exam.result.notPassed')}`}
+              {score.band
+                ? ` · ${locale === 'ar' ? score.band.nameAr : score.band.nameEn}`
+                : score.passed === null
+                  ? ` · ${t('exam.result.noPassRule')}`
+                  : ` · ${score.passed ? t('exam.result.passed') : t('exam.result.notPassed')}`}
             </p>
           </>
         ) : (
@@ -193,8 +174,6 @@ export function ExamResultView({ attemptId }: { attemptId: number | null }) {
           </table>
         )}
       </Panel>
-
-      <ExamDisputeSection attemptId={attemptId} questions={questions} />
 
       <Panel className="space-y-3 p-5" data-testid="exam-certificate-panel" data-print-page>
         <h2 className="text-sm font-semibold">{t('exam.certificate.title')}</h2>
@@ -230,20 +209,6 @@ export function ExamResultView({ attemptId }: { attemptId: number | null }) {
       </div>
     </div>
   )
-}
-
-/** The question's number as the review prints it, counted across sections. */
-function questionsIndexOf(
-  review: AttemptReview,
-  sectionId: string,
-  indexInSection: number,
-): number {
-  let before = 0
-  for (const section of review.sections) {
-    if (section.id === sectionId) break
-    before += section.lines.length
-  }
-  return before + indexInSection + 1
 }
 
 /** The certificate refusal said as a message key. */
