@@ -196,6 +196,8 @@
     "api/capture/rules",
     "api/capture/rules/preview",
     "api/capture/rules/undo",
+    "api/capture/settings/export",
+    "api/capture/settings/import",
     "api/capture/sources",
     "api/capture/sources/[id]",
     "api/capture/sources/[id]/attach",
