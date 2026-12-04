@@ -110,8 +110,8 @@ describe('reference counts', () => {
       .values({
         profileId: p.id,
         stableId: 'q-1',
-        type: 'mcq',
-        level: 'easy',
+        type: 'choice',
+        level: 'remember',
         prompt: 'Pick one',
         payload: {} as never,
       })

@@ -322,7 +322,7 @@ export function recordEvent(
 export function eventsSince(
   since: number,
   opts: Opts = {},
-): { at: number; kind: 'blocked-sender' | 'unauthorized' | 'burst' }[] {
+): { at: number; kind: 'blocked-sender' | 'unauthorized' | 'burst' | 'policy-violated' }[] {
   const db = opts.db ?? getDb()
   const rows = db
     .select()

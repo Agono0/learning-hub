@@ -90,6 +90,8 @@ export const ar: Record<string, string> = {
     'طلب الاسترداد {id} مفتوح على هذه الفاتورة؛ اسحب أحدهما قبل الإلغاء.',
   'billing.records.refusal.void-reason': 'الإلغاء يحتاج سببًا مسجّلًا.',
   'billing.records.refusal.correction-reason': 'التصحيح يحتاج سببًا مذكورًا: {reasons}.',
+  'billing.records.refusal.correction-not-issued':
+    'التصحيح يصدر على فاتورة صادرة. المسودة تُصحَّح قبل إصدارها.',
   'billing.records.refusal.correction-position': 'اذكر موضع التصحيح بالكلمات كما بالأرقام.',
   'billing.records.refusal.currency-owner': 'المالك وحده يغيّر عملة الفوترة.',
   'billing.records.refusal.currency-same': 'هذه هي عملة الفوترة بالفعل.',
@@ -145,6 +147,9 @@ export const ar: Record<string, string> = {
   'billing.records.refusal.contact-duplicate': 'جهة الاتصال الثانية هي الشخص نفسه.',
   'billing.records.refusal.contact-paused': '{email} غير مُوثَّق، لذلك الرسائل متوقفة.',
   'billing.records.refusal.tax-id-shape': 'الرقم الضريبي في {country} يكون {shape}.',
+  'billing.records.tax-id.unchecked':
+    'صيغة الرقم الضريبي في هذا البلد لا تُفحص؛ ويُعرض الرقم كما أُدخل.',
+  'billing.records.tax-id.as-given': 'يُعرض الرقم الضريبي على الفاتورة كما أُدخل.',
   'billing.records.refusal.summary-allowed': 'المستندات متاحة له للتنزيل.',
   'billing.records.refusal.summary-roles': 'المستندات متاحة للمالك وجهات اتصال الفوترة.',
   'billing.records.refusal.archive-roles':

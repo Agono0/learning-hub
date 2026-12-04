@@ -178,6 +178,7 @@ describe('PRM-101 email change', () => {
       { workspaceId, actorId: owner.id, memberId: admin.id, email: 'x@studio.com' },
       { db, now: NOW },
     )
+    if (before === null) throw new Error('no access revision was recorded')
     expect(readWorkspaceAccessRevision(workspaceId, { db })).toBe(before + 1)
   })
 })

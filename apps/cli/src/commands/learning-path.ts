@@ -13,6 +13,7 @@ import {
   type WeeklyPlan,
 } from '@learning-hub/core'
 import {
+  LOCAL_LEARNER,
   createSource,
   generateAndSaveStudyPlan,
   getConceptDag,
@@ -178,7 +179,10 @@ export function planCommand(args: string[]): void {
     }
     const weeklyMinutes = numFlag(minStr, '--minutes', 0, { int: true, min: 1, max: 10080 })
     const restDay = optNumFlag(restStr, '--rest-day', { int: true, min: 0, max: 6 }) ?? null
-    const { plan } = generateAndSaveStudyPlan({ weeklyMinutes, restDay })
+    const { plan } = generateAndSaveStudyPlan(
+      { weeklyMinutes, restDay },
+      { learner: LOCAL_LEARNER },
+    )
     console.log(
       `✔ Generated and saved study plan template: ${plan.weeklyMinutes} min/week over ${plan.weeks} estimated weeks.`,
     )

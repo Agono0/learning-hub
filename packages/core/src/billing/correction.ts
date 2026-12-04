@@ -74,8 +74,7 @@ export function issueCorrection(input: {
     return {
       ok: false,
       reason: 'not-issued',
-      message:
-        'A correction is issued against an issued invoice. A draft is corrected before it is issued.',
+      message: message('billing.records.refusal.correction-not-issued'),
     }
   }
   if (!CORRECTION_REASONS.includes(input.reason as CorrectionReason)) {

@@ -42,7 +42,7 @@ beforeAll(async () => {
       slug: 'team',
       createdBy: 'owner-1',
       createdWith: {},
-      createdAt: 1,
+      createdAt: '2026-01-01T00:00:00.000Z',
     })
     .run()
   db.insert(pageWorkspaces).values({ id: PAGE_WS, name: 'Pages', createdAt: 1 }).run()

@@ -2386,7 +2386,9 @@ export const captureMailEvents = table(
   'capture_mail_events',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
-    kind: text('kind').$type<'blocked-sender' | 'unauthorized' | 'burst'>().notNull(),
+    kind: text('kind')
+      .$type<'blocked-sender' | 'unauthorized' | 'burst' | 'policy-violated'>()
+      .notNull(),
     at: text('at').notNull(),
   },
   (t) => [index('capture_mail_events_at_idx').on(t.at)],

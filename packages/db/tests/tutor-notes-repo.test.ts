@@ -130,7 +130,14 @@ describe('the tutor cannot see acceptance', () => {
 describe('deciding a follow-up', () => {
   it('accepting creates the task and keeps the session link on the row', () => {
     followup()
-    const createTask = vi.fn(() => 99)
+    const createTask = vi.fn(
+      (_proposal: {
+        title: string
+        dueAt: number | null
+        link: string | null
+        sessionId: string
+      }) => 99,
+    )
     const res = N.decideSessionFollowup(
       { id: 'f1', learner: 'lee', action: 'accept', now: NOW, createTask },
       db,
@@ -147,7 +154,14 @@ describe('deciding a follow-up', () => {
 
   it('declining leaves no task and keeps declined as its own visible state', () => {
     followup()
-    const createTask = vi.fn(() => 99)
+    const createTask = vi.fn(
+      (_proposal: {
+        title: string
+        dueAt: number | null
+        link: string | null
+        sessionId: string
+      }) => 99,
+    )
     const res = N.decideSessionFollowup(
       { id: 'f1', learner: 'lee', action: 'decline', now: NOW, createTask },
       db,

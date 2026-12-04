@@ -37,6 +37,7 @@ export const cognitiveIllusionTypeSchema = z.enum([
   'availability_cascade',
   'gambler_fallacy',
   'memory_concurrency_illusion',
+  'base_rate_neglect',
 ])
 
 export type CognitiveIllusionType = z.infer<typeof cognitiveIllusionTypeSchema>

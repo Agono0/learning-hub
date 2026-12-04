@@ -118,7 +118,7 @@ export interface TaxDetails {
 }
 
 export type TaxCheck =
-  | { ok: true; validated: boolean; note: string | null }
+  | { ok: true; validated: boolean; note: Message | null }
   | { ok: false; reason: 'bad-format'; message: Message }
 
 /**
@@ -127,20 +127,17 @@ export type TaxCheck =
  */
 export function checkTaxId(details: Pick<TaxDetails, 'country' | 'taxId'>): TaxCheck {
   if (!details.taxId) return { ok: true, validated: false, note: null }
-  const rule = details.country ? TAX_ID_PATTERNS[details.country] : undefined
-  if (!rule) {
-    return {
-      ok: true,
-      validated: false,
-      note: 'This country’s tax identifier format is not checked; the identifier is shown as given.',
-    }
+  const country = details.country
+  const rule = country === null ? undefined : TAX_ID_PATTERNS[country]
+  if (country === null || rule === undefined) {
+    return { ok: true, validated: false, note: message('billing.records.tax-id.unchecked') }
   }
   if (!rule.pattern.test(details.taxId)) {
     return {
       ok: false,
       reason: 'bad-format',
       message: message('billing.records.refusal.tax-id-shape', {
-        country: details.country,
+        country,
         shape: rule.shape,
       }),
     }

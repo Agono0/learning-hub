@@ -140,7 +140,7 @@ describe('the badges and the empty state', () => {
   })
 
   it('names the query only when the query is what emptied the list (rule 6)', () => {
-    expect(summarizeFormSearch([{}, {}], 0, '  رضا ')).toEqual({
+    expect(summarizeFormSearch([{ title: 'a' }, { title: 'b' }], 0, '  رضا ')).toEqual({
       shown: 0,
       total: 2,
       query: 'رضا',
