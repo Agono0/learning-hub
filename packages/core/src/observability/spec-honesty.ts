@@ -97,10 +97,14 @@ export function withoutCode(text: string): string {
     .replace(/`[^`\n]*`/g, (span) => ' '.repeat(span.length))
 }
 
-/** The ids a file defines, by heading. A definition on a line is one definition, whatever it says. */
+/**
+ * The ids a file defines, by heading. A definition on a line is one definition, whatever it says.
+ * A heading inside a fenced block shows the shape of an entry rather than defining one, so fences are
+ * dropped here the same way rule 5 drops them before citations are read.
+ */
 export function definitionsIn(file: SpecFile): readonly IdDefinition[] {
   const found: IdDefinition[] = []
-  const lines = file.text.split('\n')
+  const lines = withoutCode(file.text).split('\n')
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index] ?? ''
     const match = DEFINITION_HEADING.exec(line)

@@ -286,7 +286,7 @@ export const en: Record<string, string> = {
   'exam.review.practiceUnavailable':
     '{count, plural, one {# missed question cannot be reviewed now: suspended or buried.} other {# missed questions cannot be reviewed now: suspended or buried.}}',
   'exam.review.practiceCapped':
-    'The review queue takes {limit, plural, one {# card} other {# cards}} at a time: this is the first {count, plural, one {of {total}} other {# of {total}}}.',
+    'The review queue takes {limit, plural, one {# card} other {# cards}} at a time: this is the first {count, plural, one {} other {# }}of {total}.',
   'exam.review.practiceWrong': '{count, plural, one {# wrong} other {# wrong}}',
   'exam.review.practiceBlank': '{count, plural, one {# not answered} other {# not answered}}',
   'exam.review.practiceLate':
