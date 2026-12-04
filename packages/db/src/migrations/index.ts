@@ -418,6 +418,8 @@ import { operatorActionsMigration } from './674-operator-actions'
 import { captureSnapshotMigration } from './676-capture-snapshot'
 import { audioPackMarketplaceMigration } from './684-audio-pack-marketplace'
 import { planCopiesMigration } from './686-plan-copies'
+import { historyCapMigration } from './689-history-cap'
+import { relationEdgesMigration } from './690-relation-edges'
 import { databasePropertyConversionsMigration } from './671-database-property-conversions'
 
 export const MIGRATIONS: readonly Migration[] = [
@@ -934,6 +936,10 @@ export const MIGRATIONS: readonly Migration[] = [
   audioPackMarketplaceMigration,
   // A shared plan copied into the viewer's account (LIB-1). Number 686, slice S6-AD.
   planCopiesMigration,
+  // A stored size cap on one page's history (VRS-007). Number 689, slice S6-X.
+  historyCapMigration,
+  // Stored relation edges for pins, backfilled from page_relations (KNW-531). Number 690, slice S6-X.
+  relationEdgesMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

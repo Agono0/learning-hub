@@ -104,6 +104,7 @@ import { en as en_foc_strip } from './foc-strip'
 import { en as en_foc_week } from './foc-week'
 import { en as en_foc_writeback } from './foc-writeback'
 import { en as en_fpf_forms_prefill } from './fpf-forms-prefill'
+import { en as en_history_cap_S6_X } from './history-cap-S6-X'
 import { en as en_history_company_S6_X } from './history-company-S6-X'
 import { en as en_insights_method } from './insights-method'
 import { en as en_l1_editor_databases } from './l1-editor-databases'
@@ -223,6 +224,7 @@ import { en as en_p2_page_building } from './p2-page-building'
 import { en as en_pln_workload } from './pln-workload'
 import { en as en_pro_guest_reader } from './pro-guest-reader'
 import { en as en_quotes_library } from './quotes-library'
+import { en as en_relation_edges_S6_X } from './relation-edges-S6-X'
 import { en as en_relations_S6_X } from './relations-S6-X'
 import { en as en_remedial_panel } from './remedial-panel'
 import { en as en_rfg_retrieval_page } from './rfg-retrieval-page'
@@ -341,6 +343,7 @@ import { ar as ar_foc_strip } from './foc-strip.ar'
 import { ar as ar_foc_week } from './foc-week.ar'
 import { ar as ar_foc_writeback } from './foc-writeback.ar'
 import { ar as ar_fpf_forms_prefill } from './fpf-forms-prefill.ar'
+import { ar as ar_history_cap_S6_X } from './history-cap-S6-X.ar'
 import { ar as ar_history_company_S6_X } from './history-company-S6-X.ar'
 import { ar as ar_insights_method } from './insights-method.ar'
 import { ar as ar_l1_editor_databases } from './l1-editor-databases.ar'
@@ -460,6 +463,7 @@ import { ar as ar_p2_page_building } from './p2-page-building.ar'
 import { ar as ar_pln_workload } from './pln-workload.ar'
 import { ar as ar_pro_guest_reader } from './pro-guest-reader.ar'
 import { ar as ar_quotes_library } from './quotes-library.ar'
+import { ar as ar_relation_edges_S6_X } from './relation-edges-S6-X.ar'
 import { ar as ar_relations_S6_X } from './relations-S6-X.ar'
 import { ar as ar_remedial_panel } from './remedial-panel.ar'
 import { ar as ar_rfg_retrieval_page } from './rfg-retrieval-page.ar'
@@ -589,6 +593,7 @@ export const LANE_FILES: Record<
   'foc-week': { en: en_foc_week, ar: ar_foc_week },
   'foc-writeback': { en: en_foc_writeback, ar: ar_foc_writeback },
   'fpf-forms-prefill': { en: en_fpf_forms_prefill, ar: ar_fpf_forms_prefill },
+  'history-cap-S6-X': { en: en_history_cap_S6_X, ar: ar_history_cap_S6_X },
   'history-company-S6-X': { en: en_history_company_S6_X, ar: ar_history_company_S6_X },
   'insights-method': { en: en_insights_method, ar: ar_insights_method },
   'l1-editor-databases': { en: en_l1_editor_databases, ar: ar_l1_editor_databases },
@@ -708,6 +713,7 @@ export const LANE_FILES: Record<
   'pln-workload': { en: en_pln_workload, ar: ar_pln_workload },
   'pro-guest-reader': { en: en_pro_guest_reader, ar: ar_pro_guest_reader },
   'quotes-library': { en: en_quotes_library, ar: ar_quotes_library },
+  'relation-edges-S6-X': { en: en_relation_edges_S6_X, ar: ar_relation_edges_S6_X },
   'relations-S6-X': { en: en_relations_S6_X, ar: ar_relations_S6_X },
   'remedial-panel': { en: en_remedial_panel, ar: ar_remedial_panel },
   'rfg-retrieval-page': { en: en_rfg_retrieval_page, ar: ar_rfg_retrieval_page },

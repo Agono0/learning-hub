@@ -102,6 +102,7 @@ import { ar as ar_foc_strip } from './foc-strip.ar'
 import { ar as ar_foc_week } from './foc-week.ar'
 import { ar as ar_foc_writeback } from './foc-writeback.ar'
 import { ar as ar_fpf_forms_prefill } from './fpf-forms-prefill.ar'
+import { ar as ar_history_cap_S6_X } from './history-cap-S6-X.ar'
 import { ar as ar_history_company_S6_X } from './history-company-S6-X.ar'
 import { ar as ar_insights_method } from './insights-method.ar'
 import { ar as ar_l1_editor_databases } from './l1-editor-databases.ar'
@@ -221,6 +222,7 @@ import { ar as ar_p2_page_building } from './p2-page-building.ar'
 import { ar as ar_pln_workload } from './pln-workload.ar'
 import { ar as ar_pro_guest_reader } from './pro-guest-reader.ar'
 import { ar as ar_quotes_library } from './quotes-library.ar'
+import { ar as ar_relation_edges_S6_X } from './relation-edges-S6-X.ar'
 import { ar as ar_relations_S6_X } from './relations-S6-X.ar'
 import { ar as ar_remedial_panel } from './remedial-panel.ar'
 import { ar as ar_rfg_retrieval_page } from './rfg-retrieval-page.ar'
@@ -341,6 +343,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_foc_week,
   ar_foc_writeback,
   ar_fpf_forms_prefill,
+  ar_history_cap_S6_X,
   ar_history_company_S6_X,
   ar_insights_method,
   ar_l1_editor_databases,
@@ -460,6 +463,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_pln_workload,
   ar_pro_guest_reader,
   ar_quotes_library,
+  ar_relation_edges_S6_X,
   ar_relations_S6_X,
   ar_remedial_panel,
   ar_rfg_retrieval_page,

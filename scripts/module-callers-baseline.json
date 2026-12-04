@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-04",
-  "unreachable": 292,
+  "unreachable": 290,
   "modules": [
     "packages/core/src/a11y/error-prevention.ts",
     "packages/core/src/account/signin-history.ts",
@@ -88,7 +88,6 @@
     "packages/core/src/fragments/insert.ts",
     "packages/core/src/fragments/sync.ts",
     "packages/core/src/fragments/usage.ts",
-    "packages/core/src/history/limits.ts",
     "packages/core/src/history/undo.ts",
     "packages/core/src/i18n/catalogs/lanes/files.ts",
     "packages/core/src/i18n/rtl-audit.ts",
@@ -98,7 +97,6 @@
     "packages/core/src/keyfirst/lists.ts",
     "packages/core/src/keyfirst/telemetry.ts",
     "packages/core/src/keyfirst/vim.ts",
-    "packages/core/src/knowledge-graph/relation-sync.ts",
     "packages/core/src/knowledge/anchors.ts",
     "packages/core/src/link-index/access.ts",
     "packages/core/src/link-index/incremental.ts",

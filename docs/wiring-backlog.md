@@ -1479,3 +1479,5 @@ Copy into account (migration 686): `repos/plan-copies.ts`, `handlers/share/plan/
 ## Section 6 follow-up: sound pack marketplace (S6-AC)
 
 pack-rules (6 of 7) and pack-updates (3) are wired by S6-AC: routes under `handlers/marketplace/sound-packs`, `core/audio/marketplace/{review,versions}.ts`, store `db/repos/audio-pack-marketplace.ts` (migration 684), screen /audio-packs. Left: `pack-rules/harness.ts` (the publisher local test run, no screen runs it) and the layering modules listed above. The marketplace keeps manifests and harness measurements only, never audio bytes (AMB-3304).
+
+VRS-007 (history size cap) is wired in S6-X: stored in note_system_settings (migration 689), set under Settings, history size choices. KNW-531 (relation edges) is wired in S6-X: pins write stored edges (migration 690) and the Relations panel lists the pinned pages. The default 5 MB per-page history cap now applies on every save sweep.
