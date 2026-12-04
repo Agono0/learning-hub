@@ -13056,3 +13056,50 @@ export const planCopies = table(
   (t) => [index('plan_copies_owner_idx').on(t.ownerId)],
 )
 export type PlanCopyRow = typeof planCopies.$inferSelect
+
+/**
+ * A sound or scene pack published to the pack marketplace (AUDIO-1, spec 08 file 35 and 38xx).
+ * One row per pack id: the version number readers compare, the state a withdrawal sets and the
+ * author the update rules hold fixed. The manifests live in `audio_pack_versions`.
+ */
+export const audioPackListings = table('audio_pack_listings', {
+  packId: text('pack_id').primaryKey(),
+  workspaceId: text('workspace_id').notNull().default('local'),
+  kind: text('kind').notNull(),
+  name: text('name').notNull(),
+  author: text('author').notNull(),
+  license: text('license').notNull(),
+  currentVersion: integer('current_version').notNull(),
+  /** `available`, `withdrawn` or `withdrawn_safety` (AMB-3803). */
+  state: text('state').notNull().default('available'),
+  withdrawnAt: text('withdrawn_at'),
+  createdAt: text('created_at')
+    .notNull()
+    .$defaultFn(() => new Date().toISOString()),
+  updatedAt: text('updated_at')
+    .notNull()
+    .$defaultFn(() => new Date().toISOString()),
+})
+export type AudioPackListingRow = typeof audioPackListings.$inferSelect
+
+/** Every accepted version of a listing, with the measurements the update rules compare. */
+export const audioPackVersions = table(
+  'audio_pack_versions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    packId: text('pack_id').notNull(),
+    version: integer('version').notNull(),
+    manifest: text('manifest').notNull(),
+    sizeBytes: integer('size_bytes').notNull(),
+    peakDb: real('peak_db').notNull(),
+    maxTransientDb: real('max_transient_db').notNull(),
+    loopPoints: text('loop_points').notNull().default('{}'),
+    /** The one-line change note the details show, or null for a first version (AMB-3802 rule 6). */
+    changeNote: text('change_note'),
+    publishedAt: text('published_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [uniqueIndex('audio_pack_versions_key_uq').on(t.packId, t.version)],
+)
+export type AudioPackVersionRow = typeof audioPackVersions.$inferSelect
