@@ -7,6 +7,7 @@ render as their key names. With the registry regenerated locally, `check-i18n-pa
 and `check-i18n-keys-used` reported 0 keys outside its baseline.
 
 Keys (en and ar both present):
+
 - s4.page.peer.title, s4.page.peer.subtitle (/peer-instruction h1)
 - s4.page.pf.title, s4.page.pf.subtitle (/productive-failure h1)
 - s4.comments.retry (/comments inbox retry button)
