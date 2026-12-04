@@ -623,6 +623,8 @@ test('a fetch stub body turns @now tokens into ISO times at request time', async
     if (!hadWindow) delete globalThis.window
     if (!hadDocument) delete globalThis.document
   }
+})
+
 test('RV-7: the scroll-reveal routes carry reduced-motion, and palace-3d a scrolled state', () => {
   for (const name of ['canvas', 'palace-3d', 'palace', 'graph', 'curriculum']) {
     assert.ok(

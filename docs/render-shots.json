@@ -1,7 +1,7 @@
 {
   "generated": "scripts/ux-shots.mjs",
-  "commit": "7dcfa38817e3a0cc77030719190233cb4b2c17d8",
-  "shots": 1094,
+  "commit": "d50f3cadf31398c116a368f5bdf82663adc5f806",
+  "shots": 1118,
   "routes": [
     {
       "route": "/",
