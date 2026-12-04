@@ -1,118 +1,206 @@
-# Motion blueprint — the calm motion system
+# Motion blueprint: the calm motion system
 
 > **Status:** spec of record for motion _mechanism_ in `apps/web`. Policy (what the app is
-> allowed to feel like) stays with [docs/ui-design-signature.md](ui-design-signature.md) §5
-> and the agent skill [.claude/skills/ui-signature/SKILL.md](../.claude/skills/ui-signature/SKILL.md);
+> allowed to feel like) stays with [docs/ui-design-signature.md](ui-design-signature.md) §5 and
+> the agent skill [.claude/skills/ui-signature/SKILL.md](../.claude/skills/ui-signature/SKILL.md);
 > this file decides how that policy is implemented, measured and enforced. Where the two
 > disagree, the signature wins on intent and this file wins on implementation.
 >
-> **Scope:** `apps/web` only. The native shells (`apps/native`) and the Android build are
-> untouched.
+> **Scope:** `apps/web` only, and every surface in it. The native shells (`apps/native`) and the
+> Android build are untouched.
 >
-> **Companion:** [docs/motion-summary.md](motion-summary.md) — what shipped, versions,
-> verification, and the how-to lanes follow.
+> **Companion:** [docs/motion-summary.md](motion-summary.md) is the practical half: what is
+> installed, how a lane registers new UI, and the verification record.
+>
+> **Revision 2 (2026-12-04).** Revision 1 scoped the placement map to the seventeen surfaces
+> the system had just built. The owner asked for the whole project, every page and every
+> section, so §6 now enumerates all **253** routes in `apps/web/app` and says, per route, which
+> archetype it gets or why it is deliberately still. The reconciliation in §9 is unchanged in
+> substance and sharpened by the audit in §1.7.
 
 ---
 
-## 1. Phase 1 — audit of what already exists
+## 1. Audit: what the codebase already is
 
-The app is not starting from zero. Motion today is spread across three layers that do not
-know about each other; the system below makes them one contract without rewriting them.
+The app did not start from zero and does not start from revision 1 either. This section is the
+measured state on `main` at the time of writing, not a plan.
 
-### 1.1 CSS layer (`apps/web/app/globals.css`, 1883 lines)
+### 1.1 Stack, exact versions
 
-Already the source of truth for timing and has real discipline:
+| Layer      | What it is                                                                              |
+| ---------- | --------------------------------------------------------------------------------------- |
+| Framework  | Next.js `^16.4.6`, App Router, React `^19.3.1`, TypeScript `@typescript/typescript6@^6` |
+| Monorepo   | npm workspaces: `apps/{web,server,worker,cli,mcp,extension,native}`, `packages/{core,db,ai-adapters}` |
+| Styling    | Tailwind v4 via `@tailwindcss/postcss`, one 1,975-line `apps/web/app/globals.css` with `@theme` tokens |
+| Type       | `next/font` self-hosted: Sora (`--font-heading`), Inter (`--font-body`), Newsreader (`--font-serif`), IBM Plex Sans Arabic and Noto Naskh Arabic (`--font-arabic*`) |
+| Data       | TanStack Query `^5.107.1`, Drizzle, SQLite (better-sqlite3 / sqlite-wasm), Tauri shells |
+| Motion     | `framer-motion ^14.14.0`, `gsap ^3.15.1`, `@gsap/react ^2.1.2`, `lenis ^1.3.30`, `three ^0.187.0` |
+| Tests      | Vitest (unit + DOM), Playwright (UI, axe), Node test runner for scripts                   |
 
-| Kind        | Tokens                                                                                                                                                                      |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Easings     | `--ease-clay` (expo-out, the default settle), `--ease-enter` (ease-out-quart), `--ease-move`, `--ease-drawer` (iOS sheet), `--ease-exit` (motivated exits only)             |
-| Durations   | `--duration-fast: 150ms`, `--duration-base: 240ms`, `--duration-slow: 400ms`                                                                                                |
-| Keyframes   | `fade-in`, `fade-in-up`, `scale-in`, `pop-in`, `sheet-up`, `page-enter`, `breathe`, `glow-pulse`, `shimmer`                                                                 |
-| Utilities   | `.page-enter`, `.celebrate`, `.breathe`, `.shimmer-text`, `.animate-*`, `lh-motion-fadeIn/slideInStart/countUp`                                                             |
-| Kill switch | `@media (prefers-reduced-motion: reduce)` sets animation/transition duration to `0.01ms` on `*`; `html.theme-e-ink` sets `animation/transition: none` on the whole document |
+### 1.2 Structure
 
-### 1.2 JS layer
+`apps/web/app` holds **253 `page.tsx` routes** across 100+ top-level areas (`settings` 29,
+`courses` 20, `diagnostics` 10, `exam-sim` 6, `reading` 5, `notes` 5, `inbox` 5, plus ~60
+single-route tools and studios). `apps/web/src` holds the kit (`src/ui`), the domain components
+(`src/components`, 700+ files), the surface registry (`src/motion`), and the server handlers.
+1,203 `.tsx` files in total.
 
-- `src/lib/motion.tsx` — the clay foundation: `motionOK()` (synchronous reduced-motion +
-  e-ink gate), `claySpring`, `staggerDelay`, `staggerContainer`, and the SSR-safe entrance
-  components `ClayIn`, `Reveal`, `Stagger`, `StaggerItem`. The SSR rule is load-bearing and
-  documented there: **SSR renders the final state**, hidden state is applied imperatively in
-  an isomorphic layout effect, never in `initial`. 38 integration tests render components
-  with `renderToString` and the Playwright smoke fails on hydration mismatch.
-- `src/lib/gsap.ts` — the only runtime entry to GSAP: a cached dynamic import of `gsap` +
-  `ScrollTrigger`, registered once. GSAP is code-split out of the initial chunk.
-- `src/lib/useGsapReveal.ts`, `src/lib/useGsapCountUp.ts` — two consumers of that loader,
-  both gated by `motionOK()` and both cleaned up with `gsap.context(...).revert()`.
-- `src/components/Providers.tsx` — `<MotionConfig reducedMotion="user">` wraps the app, so
-  every framer-motion animation honours the OS setting even when a component forgets to
-  check.
+The shell is `src/components/AppShell.tsx`: a phone top bar plus bottom tabs and a "More"
+sheet, a tablet icon rail, and a desktop sidebar, all generated from `src/components/nav.ts`.
+The root route `/` is the Today dashboard, not a marketing page. There is no landing page, no
+hero, and no narrative marketing section anywhere in `apps/web`.
 
-### 1.3 What the kit already does well
+### 1.3 Styling, layout, typography
 
-`src/ui/Tabs.tsx` slides its active pill with a transform; `Sheet`, `Modal`, `Dialog`,
-`Popover`, `DropdownMenu`, `Accordion`, `AlertDialog`, `Tooltip` animate through
-framer-motion; `Toast` composes its own choreography. Fourteen components import
-`framer-motion`, two import `gsap` (through the loader).
+- One global stylesheet, layered tokens: OKLab neutral ramp, mode-scoped `--text-*` tokens,
+  status hues, `--ac-*` palette aliases, glass surfaces (`--glass-bg`, `--glass-border`,
+  `--aura-1..3`), e-ink and forced-colors overrides, RTL logical properties.
+- Glass is the surface: `.panel` / `.panel-elevated` are translucent panes over decorative
+  aura shapes (`src/components/ui/card-aura.tsx`), which are static by law.
+- Motion tokens live in the same file: `--ease-clay|enter|move|drawer|exit`,
+  `--duration-fast|base|slow`, 14 `@keyframes`, and the utility classes `.page-enter`,
+  `.celebrate`, `.breathe`, `.animate-*`, `.lh-motion-*`.
+- Type scale and fonts are `next/font`-hosted and RTL-aware; Arabic faces swap in by locale
+  (`--lh-arabic-face`).
 
-### 1.4 Gaps this blueprint closes
+### 1.4 The motion system that already exists
 
-| #   | Gap                                                                                                                                                                                                                                       | Evidence                                                                            |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| G1  | **No single entry point.** A new component has to know about `lib/motion`, `lib/gsap`, `globals.css` and `Providers` separately.                                                                                                          | 747 `.tsx` files, three motion homes, no index.                                     |
-| G2  | **No device tiering.** Nothing reads `pointer: coarse`, `hardwareConcurrency`, `saveData` or device memory; a low-end Android phone runs the same choreography as a desktop.                                                              | `rg hardwareConcurrency\|saveData\|pointer: coarse src app` → 0 motion hits.        |
-| G3  | **No registration.** Nothing links a surface to the motion decision that surface made, so "why does this animate?" is unanswerable from the code.                                                                                         | No registry file; motion props are ad hoc per component.                            |
-| G4  | **`transition-all` sprawl.** The motion law bans `transition: all`; the codebase still has **304** occurrences across 60+ files.                                                                                                          | `rg -o transition-all -g '*.tsx' apps/web` → 304.                                   |
-| G5  | **No parity between CSS and JS tokens.** `claySpring`/`clayEase` in `lib/motion.tsx` duplicate `--ease-clay` by hand; the CSS token already drifted once (springy overshoot → expo-out) and the JS mirror still claims the old overshoot. | `clayEase = [0.34, 1.56, 0.64, 1]` vs `--ease-clay: cubic-bezier(0.16, 1, 0.3, 1)`. |
-| G6  | **Missing calm primitives:** masked block reveal, magnetic primary CTA, shared-layout helper, opt-in scroll scrub, rAF scroll progress.                                                                                                   | Not present anywhere.                                                               |
-| G7  | **No measured budget.** Nobody knows what motion costs in bytes or milliseconds.                                                                                                                                                          | No bundle check, no CLS check.                                                      |
+| Piece                      | What it is                                                                                                                       |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `src/motion/`              | `tokens.ts` (JS mirror of the CSS tokens), `capability.ts` (device tiers), `surfaces.ts` (**166** registered surfaces), `MotionSurface.tsx` (`MotionSurface`, `MotionItem`, `useSurfaceMotion`), `primitives.tsx` (`MagneticPress`, spotlight), `direction.ts` (RTL turn offsets), `story.tsx` (GSAP + Lenis story module, dynamically importable), `index.ts` |
+| `src/lib/motion.tsx`       | The older foundation: `motionOK()`, `claySpring`, `clayEase`, `staggerDelay`, and the SSR-safe `ClayIn` / `Reveal` / `Stagger` / `StaggerItem` |
+| `src/lib/gsap.ts`          | The cached lazy loader for `gsap` + `ScrollTrigger`, registered once                                     |
+| `Providers.tsx`            | `<MotionConfig reducedMotion={stillness ? 'always' : 'user'}>` fed by `useStillness()` (OS query plus the in-app `appearance.reduced-motion` setting) |
+| `scripts/check-motion-adoption.mjs` | The gate: direct motion imports outside the system, static imports of `@/motion/story`, `transition-all`, and new `.tsx` files that never touch `@/motion` |
+| `scripts/motion-baseline.json` | The 6-file snapshot the gate tolerates (all non-UI: route handlers and one vault page) |
+| Tests                      | `motion-tokens` (CSS ↔ JS parity, ramp order), `motion-surface` (SSR renders the final state), `motion-audit` (every surface is still under `off`, every animated subtree is gated, sideways travel mirrors), `motion-section` (Settings → Motion), `reduced-motion-hook`, `motion-report` |
+
+### 1.5 Measured state
+
+| Measure                                                        | Value      |
+| -------------------------------------------------------------- | ---------- |
+| Routes (`page.tsx`)                                            | 253        |
+| Routes whose rendered tree reaches a registered surface        | 90 (36%)   |
+| Routes that still animate through the legacy `ClayIn`/`Stagger` foundation, unregistered | 48 |
+| Routes that are static by decision                             | 109        |
+| Routes that should gain one entrance (batch B)                 | 6          |
+| Registered surfaces                                            | 166        |
+| Registered surfaces referenced from at least one route          | 135        |
+| Registered surfaces referenced nowhere in code                 | 20         |
+| `.tsx` files rendering `MotionSurface`                          | 146        |
+| `.tsx` files importing `@/motion`                               | 163        |
+| `transition-all` occurrences                                    | 0          |
+| Direct `framer-motion` imports outside the system files         | 0          |
+| `view-transition`, `@starting-style`, `animation-timeline` uses | 0          |
+
+The three migrations revision 1 called for (transition-all, direct imports, kit wiring) are
+done. What is left is not migration, it is coverage and honesty.
+
+### 1.6 Findings
+
+| #   | Finding                                                                                                                                                                                                                  | Evidence                                                                                   |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| F1  | **The registry is partly documentary.** 20 of 166 ids are referenced by nothing: `shell.route`, `dashboard.today`, `dashboard.widget-row`, `review.grade-commit`, `review.session-complete`, `notes.reader`, `story.hero`, and all 13 `kit.*` ids. The surface they name animates anyway (CSS `.page-enter`, `ClayIn`, the kit's own framer choreography), so the registry currently answers "what motion does this surface use" with a decision no code reads. | `grep` of every id against `app/` + `src/`; `app/template.tsx` renders `.page-enter` |
+| F2  | **48 routes animate outside the registry.** They still use the legacy `ClayIn` / `Stagger` foundation, so a reader of `surfaces.ts` cannot tell that `/courses`, `/tasks`, `/world` or the dashboard move at all. Another 109 routes are static with no entry recording the decision, and 6 first-paint destinations earn an entrance they do not have. | §6.2 |
+| F3  | **The legacy foundation still overshoots.** `clayEase = [0.34, 1.56, 0.64, 1]` in `src/lib/motion.tsx` is a springy curve that visibly overshoots, against a thesis whose first rule is "no overshoot". `claySpring` is `stiffness 400, damping 28`, outside the sanctioned 180-240 band.      | `src/lib/motion.tsx:69,77`                                                                 |
+| F4  | **Two duration vocabularies.** CSS has `--duration-fast: 150ms`; `tokens.instant` is `120ms`; the parity test only pins `base` and `slow`, so the drift is invisible.                                                          | `globals.css:346`, `tokens.ts`, `motion-tokens.test.ts`                                     |
+| F5  | **No native platform motion is used.** Zero `view-transition`, zero `@starting-style`, zero `animation-timeline`. Route changes replay a CSS fade; reveals are JS-driven even where CSS scroll timelines would do it with no JS at all. | repo-wide grep                                                                              |
+| F6  | **The story module is dead code.** `src/motion/story.tsx` (Lenis + ScrollTrigger + SplitText) is imported by nothing, and `story.hero` is referenced by nothing, because no hero or narrative section exists in this product.                                                                | `grep "motion/story"` → the module's own comment                                           |
+| F7  | **The reduced-motion kill switch is global.** `* { animation-duration: 0.01ms; transition-duration: 0.01ms }` also flattens colour and background transitions, which current platform guidance explicitly warns against. It is the last line of defence and stays, but new CSS must opt in under `no-preference` instead of relying on it. | `globals.css:973`, Chrome modern web guidance (motion, Accessibility)                        |
+| F8  | **One persistent ambient loop has no pause affordance.** `.breathe` runs `8s ease-in-out infinite` on the `/focus` session ring. There is no visible pause control, and nothing pauses it when the tab is hidden.         | `globals.css:707`, `app/focus/page.tsx:1117`                                                 |
+| F9  | **Ambient/loop policy is unenforced.** `ambient.cycleS = 18` exists in `tokens.ts`, but no test or guard checks that a loop is ≥18s, ultra-low contrast, paused off-screen or paused on `visibilitychange`.                | no reference to `ambient` outside `tokens.ts`                                               |
+| F10 | **Physics numbers live in three places.** `globals.css`, `src/motion/tokens.ts`, and hand-typed values inside components (`duration.base / 1000` is fine, `0.5s` literals are not). No guard rejects a hardcoded duration.   | `motion-tokens.test.ts` checks parity, not call sites                                       |
+| F11 | **No measured budget.** Bundle delta and CLS are asserted by construction, not measured.                                                                                                                                    | no motion entry in `check-perf-budget.mjs`                                                  |
 
 ---
 
-## 2. Brand motion thesis
+## 2. Current practice, checked rather than recalled
+
+Read against the platform's own guidance rather than from memory (sources at the end of this
+section):
+
+1. **Composite-only properties.** Animate `opacity` and `transform` (individual properties such
+   as `translate`), and use `clip-path` / `mask-image` for geometric reveals. This matches the
+   brief's hard rule exactly, including the `clip-path` case, which the system already uses for
+   `masked-reveal`.
+2. **Scroll-bound effects belong on the compositor.** `animation-timeline: scroll()` and
+   `view()` are the recommended way to do non-essential scroll-bound motion instead of JS
+   scroll listeners. That is the single biggest technical gap in this repo (F5): the story
+   module reaches for ScrollTrigger where the platform now does it natively.
+3. **View Transitions** are the recommended tool for animating between complex layout states.
+   Relevant here only if route transitions ever need more than the current opacity settle;
+   at 253 routes, a snapshot-based transition would need `::view-transition-group` overrides
+   for every persistent surface (sidebar, bottom tabs), so it stays a documented option, not
+   a default.
+4. **Entry and exit of discrete elements** (`display: none`, top layer, `[popover]`) should use
+   `transition-behavior: allow-discrete`, `@starting-style` and `overlay`. The kit's sheets,
+   dialogs and popovers already animate through framer-motion, which handles this correctly;
+   the native route is a future simplification, not a gap to close now.
+5. **Reduced motion is not a global timer clamp.** Guidance says do not globally set
+   `animation-duration: 0.01ms`, because it can make some animations more jarring; prefer
+   declaring animation inside `@media (prefers-reduced-motion: no-preference)`, keep colour and
+   background transitions, and always leave the final state on screen. The repo's global clamp
+   (F7) is the older pattern. It stays as a guarantee, and every new animation opts in.
+6. **Persistent motion needs a control.** Anything that auto-starts, lasts more than five
+   seconds and sits beside other content needs a visible pause/stop/hide control (WCAG 2.2.2),
+   and reduced motion does not replace it. F8 is a real accessibility defect, not a nicety.
+7. **Nothing flashes.** No more than three flashes per second, regardless of the motion
+   preference (WCAG 2.3.1).
+
+Sources: `developer.chrome.com/docs/modern-web-guidance/guides/ui-behaviors/motion`,
+`web.dev/learn/accessibility/motion`, WCAG 2.2.2 and 2.3.1.
+
+---
+
+## 3. Brand motion thesis
 
 **The instrument settles; it never performs.**
 
-Learning HUB is a quiet instrument for daily practice. Its motion should read like a
-well-machined mechanism coming to rest: short travel, one direction, no overshoot, no
-waiting. The learner is mid-task and slightly tired; every millisecond of choreography is
-borrowed attention. Motion exists to say _where a thing came from_, _that it landed_, and
-_nothing else is about to move_.
+Learning HUB is a quiet instrument for daily practice, and most of its 253 routes are reading,
+editing or grading surfaces. Motion is therefore the exception the product spends only where it
+buys comprehension: an arrival, a state change, a confirmation. The learner is mid-task and
+slightly tired; every millisecond of choreography is borrowed attention. Motion exists to say
+_where a thing came from_, _that it landed_, and _nothing else is about to move_.
 
-Two signature motifs carry the identity. They are the only two ideas in the system, applied
-everywhere:
+Two motifs carry the identity, and they are the only two ideas in the system:
 
-### Motif 1 — **The Settle**
+### Motif 1: **The Settle**
 
-Everything that arrives _lands_. One exponential-deceleration family (`--ease-enter` /
-`--ease-clay`), 12–24px of travel, `0.97 → 1` scale at most, zero overshoot, and a stagger
-that is over before the eye finishes the first item. Numbers, progress fills, XP, interval
-chips and count-ups all decelerate on the same curve, so "a value changed" always looks the
-same. Springs are permitted only where a value is _physically dragged_ (a slider thumb, a
-card being moved), never for entrances: a critically damped spring (`stiffness 180–240`,
-`damping 26–32`) that cannot visibly bounce.
+Everything that arrives _lands_. One exponential-deceleration family (`ease.settle` /
+`ease.enter`), 12-24px of travel, `0.97 → 1` scale at most, zero overshoot, and a stagger that
+is over before the eye finishes the first item. Numbers, progress fills, XP, interval chips and
+count-ups all decelerate on the same curve, so "a value changed" always looks the same. Springs
+are permitted only where a value is physically dragged (a slider thumb, a card being moved),
+never for entrances.
 
-### Motif 2 — **The Turn**
+### Motif 2: **The Turn**
 
-State changes happen along **one axis only**. Question → answer, deck → deck, day → day,
-step → step: the outgoing face leaves along the same axis the incoming face arrives on, so
-the learner always knows which way time moved. Implemented as paired exit/enter on a single
-axis with a clip, never as a 3D flip on body content (a flip is allowed on the review card's
-basic mode only, per the signature's card-reveal recipe).
+State changes happen along **one axis only**. Question to answer, deck to deck, day to day,
+step to step: the outgoing face leaves along the same axis the incoming face arrives on, so the
+learner always knows which way time moved. Horizontal offsets come from `turnOffsets()` in
+`src/motion/direction.ts`, which mirrors them in RTL, so the Turn reads the same in Arabic.
 
 Both motifs are calm by construction: they cannot strobe, cannot bounce, cannot loop, and
-cannot reorder the page. Anything that needs more than these two is decoration and is
-refused.
+cannot reorder the page. Anything that needs more than these two is decoration and is refused.
+
+### The reading default
+
+The corollary that decides §6: **a reading surface is still.** 61 of the 67 routes that reach
+no registered surface are forms, tables, reading views or diagnostics, and their correct entry
+in the map is `static`, not an entrance. Motion concentrated on the few places it earns
+attention is the product's actual taste, and this blueprint states it so a future lane cannot
+mistake "whole project scope" for "animate everything".
 
 ---
 
-## 3. Physics contract
+## 4. Physics contract
 
-Every number the system may use. Values are the _only_ legal ones; the registry rejects
-anything else and `src/motion/tokens.ts` mirrors `globals.css` (parity is unit-tested).
+Every number the system may use. `src/motion/tokens.ts` mirrors the CSS tokens and
+`apps/web/tests/motion-tokens.test.ts` fails on drift.
 
 | Token              | Value                            | Use                                                     |
 | ------------------ | -------------------------------- | ------------------------------------------------------- |
-| `duration.instant` | 120ms                            | press feedback, hover, toggle, ephemeral popovers       |
+| `duration.press`   | 120ms                            | press and hover feedback, tactile acknowledgement       |
 | `duration.micro`   | 160ms                            | icon swaps, chip state, tab pill                        |
 | `duration.base`    | 240ms                            | entrances, reveals, progress fills, sheet body          |
 | `duration.slow`    | 400ms                            | large surfaces and world entrances only                 |
@@ -120,88 +208,409 @@ anything else and `src/motion/tokens.ts` mirrors `globals.css` (parity is unit-t
 | `ease.enter`       | `cubic-bezier(0.22, 1, 0.36, 1)` | standard entrance, progress semantics                   |
 | `ease.move`        | `cubic-bezier(0.25, 1, 0.5, 1)`  | slides, drawers, shared-layout moves                    |
 | `ease.drawer`      | `cubic-bezier(0.32, 0.72, 0, 1)` | phone sheets                                            |
-| `ease.exit`        | `cubic-bezier(0.4, 0, 1, 1)`     | exits (always faster than their entrance)               |
+| `ease.exit`        | `cubic-bezier(0.4, 0, 1, 1)`     | exits, always faster than their entrance                |
 | `travel.reveal`    | 12px                             | the default entrance offset                             |
 | `travel.revealMax` | 24px                             | hero-scale blocks only                                  |
-| `scale.enter`      | 0.97 → 1                         | cards and panels                                        |
+| `scale.enterFrom`  | 0.97                             | cards and panels                                        |
 | `scale.press`      | 0.98                             | tactile press                                           |
-| `stagger.step`     | 40ms                             | per-child step                                          |
+| `spring.calm`      | stiffness 220, damping 30, mass 1 | dragged values only, never entrances                   |
+| `stagger.step`     | 40ms                             | per-child step, operate mode                            |
 | `stagger.cap`      | 260ms                            | hard cap on any single child's delay                    |
-| `magnetic.pull`    | 6px (max 10px)                   | primary CTAs, fine pointers only                        |
+| `story.entrance`   | 700ms                            | story-surface section entrance (new in this revision)   |
+| `story.stagger`    | 64ms                             | story-surface child step (new in this revision)         |
+| `magnetic.pull`    | 6px, ceiling 10px                | primary CTAs, fine pointers only                        |
 | `ambient.cycle`    | ≥18s                             | background loops, ultra-low contrast, paused off-screen |
-| `scrub.smooth`     | 1.2 (GSAP `scrub`)               | opt-in scroll-scrubbed story surfaces only              |
+| `scrub.smooth`     | 1.2s                             | opt-in scroll-scrubbed surfaces, native timeline only   |
 
-Rules that follow from the table: micro-interactions 120–240ms, section entrances 240–400ms,
-stagger totals under 300ms, exits ≤ their entrance, `viewport={{ once: true, amount: 0.2 }}`
-for anything viewport-triggered. Zero Cumulative Layout Shift: no motion may change layout
-size (only `transform`, `opacity`, `clip-path`).
+### 4.1 Reconciling the owner's brief with the system
 
----
+The brief's numbers are adopted where they describe a surface this product has, and mapped
+where they describe a surface it does not. Nothing is dropped silently.
 
-## 4. Capability tiers and fallbacks
-
-`useMotionCapability()` (in `src/motion/`) resolves one tier per device, synchronously on
-the first client frame after hydration, and re-resolves on the media-query changes that
-matter (`prefers-reduced-motion`, pointer type, `saveData`, tab visibility).
-
-| Tier   | Condition                                                                                                           | Behaviour                                                                                                                                                                                  |
-| ------ | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `off`  | `prefers-reduced-motion: reduce`, or `html.theme-e-ink`                                                             | No spatial travel, no parallax, no scrub, no magnetic pull, no smooth scroll. Entrances become an instant swap (or a ≤120ms opacity fade where the swap would be jarring). Loops stop.     |
-| `low`  | `navigator.hardwareConcurrency ≤ 4`, or `deviceMemory ≤ 4`, or `saveData`, or a coarse pointer on a ≤480px viewport | Single-shot entrances only, no stagger chains longer than 4 children, no magnetic/spotlight, no canvas/3D scene (static composition instead), no scrub, reduced ambient (static gradient). |
-| `std`  | everything else on a coarse pointer or a small viewport                                                             | Full primitives, no cursor-reactive effects (there is no cursor), magnetic disabled.                                                                                                       |
-| `high` | fine pointer and a viewport ≥1024px and no constrained signals                                                      | Everything, including cursor-reactive spotlights, magnetic pull, and 3D/canvas entrances.                                                                                                  |
-
-Reduced motion is **never** fought with JS: the CSS kill switch stays as the last line, and
-`motionOK()` (kept, re-exported) remains the synchronous gate for code that cannot wait for a
-hook.
+| Brief says                                       | System says                                        | Resolution                                                                                                                                                                       |
+| ------------------------------------------------ | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Animate only `transform`, `opacity`, `clip-path` | Same rule already in the signature and the primitives | **Adopted as-is.** `transition-all` is at 0 and the guard blocks it.                                                                                                          |
+| Never animate `width/height/top/left/margin/padding/border-width/box-shadow`, no large blur on scroll | Same, plus "no scroll listeners"                   | **Adopted.** Scroll-bound motion uses native timelines, never a scroll handler that writes layout.                                                                             |
+| CLS zero                                         | Same                                               | **Adopted.** Only compositor properties, every primitive reserves its final box.                                                                                               |
+| Calm easing `cubic-bezier(0.22, 1, 0.36, 1)`     | `ease.enter` is exactly that curve                 | **Adopted** as `ease.enter`; `ease.settle` (`0.16, 1, 0.3, 1`) stays the default because it is the same family and already ships. Both are calm; neither overshoots.            |
+| Springs stiffness 180-240, damping 26-32, mass 1 | `spring.calm` 220/30/1, `spring.snappy` 320/32/1   | **Adopted for entrances and dragged values.** `spring.snappy` is out of band and is removed in batch A; the legacy `claySpring` (400/28) is corrected to `spring.calm`.          |
+| Micro-interactions 160-260ms                     | `instant 120`, `micro 160`, `base 240`             | **Adopted**, with one split: 120ms is press/hover *feedback latency*, which the brief does not govern, and is renamed `duration.press` so the band 160-260ms is unambiguous.    |
+| Section entrances 550-850ms, stagger 50-75ms     | operate-mode entrances 240-400ms, stagger 40ms     | **Split by surface.** Story surfaces get `story.entrance 700ms` / `story.stagger 64ms`. Operate surfaces keep 240-400ms, because a 700ms entrance on a 253-route tool reads as lag and breaks the signature's operate-mode law. Both numbers now exist in the system, each with its surface. |
+| Viewport once, amount 0.2                        | `MotionSurface` animates once on mount             | **Adopted** for any viewport-triggered reveal; mount-once stays the default for route surfaces.                                                                                |
+| Ambient loops >18s, low contrast, paused off-screen and on tab hidden | `ambient.cycleS = 18`, unenforced | **Adopted and enforced** in batch A (test plus a `visibilitychange` pause in the primitive).                                                                                   |
+| No flashing, strobing, high-contrast loops       | not previously stated                             | **Adopted as law.** Nothing in the registry may use a `steps()` keyframe, a hue-rotate loop, or a contrast oscillation.                                                        |
+| Cleanup: `useGSAP` / `gsap.context().revert()`, ScrollTrigger killed, Lenis RAF cleaned | already implemented in `story.tsx`   | **Adopted**; with the move to native scroll timelines, the Lenis cleanup requirement disappears with Lenis.                                                                     |
+| Heavy sections dynamically imported              | `@/motion/story` is dynamic-only by guard          | **Adopted**, and extended: any surface that needs GSAP stays behind the dynamic story module.                                                                                  |
 
 ---
 
-## 5. Section-by-section placement map
+## 5. Capability tiers
 
-Purpose ∈ {guide attention, explain hierarchy, confirm interaction, reward}. If a surface
-does not have one of those four, it is `static`.
+`useMotionCapability()` in `src/motion/capability.ts` resolves one tier per device after
+hydration and re-resolves when the OS motion preference, pointer type, `saveData` or the
+viewport class changes. The server and the first client frame always see `off`, so SSR emits
+the final state.
 
-| Surface (file)                                                             | Purpose           | Archetype                            | Trigger & physics                                      | Mobile / low-end fallback                                      |
-| -------------------------------------------------------------------------- | ----------------- | ------------------------------------ | ------------------------------------------------------ | -------------------------------------------------------------- |
-| Route transition (`app/template.tsx`)                                      | continuity        | Turn (single axis, opacity)          | state transition, `duration.base` / `ease.enter`       | opacity only, no transform; `off` → instant                    |
-| Today dashboard (`app/page.tsx`)                                           | explain hierarchy | Settle (staggered entrance)          | mount-once, slots 40ms apart, capped 260ms             | first 4 blocks stagger, rest instant                           |
-| Review card reveal (`app/review`)                                          | guide attention   | **signature** Turn                   | state transition, 200ms question→answer on one axis    | fade + 8px on `low`; instant on `off`                          |
-| Grade commit (`app/review`)                                                | confirm           | **signature** Settle                 | state transition, chip travel ~300ms arc, one haptic   | chip cross-fades in place, no travel                           |
-| Session complete (`app/review`)                                            | reward            | **signature** Settle + count-up      | once per session, ≤1.5s total ceiling                  | `.celebrate` static, count-up jumps to final value             |
-| Tabs / segmented control (`src/ui/Tabs.tsx`)                               | confirm           | shared-layout move                   | state transition, `duration.micro` / `ease.move`       | instant swap under `off`                                       |
-| Sheets, dialogs, menus (`src/ui/*`)                                        | continuity        | Turn (drawer / scale)                | state transition, `ease.drawer`, 0.96→1 dialogs        | `off` → instant; `low` keeps the slide, drops the body stagger |
-| Toast (`src/ui/Feedback`)                                                  | confirm           | Turn (slide + collapse)              | state transition, exit faster than entry               | `off` → instant                                                |
-| Command palette (`src/components/CommandPalette.tsx`)                      | guide attention   | Settle (150ms open, 30ms results)    | state transition                                       | no result stagger                                              |
-| First-run gate / onboarding (`src/components/FirstRunGate.tsx`)            | explain hierarchy | Turn (horizontal step)               | state transition                                       | instant step change                                            |
-| Focus timer / friction gate (`.breathe`)                                   | confirm           | ambient (only sanctioned loop)       | continuous, ≥18s, paused when hidden or off-screen     | static ring under `off`; no loop under `low`                   |
-| Progress fills, XP, streak, interval chips                                 | confirm           | Settle (one fill family)             | state transition, `ease.enter`                         | same, shorter duration                                         |
-| 3D / canvas surfaces (`palace-3d`, `arena-3d`, `knowledge-space`, `graph`) | guide attention   | Settle (camera dolly / node stagger) | data-load once, 150–300ms                              | static poster frame; lazy-loaded only                          |
-| Empty → content, skeleton → content                                        | continuity        | Settle (crossfade, 2px blur guard)   | data state                                             | instant crossfade                                              |
-| Story surfaces (hero / key narrative sections)                             | explain hierarchy | scroll scrub + `SmoothScroll`        | scroll position, `scrub: 1.2` max, GPU-only properties | final composed state; Lenis and scrub off under `low`/`off`    |
+| Tier   | Condition                                                                                              | Behaviour                                                                                                                                      |
+| ------ | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `off`  | `prefers-reduced-motion: reduce`, the e-ink theme, or the in-app `appearance.reduced-motion` setting     | Final composed state. No travel, parallax, scrub, magnetic pull, smooth scroll or loops. Entrances become an instant swap, or a `<=120ms` opacity fade where a swap would read as a glitch. |
+| `low`  | `hardwareConcurrency <= 4`, `deviceMemory <= 4`, `connection.saveData`, or a coarse pointer on a `<=480px` viewport | Single-shot entrances only, no stagger chain longer than four children, no magnetic/spotlight, no canvas/3D scene, no story effects, static gradient instead of ambient. |
+| `std`  | other touch or narrow-screen devices                                                                    | Full primitives, no cursor-reactive effects (there is no cursor).                                                                              |
+| `high` | fine pointer, `>=1024px` viewport, no constrained signals                                               | Everything, including magnetic pull, spotlights and story surfaces.                                                                            |
+
+Reduced motion is never fought with JS: the CSS clamp in `globals.css` stays as the last line,
+`motionOK()` stays the synchronous gate for code that cannot wait for a hook, and
+`<MotionConfig reducedMotion>` in `Providers.tsx` follows the same signal.
 
 ---
 
-## 6. No-animation zones (explicitly static)
+## 6. Placement map
 
-Marked static in the registry (`archetype: 'static'`) and reviewed as such:
+### 6.1 The system surfaces
 
-1. **Long-form reading** — `<Markdown>` prose, lesson theory, notes bodies, AI output. No
-   reveals, no per-paragraph stagger, no kinetic type.
-2. **Forms and settings** — every field, toggle, select and validation message. A form that
-   moves while being filled is a bug.
-3. **Data tables and dense grids** — databases, review queues, admin tables, log views. Row
-   entrance animation is banned; only the removed-row collapse is allowed.
-4. **In-progress assessment** — exam and practice screens while a timer runs.
-5. **Anything under `off` or e-ink**, including the ambient loops.
-6. **Lists longer than ~12 items** — stagger degrades into a queue; long lists render at
+These are the surfaces that exist on many routes at once. Purpose is one of _guide attention,
+explain hierarchy, confirm interaction, reward_, or `static`.
+
+| Surface (id)                   | Where                                          | Purpose           | Archetype       | Trigger and physics                                                  | Mobile / `low`                                | `off`             |
+| ------------------------------ | ---------------------------------------------- | ----------------- | --------------- | -------------------------------------------------------------------- | --------------------------------------------- | ----------------- |
+| `shell.route`                  | `app/template.tsx`                             | guide attention   | entrance (CSS)  | navigation, opacity only, `duration.base` / `ease.enter`              | same                                          | instant           |
+| `nav.sidebar` / `nav.sheet`    | `AppShell`, phone "More" sheet                 | confirm           | press           | pointer down, `scale.press`, `duration.press`                         | same                                          | instant           |
+| `dashboard.today`              | `app/page.tsx`                                 | explain hierarchy | entrance        | mount-once, fixed slots 40ms apart, capped 260ms                      | first 4 blocks stagger, rest instant          | instant           |
+| `dashboard.widget-row`         | dashboard widget rows                          | explain hierarchy | list-stagger    | mount-once; reorder never replays                                     | no stagger                                    | instant           |
+| `review.card-reveal`           | `/review` answer (signature)                   | guide attention   | masked-reveal   | state change, `clip-path` on one axis, `duration.base` / `ease.enter`  | fade + 8px instead of the clip                | instant           |
+| `review.grade-commit`          | `/review` grade buttons (signature)            | confirm           | press           | pointer down, `scale.press`, one haptic                               | same                                          | instant           |
+| `review.session-complete`      | `/review` summary (signature)                  | reward            | entrance        | once per session, 1.5s ceiling, count-up on `ease.settle`             | no count-up, static celebration               | instant           |
+| `kit.tabs`                     | `src/ui/Tabs.tsx`                              | confirm           | shared-layout   | state change, pill travel `duration.micro` / `ease.move`              | same                                          | instant swap      |
+| `kit.sheet` `kit.modal` `kit.dialog` `kit.alert-dialog` `kit.popover` `kit.dropdown-menu` `kit.tooltip` | `src/ui/*` | continuity | entrance        | state change, `ease.drawer`, `0.96 → 1` for dialogs                    | slide kept, body stagger dropped              | instant           |
+| `kit.toast`                    | `src/ui/Feedback`                              | confirm           | entrance        | state change, exit faster than entry                                  | same                                          | instant           |
+| `kit.accordion` `kit.chip-picker` `kit.button` `kit.stat-card` | `src/ui/*`                  | confirm           | press           | pointer down, `scale.press`                                            | same                                          | instant           |
+| `notes.reader` `reading.reader` `pages.canvas` | reading surfaces              | static            | static          | never                                                                 | static                                        | static            |
+| `settings.form`                | every settings screen                          | static            | static          | never                                                                 | static                                        | static            |
+| `databases.table`              | database grids, admin tables                   | static            | static          | row entrance banned; removed-row collapse only                        | static                                        | static            |
+| `exam.in-progress`             | exam and practice while a timer runs           | static            | static          | never                                                                 | static                                        | static            |
+| `story.*` (reserved)           | none yet                                       | static            | static          | no hero or narrative section exists in `apps/web`                     | n/a                                           | n/a               |
+
+### 6.2 Every route
+
+Every `page.tsx` in `apps/web/app`, with the archetype it gets or the reason it is still. The
+`Motion` column names the registered surface(s) the route's tree reaches, or the static
+decision. "static: form" means the surface is a form and is static by §7; it is not an
+oversight. Routes marked _proposed_ are the six first-paint destinations that earn an entrance
+in batch B.
+
+| Route | Area | Motion |
+| --- | --- | --- |
+| `/` | root | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
+| `/access` | access | static: operational |
+| `/analogy` | analogy | `studio.analogical-transfer` (static) |
+| `/analytics` | analytics | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
+| `/anchored` | anchored | `studio.anchored-instruction` (static) |
+| `/apprenticeship` | apprenticeship | `studio.cognitive-apprenticeship` (static) |
+| `/arena-3d` | arena-3d | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
+| `/argumentation` | argumentation | `studio.argumentation` (static) |
+| `/audio-commute` | audio-commute | `studio.audio-commute` (static) |
+| `/automations` | automations | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
+| `/backup` | backup | `decks.list` (list-stagger), `import.preview` (static), `import.rejections` (static) |
+| `/backup/legacy-scan` | backup | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
+| `/backup/safety` | backup | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
+| `/billing` | billing | `settings.form` (static) |
+| `/blueprints` | blueprints | static: form |
+| `/boards` | boards | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
+| `/bookmarks` | bookmarks | _proposed_: `entrance` (batch B) |
+| `/canvas` | canvas | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
+| `/capture/share` | capture | static: dense table |
+| `/card-schedule` | card-schedule | static: form |
+| `/cards` | cards | static: dense table |
+| `/categorization` | categorization | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
+| `/causal` | causal | `hud.counterfactual` (static), `studio.counterfactual` (static) |
+| `/chunks` | chunks | `chunks.reader` (entrance), `studysync.status` (entrance) |
+| `/cognitive-load` | cognitive-load | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
+| `/collaborative` | collaborative | `studio.collaborative-scripts` (static) |
+| `/collections` | collections | `collections.detail` (static), `collections.index` (entrance) |
+| `/comments` | comments | `comments.inbox` (list-stagger) |
+| `/community/raid/[id]` | community | static: operational |
+| `/complex-problem-solving` | complex-problem-solving | `studio.complex-problem-solving` (static) |
+| `/conceptual-change` | conceptual-change | `studio.ontological-shift` (static) |
+| `/consistency` | consistency | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
+| `/constellation` | constellation | `hud.concept-inspector` (static), `studio.constellation` (static) |
+| `/context-variability` | context-variability | static: dense table |
+| `/contrasting` | contrasting | `studio.contrasting-cases` (static) |
+| `/course-authoring` | course-authoring | static: dense table |
+| `/course-authoring/hand-marks` | course-authoring | static: form |
+| `/course-path` | course-path | static: form |
+| `/courses` | courses | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
+| `/courses/assignments` | courses | static: form |
+| `/courses/authoring/import` | courses | static: form |
+| `/courses/authoring/outlines` | courses | static: operational |
+| `/courses/bank` | courses | static: form |
+| `/courses/banks` | courses | static: form |
+| `/courses/catalogue` | courses | _proposed_: `entrance` (batch B) |
+| `/courses/certificate` | courses | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
+| `/courses/certificates` | courses | static: operational |
+| `/courses/course` | courses | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
+| `/courses/course/progress` | courses | static: operational |
+| `/courses/course/syllabus` | courses | static: form |
+| `/courses/dependencies` | courses | static: operational |
+| `/courses/exam` | courses | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
+| `/courses/gradebook` | courses | static: form |
+| `/courses/lesson` | courses | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
+| `/courses/moderation` | courses | static: form |
+| `/courses/new` | courses | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
+| `/courses/preview` | courses | static: operational |
+| `/courses/shared/[token]` | courses | static: operational |
+| `/curiosity` | curiosity | `studio.information-gap` (static) |
+| `/curriculum` | curriculum | `curriculum.overview` (static) |
+| `/databases` | databases | `databases.table` (static) |
+| `/debate` | debate | `hud.toulmin-argument` (static), `studio.socratic-dialectic` (static) |
+| `/decks` | decks | `cards.history` (static), `cards.note` (static), `cards.replace` (static), `cards.versions` (static), +6 more |
+| `/deliberate` | deliberate | `studio.deliberate-practice` (static) |
+| `/design` | design | static: dense table |
+| `/design/layouts` | design | static: form |
+| `/dev/accessibility-controls` | dev | static: dense table |
+| `/dev/accessibility-overlays` | dev | static: form |
+| `/diagnostics` | diagnostics | `settings.device` (static) |
+| `/diagnostics/capacity` | diagnostics | static: dense table |
+| `/diagnostics/data-integrity` | diagnostics | static: operational |
+| `/diagnostics/duplicates` | diagnostics | static: operational |
+| `/diagnostics/note-card-links` | diagnostics | static: operational |
+| `/diagnostics/outbound` | diagnostics | static: operational |
+| `/diagnostics/platform-edges` | diagnostics | `settings.device` (static) |
+| `/diagnostics/platform-server` | diagnostics | static: form |
+| `/diagnostics/spec-honesty` | diagnostics | static: operational |
+| `/diagnostics/verify` | diagnostics | static: dense table |
+| `/difficulty` | difficulty | `hud.technique-audit` (static) |
+| `/dual-coding` | dual-coding | `studio.dual-coding` (static) |
+| `/dual-process` | dual-process | `studio.dual-process` (static) |
+| `/elaborative-interrogation` | elaborative-interrogation | static: form |
+| `/embodied-learning` | embodied-learning | static: operational |
+| `/epistemic` | epistemic | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
+| `/equilibrium` | equilibrium | `studio.reflective-equilibrium` (static) |
+| `/exam-prep` | exam-prep | static: form |
+| `/exam-profiles` | exam-profiles | static: form |
+| `/exam-sim` | exam-sim | `exam.in-progress` (static), `exam.sim` (static), `hud.adaptive-exam` (static), `studio.adaptive-exam` (static) |
+| `/exam-sim/dates` | exam-sim | static: operational |
+| `/exam-sim/history` | exam-sim | static: dense table |
+| `/exam-sim/packs` | exam-sim | _proposed_: `entrance` (batch B) |
+| `/exam-sim/profiles` | exam-sim | static: operational |
+| `/exam-sim/sitting` | exam-sim | `exam.in-progress` (static) |
+| `/exports` | exports | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
+| `/f` | f | `decks.list` (list-stagger), `forms.pre-open` (entrance), `forms.timed-countdown` (static) |
+| `/feedback-studio` | feedback-studio | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
+| `/feynman` | feynman | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
+| `/file-quarantine` | file-quarantine | static: form |
+| `/flexibility` | flexibility | `studio.cognitive-flexibility` (static) |
+| `/focus` | focus | `studio.flow-state` (static) |
+| `/focus/goals` | focus | static: form |
+| `/forms` | forms | `forms.opening-schedule` (static), `forms.publish-bar` (press) |
+| `/free-recall` | free-recall | static: form |
+| `/games` | games | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
+| `/generation` | generation | `studio.desirable-difficulty` (static) |
+| `/graph` | graph | `hud.concept-schema` (static), `studio.schema-distillation` (static) |
+| `/habits` | habits | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
+| `/ideas` | ideas | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
+| `/implementation-intentions` | implementation-intentions | `studio.implementation-intentions` (static) |
+| `/inbox` | inbox | `inbox.automation` (entrance) |
+| `/inbox/automation` | inbox | `inbox.automation` (entrance) |
+| `/inbox/digest` | inbox | static: dense table |
+| `/inbox/organize` | inbox | static: form |
+| `/inbox/rules` | inbox | static: form |
+| `/ingest` | ingest | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
+| `/ink` | ink | `ink.canvas` (press) |
+| `/inquiry` | inquiry | `studio.inquiry` (static) |
+| `/interactivity` | interactivity | `studio.element-interactivity` (static) |
+| `/interference` | interference | static: operational |
+| `/interleaving` | interleaving | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
+| `/invite/[token]` | invite | `decks.list` (list-stagger), `invite.accept` (entrance) |
+| `/journal` | journal | `studio.metacognitive-journal` (static) |
+| `/knowledge-space` | knowledge-space | `studio.knowledge-space` (static) |
+| `/leagues` | leagues | static: dense table |
+| `/marketplace` | marketplace | `marketplace.card` (static) |
+| `/metacognition` | metacognition | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
+| `/metrics` | metrics | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
+| `/mindmap` | mindmap | `studio.interactive-mindmap` (static) |
+| `/model-inquiry` | model-inquiry | `studio.model-inquiry` (static) |
+| `/motivation` | motivation | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
+| `/nearby` | nearby | static: operational |
+| `/notes` | notes | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
+| `/notes/graph` | notes | static: dense table |
+| `/notes/graph/history` | notes | static: dense table |
+| `/notes/paths` | notes | _proposed_: `entrance` (batch B) |
+| `/notes/transfer` | notes | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
+| `/notifications` | notifications | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
+| `/online` | online | `studio.study-buddies` (static) |
+| `/p` | p | `approvals.bar` (static), `collab.live-switch` (static), `collab.presence-panel` (static), `collab.row-cursors` (static), +5 more |
+| `/p/[token]` | p | `public.guest-banner` (entrance) |
+| `/pages/canvas` | pages | `pages.canvas` (static) |
+| `/pages/designer` | pages | `pages.designer` (static) |
+| `/pages/print` | pages | static: form |
+| `/pair` | pair | static: form |
+| `/palace` | palace | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
+| `/palace-3d` | palace-3d | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
+| `/peer-instruction` | peer-instruction | `studio.peer-instruction` (static) |
+| `/permissions` | permissions | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
+| `/physiology` | physiology | `studio.breathing-coherence` (static), `studio.circadian-alertness` (static) |
+| `/planner` | planner | `studio.study-planner-matrix` (static) |
+| `/practice` | practice | `decks.list` (list-stagger), `practice.session` (static) |
+| `/practice-studio` | practice-studio | static: operational |
+| `/pretest` | pretest | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
+| `/print` | print | static: form |
+| `/private-vault` | private-vault | `studio.private-vault` (static) |
+| `/productive-failure` | productive-failure | `studio.productive-failure` (static) |
+| `/prototype-exemplar` | prototype-exemplar | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
+| `/quotes` | quotes | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
+| `/readiness` | readiness | static: operational |
+| `/reading` | reading | `decks.list` (list-stagger), `highlight.palette` (static), `reading.reader` (static), `reading.resurface` (static) |
+| `/reading/[id]` | reading | `reading.reader` (static) |
+| `/reading/book/[id]` | reading | _proposed_: `entrance` (batch B) |
+| `/reading/highlights` | reading | `decks.list` (list-stagger), `highlight.palette` (static), `reading.resurface` (static) |
+| `/reading/tools` | reading | static: operational |
+| `/reciprocal-teaching` | reciprocal-teaching | `studio.reciprocal-teaching` (static) |
+| `/representations` | representations | `studio.representational-fluency` (static) |
+| `/resurface` | resurface | `resurface.queue` (entrance), `studysync.status` (entrance) |
+| `/retention-planner` | retention-planner | static: dense table |
+| `/retrieval-forgetting` | retrieval-forgetting | static: form |
+| `/review` | review | `cards.note` (static), `decks.list` (list-stagger), `review.card-reveal` (masked-reveal), `studio.breathing-coherence` (static), +2 more |
+| `/review-ahead` | review-ahead | static: form |
+| `/s/[publicId]/[[...path]]` | s | `decks.list` (list-stagger), `sites.public-table` (static) |
+| `/scaffolding` | scaffolding | `hud.faded-scaffolding` (static), `studio.worked-example` (static) |
+| `/scene` | scene | static: form |
+| `/schedule` | schedule | static: operational |
+| `/search` | search | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
+| `/search/result` | search | _proposed_: `entrance` (batch B) |
+| `/self-explanation` | self-explanation | `studio.self-explanation` (static) |
+| `/session-regions` | session-regions | static: form |
+| `/sessions` | sessions | static: form |
+| `/settings` | settings | `account.principal` (static), `platform.intake` (static), `settings.device` (static), `settings.form` (static), +4 more |
+| `/settings/about` | settings | static: operational |
+| `/settings/account` | settings | `account.principal` (static) |
+| `/settings/admin` | settings | static: dense table |
+| `/settings/billing` | settings | static: operational |
+| `/settings/browser` | settings | static: form |
+| `/settings/compliance` | settings | static: operational |
+| `/settings/deletions` | settings | static: form |
+| `/settings/developer` | settings | `webhooks.delivery-log` (static), `webhooks.inbound-list` (list-stagger), `webhooks.manage-list` (list-stagger) |
+| `/settings/device` | settings | `settings.device` (static) |
+| `/settings/devices` | settings | static: form |
+| `/settings/direction` | settings | static: form |
+| `/settings/log-redaction` | settings | static: operational |
+| `/settings/performance` | settings | static: dense table |
+| `/settings/platform-failures` | settings | static: form |
+| `/settings/platform-intake` | settings | `platform.intake` (static) |
+| `/settings/platform-runtime` | settings | static: operational |
+| `/settings/policy` | settings | static: form |
+| `/settings/privacy` | settings | static: dense table |
+| `/settings/residency` | settings | static: form |
+| `/settings/security` | settings | static: operational |
+| `/settings/shortcuts` | settings | `settings.shortcuts` (static) |
+| `/settings/storage` | settings | static: form |
+| `/settings/sub-processors` | settings | static: dense table |
+| `/settings/telemetry` | settings | static: operational |
+| `/settings/updates` | settings | static: form |
+| `/settings/vault-erasure` | settings | `settings.form` (static) |
+| `/settings/vault-metadata` | settings | static: operational |
+| `/settings/windows` | settings | static: form |
+| `/share/[token]` | share | `pages.share-reader` (static) |
+| `/shared` | shared | static: form |
+| `/shared/detail` | shared | static: operational |
+| `/shared/join` | shared | static: operational |
+| `/sites` | sites | `decks.list` (list-stagger), `sites.nav` (static), `sites.publish-sheet` (entrance) |
+| `/skills` | skills | `studio.skills` (static) |
+| `/sleep-tmr` | sleep-tmr | `studio.sleep-consolidation` (static) |
+| `/sources` | sources | static: form |
+| `/spatial` | spatial | `studio.spatial-cognition` (static) |
+| `/srl` | srl | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
+| `/step-up` | step-up | static: form |
+| `/study-session` | study-session | `decks.list` (list-stagger), `selections.saved` (static), `study.timer` (static) |
+| `/study-session/timer` | study-session | `study.timer` (static) |
+| `/successive-relearning` | successive-relearning | `studio.successive-relearning` (static) |
+| `/system-dynamics` | system-dynamics | `studio.system-dynamics` (static) |
+| `/tags` | tags | static: form |
+| `/tasks` | tasks | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
+| `/tasks/finish-day` | tasks | static: operational |
+| `/tasks/projects` | tasks | static: dense table |
+| `/tasks/projects/detail` | tasks | static: dense table |
+| `/tasks/tags` | tasks | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
+| `/tasks/tags/detail` | tasks | static: operational |
+| `/templates` | templates | static: dense table |
+| `/templates/learn` | templates | static: dense table |
+| `/terms` | terms | static: form |
+| `/themes/collections` | themes | static: form |
+| `/themes/harness` | themes | static: form |
+| `/threshold` | threshold | `hud.threshold-liminal` (static), `studio.threshold` (static) |
+| `/triage` | triage | static: operational |
+| `/tutor` | tutor | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
+| `/vault-health` | vault-health | static: form |
+| `/verify` | verify | static: form |
+| `/voice-tutor` | voice-tutor | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
+| `/weakness` | weakness | `studio.generation-practice` (static) |
+| `/weekly` | weekly | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
+| `/workload` | workload | `studio.workload` (static) |
+| `/worklog` | worklog | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
+| `/workspace-admin` | workspace-admin | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
+| `/workspace-audit` | workspace-audit | static: form |
+| `/workspace-members` | workspace-members | `principals.table` (static) |
+| `/workspace-roles` | workspace-roles | static: form |
+| `/world` | world | `ClayIn`/`Stagger` (legacy foundation, unregistered) |
+| `/world/coins` | world | static: operational |
+| `/zpd` | zpd | `studio.dynamic-assessment` (static) |
+
+### 6.3 What the map says
+
+- 90 routes reach a registered surface. Most of them are the studio and HUD families, which
+  is where the product's interactive surfaces concentrate.
+- 48 routes move through the legacy foundation only (`/`, `/courses`, `/notes`, `/tasks`,
+  `/world`, `/palace`, `/search`, `/habits`, and 40 more). They are the real migration debt:
+  the motion is real, and the registry does not know about it. Batch C moves them onto
+  `dashboard.today`, `courses.*` and the other registered ids, then deletes `ClayIn`.
+- 109 routes are static by decision (22 dense tables, 51 forms, 36 operational or diagnostic
+  screens). The map says so per route so that the absence of motion is a recorded choice and
+  not an oversight.
+- 6 routes are the only uncovered first-paint destinations that earn an entrance:
+  `/bookmarks`, `/courses/catalogue`, `/exam-sim/packs`, `/notes/paths`, `/reading/book/[id]`
+  and `/search/result`.
+- 253 rows is the whole project. A route added later without a row fails the coverage test in
+  batch B (`motion-coverage.test.ts`), which is the only way this map stays true.
+
+---
+
+## 7. No-animation zones
+
+Explicitly static, registered as `static` where the surface is registered at all, and reviewed
+as such. This list is as load-bearing as the animated one: most of this product is a reading
+and grading instrument, and a calm reading experience is the correct answer for it.
+
+1. **Long-form reading.** `<Markdown>` prose, lesson theory, notes bodies, AI output, reading
+   views. No reveals, no per-paragraph stagger, no kinetic type, no scroll-linked opacity on
+   body copy.
+2. **Forms and settings.** Every field, toggle, select, checkbox and validation message, on all
+   51 form routes. A form that moves while being filled is a bug. Error and helper text swap
+   without travel.
+3. **Dense tables and grids.** Database views, review queues, gradebooks, admin and diagnostic
+   tables, log views. No row entrance, no hover lift on a row that carries data, no column
+   slide. The only permitted motion is the collapse of a removed row, and only where the row
+   was removed by the person watching.
+4. **In-progress assessment.** Any exam, practice or timed surface while its timer runs.
+   Nothing animates except the timer's own value change.
+5. **Repetitive controls.** Pagination, bulk-selection bars, sort headers, filter chips in a
+   long filter rail, keyboard-shortcut lists, settings search results. These are operated
+   dozens of times per session; movement on each use becomes noise.
+6. **Print and export views** (`/print`, `/pages/print`, certificate print controls). Static
+   by definition.
+7. **Diagnostics and administration** (`/diagnostics/*`, `/dev/*`, `/workspace-*`,
+   `/verify`, `/vault-health`, `/settings/*`). Operational screens where a person is reading
+   state, not being guided through it.
+8. **Lists longer than about 12 items.** Stagger degrades into a queue; long lists render at
    once.
+9. **Anything under `off` or e-ink**, including ambient loops, magnetic pull and story
+   surfaces.
+10. **Content the person is dragging or typing into.** The only thing that moves is what their
+    own pointer moves.
 
 ---
 
-## 7. Registration — the contract every new UI follows
+## 8. Registration contract
 
-Every new UI surface registers once. The registry is the answer to "what motion does this
+Every motion surface registers once. The registry is the answer to "what motion does this
 surface use, and why", and it is what the guard checks.
 
 ```ts
@@ -216,120 +625,154 @@ export const MOTION_SURFACES = {
 } satisfies Record<string, MotionSurfaceSpec>
 ```
 
-A component then uses it in one line:
+A component uses it in one line:
 
 ```tsx
-import { MotionSurface } from '@/motion'
+import { MotionSurface, MotionItem } from '@/motion'
 
 export function DeckList({ decks }) {
   return (
     <MotionSurface id="decks.list" as="section" className="grid gap-3">
-      {decks.map((d) => (
-        <DeckCard key={d.id} deck={d} />
+      {decks.map((deck, i) => (
+        <MotionItem key={deck.id} index={i}>
+          <DeckCard deck={deck} />
+        </MotionItem>
       ))}
     </MotionSurface>
   )
 }
 ```
 
-`MotionSurface` applies the registered archetype's defaults — tokens, travel, stagger cap,
-`once: true`, reduced-motion and tier behaviour — so a new surface inherits the whole system
-without choosing numbers. `id` is typed as `MotionSurfaceId` (a key of the registry), so an
-unregistered surface is a **type error**, not a silent bypass.
+`MotionSurface` applies the registered archetype's defaults (tokens, travel, stagger cap,
+`once: true`, reduced-motion and tier behaviour), so a new surface inherits the system without
+choosing numbers. `id` is typed as `MotionSurfaceId`, so an unregistered surface is a type
+error, not a silent bypass.
 
-For surfaces that need their own control, the same registration is available as a hook:
-`const { animate, tier, reduced } = useMotionSurface('decks.list')`.
+### 8.1 Honest registration (new in revision 2)
 
-Rules for lanes:
+A registry that names surfaces no code reads is worse than no registry, so revision 2 adds one
+optional field and one test:
+
+```ts
+export interface MotionSurfaceSpec {
+  archetype: MotionArchetype
+  purpose: MotionPurpose
+  note: string
+  reduced?: 'instant' | 'fade'
+  tier?: 'all' | 'high-only'
+  /** Where the motion actually lives, when it is not a `MotionSurface` call. */
+  implementedIn?: string
+}
+```
+
+`implementedIn` is for the two honest exceptions: the kit components, whose choreography lives
+inside `src/ui/*` (`implementedIn: 'src/ui/Tabs.tsx'`), and `shell.route`, which is a CSS class
+on `app/template.tsx` (`implementedIn: 'app/template.tsx (.page-enter)'`). The audit test then
+requires every id to be either referenced by code or to declare `implementedIn`, so the
+registry cannot drift into documentation again.
+
+### 8.2 Rules for lanes
 
 1. New UI registers a surface id in the same PR (one entry, one line in the component).
 2. Never hardcode a duration, easing, distance or spring: read `motionTokens`.
-3. Never import `framer-motion` or `gsap` directly in app code — import from `@/motion`.
-   `src/lib/motion.tsx`, `src/lib/gsap.ts` and the `src/ui` kit components are the existing
-   exceptions and stay as they are until their migration batch.
-4. Dense text, forms, tables and in-progress assessments register `static`.
-5. `npm run check:motion` before pushing; it lists unregistered or bypassing files.
+3. Never import `framer-motion` or `gsap` directly in app code; import from `@/motion`.
+   `src/lib/motion.tsx`, `src/lib/gsap.ts`, `src/lib/useGsap*` and `src/ui/*` are the
+   baselined exceptions, and they shrink with each batch, never grow.
+4. Dense text, forms, tables and in-progress assessments register `static`, with the reason in
+   the note.
+5. **Never add a file to `scripts/motion-baseline.json` to make the gate pass.** The baseline
+   is a snapshot of debt, not a permission slip. A new surface registers; it does not get
+   baselined. The baseline may only shrink.
+6. Run `npm run check:motion` before pushing.
 
 ---
 
-## 8. Libraries — what is installed, and the one migration still to run
+## 9. Libraries: what is installed, what stays, what goes
 
-The owner's brief supersedes the older signature's refusals (see §10), so the libraries it
-names are adopted. Every one of them stays behind `@/motion`, so no app component imports a
-motion package directly.
+Revision 1 adopted the brief's libraries. Revision 2 checks each one against what the platform
+now does natively and against what the code actually uses, because "install GSAP, Motion and
+Lenis" would otherwise leave three engines where one is gated.
 
-| Package                 | Decision                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `gsap@3.15.1`           | **Keep** (already installed). Core for multi-beat sequences, count-ups, canvas/3D and scroll-scrubbed story surfaces. 3.15.1 ships ScrollTrigger, ScrollSmoother, SplitText, Flip, Observer and CustomEase in the public package. Loaded lazily through the cached loader, so it is code-split out of the initial chunk.                                                                                                                                                                                                                                                     |
-| `@gsap/react`           | **Install.** `useGSAP()` gives automatic `gsap.context()` cleanup and revert. Used inside the story-surface module only, which is itself dynamically imported, so GSAP never enters the initial chunk.                                                                                                                                                                                                                                                                                                                                                                       |
-| `lenis`                 | **Install, story surfaces only.** `SmoothScroll` wraps a story surface, is destroyed on unmount, and refuses to run under `prefers-reduced-motion: reduce`, e-ink or the low tier — those users get native scroll. Never a global app setting: the app is a 164-route tool with nested scrollers, focus timers and sticky review sessions.                                                                                                                                                                                                                                   |
-| `motion`                | **Adopt as the import target, in one dedicated migration PR.** `motion@14.14.0` is the current name of the same engine as `framer-motion@14.14.0`; installing it today alongside `framer-motion` would ship two copies of the runtime (~40 kB gzip) for a rename. The migration PR installs `motion`, codemods the 14 direct imports plus the `src/ui` kit, and removes `framer-motion` — one mechanical PR, no behaviour change. Until it lands, `src/motion/` imports `framer-motion` and re-exports it, so the migration touches one file plus a codemod and no consumer. |
-| `framer-motion@14.14.0` | **Keep for now** (14 components and the kit depend on it), removed by the migration above.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `rive-react`            | **Not adopted.** No vector state-machine art exists in the product; the brief marks it optional and nothing needs it yet.                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `@react-three/fiber`    | **Not adopted.** `three` is already installed and the 3D surfaces are hand-rolled; a second renderer would double the WebGL payload. The brief allows it "only if the hero warrants it" — no current hero does.                                                                                                                                                                                                                                                                                                                                                              |
-| GSAP `SplitText`        | **Adopted with a hard restriction.** Kinetic type is Latin-only: the primitive refuses to split when the active locale is Arabic or the element resolves to RTL, and falls back to a line/word **mask** (no DOM text surgery), because splitting breaks Arabic shaping and RTL ordering. Body copy is never split at all.                                                                                                                                                                                                                                                    |
+| Package                 | State today        | Decision                                                                                                                                                                                                                                     |
+| ----------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `framer-motion@14.14.0` | Installed, 14.14.0 | **Keep, and it is the primary engine.** It owns entrances, gestures, springs, layout and the whole `src/ui` kit. `src/motion/*` imports it and re-exports what app code needs, so a future rename touches one folder.                          |
+| `gsap@3.15.1`           | Installed, lazily loaded | **Keep.** Two real consumers remain: count-ups (`useGsapCountUp`) and 3D/canvas sequencing. It stays behind `src/lib/gsap.ts` and is code-split out of the initial chunk.                                                                 |
+| `@gsap/react@2.1.2`     | Installed          | **Keep only while a GSAP surface needs `useGSAP()`.** Today the only importer is `src/motion/story.tsx`; if the story module goes (§9.1), this dependency goes with it and `gsap.context().revert()` (already used in `useGsapReveal` and `useGsapCountUp`) remains the cleanup contract. |
+| `lenis@1.3.30`          | Installed, unused  | **Remove.** See §9.1.                                                                                                                                                                                                                         |
+| `motion`                | Not installed      | **Not adopted now.** It is the current name of the same engine at the same version; installing it beside `framer-motion` ships two copies of the runtime for a rename. Revisit as one mechanical PR, not as part of a motion feature.        |
+| `rive-react`            | Not installed      | **Refused.** No vector state-machine art exists in the product.                                                                                                                                                                               |
+| `@react-three/fiber`    | Not installed      | **Refused.** `three` is already installed and the 3D surfaces are hand-rolled; a second renderer doubles the WebGL payload.                                                                                                                    |
+| GSAP `SplitText`        | Available via gsap | **Latin-only, if used at all.** `canSplitText()` refuses RTL documents and Arabic codepoints, because splitting breaks Arabic shaping and order. Body copy is never split.                                                                     |
 
-Net `package.json` change: `+@gsap/react`, `+lenis`, and the `check:motion` script. `motion`
-follows in its own PR.
+### 9.1 The one removal, and why
 
-## 9. Guard, verification and budget
+`src/motion/story.tsx` is imported by nothing (F6), because no hero or narrative section exists
+in `apps/web`. It carries `lenis` (smooth scroll), `ScrollTrigger` (scrub) and `SplitText`. Three
+reasons to reduce it rather than leave it installed:
 
-- `npm run check:motion` — advisory structural check (never fails a PR by default, so the 60+
-  in-flight PRs are untouched): lists `.tsx` files that import `framer-motion`/`gsap`
-  directly, new UI files that never touch `@/motion`, and new `transition-all` occurrences.
-  `--strict` makes it exit non-zero once the migration batches are done.
-- `apps/web/tests/motion-tokens.test.ts` — blocking: asserts `src/motion/tokens.ts` matches
-  the `--ease-*` / `--duration-*` values parsed out of `globals.css`, and that the registry
-  is internally consistent (every archetype has a fallback, every spec has a purpose).
-- `apps/web/tests/motion-surface.test.tsx` — blocking: `MotionSurface` renders the final
-  state under `renderToString` (no hidden inline styles in SSR HTML), and every registered
-  `static` surface produces no motion props.
-- Verification budget: no local builds and no local test runs (AGENTS.md rule 17); the
-  gate is `npm run typecheck`, `npm run lint`, `npm run format:check` plus CI. Bundle delta
-  is measured from the CI build job's reported route sizes, before and after.
-- CLS stays 0 by construction: only `transform`, `opacity` and `clip-path` are animated, and
-  every primitive reserves its final layout box.
+1. **The platform does scroll-bound reveals natively now.** `animation-timeline: view()` and
+   `scroll()` animate on the compositor with no scroll listener, no library and no rAF loop.
+   That is the recommended pattern, and it removes the whole class of jank that Lenis exists to
+   hide.
+2. **Lenis is a liability in this app specifically.** 253 routes, nested scrollers, sticky
+   review sessions, focus timers and `overflow: auto` panels everywhere. Smooth scroll
+   hijacking fights all of them, and it has to be turned off for reduced motion, e-ink, the low
+   tier and every keyboard user anyway, which leaves it running for a minority of sessions.
+3. **Dead code that imports two packages is still dead code.** If a story surface arrives
+   later, the primitive it needs is `ScrollReveal` (CSS, below), not a scroll hijacker.
+
+So the replacement is a **CSS-only `ScrollReveal` primitive** in `src/motion/`: a
+`view-timeline` reveal that animates `opacity` and `translate` only, opts in under
+`prefers-reduced-motion: no-preference`, and degrades to the final state on browsers without
+scroll timelines. No JS, no listener, nothing to clean up, nothing in the initial chunk.
+
+The `@/motion/story` static-import guard stays in place, so a future story surface still cannot
+pull a heavy module into the initial chunk.
+
+**This is the one place revision 2 departs from the letter of the brief**, which named Lenis and
+GSAP for scrollytelling. It is flagged for the owner's decision rather than applied silently:
+the removal happens only after the blueprint is reviewed.
 
 ---
 
-## 10. Where the brief and the older UI signature disagreed — and how it was resolved
+## 10. Guard, verification and budget
 
-The first draft of this blueprint refused scrollytelling, `Lenis`, `@gsap/react`, `SplitText`
-and the `motion` package, because `docs/ui-design-signature.md` said _"no mount-on-load
-choreography for product pages — no scroll reveals on product surfaces at all"_ (§5.5) and
-listed scroll-scrubbed art only for surfaces that did not exist yet (§5.7).
+- `npm run check:motion` (advisory) flags a direct motion import outside the system, a static
+  import of `@/motion/story`, any `transition-all`, and a new `.tsx` file that never touches
+  `@/motion`. `--strict` turns it into a gate; it is a gate for this branch.
+- **Blocking tests:** `motion-tokens` (CSS ↔ token parity and ramp order), `motion-surface`
+  (SSR renders the final state), `motion-audit` (every surface is still under `off`, every
+  animated subtree is gated, sideways travel mirrors), `motion-coverage` (new: every
+  `page.tsx` has a row in §6.2 and every row's archetype is a real registry entry),
+  `motion-ambient` (new: no loop shorter than 18s, no `steps()` keyframe, every loop pauses on
+  `visibilitychange`), `motion-section` (Settings → Motion).
+- **Verification for this branch:** `npm run typecheck`, `npm run lint`, `npm run format:check`,
+  the motion test files, a production build, a measured bundle delta for the routes that
+  changed, and a rendered check at 1440, 1280 and 390 wide, in touch mode, and with
+  `prefers-reduced-motion: reduce`.
+- **Repo law note:** `AGENTS.md` rule 17 says no local builds, because CI is the arbiter. This
+  branch runs the build once, locally, because the owner's brief asks for a measured bundle
+  delta and a clean production build. The build is verification only; nothing about the PR
+  depends on it.
+- **CLS** stays zero by construction: only `transform`, `opacity` and `clip-path` are animated,
+  and every primitive reserves its final layout box.
 
-**The owner has since ruled that the brief wins** (2026-12-01), and the signature was amended
-in this PR: §1 and §5 now name **story surfaces** as the one place scroll may drive motion, and
-a new §5.8 carries the guards. The brief's motion is therefore adopted as asked:
-
-1. **Scroll-driven storytelling** is allowed on **story surfaces** (a hero or key narrative
-   section). Product surfaces — dashboard, review queue, notes, forms, tables, in-progress
-   assessments — stay in operate mode and stay static.
-2. **`Lenis`** is installed and allowed as a story-surface wrapper, off by default, destroyed
-   on unmount, and disabled under reduced motion, e-ink and the low tier.
-3. **`@gsap/react`** is installed; `useGSAP()` supplies the cleanup contract.
-4. **`motion`** is the import target, migrated in one dedicated PR so the 60+ in-flight PRs are
-   not touched by a rename.
-5. **`SplitText`** is available, Latin-only, with a line/word mask fallback for Arabic.
-
-The brief's engineering guards survive as review-gate items and are implemented, not just
-documented: reduced motion is an **off-switch** for scrub and Lenis (final composed state, not
-a fade), no scroll trapping or wheel-eating, every trigger killed on unmount, device tiering
-drops story effects first, and only `transform`/`opacity`/`clip-path` are animated.
+---
 
 ## 11. Rollout
 
-| Batch | Scope                                                                                                                                                                 |
-| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0     | This blueprint.                                                                                                                                                       |
-| 1     | `src/motion/` (tokens, capability, registry, primitives incl. `ScrollScrub`/`SmoothScroll`), `+lenis`/`+@gsap/react`, the guard, the two tests, this doc's companion. |
-| 2     | Wire the route transition and the Today dashboard to the registry; replace `ClayIn`/`Stagger` call sites.                                                             |
-| 3     | The three signature moments (card reveal, grade commit, session complete) rebuilt on the primitives.                                                                  |
-| 4     | Kit migration (`src/ui/*`): shared-layout tabs, sheet/dialog physics, toast.                                                                                          |
-| 5     | `transition-all` → named properties, file by file, guarded by `check:motion --strict`.                                                                                |
-| 6     | 3D/canvas surfaces: poster-first, tier-gated, lazy.                                                                                                                   |
-| 7     | `framer-motion` -> `motion` import migration, one mechanical PR.                                                                                                      |
+Revision 1 shipped batch 0 and batch 1 (the `src/motion/` system, its guard and its tests).
+Batches 2 to 6 were never run, and the audit in §1 shows why: the app kept moving on the older
+foundation. Revision 2 replaces that plan with batches that close measured gaps.
 
-Batches 2–6 are separate PRs. Batch 1 is additive: it changes no existing surface and
-conflicts with nothing in flight.
+| Batch | Scope                                                                                                                                                                            | Status              |
+| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| A     | Registry honesty (`implementedIn`, the audit rule), token alignment (`duration.press`, `story.entrance`, `story.stagger`, `spring.snappy` out of band), ambient loop pause and its test | this branch         |
+| B     | Coverage: the 6 proposed entrances, `static` registrations for the 109 static routes, `motion-coverage.test.ts`                                                                   | this branch         |
+| C     | Legacy migration: the 48 `ClayIn` / `Stagger` routes onto registered ids, then delete `ClayIn`; correct `clayEase` and `claySpring`                                              | next lane           |
+| D     | The brief's story surfaces: CSS `ScrollReveal`, `lenis` and `story.tsx` removed, `story.*` ids reserved until a surface exists                                                     | needs the owner's nod |
+| E     | Performance pass: bundle delta per route, CLS check, `check:perf` entry for motion                                                                                                | after C             |
+
+Batches A and B are additive or internal, change no existing behaviour a person can see, and
+conflict with nothing in flight. C touches components that other lanes also touch, so it goes
+after the current merge queue drains.
