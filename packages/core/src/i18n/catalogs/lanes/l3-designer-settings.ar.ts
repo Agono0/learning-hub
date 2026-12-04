@@ -2046,4 +2046,10 @@ export const ar: Record<string, string> = {
   'dash.tuned.undo': 'تراجع',
   'dash.tuned.undoFailed': 'تعذّر التراجع',
   'dash.tuned.dismiss': 'أغلق ملخص الضبط',
+  'notifications.channel.billing_renewal.description':
+    'تاريخ التجديد قبل التحصيل، وتذكيرا التجربة، والاستئناف بعد الإيقاف، ونهاية الفترة الملغاة.',
+  'notifications.channel.billing_renewal.maxFrequency':
+    'تذكير واحد لكل تجديد، ورسالتان لكل تجربة، وإشعار واحد لكل إيقاف.',
+  'notifications.channel.billing_renewal.offConsequence':
+    'لن تعرف بموعد التحصيل إلا من سجلاتك أنت.',
 }

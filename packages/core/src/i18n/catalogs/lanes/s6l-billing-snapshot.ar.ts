@@ -36,12 +36,6 @@ export const ar: Record<string, string> = {
   's6l.billing.noticeResume': 'تستأنف مساحتك الموقوفة العمل في {date}.',
   's6l.billing.noticeEnded': 'انتهى اشتراكك في {date}.',
   'notifications.channel.billing_renewal.title': 'مواعيد الاشتراك',
-  'notifications.channel.billing_renewal.description':
-    'تاريخ التجديد قبل التحصيل، وتذكيرا التجربة، والاستئناف بعد الإيقاف، ونهاية الفترة الملغاة.',
-  'notifications.channel.billing_renewal.maxFrequency':
-    'تذكير واحد لكل تجديد، ورسالتان لكل تجربة، وإشعار واحد لكل إيقاف.',
-  'notifications.channel.billing_renewal.offConsequence':
-    'لن تعرف بموعد التحصيل إلا من سجلاتك أنت.',
 
   // ── النسخة المصدر المحفوظة (SNAP-1) ─────────────────────────────────────
   's6l.snapshot.settingTitle': 'الاحتفاظ بالنسخة النظيفة من الصفحة الملتقطة',

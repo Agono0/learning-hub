@@ -38,12 +38,6 @@ export const en: Record<string, string> = {
   's6l.billing.noticeResume': 'Your paused workspace resumes on {date}.',
   's6l.billing.noticeEnded': 'Your subscription ended on {date}.',
   'notifications.channel.billing_renewal.title': 'Subscription dates',
-  'notifications.channel.billing_renewal.description':
-    'The renewal date before a charge, the two trial reminders, the resume after a pause and the end of a cancelled period.',
-  'notifications.channel.billing_renewal.maxFrequency':
-    'One reminder per renewal, two mails per trial, one notice per pause.',
-  'notifications.channel.billing_renewal.offConsequence':
-    'You would only learn about a charge from your own records.',
 
   // ── The kept cleaned source (SNAP-1) ─────────────────────────────────────
   's6l.snapshot.settingTitle': 'Keep the cleaned source of a captured page',

@@ -2108,4 +2108,10 @@ export const en: Record<string, string> = {
   'dash.tuned.undo': 'Undo',
   'dash.tuned.undoFailed': 'Undo failed',
   'dash.tuned.dismiss': 'Dismiss tuning summary',
+  'notifications.channel.billing_renewal.description':
+    'The renewal date before a charge, the two trial reminders, the resume after a pause and the end of a cancelled period.',
+  'notifications.channel.billing_renewal.maxFrequency':
+    'One reminder per renewal, two mails per trial, one notice per pause.',
+  'notifications.channel.billing_renewal.offConsequence':
+    'You would only learn about a charge from your own records.',
 }
