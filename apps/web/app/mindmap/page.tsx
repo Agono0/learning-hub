@@ -283,7 +283,7 @@ export default function MindmapPage() {
       </div>
 
       <div ref={modeToggleRef} className="flex items-center justify-end">
-        <div className="flex items-center gap-1 rounded-xl border border-(--glass-border) bg-(--hub-panel-2) p-1 text-xs">
+        <div className="flex items-center gap-1 rounded-xl border border-(--glass-border) bg-neutral-50 dark:bg-(--hub-panel-2) p-1 text-xs">
           <button
             type="button"
             onClick={() => setStudioMode('studio')}
@@ -313,7 +313,7 @@ export default function MindmapPage() {
 
       {studioMode === 'studio' ? (
         <div className="space-y-4">
-          <div className="flex items-center justify-between gap-4 rounded-xl border border-(--glass-border) bg-(--hub-panel-2) px-4 py-2.5">
+          <div className="flex items-center justify-between gap-4 rounded-xl border border-(--glass-border) bg-neutral-50 dark:bg-(--hub-panel-2) px-4 py-2.5">
             <div className="flex items-center gap-3">
               <span className="text-xs font-semibold uppercase tracking-wider text-faint">
                 Selected Map:
@@ -326,7 +326,7 @@ export default function MindmapPage() {
                   if (map) handleSelectMindmap(map)
                   else handleNew()
                 }}
-                className="rounded-lg border border-(--glass-border) bg-(--hub-panel-2) px-3 py-1.5 text-xs text-secondary"
+                className="rounded-lg border border-(--glass-border) bg-neutral-50 dark:bg-(--hub-panel-2) px-3 py-1.5 text-xs text-secondary"
               >
                 <option value="">(New Draft Map)</option>
                 {mindmapsData?.mindmaps?.map((m) => (
@@ -409,7 +409,7 @@ export default function MindmapPage() {
                     className={`group flex items-center justify-between rounded-lg px-3 py-2 text-xs cursor-pointer transition-colors ${
                       isSelected
                         ? 'bg-indigo-600/20 text-indigo-300 font-medium border border-indigo-500/30'
-                        : 'text-faint hover:bg-(--hub-panel-2) hover:text-body'
+                        : 'text-faint hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2) hover:text-body'
                     }`}
                   >
                     <span className="truncate flex-1">{m.title}</span>
@@ -445,7 +445,7 @@ export default function MindmapPage() {
                   className="input text-base font-semibold max-w-sm"
                 />
 
-                <div className="flex items-center gap-1 rounded-lg bg-(--hub-panel-2) p-1 text-xs">
+                <div className="flex items-center gap-1 rounded-lg bg-neutral-50 dark:bg-(--hub-panel-2) p-1 text-xs">
                   <button
                     type="button"
                     onClick={() => setViewMode('visual')}
@@ -557,7 +557,7 @@ export default function MindmapPage() {
                     })}
                   </svg>
 
-                  <div className="absolute bottom-3 end-3 rounded bg-(--hub-panel-2) px-2.5 py-1 text-xs text-tertiary border border-(--glass-border)">
+                  <div className="absolute bottom-3 end-3 rounded bg-neutral-50 dark:bg-(--hub-panel-2) px-2.5 py-1 text-xs text-tertiary border border-(--glass-border)">
                     {mindmap.nodes.length} nodes · Radial layout
                   </div>
                 </div>

@@ -68,7 +68,7 @@ export default function ScaffoldingPage() {
             dark token ramp to them: in light mode text-secondary/ac-text resolve to dark inks
             and measured 1.2-1.94:1 on the navy card (AA floor 4.5:1). */}
         <div className="dark grid grid-cols-1 gap-4 text-xs leading-relaxed text-secondary md:grid-cols-3">
-          <div className="rounded-xl border border-(--glass-border) bg-(--hub-panel-2) p-4">
+          <div className="rounded-xl border border-(--glass-border) bg-neutral-50 dark:bg-(--hub-panel-2) p-4">
             <strong className="mb-1 block text-ac-text">
               1. The Fading Effect (Renkl & Atkinson)
             </strong>
@@ -78,7 +78,7 @@ export default function ScaffoldingPage() {
               preserving sub-goal schemas while reducing cognitive friction.
             </p>
           </div>
-          <div className="rounded-xl border border-(--glass-border) bg-(--hub-panel-2) p-4">
+          <div className="rounded-xl border border-(--glass-border) bg-neutral-50 dark:bg-(--hub-panel-2) p-4">
             <strong className="mb-1 block text-ac-text">
               2. Working Memory Budget (Sweller & Cowan)
             </strong>
@@ -88,7 +88,7 @@ export default function ScaffoldingPage() {
               protecting against working memory saturation.
             </p>
           </div>
-          <div className="rounded-xl border border-(--glass-border) bg-(--hub-panel-2) p-4">
+          <div className="rounded-xl border border-(--glass-border) bg-neutral-50 dark:bg-(--hub-panel-2) p-4">
             <strong className="mb-1 block text-ac-text">
               3. The Expertise Reversal Effect (Kalyuga)
             </strong>

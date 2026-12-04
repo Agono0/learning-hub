@@ -251,7 +251,7 @@ export default function WeeklyPage() {
                   title={`${d.date}: ${d.reviews} reviews, ${d.correct} passed`}
                 >
                   <div
-                    className={`w-full rounded-t-sm ${d.reviews > 0 && d.correct / d.reviews >= 0.9 ? 'bg-emerald-500' : d.reviews > 0 ? 'bg-indigo-500' : 'bg-(--hub-border)'}`}
+                    className={`w-full rounded-t-sm ${d.reviews > 0 && d.correct / d.reviews >= 0.9 ? 'bg-emerald-500' : d.reviews > 0 ? 'bg-indigo-500' : 'bg-neutral-200 dark:bg-(--hub-border)'}`}
                     style={{ height: `${Math.max(4, (d.reviews / dayMax) * 100)}%` }}
                   />
                 </div>

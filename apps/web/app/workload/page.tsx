@@ -64,7 +64,7 @@ export default function WorkloadStudioPage() {
       <MotionSurface
         id="workload.page"
         delayS={staggerDelay(2)}
-        className="rounded-2xl border border-(--glass-border) bg-(--hub-panel) p-6"
+        className="rounded-2xl border border-(--glass-border) bg-white dark:bg-(--hub-panel) p-6"
       >
         <div className="flex items-center gap-2.5 mb-3">
           <Sparkles className="h-5 w-5 text-indigo-400" />

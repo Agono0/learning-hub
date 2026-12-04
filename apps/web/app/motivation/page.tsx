@@ -704,7 +704,7 @@ function SeasonalStudyPassSection() {
       </div>
 
       {/* Progress Bar */}
-      <div className="h-2 w-full rounded-full bg-(--hub-border) overflow-hidden">
+      <div className="h-2 w-full rounded-full bg-neutral-200 dark:bg-(--hub-border) overflow-hidden">
         {/* Transform-only motion law: the tier bar scales along X. */}
         <div
           className="h-full w-full origin-left rtl:origin-right bg-gradient-to-r rtl:bg-gradient-to-l from-amber-500 to-indigo-500 transition-transform duration-500"
@@ -733,7 +733,7 @@ function SeasonalStudyPassSection() {
                     ? 'border-emerald-500/30 bg-emerald-500/10 text-secondary'
                     : isUnlocked
                       ? 'border-amber-500/40 bg-amber-500/10 text-strong shadow-md'
-                      : 'border-(--glass-border) bg-(--hub-panel-2) opacity-60 text-tertiary'
+                      : 'border-(--glass-border) bg-neutral-50 dark:bg-(--hub-panel-2) opacity-60 text-tertiary'
                 }`}
               >
                 <div>

@@ -862,7 +862,7 @@ export default function WorldPage() {
                 return (
                   <div
                     key={item.id}
-                    className={`border ${RARITY_CARD[item.rarity]} rounded-2xl overflow-hidden flex flex-col bg-(--hub-panel) shadow-sm transition-colors`}
+                    className={`border ${RARITY_CARD[item.rarity]} rounded-2xl overflow-hidden flex flex-col bg-white dark:bg-(--hub-panel) shadow-sm transition-colors`}
                   >
                     {/* Thumbnail — tap to open the 3D preview portal */}
                     <button

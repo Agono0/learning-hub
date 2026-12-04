@@ -50,7 +50,7 @@ export default function FlexibilityPage() {
 
       {/* Scientific Foundation Overview Cards */}
       <div ref={revealRef} className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-(--glass-border) bg-(--hub-panel-2) p-4">
+        <div className="rounded-xl border border-(--glass-border) bg-neutral-50 dark:bg-(--hub-panel-2) p-4">
           <div className="flex items-center gap-2 font-bold text-xs text-status-info-text uppercase tracking-wider">
             <Layers className="h-4 w-4" />
             <span>Landscape Criss-Crossing</span>
@@ -62,7 +62,7 @@ export default function FlexibilityPage() {
           </p>
         </div>
 
-        <div className="rounded-xl border border-(--glass-border) bg-(--hub-panel-2) p-4">
+        <div className="rounded-xl border border-(--glass-border) bg-neutral-50 dark:bg-(--hub-panel-2) p-4">
           <div className="flex items-center gap-2 font-bold text-xs text-ac-text uppercase tracking-wider">
             <Brain className="h-4 w-4" />
             <span>Multi-Perspective Dispersion</span>
@@ -74,7 +74,7 @@ export default function FlexibilityPage() {
           </p>
         </div>
 
-        <div className="rounded-xl border border-(--glass-border) bg-(--hub-panel-2) p-4">
+        <div className="rounded-xl border border-(--glass-border) bg-neutral-50 dark:bg-(--hub-panel-2) p-4">
           <div className="flex items-center gap-2 font-bold text-xs text-status-success-text uppercase tracking-wider">
             <Sparkles className="h-4 w-4" />
             <span>Reductive Trap Immunity</span>
