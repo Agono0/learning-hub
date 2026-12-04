@@ -28,6 +28,7 @@ export const READING_LANES = [
   'l6m-multidoc',
   'l6u-reading-lists',
   'l6z-lookup',
+  'l6-source-trash',
   's5-reading-callers',
   'l6-reading-literals',
   's5-reading-pen',

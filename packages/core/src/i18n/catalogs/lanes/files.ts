@@ -173,7 +173,9 @@ import { en as en_l5s_billing_settle } from './l5s-billing-settle'
 import { en as en_l5v_billing_tax } from './l5v-billing-tax'
 import { en as en_l5v_vault_erase } from './l5v-vault-erase'
 import { en as en_l6_learning_capture } from './l6-learning-capture'
+import { en as en_l6_reading_literals } from './l6-reading-literals'
 import { en as en_l6_retention_planner } from './l6-retention-planner'
+import { en as en_l6_source_trash } from './l6-source-trash'
 import { en as en_l6b_reading_panels } from './l6b-reading-panels'
 import { en as en_l6c_capture_surfaces } from './l6c-capture-surfaces'
 import { en as en_l6c_card_schedule } from './l6c-card-schedule'
@@ -210,7 +212,6 @@ import { en as en_quotes_library } from './quotes-library'
 import { en as en_remedial_panel } from './remedial-panel'
 import { en as en_rfg_retrieval_page } from './rfg-retrieval-page'
 import { en as en_s5_reading_callers } from './s5-reading-callers'
-import { en as en_l6_reading_literals } from './l6-reading-literals'
 import { en as en_s5_reading_pen } from './s5-reading-pen'
 import { en as en_s5_reading_welcome } from './s5-reading-welcome'
 import { en as en_s5ink_layers } from './s5ink-layers'
@@ -389,7 +390,9 @@ import { ar as ar_l5s_billing_settle } from './l5s-billing-settle.ar'
 import { ar as ar_l5v_billing_tax } from './l5v-billing-tax.ar'
 import { ar as ar_l5v_vault_erase } from './l5v-vault-erase.ar'
 import { ar as ar_l6_learning_capture } from './l6-learning-capture.ar'
+import { ar as ar_l6_reading_literals } from './l6-reading-literals.ar'
 import { ar as ar_l6_retention_planner } from './l6-retention-planner.ar'
+import { ar as ar_l6_source_trash } from './l6-source-trash.ar'
 import { ar as ar_l6b_reading_panels } from './l6b-reading-panels.ar'
 import { ar as ar_l6c_capture_surfaces } from './l6c-capture-surfaces.ar'
 import { ar as ar_l6c_card_schedule } from './l6c-card-schedule.ar'
@@ -426,7 +429,6 @@ import { ar as ar_quotes_library } from './quotes-library.ar'
 import { ar as ar_remedial_panel } from './remedial-panel.ar'
 import { ar as ar_rfg_retrieval_page } from './rfg-retrieval-page.ar'
 import { ar as ar_s5_reading_callers } from './s5-reading-callers.ar'
-import { ar as ar_l6_reading_literals } from './l6-reading-literals.ar'
 import { ar as ar_s5_reading_pen } from './s5-reading-pen.ar'
 import { ar as ar_s5_reading_welcome } from './s5-reading-welcome.ar'
 import { ar as ar_s5ink_layers } from './s5ink-layers.ar'
@@ -616,7 +618,9 @@ export const LANE_FILES: Record<
   'l5v-billing-tax': { en: en_l5v_billing_tax, ar: ar_l5v_billing_tax },
   'l5v-vault-erase': { en: en_l5v_vault_erase, ar: ar_l5v_vault_erase },
   'l6-learning-capture': { en: en_l6_learning_capture, ar: ar_l6_learning_capture },
+  'l6-reading-literals': { en: en_l6_reading_literals, ar: ar_l6_reading_literals },
   'l6-retention-planner': { en: en_l6_retention_planner, ar: ar_l6_retention_planner },
+  'l6-source-trash': { en: en_l6_source_trash, ar: ar_l6_source_trash },
   'l6b-reading-panels': { en: en_l6b_reading_panels, ar: ar_l6b_reading_panels },
   'l6c-capture-surfaces': { en: en_l6c_capture_surfaces, ar: ar_l6c_capture_surfaces },
   'l6c-card-schedule': { en: en_l6c_card_schedule, ar: ar_l6c_card_schedule },
@@ -653,7 +657,6 @@ export const LANE_FILES: Record<
   'remedial-panel': { en: en_remedial_panel, ar: ar_remedial_panel },
   'rfg-retrieval-page': { en: en_rfg_retrieval_page, ar: ar_rfg_retrieval_page },
   's5-reading-callers': { en: en_s5_reading_callers, ar: ar_s5_reading_callers },
-  'l6-reading-literals': { en: en_l6_reading_literals, ar: ar_l6_reading_literals },
   's5-reading-pen': { en: en_s5_reading_pen, ar: ar_s5_reading_pen },
   's5-reading-welcome': { en: en_s5_reading_welcome, ar: ar_s5_reading_welcome },
   's5ink-layers': { en: en_s5ink_layers, ar: ar_s5ink_layers },

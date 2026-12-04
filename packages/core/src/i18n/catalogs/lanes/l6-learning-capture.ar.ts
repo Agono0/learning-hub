@@ -904,8 +904,9 @@ export const ar: Record<string, string> = {
   'l6.rcopy.hlSkippedCap': 'المستبعد: {count}. الحد الأقصى 50 مسودة لكل إجراء.',
   'l6.rcopy.hlDraftNote': 'يصبح الاقتباس الوجه الخلفي. اختر مجموعة واكتب وجهًا أماميًا لكل بطاقة تريدها.',
   'l6.rcopy.srcCleanFail': 'تعذّر إكمال التنظيف.',
-  'l6.rcopy.srcDeletedDetach': 'تم حذف {title}. تبقى البطاقات التي احتفظت بها لك، دون رابط إلى المصدر.',
-  'l6.rcopy.srcDeleted': 'تم حذف {title}.',
+  'l6.rcopy.srcDeletedDetach':
+    '{title} في سلة المحذوفات. البطاقات التي احتفظت بها ما زالت لك، واستعادته تربطها بها من جديد.',
+  'l6.rcopy.srcDeleted': '{title} في سلة المحذوفات، ويمكن استعادته منها.',
   'l6.rcopy.srcDeleteFail': 'تعذّر حذف العنصر.',
   'l6.rcopy.srcRemovable': 'قابل للإزالة',
   'l6.rcopy.srcPart': 'جزء من العنصر',

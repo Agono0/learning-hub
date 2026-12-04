@@ -47,6 +47,7 @@ import {
   type Sq3rQuestionItem,
 } from '../schema'
 import { withTransaction } from '../transaction'
+import { trashSource } from './source-trash'
 
 export type SourceRow = typeof sources.$inferSelect
 export type HighlightRow = typeof highlights.$inferSelect
@@ -296,18 +297,15 @@ export function updateSource(
 }
 
 /**
- * Delete a reading source and all associated highlights and SQ3R sessions atomically.
+ * Delete a reading source the way the app deletes it: the source and everything it held (highlights
+ * with their card links, SQ3R sessions, book chapters and pages) go to the source trash for 30 days
+ * (`restoreSource`), and the permanent sync tombstone is recorded. Returns false for an unknown id.
  */
-export function deleteSource(id: number, opts: { db?: LearningHubDB } = {}): boolean {
-  const commit = pendingTombstone('sources', id, opts.db)
-  const ok = withTransaction((tx) => {
-    tx.delete(sq3rSessions).where(eq(sq3rSessions.sourceId, id)).run()
-    tx.delete(highlights).where(eq(highlights.sourceId, id)).run()
-    const result = tx.delete(sources).where(eq(sources.id, id)).run()
-    return (result.changes ?? 0) > 0
-  }, opts.db)
-  if (ok) commit()
-  return ok
+export function deleteSource(
+  id: number,
+  opts: { now?: Date; db?: LearningHubDB } = {},
+): boolean {
+  return trashSource(id, opts) !== null
 }
 
 /**

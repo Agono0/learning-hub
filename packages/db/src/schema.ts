@@ -488,6 +488,26 @@ export const highlightTrash = table(
 )
 export type HighlightTrashRow = typeof highlightTrash.$inferSelect
 
+/** Deleted reading sources kept for 30 days as one snapshot (migration 683). Device-local. */
+export const sourceTrash = table(
+  'source_trash',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    sourceId: integer('source_id').notNull(),
+    title: text('title').notNull(),
+    kind: text('kind').notNull(),
+    snapshotJson: text('snapshot_json').notNull(),
+    highlightCount: integer('highlight_count').notNull().default(0),
+    deletedAt: text('deleted_at').notNull(),
+    expiresAt: text('expires_at').notNull(),
+  },
+  (t) => [
+    index('source_trash_expires_idx').on(t.expiresAt),
+    index('source_trash_source_idx').on(t.sourceId),
+  ],
+)
+export type SourceTrashRow = typeof sourceTrash.$inferSelect
+
 export interface Sq3rQuestionItem {
   id: string
   question: string

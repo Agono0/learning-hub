@@ -936,8 +936,9 @@ export const en: Record<string, string> = {
   'l6.rcopy.hlSkippedCap': '{count} left out: at most 50 drafts per action.',
   'l6.rcopy.hlDraftNote': 'The quote becomes the back. Choose a deck and write a front for each card you want.',
   'l6.rcopy.srcCleanFail': 'The cleanup could not finish.',
-  'l6.rcopy.srcDeletedDetach': '{title} deleted. The cards you kept are still yours, without a source link.',
-  'l6.rcopy.srcDeleted': '{title} deleted.',
+  'l6.rcopy.srcDeletedDetach':
+    '{title} is in the trash. The cards you kept are still yours, and restoring it links them again.',
+  'l6.rcopy.srcDeleted': '{title} is in the trash, and can be restored from it.',
   'l6.rcopy.srcDeleteFail': 'The item could not be deleted.',
   'l6.rcopy.srcRemovable': 'removable',
   'l6.rcopy.srcPart': 'part of the item',

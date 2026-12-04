@@ -48,7 +48,6 @@ import {
   type DeletePlan,
   type SessionMemory,
   sourceGoneNoteKey,
-  trashNoteKey,
   trashNoteParams,
   type DeleteChoices,
   type DeleteKind,
@@ -191,13 +190,8 @@ export function ReadingSourceTools({
   const remove = async () => {
     setBusy(true)
     try {
-      // A card that is kept loses its link to the source it came from, and says so on the card.
-      if (deletePlan.detachCards) {
-        for (const row of highlights) {
-          if (row.cardId === null || row.cardId === undefined) continue
-          await apiSend('/api/reading/highlights', 'PATCH', { id: row.id, cardId: null })
-        }
-      }
+      // The source goes to Deleted sources with its highlights and their card links, so a restore
+      // brings the links back. Clearing the link first would lose it.
       await apiSend(`/api/reading/${source.id}`, 'DELETE')
       sessionMemory = rememberChoice(sessionMemory, deletePlan, remember)
       setNoteDetail(undefined)
@@ -326,7 +320,7 @@ export function ReadingSourceTools({
               </div>
             ))}
             <p className="text-tertiary">
-              {t(trashNoteKey(), trashNoteParams())}
+              {t('l6.sourceTrash.note', trashNoteParams())}
               {deletePlan.detachCards ? ` ${t(sourceGoneNoteKey())}` : ''}
             </p>
             <label className="flex items-center gap-2">

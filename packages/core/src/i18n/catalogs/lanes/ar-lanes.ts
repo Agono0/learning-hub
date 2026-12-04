@@ -171,7 +171,9 @@ import { ar as ar_l5s_billing_settle } from './l5s-billing-settle.ar'
 import { ar as ar_l5v_billing_tax } from './l5v-billing-tax.ar'
 import { ar as ar_l5v_vault_erase } from './l5v-vault-erase.ar'
 import { ar as ar_l6_learning_capture } from './l6-learning-capture.ar'
+import { ar as ar_l6_reading_literals } from './l6-reading-literals.ar'
 import { ar as ar_l6_retention_planner } from './l6-retention-planner.ar'
+import { ar as ar_l6_source_trash } from './l6-source-trash.ar'
 import { ar as ar_l6b_reading_panels } from './l6b-reading-panels.ar'
 import { ar as ar_l6c_capture_surfaces } from './l6c-capture-surfaces.ar'
 import { ar as ar_l6c_card_schedule } from './l6c-card-schedule.ar'
@@ -208,7 +210,6 @@ import { ar as ar_quotes_library } from './quotes-library.ar'
 import { ar as ar_remedial_panel } from './remedial-panel.ar'
 import { ar as ar_rfg_retrieval_page } from './rfg-retrieval-page.ar'
 import { ar as ar_s5_reading_callers } from './s5-reading-callers.ar'
-import { ar as ar_l6_reading_literals } from './l6-reading-literals.ar'
 import { ar as ar_s5_reading_pen } from './s5-reading-pen.ar'
 import { ar as ar_s5_reading_welcome } from './s5-reading-welcome.ar'
 import { ar as ar_s5ink_layers } from './s5ink-layers.ar'
@@ -389,7 +390,9 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_l5v_billing_tax,
   ar_l5v_vault_erase,
   ar_l6_learning_capture,
+  ar_l6_reading_literals,
   ar_l6_retention_planner,
+  ar_l6_source_trash,
   ar_l6b_reading_panels,
   ar_l6c_capture_surfaces,
   ar_l6c_card_schedule,
@@ -426,7 +429,6 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_remedial_panel,
   ar_rfg_retrieval_page,
   ar_s5_reading_callers,
-  ar_l6_reading_literals,
   ar_s5_reading_pen,
   ar_s5_reading_welcome,
   ar_s5ink_layers,

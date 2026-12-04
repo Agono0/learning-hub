@@ -61,6 +61,9 @@ const KNOWN_ENGLISH_LITERALS_ON_READING: string[] = [
   EN_ALL['l6u.export.markdown']!,
   "⁨PDF⁩ · ⁨62⁩% · الأولوية ⁨2⁩ · ⁨قيد القراءة⁩",
   "⁨EPUB⁩ · ⁨18⁩% · الأولوية ⁨1⁩ · ⁨غير مقروء⁩",
+  "⁨The River and Its Delta⁩، لا تظليلات، حُذف في ⁨⁩، يمكن استعادته حتى ⁨⁩",
+  "⁨Notes on Attention⁩، لا تظليلات، حُذف في ⁨⁩، يمكن استعادته حتى ⁨⁩",
+  "⁨Two Columns, One Page⁩، لا تظليلات، حُذف في ⁨⁩، يمكن استعادته حتى ⁨⁩",
 ]
 
 /**

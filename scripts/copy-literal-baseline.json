@@ -1031,6 +1031,7 @@
   "packages/db/tests/natural-key-goals-commitments.test.ts:102|Weekly review": "l6.automation.reviewTitle",
   "packages/db/tests/natural-key-goals-commitments.test.ts:119|Weekly review": "l6.automation.reviewTitle",
   "packages/db/tests/natural-key-goals-commitments.test.ts:151|Weekly review": "l6.automation.reviewTitle",
+  "packages/db/tests/reading-source-trash.test.ts:81|expired": "c8.ann.expired",
   "packages/db/tests/retrieval-repo.test.ts:2|Read but never tested": "dash.widget.untested",
   "packages/db/tests/sp-tasks-repos.test.ts:375|Every 3 days": "updates.interval.72",
   "packages/db/tests/sp-tasks-repos.test.ts:384|Every 3 days": "updates.interval.72"

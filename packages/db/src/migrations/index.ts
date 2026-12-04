@@ -363,6 +363,7 @@ import { deckPresetsMigration } from './456-deck-presets'
 import { deckPresetIdentityMigration } from './533-deck-preset-identity'
 import { annotationLogMigration } from './511-annotation-log'
 import { highlightTrashMigration } from './512-highlight-trash'
+import { sourceTrashMigration } from './683-source-trash'
 import { highlightShownSnoozeMigration } from './513-highlight-shown-snooze'
 import { sourcePositionWordMigration } from './514-source-position-word'
 import { blockDirectionMigration } from './483-block-direction'
@@ -884,6 +885,8 @@ export const MIGRATIONS: readonly Migration[] = [
   // The image a capture keeps (OCR-001 rule 2). Number 632, section 3 slice S11: base64 text for the
   // reason form_upload_blobs is, keyed by the outbox client id so a retried upload returns its row.
   captureAttachmentsMigration,
+  // Reading source trash. Number 683, section 5 slice S5-RV5j: one snapshot row per deleted source.
+  sourceTrashMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

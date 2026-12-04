@@ -24,6 +24,7 @@ import { en as en_l6d_reading_studio } from '@learning-hub/core/i18n/catalogs/la
 import { en as en_l6m_multidoc } from '@learning-hub/core/i18n/catalogs/lanes/l6m-multidoc'
 import { en as en_l6u_reading_lists } from '@learning-hub/core/i18n/catalogs/lanes/l6u-reading-lists'
 import { en as en_l6z_lookup } from '@learning-hub/core/i18n/catalogs/lanes/l6z-lookup'
+import { en as en_l6_source_trash } from '@learning-hub/core/i18n/catalogs/lanes/l6-source-trash'
 import { en as en_s5_reading_callers } from '@learning-hub/core/i18n/catalogs/lanes/s5-reading-callers'
 import { en as en_l6_reading_literals } from '@learning-hub/core/i18n/catalogs/lanes/l6-reading-literals'
 import { en as en_s5_reading_pen } from '@learning-hub/core/i18n/catalogs/lanes/s5-reading-pen'
@@ -36,6 +37,7 @@ registerLaneCatalogs({
   'l6m-multidoc': en_l6m_multidoc,
   'l6u-reading-lists': en_l6u_reading_lists,
   'l6z-lookup': en_l6z_lookup,
+  'l6-source-trash': en_l6_source_trash,
   's5-reading-callers': en_s5_reading_callers,
   'l6-reading-literals': en_l6_reading_literals,
   's5-reading-pen': en_s5_reading_pen,
