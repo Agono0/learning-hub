@@ -12,9 +12,9 @@
 import React from 'react'
 import { Brain, Compass, Layers, Users } from 'lucide-react'
 import { PageHeader } from '@/ui'
-import { ClayIn } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { CognitiveApprenticeshipStudio } from '@/components/CognitiveApprenticeshipStudio'
+import { MotionSurface } from '@/motion'
 
 export default function CognitiveApprenticeshipPage() {
   // GSAP moment for this page: the studio workbench rises in with a capped
@@ -22,7 +22,7 @@ export default function CognitiveApprenticeshipPage() {
   // container — one animation owner per element).
   const studioRevealRef = useGsapReveal<HTMLDivElement>()
   return (
-    <ClayIn as="div" className="space-y-6">
+    <MotionSurface id="apprenticeship.page" as="div" className="space-y-6">
       {/* Page Header */}
       <PageHeader
         title="Cognitive Apprenticeship & Expert Modeling Studio"
@@ -53,6 +53,6 @@ export default function CognitiveApprenticeshipPage() {
       <div ref={studioRevealRef}>
         <CognitiveApprenticeshipStudio />
       </div>
-    </ClayIn>
+    </MotionSurface>
   )
 }

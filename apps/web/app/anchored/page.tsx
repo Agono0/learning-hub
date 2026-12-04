@@ -4,8 +4,8 @@
  */
 
 import React from 'react'
-import { ClayIn } from '@/lib/motion'
 import { AnchoredInstructionStudio } from '@/components/AnchoredInstructionStudio'
+import { MotionSurface } from '@/motion'
 
 export const metadata = {
   title: 'Anchored Instruction Studio | Learning HUB',
@@ -15,8 +15,8 @@ export const metadata = {
 
 export default function AnchoredInstructionPage() {
   return (
-    <ClayIn as="div" className="container mx-auto space-y-5">
+    <MotionSurface id="anchored.page" as="div" className="container mx-auto space-y-5">
       <AnchoredInstructionStudio />
-    </ClayIn>
+    </MotionSurface>
   )
 }

@@ -34,9 +34,10 @@ import {
   TextField,
   Skeleton,
 } from '@/ui'
-import { ClayIn, staggerDelay } from '@/lib/motion'
+import { staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { reportWriteFailure } from '@/lib/write-failure'
+import { MotionSurface } from '@/motion'
 
 type Mode = 'create' | 'import'
 
@@ -431,12 +432,12 @@ function NewCourse() {
       {/* Entrance beats: header → step panels rise in sequence. SSR-safe —
           ClayIn renders the final state server-side and animates client-side
           only when motionOK() allows (reduced-motion / e-ink never see it). */}
-      <ClayIn>
+      <MotionSurface id="courses.new.page">
         <PageHeader
           title="New course"
           subtitle="Any AI can write it; Learning HUB turns it into a real course. JSON, YAML and Markdown all work."
         />
-      </ClayIn>
+      </MotionSurface>
       <Tabs
         label="How do you want to add a course?"
         value={mode}
@@ -448,17 +449,17 @@ function NewCourse() {
       />
       {mode === 'create' ? (
         <>
-          <ClayIn delayS={staggerDelay(1)}>
+          <MotionSurface id="courses.new.page" delayS={staggerDelay(1)}>
             <PromptBuilder />
-          </ClayIn>
-          <ClayIn delayS={staggerDelay(2)}>
+          </MotionSurface>
+          <MotionSurface id="courses.new.page" delayS={staggerDelay(2)}>
             <ImportPanel step={3} />
-          </ClayIn>
+          </MotionSurface>
         </>
       ) : (
-        <ClayIn delayS={staggerDelay(1)}>
+        <MotionSurface id="courses.new.page" delayS={staggerDelay(1)}>
           <ImportPanel />
-        </ClayIn>
+        </MotionSurface>
       )}
     </div>
   )

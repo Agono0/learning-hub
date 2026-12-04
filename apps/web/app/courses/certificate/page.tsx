@@ -14,7 +14,7 @@ import { Award } from 'lucide-react'
 import { curriculumApi, curriculumKeys } from '@/lib/curriculum-api'
 import { useIdParam } from '@/lib/use-id-param'
 import { Button, Callout, EmptyState, PageHeader, Panel, Skeleton } from '@/ui'
-import { ClayIn, staggerDelay } from '@/lib/motion'
+import { staggerDelay } from '@/lib/motion'
 import { PartyPopper } from 'lucide-react'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { sheetFacts, type SheetSnapshot } from '@learning-hub/core/courses'
@@ -24,6 +24,7 @@ import { planCertificateExport, printSetFromDesignsRoute } from '@/lib/certifica
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { MotionSurface } from '@/motion'
 
 function displayExpiry(expiresAt: string | null): 'issued' | 'expired' {
   return expiresAt !== null && Date.parse(expiresAt) <= Date.now() ? 'expired' : 'issued'
@@ -114,16 +115,16 @@ function Certificate() {
       <div className="print:hidden">
         {/* Entrance beat: header first. SSR-safe — ClayIn renders the final
             state server-side and animates client-side only when motionOK(). */}
-        <ClayIn>
+        <MotionSurface id="courses.certificate.page">
           <PageHeader
             title="Certificate"
             icon={<Award className="h-6 w-6 text-status-warning-text" />}
           />
-        </ClayIn>
+        </MotionSurface>
       </div>
 
       {!issued && !data.eligible && (
-        <ClayIn delayS={staggerDelay(1)}>
+        <MotionSurface id="courses.certificate.page" delayS={staggerDelay(1)}>
           <Panel title="Almost there">
             <ul className="list-disc space-y-1 ps-5 text-sm">
               {data.missing.map((m, i) => (
@@ -131,11 +132,11 @@ function Certificate() {
               ))}
             </ul>
           </Panel>
-        </ClayIn>
+        </MotionSurface>
       )}
 
       {!issued && data.eligible && (
-        <ClayIn delayS={staggerDelay(1)}>
+        <MotionSurface id="courses.certificate.page" delayS={staggerDelay(1)}>
           <Panel>
             <p className="flex items-center gap-2 text-sm">
               <PartyPopper className="h-4 w-4 text-status-warning-text" aria-hidden />
@@ -152,14 +153,14 @@ function Certificate() {
             </Button>
             {claim.error && <Callout tone="danger">{claim.error.message}</Callout>}
           </Panel>
-        </ClayIn>
+        </MotionSurface>
       )}
 
       {issued && (
         <>
-          <ClayIn delayS={staggerDelay(1)} y={10}>
+          <MotionSurface id="courses.certificate.page" delayS={staggerDelay(1)} y={10}>
             {facts ? <CertificateSheet facts={facts} t={t} locale={locale} /> : null}
-          </ClayIn>
+          </MotionSurface>
           <SheetControls
             includeScore={includeScore}
             onIncludeScore={setIncludeScore}

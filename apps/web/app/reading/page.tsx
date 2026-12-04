@@ -51,7 +51,6 @@ import { apiGet, apiSend, apiUpload } from '@/lib/transport'
 import { Badge, Button, PageHeader, Sheet, Slider, Tabs } from '@/ui'
 import { Markdown } from '@/ui/Markdown'
 import { queryKeys } from '@/lib/query-keys'
-import { ClayIn, Reveal } from '@/lib/motion'
 import { ReadingLibraryPanel } from '@/components/reading/ReadingLibraryPanel'
 import { LibraryProgressPanel } from '@/components/reading/LibraryProgressPanel'
 import { ReadingPrivacyPanel } from '@/components/reading/ReadingPrivacyPanel'
@@ -68,6 +67,7 @@ import {
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { MotionSurface } from '@/motion'
 
 interface Source {
   id: number
@@ -637,7 +637,7 @@ export default function ReadingPage() {
           (sliding pill) and the Sheet flows are untouched. SSR-safe — ClayIn /
           Reveal render the final state server-side and animate client-side only
           when motionOK() allows. */}
-      <ClayIn>
+      <MotionSurface id="reading.page">
         <PageHeader
           title="Reading Studio"
           subtitle="PDF, EPUB, Web Articles, YouTube transcripts & Markdown — incremental reading or guided SQ3R."
@@ -663,7 +663,7 @@ export default function ReadingPage() {
             </div>
           }
         />
-      </ClayIn>
+      </MotionSurface>
 
       {idleSummary && (idleSummary.countedMin > 0 || idleSummary.removedMin > 0) && (
         <p className="text-xs text-tertiary">
@@ -697,11 +697,11 @@ export default function ReadingPage() {
         </div>
       )}
 
-      <Reveal>
+      <MotionSurface id="reading.page" when="view">
         <div className="grid gap-4 lg:grid-cols-[260px_1fr]">
           {/* GSAP moment for this page: the reading-queue cards rise in with a
               capped stagger when they scroll into view — the aside sits inside
-              the framer <Reveal> wrapper but is not itself animated by it
+              the framer <MotionSurface id="reading.page" when="view"> wrapper but is not itself animated by it
               (one animation owner per element). */}
           <aside ref={queueRevealRef} className="space-y-2">
             <ReadingLibraryPanel
@@ -1440,7 +1440,7 @@ export default function ReadingPage() {
             )}
           </section>
         </div>
-      </Reveal>
+      </MotionSurface>
 
       {/* 18/30 PRG-001 + PRG-008: how far each source got, and the progress export built from the
           same rows. 18/09 RDX-002 + RDX-005: the statistics and retention policies behind them. */}

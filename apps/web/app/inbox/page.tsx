@@ -25,7 +25,6 @@ import {
   TextField,
   useToast,
 } from '@/ui'
-import { ClayIn } from '@/lib/motion'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { InboxEmpty } from '@/components/capture/InboxEmpty'
 import { QuickCapturePanel, captureEntryFromUrl } from '@/components/capture/QuickCapturePanel'
@@ -36,6 +35,7 @@ import { captureMode, type CaptureEntry } from '@learning-hub/core/capture/lock-
 import { inboxEmptyState, type InboxCounts } from '@learning-hub/core/capture/inbox-empty'
 import { bulkSummary } from '@learning-hub/core/capture/bulk'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { MotionSurface } from '@/motion'
 
 type State = 'new' | 'deferred' | 'accepted' | 'discarded'
 
@@ -347,7 +347,7 @@ export default function InboxPage() {
   })
 
   return (
-    <ClayIn as="div" className="space-y-5 pb-8">
+    <MotionSurface id="inbox.page" as="div" className="space-y-5 pb-8">
       <PageHeader
         title="Inbox"
         subtitle="Captures waiting for a decision: make a note or a card, bring them back later, or let them go."
@@ -463,6 +463,6 @@ export default function InboxPage() {
           )}
         </>
       )}
-    </ClayIn>
+    </MotionSurface>
   )
 }

@@ -4,8 +4,8 @@
  */
 
 import React from 'react'
-import { ClayIn } from '@/lib/motion'
 import { ReciprocalTeachingStudio } from '@/components/ReciprocalTeachingStudio'
+import { MotionSurface } from '@/motion'
 
 export const metadata = {
   title: 'Reciprocal Teaching Studio | Learning HUB',
@@ -15,8 +15,8 @@ export const metadata = {
 
 export default function ReciprocalTeachingPage() {
   return (
-    <ClayIn as="div" className="container mx-auto space-y-5">
+    <MotionSurface id="reciprocal-teaching.page" as="div" className="container mx-auto space-y-5">
       <ReciprocalTeachingStudio />
-    </ClayIn>
+    </MotionSurface>
   )
 }
