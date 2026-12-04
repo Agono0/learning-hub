@@ -27,29 +27,30 @@ import { getDb, type LearningHubDB } from '../index'
 export function workspaceStorageBytes(workspaceId: string, db: LearningHubDB = getDb()): number {
   const row = db.get<{ bytes: number | null }>(sql`
     select coalesce(sum(size), 0) as bytes from (
-      select distinct b.bytes as size
+      -- One row per stored blob, not per distinct size: two different 600-byte files are 1200.
+      select distinct b.hash as stored, b.bytes as size
         from form_upload_blobs b
         join form_uploads u on u.hash = b.hash
         join forms f on f.id = u.form_id
        where f.workspace_id = ${workspaceId}
       union all
-      select distinct b.bytes as size
+      select distinct b.hash as stored, b.bytes as size
         from site_asset_blobs b
         join site_assets a on a.hash = b.hash
         join sites s on s.id = a.site_id
        where s.workspace_id = ${workspaceId}
       union all
-      select distinct b.bytes as size
+      select distinct b.hash as stored, b.bytes as size
         from workspace_file_blobs b
         join workspace_files w on w.hash = b.hash
        where w.workspace_id = ${workspaceId} and w.deleted_at is null
       union all
-      select p.bytes as size
+      select p.id as stored, p.bytes as size
         from page_snapshots p
         join workspace_pages wp on wp.id = p.page_id
        where wp.workspace_id = ${workspaceId}
       union all
-      select e.size_bytes as size
+      select e.id as stored, e.size_bytes as size
         from export_bundles e
        where e.workspace_id = ${workspaceId} and e.bytes_b64 is not null
     )

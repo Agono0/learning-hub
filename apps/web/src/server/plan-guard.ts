@@ -24,6 +24,7 @@ import {
   resolveWorkspaceEntitlements,
   setLevelMeter,
   sitesRepo,
+  workspaceStorageBytes,
 } from '@learning-hub/db'
 import { ApiError } from '@/lib/api'
 import { currentCycleByLimit } from '@/server/usage-readings'
@@ -108,6 +109,21 @@ export function publishedPageLevel(workspaceId: string, now: number): number {
     (form) => form.publicId !== null && isPubliclyVisible(form.state),
   ).length
   return hosted.size + floor + forms
+}
+
+/**
+ * Write the hosted-storage level after an upload succeeded, so the usage screen shows the bytes that
+ * exist. Like the published-pages level this is written from the rows, never read back for a check.
+ */
+export function recordHostedStorageLevel(workspaceId: string, now: number): void {
+  setLevelMeter({
+    workspaceId,
+    limitKey: 'hosted_storage_bytes',
+    windowStart: currentCycleByLimit('UTC', new Date(now).toISOString()).hosted_storage_bytes,
+    windowEnd: null,
+    unit: 'bytes',
+    value: workspaceStorageBytes(workspaceId),
+  })
 }
 
 /**

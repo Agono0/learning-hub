@@ -26,6 +26,7 @@ export const ABUSE_KIND_LABEL: Record<string, string> = {
   duplicate: 'Identical repeat',
   validation: 'Failed validation',
   storage_cap: 'Daily upload cap reached',
+  plan_limit: 'Plan storage limit reached',
 }
 
 /** Counters per kind over all days, biggest first (FRS-005 rule 7: counts
