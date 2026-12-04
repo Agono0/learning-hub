@@ -64,6 +64,7 @@ export const SHARED_COMPONENT_LANES = [
   "s4-ar-studios",
   "s4-english-leftovers",
   "s4-s50",
+  "s4-system-leftovers",
   "s40-billing-copy",
   "s40-diagnostics-copy",
   "s60-metrics",
