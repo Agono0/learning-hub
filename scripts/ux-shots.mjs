@@ -46,9 +46,98 @@ const DYNAMIC_SAMPLE = 'sample'
  *            Arabic catalog at boot (lib/api.ts: registerCatalog('ar', arabicCatalog)); without a
  *            real server the page renders English with RTL layout, which is the harness trap
  *            docs/render-verification.md names, not a translation bug.
+ *   path     replaces the route's URL path for this shot (a dynamic route's numeric sample).
+ *   pdf      true also writes `<shot name>.pdf` from the same page under print media, after the
+ *            PNG: the print layout as paper sees it, not the screen.
+ * A fetch body may carry "@now+MS" / "@now-MS" strings; they become ISO times at request time, so a
+ * timer fixture is mid-run whenever the shot is taken.
  * States shoot at every width and both themes unless `theme` overrides the theme axis.
  */
+
+// /exam-sim/sitting?attempt=1 with the attempt read stubbed: a running sitting, half the time left.
+// Shapes follow SittingResponse in ExamSittingStudio.tsx; the payload is invented. The integrity and
+// oral reads are not stubbed and fail open, which the component documents.
+const SITTING_STUB = [
+  {
+    match: '/api/exam-attempts?id=1',
+    body: {
+      attempt: {
+        id: 1,
+        profileId: 1,
+        profileVersion: 1,
+        status: 'running',
+        startedAt: '@now-1800000',
+        endsAt: '@now+1800000',
+        submittedAt: null,
+        score: null,
+        passed: null,
+        bandNameEn: null,
+        bandNameAr: null,
+        answers: [],
+      },
+      profile: { nameEn: 'Physics mock', nameAr: 'اختبار الفيزياء', language: 'en' },
+      sections: [{ id: 's1', nameEn: 'Mechanics', nameAr: 'الميكانيكا', lockOnLeave: false }],
+      paper: {
+        seed: 1,
+        order: ['s1'],
+        sections: [
+          {
+            id: 's1',
+            questions: [
+              {
+                cardId: 101,
+                sectionId: 's1',
+                type: 'mcq',
+                prompt: 'What does a net force change?',
+                options: ['Its motion', 'Its mass', 'Its colour'],
+              },
+              {
+                cardId: 102,
+                sectionId: 's1',
+                type: 'mcq',
+                prompt: 'A 2 kg cart is pushed with 6 N. What is its acceleration?',
+                options: ['3 m/s²', '12 m/s²', '0.3 m/s²'],
+              },
+            ],
+          },
+        ],
+        report: null,
+      },
+    },
+  },
+]
+
+// /print with the card and deck reads stubbed (app/print/page.tsx reads { cards } and { decks }).
+const PRINT_STUB = [
+  {
+    match: '/api/cards',
+    body: {
+      cards: [
+        {
+          id: 1,
+          type: 'basic',
+          content: { front: 'What does a net force change?', back: "An object's motion." },
+        },
+        { id: 2, type: 'basic', content: { front: 'Unit of force?', back: 'The newton (N).' } },
+        { id: 3, type: 'basic', content: { front: 'ما هي وحدة القوة؟', back: 'النيوتن.' } },
+      ],
+    },
+  },
+  { match: '/api/decks', body: { decks: [{ id: 1, name: 'Physics 101' }] } },
+]
+
 export const STATES = {
+  // RV-5. The sitting mid-timer, and the same screen at reduced motion (a stray animation costs an
+  // exam-taker time). Neither was rendered when these entries were written.
+  'exam-sim-sitting': [
+    { state: 'mid-timer', query: 'attempt=1', fetch: SITTING_STUB },
+    { state: 'mid-timer-reduced-motion', query: 'attempt=1', fetch: SITTING_STUB, media: 'reduce' },
+  ],
+  // RV-5. /print as a sheet of paper: the screen shot plus a PDF under print media.
+  print: [{ state: 'sheet', query: 'deckId=1', fetch: PRINT_STUB, pdf: true }],
+  // RV-4. The book reader on a numeric id; the plain sweep route uses 'sample' and shows only the
+  // invalid-address alert (ReaderBookRoute.tsx). The fixture on this route answers /api/reading/.
+  'reading-book-sample': [{ state: 'numeric-id', path: 'reading/book/1' }],
   settings: [
     { state: 'e-ink', theme: 'e-ink' },
     { state: 'reduced-motion', media: 'reduce' },
@@ -588,7 +677,7 @@ export function seedArg(theme, { fixture, state } = {}) {
  * THEME_INIT_SCRIPT does, sets the document direction, and installs the fetch stub. Runs before any
  * page script, so the app boots inside the state instead of being edited into it afterwards.
  */
-function seedPage(arg) {
+export function seedPage(arg) {
   try {
     localStorage.setItem('lh-theme', arg.theme)
     localStorage.setItem('lh-onboarding-dismissed', '1')
@@ -608,7 +697,10 @@ function seedPage(arg) {
         const url = typeof input === 'string' ? input : (input && input.url) || ''
         for (const rule of rules) {
           if (url.includes(rule.match)) {
-            return new Response(JSON.stringify(rule.body), {
+            const text = JSON.stringify(rule.body).replace(/"@now([+-]\d+)"/g, (_, ms) =>
+              JSON.stringify(new Date(Date.now() + Number(ms)).toISOString()),
+            )
+            return new Response(text, {
               status: rule.status || 200,
               headers: { 'content-type': 'application/json' },
             })
@@ -645,9 +737,9 @@ async function captureRoute(
   width,
   theme,
   count,
-  { query = '', state = '', dir, eInk = false } = {},
+  { query = '', state = '', dir, eInk = false, path, pdf = false } = {},
 ) {
-  const response = await page.goto(stateUrl(base, route, query), {
+  const response = await page.goto(stateUrl(base, path ?? route, query), {
     waitUntil: 'load',
     timeout: 60_000,
   })
@@ -673,6 +765,16 @@ async function captureRoute(
   await page.waitForTimeout(600)
   const file = `${out}/${shotName(name, width, theme, state)}.png`
   await page.screenshot({ path: file, fullPage: true })
+  if (pdf) {
+    // The print layout, as paper sees it: print media, the sheet's own @page size.
+    await page.emulateMedia({ media: 'print' })
+    await page.pdf({
+      path: `${out}/${shotName(name, width, theme, state)}.pdf`,
+      printBackground: true,
+      preferCSSPageSize: true,
+    })
+    await page.emulateMedia({ media: 'screen' })
+  }
   console.log(`ok ${shotName(name, width, theme, state)} (#${count})`)
 }
 
@@ -695,6 +797,8 @@ async function captureStateShot(
       state: state.state,
       dir: seed.dir,
       eInk: seed.eInk,
+      path: state.path,
+      pdf: state.pdf === true,
     })
   } finally {
     await context.close()

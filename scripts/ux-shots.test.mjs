@@ -21,6 +21,7 @@ import {
   shotName,
   stateUrl,
   seedArg,
+  seedPage,
   buildManifest,
   routeInventoryErrors,
   stateInventoryErrors,
@@ -513,4 +514,113 @@ test('capture writes outside repo, sets each theme and closes every resource on 
 test('all configured non-404 route names have a page in the repository', () => {
   const appRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../apps/web/app')
   assert.deepEqual(routeInventoryErrors(ROUTES, appRoot), [])
+})
+
+test('RV-4/RV-5 states: sitting mid-timer, print sheet PDF, numeric book id', () => {
+  const sitting = STATES['exam-sim-sitting']
+  assert.deepEqual(
+    sitting.map((s) => s.state),
+    ['mid-timer', 'mid-timer-reduced-motion'],
+  )
+  assert.equal(sitting[1].media, 'reduce')
+  assert.equal(sitting[0].query, 'attempt=1')
+  assert.equal(STATES.print[0].pdf, true)
+  assert.equal(STATES['reading-book-sample'][0].path, 'reading/book/1')
+  assert.equal(
+    stateUrl('http://localhost:3000', STATES['reading-book-sample'][0].path, ''),
+    'http://localhost:3000/reading/book/1',
+  )
+})
+
+test('a pdf state writes a PDF under print media next to the PNG, and a path state loads that path', async (t) => {
+  const out = mkdtempSync(join(tmpdir(), 'ux-shots-pdf-test-'))
+  t.after(() => rmSync(out, { recursive: true, force: true }))
+  const gotos = []
+  const files = []
+  const media = []
+  const chromiumImpl = {
+    async launch() {
+      return {
+        async newContext() {
+          return {
+            async addInitScript() {},
+            async newPage() {
+              return {
+                async goto(url) {
+                  gotos.push(url)
+                  return { status: 200 }
+                },
+                async waitForTimeout() {},
+                async evaluate() {},
+                async emulateMedia({ media: m }) {
+                  media.push(m)
+                },
+                async screenshot({ path }) {
+                  files.push(path)
+                },
+                async pdf({ path }) {
+                  files.push(path)
+                },
+              }
+            },
+            async close() {},
+          }
+        },
+        async close() {},
+      }
+    },
+  }
+  await captureUxShots({
+    base: 'http://localhost:3000',
+    out,
+    chromiumImpl,
+    routes: [
+      ['print', 'print'],
+      ['reading/book/sample', 'reading-book-sample'],
+    ],
+    widths: [1280],
+    themes: ['light'],
+    statesTable: {
+      print: [{ state: 'sheet', query: 'deckId=1', pdf: true }],
+      'reading-book-sample': [{ state: 'numeric-id', path: 'reading/book/1' }],
+    },
+    waitForServer: async () => {},
+    validateRoutes: false,
+  })
+  const names = files.map((f) => f.split('/').pop())
+  assert.ok(names.includes('light-print-1280-sheet.png'))
+  assert.ok(names.includes('light-print-1280-sheet.pdf'))
+  assert.ok(!names.some((n) => n.endsWith('light-print-1280.pdf')))
+  assert.deepEqual(media, ['print', 'screen'])
+  assert.ok(gotos.includes('http://localhost:3000/print?deckId=1'))
+  assert.ok(gotos.includes('http://localhost:3000/reading/book/1'))
+})
+
+test('a fetch stub body turns @now tokens into ISO times at request time', async () => {
+  const saved = { fetch: globalThis.fetch, localStorage: globalThis.localStorage }
+  const store = new Map()
+  globalThis.localStorage = { setItem: (k, v) => store.set(k, v) }
+  const hadWindow = 'window' in globalThis
+  globalThis.window = globalThis
+  const hadDocument = 'document' in globalThis
+  globalThis.document = { documentElement: null }
+  try {
+    seedPage({
+      theme: 'light',
+      fetch: [
+        { match: '/api/x', body: { endsAt: '@now+1800000', startedAt: '@now-1800000', keep: 'a' } },
+      ],
+    })
+    const before = Date.now()
+    const body = await (await globalThis.fetch('/api/x')).json()
+    const ends = Date.parse(body.endsAt)
+    assert.ok(ends >= before + 1_800_000 - 50 && ends <= Date.now() + 1_800_000 + 50)
+    assert.ok(Date.parse(body.startedAt) < before)
+    assert.equal(body.keep, 'a')
+  } finally {
+    globalThis.fetch = saved.fetch
+    globalThis.localStorage = saved.localStorage
+    if (!hadWindow) delete globalThis.window
+    if (!hadDocument) delete globalThis.document
+  }
 })
