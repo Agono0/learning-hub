@@ -157,7 +157,9 @@ export function CognitiveFlexibilityHUD({
               <Layers className="h-3.5 w-3.5 text-indigo-700 dark:text-indigo-400" />
               Criss-Cross
             </span>
-            <span className="font-mono text-indigo-800 dark:text-indigo-300">{crissCrossPercentage}%</span>
+            <span className="font-mono text-indigo-800 dark:text-indigo-300">
+              {crissCrossPercentage}%
+            </span>
           </div>
           <ProgressBar value={evaluation.crissCrossDensity} />
           <span className="text-10 text-tertiary">Thematic node coverage across cases</span>

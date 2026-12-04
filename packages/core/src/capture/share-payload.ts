@@ -170,10 +170,7 @@ export function shareSummaryLine(item: ShareItem): {
 export const SHARE_MAX_BYTES = 25 * 1024 * 1024
 
 /** The words every refusal of an oversize share uses, so the route and the sheet say the same thing. */
-export function oversizeMessage(
-  t: ShareTranslate,
-  limitBytes: number = SHARE_MAX_BYTES,
-): string {
+export function oversizeMessage(t: ShareTranslate, limitBytes: number = SHARE_MAX_BYTES): string {
   return t('cap.i18n.core.share.oversize', { limit: Math.round(limitBytes / (1024 * 1024)) })
 }
 

@@ -167,7 +167,9 @@ export function ReflectiveEquilibriumStudio({
             </span>
             <Badge tone="cyan">{suite.domain}</Badge>
           </div>
-          <span className="text-sm font-semibold text-neutral-900 dark:text-slate-100">{suite.name}</span>
+          <span className="text-sm font-semibold text-neutral-900 dark:text-slate-100">
+            {suite.name}
+          </span>
         </div>
 
         <div className="flex items-center gap-2">

@@ -210,7 +210,9 @@ export function CognitiveFlexibilityStudio({
             </span>
             <Badge tone="cyan">{suite.domainFamily}</Badge>
           </div>
-          <span className="text-sm font-semibold text-neutral-900 dark:text-slate-100">{suite.name}</span>
+          <span className="text-sm font-semibold text-neutral-900 dark:text-slate-100">
+            {suite.name}
+          </span>
         </div>
 
         <div className="flex items-center gap-2">
@@ -341,7 +343,9 @@ export function CognitiveFlexibilityStudio({
                   Criss-Cross Coverage: {Math.round(evaluation.crissCrossDensity * 100)}%
                 </span>
               </div>
-              <h3 className="text-lg font-bold text-neutral-900 dark:text-slate-100">{primaryCase.title}</h3>
+              <h3 className="text-lg font-bold text-neutral-900 dark:text-slate-100">
+                {primaryCase.title}
+              </h3>
               <p className="text-xs leading-relaxed text-secondary">{primaryCase.contextSummary}</p>
               <div className="rounded-lg border border-amber-500/20 bg-amber-50 dark:bg-amber-950/20 p-3 text-xs leading-relaxed text-amber-800 dark:text-amber-200">
                 <span className="font-bold text-status-warning-text">Core Dilemma: </span>
@@ -376,7 +380,9 @@ export function CognitiveFlexibilityStudio({
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-neutral-900 dark:text-slate-200">{node.theme}</span>
+                      <span className="text-xs font-bold text-neutral-900 dark:text-slate-200">
+                        {node.theme}
+                      </span>
                       <Badge tone={isSelected ? 'success' : 'neutral'}>
                         {node.crossCuttingCategory}
                       </Badge>
