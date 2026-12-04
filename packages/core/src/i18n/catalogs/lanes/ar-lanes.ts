@@ -214,6 +214,7 @@ import { ar as ar_s5_reading_appearance } from './s5-reading-appearance.ar'
 import { ar as ar_s5_reading_callers } from './s5-reading-callers.ar'
 import { ar as ar_s5_reading_pen } from './s5-reading-pen.ar'
 import { ar as ar_s5_reading_welcome } from './s5-reading-welcome.ar'
+import { ar as ar_s5_rv5x_importer } from './s5-rv5x-importer.ar'
 import { ar as ar_s5ink_layers } from './s5ink-layers.ar'
 import { ar as ar_t1_study_sync } from './t1-study-sync.ar'
 import { ar as ar_t4_reachability } from './t4-reachability.ar'
@@ -435,6 +436,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_s5_reading_callers,
   ar_s5_reading_pen,
   ar_s5_reading_welcome,
+  ar_s5_rv5x_importer,
   ar_s5ink_layers,
   ar_t1_study_sync,
   ar_t4_reachability,
