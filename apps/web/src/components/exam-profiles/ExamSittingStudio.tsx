@@ -900,13 +900,18 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
               {t('exam.result.band')}: {bandName}
             </div>
           )}
-          <div className="text-sm font-medium">
-            {passed === null
-              ? t('exam.result.noPassRule')
-              : passed
-                ? t('exam.result.passed')
-                : t('exam.result.failed')}
-          </div>
+          {(() => {
+            const passText =
+              passed === null
+                ? t('exam.result.noPassRule')
+                : passed
+                  ? t('exam.result.passed')
+                  : t('exam.result.failed')
+            // A band such as "Pass" already says it; do not print "Band: Pass" and then "Passed".
+            const bandCarriesPass =
+              !!bandName && bandName.toLowerCase().startsWith(passText.toLowerCase().slice(0, 4))
+            return bandCarriesPass ? null : <div className="text-sm font-medium">{passText}</div>
+          })()}
           {result?.attempt.status === 'expired' && (
             <Callout tone="warning">{t('exam.sitting.expired')}</Callout>
           )}
