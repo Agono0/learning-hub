@@ -116,7 +116,21 @@ export function CaptureMailPanel() {
   if (settings === null) {
     return (
       <Panel title={t.t('capture.mail.title')}>
-        {note === null ? <p>{t.t('capture.mail.loading')}</p> : <p role="alert">{note}</p>}
+        {note === null ? (
+          <p>{t.t('capture.mail.loading')}</p>
+        ) : (
+          <div className="flex flex-wrap items-center gap-2">
+            <p role="alert">{note}</p>
+            <Button
+              onClick={() => {
+                setNote(null)
+                void load().catch(() => setNote(t.t('capture.mail.loadFailed')))
+              }}
+            >
+              {t.t('capture.mail.retry')}
+            </Button>
+          </div>
+        )}
       </Panel>
     )
   }
