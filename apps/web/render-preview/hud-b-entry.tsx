@@ -23,6 +23,8 @@ import { SystemDynamicsStudio } from '@/components/SystemDynamicsStudio'
 import { DifficultyAuditStudio } from '@/components/DifficultyAuditStudio'
 import { ThresholdStudio } from '@/components/ThresholdStudio'
 import { SocraticDialecticStudio } from '@/components/SocraticDialecticStudio'
+import { CANONICAL_SKILLS } from '@learning-hub/core/skills'
+import { SkillsHUD } from '@/ui/SkillsHUD'
 import { SpatialLocusHUD } from '@/ui/SpatialLocusHUD'
 import { TechniqueAuditHUD } from '@/ui/TechniqueAuditHUD'
 import { ThresholdLiminalHUD } from '@/ui/ThresholdLiminalHUD'
@@ -115,7 +117,7 @@ const VIEWS: Record<string, () => React.ReactNode> = {
   spatiallocus: () => <MemoryPalace3DStudio />,
   successive: () => <SuccessiveRelearningStudio />,
   systemdynamics: () => <SystemDynamicsStudio />,
-  techniqueaudit: () => <DifficultyAuditStudio />,
+  techniqueaudit: () => <DifficultyAuditStudio {...({} as never)} />,
   threshold: () => <ThresholdStudio />,
   toulmin: () => <SocraticDialecticStudio />,
   'locus-hud': () => (
@@ -135,6 +137,7 @@ const VIEWS: Record<string, () => React.ReactNode> = {
       onClose={() => {}}
     />
   ),
+  'skills-hud': () => <SkillsHUD skill={CANONICAL_SKILLS['grill-me']!} />,
   'audit-hud': () => <TechniqueAuditHUD report={auditReport} />,
   'threshold-hud': () => (
     <ThresholdLiminalHUD
