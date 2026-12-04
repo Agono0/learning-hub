@@ -33,7 +33,7 @@ import {
 } from '@learning-hub/core/support/scripts'
 import { caseAttachment, retention } from '@learning-hub/core/support/case-attachments'
 import { exportManifest } from '@learning-hub/core/vault/log-export'
-import { CRASH_REPORT_MAX_BYTES, crashReportConsent } from '@learning-hub/core/vault/crash-report'
+import { crashReportConsent } from '@learning-hub/core/vault/crash-report'
 import { hubFetch } from '@/lib/transport'
 import { APP_VERSION } from '@/lib/updates'
 import { Button, Callout, SelectField, TextField } from '@/ui'

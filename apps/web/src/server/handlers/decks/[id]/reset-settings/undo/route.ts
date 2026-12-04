@@ -6,7 +6,7 @@
  * confirm promised; after that the row is stale and the act is a fresh tuning, not an undo.
  */
 import { eq } from 'drizzle-orm'
-import { attachDeckToPreset, db, deckSettingsUndos, decks, withTransaction } from '@learning-hub/db'
+import { attachDeckToPreset, deckSettingsUndos, decks, withTransaction } from '@learning-hub/db'
 import type { DeckOptions } from '@learning-hub/core/deck-options/index'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

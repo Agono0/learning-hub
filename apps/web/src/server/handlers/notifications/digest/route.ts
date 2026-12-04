@@ -12,7 +12,7 @@ import { z } from 'zod'
 import { latestDigestRun, runDigestFor, saveDigestSettings } from '@learning-hub/db'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { newId, pageScope } from '../../pages/_collab'
+import { pageScope } from '../../pages/_collab'
 
 const querySchema = z.object({ workspaceId: z.string().optional() }).strict()
 

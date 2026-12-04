@@ -100,7 +100,9 @@ it('empties a cell it cannot read and says which row it was', async () => {
   expect(plan.requiresConfirmation).toBe(false)
 
   expect((await post({ action: 'apply', propertyId: propId, toType: 'number' })).status).toBe(200)
-  expect(state().rows.find((r: { id: string }) => r.id === rowId)!.values[propId] ?? null).toBeNull()
+  expect(
+    state().rows.find((r: { id: string }) => r.id === rowId)!.values[propId] ?? null,
+  ).toBeNull()
 })
 
 it('refuses the undo when the property was edited after the conversion', async () => {

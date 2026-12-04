@@ -12,7 +12,7 @@
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Mail } from 'lucide-react'
-import { createTranslator, formatDate, type NotificationPrefs } from '@learning-hub/core'
+import { formatDate, type NotificationPrefs } from '@learning-hub/core'
 import { Badge, Button, SelectField } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { pagesRequest } from '@/lib/pages-api'

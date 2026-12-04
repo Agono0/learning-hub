@@ -22,7 +22,6 @@ import {
   BREATHING_LENGTHS_MIN,
   BREATHING_PATTERNS,
   BreathingExercise,
-  GROUNDING_PROMPT_KEYS,
   buildCustomPattern,
   formatNumber,
   groundingStepKey,

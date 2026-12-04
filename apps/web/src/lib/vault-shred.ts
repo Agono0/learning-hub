@@ -6,12 +6,7 @@
  * into the two steps that order needs, so the dialog runs the same plan the tests do instead of
  * calling `destroy()` and hoping.
  */
-import {
-  runShred,
-  SHRED_CONFIRM_WORD,
-  type ShredResult,
-  type ShredScope,
-} from '@learning-hub/core/private-vault/shred'
+import { runShred, type ShredResult, type ShredScope } from '@learning-hub/core/private-vault/shred'
 import type { PrivateVaultController } from './private-vault-controller'
 
 export { SHRED_CONFIRM_WORD, shredNotice } from '@learning-hub/core/private-vault/shred'

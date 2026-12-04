@@ -10,7 +10,7 @@
  * attempt each time, an unknown link answers not-found, and the stated window
  * survives the settings write.
  */
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'

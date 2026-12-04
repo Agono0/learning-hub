@@ -20,7 +20,6 @@ import {
   SESSION_RULE_KEYS,
   canEnd,
   capNoteKey,
-  endAllChoiceLines,
   endAllCount,
   kindKey,
   revokedLine,

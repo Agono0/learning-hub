@@ -19,7 +19,7 @@ import {
   type ShortcutGroup,
 } from '@learning-hub/core/platform-shortcuts'
 import { MotionSurface } from '@/motion'
-import { Badge, Callout, PageHeader, Toggle } from '@/ui'
+import { Callout, PageHeader, Toggle } from '@/ui'
 import { readStoredSetting, useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 

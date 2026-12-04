@@ -43,7 +43,9 @@ describe('limit warnings panel', () => {
   afterEach(cleanup)
 
   it('shows both numbers and the ways forward for a reached limit', async () => {
-    apiGet.mockResolvedValue({ warnings: [row(), row({ limitKey: 'workspace_seats', used: 1, limit: 1 })] })
+    apiGet.mockResolvedValue({
+      warnings: [row(), row({ limitKey: 'workspace_seats', used: 1, limit: 1 })],
+    })
     render(<LimitWarningsPanel workspaceId="w1" t={t} />)
     await waitFor(() => expect(screen.getByText(/s6e\.limits\.pages: 5 \/ 5/)).toBeTruthy())
     expect(screen.getAllByText('s6e.limits.at')).toHaveLength(2)

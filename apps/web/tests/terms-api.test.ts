@@ -3,7 +3,7 @@
  * anchor, a second add returning the first one with its definition kept, editing one term, the
  * filters and their counts, linking both ways, and deleting dropping the links that pointed at it.
  */
-import { ownerActorId, ownerHeaders, seatOwnerIn } from './helpers/principal'
+import { ownerHeaders, seatOwnerIn } from './helpers/principal'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
