@@ -26,6 +26,7 @@ import { useGsapReveal } from '@/lib/useGsapReveal'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface AudioCue {
   cardId: number
@@ -87,6 +88,7 @@ function getAudioContext(ref: { current: AudioContext | null }): AudioContext | 
 }
 
 export default function AudioCommutePage() {
+  const { t } = useAppTranslator()
   // GSAP moment: the active cue card body rises in when the classic view
   // mounts (a different node from the ClayIn beat wrappers).
   const cardRevealRef = useGsapReveal<HTMLDivElement>()
@@ -360,8 +362,8 @@ export default function AudioCommutePage() {
           client-side only when motionOK() allows. */}
       <MotionSurface id="audio-commute.page">
         <PageHeader
-          title="Hands-Free Commute Audio"
-          subtitle="Spaced repetition for walking and commuting. Each card's recall pause scales with how well you already know it."
+          title={t('s4l.audio-commute.01')}
+          subtitle={t('s4l.audio-commute.02')}
           icon={<Headphones className="h-5 w-5" />}
         />
       </MotionSurface>
@@ -370,7 +372,7 @@ export default function AudioCommutePage() {
       <MotionSurface id="audio-commute.page" delayS={staggerDelay(1)}>
         <div className="border-b border-(--glass-border) pb-3">
           <ChipPicker<'studio' | 'classic'>
-            label="Audio commute view"
+            label={t('s4l.audio-commute.03')}
             items={[
               {
                 value: 'studio',
@@ -416,32 +418,32 @@ export default function AudioCommutePage() {
             {isLoading ? (
               <Skeleton className="h-64" />
             ) : isError ? (
-              <Callout tone="danger" title="Could not load your due cards">
+              <Callout tone="danger" title={t('s4l.audio-commute.04')}>
                 <Button variant="ghost" onClick={() => void refetch()}>
-                  Try again
+                  {t('s4l.audio-commute.10')}
                 </Button>
               </Callout>
             ) : cues.length === 0 ? (
               <EmptyState
                 icon={<CheckCircle2 className="h-6 w-6" />}
-                title="No cards due right now"
+                title={t('s4l.audio-commute.05')}
               >
-                Nothing is due for review — come back after your next study session.
+                {t('s4l.audio-commute.11')}
               </EmptyState>
             ) : isCompleted ? (
-              <Panel title="Commute complete">
+              <Panel title={t('s4l.audio-commute.06')}>
                 <div className="space-y-3 text-sm">
                   <p>You graded {inputs.length} cards hands-free.</p>
                   {saveSession.isPending ? (
-                    <p className="text-tertiary">Saving your reviews…</p>
+                    <p className="text-tertiary">{t('s4l.audio-commute.12')}</p>
                   ) : saveSession.isError ? (
-                    <Callout tone="danger" title="Your reviews were not saved">
+                    <Callout tone="danger" title={t('s4l.audio-commute.07')}>
                       <Button variant="ghost" onClick={() => saveSession.mutate(inputs)}>
-                        Retry saving
+                        {t('s4l.audio-commute.13')}
                       </Button>
                     </Callout>
                   ) : saveSession.data ? (
-                    <Callout tone="success" title="Reviews saved">
+                    <Callout tone="success" title={t('s4l.audio-commute.08')}>
                       {saveSession.data.gradedCount} scheduled with FSRS
                       {saveSession.data.failed.length > 0
                         ? ` · ${saveSession.data.failed.length} could not be graded (card removed?)`
@@ -460,7 +462,7 @@ export default function AudioCommutePage() {
                     onClick={newRound}
                     disabled={saveSession.isPending}
                   >
-                    Start another round
+                    {t('s4l.audio-commute.14')}
                   </Button>
                 </div>
               </Panel>
@@ -484,7 +486,9 @@ export default function AudioCommutePage() {
                         <div className="font-mono text-2xl font-bold text-ac-text">
                           {(pauseRemainingMs / 1000).toFixed(1)}s
                         </div>
-                        <div className="text-xs uppercase tracking-wider text-tertiary">recall</div>
+                        <div className="text-xs uppercase tracking-wider text-tertiary">
+                          {t('s4l.audio-commute.15')}
+                        </div>
                       </div>
                     ) : phase === 'prompt' ? (
                       <Volume2 className="h-9 w-9 animate-pulse text-ac-text" />
@@ -511,7 +515,7 @@ export default function AudioCommutePage() {
                           variant={g.grade === 3 ? 'primary' : 'ghost'}
                           onClick={() => submitGrade(g.grade, 'manual_tap')}
                         >
-                          {g.label}
+                          {t(`s4l.audio-commute.grade.${g.grade}`)}
                         </Button>
                       ))}
                     </div>
@@ -521,22 +525,22 @@ export default function AudioCommutePage() {
                         icon={<Pause className="h-4 w-4" />}
                         onClick={() => setIsPlaying(false)}
                       >
-                        Pause
+                        {t('s4l.audio-commute.16')}
                       </Button>
-                      <span>Earbuds (where supported): next = Good · previous = Again</span>
+                      <span>{t('s4l.audio-commute.17')}</span>
                     </div>
                   </div>
                 ) : (
                   <div className="space-y-3">
                     <SelectField
-                      label="Background beats"
+                      label={t('s4l.audio-commute.09')}
                       hint="Optional. Use headphones — binaural beats need separate left/right channels."
                       value={binauralMode}
                       onChange={(e) => setBinauralMode(e.target.value as BinauralMode)}
                     >
                       {BINAURAL_OPTIONS.map((o) => (
                         <option key={o.value} value={o.value}>
-                          {o.label}
+                          {t(`s4l.audio-commute.beat.${o.value}`)}
                         </option>
                       ))}
                     </SelectField>

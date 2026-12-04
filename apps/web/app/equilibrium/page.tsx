@@ -16,8 +16,10 @@ import { Badge, PageHeader } from '@/ui'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { ReflectiveEquilibriumStudio } from '@/components/ReflectiveEquilibriumStudio'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export default function EquilibriumPage() {
+  const { t } = useAppTranslator()
   // GSAP moment: the evidence section rises in on scroll (framer owns the
   // page container; reduced-motion skips GSAP entirely).
   const revealRef = useGsapReveal()
@@ -30,18 +32,18 @@ export default function EquilibriumPage() {
     >
       {/* Page Header */}
       <PageHeader
-        title="Reflective Equilibrium & Epistemic Calibration Studio"
-        subtitle="Harness Rawls' Wide Reflective Equilibrium (1971) and Tetlock's Superforecasting Calibration (2005): resolve clashes between abstract principles and concrete case intuitions, map epistemic coherence networks, and eliminate overconfidence bias."
+        title={t('s4l.equilibrium.01')}
+        subtitle={t('s4l.equilibrium.02')}
         actions={
           <div className="flex items-center gap-2">
             <Badge tone="cyan" icon={<Network className="h-3.5 w-3.5" />}>
-              Rawls WRE (1971)
+              {t('s4l.equilibrium.03')}
             </Badge>
             <Badge tone="accent" icon={<Target className="h-3.5 w-3.5" />}>
-              Tetlock Calibration
+              {t('s4l.equilibrium.04')}
             </Badge>
             <Badge tone="warning" icon={<Scale className="h-3.5 w-3.5" />}>
-              Goodman (1955)
+              {t('s4l.equilibrium.05')}
             </Badge>
           </div>
         }
@@ -52,37 +54,25 @@ export default function EquilibriumPage() {
         <div className="rounded-xl border border-(--glass-border) bg-neutral-50 dark:bg-(--hub-panel-2) p-4">
           <div className="flex items-center gap-2 font-bold text-xs text-status-info-text uppercase tracking-wider">
             <GitBranch className="h-4 w-4" />
-            <span>Three Epistemic Tiers</span>
+            <span>{t('s4l.equilibrium.06')}</span>
           </div>
-          <p className="mt-2 text-xs leading-relaxed text-secondary">
-            Coherence is achieved through bidirectional adjustments between concrete Considered
-            Judgments (C), abstract Principles (P), and Background Theories (B). Neither level has
-            dogmatic priority.
-          </p>
+          <p className="mt-2 text-xs leading-relaxed text-secondary">{t('s4l.equilibrium.07')}</p>
         </div>
 
         <div className="rounded-xl border border-(--glass-border) bg-neutral-50 dark:bg-(--hub-panel-2) p-4">
           <div className="flex items-center gap-2 font-bold text-xs text-ac-text uppercase tracking-wider">
             <Brain className="h-4 w-4" />
-            <span>Triad Conflict Resolution</span>
+            <span>{t('s4l.equilibrium.08')}</span>
           </div>
-          <p className="mt-2 text-xs leading-relaxed text-secondary">
-            When abstract principles clash with empirical realities (e.g. CAP Theorem vs
-            zero-downtime checkout), learners must systematically revise principles, qualify
-            judgments, or expand theoretical models.
-          </p>
+          <p className="mt-2 text-xs leading-relaxed text-secondary">{t('s4l.equilibrium.09')}</p>
         </div>
 
         <div className="rounded-xl border border-(--glass-border) bg-neutral-50 dark:bg-(--hub-panel-2) p-4">
           <div className="flex items-center gap-2 font-bold text-xs text-status-success-text uppercase tracking-wider">
             <Sparkles className="h-4 w-4" />
-            <span>Brier Score Calibration</span>
+            <span>{t('s4l.equilibrium.10')}</span>
           </div>
-          <p className="mt-2 text-xs leading-relaxed text-secondary">
-            Overconfidence is the primary barrier to lifelong learning. Tracking the Brier
-            Calibration Index (BCI) trains learners to accurately align subjective confidence with
-            actual empirical ground truth.
-          </p>
+          <p className="mt-2 text-xs leading-relaxed text-secondary">{t('s4l.equilibrium.11')}</p>
         </div>
       </div>
 

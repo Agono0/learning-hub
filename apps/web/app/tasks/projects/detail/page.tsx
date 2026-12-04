@@ -17,6 +17,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Archive, ArchiveRestore, Copy, Trash2 } from 'lucide-react'
 import { workContextTotals } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { Badge, Button, IconButton, SelectField, Skeleton, TextArea, TextField } from '@/ui'
 import { Markdown } from '@/ui/Markdown'
 import { cx } from '@/ui/cx'
@@ -80,6 +81,7 @@ export default function ProjectDetailPage() {
 }
 
 function ProjectDetailPageInner() {
+  const { t } = useAppTranslator()
   const search = useSearchParams()
   const router = useRouter()
   const qc = useQueryClient()
@@ -184,9 +186,9 @@ function ProjectDetailPageInner() {
     return (
       <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-4">
         <p role="alert" className="text-sm text-danger-text">
-          Project not found — it may have been deleted.{' '}
+          {t('s4l.tasks-detail.projectMissing')}{' '}
           <Link href="/tasks/projects" className="underline">
-            Back to projects
+            {t('s4l.tasks-detail.backProjects')}
           </Link>
         </p>
       </div>

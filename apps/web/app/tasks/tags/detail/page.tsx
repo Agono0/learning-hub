@@ -15,6 +15,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Trash2 } from 'lucide-react'
 import { workContextTotals } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { Badge, Button, Skeleton, TextField } from '@/ui'
 import { cx } from '@/ui/cx'
 import { writeFailureText } from '@/lib/write-failure'
@@ -60,6 +61,7 @@ export default function TagDetailPage() {
 }
 
 function TagDetailPageInner() {
+  const { t } = useAppTranslator()
   const search = useSearchParams()
   const router = useRouter()
   const qc = useQueryClient()
@@ -136,9 +138,9 @@ function TagDetailPageInner() {
     return (
       <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-4">
         <p role="alert" className="text-sm text-danger-text">
-          Tag not found — it may have been deleted.{' '}
+          {t('s4l.tasks-detail.tagMissing')}{' '}
           <Link href="/tasks/tags" className="underline">
-            Back to tags
+            {t('s4l.tasks-detail.backTags')}
           </Link>
         </p>
       </div>

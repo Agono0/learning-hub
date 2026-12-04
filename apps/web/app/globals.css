@@ -1433,6 +1433,9 @@ html.theme-e-ink .panel {
   }
   .card-aura {
     --aura-size: clamp(64px, 30%, 96px);
+    /* Hang 20%, not 32%: at 360 the 16px page gutter is smaller than a 32% overhang of a 64px
+       aura, which pushed the document 3px wider than the screen (S45, /weekly). */
+    --aura-hang: -0.2;
     opacity: 0.85;
   }
 }
@@ -1441,20 +1444,20 @@ html.theme-e-ink .panel {
 .card-aura--tr,
 .card-aura--corner {
   top: calc(var(--aura-size) * -0.4);
-  inset-inline-end: calc(var(--aura-size) * -0.32);
+  inset-inline-end: calc(var(--aura-size) * var(--aura-hang, -0.32));
 }
 .card-aura--br {
   bottom: calc(var(--aura-size) * -0.4);
-  inset-inline-end: calc(var(--aura-size) * -0.32);
+  inset-inline-end: calc(var(--aura-size) * var(--aura-hang, -0.32));
 }
 .card-aura--bl {
   bottom: calc(var(--aura-size) * -0.4);
-  inset-inline-start: calc(var(--aura-size) * -0.32);
+  inset-inline-start: calc(var(--aura-size) * var(--aura-hang, -0.32));
 }
 .card-aura--tl,
 .card-aura--edge {
   top: calc(var(--aura-size) * -0.4);
-  inset-inline-start: calc(var(--aura-size) * -0.32);
+  inset-inline-start: calc(var(--aura-size) * var(--aura-hang, -0.32));
 }
 .card-aura--wide {
   --aura-size: clamp(130px, 60%, 240px);
@@ -1468,13 +1471,13 @@ html.theme-e-ink .panel {
 }
 .bento > :nth-child(4n + 3) > .card-aura--corner {
   inset-inline-end: auto;
-  inset-inline-start: calc(var(--aura-size) * -0.32);
+  inset-inline-start: calc(var(--aura-size) * var(--aura-hang, -0.32));
 }
 .bento > :nth-child(4n) > .card-aura--corner {
   top: auto;
   bottom: calc(var(--aura-size) * -0.4);
   inset-inline-end: auto;
-  inset-inline-start: calc(var(--aura-size) * -0.32);
+  inset-inline-start: calc(var(--aura-size) * var(--aura-hang, -0.32));
 }
 
 /* ── Glass fallbacks ──────────────────────────────────────────────────────

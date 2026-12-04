@@ -17,8 +17,10 @@ import { Badge, PageHeader } from '@/ui'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { CognitiveFlexibilityStudio } from '@/components/CognitiveFlexibilityStudio'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export default function FlexibilityPage() {
+  const { t } = useAppTranslator()
   // GSAP moment: the evidence section rises in on scroll (framer owns the
   // page container; reduced-motion skips GSAP entirely).
   const revealRef = useGsapReveal()
@@ -31,18 +33,18 @@ export default function FlexibilityPage() {
     >
       {/* Page Header */}
       <PageHeader
-        title="Cognitive Flexibility & Perspective Shifting Studio"
-        subtitle="Harness Spiro's Cognitive Flexibility Theory (1988) and De Bono's Six Thinking Hats (1985): criss-cross complex conceptual landscapes, re-represent ill-structured problems from orthogonal lenses, and conquer reductive oversimplification traps."
+        title={t('s4l.flexibility.01')}
+        subtitle={t('s4l.flexibility.02')}
         actions={
           <div className="flex items-center gap-2">
             <Badge tone="cyan" icon={<Layers className="h-3.5 w-3.5" />}>
-              Spiro CFT (1988)
+              {t('s4l.flexibility.03')}
             </Badge>
             <Badge tone="accent" icon={<Compass className="h-3.5 w-3.5" />}>
-              De Bono (1985)
+              {t('s4l.flexibility.04')}
             </Badge>
             <Badge tone="warning" icon={<ShieldAlert className="h-3.5 w-3.5" />}>
-              Feltovich (1989)
+              {t('s4l.flexibility.05')}
             </Badge>
           </div>
         }
@@ -53,37 +55,25 @@ export default function FlexibilityPage() {
         <div className="rounded-xl border border-(--glass-border) bg-neutral-50 dark:bg-(--hub-panel-2) p-4">
           <div className="flex items-center gap-2 font-bold text-xs text-status-info-text uppercase tracking-wider">
             <Layers className="h-4 w-4" />
-            <span>Landscape Criss-Crossing</span>
+            <span>{t('s4l.flexibility.06')}</span>
           </div>
-          <p className="mt-2 text-xs leading-relaxed text-secondary">
-            Advanced knowledge in ill-structured domains cannot be learned through a single neat
-            taxonomy. Learners must criss-cross the conceptual landscape by revisiting identical
-            cases through multiple thematic routes.
-          </p>
+          <p className="mt-2 text-xs leading-relaxed text-secondary">{t('s4l.flexibility.07')}</p>
         </div>
 
         <div className="rounded-xl border border-(--glass-border) bg-neutral-50 dark:bg-(--hub-panel-2) p-4">
           <div className="flex items-center gap-2 font-bold text-xs text-ac-text uppercase tracking-wider">
             <Brain className="h-4 w-4" />
-            <span>Multi-Perspective Dispersion</span>
+            <span>{t('s4l.flexibility.08')}</span>
           </div>
-          <p className="mt-2 text-xs leading-relaxed text-secondary">
-            Fixating on a single thinking style (e.g. only empirical data or risk avoidance) creates
-            cognitive rigidity. Tracking Shannon entropy across all six hats fosters
-            high-dimensional cognitive flexibility.
-          </p>
+          <p className="mt-2 text-xs leading-relaxed text-secondary">{t('s4l.flexibility.09')}</p>
         </div>
 
         <div className="rounded-xl border border-(--glass-border) bg-neutral-50 dark:bg-(--hub-panel-2) p-4">
           <div className="flex items-center gap-2 font-bold text-xs text-status-success-text uppercase tracking-wider">
             <Sparkles className="h-4 w-4" />
-            <span>Reductive Trap Immunity</span>
+            <span>{t('s4l.flexibility.10')}</span>
           </div>
-          <p className="mt-2 text-xs leading-relaxed text-secondary">
-            Oversimplification traps like Additivity Bias (assuming linear effects) lead to
-            catastrophic architectural failures. Disproving these biases yields robust,
-            context-resilient transfer.
-          </p>
+          <p className="mt-2 text-xs leading-relaxed text-secondary">{t('s4l.flexibility.11')}</p>
         </div>
       </div>
 

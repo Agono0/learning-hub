@@ -16,8 +16,10 @@ import { Badge, PageHeader } from '@/ui'
 import { DeliberatePracticeStudio } from '@/components/DeliberatePracticeStudio'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export default function DeliberatePracticePage() {
+  const { t } = useAppTranslator()
   // GSAP moment: the evidence cards rise in as they scroll into view
   // (framer's ClayIn owns the page container; reduced-motion skips GSAP).
   const evidenceRef = useGsapReveal()
@@ -29,18 +31,18 @@ export default function DeliberatePracticePage() {
     >
       {/* Page Header */}
       <PageHeader
-        title="Deliberate Practice & Progressive Error Recovery Studio"
-        subtitle="Harness K. Anders Ericsson's Deliberate Practice (1993) and Kurt VanLehn's Impasse-Driven Schema Repair (1990): isolate targeted micro-skill deficits on the outer perimeter of competence, dissect cognitive impasses, and build adaptive transfer through positive error climate training."
+        title={t('s4l.deliberate.01')}
+        subtitle={t('s4l.deliberate.02')}
         actions={
           <div className="flex items-center gap-2">
             <Badge tone="cyan" icon={<Crosshair className="h-3.5 w-3.5" />}>
-              Ericsson (1993)
+              {t('s4l.deliberate.03')}
             </Badge>
             <Badge tone="accent" icon={<Target className="h-3.5 w-3.5" />}>
-              VanLehn Impasse (1990)
+              {t('s4l.deliberate.04')}
             </Badge>
             <Badge tone="success" icon={<ShieldAlert className="h-3.5 w-3.5" />}>
-              Keith-Frese EMT (2008)
+              {t('s4l.deliberate.05')}
             </Badge>
           </div>
         }
@@ -54,37 +56,25 @@ export default function DeliberatePracticePage() {
         <div className="rounded-xl border border-(--glass-border) bg-neutral-50 dark:bg-(--hub-panel-2) p-4">
           <div className="flex items-center gap-2 font-bold text-xs text-status-info-text uppercase tracking-wider">
             <Crosshair className="h-4 w-4" />
-            <span>Targeted Deficit Drills</span>
+            <span>{t('s4l.deliberate.06')}</span>
           </div>
-          <p className="mt-2 text-xs leading-relaxed text-secondary">
-            Deliberate practice is not mindlessly repeating what you already know. It requires
-            continuous, effortful focus on granular sub-skill deficits where errors are most likely
-            to occur, with immediate informative feedback.
-          </p>
+          <p className="mt-2 text-xs leading-relaxed text-secondary">{t('s4l.deliberate.07')}</p>
         </div>
 
         <div className="rounded-xl border border-(--glass-border) bg-neutral-50 dark:bg-(--hub-panel-2) p-4">
           <div className="flex items-center gap-2 font-bold text-xs text-ac-text uppercase tracking-wider">
             <Brain className="h-4 w-4" />
-            <span>Impasse-Driven Repair</span>
+            <span>{t('s4l.deliberate.08')}</span>
           </div>
-          <p className="mt-2 text-xs leading-relaxed text-secondary">
-            VanLehn (1990) demonstrated that schema repair occurs at cognitive impasses. Classifying
-            mistakes into misconceptions, procedural lapses, and boundary oversights allows targeted
-            sub-goal repair rather than generic repetition.
-          </p>
+          <p className="mt-2 text-xs leading-relaxed text-secondary">{t('s4l.deliberate.09')}</p>
         </div>
 
         <div className="rounded-xl border border-(--glass-border) bg-neutral-50 dark:bg-(--hub-panel-2) p-4">
           <div className="flex items-center gap-2 font-bold text-xs text-status-success-text uppercase tracking-wider">
             <ShieldAlert className="h-4 w-4" />
-            <span>Error Management Training</span>
+            <span>{t('s4l.deliberate.10')}</span>
           </div>
-          <p className="mt-2 text-xs leading-relaxed text-secondary">
-            Keith & Frese (2008) showed that positive error framing decouples ego threat from
-            tactical failure, fostering emotional resilience and superior adaptive transfer when
-            confronting novel, complex problems.
-          </p>
+          <p className="mt-2 text-xs leading-relaxed text-secondary">{t('s4l.deliberate.11')}</p>
         </div>
       </div>
     </MotionSurface>

@@ -28,6 +28,7 @@ import { SectionHeader } from '@/components/ui/section-header'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface WeeklyResponse {
   metrics: {
@@ -137,6 +138,7 @@ function StatTile({
 }
 
 export default function WeeklyPage() {
+  const { t } = useAppTranslator()
   const q = useQuery({
     queryKey: ['weekly'],
     queryFn: () => apiGet<WeeklyResponse>(`/api/weekly?tzOffset=${new Date().getTimezoneOffset()}`),
@@ -173,13 +175,13 @@ export default function WeeklyPage() {
     <MotionSurface id="weekly.page" as="div" className="space-y-5">
       <PageHeader
         icon={<BarChart3 className="h-6 w-6 text-indigo-400" />}
-        title="Weekly Review"
+        title={t('s4l.weekly.01')}
         subtitle={
           m
-            ? `${m.weekStart} → ${m.weekEnd} · your last 7 local days`
+            ? t('s4l.weekly.range', { start: m.weekStart, end: m.weekEnd })
             : q.isError
-              ? 'Your last 7 local days'
-              : 'Loading your week…'
+              ? t('s4l.weekly.rangeShort')
+              : t('s4l.weekly.loading')
         }
       />
 
@@ -192,36 +194,41 @@ export default function WeeklyPage() {
         {[
           {
             k: 'reviews' as const,
-            label: 'Reviews',
+            label: t('s4l.weekly.07'),
             value: m?.totals.reviews ?? '—',
-            sub: `${m?.totals.correct ?? 0} passed`,
+            sub: t('s4l.weekly.passed', { n: m?.totals.correct ?? 0 }),
           },
           {
             k: 'retention' as const,
-            label: 'True retention',
+            label: t('s4l.weekly.08'),
             value: m?.trueRetention.pct != null ? `${m.trueRetention.pct}%` : '—',
-            sub: `${m?.trueRetention.total ?? 0} mature reviews · target 90%`,
+            sub: t('s4l.weekly.mature', { n: m?.trueRetention.total ?? 0 }),
           },
           {
             k: 'focus' as const,
-            label: 'Focus minutes',
+            label: t('s4l.weekly.09'),
             value: m?.totals.focusMinutes ?? '—',
-            sub: 'target 120 / week',
+            sub: t('s4l.weekly.10'),
           },
-          { k: 'xp' as const, label: 'XP earned', value: m?.totals.xp ?? '—', sub: 'this week' },
+          {
+            k: 'xp' as const,
+            label: t('s4l.weekly.11'),
+            value: m?.totals.xp ?? '—',
+            sub: t('s4l.weekly.12'),
+          },
           {
             k: 'streak' as const,
-            label: 'Streak',
+            label: t('s4l.weekly.13'),
             value: m ? m.streak.current : '—',
             sub: m
-              ? `best ${m.streak.best} · ${m.streak.freezes} freeze(s)${m.streak.atRisk ? ' · at risk today!' : ''}`
+              ? `${t('s4l.weekly.streak', { best: m.streak.best, freezes: m.streak.freezes })}${m.streak.atRisk ? t('s4l.weekly.atRisk') : ''}`
               : '',
           },
           {
             k: 'upcoming' as const,
-            label: 'Due next 7 days',
+            label: t('s4l.weekly.14'),
             value: m?.upcomingTotal ?? '—',
-            sub: 'upcoming load',
+            sub: t('s4l.weekly.15'),
           },
         ].map((t) => {
           const danger = t.k === 'streak' && m?.streak.atRisk
@@ -240,7 +247,7 @@ export default function WeeklyPage() {
 
       {/* retention / volume trend */}
       <div className="panel space-y-2">
-        <p className="label">Trend — reviews &amp; retention per day</p>
+        <p className="label">{t('s4l.weekly.16')}</p>
         {q.isLoading ? (
           <Skeleton className="h-24 w-full" aria-hidden />
         ) : (
@@ -250,7 +257,11 @@ export default function WeeklyPage() {
                 <div
                   key={d.date}
                   className="group relative flex-1"
-                  title={`${d.date}: ${d.reviews} reviews, ${d.correct} passed`}
+                  title={t('s4l.weekly.dayTip', {
+                    date: d.date,
+                    reviews: d.reviews,
+                    correct: d.correct,
+                  })}
                 >
                   <div
                     className={`w-full rounded-t-sm ${d.reviews > 0 && d.correct / d.reviews >= 0.9 ? 'bg-emerald-500' : d.reviews > 0 ? 'bg-indigo-500' : 'bg-neutral-200 dark:bg-(--hub-border)'}`}
@@ -270,12 +281,12 @@ export default function WeeklyPage() {
           <table className="w-full text-start text-xs">
             <thead className="text-tertiary">
               <tr>
-                <th className="py-1 pe-3">day</th>
-                <th className="py-1 pe-3">reviews</th>
-                <th className="py-1 pe-3">correct</th>
-                <th className="py-1 pe-3">daily retention</th>
+                <th className="py-1 pe-3">{t('s4l.weekly.17')}</th>
+                <th className="py-1 pe-3">{t('s4l.weekly.18')}</th>
+                <th className="py-1 pe-3">{t('s4l.weekly.19')}</th>
+                <th className="py-1 pe-3">{t('s4l.weekly.20')}</th>
                 <th className="py-1 pe-3">xp</th>
-                <th className="py-1">focus min</th>
+                <th className="py-1">{t('s4l.weekly.21')}</th>
               </tr>
             </thead>
             <tbody className="text-secondary">
@@ -296,22 +307,18 @@ export default function WeeklyPage() {
             </tbody>
           </table>
         </div>
-        <p className="text-xs text-tertiary">green bar = ≥90% passed that day</p>
+        <p className="text-xs text-tertiary">{t('s4l.weekly.22')}</p>
       </div>
 
       {/* weakest cards */}
       <div className="panel space-y-2">
         <SectionHeader
           icon={TrendingDown}
-          title="Weakest cards"
-          action={
-            <span className="text-xs normal-case text-faint">lowest retrievability first</span>
-          }
+          title={t('s4l.weekly.02')}
+          action={<span className="text-xs normal-case text-faint">{t('s4l.weekly.23')}</span>}
         />
         {(m?.weakestCards.length ?? 0) === 0 ? (
-          <p className="text-sm text-tertiary">
-            No reviewed cards yet — weak spots appear once you log reviews.
-          </p>
+          <p className="text-sm text-tertiary">{t('s4l.weekly.24')}</p>
         ) : (
           <ul className="space-y-1.5">
             {m?.weakestCards.map((w) => (
@@ -335,15 +342,15 @@ export default function WeeklyPage() {
       <div className="panel space-y-2">
         <SectionHeader
           icon={BarChart3}
-          title="Upcoming load"
-          action={<span className="text-xs normal-case text-faint">cards due, next 7 days</span>}
+          title={t('s4l.weekly.03')}
+          action={<span className="text-xs normal-case text-faint">{t('s4l.weekly.25')}</span>}
         />
         <div className="flex h-24 items-end gap-1">
           {(m?.forecast ?? []).map((f) => (
             <div
               key={f.date}
               className="group relative flex-1"
-              title={`${f.date}: ${f.count} cards due`}
+              title={t('s4l.weekly.dueTip', { date: f.date, count: f.count })}
             >
               <div
                 className={`w-full rounded-t-sm ${f.date === m?.forecast[0]?.date ? 'bg-amber-500' : 'bg-indigo-500'}`}
@@ -353,7 +360,7 @@ export default function WeeklyPage() {
           ))}
         </div>
         <div className="flex justify-between text-xs text-faint">
-          <span>today</span>
+          <span>{t('s4l.weekly.26')}</span>
           <span>+3d</span>
           <span>+6d</span>
         </div>
@@ -363,7 +370,7 @@ export default function WeeklyPage() {
       <div className="panel space-y-3">
         <SectionHeader
           icon={Bot}
-          title="Coach suggestions"
+          title={t('s4l.weekly.04')}
           action={
             s ? (
               <span
@@ -371,13 +378,13 @@ export default function WeeklyPage() {
                   s.mode === 'ai' ? 'bg-indigo-500/15 text-ac-text' : 'bg-neutral-500/15 text-faint'
                 }`}
               >
-                {s.mode === 'ai' ? 'AI coach' : 'manual mode (rule-based)'}
+                {s.mode === 'ai' ? t('s4l.weekly.ai') : t('s4l.weekly.manual')}
               </span>
             ) : undefined
           }
         />
         {s?.error && <p className="text-xs text-status-warning-text">{s.error}</p>}
-        {q.isLoading && <p className="text-sm text-tertiary">Computing your week…</p>}
+        {q.isLoading && <p className="text-sm text-tertiary">{t('s4l.weekly.27')}</p>}
         {(transport?.ok ? transport.suggestions! : (s?.suggestions ?? [])).map((sug, i) => (
           <div
             key={i}
@@ -396,9 +403,7 @@ export default function WeeklyPage() {
         {s?.mode === 'manual' && s.envelope && (
           <div className="space-y-2 rounded-lg border border-dashed border-neutral-300 p-3 dark:border-(--hub-border-strong)">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-medium text-faint">
-                Prompt transport — paste into any AI, no provider needed
-              </span>
+              <span className="text-xs font-medium text-faint">{t('s4l.weekly.28')}</span>
               <button
                 className="btn-ghost text-xs"
                 onClick={() => {
@@ -409,14 +414,14 @@ export default function WeeklyPage() {
                       setTimeout(() => setCopied(false), 1500)
                     })
                 }}
-                title="Copy the envelope JSON — paste it into any chatbot"
+                title={t('s4l.weekly.05')}
               >
                 {copied ? (
                   <Check className="h-3.5 w-3.5 text-status-success-text" />
                 ) : (
                   <ClipboardCopy className="h-3.5 w-3.5" />
                 )}
-                Copy envelope
+                {t('s4l.weekly.copyEnvelope')}
               </button>
             </div>
             <pre className="max-h-40 overflow-y-auto rounded bg-neutral-100 p-2 text-xs whitespace-pre-wrap text-tertiary dark:bg-(--hub-sunken) dark:text-secondary">
@@ -426,12 +431,12 @@ export default function WeeklyPage() {
             </pre>
             {s.envelope.schema && (
               <p className="text-xs text-tertiary">
-                Expected reply shape: <code>{s.envelope.schema}</code>
+                {t('s4l.weekly.29')} <code>{s.envelope.schema}</code>
               </p>
             )}
             <textarea
               className="input min-h-20 text-xs"
-              placeholder="Paste the chatbot's reply here — it is validated against the same schema an in-process provider would satisfy…"
+              placeholder={t('s4l.weekly.06')}
               value={pasted}
               onChange={(e) => setPasted(e.target.value)}
             />
