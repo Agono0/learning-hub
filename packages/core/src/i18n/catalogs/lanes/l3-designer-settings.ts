@@ -184,6 +184,7 @@ export const en: Record<string, string> = {
   'shell.nav.exam-sim-statistics': 'Exam statistics',
   'shell.nav.exam-sim-board': 'Exam board',
   'shell.nav.share-plan': 'Share a plan',
+  'shell.nav.share-bulk': 'Share several pages',
   'shell.nav.focus-review': 'Weekly review',
   'shell.nav.settings-operator': 'Operator console',
   'shell.nav.access': 'What I can reach',

@@ -179,6 +179,7 @@ export const ar: Record<string, string> = {
   'shell.nav.exam-sim-statistics': 'إحصاءات الاختبار',
   'shell.nav.exam-sim-board': 'لوحة الاختبار',
   'shell.nav.share-plan': 'مشاركة خطة',
+  'shell.nav.share-bulk': 'مشاركة عدة صفحات',
   'shell.nav.focus-review': 'المراجعة الأسبوعية',
   'shell.nav.settings-operator': 'وحدة تحكم المشغّل',
   'shell.nav.access': 'ما أستطيع الوصول إليه',
