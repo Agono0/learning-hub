@@ -188,7 +188,7 @@ export function PublishCheckPanel({ course }: { course: LhcfCourse }) {
       </div>
 
       {failed && (
-        <p className="text-xs text-rose-600 dark:text-rose-400" role="alert">
+        <p className="text-xs text-danger-text" role="alert">
           {t('publish_check.failed')}
         </p>
       )}

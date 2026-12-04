@@ -162,7 +162,7 @@ export function CollectionsIndex() {
                 {t('collections.new.button')}
               </button>
             </div>
-            {formError ? <p className="mt-2 text-sm text-danger-text">{formError}</p> : null}
+            {formError ? <p role="alert" className="mt-2 text-sm text-danger-text">{formError}</p> : null}
           </Panel>
 
           {rows === null ? (

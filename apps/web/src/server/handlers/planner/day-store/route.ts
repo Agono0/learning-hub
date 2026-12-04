@@ -11,8 +11,16 @@
  */
 import { z } from 'zod'
 import { plannerDayStoreRepo } from '@learning-hub/db'
-import { readJson, withRoute } from '@/lib/api'
+import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+
+/**
+ * The largest one of the three documents may be, in bytes of JSON. They are small settings objects
+ * (a guard time, a list of exam windows, an energy profile), so 16 KiB is generous for the real
+ * thing and small enough that a mistake cannot park a megabyte in a row the client reads whole on
+ * every mount.
+ */
+export const MAX_DAY_STORE_BYTES = 16 * 1024
 
 const bodySchema = z.object({
   key: z.enum(['energyFit', 'guard', 'windows']),
@@ -23,7 +31,7 @@ export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const entries = plannerDayStoreRepo.listPlannerDayStore().flatMap((row) => {
     try {
-      return [{ key: row.key, value: JSON.parse(row.value) as unknown }]
+      return [{ key: row.key, value: JSON.parse(row.value) as unknown, updatedAt: row.updatedAt }]
     } catch {
       // A row written by something other than this route is not a document the client can read.
       return []
@@ -35,7 +43,14 @@ export const GET = withRoute(async (req: Request) => {
 export const PUT = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const body = await readJson(req, bodySchema)
-  const stored = plannerDayStoreRepo.setPlannerDayValue(body.key, JSON.stringify(body.value))
+  // Measured on the JSON that will be stored, not on the request: the body cap above is about the
+  // request, and this is about the document.
+  const serialized = JSON.stringify(body.value)
+  if (Buffer.byteLength(serialized) > MAX_DAY_STORE_BYTES)
+    throw new ApiError(413, 'That document is too large to be one of these', {
+      capBytes: MAX_DAY_STORE_BYTES,
+    })
+  const stored = plannerDayStoreRepo.setPlannerDayValue(body.key, serialized)
   return Response.json({
     ok: true,
     entry: { key: stored.key, value: body.value, updatedAt: stored.updatedAt },

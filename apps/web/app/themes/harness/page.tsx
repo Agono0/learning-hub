@@ -59,7 +59,7 @@ function Harness() {
   }
 
   return (
-    <main className="mx-auto max-w-3xl p-6">
+    <div className="mx-auto max-w-3xl p-6">
       <h1 className="text-2xl font-semibold">{t.t('l9.harness.title')}</h1>
       <textarea
         className="mt-4 h-48 w-full rounded border p-2 font-mono text-xs"
@@ -73,7 +73,7 @@ function Harness() {
         </p>
       ) : null}
       <HarnessReportPanel report={report} running={running} onRun={() => void run()} t={t} />
-    </main>
+    </div>
   )
 }
 

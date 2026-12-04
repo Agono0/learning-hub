@@ -44,6 +44,7 @@ import { createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import { JournalSearchNotice } from '@/components/JournalSearchNotice'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { localizedRecovery } from '@/lib/localized-failure'
 import { MotionSurface, MotionItem } from '@/motion'
 
 interface SearchHit {
@@ -231,7 +232,7 @@ function SearchPageInner() {
     } catch (err) {
       if (request === nlRequest.current) {
         if (planLimitRefusal(err)) setNlLimit(err)
-        else setNlError((err as Error).message || 'Search planning failed')
+        else setNlError(localizedRecovery(err, t))
       }
     } finally {
       if (request === nlRequest.current) setNlLoading(false)
@@ -617,6 +618,8 @@ function SearchPageInner() {
 }
 
 function useSearch(q: string, kind: string) {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useAppTranslator(locale)
   const key = searchKey(q, kind)
   const [state, setState] = useState<SearchPageState>({
     key: '',
@@ -638,7 +641,7 @@ function useSearch(q: string, kind: string) {
     } catch (error) {
       if (sequence.current === id && currentKey.current === key)
         setState((old) =>
-          failSearch(old, key, error instanceof Error ? error.message : 'Search failed'),
+          failSearch(old, key, localizedRecovery(error, t)),
         )
     }
   }

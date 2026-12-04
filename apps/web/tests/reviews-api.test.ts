@@ -6,7 +6,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { ownerHeaders } from './helpers/principal'
+import { ownerActorId, ownerHeaders } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'rev-api-')), 'api.db')
 
@@ -79,12 +79,15 @@ describe('/api/reviews', () => {
     expect(body.request).toMatchObject({ state: 'requested', assigneeId: 'nour', dueAt: 5_000 })
     const listed = await (await H.reviews.GET(req(`reviews?${scope}&pageId=${page.id}`))).json()
     expect(listed.requests).toHaveLength(1)
+    // The assigner is the session's actor, so a self assignment must name that same actor id.
+    // 'local' is the pre-auth legacy id (LEGACY_ACTOR_ID), not this install's owner, so naming it
+    // asks for a different person and is correctly accepted.
     const self = await H.reviews.POST(
       req(`reviews?${scope}`, 'POST', {
         targetKind: 'page',
         targetId: page.id,
         pageId: page.id,
-        assigneeId: 'local',
+        assigneeId: ownerActorId(),
       }),
     )
     expect(self.status).toBe(403)

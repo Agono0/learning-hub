@@ -214,14 +214,19 @@ export function readableForCaller(
 }
 
 /**
- * Whole-workspace reads (the audit log, the backup zip, the vault export) are for the workspace
- * owner. A seat that may read every page is not enough: those routes hand out every body, or every
- * actor and action, in one response. Answered here, in the handler, so the gate does not depend on
- * the UI hiding a button. Refused as 403 `not_owner`, the same answer a member gets elsewhere.
+ * Whole-workspace reads (the audit log, the backup zip, the vault export) are for the seats that
+ * administer a workspace: the owner and an admin. A seat that may read every page is not enough:
+ * those routes hand out every body, or every actor and action, in one response. The question is a
+ * capability, never `role === 'owner'` (ADX-002): `audit.read` is the capability the product maps
+ * the sensitive action `export` to (`SENSITIVE_ACTION_CAPABILITIES` in
+ * `@learning-hub/core/access/audit-denials`), and an admin holds it while an editor, a commenter
+ * and a viewer do not. Answered here, in the handler, so the gate does not depend on the UI hiding
+ * a button. Refused as 403 `not_owner`, the same answer a member gets elsewhere.
  */
 export function requireWorkspaceOwner(req: Request, workspaceId: string): void {
   const principal = requirePrincipal(req, { allowMember: true })
-  if (pageWorkspaceRole({ workspaceId, principalId: principal.actorId }) !== 'owner')
+  const role = pageWorkspaceRole({ workspaceId, principalId: principal.actorId })
+  if (role === null || !roleCan({ baseRole: role }, 'audit.read'))
     throw new ApiError(403, 'Not allowed', undefined, 'not_owner')
 }
 

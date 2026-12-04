@@ -65,6 +65,7 @@ import { AppearanceApplier } from './AppearanceApplier'
 import { SnoozeRunner } from './NotificationSnooze'
 import { DigestRunner } from './NotificationDigest'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { localizedRecovery } from '@/lib/localized-failure'
 
 // v2: the 'Practice studios' group was added to the defaults in the IA
 // restructure (docs/ux-audit.md P1-2); existing saved arrays predate it, so a
@@ -162,7 +163,11 @@ function useQuickCloudSync() {
       })
     },
     onError: (e: Error) => {
-      toast({ title: e.message, tone: 'danger' })
+      toast({
+        title: t('shell.sync.failed'),
+        description: localizedRecovery(e, t),
+        tone: 'danger',
+      })
     },
   })
 

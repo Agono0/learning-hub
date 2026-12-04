@@ -108,6 +108,7 @@ import {
 import { hiddenList } from '@learning-hub/core/blocks/hidden'
 import { HiddenBlocksBar } from '../designer/HiddenBlocksBar'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { localizedFailureText } from '@/lib/localized-failure'
 import { Skeleton } from '@/ui/Feedback'
 
 const ROW_TEXT: Record<string, string> = {
@@ -295,7 +296,7 @@ export function BlockEditor({
         if (live) setBlocks(next)
       })
       .catch((e: unknown) => {
-        if (live) setError(e instanceof Error ? e.message : t('blocks.loadFailed'))
+        if (live) setError(localizedFailureText('load', e, t('s4.el.failure.what.this'), t))
       })
       .finally(() => {
         if (live) setLoaded(true)
@@ -390,7 +391,7 @@ export function BlockEditor({
         await send(ops)
         if (focus) setFocusId(focus)
       } catch (e: unknown) {
-        setError(e instanceof Error ? e.message : 'The change was refused')
+        setError(localizedFailureText('write', e, t('s4.el.failure.what.change'), t))
       } finally {
         setBusy(false)
       }
@@ -411,7 +412,7 @@ export function BlockEditor({
         setHistory(settleStep(taken.rest, direction, reverse))
       } catch (e: unknown) {
         syncAll.current = false
-        setError(e instanceof Error ? e.message : t('blocks.refused'))
+        setError(localizedFailureText('write', e, t('s4.el.failure.what.change'), t))
       } finally {
         setBusy(false)
       }
@@ -432,7 +433,7 @@ export function BlockEditor({
         // caret does not jump and a keystroke that arrives after the response is not dropped.
         if (first) setDraftBlockId(first.id)
       } catch (e: unknown) {
-        setError(e instanceof Error ? e.message : t('blocks.refused'))
+        setError(localizedFailureText('write', e, t('s4.el.failure.what.change'), t))
       } finally {
         setBusy(false)
       }
@@ -454,7 +455,7 @@ export function BlockEditor({
         const added = liveBlocks(next)[live.length]
         if (added) setFocusId(added.id)
       } catch (e: unknown) {
-        setError(e instanceof Error ? e.message : t('blocks.refused'))
+        setError(localizedFailureText('write', e, t('s4.el.failure.what.change'), t))
         throw e
       } finally {
         setBusy(false)
@@ -548,7 +549,7 @@ export function BlockEditor({
             previousValue + (current.startsWith(joined) ? current.slice(joined.length) : '')
           setFocusId(block.id)
         }
-        setError(e instanceof Error ? e.message : t('blocks.refused'))
+        setError(localizedFailureText('write', e, t('s4.el.failure.what.change'), t))
       } finally {
         setBusy(false)
       }

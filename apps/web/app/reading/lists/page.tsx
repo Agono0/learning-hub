@@ -22,12 +22,12 @@ import '../reading-lane-catalogs'
 export default function ReadingListsPage() {
   const { t } = useReadingTranslator()
   return (
-    <main className="mx-auto w-full max-w-6xl space-y-4 p-4">
+    <div className="mx-auto w-full max-w-6xl space-y-4 p-4">
       <Link
         href="/reading"
         className="inline-flex min-h-11 items-center gap-1 text-sm text-tertiary"
       >
-        <ArrowLeft aria-hidden className="h-4 w-4" />
+        <ArrowLeft aria-hidden className="h-4 w-4 rtl:-scale-x-100" />
         {t('l6u.lists.back')}
       </Link>
       <ReadingSubNav current="/reading/lists" />
@@ -38,6 +38,6 @@ export default function ReadingListsPage() {
         <ListViewsPanel />
         <ListExportPanel />
       </div>
-    </main>
+    </div>
   )
 }

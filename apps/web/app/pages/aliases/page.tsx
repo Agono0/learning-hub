@@ -172,7 +172,7 @@ export default function PageAliasesScreen() {
     <div dir={dir} className="mx-auto w-full max-w-3xl space-y-6 p-4">
       <PageHeader title={s.title} subtitle={s.subtitle} />
       {loadFailed ? (
-        <p role="alert" className="rounded-md border border-red-500/40 p-3 text-sm break-words">
+        <p role="alert" className="rounded-md border border-danger-strong/40 p-3 text-sm break-words">
           {s.failed}
         </p>
       ) : null}

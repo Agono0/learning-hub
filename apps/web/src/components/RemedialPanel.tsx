@@ -139,7 +139,7 @@ export function RemedialPanel({ concepts = [], className }: RemedialPanelProps) 
       )}
       {q.isError && (
         <div className="flex items-center gap-2">
-          <p className="text-xs text-danger-text dark:text-danger-text">
+          <p role="alert" className="text-xs text-danger-text dark:text-danger-text">
             {t('curriculum.remedial.failed')}
           </p>
           <button

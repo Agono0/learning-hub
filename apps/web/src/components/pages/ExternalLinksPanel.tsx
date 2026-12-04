@@ -143,7 +143,7 @@ export function ExternalLinksPanel({
   }, [pageId, workspaceId, load])
   if (failed)
     return (
-      <p data-testid="external-links-failed" className="mt-4 text-xs text-danger-text">
+      <p role="alert" data-testid="external-links-failed" className="mt-4 text-xs text-danger-text">
         {t('s6aj.external.failed')}
       </p>
     )

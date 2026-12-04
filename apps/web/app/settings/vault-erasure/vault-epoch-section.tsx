@@ -12,8 +12,8 @@
  * Nothing here decides access. It reports what the store holds; the refusal itself happens where
  * content is opened (`readableAtEpoch`), not on this screen.
  *
- * The page's other component owns the `<main>` element, so this section sits in the same column
- * directly after it rather than claiming a second one.
+ * Nothing here claims a main landmark: the app shell owns the page's single main element, so this
+ * section sits in the same column rather than opening a second one.
  */
 import { useCallback, useEffect, useState } from 'react'
 import { Badge, Callout, EmptyState, Skeleton } from '@/ui'

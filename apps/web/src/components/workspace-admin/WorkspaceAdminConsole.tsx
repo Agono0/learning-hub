@@ -231,7 +231,7 @@ export function WorkspaceAdminConsole() {
           {t('l7.admin.identity.rename')}
         </Button>
         {identityNotice && (
-          <span className={identityRefused ? 'text-sm text-danger' : 'text-sm text-secondary'}>
+          <span role={identityRefused ? 'alert' : undefined} className={identityRefused ? 'text-sm text-danger' : 'text-sm text-secondary'}>
             {identityNotice}
           </span>
         )}

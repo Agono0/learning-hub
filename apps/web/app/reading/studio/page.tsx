@@ -20,17 +20,17 @@ import '../reading-lane-catalogs'
 export default function ReadingStudioPage() {
   const { t } = useReadingTranslator()
   return (
-    <main className="mx-auto w-full max-w-6xl space-y-4 p-4">
+    <div className="mx-auto w-full max-w-6xl space-y-4 p-4">
       <Link
         href="/reading"
         className="inline-flex min-h-11 items-center gap-1 text-sm text-tertiary"
       >
-        <ArrowLeft aria-hidden className="h-4 w-4" />
+        <ArrowLeft aria-hidden className="h-4 w-4 rtl:-scale-x-100" />
         {t('l6d.studio.back')}
       </Link>
       <ReadingSubNav current="/reading/studio" />
       <PageHeader title={t('l6d.studio.title')} subtitle={t('l6d.studio.description')} />
       <ReadingStudio />
-    </main>
+    </div>
   )
 }

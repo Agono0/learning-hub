@@ -121,10 +121,13 @@ describe('/api/audio/circadian/commute', () => {
   })
 
   it('refuses a commute request with no credential', async () => {
-    expect((await M.commute.GET(new Request(`${BASE}/api/audio/circadian/commute`))).status).toBe(
-      401,
-    )
-    const bare = new Request(`${BASE}/api/audio/circadian/commute`, {
+    // globalThis.Request, not the owner-carrying OwnerRequest alias this file imports: a request
+    // built with the alias carries the owner's cookie, so it is not the anonymous request this
+    // test is named for.
+    expect(
+      (await M.commute.GET(new globalThis.Request(`${BASE}/api/audio/circadian/commute`))).status,
+    ).toBe(401)
+    const bare = new globalThis.Request(`${BASE}/api/audio/circadian/commute`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ sessionMode: 'commute', cardsReviewed: 0, durationSeconds: 0 }),

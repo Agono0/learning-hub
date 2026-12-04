@@ -272,7 +272,7 @@ export function OperatorConsole() {
         </>
       ) : null}
 
-      {error ? <p className="text-sm text-red-600">{error}</p> : null}
+      {error ? <p role="alert" className="text-sm text-danger-text">{error}</p> : null}
 
       <section className="flex flex-col gap-2">
         <h2 className="text-base font-semibold">{t('s6f.operator.audit.title')}</h2>

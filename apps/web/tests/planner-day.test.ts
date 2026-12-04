@@ -9,6 +9,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   clearStoredFit,
+  hydratePlannerDay,
   ENERGY_ENABLED_KEY,
   ENERGY_FIT_KEY,
   GUARD_PREFS_KEY,
@@ -193,3 +194,84 @@ describe('blocked storage', () => {
     expect(readStoredFit()).toBeNull()
   })
 })
+
+/**
+ * The mount hydrate pulls the server row over the local copy, and the route now returns the row's
+ * `updatedAt`. Before this the pull was unconditional, so an edit whose PUT had failed while offline
+ * was replaced by the older row the next mount fetched, and the edit was gone with no error.
+ */
+describe('hydrating the server copy', () => {
+  function withServer(entries: { key: string; value: unknown; updatedAt?: string }[]): void {
+    ;(globalThis as unknown as { fetch: unknown }).fetch = async () => ({
+      ok: true,
+      json: async () => ({ entries }),
+    })
+  }
+
+  afterEach(() => {
+    delete (globalThis as unknown as { fetch?: unknown }).fetch
+  })
+
+  it('takes the server copy when the row is newer than the local write', async () => {
+    writeGuardPrefs({ stopTime: '22:00', enabled: true })
+    withServer([
+      {
+        key: 'guard',
+        value: { stopTime: '21:00', enabled: false },
+        updatedAt: new Date(Date.now() + 60_000).toISOString(),
+      },
+    ])
+    await hydratePlannerDay()
+    expect(readGuardPrefs()).toEqual({ stopTime: '21:00', enabled: false })
+  })
+
+  it('keeps a local edit whose write never landed, because the row is older', async () => {
+    writeGuardPrefs({ stopTime: '22:00', enabled: true })
+    withServer([
+      {
+        key: 'guard',
+        value: { stopTime: '19:00', enabled: true },
+        updatedAt: new Date(Date.now() - 60_000).toISOString(),
+      },
+    ])
+    await hydratePlannerDay()
+    expect(readGuardPrefs().stopTime).toBe('22:00')
+  })
+
+  it('keeps a cleared fit when the server still holds the old one', async () => {
+    writeStoredFit({ points: emptyCurvePoints(), sessions: 9, isDefault: false })
+    clearStoredFit()
+    withServer([
+      {
+        key: 'energyFit',
+        value: { points: emptyCurvePoints(), sessions: 9, isDefault: false },
+        updatedAt: new Date(Date.now() - 60_000).toISOString(),
+      },
+    ])
+    await hydratePlannerDay()
+    expect(readStoredFit()).toBeNull()
+  })
+
+  it('lands on a device that has nothing local yet', async () => {
+    withServer([
+      {
+        key: 'windows',
+        value: [{ id: 'w1', name: 'Morning', from: '06:00', to: '09:00' }],
+        updatedAt: '2026-05-04T08:00:00.000Z',
+      },
+    ])
+    await hydratePlannerDay()
+    expect(readWindows().map((w) => w.id)).toEqual(['w1'])
+  })
+
+  it('stands on the local copy when the row carries no readable updatedAt', async () => {
+    writeGuardPrefs({ stopTime: '22:00', enabled: true })
+    withServer([{ key: 'guard', value: { stopTime: '18:00', enabled: true } }])
+    await hydratePlannerDay()
+    expect(readGuardPrefs().stopTime).toBe('22:00')
+  })
+})
+
+function emptyCurvePoints() {
+  return Array.from({ length: 24 }, (_, hour) => ({ hour, value: 3 }))
+}

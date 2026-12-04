@@ -75,7 +75,7 @@ export function TabsPanel({
                   disabled={index === 0}
                   onClick={() => doc.moveTab(tab.documentId, index - 1)}
                 >
-                  <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
+                  <ArrowLeft className="h-3.5 w-3.5 rtl:-scale-x-100" aria-hidden />
                 </Button>
                 <Button
                   size="sm"
@@ -84,7 +84,7 @@ export function TabsPanel({
                   disabled={index === doc.tabs.tabs.length - 1}
                   onClick={() => doc.moveTab(tab.documentId, index + 1)}
                 >
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                  <ArrowRight className="h-3.5 w-3.5 rtl:-scale-x-100" aria-hidden />
                 </Button>
                 <Button size="sm" variant="ghost" onClick={() => doc.closeTabById(tab.documentId)}>
                   {t('l6m.tabs.close')}

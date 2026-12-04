@@ -73,7 +73,7 @@ export function TranslationLintReport({
   const lang = locale === 'ar' ? 'ar' : 'en'
   const words = COPY[lang]
   return (
-    <main
+    <div
       className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6"
       dir={lang === 'ar' ? 'rtl' : 'ltr'}
       data-testid="translation-lint-report"
@@ -116,6 +116,6 @@ export function TranslationLintReport({
           </ul>
         )}
       </section>
-    </main>
+    </div>
   )
 }

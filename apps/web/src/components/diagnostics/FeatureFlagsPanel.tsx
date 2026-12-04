@@ -92,7 +92,7 @@ export function FeatureFlagsPanel() {
   const hygiene = flagHygiene(today)
 
   return (
-    <main
+    <div
       className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6"
       dir={lang === 'ar' ? 'rtl' : 'ltr'}
       data-testid="feature-flags-panel"
@@ -158,6 +158,6 @@ export function FeatureFlagsPanel() {
           ))}
         </ul>
       </section>
-    </main>
+    </div>
   )
 }

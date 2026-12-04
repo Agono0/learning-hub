@@ -32,12 +32,12 @@ export default function ReadingSplitPage() {
   const doc = useMultidoc(sources.map((source) => source.id))
 
   return (
-    <main className="mx-auto w-full max-w-6xl space-y-4 p-4">
+    <div className="mx-auto w-full max-w-6xl space-y-4 p-4">
       <Link
         href="/reading"
         className="inline-flex min-h-11 items-center gap-1 text-sm text-tertiary"
       >
-        <ArrowLeft aria-hidden className="h-4 w-4" />
+        <ArrowLeft aria-hidden className="h-4 w-4 rtl:-scale-x-100" />
         {t('l6m.split.back')}
       </Link>
       <ReadingSubNav current="/reading/split" />
@@ -48,6 +48,6 @@ export default function ReadingSplitPage() {
         <ComparePanel sources={sources} />
         <CopyPanel sources={sources} />
       </div>
-    </main>
+    </div>
   )
 }

@@ -115,7 +115,7 @@ export function MissedRemindersList({
         </div>
       )}
 
-      {failed && <p className="break-words text-sm text-danger-text">{t('l13b.catchup.failed')}</p>}
+      {failed && <p role="alert" className="break-words text-sm text-danger-text">{t('l13b.catchup.failed')}</p>}
     </Panel>
   )
 }

@@ -134,7 +134,7 @@ export function PageTreeBulkBar({
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-medium">{t('s6d.bulk.selected', { count })}</span>
         {limit !== null && (
-          <span role="alert" className="text-xs text-rose-700 dark:text-rose-400">
+          <span role="alert" className="text-xs text-danger-text">
             {t('s6d.bulk.limit', { limit })}
           </span>
         )}
@@ -187,7 +187,7 @@ export function PageTreeBulkBar({
         </button>
         <button
           type="button"
-          className="min-h-9 rounded-lg border border-rose-300 px-3 text-xs text-rose-700 dark:border-rose-500/60 dark:text-rose-300"
+          className="min-h-9 rounded-lg border border-danger-strong/40 px-3 text-xs text-danger-text"
           disabled={count === 0 || !typedOk}
           data-vim-delete=""
           onClick={() => void confirmThen('trash', selected)}

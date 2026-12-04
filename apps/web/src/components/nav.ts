@@ -468,7 +468,6 @@ export const NAV: NavGroup[] = [
       { href: '/shared', label: 'Shared Materials', icon: Share2, shortLabel: 'Shared' },
       { href: '/share/plan', label: 'Share a plan', icon: Share2, shortLabel: 'Share' },
       { href: '/share/bulk', label: 'Share several pages', icon: Share2, shortLabel: 'Bulk share' },
-      { href: '/study-plan/share', label: 'Share plan', icon: Share2, shortLabel: 'Share plan' },
       { href: '/graph', label: 'Graph', icon: Network },
       { href: '/canvas', label: 'Canvas', icon: Images },
       { href: '/palace', label: 'Palace', icon: Map },

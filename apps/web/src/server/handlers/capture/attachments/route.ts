@@ -17,8 +17,8 @@ import { rejectionMessage, typeAccepted } from '@learning-hub/core/capture/polic
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-/** The JSON body cap: 8 MB of image as base64 plus the envelope. */
-export const ATTACHMENT_BODY_BYTES = 11 * 1024 * 1024
+/** The JSON body cap: 8 MB of image as base64 (about 10.7 MB) plus the envelope. */
+export const MAX_ATTACHMENT_BODY_BYTES = 11 * 1024 * 1024
 
 const attachSchema = z.object({
   captureClientId: z.string().min(1).max(80),
@@ -32,7 +32,7 @@ const refuse = (status: number, error: string, extra: Record<string, unknown> = 
 
 export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req)
-  const body = await readJson(req, attachSchema, { maxBytes: ATTACHMENT_BODY_BYTES })
+  const body = await readJson(req, attachSchema, { maxBytes: MAX_ATTACHMENT_BODY_BYTES })
   if (!typeAccepted('image', body.mimeType))
     return refuse(415, 'That image type is not accepted.', { mimeType: body.mimeType })
   if (!/^[A-Za-z0-9+/]+={0,2}$/.test(body.dataBase64)) return refuse(400, 'The image is not valid.')
