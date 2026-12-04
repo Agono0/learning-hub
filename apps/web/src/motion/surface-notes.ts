@@ -569,8 +569,8 @@ export const SURFACE_NOTES = {
     implementedIn: 'src/components/ui/accordion.tsx',
   },
   'kit.chip-picker': {
-    purpose: 'static',
-    note: 'components/ui/chip-picker.tsx: no entrance and no choreography; selection confirms on the chip itself with a colour change.',
+    purpose: 'press',
+    note: 'components/ui/chip-picker.tsx: no entrance and no choreography; a 0.97 press scale on tap (motion.button whileTap, gated by motionAllowed) and a colour change on selection.',
     implementedIn: 'src/components/ui/chip-picker.tsx',
   },
   'kit.toast': {

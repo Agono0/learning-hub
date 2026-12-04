@@ -448,7 +448,7 @@ export const MOTION_SURFACES = {
     archetype: 'masked-reveal',
   },
   'kit.chip-picker': {
-    archetype: 'static',
+    archetype: 'press',
   },
   'kit.toast': {
     archetype: 'entrance',
