@@ -26,7 +26,8 @@ if (s === 'tonight') {
         {
           bedtime: '23:00',
           wakeTime: '07:00',
-          chronotype: 0,
+          sleepDebtHours: 0,
+          personalNeedHours: 8,
           sleepDebtHours: 0,
           maxAcousticDba: 35,
         },
