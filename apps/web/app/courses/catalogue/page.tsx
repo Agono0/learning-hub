@@ -99,7 +99,7 @@ function Catalogue() {
   }
 
   return (
-    <main className="mx-auto max-w-4xl space-y-4 p-6" dir={t.dir}>
+    <div className="mx-auto max-w-4xl space-y-4 p-6" dir={t.dir}>
       <header className="space-y-1">
         <h1 className="text-xl font-semibold">{t.t('l9.catalogue.title')}</h1>
         <p className="text-sm text-tertiary">{t.t('l9.catalogue.order')}</p>
@@ -202,7 +202,7 @@ function Catalogue() {
           </>
         )
       ) : null}
-    </main>
+    </div>
   )
 }
 

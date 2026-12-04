@@ -26,6 +26,7 @@ import { defaultTitle, saveFragment } from '@learning-hub/core/fragments/save'
 import { Button } from '@/ui/Button'
 import { EmptyState } from '@/ui/Feedback'
 import { PageHeader } from '@/ui/PageHeader'
+import { ReadingSubNav } from '@/components/reading/ReadingSubNav'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
 
 const PASSAGE =
@@ -149,7 +150,8 @@ export default function ReaderToolsPage() {
   const counts = useMemo(() => libraryCounts(fragments), [fragments])
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
+    <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
+      <ReadingSubNav current="/reading/tools" />
       <PageHeader
         title="Reader tools"
         subtitle="What the reading core actually does: ink regions in reading order, footnotes and quotes taken from the passage, and the fragment library."
@@ -293,6 +295,6 @@ export default function ReaderToolsPage() {
           </ul>
         )}
       </section>
-    </main>
+    </div>
   )
 }

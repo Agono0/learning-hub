@@ -80,7 +80,7 @@ export function DirectionAuditPanel() {
   const fixed = findings.length > 0 ? rewriteSource(text).source : ''
 
   return (
-    <main
+    <div
       className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6"
       dir={lang === 'ar' ? 'rtl' : 'ltr'}
       data-testid="direction-audit-panel"
@@ -129,6 +129,6 @@ export function DirectionAuditPanel() {
           <TextArea label={words.rewritten} value={fixed} dir="ltr" readOnly spellCheck={false} />
         </>
       )}
-    </main>
+    </div>
   )
 }

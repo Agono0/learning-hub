@@ -230,7 +230,7 @@ export function PrintDeckSheet({ request }: { request: PrintRouteRequest }) {
   if (!cards) return null
 
   return (
-    <main className="mx-auto max-w-[240mm] p-4 print:max-w-none print:p-0">
+    <div className="mx-auto max-w-[240mm] p-4 print:max-w-none print:p-0">
       {/* The controls are the only thing on the screen that is not paper. */}
       <div className="mb-4 flex flex-wrap items-center gap-2 print:hidden">
         <h1 className="w-full text-2xl font-semibold">{t.t('l11b.print.menu')}</h1>
@@ -303,6 +303,6 @@ export function PrintDeckSheet({ request }: { request: PrintRouteRequest }) {
           </React.Fragment>
         ))}
       </div>
-    </main>
+    </div>
   )
 }
