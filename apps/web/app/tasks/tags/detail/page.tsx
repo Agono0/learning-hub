@@ -17,6 +17,7 @@ import { workContextTotals } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, Skeleton, TextField } from '@/ui'
 import { cx } from '@/ui/cx'
+import { writeFailureText } from '@/lib/write-failure'
 
 interface TagResponse {
   tag: { id: number; name: string; color: string | null }
@@ -106,7 +107,7 @@ function TagDetailPageInner() {
     mutationFn: () =>
       apiSend(`/api/tasks-tags/${tagId}`, 'PATCH', { name: draft?.name, color: draft?.color }),
     onSuccess: invalidate,
-    onError: (e) => setPageError(e instanceof Error ? e.message : 'Could not save the tag'),
+    onError: (e) => setPageError(writeFailureText(e, 'that change')),
   })
 
   const deleteM = useMutation({
@@ -115,7 +116,7 @@ function TagDetailPageInner() {
       invalidate()
       router.push('/tasks/tags')
     },
-    onError: (e) => setPageError(e instanceof Error ? e.message : 'Could not delete the tag'),
+    onError: (e) => setPageError(writeFailureText(e, 'that change')),
   })
 
   const tasks = useMemo(

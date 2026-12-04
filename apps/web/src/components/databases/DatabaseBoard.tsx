@@ -14,6 +14,7 @@ import {
 import { useStoredSetting } from '@/lib/settings-store'
 import { DatabaseCheckbox } from './DatabaseCheckbox'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { writeFailureText } from '@/lib/write-failure'
 
 const control =
   'min-h-11 w-full min-w-28 rounded border border-neutral-300 bg-transparent px-2 py-2 text-sm dark:border-neutral-600'
@@ -62,7 +63,7 @@ export function DatabaseBoard({
         if (drop) await edit(id, group.id, drop.value)
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : t('database.board.moveFailed'))
+      setError(writeFailureText(e, 'that change'))
     }
   }
   const cardKey = (row: DatabaseRow) => (group ? boardRowKey(group, row) : '')

@@ -7,6 +7,7 @@ import {
   type RememberedMappingSummary,
 } from '@/lib/databases-api'
 import { whenLabel } from '@/lib/database-transfer-ui'
+import { writeFailureText } from '@/lib/write-failure'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 
@@ -82,7 +83,7 @@ export function DatabaseMappingList({
       await clearRememberedMappings(databaseId, scope, signature)
       onCleared()
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setError(writeFailureText(e, 'that change'))
     }
   }
   if (items.length === 0 && !error) return null

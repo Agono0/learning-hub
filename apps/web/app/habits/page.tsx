@@ -106,7 +106,7 @@ export default function HabitsPage() {
       void qc.invalidateQueries({ queryKey: ['habits'] })
     },
     onError: (e) => {
-      setFormError(e instanceof Error ? e.message : 'Could not create habit')
+      setFormError(writeFailureText(e, 'that change'))
     },
   })
 
@@ -198,7 +198,7 @@ export default function HabitsPage() {
           </div>
         ) : habitsQ.isError ? (
           <Callout tone="danger" title="Couldn't load habits">
-            {(habitsQ.error as Error | null)?.message ?? 'Please try again in a moment.'}
+            {loadFailureText(habitsQ.error, 'your habits')}
           </Callout>
         ) : habits.length === 0 ? (
           <EmptyState

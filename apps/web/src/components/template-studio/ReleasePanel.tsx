@@ -18,6 +18,7 @@ import type { TemplateDocument } from '@learning-hub/core/template-doc'
 import { Badge, Button, Callout, Panel, TextField } from '@/ui'
 import { getTemplateChannelKey } from '@/lib/template-channel-key'
 import { publishTemplateRelease, readAuthorHandle } from '@/lib/template-publish'
+import { writeFailureText } from '@/lib/write-failure'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 const SHOWN = 12
@@ -141,7 +142,7 @@ export function ReleasePanel({
       setPublishNotice({
         tone: 'danger',
         text: t('template.publish.failed', {
-          reason: err instanceof Error ? err.message : String(err),
+          reason: writeFailureText(err, 'that change'),
         }),
       })
     } finally {

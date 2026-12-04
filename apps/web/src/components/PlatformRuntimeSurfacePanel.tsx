@@ -21,6 +21,7 @@ import { Badge, Callout, Skeleton } from '@/ui/Feedback'
 import { Button } from '@/ui/Button'
 import dynamic from 'next/dynamic'
 import { apiGet } from '@/lib/transport'
+import { loadFailureText } from '@/lib/load-failure'
 
 const PlatformOutboxSection = dynamic(
   () => import('@/components/PlatformOutboxSection').then((m) => m.PlatformOutboxSection),
@@ -157,7 +158,7 @@ export function PlatformRuntimeSurfacePanel() {
       setReportError(null)
     } catch (error) {
       setReport(null)
-      setReportError(error instanceof Error ? error.message : 'the report could not be read')
+      setReportError(loadFailureText(error, 'this'))
     } finally {
       setLoading(false)
     }

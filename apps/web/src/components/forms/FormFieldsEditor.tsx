@@ -31,6 +31,8 @@ import {
 import { FormPrefillLinkBuilder } from './FormPrefillLinkBuilder'
 import { Badge, Button, Callout, SelectField, TextArea, TextField, Toggle } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { writeFailureText } from '@/lib/write-failure'
+import { loadFailureText } from '@/lib/load-failure'
 
 export function FormFieldsEditor({
   formId,
@@ -82,7 +84,7 @@ export function FormFieldsEditor({
       setError('')
       setLoadError(false)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'The fields could not be loaded')
+      setError(loadFailureText(e, 'this'))
       setLoadError(true)
     } finally {
       setLoaded(true)
@@ -106,7 +108,7 @@ export function FormFieldsEditor({
       changed()
       return true
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'The change failed')
+      setError(writeFailureText(e, 'that change'))
       return false
     } finally {
       setBusy(false)

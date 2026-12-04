@@ -5,6 +5,7 @@ import { SectionHeader } from '@/components/ui/section-header'
 import { clearQueue, describeAge, loadQueue, removeWrite } from '@/lib/offline-queue'
 import { flushQueuedWrites, sendQueuedWrite, usePendingWrites } from '@/lib/offline-writes'
 import { scrubPath } from '@/lib/request-timing'
+import { writeFailureText } from '@/lib/write-failure'
 
 /**
  * Settings section for work that has not reached the server yet.
@@ -42,7 +43,7 @@ export function OfflineQueueSection() {
       if (result.remaining > 0) parts.push(`${result.remaining} still waiting`)
       setNote(parts.length > 0 ? parts.join(', ') : 'Nothing was waiting.')
     } catch (err) {
-      setNote(`Could not send: ${err instanceof Error ? err.message : String(err)}`)
+      setNote(`Could not send: ${writeFailureText(err, 'that change')}`)
     } finally {
       setBusy(false)
     }

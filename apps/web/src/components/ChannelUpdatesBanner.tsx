@@ -11,6 +11,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Badge, Button, Callout, Panel } from '@/ui'
 import { shareAction } from './share/api'
 import type { ChannelManifestView, SubscriptionRowView } from './share/types'
+import { writeFailureText } from '@/lib/write-failure'
 
 const CHECK_INTERVAL_MS = 10 * 60 * 1000
 
@@ -84,7 +85,7 @@ export function ChannelUpdatesBanner() {
       setPending({})
       await load()
     } catch (err) {
-      setNotice(err instanceof Error ? err.message : String(err))
+      setNotice(writeFailureText(err, 'that change'))
     } finally {
       setBusy(false)
     }

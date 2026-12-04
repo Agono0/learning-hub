@@ -11,6 +11,7 @@ import { Badge, Button, Callout, EmptyState, Sheet, TextField } from '@/ui'
 import { useConfirm } from '@/components/ui/use-confirm'
 import { l7, type DeliveryView, type EndpointView } from '@/lib/l7-api'
 import { SecretOnce } from './SecretOnce'
+import { writeFailureText } from '@/lib/write-failure'
 
 export function WebhooksPanel({
   t,
@@ -212,7 +213,7 @@ function EndpointSheet({
       const r = await l7.createEndpoint(workspaceId, url, picked)
       onCreated(r.secret)
     } catch (err) {
-      setError(err instanceof Error && err.message ? err.message : t('l7.common.error'))
+      setError(writeFailureText(err, 'that change'))
     }
   }
   return (

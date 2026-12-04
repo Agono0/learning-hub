@@ -149,7 +149,7 @@ export default function ConstellationPage() {
   }, [edges])
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: QUERY_KEY })
-  const errorText = (e: unknown) => (e instanceof Error ? e.message : 'Something went wrong')
+  const errorText = (e: unknown) => (writeFailureText(e, 'that change'))
 
   const addConcept = useMutation({
     mutationFn: (title: string) =>

@@ -182,7 +182,7 @@ export default function CurriculumPage() {
       setCourseId(r.courseId)
       toast({ title: 'Course generated', tone: 'success' })
     },
-    onError: (e: Error) => toast({ title: e.message, tone: 'danger' }),
+    onError: (e: Error) => toast({ title: writeFailureText(e, 'that change'), tone: 'danger' }),
   })
 
   // Manual (non-AI) course creation — { manual: GeneratedCourse } on the same
@@ -224,7 +224,7 @@ export default function CurriculumPage() {
       setCourseId(r.courseId)
       toast({ title: 'Course created', tone: 'success' })
     },
-    onError: (e: Error) => toast({ title: e.message, tone: 'danger' }),
+    onError: (e: Error) => toast({ title: writeFailureText(e, 'that change'), tone: 'danger' }),
   })
 
   const builderValid =
@@ -274,7 +274,7 @@ export default function CurriculumPage() {
       setExamTitle('')
       toast({ title: 'Exam target saved', tone: 'success' })
     },
-    onError: (e: Error) => toast({ title: e.message, tone: 'danger' }),
+    onError: (e: Error) => toast({ title: writeFailureText(e, 'that change'), tone: 'danger' }),
   })
 
   const startMock = useMutation({
@@ -292,7 +292,7 @@ export default function CurriculumPage() {
       return body as { exam: MockExam }
     },
     onSuccess: (r) => setMock(r.exam),
-    onError: (e: Error) => toast({ title: e.message, tone: 'danger' }),
+    onError: (e: Error) => toast({ title: writeFailureText(e, 'that change'), tone: 'danger' }),
   })
 
   const submitMock = useMutation({
@@ -329,7 +329,7 @@ export default function CurriculumPage() {
       setAnswers({})
       toast({ title: 'Mock exam graded', tone: 'success' })
     },
-    onError: (e: Error) => toast({ title: e.message, tone: 'danger' }),
+    onError: (e: Error) => toast({ title: writeFailureText(e, 'that change'), tone: 'danger' }),
   })
 
   // GSAP moment: the "Study next" recommendation rows rise in with a capped

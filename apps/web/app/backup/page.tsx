@@ -61,6 +61,8 @@ import {
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
+import { writeFailureText } from '@/lib/write-failure'
+import { loadFailureText } from '@/lib/load-failure'
 
 type SyncProviderKind = 'none' | 'dropbox' | 'github' | 'gdrive' | 'webdav'
 
@@ -220,7 +222,7 @@ export default function BackupPage() {
     } catch (error) {
       setInspection((state) =>
         finishInspection(state, id, {
-          error: error instanceof Error ? error.message : 'Could not inspect backup',
+          error: loadFailureText(error, 'this'),
         }),
       )
     }
@@ -283,7 +285,7 @@ export default function BackupPage() {
     onError: (e) =>
       setSyncFeedback({
         kind: 'error',
-        text: e instanceof Error ? e.message : 'Could not save Cloud Sync settings',
+        text: writeFailureText(e, 'that change'),
       }),
   })
 
@@ -338,7 +340,7 @@ export default function BackupPage() {
     onError: (e) =>
       setSyncFeedback({
         kind: 'error',
-        text: e instanceof Error ? e.message : 'Cloud sync request failed',
+        text: writeFailureText(e, 'that change'),
       }),
   })
 
@@ -368,7 +370,7 @@ export default function BackupPage() {
     onSuccess: (data) => setPreview(data),
     onError: (e) => {
       setPreview(null)
-      log({ kind: 'error', text: e instanceof Error ? e.message : 'could not preview this file' })
+      log({ kind: 'error', text: loadFailureText(e, 'this') })
     },
   })
 
@@ -419,7 +421,7 @@ export default function BackupPage() {
         log({ kind: 'error', text: data.error ?? 'import failed' })
       }
     },
-    onError: (e) => log({ kind: 'error', text: e instanceof Error ? e.message : 'import failed' }),
+    onError: (e) => log({ kind: 'error', text: writeFailureText(e, 'that change') }),
   })
 
   const restoreMutation = useMutation({
@@ -450,7 +452,7 @@ export default function BackupPage() {
         log({ kind: 'error', text: data.error ?? 'restore failed' })
       }
     },
-    onError: (e) => log({ kind: 'error', text: e instanceof Error ? e.message : 'restore failed' }),
+    onError: (e) => log({ kind: 'error', text: writeFailureText(e, 'that change') }),
   })
 
   const bytesToBase64 = (bytes: Uint8Array): string => {
@@ -565,7 +567,7 @@ export default function BackupPage() {
               setDownloading(true)
               apiDownload('/api/backup', 'learning-hub-backup.json')
                 .catch((e: unknown) =>
-                  log({ kind: 'error', text: e instanceof Error ? e.message : 'download failed' }),
+                  log({ kind: 'error', text: writeFailureText(e, 'that change') }),
                 )
                 .finally(() => setDownloading(false))
             }}
@@ -1069,7 +1071,7 @@ export default function BackupPage() {
           </div>
         ) : decks.isError ? (
           <Callout tone="danger" title="Couldn't load decks">
-            {(decks.error as Error | null)?.message ?? 'Please try again in a moment.'}
+            {loadFailureText(decks.error, 'your decks')}
           </Callout>
         ) : (
           <div className="divide-y divide-neutral-100 dark:divide-(--hub-panel-2)">

@@ -28,6 +28,7 @@ import {
   removeBookmark,
   type ProjectBookmark,
 } from '@/lib/project-bookmarks'
+import { writeFailureText } from '@/lib/write-failure'
 
 interface ProjectRow {
   id: number
@@ -139,25 +140,25 @@ function ProjectDetailPageInner() {
     mutationFn: (body: Record<string, unknown>) =>
       apiSend(`/api/tasks-projects/${projectId}`, 'PATCH', body),
     onSuccess: invalidate,
-    onError: (e) => setPageError(e instanceof Error ? e.message : 'Could not save the project'),
+    onError: (e) => setPageError(writeFailureText(e, 'that change')),
   })
 
   const duplicateM = useMutation({
     mutationFn: () => apiSend(`/api/tasks-projects/${projectId}/duplicate`, 'POST'),
     onSuccess: invalidate,
-    onError: (e) => setPageError(e instanceof Error ? e.message : 'Could not duplicate'),
+    onError: (e) => setPageError(writeFailureText(e, 'that change')),
   })
 
   const archiveM = useMutation({
     mutationFn: () => apiSend(`/api/tasks-projects/${projectId}/archive`, 'POST'),
     onSuccess: invalidate,
-    onError: (e) => setPageError(e instanceof Error ? e.message : 'Could not archive'),
+    onError: (e) => setPageError(writeFailureText(e, 'that change')),
   })
 
   const restoreM = useMutation({
     mutationFn: () => apiSend(`/api/tasks-projects/${projectId}/restore`, 'POST'),
     onSuccess: invalidate,
-    onError: (e) => setPageError(e instanceof Error ? e.message : 'Could not restore'),
+    onError: (e) => setPageError(writeFailureText(e, 'that change')),
   })
 
   const deleteM = useMutation({
@@ -166,7 +167,7 @@ function ProjectDetailPageInner() {
       invalidate()
       router.push('/tasks/projects')
     },
-    onError: (e) => setPageError(e instanceof Error ? e.message : 'Could not delete the project'),
+    onError: (e) => setPageError(writeFailureText(e, 'that change')),
   })
 
   const tasks = tasksQ.data?.tasks ?? []

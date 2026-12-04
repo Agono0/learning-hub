@@ -97,7 +97,7 @@ export default function ExamProfilesPage() {
       // and the message, so a report arrives under `detail.violations`.
       const detail = (err as { detail?: { violations?: ImportViolation[] } }).detail
       setReport(detail?.violations ?? [])
-      setMessage((err as Error).message || 'That file was not imported.')
+      setMessage(writeFailureText(err, 'that change'))
     },
   })
 

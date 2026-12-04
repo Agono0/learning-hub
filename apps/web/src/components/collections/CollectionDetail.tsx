@@ -22,6 +22,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { Callout, EmptyState, IconButton, PageHeader, Panel, Skeleton } from '@/ui'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { writeFailureText } from '@/lib/write-failure'
 
 interface ItemRow {
   id: string
@@ -107,7 +108,7 @@ export function CollectionDetail({ id }: { id: string }) {
       })
       .catch((err) => {
         if (!alive) return
-        setError(err instanceof Error ? err.message : String(err))
+        setError(writeFailureText(err, 'that change'))
       })
     return () => {
       alive = false

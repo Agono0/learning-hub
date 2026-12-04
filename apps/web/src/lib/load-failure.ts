@@ -34,3 +34,15 @@ export function loadFailureNotice(
     tone: 'danger',
   }
 }
+
+/**
+ * One fixed sentence for a load that failed, for surfaces that keep their error as a string.
+ * Built from the classification, never from the error's own message.
+ */
+export function loadFailureText(err: unknown, what: string): string {
+  const notice = loadFailureNotice(err, {
+    what,
+    online: typeof navigator === 'undefined' ? true : navigator.onLine,
+  })
+  return `${notice.title} ${notice.description}`
+}

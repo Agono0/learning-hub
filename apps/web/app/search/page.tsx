@@ -42,6 +42,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { JournalSearchNotice } from '@/components/JournalSearchNotice'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface, MotionItem } from '@/motion'
+import { writeFailureText } from '@/lib/write-failure'
 
 interface SearchHit {
   kind: string
@@ -220,7 +221,7 @@ function SearchPageInner() {
       }
     } catch (err) {
       if (request === nlRequest.current)
-        setNlError((err as Error).message || 'Search planning failed')
+        setNlError(writeFailureText(err, 'that change'))
     } finally {
       if (request === nlRequest.current) setNlLoading(false)
     }
@@ -585,7 +586,7 @@ function useSearch(q: string, kind: string) {
     } catch (error) {
       if (sequence.current === id && currentKey.current === key)
         setState((old) =>
-          failSearch(old, key, error instanceof Error ? error.message : 'Search failed'),
+          failSearch(old, key, writeFailureText(error, 'that change')),
         )
     }
   }

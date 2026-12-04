@@ -12,7 +12,7 @@ import { useMemo, useState } from 'react'
 import { Crown } from 'lucide-react'
 import { refuseOwnerLeave } from '@learning-hub/core/workspace'
 import { Button, Callout, Panel, SelectField } from '@/ui'
-import { apiSend, HubApiError } from '@/lib/transport'
+import { apiSend } from '@/lib/transport'
 import type { PanelProps } from './WorkspaceAdminConsole'
 import {
   activeMembers,
@@ -21,6 +21,7 @@ import {
   ownershipProblem,
   successorRoleChoices,
 } from '@/lib/workspace-admin-controller'
+import { writeFailureText } from '@/lib/write-failure'
 
 export function OwnershipPanel({ workspaceId, members, selfMemberId, t, reload }: PanelProps) {
   const self = members.find((m) => m.id === selfMemberId) ?? null
@@ -64,7 +65,7 @@ export function OwnershipPanel({ workspaceId, members, selfMemberId, t, reload }
       setTargetId('')
       reload()
     } catch (error) {
-      setServerError(error instanceof HubApiError ? error.message : t('l7.admin.common.error'))
+      setServerError(writeFailureText(error, 'that change'))
     } finally {
       setBusy(false)
     }

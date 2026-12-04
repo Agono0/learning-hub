@@ -16,7 +16,8 @@ import { History, RotateCcw } from 'lucide-react'
 import type { BlastRadius } from '@learning-hub/core/admin/restore'
 import type { SnapshotRow } from '@learning-hub/core/admin/snapshots'
 import { Button, Callout, Panel, Skeleton, TextField } from '@/ui'
-import { apiGet, apiSend, HubApiError } from '@/lib/transport'
+import { apiGet, apiSend } from '@/lib/transport'
+import { writeFailureText } from '@/lib/write-failure'
 
 interface PointsResponse {
   workspaceId: string
@@ -81,7 +82,7 @@ export function RestorePointsPanel({
       setNotice(t('c8.rp.taken'))
       await load()
     } catch (error) {
-      setRefusal(error instanceof HubApiError ? error.message : String(error))
+      setRefusal(writeFailureText(error, 'that change'))
     } finally {
       setBusy(false)
     }
@@ -101,7 +102,7 @@ export function RestorePointsPanel({
       setTypedName('')
       await load()
     } catch (error) {
-      setRefusal(error instanceof HubApiError ? error.message : String(error))
+      setRefusal(writeFailureText(error, 'that change'))
     } finally {
       setBusy(false)
     }

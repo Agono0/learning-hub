@@ -32,6 +32,7 @@ import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { paceHint } from '@/lib/exam-pace'
 import { examResultEffects, isNotGraded, passedScore } from '@/lib/exam-result'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { writeFailureText } from '@/lib/write-failure'
 
 /**
  * GSAP moment for this page: the exam score counts up to its final value on
@@ -175,7 +176,7 @@ export default function ExamSimulatorPage() {
     onError: (err) => {
       toast({
         title: 'Failed to assemble exam',
-        description: err instanceof Error ? err.message : String(err),
+        description: writeFailureText(err, 'that change'),
         tone: 'danger',
       })
     },
@@ -219,7 +220,7 @@ export default function ExamSimulatorPage() {
     onError: (err) => {
       toast({
         title: 'Grading failed',
-        description: err instanceof Error ? err.message : String(err),
+        description: writeFailureText(err, 'that change'),
         tone: 'danger',
       })
     },
@@ -269,7 +270,7 @@ export default function ExamSimulatorPage() {
       }
       toast({
         title: 'Choose a deck first',
-        description: err instanceof Error ? err.message : String(err),
+        description: writeFailureText(err, 'that change'),
         tone: 'danger',
       })
     },

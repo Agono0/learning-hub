@@ -282,7 +282,7 @@ function DistractionAppsPanel() {
       void qc.invalidateQueries({ queryKey: ['distractions'] })
     },
     onError: (err) => {
-      console.warn('[distractions] add failed:', err instanceof Error ? err.message : err)
+      console.warn('[distractions] add failed:', err)
     },
   })
   const remove = useMutation({
@@ -696,7 +696,7 @@ export default function FocusPage() {
       void qc.invalidateQueries({ queryKey: queryKeys.focus })
     },
     onError: (err: Error) => {
-      toast({ title: err.message, tone: 'danger' })
+      toast({ title: writeFailureText(err, 'that change'), tone: 'danger' })
     },
   })
 
@@ -1575,7 +1575,7 @@ export default function FocusPage() {
             </div>
           ) : history.isError ? (
             <Callout tone="danger" title="Couldn't load session history">
-              {(history.error as Error | null)?.message ?? 'Please try again in a moment.'}
+              {loadFailureText(history.error, 'your history')}
             </Callout>
           ) : sessions.length === 0 ? (
             <EmptyState icon={<Timer className="h-6 w-6" aria-hidden />} title="No sessions yet">

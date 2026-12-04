@@ -93,7 +93,7 @@ export function SaveViewBar({ filter, sortBy, groupBy, onSaved }: SaveViewBarPro
           </Button>
           {save.isError && (
             <p className="w-full text-xs text-danger-text" role="alert">
-              {save.error instanceof Error ? save.error.message : 'Could not save the view.'}
+              {writeFailureText(save.error, 'that change')}
             </p>
           )}
         </>

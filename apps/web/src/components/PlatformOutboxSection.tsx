@@ -12,6 +12,7 @@ import { Badge, Callout } from '@/ui/Feedback'
 import { Button } from '@/ui/Button'
 import { apiSend } from '@/lib/transport'
 import { usePendingWrites } from '@/lib/offline-writes'
+import { loadFailureText } from '@/lib/load-failure'
 
 interface OutboxRow {
   id: string
@@ -72,7 +73,7 @@ export function PlatformOutboxSection() {
       setViewError(null)
     } catch (error) {
       setView(null)
-      setViewError(error instanceof Error ? error.message : 'the queue could not be read')
+      setViewError(loadFailureText(error, 'this'))
     }
   }, [entries, online])
 

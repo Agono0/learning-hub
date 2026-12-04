@@ -82,7 +82,7 @@ export function StudyLogPanel() {
       setEditingId(null)
       invalidate()
     },
-    onError: (e) => setError((e as Error).message),
+    onError: (e) => setError(writeFailureText(e, 'that change')),
   })
 
   const remove = useMutation({
@@ -112,7 +112,7 @@ export function StudyLogPanel() {
       setFRating(null)
       invalidate()
     },
-    onError: (e) => setError((e as Error).message),
+    onError: (e) => setError(writeFailureText(e, 'that change')),
   })
 
   const rows = sessionsQ.data?.sessions ?? []

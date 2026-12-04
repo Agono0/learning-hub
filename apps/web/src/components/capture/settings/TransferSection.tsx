@@ -15,10 +15,11 @@
  */
 import { useRef, useState } from 'react'
 import type { Translator } from '@learning-hub/core/i18n'
-import { HubApiError, apiGet, apiSend } from '@/lib/transport'
+import { apiGet, apiSend } from '@/lib/transport'
 import { Button } from '@/ui/Button'
 import { Panel } from '@/ui/Panel'
 import { flattenCaptureSettings, patchFromFlatPreferences, useCaptureSettings } from './store'
+import { writeFailureText } from '@/lib/write-failure'
 
 interface ExportReply {
   fileName: string
@@ -83,7 +84,7 @@ export function TransferSection({ t, localDate }: { t: Translator['t']; localDat
           : t('capture.settings.transfer.limit'),
       )
     } catch (error) {
-      setNote(error instanceof HubApiError ? error.message : t('capture.settings.storeFailed'))
+      setNote(writeFailureText(error, 'that change'))
     } finally {
       setBusy(false)
     }
@@ -103,7 +104,7 @@ export function TransferSection({ t, localDate }: { t: Translator['t']; localDat
       setPreview(reply)
     } catch (error) {
       setPreview(null)
-      setNote(error instanceof HubApiError ? error.message : t('capture.settings.storeFailed'))
+      setNote(writeFailureText(error, 'that change'))
     } finally {
       setBusy(false)
     }
@@ -129,7 +130,7 @@ export function TransferSection({ t, localDate }: { t: Translator['t']; localDat
           : t('capture.settings.storeFailed'),
       )
     } catch (error) {
-      setNote(error instanceof HubApiError ? error.message : t('capture.settings.storeFailed'))
+      setNote(writeFailureText(error, 'that change'))
     } finally {
       setBusy(false)
     }

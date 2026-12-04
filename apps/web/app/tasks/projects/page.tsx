@@ -22,6 +22,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, EmptyState, Skeleton, TextField } from '@/ui'
 import { cx } from '@/ui/cx'
 import { SectionHeader } from '@/components/ui/section-header'
+import { writeFailureText } from '@/lib/write-failure'
 
 interface ProjectRow {
   id: number
@@ -89,32 +90,32 @@ export default function ProjectsPage() {
       setTitle('')
       invalidate()
     },
-    onError: (e) => setPageError(e instanceof Error ? e.message : 'Could not create the project'),
+    onError: (e) => setPageError(writeFailureText(e, 'that change')),
   })
 
   const patchM = useMutation({
     mutationFn: (args: { id: number; body: Record<string, unknown> }) =>
       apiSend(`/api/tasks-projects/${args.id}`, 'PATCH', args.body),
     onSuccess: invalidate,
-    onError: (e) => setPageError(e instanceof Error ? e.message : 'Could not save the project'),
+    onError: (e) => setPageError(writeFailureText(e, 'that change')),
   })
 
   const archiveM = useMutation({
     mutationFn: (id: number) => apiSend(`/api/tasks-projects/${id}/archive`, 'POST'),
     onSuccess: invalidate,
-    onError: (e) => setPageError(e instanceof Error ? e.message : 'Could not archive the project'),
+    onError: (e) => setPageError(writeFailureText(e, 'that change')),
   })
 
   const restoreM = useMutation({
     mutationFn: (id: number) => apiSend(`/api/tasks-projects/${id}/restore`, 'POST'),
     onSuccess: invalidate,
-    onError: (e) => setPageError(e instanceof Error ? e.message : 'Could not restore the project'),
+    onError: (e) => setPageError(writeFailureText(e, 'that change')),
   })
 
   const duplicateM = useMutation({
     mutationFn: (id: number) => apiSend(`/api/tasks-projects/${id}/duplicate`, 'POST'),
     onSuccess: invalidate,
-    onError: (e) => setPageError(e instanceof Error ? e.message : 'Could not duplicate'),
+    onError: (e) => setPageError(writeFailureText(e, 'that change')),
   })
 
   const projects = projectsQ.data?.projects ?? []

@@ -23,6 +23,7 @@ import { useConfirm } from '@/components/ui/use-confirm'
 import { MotionSurface } from '@/motion'
 import { Button, Callout } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { writeFailureText } from '@/lib/write-failure'
 
 export function FormPublishBar({
   formId,
@@ -88,7 +89,7 @@ export function FormPublishBar({
       }
       changed()
     } catch (e) {
-      setError(e instanceof Error ? e.message : t('l7.forms.publish.error'))
+      setError(writeFailureText(e, 'that change'))
     } finally {
       setBusy(false)
     }

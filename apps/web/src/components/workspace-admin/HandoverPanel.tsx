@@ -22,8 +22,9 @@ import {
   type HandoverState,
 } from '@learning-hub/core/workspace/handover'
 import { Badge, Button, Callout, Panel, SelectField, Skeleton } from '@/ui'
-import { apiGet, apiSend, HubApiError } from '@/lib/transport'
+import { apiGet, apiSend } from '@/lib/transport'
 import type { PanelProps } from './WorkspaceAdminConsole'
+import { writeFailureText } from '@/lib/write-failure'
 
 interface TokenRow {
   id?: string
@@ -93,7 +94,7 @@ export function HandoverPanel({ workspaceId, members, selfMemberId, t }: PanelPr
       setValue(next)
       setRefusal(null)
     } catch (error) {
-      setRefusal(error instanceof HubApiError ? error.message : String(error))
+      setRefusal(writeFailureText(error, 'that change'))
     }
   }
 

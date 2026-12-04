@@ -573,7 +573,7 @@ export default function SettingsPage() {
     onError: (err) => {
       setFsrsMessage({
         ok: false,
-        text: err instanceof Error ? err.message : t('settings.fsrs.msg.failed'),
+        text: writeFailureText(err, 'that change'),
       })
     },
   })
@@ -611,7 +611,7 @@ export default function SettingsPage() {
     onError: (err) => {
       toast({
         title: t('settings.save.fail.title'),
-        description: err instanceof Error ? err.message : t('settings.save.fail.body'),
+        description: writeFailureText(err, 'that change'),
         tone: 'danger',
       })
     },
@@ -1441,7 +1441,7 @@ function LearnerProfileSection() {
       })
       void qc.invalidateQueries({ queryKey: queryKeys.settings })
     },
-    onError: (e: Error) => setMessage(e.message),
+    onError: (e: Error) => setMessage(writeFailureText(e, 'that change')),
   })
 
   const removeProfile = useMutation({
@@ -1451,7 +1451,7 @@ function LearnerProfileSection() {
       toast({ title: t('settings.profile.toast.removed'), tone: 'neutral' })
       void qc.invalidateQueries({ queryKey: queryKeys.settings })
     },
-    onError: (e: Error) => setMessage(e.message),
+    onError: (e: Error) => setMessage(writeFailureText(e, 'that change')),
   })
 
   const presetSheet = (

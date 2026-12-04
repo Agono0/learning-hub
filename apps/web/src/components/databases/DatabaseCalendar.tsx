@@ -16,6 +16,7 @@ import { useAppFormatters } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { writeFailureText } from '@/lib/write-failure'
 
 /** Core's week-start names to the grid's day index (0 Sunday, 1 Monday, 6 Saturday). */
 const weekStartIndex = (start: string): 0 | 1 | 6 => (start === 'sat' ? 6 : start === 'sun' ? 0 : 1)
@@ -98,7 +99,7 @@ export function DatabaseCalendar({
         }
       })
       .catch((e: unknown) => {
-        if (alive) setLoadError(e instanceof Error ? e.message : String(e))
+        if (alive) setLoadError(writeFailureText(e, 'that change'))
       })
     return () => {
       alive = false
@@ -134,7 +135,7 @@ export function DatabaseCalendar({
         setFocus(next)
       }
     } catch (e) {
-      setActionError(String(e))
+      setActionError(writeFailureText(e, 'that change'))
     }
   }
   async function run(fn: () => Promise<void>) {
@@ -143,7 +144,7 @@ export function DatabaseCalendar({
     try {
       await fn()
     } catch (e) {
-      setActionError(e instanceof Error ? e.message : String(e))
+      setActionError(writeFailureText(e, 'that change'))
     } finally {
       setBusy(false)
     }
@@ -241,7 +242,7 @@ export function DatabaseCalendar({
                 try {
                   setFocus(calendarToday(zone, Date.now()))
                 } catch (e) {
-                  setActionError(String(e))
+                  setActionError(writeFailureText(e, 'that change'))
                 }
               }}
             >
@@ -262,7 +263,7 @@ export function DatabaseCalendar({
                     addCalendarDays(e.target.value, 62)
                     setFocus(e.target.value)
                   } catch (err) {
-                    setActionError(String(err))
+                    setActionError(writeFailureText(err, 'that change'))
                   }
                 }
               }}

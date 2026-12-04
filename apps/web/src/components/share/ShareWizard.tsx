@@ -21,6 +21,7 @@ import { InviteManager } from './InviteManager'
 import { ShareLinkCard } from './ShareLinkCard'
 import type { ChannelManifestView, ChannelVisibilityView, DeckOptionView } from './types'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { writeFailureText } from '@/lib/write-failure'
 
 const HANDLE_KEY = 'lh-share-handle'
 
@@ -133,7 +134,7 @@ export function ShareWizard({ onPublished }: { onPublished?: () => void }) {
       setStep(4)
       onPublished?.()
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
+      setError(writeFailureText(err, 'that change'))
     } finally {
       setBusy(false)
     }

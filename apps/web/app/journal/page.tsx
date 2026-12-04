@@ -216,7 +216,7 @@ function JournalPageInner() {
     },
     onError: (err) => {
       setSaveFailed(true)
-      setSavedMsg(err instanceof Error && err.message ? err.message : 'Could not save. Try again.')
+      setSavedMsg(writeFailureText(err, 'that change'))
       setTimeout(() => setSavedMsg(null), 5000)
     },
   })
@@ -242,7 +242,7 @@ function JournalPageInner() {
     },
     onError: (err) => {
       setSaveFailed(true)
-      setSavedMsg(deleteFailedCopy(err instanceof Error ? err.message : undefined))
+      setSavedMsg(deleteFailedCopy(undefined))
       setTimeout(() => setSavedMsg(null), 5000)
     },
     onSettled: () => setDeleteStage((stage) => nextDeleteStage(stage, 'settled')),

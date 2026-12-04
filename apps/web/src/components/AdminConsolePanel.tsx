@@ -22,6 +22,7 @@ import { RestorePointsPanel } from './admin/RestorePointsPanel'
 import { StoragePanel } from './admin/StoragePanel'
 import { ManagedPolicyPanel } from './admin/ManagedPolicyPanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { writeFailureText } from '@/lib/write-failure'
 
 function Pending({ dir }: { dir: 'ltr' | 'rtl' }) {
   return (
@@ -256,7 +257,7 @@ export function AdminAgreementsPanel({ locale = 'en' }: { locale?: string }) {
       void client.invalidateQueries({ queryKey: ['admin-console', 'agreements'] })
     },
     onError: (error: unknown) => {
-      setRefusal(error instanceof Error ? error.message : String(error))
+      setRefusal(writeFailureText(error, 'that change'))
     },
   })
 
@@ -350,7 +351,7 @@ export function AdminMemberImportPanel({ locale = 'en' }: { locale?: string }) {
     },
     onError: (error: unknown) => {
       setDryRun(null)
-      setRefusal(error instanceof Error ? error.message : String(error))
+      setRefusal(writeFailureText(error, 'that change'))
     },
   })
 
@@ -363,7 +364,7 @@ export function AdminMemberImportPanel({ locale = 'en' }: { locale?: string }) {
       setDryRun(null)
     },
     onError: (error: unknown) => {
-      setRefusal(error instanceof Error ? error.message : String(error))
+      setRefusal(writeFailureText(error, 'that change'))
     },
   })
 
@@ -558,7 +559,7 @@ function EndSessionsControl({
       void client.invalidateQueries({ queryKey: ['admin-console', 'session-summary'] })
     },
     onError: (error: unknown) => {
-      setRefusal(error instanceof Error ? error.message : String(error))
+      setRefusal(writeFailureText(error, 'that change'))
     },
   })
   return (

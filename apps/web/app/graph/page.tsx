@@ -239,7 +239,7 @@ export default function GraphPage() {
       }
     },
     onError: (err: unknown) => {
-      setEdgeError(err instanceof Error ? err.message : 'Could not add dependency')
+      setEdgeError(writeFailureText(err, 'that change'))
     },
   })
 

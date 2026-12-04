@@ -9,6 +9,7 @@ import { useState } from 'react'
 import { Button, Callout, Panel, TextArea } from '@/ui'
 import { shareAction } from './api'
 import type { ChannelManifestView } from './types'
+import { writeFailureText } from '@/lib/write-failure'
 
 export function AdvancedPanel() {
   const [itemsJson, setItemsJson] = useState('')
@@ -22,7 +23,7 @@ export function AdvancedPanel() {
   const [busy, setBusy] = useState(false)
 
   function fail(err: unknown) {
-    setError(err instanceof Error ? err.message : String(err))
+    setError(writeFailureText(err, 'that change'))
   }
 
   async function createChannel() {

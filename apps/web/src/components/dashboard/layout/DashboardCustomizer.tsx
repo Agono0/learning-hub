@@ -35,6 +35,7 @@ import {
 } from '@learning-hub/core/layout-engine'
 import { Button, Callout, TextField, useToast } from '@/ui'
 import { WIDGET_SIZE, readDraft, writeDraft, type WidgetMeta } from '@/lib/dashboard-layout'
+import { writeFailureText } from '@/lib/write-failure'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 const ROW_PX = 24
@@ -210,7 +211,7 @@ export function DashboardCustomizer({
       toast({
         tone: 'danger',
         title: t('designer.layout.saveFailed'),
-        description: e instanceof Error ? e.message : String(e),
+        description: writeFailureText(e, 'that change'),
       })
     } finally {
       setSaving(false)

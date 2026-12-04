@@ -21,6 +21,7 @@ import { Badge, Button, EmptyState, Skeleton, TextField } from '@/ui'
 import { cx } from '@/ui/cx'
 import { SectionHeader } from '@/components/ui/section-header'
 import { ChipPicker } from '@/components/ui/chip-picker'
+import { writeFailureText } from '@/lib/write-failure'
 
 interface TagRow {
   id: number
@@ -92,13 +93,13 @@ export default function TagsPage() {
       setName('')
       invalidate()
     },
-    onError: (e) => setPageError(e instanceof Error ? e.message : 'Could not create the tag'),
+    onError: (e) => setPageError(writeFailureText(e, 'that change')),
   })
 
   const deleteM = useMutation({
     mutationFn: (id: number) => apiSend(`/api/tasks-tags/${id}`, 'DELETE'),
     onSuccess: invalidate,
-    onError: (e) => setPageError(e instanceof Error ? e.message : 'Could not delete the tag'),
+    onError: (e) => setPageError(writeFailureText(e, 'that change')),
   })
 
   const tags = tagsQ.data?.tags ?? []

@@ -22,6 +22,8 @@ import { FormResponses } from './FormResponses'
 import { FormSettingsPanel } from './FormSettingsPanel'
 import { FormEmbedPanel } from './FormEmbedPanel'
 import { FormVersions } from './FormVersions'
+import { writeFailureText } from '@/lib/write-failure'
+import { loadFailureText } from '@/lib/load-failure'
 
 interface FormSummary {
   id: string
@@ -65,7 +67,7 @@ export function FormsWorkspace() {
         setWorkspaces(r.workspaces)
         setScope(r.workspaces[0]?.id ?? '')
       })
-      .catch((e) => setError(e.message))
+      .catch((e) => setError(writeFailureText(e, 'that change')))
   }, [])
 
   useEffect(() => {
@@ -77,7 +79,7 @@ export function FormsWorkspace() {
         setDatabases(r.databases)
         setDatabaseId(r.databases[0]?.id ?? '')
       })
-      .catch((e) => setError(e.message))
+      .catch((e) => setError(writeFailureText(e, 'that change')))
   }, [scope])
 
   const loadForms = useCallback(async () => {
@@ -92,7 +94,7 @@ export function FormsWorkspace() {
       setForms(r.forms)
       setFormId((cur) => (r.forms.some((f) => f.id === cur) ? cur : (r.forms[0]?.id ?? '')))
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'The forms could not be loaded')
+      setError(loadFailureText(e, 'this'))
     }
   }, [databaseId])
   useEffect(() => {

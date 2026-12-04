@@ -237,7 +237,7 @@ export function TaskRemindersDialog({
           />
           {add.isError && (
             <p className="text-xs text-danger-text" role="alert">
-              {add.error instanceof Error ? add.error.message : 'Could not add the reminder.'}
+              {writeFailureText(add.error, 'that change')}
             </p>
           )}
           <Button

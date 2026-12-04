@@ -12,6 +12,7 @@ import { Badge, Button, Callout, EmptyState, Sheet, TextField } from '@/ui'
 import { useConfirm } from '@/components/ui/use-confirm'
 import { l7, type KeyView, type ScopeView } from '@/lib/l7-api'
 import { SecretOnce } from './SecretOnce'
+import { writeFailureText } from '@/lib/write-failure'
 
 export function KeysPanel({
   t,
@@ -161,7 +162,7 @@ function KeySheet({
     try {
       onCreated((await l7.createKey(workspaceId, label, picked)).value)
     } catch (err) {
-      setError(err instanceof Error && err.message ? err.message : t('l7.common.error'))
+      setError(writeFailureText(err, 'that change'))
     }
   }
   return (

@@ -15,6 +15,8 @@ import { useRouter } from 'next/navigation'
 import { Link2, Share2 } from 'lucide-react'
 import { Button, Callout, Skeleton } from '@/ui'
 import { apiSend } from '@/lib/transport'
+import { writeFailureText } from '@/lib/write-failure'
+import { loadFailureText } from '@/lib/load-failure'
 
 interface LinkAction {
   action: string
@@ -67,7 +69,7 @@ export function PlatformLinksPanel() {
       } catch (err) {
         if (live) {
           setActionsError(
-            err instanceof Error ? err.message : 'The link registry could not be read.',
+            loadFailureText(err, 'this'),
           )
         }
       }
@@ -88,7 +90,7 @@ export function PlatformLinksPanel() {
       setInspection(result.link)
     } catch (err) {
       setInspection(null)
-      setLinkError(err instanceof Error ? err.message : 'The link could not be checked.')
+      setLinkError(writeFailureText(err, 'that change'))
     }
   }, [link])
 
@@ -110,7 +112,7 @@ export function PlatformLinksPanel() {
       setShare(result.share)
     } catch (err) {
       setShare(null)
-      setShareError(err instanceof Error ? err.message : 'The share could not be classified.')
+      setShareError(writeFailureText(err, 'that change'))
     }
   }, [kind, mime, size, sample])
 

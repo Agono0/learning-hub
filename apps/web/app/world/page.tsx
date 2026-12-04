@@ -46,6 +46,7 @@ import { WorldExplorerPanel } from '@/components/world/WorldExplorerPanel'
 import { WorldLedgerExport } from '@/components/world/WorldLedgerExport'
 import type { LandmarkId } from '@/lib/three/WorldLandmarkModel'
 import { showStillWorld, useEInk } from '@/lib/use-e-ink'
+import { writeFailureText } from '@/lib/write-failure'
 
 // three.js is heavy — load the canvas chunk after first paint (same pattern as
 // the knowledge graph's react-force-graph-2d, per ENGINE-REFERENCE).
@@ -313,7 +314,7 @@ export default function WorldPage() {
       console.error('Session complete error:', err)
       toast({
         title: 'Could not save this focus block',
-        description: err instanceof Error ? err.message : 'Try again in a moment.',
+        description: writeFailureText(err, 'that change'),
         tone: 'danger',
       })
     }
@@ -449,7 +450,7 @@ export default function WorldPage() {
       toast({
         title: `Could not save your ${label}`,
         description: `${rollback ? 'Your previous choice is back.' : 'It applies for this session only.'} ${
-          err instanceof Error ? err.message : 'Try again in a moment.'
+          writeFailureText(err, 'that change')
         }`,
         tone: 'danger',
       })

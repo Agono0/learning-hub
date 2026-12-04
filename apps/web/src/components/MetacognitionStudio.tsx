@@ -48,6 +48,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { writeFailureText } from '@/lib/write-failure'
 
 /** Shape of `GET /api/cognitive/metacognition` (spec 46.02 MTC-205). */
 interface MetacognitionLiveResponse {
@@ -105,7 +106,7 @@ export function MetacognitionStudio({
         drillCount: res.crucibleDrillIds?.length ?? 0,
       })
     } catch (err) {
-      setLive({ kind: 'error', message: err instanceof Error ? err.message : String(err) })
+      setLive({ kind: 'error', message: writeFailureText(err, 'that change') })
     }
   }, [])
 

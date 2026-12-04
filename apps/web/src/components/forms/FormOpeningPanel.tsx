@@ -19,6 +19,7 @@ import { apiSend } from '@/lib/transport'
 import { MotionSurface } from '@/motion'
 import { Button, Callout, SelectField, TextField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { writeFailureText } from '@/lib/write-failure'
 
 /**
  * Zones offered in the picker. Not every zone on earth: the list covers the
@@ -99,7 +100,7 @@ export function FormOpeningPanel({
       // The core refuses a past moment, an unknown zone and a clock time that
       // does not exist, each with its own sentence; showing it beats a generic
       // failure the owner cannot act on.
-      setError(e instanceof Error ? e.message : t('l7.forms.opening.error'))
+      setError(writeFailureText(e, 'that change'))
     } finally {
       setBusy(false)
     }
@@ -150,7 +151,7 @@ export function FormOpeningPanel({
                       setMessage(t('l7.forms.opening.cleared'))
                       saved()
                     } catch (e) {
-                      setError(e instanceof Error ? e.message : t('l7.forms.opening.error'))
+                      setError(writeFailureText(e, 'that change'))
                     } finally {
                       setBusy(false)
                     }

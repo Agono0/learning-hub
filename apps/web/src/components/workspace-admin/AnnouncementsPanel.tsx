@@ -24,8 +24,9 @@ import {
   type Announcement,
 } from '@learning-hub/core/workspace/announcements'
 import { Button, Callout, Panel, Skeleton, TextArea, TextField } from '@/ui'
-import { apiGet, apiSend, HubApiError } from '@/lib/transport'
+import { apiGet, apiSend } from '@/lib/transport'
 import type { PanelProps } from './WorkspaceAdminConsole'
+import { writeFailureText } from '@/lib/write-failure'
 
 interface AnnouncementValue {
   live: Announcement | null
@@ -130,7 +131,7 @@ export function AnnouncementsPanel({ workspaceId, members, selfMemberId, t, relo
       reload()
     } catch (error) {
       setSaved(false)
-      setRefusal(error instanceof HubApiError ? error.message : String(error))
+      setRefusal(writeFailureText(error, 'that change'))
     }
   }
 

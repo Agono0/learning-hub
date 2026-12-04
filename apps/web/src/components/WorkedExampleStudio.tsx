@@ -64,6 +64,7 @@ import { FadedScaffoldingHUD } from '../ui/FadedScaffoldingHUD'
 import { getSharedAudioContext } from '../lib/audio-graph'
 import { hapticHeavy, hapticLight, hapticMedium, hapticWarning } from '../platform/haptics'
 import { MotionSurface } from '@/motion'
+import { writeFailureText } from '@/lib/write-failure'
 
 export type StudioTab = 'derivation' | 'self_explanation' | 'erroneous_crucible' | 'fsrs_export'
 
@@ -361,7 +362,7 @@ export function WorkedExampleStudio({
     setSessionError(null)
     sessionQueue.current = sessionQueue.current.then(action).catch((err: unknown) => {
       console.error('[scaffolding] session action failed:', err)
-      setSessionError(err instanceof Error ? err.message : String(err))
+      setSessionError(writeFailureText(err, 'that change'))
     })
   }
 

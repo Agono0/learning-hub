@@ -45,6 +45,7 @@ import {
   type RowSelection,
 } from '@/lib/database-selection'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { writeFailureText } from '@/lib/write-failure'
 const control =
   'min-h-11 min-w-0 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-600'
 type Summary = { id: string; title: string; pageId: string }
@@ -101,7 +102,7 @@ export function DatabaseWorkspace() {
         }
       })
       .catch((e) => {
-        if (alive) setError(e.message)
+        if (alive) setError(writeFailureText(e, 'that change'))
       })
     return () => {
       alive = false
@@ -126,7 +127,7 @@ export function DatabaseWorkspace() {
         }
       })
       .catch((e) => {
-        if (alive) setError(e.message)
+        if (alive) setError(writeFailureText(e, 'that change'))
       })
     return () => {
       alive = false
@@ -167,7 +168,7 @@ export function DatabaseWorkspace() {
         // A refused row query is a state of this surface, not a blank grid: name it, in the
         // reader's language, even when the rejection carries no message of its own.
         const message =
-          e instanceof Error && e.message ? e.message : t('database.workspace.rowsFailed')
+          writeFailureText(e, 'that change')
         if (alive && n === sequence.current) setError(message)
       })
       .finally(() => {
@@ -184,7 +185,7 @@ export function DatabaseWorkspace() {
       await fn()
       setRevision((r) => r + 1)
     } catch (e) {
-      setError(e instanceof Error ? e.message : t('database.workspace.requestFailed'))
+      setError(writeFailureText(e, 'that change'))
     } finally {
       setBusy(false)
     }
@@ -207,7 +208,7 @@ export function DatabaseWorkspace() {
       setMergeGroups(null)
       setRevision((n) => n + 1)
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : String(failure))
+      setError(writeFailureText(failure, 'that change'))
     } finally {
       setBusy(false)
     }
@@ -275,7 +276,7 @@ export function DatabaseWorkspace() {
       setOffset(0)
       setRevision((r) => r + 1)
     } catch (e) {
-      setError(e instanceof Error ? e.message : t('database.workspace.invalidView'))
+      setError(writeFailureText(e, 'that change'))
     }
   }
 

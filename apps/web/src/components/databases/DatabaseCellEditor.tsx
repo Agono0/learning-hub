@@ -8,6 +8,7 @@ import {
   type DatabaseRow,
 } from '@learning-hub/core/databases/index'
 import type { Translator } from '@learning-hub/core/i18n/index'
+import { writeFailureText } from '@/lib/write-failure'
 const control =
   'min-h-11 w-full min-w-28 rounded border border-neutral-300 bg-transparent px-2 py-2 text-sm dark:border-neutral-600'
 export function DatabaseCellEditor({
@@ -58,7 +59,7 @@ export function DatabaseCellEditor({
     try {
       await commit(next)
     } catch (e) {
-      setError(e instanceof Error ? e.message : t('database.cell.saveFailed'))
+      setError(writeFailureText(e, 'that change'))
     } finally {
       setBusy(false)
     }

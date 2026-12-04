@@ -33,6 +33,7 @@ import { WeaknessHistoryPanel } from '@/components/WeaknessHistoryPanel'
 import { staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { MotionSurface, MotionItem } from '@/motion'
+import { writeFailureText } from '@/lib/write-failure'
 
 interface WeaknessV2Data {
   ok: boolean
@@ -114,7 +115,7 @@ export default function WeaknessRadarPage() {
     onError: (err) => {
       toast({
         title: 'Failed to decompose card',
-        description: err instanceof Error ? err.message : String(err),
+        description: writeFailureText(err, 'that change'),
         tone: 'danger',
       })
     },

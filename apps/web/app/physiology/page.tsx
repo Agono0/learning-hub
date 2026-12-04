@@ -14,6 +14,7 @@ import { CircadianAlertnessStudio } from '@/components/CircadianAlertnessStudio'
 import { KeyMetricRow } from '@/components/ui/key-metric-row'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { MotionSurface } from '@/motion'
+import { writeFailureText } from '@/lib/write-failure'
 
 interface PhysioLog {
   id: number
@@ -58,7 +59,7 @@ const failureText = (err: unknown): string => {
   const detail = (err as { detail?: Array<{ message?: string }> } | null)?.detail
   const first = Array.isArray(detail) ? detail[0]?.message : undefined
   if (first) return first
-  return err instanceof Error && err.message ? err.message : 'Could not save. Try again.'
+  return writeFailureText(err, 'that change')
 }
 
 export default function PhysiologyPage() {

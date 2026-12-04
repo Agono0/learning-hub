@@ -45,6 +45,7 @@ import { Badge, Button, Callout, SelectField, Skeleton, TextField, Toggle } from
 import { apiGet, apiSend } from '@/lib/transport'
 import { useConsoleWorkspace } from '@/lib/console-workspace'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { writeFailureText } from '@/lib/write-failure'
 
 interface RegistryEntry {
   key: string
@@ -134,7 +135,7 @@ export function SecurityPolicyPanel({ locale = 'en' }: { locale?: string }) {
     },
     onError: (error: unknown) => {
       setSaved(false)
-      setRefusal(error instanceof Error ? error.message : String(error))
+      setRefusal(writeFailureText(error, 'that change'))
     },
   })
 

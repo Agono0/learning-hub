@@ -18,6 +18,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Timer } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
 import { Callout, Skeleton } from '@/ui'
+import { writeFailureText } from '@/lib/write-failure'
 
 interface NextSessionBody {
   next: {
@@ -59,7 +60,7 @@ export function NextSessionCard() {
       {isError && (
         <Callout tone="danger" className="mt-2">
           Could not work out the next session:{' '}
-          {error instanceof Error ? error.message : 'unknown error'}.{' '}
+          {writeFailureText(error, 'that change')}.{' '}
           <button type="button" className="underline" onClick={() => void refetch()}>
             Try again
           </button>

@@ -186,7 +186,7 @@ export default function MotivationPage() {
       setGoalError(null)
       void qc.invalidateQueries({ queryKey: ['goals'] })
     },
-    onError: (e) => setGoalError(e instanceof Error ? e.message : 'Could not save goal'),
+    onError: (e) => setGoalError(writeFailureText(e, 'that change')),
   })
 
   const updateGoal = useMutation({

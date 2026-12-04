@@ -22,6 +22,7 @@ import {
 import { MotionSurface } from '@/motion'
 import { SiteLanguagesPanel } from './SiteLanguagesPanel'
 import { HubApiError } from '@/lib/transport'
+import { writeFailureText } from '@/lib/write-failure'
 
 /** A page that still needs approval before its site can publish (spec 09 COL-038 rule 5). */
 export interface WaitingPage {
@@ -554,7 +555,7 @@ function AssetsSection({ t, site, onSaved, onError }: SiteSectionProps) {
   const [licence, setLicence] = useState('')
   const [refusal, setRefusal] = useState<string | null>(null)
   const reload = () => sitesApi.detail(site.id).then(onSaved, onError)
-  const fail = (err: unknown) => setRefusal(err instanceof Error ? err.message : null)
+  const fail = (err: unknown) => setRefusal(writeFailureText(err, 'that change'))
   return (
     <section className="space-y-2">
       <h3 className="text-sm font-medium">{t('l7.sites.assets.label')}</h3>

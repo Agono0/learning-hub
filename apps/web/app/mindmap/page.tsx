@@ -189,7 +189,7 @@ export default function MindmapPage() {
       )
     },
     onError: (err) => {
-      setExportResult(err instanceof Error ? err.message : 'Export failed')
+      setExportResult(writeFailureText(err, 'that change'))
     },
   })
 
@@ -235,7 +235,7 @@ export default function MindmapPage() {
         />
         <Callout tone="danger" title="Couldn't load mind maps">
           <div className="mt-1 flex items-center gap-3">
-            <span>{(mindmaps.error as Error).message}</span>
+            <span>{loadFailureText(mindmaps.error, 'your mind maps')}</span>
             <Button variant="secondary" onClick={() => void mindmaps.refetch()}>
               Try again
             </Button>

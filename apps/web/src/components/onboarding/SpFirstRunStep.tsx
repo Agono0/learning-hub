@@ -107,7 +107,7 @@ export function SpFirstRunStep({ todayIso, onCreated }: SpFirstRunStepProps) {
       )}
       {create.isError && (
         <p className="text-xs text-danger-text" role="alert">
-          {create.error instanceof Error ? create.error.message : 'Could not create — try again.'}
+          {writeFailureText(create.error, 'that change')}
         </p>
       )}
       <Button

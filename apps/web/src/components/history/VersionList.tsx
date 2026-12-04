@@ -16,6 +16,8 @@ import {
 import type { Translate } from '@/components/pages/SuggestionPanel'
 import { CompareView } from './CompareView'
 import { PreviewBanner } from './PreviewBanner'
+import { writeFailureText } from '@/lib/write-failure'
+import { loadFailureText } from '@/lib/load-failure'
 
 const button =
   'min-h-11 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 dark:border-neutral-600'
@@ -98,7 +100,7 @@ export function VersionList({
     listHistory(pageId, workspaceId)
       .then((r) => current && setVersions(r.versions))
       .catch(
-        (e) => current && setError(e instanceof Error ? e.message : 'History could not be loaded'),
+        (e) => current && setError(loadFailureText(e, 'this')),
       )
     return () => {
       current = false
@@ -126,7 +128,7 @@ export function VersionList({
         setCompare(d)
       })
       .catch(
-        (e) => current && setError(e instanceof Error ? e.message : 'Version could not be read'),
+        (e) => current && setError(loadFailureText(e, 'this')),
       )
     return () => {
       current = false
@@ -140,7 +142,7 @@ export function VersionList({
     try {
       await fn()
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'History request failed')
+      setError(writeFailureText(e, 'that change'))
     } finally {
       setBusy(false)
     }

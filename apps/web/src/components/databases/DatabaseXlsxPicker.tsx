@@ -1,6 +1,7 @@
 'use client'
 import React, { useRef, useState } from 'react'
 import { readXlsx, sheetToCsv, type XlsxWorkbook } from '@learning-hub/core/databases/import-xlsx'
+import { writeFailureText } from '@/lib/write-failure'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 
@@ -34,7 +35,7 @@ export function DatabaseXlsxPicker({ t, chosen }: { t: T; chosen: (csv: string) 
       setSheet(0)
       chosen(sheetToCsv(wb.sheets[0]))
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setError(writeFailureText(e, 'that change'))
     }
   }
   const current = book?.sheets[sheet]

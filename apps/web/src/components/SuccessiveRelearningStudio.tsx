@@ -33,6 +33,7 @@ import {
   synthesizeFSRSDeckCards,
 } from '@learning-hub/core/successive-relearning'
 import { MotionSurface } from '@/motion'
+import { writeFailureText } from '@/lib/write-failure'
 
 type TabMode = 'recall' | 'curve' | 'attrition' | 'deck'
 
@@ -164,7 +165,7 @@ export function SuccessiveRelearningStudio() {
         plan: updatedPlan,
       })
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err)
+      const msg = writeFailureText(err, 'that change')
       showToast(msg)
     }
   }, [plan, showToast])

@@ -36,6 +36,7 @@ import { HoverLiftSection } from './widgets'
 import type { WidgetProps } from './widgets'
 import { countLabel, forecastBars, heatTintPercent, heatmapIsEmpty } from './momentum-model'
 import { useDashCopy } from '@/lib/dashboard-copy'
+import { writeFailureText } from '@/lib/write-failure'
 
 /** One row of the analytics heatmap/forecast series (`{ date, count }`). */
 interface AnalyticsPoint {
@@ -156,7 +157,7 @@ export function AnalyticsGlimpseWidget(_props: WidgetProps) {
         <Callout tone="danger">
           {c('dash.glimpse.error', "Couldn't load your momentum data — {reason}", {
             reason:
-              error instanceof Error ? error.message : c('dash.common.tryAgainLower', 'try again'),
+              writeFailureText(error, 'that change'),
           })}
         </Callout>
       ) : (

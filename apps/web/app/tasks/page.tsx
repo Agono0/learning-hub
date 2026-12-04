@@ -43,6 +43,7 @@ import { putTrashEntry, removeTrashEntry } from '@/lib/task-trash'
 import { peekTaskUndo, popTaskUndo, pushTaskUndo, type TaskUndoEntry } from '@/lib/task-undo'
 import { taskKeyAction } from '@/lib/task-keys'
 import { loadShortcutOverrides } from '@/lib/shortcut-overrides'
+import { writeFailureText } from '@/lib/write-failure'
 
 /**
  * Windowing threshold (S3-99): below it plain rendering keeps today's
@@ -153,7 +154,7 @@ export default function TasksPage() {
       }
       invalidate()
     } catch (e) {
-      setPageError(e instanceof Error ? e.message : 'Could not undo that')
+      setPageError(writeFailureText(e, 'that change'))
     }
   }
 
@@ -170,13 +171,13 @@ export default function TasksPage() {
       // The same entry the toast shows is the one Ctrl+Z reads (S3-13).
       remember({ op: { op: 'complete', taskId: id }, label: `Completed "${titleOf(id)}"` })
     },
-    onError: (e) => setPageError(e instanceof Error ? e.message : 'Could not complete the task'),
+    onError: (e) => setPageError(writeFailureText(e, 'that change')),
   })
 
   const duplicateM = useMutation({
     mutationFn: (id: number) => apiSend(`/api/tasks/${id}/duplicate`, 'POST'),
     onSuccess: invalidate,
-    onError: (e) => setPageError(e instanceof Error ? e.message : 'Could not duplicate the task'),
+    onError: (e) => setPageError(writeFailureText(e, 'that change')),
   })
 
   const deleteM = useMutation({
@@ -196,7 +197,7 @@ export default function TasksPage() {
         })
       }
     },
-    onError: (e) => setPageError(e instanceof Error ? e.message : 'Could not delete the task'),
+    onError: (e) => setPageError(writeFailureText(e, 'that change')),
   })
 
   const bulkM = useMutation({
@@ -215,14 +216,14 @@ export default function TasksPage() {
         )
       }
     },
-    onError: (e) => setPageError(e instanceof Error ? e.message : 'The bulk update failed'),
+    onError: (e) => setPageError(writeFailureText(e, 'that change')),
   })
 
   const orderM = useMutation({
     mutationFn: (body: { id: number; targetIndex: number; listIds: number[] }) =>
       apiSend('/api/tasks/order', 'POST', body),
     onSuccess: invalidate,
-    onError: (e) => setPageError(e instanceof Error ? e.message : 'Could not reorder the list'),
+    onError: (e) => setPageError(writeFailureText(e, 'that change')),
   })
 
   const sectionM = useMutation({
@@ -231,27 +232,27 @@ export default function TasksPage() {
       setSectionName('')
       void qc.invalidateQueries({ queryKey: ['tasks-sections'] })
     },
-    onError: (e) => setPageError(e instanceof Error ? e.message : 'Could not add the section'),
+    onError: (e) => setPageError(writeFailureText(e, 'that change')),
   })
 
   const sectionAssignM = useMutation({
     mutationFn: (args: { id: number; sectionId: number | null }) =>
       apiSend(`/api/tasks/${args.id}/section`, 'PUT', { sectionId: args.sectionId }),
     onSuccess: invalidate,
-    onError: (e) => setPageError(e instanceof Error ? e.message : 'Could not move the task'),
+    onError: (e) => setPageError(writeFailureText(e, 'that change')),
   })
 
   const archiveM = useMutation({
     mutationFn: (id: number) => apiSend(`/api/tasks/${id}/archive`, 'POST'),
     onSuccess: invalidate,
-    onError: (e) => setPageError(e instanceof Error ? e.message : 'Could not archive the task'),
+    onError: (e) => setPageError(writeFailureText(e, 'that change')),
   })
 
   const scheduleTodayM = useMutation({
     mutationFn: (id: number) =>
       apiSend(`/api/tasks/${id}`, 'PATCH', { due: today, dueWithTime: false }),
     onSuccess: invalidate,
-    onError: (e) => setPageError(e instanceof Error ? e.message : 'Could not schedule the task'),
+    onError: (e) => setPageError(writeFailureText(e, 'that change')),
   })
 
   const tasks = tasksQ.data?.tasks ?? []

@@ -122,7 +122,7 @@ export function TrackingReminderDialog({
 
         {tap.isError && (
           <p className="text-xs text-danger-text" role="alert">
-            {tap.error instanceof Error ? tap.error.message : 'Could not log the tap.'}
+            {writeFailureText(tap.error, 'that change')}
           </p>
         )}
 

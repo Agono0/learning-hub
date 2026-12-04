@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { apiGet } from '@/lib/transport'
 import { Badge, Callout, EmptyState, TextField } from '@/ui'
 import type { DeckOptionView } from './types'
+import { writeFailureText } from '@/lib/write-failure'
 
 export function DeckPicker({
   selectedId,
@@ -27,7 +28,7 @@ export function DeckPicker({
         const res = await apiGet<{ decks: DeckOptionView[] }>('/api/decks')
         if (!cancelled) setDecks(res.decks ?? [])
       } catch (err) {
-        if (!cancelled) setError(err instanceof Error ? err.message : String(err))
+        if (!cancelled) setError(writeFailureText(err, 'that change'))
       }
     })()
     return () => {

@@ -5,6 +5,7 @@ import { AlertTriangle, ShieldAlert, ShieldCheck } from 'lucide-react'
 import { createPinVault, pinVaultSchema, toAsciiDigits, type PinVault } from '@learning-hub/core'
 import { apiSend } from '@/lib/transport'
 import { Button, Callout, TextArea, TextField } from '@/ui'
+import { writeFailureText } from '@/lib/write-failure'
 
 /**
  * The subset of GET /api/focus/max's lock payload the gate needs. Kept
@@ -102,7 +103,7 @@ export function MaxFocusExitGate({
         onChanged?.()
       } catch (err) {
         if (!unmounted.current) {
-          setError(err instanceof Error ? err.message : 'The exit request failed — try again.')
+          setError(writeFailureText(err, 'that change'))
         }
       } finally {
         if (!unmounted.current) setPending(false)
@@ -198,7 +199,7 @@ export function MaxFocusExitGate({
                     setSetupPin('')
                     setSetupPin2('')
                   } catch (err) {
-                    setError(err instanceof Error ? err.message : 'Could not set the PIN.')
+                    setError(writeFailureText(err, 'that change'))
                   } finally {
                     setPending(false)
                   }
