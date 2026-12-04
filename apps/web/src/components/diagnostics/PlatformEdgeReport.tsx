@@ -138,8 +138,8 @@ export function PlatformEdgeReport() {
                   >
                     <span className="text-secondary">{t(row.labelKey)}</span>
                     <code className="ms-auto font-mono text-xs text-strong">{row.value}</code>
-                    <span className="text-[10px] uppercase text-tertiary">{row.tone}</span>
-                    <span className="font-mono text-[10px] text-tertiary">{id}</span>
+                    <span className="text-10 uppercase text-tertiary">{row.tone}</span>
+                    <span className="font-mono text-10 text-tertiary">{id}</span>
                   </li>
                 )
               })}

@@ -365,13 +365,11 @@ export default function ChunksPage() {
                         <span className="text-xs text-tertiary">
                           {t('chunks.part.pages', { start: part.start, end: part.end })}
                         </span>
-                        <span className="rounded-full bg-neutral-200 px-2 py-0.5 text-[11px] text-secondary dark:bg-neutral-700">
+                        <span className="rounded-full bg-neutral-200 px-2 py-0.5 text-11 text-secondary dark:bg-neutral-700">
                           {t(stateKey(kind, record?.source ?? null))}
                         </span>
                         {goal && (
-                          <span
-                            className={`text-[11px] ${isLate ? 'text-danger' : 'text-tertiary'}`}
-                          >
+                          <span className={`text-11 ${isLate ? 'text-danger' : 'text-tertiary'}`}>
                             {t('chunks.part.due', { day: goal.dayKey })}
                             {isLate ? ` (${t('chunks.part.late')})` : ''}
                           </span>
@@ -397,7 +395,7 @@ export default function ChunksPage() {
                           {t('chunks.part.dueToday')}
                         </Button>
                         {goal && (
-                          <span className="text-[11px] text-tertiary">
+                          <span className="text-11 text-tertiary">
                             {t(reminderFor(goal).key, { dayKey: reminderFor(goal).dayKey })}
                           </span>
                         )}
@@ -417,7 +415,7 @@ export default function ChunksPage() {
                           }))
                         }
                       />
-                      <p className="mt-1 text-[11px] text-tertiary">
+                      <p className="mt-1 text-11 text-tertiary">
                         {t('chunks.part.highlights', {
                           count: partHighlights?.count ?? 0,
                           file: partFilename(part),
@@ -498,7 +496,7 @@ export default function ChunksPage() {
                   ))}
                 </div>
                 {partAt(parts, state.page) && (
-                  <p className="mt-2 text-[11px] text-tertiary">
+                  <p className="mt-2 text-11 text-tertiary">
                     {t('chunks.highlights.belongs', {
                       page: state.page,
                       name: partAt(parts, state.page)?.name ?? '',
@@ -564,7 +562,7 @@ export default function ChunksPage() {
                     </li>
                   ))}
                 </ul>
-                <p className="mt-2 text-[11px] text-tertiary">
+                <p className="mt-2 text-11 text-tertiary">
                   {t('chunks.plan.files', { count: files.length })}
                 </p>
               </section>

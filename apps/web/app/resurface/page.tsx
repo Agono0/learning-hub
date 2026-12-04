@@ -277,7 +277,7 @@ export default function ResurfacePage() {
                 {t('resurface.add.action')}
               </Button>
             </div>
-            <p className="mt-1 text-[11px] text-tertiary">
+            <p className="mt-1 text-11 text-tertiary">
               {t('resurface.add.library', { count: rows.length, day })}
             </p>
           </section>
@@ -312,7 +312,7 @@ export default function ResurfacePage() {
               <blockquote className="mt-2 border-s-2 border-neutral-300 ps-3 text-base text-strong dark:border-(--hub-border)">
                 {excerptCut(current.text)}
               </blockquote>
-              <p className="mt-1 text-[11px] text-tertiary">
+              <p className="mt-1 text-11 text-tertiary">
                 {t('resurface.item.line', {
                   left: queue.items.length,
                   strength: (currentRow?.strength ?? 0).toFixed(2),
@@ -353,7 +353,7 @@ export default function ResurfacePage() {
                     </li>
                   ))}
                 </ul>
-                <p className="mt-1 text-[11px] text-tertiary">
+                <p className="mt-1 text-11 text-tertiary">
                   {t('resurface.suggest.ticked', { count: selected(suggestionList).length })}
                 </p>
                 <Button variant="secondary" className="mt-1" onClick={saveSuggestions}>
@@ -377,7 +377,7 @@ export default function ResurfacePage() {
                   </Button>
                 </div>
                 {check && (
-                  <p className="mt-1 text-[11px] text-tertiary">
+                  <p className="mt-1 text-11 text-tertiary">
                     {t('resurface.cloze.check', { kept: check.kept, dropped: check.dropped })}
                   </p>
                 )}

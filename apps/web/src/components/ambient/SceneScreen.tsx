@@ -288,7 +288,7 @@ export function SceneScreen({
           {layout === 'full' ? sceneLabel : sceneLabel.split(/\s+/)[0]}
         </p>
         {layout === 'minutes-only' && (
-          <p className="mt-1 text-[10px] text-white/70">{t('ambient.screen.secondsHidden')}</p>
+          <p className="mt-1 text-10 text-white/70">{t('ambient.screen.secondsHidden')}</p>
         )}
       </div>
 
