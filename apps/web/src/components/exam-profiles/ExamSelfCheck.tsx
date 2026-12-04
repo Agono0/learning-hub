@@ -57,7 +57,7 @@ export function ExamSelfCheck() {
                     onClick={() => record(item.id, true)}
                     className={`rounded-md border px-2 py-1 text-xs font-medium ${
                       pass === true
-                        ? 'border-emerald-500 text-status-success-text'
+                        ? 'border-status-success-strong text-status-success-text'
                         : 'border-neutral-300 text-secondary dark:border-(--hub-border)'
                     }`}
                   >
@@ -69,7 +69,7 @@ export function ExamSelfCheck() {
                     onClick={() => record(item.id, false)}
                     className={`rounded-md border px-2 py-1 text-xs font-medium ${
                       pass === false
-                        ? 'border-rose-500 text-danger-text'
+                        ? 'border-danger-strong text-danger-text'
                         : 'border-neutral-300 text-secondary dark:border-(--hub-border)'
                     }`}
                   >
