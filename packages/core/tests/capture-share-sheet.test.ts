@@ -298,8 +298,8 @@ describe('the sheet is measured (SHR-008)', () => {
 
   it('starts no database and no sync engine, and takes the language from the device', () => {
     expect(initialisation()).toEqual({ database: false, sync: false, theme: 'tokens' })
-    expect(languageSource(false, 'ar')).toBe('ar')
-    expect(languageSource(true, 'ar')).toBe('account')
+    expect(languageSource((k) => k.split('.').pop() ?? k, false, 'ar')).toBe('ar')
+    expect(languageSource((k) => k.split('.').pop() ?? k, true, 'ar')).toBe('account')
   })
 
   it('delivers a share that arrived during an update after the update', () => {

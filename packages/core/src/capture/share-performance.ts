@@ -27,8 +27,12 @@ export function slowOpen(elapsedMs: number): { log: boolean; template: string | 
 }
 
 /** The device language is used until the account settings arrive (rule 4). */
-export function languageSource(accountSettingsLoaded: boolean, deviceLocale: string): string {
-  return accountSettingsLoaded ? 'account' : deviceLocale
+export function languageSource(
+  t: (key: string) => string,
+  accountSettingsLoaded: boolean,
+  deviceLocale: string,
+): string {
+  return accountSettingsLoaded ? t('cap.i18n.core.languageSource.account') : deviceLocale
 }
 
 /**

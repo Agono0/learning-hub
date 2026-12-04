@@ -170,9 +170,15 @@ export function shareSummaryLine(item: ShareItem): {
 export const SHARE_MAX_BYTES = 25 * 1024 * 1024
 
 /** The words every refusal of an oversize share uses, so the route and the sheet say the same thing. */
-export function oversizeMessage(limitBytes: number = SHARE_MAX_BYTES): string {
-  return `The share is larger than ${Math.round(limitBytes / (1024 * 1024))} MB. It was refused, and a retry will not make it smaller.`
+export function oversizeMessage(
+  t: ShareTranslate,
+  limitBytes: number = SHARE_MAX_BYTES,
+): string {
+  return t('cap.i18n.core.share.oversize', { limit: Math.round(limitBytes / (1024 * 1024)) })
 }
+
+/** The translator the share helpers take: `Translator['t']` fits. Keys live in cap-i18n-core. */
+export type ShareTranslate = (key: string, params?: Record<string, string | number>) => string
 
 /**
  * What the POST share target accepts as `files` (manifest `share_target.params.files[].accept`).
@@ -246,8 +252,19 @@ export function buildSharePayload(
 }
 
 /** Human size for the sheet: "2.4 MB", "310 KB", "12 B". */
-export function formatShareBytes(bytes: number): string {
-  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
-  if (bytes >= 1024) return `${Math.round(bytes / 1024)} KB`
-  return `${bytes} B`
+export function formatShareBytes(t: ShareTranslate, bytes: number): string {
+  if (bytes >= 1024 * 1024) {
+    return t('cap.i18n.core.size.mb', { value: (bytes / (1024 * 1024)).toFixed(1) })
+  }
+  if (bytes >= 1024) return t('cap.i18n.core.size.kb', { value: Math.round(bytes / 1024) })
+  return t('cap.i18n.core.size.b', { value: bytes })
+}
+
+/** The handoff container's size, one decimal for KB and MB: "1.5 KB", "20.0 MB". */
+export function formatContainerSize(t: ShareTranslate, bytes: number): string {
+  if (bytes < 1024) return t('cap.i18n.core.size.b', { value: bytes })
+  if (bytes < 1024 * 1024) {
+    return t('cap.i18n.core.size.kb', { value: (bytes / 1024).toFixed(1) })
+  }
+  return t('cap.i18n.core.size.mb', { value: (bytes / (1024 * 1024)).toFixed(1) })
 }

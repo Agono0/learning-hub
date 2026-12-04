@@ -26,6 +26,7 @@ import { enqueueCapture, type OutboxItem } from '@learning-hub/core/capture'
 import {
   SHARE_MAX_BYTES,
   buildSharePayload,
+  formatContainerSize,
   formatShareBytes,
   isHandoffId,
   oversizeMessage,
@@ -114,12 +115,6 @@ interface DestinationHistoryEntry {
   targetId: string
 }
 
-function formatContainerSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
-}
-
 /** What a refused share says: which limit, and how many have been refused so far. */
 function refusalLine(
   t: Translator['t'],
@@ -176,7 +171,7 @@ function arrivedFrom(
   const refused = q.get('refused')
   const handoffId = q.get('handoff')
   if (refused === 'too-large') {
-    return { item: null, refusal: oversizeMessage(), sourceApp: null, handoffId: null }
+    return { item: null, refusal: oversizeMessage(t), sourceApp: null, handoffId: null }
   }
   if (refused === 'unsupported-mime') {
     return {
@@ -425,7 +420,7 @@ export function ShareStudio() {
       return
     }
     if (item.byteSize !== null && tooLarge(item.byteSize, SHARE_MAX_BYTES)) {
-      setStatus(oversizeMessage())
+      setStatus(oversizeMessage(t))
       return
     }
     const kind = destination?.kind ?? 'inbox'
@@ -627,7 +622,7 @@ export function ShareStudio() {
                 {summary?.detail ?? item.body}
               </span>
               {item.byteSize !== null && item.fileName !== null && (
-                <span className="text-xs text-tertiary">{formatShareBytes(item.byteSize)}</span>
+                <span className="text-xs text-tertiary">{formatShareBytes(t, item.byteSize)}</span>
               )}
             </div>
             {item.kind !== 'link' && (
@@ -729,6 +724,7 @@ export function ShareStudio() {
         <p className="text-tertiary">
           {t('capture.i18n.share.openBody', {
             source: languageSource(
+              t,
               false,
               typeof navigator === 'undefined' ? 'en' : navigator.language,
             ),
@@ -807,8 +803,8 @@ export function ShareStudio() {
       {blocksOnMainApp() === false && (
         <p className="text-xs text-tertiary">
           {t('capture.i18n.share.handoff', {
-            used: formatContainerSize(containerBytes),
-            max: formatContainerSize(HANDOFF_MAX_BYTES),
+            used: formatContainerSize(t, containerBytes),
+            max: formatContainerSize(t, HANDOFF_MAX_BYTES),
           })}
         </p>
       )}

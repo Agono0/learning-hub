@@ -42,11 +42,13 @@ describe('handoff helpers', () => {
   })
   it('names the 25 MB limit', () => {
     expect(SHARE_MAX_BYTES).toBe(25 * 1024 * 1024)
-    expect(oversizeMessage()).toContain('25 MB')
+    expect(oversizeMessage((k, p) => (k.endsWith('oversize') ? `${p?.limit} MB` : k))).toContain('25 MB')
   })
   it('formats sizes', () => {
-    expect(formatShareBytes(12)).toBe('12 B')
-    expect(formatShareBytes(2048)).toBe('2 KB')
-    expect(formatShareBytes(3 * 1024 * 1024)).toBe('3.0 MB')
+    const t = (k: string, p?: Record<string, string | number>) =>
+      `${p?.value} ${k.split('.').pop()!.toUpperCase()}`
+    expect(formatShareBytes(t, 12)).toBe('12 B')
+    expect(formatShareBytes(t, 2048)).toBe('2 KB')
+    expect(formatShareBytes(t, 3 * 1024 * 1024)).toBe('3.0 MB')
   })
 })
