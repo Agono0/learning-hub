@@ -78,9 +78,41 @@ export const CAPABILITIES: readonly CapabilityDef[] = [
     area: 'danger',
     label: 'Hide, remove or take down marketplace items',
   },
+  // The next seven ids were strings at call sites before they were capabilities: `courses.staff`
+  // in `server/curriculum-identity.ts`, `collab.edit` in `handlers/collab/presence/route.ts`,
+  // `study.state` in `server/study-state.ts`, and the automation and exam ids an API key's scopes
+  // translate to (`SCOPE_CAPABILITIES` in `core/publicapi/scopes.ts`). A route asked for them and
+  // the catalog did not know them, so a capability check could never be answered from one place.
+  // They sit in `content` because the areas are the roles screen's groups and a new group needs a
+  // translated label; none of these seven is a new kind of power, only a new name for content work.
+  { id: 'automation.read', area: 'content', label: 'See automations, their runs and their drops' },
+  { id: 'automation.write', area: 'content', label: 'Create, edit, run and pause automations' },
+  { id: 'exam.read', area: 'content', label: 'See exam profiles, sittings and results' },
+  { id: 'exam.sit', area: 'content', label: 'Sit an exam and submit answers' },
+  { id: 'courses.staff', area: 'content', label: 'Teach a course: manage its roster and banks' },
+  { id: 'collab.edit', area: 'content', label: 'Edit a page with other people in real time' },
+  { id: 'study.state', area: 'content', label: "Read and write a learner's study state" },
 ] as const
 
 export type CapabilityId = (typeof CAPABILITIES)[number]['id']
+
+/**
+ * The ids a route names in code, checked against the catalog at compile time.
+ *
+ * A route that asks `requirePrincipal(req, { capability: 'collab.edit' })` names a string nobody
+ * validates, so the catalog and the call site drift and the roles screen never shows the power.
+ * These entries are the call sites' names; `satisfies` refuses one that is not in {@link CAPABILITIES},
+ * and `packages/core/tests/platform-capabilities.test.ts` checks the same thing at runtime.
+ */
+export const ROUTE_CAPABILITIES = {
+  coursesStaff: 'courses.staff',
+  collabEdit: 'collab.edit',
+  studyState: 'study.state',
+  automationRead: 'automation.read',
+  automationWrite: 'automation.write',
+  examRead: 'exam.read',
+  examSit: 'exam.sit',
+} as const satisfies Record<string, CapabilityId>
 
 const CAPABILITY_ID_SET: ReadonlySet<string> = new Set(CAPABILITIES.map((c) => c.id))
 
