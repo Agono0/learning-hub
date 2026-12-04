@@ -34,7 +34,7 @@ export const ar: Record<string, string> = {
   's6e.rules.activity.today': 'اليوم',
   's6e.rules.activity.yesterday': 'أمس',
   's6e.rules.activity.days':
-    '{count, plural, zero {قبل # أيام} one {قبل يوم} two {قبل يومين} few {قبل # أيام} many {قبل # يومًا} other {قبل # يوم}}',
+    '{count, plural, zero {اليوم} one {قبل يوم} two {قبل يومين} few {قبل # أيام} many {قبل # يومًا} other {قبل # يوم}}',
   's6e.rules.activity.weeks':
     '{count, plural, zero {قبل # أسابيع} one {قبل أسبوع} two {قبل أسبوعين} few {قبل # أسابيع} many {قبل # أسبوعًا} other {قبل # أسبوع}}',
   's6e.rules.activity.months':

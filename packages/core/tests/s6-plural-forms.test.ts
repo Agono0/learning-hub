@@ -162,7 +162,7 @@ describe('section 6 counted messages select on their count (PLR-1)', () => {
       formatMessage(AR['s6e.rules.activity.days'], { count }, 'ar'),
     )
     expect(out).toEqual([
-      'قبل 0 أيام',
+      'اليوم',
       'قبل يوم',
       'قبل يومين',
       'قبل 3 أيام',
