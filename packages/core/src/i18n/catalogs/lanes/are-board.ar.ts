@@ -48,8 +48,10 @@ export const ar: Record<string, string> = {
   'exam.board.tile.archived': 'مؤرشف',
 
   'exam.items.title': 'نتائج كل سؤال',
-  'exam.items.hint': 'النسب محسوبة من الإجابات المعطاة، مع الأعداد التي جاءت منها. تدريبات التمرين مستبعدة.',
-  'exam.items.suppressed': 'جلسات قليلة جدا لإظهار أرقام الصف بعد ({count} من {min}). الأعداد تبقى ظاهرة.',
+  'exam.items.hint':
+    'النسب محسوبة من الإجابات المعطاة، مع الأعداد التي جاءت منها. تدريبات التمرين مستبعدة.',
+  'exam.items.suppressed':
+    'جلسات قليلة جدا لإظهار أرقام الصف بعد ({count} من {min}). الأعداد تبقى ظاهرة.',
   'exam.items.drills':
     '{count, plural, zero {لا تدريبات مستبعدة.} one {استُبعد تدريب واحد.} two {استُبعد تدريبان.} few {استُبعدت # تدريبات.} many {استُبعد # تدريبا.} other {استُبعد # تدريب.}}',
   'exam.items.question': 'السؤال',

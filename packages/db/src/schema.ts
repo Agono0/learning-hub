@@ -864,7 +864,10 @@ export const examDateReminders = table(
     daysLeft: integer('days_left').notNull(),
     /** The exam's own clock on the day, for the morning-of notice (ARE-426 rule 2). */
     examTime: text('exam_time'),
-    state: text('state').$type<'pending' | 'delivered' | 'suppressed'>().notNull().default('pending'),
+    state: text('state')
+      .$type<'pending' | 'delivered' | 'suppressed'>()
+      .notNull()
+      .default('pending'),
     /** The delivery decision that settled it, once settled. */
     decision: text('decision'),
     createdAt: text('created_at')

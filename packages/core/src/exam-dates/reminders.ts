@@ -107,7 +107,10 @@ export interface PlannedReminder {
 }
 
 /** The zone a date's reminders count down in: its own when pinned, else the reader's. */
-export function reminderZone(target: Pick<ExamReminderTarget, 'zoneId'>, readerZone: string): string {
+export function reminderZone(
+  target: Pick<ExamReminderTarget, 'zoneId'>,
+  readerZone: string,
+): string {
   return target.zoneId ?? readerZone
 }
 
@@ -129,7 +132,14 @@ export function planExamReminders(
   const [hour, minute] = settings.morningTime.split(':').map(Number)
   const fireAt = (dateKey: string): number => {
     const parts = parseDayKey(dateKey)!
-    return instantFromWall(zone, parts.year, parts.month, parts.day, hour ?? 8, minute ?? 0).getTime()
+    return instantFromWall(
+      zone,
+      parts.year,
+      parts.month,
+      parts.day,
+      hour ?? 8,
+      minute ?? 0,
+    ).getTime()
   }
   const out: PlannedReminder[] = []
   const milestones = [...new Set(settings.milestones)].sort((a, b) => b - a)
@@ -200,7 +210,12 @@ export function planReminderReconcile(
     }
     if (existing.state !== 'pending') continue
     if (existing.dueAt !== plan.dueAt) {
-      move.push({ id: existing.id, dueAt: plan.dueAt, daysLeft: plan.daysLeft, examTime: plan.examTime })
+      move.push({
+        id: existing.id,
+        dueAt: plan.dueAt,
+        daysLeft: plan.daysLeft,
+        examTime: plan.examTime,
+      })
     }
   }
   const desiredKeys = new Set(desired.map((plan) => plan.key))
@@ -246,4 +261,3 @@ export function reminderNotice(
     body: `Your exam is in ${days}, on ${plan.dueAt.slice(0, 10)}.`,
   }
 }
-

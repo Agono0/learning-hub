@@ -54,9 +54,6 @@ export const examDateRemindersMigration: Migration = {
       ['exam_date_id', 'reminder_key'],
       { unique: true },
     )
-    ctx.createIndex('exam_date_reminders_state_due_idx', 'exam_date_reminders', [
-      'state',
-      'due_at',
-    ])
+    ctx.createIndex('exam_date_reminders_state_due_idx', 'exam_date_reminders', ['state', 'due_at'])
   },
 }

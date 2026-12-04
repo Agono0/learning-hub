@@ -35,7 +35,9 @@ import { ExamDatesStudio } from '../../src/components/exam-profiles/ExamDatesStu
 
 const wrap = () =>
   render(
-    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+    >
       <ExamDatesStudio />
     </QueryClientProvider>,
   )
@@ -58,8 +60,24 @@ const date = {
 const reminders = {
   settings: null,
   pending: [
-    { id: 1, reminderKey: 'milestone-7', kind: 'milestone', daysBefore: 7, dueAt: '2027-06-13T08:00:00.000Z', state: 'pending', decision: null },
-    { id: 2, reminderKey: 'morning-of', kind: 'morning_of', daysBefore: 0, dueAt: '2027-06-20T08:00:00.000Z', state: 'pending', decision: null },
+    {
+      id: 1,
+      reminderKey: 'milestone-7',
+      kind: 'milestone',
+      daysBefore: 7,
+      dueAt: '2027-06-13T08:00:00.000Z',
+      state: 'pending',
+      decision: null,
+    },
+    {
+      id: 2,
+      reminderKey: 'morning-of',
+      kind: 'morning_of',
+      daysBefore: 0,
+      dueAt: '2027-06-20T08:00:00.000Z',
+      state: 'pending',
+      decision: null,
+    },
   ],
   settled: [],
 }
@@ -80,9 +98,15 @@ beforeEach(() => {
 describe('exam date reminders', () => {
   it('lists what will fire and when, and delivers what came due on open', async () => {
     wrap()
-    await waitFor(() => expect(screen.getByTestId('exam-reminder-pending-milestone-7')).toBeTruthy())
-    expect(screen.getByTestId('exam-reminder-pending-milestone-7').textContent).toContain('7 days before')
-    expect(screen.getByTestId('exam-reminder-pending-morning-of').textContent).toContain('Morning of the exam')
+    await waitFor(() =>
+      expect(screen.getByTestId('exam-reminder-pending-milestone-7')).toBeTruthy(),
+    )
+    expect(screen.getByTestId('exam-reminder-pending-milestone-7').textContent).toContain(
+      '7 days before',
+    )
+    expect(screen.getByTestId('exam-reminder-pending-morning-of').textContent).toContain(
+      'Morning of the exam',
+    )
     expect(apiSend).toHaveBeenCalledWith('/api/exam-dates/reminders/dispatch', 'POST')
   })
 

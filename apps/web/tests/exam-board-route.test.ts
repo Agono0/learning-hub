@@ -67,24 +67,36 @@ describe('exam reminders follow the date', () => {
   }
 
   it('creates the pending rows when the reminder is set', async () => {
-    const made = await DATES.POST(owner.request('/api/exam-dates', json('POST', { draft: draft(dayKey(60)) })))
+    const made = await DATES.POST(
+      owner.request('/api/exam-dates', json('POST', { draft: draft(dayKey(60)) })),
+    )
     expect(made.status).toBeLessThan(300)
     id = ((await made.json()) as { date: { id: number } }).date.id
     const put = await REMINDERS.PUT(
-      owner.request(`/api/exam-dates/${id}/reminders`, json('PUT', {
-        settings: { milestones: [30, 7], morningOf: true, morningTime: '08:00' },
-      })),
+      owner.request(
+        `/api/exam-dates/${id}/reminders`,
+        json('PUT', {
+          settings: { milestones: [30, 7], morningOf: true, morningTime: '08:00' },
+        }),
+      ),
       ctx(id),
     )
     expect(put.status).toBe(200)
-    expect((await pendingKeys()).map((r) => r.reminderKey).sort()).toEqual(['milestone-30', 'milestone-7', 'morning-of'])
+    expect((await pendingKeys()).map((r) => r.reminderKey).sort()).toEqual([
+      'milestone-30',
+      'milestone-7',
+      'morning-of',
+    ])
   })
 
   it('refuses an unknown milestone', async () => {
     const res = await REMINDERS.PUT(
-      owner.request(`/api/exam-dates/${id}/reminders`, json('PUT', {
-        settings: { milestones: [5], morningOf: true, morningTime: '08:00' },
-      })),
+      owner.request(
+        `/api/exam-dates/${id}/reminders`,
+        json('PUT', {
+          settings: { milestones: [5], morningOf: true, morningTime: '08:00' },
+        }),
+      ),
       ctx(id),
     )
     expect(res.status).toBe(400)

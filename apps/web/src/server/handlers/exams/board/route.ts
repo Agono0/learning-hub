@@ -38,7 +38,10 @@ const boardQuery = z.object({
  * own. A query that names another workspace is refused, so the board can
  * never be read across a boundary by guessing an id.
  */
-function boardWorkspace(principal: Parameters<typeof examWorkspace>[0], requested?: string): string {
+function boardWorkspace(
+  principal: Parameters<typeof examWorkspace>[0],
+  requested?: string,
+): string {
   const own = examWorkspace(principal)
   if (requested !== undefined && requested !== own) {
     throw new ApiError(403, 'Not allowed', undefined, 'wrong_workspace')
@@ -88,7 +91,11 @@ export const GET = withRoute(async (req: Request) => {
     const closed = attempts.filter((a) => a.status !== 'running')
     const ungraded = closed.filter((a) => a.gradingState !== 'graded').length
     const scored = closed.filter((a) => a.score !== null)
-    const latestClosed = closed.map((a) => a.submittedAt ?? a.startedAt).sort().at(-1) ?? null
+    const latestClosed =
+      closed
+        .map((a) => a.submittedAt ?? a.startedAt)
+        .sort()
+        .at(-1) ?? null
     return {
       profile: {
         id: profile.id,

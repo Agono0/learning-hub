@@ -152,8 +152,7 @@ function QuestionRow({ q, t }: { q: ItemAnalysisQuestion; t: T }) {
             <ul className="space-y-0.5">
               {q.options.map((o) => (
                 <li key={o.optionIndex} dir="auto">
-                  {o.text}: {o.picks} ({pct(o.rate)})
-                  {o.isKey ? ` · ${t('exam.items.key')}` : ''}
+                  {o.text}: {o.picks} ({pct(o.rate)}){o.isKey ? ` · ${t('exam.items.key')}` : ''}
                   {o.dead ? ` · ${t('exam.items.dead')}` : ''}
                 </li>
               ))}
@@ -246,7 +245,10 @@ export function ExamBoardStudio() {
   if (boardQ.isLoading) return frame(<Skeleton className="h-40" />)
   if (boardQ.error instanceof HubApiError && boardQ.error.code === 'capability_missing') {
     return frame(
-      <EmptyState title={t('exam.board.refused.title')} description={t('exam.board.refused.body')} />,
+      <EmptyState
+        title={t('exam.board.refused.title')}
+        description={t('exam.board.refused.body')}
+      />,
     )
   }
   if (boardQ.isError || !boardQ.data) {

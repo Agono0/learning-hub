@@ -12,7 +12,13 @@
  * There is no mail sender in this tree (24.07 B2): a delivered reminder is
  * the notification-center item and nothing else.
  */
-import { countNotificationsOnDay, examDatesRepo, examRemindersRepo, getNotificationPrefs, logNotification } from '@learning-hub/db'
+import {
+  countNotificationsOnDay,
+  examDatesRepo,
+  examRemindersRepo,
+  getNotificationPrefs,
+  logNotification,
+} from '@learning-hub/db'
 import { evaluateDelivery } from '@learning-hub/core/notification-center'
 import { buildDeepLink } from '@learning-hub/core/notification-center/gate'
 import { reminderNotice } from '@learning-hub/core/exam-dates'

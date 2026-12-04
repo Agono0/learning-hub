@@ -40,7 +40,14 @@ export function reconcileRemindersForDate(
     readerZone,
   )
   return examRemindersRepo.reconcileExamReminders(
-    { id: date.id, title: date.title, date: date.date, time: date.time, zoneId: date.zoneId, archivedAt: date.archivedAt },
+    {
+      id: date.id,
+      title: date.title,
+      date: date.date,
+      time: date.time,
+      zoneId: date.zoneId,
+      archivedAt: date.archivedAt,
+    },
     desired,
     { now: new Date(nowMs) },
   )

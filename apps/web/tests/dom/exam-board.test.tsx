@@ -33,7 +33,9 @@ import { ExamBoardStudio } from '../../app/exam-sim/board/ExamBoardStudio'
 
 const wrap = () =>
   render(
-    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+    >
       <ExamBoardStudio />
     </QueryClientProvider>,
   )
@@ -42,7 +44,13 @@ const board = {
   workspaceId: 'w',
   exams: [
     {
-      profile: { id: 7, nameEn: 'Physics final', nameAr: 'فيزياء', language: 'en', archivedAt: null },
+      profile: {
+        id: 7,
+        nameEn: 'Physics final',
+        nameAr: 'فيزياء',
+        language: 'en',
+        archivedAt: null,
+      },
       sittings: { total: 6, open: 1, closed: 5, ungraded: 2 },
       meanScore: 0.62,
       scoredSittings: 5,
@@ -76,7 +84,14 @@ const items = {
         percentCorrect: 0.5,
         averageMs: 4000,
         options: [
-          { optionIndex: 0, text: 'mass x acceleration', picks: 2, rate: 0.5, isKey: true, dead: false },
+          {
+            optionIndex: 0,
+            text: 'mass x acceleration',
+            picks: 2,
+            rate: 0.5,
+            isKey: true,
+            dead: false,
+          },
           { optionIndex: 1, text: 'speed', picks: 2, rate: 0.5, isKey: false, dead: false },
           { optionIndex: 2, text: 'heat', picks: 0, rate: 0, isKey: false, dead: true },
         ],
@@ -103,12 +118,16 @@ describe('the exam board', () => {
   })
 
   it('opens an exam to its per-question results, counts beside the percent', async () => {
-    apiGet.mockImplementation(async (path: string) => (path.includes('profileId=7') ? items : board))
+    apiGet.mockImplementation(async (path: string) =>
+      path.includes('profileId=7') ? items : board,
+    )
     wrap()
     fireEvent.click(await screen.findByText('Physics final'))
     await waitFor(() => expect(screen.getByText('What is force?')).toBeTruthy())
     expect(screen.getByText('50% (2/4)')).toBeTruthy()
-    expect(screen.getByTestId('exam-items-options-1').textContent).toContain('heat: 0 (0%) · Nobody picked this')
+    expect(screen.getByTestId('exam-items-options-1').textContent).toContain(
+      'heat: 0 (0%) · Nobody picked this',
+    )
     expect(screen.getByTestId('exam-items-options-1').textContent).toContain('Key')
   })
 
@@ -122,6 +141,8 @@ describe('the exam board', () => {
   it('says a read failed rather than showing an empty board', async () => {
     apiGet.mockRejectedValue(new Error('offline'))
     wrap()
-    await waitFor(() => expect(screen.getByText("We couldn't read the board. Try again.")).toBeTruthy())
+    await waitFor(() =>
+      expect(screen.getByText("We couldn't read the board. Try again.")).toBeTruthy(),
+    )
   })
 })

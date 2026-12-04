@@ -41,34 +41,64 @@ describe('exam reminder plan', () => {
 
   it('plans nothing for an archived date', () => {
     expect(
-      planExamReminders(target({ archivedAt: '2027-03-21' }), DEFAULT_REMINDER_SETTINGS, NOW, 'UTC'),
+      planExamReminders(
+        target({ archivedAt: '2027-03-21' }),
+        DEFAULT_REMINDER_SETTINGS,
+        NOW,
+        'UTC',
+      ),
     ).toEqual([])
   })
 
   it('counts in the pinned zone, else the reader zone', () => {
-    const pinned = planExamReminders(target({ zoneId: 'Africa/Cairo' }), DEFAULT_REMINDER_SETTINGS, NOW, 'UTC')
-    const reader = planExamReminders(target({ zoneId: null }), DEFAULT_REMINDER_SETTINGS, NOW, 'Africa/Cairo')
+    const pinned = planExamReminders(
+      target({ zoneId: 'Africa/Cairo' }),
+      DEFAULT_REMINDER_SETTINGS,
+      NOW,
+      'UTC',
+    )
+    const reader = planExamReminders(
+      target({ zoneId: null }),
+      DEFAULT_REMINDER_SETTINGS,
+      NOW,
+      'Africa/Cairo',
+    )
     expect(pinned[0]!.dueAt).toBe(reader[0]!.dueAt)
     expect(pinned[0]!.dueAt).not.toBe('2027-03-13T08:00:00.000Z')
   })
 
   it('validates milestones and the time', () => {
-    expect(validateReminderSettings({ milestones: [7, 7], morningOf: true, morningTime: '08:00' })).toHaveLength(1)
-    expect(validateReminderSettings({ milestones: [5], morningOf: true, morningTime: '08:00' })[0]!.code).toBe('milestone_unknown')
-    expect(validateReminderSettings({ milestones: [7], morningOf: true, morningTime: '25:00' })[0]!.code).toBe('time_invalid')
-    expect(validateReminderSettings({ milestones: [30, 1], morningOf: false, morningTime: '07:15' })).toEqual([])
+    expect(
+      validateReminderSettings({ milestones: [7, 7], morningOf: true, morningTime: '08:00' }),
+    ).toHaveLength(1)
+    expect(
+      validateReminderSettings({ milestones: [5], morningOf: true, morningTime: '08:00' })[0]!.code,
+    ).toBe('milestone_unknown')
+    expect(
+      validateReminderSettings({ milestones: [7], morningOf: true, morningTime: '25:00' })[0]!.code,
+    ).toBe('time_invalid')
+    expect(
+      validateReminderSettings({ milestones: [30, 1], morningOf: false, morningTime: '07:15' }),
+    ).toEqual([])
   })
 })
 
 describe('reconcile', () => {
-  const stored = (over: Partial<StoredReminder> & { id: number; reminderKey: string }): StoredReminder => ({
+  const stored = (
+    over: Partial<StoredReminder> & { id: number; reminderKey: string },
+  ): StoredReminder => ({
     dueAt: '2027-03-13T08:00:00.000Z',
     state: 'pending',
     ...over,
   })
 
   it('moves pending rows when the date moves', () => {
-    const moved = planExamReminders(target({ date: '2027-03-25' }), DEFAULT_REMINDER_SETTINGS, NOW, 'UTC')
+    const moved = planExamReminders(
+      target({ date: '2027-03-25' }),
+      DEFAULT_REMINDER_SETTINGS,
+      NOW,
+      'UTC',
+    )
     const plan = planReminderReconcile(moved, [
       stored({ id: 1, reminderKey: 'milestone-7' }),
       stored({ id: 2, reminderKey: 'milestone-1', dueAt: '2027-03-19T08:00:00.000Z' }),
@@ -96,10 +126,10 @@ describe('reconcile', () => {
   })
 
   it('cancels everything when the exam is archived (deleted exam never fires)', () => {
-    const plan = planReminderReconcile([], [
-      stored({ id: 1, reminderKey: 'milestone-7' }),
-      stored({ id: 2, reminderKey: 'morning-of' }),
-    ])
+    const plan = planReminderReconcile(
+      [],
+      [stored({ id: 1, reminderKey: 'milestone-7' }), stored({ id: 2, reminderKey: 'morning-of' })],
+    )
     expect(plan.cancelIds).toEqual([1, 2])
   })
 })
@@ -115,7 +145,15 @@ describe('due and notice', () => {
   })
 
   it('names the exam and days left; morning-of names the clock', () => {
-    expect(reminderNotice({ kind: 'milestone', daysLeft: 1, examTime: null, dueAt: '2027-03-19T08:00:00.000Z' }, 'Physics').title).toBe('Physics in 1 day')
-    expect(reminderNotice({ kind: 'morning_of', daysLeft: 0, examTime: '09:30', dueAt: 'x' }, 'Physics').body).toContain('09:30')
+    expect(
+      reminderNotice(
+        { kind: 'milestone', daysLeft: 1, examTime: null, dueAt: '2027-03-19T08:00:00.000Z' },
+        'Physics',
+      ).title,
+    ).toBe('Physics in 1 day')
+    expect(
+      reminderNotice({ kind: 'morning_of', daysLeft: 0, examTime: '09:30', dueAt: 'x' }, 'Physics')
+        .body,
+    ).toContain('09:30')
   })
 })

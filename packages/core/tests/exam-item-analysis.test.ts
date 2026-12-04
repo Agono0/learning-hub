@@ -42,19 +42,31 @@ const paper: ExamPaper = {
     {
       id: 'a',
       questions: [
-        { cardId: 1, sectionId: 'a', type: 'mcq', prompt: 'Q1', options: ['x', 'y', 'z'], answerIndex: 0 },
+        {
+          cardId: 1,
+          sectionId: 'a',
+          type: 'mcq',
+          prompt: 'Q1',
+          options: ['x', 'y', 'z'],
+          answerIndex: 0,
+        },
       ],
     },
   ],
   report: { sections: [], totalQuestions: 1 } as unknown as ExamPaper['report'],
 }
 
-const sitting = (id: number, given: number | null, over: Partial<ItemAnalysisSitting> = {}): ItemAnalysisSitting => ({
+const sitting = (
+  id: number,
+  given: number | null,
+  over: Partial<ItemAnalysisSitting> = {},
+): ItemAnalysisSitting => ({
   id,
   status: 'submitted',
   config: config(),
   paper,
-  answers: given === null ? [] : [{ cardId: 1, value: given, savedAtMs: 5_000, firstSeenAtMs: 1_000 }],
+  answers:
+    given === null ? [] : [{ cardId: 1, value: given, savedAtMs: 5_000, firstSeenAtMs: 1_000 }],
   endsAt: '2099-01-01T00:00:00.000Z',
   ...over,
 })
@@ -64,7 +76,13 @@ describe('buildItemAnalysis', () => {
     const out = buildItemAnalysis([sitting(1, 0), sitting(2, 1)])
     expect(out.suppressed).toBe(true)
     const q = out.questions[0]!
-    expect(q).toMatchObject({ asked: 2, answered: 2, correct: 1, suppressed: true, percentCorrect: null })
+    expect(q).toMatchObject({
+      asked: 2,
+      answered: 2,
+      correct: 1,
+      suppressed: true,
+      percentCorrect: null,
+    })
   })
 
   it('shows percent correct, skips, time and the option split at the floor', () => {

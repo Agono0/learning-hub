@@ -288,11 +288,9 @@ function DateReminders({
   const save = useMutation({
     onError: (err) => reportWriteFailure(err, 'your reminders'),
     mutationFn: (settings: ExamReminderSettings) =>
-      apiSend(
-        `/api/exam-dates/${dateId}/reminders?zone=${encodeURIComponent(readerZone)}`,
-        'PUT',
-        { settings },
-      ),
+      apiSend(`/api/exam-dates/${dateId}/reminders?zone=${encodeURIComponent(readerZone)}`, 'PUT', {
+        settings,
+      }),
     onSuccess: () => {
       setEditing(null)
       void qc.invalidateQueries({ queryKey: ['exam-date-reminders', dateId] })

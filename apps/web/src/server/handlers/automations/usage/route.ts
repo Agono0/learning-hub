@@ -52,7 +52,12 @@ export const GET = withRoute(async (req: Request) => {
     used: automationsRepo.countRunsSince(workspaceId, since),
     periodStart: quota.periodStart,
     resetAt: quota.resetAt,
-    drops: drops.map((d) => ({ ruleId: d.ruleId, runKey: d.runKey, code: d.code, at: d.createdAt })),
+    drops: drops.map((d) => ({
+      ruleId: d.ruleId,
+      runKey: d.runKey,
+      code: d.code,
+      at: d.createdAt,
+    })),
     perRule: runsPerRuleSince(workspaceId, since),
     enabled: {
       count: enabledCount(rules),
