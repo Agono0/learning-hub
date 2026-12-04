@@ -171,8 +171,10 @@ async function mock(page: Page) {
 
 /** The overview tab: the open notice, the message and every rule with its health. */
 async function overview(page: Page, look: Look) {
-  await prepare(page, look)
+  // The mock's `**/api/**` catch-all must be registered first: Playwright runs the last route that
+  // matches, and prepare() answers /api/settings with the look's theme.
   await mock(page)
+  await prepare(page, look)
   await page.goto('/automations')
   await applyLook(page, look)
   if (look.rtl) await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
@@ -191,8 +193,10 @@ async function overview(page: Page, look: Look) {
 
 /** The rules tab: one row per rule with its switch and its last run. */
 async function rulesTab(page: Page, look: Look) {
-  await prepare(page, look)
+  // The mock's `**/api/**` catch-all must be registered first: Playwright runs the last route that
+  // matches, and prepare() answers /api/settings with the look's theme.
   await mock(page)
+  await prepare(page, look)
   await page.goto('/automations')
   await applyLook(page, look)
   await expect(
