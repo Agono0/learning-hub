@@ -16,6 +16,7 @@
  *    budget, and a screen that prints them side by side without saying that is lying by layout.
  */
 import React from 'react'
+import { ScrollFade } from '@/ui/ScrollFade'
 import type { SurfaceId, VerdictStatus } from '@learning-hub/core/perf/budgets'
 import './perf-lane-catalogs'
 
@@ -179,50 +180,52 @@ export function PerfBudgetPanel({ model }: { model: PerfPanelModel }) {
         >
           {t('l8e.perf.budget.heading')}
         </h2>
-        <div className="overflow-x-auto rounded-xl border border-neutral-200 dark:border-hub-border">
-          <table className="w-full border-collapse text-sm">
-            <thead>
-              <tr className="bg-neutral-100 dark:bg-hub-panel-2 text-start text-xs uppercase tracking-wide text-tertiary">
-                <th scope="col" className="p-3 text-start font-medium">
-                  {t('l8e.perf.budget.column.screen')}
-                </th>
-                <th
-                  scope="col"
-                  className="p-3 text-start font-medium tabular-nums whitespace-nowrap"
-                >
-                  {t('l8e.perf.budget.column.budget')}
-                </th>
-                <th
-                  scope="col"
-                  className="p-3 text-start font-medium tabular-nums whitespace-nowrap"
-                >
-                  {t('l8e.perf.budget.column.routes')}
-                </th>
-                <th scope="col" className="p-3 text-start font-medium">
-                  {t('l8e.perf.budget.column.why')}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {budgets.map((row) => (
-                <tr key={row.surface} className="border-t border-hub-border align-top">
-                  <th scope="row" className="p-3 text-start font-medium">
-                    {surfaceLabel(t, row.surface)}
-                    {row.surface === route.surface ? (
-                      <span className="ms-2 rounded-full border border-hub-border px-2 py-0.5 text-xs text-faint">
-                        {t('l8e.perf.thisPage.heading')}
-                      </span>
-                    ) : null}
+        <div className="rounded-xl border border-neutral-200 dark:border-hub-border">
+          <ScrollFade>
+            <table className="w-full border-collapse text-sm">
+              <thead>
+                <tr className="bg-neutral-100 dark:bg-hub-panel-2 text-start text-xs uppercase tracking-wide text-tertiary">
+                  <th scope="col" className="p-3 text-start font-medium">
+                    {t('l8e.perf.budget.column.screen')}
                   </th>
-                  <td className="p-3 tabular-nums">{kb(row.budgetKb)}</td>
-                  <td className="p-3 tabular-nums">{row.routes}</td>
-                  <td className="p-3 text-xs text-tertiary">
-                    {reason(t, `l8e.perf.budget.why.${row.surface}`, row.why)}
-                  </td>
+                  <th
+                    scope="col"
+                    className="p-3 text-start font-medium tabular-nums whitespace-nowrap"
+                  >
+                    {t('l8e.perf.budget.column.budget')}
+                  </th>
+                  <th
+                    scope="col"
+                    className="p-3 text-start font-medium tabular-nums whitespace-nowrap"
+                  >
+                    {t('l8e.perf.budget.column.routes')}
+                  </th>
+                  <th scope="col" className="p-3 text-start font-medium">
+                    {t('l8e.perf.budget.column.why')}
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {budgets.map((row) => (
+                  <tr key={row.surface} className="border-t border-hub-border align-top">
+                    <th scope="row" className="p-3 text-start font-medium">
+                      {surfaceLabel(t, row.surface)}
+                      {row.surface === route.surface ? (
+                        <span className="ms-2 rounded-full border border-hub-border px-2 py-0.5 text-xs text-faint">
+                          {t('l8e.perf.thisPage.heading')}
+                        </span>
+                      ) : null}
+                    </th>
+                    <td className="p-3 tabular-nums">{kb(row.budgetKb)}</td>
+                    <td className="p-3 tabular-nums">{row.routes}</td>
+                    <td className="p-3 text-xs text-tertiary">
+                      {reason(t, `l8e.perf.budget.why.${row.surface}`, row.why)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </ScrollFade>
         </div>
       </section>
 
@@ -268,39 +271,41 @@ export function PerfBudgetPanel({ model }: { model: PerfPanelModel }) {
         <h2 id="perf-heavy" className="text-sm font-semibold uppercase tracking-wide text-tertiary">
           {t('l8e.perf.heavy.heading')}
         </h2>
-        <div className="overflow-x-auto rounded-xl border border-neutral-200 dark:border-hub-border">
-          <table className="w-full border-collapse text-sm">
-            <thead>
-              <tr className="bg-neutral-100 dark:bg-hub-panel-2 text-start text-xs uppercase tracking-wide text-tertiary">
-                <th scope="col" className="p-3 text-start font-medium">
-                  {t('l8e.perf.heavy.column.package')}
-                </th>
-                <th scope="col" className="p-3 text-start font-medium tabular-nums">
-                  {t('l8e.perf.heavy.column.weight')}
-                </th>
-                <th scope="col" className="p-3 text-start font-medium">
-                  {t('l8e.perf.heavy.column.rule')}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {heavy.map((row) => (
-                <tr key={row.pkg} className="border-t border-hub-border">
-                  <th scope="row" className="p-3 text-start font-medium">
-                    <code dir="ltr">{row.pkg}</code>
+        <div className="rounded-xl border border-neutral-200 dark:border-hub-border">
+          <ScrollFade>
+            <table className="w-full border-collapse text-sm">
+              <thead>
+                <tr className="bg-neutral-100 dark:bg-hub-panel-2 text-start text-xs uppercase tracking-wide text-tertiary">
+                  <th scope="col" className="p-3 text-start font-medium">
+                    {t('l8e.perf.heavy.column.package')}
                   </th>
-                  <td className="p-3 tabular-nums">{kb(row.publishedUnpackedKb)}</td>
-                  <td className="p-3 text-xs text-tertiary">
-                    {row.exempt
-                      ? t('l8e.perf.heavy.always')
-                      : row.eagerOn.length > 0
-                        ? t('l8e.perf.heavy.allowedOn', { routes: row.eagerOn.join(', ') })
-                        : t('l8e.perf.heavy.onDemand')}
-                  </td>
+                  <th scope="col" className="p-3 text-start font-medium tabular-nums">
+                    {t('l8e.perf.heavy.column.weight')}
+                  </th>
+                  <th scope="col" className="p-3 text-start font-medium">
+                    {t('l8e.perf.heavy.column.rule')}
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {heavy.map((row) => (
+                  <tr key={row.pkg} className="border-t border-hub-border">
+                    <th scope="row" className="p-3 text-start font-medium">
+                      <code dir="ltr">{row.pkg}</code>
+                    </th>
+                    <td className="p-3 tabular-nums">{kb(row.publishedUnpackedKb)}</td>
+                    <td className="p-3 text-xs text-tertiary">
+                      {row.exempt
+                        ? t('l8e.perf.heavy.always')
+                        : row.eagerOn.length > 0
+                          ? t('l8e.perf.heavy.allowedOn', { routes: row.eagerOn.join(', ') })
+                          : t('l8e.perf.heavy.onDemand')}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </ScrollFade>
         </div>
         <p className="max-w-2xl text-xs text-faint">{t('l8e.perf.heavy.weightNote')}</p>
       </section>
