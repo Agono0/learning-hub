@@ -25,7 +25,7 @@ import { cn } from './lib'
 const settleEase: [number, number, number, number] = [...ease.settle]
 const enterEase: [number, number, number, number] = [...ease.enter]
 const exitEase: [number, number, number, number] = [...ease.exit]
-const popTransition = { duration: duration.instant / 1000, ease: settleEase }
+const popTransition = { duration: duration.press / 1000, ease: settleEase }
 /** Props for {@link Popover} — Radix Popover.Root passthrough. */
 export type PopoverProps = React.ComponentProps<typeof PopoverPrimitive.Root>
 

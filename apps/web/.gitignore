@@ -8,3 +8,5 @@ render-preview/billing-screen-bundle.js
 render-preview/public-reader-bundle.js
 render-preview/practice-bundle.js
 render-preview/schedule-bundle.js
+render-preview/panel-sweep.css
+render-preview/sweep/gen/

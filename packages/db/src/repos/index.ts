@@ -356,6 +356,7 @@ export * from './theme-collections'
 export * from './learner-study-state'
 export * from './resurface-notes'
 export * as captureOrganizeRepo from './capture-organize'
+export * as captureIntakeRepo from './capture-intake'
 export * as savedSearchScopeRepo from './saved-search-scope'
 export * as pageNoCopyRepo from './page-no-copy'
 // ==== L6 lane / spec 10.14: a card's review history (append-only region) ====================

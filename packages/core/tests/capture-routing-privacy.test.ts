@@ -18,6 +18,7 @@ import {
   clipboardRead,
   confirmWrite,
   consentPrompt,
+  contentHash,
   decodeQr,
   dedupe,
   diagnosticRow,
@@ -129,6 +130,14 @@ describe('payload normalization', () => {
   it('hashes the same bytes to the same image id', () => {
     expect(imageHash([1, 2, 3])).toBe(imageHash([1, 2, 3]))
     expect(imageHash([1, 2, 3])).not.toBe(imageHash([3, 2, 1]))
+  })
+
+  it('hashes the same normalized text to the same key and different text to a different one', () => {
+    expect(contentHash('the same words')).toBe(contentHash('the same words'))
+    expect(contentHash('the same words')).not.toBe(contentHash('other words'))
+    // A text hash and an image hash can never be mistaken for each other.
+    expect(contentHash('a').startsWith('txt-')).toBe(true)
+    expect(imageHash([97]).startsWith('img-')).toBe(true)
   })
 
   it('keeps an extension and drops path characters', () => {

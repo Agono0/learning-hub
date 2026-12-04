@@ -59,6 +59,21 @@ export function mergeCaptures(
   }
 }
 
+/**
+ * Rule 2: the kept body with the second body appended as a quoted block, when the two differ.
+ *
+ * A blockquote keeps the second device's words visible without pretending they were the first
+ * device's, and it is the shape a reader of the item already understands from a forwarded reply.
+ */
+export function mergedBody(merged: MergedCapture): string {
+  if (merged.quoted === null) return merged.body
+  const quoted = merged.quoted
+    .split('\n')
+    .map((line) => (line.length === 0 ? '>' : `> ${line}`))
+    .join('\n')
+  return `${merged.body}\n\n${quoted}`
+}
+
 export interface MergeLogEntry {
   keptItemId: string
   mergedItemId: string

@@ -376,7 +376,10 @@
     0.3,
     1
   ); /* expo-out: fast start, long settle (was a springy overshoot) */
+  --duration-press: 120ms; /* press and hover feedback: the pointer landed */
   --duration-fast: 150ms; /* press feedback, hovers, small state swaps */
+  --duration-story: 700ms; /* story-surface section entrance (blueprint §4.1) */
+  --stagger-story: 64ms; /* story-surface child step */
   --duration-base: 240ms; /* sheets, dialogs, reveals, progress fills */
   --duration-slow: 400ms; /* large surfaces & world entrances only (micro ceiling 300ms) */
   --ease-enter: cubic-bezier(0.22, 1, 0.36, 1); /* ease-out-quart — entrances, standard */
@@ -1006,15 +1009,32 @@ button.panel:not(:has(> .card-aura)),
 }
 
 /* Calm by default: honor the OS reduced-motion setting everywhere. */
+/* Reduced motion: movement stops, state changes stay legible.
+   The older pattern here clamped every duration to 0.01ms on `*`, which also flattened
+   colour, background and opacity transitions, and platform guidance is explicit that a
+   global clamp can make an interface *more* jarring, not less. So the clamp is split:
+   animations (the spatial, looping, attention-grabbing kind) stop, and transitions keep
+   running only for properties that cannot move anything. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke,
+      opacity, box-shadow !important;
+    transition-duration: var(--duration-press) !important;
+    transition-timing-function: ease-out !important;
   }
+}
+
+/* Ambient loops pause when they cannot be seen. `useAmbientPause` (src/motion) sets the
+   attribute on tab-hidden and when the element scrolls out of view. */
+[data-ambient][data-ambient-paused='true'] {
+  animation-play-state: paused;
 }
 
 /* ── Long-form content (lesson theory, notes, AI output) — ui/Markdown ───── */

@@ -31,6 +31,7 @@ import {
   itemCount,
   manualRetryToFront,
   mergeCaptures,
+  mergedBody,
   mergeNotice,
   minimumSupported,
   missingSentences,
@@ -240,6 +241,13 @@ describe('CRL-004 merge across devices', () => {
       template: 'capture.reliability.mergedFromOtherDevice',
       quiet: true,
     })
+  })
+
+  it('appends the second body as a quoted block, line by line', () => {
+    const { merged } = mergeCaptures(version(), version({ body: 'one\ntwo\n\nfour' }))
+    expect(mergedBody(merged)).toBe('First body\n\n> one\n> two\n>\n> four')
+    // Nothing is appended when the two bodies are the same words.
+    expect(mergedBody(mergeCaptures(version(), version()).merged)).toBe('First body')
   })
 
   it('undoes a merge for twenty four hours', () => {
