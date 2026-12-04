@@ -104,7 +104,7 @@ export function StorageSizePanel() {
       <p className="text-xs opacity-80">{t('storage_size.intro')}</p>
       {size.isPending && <p className="text-sm opacity-80">{t('storage_size.loading')}</p>}
       {size.isError && (
-        <p className="text-sm text-rose-600 dark:text-rose-400" role="alert">
+        <p className="text-sm text-danger-text" role="alert">
           {t('storage_size.failed')}
         </p>
       )}

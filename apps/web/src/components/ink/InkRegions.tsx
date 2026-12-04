@@ -986,7 +986,7 @@ export function RegionsPanel({ state, t }: { state: InkRegionsState; t: Translat
                   aria-label={t('l6.ink.regions.delete', { label: r.label })}
                   onClick={() => void state.remove(r.id)}
                 >
-                  <Trash2 className="h-4 w-4 text-rose-500" aria-hidden />
+                  <Trash2 className="h-4 w-4 text-danger-text" aria-hidden />
                 </Button>
               </li>
             )

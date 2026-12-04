@@ -172,7 +172,7 @@ export function EmbedTreePanel({
   if (state === null) return null
   if (state === 'failed')
     return (
-      <p role="alert" className="mt-4 text-xs text-rose-600 dark:text-rose-400">
+      <p role="alert" className="mt-4 text-xs text-danger-text">
         {COPY[lang].failed}
       </p>
     )

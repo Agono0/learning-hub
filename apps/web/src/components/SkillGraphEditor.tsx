@@ -11,6 +11,7 @@
  */
 import React, { useCallback, useEffect, useState } from 'react'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useConfirm } from '@/components/ui/use-confirm'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
   skillGraphLocale,
@@ -56,6 +57,8 @@ export function SkillGraphEditor() {
   const [subjectId, setSubjectId] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  // The app's one confirmation surface, instead of window.confirm (design law 2.4).
+  const { ask, confirmDialog } = useConfirm()
 
   const fail = useCallback(
     (error: unknown) => setMessage(skillGraphRefusal(locale, (error as { code?: string }).code)),
@@ -128,7 +131,13 @@ export function SkillGraphEditor() {
           return ok
         }}
         onDelete={async (id) => {
-          if (!window.confirm(c('confirmDeleteSubject'))) return
+          const ok = await ask({
+            title: c('confirmDeleteSubject'),
+            confirmLabel: c('deleteSubject'),
+            cancelLabel: c('cancel'),
+            destructive: true,
+          })
+          if (!ok) return
           if (await send({ action: 'subject.delete', subjectId: id })) {
             setSubjectId(null)
             await loadSubjects()
@@ -140,6 +149,7 @@ export function SkillGraphEditor() {
       ) : (
         <p className="text-sm opacity-70">{c('pickSubject')}</p>
       )}
+      {confirmDialog}
     </div>
   )
 }
@@ -172,7 +182,7 @@ function SubjectsPanel(props: {
             <li key={s.id} className="flex items-center gap-1">
               <button
                 type="button"
-                className={`${button} ${s.id === selected ? 'bg-(--hub-panel-2)' : ''}`}
+                className={`${button} ${s.id === selected ? 'bg-neutral-200 dark:bg-(--hub-panel-2)' : ''}`}
                 aria-pressed={s.id === selected}
                 onClick={() => props.onPick(s.id)}
               >

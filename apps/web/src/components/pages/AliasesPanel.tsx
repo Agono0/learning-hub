@@ -45,7 +45,7 @@ export function AliasesPanel(props: AliasesPanelProps) {
         </p>
       ) : null}
       {props.problem ? (
-        <p role="alert" className="rounded-md border border-red-500/40 p-3 text-sm break-words">
+        <p role="alert" className="rounded-md border border-danger-strong/40 p-3 text-sm break-words">
           {props.problem}
         </p>
       ) : null}

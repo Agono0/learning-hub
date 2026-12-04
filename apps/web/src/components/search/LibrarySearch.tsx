@@ -181,7 +181,7 @@ function InkPanel({ t }: { t: T }) {
         })}
       </ul>
       {failed ? (
-        <p role="alert" className="mt-2 text-xs text-red-600 dark:text-red-400">
+        <p role="alert" className="mt-2 text-xs text-danger-text">
           {t('s6b.search.ink.error')}
         </p>
       ) : null}

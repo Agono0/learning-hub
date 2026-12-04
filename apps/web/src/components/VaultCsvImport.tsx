@@ -66,7 +66,7 @@ export function VaultCsvImport({
     }
   }
 
-  async function confirm() {
+  async function runImport() {
     if (!plan || busy) return
     setBusy(true)
     let done = 0
@@ -148,7 +148,7 @@ export function VaultCsvImport({
               ))}
             </ul>
           )}
-          <Button disabled={busy || plan.importCount === 0} onClick={() => void confirm()}>
+          <Button disabled={busy || plan.importCount === 0} onClick={() => void runImport()}>
             {t('vaultitems.csv.confirm', { n: plan.importCount })}
           </Button>
         </div>
