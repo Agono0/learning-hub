@@ -155,7 +155,10 @@ jobs:
           FULL: ${{ needs.changes.outputs.full }}
           WORKSPACES: ${{ needs.changes.outputs.typecheck_workspaces }}
           E2E_TYPES: ${{ needs.changes.outputs.typecheck_e2e }}
-          # apps/web tsc aborts with exit 134 (heap OOM) on the 7 GB runner; the build job runs at 6144 for the same reason.
+          # apps/web no longer runs one whole-project program here: it is typechecked in bounded
+          # partitions by scripts/typecheck-web.sh, because one program needed more heap than this
+          # runner gives (exit 134 at ~6.1 GB) and aborted the step before lint, prettier and
+          # commitlint could run. The build job still runs at 6144.
           NODE_OPTIONS: --max-old-space-size=6144
         run: |
           if [ "$FULL" = "true" ]; then

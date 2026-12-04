@@ -47,7 +47,10 @@ list rather than a copy of it here; it grows. It is not the local gate: run the 
 plus the per-file tests that cover your change.
 
 A whole-tree typecheck does not fit on a 2 GB machine; `bash scripts/project-partition-tsc.sh`
-runs a measured scoped one, and a compiler killed at exit 137 is `did-not-fit`, never green. The
+runs a measured scoped one, and a compiler killed at exit 137 is `did-not-fit`, never green. When no
+useful region patterns exist (a project that is one flat directory of many files), the same script
+takes `--buckets=<n>` and deals the project's own file list into n partitions, so coverage stays
+total; `apps/web` is typechecked that way by `scripts/typecheck-web.sh`. The
 exact commands, the timeouts, and the generated files that fail a test after the merge are in
 [`docs/working-on-this-repo.md`](docs/working-on-this-repo.md).
 

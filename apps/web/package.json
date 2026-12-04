@@ -18,7 +18,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc -p tsconfig.json --noEmit --incremental false",
+    "typecheck": "bash ../../scripts/typecheck-web.sh",
     "test": "vitest run",
     "test:dom": "vitest run --config vitest.dom.config.ts",
     "test:ui": "playwright test"

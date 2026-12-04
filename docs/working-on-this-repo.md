@@ -51,15 +51,15 @@ file, a typecheck the box kills, a timing quoted as a budget - are in
 [`verifying-your-work.md`](verifying-your-work.md). This section is what to run; that page is what
 goes wrong when you run it the plausible way.
 
-| Command                                                        | What it covers                                                          | Notes                                                                                      |
-| -------------------------------------------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `npm run verify:changed`                                       | the typecheck and the tests that cover what the branch changed          | The one command to run before a PR body. See below for what it refuses to call green.      |
-| `npm run typecheck`                                            | every workspace's own `tsc -p tsconfig.json --noEmit`, then `tests/e2e` | The whole tree in one go. `apps/web` alone is 3273 files by its own resolved list.         |
-| `npm run typecheck --workspace @learning-hub/web`              | `apps/web` only                                                         | `tsc -p tsconfig.json --noEmit --incremental false`, from that package's manifest.         |
-| `bash scripts/project-partition-tsc.sh <dir> <name=pattern> …` | one partition of one project's own resolved file list                   | The scoped gate. Prints `files=` (what it listed) and `program=` (what the compiler read). |
-| `npm run lint`                                                 | ESLint over the tree                                                    | No type graph; cheap.                                                                      |
-| `npm run format:check`                                         | Prettier (`printWidth` 100)                                             | Also cheap, and the usual reason a docs-only PR is red.                                    |
-| `npm run gate:project -- <dir> <name=pattern> …`               | the same script, through npm                                            | The `--` is what passes the project and partitions through to the script.                  |
+| Command                                                        | What it covers                                                          | Notes                                                                                                           |
+| -------------------------------------------------------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `npm run verify:changed`                                       | the typecheck and the tests that cover what the branch changed          | The one command to run before a PR body. See below for what it refuses to call green.                           |
+| `npm run typecheck`                                            | every workspace's own `tsc -p tsconfig.json --noEmit`, then `tests/e2e` | The whole tree in one go. `apps/web` alone is 5368 files by its own resolved list.                              |
+| `npm run typecheck --workspace @learning-hub/web`              | `apps/web` only                                                         | Six bounded partitions via `scripts/typecheck-web.sh`; one whole-project program needs more heap than CI gives. |
+| `bash scripts/project-partition-tsc.sh <dir> <name=pattern> …` | one partition of one project's own resolved file list                   | The scoped gate. Prints `files=` (what it listed) and `program=` (what the compiler read).                      |
+| `npm run lint`                                                 | ESLint over the tree                                                    | No type graph; cheap.                                                                                           |
+| `npm run format:check`                                         | Prettier (`printWidth` 100)                                             | Also cheap, and the usual reason a docs-only PR is red.                                                         |
+| `npm run gate:project -- <dir> <name=pattern> …`               | the same script, through npm                                            | The `--` is what passes the project and partitions through to the script.                                       |
 
 ### `npm run verify:changed` — the one command, and what it will not claim
 
@@ -87,7 +87,15 @@ partitions, and project files no partition matched, are reported. Exit codes: 0 
 code). Read its header
 before using it — it is the measured record, and it is longer than this page for a reason.
 
+`--buckets=<n>` needs no patterns: it sorts the project's own resolved list and deals it round-robin
+into n partitions, so the coverage is total by construction. Use it when the project is one flat
+directory of many files and no region patterns are worth writing — `apps/web`, whose `tests`
+directory holds about 1200 test files at its root, is typechecked that way:
+
 ```bash
+# a project with no useful region patterns: n bounded partitions of its own file list
+bash scripts/project-partition-tsc.sh apps/web --buckets=6
+
 # one component of a package, on a box that cannot take the whole project
 bash scripts/project-partition-tsc.sh packages/core/src practice=src/practice/ ai=src/ai/
 
