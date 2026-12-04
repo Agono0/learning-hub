@@ -332,7 +332,7 @@ export function WordsPanel({
 
       {result !== null ? (
         <div
-          className="space-y-1 rounded-lg border border-(--hub-border) p-3"
+          className="space-y-1 rounded-lg border border-neutral-200 p-3 dark:border-(--hub-border)"
           data-testid="lookup-result"
         >
           <p className="text-sm font-medium" dir="auto">
@@ -482,7 +482,7 @@ export function WordsPanel({
                 key={value}
                 type="button"
                 onClick={() => markWordKnown(value)}
-                className="rounded border border-(--hub-border) px-2 py-1 text-xs underline decoration-dotted"
+                className="rounded border border-neutral-200 px-2 py-1 text-xs underline decoration-dotted dark:border-(--hub-border)"
               >
                 {value}
               </button>

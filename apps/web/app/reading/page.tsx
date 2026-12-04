@@ -1248,7 +1248,7 @@ export default function ReadingPage() {
                     </div>
 
                     {exposureQuery.data?.coverageAnalysis && (
-                      <div className="rounded-xl border border-(--glass-border) bg-(--hub-panel) p-4 space-y-2">
+                      <div className="rounded-xl border border-(--glass-border) bg-white p-4 space-y-2 dark:bg-(--hub-panel)">
                         <div className="flex items-center justify-between text-xs">
                           <span className="font-semibold text-body">
                             Current Reading Text Lexical Coverage
@@ -1257,7 +1257,7 @@ export default function ReadingPage() {
                             {exposureQuery.data.coverageAnalysis.coveragePercent}%
                           </span>
                         </div>
-                        <div className="h-2 w-full rounded-full bg-(--hub-border) overflow-hidden">
+                        <div className="h-2 w-full rounded-full bg-neutral-200 overflow-hidden dark:bg-(--hub-border)">
                           <div
                             style={{
                               width: `${Math.min(100, exposureQuery.data.coverageAnalysis.coveragePercent)}%`,
@@ -1297,11 +1297,11 @@ export default function ReadingPage() {
                           exposure ledger!
                         </p>
                       ) : (
-                        <div className="divide-y divide-(--hub-border) rounded-xl border border-(--glass-border) bg-(--hub-sunken)">
+                        <div className="divide-y divide-neutral-200 rounded-xl border border-(--glass-border) bg-neutral-50 dark:divide-(--hub-border) dark:bg-(--hub-sunken)">
                           {(exposureQuery.data?.words ?? []).map((word) => (
                             <div
                               key={word.normalized}
-                              className="flex flex-wrap items-center justify-between gap-2 p-3 text-xs transition-colors hover:bg-(--hub-panel-2)"
+                              className="flex flex-wrap items-center justify-between gap-2 p-3 text-xs transition-colors hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)"
                             >
                               <div>
                                 <div className="flex items-center gap-2">

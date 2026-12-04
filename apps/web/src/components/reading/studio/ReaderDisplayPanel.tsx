@@ -116,7 +116,9 @@ export function ReaderDisplayPanel({
               aria-pressed={entry.id === themeId}
               onClick={() => chooseTheme(entry.id)}
               className={`min-h-11 rounded-lg border px-3 py-1 text-xs ${
-                entry.id === themeId ? 'border-(--hub-accent) font-medium' : 'border-(--hub-border)'
+                entry.id === themeId
+                  ? 'border-(--hub-accent) font-medium'
+                  : 'border-neutral-200 dark:border-(--hub-border)'
               }`}
               style={{ background: entry.background, color: entry.text }}
             >
@@ -139,7 +141,7 @@ export function ReaderDisplayPanel({
 
       <section
         aria-label={t('l6d.display.preview')}
-        className="space-y-1 rounded-lg border border-(--hub-border) p-3"
+        className="space-y-1 rounded-lg border border-neutral-200 p-3 dark:border-(--hub-border)"
         style={{
           background: theme.background,
           color: theme.text,

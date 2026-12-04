@@ -38,7 +38,7 @@ export function NextUpPanel({ className }: { className?: string }) {
           {queue.map((item) => (
             <li
               key={`${item.listId}:${item.docId}`}
-              className="grid gap-1 rounded-lg border border-(--hub-border) px-2 py-1.5"
+              className="grid gap-1 rounded-lg border border-neutral-200 px-2 py-1.5 dark:border-(--hub-border)"
             >
               <span className="truncate" title={byId.get(item.docId)?.title ?? item.docId}>
                 {byId.get(item.docId)?.title ?? t('l6u.lists.missingDoc')}

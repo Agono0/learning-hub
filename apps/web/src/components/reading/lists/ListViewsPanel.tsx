@@ -147,7 +147,7 @@ export function ListViewsPanel({ className }: { className?: string }) {
                 }}
                 tabIndex={0}
                 onKeyDown={(event) => onKey(event, index)}
-                className="flex flex-wrap items-center gap-2 rounded-lg border border-(--hub-border) px-2 py-1"
+                className="flex flex-wrap items-center gap-2 rounded-lg border border-neutral-200 px-2 py-1 dark:border-(--hub-border)"
               >
                 <span
                   className="min-w-0 flex-1 truncate"

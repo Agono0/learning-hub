@@ -309,7 +309,7 @@ export default function AnalyticsPage() {
           </div>
           {d?.calibrationMetrics?.brierScore != null && (
             <div className="flex items-center gap-2">
-              <span className="rounded-lg bg-(--hub-panel-2) px-2.5 py-1 text-xs font-semibold text-body">
+              <span className="rounded-lg bg-neutral-100 px-2.5 py-1 dark:bg-(--hub-panel-2) text-xs font-semibold text-body">
                 Brier Score:{' '}
                 <strong className="text-ac-text dark:text-indigo-300">
                   {d.calibrationMetrics.brierScore}
@@ -340,7 +340,7 @@ export default function AnalyticsPage() {
 
         {/* Visual Reliability Diagram (SVG: Expected vs Empirical Accuracy) */}
         {d && d.calibration.some((c) => c.actual != null) && (
-          <div className="rounded-xl border border-(--glass-border) bg-(--hub-panel) p-4 space-y-2">
+          <div className="rounded-xl border border-(--glass-border) bg-white p-4 space-y-2 dark:bg-(--hub-panel)">
             <div className="flex items-center justify-between text-xs text-faint">
               <span>Reliability Curve (Dashed line = Ideal y=x calibration)</span>
               <span className="text-xs text-tertiary">x: predicted | y: empirical</span>
