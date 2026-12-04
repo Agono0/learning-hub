@@ -10,6 +10,21 @@ import {
   selectionHasStructure,
 } from '../src/capture/selection'
 
+/** A string with an unpaired surrogate half, which is what a mid-pair cut leaves behind. */
+function hasLoneSurrogate(text: string): boolean {
+  for (let i = 0; i < text.length; i += 1) {
+    const code = text.charCodeAt(i)
+    if (code >= 0xd800 && code <= 0xdbff) {
+      const next = text.charCodeAt(i + 1)
+      if (!(next >= 0xdc00 && next <= 0xdfff)) return true
+      i += 1
+    } else if (code >= 0xdc00 && code <= 0xdfff) {
+      return true
+    }
+  }
+  return false
+}
+
 const codeHtml = '<pre><code>def f():\n    if x:\n        return 1\n    pass</code></pre>'
 const tableHtml =
   '<table><thead><tr><th>Name</th><th>Age</th></tr></thead><tbody><tr><td>Ann</td><td>31</td></tr></tbody></table>'
@@ -45,6 +60,19 @@ describe('a structured selection becomes the card front', () => {
     const { front } = selectionFront('ignored', `<pre><code>${body}</code></pre>`)
     expect(front.length).toBeGreaterThan(MAX_CARD_FRONT)
     expect(front.length).toBeLessThanOrEqual(MAX_STRUCTURE_FRONT)
+  })
+
+  it('never cuts a character in half at either cap', () => {
+    const plain = selectionFront('a' + '\u{1F642}'.repeat(600), null)
+    expect(plain.front).toHaveLength(MAX_CARD_FRONT - 1)
+    expect(hasLoneSurrogate(plain.front)).toBe(false)
+    const structured = selectionFront(
+      'ignored',
+      `<pre><code>${'\u{1F642}'.repeat(2100)}</code></pre>`,
+    )
+    expect(structured.hasStructure).toBe(true)
+    expect(structured.front.length).toBeLessThanOrEqual(MAX_STRUCTURE_FRONT)
+    expect(hasLoneSurrogate(structured.front)).toBe(false)
   })
 
   it('says what counts as structure', () => {

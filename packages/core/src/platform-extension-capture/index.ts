@@ -10,6 +10,7 @@
  * The cap and the candidate list are declared here and checked against
  * `apps/extension/src/capture.ts` by the test.
  */
+import { cutSafely } from '../capture/share-refusal'
 
 /** Max characters of a selection turned into a card front (rule 3). */
 export const MAX_CARD_FRONT = 1000
@@ -27,9 +28,12 @@ export function captureEndpoints(loopbackPort: number, appOrigin = 'http://local
   return [`http://127.0.0.1:${loopbackPort}`, appOrigin]
 }
 
-/** The card front for a selection: whitespace collapsed, trimmed, capped (rule 3, acceptance 2). */
+/**
+ * The card front for a selection: whitespace collapsed, trimmed, capped (rule 3, acceptance 2).
+ * The cap stops before a surrogate pair, so a selection of emoji never ends in half a character.
+ */
 export function cardFront(selection: string | undefined): string | null {
-  const front = selection?.replace(/\s+/g, ' ').trim().slice(0, MAX_CARD_FRONT)
+  const front = cutSafely(selection?.replace(/\s+/g, ' ').trim() ?? '', MAX_CARD_FRONT).text
   return front ? front : null
 }
 
