@@ -67,15 +67,13 @@ const toulmin = (types: string[]) => ({
     confidence: 0.6 + i * 0.05,
     verified: i % 2 === 0,
   })),
-  edges: types
-    .slice(1)
-    .map((t, i) => ({
-      id: `e${i}`,
-      source: `n${i + 1}`,
-      target: 'n0',
-      relation: 'supports',
-      strength: 0.8,
-    })),
+  edges: types.slice(1).map((t, i) => ({
+    id: `e${i}`,
+    source: `n${i + 1}`,
+    target: 'n0',
+    relation: 'supports',
+    strength: 0.8,
+  })),
 })
 
 const F: Record<string, () => React.ReactNode> = {
