@@ -222,7 +222,7 @@ export function ReadingSourceTools({
                 <span className="text-tertiary">({row.fields.join(', ') || 'nothing stored'})</span>
                 <span className="block text-tertiary">
                   {row.sizeBytes > 0 ? `${Math.ceil(row.sizeBytes / 1024)} KB` : 'empty'} ·{' '}
-                  {row.consequenceKey.split('.').pop()}
+                  {t(row.consequenceKey)}
                 </span>
               </span>
               <span className="text-tertiary">
@@ -239,12 +239,12 @@ export function ReadingSourceTools({
           This document&apos;s marks
         </h3>
         {isClean(plan) ? (
-          <p className="text-xs text-tertiary">Nothing to clean up in this document.</p>
+          <p className="text-xs text-tertiary">{t('l6.cleanup.clean')}</p>
         ) : (
           <ul className="space-y-1 text-xs" data-cleanup-plan>
             {plan.map((group) => (
               <li key={group.kind} className="flex items-center justify-between gap-2">
-                <span>{group.labelKey.split('.').pop()}</span>
+                <span>{t(group.labelKey)}</span>
                 <span className="font-medium">{group.count}</span>
               </li>
             ))}
@@ -305,8 +305,8 @@ export function ReadingSourceTools({
               </div>
             ))}
             <p className="text-tertiary">
-              {trashNoteKey().split('.').pop()} {trashNoteParams().days} days
-              {deletePlan.detachCards ? `. ${sourceGoneNoteKey().split('.').pop()}` : ''}
+              {t(trashNoteKey(), trashNoteParams())}
+              {deletePlan.detachCards ? ` ${t(sourceGoneNoteKey())}` : ''}
             </p>
             <label className="flex items-center gap-2">
               <input

@@ -261,6 +261,7 @@
   "apps/web/tests/dom/reading-pen-settings.test.tsx:51|left": "l9.teach.departed",
   "apps/web/tests/dom/reading-pen-settings.test.tsx:98|left": "l9.teach.departed",
   "apps/web/tests/dom/reading-source-delete.test.tsx:20|text": "vault.canvas.type.text",
+  "apps/web/tests/dom/reading-source-tools-locale.test.tsx:17|text": "vault.canvas.type.text",
   "apps/web/tests/dom/reading-welcome.test.tsx:101|link": "vault.canvas.type.link",
   "apps/web/tests/dom/reading-welcome.test.tsx:130|normal": "l7.review.mode.normal",
   "apps/web/tests/dom/reading-welcome.test.tsx:144|normal": "l7.review.mode.normal",

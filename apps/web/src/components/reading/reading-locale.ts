@@ -3,8 +3,8 @@
 /**
  * The translator every reading panel shares.
  *
- * The app renders in the interface's language, so the panels read `document.documentElement.lang`
- * once on the client and hand the catalog the same locale the page is drawn in. Reading it on the
+ * The app renders in the interface's language, so the panels read the stored `language.locale`
+ * setting (as the reading page does) and hand the catalog the same locale the page is drawn in. Reading it on the
  * client (instead of at import time) is what keeps the server render and the hydrated one identical.
  *
  * The surface also carries its own lane list (`./reading-lanes`), and hands the translator a live
@@ -19,9 +19,10 @@
  * a later slice hand it maps without touching a call site, and the identity of the view is stable so
  * `useAppTranslator`'s memo on it holds.
  */
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { type Translator } from '@learning-hub/core'
 import { ensureLanes, layerCatalogs } from '@learning-hub/core/i18n'
+import { useStoredSetting } from '@/lib/settings-store'
 import { announceLanesLoaded, useAppTranslator } from '@/lib/use-app-translator'
 import { READING_LANES } from './reading-lanes'
 
@@ -29,11 +30,8 @@ import { READING_LANES } from './reading-lanes'
 const READING_CATALOGS = layerCatalogs({ en: {} })
 
 export function useReadingTranslator(): Translator {
-  const [locale, setLocale] = useState('en')
-  useEffect(() => {
-    const lang = document.documentElement.lang
-    if (lang) setLocale(lang)
-  }, [])
+  // The stored locale setting, so a live language switch reaches panels that are already mounted.
+  const locale = useStoredSetting<string>('language.locale')
   // The surface's English lanes, loaded once for the page rather than per panel. `ensureLanes`
   // dedupes an in-flight lane and treats an eager one as already here, so a second caller is free.
   useEffect(() => {
