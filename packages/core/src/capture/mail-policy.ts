@@ -33,10 +33,13 @@ export function mailRule(
 }
 
 /**
- * A body that reads like an instruction is stored as text and has no effect (rule 3). This function
- * exists to make that explicit at the boundary: it returns the body unchanged and says nothing ran.
+ * The body as it is stored: unchanged, with nothing executed (rule 3).
+ *
+ * Named for what it answers, not for what the text says. This is an assertion about storage, not a
+ * classifier: there is no test anywhere that decides whether a sentence "reads like an instruction",
+ * and there must not be one. It exists so the boundary can state what happens to every body.
  */
-export function instructionLikeText(body: string): {
+export function storedMailBody(body: string): {
   stored: string
   executed: false
   effects: []
@@ -44,8 +47,8 @@ export function instructionLikeText(body: string): {
   return { stored: body, executed: false, effects: [] }
 }
 
-/** Links in a mail body are stored as plain links and never prefetched (rule 4). */
-export function mailLinks(body: string): { links: string[]; prefetched: 0; plain: true } {
+/** Links as they are stored: plain text, never fetched (rule 4). An assertion, not a scan. */
+export function plainMailLinks(body: string): { links: string[]; prefetched: 0; plain: true } {
   const links = Array.from(body.matchAll(/https?:\/\/[^\s<>"')]+/gi)).map((match) => match[0])
   return { links, prefetched: 0, plain: true }
 }
@@ -62,8 +65,8 @@ export function allowListedAutomation(
   return { runs: ruleNamesSender }
 }
 
-/** What a captured mail may cause, in one answer the UI can show before saving. */
-export function mailSideEffects(): {
+/** What a captured mail may cause: nothing. The answer the UI shows before saving. */
+export function mailStaysInert(): {
   automation: false
   prefetch: false
   scripts: false

@@ -308,7 +308,7 @@ export function markHeldDeleted(id: number, now: number, opts: Opts = {}): boole
 
 /** Record one refusal, as a kind and a time and nothing else. */
 export function recordEvent(
-  kind: 'blocked-sender' | 'unauthorized' | 'burst',
+  kind: 'blocked-sender' | 'unauthorized' | 'burst' | 'policy-violated',
   at: number,
   opts: Opts = {},
 ): void {

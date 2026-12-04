@@ -56,9 +56,9 @@ import { classifyEmail, oversizeResponse } from '@learning-hub/core/capture/emai
 import { afterGrace, MAIL_DOMAIN } from '@learning-hub/core/capture/mail-address'
 import { mailLimit } from '@learning-hub/core/capture/mail-limits'
 import {
-  instructionLikeText,
-  mailLinks,
-  mailSideEffects,
+  mailStaysInert,
+  plainMailLinks,
+  storedMailBody,
 } from '@learning-hub/core/capture/mail-policy'
 import { plainText } from '@learning-hub/core/convert/html'
 import { constantTimeEqual } from '@learning-hub/core/crypto-sync'
@@ -259,13 +259,16 @@ export const POST = withRoute(async (req: Request) => {
   // stored exactly as it arrived, links in it are plain and never prefetched, and nothing in it
   // runs: no automation, no script. Taking the three answers here means a later change that starts
   // acting on a mail body has to contradict one of them in this file rather than somewhere else.
-  const inert = instructionLikeText(verdict.body)
-  const links = mailLinks(inert.stored)
-  const effects = mailSideEffects()
+  const inert = storedMailBody(verdict.body)
+  const links = plainMailLinks(inert.stored)
+  const effects = mailStaysInert()
   if (inert.executed !== false || links.prefetched !== 0 || effects.automation !== false) {
-    // Unreachable by construction, and that is the point: it is the claim, written where the mail
-    // lands, so it cannot drift silently.
-    return refuse(500, 'policy_violated')
+    // A bug in this file, not a situation a sender can cause: one of the policy answers stopped
+    // saying what it says. Do NOT make this pass by editing the expected values above; the answers
+    // are the guarantee. The sender gets the same neutral refusal as everywhere else, and the
+    // reason is recorded for the owner.
+    captureMailRepo.recordEvent('policy-violated', now)
+    return refuse(500, 'refused')
   }
 
   // Over a limit the message is held whole, in its own table, and is never a capture.
