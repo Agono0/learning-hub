@@ -4,6 +4,11 @@ import React, { type ReactElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ensureCatalog } from '@learning-hub/core/i18n'
+import { en } from '@learning-hub/core/i18n/catalogs/en'
+import { registerWholeEnglish } from '@learning-hub/core/i18n/catalogs/registry'
+import '../app/shell-lane-catalogs'
+import '@/components/shared-lane-catalogs'
+import '@/components/forms/forms-lane-catalogs'
 import { ToastProvider } from '@/ui'
 import { PlatformDigestPanel } from '@/components/PlatformDigestPanel'
 import { PlatformDeliveryPanel } from '@/components/PlatformDeliveryPanel'
@@ -17,6 +22,10 @@ import {
   platformServerReport,
   serverSurface,
 } from './payloads'
+
+// A static render never runs effects, so `loadEveryLane` (use-app-translator.ts) never fires. Register
+// the whole English catalog, as support-entry.tsx does, so a shot shows what a user sees after mount.
+registerWholeEnglish(en)
 
 const variant = process.env.VARIANT === 'ar' ? 'ar' : 'en'
 
