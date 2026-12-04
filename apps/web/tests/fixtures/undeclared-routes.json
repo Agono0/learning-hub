@@ -170,6 +170,7 @@
     "api/capture/items/[id]/discard",
     "api/capture/items/[id]/restore",
     "api/capture/items/bulk",
+    "api/capture/items/export",
     "api/capture/link",
     "api/capture/mail/settings",
     "api/capture/merge-log/undo",

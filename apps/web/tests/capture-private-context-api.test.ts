@@ -84,3 +84,25 @@ describe('private_context on a capture', () => {
     expect(exportableItems(rows, true).some((r) => r.privateContext)).toBe(true)
   })
 })
+
+describe('private_context in the items export route and the backup', () => {
+  it('the export route leaves private items out unless includePrivate=1', async () => {
+    const exp = await import('../src/server/handlers/capture/items/export/route')
+    const get = async (qs: string) =>
+      (await (
+        await exp.GET(new Request(`http://localhost/api/capture/items/export${qs}`))
+      ).json()) as { records: { text: string; privateContext?: boolean }[]; leftOutPrivate: number }
+    const off = await get('')
+    expect(off.records.some((r) => r.text === 'from a private tab')).toBe(false)
+    expect(off.leftOutPrivate).toBeGreaterThan(0)
+    const on = await get('?includePrivate=1')
+    expect(on.records.find((r) => r.text === 'from a private tab')?.privateContext).toBe(true)
+  })
+
+  it('the backup file leaves them out', async () => {
+    const { backupAll } = await import('@learning-hub/db')
+    const rows = backupAll().tables['quick_captures'] ?? []
+    expect(rows.some((r) => r['text'] === 'from a private tab')).toBe(false)
+    expect(rows.some((r) => r['text'] === 'from a normal tab')).toBe(true)
+  })
+})

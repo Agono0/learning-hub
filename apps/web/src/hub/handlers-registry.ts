@@ -2044,6 +2044,7 @@ add('share/[token]', shareTokenRoute)
 
 // First-run lane: the welcome list's five counts (no spec entry id; see the PR body).
 import * as firstRunRoute from '../server/handlers/first-run/route'
+import * as captureItemsExportReg from '../server/handlers/capture/items/export/route'
 import * as captureItemsBulkReg from '../server/handlers/capture/items/bulk/route'
 import * as cardsIdHistoryReg from '../server/handlers/cards/[id]/history/route'
 import * as channelsIdReportsReg from '../server/handlers/channels/[id]/reports/route'
@@ -2081,6 +2082,7 @@ add('first-run', firstRunRoute)
 // hub worker answered 404 for a route Next served. Generated from the handler-registration table
 // (39 rows); the nine rows with no route today are not registry work and are listed in PR #1786.
 add('capture/items/bulk', captureItemsBulkReg)
+add('capture/items/export', captureItemsExportReg)
 add('cards/[id]/history', cardsIdHistoryReg)
 add('channels/[id]/reports', channelsIdReportsReg)
 add('databases/[id]/merge', databasesIdMergeReg)
