@@ -99,7 +99,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Set
   - [ ] Existing items are unchanged.
 - **Test plan:** unit on the rule, e2e per surface, manual.
 - **Sources:** our design.
-- **Baseline:** `[~]` no per surface defaults; per-surface defaults, preview off limited to lossy modes, the failure fallback notice and unavailable defaults that need a permission are in `packages/core/src/capture/surface-defaults.ts` with tests in `packages/core/tests/capture-settings.test.ts`; the section is `[x]` on `/settings/capture` (`apps/web/src/components/capture/CaptureMailPanel.tsx`) over `GET/POST /api/capture/mail/settings`: the address is masked with a two second Copy, aliases are listed and turned off up to the ten cap, both sender lists take an address or a domain with its sender count, held mail shows sender, subject and date with Keep it and Delete, and the day's usage sits above the list. Tests: `apps/web/tests/capture-mail-settings-api.test.ts` and `apps/web/tests/dom/capture-mail-panel.test.tsx`. Rotation itself and the one-change-a-day control are `[ ]`.
+- **Baseline:** `[~]` no per surface defaults; per-surface defaults, preview off limited to lossy modes, the failure fallback notice and unavailable defaults that need a permission are in `packages/core/src/capture/surface-defaults.ts` with tests in `packages/core/tests/capture-settings.test.ts`; the section is `[x]` on `/settings/capture` (`apps/web/src/components/capture/settings/DefaultsSection.tsx`), with the same choice offered by the clip studio that takes a mode (`apps/web/src/components/capture/CaptureClipStudio.tsx`). Tests: `apps/web/tests/dom/capture-settings-sections.test.tsx` for the section and the studio's default, `packages/core/tests/capture-settings-home.test.ts` for the rules.
 - **Arabic and RTL:** the mode names are translated and the rows mirror.
 
 ### CST-005 Capture address management
@@ -124,7 +124,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Set
   - [ ] Domain rules show their item count.
 - **Test plan:** handler tests, e2e rotation, manual.
 - **Sources:** our design.
-- **Baseline:** `[~]` no address settings; masked copy with a two second confirmation, the 24 hour rotation warning, held mail rows with release and delete, and address or domain rules with item counts are in `packages/core/src/capture/address-settings.ts` with tests in `packages/core/tests/capture-settings.test.ts`; the settings UI is `[ ]`.
+- **Baseline:** `[~]` masked copy with a two second confirmation, the 24 hour rotation warning, held mail rows with release and delete, and address or domain rules with item counts are in `packages/core/src/capture/address-settings.ts` with tests in `packages/core/tests/capture-settings.test.ts`; the section is `[x]` on `/settings/capture` (`apps/web/src/components/capture/CaptureMailPanel.tsx`) over `GET/POST /api/capture/mail/settings`: the address is masked with a two second Copy, aliases are listed and turned off up to the ten cap, both sender lists take an address or a domain with its sender count, held mail shows sender, subject and date with Keep it and Delete, and the day's usage sits above the list. Tests: `apps/web/tests/capture-mail-settings-api.test.ts` and `apps/web/tests/dom/capture-mail-panel.test.tsx`. Rotation itself and the one-change-a-day control are `[ ]`.
 - **Arabic and RTL:** the address stays LTR inside a mirrored section.
 
 ### CST-006 OCR language and scan defaults

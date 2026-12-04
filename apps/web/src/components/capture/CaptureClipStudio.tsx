@@ -61,6 +61,19 @@ import { Button } from '@/ui/Button'
 import { Badge, Callout } from '@/ui/Feedback'
 import { TextArea, TextField } from '@/ui/Field'
 import { Panel } from '@/ui/Panel'
+import { Toggle } from '@/ui/Toggle'
+import {
+  CAPTURE_MODES,
+  defaultFor,
+  failureNotice,
+  modeLabelKey,
+  previewAllowed,
+  setSurfaceMode,
+  setPreview,
+  type CaptureModeName,
+} from '@learning-hub/core/capture/surface-defaults'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import { useCaptureSettings } from './settings/store'
 
 const INGEST_PATH = '/api/reading/ingest'
 /** The same list the clip queue reads, so the two tabs cannot disagree about what is saved. */
@@ -122,6 +135,16 @@ export function CaptureClipStudio() {
   const [noindex, setNoindex] = useState(false)
   const [savedUrls, setSavedUrls] = useState<string[]>([])
   const [forceDuplicate, setForceDuplicate] = useState(false)
+  const { t } = useAppTranslator()
+  const { settings, save } = useCaptureSettings()
+  // The studio is the extension's surface: its mode and preview are the extension's defaults, so a
+  // choice here is the same choice the settings section shows (CAP-31). The stored default lands
+  // after mount, so a local override wins until the reader touches the control.
+  const [modeOverride, setModeOverride] = useState<CaptureModeName | null>(null)
+  const [previewOverride, setPreviewOverride] = useState<boolean | null>(null)
+  const extensionDefault = defaultFor(settings.defaults, 'extension')
+  const mode: CaptureModeName = modeOverride ?? extensionDefault.mode
+  const preview = previewOverride ?? extensionDefault.preview
 
   const ingest = useMemo(() => readerIngestFor(url, title), [url, title])
   const request = useMemo(
@@ -152,6 +175,15 @@ export function CaptureClipStudio() {
 
   const runClip = async () => {
     setMessage(null)
+    // A bookmark is the lossy mode that never fetches: with the preview off it saves straight away.
+    if (mode === 'bookmark' && cleaned !== null) {
+      const savedNow = [...readSavedUrls(), cleaned].slice(-100)
+      window.localStorage.setItem(SAVED_KEY, JSON.stringify(savedNow))
+      setSavedUrls(savedNow)
+      setOutcome('saved-to-reader')
+      setMessage(t('capture.settings.clip.bookmarkSaved'))
+      return
+    }
     if (ingest === null) {
       const refusal = cannotSaveThisPage(url)
       setOutcome(refusal.outcome)
@@ -207,6 +239,12 @@ export function CaptureClipStudio() {
           // The retry is spent; the outcome below is the honest one.
         }
       }
+      // With the preview off a failure has no preview to explain it, so the lossy-mode line says what
+      // happened instead of leaving the studio quiet (CST-004 rule 3).
+      if (!preview) {
+        setMessage(t(failureNotice(false).template))
+        return
+      }
       setMessage(
         decided.offerBookmark
           ? 'The server could not extract this page. Save it as a bookmark instead.'
@@ -235,6 +273,41 @@ export function CaptureClipStudio() {
           <Button disabled={alreadySaved} onClick={() => void runClip()}>
             Clip it
           </Button>
+        </div>
+        <div data-testid="clip-mode" className="flex flex-col gap-2">
+          <label className="flex flex-wrap items-center gap-2 text-sm">
+            {t('capture.settings.clip.mode')}
+            <select
+              aria-label={t('capture.settings.clip.mode')}
+              value={mode}
+              onChange={(event) => {
+                const next = event.target.value as CaptureModeName
+                setModeOverride(next)
+                save({ defaults: setSurfaceMode(settings.defaults, 'extension', next) })
+              }}
+              className="rounded border px-2 py-1"
+            >
+              {CAPTURE_MODES.map((entry) => (
+                <option key={entry} value={entry}>
+                  {t(modeLabelKey(entry))}
+                </option>
+              ))}
+            </select>
+          </label>
+          <Toggle
+            checked={preview}
+            disabled={!previewAllowed(mode)}
+            onChange={(next) => {
+              setPreviewOverride(next)
+              save({ defaults: setPreview(settings.defaults, 'extension', next).defaults })
+            }}
+            label={t('capture.settings.clip.preview')}
+            description={
+              previewAllowed(mode)
+                ? t('capture.settings.clip.default')
+                : t('capture.settings.previewNeedsLossyMode')
+            }
+          />
         </div>
         {cleaned !== null && cleaned !== url.trim() && (
           <Callout tone="neutral">

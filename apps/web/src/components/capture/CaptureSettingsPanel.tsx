@@ -1,18 +1,21 @@
 'use client'
 
 /**
- * Settings → Capture (spec 17.07: CST-001 home, CST-002 destinations, and the CAP-010 diagnostics).
+ * Settings → Capture (spec 17.07: CST-001 home, CST-002 destinations, CST-004 defaults per surface,
+ * CST-010 the settings file, VOX-003 audio retention, and the CAP-010 diagnostics).
  *
- * The home lists each row with its value and one line of what it means. Destinations can be
- * pinned, renamed and dropped from memory; the share sheet reads the same preferences, so a pin
- * here changes the chips there. Diagnostics list the last twenty share attempts by kind, size and
- * code, never their content, and the report is text to copy that nothing uploads.
+ * The home lists each row with its label from the catalog, its value and one line of what it means.
+ * It used to render the row's own key as the label and every string on the page as an English
+ * literal (CAP-30): a section that prints `destinations: 3 remembered, 1 pinned` is not a settings
+ * section, and it is not Arabic either. Destinations can be pinned, renamed and dropped from memory;
+ * the share sheet reads the same preferences, so a pin here changes the chips there. Diagnostics
+ * list the last twenty share attempts by kind, size and code, never their content, and the report is
+ * text to copy that nothing uploads.
  *
- * Copy is English-only for now, like the other settings sections that have no strings yet, except
- * the storage row and the diagnostics sizes, which read the `capture.storage.*` lane catalog.
- *
- * The storage row (OFL-002, CAP-5) is `storageRow` below: one exported descriptor, so the shared
- * row model that rebuilds this panel (CAP-30) can lift it as it is.
+ * The sections under the rows are where each one is changed: defaults per surface (CAP-31), voice
+ * and audio (CAP-32) and the settings file (CAP-33). The storage row (OFL-002, CAP-5) is
+ * `storageRow` below and the scanning rows (CAP-17) are `scanRows`: one exported descriptor each, so
+ * the row model and the tests can lift them as they are.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
@@ -30,7 +33,9 @@ import {
   scopeOf,
   searchable,
 } from '@learning-hub/core/capture/destination-settings'
-import { resetPlan, row, type SettingRow } from '@learning-hub/core/capture/settings-home'
+import { notificationsOff } from '@learning-hub/core/capture/capture-notifications'
+import { CAPTURE_SURFACES } from '@learning-hub/core/capture/surface-defaults'
+import { applyWhen, reachableFrom, resetPlan, row, withPermission } from '@learning-hub/core/capture/settings-home'
 import {
   LANGUAGE_PACKS,
   SCAN_LANGUAGES,
@@ -60,20 +65,21 @@ import {
 import { apiGet } from '@/lib/transport'
 import { CaptureMailPanel } from './CaptureMailPanel'
 import { heldMailNotification, showCaptureNotification } from '@/lib/share-attachment'
+import { AudioSection } from './settings/AudioSection'
+import { DefaultsSection } from './settings/DefaultsSection'
+import { SettingsRowList, type PanelRow } from './settings/RowList'
+import { TransferSection } from './settings/TransferSection'
+import { audioUsageNow } from './settings/audio-ledger'
+import { useCaptureSettings } from './settings/store'
 import { Button } from '@/ui/Button'
 import { Panel } from '@/ui/Panel'
 import { Toggle } from '@/ui/Toggle'
 
+export type { PanelRow }
+
 type Deck = { id: number; name: string }
 
 type Translate = ReturnType<typeof useAppTranslator>['t']
-
-/** A settings row with the state the storage row needs: warning styling and where to act. */
-export interface PanelRow extends SettingRow {
-  state: 'ok' | 'warning' | 'unknown'
-  /** Where the offline cache controls are, shown on a warning. */
-  actionHref: string | null
-}
 
 /**
  * The storage row: used of quota in the app's digit set, one consequence line, and from
@@ -181,6 +187,36 @@ export function outboxAttempts(
   }))
 }
 
+/** Today in the reader's own zone, which is what names the exported file. */
+function localDateString(now: Date): string {
+  const month = String(now.getMonth() + 1).padStart(2, '0')
+  const day = String(now.getDate()).padStart(2, '0')
+  return `${now.getFullYear()}-${month}-${day}`
+}
+
+/**
+ * Whether the browser has granted a permission this section depends on, so a row can say
+ * "unavailable: needs the microphone" instead of doing nothing when it is pressed (rule 2).
+ */
+function useGranted(name: 'microphone' | 'camera'): boolean {
+  const [granted, setGranted] = useState(false)
+  useEffect(() => {
+    let live = true
+    const permissions = typeof navigator === 'undefined' ? undefined : navigator.permissions
+    if (permissions === undefined || typeof permissions.query !== 'function') return
+    permissions
+      .query({ name: name as PermissionName })
+      .then((status) => {
+        if (live) setGranted(status.state === 'granted')
+      })
+      .catch(() => undefined)
+    return () => {
+      live = false
+    }
+  }, [name])
+  return granted
+}
+
 export function CaptureSettingsPanel() {
   const prefs = useDestinationPrefs()
   const [decks, setDecks] = useState<Deck[]>([])
@@ -193,6 +229,8 @@ export function CaptureSettingsPanel() {
   const [copied, setCopied] = useState(false)
   const { t } = useAppTranslator()
   const fmt = useAppFormatters()
+  const { settings, save } = useCaptureSettings()
+  const microphone = useGranted('microphone')
   const [estimate, setEstimate] = useState<{ usage?: number; quota?: number } | null>(null)
   const [handoffBytes, setHandoffBytes] = useState<number | null>(null)
   const [clearNote, setClearNote] = useState<string | null>(null)
@@ -207,11 +245,7 @@ export function CaptureSettingsPanel() {
   const [addChoice, setAddChoice] = useState<ScanLanguage | ''>('')
   const [scanNote, setScanNote] = useState<string | null>(null)
   const writeScan = (id: string, value: boolean | string[]) =>
-    setScanNote(
-      writeStoredSetting(id, value)
-        ? null
-        : 'This device could not store that change, so it applies to this visit only.',
-    )
+    setScanNote(writeStoredSetting(id, value) ? null : t('capture.settings.storeFailed'))
 
   const readEstimate = useCallback(async () => {
     try {
@@ -272,12 +306,8 @@ export function CaptureSettingsPanel() {
   const forgotten = entries.filter((entry) => !entry.remembered)
   const found = query.trim() === '' ? [] : searchable(entries, query)
 
-  const save = (next: DestinationPrefs, message: string) => {
-    setNote(
-      writeDestinationPrefs(next)
-        ? message
-        : 'This device could not store that change, so it applies to this visit only.',
-    )
+  const saveNote = (next: DestinationPrefs, message: string) => {
+    setNote(writeDestinationPrefs(next) ? message : t('capture.settings.storeFailed'))
   }
   const update = (id: string, patch: Partial<DestinationPrefs[string]>) => {
     const current = readDestinationPrefs()
@@ -285,12 +315,18 @@ export function CaptureSettingsPanel() {
   }
 
   const pinned = remembered.filter((entry) => entry.pinned).length
+  const audio = audioUsageNow()
+  const audioHeld = audio.perItem.length
+  const sending = attempts.find((attempt) => attempt.code === null)
+  const timing = applyWhen(Date.now(), sending === undefined ? 0 : Date.now() - 1)
+  const extension = reachableFrom('popup')
+
   const rows: PanelRow[] = [
     {
       ...row(
         'destinations',
-        `${remembered.length} remembered, ${pinned} pinned`,
-        `Pinned destinations come first in the share sheet. Order is kept per ${scopeOf('order')}, pins per ${scopeOf('pinned')}.`,
+        t('capture.settings.value.destinations', { remembered: remembered.length, pinned }),
+        t('capture.settings.consequence.destinations'),
       ),
       state: 'ok',
       actionHref: null,
@@ -298,9 +334,64 @@ export function CaptureSettingsPanel() {
     storageRow(estimate, t, size),
     {
       ...row(
+        'notifications',
+        t(settings.notifications ? 'capture.settings.value.on' : 'capture.settings.value.off'),
+        t(
+          settings.notifications
+            ? 'capture.settings.consequence.notificationsOn'
+            : 'capture.settings.consequence.notificationsOff',
+        ),
+      ),
+      state: notificationsOff().notifications === false ? 'ok' : 'warning',
+      actionHref: null,
+    },
+    {
+      ...row(
+        'extension',
+        t('capture.settings.value.extension'),
+        t('capture.settings.consequence.extension'),
+      ),
+      state: 'ok',
+      actionHref: extension.href,
+    },
+    {
+      ...withPermission(
+        row(
+          'audio',
+          audioHeld === 0
+            ? t('capture.settings.value.audioNone')
+            : t('capture.settings.value.audio', { size: size(audio.totalBytes), count: audioHeld }),
+          t('capture.settings.consequence.audio'),
+        ),
+        'microphone',
+        microphone,
+      ),
+      state: 'ok',
+      actionHref: null,
+    },
+    {
+      ...row(
+        'transfer',
+        t('capture.settings.value.transfer'),
+        t('capture.settings.consequence.transfer'),
+      ),
+      state: 'ok',
+      actionHref: null,
+    },
+    {
+      ...row(
+        'defaults',
+        t('capture.settings.value.defaults', { count: CAPTURE_SURFACES.length }),
+        t('capture.settings.consequence.defaults'),
+      ),
+      state: 'ok',
+      actionHref: null,
+    },
+    {
+      ...row(
         'diagnostics',
-        `${recentAttempts(attempts).length} recent attempts`,
-        'The list shows kind, size and result, never what you captured.',
+        t('capture.settings.value.diagnostics', { count: recentAttempts(attempts).length }),
+        t('capture.settings.consequence.diagnostics'),
       ),
       state: 'ok',
       actionHref: null,
@@ -327,47 +418,52 @@ export function CaptureSettingsPanel() {
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-4 p-4">
-      <Panel title="Capture settings">
-        <ul className="flex flex-col gap-2">
-          {rows.map((entry) => (
-            <li
-              key={entry.key}
-              data-testid={`capture-row-${entry.key}`}
-              data-state={entry.state}
-              className={
-                entry.state === 'warning' ? 'rounded border border-current p-2' : undefined
-              }
-            >
-              <strong>{entry.key}</strong>: {entry.value}
-              <p
-                className={entry.state === 'warning' ? 'text-sm font-medium' : 'text-sm opacity-70'}
-                role={entry.state === 'warning' ? 'alert' : undefined}
-              >
-                {entry.consequence}
-              </p>
-              {entry.key === 'storage' && entry.state === 'warning' && (
-                <div className="mt-1 flex flex-wrap items-center gap-2">
-                  <Button variant="secondary" onClick={() => void clearCache()}>
-                    {t('capture.storage.clear')}
-                  </Button>
-                  {entry.actionHref !== null && (
-                    <Link href={entry.actionHref} className="text-sm underline">
-                      {t('capture.storage.openShare')}
-                    </Link>
+      <Panel title={t('capture.settings.title')}>
+        <SettingsRowList rows={rows} t={t}>
+          {(entry) =>
+            entry.key === 'notifications' ? (
+              <div className="mt-1">
+                <Button
+                  variant="secondary"
+                  aria-pressed={settings.notifications}
+                  onClick={() => {
+                    if (!save({ notifications: !settings.notifications })) {
+                      setNote(t('capture.settings.storeFailed'))
+                    }
+                  }}
+                >
+                  {t(
+                    settings.notifications
+                      ? 'capture.settings.notifications.turnOff'
+                      : 'capture.settings.notifications.turnOn',
                   )}
-                </div>
-              )}
-              {entry.key === 'storage' && clearNote !== null && (
-                <p role="status" className="mt-1 text-sm">
-                  {clearNote}
-                </p>
-              )}
-            </li>
-          ))}
-        </ul>
-        <p className="mt-2 text-sm opacity-70">
-          A change applies to the next capture, not one in progress.
-        </p>
+                </Button>
+              </div>
+            ) : entry.key === 'extension' && entry.actionHref !== null ? (
+              <Link
+                href={entry.actionHref}
+                dir="ltr"
+                className="mt-1 inline-block text-sm underline"
+              >
+                {t('capture.settings.extension.href')}
+              </Link>
+            ) : entry.key === 'storage' && entry.state === 'warning' ? (
+              <div className="mt-1 flex flex-wrap items-center gap-2">
+                <Button variant="secondary" onClick={() => void clearCache()}>
+                  {t('capture.storage.clear')}
+                </Button>
+                {entry.actionHref !== null && (
+                  <Link href={entry.actionHref} className="text-sm underline">
+                    {t('capture.storage.openShare')}
+                  </Link>
+                )}
+              </div>
+            ) : null
+          }
+        </SettingsRowList>
+        {timing === 'next-capture' && (
+          <p className="mt-2 text-sm opacity-70">{t('capture.settings.nextCapture')}</p>
+        )}
         {note !== null && (
           <p role="status" className="mt-2 text-sm">
             {note}
@@ -377,21 +473,7 @@ export function CaptureSettingsPanel() {
 
       <Panel title={t('capture.scan.settings.title')}>
         <div data-testid="capture-scan-section" className="flex flex-col gap-3">
-          <ul className="flex flex-col gap-2">
-            {scanRows(scan, t, size).map((entry) => (
-              <li
-                key={entry.key}
-                data-testid={`capture-row-${entry.key}`}
-                data-state={entry.state}
-                className={
-                  entry.state === 'warning' ? 'rounded border border-current p-2' : undefined
-                }
-              >
-                <strong>{entry.key}</strong>: {entry.value}
-                <p className="text-sm opacity-70">{entry.consequence}</p>
-              </li>
-            ))}
-          </ul>
+          <SettingsRowList rows={scanRows(scan, t, size)} t={t} />
 
           <div role="group" aria-label={t('capture.scan.settings.order')}>
             <p className="text-sm font-medium">{t('capture.scan.settings.order')}</p>
@@ -490,62 +572,75 @@ export function CaptureSettingsPanel() {
         </div>
       </Panel>
 
+      <DefaultsSection
+        t={t}
+        permissions={{
+          screen:
+            typeof navigator !== 'undefined' &&
+            typeof navigator.mediaDevices?.getDisplayMedia === 'function',
+          page: true,
+        }}
+      />
+
+      <AudioSection t={t} size={size} />
+
+      <TransferSection t={t} localDate={localDateString(new Date())} />
+
       <CaptureMailPanel
         onHeldNotice={(payload) => void showCaptureNotification(heldMailNotification(payload))}
       />
 
-      <Panel title="Destinations">
-        {loadFailed && <p role="alert">Could not load your decks.</p>}
-        {!loadFailed && remembered.length === 0 && <p>No destinations yet.</p>}
+      <Panel title={t('capture.settings.row.destinations.label')}>
+        {loadFailed && <p role="alert">{t('capture.settings.loadFailed')}</p>}
+        {!loadFailed && remembered.length === 0 && <p>{t('capture.settings.noDestinations')}</p>}
         <ul className="flex flex-col gap-2">
           {remembered.map((entry) => (
             <li key={entry.id} className="flex flex-wrap items-center gap-2">
               <input
-                aria-label={`Label for ${entry.pageTitle}`}
+                aria-label={t('capture.settings.labelFor', { title: entry.pageTitle })}
                 defaultValue={entry.label}
                 className="rounded border px-2 py-1"
                 onBlur={(event) => {
                   const next = renameLabel(entry, event.target.value).label
                   if (next !== entry.label && next !== '')
-                    save(update(entry.id, { label: next }), 'Renamed. The deck title is unchanged.')
+                    saveNote(update(entry.id, { label: next }), t('capture.settings.renamed'))
                 }}
               />
               <Button
                 variant="ghost"
                 aria-pressed={entry.pinned}
                 onClick={() =>
-                  save(
+                  saveNote(
                     update(entry.id, { pinned: !entry.pinned }),
-                    entry.pinned ? 'Unpinned.' : 'Pinned.',
+                    entry.pinned ? t('capture.settings.unpinned') : t('capture.settings.pinned'),
                   )
                 }
               >
-                {entry.pinned ? 'Unpin' : 'Pin'}
+                {entry.pinned ? t('capture.settings.unpin') : t('capture.settings.pin')}
               </Button>
               {confirming === entry.id ? (
                 <>
                   <span className="text-sm">
-                    {removeMemory(entry).deletesItems === false &&
-                      'This forgets the destination. Nothing is deleted.'}
+                    {removeMemory(entry).deletesItems === false && t('capture.settings.forgetNote')}
                   </span>
                   <Button
                     onClick={() => {
                       setConfirming(null)
-                      save(
+                      saveNote(
                         update(entry.id, { forgotten: true }),
-                        'Forgotten. You can still find it by search.',
+                        t('capture.settings.forgotten'),
                       )
                     }}
                   >
-                    Forget
+                    {t('capture.settings.forget')}
                   </Button>
                   <Button variant="ghost" onClick={() => setConfirming(null)}>
-                    Cancel
+                    {t('capture.settings.cancel')}
                   </Button>
                 </>
               ) : (
                 <Button variant="ghost" onClick={() => setConfirming(entry.id)}>
-                  Forget
+                  {t('capture.settings.forget')}
                 </Button>
               )}
             </li>
@@ -553,9 +648,9 @@ export function CaptureSettingsPanel() {
         </ul>
 
         <label className="mt-4 block text-sm">
-          Find a destination
+          {t('capture.settings.findDestination')}
           <input
-            aria-label="Find a destination"
+            aria-label={t('capture.settings.findDestination')}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             className="ms-2 rounded border px-2 py-1"
@@ -568,9 +663,11 @@ export function CaptureSettingsPanel() {
               {!entry.remembered && (
                 <Button
                   variant="ghost"
-                  onClick={() => save(update(entry.id, { forgotten: false }), 'Remembered again.')}
+                  onClick={() =>
+                    saveNote(update(entry.id, { forgotten: false }), t('capture.settings.remembered'))
+                  }
                 >
-                  Remember again
+                  {t('capture.settings.rememberAgain')}
                 </Button>
               )}
             </li>
@@ -578,7 +675,7 @@ export function CaptureSettingsPanel() {
         </ul>
         {forgotten.length > 0 && (
           <p className="mt-2 text-sm opacity-70">
-            {forgotten.length} forgotten, still reachable by search.
+            {t('capture.settings.forgottenCount', { count: forgotten.length })}
           </p>
         )}
 
@@ -586,12 +683,12 @@ export function CaptureSettingsPanel() {
           <div className="mt-4">
             {!resetting ? (
               <Button variant="ghost" onClick={() => setResetting(true)}>
-                Reset destinations
+                {t('capture.settings.resetDestinations')}
               </Button>
             ) : (
-              <div role="group" aria-label="Reset destinations">
+              <div role="group" aria-label={t('capture.settings.resetDestinations')}>
                 <p className="text-sm">
-                  This changes {plan.changes.length} values in this section only:
+                  {t('capture.settings.resetConfirm', { count: plan.changes.length })}
                 </p>
                 <ul className="text-sm">
                   {plan.changes.map((change) => (
@@ -603,13 +700,13 @@ export function CaptureSettingsPanel() {
                 <Button
                   onClick={() => {
                     setResetting(false)
-                    save({}, 'Destinations are back to their defaults.')
+                    saveNote({}, t('capture.settings.remembered'))
                   }}
                 >
-                  Reset
+                  {t('capture.settings.reset')}
                 </Button>
                 <Button variant="ghost" onClick={() => setResetting(false)}>
-                  Cancel
+                  {t('capture.settings.cancel')}
                 </Button>
               </div>
             )}
@@ -617,16 +714,20 @@ export function CaptureSettingsPanel() {
         )}
       </Panel>
 
-      <Panel title="Diagnostics">
+      <Panel title={t('capture.settings.row.diagnostics.label')}>
         {attempts.length === 0 ? (
-          <p>No attempts waiting or failed on this device.</p>
+          <p>{t('capture.settings.noAttempts')}</p>
         ) : (
           <ul className="text-sm">
             {recentAttempts(attempts).map((attempt) => {
               const line = diagnosticRow(attempt)
               return (
                 <li key={attempt.id}>
-                  {line.kind}, {line.byteSize} bytes, {line.code ?? 'waiting'}
+                  {t('capture.settings.attemptLine', {
+                    kind: line.kind,
+                    size: line.byteSize,
+                    result: line.code ?? t('capture.settings.waiting'),
+                  })}
                 </li>
               )
             })}
@@ -644,9 +745,9 @@ export function CaptureSettingsPanel() {
             void navigator.clipboard?.writeText(report.text).then(() => setCopied(true))
           }}
         >
-          Copy report
+          {t('capture.settings.copyReport')}
         </Button>
-        {copied && <span role="status"> Copied. Nothing was uploaded.</span>}
+        {copied && <span role="status"> {t('capture.settings.copied')}</span>}
       </Panel>
     </div>
   )
