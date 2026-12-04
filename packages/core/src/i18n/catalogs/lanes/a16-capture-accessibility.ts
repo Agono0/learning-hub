@@ -17,7 +17,7 @@ export const en: Record<string, string> = {
   'capture.a11y.pairing.connected': 'Connected to port {port}.',
   'capture.a11y.pairing.noAnswer': 'Saved, but nothing answered on port {port}.',
   'capture.a11y.pairing.tokenEmpty': 'Paste the pairing token first.',
-  'capture.a11y.pairing.portRange': 'Port must be a number from 1024 to 65535, using {fallback}.',
+  'capture.a11y.pairing.portRange': 'Port must be a number from {min} to {max}, using {fallback}.',
   'capture.a11y.alt.decorative': 'Decorative image. Screen readers skip it.',
   'capture.a11y.alt.fromSource': 'Alt text from the page.',
   'capture.a11y.alt.acceptedSuggestion': 'Suggested alt text, accepted by you.',
@@ -74,7 +74,7 @@ export const ar: Record<string, string> = {
   'capture.a11y.pairing.noAnswer': 'حُفظ، لكن لا شيء استجاب على المنفذ {port}.',
   'capture.a11y.pairing.tokenEmpty': 'الصق رمز الاقتران أولًا.',
   'capture.a11y.pairing.portRange':
-    'يجب أن يكون المنفذ رقمًا من 1024 إلى 65535، ويُستخدم {fallback}.',
+    'يجب أن يكون المنفذ رقمًا من {min} إلى {max}، ويُستخدم {fallback}.',
   'capture.a11y.alt.decorative': 'صورة زخرفية. قارئات الشاشة تتجاوزها.',
   'capture.a11y.alt.fromSource': 'النص البديل من الصفحة.',
   'capture.a11y.alt.acceptedSuggestion': 'نص بديل مقترح، وافقت عليه.',

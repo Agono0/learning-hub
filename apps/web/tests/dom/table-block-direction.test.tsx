@@ -21,7 +21,8 @@ const real = window.getComputedStyle.bind(window)
 function directionOf(el: Element): 'ltr' | 'rtl' {
   const own = el.getAttribute('dir')
   if (own === 'rtl' || own === 'ltr') return own
-  if (own === 'auto') return /[\u0600-\u06FF]/.test((el as HTMLInputElement).value ?? '') ? 'rtl' : 'ltr'
+  if (own === 'auto')
+    return /[\u0600-\u06FF]/.test((el as HTMLInputElement).value ?? '') ? 'rtl' : 'ltr'
   const near = el.closest('[dir="rtl"], [dir="ltr"]')
   return near?.getAttribute('dir') === 'rtl' ? 'rtl' : 'ltr'
 }

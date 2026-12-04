@@ -16,7 +16,6 @@
  * no notice, no placeholder and no extra element.
  */
 import React, { useEffect, useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
 import { Callout } from '@/ui'
 import { useSettingStorageFailure, useStoredSetting } from '@/lib/settings-store'
 import {
@@ -24,10 +23,11 @@ import {
   deviceStorageFailures,
   type DeviceStorageFailure,
 } from '@/lib/device-storage'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function StorageFailureNotice() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const settingsFailure = useSettingStorageFailure()
   const [deviceFailure, setDeviceFailure] = useState<DeviceStorageFailure | null>(null)
 

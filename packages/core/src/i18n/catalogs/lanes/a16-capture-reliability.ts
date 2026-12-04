@@ -12,14 +12,14 @@ export const en: Record<string, string> = {
   'capture.reliability.defaultedField':
     'A field this version does not send took its default, and the item records that.',
   'capture.reliability.heldUntilUpdate': 'Waiting until the extension updates.',
-  'capture.reliability.mergeUndo': 'Merged with another clip. You can undo this for 24 hours.',
+  'capture.reliability.mergeUndo': 'Merged with another clip. You can undo this for {hours} hours.',
   'capture.reliability.mergedFromOtherDevice': 'Merged with a clip from another device.',
   'capture.reliability.storageFreed': 'Cleared cached files to make room, then saved your capture.',
   'capture.reliability.storageRefused': 'Not enough space: {needed} needed, {available} available.',
   'capture.reliability.retryManual': 'Moved to the front of the queue.',
   'capture.reliability.lostAccess': 'You no longer have access to the destination.',
   'capture.reliability.destinationGone': 'The destination was deleted, so this went to your inbox.',
-  'capture.reliability.staleQueue': 'This capture is more than 90 days old. Send it now?',
+  'capture.reliability.staleQueue': 'This capture is more than {days} days old. Send it now?',
   'capture.reliability.reconnectSummary':
     'Back online: {sent} sent, {merged} merged, {parked} waiting, {skipped} moved.',
   'capture.reliability.failure.network': 'You are offline, so this capture is waiting.',
@@ -52,14 +52,14 @@ export const ar: Record<string, string> = {
   'capture.reliability.defaultedField':
     'حقل لا يرسله هذا الإصدار أخذ قيمته الافتراضية، والعنصر يسجّل ذلك.',
   'capture.reliability.heldUntilUpdate': 'بانتظار تحديث الإضافة.',
-  'capture.reliability.mergeUndo': 'دُمج مع لقطة أخرى. يمكنك التراجع عن ذلك خلال 24 ساعة.',
+  'capture.reliability.mergeUndo': 'دُمج مع لقطة أخرى. يمكنك التراجع عن ذلك خلال {hours} ساعة.',
   'capture.reliability.mergedFromOtherDevice': 'دُمج مع لقطة من جهاز آخر.',
   'capture.reliability.storageFreed': 'أُفرغت ملفات مؤقتة لإفساح مساحة، ثم حُفظت لقطتك.',
   'capture.reliability.storageRefused': 'لا توجد مساحة كافية: تحتاج {needed} والمتاح {available}.',
   'capture.reliability.retryManual': 'نُقل إلى مقدمة الصف.',
   'capture.reliability.lostAccess': 'لم يعد لديك وصول إلى الوجهة.',
   'capture.reliability.destinationGone': 'حُذفت الوجهة، فذهب هذا إلى صندوقك.',
-  'capture.reliability.staleQueue': 'هذه اللقطة أقدم من 90 يومًا. أترسلها الآن؟',
+  'capture.reliability.staleQueue': 'هذه اللقطة أقدم من {days} يومًا. أترسلها الآن؟',
   'capture.reliability.reconnectSummary':
     'عدت للاتصال: أُرسل {sent}، ودُمج {merged}، وبانتظار {parked}، ونُقل {skipped}.',
   'capture.reliability.failure.network': 'أنت غير متصل، فهذه اللقطة تنتظر.',

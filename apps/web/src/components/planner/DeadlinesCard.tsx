@@ -6,14 +6,14 @@
  * learner's zone and the card says so. Standing is counted by POST /api/planner/deadlines in that zone, not in
  * UTC. The list is kept on this device; the planner never creates a deadline of its own.
  */
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { Flag } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
 import { apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, SelectField, TextField } from '@/ui'
 import { reportWriteFailure } from '@/lib/write-failure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface Deadline {
   id: string
@@ -46,7 +46,7 @@ function read(): Deadline[] {
 export function DeadlinesCard() {
   const locale = useStoredSetting<string>('language.locale')
   const zoneSetting = useStoredSetting<string>('calendar.timezone')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const [list, setList] = useState<Deadline[] | null>(null)
   const [label, setLabel] = useState('')
   const [day, setDay] = useState('')
@@ -56,12 +56,17 @@ export function DeadlinesCard() {
 
   useEffect(() => setList(read()), [])
   useEffect(() => {
-    setZone(zoneSetting && zoneSetting.length > 0 ? zoneSetting : Intl.DateTimeFormat().resolvedOptions().timeZone)
+    setZone(
+      zoneSetting && zoneSetting.length > 0
+        ? zoneSetting
+        : Intl.DateTimeFormat().resolvedOptions().timeZone,
+    )
   }, [zoneSetting])
 
   const check = useMutation({
     onError: (err) => reportWriteFailure(err, 'that deadline'),
-    mutationFn: (d: Deadline[]) => apiSend<Response>('/api/planner/deadlines', 'POST', { zone, deadlines: d }),
+    mutationFn: (d: Deadline[]) =>
+      apiSend<Response>('/api/planner/deadlines', 'POST', { zone, deadlines: d }),
   })
   const { mutate } = check
   useEffect(() => {
@@ -80,7 +85,10 @@ export function DeadlinesCard() {
   const add = () => {
     if (!label.trim() || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return
     const id = `d-${Date.now().toString(36)}`
-    save([...(list ?? []), { id, label: label.trim().slice(0, 120), day, time: time || null, kind }])
+    save([
+      ...(list ?? []),
+      { id, label: label.trim().slice(0, 120), day, time: time || null, kind },
+    ])
     setLabel('')
     setDay('')
     setTime('')
@@ -97,7 +105,9 @@ export function DeadlinesCard() {
         <Flag className="h-4 w-4 text-indigo-500" aria-hidden />
         {t('pln.deadlines.title')}
       </h2>
-      {list && list.length === 0 && <p className="mb-3 text-sm text-secondary">{t('pln.deadlines.empty')}</p>}
+      {list && list.length === 0 && (
+        <p className="mb-3 text-sm text-secondary">{t('pln.deadlines.empty')}</p>
+      )}
       {check.isPending && (
         <p role="status" className="mb-2 text-sm text-tertiary">
           {t('pln.deadlines.loading')}
@@ -145,10 +155,29 @@ export function DeadlinesCard() {
         </ul>
       )}
       <div className="flex flex-wrap items-end gap-3">
-        <TextField label={t('pln.deadlines.label')} value={label} maxLength={120} onChange={(e) => setLabel(e.target.value)} />
-        <TextField label={t('pln.deadlines.day')} type="date" value={day} onChange={(e) => setDay(e.target.value)} />
-        <TextField label={t('pln.deadlines.time')} type="time" value={time} onChange={(e) => setTime(e.target.value)} />
-        <SelectField label={t('pln.deadlines.kind')} value={kind} onChange={(e) => setKind(e.target.value as 'hard' | 'soft')}>
+        <TextField
+          label={t('pln.deadlines.label')}
+          value={label}
+          maxLength={120}
+          onChange={(e) => setLabel(e.target.value)}
+        />
+        <TextField
+          label={t('pln.deadlines.day')}
+          type="date"
+          value={day}
+          onChange={(e) => setDay(e.target.value)}
+        />
+        <TextField
+          label={t('pln.deadlines.time')}
+          type="time"
+          value={time}
+          onChange={(e) => setTime(e.target.value)}
+        />
+        <SelectField
+          label={t('pln.deadlines.kind')}
+          value={kind}
+          onChange={(e) => setKind(e.target.value as 'hard' | 'soft')}
+        >
           <option value="soft">{t('pln.deadlines.kindSoft')}</option>
           <option value="hard">{t('pln.deadlines.kindHard')}</option>
         </SelectField>

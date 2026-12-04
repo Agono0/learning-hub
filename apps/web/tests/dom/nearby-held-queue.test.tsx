@@ -10,7 +10,8 @@ import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 
-const GAP = 'Some changes from your other devices did not arrive. This device will pick them up the next time it syncs.'
+const GAP =
+  'Some changes from your other devices did not arrive. This device will pick them up the next time it syncs.'
 
 let gap: string | null = null
 let stillHeld = 0

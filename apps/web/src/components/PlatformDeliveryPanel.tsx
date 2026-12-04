@@ -9,13 +9,12 @@
  * notification log. A failed delivery is visible here with the reason and the next retry, which is
  * what `/diagnostics` links to.
  */
-import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { createTranslator } from '@learning-hub/core'
 import { apiGet } from '@/lib/transport'
 import { useAppFormatters } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Callout } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const GLASS =
   'rounded-2xl border border-neutral-200/60 dark:border-(--hub-border)/60 bg-white/40 dark:bg-(--hub-panel)/40 backdrop-blur-md'
@@ -64,7 +63,7 @@ function decisionLabel(
 export function PlatformDeliveryPanel() {
   const locale = useStoredSetting<string>('language.locale')
   const format = useAppFormatters()
-  const { t, has } = useMemo(() => createTranslator(locale), [locale])
+  const { t, has } = useAppTranslator(locale)
   const deliveries = useQuery({
     queryKey: ['platform-deliveries'],
     queryFn: () => apiGet<DeliveriesResponse>('/api/platform/deliveries'),

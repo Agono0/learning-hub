@@ -33,9 +33,11 @@ describe('the nearby storage lines', () => {
 
   it('does not print a non-numeric count through the English sentence', () => {
     // Before the fix the English line interpolated whatever it was handed: "many events and few
-    // sessions". A plural block cannot do that: it renders the placeholder or refuses the value.
-    const line = en().t('nearby.historyStorage.line', { events: 'many', sessions: 'few' })
-    expect(line).not.toContain('many events')
-    expect(line).not.toContain('few sessions')
+    // sessions". A plural block cannot do that: it refuses the value (FMT-004 rule 3, plural.ts),
+    // and the refusal names the key so the caller is one line from fixing it. A sentence that
+    // printed "many events" would look translated and hide the caller's mistake.
+    expect(() => en().t('nearby.historyStorage.line', { events: 'many', sessions: 'few' })).toThrow(
+      /needs a finite number.*nearby\.historyStorage\.line/,
+    )
   })
 })

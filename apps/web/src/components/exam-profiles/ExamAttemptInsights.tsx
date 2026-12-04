@@ -17,7 +17,6 @@
 import React, { useMemo, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
-import { createTranslator } from '@learning-hub/core'
 import type {
   AnswerChangeSummary,
   AttemptTimeUse,
@@ -31,6 +30,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, Panel } from '@/ui'
 import { MathText } from '@/ui/MathText'
 import { plainMathText } from '@learning-hub/core/notation'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type T = (key: string, vars?: Record<string, string | number>) => string
 
@@ -448,7 +448,7 @@ export function ExamAttemptInsights({
   insights: ReviewInsights
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const arabicUi = locale.startsWith('ar')
   const sections = useMemo(
     () =>

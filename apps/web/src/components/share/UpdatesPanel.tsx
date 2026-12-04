@@ -8,10 +8,9 @@
  * applied. Apply runs the same learner-state-preserving merge the CLI, MCP
  * and server hosts use, and records one sync entry.
  */
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
-import { useStoredSetting } from '@/lib/settings-store'
 import { useCallback, useEffect, useState } from 'react'
+
+import { useStoredSetting } from '@/lib/settings-store'
 import { updateLogLine } from '@learning-hub/core/share-channels/update-note'
 import { Badge, Button, Callout, Panel } from '@/ui'
 import { shareAction } from './api'
@@ -22,6 +21,7 @@ import type {
   SyncPlanView,
   SyncRecordView,
 } from './types'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /**
  * One pending version's line in the subscriber's log (UPN-001.2): the publisher's own words when
@@ -39,7 +39,7 @@ export function stepLogLine(step: SyncPlanStepView): string {
 
 export function UpdatesPanel() {
   const locale = useStoredSetting<string>('language.locale')
-  const t = useMemo(() => createTranslator(locale), [locale])
+  const t = useAppTranslator(locale)
   const [rows, setRows] = useState<SubscriptionRowView[] | null>(null)
   const [manifests, setManifests] = useState<Record<string, ChannelManifestView | null>>({})
   const [plans, setPlans] = useState<Record<string, SyncPlanView>>({})

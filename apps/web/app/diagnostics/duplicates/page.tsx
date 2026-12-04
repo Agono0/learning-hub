@@ -17,11 +17,11 @@
 import React from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Copy, RefreshCw } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
 import { apiGet } from '@/lib/transport'
 import { measuredAtText } from '@/lib/measurement-time'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface DuplicateGroup {
   key: string
@@ -64,7 +64,7 @@ const SET_COPY: Record<string, { title: string; body: string }> = {
 
 export default function DuplicatesPage() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
 
   const report = useQuery({
     queryKey: ['diagnostics', 'duplicates'],

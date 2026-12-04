@@ -11,19 +11,20 @@
 import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import type { StudyRoomState } from '@learning-hub/core/online'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+
 import { apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { roomErrorKey } from '@/lib/room-error'
 import { Button, Callout, Panel, TextField } from '@/ui'
 import { RoomScreen } from './RoomScreen'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** The room code alphabet the worker uses: no 0, 1, I, L or O, so a code reads aloud. */
 const CODE_PATTERN = /^[2-9A-HJ-KM-NP-Z]{6}$/i
 
 export function StudyTogetherPanel() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const [code, setCode] = useState('')
   const [openCode, setOpenCode] = useState<string | null>(null)
   const [title, setTitle] = useState('')
@@ -31,7 +32,11 @@ export function StudyTogetherPanel() {
 
   const createRoom = useMutation({
     mutationFn: (body: { title: string }) =>
-      apiSend<{ ok: boolean; code: string; room: StudyRoomState }>('/api/online/rooms', 'POST', body),
+      apiSend<{ ok: boolean; code: string; room: StudyRoomState }>(
+        '/api/online/rooms',
+        'POST',
+        body,
+      ),
     onSuccess: (data) => {
       setError(null)
       setOpenCode(data.code)

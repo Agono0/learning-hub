@@ -9,15 +9,16 @@
  * changes.
  */
 
-import { SETTINGS_REGISTRY, createTranslator, optionKey, type SettingDef } from '@learning-hub/core'
+import { SETTINGS_REGISTRY, optionKey, type SettingDef } from '@learning-hub/core'
 import { SelectField } from '@/ui'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const SETTING_ID = 'appearance.contrast-level'
 
 export function ContrastLevelRow() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const def = SETTINGS_REGISTRY.get(SETTING_ID) as SettingDef
   const value = useStoredSetting<string>(SETTING_ID)
 

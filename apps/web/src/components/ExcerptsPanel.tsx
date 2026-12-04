@@ -7,8 +7,7 @@
  * text. The rules live in core; this panel keeps one library on this device.
  */
 
-import React from 'react'
-import { useMemo, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import {
   addExcerpt,
   citationOf,
@@ -29,10 +28,11 @@ import {
   upsertSource,
   type ExcerptLibrary,
 } from '@learning-hub/core/excerpts/library'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+
 import { useLocalJson } from '@/lib/local-json'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, EmptyState, Panel } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const STALE_KEY = {
   intact: 'l6x.excerpts.moved',
@@ -47,7 +47,7 @@ const uid = (p: string) =>
 
 export function ExcerptsPanel() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const [lib, setLib] = useLocalJson<ExcerptLibrary>('excerpts.library', readLibrary)
   const [meta, setMeta] = useState({ title: '', author: '', year: '', text: '' })
   const [sourceId, setSourceId] = useState<string | null>(null)

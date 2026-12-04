@@ -8,11 +8,11 @@
  * themselves. The footer names the retention period, because a history that silently truncates is a
  * history that lies. Paging is by the cursor the route hands back; there is no endless page.
  */
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
+import React, { useCallback, useEffect, useState } from 'react'
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, Sheet } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface DeckHistoryLine {
   id: number
@@ -102,7 +102,7 @@ export interface DeckHistorySheetProps {
 
 export function DeckHistorySheet({ open, deckId, deckName, onClose }: DeckHistorySheetProps) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir, locale: resolved } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir, locale: resolved } = useAppTranslator(locale)
   const [lines, setLines] = useState<DeckHistoryLine[]>([])
   const [cursor, setCursor] = useState<string | null>(null)
   const [footer, setFooter] = useState('')

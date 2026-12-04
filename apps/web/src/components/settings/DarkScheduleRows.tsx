@@ -25,9 +25,9 @@ import {
   writeSchedule,
   type DarkSchedule,
 } from '@/lib/theme-schedule-store'
-import { createTranslator } from '@learning-hub/core'
 import { Button } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** A wall-clock `HH:MM` as a date on an arbitrary day, only so Intl can format it. */
 function minutesToDate(hhmm: string): Date {
@@ -50,7 +50,7 @@ function timeLabel(at: Date, locale: string, timeZone: string): string {
 
 export function DarkScheduleRows() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const [schedule, setSchedule] = useState<DarkSchedule>(DEFAULT_DARK_SCHEDULE)
   const [override, setOverride] = useState<ReturnType<typeof readOverride>>(null)
   const [resolved, setResolved] = useState(() => resolveNow())

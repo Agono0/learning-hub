@@ -60,7 +60,11 @@ function busy(id: string, count: number, extra: Partial<FocusManagerItem> = {}):
 afterEach(cleanup)
 
 describe('tab order across the surface', () => {
-  const row = [item({ id: 'c', x: 8, w: 4 }), item({ id: 'a', x: 0, w: 4 }), item({ id: 'b', x: 4, w: 4 })]
+  const row = [
+    item({ id: 'c', x: 8, w: 4 }),
+    item({ id: 'a', x: 0, w: 4 }),
+    item({ id: 'b', x: 4, w: 4 }),
+  ]
 
   it('renders the cells in reading order whatever order the caller passed them in', () => {
     render(<FocusManager items={row} locale="en" />)

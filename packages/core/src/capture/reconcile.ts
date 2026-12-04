@@ -79,10 +79,11 @@ export function destinationFallback(item: QueuedCapture): {
 export function staleQueuePrompt(
   queuedAt: number,
   now: number,
-): { asks: boolean; template: string } {
+): { asks: boolean; template: string; params: { days: number } } {
   return {
     asks: now - queuedAt > STALE_QUEUE_DAYS * DAY_MS,
     template: 'capture.reliability.staleQueue',
+    params: { days: STALE_QUEUE_DAYS },
   }
 }
 

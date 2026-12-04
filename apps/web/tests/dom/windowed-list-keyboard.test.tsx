@@ -48,7 +48,9 @@ describe('the windowed task list from the keyboard', () => {
     render(list())
     const box = screen.getByRole('list')
     const content = box.querySelector('[role="presentation"]') as HTMLElement
-    expect(Number.parseFloat(content.style.height)).toBeGreaterThan(Number.parseFloat(box.style.height))
+    expect(Number.parseFloat(content.style.height)).toBeGreaterThan(
+      Number.parseFloat(box.style.height),
+    )
   })
 
   it('stays focusable when there is nothing to show', () => {

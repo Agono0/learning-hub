@@ -13,7 +13,6 @@
  * reader `/settings/device` uses, and the sections come from the same builder.
  */
 import { useEffect, useMemo, useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
 import {
   buildDeviceReport,
   deviceReportRowCount,
@@ -26,10 +25,11 @@ import { Search } from 'lucide-react'
 import { Badge, Button, EmptyState, PageHeader, TextField } from '@/ui'
 import { readDevice } from '@/components/PlatformDevicePanel'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function PlatformEdgeReport() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const [snapshot, setSnapshot] = useState<DeviceSnapshot | null>(null)
   const [query, setQuery] = useState('')
   const [current, setCurrent] = useState(-1)
@@ -103,7 +103,9 @@ export function PlatformEdgeReport() {
       {snapshot ? (
         <div className="flex flex-wrap gap-2">
           <Badge tone="neutral">{t('t5.edges.fact.shell', { value: snapshot.shell })}</Badge>
-          <Badge tone="neutral">{t('t5.edges.fact.form', { value: String(snapshot.viewportWidthPx) })}</Badge>
+          <Badge tone="neutral">
+            {t('t5.edges.fact.form', { value: String(snapshot.viewportWidthPx) })}
+          </Badge>
           <Badge tone="neutral">
             {t('t5.edges.fact.direction', { value: snapshot.rtl ? 'rtl' : 'ltr' })}
           </Badge>

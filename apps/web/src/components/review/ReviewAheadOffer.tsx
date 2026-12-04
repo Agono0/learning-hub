@@ -10,13 +10,13 @@
  * It chooses cards; it does not grade them. Grading stays on the ordinary review screen, which is
  * the only place that writes the log.
  */
-import React, { useEffect, useMemo, useState } from 'react'
-import { Badge, Callout, EmptyState } from '@/ui/Feedback'
+import React, { useEffect, useState } from 'react'
+import { Badge, Callout } from '@/ui/Feedback'
 import { Button } from '@/ui/Button'
 import Link from 'next/link'
 import { SelectField } from '@/ui/Field'
 import { apiGet } from '@/lib/transport'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+
 import { useStoredSetting } from '@/lib/settings-store'
 import { MAX_LIST, reviewHref } from '@/components/exam-prep/types'
 import {
@@ -25,6 +25,7 @@ import {
   AHEAD_WINDOW_MIN_DAYS,
   type AheadRefusal,
 } from '@learning-hub/core/review/ahead'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface AheadCardRow {
   id: number
@@ -170,7 +171,7 @@ export function AheadPanel({ state, dir, t, onWindowChange, startHref }: AheadPa
 /** Fetches the offer and hands it to the panel. */
 export function ReviewAheadOffer({ locale }: { locale?: string }): React.ReactElement {
   const stored = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale ?? stored), [locale, stored])
+  const { t, dir } = useAppTranslator(locale ?? stored)
   const [windowDays, setWindowDays] = useState(AHEAD_DEFAULT_WINDOW_DAYS)
   const [state, setState] = useState<AheadPanelState>({ kind: 'loading' })
 

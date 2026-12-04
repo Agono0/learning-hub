@@ -10,10 +10,10 @@
  * off, and only one of those is true.
  */
 import { useQuery } from '@tanstack/react-query'
-import { createTranslator } from '@learning-hub/core'
 import { Badge, Callout, Skeleton } from '@/ui'
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface FlagRow {
   name: string
@@ -32,7 +32,7 @@ interface FlagsPayload {
 
 export function CapacityFeatureFlags() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = createTranslator(locale)
+  const { t, dir } = useAppTranslator(locale)
   const query = useQuery<FlagsPayload>({
     queryKey: ['capacity', 'feature-flags'],
     queryFn: () => apiGet<FlagsPayload>('/api/admin/flags?workspaceId=default'),
@@ -61,9 +61,7 @@ export function CapacityFeatureFlags() {
               <span dir="ltr">{flag.name}</span>
               <span className="flex items-center gap-2">
                 <Badge tone={flag.enabled ? 'success' : 'neutral'}>
-                  {flag.enabled
-                    ? t('capacity.featureFlags.on')
-                    : t('capacity.featureFlags.off')}
+                  {flag.enabled ? t('capacity.featureFlags.on') : t('capacity.featureFlags.off')}
                 </Badge>
                 <span className="text-secondary">{flag.reason}</span>
               </span>

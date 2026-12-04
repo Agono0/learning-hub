@@ -10,7 +10,8 @@ import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 
-const EN = 'Some changes from your other devices did not arrive. This device will pick them up the next time it syncs.'
+const EN =
+  'Some changes from your other devices did not arrive. This device will pick them up the next time it syncs.'
 const AR =
   'لم تصل بعض التغييرات من أجهزتك الأخرى. سيلتقطها هذا الجهاز في المرة القادمة التي يزامن فيها.'
 

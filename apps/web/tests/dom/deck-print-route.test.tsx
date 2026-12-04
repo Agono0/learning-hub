@@ -69,7 +69,9 @@ describe('the deck print route', () => {
 
   it('keeps Print off while the range is not on the document', async () => {
     render(<PrintPage />)
-    await waitFor(() => expect(printButton()).toBeTruthy())
+    // The page has no sheets until it has measured the faces, and an unmeasured document reports
+    // "no sheets" rather than a bad range, so the measurement has to land before a range is typed.
+    await waitFor(() => expect(screen.getByText(/^\d+ sheets? · /)).toBeTruthy())
     fireEvent.change(screen.getByLabelText('from sheet'), { target: { value: '9' } })
     fireEvent.change(screen.getByLabelText('to sheet'), { target: { value: '2' } })
     await waitFor(() => expect(printButton().disabled).toBe(true))

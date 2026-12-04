@@ -11,16 +11,17 @@
 import React, { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+
 import type { CoursePreview } from '@learning-hub/core/course-path'
 import { apiGet } from '@/lib/transport'
 import { Button } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 function Preview() {
   const params = useSearchParams()
   const slug = params.get('slug') ?? ''
   const lang = params.get('lang') === 'ar' ? 'ar' : 'en'
-  const t = createTranslator(lang)
+  const t = useAppTranslator(lang)
   const [status, setStatus] = useState<'loading' | 'ready' | 'missing' | 'error'>('loading')
   const [preview, setPreview] = useState<CoursePreview | null>(null)
 

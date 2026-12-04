@@ -69,9 +69,9 @@ describe('the billing screen', () => {
     )
     expect(screen.queryByRole('table')).toBeNull()
     // It never asks for the list when the summary says the caller may not read it.
-    expect(apiGet.mock.calls.every(([path]) => !String(path).includes('/api/billing/invoices'))).toBe(
-      true,
-    )
+    expect(
+      apiGet.mock.calls.every(([path]) => !String(path).includes('/api/billing/invoices')),
+    ).toBe(true)
   })
 
   it('says a workspace has no invoice yet, and states what it bills in', async () => {
@@ -82,9 +82,7 @@ describe('the billing screen', () => {
     )
     render(<BillingScreen />)
 
-    await waitFor(() =>
-      expect(screen.getByText('No invoice has been recorded yet')).toBeTruthy(),
-    )
+    await waitFor(() => expect(screen.getByText('No invoice has been recorded yet')).toBeTruthy())
     expect(screen.getByText('EGP')).toBeTruthy()
     expect(screen.getByText('Africa/Cairo')).toBeTruthy()
     expect(screen.getByText('Free')).toBeTruthy()
@@ -99,7 +97,9 @@ describe('the billing screen', () => {
   it('shows a failed read with a retry rather than an empty list', async () => {
     apiGet.mockRejectedValue(new Error('offline'))
     render(<BillingScreen />)
-    await waitFor(() => expect(screen.getByText('The billing records could not be loaded.')).toBeTruthy())
+    await waitFor(() =>
+      expect(screen.getByText('The billing records could not be loaded.')).toBeTruthy(),
+    )
     expect(screen.getByText('Try again')).toBeTruthy()
   })
 })

@@ -8,13 +8,13 @@
  * week's actually went out. It reads `/api/platform/digest`, which composes the same rules the
  * headless job runs with, so the preview is the plan and not a mock of it.
  */
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { createTranslator } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppFormatters } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, useToast } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const GLASS =
   'rounded-2xl border border-neutral-200/60 dark:border-(--hub-border)/60 bg-white/40 dark:bg-(--hub-panel)/40 backdrop-blur-md'
@@ -56,7 +56,7 @@ interface RunResponse {
 export function PlatformDigestPanel() {
   const locale = useStoredSetting<string>('language.locale')
   const format = useAppFormatters()
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const when = (iso: string | null): string =>
     iso ? format.date(new Date(iso), { dateStyle: 'short', timeStyle: 'short' }) : '—'
   const { toast } = useToast()

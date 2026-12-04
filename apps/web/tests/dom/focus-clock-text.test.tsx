@@ -9,6 +9,7 @@ import React from 'react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup, render } from '@testing-library/react'
 import { FocusClock } from '@/components/focus/FocusClock'
+import { stripIsolates } from '@learning-hub/core/i18n/isolate'
 
 afterEach(cleanup)
 
@@ -35,8 +36,11 @@ describe('the clock reads as text', () => {
 
   it('names the clock in the reader language', () => {
     const { container } = render(<FocusClock secondsLeft={90} locale="ar" textScale={1} />)
-    expect(container.textContent).toContain('01:30')
-    expect(container.textContent).toContain('الوقت المتبقي 01:30')
+    // The time inside the Arabic sentence is bidi-isolated (LAN-003); the marks are invisible, so
+    // the sentence is read through stripIsolates, as tests/dashboard-ar-i18n.test.ts does.
+    const text = stripIsolates(container.textContent ?? '')
+    expect(text).toContain('01:30')
+    expect(text).toContain('الوقت المتبقي 01:30')
   })
 
   it('never shows a negative time', () => {

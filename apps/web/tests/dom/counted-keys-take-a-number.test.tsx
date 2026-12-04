@@ -8,6 +8,7 @@ import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { FormListSearch } from '../../src/components/forms/FormListSearch'
 import { createAppTranslator } from '../../src/lib/app-translator'
+import { stripIsolates } from '@learning-hub/core/i18n/isolate'
 
 function row(count: number) {
   return { id: 'f1', title: 'Form', state: 'open', responseCount: count }
@@ -29,7 +30,9 @@ function listText(numerals: string, count: number) {
       onSelect={() => undefined}
     />,
   )
-  return container.textContent ?? ''
+  // The count is bidi-isolated in Arabic (LAN-003); the marks are invisible, so the case is read
+  // through stripIsolates, as tests/dashboard-ar-i18n.test.ts does.
+  return stripIsolates(container.textContent ?? '')
 }
 
 describe('response count on the form list', () => {

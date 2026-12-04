@@ -70,7 +70,7 @@ export function HarnessReportPanel({ report, running, onRun, t }: HarnessReportP
             ))}
           </ul>
           {report.notes.length > 0 ? (
-            <ul className="mt-4 list-disc pl-5 text-sm opacity-70">
+            <ul className="mt-4 list-disc ps-5 text-sm opacity-70">
               {report.notes.map((note) => (
                 <li key={note}>{note}</li>
               ))}

@@ -11,9 +11,10 @@
  */
 import React, { Suspense, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+
 import { HarnessReportPanel, type HarnessReportView } from '@/components/themes/HarnessReport'
 import { apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const EXAMPLE = JSON.stringify(
   {
@@ -27,7 +28,7 @@ const EXAMPLE = JSON.stringify(
 function Harness() {
   const search = useSearchParams()
   const lang = search.get('lang') === 'ar' ? 'ar' : 'en'
-  const t = createTranslator(lang)
+  const t = useAppTranslator(lang)
   const [tokens, setTokens] = useState(EXAMPLE)
   const [report, setReport] = useState<HarnessReportView | null>(null)
   const [running, setRunning] = useState(false)

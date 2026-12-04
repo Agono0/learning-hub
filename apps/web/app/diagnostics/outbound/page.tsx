@@ -8,10 +8,10 @@
  * it can is doing the thing it is describing.
  */
 import { useQuery } from '@tanstack/react-query'
-import { createTranslator } from '@learning-hub/core'
 import { Badge, Callout, PageHeader, Skeleton } from '@/ui'
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface OutboundPolicy {
   rules: string[]
@@ -21,7 +21,7 @@ interface OutboundPolicy {
 
 export default function OutboundDiagnosticsPage() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = createTranslator(locale)
+  const { t, dir } = useAppTranslator(locale)
   const query = useQuery<OutboundPolicy>({
     queryKey: ['diagnostics', 'outbound'],
     queryFn: () => apiGet<OutboundPolicy>('/api/diagnostics/outbound'),

@@ -12,7 +12,7 @@
  */
 import { useEffect, useState } from 'react'
 import { Download, X } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+
 import { useStoredSetting } from '../lib/settings-store'
 import {
   decideInstallOffer,
@@ -20,6 +20,7 @@ import {
   rememberAnswer,
   type InstallDecision,
 } from '../lib/install-affordance'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** The event Chromium fires when the app can be installed; not in the DOM lib. */
 interface BeforeInstallPromptEvent extends Event {
@@ -37,7 +38,7 @@ function currentStore() {
 }
 
 export function InstallAffordance() {
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t } = useAppTranslator(useStoredSetting<string>('language.locale'))
   const [decision, setDecision] = useState<InstallDecision>({ show: false, reason: 'no-prompt' })
   const [offer, setOffer] = useState<BeforeInstallPromptEvent | null>(null)
 

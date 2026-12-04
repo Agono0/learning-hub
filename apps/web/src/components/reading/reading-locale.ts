@@ -7,8 +7,9 @@
  * once on the client and hand the catalog the same locale the page is drawn in. Reading it on the
  * client (instead of at import time) is what keeps the server render and the hydrated one identical.
  */
-import { useEffect, useMemo, useState } from 'react'
-import { createTranslator, type Translator } from '@learning-hub/core'
+import { useEffect, useState } from 'react'
+import { type Translator } from '@learning-hub/core'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function useReadingTranslator(): Translator {
   const [locale, setLocale] = useState('en')
@@ -16,5 +17,5 @@ export function useReadingTranslator(): Translator {
     const lang = document.documentElement.lang
     if (lang) setLocale(lang)
   }, [])
-  return useMemo(() => createTranslator(locale), [locale])
+  return useAppTranslator(locale)
 }

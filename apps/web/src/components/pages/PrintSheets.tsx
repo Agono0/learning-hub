@@ -9,9 +9,10 @@ import {
   type PageSheetArticle,
   type SheetNumeralsPreference,
 } from '@learning-hub/core/pages/index'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+
 import { useAppFormatters } from '@/lib/format'
 import { PagePrintSheet } from './PagePrintSheet'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** The page tree, so each page's sheets can carry its address (DSG-9500.3, DSG-10103). */
 interface PageLink {
@@ -74,7 +75,7 @@ export function PrintSheets({
    */
   renderBody?: (page: Loaded) => React.ReactNode
 }) {
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   // One read of the stored preference, through the seam every other surface formats numbers with.
   const { numerals: storedNumerals } = useAppFormatters()
   const digits = numerals ?? storedNumerals
