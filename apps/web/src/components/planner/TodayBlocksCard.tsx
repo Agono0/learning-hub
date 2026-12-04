@@ -6,11 +6,13 @@
  * "Finished early" pulls the blocks after it forward. Both call POST /api/planner/reschedule, and the result
  * shows what moved and a one-click Undo that restores the shifted blocks. The time picker is a labelled select
  * so it works by keyboard and screen reader; there is no drag handle. The study window is 06:00 to 23:00;
- * meetings are not read here, so the screen does not know about them.
+ * meetings are not read here, so the screen does not know about them. "Start this block" opens the focus
+ * screen on the block (F14), which prefills its title and length; nothing starts until the learner presses Start.
  */
 import React, { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ListChecks } from 'lucide-react'
+import Link from 'next/link'
+import { ListChecks, Play } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, SelectField } from '@/ui'
@@ -18,6 +20,8 @@ import { useStudyDays } from './use-study-days'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface Block {
+  /** The stored block's id, which the focus screen opens it by (F14). */
+  id: number
   date: string
   startMinute: number
   endMinute: number
@@ -149,7 +153,7 @@ export function TodayBlocksCard() {
       {list.length > 0 && (
         <ul className="mb-2 space-y-3">
           {list.map((b) => (
-            <li key={`${b.startMinute}-${b.endMinute}`} className="flex flex-wrap items-end gap-3">
+            <li key={b.id} className="flex flex-wrap items-end gap-3">
               <span className="min-w-40 text-sm text-strong">
                 <bdi>{b.label}</bdi>{' '}
                 <span className="text-xs text-tertiary">
@@ -169,6 +173,15 @@ export function TodayBlocksCard() {
                   </option>
                 ))}
               </SelectField>
+              <Link
+                href={`/focus?block=${b.id}`}
+                className="btn-secondary btn-md inline-flex items-center gap-1.5"
+                aria-label={t('focBlockStart.startFor', { label: b.label })}
+                data-testid="plan-block-start"
+              >
+                <Play className="h-3.5 w-3.5" aria-hidden />
+                {t('focBlockStart.start')}
+              </Link>
               <Button
                 variant="secondary"
                 disabled={run.isPending}

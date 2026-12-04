@@ -68,6 +68,9 @@ import { isNoteShortcut } from '@/lib/session-notes-client'
 import { type BreakState, startBreak } from '@learning-hub/core/focus/breaks/break-state'
 import { nextPrompt, promptAt } from '@learning-hub/core/focus/breaks/movement'
 import { discardPlan } from '@learning-hub/core/focus/start/discard'
+import { BLOCK_IN_PROGRESS } from '@learning-hub/core/focus/plan-handoff/block-mapper'
+import { secondSessionOnBlock } from '@learning-hub/core/focus/plan-handoff/plan-start'
+import { shouldWarn, type PlannerBlock } from '@learning-hub/core/focus/start/planner-handoff'
 import {
   decideStart,
   recordEntry,
@@ -128,6 +131,10 @@ interface Props {
   onPhaseChange?(phase: LifecyclePhase): void
   /** The draft as it changes, so the page's finish line follows the summary's length. */
   onDraftChange?(draft: SessionDraft): void
+  /** The plan block the session was opened from (F14); the record carries its id. */
+  block?: PlannerBlock | null
+  /** The course the session is about, from a `?course=` link (F6); recorded as the course. */
+  subject?: { id: string; label: string } | null
   /** The plan query is still pending: a plain start is available, a start from a block waits. */
   planLoading?: boolean
   /** A study-room membership: a discard leaves the room and says only that (AMB-2706 rule 4). */
@@ -141,7 +148,11 @@ interface Props {
 }
 
 /** Persists the finished record through the 5f API (AMB-900). */
-async function postRecord(outcome: SessionOutcome, extra?: FinishExtra) {
+async function postRecord(
+  outcome: SessionOutcome,
+  extra?: FinishExtra,
+  link?: { blockId?: string; courseId?: string },
+) {
   const record = outcome.record
   if (!record) return null
   const res = await apiSend<{ session?: { id: string } } | undefined>('/api/sessions', 'POST', {
@@ -152,6 +163,8 @@ async function postRecord(outcome: SessionOutcome, extra?: FinishExtra) {
     localDate: record.localDate,
     taskLabel: record.taskLabel,
     habitId: record.habitId,
+    blockId: link?.blockId,
+    courseId: link?.courseId,
     sceneName: record.sceneName,
     // Interruption facts and the session's notes ride along (slice 5k).
     interruptions: record.interruptions,
@@ -173,6 +186,8 @@ export function FocusLifecycle({
   onPhaseChange,
   onDraftChange,
   planLoading,
+  block,
+  subject,
   inRoom,
   lockRunning,
   lockStrict,
@@ -204,6 +219,14 @@ export function FocusLifecycle({
   const [starting, setStarting] = useState(false)
   // AMB-2704: what the device could not do at the moment of the press. It is said on the running
   // screen and never turned into a failed start.
+  // The block and the subject the session is started with, read by the record's save at the end.
+  const blockRef = useRef(block ?? null)
+  blockRef.current = block ?? null
+  const subjectRef = useRef(subject ?? null)
+  subjectRef.current = subject ?? null
+  // The outside-window warning is shown once per block, however many starts follow (AMB-2702 rule 5).
+  const warnedBlockRef = useRef<string | null>(null)
+  const [windowNote, setWindowNote] = useState(false)
   const [startNotice, setStartNotice] = useState<{
     problems: StartProblem[]
     retry: boolean
@@ -537,7 +560,11 @@ export function FocusLifecycle({
         d,
         todayBefore,
         {
-          saveRecord: (outcome, extra) => postRecord(outcome, extra),
+          saveRecord: (outcome, extra) =>
+            postRecord(outcome, extra, {
+              blockId: blockRef.current?.id,
+              courseId: subjectRef.current?.id,
+            }),
           saveNote: async (text) => {
             const res = await apiSend<{ note: { id: number | string } }>('/api/notes', 'POST', {
               title: text.slice(0, 80),
@@ -714,6 +741,7 @@ export function FocusLifecycle({
 
   const begin = useCallback(() => {
     setStarting(true)
+    setWindowNote(false)
     const today = dayKey(new Date(), new Date().getTimezoneOffset())
     const start = (todayBefore: number, problems: StartProblem[]) => {
       setStarting(false)
@@ -774,9 +802,41 @@ export function FocusLifecycle({
             .reduce((sum, s) => sum + s.focusedSeconds, 0),
         )
         .catch(() => 0)
+      // F14: a start from a block marks it in progress; a block that already is asks once first.
+      const planned = blockRef.current
+      if (planned !== null) {
+        const fresh = await apiGet<{ block?: { status: string | null } }>(
+          `/api/planner/blocks/${planned.id}`,
+        ).catch(() => null)
+        const alreadyInProgress = fresh?.block
+          ? fresh.block.status === BLOCK_IN_PROGRESS
+          : planned.state === 'started'
+        if (
+          secondSessionOnBlock(alreadyInProgress).asksOnce &&
+          !(await ask({
+            title: t('focBlockStart.secondSession.title'),
+            confirmLabel: t('focBlockStart.secondSession.confirm'),
+            cancelLabel: t('focus.confirm.cancel'),
+          }))
+        ) {
+          setStarting(false)
+          return
+        }
+        // The session starts whether or not the write lands; the record still carries the id.
+        await apiSend(`/api/planner/blocks/${planned.id}`, 'PATCH', {
+          status: BLOCK_IN_PROGRESS,
+        }).catch(() => null)
+        if (
+          warnedBlockRef.current !== planned.id &&
+          shouldWarn(new Date().toISOString(), planned, false)
+        ) {
+          warnedBlockRef.current = planned.id
+          setWindowNote(true)
+        }
+      }
       start(todayBefore, problems)
     })()
-  }, [onRequestLegacyStart, buildController, planLoading])
+  }, [onRequestLegacyStart, buildController, planLoading, ask, t])
 
   /** AMB-2704 rule 5: the retry asks the device again, and the line goes when it answers clean. */
   const retryStart = useCallback(() => {
@@ -1115,6 +1175,11 @@ export function FocusLifecycle({
     // lifecycle actions (break, discard) next to it.
     return (
       <div className="flex flex-wrap items-center justify-center gap-2">
+        {windowNote && (
+          <p className="w-full text-center text-xs text-tertiary" role="status">
+            {t('focBlockStart.outsideWindow')}
+          </p>
+        )}
         {startNotice !== null && (
           <p className="w-full text-center text-xs text-tertiary" role="status">
             {startNotice.problems.map((problem) => t(START_PROBLEM_KEYS[problem])).join(' ')}

@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -27,6 +27,13 @@ import {
   type FrictionGate,
 } from '@learning-hub/core/src/focus'
 import { parseHabitStartQuery } from '@learning-hub/core'
+import {
+  parseBlockStartQuery,
+  plannerBlockFromRow,
+  type PlannedBlockLike,
+} from '@learning-hub/core/focus/plan-handoff/block-mapper'
+import { prefill as prefillBlockLength } from '@learning-hub/core/focus/plan-handoff/plan-start'
+import { prefillFromBlock } from '@learning-hub/core/focus/start/planner-handoff'
 import {
   QUICK_EXIT_OFF,
   quickExit,
@@ -411,6 +418,48 @@ export default function FocusPage() {
   const numeralsPref = useStoredSetting<string>('language.numerals') ?? 'auto'
   const privacy: DisplayPrivacy = { shared: sharedOn, hideTitle: hideTitleOn }
   const { t: tShared } = useAppTranslator(locale ?? 'en')
+  // Opened from a plan block or a course link (F14, F6): `?block=<id>` and `?course=<id>&label=<text>`.
+  // Nothing starts from the link; it prefills the start screen and the learner still presses Start.
+  const [blockId, setBlockId] = useState<number | null>(null)
+  const [subject, setSubject] = useState<{ id: string; label: string } | null>(null)
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search)
+    const parsed = parseBlockStartQuery(q.get('block'), q.get('course'), q.get('label'))
+    setBlockId(parsed.blockId)
+    setSubject(parsed.subject)
+  }, [])
+  const blockQuery = useQuery<{ block: PlannedBlockLike }>({
+    queryKey: ['focus-start-block', blockId],
+    enabled: blockId !== null,
+    queryFn: () => apiGet<{ block: PlannedBlockLike }>(`/api/planner/blocks/${blockId}`),
+    retry: false,
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+  })
+  const startBlock = useMemo(
+    () =>
+      blockQuery.data
+        ? plannerBlockFromRow(blockQuery.data.block, {
+            fallbackZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+          })
+        : null,
+    [blockQuery.data],
+  )
+  // Once per block: the block's title and length become the task and the length, both still
+  // editable, and a block under the floor starts at the floor with the stated note.
+  const prefilledBlockRef = useRef<string | null>(null)
+  useEffect(() => {
+    if (!startBlock || prefilledBlockRef.current === startBlock.id) return
+    prefilledBlockRef.current = startBlock.id
+    const fromBlock = prefillFromBlock(startBlock)
+    const start = prefillBlockLength({
+      title: fromBlock.taskLabel ?? '',
+      minutes: fromBlock.plannedMinutes,
+    })
+    setMinutes(start.plannedMinutes)
+    if (fromBlock.taskLabel) setTask(fromBlock.taskLabel.slice(0, 200))
+    setPlanNote(planFloorNote(start.notes, tShared))
+  }, [startBlock, tShared])
   // Study-room membership (spec 08 file 13, AMB-1304). The locked screen renders
   // five elements and nothing else, so the control that changes membership lives
   // here on the page and the locked screen only shows the chip and the notices.
@@ -953,7 +1002,9 @@ export default function FocusPage() {
             }}
             onPhaseChange={setLifecyclePhase}
             onDraftChange={(draft) => setDraftMinutes(draft.plannedMinutes)}
-            planLoading={planQuery.isPending}
+            planLoading={planQuery.isPending || (blockId !== null && blockQuery.isPending)}
+            block={startBlock}
+            subject={subject}
             inRoom={room.inRoom}
             lockRunning={isMaxFocusActive}
             lockStrict={isMaxFocusActive}
@@ -980,6 +1031,20 @@ export default function FocusPage() {
                       setPlanNote(planFloorNote(start.notes, tShared))
                     }}
                   />
+                )}
+                {subject !== null && (
+                  <p className="text-xs text-tertiary" data-testid="focus-subject">
+                    {tShared('focBlockStart.subject', { label: subject.label })}
+                  </p>
+                )}
+                {blockQuery.isError && (
+                  <p
+                    role="status"
+                    className="text-xs text-tertiary"
+                    data-testid="focus-block-failed"
+                  >
+                    {tShared('focBlockStart.loadFailed')}
+                  </p>
                 )}
                 {planNote !== null && (
                   <p className="text-xs text-tertiary" data-testid="focus-plan-note">
