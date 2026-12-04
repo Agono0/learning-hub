@@ -216,6 +216,7 @@ import { en as en_pro_guest_reader } from './pro-guest-reader'
 import { en as en_quotes_library } from './quotes-library'
 import { en as en_remedial_panel } from './remedial-panel'
 import { en as en_rfg_retrieval_page } from './rfg-retrieval-page'
+import { en as en_s4_studio_labels } from './s4-studio-labels'
 import { en as en_t1_study_sync } from './t1-study-sync'
 import { en as en_t4_reachability } from './t4-reachability'
 import { en as en_t5_platform_edges } from './t5-platform-edges'
@@ -434,6 +435,7 @@ import { ar as ar_pro_guest_reader } from './pro-guest-reader.ar'
 import { ar as ar_quotes_library } from './quotes-library.ar'
 import { ar as ar_remedial_panel } from './remedial-panel.ar'
 import { ar as ar_rfg_retrieval_page } from './rfg-retrieval-page.ar'
+import { ar as ar_s4_studio_labels } from './s4-studio-labels.ar'
 import { ar as ar_t1_study_sync } from './t1-study-sync.ar'
 import { ar as ar_t4_reachability } from './t4-reachability.ar'
 import { ar as ar_t5_platform_edges } from './t5-platform-edges.ar'
@@ -663,6 +665,7 @@ export const LANE_FILES: Record<
   'quotes-library': { en: en_quotes_library, ar: ar_quotes_library },
   'remedial-panel': { en: en_remedial_panel, ar: ar_remedial_panel },
   'rfg-retrieval-page': { en: en_rfg_retrieval_page, ar: ar_rfg_retrieval_page },
+  's4-studio-labels': { en: en_s4_studio_labels, ar: ar_s4_studio_labels },
   't1-study-sync': { en: en_t1_study_sync, ar: ar_t1_study_sync },
   't4-reachability': { en: en_t4_reachability, ar: ar_t4_reachability },
   't5-platform-edges': { en: en_t5_platform_edges, ar: ar_t5_platform_edges },
