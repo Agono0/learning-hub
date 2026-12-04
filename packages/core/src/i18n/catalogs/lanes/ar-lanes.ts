@@ -90,6 +90,7 @@ import { ar as ar_c6_platform_server } from './c6-platform-server.ar'
 import { ar as ar_cap_capture_organize } from './cap-capture-organize.ar'
 import { ar as ar_cap_consent } from './cap-consent.ar'
 import { ar as ar_cap_i18n } from './cap-i18n.ar'
+import { ar as ar_cap_i18n_core } from './cap-i18n-core.ar'
 import { ar as ar_cap_provenance } from './cap-provenance.ar'
 import { ar as ar_cap_settings } from './cap-settings.ar'
 import { ar as ar_foc_block_start } from './foc-block-start.ar'
@@ -309,6 +310,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_cap_capture_organize,
   ar_cap_consent,
   ar_cap_i18n,
+  ar_cap_i18n_core,
   ar_cap_provenance,
   ar_cap_settings,
   ar_foc_block_start,

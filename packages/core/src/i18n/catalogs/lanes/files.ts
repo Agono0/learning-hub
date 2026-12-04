@@ -92,6 +92,7 @@ import { en as en_c6_platform_server } from './c6-platform-server'
 import { en as en_cap_capture_organize } from './cap-capture-organize'
 import { en as en_cap_consent } from './cap-consent'
 import { en as en_cap_i18n } from './cap-i18n'
+import { en as en_cap_i18n_core } from './cap-i18n-core'
 import { en as en_cap_provenance } from './cap-provenance'
 import { en as en_cap_settings } from './cap-settings'
 import { en as en_foc_block_start } from './foc-block-start'
@@ -309,6 +310,7 @@ import { ar as ar_c6_platform_server } from './c6-platform-server.ar'
 import { ar as ar_cap_capture_organize } from './cap-capture-organize.ar'
 import { ar as ar_cap_consent } from './cap-consent.ar'
 import { ar as ar_cap_i18n } from './cap-i18n.ar'
+import { ar as ar_cap_i18n_core } from './cap-i18n-core.ar'
 import { ar as ar_cap_provenance } from './cap-provenance.ar'
 import { ar as ar_cap_settings } from './cap-settings.ar'
 import { ar as ar_foc_block_start } from './foc-block-start.ar'
@@ -537,6 +539,7 @@ export const LANE_FILES: Record<
   'cap-capture-organize': { en: en_cap_capture_organize, ar: ar_cap_capture_organize },
   'cap-consent': { en: en_cap_consent, ar: ar_cap_consent },
   'cap-i18n': { en: en_cap_i18n, ar: ar_cap_i18n },
+  'cap-i18n-core': { en: en_cap_i18n_core, ar: ar_cap_i18n_core },
   'cap-provenance': { en: en_cap_provenance, ar: ar_cap_provenance },
   'cap-settings': { en: en_cap_settings, ar: ar_cap_settings },
   'foc-block-start': { en: en_foc_block_start, ar: ar_foc_block_start },

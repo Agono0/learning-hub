@@ -91,6 +91,7 @@ import { en as en_c6_platform_server } from './c6-platform-server'
 import { en as en_cap_capture_organize } from './cap-capture-organize'
 import { en as en_cap_consent } from './cap-consent'
 import { en as en_cap_i18n } from './cap-i18n'
+import { en as en_cap_i18n_core } from './cap-i18n-core'
 import { en as en_cap_provenance } from './cap-provenance'
 import { en as en_cap_settings } from './cap-settings'
 import { en as en_foc_block_start } from './foc-block-start'
@@ -310,6 +311,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_cap_capture_organize,
   en_cap_consent,
   en_cap_i18n,
+  en_cap_i18n_core,
   en_cap_provenance,
   en_cap_settings,
   en_foc_block_start,
