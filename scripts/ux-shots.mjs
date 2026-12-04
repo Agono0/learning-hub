@@ -588,14 +588,19 @@ export function buildManifest(
     const prior = old.get(route)
     let verdict = 'unrun'
     let states = []
+    // A row keeps the widths it was actually rendered at: a route seen only at 360 must not read as
+    // seen at 1280 because the generator's default list is wider.
+    let rowWidths = widths
     if (prior && prior.sha === sha) {
       if (prior.verdict) verdict = prior.verdict
+      if (verdict !== 'unrun' && Array.isArray(prior.widths) && prior.widths.length > 0)
+        rowWidths = prior.widths.filter((width) => widths.includes(width))
       if (Array.isArray(prior.states)) states = prior.states
     }
     if (results[name]) verdict = results[name]
     if (resultsStates[name]?.length)
       states = [...new Set([...states, ...resultsStates[name]])].sort()
-    return { route: route || '/', name, sha, widths, themes, verdict, states }
+    return { route: route || '/', name, sha, widths: rowWidths, themes, verdict, states }
   })
   return {
     generated: 'scripts/ux-shots.mjs',
