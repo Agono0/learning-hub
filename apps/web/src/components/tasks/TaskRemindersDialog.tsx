@@ -16,7 +16,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Bell, Trash2 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Button, IconButton, SelectField, Sheet, TextField, Toggle } from '@/ui'
-import { reportWriteFailure } from '@/lib/write-failure'
+import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 
 /** One reminder row as the handlers return it (core TaskReminder over JSON). */
 export interface TaskReminderRow {
