@@ -452,6 +452,8 @@ export async function drainOutboxDurably(
     }
     if (outcome === 'sent') {
       await store.remove(item.clientId)
+      // The row is gone, so an attachment queued behind it may go in this same pass.
+      stillHere.delete(item.clientId)
       result.sent += 1
     } else if (outcome === 'failed') {
       await store.put({
