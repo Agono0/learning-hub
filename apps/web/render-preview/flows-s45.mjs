@@ -31,17 +31,36 @@ const browser = await chromium.launch({
 const FLOWS = {
   '/zpd': {
     pre: [
-      ['radio'], ['btn', 'أرسل الإجابة المستقلة'], ['shot', 'pre'],
-      ['btn', 'تابع إلى التعلم بالوساطة'], ['btn', 'تلميح'], ['btn', 'Hint'], ['shot', 'mediated-hint'],
-      ['radio'], ['btn', 'ثبّت الحل بالوساطة'], ['shot', 'mediated'],
-      ['btn', 'انتقل إلى الاختبار البعدي'], ['radio'], ['btn', 'ثبّت تقييم الاختبار البعدي'], ['shot', 'post'],
-      ['btn', 'رادار ZPD'], ['shot', 'radar'],
-      ['btn', 'بوتقة مسافة النقل'], ['radio'], ['btn', 'تحقق من حل النقل'], ['shot', 'transfer'],
-      ['btn', 'حزمة FSRS-6 بالوساطة'], ['btn', 'صدّر الحزمة'], ['btn', 'تمت مزامنة'], ['shot', 'deck'],
+      ['radio'],
+      ['btn', 'أرسل الإجابة المستقلة'],
+      ['shot', 'pre'],
+      ['btn', 'تابع إلى التعلم بالوساطة'],
+      ['btn', 'تلميح'],
+      ['btn', 'Hint'],
+      ['shot', 'mediated-hint'],
+      ['radio'],
+      ['btn', 'ثبّت الحل بالوساطة'],
+      ['shot', 'mediated'],
+      ['btn', 'انتقل إلى الاختبار البعدي'],
+      ['radio'],
+      ['btn', 'ثبّت تقييم الاختبار البعدي'],
+      ['shot', 'post'],
+      ['btn', 'رادار ZPD'],
+      ['shot', 'radar'],
+      ['btn', 'بوتقة مسافة النقل'],
+      ['radio'],
+      ['btn', 'تحقق من حل النقل'],
+      ['shot', 'transfer'],
+      ['btn', 'حزمة FSRS-6 بالوساطة'],
+      ['btn', 'صدّر الحزمة'],
+      ['btn', 'تمت مزامنة'],
+      ['shot', 'deck'],
     ],
   },
   '/equilibrium': { tabs: ['٢. رسم الاتساق', '٣. بوتقة معايرة بريير', '٤. بطاقات FSRS المعرفية'] },
-  '/flexibility': { tabs: ['٢. بوتقة القبعات الست', '٣. فخاخ التحيز الاختزالي', '٤. بطاقات FSRS للنقل'] },
+  '/flexibility': {
+    tabs: ['٢. بوتقة القبعات الست', '٣. فخاخ التحيز الاختزالي', '٤. بطاقات FSRS للنقل'],
+  },
   '/epistemic': { tabs: ['٢. رسم شبكة التواقع', '٣. الفضاء المعرفي', '٤. معالجة الفجوة'] },
   '/deliberate': { tabs: ['تدريبات العجز', 'بوتقة', 'تصنيف الأخطاء', 'حزمة'] },
   '/contrasting': { tabs: ['٢. اخترع', 'Telling', '٤. النقل البعيد'] },
@@ -73,7 +92,9 @@ for (const route of routes) {
       page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 200)))
       await page.addInitScript(
         ({ t, l, d }) => {
-          try { window.localStorage.setItem('language.locale', JSON.stringify(l)) } catch (e) {}
+          try {
+            window.localStorage.setItem('language.locale', JSON.stringify(l))
+          } catch (e) {}
           document.addEventListener('DOMContentLoaded', () => {
             document.documentElement.classList.toggle('dark', t === 'dark')
             document.documentElement.lang = l
@@ -87,18 +108,46 @@ for (const route of routes) {
       const base = route.replace(/\W+/g, '_').replace(/^_/, '')
       const shot = async (name) => {
         const text = await page.evaluate(() => document.getElementById('root')?.innerText || '')
-        const latin = text.split('\n').map((l) => l.trim()).filter((l) => l.length > 2 && /[A-Za-z]/.test(l) && !/[؀-ۿ]/.test(l))
-        const sw = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth])
+        const latin = text
+          .split('\n')
+          .map((l) => l.trim())
+          .filter((l) => l.length > 2 && /[A-Za-z]/.test(l) && !/[؀-ۿ]/.test(l))
+        const sw = await page.evaluate(() => [
+          document.documentElement.scrollWidth,
+          document.documentElement.clientWidth,
+        ])
         const f = `${base}-${name}-${width}-${theme}.png`
         await page.screenshot({ path: path.join(out, f), fullPage: true })
-        fs.appendFileSync(path.join(out, 'flows.jsonl'), JSON.stringify({ route, name, width, theme, file: f, sideways: sw[0] > sw[1], errors: errors.slice(0, 3), latin: latin.slice(0, 60) }) + '\n')
+        fs.appendFileSync(
+          path.join(out, 'flows.jsonl'),
+          JSON.stringify({
+            route,
+            name,
+            width,
+            theme,
+            file: f,
+            sideways: sw[0] > sw[1],
+            errors: errors.slice(0, 3),
+            latin: latin.slice(0, 60),
+          }) + '\n',
+        )
         console.log(f, 'latin', latin.length, errors.length ? 'ERR ' + errors[0] : '')
       }
       if (flow.pre) {
         for (const [k, a] of flow.pre) {
           if (k === 'shot') await shot(a)
-          else if (k === 'radio') await page.locator('[role=radio]:visible:not([disabled])').first().click({ timeout: 800 }).catch(() => {})
-          else await page.locator('button:visible:not([disabled])', { hasText: a }).first().click({ timeout: 800 }).catch(() => {})
+          else if (k === 'radio')
+            await page
+              .locator('[role=radio]:visible:not([disabled])')
+              .first()
+              .click({ timeout: 800 })
+              .catch(() => {})
+          else
+            await page
+              .locator('button:visible:not([disabled])', { hasText: a })
+              .first()
+              .click({ timeout: 800 })
+              .catch(() => {})
           await page.waitForTimeout(120)
         }
       } else {
@@ -106,7 +155,11 @@ for (const route of routes) {
         await shot('t0')
         let i = 1
         for (const tab of flow.tabs) {
-          await page.locator('button:visible', { hasText: tab }).first().click({ timeout: 800 }).catch(() => {})
+          await page
+            .locator('button:visible', { hasText: tab })
+            .first()
+            .click({ timeout: 800 })
+            .catch(() => {})
           await page.waitForTimeout(150)
           await clickVisible(page, 8)
           await shot('t' + i++)
