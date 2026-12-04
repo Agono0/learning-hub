@@ -23,7 +23,7 @@ import { fileURLToPath } from 'node:url'
 import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { MOTION_SURFACES } from '../src/motion/surfaces'
+import { MOTION_SURFACES, type MotionSurfaceSpec } from '../src/motion/surfaces'
 import { MotionSurface } from '../src/motion/MotionSurface'
 import { turnOffsets } from '../src/motion/direction'
 
@@ -156,7 +156,7 @@ describe('registry honesty', () => {
 
   it('every registered surface is either used by code or says where its motion lives', () => {
     const orphaned: string[] = []
-    for (const [id, spec] of Object.entries(MOTION_SURFACES)) {
+    for (const [id, spec] of Object.entries(MOTION_SURFACES) as [string, MotionSurfaceSpec][]) {
       const used = consumers.some(
         ([, code]) => code.includes(`'${id}'`) || code.includes(`"${id}"`),
       )
@@ -169,7 +169,7 @@ describe('registry honesty', () => {
 
   it('points every implementedIn at a file that exists', () => {
     const missing: string[] = []
-    for (const [id, spec] of Object.entries(MOTION_SURFACES)) {
+    for (const [id, spec] of Object.entries(MOTION_SURFACES) as [string, MotionSurfaceSpec][]) {
       if (!spec.implementedIn) continue
       const path = spec.implementedIn.split(' (')[0]
       if (!existsSync(join(WEB, path))) missing.push(`${id} -> ${path}`)

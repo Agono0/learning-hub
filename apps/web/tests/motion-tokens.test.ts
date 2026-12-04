@@ -13,7 +13,7 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { duration, ease, spring, story } from '../src/motion/tokens'
-import { MOTION_SURFACES } from '../src/motion/surfaces'
+import { MOTION_SURFACES, type MotionArchetype } from '../src/motion/surfaces'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const css = readFileSync(resolve(here, '../app/globals.css'), 'utf8').replace(
@@ -81,11 +81,19 @@ describe('the surface registry stays honest', () => {
     }
   })
 
-  it('marks static surfaces as static and keeps scrub for story surfaces only', () => {
+  it('marks static surfaces as static', () => {
     for (const [id, spec] of Object.entries(MOTION_SURFACES)) {
       if (spec.archetype === 'static') expect(spec.purpose, `${id}`).toBe('static')
-      if (spec.archetype === 'scrub-story') expect(id.startsWith('story.'), `${id}`).toBe(true)
     }
+  })
+
+  it('keeps scrub reserved: no surface is registered as a story surface', () => {
+    // `scrub-story` stays in the archetype union so a story surface can use it the day one
+    // exists, but nothing may register it while the app has no hero or narrative section.
+    const scrubbing = Object.entries(MOTION_SURFACES).filter(
+      ([, spec]) => (spec.archetype as MotionArchetype) === 'scrub-story',
+    )
+    expect(scrubbing.map(([id]) => id)).toEqual([])
   })
 
   it('registers the no-animation zones the motion law names', () => {
