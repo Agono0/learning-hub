@@ -136,6 +136,7 @@ export const GET = withRoute(async (req: Request) => {
         sender: item.sender,
         subject: item.subject,
         receivedAt: Date.parse(item.receivedAt),
+        reason: item.reason,
       })),
     ).rows,
     // Every row in `held` is still open, so each one counts as held.

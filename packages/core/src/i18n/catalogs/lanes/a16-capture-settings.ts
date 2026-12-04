@@ -71,6 +71,9 @@ export const en: Record<string, string> = {
   'capture.mail.remove': 'Remove',
   'capture.mail.unblock': 'Unblock',
   'capture.mail.heldTitle': 'Held mail',
+  'capture.mail.hold.daily-messages': 'Over the daily message limit.',
+  'capture.mail.hold.daily-bytes': 'Over the daily storage limit.',
+  'capture.mail.hold.sender-hourly': '{sender} sent more than the hourly limit.',
   'capture.mail.heldEmpty':
     'Nothing is held. Mail over your daily limit waits here instead of bouncing.',
   'capture.mail.release': 'Keep it',

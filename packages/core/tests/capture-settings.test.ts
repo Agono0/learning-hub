@@ -213,8 +213,23 @@ describe('address settings', () => {
 
   it('warns before rotating and lists held mail with both actions', () => {
     expect(rotationWarning().graceHours).toBe(24)
-    const held = heldRows([{ id: 'h1', sender: 'a@x', subject: 'Hi', receivedAt: T0 }])
+    const held = heldRows([
+      { id: 'h1', sender: 'a@x', subject: 'Hi', receivedAt: T0, reason: 'daily-messages' },
+    ])
     expect(held.rows[0]).toMatchObject({ release: true, delete: true })
+  })
+
+  it('carries the reason the receiver produced, and only reasons it can produce', () => {
+    const rows = heldRows([
+      { id: 'h1', sender: 'a@x', subject: 'Hi', receivedAt: T0, reason: 'sender-hourly' },
+      { id: 'h2', sender: 'b@x', subject: 'Hi', receivedAt: T0, reason: 'daily-bytes' },
+      { id: 'h3', sender: 'c@x', subject: 'Hi', receivedAt: T0, reason: 'invented-by-a-test' },
+    ]).rows
+    // The hourly limit is per sender, so its wording names the sender the row already has.
+    expect(rows[0].reason).toEqual({ key: 'capture.mail.hold.sender-hourly', namesSender: true })
+    expect(rows[1].reason).toEqual({ key: 'capture.mail.hold.daily-bytes', namesSender: false })
+    // A reason outside the receiver's vocabulary has no wording: nothing rather than a raw key.
+    expect(rows[2].reason).toBeNull()
   })
 
   it('accepts an address or a domain and counts a domain rule', () => {

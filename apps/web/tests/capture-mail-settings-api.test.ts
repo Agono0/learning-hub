@@ -161,9 +161,10 @@ describe('held mail', () => {
     })
     const listed = await (await get()).json()
     expect(listed.heldCount).toBe(1)
-    expect(listed.held.some((item: { subject: string }) => item.subject === 'Over the limit')).toBe(
-      true,
-    )
+    const row = listed.held.find((item: { subject: string }) => item.subject === 'Over the limit')
+    expect(row).toBeTruthy()
+    // The reason the receiver stored reaches the panel, as a catalog key rather than a code.
+    expect(row.reason).toEqual({ key: 'capture.mail.hold.daily-messages', namesSender: false })
     const released = await post({ action: 'release-held', id })
     expect(released.status).toBe(200)
     const after = await (await get()).json()

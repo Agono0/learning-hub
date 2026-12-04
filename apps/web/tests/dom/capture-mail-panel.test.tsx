@@ -43,6 +43,7 @@ const SETTINGS = {
       sender: 'busy@example.com',
       subject: 'Over the limit',
       receivedAt: Date.parse('2026-12-03T10:00:00.000Z'),
+      reason: { key: 'capture.mail.hold.sender-hourly', namesSender: true },
       release: true,
       delete: true,
     },
@@ -128,6 +129,8 @@ describe('settings → capture → the address', () => {
     expect(document.body.textContent).toContain('Storage used: 3 of 200 MB.')
     expect(document.body.textContent).toContain('December 3, 2026')
     expect(screen.getByText('Held mail (1)')).toBeTruthy()
+    // The hold reason is UI copy, and the hourly one names the sender the row already shows.
+    expect(document.body.textContent).toContain('busy@example.com sent more than the hourly limit.')
     fireEvent.click(screen.getByRole('button', { name: 'Keep it' }))
     await waitFor(() => expect(sends).toHaveLength(1))
     expect(sends[0].body).toEqual({ action: 'release-held', id: 7 })
@@ -158,6 +161,9 @@ describe('settings → capture → the address', () => {
     try {
       render(<CaptureMailPanel />)
       await screen.findByText('بريد محتجَز (1)')
+      // The translator wraps a Latin parameter in bidi isolates, so compare without them.
+      const text = (document.body.textContent ?? '').replace(/[\u2066-\u2069]/g, '')
+      expect(text).toContain('أرسل busy@example.com أكثر من الحد المسموح في الساعة.')
       expect(document.body.textContent).not.toMatch(/capture\.(mail|console)\./)
     } finally {
       window.localStorage.removeItem('language.locale')
