@@ -32,6 +32,7 @@ import {
   PerspectiveLens,
   ThinkingHatType,
 } from '@learning-hub/core/flexibility/cognitive-flexibility-engine'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { Badge } from './Feedback'
 import { ProgressBar } from './Progress'
 import { MotionSurface } from '@/motion'
@@ -50,42 +51,42 @@ const HAT_CONFIG: Record<
   { label: string; icon: React.ElementType; color: string; bg: string; border: string }
 > = {
   white_hat: {
-    label: 'White: Facts & Data',
+    label: 's54.flexibility.hat-white',
     icon: HelpCircle,
     color: 'text-neutral-900 dark:text-slate-100',
     bg: 'bg-neutral-200/50 dark:bg-slate-700/50',
     border: 'border-slate-500/40',
   },
   red_hat: {
-    label: 'Red: Gut & Emotion',
+    label: 's54.flexibility.hat-red',
     icon: Flame,
     color: 'text-danger-text',
     bg: 'bg-rose-50 dark:bg-rose-950/40',
     border: 'border-rose-500/40',
   },
   black_hat: {
-    label: 'Black: Risk & Traps',
+    label: 's54.flexibility.hat-black',
     icon: ShieldAlert,
     color: 'text-status-warning-text',
     bg: 'bg-amber-50 dark:bg-amber-950/40',
     border: 'border-amber-500/40',
   },
   yellow_hat: {
-    label: 'Yellow: Upsides & Value',
+    label: 's54.flexibility.hat-yellow',
     icon: Sparkles,
     color: 'text-yellow-700 dark:text-yellow-400',
     bg: 'bg-yellow-50 dark:bg-yellow-950/40',
     border: 'border-yellow-500/40',
   },
   green_hat: {
-    label: 'Green: Lateral Moves',
+    label: 's54.flexibility.hat-green',
     icon: Lightbulb,
     color: 'text-status-success-text',
     bg: 'bg-emerald-50 dark:bg-emerald-950/40',
     border: 'border-emerald-500/40',
   },
   blue_hat: {
-    label: 'Blue: Orchestration',
+    label: 's54.flexibility.hat-blue',
     icon: Compass,
     color: 'text-status-info-text',
     bg: 'bg-sky-50 dark:bg-sky-950/40',
@@ -98,24 +99,24 @@ const LENS_CONFIG: Record<
   { label: string; icon: React.ElementType; desc: string }
 > = {
   mechanistic_technical: {
-    label: 'Mechanistic',
+    label: 's54.flexibility.lens-mechanistic',
     icon: Cpu,
-    desc: 'Throughput, algorithms & physical architectures',
+    desc: 's54.flexibility.lens-mechanistic-desc',
   },
   socio_economic: {
-    label: 'Socio-Economic',
+    label: 's54.flexibility.lens-socio-economic',
     icon: Scale,
-    desc: 'Market incentives, costs, human coordination',
+    desc: 's54.flexibility.lens-socio-economic-desc',
   },
   ecological_systemic: {
-    label: 'Ecological',
+    label: 's54.flexibility.lens-ecological',
     icon: Globe,
-    desc: 'Feedback loops, environmental resilience',
+    desc: 's54.flexibility.lens-ecological-desc',
   },
   teleological_ethical: {
-    label: 'Ethical',
+    label: 's54.flexibility.lens-ethical',
     icon: Eye,
-    desc: 'Stakeholder equity, purpose, moral alignment',
+    desc: 's54.flexibility.lens-ethical-desc',
   },
 }
 
@@ -195,7 +196,10 @@ export function CognitiveFlexibilityHUD({
           </div>
           <ProgressBar value={evaluation.cognitiveFlexibilityScore / 100} />
           <span className="text-10 text-tertiary">
-            {evaluation.hatCoverageCount}/6 Hats · {evaluation.lensCoverageCount}/4 Lenses
+            {t('s54.flexibility.coverage', {
+              hats: evaluation.hatCoverageCount,
+              lenses: evaluation.lensCoverageCount,
+            })}
           </span>
         </div>
       </div>
@@ -208,8 +212,7 @@ export function CognitiveFlexibilityHUD({
             <span className="font-bold uppercase tracking-wider text-danger-text">
               {t('s4h.cognitiveflexibilityhud.07')}
             </span>{' '}
-            You are analyzing this ill-structured problem primarily through a single mode. Activate
-            opposing hats (Yellow/Green or Black/Red) to break out of this cognitive rut.
+            {t('s54.flexibility.rigidity-body')}
           </div>
         </div>
       )}
@@ -245,7 +248,7 @@ export function CognitiveFlexibilityHUD({
                 <span
                   className={`text-xs font-medium truncate ${isSelected ? config.color : 'text-secondary'}`}
                 >
-                  {config.label.split(':')[0]}
+                  {t(config.label).split(':')[0]}
                 </span>
               </button>
             )
@@ -287,10 +290,10 @@ export function CognitiveFlexibilityHUD({
                   <span
                     className={`text-xs font-bold ${isSelected ? 'text-status-info-text' : 'text-neutral-900 dark:text-slate-200'}`}
                   >
-                    {config.label}
+                    {t(config.label)}
                   </span>
                 </div>
-                <span className="text-10 leading-tight text-faint truncate">{config.desc}</span>
+                <span className="text-10 leading-tight text-faint truncate">{t(config.desc)}</span>
               </button>
             )
           })}

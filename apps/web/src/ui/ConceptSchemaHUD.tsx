@@ -4,6 +4,7 @@ import React from 'react'
 import { AlertTriangle, Brain, CheckCircle2, GitBranch, Network, Sparkles } from 'lucide-react'
 import { type SchemaRigorMetrics, type SubsumptionRole } from '@learning-hub/core/knowledge-graph'
 import { cx } from './cx'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
 
 export interface ConceptSchemaHUDProps {
@@ -21,6 +22,7 @@ export function ConceptSchemaHUD({
   activeConceptLabel,
   className,
 }: ConceptSchemaHUDProps) {
+  const { t } = useAppTranslator()
   const {
     totalNodes,
     totalPropositions,
@@ -36,15 +38,15 @@ export function ConceptSchemaHUD({
   const formatRoleLabel = (role: SubsumptionRole): string => {
     switch (role) {
       case 'root_anchor':
-        return 'Root Anchor Schema'
+        return t('s54.concept-schema.role-root')
       case 'derivative_subsumption':
-        return 'Derivative Subsumption'
+        return t('s54.concept-schema.role-derivative')
       case 'correlative_subsumption':
-        return 'Correlative Subsumption'
+        return t('s54.concept-schema.role-correlative')
       case 'superordinate_synthesis':
-        return 'Superordinate Synthesis'
+        return t('s54.concept-schema.role-superordinate')
       case 'combinatorial_link':
-        return 'Combinatorial Learning'
+        return t('s54.concept-schema.role-combinatorial')
     }
   }
 
@@ -69,7 +71,7 @@ export function ConceptSchemaHUD({
           </span>
           <div>
             <span className="text-10 font-bold uppercase tracking-wider text-faint block">
-              Ausubel-Novak Propositional Schema
+              {t('s54.concept-schema.engine')}
             </span>
             <span className="text-xs font-bold text-neutral-900 dark:text-white">
               {domain.replace('_', ' ').toUpperCase()} • {schemaTitle}
@@ -82,13 +84,17 @@ export function ConceptSchemaHUD({
           {highSeverityAnomalies > 0 ? (
             <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-1 text-11 font-extrabold text-status-warning-text animate-pulse">
               <AlertTriangle className="h-3.5 w-3.5 text-status-warning-text" />
-              {highSeverityAnomalies} Misconception{' '}
-              {highSeverityAnomalies === 1 ? 'Anomaly' : 'Anomalies'}
+              {t(
+                highSeverityAnomalies === 1
+                  ? 's54.concept-schema.anomaly-one'
+                  : 's54.concept-schema.anomaly-many',
+                { n: highSeverityAnomalies },
+              )}
             </span>
           ) : (
             <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-11 font-extrabold text-status-success-text">
               <CheckCircle2 className="h-3.5 w-3.5 text-status-success-text" />
-              Scientifically Sound Schema
+              {t('s54.concept-schema.sound')}
             </span>
           )}
 
@@ -106,7 +112,7 @@ export function ConceptSchemaHUD({
         {/* Metric 1: Propositional Validity Score */}
         <div className="p-3">
           <span className="text-10 uppercase font-semibold text-faint block mb-0.5">
-            Propositional Validity (PVS)
+            {t('s54.concept-schema.pvs')}
           </span>
           <div className="flex items-center justify-center gap-1.5">
             <span
@@ -121,7 +127,9 @@ export function ConceptSchemaHUD({
             >
               {Math.round(propositionalValidityScore * 100)}%
             </span>
-            <span className="text-10 text-faint font-mono">({totalPropositions} props)</span>
+            <span className="text-10 text-faint font-mono">
+              {t('s54.concept-schema.props', { n: totalPropositions })}
+            </span>
           </div>
           <span className="text-10 text-tertiary">Novak (1984) Precision</span>
         </div>
@@ -129,21 +137,21 @@ export function ConceptSchemaHUD({
         {/* Metric 2: Cross-Link Synthesis Ratio */}
         <div className="p-3">
           <span className="text-10 uppercase font-semibold text-faint block mb-0.5">
-            Cross-Link Synthesis (CSD)
+            {t('s54.concept-schema.csd')}
           </span>
           <div className="flex items-center justify-center gap-1.5">
             <span className="font-mono text-base font-black text-status-info-text">
               {Math.round(crossLinkSynthesisRatio * 100)}%
             </span>
-            <span className="text-10 text-faint font-mono">lateral</span>
+            <span className="text-10 text-faint font-mono">{t('s54.concept-schema.lateral')}</span>
           </div>
-          <span className="text-10 text-tertiary">Creative Schema Leap</span>
+          <span className="text-10 text-tertiary">{t('s54.concept-schema.leap')}</span>
         </div>
 
         {/* Metric 3: Meaningful Learning Index */}
         <div className="p-3">
           <span className="text-10 uppercase font-semibold text-faint block mb-0.5">
-            Meaningful Learning Index
+            {t('s54.concept-schema.mli')}
           </span>
           <div className="flex items-center justify-center gap-1.5">
             <span className="font-mono text-base font-black text-indigo-700 dark:text-indigo-300">
@@ -162,7 +170,7 @@ export function ConceptSchemaHUD({
         {/* Metric 4: Dominant Assimilation Mode */}
         <div className="p-3">
           <span className="text-10 uppercase font-semibold text-faint block mb-0.5">
-            Dominant Assimilation
+            {t('s54.concept-schema.dominant')}
           </span>
           <div className="flex items-center justify-center gap-1">
             <span className="font-mono text-xs font-bold text-neutral-900 dark:text-white">
@@ -170,7 +178,10 @@ export function ConceptSchemaHUD({
             </span>
           </div>
           <span className="text-10 text-tertiary">
-            Depth: {hierarchicalDepth} Levels • {totalNodes} Nodes
+            {t('s54.concept-schema.depth', {
+              depth: hierarchicalDepth,
+              nodes: totalNodes,
+            })}
           </span>
         </div>
       </div>
@@ -180,10 +191,9 @@ export function ConceptSchemaHUD({
         <div className="flex items-center gap-2 text-secondary">
           <Sparkles className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
           <span>
-            Ausubelian Assimilation:{' '}
+            {t('s54.concept-schema.assimilation')}{' '}
             <strong className="text-neutral-900 dark:text-white">
-              Meaningful learning subsumes concepts into hierarchical propositions rather than rote
-              associations.
+              {t('s54.concept-schema.assimilation-body')}
             </strong>
           </span>
         </div>
@@ -191,7 +201,10 @@ export function ConceptSchemaHUD({
         <div className="flex items-center gap-2">
           <GitBranch className="h-3.5 w-3.5 text-faint" />
           <span className="text-faint font-mono text-11">
-            {totalNodes} concepts • {totalPropositions} propositions
+            {t('s54.concept-schema.counts', {
+              nodes: totalNodes,
+              props: totalPropositions,
+            })}
           </span>
         </div>
       </div>

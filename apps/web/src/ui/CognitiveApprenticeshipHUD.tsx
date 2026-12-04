@@ -12,6 +12,7 @@ import {
   type ApprenticeshipStage,
   type ParticipationLevel,
 } from '@learning-hub/core/apprenticeship'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { Badge, Panel, ProgressBar } from '@/ui'
 import { Brain, CheckCircle2, Compass, Eye, Layers, Sparkles, Users } from 'lucide-react'
 
@@ -23,12 +24,30 @@ export interface CognitiveApprenticeshipHUDProps {
 }
 
 const STAGE_LABELS: Record<ApprenticeshipStage, { name: string; desc: string }> = {
-  modeling: { name: '1. Modeling', desc: 'Observe expert think-aloud traces' },
-  coaching: { name: '2. Coaching', desc: 'Guided hints and diagnostic prompts' },
-  scaffolding: { name: '3. Scaffolding', desc: 'Structured problem decompositions' },
-  articulation: { name: '4. Articulation', desc: 'Extract & verbalize tacit heuristics' },
-  reflection: { name: '5. Reflection', desc: 'Contrast novice vs expert models' },
-  exploration: { name: '6. Exploration', desc: 'Autonomous problem formulation' },
+  modeling: {
+    name: 's54.apprenticeship.stage-modeling',
+    desc: 's54.apprenticeship.stage-modeling-desc',
+  },
+  coaching: {
+    name: 's54.apprenticeship.stage-coaching',
+    desc: 's54.apprenticeship.stage-coaching-desc',
+  },
+  scaffolding: {
+    name: 's54.apprenticeship.stage-scaffolding',
+    desc: 's54.apprenticeship.stage-scaffolding-desc',
+  },
+  articulation: {
+    name: 's54.apprenticeship.stage-articulation',
+    desc: 's54.apprenticeship.stage-articulation-desc',
+  },
+  reflection: {
+    name: 's54.apprenticeship.stage-reflection',
+    desc: 's54.apprenticeship.stage-reflection-desc',
+  },
+  exploration: {
+    name: 's54.apprenticeship.stage-exploration',
+    desc: 's54.apprenticeship.stage-exploration-desc',
+  },
 }
 
 const PARTICIPATION_TITLES: Record<
@@ -36,25 +55,25 @@ const PARTICIPATION_TITLES: Record<
   { title: string; color: string; desc: string }
 > = {
   peripheral_observer: {
-    title: 'Peripheral Observer',
+    title: 's54.apprenticeship.participation-peripheral',
     color:
       'bg-neutral-100 text-tertiary border-neutral-200 dark:bg-neutral-800 dark:border-hub-border',
-    desc: 'Observing expert work artifacts from the legitimate periphery',
+    desc: 's54.apprenticeship.participation-peripheral-desc',
   },
   guided_contributor: {
-    title: 'Guided Contributor',
+    title: 's54.apprenticeship.participation-guided',
     color: 'bg-blue-500/10 text-blue-500 border-blue-500/30',
-    desc: 'Executing sub-tasks with active scaffolds and hints',
+    desc: 's54.apprenticeship.participation-guided-desc',
   },
   autonomous_practitioner: {
-    title: 'Autonomous Practitioner',
+    title: 's54.apprenticeship.participation-autonomous',
     color: 'bg-emerald-500/10 text-status-success-text border-emerald-500/30',
-    desc: 'Operating independently with faded cognitive scaffolds',
+    desc: 's54.apprenticeship.participation-autonomous-desc',
   },
   master_modeler: {
-    title: 'Master Modeler',
+    title: 's54.apprenticeship.participation-master',
     color: 'bg-purple-500/10 text-ac-text border-purple-500/30',
-    desc: 'Modeling tacit heuristics and coaching future apprentices',
+    desc: 's54.apprenticeship.participation-master-desc',
   },
 }
 
@@ -64,6 +83,7 @@ export function CognitiveApprenticeshipHUD({
   onSelectStage,
   className = '',
 }: CognitiveApprenticeshipHUDProps) {
+  const { t } = useAppTranslator()
   const participation = PARTICIPATION_TITLES[metrics.participationLevel]
   const stages: ApprenticeshipStage[] = [
     'modeling',
@@ -85,14 +105,14 @@ export function CognitiveApprenticeshipHUD({
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-sm font-semibold text-strong">
-                Cognitive Apprenticeship Status
+                {t('s54.apprenticeship.title')}
               </span>
               <Badge className={`text-10 font-medium border ${participation.color}`}>
                 <Users className="mr-1 h-3 w-3 inline" />
-                {participation.title}
+                {t(participation.title)}
               </Badge>
             </div>
-            <p className="text-xs text-tertiary mt-0.5">{participation.desc}</p>
+            <p className="text-xs text-tertiary mt-0.5">{t(participation.desc)}</p>
           </div>
         </div>
 
@@ -100,7 +120,7 @@ export function CognitiveApprenticeshipHUD({
         <div className="flex flex-wrap items-center gap-3 text-xs">
           <div className="panel-inset flex items-center gap-1.5 px-2.5 py-1.5">
             <Brain className="h-3.5 w-3.5 text-ac-text dark:text-indigo-400" />
-            <span className="text-tertiary">Tacit Extraction:</span>
+            <span className="text-tertiary">{t('s54.apprenticeship.tacit-extraction')}</span>
             <span className="font-bold text-strong">
               {Math.round(metrics.tacitExtractionRate * 100)}%
             </span>
@@ -108,13 +128,13 @@ export function CognitiveApprenticeshipHUD({
 
           <div className="panel-inset flex items-center gap-1.5 px-2.5 py-1.5">
             <Layers className="h-3.5 w-3.5 text-blue-500" />
-            <span className="text-tertiary">Fading Index:</span>
+            <span className="text-tertiary">{t('s54.apprenticeship.fading-index')}</span>
             <span className="font-bold text-strong">{Math.round(metrics.fadingIndex * 100)}%</span>
           </div>
 
           <div className="panel-inset flex items-center gap-1.5 px-2.5 py-1.5">
             <Sparkles className="h-3.5 w-3.5 text-status-warning-text" />
-            <span className="text-tertiary">Principles:</span>
+            <span className="text-tertiary">{t('s54.apprenticeship.principles')}</span>
             <span className="font-bold text-strong">
               {metrics.extractedPrincipleCount}/{metrics.totalAvailablePrinciples}
             </span>
@@ -127,11 +147,12 @@ export function CognitiveApprenticeshipHUD({
         <div className="flex items-center justify-between text-xs text-tertiary">
           <span className="font-medium text-strong flex items-center gap-1.5">
             <Eye className="h-3.5 w-3.5 text-ac-text dark:text-indigo-400" />
-            Collins-Brown Pedagogical Progression
+            {t('s54.apprenticeship.progression')}
           </span>
           <span>
-            Stage Readiness: {Object.values(metrics.stageReadiness).filter(Boolean).length}/6
-            Unlocked
+            {t('s54.apprenticeship.readiness', {
+              count: Object.values(metrics.stageReadiness).filter(Boolean).length,
+            })}
           </span>
         </div>
 
@@ -160,11 +181,11 @@ export function CognitiveApprenticeshipHUD({
                       isCurrent ? 'text-ac-text dark:text-indigo-400' : 'text-strong'
                     }`}
                   >
-                    {info.name}
+                    {t(info.name)}
                   </span>
                   {isUnlocked && <CheckCircle2 className="h-3 w-3 text-status-success-text" />}
                 </div>
-                <span className="text-10 text-tertiary mt-1 line-clamp-1">{info.desc}</span>
+                <span className="text-10 text-tertiary mt-1 line-clamp-1">{t(info.desc)}</span>
               </button>
             )
           })}
@@ -175,9 +196,12 @@ export function CognitiveApprenticeshipHUD({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
         <div className="space-y-1.5">
           <div className="flex justify-between text-11">
-            <span className="text-tertiary">Tacit Heuristic Mastery</span>
+            <span className="text-tertiary">{t('s54.apprenticeship.tacit-mastery')}</span>
             <span className="font-medium text-strong">
-              {metrics.extractedPrincipleCount} of {metrics.totalAvailablePrinciples} Maxims
+              {t('s54.apprenticeship.maxims', {
+                done: metrics.extractedPrincipleCount,
+                total: metrics.totalAvailablePrinciples,
+              })}
             </span>
           </div>
           <ProgressBar value={metrics.tacitExtractionRate} />
@@ -185,9 +209,9 @@ export function CognitiveApprenticeshipHUD({
 
         <div className="space-y-1.5">
           <div className="flex justify-between text-11">
-            <span className="text-tertiary">Pedagogical Fading (Scaffold Removal)</span>
+            <span className="text-tertiary">{t('s54.apprenticeship.fading')}</span>
             <span className="font-medium text-strong">
-              {Math.round(metrics.fadingIndex * 100)}% Autonomy
+              {t('s54.apprenticeship.autonomy', { n: Math.round(metrics.fadingIndex * 100) })}
             </span>
           </div>
           <ProgressBar value={metrics.fadingIndex} />

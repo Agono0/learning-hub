@@ -9,6 +9,7 @@ import {
   type MasteryDecision,
 } from '@learning-hub/core/practice'
 import { cx } from './cx'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
 
 export interface AdaptiveExamHUDProps {
@@ -34,6 +35,7 @@ export function AdaptiveExamHUD({
   currentItem,
   className,
 }: AdaptiveExamHUDProps) {
+  const { t } = useAppTranslator()
   const percentile = thetaToPercentileRank(currentTheta)
 
   // Format time remaining mm:ss
@@ -85,10 +87,13 @@ export function AdaptiveExamHUD({
           </span>
           <div>
             <span className="text-10 font-bold uppercase tracking-wider text-faint block">
-              Item Response Theory (CAT 3PL)
+              {t('s54.adaptive-exam.engine')}
             </span>
             <span className="text-xs font-bold text-neutral-900 dark:text-white">
-              Question {questionNumber} of {totalQuestionsLimit} (Adaptive Route)
+              {t('s54.adaptive-exam.question-of', {
+                n: questionNumber,
+                total: totalQuestionsLimit,
+              })}
             </span>
           </div>
         </div>
@@ -98,17 +103,17 @@ export function AdaptiveExamHUD({
           {sprtDecision === 'pass' ? (
             <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-11 font-extrabold text-status-success-text animate-pulse">
               <Award className="h-3.5 w-3.5 text-status-success-text" />
-              Mastery Verified (SPRT Pass)
+              {t('s54.adaptive-exam.mastery-verified')}
             </span>
           ) : sprtDecision === 'fail' ? (
             <span className="inline-flex items-center gap-1 rounded-full border border-rose-500/40 bg-rose-500/15 px-2.5 py-1 text-11 font-extrabold text-danger-text">
               <AlertTriangle className="h-3.5 w-3.5 text-danger-text" />
-              Remediation Needed
+              {t('s54.adaptive-exam.remediation-needed')}
             </span>
           ) : (
             <span className="inline-flex items-center gap-1 rounded-full border border-neutral-200 dark:border-white/10 bg-neutral-900/5 dark:bg-white/5 px-2.5 py-1 text-11 font-semibold text-secondary">
               <Activity className="h-3.5 w-3.5 text-status-info-text" />
-              Converging Trajectory
+              {t('s54.adaptive-exam.converging')}
             </span>
           )}
 
@@ -127,14 +132,14 @@ export function AdaptiveExamHUD({
         {/* Latent Ability (Theta) */}
         <div className="p-3">
           <span className="text-10 uppercase font-semibold text-faint block mb-0.5">
-            Latent Ability (θ)
+            {t('s54.adaptive-exam.latent-ability')}
           </span>
           <div className="flex items-center justify-center gap-1.5">
             <span className="font-mono text-base font-black text-neutral-900 dark:text-white">
               {currentTheta > 0 ? `+${currentTheta.toFixed(2)}` : currentTheta.toFixed(2)}
             </span>
             <span className={cx('rounded-md border px-1.5 py-0.5 text-10 font-bold', abilityColor)}>
-              {percentile}th %ile
+              {t('s54.adaptive-exam.percentile', { n: percentile })}
             </span>
           </div>
         </div>
@@ -142,24 +147,26 @@ export function AdaptiveExamHUD({
         {/* Standard Error (SEM) */}
         <div className="p-3">
           <span className="text-10 uppercase font-semibold text-faint block mb-0.5">
-            Measurement Precision (SEM)
+            {t('s54.adaptive-exam.sem')}
           </span>
           <div className="flex items-center justify-center gap-1.5">
             <span className="font-mono text-base font-black text-neutral-900 dark:text-white">
               ±{currentSem.toFixed(2)}
             </span>
-            <span className="text-10 text-faint font-mono">(target ≤ {targetSem.toFixed(2)})</span>
+            <span className="text-10 text-faint font-mono">
+              {t('s54.adaptive-exam.sem-target', { n: targetSem.toFixed(2) })}
+            </span>
           </div>
         </div>
 
         {/* Confidence Convergence */}
         <div className="p-3">
           <span className="text-10 uppercase font-semibold text-faint block mb-0.5">
-            Confidence Convergence
+            {t('s54.adaptive-exam.convergence')}
           </span>
           <div className="flex flex-col items-center gap-1">
             <span className="font-mono text-xs font-bold text-neutral-800 dark:text-slate-200">
-              {semProgress}% Converged
+              {t('s54.adaptive-exam.converged', { n: semProgress })}
             </span>
             <div className="h-1.5 w-24 overflow-hidden rounded-full bg-neutral-900/10 dark:bg-white/10">
               <div
@@ -173,7 +180,7 @@ export function AdaptiveExamHUD({
         {/* Item Difficulty Alignment */}
         <div className="p-3">
           <span className="text-10 uppercase font-semibold text-faint block mb-0.5">
-            Item Difficulty (b)
+            {t('s54.adaptive-exam.item-difficulty')}
           </span>
           <div className="flex items-center justify-center gap-1.5">
             <span className="font-mono text-base font-black text-neutral-900 dark:text-white">
@@ -184,7 +191,9 @@ export function AdaptiveExamHUD({
                 : '0.00'}
             </span>
             {predictedProbability !== null && (
-              <span className="text-10 text-faint font-mono">(~{predictedProbability}% P)</span>
+              <span className="text-10 text-faint font-mono">
+                {t('s54.adaptive-exam.predicted-success', { n: predictedProbability })}
+              </span>
             )}
           </div>
         </div>

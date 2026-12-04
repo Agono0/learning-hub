@@ -13,6 +13,7 @@
 
 import React from 'react'
 import { MappingEvaluationTelemetry } from '@learning-hub/core/analogy/structure-mapping-engine'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { Badge } from './Feedback'
 import { ProgressBar } from './Progress'
 import {
@@ -43,6 +44,7 @@ export function AnalogicalTransferHUD({
   baseDomainName,
   className = '',
 }: AnalogicalTransferHUDProps) {
+  const { t } = useAppTranslator()
   const systematicity = telemetry?.systematicityScore ?? 0
   const transferProb = telemetry ? Math.round(telemetry.spontaneousTransferProbability * 100) : 10
   const entityAcc = telemetry ? Math.round(telemetry.entityAlignmentAccuracy * 100) : 0
@@ -55,7 +57,7 @@ export function AnalogicalTransferHUD({
       return (
         <Badge tone="success" className="gap-1.5 px-2.5 py-0.5">
           <Sparkles className="h-3 w-3 text-status-success-text" />
-          <span>High Systematicity ({systematicity}/100)</span>
+          <span>{t('s54.analogy.badge-high', { n: systematicity })}</span>
         </Badge>
       )
     }
@@ -63,14 +65,14 @@ export function AnalogicalTransferHUD({
       return (
         <Badge tone="warning" className="gap-1.5 px-2.5 py-0.5">
           <Share2 className="h-3 w-3 text-status-warning-text" />
-          <span>Relational Alignment ({systematicity}/100)</span>
+          <span>{t('s54.analogy.badge-partial', { n: systematicity })}</span>
         </Badge>
       )
     }
     return (
       <Badge tone="neutral" className="gap-1.5 px-2.5 py-0.5">
         <GitCompare className="h-3 w-3 text-faint" />
-        <span>Awaiting Mapping ({systematicity}/100)</span>
+        <span>{t('s54.analogy.badge-awaiting', { n: systematicity })}</span>
       </Badge>
     )
   }
@@ -89,7 +91,7 @@ export function AnalogicalTransferHUD({
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-xs font-semibold tracking-wider text-faint uppercase">
-                  Cross-Domain Isomorphism
+                  {t('s54.analogy.header')}
                 </span>
                 <Badge tone="cyan" className="text-10">
                   {baseDomainName} &rarr; {targetDomainName}
@@ -109,7 +111,9 @@ export function AnalogicalTransferHUD({
           {/* Metric 1: Gentner Systematicity Score */}
           <div className="flex flex-col rounded-xl border border-neutral-200 dark:border-slate-800/60 bg-neutral-50/40 dark:bg-slate-950/40 p-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs text-faint font-medium">Systematicity</span>
+              <span className="text-xs text-faint font-medium">
+                {t('s54.analogy.systematicity')}
+              </span>
               <Network className="h-3.5 w-3.5 text-status-info-text" />
             </div>
             <div className="mt-1 flex items-baseline gap-1.5">
@@ -126,14 +130,16 @@ export function AnalogicalTransferHUD({
           {/* Metric 2: Spontaneous Transfer Forecast */}
           <div className="flex flex-col rounded-xl border border-neutral-200 dark:border-slate-800/60 bg-neutral-50/40 dark:bg-slate-950/40 p-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs text-faint font-medium">Transfer Forecast</span>
+              <span className="text-xs text-faint font-medium">
+                {t('s54.analogy.transfer-forecast')}
+              </span>
               <Brain className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
             </div>
             <div className="mt-1 flex flex-wrap items-baseline gap-x-1.5">
               <span className="text-xl font-extrabold text-neutral-900 dark:text-slate-100">
                 {transferProb}%
               </span>
-              <span className="text-xs text-tertiary">spontaneous</span>
+              <span className="text-xs text-tertiary">{t('s54.analogy.spontaneous')}</span>
             </div>
             <div className="mt-2">
               <ProgressBar value={transferProb / 100} />
@@ -143,14 +149,16 @@ export function AnalogicalTransferHUD({
           {/* Metric 3: Entity 1-to-1 Alignment */}
           <div className="flex flex-col rounded-xl border border-neutral-200 dark:border-slate-800/60 bg-neutral-50/40 dark:bg-slate-950/40 p-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs text-faint font-medium">Entity Alignment</span>
+              <span className="text-xs text-faint font-medium">
+                {t('s54.analogy.entity-alignment')}
+              </span>
               <Target className="h-3.5 w-3.5 text-status-success-text" />
             </div>
             <div className="mt-1 flex items-baseline gap-1.5">
               <span className="text-xl font-extrabold text-neutral-900 dark:text-slate-100">
                 {entityAcc}%
               </span>
-              <span className="text-xs text-tertiary">nodes matched</span>
+              <span className="text-xs text-tertiary">{t('s54.analogy.nodes-matched')}</span>
             </div>
             <div className="mt-2">
               <ProgressBar value={entityAcc / 100} />
@@ -160,14 +168,16 @@ export function AnalogicalTransferHUD({
           {/* Metric 4: Predicate Preservation */}
           <div className="flex flex-col rounded-xl border border-neutral-200 dark:border-slate-800/60 bg-neutral-50/40 dark:bg-slate-950/40 p-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs text-faint font-medium">Predicate Match</span>
+              <span className="text-xs text-faint font-medium">
+                {t('s54.analogy.predicate-match')}
+              </span>
               <CheckCircle2 className="h-3.5 w-3.5 text-status-info-text" />
             </div>
             <div className="mt-1 flex items-baseline gap-1.5">
               <span className="text-xl font-extrabold text-neutral-900 dark:text-slate-100">
                 {predAcc}%
               </span>
-              <span className="text-xs text-tertiary">relations intact</span>
+              <span className="text-xs text-tertiary">{t('s54.analogy.relations-intact')}</span>
             </div>
             <div className="mt-2">
               <ProgressBar value={predAcc / 100} />
@@ -180,10 +190,8 @@ export function AnalogicalTransferHUD({
           <div className="flex items-center gap-2">
             <Zap className="h-4 w-4 text-status-info-text" />
             <span>
-              <strong>FSRS Analogical Generalization:</strong> Inducing relational schemas increases
-              initial stability by{' '}
-              <span className="font-semibold text-status-success-text">{stabilityBonus}x</span>,
-              conferring deep resistance to contextual forgetting.
+              <strong>{t('s54.analogy.fsrs-title')}</strong>{' '}
+              {t('s54.analogy.fsrs-body', { x: `${stabilityBonus}x` })}
             </span>
           </div>
           <div className="flex items-center gap-1.5 text-faint">

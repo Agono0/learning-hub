@@ -14,6 +14,7 @@
 
 import React from 'react'
 import type { AnchoredEvaluation } from '@learning-hub/core/anchored'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { Badge } from './Feedback'
 import { Panel } from './Panel'
 import { ProgressBar } from './Progress'
@@ -35,23 +36,23 @@ export interface AnchoredInstructionHUDProps {
 
 const MATURITY_CONFIG = {
   inert_knower: {
-    label: 'Inert Knower (Fragmented Knowledge)',
+    label: 's54.anchored.band-inert-label',
     tone: 'danger' as const,
     description:
       'Knowledge remains bound to abstract formulas without situational trigger recognition.',
   },
   procedural_solver: {
-    label: 'Procedural Solver (Sequential Execution)',
+    label: 's54.anchored.band-procedural-label',
     tone: 'warning' as const,
     description: 'Executes mathematical steps but vulnerable to embedded narrative distractors.',
   },
   contextual_strategist: {
-    label: 'Contextual Strategist (Sub-Goal Coordinated)',
+    label: 's54.anchored.band-contextual-label',
     tone: 'accent' as const,
     description: 'Decomposes authentic dilemmas into coordinated sub-goals with strong extraction.',
   },
   macrocontext_master: {
-    label: 'Macrocontext Master (Generative Transfer)',
+    label: 's54.anchored.band-master-label',
     tone: 'success' as const,
     description:
       'Seamlessly overcomes inert knowledge by coordinating constraints, signals, and goals.',
@@ -63,6 +64,7 @@ export function AnchoredInstructionHUD({
   activeCaseTitle,
   className = '',
 }: AnchoredInstructionHUDProps) {
+  const { t } = useAppTranslator()
   const currentMaturity = MATURITY_CONFIG[evaluation.maturityBand]
 
   return (
@@ -74,21 +76,21 @@ export function AnchoredInstructionHUD({
             <Anchor className="h-4 w-4" />
           </div>
           <div className="min-w-0">
-            <h3 className="text-sm font-semibold text-strong">
-              Anchored Problem-Solving Telemetry
-            </h3>
+            <h3 className="text-sm font-semibold text-strong">{t('s54.anchored.title')}</h3>
             {activeCaseTitle && (
               <p className="text-xs text-secondary truncate max-w-md">
-                Macrocontext: {activeCaseTitle}
+                {t('s54.anchored.macrocontext', { title: activeCaseTitle })}
               </p>
             )}
           </div>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          <Badge tone={currentMaturity.tone}>{currentMaturity.label}</Badge>
+          <Badge tone={currentMaturity.tone}>{t(currentMaturity.label)}</Badge>
           <Badge tone={evaluation.decisionApproved ? 'success' : 'warning'}>
-            {evaluation.decisionApproved ? 'Mission Decision Approved' : 'Decision Under Review'}
+            {evaluation.decisionApproved
+              ? t('s54.anchored.decision-approved')
+              : t('s54.anchored.decision-review')}
           </Badge>
         </div>
       </div>
@@ -100,14 +102,12 @@ export function AnchoredInstructionHUD({
           <div className="flex items-center justify-between text-xs text-secondary">
             <span className="font-medium flex items-center gap-1">
               <Sparkles className="h-3.5 w-3.5 text-(--hub-primary,#2563eb)" />
-              Inert Knowledge Resistance (IKRS)
+              {t('s54.anchored.ikrs')}
             </span>
             <span className="font-semibold text-strong">{evaluation.ikrs}/100</span>
           </div>
           <ProgressBar value={evaluation.ikrs} className="h-2" />
-          <p className="text-11 text-secondary leading-tight">
-            Composite situated mastery overcoming abstract formula inertia (CTGV 1990).
-          </p>
+          <p className="text-11 text-secondary leading-tight">{t('s54.anchored.ikrs-desc')}</p>
         </div>
 
         {/* 2. Sub-Goal Alignment Index (SGAI) */}
@@ -115,14 +115,12 @@ export function AnchoredInstructionHUD({
           <div className="flex items-center justify-between text-xs text-secondary">
             <span className="font-medium flex items-center gap-1">
               <Layers className="h-3.5 w-3.5 text-(--hub-accent,#8b5cf6)" />
-              Sub-Goal Alignment (SGAI)
+              {t('s54.anchored.sgai')}
             </span>
             <span className="font-semibold text-strong">{evaluation.sgai}/100</span>
           </div>
           <ProgressBar value={evaluation.sgai} className="h-2" />
-          <p className="text-11 text-secondary leading-tight">
-            Prerequisite dependency DAG sequencing and mathematical chunking (Catrambone 1998).
-          </p>
+          <p className="text-11 text-secondary leading-tight">{t('s54.anchored.sgai-desc')}</p>
         </div>
 
         {/* 3. Embedded Information Extraction Ratio (EIER) */}
@@ -130,7 +128,7 @@ export function AnchoredInstructionHUD({
           <div className="flex items-center justify-between text-xs text-secondary">
             <span className="font-medium flex items-center gap-1">
               <Compass className="h-3.5 w-3.5 text-(--hub-success,#10b981)" />
-              Information Extraction (EIER)
+              {t('s54.anchored.eier')}
             </span>
             <span className="font-semibold text-strong">{evaluation.eier}/100</span>
           </div>
@@ -138,9 +136,7 @@ export function AnchoredInstructionHUD({
             value={evaluation.eier}
             className={`h-2 ${evaluation.eier < 50 ? 'accent-rose-500' : ''}`}
           />
-          <p className="text-11 text-secondary leading-tight">
-            Signal discrimination vs narrative distractor rejection from story anchor.
-          </p>
+          <p className="text-11 text-secondary leading-tight">{t('s54.anchored.eier-desc')}</p>
         </div>
 
         {/* 4. Constraint Propagation Rigor (CPR) */}
@@ -148,14 +144,12 @@ export function AnchoredInstructionHUD({
           <div className="flex items-center justify-between text-xs text-secondary">
             <span className="font-medium flex items-center gap-1">
               <Activity className="h-3.5 w-3.5 text-(--hub-warning,#f59e0b)" />
-              Constraint Rigor (CPR)
+              {t('s54.anchored.cpr')}
             </span>
             <span className="font-semibold text-strong">{evaluation.cpr}/100</span>
           </div>
           <ProgressBar value={evaluation.cpr} className="h-2" />
-          <p className="text-11 text-secondary leading-tight">
-            Boundary condition adherence, safety reserves, and trade-off calculation.
-          </p>
+          <p className="text-11 text-secondary leading-tight">{t('s54.anchored.cpr-desc')}</p>
         </div>
       </div>
 
@@ -163,10 +157,12 @@ export function AnchoredInstructionHUD({
       {evaluation.subGoalFeedback.length > 0 && (
         <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 space-y-2">
           <div className="text-xs font-semibold text-strong flex items-center justify-between">
-            <span>Sub-Goal Execution Status &amp; Dependency Verification:</span>
+            <span>{t('s54.anchored.subgoal-status')}</span>
             <span className="text-11 text-secondary">
-              {evaluation.subGoalFeedback.filter((f) => f.status === 'optimal').length} /{' '}
-              {evaluation.subGoalFeedback.length} Optimal
+              {t('s54.anchored.subgoal-optimal-count', {
+                done: evaluation.subGoalFeedback.filter((f) => f.status === 'optimal').length,
+                total: evaluation.subGoalFeedback.length,
+              })}
             </span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -192,7 +188,11 @@ export function AnchoredInstructionHUD({
                             : 'warning'
                       }
                     >
-                      {fb.status}
+                      {fb.status === 'optimal'
+                        ? t('s54.anchored.status-optimal')
+                        : fb.status === 'dependency_violated'
+                          ? t('s54.anchored.status-dependency-violated')
+                          : fb.status}
                     </Badge>
                   </div>
                   <p className="text-11 text-secondary leading-snug">{fb.message}</p>
@@ -209,7 +209,7 @@ export function AnchoredInstructionHUD({
           <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 space-y-1.5">
             <h4 className="text-xs font-semibold text-status-success-text dark:text-status-success-text flex items-center gap-1">
               <CheckCircle2 className="h-3.5 w-3.5" />
-              Situated Strengths
+              {t('s54.anchored.strengths')}
             </h4>
             <ul className="text-xs text-secondary space-y-1 list-disc list-inside">
               {evaluation.strengths.map((str, idx) => (
@@ -225,7 +225,7 @@ export function AnchoredInstructionHUD({
           <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 space-y-1.5">
             <h4 className="text-xs font-semibold text-status-warning-text dark:text-status-warning-text flex items-center gap-1">
               <AlertTriangle className="h-3.5 w-3.5" />
-              Inert Knowledge Vulnerabilities
+              {t('s54.anchored.vulnerabilities')}
             </h4>
             <ul className="text-xs text-secondary space-y-1 list-disc list-inside">
               {evaluation.vulnerabilities.map((vuln, idx) => (
@@ -242,7 +242,7 @@ export function AnchoredInstructionHUD({
       {evaluation.pedagogicalFeedback.length > 0 && (
         <div className="rounded-lg border border-indigo-200 dark:border-indigo-900/40 bg-indigo-50/50 dark:bg-indigo-950/20 p-3 text-xs text-secondary leading-relaxed">
           <span className="font-semibold text-indigo-900 dark:text-indigo-200 block mb-1">
-            Vanderbilt Cognition &amp; Technology Group Pedagogical Synthesis:
+            {t('s54.anchored.pedagogy')}
           </span>
           {evaluation.pedagogicalFeedback.join(' ')}
         </div>

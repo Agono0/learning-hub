@@ -11,6 +11,7 @@
 
 import React from 'react'
 import type { CEREvaluation } from '@learning-hub/core/argumentation'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { Badge } from './Feedback'
 import { Panel } from './Panel'
 import { ProgressBar } from './Progress'
@@ -28,6 +29,7 @@ export function ArgumentationHUD({
   activeDebateTitle,
   className = '',
 }: ArgumentationHUDProps) {
+  const { t } = useAppTranslator()
   const bandMeta: Record<
     CEREvaluation['masteryBand'],
     {
@@ -37,22 +39,22 @@ export function ArgumentationHUD({
     }
   > = {
     dialectic_mastery: {
-      label: `Dialectic Mastery (Level ${evaluation.tapLevel} TAP • ERS ≥ 80)`,
+      label: t('s54.argumentation.band-dialectic-label', { level: evaluation.tapLevel }),
       tone: 'success',
       desc: 'Extended argument with triangulated genuine evidence, mechanistic warrants, and proactive rebuttal of counter-theories (Osborne et al. 2004).',
     },
     mechanistically_reasoned: {
-      label: `Mechanistic Reasoning (Level ${evaluation.tapLevel} TAP • 60 ≤ ERS < 80)`,
+      label: t('s54.argumentation.band-mechanistic-label', { level: evaluation.tapLevel }),
       tone: 'accent',
       desc: 'Coordinates empirical data with explicit scientific domain axioms and causal chains.',
     },
     empirically_grounded: {
-      label: `Empirically Grounded (Level ${evaluation.tapLevel} TAP • 40 ≤ ERS < 60)`,
+      label: t('s54.argumentation.band-empirical-label', { level: evaluation.tapLevel }),
       tone: 'warning',
       desc: 'Claims supported by data but lacking explicit warrants or dialectic rebuttals.',
     },
     naive_assertion: {
-      label: `Naive Assertion (Level ${evaluation.tapLevel} TAP • ERS < 40)`,
+      label: t('s54.argumentation.band-naive-label', { level: evaluation.tapLevel }),
       tone: 'neutral',
       desc: 'Unsubstantiated claims or reliance on pseudo-evidence; elevate through empirical grounding.',
     },
@@ -70,12 +72,10 @@ export function ArgumentationHUD({
               <Scale className="h-4 w-4" />
             </div>
             <div className="min-w-0">
-              <h3 className="text-sm font-semibold text-strong">
-                Epistemic Argumentation Telemetry
-              </h3>
+              <h3 className="text-sm font-semibold text-strong">{t('s54.argumentation.title')}</h3>
               {activeDebateTitle && (
                 <p className="text-xs text-secondary truncate max-w-md">
-                  Debate: {activeDebateTitle}
+                  {t('s54.argumentation.debate', { title: activeDebateTitle })}
                 </p>
               )}
             </div>
@@ -83,7 +83,9 @@ export function ArgumentationHUD({
 
           <div className="flex items-center gap-2 flex-wrap">
             <Badge tone={currentBand.tone}>{currentBand.label}</Badge>
-            <Badge tone="accent">TAP Level {evaluation.tapLevel} / 5</Badge>
+            <Badge tone="accent">
+              {t('s54.argumentation.tap-level', { level: evaluation.tapLevel })}
+            </Badge>
           </div>
         </div>
 
@@ -94,13 +96,13 @@ export function ArgumentationHUD({
             <div className="flex items-center justify-between text-xs text-secondary">
               <span className="font-medium flex items-center gap-1">
                 <Sparkles className="h-3.5 w-3.5 text-(--hub-primary,#2563eb)" />
-                Epistemic Rigor (ERS)
+                {t('s54.argumentation.ers')}
               </span>
               <span className="font-semibold text-strong">{evaluation.ers}/100</span>
             </div>
             <ProgressBar value={evaluation.ers} className="h-2" />
             <p className="text-11 text-secondary leading-tight">
-              Composite score across CER completeness, evidence quality, and rebuttal depth.
+              {t('s54.argumentation.ers-desc')}
             </p>
           </div>
 
@@ -109,13 +111,13 @@ export function ArgumentationHUD({
             <div className="flex items-center justify-between text-xs text-secondary">
               <span className="font-medium flex items-center gap-1">
                 <FileCheck className="h-3.5 w-3.5 text-(--hub-accent,#8b5cf6)" />
-                CER Completeness
+                {t('s54.argumentation.ccs')}
               </span>
               <span className="font-semibold text-strong">{evaluation.ccs}/100</span>
             </div>
             <ProgressBar value={evaluation.ccs} className="h-2" />
             <p className="text-11 text-secondary leading-tight">
-              Claim, Evidence, Reasoning, and Rebuttal structural alignment (McNeill & Krajcik).
+              {t('s54.argumentation.ccs-desc')}
             </p>
           </div>
 
@@ -124,7 +126,7 @@ export function ArgumentationHUD({
             <div className="flex items-center justify-between text-xs text-secondary">
               <span className="font-medium flex items-center gap-1">
                 <Target className="h-3.5 w-3.5 text-(--hub-success,#10b981)" />
-                Evidence Quality (EQI)
+                {t('s54.argumentation.eqi')}
               </span>
               <span className="font-semibold text-strong">{evaluation.eqi}/100</span>
             </div>
@@ -133,7 +135,7 @@ export function ArgumentationHUD({
               className={`h-2 ${evaluation.eqi < 50 ? 'accent-rose-500' : ''}`}
             />
             <p className="text-11 text-secondary leading-tight">
-              Genuine empirical reliability vs pseudo-evidence/anecdote penalty.
+              {t('s54.argumentation.eqi-desc')}
             </p>
           </div>
 
@@ -142,13 +144,13 @@ export function ArgumentationHUD({
             <div className="flex items-center justify-between text-xs text-secondary">
               <span className="font-medium flex items-center gap-1">
                 <Flame className="h-3.5 w-3.5 text-(--hub-warning,#f59e0b)" />
-                Reasoning Depth (RDI)
+                {t('s54.argumentation.rdi')}
               </span>
               <span className="font-semibold text-strong">{evaluation.rdi}/100</span>
             </div>
             <ProgressBar value={evaluation.rdi} className="h-2" />
             <p className="text-11 text-secondary leading-tight">
-              Grounded in scientific principles and causal-mechanistic links.
+              {t('s54.argumentation.rdi-desc')}
             </p>
           </div>
 
@@ -157,7 +159,7 @@ export function ArgumentationHUD({
             <div className="flex items-center justify-between text-xs text-secondary">
               <span className="font-medium flex items-center gap-1">
                 <Scale className="h-3.5 w-3.5 text-(--hub-primary,#2563eb)" />
-                Evidence Side Fit
+                {t('s54.argumentation.side-fit')}
               </span>
               <span className="font-semibold text-strong">{evaluation.evidenceSideFit}%</span>
             </div>
@@ -166,7 +168,7 @@ export function ArgumentationHUD({
               className={`h-2 ${evaluation.evidenceSideFit < 50 ? 'accent-rose-500' : ''}`}
             />
             <p className="text-11 text-secondary leading-tight">
-              Share of your genuine evidence that actually supports the claim you argue.
+              {t('s54.argumentation.side-fit-desc')}
             </p>
           </div>
         </div>
@@ -174,8 +176,10 @@ export function ArgumentationHUD({
         {/* Toulmin Argument Pattern (TAP) Level Stepper */}
         <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3">
           <div className="text-11 font-medium text-secondary mb-2 flex items-center justify-between">
-            <span>Erduran-Osborne Toulmin Argument Pattern (TAP) Hierarchy:</span>
-            <span className="text-strong font-semibold">Level {evaluation.tapLevel} Achieved</span>
+            <span>{t('s54.argumentation.tap-hierarchy')}</span>
+            <span className="text-strong font-semibold">
+              {t('s54.argumentation.level-achieved', { level: evaluation.tapLevel })}
+            </span>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 text-center">
             {[1, 2, 3, 4, 5].map((lvl) => {
@@ -191,14 +195,14 @@ export function ArgumentationHUD({
                 >
                   L{lvl}:{' '}
                   {lvl === 1
-                    ? 'Claim'
+                    ? t('s54.argumentation.step-claim')
                     : lvl === 2
-                      ? 'Data/Warrant'
+                      ? t('s54.argumentation.step-data')
                       : lvl === 3
-                        ? 'Weak Rebut'
+                        ? t('s54.argumentation.step-weak-rebut')
                         : lvl === 4
-                          ? 'Firm Rebut'
-                          : 'Dialectic'}
+                          ? t('s54.argumentation.step-firm-rebut')
+                          : t('s54.argumentation.step-dialectic')}
                 </div>
               )
             })}
@@ -211,7 +215,8 @@ export function ArgumentationHUD({
             {evaluation.epistemicStrengths.length > 0 && (
               <div className="rounded-lg border border-emerald-200 dark:border-emerald-800/40 bg-emerald-50/40 dark:bg-emerald-950/20 p-3 space-y-1">
                 <div className="font-medium text-status-success-text dark:text-status-success-text flex items-center gap-1.5">
-                  <CheckCircle2 className="h-3.5 w-3.5" /> Epistemic Strengths
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  {t('s54.argumentation.strengths')}
                 </div>
                 <ul className="list-disc ps-4 space-y-0.5 text-secondary">
                   {evaluation.epistemicStrengths.map((str, idx) => (
@@ -224,7 +229,8 @@ export function ArgumentationHUD({
             {evaluation.vulnerabilities.length > 0 && (
               <div className="rounded-lg border border-amber-200 dark:border-amber-800/40 bg-amber-50/40 dark:bg-amber-950/20 p-3 space-y-1">
                 <div className="font-medium text-status-warning-text dark:text-status-warning-text flex items-center gap-1.5">
-                  <ShieldAlert className="h-3.5 w-3.5" /> Epistemic Vulnerabilities
+                  <ShieldAlert className="h-3.5 w-3.5" />
+                  {t('s54.argumentation.vulnerabilities')}
                 </div>
                 <ul className="list-disc ps-4 space-y-0.5 text-secondary">
                   {evaluation.vulnerabilities.map((vuln, idx) => (

@@ -4,6 +4,7 @@ import React, { useMemo } from 'react'
 import { Activity, Heart, ShieldAlert, Sparkles, Wind } from 'lucide-react'
 import { calculateHrvMetrics, type HrvMetrics } from '@learning-hub/core/coherence'
 import { cx } from './cx'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
 
 export interface CardiacCoherenceHUDProps {
@@ -29,6 +30,7 @@ export function CardiacCoherenceHUD({
   onOpenStudio,
   className,
 }: CardiacCoherenceHUDProps) {
+  const { t } = useAppTranslator()
   const metrics = useMemo(() => {
     if (metricsOverride && metricsOverride.coherenceRatio !== undefined) {
       return {
@@ -55,41 +57,45 @@ export function CardiacCoherenceHUD({
       ring: 'stroke-emerald-400',
       fill: 'fill-emerald-500/20',
       glow: 'shadow-emerald-500/20',
-      label: 'High Coherence',
+      label: 's54.cardiac.tier-high',
     },
     moderate: {
       badge: 'bg-sky-500/10 text-status-info-text border-sky-500/30',
       ring: 'stroke-sky-400',
       fill: 'fill-sky-500/20',
       glow: 'shadow-sky-500/20',
-      label: 'Moderate Coherence',
+      label: 's54.cardiac.tier-moderate',
     },
     low: {
       badge: 'bg-amber-500/10 text-status-warning-text border-amber-500/30',
       ring: 'stroke-amber-400',
       fill: 'fill-amber-500/20',
       glow: 'shadow-amber-500/20',
-      label: 'Sub-Optimal Coherence',
+      label: 's54.cardiac.tier-low',
     },
   }[coherenceTier]
 
   const autonomicLabels = {
     sympathetic_stress: {
-      label: 'Sympathetic Stress',
+      label: 's54.cardiac.autonomic-sympathetic',
       color: 'text-danger-text',
       icon: ShieldAlert,
     },
     balanced_readiness: {
-      label: 'Balanced Readiness',
+      label: 's54.cardiac.autonomic-balanced',
       color: 'text-status-success-text',
       icon: Activity,
     },
     deep_parasympathetic: {
-      label: 'Deep Parasympathetic',
+      label: 's54.cardiac.autonomic-parasympathetic',
       color: 'text-status-success-text',
       icon: Sparkles,
     },
-    fatigued: { label: 'Autonomic Fatigue', color: 'text-status-warning-text', icon: Heart },
+    fatigued: {
+      label: 's54.cardiac.autonomic-fatigued',
+      color: 'text-status-warning-text',
+      icon: Heart,
+    },
   }[autonomicState]
 
   const StateIcon = autonomicLabels.icon
@@ -143,7 +149,7 @@ export function CardiacCoherenceHUD({
                 {Math.round(coherenceRatio * 100)}%
               </span>
               <span className="text-9 uppercase font-semibold text-faint tracking-normal">
-                Coherence
+                {t('s54.cardiac.coherence')}
               </span>
             </div>
           </div>
@@ -157,20 +163,22 @@ export function CardiacCoherenceHUD({
                 )}
               >
                 <span className="h-1.5 w-1.5 rounded-full bg-current animate-pulse" />
-                {tierColors.label}
+                {t(tierColors.label)}
               </span>
               <span className="inline-flex items-center gap-1 text-xs font-medium text-faint">
                 <StateIcon className={cx('h-3.5 w-3.5', autonomicLabels.color)} />
-                {autonomicLabels.label}
+                {t(autonomicLabels.label)}
               </span>
             </div>
 
             <p className="text-sm font-medium text-neutral-800 dark:text-slate-200">
               {isBreathingActive ? (
-                <span className="text-status-success-text">Pacer Active: {protocolName}</span>
+                <span className="text-status-success-text">
+                  {t('s54.cardiac.pacer-active', { protocol: protocolName })}
+                </span>
               ) : (
                 <span>
-                  Cognitive Readiness Score:{' '}
+                  {t('s54.cardiac.readiness')}{' '}
                   <strong className="text-neutral-900 dark:text-white">
                     {cognitiveReadinessScore}/100
                   </strong>
@@ -180,12 +188,15 @@ export function CardiacCoherenceHUD({
 
             <div className="flex items-center gap-3 text-xs text-faint">
               <span>
-                BPM:{' '}
+                {t('s54.cardiac.bpm')}{' '}
                 <strong className="text-neutral-800 dark:text-slate-200">{heartRateBpm}</strong>
               </span>
               <span>•</span>
               <span>
-                RMSSD: <strong className="text-neutral-800 dark:text-slate-200">{rmssd} ms</strong>
+                {t('s54.cardiac.rmssd')}{' '}
+                <strong className="text-neutral-800 dark:text-slate-200">
+                  {t('s54.cardiac.milliseconds', { value: rmssd })}
+                </strong>
               </span>
             </div>
           </div>
@@ -199,7 +210,9 @@ export function CardiacCoherenceHUD({
             className="flex items-center justify-center gap-2 rounded-xl bg-indigo-600/20 border border-indigo-500/40 px-4 py-2.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-600/30 hover:text-neutral-900 dark:hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] active:scale-95 shadow-sm"
           >
             <Wind className="h-4 w-4" />
-            <span>{isBreathingActive ? 'Adjust Pacer' : 'Prime Focus (2 min)'}</span>
+            <span>
+              {isBreathingActive ? t('s54.cardiac.adjust-pacer') : t('s54.cardiac.prime-focus')}
+            </span>
           </button>
         )}
       </div>
@@ -207,7 +220,7 @@ export function CardiacCoherenceHUD({
       {/* Recommendation footer */}
       {metrics.recommendation && (
         <div className="mt-4 border-t border-neutral-200/70 dark:border-white/5 pt-3 text-xs leading-relaxed text-faint">
-          <span className="font-semibold text-secondary">Autonomic Insight:</span>{' '}
+          <span className="font-semibold text-secondary">{t('s54.cardiac.insight')}</span>{' '}
           {metrics.recommendation}
         </div>
       )}
