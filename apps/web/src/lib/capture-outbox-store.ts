@@ -3,14 +3,17 @@
  *
  * An IndexedDB-backed `OutboxStore` (see `capture-outbox-idb.ts`) for the pure rules in
  * `@learning-hub/core/capture`. Items are written before any request is made, so a crash or an
- * offline moment keeps them. Items are tagged with the account they were made under; this app has
- * one local account per device, so the id is the fixed `local` until accounts are scoped per
- * sign-in. localStorage is only the fallback for a browser with no IndexedDB. Reading a broken or
- * foreign value gives an empty queue and never throws.
+ * offline moment keeps them. Items are tagged with the account they were made under. The
+ * signed-in principal's id is passed in from the page (`setOutboxScope`), and the fixed `local`
+ * stays only as the anonymous-device fallback, so a capture one account queued offline never
+ * drains under the next account (CAP-007). A guest session's rows are marked on the row and
+ * removed on sign-out. localStorage is only the fallback for a browser with no IndexedDB.
+ * Reading a broken or foreign value gives an empty queue and never throws.
  */
 import {
   blockedState,
   guardCapture,
+  outboxItemMark,
   retriesWhenFree,
   outboxDrainOrder,
   outboxAfterFailure,
@@ -18,16 +21,62 @@ import {
   type OutboxItem,
   type OutboxStore,
   type SendOutcome,
+  type SessionKind,
 } from '@learning-hub/core/capture'
 import { apiSend, HubApiError } from '@/lib/transport'
 import {
   createIdbRowBackend,
+  LEGACY_OUTBOX_KEY,
   type OutboxRowBackend,
   type StoredOutboxItem,
 } from '@/lib/capture-outbox-idb'
 
-/** The account id items are tagged with on this device. */
+/**
+ * The anonymous-device account id: the fallback when nobody is signed in. `local` is only this
+ * fallback; a signed-in page tags items with the principal's id through `setOutboxScope`.
+ */
 export const OUTBOX_ACCOUNT = 'local'
+
+/** An outbox row as the page keeps it: the stored row plus the session mark it was made under. */
+export type ScopedOutboxItem = StoredOutboxItem & { sessionMark?: 'guest' | null }
+
+/**
+ * The session the capture screens are running under. `accountId` is the signed-in principal's id
+ * (the same id `requirePrincipal` resolves server-side), passed in from the page rather than read
+ * from a global, so a test can drive two accounts through one store.
+ */
+export interface OutboxScope {
+  accountId: string
+  session: SessionKind
+}
+
+let scope: OutboxScope | null = null
+
+/** Sets the session scope on sign-in (and clears it with `null` on sign-out). */
+export function setOutboxScope(next: OutboxScope | null): void {
+  scope = next
+}
+
+/** The account items are tagged with now: the signed-in principal's, or the anonymous fallback. */
+export function currentOutboxAccount(): string {
+  return scope?.accountId ?? OUTBOX_ACCOUNT
+}
+
+/**
+ * Applies the session scope to a row being written. The signed-in account replaces the fallback
+ * tag (a caller that names a real account keeps it, so a test drives two accounts), and a guest
+ * session's mark is stamped on the row. A mark already on the row is never stripped.
+ */
+function scoped(item: OutboxItem): ScopedOutboxItem {
+  const accountId =
+    scope !== null && item.accountId === OUTBOX_ACCOUNT ? scope.accountId : item.accountId
+  const next: ScopedOutboxItem = { ...item, accountId }
+  const mark =
+    (item as ScopedOutboxItem).sessionMark ??
+    outboxItemMark(scope?.session ?? 'account').sessionMark
+  if (mark) next.sessionMark = mark
+  return next
+}
 
 /**
  * Where an outbox store reads and writes, whole-array and synchronous. Kept so a failed write can be
@@ -114,7 +163,8 @@ function createHeldStore(rows: OutboxRowBackend, env: StorageEnv = deviceStorage
   }
 
   async function put(item: OutboxItem): Promise<void> {
-    const neededBytes = JSON.stringify(item).length
+    const row = scoped(item)
+    const neededBytes = JSON.stringify(row).length
     let free = await env.freeBytes()
     let freedBytes = 0
     if (free !== null) {
@@ -132,19 +182,19 @@ function createHeldStore(rows: OutboxRowBackend, env: StorageEnv = deviceStorage
           cacheBytes: 0,
         })
         if (second.outcome === 'refused') {
-          hold(item, neededBytes, second.availableBytes, freedBytes)
+          hold(row, neededBytes, second.availableBytes, freedBytes)
           return
         }
       }
     }
-    const written = await rows.put(item)
-    const landed = written && (await rows.list()).some((i) => i.clientId === item.clientId)
+    const written = await rows.put(row)
+    const landed = written && (await rows.list()).some((i) => i.clientId === row.clientId)
     if (landed) {
-      held.delete(item.clientId)
-      if (freedBytes > 0) freed.set(item.clientId, freedBytes)
+      held.delete(row.clientId)
+      if (freedBytes > 0) freed.set(row.clientId, freedBytes)
       return
     }
-    hold(item, neededBytes, free ?? 0, freedBytes)
+    hold(row, neededBytes, free ?? 0, freedBytes)
   }
 
   /**
@@ -278,15 +328,19 @@ export async function drainOutboxDurably(
 
 let draining: Promise<DrainResult> | null = null
 
-/** Drains the device outbox once. Safe to call from focus, online and timer events. */
-export function drainLocalOutbox(): Promise<DrainResult> {
+/**
+ * Drains the device outbox once for one account, the signed-in one by default. Rows of any other
+ * account are left alone, so a drain on sign-in sends only the new account's queue. Safe to call
+ * from focus, online and timer events.
+ */
+export function drainLocalOutbox(accountId: string = currentOutboxAccount()): Promise<DrainResult> {
   // One drain at a time: a focus event and the timer firing together would send a row twice.
   if (draining) return draining
   // A held row goes back to the device first when there is room again, so it is sent this round.
   draining = localOutboxStore
     .retryAllHeld()
     .catch(() => 0)
-    .then(() => drainOutboxDurably(localOutboxStore, OUTBOX_ACCOUNT, sendOne))
+    .then(() => drainOutboxDurably(localOutboxStore, accountId, sendOne))
     .finally(() => {
       draining = null
     })
@@ -315,4 +369,64 @@ async function askWorker(type: string): Promise<{ bytes?: number } | null> {
 export async function clearOfflineCaches(): Promise<number | null> {
   const reply = await askWorker('lh-clear-caches')
   return reply === null ? null : Math.max(0, reply.bytes ?? 0)
+}
+
+/**
+ * The localStorage capture keys a sign-out removes (CAP-007): the legacy outbox value and the
+ * clipper's three. `clearOriginStorage()` would take the whole origin; sign-out takes exactly
+ * these plus the account's outbox rows.
+ */
+export const CAPTURE_SIGNOUT_KEYS: readonly string[] = [
+  LEGACY_OUTBOX_KEY,
+  'lh.clip.queue.v1',
+  'lh.clip.uploads.v1',
+  'lh.clip.saved.v1',
+]
+
+/** What a sign-out removed from the capture stores, named so the screen can say it. */
+export interface CaptureSignOutRemoval {
+  /** The localStorage keys removed, one name each. */
+  keys: string[]
+  /** The outbox rows removed: the account's own and every guest-marked row. */
+  rows: ScopedOutboxItem[]
+}
+
+/** The slice of the outbox store a sign-out needs. */
+export interface OutboxSignOutStore {
+  list(): Promise<OutboxItem[]>
+  remove(clientId: string): Promise<void>
+}
+
+/**
+ * Sign-out for the capture stores (CAP-007): deletes the four capture keys and removes the signing
+ * out account's outbox rows plus every guest-marked row, whoever queued it. Another account's rows
+ * stay on the device untouched. A blocked localStorage removal is skipped, not thrown; what was
+ * removed is what the report names.
+ */
+export async function removeAccountCaptures(
+  store: OutboxSignOutStore = localOutboxStore,
+  accountId: string = currentOutboxAccount(),
+): Promise<CaptureSignOutRemoval> {
+  const keys: string[] = []
+  if (typeof window !== 'undefined') {
+    for (const key of CAPTURE_SIGNOUT_KEYS) {
+      try {
+        if (window.localStorage.getItem(key) !== null) {
+          window.localStorage.removeItem(key)
+          keys.push(key)
+        }
+      } catch {
+        // Storage refused this key: what was removed is what is reported.
+      }
+    }
+  }
+  const rows = (await store.list()) as ScopedOutboxItem[]
+  const removed: ScopedOutboxItem[] = []
+  for (const row of rows) {
+    if (row.accountId === accountId || row.sessionMark === 'guest') {
+      await store.remove(row.clientId)
+      removed.push(row)
+    }
+  }
+  return { keys, rows: removed }
 }
