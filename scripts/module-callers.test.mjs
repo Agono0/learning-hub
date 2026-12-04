@@ -1,0 +1,40 @@
+/**
+ * The caller report has to say something when it is asked with no paths.
+ *
+ * It used to print `[]` and exit 0: with no positional arguments the target list came back empty,
+ * so `node scripts/module-callers.mjs --json` produced a clean-looking empty report. That is the
+ * shape the script's own header warns about - silence reads as a pass - so this asserts the default
+ * is the real tree, and that an explicit path still gets the per-module report it asks for.
+ */
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import test from 'node:test'
+
+const here = dirname(fileURLToPath(import.meta.url))
+const script = join(here, 'module-callers.mjs')
+
+function run(args) {
+  return execFileSync(process.execPath, [script, ...args], {
+    encoding: 'utf8',
+    maxBuffer: 128 * 1024 * 1024,
+  })
+}
+
+test('--json with no paths reports the scanned tree, not an empty list', () => {
+  const summary = JSON.parse(run(['--json']))
+  assert.equal(typeof summary, 'object', 'the default report is an object, not []')
+  assert.ok(!Array.isArray(summary), 'an empty array reads as a clean report and is what this fixes')
+  assert.ok(summary.modules > 1000, `expected the real tree, got ${summary.modules} modules`)
+  assert.ok(summary.unreachable > 0, 'the count is reported even when it is not zero')
+  assert.ok(Array.isArray(summary.added), 'the baseline delta is reported')
+  assert.ok(summary.modules > summary.unreachable)
+})
+
+test('--json still reports exactly the path it is given', () => {
+  const report = JSON.parse(run(['--json', 'packages/core/src/a11y/focus-order.ts']))
+  assert.ok(Array.isArray(report))
+  assert.equal(report.length, 1)
+  assert.equal(report[0].module, 'packages/core/src/a11y/focus-order.ts')
+})
