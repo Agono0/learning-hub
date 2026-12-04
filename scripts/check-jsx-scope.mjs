@@ -26,6 +26,7 @@ const root = path.resolve(import.meta.dirname, '..')
  * short: a name only belongs here if it exists in the page's own environment.
  */
 const GLOBALS = new Set([
+  'createImageBitmap',
   'window',
   'document',
   'console',

@@ -82,7 +82,7 @@ const COPY: Record<AppErrorCode, { title: string; recovery: string; canRetry: bo
   },
   not_found: {
     title: "That item doesn't exist (or was deleted)",
-    recovery: 'Go back and refresh the list — the link may be outdated.',
+    recovery: 'Go back and try again. If it keeps happening, the item may have been removed.',
     canRetry: false,
   },
   validation: {
