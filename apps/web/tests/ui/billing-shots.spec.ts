@@ -120,7 +120,7 @@ const records = {
     languageNote: 'Mail follows the invoice language.',
   },
   delivery: { rows: [], mailTransportConnected: true },
-  archivePresets: ['year'],
+  archivePresets: ['this-year', 'last-year'],
   records: [
     {
       id: 'inv_4',
