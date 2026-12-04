@@ -10,7 +10,10 @@ import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 
-const { sends } = vi.hoisted(() => ({ sends: [] as { body: Record<string, unknown> }[] }))
+const { sends, reads } = vi.hoisted(() => ({
+  sends: [] as { body: Record<string, unknown> }[],
+  reads: { failNext: false, calls: 0 },
+}))
 
 const SETTINGS = {
   addresses: [
@@ -56,7 +59,14 @@ vi.mock('@/lib/transport', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/transport')>()
   return {
     ...actual,
-    apiGet: () => Promise.resolve(SETTINGS),
+    apiGet: () => {
+      reads.calls += 1
+      if (reads.failNext) {
+        reads.failNext = false
+        return Promise.reject(new Error('not signed in'))
+      }
+      return Promise.resolve(SETTINGS)
+    },
     apiSend: (_path: string, _method: string, body: Record<string, unknown>) => {
       sends.push({ body })
       return Promise.resolve({ ok: true })
@@ -71,6 +81,8 @@ import { CaptureMailPanel } from '@/components/capture/CaptureMailPanel'
 describe('settings → capture → the address', () => {
   beforeEach(() => {
     sends.length = 0
+    reads.failNext = false
+    reads.calls = 0
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
       value: { writeText: vi.fn(() => Promise.resolve()) },
@@ -128,6 +140,15 @@ describe('settings → capture → the address', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Change it' }))
     await waitFor(() => expect(sends).toHaveLength(1))
     expect(sends[0].body).toEqual({ action: 'rotate-address' })
+  })
+
+  it('offers a retry when the address could not be loaded, and loads it on the second try', async () => {
+    reads.failNext = true
+    render(<CaptureMailPanel />)
+    await screen.findByText('The capture address could not be loaded.')
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    await screen.findByTestId('capture-mail-address')
+    expect(reads.calls).toBe(2)
   })
 
   it('reports repeated refusals once the receiver has counted them', async () => {

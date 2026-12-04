@@ -82,4 +82,5 @@ export const en: Record<string, string> = {
   'capture.mail.tooSoon': 'The address changes once a day. Try again tomorrow.',
   'capture.mail.cancel': 'Cancel',
   'capture.mail.createAddress': 'Create address',
+  'capture.mail.retry': 'Try again',
 }

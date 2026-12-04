@@ -75,4 +75,5 @@ export const ar: Record<string, string> = {
   'capture.mail.tooSoon': 'يتغيّر العنوان مرة واحدة في اليوم. حاول غدًا.',
   'capture.mail.cancel': 'إلغاء',
   'capture.mail.createAddress': 'أنشئ عنوانًا',
+  'capture.mail.retry': 'حاول مرة أخرى',
 }
