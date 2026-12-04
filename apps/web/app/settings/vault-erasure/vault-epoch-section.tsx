@@ -94,11 +94,7 @@ export function VaultEpochSection({ locale }: { locale?: string }) {
   }
 
   return (
-    <section
-      data-testid="vault-epoch"
-      className="mx-auto w-full max-w-3xl px-6 pb-6"
-      aria-labelledby="vault-epoch-h"
-    >
+    <section data-testid="vault-epoch" className="w-full pt-6" aria-labelledby="vault-epoch-h">
       <div className="rounded-2xl border border-neutral-200 bg-neutral-50/60 p-5 backdrop-blur dark:border-(--hub-border) dark:bg-(--hub-panel)/40">
         <h2
           id="vault-epoch-h"

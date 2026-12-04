@@ -16,12 +16,7 @@
  */
 import { useEffect, useState } from 'react'
 import { Globe } from 'lucide-react'
-import {
-  EMBED_PROVIDERS,
-  addHost,
-  decideEmbed,
-  removeHost,
-} from '@learning-hub/core/embeds/hosts'
+import { EMBED_PROVIDERS, addHost, decideEmbed, removeHost } from '@learning-hub/core/embeds/hosts'
 import { Badge, Button, Callout, EmptyState, PageHeader, TextField } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 
@@ -57,7 +52,8 @@ const COPY = {
     terms: 'Terms',
     yours: 'Sites you added on this device',
     none: 'You have not added any site.',
-    noneBody: 'A site you add here can be shown in a frame too. Everything else stays a bookmark card.',
+    noneBody:
+      'A site you add here can be shown in a frame too. Everything else stays a bookmark card.',
     addTitle: 'Add a site',
     addUrl: 'Site address',
     addUrlHint: 'Starts with https://, for example https://example.org',
@@ -142,7 +138,8 @@ export function EmbedHostsPanel() {
     setTyped('')
   }
 
-  const decision = probe.trim() === '' ? null : decideEmbed({ url: probe.trim(), workspaceHosts: hosts })
+  const decision =
+    probe.trim() === '' ? null : decideEmbed({ url: probe.trim(), workspaceHosts: hosts })
   const frameName =
     decision?.kind === 'frame'
       ? (EMBED_PROVIDERS.find((p) => p.id === decision.providerId)?.name ?? decision.providerId)
@@ -150,7 +147,7 @@ export function EmbedHostsPanel() {
 
   return (
     <div
-      className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6"
+      className="flex w-full flex-col gap-6"
       dir={lang === 'ar' ? 'rtl' : 'ltr'}
       data-testid="embed-hosts-panel"
     >

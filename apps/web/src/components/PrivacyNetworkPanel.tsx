@@ -61,8 +61,8 @@ export function PrivacyNetworkPanel({ locale = 'en' }: { locale?: string }) {
       </div>
 
       <ScrollFade>
-        <table className="w-full min-w-[36rem] text-sm" data-testid="privacy-network-table">
-          <thead>
+        <table className="w-full text-sm sm:min-w-[36rem]" data-testid="privacy-network-table">
+          <thead className="hidden sm:table-header-group">
             <tr className="text-start text-xs text-tertiary">
               <th className="py-2 text-start font-medium">{t('privacy.network.col.domain')}</th>
               <th className="py-2 text-start font-medium">{t('privacy.network.col.purpose')}</th>
@@ -76,21 +76,21 @@ export function PrivacyNetworkPanel({ locale = 'en' }: { locale?: string }) {
               return (
                 <tr
                   key={row.domain}
-                  className="border-t border-neutral-200 dark:border-[var(--hub-border)]"
+                  className="block border-t border-neutral-200 py-2 dark:border-[var(--hub-border)] sm:table-row sm:py-0"
                 >
-                  <td className="py-2 pe-3">
+                  <td className="block py-1 sm:table-cell sm:py-2 sm:pe-3">
                     <code dir="ltr" className="text-xs text-strong">
                       {row.domain}
                     </code>
                   </td>
-                  <td className="py-2 pe-3 text-secondary">
+                  <td className="block py-1 text-secondary sm:table-cell sm:py-2 sm:pe-3">
                     <div>{t(row.purposeKey)}</div>
                     <div className="text-xs text-tertiary">{t(row.triggerKey)}</div>
                   </td>
-                  <td className="py-2 pe-3 text-xs text-tertiary">
+                  <td className="block py-1 text-xs text-tertiary sm:table-cell sm:py-2 sm:pe-3">
                     {row.fields.map((f) => t(`s39.net.field.${f}`)).join(t('s39.net.sep'))}
                   </td>
-                  <td className="py-2">
+                  <td className="block py-1 sm:table-cell sm:py-2">
                     {off ? (
                       <Badge tone="warning">{t('privacy.network.off')}</Badge>
                     ) : row.required ? (

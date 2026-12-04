@@ -76,7 +76,7 @@ export function PlatformShortcutsPanel({ locale: localeProp }: { locale?: string
       : null
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6" dir={dir}>
+    <div className="flex w-full flex-col gap-6" dir={dir}>
       <MotionSurface id="settings.shortcuts" className="flex flex-col gap-6">
         <PageHeader
           title={t('platform.shortcuts.title')}

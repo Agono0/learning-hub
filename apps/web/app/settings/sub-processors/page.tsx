@@ -42,7 +42,7 @@ export default function SubProcessorsPage() {
   })
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6" dir={dir}>
+    <div className="flex w-full flex-col gap-6" dir={dir}>
       <PageHeader title={t('subprocessors.title')} subtitle={t('subprocessors.intro')} />
       {query.isPending ? (
         <Skeleton className="h-24 w-full" />

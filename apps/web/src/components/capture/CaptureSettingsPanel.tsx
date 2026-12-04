@@ -417,7 +417,7 @@ export function CaptureSettingsPanel() {
   const sizes = storageLines(attempts, handoffBytes)
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-4 p-4">
+    <div className="flex w-full flex-col gap-4">
       <Panel title={t('capture.settings.title')}>
         <SettingsRowList rows={rows} t={t}>
           {(entry) =>
@@ -525,7 +525,7 @@ export function CaptureSettingsPanel() {
                   aria-label={t('capture.scan.settings.add')}
                   value={addChoice}
                   onChange={(event) => setAddChoice(event.target.value as ScanLanguage | '')}
-                  className="rounded border px-2 py-1 [@media(pointer:coarse)]:min-h-11"
+                  className="max-w-full rounded border px-2 py-1 [@media(pointer:coarse)]:min-h-11"
                 >
                   <option value="">{t('capture.scan.settings.add')}</option>
                   {SCAN_LANGUAGES.filter((code) => !scan.order.includes(code)).map((code) => (
@@ -598,7 +598,7 @@ export function CaptureSettingsPanel() {
               <input
                 aria-label={t('capture.settings.labelFor', { title: entry.pageTitle })}
                 defaultValue={entry.label}
-                className="rounded border px-2 py-1 [@media(pointer:coarse)]:min-h-11"
+                className="max-w-full rounded border px-2 py-1 [@media(pointer:coarse)]:min-h-11"
                 onBlur={(event) => {
                   const next = renameLabel(entry, event.target.value).label
                   if (next !== entry.label && next !== '')
@@ -652,7 +652,7 @@ export function CaptureSettingsPanel() {
             aria-label={t('capture.settings.findDestination')}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            className="ms-2 rounded border px-2 py-1 [@media(pointer:coarse)]:min-h-11"
+            className="ms-2 max-w-full rounded border px-2 py-1 [@media(pointer:coarse)]:min-h-11"
           />
         </label>
         <ul className="mt-2">

@@ -257,7 +257,10 @@ export function PerfBudgetPanel({ model }: { model: PerfPanelModel }) {
                     </span>
                   </div>
                   <p className="mt-1 text-xs text-faint" dir="auto">
-                    {t('l8e.perf.debt.viaLabel')} <bdi dir="ltr">{finding.importedBy}</bdi>
+                    {t('l8e.perf.debt.viaLabel')}{' '}
+                    <bdi dir="ltr" className="break-all">
+                      {finding.importedBy}
+                    </bdi>
                   </p>
                   {why ? <p className="mt-1 text-xs text-tertiary">{why}</p> : null}
                 </li>

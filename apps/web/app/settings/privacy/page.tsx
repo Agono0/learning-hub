@@ -15,7 +15,7 @@ export default function PrivacySettingsPage() {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6">
+    <div className="flex w-full flex-col gap-6">
       <PageHeader title={t('privacy.title')} subtitle={t('privacy.subtitle')} />
       <PrivacyNetworkPanel locale={locale} />
       <JournalPrivacyPanel locale={locale} />

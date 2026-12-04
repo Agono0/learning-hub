@@ -57,7 +57,7 @@ export default function DeletionLogPage() {
   const now = new Date().toISOString()
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6">
+    <div className="flex w-full flex-col gap-6">
       <PageHeader title={t('deletions.title')} subtitle={t('deletions.subtitle')} />
       <p className="text-xs text-tertiary">{t('deletions.retention')}</p>
 
