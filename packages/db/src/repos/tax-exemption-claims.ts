@@ -81,7 +81,7 @@ export function fileTaxExemptionClaim(
       actorId: input.actorId,
       claim: input.claim,
     })
-    if (!decided.ok) throw new ValidationError(decided.reason)
+    if (!decided.ok) throw new ValidationError(decided.reason.key)
     const open = t
       .select()
       .from(taxExemptionClaims)
@@ -154,7 +154,7 @@ export function recordTaxExemptionOutcome(
       verified: input.verified,
       decidedBy: input.decidedBy,
     })
-    if (!decided.ok) throw new ValidationError(decided.reason)
+    if (!decided.ok) throw new ValidationError(decided.reason.key)
     t.update(taxExemptionClaims)
       .set({ state: decided.state, verifiedAt: decided.state === 'verified' ? now : null })
       .where(eq(taxExemptionClaims.id, input.claimId))

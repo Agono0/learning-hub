@@ -99,6 +99,8 @@ export const en: Record<string, string> = {
     'Refund request {id} is open on this invoice; withdraw one of the two before voiding.',
   'billing.records.refusal.void-reason': 'A void needs a recorded reason.',
   'billing.records.refusal.correction-reason': 'A correction needs a stated reason: {reasons}.',
+  'billing.records.refusal.correction-not-issued':
+    'A correction is issued against an issued invoice. A draft is corrected before it is issued.',
   'billing.records.refusal.correction-position':
     'State the corrected position in words as well as figures.',
   'billing.records.refusal.currency-owner': 'Only the owner changes the billing currency.',
@@ -158,6 +160,9 @@ export const en: Record<string, string> = {
   'billing.records.refusal.contact-duplicate': 'The second contact is the same person.',
   'billing.records.refusal.contact-paused': '{email} is not verified, so notices are paused.',
   'billing.records.refusal.tax-id-shape': 'A {country} tax identifier is {shape}.',
+  'billing.records.tax-id.unchecked':
+    'This country’s tax identifier format is not checked; the identifier is shown as given.',
+  'billing.records.tax-id.as-given': 'The tax identifier is shown on the invoice as given.',
   'billing.records.refusal.summary-allowed': 'Billing documents are theirs to download.',
   'billing.records.refusal.summary-roles':
     'Billing documents are available to the owner and the billing contacts.',

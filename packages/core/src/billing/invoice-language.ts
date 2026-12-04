@@ -110,7 +110,7 @@ export function decideLanguageChange(input: {
     return { ok: false, reason: message('billing.records.refusal.language-owner') }
   }
   if (!isInvoiceLanguage(input.next)) {
-    return { ok: false, reason: 'an invoice language must be one the app ships' }
+    return { ok: false, reason: message('billing.records.refusal.language-shipped') }
   }
   return {
     ok: true,

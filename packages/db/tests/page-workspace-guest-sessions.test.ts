@@ -41,7 +41,7 @@ describe('migration 606', () => {
 
 describe('the switch on a page workspace', () => {
   it('starts on, can be turned off by the owner and back on, and reads off when unreadable', () => {
-    initDb(':memory:')
+    initDb({ path: ':memory:' })
     const db = getDb()
     const ws = createPageWorkspace('Guests', db)
     expect(pageWorkspaceAllowsGuests(ws.id, db)).toBe(true)

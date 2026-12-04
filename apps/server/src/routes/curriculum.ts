@@ -8,6 +8,7 @@
 import { z } from 'zod'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import {
+  LOCAL_LEARNER,
   courseRecords,
   deleteCourse,
   exportCurriculum,

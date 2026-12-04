@@ -11,7 +11,7 @@ import { join } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { eq } from 'drizzle-orm'
 import { createMigrationContext } from '../src/migrations'
-import { captureConversionMigration } from '../src/migrations/619-capture-conversion'
+import { captureConversionMigration } from '../src/migrations/620-capture-conversion'
 import {
   createQuickCapture,
   createQuickCaptureOnce,

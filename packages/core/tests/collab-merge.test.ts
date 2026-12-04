@@ -206,7 +206,7 @@ describe('PageDoc', () => {
       // And each replica, told about the other two, agrees with that state.
       for (const d of docs) {
         d.merge(all)
-        expect(d.toJSON(), `replica ${d.id} seed ${seed}`).toBe(first)
+        expect(d.toJSON(), `replica ${d.replica} seed ${seed}`).toBe(first)
       }
     }
   })

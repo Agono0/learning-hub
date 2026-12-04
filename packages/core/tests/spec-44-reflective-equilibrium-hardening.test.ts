@@ -11,7 +11,6 @@ const medical = CALIBRATED_EQUILIBRIUM_SUITES.medical_triage_ethics_wre
 
 const state = (resolved: Record<string, string>): EquilibriumSessionState => ({
   suiteId: distributed.id,
-  activeAdjustments: {},
   resolvedTriadStrategies: resolved as EquilibriumSessionState['resolvedTriadStrategies'],
   recordedPredictions: [],
 })
@@ -43,7 +42,6 @@ describe('44.3 reflective equilibrium: only real triads count as resolved', () =
     const triad = medical.dissonantTriads[0]!
     const evaluation = evaluateReflectiveEquilibrium(medical, {
       suiteId: medical.id,
-      activeAdjustments: {},
       resolvedTriadStrategies: { [triad.id]: 'override_judgment' },
       recordedPredictions: [],
     })

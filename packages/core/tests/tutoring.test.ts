@@ -197,6 +197,7 @@ describe('a learner reading a tutor window in their own zone', () => {
     const [v] = viewerOccurrences(
       [occ(Date.parse('2026-01-12T07:00:00Z'), 'Africa/Cairo')],
       'Europe/London',
+      'en',
     )
     expect(v!.viewerZone).toBe('Europe/London')
     expect(v!.viewerLine).toContain('07:00-08:00')
@@ -209,10 +210,12 @@ describe('a learner reading a tutor window in their own zone', () => {
     const before = viewerOccurrences(
       [occ(Date.parse('2026-03-22T07:00:00Z'), 'Africa/Cairo')],
       'Europe/London',
+      'en',
     )[0]!
     const after = viewerOccurrences(
       [occ(Date.parse('2026-04-05T07:00:00Z'), 'Africa/Cairo')],
       'Europe/London',
+      'en',
     )[0]!
     expect(before.viewerLine).toContain('07:00-08:00')
     expect(after.viewerLine).toContain('08:00-09:00')
@@ -223,6 +226,7 @@ describe('a learner reading a tutor window in their own zone', () => {
     const [v] = viewerOccurrences(
       [occ(Date.parse('2026-01-12T07:00:00Z'), 'Africa/Cairo')],
       'Mars/Olympus',
+      'en',
     )
     expect(v!.viewerZone).toBe('Africa/Cairo')
     expect(v!.viewerLine).toContain('09:00-10:00')
