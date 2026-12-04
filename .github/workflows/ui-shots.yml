@@ -75,7 +75,8 @@ jobs:
             tests/ui/exam-dates.spec.ts \
             tests/ui/exam-packs.spec.ts \
             tests/ui/automations-shots.spec.ts \
-            tests/ui/billing-shots.spec.ts
+            tests/ui/billing-shots.spec.ts \
+            tests/ui/exam-surfaces-shots.spec.ts
 
       - name: Upload the shots
         if: always()
