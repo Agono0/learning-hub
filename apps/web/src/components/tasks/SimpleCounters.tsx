@@ -23,7 +23,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, EmptyState, Skeleton, TextField } from '@/ui'
 import { cx } from '@/ui/cx'
 import { SectionHeader } from '@/components/ui/section-header'
-import { reportWriteFailure } from '@/lib/write-failure'
+import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface CounterRow {
