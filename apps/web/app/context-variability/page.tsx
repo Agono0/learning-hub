@@ -8,7 +8,7 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { MapPin } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
-import { EmptyState, PageHeader, Panel } from '@/ui'
+import { EmptyState, LoadFailure, PageHeader, Panel } from '@/ui'
 import type {
   CtxAudit,
   CtxGoal,
@@ -58,13 +58,18 @@ export default function ContextVariabilityPage() {
   const [goal, setGoal] = useState({ label: '', place: '', startHour: 9, endHour: 12 })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // The load failure keeps the error itself, not its message: a non-JSON 5xx makes the transport
+  // build that message from the response body, so rendering it printed a fragment of the server's
+  // error page as body text. LoadFailure classifies the error and never echoes it.
+  const [loadError, setLoadError] = useState<unknown>(null)
   const tz = typeof window === 'undefined' ? 0 : -new Date().getTimezoneOffset()
 
   const load = useCallback(async () => {
     try {
       setData(await apiGet<Response>(API, { windowDays: 60, tz }))
+      setLoadError(null)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not load the audit')
+      setLoadError(e)
     }
   }, [tz])
   useEffect(() => {
@@ -93,6 +98,9 @@ export default function ContextVariabilityPage() {
         title="Context Variability"
         subtitle="Memory is partly tied to where and when you learned it. Check whether yours travels."
       />
+      {loadError ? (
+        <LoadFailure error={loadError} what="the context audit" onRetry={() => void load()} />
+      ) : null}
       {error ? (
         <p role="alert" className="text-sm text-rose-600">
           {error}
