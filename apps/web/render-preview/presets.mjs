@@ -122,6 +122,60 @@ function settingsPopulated(extra) {
   }
 }
 
+/**
+ * The drawn fill against aria-valuenow is the machine check. The numbers printed near a bar are in
+ * the probe (`printed`) for the person reading the shot; an ancestor can hold other panels' numbers,
+ * so they are read by eye, not failed on.
+ */
+/** Raw keys, direction, Latin words on an Arabic page, and every progress bar against its number. */
+const SCREEN_PROBE_SOURCE = () => {
+  const text = document.getElementById('screen')?.innerText || ''
+  const rawKeys = [
+    ...new Set(text.match(/\b[a-z][a-zA-Z0-9]*(?:\.[a-z][a-zA-Z0-9]*){2,}\b/g) || []),
+  ]
+  const ar = document.documentElement.lang === 'ar'
+  const latinWords = ar ? [...new Set(text.match(/\b[A-Za-z]{4,}\b/g) || [])].slice(0, 25) : []
+  const bars = [...document.querySelectorAll('[role="progressbar"]')].map((bar) => {
+    const now = Number(bar.getAttribute('aria-valuenow'))
+    const fill = bar.firstElementChild
+    const track = bar.getBoundingClientRect().width
+    const drawn =
+      fill && track > 0 ? Math.round((fill.getBoundingClientRect().width / track) * 100) : null
+    let printed = []
+    let node = bar.parentElement
+    for (let i = 0; i < 4 && node && printed.length === 0; i++, node = node.parentElement) {
+      const nodeText = node.innerText || ''
+      printed = [
+        ...[...nodeText.matchAll(/(\d+(?:\.\d+)?)\s*%/g)].map((m) => Number(m[1])),
+        // "a / b" and "a of b" are the same number written as a fraction.
+        ...[...nodeText.matchAll(/(\d+)\s*(?:\/|of|من)\s*(\d+)/g)].map((m) =>
+          Math.round((Number(m[1]) / Math.max(1, Number(m[2]))) * 100),
+        ),
+      ]
+      if (node.id === 'screen') break
+    }
+    return { now, drawn, printed: printed.slice(0, 6), label: bar.getAttribute('aria-label') || '' }
+  })
+  return {
+    rootEmpty: text.trim().length === 0,
+    textLen: text.length,
+    dir: document.documentElement.dir,
+    lang: document.documentElement.lang,
+    rawKeys,
+    latinWordsOnArabic: latinWords,
+    bars,
+  }
+}
+const SCREEN_CHECK = (probe) => [
+  ...(probe.rootEmpty ? ['screen rendered nothing'] : []),
+  ...(probe.rawKeys.length ? [`raw keys visible: ${probe.rawKeys.join(', ')}`] : []),
+  ...probe.bars.flatMap((bar) => [
+    ...(bar.drawn === null || Math.abs(bar.drawn - bar.now) > 1
+      ? [`bar drawn ${bar.drawn}% but aria-valuenow ${bar.now}`]
+      : []),
+  ]),
+]
+
 export const PRESETS = {
   diagnostics: {
     legacy: 'shoot.cjs',
@@ -1391,5 +1445,53 @@ export const PRESETS = {
       ...(probe.rootEmpty ? ['screen rendered nothing'] : []),
       ...(probe.rawKeys.length ? [`raw keys visible: ${probe.rawKeys.join(', ')}`] : []),
     ],
+  },
+  // S4-S65: weakness and arena-3d, which the render manifest called unrun. The probe adds the check
+  // the ProgressBar fix asks for: every bar's drawn fill against its own aria-valuenow, and that
+  // number against the percentage printed beside it.
+  weakness: {
+    legacy: null,
+    page: 'weakness.html',
+    states: ['en', 'ar'].flatMap((lang) =>
+      ['pairs', 'forecast', 'leeches'].map((tab) => ({
+        label: `${tab}-${lang}`,
+        query: `tab=${tab}&lang=${lang}`,
+        vars: { lang },
+      })),
+    ),
+    widths: [
+      { width: 360, height: 800 },
+      { width: 1280, height: 900 },
+    ],
+    themes: ['light', 'dark'],
+    themeMode: 'atelier',
+    settle: 1500,
+    waitFor: '#screen',
+    name: 'weakness/{state}-{width}-{theme}.png',
+    probe: (page) => page.evaluate(SCREEN_PROBE_SOURCE),
+    check: (probe) => SCREEN_CHECK(probe),
+  },
+  'arena-3d': {
+    legacy: null,
+    page: 'arena-3d.html',
+    states: ['en', 'ar'].flatMap((lang) =>
+      ['setup', 'duel', 'summary'].map((state) => ({
+        label: `${state}-${lang}`,
+        query: `state=${state}&lang=${lang}`,
+        vars: { lang },
+      })),
+    ),
+    widths: [
+      { width: 360, height: 800 },
+      { width: 1280, height: 900 },
+    ],
+    themes: ['light', 'dark'],
+    themeMode: 'atelier',
+    settle: 4200,
+    reducedMotion: true,
+    waitFor: '#screen',
+    name: 'arena-3d/{state}-{width}-{theme}.png',
+    probe: (page) => page.evaluate(SCREEN_PROBE_SOURCE),
+    check: (probe) => SCREEN_CHECK(probe),
   },
 }

@@ -48,8 +48,12 @@ interface WeaknessV2Data {
 function ReplacementCard({ cand }: { cand: LeechDecomposition['candidates'][number] }) {
   return (
     <div className="rounded-lg border border-indigo-100 bg-indigo-50/40 p-2.5 text-xs dark:border-indigo-950/60 dark:bg-indigo-950/20">
-      <div className="font-semibold text-ac-text dark:text-indigo-300">{cand.front}</div>
-      <div className="mt-1 text-secondary">{cand.back}</div>
+      <div className="font-semibold text-ac-text dark:text-indigo-300" dir="auto">
+        {cand.front}
+      </div>
+      <div className="mt-1 text-secondary" dir="auto">
+        {cand.back}
+      </div>
       <div className="mt-1.5 text-xs italic text-faint">{cand.rationale}</div>
     </div>
   )
@@ -259,13 +263,17 @@ export default function WeaknessRadarPage() {
                         <div className="text-xs font-medium text-faint">
                           Card A (#{pair.cardIdA})
                         </div>
-                        <div className="mt-1 text-sm font-medium">{pair.previewA}</div>
+                        <div className="mt-1 text-sm font-medium" dir="auto">
+                          {pair.previewA}
+                        </div>
                       </div>
                       <div className="rounded-lg bg-neutral-50 p-3 dark:bg-neutral-900/50">
                         <div className="text-xs font-medium text-faint">
                           Card B (#{pair.cardIdB})
                         </div>
-                        <div className="mt-1 text-sm font-medium">{pair.previewB}</div>
+                        <div className="mt-1 text-sm font-medium" dir="auto">
+                          {pair.previewB}
+                        </div>
                       </div>
                     </div>
 
@@ -274,7 +282,7 @@ export default function WeaknessRadarPage() {
                         <Sparkles className="h-3.5 w-3.5 text-ac-text" />
                         Contrast Drill Cue:
                       </div>
-                      {pair.contrastPrompt}
+                      <div dir="auto">{pair.contrastPrompt}</div>
                     </div>
                   </Panel>
                 </MotionItem>
@@ -312,7 +320,9 @@ export default function WeaknessRadarPage() {
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <Layers className="h-4 w-4 text-ac-text" />
-                          <span className="font-semibold">{topic.deckName}</span>
+                          <span className="font-semibold" dir="auto">
+                            {topic.deckName}
+                          </span>
                         </div>
                         {topic.urgentCardsCount > 0 && (
                           <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-semibold text-danger-text dark:bg-rose-950/60 dark:text-danger-text">
@@ -459,8 +469,13 @@ export default function WeaknessRadarPage() {
 
                       <div className="rounded-lg bg-neutral-50 p-3 text-xs dark:bg-neutral-900/50">
                         <div className="font-semibold text-faint mb-1">Overloaded Leech:</div>
-                        <div className="text-sm font-medium text-body">{leech.originalFront}</div>
-                        <div className="mt-1 border-t border-(--glass-border) pt-1 text-tertiary">
+                        <div className="text-sm font-medium text-body" dir="auto">
+                          {leech.originalFront}
+                        </div>
+                        <div
+                          className="mt-1 border-t border-(--glass-border) pt-1 text-tertiary"
+                          dir="auto"
+                        >
                           {leech.originalBack}
                         </div>
                       </div>

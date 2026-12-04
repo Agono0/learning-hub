@@ -820,7 +820,9 @@ export default function Arena3DPage() {
                     {record.trial.name}
                   </span>
                   <span className="text-xs text-faint" data-testid="arena-trial-progress">
-                    {record.trial.progress} / {record.trial.target}
+                    <bdi dir="ltr">
+                      {record.trial.progress} / {record.trial.target}
+                    </bdi>
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-faint">{record.trial.description}</p>
@@ -1255,12 +1257,17 @@ export default function Arena3DPage() {
 
             {/* Card */}
             <Panel className="p-6" data-testid="arena-card">
-              <p className="whitespace-pre-wrap text-base" data-testid="arena-card-front">
+              <p
+                className="whitespace-pre-wrap text-base"
+                dir="auto"
+                data-testid="arena-card-front"
+              >
                 {currentChallenge.prompt}
               </p>
               {revealed ? (
                 <p
                   className="mt-4 whitespace-pre-wrap border-t border-(--glass-border) pt-4 text-base text-faint"
+                  dir="auto"
                   data-testid="arena-card-back"
                 >
                   {currentChallenge.answer}

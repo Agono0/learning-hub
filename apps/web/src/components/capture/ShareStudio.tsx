@@ -157,6 +157,12 @@ interface Arrived {
   sourceApp: string | null
   /** The POST path's handoff id, when the address carries one. */
   handoffId: string | null
+  /**
+   * The same refusal line worded by another translator. The first render runs before the stored
+   * locale is read, so the line it froze into state is English on an Arabic page; the sheet words
+   * it again with the live `t`.
+   */
+  refusalWith?: (t: Translator['t']) => string | null
 }
 
 /**
@@ -164,6 +170,17 @@ interface Arrived {
  * handoff meta the route kept. Both go through `buildSharePayload` and then `shareToItem`.
  */
 function arrivedFrom(
+  t: Translator['t'],
+  q: URLSearchParams,
+  handoff: ShareHandoffMeta | null,
+): Arrived {
+  const arrived = arrivedOnce(t, q, handoff)
+  return arrived.refusal === null
+    ? arrived
+    : { ...arrived, refusalWith: (tt) => arrivedOnce(tt, q, handoff).refusal }
+}
+
+function arrivedOnce(
   t: Translator['t'],
   q: URLSearchParams,
   handoff: ShareHandoffMeta | null,
@@ -673,7 +690,13 @@ export function ShareStudio() {
           </div>
         )}
 
-        {status !== null && <Callout tone="neutral">{status}</Callout>}
+        {status !== null && (
+          <Callout tone="neutral">
+            {status === arrived.refusal && arrived.refusalWith
+              ? (arrived.refusalWith(t) ?? status)
+              : status}
+          </Callout>
+        )}
 
         <div
           ref={saveRef}
