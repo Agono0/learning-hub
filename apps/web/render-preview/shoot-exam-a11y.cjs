@@ -45,6 +45,8 @@ const ENGLISH = ['Accessibility aids', 'Submit paper', 'answered', 'Keyboard:', 
       viewport: { width, height: 1100 },
       deviceScaleFactor: 2,
       colorScheme: theme,
+      // The sheet animates in; a shot taken mid-fade shows a panel that looks transparent.
+      reducedMotion: 'reduce',
     })
     const page = await context.newPage()
     page.setDefaultTimeout(30000)
@@ -111,6 +113,12 @@ const ENGLISH = ['Accessibility aids', 'Submit paper', 'answered', 'Keyboard:', 
 
       await page.getByRole('button', { name: AR.aids }).click()
       await page.waitForSelector('[role="dialog"]')
+      await page.waitForTimeout(600)
+      const panelBg = await page
+        .locator('[role="dialog"] .sheet-panel')
+        .evaluate((el) => getComputedStyle(el).backgroundColor)
+      console.log(`  panel background: ${panelBg}`)
+      if (/rgba\([^)]*,\s*0?\.[0-9]+\)/.test(panelBg)) fail('the panel background is translucent')
       const panel = await page.locator('[role="dialog"]').innerText()
       console.log(`  aids panel: ${panel.replace(/\n+/g, ' | ').slice(0, 220)}`)
       if (!panel.includes('الوقت الإضافي'))
@@ -122,6 +130,11 @@ const ENGLISH = ['Accessibility aids', 'Submit paper', 'answered', 'Keyboard:', 
       await page.getByRole('button', { name: AR.start }).first().waitFor()
       await page.getByRole('button', { name: AR.start }).first().click()
       await page.waitForSelector('[data-testid="exam-self-check"]')
+      await page.waitForTimeout(600)
+      const startPanelBg = await page
+        .locator('[role="dialog"] .sheet-panel')
+        .evaluate((el) => getComputedStyle(el).backgroundColor)
+      console.log(`  start sheet background: ${startPanelBg}`)
       const check = await page.locator('[data-testid="exam-self-check"]').innerText()
       console.log(`  self-check: ${check.replace(/\n+/g, ' | ').slice(0, 300)}`)
       if (!check.includes('لم يُفحص'))
