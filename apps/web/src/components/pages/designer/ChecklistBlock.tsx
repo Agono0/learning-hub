@@ -14,6 +14,7 @@
 import React, { useState } from 'react'
 import { Check, Plus } from 'lucide-react'
 import { type Translator } from '@learning-hub/core'
+import { checklistLabel, checklistProgress } from '@learning-hub/core/databases/checklist-value'
 import { useStoredSetting } from '@/lib/settings-store'
 import { cx } from '@/ui/cx'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -56,6 +57,10 @@ export function ChecklistBlock({
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
   const full = items.length >= max
+  // The progress line is `core/databases/checklist-value`'s rule, in the reader's language.
+  const progress = checklistProgress(
+    items.map((item) => ({ id: item.id, text: item.text, done: item.checked })),
+  )
   // The hook hands back a short code, so the line a user reads is copy in their own language.
   const errorLine =
     error === null
@@ -72,6 +77,11 @@ export function ChecklistBlock({
       aria-label={t('designer.checklist.label')}
       aria-busy={loading || undefined}
     >
+      {!loading && items.length > 0 && (
+        <p className="mb-2 px-1 text-xs tabular-nums text-tertiary" data-checklist-progress>
+          {checklistLabel(progress, locale === 'ar' ? 'ar' : 'en')}
+        </p>
+      )}
       {loading ? (
         <div className="flex flex-col gap-2" aria-hidden>
           {[0, 1, 2].map((row) => (
