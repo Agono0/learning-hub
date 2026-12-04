@@ -1129,9 +1129,9 @@ export default function FocusPage() {
           {running && (
             <MotionSurface id="focus.page" when="view">
               <div className="panel space-y-4 text-center">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="label">{sessionTitle(session?.task)}</p>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <Button
                       variant="ghost"
                       className="border border-neutral-200 text-xs py-1 px-2.5"
@@ -1193,7 +1193,7 @@ export default function FocusPage() {
                   </span>
                 </div>
 
-                <div className="flex items-center justify-center gap-2">
+                <div className="flex flex-wrap items-center justify-center gap-2">
                   <Button
                     variant="ghost"
                     className="border border-neutral-200 dark:border-(--hub-border)"
