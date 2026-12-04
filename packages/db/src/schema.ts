@@ -56,6 +56,9 @@ import type {
   ExamAnswerRecord,
   ExamPaper,
   ExamProfileConfig,
+  OralRetention,
+  OralRubric,
+  OralRubricMark,
   PaperScore,
 } from '@learning-hub/core/exam-profiles'
 import type { DiacriticsPolicy as ExamDiacriticsPolicy } from '@learning-hub/core/exam-sim/answer-policy'
@@ -11571,6 +11574,97 @@ export const examAttemptLog = table(
   (t) => [index('exam_attempt_log_attempt_idx').on(t.attemptId)],
 )
 export type ExamAttemptLogRow = typeof examAttemptLog.$inferSelect
+
+/**
+ * One integrity event of a sitting (spec 24/18 ARE-196, ARE-201, 24/41 ARE-347).
+ *
+ * What is stored is a kind, a server instant and - for a leave - how long focus
+ * was away. There is no content column and there will not be one: no keystroke,
+ * no screenshot, no window title, no other app's name. A kind outside the
+ * module's `RECORDED_KINDS` is refused before it reaches this table, so a row
+ * here is always one of the three the spec allows.
+ *
+ * `consent` is the learner's answer to the disclosure and is kept even when it
+ * is a decline: a decline is the record that nothing was collected, and without
+ * it "records nothing" would be indistinguishable from "the client never asked".
+ * `granted` is null on every other kind.
+ */
+export const examIntegrityEvents = table(
+  'exam_integrity_events',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    attemptId: integer('attempt_id')
+      .notNull()
+      .references(() => examAttempts.id, { onDelete: 'cascade' }),
+    /** The sitting's workspace, so a teacher's read is scoped without a join. */
+    workspaceId: text('workspace_id').notNull().default('local'),
+    /** consent, statement or leave. */
+    kind: text('kind').notNull(),
+    /** Server instant: the client's clock never writes this column. */
+    at: text('at').notNull(),
+    /** A leave's length in milliseconds; null on every other kind. */
+    durationMs: integer('duration_ms'),
+    /** On a consent row, whether the learner granted it. */
+    granted: integer('granted', { mode: 'boolean' }),
+    /** The disclosure version the learner answered (ARE-540 rule 5). */
+    disclosureVersion: text('disclosure_version'),
+  },
+  (t) => [
+    index('exam_integrity_events_attempt_idx').on(t.attemptId),
+    index('exam_integrity_events_attempt_kind_idx').on(t.attemptId, t.kind),
+    index('exam_integrity_events_workspace_idx').on(t.workspaceId),
+  ],
+)
+export type ExamIntegrityEventRow = typeof examIntegrityEvents.$inferSelect
+
+/**
+ * One oral answer and the rubric mark it received (spec 24/15 ARE-174, ARE-177,
+ * ARE-178, ARE-181).
+ *
+ * The recording is referenced, never stored: `media_ref` names where the device
+ * keeps it and `media_deleted_at` says when the bytes went, so deleting a
+ * recording leaves the answer, its transcript and its grade intact (ARE-178
+ * rule 4). The rubric and the mark are stored as they stood when the mark was
+ * given, so editing a rubric never regrades an answer that was already marked
+ * (ARE-177 rule 4). `practice` keeps a self-graded practice run out of a
+ * teacher's aggregates.
+ */
+export const examOralAnswers = table(
+  'exam_oral_answers',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    attemptId: integer('attempt_id')
+      .notNull()
+      .references(() => examAttempts.id, { onDelete: 'cascade' }),
+    workspaceId: text('workspace_id').notNull().default('local'),
+    /** The question this answer belongs to, which is the card id in a sitting. */
+    cardId: integer('card_id').notNull(),
+    sectionId: text('section_id').notNull(),
+    /** recording, transcript or typed. */
+    kind: text('kind').notNull(),
+    transcript: text('transcript').notNull().default(''),
+    /** Where the device keeps the recording; null for a typed answer. */
+    mediaRef: text('media_ref'),
+    durationMs: integer('duration_ms'),
+    /** keep, after_grading or days (ARE-178). */
+    retention: text('retention', { mode: 'json' }).$type<OralRetention>().notNull(),
+    recordedAt: text('recorded_at').notNull(),
+    /** The rubric as it stood when it was applied to this answer. */
+    rubric: text('rubric', { mode: 'json' }).$type<OralRubric>(),
+    mark: text('mark', { mode: 'json' }).$type<OralRubricMark>(),
+    /** Who marked it; null while it waits for a person. */
+    graderId: text('grader_id'),
+    gradedAt: text('graded_at'),
+    comment: text('comment').notNull().default(''),
+    practice: integer('practice', { mode: 'boolean' }).notNull().default(false),
+    mediaDeletedAt: text('media_deleted_at'),
+  },
+  (t) => [
+    uniqueIndex('exam_oral_answers_attempt_card_uq').on(t.attemptId, t.cardId),
+    index('exam_oral_answers_workspace_idx').on(t.workspaceId),
+  ],
+)
+export type ExamOralAnswerRow = typeof examOralAnswers.$inferSelect
 
 /** A comment, block or page handed to one person to check (spec 09 COL-036). */
 export const reviewRequests = table(

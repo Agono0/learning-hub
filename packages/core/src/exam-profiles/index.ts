@@ -21,4 +21,6 @@ export * from './retake'
 export * from './duplicate'
 export * from './portable'
 export * from './lifecycle'
-
+export * from './rubric'
+export * from './oral'
+export * from './integrity'
