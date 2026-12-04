@@ -8,9 +8,11 @@
  * paints on the first frame and still works with no network; `/api/planner/day-store` (migration 525,
  * handler `src/server/handlers/planner/day-store`) is the copy that follows the person to their next
  * device. Writes go to both: the local write is synchronous and cannot fail the UI, the server write
- * is fired and forgotten, and `hydratePlannerDay()` pulls the server copy over the local one on mount
- * (the server row is newer than a browser that has not opened the planner in a while). A failed
- * server write leaves the local copy correct and the next hydrate reconciles.
+ * is fired and forgotten, and `hydratePlannerDay()` pulls a server copy over the local one on mount
+ * only when the row's `updatedAt` is newer than the local write (each local document keeps its write
+ * time beside it). A failed server write leaves the local copy correct and the next hydrate
+ * reconciles, and an edit made while that write was failing is not thrown away by the older row the
+ * next mount pulls.
  *
  * Nothing here throws on bad JSON: a stored value that does not parse is treated as absent, so a
  * half-written key cannot break the planner page.
@@ -46,6 +48,18 @@ const SERVER_TO_LOCAL: Record<PlannerDayServerKey, string> = {
 const DAY_STORE_URL = '/api/planner/day-store'
 
 /**
+ * When the local copy of a server-mirrored document was last written, stored beside it. The route
+ * returns the row's `updatedAt`, and this is what it is compared against: without it the mount
+ * hydrate would replace a local edit whose PUT failed with the older row still on the server.
+ */
+const AT_SUFFIX = '.at.v1'
+
+function writeMirrored(localKey: string, value: unknown): void {
+  writeJson(localKey, value)
+  writeJson(`${localKey}${AT_SUFFIX}`, Date.now())
+}
+
+/**
  * Push one document to the server row. Never throws: a planner toggle must not fail because the
  * network did, and the local copy already has the value.
  */
@@ -76,11 +90,20 @@ export async function hydratePlannerDay(): Promise<void> {
   try {
     const res = await fetch(DAY_STORE_URL, { credentials: 'same-origin' })
     if (!res.ok) return
-    const body = (await res.json()) as { entries?: { key: string; value: unknown }[] }
+    const body = (await res.json()) as {
+      entries?: { key: string; value: unknown; updatedAt?: string }[]
+    }
     for (const entry of body.entries ?? []) {
       const local = SERVER_TO_LOCAL[entry.key as PlannerDayServerKey]
       if (!local) continue
+      // The server copy wins only when it is newer than the local write. A row with no readable
+      // `updatedAt` cannot be shown to be newer, so the local copy stands.
+      const serverAt = entry.updatedAt ? Date.parse(entry.updatedAt) : Number.NaN
+      if (!Number.isFinite(serverAt)) continue
+      const localAt = readJson<number>(`${local}${AT_SUFFIX}`) ?? 0
+      if (serverAt <= localAt) continue
       writeJson(local, entry.value)
+      writeJson(`${local}${AT_SUFFIX}`, serverAt)
     }
   } catch {
     // Offline: the local copy is what the page paints with.
@@ -121,7 +144,7 @@ export function readGuardPrefs(): NightGuardPrefs {
 }
 
 export function writeGuardPrefs(prefs: NightGuardPrefs): void {
-  writeJson(GUARD_PREFS_KEY, prefs)
+  writeMirrored(GUARD_PREFS_KEY, prefs)
   mirrorToServer('guard', prefs)
 }
 
@@ -139,7 +162,7 @@ export function readWindows(): PlanWindow[] {
 }
 
 export function writeWindows(windows: PlanWindow[]): void {
-  writeJson(WINDOWS_KEY, windows)
+  writeMirrored(WINDOWS_KEY, windows)
   mirrorToServer('windows', windows)
 }
 
@@ -195,11 +218,13 @@ export function writeStoredFit(fit: {
   sessions: number
   isDefault: boolean
 }): void {
-  writeJson(ENERGY_FIT_KEY, fit)
+  writeMirrored(ENERGY_FIT_KEY, fit)
   mirrorToServer('energyFit', fit)
 }
 
 /** Reset the fit: the learner is back on the default curve until enough new ratings arrive. */
 export function clearStoredFit(): void {
-  writeJson(ENERGY_FIT_KEY, null)
+  // Stamped like any other write: a clear is newer than the fit the server still holds, so the next
+  // hydrate must not bring the cleared fit back.
+  writeMirrored(ENERGY_FIT_KEY, null)
 }
