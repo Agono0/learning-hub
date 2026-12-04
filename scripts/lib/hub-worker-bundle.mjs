@@ -45,6 +45,19 @@ export async function bundleHubWorker(root) {
   const outdir = resolve(root, 'apps/web/public/hub')
   const result = await build({
     entryPoints: [resolve(root, HUB_WORKER_ENTRY)],
+    /**
+     * A browser worker has no `process`, and handler modules read `process.env.X` for build-time
+     * values (`LH_APP_VERSION`, `LH_UPDATE_CHANNEL`, `NEXT_PUBLIC_*`, an admin route's db path).
+     * Until this file existed those references were rewritten by Next, because the worker was a
+     * module in the Next graph; esbuild only rewrites what `define` names, so every other one
+     * stayed a bare `process.env.X` and threw `ReferenceError: process is not defined` the moment
+     * the worker script evaluated — the whole native backend failed to boot. The shim restores
+     * the shape the modules expect (an empty env reads as `undefined`, which their `??`/`||`
+     * defaults already handle) without pretending to be Node.
+     */
+    banner: {
+      js: 'globalThis.process ??= { env: {}, platform: "browser", arch: "wasm", versions: {}, version: "", release: {}, cwd: () => "/", uptime: () => 0, emitWarning: () => {} };',
+    },
     bundle: true,
     write: false,
     outdir,
