@@ -49,6 +49,7 @@ import {
 } from '@learning-hub/core/src/focus-lock'
 import type { FrictionTrigger } from '@learning-hub/core/src/types'
 import { apiGet, apiSend } from '@/lib/transport'
+import { loadFailureText } from '@/lib/load-failure'
 import { requestFocusPresentation, releaseFocusPresentation } from '@/platform/pwa'
 import { Button, IconButton, PageHeader, SelectField, Toggle, useToast } from '@/ui'
 import { FocusTrap } from '@/ui/FocusTrap'

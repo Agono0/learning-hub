@@ -14,6 +14,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Archive, RotateCcw } from 'lucide-react'
 import type { ArchiveTier } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
+import { loadFailureText } from '@/lib/load-failure'
 import { Badge, Button, EmptyState } from '@/ui'
 import { writeFailureText } from '@/lib/write-failure'
 
