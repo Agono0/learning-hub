@@ -29,12 +29,27 @@
     }
   ],
   "share_target": {
-    "action": "/capture/share",
-    "method": "GET",
+    "action": "/capture/share-target",
+    "method": "POST",
+    "enctype": "multipart/form-data",
     "params": {
       "title": "title",
       "text": "text",
-      "url": "url"
+      "url": "url",
+      "files": [
+        {
+          "name": "file",
+          "accept": [
+            "image/*",
+            "application/pdf",
+            "application/*",
+            "text/plain",
+            ".pdf",
+            ".docx",
+            ".txt"
+          ]
+        }
+      ]
     }
   },
   "lang": "en",
@@ -42,7 +57,7 @@
   "shortcuts": [
     {
       "name": "New capture",
-      "url": "/capture/new"
+      "url": "/capture/share"
     },
     {
       "name": "Continue reading",

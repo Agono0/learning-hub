@@ -116,4 +116,50 @@ describe('/capture/share - the share sheet', () => {
     const save = within(sheet()).getByRole('button', { name: 'Save' }) as HTMLButtonElement
     expect(save.disabled).toBe(true)
   })
+
+  it('reads a POST handoff and saves one file item with its type and size', async () => {
+    const id = 'a'.repeat(32)
+    apiGet.mockImplementation(async (path: string) =>
+      path === '/capture/share-target'
+        ? {
+            id,
+            title: null,
+            text: null,
+            url: null,
+            fileName: 'sleep.pdf',
+            mimeType: 'application/pdf',
+            byteSize: 2048,
+            sourceApp: null,
+          }
+        : { decks: [] },
+    )
+    open(`?handoff=${id}`)
+
+    await waitFor(() => expect(sheet().textContent).toContain('sleep.pdf'))
+    expect(sheet().textContent).toContain('2 KB')
+    await act(async () => {
+      fireEvent.click(within(sheet()).getByRole('button', { name: 'Save' }))
+    })
+    await waitFor(() => expect(apiSend).toHaveBeenCalled())
+    const [, , body] = apiSend.mock.calls.find((c) => c[1] === 'POST') as [
+      string,
+      string,
+      Record<string, unknown>,
+    ]
+    expect(body).toMatchObject({
+      kind: 'file',
+      surface: 'share',
+      mimeType: 'application/pdf',
+      byteSize: 2048,
+    })
+    await waitFor(() => expect(apiSend.mock.calls.some((c) => c[1] === 'DELETE')).toBe(true))
+    apiGet.mockImplementation(async () => ({ decks: [] }))
+  })
+
+  it('names the 25 MB limit when the route refused the share', () => {
+    open('?refused=too-large&bytes=30000000&file=big.pdf')
+    expect(sheet().textContent).toContain('larger than 25 MB')
+    const save = within(sheet()).getByRole('button', { name: 'Save' }) as HTMLButtonElement
+    expect(save.disabled).toBe(true)
+  })
 })

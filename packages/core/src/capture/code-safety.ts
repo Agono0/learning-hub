@@ -160,3 +160,51 @@ export function scanToCapture(
   }
   return { text: scan.raw, sourceUrl: null, sourceTitle: t, tags: ['scanned'] }
 }
+
+/** The longest payload kept in a scan history row or shown as contact text. */
+export const SCAN_PREVIEW_MAX = 200
+
+export interface BarcodeNote {
+  /** The code itself, digits (and a final X for ISBN-10). The note title. */
+  title: string
+  text: string
+  tags: string[]
+  /** Set for an ISBN: an address a person may tap to look the book up. Never fetched here. */
+  lookupUrl: string | null
+}
+
+/**
+ * A product barcode or ISBN as a note: the code is the title, nothing is looked up (QRS-005). An ISBN
+ * also carries a lookup address that is only shown as a link the person chooses to open. No source
+ * entry is made here. Returns null for any other kind of scan.
+ */
+export function barcodeNote(scan: ScanResult): BarcodeNote | null {
+  if ((scan.kind !== 'isbn' && scan.kind !== 'ean') || !scan.code) return null
+  const label = scan.kind === 'isbn' ? 'ISBN' : 'EAN'
+  return {
+    title: scan.code,
+    text: `${label} ${scan.code}`,
+    tags: ['scanned', 'barcode', scan.kind],
+    lookupUrl: scan.kind === 'isbn' ? `https://openlibrary.org/isbn/${scan.code}` : null,
+  }
+}
+
+/**
+ * A vCard or MeCard payload as plain text for display (QRS-004). It is never parsed into fields and
+ * never offered as a contact; the text is shown as read, cut at SCAN_PREVIEW_MAX * 10 characters.
+ */
+export function contactAsText(scan: ScanResult): { text: string; parsed: false } | null {
+  if (scan.kind !== 'contact') return null
+  return { text: scan.raw.slice(0, SCAN_PREVIEW_MAX * 10), parsed: false }
+}
+
+/**
+ * What a scan history row may keep (QRS-006). A Wi-Fi scan keeps the network name only, a contact
+ * card keeps no text at all, everything else keeps the first SCAN_PREVIEW_MAX characters. A blocked
+ * scheme keeps nothing, so a refused payload is not stored.
+ */
+export function scanHistoryPreview(scan: ScanResult): string {
+  if (scan.kind === 'blocked' || scan.kind === 'contact') return ''
+  if (scan.kind === 'wifi') return scan.ssid ?? ''
+  return scan.raw.slice(0, SCAN_PREVIEW_MAX)
+}

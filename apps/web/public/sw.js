@@ -41,6 +41,7 @@ const NOTIFICATION_ROUTES = [
   '/focus',
   '/forms',
   '/ideas',
+  '/inbox',
   '/leagues',
   '/metrics',
   '/review',
@@ -111,10 +112,38 @@ async function trimCache(cache, max) {
   }
 }
 
-/** Deletes every cache this worker owns (Clear offline data, sign out). */
+/**
+ * Bytes the caches this worker owns hold: the sum of every stored response's size. A response
+ * carries its size in content-length when the server sent one and in its body otherwise; an opaque
+ * or unreadable one counts as zero, so the number is a floor and never an overstatement.
+ */
+async function ownedCacheBytes() {
+  const names = (await caches.keys()).filter((k) => k.startsWith('lh-sw-'))
+  let total = 0
+  for (const name of names) {
+    const cache = await caches.open(name)
+    const keys = await cache.keys()
+    for (const req of keys) {
+      try {
+        const res = await cache.match(req)
+        if (!res) continue
+        const declared = Number(res.headers.get('content-length'))
+        if (declared > 0) total += declared
+        else total += (await res.clone().arrayBuffer()).byteLength
+      } catch (e) {
+        // An unreadable entry adds nothing.
+      }
+    }
+  }
+  return total
+}
+
+/** Deletes every cache this worker owns (Clear offline data, sign out). Returns the bytes freed. */
 async function clearOwnedCaches() {
+  const bytes = await ownedCacheBytes()
   const keys = await caches.keys()
   await Promise.all(keys.filter((k) => k.startsWith('lh-sw-')).map((k) => caches.delete(k)))
+  return bytes
 }
 
 self.addEventListener('message', (event) => {
@@ -126,8 +155,16 @@ self.addEventListener('message', (event) => {
   }
   if (type === 'lh-clear-caches') {
     event.waitUntil(
-      clearOwnedCaches().then(() => {
-        if (event.ports && event.ports[0]) event.ports[0].postMessage({ ok: true })
+      clearOwnedCaches().then((bytes) => {
+        if (event.ports && event.ports[0]) event.ports[0].postMessage({ ok: true, bytes })
+      }),
+    )
+  }
+  // The capture outbox asks how much room clearing would give back before it decides to clear.
+  if (type === 'lh-cache-bytes') {
+    event.waitUntil(
+      ownedCacheBytes().then((bytes) => {
+        if (event.ports && event.ports[0]) event.ports[0].postMessage({ bytes })
       }),
     )
   }

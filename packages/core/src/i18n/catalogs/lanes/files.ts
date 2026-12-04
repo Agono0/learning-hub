@@ -20,8 +20,10 @@ import { en as en_a16_capture_ocr } from './a16-capture-ocr'
 import { en as en_a16_capture_quick } from './a16-capture-quick'
 import { en as en_a16_capture_reliability } from './a16-capture-reliability'
 import { en as en_a16_capture_routing } from './a16-capture-routing'
+import { en as en_a16_capture_scan } from './a16-capture-scan'
 import { en as en_a16_capture_settings } from './a16-capture-settings'
 import { en as en_a16_capture_share } from './a16-capture-share'
+import { en as en_a16_capture_storage } from './a16-capture-storage'
 import { en as en_a16_capture_templates } from './a16-capture-templates'
 import { en as en_a16_cognitive } from './a16-cognitive'
 import { en as en_a16_conversion_fidelity } from './a16-conversion-fidelity'
@@ -230,8 +232,10 @@ import { ar as ar_a16_capture_ocr } from './a16-capture-ocr.ar'
 import { ar as ar_a16_capture_quick } from './a16-capture-quick.ar'
 import { ar as ar_a16_capture_reliability } from './a16-capture-reliability.ar'
 import { ar as ar_a16_capture_routing } from './a16-capture-routing.ar'
+import { ar as ar_a16_capture_scan } from './a16-capture-scan.ar'
 import { ar as ar_a16_capture_settings } from './a16-capture-settings.ar'
 import { ar as ar_a16_capture_share } from './a16-capture-share.ar'
+import { ar as ar_a16_capture_storage } from './a16-capture-storage.ar'
 import { ar as ar_a16_capture_templates } from './a16-capture-templates.ar'
 import { ar as ar_a16_cognitive } from './a16-cognitive.ar'
 import { ar as ar_a16_conversion_fidelity } from './a16-conversion-fidelity.ar'
@@ -448,8 +452,10 @@ export const LANE_FILES: Record<
   'a16-capture-quick': { en: en_a16_capture_quick, ar: ar_a16_capture_quick },
   'a16-capture-reliability': { en: en_a16_capture_reliability, ar: ar_a16_capture_reliability },
   'a16-capture-routing': { en: en_a16_capture_routing, ar: ar_a16_capture_routing },
+  'a16-capture-scan': { en: en_a16_capture_scan, ar: ar_a16_capture_scan },
   'a16-capture-settings': { en: en_a16_capture_settings, ar: ar_a16_capture_settings },
   'a16-capture-share': { en: en_a16_capture_share, ar: ar_a16_capture_share },
+  'a16-capture-storage': { en: en_a16_capture_storage, ar: ar_a16_capture_storage },
   'a16-capture-templates': { en: en_a16_capture_templates, ar: ar_a16_capture_templates },
   'a16-cognitive': { en: en_a16_cognitive, ar: ar_a16_cognitive },
   'a16-conversion-fidelity': { en: en_a16_conversion_fidelity, ar: ar_a16_conversion_fidelity },

@@ -165,3 +165,89 @@ export function shareSummaryLine(item: ShareItem): {
   }
   return { template: 'capture.share.summary', kind: item.kind, detail }
 }
+
+/** The share target refuses a payload over 25 MB rather than holding it (SHR-010 rule 5). */
+export const SHARE_MAX_BYTES = 25 * 1024 * 1024
+
+/** The words every refusal of an oversize share uses, so the route and the sheet say the same thing. */
+export function oversizeMessage(limitBytes: number = SHARE_MAX_BYTES): string {
+  return `The share is larger than ${Math.round(limitBytes / (1024 * 1024))} MB. It was refused, and a retry will not make it smaller.`
+}
+
+/**
+ * What the POST share target accepts as `files` (manifest `share_target.params.files[].accept`).
+ * The same minimal list `acceptsSharedMime` checks, plus the extensions Android reports with no MIME.
+ */
+export const SHARE_FILE_ACCEPT: readonly string[] = [
+  'image/*',
+  'application/pdf',
+  'application/*',
+  'text/plain',
+  '.pdf',
+  '.docx',
+  '.txt',
+]
+
+/** What the POST route keeps in the handoff container for one share. No bytes: those sit beside it. */
+export interface ShareHandoffMeta {
+  id: string
+  title: string | null
+  text: string | null
+  url: string | null
+  fileName: string | null
+  mimeType: string | null
+  byteSize: number | null
+  sourceApp: string | null
+  /** Set when the route refused the payload before keeping it. */
+  refused?: 'too-large' | 'unsupported-mime' | null
+}
+
+/** A handoff id the route minted: 32 hex characters, nothing else is ever looked up. */
+export function isHandoffId(value: string | null | undefined): value is string {
+  return typeof value === 'string' && /^[0-9a-f]{32}$/.test(value)
+}
+
+function field(params: URLSearchParams, key: string): string | null {
+  const value = params.get(key)
+  return value === null ? null : value
+}
+
+/**
+ * The one builder both arrival paths use (CAP-9). The GET path reads the address fields; the POST
+ * path reads the handoff meta the route wrote. Both produce the same `SharedPayload`, so
+ * `shareToItem` is the only place a share becomes an item.
+ */
+export function buildSharePayload(
+  params: URLSearchParams,
+  handoff: ShareHandoffMeta | null = null,
+): SharedPayload {
+  if (handoff !== null) {
+    return {
+      text: handoff.text,
+      url: handoff.url,
+      title: handoff.title,
+      mimeType: handoff.mimeType,
+      fileName: handoff.fileName,
+      byteSize: handoff.byteSize,
+      sourceApp: handoff.sourceApp ?? field(params, 'app'),
+    }
+  }
+  const bytes = field(params, 'bytes')
+  const parsed = bytes === null ? null : Number(bytes)
+  return {
+    text: field(params, 'text'),
+    url: field(params, 'url'),
+    title: field(params, 'title'),
+    mimeType: field(params, 'mime'),
+    fileName: field(params, 'file'),
+    byteSize: parsed === null || !Number.isFinite(parsed) ? null : parsed,
+    sourceApp: field(params, 'app'),
+  }
+}
+
+/** Human size for the sheet: "2.4 MB", "310 KB", "12 B". */
+export function formatShareBytes(bytes: number): string {
+  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+  if (bytes >= 1024) return `${Math.round(bytes / 1024)} KB`
+  return `${bytes} B`
+}

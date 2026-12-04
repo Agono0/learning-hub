@@ -34,6 +34,20 @@ export function kioskFeatures(): { clipperInstall: false; captureAddress: false 
   return { clipperInstall: false, captureAddress: false }
 }
 
+/**
+ * How an outbox item made in this session is marked, and whether sign-out removes it (rule 1,
+ * CAP-007). The outbox store stamps this on each row it writes, so a guest's queued capture is
+ * marked on the row and leaves the device with the session instead of draining under the next
+ * account.
+ */
+export function outboxItemMark(kind: SessionKind): {
+  sessionMark: 'guest' | null
+  removedOnSignOut: boolean
+} {
+  const rule = sessionCapture(kind)
+  return { sessionMark: rule.marked, removedOnSignOut: rule.removedOnSignOut }
+}
+
 /** A guest is offered no destination outside the session (rule 3). */
 export function guestDestinations(destinations: { id: string; inSession: boolean }[]): {
   offered: string[]

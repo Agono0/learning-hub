@@ -7,8 +7,12 @@
  * crash mid send cannot create two captures.
  */
 
-/** Items kept at most; the next one is refused with a message, never dropped silently. */
-export const OUTBOX_MAX_ITEMS = 200
+/**
+ * Items kept at most; the next one is refused with the `full` reason and a message, never dropped
+ * silently. Rows are one IndexedDB record each, so the cap is a promise about the queue's length,
+ * not about a single JSON string's size.
+ */
+export const OUTBOX_MAX_ITEMS = 1000
 /** Queue drain cadence in ms while the page is open and online. */
 export const OUTBOX_DRAIN_MS = 30_000
 
@@ -48,7 +52,7 @@ export function memoryOutboxStore(): OutboxStore {
 
 export type OutboxEnqueueResult = { ok: true; item: OutboxItem } | { ok: false; reason: 'full' }
 
-/** Adds a capture. The 201st item is refused and everything already queued stays. */
+/** Adds a capture. The item past `OUTBOX_MAX_ITEMS` is refused and everything already queued stays. */
 export async function enqueueCapture(
   store: OutboxStore,
   input: { clientId: string; accountId: string; path: string; body: unknown; now: number },

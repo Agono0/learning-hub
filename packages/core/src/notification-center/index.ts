@@ -49,6 +49,7 @@ export const NOTIFICATION_CHANNEL_IDS = [
   'collab_access_removed',
   'collab_assignment',
   'collab_review_request',
+  'capture_waiting',
 ] as const
 
 export type NotificationChannelId = (typeof NOTIFICATION_CHANNEL_IDS)[number]
@@ -183,6 +184,14 @@ export const NOTIFICATION_CHANNELS: Readonly<
     category: 'forms',
     defaultEnabled: true,
     defaultViaOs: false,
+  },
+  capture_waiting: {
+    id: 'capture_waiting',
+    title: 'Captures waiting',
+    description: 'A count when shared captures are waiting to send, or a share could not be sent.',
+    category: 'system',
+    defaultEnabled: true,
+    defaultViaOs: true,
   },
   league: {
     id: 'league',

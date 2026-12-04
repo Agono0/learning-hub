@@ -61,3 +61,50 @@ export function drainBudget(drainedThisMinute: number): { allowed: number; waitM
   const allowed = Math.max(0, DRAIN_PER_MINUTE - drainedThisMinute)
   return { allowed, waitMs: allowed > 0 ? 0 : 60_000 }
 }
+
+/**
+ * The server queue (migration 629, board #2065 CAP-8) drains with the same functions as the extension.
+ * Position is the time the item was queued, in milliseconds, so an automatic retry (which leaves
+ * `queued_at` alone) keeps its place and a manual retry (which takes `manualRetryToFront`'s position)
+ * lands before every waiting item.
+ */
+export interface ServerQueueRow {
+  id: string
+  state: string
+  attempts: number
+  parkedReason: string | null
+  queuedAt: string
+  nextAttemptAt: string
+}
+
+export function serverEntry(row: ServerQueueRow): QueueEntry {
+  return {
+    id: row.id,
+    position: Date.parse(row.queuedAt),
+    attempts: row.attempts,
+    parked: row.state === 'parked',
+    code: row.parkedReason,
+  }
+}
+
+/** A retry back-off: 30 seconds per failure so a failing item does not hold the line. */
+export function retryDelayMs(attempts: number): number {
+  return 30_000 * Math.max(1, attempts)
+}
+
+/**
+ * Which waiting items leave the queue now: only `queued` items whose `nextAttemptAt` has come, in
+ * `orderedQueue` order, at most what `drainBudget` allows given `drainedInLastMinute`.
+ */
+export function drainPlan(
+  rows: readonly ServerQueueRow[],
+  nowMs: number,
+  drainedInLastMinute: number,
+): { ids: string[]; waitMs: number } {
+  const { allowed, waitMs } = drainBudget(drainedInLastMinute)
+  const ready = rows.filter((r) => r.state === 'queued' && Date.parse(r.nextAttemptAt) <= nowMs)
+  const ids = orderedQueue(ready.map(serverEntry))
+    .slice(0, allowed)
+    .map((e) => e.id)
+  return { ids, waitMs }
+}

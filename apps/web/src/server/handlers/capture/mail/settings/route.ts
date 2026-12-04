@@ -6,11 +6,11 @@
  *         with the item count a domain covers, held mail with its release and delete actions, the
  *         day's usage against the limits, and whether repeated refusals need reporting.
  * POST -> one action:
- *   { action: 'add-alias', label, tags? }        an alias with its own filing, up to the ten cap
+ *   { action: 'add-alias', label, tags?, destinationId? }  an alias with its own filing, up to the ten cap
  *   { action: 'revoke-address', id }             an address that stops accepting mail at once
  *   { action: 'add-rule', list, rule }           an address or a domain, validated before storing
  *   { action: 'remove-rule', list, rule }        which is what "unblock" does for the block list
- *   { action: 'release-held', id }               keep a held message's place in the list as resolved
+ *   { action: 'release-held', id }               keep a held message: it becomes a capture and the row is marked released with the capture id
  *   { action: 'delete-held', id }                drop a held message's body and subject
  *
  * Every decision stays in `@learning-hub/core/capture/*`: `newAddress`, `canAddAlias`,
@@ -18,7 +18,7 @@
  * `reportAbuse` and `rotationNoticeParams`. This route reads and writes rows for those answers.
  */
 import { z } from 'zod'
-import { captureMailRepo } from '@learning-hub/db'
+import { captureMailRepo, createQuickCaptureOnce } from '@learning-hub/db'
 import { unblock, reportAbuse } from '@learning-hub/core/capture/abuse'
 import {
   canAddAlias,
@@ -34,6 +34,11 @@ import {
   rotateAddress,
   rotationNoticeParams,
 } from '@learning-hub/core/capture/mail-address'
+import {
+  MAIL_INBOUND_FLAG,
+  MAIL_INBOUND_SECRET_ENV,
+  mailInboundLive,
+} from '@learning-hub/core/capture/mail-live'
 import { heldCount, usageLine } from '@learning-hub/core/capture/mail-limits'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -45,6 +50,8 @@ const actionSchema = z.discriminatedUnion('action', [
     action: z.literal('add-alias'),
     label: z.string().min(1).max(60),
     tags: z.array(z.string().max(40)).max(5).default([]),
+    /** A deck id as the destination picker spells it; null or absent files into the inbox. */
+    destinationId: z.string().min(1).max(80).nullable().optional(),
   }),
   z.object({ action: z.literal('revoke-address'), id: z.string().min(1).max(80) }),
   z.object({ action: z.literal('rotate-address') }),
@@ -94,15 +101,41 @@ function mainRow(rows: Row[]): Row | null {
 }
 
 /** A fresh address for the caller's own id, so a test can pass a fixed one. */
-function freshAddress(input: { id: string; label: string; tags: string[]; now: number }) {
+function freshAddress(input: {
+  id: string
+  label: string
+  tags: string[]
+  now: number
+  destinationId?: string | null
+}) {
   return newAddress({
     id: input.id,
     label: input.label,
-    destinationId: null,
+    destinationId: input.destinationId ?? null,
     tags: input.tags,
     createdAt: input.now,
     random: () => globalThis.crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32,
   })
+}
+
+/** A rule with the count it covers and the sender addresses behind that count (CAP-22). */
+function ruleRow(rule: string, seen: string[]) {
+  const { items } = domainCount(rule, seen)
+  const suffix = `@${rule.trim().toLowerCase()}`
+  return {
+    rule,
+    items,
+    senders:
+      items === 0 ? [] : seen.filter((sender) => sender.toLowerCase().endsWith(suffix)).sort(),
+  }
+}
+
+function heldNotice(rows: Row[], held: ReturnType<typeof captureMailRepo.heldItems>) {
+  const times = rows
+    .map((row) => (row.lastNotifiedAt === null ? NaN : Date.parse(row.lastNotifiedAt)))
+    .filter((at) => !Number.isNaN(at))
+  if (times.length === 0 || held.length === 0) return null
+  return { at: Math.max(...times), reason: held[held.length - 1].reason }
 }
 
 export const GET = withRoute(async (req: Request) => {
@@ -122,13 +155,16 @@ export const GET = withRoute(async (req: Request) => {
       address: full(row),
       label: row.label,
       tags: row.tags ?? [],
+      destinationId: row.destinationId,
       main: row.id === mainId,
       revokedAt: row.revokedAt,
       createdAt: row.createdAt,
+      // The end of a rotated-away address's grace period; null for an address that is not leaving.
+      expiresAt: row.expiresAt,
     })),
     rules: {
-      allow: lists.allow.map((rule) => ({ rule, items: domainCount(rule, seen).items })),
-      block: lists.block.map((rule) => ({ rule, items: domainCount(rule, seen).items })),
+      allow: lists.allow.map((rule) => ruleRow(rule, seen)),
+      block: lists.block.map((rule) => ruleRow(rule, seen)),
     },
     held: heldRows(
       held.map((item) => ({
@@ -141,11 +177,17 @@ export const GET = withRoute(async (req: Request) => {
     ).rows,
     // Every row in `held` is still open, so each one counts as held.
     heldCount: heldCount(held.map(() => ({ releasedAt: null }))).count,
+    // CAP-21: what the client needs to show the held-mail notice once. `at` is the newest time the
+    // receiver decided a notice was due, `reason` the hold reason of the newest held message.
+    heldNotice: heldNotice(rows, held),
     usage: usageLine(usage),
     abuse: { reported: abuse.reported, count: abuse.count },
     rotation: rotationNoticeParams(),
     aliasLimit: 10,
     senderCount: seen.length,
+    // The same two answers the receiver reads, so the panel never offers an address that would not
+    // take its mail.
+    mailLive: mailInboundLive(process.env[MAIL_INBOUND_FLAG], process.env[MAIL_INBOUND_SECRET_ENV]),
   })
 })
 
@@ -178,14 +220,19 @@ export const POST = withRoute(async (req: Request) => {
     const rows = captureMailRepo.addresses().map(asCaptureAddress)
     if (body.label.trim().toLowerCase() === MAIN_LABEL.toLowerCase())
       return Response.json({ ok: false, code: 'reserved' }, { status: 400 })
+    // The destination has to be a deck this workspace has; the tags are trimmed and deduplicated.
+    const destinationId = body.destinationId ?? null
+    if (destinationId !== null && !captureMailRepo.deckIds().includes(destinationId))
+      return Response.json({ ok: false, code: 'unknown_destination' }, { status: 400 })
+    const tags = [...new Set(body.tags.map((tag) => tag.trim()).filter((tag) => tag !== ''))]
     const allowed = canAddAlias(rows)
     if (!allowed.allowed)
       return Response.json({ ok: false, reason: allowed.reason }, { status: 409 })
     const created = newAddress({
       id: globalThis.crypto.randomUUID(),
       label: body.label,
-      destinationId: null,
-      tags: body.tags,
+      destinationId,
+      tags,
       createdAt: now,
       random: () => globalThis.crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32,
     })
@@ -261,9 +308,35 @@ export const POST = withRoute(async (req: Request) => {
   }
 
   if (body.action === 'release-held') {
-    const changed = captureMailRepo.markHeldReleased(body.id, now)
-    if (!changed) return Response.json({ ok: false, code: 'not_found' }, { status: 404 })
-    return Response.json({ ok: true })
+    const held = captureMailRepo.heldItem(body.id)
+    if (held === null || held.deletedAt !== null)
+      return Response.json({ ok: false, code: 'not_found' }, { status: 404 })
+    // An old row with no stored body cannot become a capture: refuse with a code and leave the
+    // row in place rather than marking it resolved.
+    if (held.body.trim() === '')
+      return Response.json({ ok: false, code: 'body_missing' }, { status: 409 })
+    // The same path the receiver takes on acceptance: the stored body is the text, the subject is
+    // the source title, the sender goes on the message row, and the release client id makes a
+    // second press find the first capture instead of making a second one.
+    const { capture } = createQuickCaptureOnce({
+      text: held.body,
+      sourceUrl: null,
+      sourceTitle: held.subject,
+      clientId: `mail-release:${held.id}`,
+    })
+    captureMailRepo.recordMessage({
+      addressId: held.addressId,
+      messageId: held.messageId,
+      sender: held.sender,
+      byteSize: held.byteSize,
+      receivedAt: Date.parse(held.receivedAt),
+      outcome: 'captured',
+      captureId: capture.id,
+    })
+    // An earlier press already marked the row: the capture above is the one that press made, so
+    // the answer is the same either way.
+    captureMailRepo.markHeldReleased(body.id, now)
+    return Response.json({ ok: true, captureId: capture.id })
   }
 
   const deleted = captureMailRepo.markHeldDeleted(body.id, now)

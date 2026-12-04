@@ -51,10 +51,17 @@ import {
   inboundRefusal,
   type CaptureAddress,
 } from '@learning-hub/core/capture/addresses'
+import { normalizeFolder } from '@learning-hub/core/capture/folders-tags'
 import { blockedSender } from '@learning-hub/core/capture/abuse'
 import { classifyEmail, oversizeResponse } from '@learning-hub/core/capture/email-rules'
 import { afterGrace, MAIL_DOMAIN } from '@learning-hub/core/capture/mail-address'
-import { mailLimit } from '@learning-hub/core/capture/mail-limits'
+import {
+  MAIL_INBOUND_FLAG,
+  MAIL_INBOUND_SECRET_ENV,
+  mailInboundOn,
+  mailInboundSecretSet,
+} from '@learning-hub/core/capture/mail-live'
+import { allowListNotice, mailLimit } from '@learning-hub/core/capture/mail-limits'
 import {
   mailStaysInert,
   plainMailLinks,
@@ -65,10 +72,9 @@ import { constantTimeEqual } from '@learning-hub/core/crypto-sync'
 import { createInboundRateTracker, hashPathToken } from '@learning-hub/core/webhooks/inbound'
 import { ApiError, readBoundedBodyText, withRoute } from '@/lib/api'
 
-/** The switch: set it to `on` and the receiver answers. Any other value keeps it off. */
-export const MAIL_INBOUND_FLAG = 'CAPTURE_MAIL_INBOUND'
-/** The provider shared secret. Absent, every call is refused. */
-export const MAIL_INBOUND_SECRET_ENV = 'CAPTURE_MAIL_INBOUND_SECRET'
+// The flag and the secret live in `@learning-hub/core/capture/mail-live`, the one place both this
+// route and the settings route read them; they stay exported here for the callers that know them.
+export { MAIL_INBOUND_FLAG, MAIL_INBOUND_SECRET_ENV }
 export const MAIL_TOKEN_HEADER = 'x-capture-mail-token'
 export const MAIL_SECRET_HEADER = 'x-capture-mail-secret'
 
@@ -118,7 +124,7 @@ function refuse(status: number, code: string): Response {
 }
 
 function isOn(): boolean {
-  return process.env[MAIL_INBOUND_FLAG] === 'on'
+  return mailInboundOn(process.env[MAIL_INBOUND_FLAG])
 }
 
 function configuredSecret(): string {
@@ -171,7 +177,7 @@ export const POST = withRoute(async (req: Request) => {
   if (!isOn()) return refuse(404, 'not_found')
 
   const secret = configuredSecret()
-  if (secret === '') return refuse(503, 'not_configured')
+  if (!mailInboundSecretSet(secret)) return refuse(503, 'not_configured')
 
   // Both credentials, or nothing. The answer is the same for a missing token, a missing secret and
   // a wrong one, so a guesser learns nothing from the difference.
@@ -299,13 +305,28 @@ export const POST = withRoute(async (req: Request) => {
       outcome: 'held',
       captureId: null,
     })
+    // CAP-21: an allow-listed sender who hit a limit is worth one notice a day. The server cannot
+    // show it (the notification belongs to the client worker), so it records the time here and the
+    // settings read hands it, with the held count, to the client. No message content is involved.
+    const notice = allowListNotice(
+      body.from,
+      lists.allow,
+      captureMailRepo.lastNotifiedAt(address.id),
+      now,
+    )
+    if (notice.notify) captureMailRepo.recordNotified(address.id, now)
     return Response.json({ ok: true, accepted: true, duplicate: false, held: true })
   }
 
   // Rule 2 of WFD-007: an alias files itself through its destination and tags. The destination is
   // applied when the item is accepted, so the capture carries the tags and the sender is on the
-  // message row that points at it.
+  // message row that points at it, under the alias's own address id. A quick capture has one
+  // filing field, its folder, so a deck destination files the capture under the deck's name. A
+  // destination that no longer exists (deck deleted) leaves the item in the inbox.
   const filing = aliasFiling(address, 'inbox')
+  const deck =
+    filing.destinationId === 'inbox' ? null : captureMailRepo.deckName(filing.destinationId)
+  const folder = deck === null ? null : normalizeFolder(deck.replace(/\//g, ' '))
   const { capture, duplicate } = createQuickCaptureOnce({
     text: inert.stored,
     sourceUrl: null,
@@ -314,6 +335,7 @@ export const POST = withRoute(async (req: Request) => {
     clientId: `mail:${body.messageId}`.slice(0, 80),
   })
   if (!duplicate) {
+    if (folder !== null && folder.ok) captureMailRepo.fileCaptureUnder(capture.id, folder.path)
     captureMailRepo.recordMessage({
       addressId: address.id,
       messageId: body.messageId,

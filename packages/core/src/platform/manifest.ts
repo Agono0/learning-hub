@@ -15,7 +15,7 @@ export const MANIFEST_PATH = '/manifest.webmanifest'
 
 /** The two launcher shortcuts PWS-002 asks for. */
 export const MANIFEST_SHORTCUTS = [
-  { name: 'New capture', url: '/capture/new' },
+  { name: 'New capture', url: '/capture/share' },
   { name: 'Continue reading', url: '/reading/continue' },
 ] as const
 

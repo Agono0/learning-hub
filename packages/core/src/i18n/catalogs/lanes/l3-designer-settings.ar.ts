@@ -1089,6 +1089,11 @@ export const ar: Record<string, string> = {
   'notifications.channel.achievement.description': 'يعلن عن إنجاز حققته',
   'notifications.channel.achievement.maxFrequency': 'مرة لكل إنجاز',
   'notifications.channel.achievement.offConsequence': 'تظهر الإنجازات داخل التطبيق فقط',
+  'notifications.channel.capture_waiting.description':
+    'يخبرك بعدد اللقطات المشاركة المنتظرة للإرسال أو بتعذر إرسال إحداها',
+  'notifications.channel.capture_waiting.maxFrequency': 'إشعار واحد يتحدث عدده',
+  'notifications.channel.capture_waiting.offConsequence':
+    'لن يتم إبلاغك بوجود لقطة مشاركة منتظرة أو بتعذر إرسالها',
   'notifications.channel.league.description': 'يعرض نتائج الدوري وتغيّر الترتيب',
   'notifications.channel.league.maxFrequency': 'مرة أسبوعيًا كحد أقصى',
   'notifications.channel.league.offConsequence': 'تظهر نتائج الدوري داخل التطبيق فقط',

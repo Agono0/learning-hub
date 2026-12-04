@@ -4,7 +4,10 @@ import {
   LEADER_TIMEOUT_MS,
   PERSIST_AFTER_USES,
   PERSIST_RETRY_MS,
+  QUOTA_SHED_RATIO,
   assessQuota,
+  quotaShare,
+  splitBytes,
   checkVersions,
   decideLeadership,
   detectEviction,
@@ -182,5 +185,38 @@ describe('versions', () => {
     expect(detectEviction({ hasLaunchedBefore: false, markerPresent: false })).toBe(false)
     expect(detectEviction({ hasLaunchedBefore: true, markerPresent: false })).toBe(true)
     expect(detectEviction({ hasLaunchedBefore: true, markerPresent: true })).toBe(false)
+  })
+})
+
+describe('quota share for the person-facing warning (OFL-002)', () => {
+  const quota = 1.5 * GB
+  it('stays quiet at 79% and warns from QUOTA_SHED_RATIO of the shown quota', () => {
+    expect(quotaShare({ usage: 0.79 * quota, quota }).warn).toBe(false)
+    expect(quotaShare({ usage: QUOTA_SHED_RATIO * quota, quota }).warn).toBe(true)
+    expect(quotaShare({ usage: 0.81 * quota, quota }).warn).toBe(true)
+    expect(quotaShare({ usage: 0.81 * quota, quota }).share).toBeCloseTo(0.81, 5)
+  })
+  it('gives no share and no warning from numbers it cannot trust', () => {
+    for (const bad of [
+      null,
+      undefined,
+      {},
+      { usage: 5 },
+      { usage: -1, quota },
+      { usage: 1, quota: 0 },
+    ]) {
+      expect(quotaShare(bad)).toEqual({
+        share: null,
+        warn: false,
+        usageBytes: null,
+        quotaBytes: null,
+      })
+    }
+  })
+  it('splits bytes into a number and a unit with one decimal', () => {
+    expect(splitBytes(0.79 * quota)).toEqual({ value: 1.2, unit: 'GB' })
+    expect(splitBytes(quota)).toEqual({ value: 1.5, unit: 'GB' })
+    expect(splitBytes(512)).toEqual({ value: 512, unit: 'B' })
+    expect(splitBytes(-4)).toEqual({ value: 0, unit: 'B' })
   })
 })

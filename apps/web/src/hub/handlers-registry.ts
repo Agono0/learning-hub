@@ -249,6 +249,9 @@ import * as captureOrganizeMergesRoute from '../server/handlers/capture/organize
 import * as captureMergeLogUndoRoute from '../server/handlers/capture/merge-log/undo/route'
 import * as captureMailInboundRoute from '../server/handlers/capture/mail/inbound/route'
 import * as captureMailSettingsRoute from '../server/handlers/capture/mail/settings/route'
+import * as captureQueueRetryRoute from '../server/handlers/capture/queue/retry/route'
+import * as captureQueueRoute from '../server/handlers/capture/queue/route'
+import * as captureAttachmentsRoute from '../server/handlers/capture/attachments/route'
 import * as captureOrganizeSplitRoute from '../server/handlers/capture/organize/split/route'
 import * as captureOrganizeSplitPreviewRoute from '../server/handlers/capture/organize/split/preview/route'
 import * as captureOrganizeTagsRoute from '../server/handlers/capture/organize/tags/route'
@@ -956,6 +959,15 @@ add('capture/merge-log/undo', captureMergeLogUndoRoute)
 // it authenticates with the address token and the provider secret, and off unless the flag is on.
 add('capture/mail/inbound', captureMailInboundRoute)
 add('capture/mail/settings', captureMailSettingsRoute)
+// The server-held capture queue (CRL-007, board #2065 CAP-8, migration 629): GET lists the caller's
+// own rows and counts, POST puts one capture on the line, and the same client id returns its row.
+add('capture/queue', captureQueueRoute)
+// A user's retry of a queued capture (CRL-007, migration 629): moves the item to the front of the
+// server queue so the order holds across devices.
+add('capture/queue/retry', captureQueueRetryRoute)
+// The image a scanned page keeps (OCR-001 rule 2, migration 632): POST stores it against the
+// capture, GET returns it, and the client id makes a retried upload the same row.
+add('capture/attachments', captureAttachmentsRoute)
 add('capture/organize/split', captureOrganizeSplitRoute)
 add('capture/organize/split/preview', captureOrganizeSplitPreviewRoute)
 add('capture/organize/tags', captureOrganizeTagsRoute)
