@@ -228,6 +228,7 @@ import { en as en_s40_billing_copy } from './s40-billing-copy'
 import { en as en_s40_diagnostics_copy } from './s40-diagnostics-copy'
 import { en as en_s54_hud_keys } from './s54-hud-keys'
 import { en as en_s58_hud_states } from './s58-hud-states'
+import { en as en_s60_metrics } from './s60-metrics'
 import { en as en_t1_study_sync } from './t1-study-sync'
 import { en as en_t4_reachability } from './t4-reachability'
 import { en as en_t5_platform_edges } from './t5-platform-edges'
@@ -461,6 +462,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_s40_diagnostics_copy,
   en_s54_hud_keys,
   en_s58_hud_states,
+  en_s60_metrics,
   en_t1_study_sync,
   en_t4_reachability,
   en_t5_platform_edges,

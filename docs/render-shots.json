@@ -1,6 +1,6 @@
 {
   "generated": "scripts/ux-shots.mjs",
-  "commit": "37621ecf3099626300910f083918da373be74c96",
+  "commit": "b612aade9ff382c532ed1f467131ac8cfc674739",
   "shots": 1202,
   "routes": [
     {
@@ -168,7 +168,7 @@
     {
       "route": "capture/share",
       "name": "capture-share",
-      "sha": "de3a5f3706a3ff8b2da54ff20e2df590030e5fb7",
+      "sha": "3aa2e2639df09f91cd0669be3aeb0ce2b74dcf42",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
