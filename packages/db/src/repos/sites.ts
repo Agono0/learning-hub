@@ -823,6 +823,21 @@ export function readPublicSite(
 }
 
 /**
+ * The page ids a site holds, in order, without reading any page body. The published-pages level
+ * needs ids (a page that is both published alone and inside a site is one hosted page), and
+ * `siteIndexPages` rebuilds markdown for every page, which a quota check must not do.
+ */
+export function sitePageIds(siteId: string, db: LearningHubDB = getDb()): string[] {
+  return db
+    .select({ pageId: sitePages.pageId })
+    .from(sitePages)
+    .where(eq(sitePages.siteId, siteId))
+    .orderBy(asc(sitePages.position))
+    .all()
+    .map((row) => row.pageId)
+}
+
+/**
  * The pages a search index is built from (spec 14.11 NAV-002 rule 1): the include list, each with
  * the title and the body a reader would get. `published` is true by construction, because the
  * include list IS the published set: a page removed from it is absent here, which is how an

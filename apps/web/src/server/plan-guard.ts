@@ -73,20 +73,32 @@ export function guardHostedWrite(input: HostedWriteCheck): void {
 }
 
 /**
- * The published-pages level (USE-001 rule 8): hosted pages that exist, not publish actions. A live
- * site counts once, as its own hosted address; its pages are not counted a second time, so a page
- * that is both published alone and inside a site cannot be counted twice.
+ * The published-pages level, in the unit the spec names (USE-001 rule 8: "Publishing counts hosted
+ * pages that exist, not publish actions, so re-publishing does not consume a quota", and the limit
+ * table's own note: "hosted pages that exist"). The unit is a page, so:
  *
- * Everything this counts is guarded by a route, and everything guarded is counted here, so the
- * number the usage screen shows and the number a refusal is measured against are the same number.
- * Forms join this count when their publish route is guarded.
+ * - a standalone published page costs one;
+ * - a live site costs its live page count, with a floor of one, because a live site with no pages is
+ *   still a hosted address;
+ * - a page that is both published alone and inside a live site is one hosted page and is counted
+ *   once, which is why the ids are unioned rather than the counts added.
+ *
+ * Everything this counts is guarded by a route and everything guarded is counted here, so the number
+ * the usage screen shows and the number a refusal is measured against are the same number. Forms
+ * join this count when their publish route is guarded.
  */
 export function publishedPageLevel(workspaceId: string, now: number): number {
-  const pages = listLivePublishedPages(workspaceId, now).length
-  const sites = sitesRepo.listSites(workspaceId).filter(
-    (site) => site.publishedAt !== null && site.unpublishedAt === null,
-  ).length
-  return pages + sites
+  const hosted = new Set(listLivePublishedPages(workspaceId, now).map((row) => row.pageId))
+  const liveSites = sitesRepo
+    .listSites(workspaceId)
+    .filter((site) => site.publishedAt !== null && site.unpublishedAt === null)
+  let floor = 0
+  for (const site of liveSites) {
+    const ids = sitesRepo.sitePageIds(site.id)
+    if (ids.length === 0) floor += 1
+    for (const id of ids) hosted.add(id)
+  }
+  return hosted.size + floor
 }
 
 /**
