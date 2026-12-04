@@ -67,4 +67,8 @@ const fontCss = weights
 const fontVars = `:root { --font-arabic: 'IBM Plex Sans Arabic', sans-serif; --font-body: ui-sans-serif, system-ui, sans-serif; }`
 const css = `${result.css}\n${fontCss}\n${fontVars}\n`
 fs.writeFileSync(path.join(import.meta.dirname, 'panel.css'), css)
-console.log('css bytes', css.length, `plex weights ${weights.length - missing.length}/${weights.length} cached`)
+console.log(
+  'css bytes',
+  css.length,
+  `plex weights ${weights.length - missing.length}/${weights.length} cached`,
+)
