@@ -198,3 +198,20 @@ test('flags a tracked JSON that hardcodes an absolute path, and only that', (t) 
   assert.match(errors[0], /config\/scratch\.json hardcodes an absolute path \(\/tmp\/\)/)
   assert.match(errors[1], /config\/home\.json hardcodes an absolute path \(\/home\/\)/)
 })
+
+test('reads a route path as a route, not as a hardcoded path', (t) => {
+  const { root, write } = fixture(t)
+  // apps/web/tests/fixtures/undeclared-routes.json holds routes like this one: `home` is a route
+  // namespace, and the segment after it is a page, not a directory in someone's checkout.
+  write('config/routes.json', JSON.stringify({ undeclared: ['api/home/landing', 'api/home/note'] }))
+  write('config/nav.json', JSON.stringify({ items: ['/home', '/home/landing', '/home/[id]'] }))
+  assert.deepEqual(absolutePathConfigErrorsIn(root, ['config/routes.json']), [])
+  assert.deepEqual(absolutePathConfigErrorsIn(root, ['config/nav.json']), [])
+  // A string that starts with a root but cannot be a route - a glob, a file name - is still a path.
+  write('config/checkout.json', JSON.stringify({ dirs: ['/home/someone/checkout/src/*'] }))
+  write('config/stub.json', JSON.stringify({ main: '/tmp/lh/apps/web/stub.ts' }))
+  const errors = absolutePathConfigErrorsIn(root, ['config/checkout.json', 'config/stub.json'])
+  assert.equal(errors.length, 2)
+  assert.match(errors[0], /config\/checkout\.json hardcodes an absolute path \(\/home\/\)/)
+  assert.match(errors[1], /config\/stub\.json hardcodes an absolute path \(\/tmp\/\)/)
+})
