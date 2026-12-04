@@ -217,8 +217,10 @@ import { ar as ar_remedial_panel } from './remedial-panel.ar'
 import { ar as ar_rfg_retrieval_page } from './rfg-retrieval-page.ar'
 import { ar as ar_s39_settings_states } from './s39-settings-states.ar'
 import { ar as ar_s4_ar_leftovers } from './s4-ar-leftovers.ar'
+import { ar as ar_s4_ar_studios } from './s4-ar-studios.ar'
 import { ar as ar_s4_english_leftovers } from './s4-english-leftovers.ar'
 import { ar as ar_s4_page_titles } from './s4-page-titles.ar'
+import { ar as ar_s4_s50 } from './s4-s50.ar'
 import { ar as ar_s4_studio_labels } from './s4-studio-labels.ar'
 import { ar as ar_s4_system_leftovers } from './s4-system-leftovers.ar'
 import { ar as ar_s40_billing_copy } from './s40-billing-copy.ar'
@@ -446,8 +448,10 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_rfg_retrieval_page,
   ar_s39_settings_states,
   ar_s4_ar_leftovers,
+  ar_s4_ar_studios,
   ar_s4_english_leftovers,
   ar_s4_page_titles,
+  ar_s4_s50,
   ar_s4_studio_labels,
   ar_s4_system_leftovers,
   ar_s40_billing_copy,

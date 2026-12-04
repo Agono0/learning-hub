@@ -219,8 +219,10 @@ import { en as en_remedial_panel } from './remedial-panel'
 import { en as en_rfg_retrieval_page } from './rfg-retrieval-page'
 import { en as en_s39_settings_states } from './s39-settings-states'
 import { en as en_s4_ar_leftovers } from './s4-ar-leftovers'
+import { en as en_s4_ar_studios } from './s4-ar-studios'
 import { en as en_s4_english_leftovers } from './s4-english-leftovers'
 import { en as en_s4_page_titles } from './s4-page-titles'
+import { en as en_s4_s50 } from './s4-s50'
 import { en as en_s4_studio_labels } from './s4-studio-labels'
 import { en as en_s4_system_leftovers } from './s4-system-leftovers'
 import { en as en_s40_billing_copy } from './s40-billing-copy'
@@ -446,8 +448,10 @@ import { ar as ar_remedial_panel } from './remedial-panel.ar'
 import { ar as ar_rfg_retrieval_page } from './rfg-retrieval-page.ar'
 import { ar as ar_s39_settings_states } from './s39-settings-states.ar'
 import { ar as ar_s4_ar_leftovers } from './s4-ar-leftovers.ar'
+import { ar as ar_s4_ar_studios } from './s4-ar-studios.ar'
 import { ar as ar_s4_english_leftovers } from './s4-english-leftovers.ar'
 import { ar as ar_s4_page_titles } from './s4-page-titles.ar'
+import { ar as ar_s4_s50 } from './s4-s50.ar'
 import { ar as ar_s4_studio_labels } from './s4-studio-labels.ar'
 import { ar as ar_s4_system_leftovers } from './s4-system-leftovers.ar'
 import { ar as ar_s40_billing_copy } from './s40-billing-copy.ar'
@@ -684,8 +688,10 @@ export const LANE_FILES: Record<
   'rfg-retrieval-page': { en: en_rfg_retrieval_page, ar: ar_rfg_retrieval_page },
   's39-settings-states': { en: en_s39_settings_states, ar: ar_s39_settings_states },
   's4-ar-leftovers': { en: en_s4_ar_leftovers, ar: ar_s4_ar_leftovers },
+  's4-ar-studios': { en: en_s4_ar_studios, ar: ar_s4_ar_studios },
   's4-english-leftovers': { en: en_s4_english_leftovers, ar: ar_s4_english_leftovers },
   's4-page-titles': { en: en_s4_page_titles, ar: ar_s4_page_titles },
+  's4-s50': { en: en_s4_s50, ar: ar_s4_s50 },
   's4-studio-labels': { en: en_s4_studio_labels, ar: ar_s4_studio_labels },
   's4-system-leftovers': { en: en_s4_system_leftovers, ar: ar_s4_system_leftovers },
   's40-billing-copy': { en: en_s40_billing_copy, ar: ar_s40_billing_copy },
