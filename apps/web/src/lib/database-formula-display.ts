@@ -59,7 +59,7 @@ export function formulaCellDisplay(
   if (format === 'percent') return `${formatAppNumber(value * 100)}%`
   if (format === 'currency' && currency) {
     try {
-      return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(value)
+      return formatAppNumber(value, { style: 'currency', currency })
     } catch {
       return text
     }

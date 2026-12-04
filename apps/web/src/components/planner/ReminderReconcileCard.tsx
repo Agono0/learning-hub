@@ -13,6 +13,7 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { BellRing } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
+import { formatAppTime } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, Panel } from '@/ui'
 
@@ -157,7 +158,7 @@ export function ReminderReconcileCard() {
                   {option.minutes} {copy.minutes}
                 </span>
                 <span className="tabular-nums text-tertiary">
-                  {option.fireAt === null ? '' : new Date(option.fireAt).toLocaleTimeString()}
+                  {option.fireAt === null ? '' : formatAppTime(new Date(option.fireAt))}
                 </span>
               </li>
             ))}
