@@ -105,6 +105,27 @@ BROWSER_RENDER_CHROME=/usr/bin/google-chrome node render-preview/shoot-practice.
 It prints sideways scroll, the Practice badge, and - after clicking "Show the answer" - the grade row
 with its pretend markers, which is the only place PRC-002 rule 2 can be checked.
 
+### /schedule, and the pill the rose sweep touched
+
+`schedule-entry.tsx` mounts the real /schedule page with a two-day fixture and two overdue tasks, which
+is what draws the overdue strip and its "Move to today" pill. Build into `schedule-bundle.js` like the
+others (`next/navigation` stub included) and shoot it with the same runner shape.
+
+### Measuring a colour: three rules
+
+1. **Build from `origin/main`, and record the commit.** A harness measures the working tree, so a
+   checkout that is a few commits behind measures a page nobody is shipping. Run `git fetch`, check
+   out `origin/main` (or say which commit you built from), and print it with the numbers. Two colour
+   claims tonight came from trees older than main and were wrong in both directions.
+2. **Put the palette on `<html>`.** The app's default is `class="dark" data-theme="atelier"`
+   (`app/layout.tsx`), and every palette carries its own accent: calm `#4f46e5` (indigo), atelier
+   `#a9583e` (terracotta), sunset `#c2410c`, blossom `#db2777`, midnight `#7c3aed`, forest `#047857`,
+   ocean `#0369a1`. A dark render with no `data-theme` is **calm**, not the app.
+3. **Read the computed colour, not the class string.** `getComputedStyle(el).color` and
+   `.backgroundColor` after the palette is applied, resolved through a canvas (this Chrome returns
+   `oklch()`), with element `opacity` composited in. A class string says what someone meant; the
+   computed value says what a reader sees.
+
 Mode note: dark is the app's real default (`class="dark" data-theme="atelier"`, as `app/layout.tsx`
 sets it). Light here means no `.dark` and no `data-theme`, which falls back to the `calm` palette -
 and every palette in `theme-palettes.css` defines dark surfaces, so a "light" shot is still a dark
