@@ -2,49 +2,17 @@
  * Search result kinds and their display labels — the single source of truth
  * for every face of /api/search (command palette, /search page, tests).
  *
- * Mirrors `SearchKind` in packages/db/src/repos/search.ts (17 surfaces) as a
- * literal union plus a complete label map; apps/web never imports the db
- * package at runtime (it pulls better-sqlite3), so the union is restated here
- * and kept honest by apps/web/tests/search-palette.test.ts.
+ * The union and the label map are held once, in `@learning-hub/core/platform-search-kinds`
+ * (spec 25, PLAT-967): this file re-exports them so every caller keeps its import path, and
+ * the rule cannot drift between the app and core. apps/web never imports the db package at
+ * runtime (it pulls better-sqlite3), which is why core restates the db union.
  */
-export type SearchHitKind =
-  | 'task'
-  | 'note'
-  | 'card'
-  | 'lesson'
-  | 'highlight'
-  | 'idea'
-  | 'journal'
-  | 'quote'
-  | 'source'
-  | 'project'
-  | 'mindmap'
-  | 'canvas'
-  | 'palace'
-  | 'goal'
-  | 'habit'
-  | 'capture'
-  | 'sq3r'
-  | 'chat'
+import {
+  SEARCH_KIND_LABELS as CORE_SEARCH_KIND_LABELS,
+  type SearchHitKind,
+} from '@learning-hub/core/platform-search-kinds/index'
 
-/** Kind → label shown next to each hit (palette chips, /search kind chips). */
-export const SEARCH_KIND_LABELS: Record<string, string> = {
-  task: 'Tasks',
-  note: 'Notes',
-  card: 'Cards',
-  lesson: 'Lessons',
-  highlight: 'Highlights',
-  idea: 'Ideas',
-  journal: 'Journal',
-  quote: 'Quotes',
-  source: 'Reading',
-  project: 'Projects',
-  mindmap: 'Mind Maps',
-  canvas: 'Canvases',
-  palace: 'Palaces',
-  goal: 'Goals',
-  habit: 'Habits',
-  capture: 'Captures',
-  sq3r: 'SQ3R',
-  chat: 'Tutor chats',
-}
+export type { SearchHitKind }
+
+/** Kind → label shown next to each hit (palette chips, /search kind chips). Keyed by string so a hit of an unknown kind reads as undefined, not a type error. */
+export const SEARCH_KIND_LABELS: Record<string, string> = CORE_SEARCH_KIND_LABELS

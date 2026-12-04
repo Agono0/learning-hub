@@ -17,7 +17,9 @@ const webhookSource = readFileSync(
 describe('PLAT-1028 outbound webhook delivery policy', () => {
   it('acceptance 1: the timeout is 3 seconds and matches the shipped module', () => {
     expect(WEBHOOK_TIMEOUT_MS).toBe(3000)
-    expect(webhookSource).toContain('const WEBHOOK_TIMEOUT_MS = 3000')
+    // The server imports the timeout from this module: one copy.
+    expect(webhookSource).not.toContain('const WEBHOOK_TIMEOUT_MS')
+    expect(webhookSource).toContain("from '@learning-hub/core/platform-webhook-policy/index'")
   })
 
   it('acceptance 2: a redirect is not delivery', () => {

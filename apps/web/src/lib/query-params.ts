@@ -4,8 +4,10 @@
  * `Number(param)` is unsafe on its own: `-1` is SQLite's "no limit", `NaN` binds as NULL,
  * `1.5` and `Infinity` pass a bare `!id` check, and an empty string becomes `0`. These
  * helpers never throw and never return a non-finite or out-of-range number.
+ * `parseIntStrict` is held once, in `@learning-hub/core/platform-query-params` (spec 25, PLAT-978).
  */
 import { z } from 'zod'
+import { parseIntStrict } from '@learning-hub/core/platform-query-params/index'
 
 export interface IntOptions {
   /** Returned when the parameter is missing, empty, non-numeric or not an integer. */
@@ -14,13 +16,7 @@ export interface IntOptions {
   max: number
 }
 
-/** Parse a raw string as a base-10 integer, or null. Rejects '', ' ', '1.5', '1e3', '0x10', 'Infinity'. */
-export function parseIntStrict(raw: string | null | undefined): number | null {
-  if (raw == null) return null
-  const s = raw.trim()
-  if (!/^[+-]?\d{1,15}$/.test(s)) return null
-  return Number(s)
-}
+export { parseIntStrict }
 
 /** Integer query param clamped into [min, max]; anything unparseable gives `fallback` (also clamped). */
 export function queryInt(sp: URLSearchParams, name: string, opts: IntOptions): number {

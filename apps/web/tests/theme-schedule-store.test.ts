@@ -26,6 +26,8 @@ import {
 
 const WEB = pathResolve(dirname(fileURLToPath(import.meta.url)), '..')
 const web = (p: string) => readFileSync(join(WEB, p), 'utf8')
+// The theme preference union is core's now (spec 25, `platform-calm-sensory`); the app imports it.
+const core = (p: string) => readFileSync(pathResolve(WEB, '../../packages/core/src', p), 'utf8')
 
 function store(
   seed: Record<string, string> = {},
@@ -116,7 +118,11 @@ describe('what the app resolves right now', () => {
 describe('the wiring', () => {
   it('is a theme mode, applied by ThemeSync with a boundary timer', () => {
     const sync = web('src/components/ThemeSync.tsx')
-    expect(sync).toMatch(/ThemePreference = 'dark' \| 'light' \| 'system' \| 'e-ink' \| 'schedule'/)
+    expect(core('platform-calm-sensory/index.ts')).toMatch(
+      /ThemePreference = 'dark' \| 'light' \| 'system' \| 'e-ink' \| 'schedule'/,
+    )
+    expect(sync).toContain('type ThemePreference,')
+    expect(sync).toContain("from '@learning-hub/core/platform-calm-sensory/index'")
     expect(sync).toContain("pref === 'schedule' ? resolveNow().dark")
     expect(sync).toContain('msUntilNextSwitch()')
     expect(sync).toContain('THEME_SCHEDULE_CHANGE_EVENT')

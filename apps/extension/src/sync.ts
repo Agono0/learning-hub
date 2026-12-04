@@ -11,7 +11,12 @@
  *
  * Order: native loopback bridge, then the web fallback, then the cached lock.
  */
-import { MAX_LOCK_HORIZON_MS, isValidNonce, verifyLockProof } from '@learning-hub/core/focus-lock'
+import { isValidNonce, verifyLockProof } from '@learning-hub/core/focus-lock'
+import {
+  FETCH_TIMEOUT_MS,
+  MAX_RESPONSE_BYTES,
+  cachedLockUntil,
+} from '@learning-hub/core/platform-extension-lock-sync/index'
 import { DEFAULT_APP_ORIGIN, appOriginOf, type ExtensionState, type StoredLock } from './state'
 
 /** The fallback endpoint at the default app origin. */
@@ -21,8 +26,9 @@ export const FALLBACK_URL = `${DEFAULT_APP_ORIGIN}/api/focus/max`
 export function fallbackUrl(state: ExtensionState): string {
   return `${appOriginOf(state)}/api/focus/max`
 }
-export const MAX_RESPONSE_BYTES = 64 * 1024
-export const FETCH_TIMEOUT_MS = 5_000
+// The fallback fetch bounds and the cached-lock horizon are held once, in core (spec 25,
+// `platform-extension-lock-sync`), and re-exported here.
+export { FETCH_TIMEOUT_MS, MAX_RESPONSE_BYTES, cachedLockUntil }
 
 export interface SyncDeps {
   getState: () => Promise<ExtensionState>
@@ -170,24 +176,6 @@ export async function fromVerifiedFallback(
   const verified = await verifyLockProof(state.pairingToken, nonce, json.proof, deps.now())
   if (!verified.ok) return null
   return { ...verified.lock, source: 'fallback-verified' }
-}
-
-/** When a cached lock stops being honored (ms), or null if it never was active. */
-export function cachedLockUntil(lock: StoredLock, nowMs: number): number | null {
-  if (!lock.active || !lock.endsAt) return null
-  const end = Date.parse(lock.endsAt)
-  if (!Number.isFinite(end)) return null
-  if (lock.source === 'legacy') {
-    // Written before provenance existed, so possibly from an unsigned response. Honored no longer
-    // than its own end and no longer than one product lock ceiling from first sight by this
-    // version. Never refreshed: it can shorten, never extend.
-    // A first-seen time in the future (clock moved back, hand-edited storage) is clamped to now,
-    // so the window can never reach further than now + 4h.
-    const parsed = lock.migratedAt ? Date.parse(lock.migratedAt) : NaN
-    const from = Number.isFinite(parsed) ? Math.min(parsed, nowMs) : nowMs
-    return Math.min(end, from + MAX_LOCK_HORIZON_MS)
-  }
-  return end
 }
 
 /** One sync pass. Returns what it did, for tests and logging. */

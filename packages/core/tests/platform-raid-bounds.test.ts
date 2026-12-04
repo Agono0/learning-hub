@@ -63,10 +63,11 @@ describe('PLAT-1005 raid validation bounds', () => {
         value === 'ROOM_MAX_PARTICIPANTS' ? value : Number(value.replaceAll('_', '')),
       ]),
     )
-    expect(shipped.idMax).toBe(RAID_BOUNDS.idMax)
-    expect(shipped.aliasMax).toBe(RAID_BOUNDS.aliasMax)
-    expect(shipped.bossKeyMax).toBe(RAID_BOUNDS.bossKeyMax)
-    expect(shipped.maxFrameBytes).toBe(RAID_BOUNDS.maxFrameBytes)
+    // The worker's limits read these bounds; only the member cap still names the room constant.
+    expect(raidSource).toContain('idMax: RAID_BOUNDS.idMax')
+    expect(raidSource).toContain('aliasMax: RAID_BOUNDS.aliasMax')
+    expect(raidSource).toContain('bossKeyMax: RAID_BOUNDS.bossKeyMax')
+    expect(raidSource).toContain('maxFrameBytes: RAID_BOUNDS.maxFrameBytes')
     expect(shipped.maxMembers).toBe('ROOM_MAX_PARTICIPANTS')
     const roomCap = /ROOM_MAX_PARTICIPANTS = (\d+)/.exec(
       readFileSync(new URL('../../../apps/worker/src/validation.ts', import.meta.url), 'utf8'),

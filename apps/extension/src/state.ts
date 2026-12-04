@@ -1,4 +1,11 @@
 import { forgetPairing } from '@learning-hub/core/capture/privacy-at-rest'
+import {
+  DEFAULT_APP_ORIGIN,
+  DEFAULT_PORT,
+  normalizePort,
+  readLockSource,
+  type LockSource,
+} from '@learning-hub/core/platform-extension-state/index'
 /**
  * Persisted extension state — one validated reader shared by the service
  * worker and the popup. `chrome.storage` hands back untyped data (it can be
@@ -6,11 +13,9 @@ import { forgetPairing } from '@learning-hub/core/capture/privacy-at-rest'
  * without checking its shape.
  */
 
-/** Native app loopback bridge default port. */
-export const DEFAULT_PORT = 47615
-
-/** Where the web app is assumed to run until the user sets an address in the popup. */
-export const DEFAULT_APP_ORIGIN = 'http://localhost:3000'
+// The default port, the default app address, the lock-source labels and the port check are held
+// once, in core (spec 25, `platform-extension-state`), and re-exported for the popup and worker.
+export { DEFAULT_APP_ORIGIN, DEFAULT_PORT, normalizePort }
 
 /**
  * A web app origin from user/storage input, or null. https is accepted for any host; plain http
@@ -33,14 +38,7 @@ export function normalizeAppOrigin(value: unknown): string | null {
   return null
 }
 
-/**
- * Where a cached lock came from. `loopback-verified` means a native bridge reply whose
- * nonce-bound HMAC proof verified; `fallback-verified` the same from the web app. `legacy`
- * marks an entry written before replies were verified — including ones older versions labeled
- * `loopback`, which came from an unauthenticated reply — so it is honored only under the
- * legacy window rules and is never relabeled as verified.
- */
-export type LockSource = 'loopback-verified' | 'fallback-verified' | 'legacy'
+export type { LockSource }
 
 export interface StoredLock {
   active: boolean
@@ -63,20 +61,13 @@ export interface ExtensionState {
 /** Storage keys this extension owns. */
 export const STATE_KEYS = ['pairingToken', 'loopbackPort', 'appOrigin', 'lastKnownLock'] as const
 
-/** A valid TCP port (1-65535) from user/storage input, else the default. */
-export function normalizePort(value: unknown): number {
-  const n = typeof value === 'string' ? Number(value.trim()) : value
-  return typeof n === 'number' && Number.isInteger(n) && n >= 1 && n <= 65535 ? n : DEFAULT_PORT
-}
-
 function parseLock(value: unknown): StoredLock | null {
   if (!value || typeof value !== 'object') return null
   const v = value as Record<string, unknown>
   if (typeof v.active !== 'boolean') return null
   // Entries written before reply signing may say `loopback`; they were not verified, so they
   // read back as `legacy` and are honored only under the legacy window rules.
-  const source: LockSource =
-    v.source === 'loopback-verified' || v.source === 'fallback-verified' ? v.source : 'legacy'
+  const source: LockSource = readLockSource(v.source)
   return {
     active: v.active,
     endsAt: typeof v.endsAt === 'string' ? v.endsAt : null,

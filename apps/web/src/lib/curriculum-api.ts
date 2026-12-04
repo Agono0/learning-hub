@@ -12,19 +12,14 @@ import type {
 } from '@learning-hub/db'
 import type { Issue, LhcfStats, LhcfSourceFormat, Fix } from '@learning-hub/core/curriculum'
 import type { Exercise, GradeResult } from '@learning-hub/core/practice'
+import { curriculumKeys } from '@learning-hub/core/platform-curriculum-api/index'
 import { apiGet, apiSend } from './transport'
 
 export type { CatalogCourse, CourseOverview, LessonView, CurriculumImportReport }
 
-/** Query keys — invalidate `curriculumKeys.all` after any curriculum write. */
-export const curriculumKeys = {
-  all: ['curriculum-v2'] as const,
-  courses: () => [...curriculumKeys.all, 'courses'] as const,
-  course: (id: number) => [...curriculumKeys.all, 'course', id] as const,
-  lesson: (id: number) => [...curriculumKeys.all, 'lesson', id] as const,
-  exam: (id: number) => [...curriculumKeys.all, 'exam', id] as const,
-  certificate: (id: number) => [...curriculumKeys.all, 'certificate', id] as const,
-}
+// Query keys are held once, in core (spec 25, `platform-curriculum-api`): invalidate
+// `curriculumKeys.all` after any curriculum write.
+export { curriculumKeys }
 
 export interface ImportPreview {
   slug: string

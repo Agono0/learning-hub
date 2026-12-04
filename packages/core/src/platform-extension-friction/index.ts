@@ -49,15 +49,15 @@ export function decideFriction(
   // The DNR rules redirect main_frame loads only, so a sub-frame load is not a blocked attempt.
   if (frameId !== undefined && frameId !== 0) return { record: false, reason: 'subframe' }
 
-  const scheme = pageUrl.split(':')[0]?.toLowerCase()
-  if (scheme !== 'http' && scheme !== 'https') return { record: false, reason: 'loopback-page' }
-
+  // A URL that does not parse is `invalid-url` before its scheme is judged, as the shipped worker does.
   let hostname = ''
   try {
     hostname = new URL(pageUrl).hostname
   } catch {
     return { record: false, reason: 'invalid-url' }
   }
+  const scheme = pageUrl.split(':')[0]?.toLowerCase()
+  if (scheme !== 'http' && scheme !== 'https') return { record: false, reason: 'loopback-page' }
 
   const norm = normalizeDomain(hostname)
   if (LOOPBACK_HOSTS.includes(norm) || norm.endsWith('.localhost')) {

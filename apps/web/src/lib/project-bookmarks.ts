@@ -8,23 +8,16 @@
  * across devices would need a LEAD migration (`project_bookmarks`); the
  * shape here maps 1:1 onto such a table's columns.
  */
-import { z } from 'zod'
+import {
+  PROJECT_BOOKMARKS_STORAGE_KEY,
+  parseProjectBookmarks,
+  projectBookmarkSchema,
+  type ProjectBookmark,
+} from '@learning-hub/core/platform-project-bookmarks/index'
 
-/** One bookmark row (SP: links, files and shell commands on a project). */
-export const projectBookmarkSchema = z.object({
-  /** Stable local id (generated at add time). */
-  id: z.string().min(1).max(64),
-  projectId: z.number().int().positive(),
-  type: z.enum(['file', 'url', 'command']),
-  /** The link href, file path or command line. */
-  value: z.string().min(1).max(2000),
-  /** Optional display title (defaults to the value in the UI). */
-  title: z.string().max(200).nullable(),
-  createdAt: z.string().min(1),
-})
-export type ProjectBookmark = z.infer<typeof projectBookmarkSchema>
-
-const KEY = 'lh-project-bookmarks'
+// The row shape and the tolerant read are held once, in core (spec 25), and re-exported here.
+export { projectBookmarkSchema }
+export type { ProjectBookmark }
 
 /**
  * The schemes a bookmark may open. Only the web: a stored value that is not one of these is shown
@@ -66,20 +59,7 @@ export function bookmarkHref(bookmark: Pick<ProjectBookmark, 'type' | 'value'>):
 /** Read the whole store. Corrupted JSON / wrong shape reads as empty. */
 function loadAll(): Record<string, ProjectBookmark[]> {
   try {
-    const raw = window.localStorage.getItem(KEY)
-    if (raw === null) return {}
-    const parsed: unknown = JSON.parse(raw)
-    if (typeof parsed !== 'object' || parsed === null) return {}
-    const out: Record<string, ProjectBookmark[]> = {}
-    for (const [projectId, rows] of Object.entries(parsed as Record<string, unknown>)) {
-      if (!Array.isArray(rows)) continue
-      const valid = rows
-        .map((r) => projectBookmarkSchema.safeParse(r))
-        .filter((r): r is { success: true; data: ProjectBookmark } => r.success)
-        .map((r) => r.data)
-      out[projectId] = valid
-    }
-    return out
+    return parseProjectBookmarks(window.localStorage.getItem(PROJECT_BOOKMARKS_STORAGE_KEY))
   } catch {
     return {}
   }
@@ -87,7 +67,7 @@ function loadAll(): Record<string, ProjectBookmark[]> {
 
 function saveAll(all: Record<string, ProjectBookmark[]>): void {
   try {
-    window.localStorage.setItem(KEY, JSON.stringify(all))
+    window.localStorage.setItem(PROJECT_BOOKMARKS_STORAGE_KEY, JSON.stringify(all))
   } catch {
     /* private mode — session-only bookmarks */
   }

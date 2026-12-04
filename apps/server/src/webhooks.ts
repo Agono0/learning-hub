@@ -12,11 +12,9 @@
  * extension contract): unknown names are warned about and skipped, since they
  * could never fire.
  */
-import { z } from 'zod'
 import { eventBus, type HubEventMap } from '@learning-hub/core'
-
-/** Delivery timeout per webhook POST (ms). */
-const WEBHOOK_TIMEOUT_MS = 3000
+import { parseWebhookSpec as parseCoreWebhookSpec } from '@learning-hub/core/platform-server/webhooks'
+import { WEBHOOK_TIMEOUT_MS, originOf } from '@learning-hub/core/platform-webhook-policy/index'
 
 /**
  * Subscribable event names — the `HubEventMap` catalog as a runtime list.
@@ -45,56 +43,36 @@ export interface WebhookTarget {
   url: string
 }
 
-/** Runtime zod schema for one event name (env is a boundary). */
-const webhookEventSchema = z.enum(KNOWN_EVENTS)
-
 /**
  * Parse the `LEARNING_HUB_WEBHOOKS` spec: comma-separated `eventName=url` pairs.
  * Malformed pairs (no `=`, empty name/url) and event names outside the
  * `HubEventMap` catalog are warned about and skipped.
+ *
+ * The parsing rule is core's (`platform-server/webhooks`, spec PLAT-1774); this wrapper only
+ * supplies the event catalog and turns each skip the rule reports into the console warning.
  */
 export function parseWebhookSpec(spec: string | undefined): WebhookTarget[] {
-  if (!spec || !spec.trim()) return []
-  const targets: WebhookTarget[] = []
-  for (const part of spec.split(',')) {
-    const entry = part.trim()
-    if (!entry) continue
-    const eq = entry.indexOf('=')
-    if (eq <= 0 || eq === entry.length - 1) {
+  const { targets, skipped } = parseCoreWebhookSpec(spec, KNOWN_EVENTS)
+  for (const skip of skipped) {
+    if (skip.reason === 'malformed') {
       console.warn(
         '[webhooks] ignoring a malformed entry (expected eventName=url); not shown, it may hold a secret',
       )
-      continue
-    }
-    const rawEvent = entry.slice(0, eq).trim()
-    const url = entry.slice(eq + 1).trim()
-    const event = webhookEventSchema.safeParse(rawEvent)
-    if (!event.success) {
+    } else {
+      const rawEvent = skip.event ?? ''
       console.warn(
         `[webhooks] unknown event "${/^[\w.:-]{1,64}$/.test(rawEvent) ? rawEvent : '<not shown>'}" — skipped ` +
           `(subscribable: ${KNOWN_EVENTS.join(', ')})`,
       )
-      continue
     }
-    targets.push({ event: event.data, url })
   }
-  return targets
+  return targets as WebhookTarget[]
 }
 
 type FetchFn = (url: string, init?: RequestInit) => Promise<Response>
 
-/**
- * A configured webhook URL can carry a secret (a token in the path or query, userinfo), so logs
- * name the target by origin only. A URL that does not parse is shown as a fixed placeholder.
- */
-export function originOf(url: string): string {
-  try {
-    const u = new URL(url)
-    return u.host ? `${u.protocol}//${u.host}` : 'invalid-url'
-  } catch {
-    return 'invalid-url'
-  }
-}
+// `originOf` (origin-only logging of a configured URL) is held once, in core (spec 25).
+export { originOf }
 
 /**
  * An error message with every part of the target URL that could be a secret removed: the full

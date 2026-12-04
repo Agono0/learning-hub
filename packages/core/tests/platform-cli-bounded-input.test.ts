@@ -22,7 +22,9 @@ describe('PLAT-1016 CLI bounded input', () => {
   })
 
   it('rule 1: the cap matches the shipped helper', () => {
-    expect(cliSource).toContain('MAX_CLI_INPUT_BYTES = 8 * 1024 * 1024')
+    // The helper imports the cap from this module and re-exports it: one copy.
+    expect(cliSource).toContain("from '@learning-hub/core/platform-cli-bounded-input/index'")
+    expect(cliSource).not.toContain('MAX_CLI_INPUT_BYTES = ')
   })
 
   it('acceptance 2: devices and FIFOs are refused, a regular file is not', () => {

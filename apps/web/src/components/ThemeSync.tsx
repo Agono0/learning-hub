@@ -3,6 +3,12 @@
 import { ACCENT_PROPERTY, accentPropertyValue } from '@learning-hub/core'
 import { useEffect, useSyncExternalStore } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import {
+  THEME_STORAGE_KEY,
+  normalizeThemePreference,
+  resolveIsDark as coreResolveIsDark,
+  type ThemePreference,
+} from '@learning-hub/core/platform-calm-sensory/index'
 import { apiGet } from '@/lib/transport'
 import { setHapticsEnabled } from '@/platform/haptics'
 import { queryKeys } from '@/lib/query-keys'
@@ -14,9 +20,9 @@ import {
 } from '@/lib/theme-schedule-store'
 import { SETTINGS_CHANGED_EVENT, readStoredSetting } from '@/lib/settings-store'
 
-export type ThemePreference = 'dark' | 'light' | 'system' | 'e-ink' | 'schedule'
-
-export const THEME_STORAGE_KEY = 'lh-theme'
+// The preference union, its storage key and the two pure rules are held once, in core
+// (spec 25, PLAT-964); re-exported here because every caller already imports them from this module.
+export { THEME_STORAGE_KEY, normalizeThemePreference, type ThemePreference }
 
 export const PALETTE_STORAGE_KEY = 'lh-palette'
 export const PALETTE_CHANGE_EVENT = 'lh-palette-change'
@@ -32,19 +38,12 @@ export {
   type PaletteId,
 } from '@/lib/palettes'
 
-export function normalizeThemePreference(raw: string | null | undefined): ThemePreference {
-  if (raw === 'light' || raw === 'system' || raw === 'e-ink' || raw === 'schedule') return raw
-  return 'dark'
-}
-
 export function resolveIsDark(pref: ThemePreference): boolean {
-  if (pref === 'e-ink') return false
-  if (pref === 'dark') return true
-  if (pref === 'light') return false
-  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
-    return window.matchMedia('(prefers-color-scheme: dark)').matches
-  }
-  return true
+  const systemPrefersDark =
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-color-scheme: dark)').matches
+      : true
+  return coreResolveIsDark(pref, systemPrefersDark)
 }
 
 export function applyThemePreference(pref: ThemePreference): void {

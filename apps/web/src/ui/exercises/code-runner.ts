@@ -10,6 +10,7 @@
  * from `{ passed, total }`.
  */
 import sqlite3InitModule from '@sqlite.org/sqlite-wasm'
+import { WORKER_BLOCKED_GLOBALS } from '@learning-hub/core/platform-code-runner-sandbox/index'
 
 export interface CodeTest {
   call: string
@@ -87,22 +88,8 @@ function getSqliteSandbox(): Promise<SqliteSandboxModule> {
  * script, so this narrows the sandbox and is not a security boundary against a
  * determined author. The code that runs is the learner's own.
  */
-export const WORKER_BLOCKED_GLOBALS = [
-  'fetch',
-  'XMLHttpRequest',
-  'WebSocket',
-  'EventSource',
-  'importScripts',
-  'indexedDB',
-  'caches',
-  'Worker',
-  'SharedWorker',
-  'BroadcastChannel',
-  'WebTransport',
-  'FileSystemHandle',
-  'localStorage',
-  'sessionStorage',
-] as const
+// The list is the sandbox policy, held once, in core (spec 25, `platform-code-runner-sandbox`).
+export { WORKER_BLOCKED_GLOBALS }
 
 /** Worker body: no access to the page; network, storage and nested-worker APIs are removed first. */
 export const WORKER_SOURCE = `
