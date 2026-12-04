@@ -83,7 +83,7 @@ const explore = NAV.find((group) => group.group === 'Explore')
 // it takes from the catalog rather than a word typed here.
 const sidebar = h(
   'nav',
-  { className: 'w-56 shrink-0 border-r border-neutral-200 p-3 dark:border-(--hub-border)' },
+  { className: 'w-56 shrink-0 border-e border-neutral-200 p-3 dark:border-(--hub-border)' },
   h(
     'div',
     { className: 'text-xs font-bold uppercase tracking-wide text-tertiary' },
