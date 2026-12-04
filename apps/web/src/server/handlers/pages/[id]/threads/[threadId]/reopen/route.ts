@@ -19,8 +19,7 @@ export const POST = withRoute(async (req: Request, ctx: Context) => {
     (thread) => thread.id === threadId,
   )
   if (!known) notFound('Thread')
-  void workspaceId
-  const thread = reopenCommentThread(threadId)
+  const thread = reopenCommentThread({ id: threadId, workspaceId })
   if (!thread) notFound('Thread')
   return Response.json({ ok: true, thread })
 })
