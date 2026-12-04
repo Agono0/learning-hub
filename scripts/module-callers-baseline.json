@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-04",
-  "unreachable": 333,
+  "unreachable": 332,
   "modules": [
     "packages/core/src/a11y/error-prevention.ts",
     "packages/core/src/account/signin-history.ts",
@@ -9,7 +9,6 @@
     "packages/core/src/admin/duplicate-workspace.ts",
     "packages/core/src/admin/offboarding.ts",
     "packages/core/src/admin/runbooks.ts",
-    "packages/core/src/admin/support-actions.ts",
     "packages/core/src/ambient/fallbacks.ts",
     "packages/core/src/ambient/image-provenance.ts",
     "packages/core/src/ambient/presets.ts",

@@ -218,6 +218,7 @@ import { en as en_s6a_settings } from './s6a-settings'
 import { en as en_s6b_search_library } from './s6b-search-library'
 import { en as en_s6d_page_shell } from './s6d-page-shell'
 import { en as en_s6e_workspace_rules } from './s6e-workspace-rules'
+import { en as en_s6f_operator_console } from './s6f-operator-console'
 import { en as en_s6j_product_areas } from './s6j-product-areas'
 import { en as en_s6m_inbox } from './s6m-inbox'
 import { en as en_t1_study_sync } from './t1-study-sync'
@@ -443,6 +444,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_s6b_search_library,
   en_s6d_page_shell,
   en_s6e_workspace_rules,
+  en_s6f_operator_console,
   en_s6j_product_areas,
   en_s6m_inbox,
   en_t1_study_sync,

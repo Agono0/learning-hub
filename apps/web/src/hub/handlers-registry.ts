@@ -2230,6 +2230,8 @@ import * as s6OnboardingTipsRoute from '../server/handlers/onboarding/tips/route
 import * as s6AdminLimitWarningsRoute from '../server/handlers/admin/limit-warnings/route'
 import * as s6AdminInviteMailRoute from '../server/handlers/admin/invite-mail/route'
 import * as s6AdminInviteMailEventsRoute from '../server/handlers/admin/invite-mail/events/route'
+import * as s6OperatorActionsRoute from '../server/handlers/operator/actions/route'
+import * as s6OperatorAuditRoute from '../server/handlers/operator/audit/route'
 import * as s6CourseAuthoringRoute from '../server/handlers/course-authoring/route'
 import * as s6DatabaseLockRoute from '../server/handlers/databases/[id]/lock/route'
 import * as s6DatabaseConvertRoute from '../server/handlers/databases/[id]/properties/convert/route'
@@ -2245,6 +2247,8 @@ add('onboarding/tips', s6OnboardingTipsRoute)
 add('admin/limit-warnings', s6AdminLimitWarningsRoute)
 add('admin/invite-mail', s6AdminInviteMailRoute)
 add('admin/invite-mail/events', s6AdminInviteMailEventsRoute)
+add('operator/actions', s6OperatorActionsRoute)
+add('operator/audit', s6OperatorAuditRoute)
 add('course-authoring', s6CourseAuthoringRoute)
 add('databases/[id]/lock', s6DatabaseLockRoute)
 add('databases/[id]/properties/convert', s6DatabaseConvertRoute)
