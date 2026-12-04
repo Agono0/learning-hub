@@ -149,6 +149,11 @@ export const ar: Record<string, string> = {
   'billing.records.refusal.summary-roles': 'المستندات متاحة للمالك وجهات اتصال الفوترة.',
   'billing.records.refusal.archive-roles':
     'المالك وجهة اتصال الفوترة وحدهما ينزّلان أرشيف الفواتير.',
+  'common.list.separator': '، ',
+  'billing.records.seller.field.legalName': 'الاسم القانوني',
+  'billing.records.seller.field.address': 'العنوان',
+  'billing.records.seller.field.registration': 'رقم السجل',
+  'billing.records.seller.field.contact': 'بيانات الاتصال',
   'billing.records.seller.ok': 'بيانات البائع كاملة: {name}',
   'billing.records.seller.missing': 'بيانات البائع ناقصة: {fields}',
   'billing.records.currency.window': 'يمكن تغيير عملة الفوترة مرة كل {months} شهرًا.',

@@ -163,6 +163,11 @@ export const en: Record<string, string> = {
     'Billing documents are available to the owner and the billing contacts.',
   'billing.records.refusal.archive-roles':
     'Only the owner and the billing contact download the invoice archive.',
+  'common.list.separator': ', ',
+  'billing.records.seller.field.legalName': 'legal name',
+  'billing.records.seller.field.address': 'address',
+  'billing.records.seller.field.registration': 'registration number',
+  'billing.records.seller.field.contact': 'contact',
   'billing.records.seller.ok': 'Seller block complete: {name}',
   'billing.records.seller.missing': 'Seller block incomplete: {fields}',
   'billing.records.currency.window':

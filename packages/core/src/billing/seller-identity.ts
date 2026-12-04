@@ -49,7 +49,10 @@ export function sellerBlock(input: { configured: Partial<SellerIdentity> }): Sel
   if (missing.length > 0) {
     return {
       ok: false,
-      reason: message('billing.records.refusal.seller', { fields: missing.join(', ') }),
+      reason: message('billing.records.refusal.seller', {
+        // The field names are words a reader sees, so they travel as keys like the sentence does.
+        fields: missing.map((field) => message(`billing.records.seller.field.${field}`)),
+      }),
       missing,
     }
   }

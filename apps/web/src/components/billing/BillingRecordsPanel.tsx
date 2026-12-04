@@ -226,7 +226,9 @@ export function BillingRecordsPanel({ workspaceId }: { workspaceId: string }) {
             {snapshot.identity.seller.ok
               ? t('billing.records.seller.ok', { name: snapshot.identity.seller.line ?? '' })
               : t('billing.records.seller.missing', {
-                  fields: snapshot.identity.seller.missing.join(', '),
+                  fields: snapshot.identity.seller.missing
+                    .map((field) => t(`billing.records.seller.field.${field}`))
+                    .join(t('common.list.separator')),
                 })}
           </Badge>
           <Badge tone="neutral">{t('billing.records.next', { number: isolate(nextNumber) })}</Badge>
