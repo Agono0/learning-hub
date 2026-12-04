@@ -350,7 +350,7 @@ export default function StorageSettingsPage() {
               <button
                 type="button"
                 onClick={() => setConfirmRemove(pack.id)}
-                className="[@media(pointer:coarse)]:min-h-11 inline-flex items-center gap-1.5 rounded-lg border border-rose-300 px-3 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50 dark:border-rose-800 dark:hover:bg-rose-950/40"
+                className="[@media(pointer:coarse)]:min-h-11 inline-flex items-center gap-1.5 rounded-lg border border-rose-300 px-3 py-1.5 text-xs font-medium text-danger-text hover:bg-rose-50 dark:border-rose-800 dark:hover:bg-rose-950/40"
               >
                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                 {t('settings.packs.remove')}

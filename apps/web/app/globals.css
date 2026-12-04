@@ -603,7 +603,13 @@ html.theme-e-ink .panel-solid {
       bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:pointer-events-none;
     border-radius: var(--clay-radius-sm);
     border: 1px solid color-mix(in oklab, white 22%, transparent);
-    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0));
+    /* No gloss over the fill. The 16% white gradient this used to carry lightened the accent under
+       the label to 4.32:1 against the white label in the atelier palette (and every palette is
+       worse than its own accent: blossom's accent is already 4.60:1), so the coloured CTA — the one
+       control whose whole job is to be read and pressed — was under AA on the default theme. The
+       fill is now the accent token itself: 5.06:1 in atelier, 4.60:1 at the tightest palette
+       (blossom), 6.29:1 in calm. The lit edge survives in the 22% white border and --clay-shadow-sm,
+       which is where the clay look actually came from. */
     box-shadow: var(--clay-shadow-sm);
     transition-property: background-color, box-shadow, transform, border-color;
     transition-duration: var(--duration-fast);
