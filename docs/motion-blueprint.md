@@ -619,15 +619,20 @@ Every motion surface registers once. The registry is the answer to "what motion 
 surface use, and why", and it is what the guard checks.
 
 ```ts
-// src/motion/surfaces.ts
+// src/motion/surfaces.ts (ships to the browser: runtime fields only)
 export const MOTION_SURFACES = {
+  'decks.list': { archetype: 'list-stagger' },
+  'settings.storage': { archetype: 'static' },
+} satisfies Record<string, MotionSurfaceSpec>
+
+// src/motion/surface-notes.ts (tests and scripts only; never imported by app code)
+export const SURFACE_NOTES = {
   'decks.list': {
-    archetype: 'list-stagger',
     purpose: 'explain hierarchy',
     note: 'Deck cards land once on first paint; re-sorts do not replay it.',
   },
-  'settings.storage': { archetype: 'static', purpose: 'static', note: 'Form surface.' },
-} satisfies Record<string, MotionSurfaceSpec>
+  'settings.storage': { purpose: 'static', note: 'Form surface.' },
+} satisfies Record<MotionSurfaceId, MotionSurfaceNote>
 ```
 
 A component uses it in one line:
