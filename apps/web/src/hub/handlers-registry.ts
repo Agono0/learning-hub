@@ -2221,6 +2221,7 @@ add('support/log-export', supportLogExportRoute)
 // Section 6 (#2065 area 6): course authoring, database lock and property conversion, planner reminders.
 import * as s6AdminWorkspaceRulesRoute from '../server/handlers/admin/workspace-rules/route'
 import * as s6SharePlanRoute from '../server/handlers/share/plan/route'
+import * as s6ShareBulkRoute from '../server/handlers/share/bulk/route'
 import * as s6SharePlanWithdrawRoute from '../server/handlers/share/plan/withdraw/route'
 import * as s6SharePlanInviteRoute from '../server/handlers/share/plan/invite/route'
 import * as s6SharePlanInviteAcceptRoute from '../server/handlers/share/plan/invite/accept/route'
@@ -2241,6 +2242,7 @@ import * as s6DatabaseConvertRoute from '../server/handlers/databases/[id]/prope
 import * as s6PlannerRemindersRoute from '../server/handlers/planner/reminders/route'
 add('admin/workspace-rules', s6AdminWorkspaceRulesRoute)
 add('share/plan', s6SharePlanRoute)
+add('share/bulk', s6ShareBulkRoute)
 add('share/plan/withdraw', s6SharePlanWithdrawRoute)
 add('share/plan/invite', s6SharePlanInviteRoute)
 add('share/plan/invite/accept', s6SharePlanInviteAcceptRoute)

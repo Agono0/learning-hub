@@ -37,6 +37,7 @@
 /** Setting sections with stable route ids (SET-001). */
 import { PRACTICE_CITIES, PRACTICE_METHODS } from '../practices/prayer'
 import { SIMPLE_MODE_SETTING } from '../cognitive/simple-setting'
+import { COGNITIVE_PREFERENCE_DEFS } from '../cognitive/preferences-S6-U'
 import { TIP_PREF_DEFS } from '../tips/prefs'
 import { annotate } from './annotations'
 import { L3_SETTING_DEFS } from './l3-definitions'
@@ -812,4 +813,5 @@ export const SETTINGS_REGISTRY = defineRegistry(annotate([
   ...LOCAL_SYNC_SETTING_DEFS,
   SIMPLE_MODE_SETTING,
   ...TIP_PREF_DEFS,
+  ...COGNITIVE_PREFERENCE_DEFS,
 ]))

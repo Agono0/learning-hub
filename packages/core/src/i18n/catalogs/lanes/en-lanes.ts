@@ -80,6 +80,7 @@ import { en as en_aue_usage } from './aue-usage'
 import { en as en_axs_planner_keyboard } from './axs-planner-keyboard'
 import { en as en_bil_documents } from './bil-documents'
 import { en as en_bil_integrity } from './bil-integrity'
+import { en as en_bulk_share_S6_U } from './bulk-share-S6-U'
 import { en as en_c1_capture_intake } from './c1-capture-intake'
 import { en as en_c3_page_canvas } from './c3-page-canvas'
 import { en as en_c4_focus_scene } from './c4-focus-scene'
@@ -88,6 +89,7 @@ import { en as en_c4c_focus_movement } from './c4c-focus-movement'
 import { en as en_c4c_focus_wiring } from './c4c-focus-wiring'
 import { en as en_c6_platform_server } from './c6-platform-server'
 import { en as en_cap_capture_organize } from './cap-capture-organize'
+import { en as en_cognitive_prefs_S6_U } from './cognitive-prefs-S6-U'
 import { en as en_editor_prefs_S6_C } from './editor-prefs-S6-C'
 import { en as en_foc_block_start } from './foc-block-start'
 import { en as en_foc_end } from './foc-end'
@@ -310,6 +312,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_axs_planner_keyboard,
   en_bil_documents,
   en_bil_integrity,
+  en_bulk_share_S6_U,
   en_c1_capture_intake,
   en_c3_page_canvas,
   en_c4_focus_scene,
@@ -318,6 +321,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_c4c_focus_wiring,
   en_c6_platform_server,
   en_cap_capture_organize,
+  en_cognitive_prefs_S6_U,
   en_editor_prefs_S6_C,
   en_foc_block_start,
   en_foc_end,

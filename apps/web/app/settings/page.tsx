@@ -135,6 +135,7 @@ import { MotionSection } from './sections/MotionSection'
 import { CalendarSection } from './sections/CalendarSection'
 import { AppearanceSection } from './sections/AppearanceSection'
 import { SimpleModeSection } from './sections/SimpleModeSection'
+import { CognitivePrefsSection } from './sections/CognitivePrefsSection'
 import { OnboardingTipsSection } from './sections/OnboardingTipsSection'
 import { SimpleModeGate } from '@/components/cognitive/SimpleModeGate'
 import { InAppNotices } from '@/components/settings/InAppNotices'
@@ -1012,6 +1013,7 @@ export default function SettingsPage() {
         <CalendarSection />
         <AppearanceSection />
         <SimpleModeSection />
+        <CognitivePrefsSection />
         <OnboardingTipsSection />
         <StudyDefaultsSection />
         <KeyboardSection />

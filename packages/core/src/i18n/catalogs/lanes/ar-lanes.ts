@@ -79,6 +79,7 @@ import { ar as ar_aue_usage } from './aue-usage.ar'
 import { ar as ar_axs_planner_keyboard } from './axs-planner-keyboard.ar'
 import { ar as ar_bil_documents } from './bil-documents.ar'
 import { ar as ar_bil_integrity } from './bil-integrity.ar'
+import { ar as ar_bulk_share_S6_U } from './bulk-share-S6-U.ar'
 import { ar as ar_c1_capture_intake } from './c1-capture-intake.ar'
 import { ar as ar_c3_page_canvas } from './c3-page-canvas.ar'
 import { ar as ar_c4_focus_scene } from './c4-focus-scene.ar'
@@ -87,6 +88,7 @@ import { ar as ar_c4c_focus_movement } from './c4c-focus-movement.ar'
 import { ar as ar_c4c_focus_wiring } from './c4c-focus-wiring.ar'
 import { ar as ar_c6_platform_server } from './c6-platform-server.ar'
 import { ar as ar_cap_capture_organize } from './cap-capture-organize.ar'
+import { ar as ar_cognitive_prefs_S6_U } from './cognitive-prefs-S6-U.ar'
 import { ar as ar_editor_prefs_S6_C } from './editor-prefs-S6-C.ar'
 import { ar as ar_foc_block_start } from './foc-block-start.ar'
 import { ar as ar_foc_end } from './foc-end.ar'
@@ -309,6 +311,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_axs_planner_keyboard,
   ar_bil_documents,
   ar_bil_integrity,
+  ar_bulk_share_S6_U,
   ar_c1_capture_intake,
   ar_c3_page_canvas,
   ar_c4_focus_scene,
@@ -317,6 +320,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_c4c_focus_wiring,
   ar_c6_platform_server,
   ar_cap_capture_organize,
+  ar_cognitive_prefs_S6_U,
   ar_editor_prefs_S6_C,
   ar_foc_block_start,
   ar_foc_end,
