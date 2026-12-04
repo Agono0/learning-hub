@@ -5,7 +5,7 @@
  * font, line spacing, spellcheck, the auto-format toggles per rule family and
  * vim mode all have a documented default: width narrow, size default, font
  * system, spacing default, spellcheck on, every auto-format family on, vim
- * off. Width and font are per page; everything else is per user. Unknown keys
+ * off, digits as typed. Width and font are per page; everything else is per user. Unknown keys
  * in the stored JSON are preserved on write, so a newer client does not strip
  * them, and a malformed blob falls back to the defaults with one local
  * warning while the editor still opens.
@@ -18,11 +18,14 @@ export const BLOCK_WIDTHS = ['narrow', 'wide', 'full'] as const
 export const TEXT_SIZES = ['small', 'default', 'large'] as const
 export const FONTS = ['system', 'serif', 'mono'] as const
 export const LINE_SPACINGS = ['compact', 'default', 'relaxed'] as const
+/** How digits are drawn (COL-1213): as typed, or all Latin, or all Arabic Indic. Stored text never changes. */
+export const DIGIT_DISPLAYS = ['typed', 'latin', 'arabic'] as const
 
 export type BlockWidth = (typeof BLOCK_WIDTHS)[number]
 export type TextSize = (typeof TEXT_SIZES)[number]
 export type FontFamily = (typeof FONTS)[number]
 export type LineSpacing = (typeof LINE_SPACINGS)[number]
+export type DigitDisplay = (typeof DIGIT_DISPLAYS)[number]
 
 export interface EditorPrefs {
   width: BlockWidth
@@ -30,6 +33,7 @@ export interface EditorPrefs {
   font: FontFamily
   lineSpacing: LineSpacing
   spellcheck: boolean
+  digits: DigitDisplay
   autoformat: Record<string, boolean>
   vimMode: boolean
 }
@@ -40,6 +44,7 @@ export const DEFAULT_EDITOR_PREFS: Readonly<EditorPrefs> = {
   font: 'system',
   lineSpacing: 'default',
   spellcheck: true,
+  digits: 'typed',
   autoformat: {},
   vimMode: false,
 }
@@ -85,6 +90,7 @@ export function readPrefs(raw: string | null | undefined): PrefsRead {
       lineSpacing: pick(LINE_SPACINGS, obj.lineSpacing, DEFAULT_EDITOR_PREFS.lineSpacing),
       spellcheck:
         typeof obj.spellcheck === 'boolean' ? obj.spellcheck : DEFAULT_EDITOR_PREFS.spellcheck,
+      digits: pick(DIGIT_DISPLAYS, obj.digits, DEFAULT_EDITOR_PREFS.digits),
       autoformat,
       vimMode: typeof obj.vimMode === 'boolean' ? obj.vimMode : DEFAULT_EDITOR_PREFS.vimMode,
     },

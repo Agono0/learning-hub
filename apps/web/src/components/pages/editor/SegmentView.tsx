@@ -20,6 +20,8 @@ import {
   type Segment,
 } from '@learning-hub/core/blocks/index'
 import { resolveDirection } from '@learning-hub/core/editor/direction'
+import { shownDigits } from '@learning-hub/core/editor/surface'
+import { DigitDisplayContext } from './RefHandlersContext'
 import type { BlockMeta, BlockRenderers } from './contract'
 import { RefHandlersContext } from './RefHandlersContext'
 import { findRefSpans, type RefSpan } from './refLinks'
@@ -124,15 +126,18 @@ function InlineRuns({ text }: { text: string }) {
 }
 
 function PlainRuns({ text }: { text: string }) {
+  const digits = useContext(DigitDisplayContext)
   const runs: Run[] = markdownToRuns(text)
   return (
     <>
       {runs.map((r, i) => {
-        let node: React.ReactNode = r.ref
+        const shown = r.ref
           ? r.ref.kind === 'page'
             ? (r.ref.alias ?? r.ref.title ?? r.t)
             : r.t
           : r.t
+        // COL-1213: digits are drawn in the member's chosen style; the stored text is untouched.
+        let node: React.ReactNode = typeof shown === 'string' ? shownDigits(shown, digits) : shown
         const m = r.m
         if (m?.code)
           node = (

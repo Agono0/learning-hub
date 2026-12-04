@@ -40,6 +40,7 @@ import { planRemoteText } from '../../collab/remote-text'
 import { useCollabSession } from '../../collab/useCollabSession'
 import { useLiveFlag } from '../../collab/useLiveFlag'
 import { useRemoteCursors } from '../../collab/useRemoteCursors'
+import { copiedText, deleteDiacritic } from '@learning-hub/core/editor/index'
 import { fetchPageBlocks, sendBlockOps, type BlockOp } from '@/lib/blocks-api'
 import { EditorMenuPopup } from '../editor/menus/EditorMenuPopup'
 import { FlashcardBlock } from './FlashcardBlock'
@@ -688,6 +689,22 @@ export function BlockEditor({
   const onRowKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>, block: Block) => {
     const el = event.currentTarget
     const mod = event.metaKey || event.ctrlKey
+    // COL-1214: Backspace or Delete on an Arabic diacritic removes the mark and keeps its letter.
+    if (
+      !readOnly &&
+      !mod &&
+      !event.nativeEvent.isComposing &&
+      (event.key === 'Backspace' || event.key === 'Delete')
+    ) {
+      const edit = deleteDiacritic(el.value, el.selectionStart, el.selectionEnd, event.key)
+      if (edit) {
+        event.preventDefault()
+        el.value = edit.value
+        el.setSelectionRange(edit.caret, edit.caret)
+        el.dispatchEvent(new Event('input', { bubbles: true }))
+        return
+      }
+    }
     if (menu !== null && menu.id === block.id) {
       if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
         event.preventDefault()
@@ -807,7 +824,7 @@ export function BlockEditor({
     event.preventDefault()
     writeClipboardData(
       event.clipboardData,
-      copyText(el.value.slice(el.selectionStart, el.selectionEnd)),
+      copyText(copiedText(el.value, el.selectionStart, el.selectionEnd)),
     )
     if (cutting && !readOnly) {
       el.setRangeText('', el.selectionStart, el.selectionEnd, 'end')
@@ -1357,6 +1374,8 @@ export function BlockEditor({
             cursors={cursors.cursors.filter((c) => c.blockId === block.id)}
             self={cursors.self}
             rowWidthPx={refs.current[block.id]?.clientWidth ?? 320}
+            text={text}
+            nowMs={Date.now()}
             t={t}
           />
         ) : null}

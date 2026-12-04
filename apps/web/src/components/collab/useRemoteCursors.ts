@@ -10,6 +10,8 @@ export interface RemoteCursor {
   anchor: number
   head: number
   color: string
+  /** When this person's caret last moved, as this tab saw it (COL-1211: a still label hides). */
+  movedAtMs: number
   /** What the person is doing on the page. A viewer never produces an edit hint. */
   state: string
 }
@@ -38,6 +40,7 @@ export function useRemoteCursors({
 }) {
   const [self, setSelf] = useState('')
   const [cursors, setCursors] = useState<RemoteCursor[]>([])
+  const lastSeen = useRef(new Map<string, { anchor: number; head: number; movedAtMs: number }>())
   const throttle = useRef(createCursorThrottle<{ blockId: string; anchor: number; head: number }>())
   const flushTimer = useRef<number | null>(null)
 
@@ -54,16 +57,29 @@ export function useRemoteCursors({
           if (stopped) return
           setSelf(s.self)
           const colors = new Map(s.participants.map((p) => [p.userId, p.color]))
-          setCursors(
-            s.cursors.map((c) => ({
+          const now = Date.now()
+          const seen = lastSeen.current
+          const next = s.cursors.map((c) => {
+            const key = `${c.userId}:${c.blockId}`
+            const before = seen.get(key)
+            const movedAtMs =
+              before && before.anchor === c.anchor && before.head === c.head
+                ? before.movedAtMs
+                : now
+            seen.set(key, { anchor: c.anchor, head: c.head, movedAtMs })
+            return {
               userId: c.userId,
               blockId: c.blockId,
               anchor: c.anchor,
               head: c.head,
+              movedAtMs,
               color: colors.get(c.userId) ?? '#555555',
               state: c.state,
-            })),
-          )
+            }
+          })
+          for (const key of [...seen.keys()])
+            if (!next.some((c) => `${c.userId}:${c.blockId}` === key)) seen.delete(key)
+          setCursors(next)
         })
         .catch(() => undefined)
     void read()

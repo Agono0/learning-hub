@@ -118,6 +118,7 @@ describe('editor preferences (BLK-110)', () => {
       font: 'system',
       lineSpacing: 'default',
       spellcheck: true,
+      digits: 'typed',
       vimMode: false,
     })
     expect(PAGE_SCOPED).toEqual(['width', 'font'])

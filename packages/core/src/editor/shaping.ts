@@ -17,6 +17,11 @@ export function offsetInCodePoints(text: string, index: number): number {
   return Math.max(0, Math.min(index, codePoints(text).length))
 }
 
+/** True for one code point that is a diacritic mark and no letter. */
+export function isDiacritic(character: string): boolean {
+  return character !== '' && MARKS.test(character)
+}
+
 /** Search key with the diacritics dropped, so "كَتَبَ" finds "كتب". */
 export function stripDiacritics(text: string): string {
   let out = ''

@@ -21,6 +21,7 @@ const cursor = (userId: string, blockId = 'b1'): RemoteCursor => ({
   anchor: 2,
   head: 2,
   color: '#0b7285',
+  movedAtMs: 0,
   state: 'editing',
 })
 
@@ -58,6 +59,8 @@ describe('RowCursors', () => {
         cursors: [cursor('me')],
         self: 'me',
         rowWidthPx: 320,
+        text: 'row',
+        nowMs: 0,
         t: en,
       }),
     )
@@ -70,6 +73,8 @@ describe('RowCursors', () => {
         cursors: [cursor('me'), cursor('Maya Chen')],
         self: 'me',
         rowWidthPx: 320,
+        text: 'row',
+        nowMs: 0,
         t: en,
       }),
     )
@@ -86,6 +91,8 @@ describe('RowCursors', () => {
         cursors: [cursor('Maya Chen')],
         self: 'me',
         rowWidthPx: 60,
+        text: 'row',
+        nowMs: 0,
         t: en,
       }),
     )
@@ -99,6 +106,8 @@ describe('RowCursors', () => {
         cursors: [cursor('أحمد علي')],
         self: 'me',
         rowWidthPx: 320,
+        text: 'row',
+        nowMs: 0,
         t: ar,
       }),
     )

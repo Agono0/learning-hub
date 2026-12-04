@@ -9,6 +9,7 @@ import {
   rememberPageFilter,
   type ThreadFilter,
 } from '@/lib/comment-threads'
+import { messageDirection } from '@learning-hub/core/editor/message-direction'
 import type { DiscussionComment } from './DiscussionFooter'
 import type { Translate } from './SuggestionPanel'
 
@@ -190,9 +191,10 @@ export function ThreadPanelView({
                   <li
                     key={comment.id}
                     data-testid={`comment-${comment.id}`}
+                    dir={messageDirection(comment.body)}
                     className="text-sm text-start text-neutral-700 dark:text-neutral-300"
                   >
-                    <span className="font-medium">{comment.authorId}</span>{' '}
+                    <bdi className="font-medium">{comment.authorId}</bdi>{' '}
                     {comment.deletedAt
                       ? t('threads.panel.deleted')
                       : comment.hiddenAt
@@ -292,6 +294,7 @@ export function ThreadPanelView({
                     <input
                       id={`reply-${thread.id}`}
                       value={draft}
+                      dir={messageDirection(draft)}
                       onChange={(event) => onDraftChange(thread.id, event.target.value)}
                       placeholder={t('threads.panel.reply')}
                       className="min-h-11 flex-1 rounded-xl border border-neutral-200/80 bg-white/80 px-3 text-sm text-start text-neutral-800 placeholder:text-neutral-400 dark:border-neutral-700/70 dark:bg-neutral-900/70 dark:text-neutral-100"

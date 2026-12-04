@@ -11,6 +11,7 @@
 import { DEFAULT_PREFS, FAMILIES, type Family } from './autoformat/index'
 import {
   BLOCK_WIDTHS,
+  DIGIT_DISPLAYS,
   FONTS,
   LINE_SPACINGS,
   TEXT_SIZES,
@@ -42,7 +43,7 @@ export type EditorPrefRow =
       write: (prefs: EditorPrefs, on: boolean) => EditorPrefs
     }
 
-function choice<K extends 'width' | 'textSize' | 'font' | 'lineSpacing'>(
+function choice<K extends 'width' | 'textSize' | 'font' | 'lineSpacing' | 'digits'>(
   key: K,
   options: readonly EditorPrefs[K][],
   perPage: boolean,
@@ -78,6 +79,7 @@ export const EDITOR_PREF_ROWS: readonly EditorPrefRow[] = [
   choice('textSize', TEXT_SIZES, false),
   choice('font', FONTS, true),
   choice('lineSpacing', LINE_SPACINGS, false),
+  choice('digits', DIGIT_DISPLAYS, false),
   {
     kind: 'switch',
     id: 'editor.spellcheck',

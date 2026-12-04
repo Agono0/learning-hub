@@ -46,7 +46,8 @@ import {
 import { useStoredSetting } from '@/lib/settings-store'
 import { caretRect } from './caret'
 import { SegmentView } from './SegmentView'
-import { RefHandlersContext } from './RefHandlersContext'
+import { RefHandlersContext, DigitDisplayContext } from './RefHandlersContext'
+import { useEditorPrefs } from '@/lib/editor-prefs-store'
 import type { LivePreviewEditorProps, LocalUndoStep, TriggerEvent } from './contract'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
@@ -64,9 +65,12 @@ function blockIdOf(text: string, index: number): string {
 }
 
 export function LivePreviewEditor(props: LivePreviewEditorProps) {
+  const { prefs } = useEditorPrefs()
   return (
     <RefHandlersContext.Provider value={props.refs ?? null}>
-      <LivePreviewEditorInner {...props} />
+      <DigitDisplayContext.Provider value={prefs.digits}>
+        <LivePreviewEditorInner {...props} />
+      </DigitDisplayContext.Provider>
     </RefHandlersContext.Provider>
   )
 }
