@@ -68,6 +68,13 @@ import { isNoteShortcut } from '@/lib/session-notes-client'
 import { type BreakState, startBreak } from '@learning-hub/core/focus/breaks/break-state'
 import { nextPrompt, promptAt } from '@learning-hub/core/focus/breaks/movement'
 import { discardPlan } from '@learning-hub/core/focus/start/discard'
+import {
+  decideStart,
+  recordEntry,
+  startOptions,
+  type StartProblem,
+} from '@learning-hub/core/focus/start/degraded-start'
+import { probeStartEnvironment } from '@/lib/focus-start-problems'
 import { ReflectionPrompt, SessionNotePanel, SessionNotesList } from './SessionNotes'
 import { SessionHistory } from './SessionHistory'
 import {
@@ -88,6 +95,18 @@ const OPEN_BREAK = startBreak({ sessionSeconds: 0, lengthMinutes: null, keepSoun
 /** Lifecycle phases the page needs to know about (to hide its legacy start panel). */
 export type LifecyclePhase = 'draft' | 'countdown' | 'running' | 'break' | 'ended'
 
+/** One key for the notes written in the session this screen is showing (AMB-2605 rule 6). */
+const SESSION_NOTES_KEY = 'current'
+
+/** AMB-2704 rule 2: each problem the device reports has its own line in the catalog. */
+const START_PROBLEM_KEYS: Record<StartProblem, string> = {
+  'audio-blocked': 'focStart.start.audioBlocked',
+  'audio-failed': 'focStart.start.audioFailed',
+  offline: 'focStart.start.offline',
+  'planner-loading': 'focStart.start.plannerLoading',
+  'scene-failed': 'focStart.start.sceneFailed',
+}
+
 interface Props {
   /** Current legacy timer length/task inputs; mirrored into the draft. */
   minutes: number
@@ -97,13 +116,28 @@ interface Props {
   locale: string
   /** Legacy /api/focus session running flag. */
   legacyRunning: boolean
-  /** Fires the legacy session start (POST /api/focus, XP flow). */
-  onRequestLegacyStart(): void
+  /**
+   * Fires the legacy session start (POST /api/focus, XP flow) with the draft the person just
+   * read, so the record's length and the timer's length are one number (F2).
+   */
+  onRequestLegacyStart(draft: SessionDraft): void
   /** Ends the legacy session early without completion (discard path). */
   onRequestLegacyEnd(): void
   /** Adds ms to the legacy countdown so a break pauses it. */
   onExtendLegacyTimer(ms: number): void
   onPhaseChange?(phase: LifecyclePhase): void
+  /** The draft as it changes, so the page's finish line follows the summary's length. */
+  onDraftChange?(draft: SessionDraft): void
+  /** The plan query is still pending: a plain start is available, a start from a block waits. */
+  planLoading?: boolean
+  /** A study-room membership: a discard leaves the room and says only that (AMB-2706 rule 4). */
+  inRoom?: boolean
+  /** A focus lock block is running (AMB-1302). */
+  lockRunning?: boolean
+  /** That block is strict, so it refuses the discard (AMB-2706 rule 6). */
+  lockStrict?: boolean
+  /** Leaves the room through the page's own membership writer. */
+  onLeaveRoom?(): void
 }
 
 /** Persists the finished record through the 5f API (AMB-900). */
@@ -137,6 +171,12 @@ export function FocusLifecycle({
   onRequestLegacyEnd,
   onExtendLegacyTimer,
   onPhaseChange,
+  onDraftChange,
+  planLoading,
+  inRoom,
+  lockRunning,
+  lockStrict,
+  onLeaveRoom,
 }: Props) {
   const { t } = useAppTranslator(locale)
   const { ask, confirmDialog } = useConfirm()
@@ -162,6 +202,14 @@ export function FocusLifecycle({
   /** Standalone rest after the wrap-up (no session is running). */
   const [resting, setResting] = useState(false)
   const [starting, setStarting] = useState(false)
+  // AMB-2704: what the device could not do at the moment of the press. It is said on the running
+  // screen and never turned into a failed start.
+  const [startNotice, setStartNotice] = useState<{
+    problems: StartProblem[]
+    retry: boolean
+  } | null>(null)
+  // AMB-2706 rules 4 and 6: a refused discard states why; a discard that leaves a room says so.
+  const [discardNotice, setDiscardNotice] = useState<'refused' | 'room-left' | null>(null)
   const breakStartedAtRef = useRef(0)
   // Interruptions (AMB-2901/2903/2905): durations only, never a type.
   const trackerRef = useRef(new InterruptionTracker(() => Date.now()))
@@ -352,16 +400,30 @@ export function FocusLifecycle({
   // Keep the page informed so it can hide its legacy start panel.
   useEffect(() => onPhaseChange?.(phase), [phase, onPhaseChange])
 
-  // The legacy length/task inputs mirror into the draft while idle.
+  // The page's length and task inputs prefill the draft while idle (AMB-2700 rule 5), one way
+  // only: the draft is the one the session starts with, and the page never writes back over an
+  // edit made in the summary. Only a value that actually changed in the page is applied, so typing
+  // a task does not undo a length typed in the summary (F2).
+  const mirroredRef = useRef({ minutes, task, habitId })
   useEffect(() => {
     if (phase !== 'draft') return
+    const seen = mirroredRef.current
+    if (seen.minutes === minutes && seen.task === task && seen.habitId === habitId) return
+    mirroredRef.current = { minutes, task, habitId }
     setDraft((d) => ({
       ...d,
-      plannedMinutes: minutes,
-      taskLabel: task.trim() === '' ? undefined : task.trim(),
+      plannedMinutes: seen.minutes === minutes ? d.plannedMinutes : minutes,
+      taskLabel: seen.task === task ? d.taskLabel : task.trim() === '' ? undefined : task.trim(),
       habitId,
     }))
   }, [minutes, task, habitId, phase])
+
+  // The page's finish line follows the draft's length, which the summary can change on its own.
+  const onDraftChangeRef = useRef(onDraftChange)
+  onDraftChangeRef.current = onDraftChange
+  useEffect(() => {
+    onDraftChangeRef.current?.(draft)
+  }, [draft])
 
   /** What only the UI knows, added to the record at the end. */
   const finishExtra = useCallback(
@@ -653,8 +715,25 @@ export function FocusLifecycle({
   const begin = useCallback(() => {
     setStarting(true)
     const today = dayKey(new Date(), new Date().getTimezoneOffset())
-    const start = (todayBefore: number) => {
+    const start = (todayBefore: number, problems: StartProblem[]) => {
       setStarting(false)
+      // AMB-2704 rule 4: the plain start stays available whatever the plan is doing. A start
+      // from a block is the control that waits for the plan, and that control is the plan strip's.
+      if (!startOptions(problems).plain) return
+      // AMB-2704 rules 2, 5 and 7: the start says what the device could not do, and it starts.
+      const decision = decideStart(problems)
+      setStartNotice(decision.note === null ? null : { problems, retry: decision.retry })
+      // Rule 7: a degraded start is a note on the session, never an error row. The record's own
+      // note field is the sessions route's (slice S1), so the note rides with the session's
+      // diagnostics until it has one.
+      if (recordEntry(decision) !== null) {
+        appendDiagnostic(
+          window.localStorage,
+          { atMs: Date.now(), type: `start:${problems.join('+')}`, seconds: 0 },
+          Date.now(),
+        )
+      }
+      setDiscardNotice(null)
       // A fresh session: no stale saved state, no carried-over interruptions.
       clearSessionState(window.localStorage)
       trackerRef.current = new InterruptionTracker(() => Date.now())
@@ -674,22 +753,43 @@ export function FocusLifecycle({
       controller.machine.start()
       setCountdownLeft(controller.machine.countdownRemainingSeconds)
       setPhase(controller.machine.phase)
-      onRequestLegacyStart()
+      // F2: the draft the person just read is the draft the timer runs with, not the page's copy.
+      onRequestLegacyStart(draftRef.current)
     }
-    // Today's focused total feeds the wrap-up; records are optional, so
-    // a failed read never blocks a session from starting.
-    apiGet<{ sessions?: { focusedSeconds: number; deletedAt?: string | null }[] }>(
-      `/api/sessions?from=${today}&to=${today}`,
-    )
-      .then((res) =>
-        start(
+    // The device is read at the moment of the press: this gesture is what lets the audio graph
+    // start, so the answer is the real one and not a guess made on mount.
+    void (async () => {
+      const problems = await probeStartEnvironment({
+        planLoading: planLoading === true,
+        deviceSilent: speakerSilenced(readDeviceSound(), allowanceRef.current),
+      }).catch(() => [] as StartProblem[])
+      // Today's focused total feeds the wrap-up; records are optional, so
+      // a failed read never blocks a session from starting.
+      const todayBefore = await apiGet<{
+        sessions?: { focusedSeconds: number; deletedAt?: string | null }[]
+      }>(`/api/sessions?from=${today}&to=${today}`)
+        .then((res) =>
           (res.sessions ?? [])
             .filter((s) => !s.deletedAt)
             .reduce((sum, s) => sum + s.focusedSeconds, 0),
-        ),
-      )
-      .catch(() => start(0))
-  }, [onRequestLegacyStart, buildController])
+        )
+        .catch(() => 0)
+      start(todayBefore, problems)
+    })()
+  }, [onRequestLegacyStart, buildController, planLoading])
+
+  /** AMB-2704 rule 5: the retry asks the device again, and the line goes when it answers clean. */
+  const retryStart = useCallback(() => {
+    void probeStartEnvironment({
+      planLoading: planLoading === true,
+      deviceSilent: speakerSilenced(readDeviceSound(), allowanceRef.current),
+    })
+      .then((problems) => {
+        const decision = decideStart(problems)
+        setStartNotice(decision.note === null ? null : { problems, retry: decision.retry })
+      })
+      .catch(() => setStartNotice(null))
+  }, [planLoading])
 
   const resumeBreak = useCallback(() => {
     const controller = controllerRef.current
@@ -711,14 +811,20 @@ export function FocusLifecycle({
     const controller = controllerRef.current
     if (!controller) return
     // AMB-2706 rule 1: one action; the confirm only appears once the session has 2+ focused
-    // minutes (discard.ts CONFIRM_ABOVE_SECONDS), and a strict focus lock refuses the discard.
+    // minutes (discard.ts CONFIRM_ABOVE_SECONDS), a strict focus lock refuses the discard, and a
+    // room is left through the page's own membership (rule 4).
     const plan = discardPlan({
       elapsedSeconds: controller.machine.focusedSeconds(),
-      inRoom: false,
-      lockRunning: false,
-      lockStrict: false,
+      inRoom: inRoom === true,
+      lockRunning: lockRunning === true,
+      lockStrict: lockStrict === true,
     })
-    if (!plan.allowed) return
+    if (!plan.allowed) {
+      // Rule 6: a refusal is a stated reason on screen, never a button that does nothing.
+      setDiscardNotice('refused')
+      return
+    }
+    setDiscardNotice(null)
     if (
       plan.confirmationNeeded &&
       !(await ask({
@@ -730,11 +836,16 @@ export function FocusLifecycle({
     ) {
       return
     }
+    // Rule 4: the room hears only that the person left, and nothing about the session.
+    if (plan.roomMessage !== null) {
+      onLeaveRoom?.()
+      setDiscardNotice('room-left')
+    }
     controller.machine.discard()
     controllerRef.current = null
     setPhase('draft')
     onRequestLegacyEnd()
-  }, [onRequestLegacyEnd, t, ask])
+  }, [inRoom, lockRunning, lockStrict, onLeaveRoom, onRequestLegacyEnd, t, ask])
 
   /** Back to the draft summary after the wrap-up or a rest. */
   const settle = useCallback(() => {
@@ -746,6 +857,8 @@ export function FocusLifecycle({
     setStaleBreakNote(false)
     setNotePanelOpen(false)
     setReflectionOpen(false)
+    setStartNotice(null)
+    setDiscardNotice(null)
     setPhase('draft')
   }, [])
 
@@ -783,21 +896,31 @@ export function FocusLifecycle({
     setNotePanelOpen(true)
   }
 
+  /** The id one open panel writes under: one panel, one note, however often it is saved. */
+  const noteIdFor = useCallback(() => `note-${sessionStartRef.current}-${noteSeqRef.current}`, [])
+
   /** Saves the note for the open panel (same id each time = same note). */
-  const saveSessionNote = useCallback(async (text: string) => {
-    const id = `note-${sessionStartRef.current}-${noteSeqRef.current}`
-    const inBreak = controllerRef.current?.machine.phase === 'break'
-    const res = await apiSend<{ note?: { id: string } } | undefined>('/api/session-notes', 'POST', {
-      id,
-      text,
-      kind: 'note',
-      offsetSeconds: Math.max(0, (Date.now() - sessionStartRef.current) / 1000),
-      inBreak,
-    })
-    if (res?.note && !noteIdsRef.current.includes(res.note.id)) {
-      noteIdsRef.current.push(res.note.id)
-    }
-  }, [])
+  const saveSessionNote = useCallback(
+    async (text: string) => {
+      const id = noteIdFor()
+      const inBreak = controllerRef.current?.machine.phase === 'break'
+      const res = await apiSend<{ note?: { id: string } } | undefined>(
+        '/api/session-notes',
+        'POST',
+        {
+          id,
+          text,
+          kind: 'note',
+          offsetSeconds: Math.max(0, (Date.now() - sessionStartRef.current) / 1000),
+          inBreak,
+        },
+      )
+      if (res?.note && !noteIdsRef.current.includes(res.note.id)) {
+        noteIdsRef.current.push(res.note.id)
+      }
+    },
+    [noteIdFor],
+  )
 
   const notesUi = (
     <>
@@ -807,6 +930,16 @@ export function FocusLifecycle({
           locale={locale}
           onSave={saveSessionNote}
           onClose={() => setNotePanelOpen(false)}
+          // The panel writes under the same id the save posts under, so one open panel is one note.
+          noteId={noteIdFor()}
+          // One key for the notes of the session this screen is showing (AMB-2605 rule 6).
+          sessionKey={SESSION_NOTES_KEY}
+          sessionActive
+          sessionStartedAt={sessionStartRef.current}
+          inBreak={phase === 'break'}
+          // F6's deep link (a course, deck or reading the session started from) is slice S4's;
+          // until it lands there is no subject to attach a note to.
+          subject={null}
         />
       ) : (
         <button
@@ -982,6 +1115,28 @@ export function FocusLifecycle({
     // lifecycle actions (break, discard) next to it.
     return (
       <div className="flex flex-wrap items-center justify-center gap-2">
+        {startNotice !== null && (
+          <p className="w-full text-center text-xs text-tertiary" role="status">
+            {startNotice.problems.map((problem) => t(START_PROBLEM_KEYS[problem])).join(' ')}
+            {startNotice.retry && (
+              <>
+                {' '}
+                <button
+                  type="button"
+                  onClick={retryStart}
+                  className="text-ac-text underline-offset-2 hover:underline"
+                >
+                  {t('focStart.start.retry')}
+                </button>
+              </>
+            )}
+          </p>
+        )}
+        {discardNotice === 'refused' && (
+          <p className="w-full text-center text-sm text-rose-600 dark:text-rose-400" role="alert">
+            {t('focStart.discard.refusedStrictLock')}
+          </p>
+        )}
         {cueLine && (
           <p className="w-full text-center text-xs text-tertiary" role="status">
             {t(cueLine)}
@@ -1039,6 +1194,11 @@ export function FocusLifecycle({
 
   return (
     <>
+      {discardNotice === 'room-left' && (
+        <p className="mb-2 text-sm text-tertiary" role="status">
+          {t('focStart.discard.roomLeft')}
+        </p>
+      )}
       <SessionStartSummary
         draft={draft}
         onChange={setDraft}
@@ -1046,10 +1206,16 @@ export function FocusLifecycle({
         starting={starting}
         locale={locale}
       />
-      <details className="mt-3 text-sm">
-        <summary className="cursor-pointer text-tertiary">{t('focus.notesList.title')}</summary>
-        <SessionNotesList locale={locale} />
-      </details>
+      {!sharedDeviceOn && (
+        <details className="mt-3 text-sm">
+          <summary className="cursor-pointer text-tertiary">{t('focus.notesList.title')}</summary>
+          {/* On a shared device this list is not reachable outside a session (AMB-2605 rule 6), so
+              the panel that opens it is not offered at all. */}
+          {/* This branch only renders in the draft state, so no session is active here: on a
+              shared device that is what empties the list (AMB-2605 rule 6). */}
+          <SessionNotesList locale={locale} sessionActive={false} sessionKey={SESSION_NOTES_KEY} />
+        </details>
+      )}
       <details className="mt-3 text-sm">
         <summary className="cursor-pointer text-tertiary">{t('focus.history.title')}</summary>
         <SessionHistory locale={locale} />

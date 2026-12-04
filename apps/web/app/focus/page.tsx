@@ -20,7 +20,6 @@ import {
 import {
   BREATH_SECONDS,
   FRICTION_PROMPT,
-  POMODORO_PRESETS,
   phoneProtocolChecklist,
   finishTimeVisibility,
   tickGate,
@@ -351,6 +350,9 @@ export default function FocusPage() {
   // ── standard session starter state ──
   const [minutes, setMinutes] = useState(25)
   const [task, setTask] = useState('')
+  // The draft's own length, read back from the lifecycle: the summary can change it, and the ETA
+  // line below has to follow the number the session will actually run (F2).
+  const [draftMinutes, setDraftMinutes] = useState(25)
   // Today's plan (AMB-1800 to AMB-1802). The screen only reads the planner's blocks; starting from
   // one pre-fills the task and the length, and a change during a session is noticed on the refresh.
   const [planNote, setPlanNote] = useState<string | null>(null)
@@ -373,8 +375,8 @@ export default function FocusPage() {
   // match the prerendered HTML — compute it after mount (null until then).
   const [finishLine, setFinishLine] = useState<string | null>(null)
   useEffect(() => {
-    setFinishLine(finishTimeVisibility(new Date(), minutes))
-  }, [minutes])
+    setFinishLine(finishTimeVisibility(new Date(), draftMinutes))
+  }, [draftMinutes])
 
   // ── Max Focus state ──
   const [maxMinutes, setMaxMinutes] = useState(45)
@@ -581,15 +583,18 @@ export default function FocusPage() {
       planAtStart.current = planSignature(planQuery.data?.blocks ?? [])
     },
     onError: (err) => reportWriteFailure(err, 'your focus session'),
-    mutationFn: () =>
+    // F2: the start carries the draft's own length and task, so the timer, the record and the
+    // summary cannot disagree about what the person asked for.
+    mutationFn: (start: { plannedMinutes: number; task?: string }) =>
       apiSend<{ session: FocusSession }>('/api/focus', 'POST', {
-        plannedMinutes: minutes,
-        type: minutes <= 25 ? 'pomodoro' : minutes <= 50 ? 'deep' : 'custom',
-        task: task.trim() === '' ? undefined : task.trim(),
+        plannedMinutes: start.plannedMinutes,
+        type:
+          start.plannedMinutes <= 25 ? 'pomodoro' : start.plannedMinutes <= 50 ? 'deep' : 'custom',
+        task: start.task,
       }),
-    onSuccess: (res) => {
+    onSuccess: (res, start) => {
       setSession(res.session)
-      armTimer(minutes)
+      armTimer(start.plannedMinutes)
       setLeaks(0)
       leaksRef.current = 0
     },
@@ -936,12 +941,23 @@ export default function FocusPage() {
             habitId={habitId}
             locale={locale}
             legacyRunning={running}
-            onRequestLegacyStart={() => startSession.mutate()}
+            onRequestLegacyStart={(draft) =>
+              startSession.mutate({
+                plannedMinutes: draft.plannedMinutes,
+                task: draft.taskLabel,
+              })
+            }
             onRequestLegacyEnd={() => void endSession(false, leaksRef.current)}
             onExtendLegacyTimer={(ms) => {
               if (endTimeRef.current !== null) endTimeRef.current += ms
             }}
             onPhaseChange={setLifecyclePhase}
+            onDraftChange={(draft) => setDraftMinutes(draft.plannedMinutes)}
+            planLoading={planQuery.isPending}
+            inRoom={room.inRoom}
+            lockRunning={isMaxFocusActive}
+            lockStrict={isMaxFocusActive}
+            onLeaveRoom={() => writeRoom(leaveRoom())}
           />
 
           {!running && lifecyclePhase === 'draft' && (
@@ -981,32 +997,6 @@ export default function FocusPage() {
                   }
                   onApplyMinutes={setMinutes}
                 />
-                <div className="flex flex-wrap items-center gap-2">
-                  {POMODORO_PRESETS.map((p) => (
-                    <Button
-                      key={p.id}
-                      variant={minutes === p.focus ? 'secondary' : 'ghost'}
-                      onClick={() => setMinutes(p.focus)}
-                    >
-                      {p.label} {p.focus}/{p.breakMinutes}
-                    </Button>
-                  ))}
-                  <label className="ms-auto flex items-center gap-2 text-sm text-tertiary">
-                    custom
-                    <input
-                      type="number"
-                      min={5}
-                      max={180}
-                      className="input w-20"
-                      value={minutes}
-                      onChange={(e) =>
-                        setMinutes(Math.min(180, Math.max(5, Number(e.target.value) || 5)))
-                      }
-                    />
-                    min
-                  </label>
-                </div>
-
                 <input
                   className="input"
                   placeholder="One task only (task-player mode): what will you finish?"
@@ -1015,18 +1005,12 @@ export default function FocusPage() {
                 />
 
                 <div className="flex items-center justify-between">
-                  {/* ETA is quiet info, not a second control — the Start button
-                      below is the one primary action for starting a session. */}
+                  {/* ETA is quiet info, not a second control. The summary's Start is the one
+                      control that starts a session (AMB-2700 rule 5, F1); the length above is
+                      a readout of the preset that pre-filled it, and the summary owns the edit. */}
                   <p className="text-sm text-secondary" aria-live="polite">
                     {finishLine}
                   </p>
-                  <Button
-                    variant="primary"
-                    onClick={() => startSession.mutate()}
-                    disabled={startSession.isPending}
-                  >
-                    <Timer className="h-4 w-4" /> Start session
-                  </Button>
                 </div>
 
                 <div className="rounded-lg border border-neutral-200 p-3 dark:border-(--hub-border)">
