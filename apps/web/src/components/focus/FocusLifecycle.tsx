@@ -60,6 +60,8 @@ import {
 import { useStoredSetting } from '@/lib/settings-store'
 import { isAppSpeaking, isInBackground, playAppCue, readDeviceSound } from '@/lib/session-cues'
 import { isNoteShortcut } from '@/lib/session-notes-client'
+import { type BreakState, startBreak } from '@learning-hub/core/focus/breaks/break-state'
+import { discardPlan } from '@learning-hub/core/focus/start/discard'
 import { ReflectionPrompt, SessionNotePanel, SessionNotesList } from './SessionNotes'
 import { SessionHistory } from './SessionHistory'
 import {
@@ -73,6 +75,9 @@ import { SessionStartSummary } from './SessionStartSummary'
 import { CountdownOverlay } from './CountdownOverlay'
 import { BreakPanel, WrapUpPanel } from './SessionOverlays'
 import { useAppTranslator } from '@/lib/use-app-translator'
+
+/** An open-ended break: the state the panel renders when no fixed length was set. */
+const OPEN_BREAK = startBreak({ sessionSeconds: 0, lengthMinutes: null, keepSound: true })
 
 /** Lifecycle phases the page needs to know about (to hide its legacy start panel). */
 export type LifecyclePhase = 'draft' | 'countdown' | 'running' | 'break' | 'ended'
@@ -134,7 +139,11 @@ export function FocusLifecycle({
   draftRef.current = draft
   const [phase, setPhase] = useState<LifecyclePhase>('draft')
   const [countdownLeft, setCountdownLeft] = useState(0)
-  const [breakLeft, setBreakLeft] = useState<number | null>(null)
+  // The break's own state (break-state.ts). The panel renders this, so the countdown, the
+  // "length reached" moment and the break scene all come from the rule rather than from a
+  // second calculation in the panel.
+  const [breakState, setBreakState] = useState<BreakState | null>(null)
+  const breakBaseRef = useRef<BreakState | null>(null)
   const [breakLengthReached, setBreakLengthReached] = useState(false)
   const [wrapUp, setWrapUp] = useState<WrapUpSummary | null>(null)
   const [recordId, setRecordId] = useState<string | null>(null)
@@ -379,6 +388,18 @@ export function FocusLifecycle({
     if (phase === 'running' || phase === 'break') void finish()
   }, [legacyRunning, phase, finish])
 
+  /** A break begins: its state is built by the rule, so the panel has one source. */
+  const beginBreakState = useCallback((sessionSeconds: number) => {
+    breakStartedAtRef.current = Date.now()
+    const state = startBreak({
+      sessionSeconds,
+      lengthMinutes: draftRef.current.breakLengthMin,
+      keepSound: true,
+    })
+    breakBaseRef.current = state
+    setBreakState(state)
+  }, [])
+
   // Time-driven transitions (countdown end, auto breaks, break length).
   useEffect(() => {
     if (phase !== 'countdown' && phase !== 'running' && phase !== 'break') return
@@ -387,21 +408,29 @@ export function FocusLifecycle({
       if (!controller) return
       const events = controller.tick()
       for (const event of events) {
-        if (event === 'break-started') breakStartedAtRef.current = Date.now()
+        if (event === 'break-started') beginBreakState(controller.machine.focusedSeconds())
       }
       setPhase(controller.machine.phase)
       setCountdownLeft(controller.machine.countdownRemainingSeconds)
       setBreakLengthReached(controller.machine.breakLengthReached)
-      const lengthMin = draftRef.current.breakLengthMin
-      if (controller.machine.phase === 'break' && lengthMin !== null) {
-        const elapsed = (Date.now() - breakStartedAtRef.current) / 1000
-        setBreakLeft(Math.max(0, Math.ceil(lengthMin * 60 - elapsed)))
+      if (controller.machine.phase === 'break') {
+        const base = breakBaseRef.current
+        if (base !== null) {
+          const elapsed = Math.round((Date.now() - breakStartedAtRef.current) / 1000)
+          setBreakState({
+            ...base,
+            breakSeconds: elapsed,
+            remainingSeconds:
+              base.remainingSeconds === null ? null : Math.max(0, base.remainingSeconds - elapsed),
+          })
+        }
       } else {
-        setBreakLeft(null)
+        setBreakState(null)
+        breakBaseRef.current = null
       }
     }, 1000)
     return () => clearInterval(id)
-  }, [phase])
+  }, [phase, beginBreakState])
 
   const minutesLabel = useCallback(
     (seconds: number) =>
@@ -640,18 +669,25 @@ export function FocusLifecycle({
   const startManualBreak = useCallback(() => {
     const controller = controllerRef.current
     if (!controller) return
-    breakStartedAtRef.current = Date.now()
+    beginBreakState(controller.machine.focusedSeconds())
     controller.machine.startBreak()
     setPhase('break')
-  }, [])
+  }, [beginBreakState])
 
   const discard = useCallback(async () => {
     const controller = controllerRef.current
     if (!controller) return
-    // AMB-2706 rule 1: one action; the confirm only appears once the
-    // session has 2+ focused minutes.
+    // AMB-2706 rule 1: one action; the confirm only appears once the session has 2+ focused
+    // minutes (discard.ts CONFIRM_ABOVE_SECONDS), and a strict focus lock refuses the discard.
+    const plan = discardPlan({
+      elapsedSeconds: controller.machine.focusedSeconds(),
+      inRoom: false,
+      lockRunning: false,
+      lockStrict: false,
+    })
+    if (!plan.allowed) return
     if (
-      controller.machine.focusedSeconds() >= 120 &&
+      plan.confirmationNeeded &&
       !(await ask({
         title: t('focus.session.discardConfirm'),
         confirmLabel: t('focus.session.discard'),
@@ -824,8 +860,8 @@ export function FocusLifecycle({
     return (
       <>
         <BreakPanel
-          breakSecondsLeft={breakLeft}
-          lengthReached={breakReminderDue}
+          state={breakState ?? OPEN_BREAK}
+          announceLengthReached={breakReminderDue}
           onResume={resumeBreak}
           locale={locale}
         />
@@ -836,7 +872,12 @@ export function FocusLifecycle({
 
   if (resting) {
     return (
-      <BreakPanel breakSecondsLeft={null} lengthReached={false} onResume={settle} locale={locale} />
+      <BreakPanel
+        state={OPEN_BREAK}
+        announceLengthReached={false}
+        onResume={settle}
+        locale={locale}
+      />
     )
   }
 

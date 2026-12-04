@@ -31,6 +31,7 @@
  * at 10 per mode list (rule 4).
  */
 
+import { dueWithinBoundary } from './breaks/break-boundary'
 import {
   buildSessionRecord,
   type FocusSessionRecord,
@@ -330,8 +331,13 @@ export class FocusSession {
       this.focusedSeconds() >= this.nextBreakAtFocused &&
       this.draft.breakIntervalMin > 0
     ) {
-      this.startBreak()
-      events.push('break-started')
+      // AMB-2504 rule 2: a break due inside the last two minutes of the planned length is
+      // skipped, so the session does not break for a minute and then end.
+      const secondsUntilPlannedEnd = this.draft.plannedMinutes * 60 - this.focusedSeconds()
+      if (dueWithinBoundary({ secondsUntilPlannedEnd }).takeBreak) {
+        this.startBreak()
+        events.push('break-started')
+      }
     }
     if (this.phaseValue === 'break' && this.breakLengthReached && !this.breakLengthAnnounced) {
       this.breakLengthAnnounced = true
