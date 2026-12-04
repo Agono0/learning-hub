@@ -42,6 +42,8 @@ export interface MailHeldRow {
   sender: string
   subject: string
   receivedAt: number
+  /** Why it was held, as a catalog key; null when the receiver gave a reason with no wording. */
+  reason: { key: string; namesSender: boolean } | null
   release: true
   delete: true
 }
@@ -310,6 +312,11 @@ export function CaptureMailPanel() {
             <li key={item.id} className="flex flex-wrap items-center gap-2">
               <span>{item.sender}</span>
               <span className="text-sm opacity-70">{item.subject}</span>
+              {item.reason === null ? null : (
+                <span className="text-sm opacity-70">
+                  {t.t(item.reason.key, item.reason.namesSender ? { sender: item.sender } : {})}
+                </span>
+              )}
               <span className="text-sm opacity-70">
                 {formatMoment(item.receivedAt, t.locale, 'date')}
               </span>
