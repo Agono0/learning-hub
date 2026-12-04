@@ -58,7 +58,7 @@ export function TabsPanel({
               aria-selected={doc.tabs.activeId === tab.documentId}
               tabIndex={doc.tabs.activeId === tab.documentId ? 0 : -1}
               className={`grid gap-1 rounded-lg border px-2 py-1.5 text-sm ${
-                doc.tabs.activeId === tab.documentId ? 'border-primary/50' : 'border-(--hub-border)'
+                doc.tabs.activeId === tab.documentId ? 'border-(--ac-strong)' : 'border-neutral-200 dark:border-(--hub-border)'
               }`}
             >
               <span className="truncate">{tab.title}</span>
