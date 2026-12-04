@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { CATALOGS, createTranslator } from '@learning-hub/core/i18n/index'
+import { stripIsolates } from '@learning-hub/core/i18n/isolate'
 import { en } from '../../../packages/core/src/i18n/catalogs/lanes/quotes-library'
 import { ar } from '../../../packages/core/src/i18n/catalogs/lanes/quotes-library.ar'
 
@@ -66,9 +67,13 @@ describe('quotes library direction and copy', () => {
   })
 
   it('resolves Arabic copy with the quote and author filled in', () => {
+    // An interpolated value is wrapped in bidi isolates, so a name that runs the other way cannot
+    // reorder the sentence around it. The sentence is read through stripIsolates, and the isolates
+    // themselves are pinned here, so removing them is as visible as changing the words.
     const { t } = createTranslator('ar')
-    expect(t('quotes.card.author', { author: 'قائل' })).toBe('— قائل')
-    expect(t('quotes.card.quote', { text: 'نص' })).toBe('“نص”')
+    expect(stripIsolates(t('quotes.card.author', { author: 'قائل' }))).toBe('— قائل')
+    expect(stripIsolates(t('quotes.card.quote', { text: 'مقتطف' }))).toBe('“مقتطف”')
+    expect(t('quotes.card.author', { author: 'قائل' })).toContain('\u2068')
   })
 
   it('falls back to English for a key Arabic does not carry', () => {

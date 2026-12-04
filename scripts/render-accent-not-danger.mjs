@@ -87,7 +87,7 @@ const fills = {}
 for (const mode of ['light', 'dark']) {
   const page = await browser.newPage({ viewport: { width: 420, height: 520 } })
   await page.setContent(
-    `<!doctype html><html lang="en" dir="ltr" class="${mode === 'dark' ? 'dark' : ''}"><head><meta charset="utf-8"><style>${css}</style></head><body class="p-3"><main>${html()}</main></body></html>`,
+    `<!doctype html><html lang="en" dir="ltr" data-theme="atelier" class="${mode === 'dark' ? 'dark' : ''}"><head><meta charset="utf-8"><style>${css}</style></head><body class="p-3"><main>${html()}</main></body></html>`,
     { waitUntil: 'load' },
   )
   fills[mode] = await page.evaluate(() => {
@@ -96,7 +96,16 @@ for (const mode of ['light', 'dark']) {
     return {
       link: c('[data-probe=link]'),
       pill: c('[data-probe=pill]'),
+      finish: getComputedStyle(
+        [...document.querySelectorAll('button')].find((b) => b.textContent === 'Finish'),
+      ).backgroundColor,
       dangerBg: getComputedStyle(danger).backgroundColor,
+      tokens: Object.fromEntries(
+        ['--ac-strong', '--ac-text', '--ac-mid', '--ac-soft'].map((k) => [
+          k,
+          getComputedStyle(document.documentElement).getPropertyValue(k).trim(),
+        ]),
+      ),
     }
   })
   await page.screenshot({ path: resolve(shotDir, `accent-not-danger-${mode}.png`) })

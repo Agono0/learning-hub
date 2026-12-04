@@ -1,0 +1,78 @@
+/**
+ * Browser harness for /schedule, with the overdue strip that carries the "Move to today" pill.
+ *
+ * One state is enough to answer the question this exists for: what colour is that pill on the real
+ * page, in each mode, after the rose-to-accent substitution (#1920, #1923).
+ */
+import React from 'react'
+import { createRoot } from 'react-dom/client'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import SchedulePage from '../app/schedule/page'
+
+document.body.className = 'bg-neutral-50 text-neutral-900 antialiased dark:bg-(--hub-bg) dark:text-neutral-100'
+
+const schedule = {
+  today: '2026-12-04',
+  zone: 'Africa/Cairo',
+  dayStartHour: 6,
+  nowMinute: 660,
+  totals: { dueToday: 2, dueInRange: 6, sessions: 3, missed: 1, overlaps: 0, plannedMinutes: 120 },
+  days: [
+    {
+      day: '2026-12-04',
+      trackedMs: 0,
+      blocks: [],
+      dueCount: 2,
+      sessions: [],
+      overlaps: [],
+      missedCount: 1,
+      plannedMinutes: 60,
+      past: false,
+      states: {},
+    },
+    {
+      day: '2026-12-05',
+      trackedMs: 0,
+      blocks: [],
+      dueCount: 1,
+      sessions: [],
+      overlaps: [],
+      missedCount: 0,
+      plannedMinutes: 60,
+      past: false,
+      states: {},
+    },
+  ],
+  backlog: { message: 'Nothing to move.', hitHorizon: false, moves: [], leftOver: [] },
+  overdue: [
+    { id: 7, title: 'Finish the forces problem set', due: '2026-11-30', estimateMs: 1_800_000, day: '2026-11-30', daysLate: 4 },
+    { id: 8, title: 'Read chapter 12', due: '2026-12-02', estimateMs: 1_200_000, day: '2026-12-02', daysLate: 2 },
+  ],
+}
+
+const tasks = { tasks: [] }
+
+const realFetch = window.fetch.bind(window)
+window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+  const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+  const json = (body: unknown) =>
+    new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } })
+  if (url.includes('/api/tasks-schedule')) return json(schedule)
+  if (url.includes('/api/tasks')) return json(tasks)
+  return realFetch(input as RequestInfo, init)
+}
+
+document.documentElement.lang = 'en'
+document.documentElement.dir = 'ltr'
+
+const client = new QueryClient({
+  defaultOptions: { queries: { retry: false, staleTime: Infinity, gcTime: Infinity } },
+})
+
+createRoot(document.getElementById('root') as HTMLElement).render(
+  <QueryClientProvider client={client}>
+    <main className="mx-auto w-full max-w-5xl px-4 py-6">
+      <SchedulePage />
+    </main>
+  </QueryClientProvider>,
+)
