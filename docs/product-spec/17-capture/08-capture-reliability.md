@@ -40,7 +40,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** none beyond the transaction.
 - **API and events:** 500 with a stage code; event `capture.failed`.
 - **UI:** a failure message with the stage in plain words.
-- **Repo placement:** `packages/core/src/capture/transaction.ts` (new), tests `packages/core/tests/capture-partial.test.ts` (new).
+- **Repo placement:** `packages/core/src/capture/transaction.ts` (the stage boundary and its stage-to-code mapping), `packages/db/src/repos/capture-intake.ts` and `power-tools.ts` (the transactions), tests `packages/core/tests/capture-reliability.test.ts` and `apps/web/tests/capture-reliability-api.test.ts`.
 - **Dependencies:** CRL-001.
 - **Acceptance:**
   - [ ] A failure at any stage leaves zero items.
@@ -49,7 +49,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The failure message names the stage.
 - **Test plan:** fault injection per stage, item count assertions, manual.
 - **Sources:** our design.
-- **Baseline:** `[~]` no database transaction; the stage boundary that decides zero items, one pending item or one complete item and names the failing stage is in `packages/core/src/capture/transaction.ts` with tests in `packages/core/tests/capture-reliability.test.ts`; the real transaction and the fault injection per stage are `[ ]`.
+- **Baseline:** `[x]` the write path is transactional: `createCaptureWithRecord` and `mergeCaptureWithRecord` in `packages/db/src/repos/capture-intake.ts` run inside `withTransaction`, `createQuickCaptureOnce` accepts a db handle so the mail release path joins the same transaction, the three write sites in `handlers/hud/capture/route.ts` answer 500 with the CRL-006 storage code and stage `store`, and `apps/web/tests/capture-reliability-api.test.ts` injects a SQLite trigger failure to assert zero new items and zero input records, then a retry that makes exactly one. `transaction.ts` stays as the stage-to-code mapping (`failureForStage`). Enrichment-stage injection is `[ ]`.
 - **Arabic and RTL:** stage names are translated in the message.
 
 ### CRL-003 Extension and server version skew
