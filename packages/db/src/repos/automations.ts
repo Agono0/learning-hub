@@ -24,6 +24,7 @@ import {
 import { randomUUID } from 'node:crypto'
 import { getDb, type LearningHubDB } from '../index'
 import {
+  automationRunDrops,
   automationDateFires,
   automationRules,
   automationRuns,
@@ -480,6 +481,54 @@ export function consecutiveFailures(ruleId: string, db: LearningHubDB = getDb())
 }
 
 /** Runs counted for the plan meter: this calendar month, started (not skipped). */
+/**
+ * Record a run the plan's monthly quota refused (AUE-009 rule 5). Deliberately a separate table from
+ * the run rows: the quota counts runs, so a refused run that wrote a run row would count itself.
+ */
+export function recordRunDrop(
+  input: {
+    workspaceId: string
+    ruleId: string
+    runKey: string
+    /** ISO start of the calendar month the meter window uses. */
+    periodStart: string
+    reason?: 'plan_quota'
+    now?: number
+  },
+  db: LearningHubDB = getDb(),
+): AutomationRunDropRow {
+  const row: AutomationRunDropRow = {
+    id: newId('drop'),
+    workspaceId: input.workspaceId,
+    ruleId: input.ruleId,
+    runKey: input.runKey,
+    periodStart: input.periodStart,
+    reason: input.reason ?? 'plan_quota',
+    createdAt: input.now ?? Date.now(),
+  }
+  db.insert(automationRunDrops).values(row).run()
+  return row
+}
+
+/** The drops recorded for one workspace in one period, oldest first. */
+export function dropsInPeriod(
+  workspaceId: string,
+  periodStart: string,
+  db: LearningHubDB = getDb(),
+): AutomationRunDropRow[] {
+  return db
+    .select()
+    .from(automationRunDrops)
+    .where(
+      and(
+        eq(automationRunDrops.workspaceId, workspaceId),
+        eq(automationRunDrops.periodStart, periodStart),
+      ),
+    )
+    .orderBy(asc(automationRunDrops.createdAt))
+    .all()
+}
+
 export function countRunsSince(
   workspaceId: string,
   since: number,

@@ -6239,6 +6239,28 @@ export type TrustedPeerRow = typeof trustedPeers.$inferSelect
 // server that runs them, and secrets and key hashes must never travel in a sync bundle.
 
 /** One automation rule (AUE-001): one trigger, conditions, ordered actions, an owner. */
+/**
+ * Automation runs the plan's monthly quota refused (AUE-009 rules 5 to 7). A drop is not a run: the
+ * quota counts run rows (rule 8), so a refused run that wrote one would count itself. The row keeps
+ * what was dropped and why, and gives "tell the owner once per period" something to count.
+ */
+export const automationRunDrops = table(
+  'automation_run_drops',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    ruleId: text('rule_id').notNull(),
+    runKey: text('run_key').notNull(),
+    /** The meter window the drop belongs to, ISO start of the calendar month. */
+    periodStart: text('period_start').notNull(),
+    /** Why it was dropped, in the vocabulary the banner reads. */
+    reason: text('reason').$type<'plan_quota'>().notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [index('automation_run_drops_workspace_idx').on(t.workspaceId, t.periodStart)],
+)
+export type AutomationRunDropRow = typeof automationRunDrops.$inferSelect
+
 export const automationRules = table(
   'automation_rules',
   {
