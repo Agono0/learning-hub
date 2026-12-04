@@ -343,7 +343,7 @@ export default function SchedulePage() {
                   <button
                     type="button"
                     onClick={() => scheduleM.mutate({ id: t.id, due: today })}
-                    className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-(--ac-soft) px-3 text-xs font-medium text-(--ac-strong)"
+                    className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-(--ac-soft) px-3 text-xs font-medium text-(--ac-deep)"
                   >
                     Move to today
                   </button>
