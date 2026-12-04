@@ -115,6 +115,15 @@ export const INVALID_JSON_MESSAGE = 'Request body must be valid JSON'
 export const INVALID_BODY_MESSAGE = 'Invalid request body'
 export const INVALID_QUERY_MESSAGE = 'Invalid query parameters'
 
+/**
+ * The machine codes those three refusals carry, so a client can act on the kind of refusal instead
+ * of reading the sentence (AMB-4: the web API's own zod parsing answered with a message and no
+ * code, while the reading handlers and the worker already used these tokens).
+ */
+export const INVALID_JSON_CODE = 'invalid_json'
+export const INVALID_BODY_CODE = 'invalid_body'
+export const INVALID_QUERY_CODE = 'invalid_query'
+
 /** Flatten a list of `{ path, message }` issues into the envelope's detail array. */
 export function issueDetail(
   // zod's own issue paths are PropertyKey[], so a narrower parameter would make every caller cast.

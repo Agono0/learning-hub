@@ -35,6 +35,8 @@ import {
 } from 'lucide-react'
 import { readingGlossList } from '@/lib/reading-gloss'
 import { ReadingSubNav } from '@/components/reading/ReadingSubNav'
+import { ReadingEmptyState } from '@/components/reading/ReadingEmptyState'
+import { useReadingAppearance } from '@/components/reading/use-reading-appearance'
 import { ReadingDeviceData } from '@/components/reading/ReadingDeviceData'
 
 import {
@@ -161,6 +163,8 @@ type ExposureLedger = {
 }
 
 export default function ReadingPage() {
+  // The stored first-reading choice reaches this surface: text size, contrast and motion.
+  useReadingAppearance()
   const qc = useQueryClient()
   const { data: aiStatus } = useAiStatus()
   const manual = aiStatus?.configured === false
@@ -697,6 +701,11 @@ export default function ReadingPage() {
       </MotionSurface>
 
       <ReadingDeviceData />
+      {/* WLC-006: an empty library says what to do next, with one action, instead of leaving the
+          queue and the reading pane blank under their own controls. */}
+      {!library.isPending && librarySources.length === 0 ? (
+        <ReadingEmptyState kind="library" />
+      ) : null}
       {idleSummary && (idleSummary.countedMin > 0 || idleSummary.removedMin > 0) && (
         <p className="text-xs text-tertiary">
           {readingSession?.autoEnded ? `${tIdle('l6.idle.autoEnded')} ` : ''}

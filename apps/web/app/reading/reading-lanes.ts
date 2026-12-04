@@ -21,5 +21,6 @@ export const APP_READING_LANES = [
   'l6-reading-literals',
   'l6-reading-sq3r',
   's5-reading-pen',
+  's5-reading-appearance',
   's5-reading-welcome',
 ] as const

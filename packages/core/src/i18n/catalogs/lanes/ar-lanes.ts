@@ -210,6 +210,7 @@ import { ar as ar_pro_guest_reader } from './pro-guest-reader.ar'
 import { ar as ar_quotes_library } from './quotes-library.ar'
 import { ar as ar_remedial_panel } from './remedial-panel.ar'
 import { ar as ar_rfg_retrieval_page } from './rfg-retrieval-page.ar'
+import { ar as ar_s5_reading_appearance } from './s5-reading-appearance.ar'
 import { ar as ar_s5_reading_callers } from './s5-reading-callers.ar'
 import { ar as ar_s5_reading_pen } from './s5-reading-pen.ar'
 import { ar as ar_s5_reading_welcome } from './s5-reading-welcome.ar'
@@ -430,6 +431,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_quotes_library,
   ar_remedial_panel,
   ar_rfg_retrieval_page,
+  ar_s5_reading_appearance,
   ar_s5_reading_callers,
   ar_s5_reading_pen,
   ar_s5_reading_welcome,

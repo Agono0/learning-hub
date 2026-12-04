@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>reading parts harness</title>
+    <link rel="stylesheet" href="panel.css" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      // file:// has no localStorage in Chrome, and the settings store reads the locale from it.
+      try {
+        localStorage.setItem('__probe', '1')
+        localStorage.removeItem('__probe')
+      } catch (error) {
+        const mem = new Map()
+        Object.defineProperty(window, 'localStorage', {
+          configurable: true,
+          value: {
+            getItem: (k) => (mem.has(String(k)) ? mem.get(String(k)) : null),
+            setItem: (k, v) => mem.set(String(k), String(v)),
+            removeItem: (k) => mem.delete(String(k)),
+            clear: () => mem.clear(),
+            key: (i) => [...mem.keys()][i] ?? null,
+            get length() {
+              return mem.size
+            },
+          },
+        })
+      }
+
+      const params = new URLSearchParams(location.search)
+      localStorage.setItem('language.locale', JSON.stringify('ar'))
+
+      // The choice the accessibility screen stores. `?state=fresh` leaves it unseen, which is the
+      // system's values; `?state=chosen` is a reader who asked for the strongest options.
+      if (params.get('state') !== 'fresh') {
+        localStorage.setItem(
+          'reading.firstread',
+          JSON.stringify({
+            v: 1,
+            hints: { dismissed: ['select', 'note', 'bookmark', 'ink', 'tools', 'search'], off: false },
+            a11y: { contrast: 'high', textScale: 1.5, motion: 'reduced', seen: true },
+            startedAt: Date.now(),
+            adjustPrompted: true,
+            tourFinished: true,
+          }),
+        )
+      }
+
+      // The welcome page asks the library for one source; an empty library is the first-use state.
+      window.fetch = async (url) => {
+        const path = String(url)
+        if (path.includes('/api/reading')) {
+          return new Response(JSON.stringify({ sources: [] }), {
+            status: 200,
+            headers: { 'content-type': 'application/json' },
+          })
+        }
+        return new Response(JSON.stringify({ ok: true }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        })
+      }
+    </script>
+    <script src="reading-parts-bundle.js"></script>
+  </body>
+</html>

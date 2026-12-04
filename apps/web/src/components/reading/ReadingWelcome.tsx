@@ -13,6 +13,11 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiGet, apiSend, apiUpload } from '@/lib/transport'
 import { readDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
+import {
+  announceReadingAppearance,
+  readSystemValues,
+  useReadingAppearance,
+} from '@/components/reading/use-reading-appearance'
 import { FirstHint } from '@/components/reading/FirstHint'
 import { ReadingEmptyState } from '@/components/reading/ReadingEmptyState'
 import { ReadingTour } from '@/components/reading/ReadingTour'
@@ -63,18 +68,11 @@ const HINT_FOR_TYPE: Record<SampleAnnotationType, HintId> = {
   ink: 'ink',
 }
 
-function readSystem(): SystemValues {
-  return {
-    prefersDark:
-      typeof window !== 'undefined' &&
-      !!window.matchMedia?.('(prefers-color-scheme: dark)').matches,
-    rootFontPx: parseFloat(getComputedStyle(document.documentElement).fontSize) || 16,
-    language: document.documentElement.lang || 'en',
-  }
-}
-
 export function ReadingWelcome({ examMode = false }: { examMode?: boolean }) {
   const { t, dir, locale } = useReadingTranslator()
+  // The applied appearance, so the sample wears the theme the reader is actually in.
+  const applied = useReadingAppearance()
+
   const qc = useQueryClient()
   const [state, setState] = useState<FirstReadState | null>(null)
   const [tour, setTour] = useState<TourState>(TOUR_IDLE)
@@ -94,6 +92,9 @@ export function ReadingWelcome({ examMode = false }: { examMode?: boolean }) {
   const save = useCallback((next: FirstReadState) => {
     setState(next)
     writeDeviceStorage(FIRST_READ_KEY, serializeFirstRead(next))
+    // The choice is applied as soon as it is made: the sample and any reading surface already on
+    // screen re-read it instead of waiting for a reload.
+    announceReadingAppearance()
   }, [])
 
   useEffect(() => {
@@ -101,7 +102,7 @@ export function ReadingWelcome({ examMode = false }: { examMode?: boolean }) {
     const started = loaded.startedAt === null ? { ...loaded, startedAt: Date.now() } : loaded
     setState(started)
     if (loaded.startedAt === null) writeDeviceStorage(FIRST_READ_KEY, serializeFirstRead(started))
-    setSystem(readSystem())
+    setSystem(readSystemValues())
   }, [])
 
   // Rule 2 of WLC-003: ask once, after three minutes.
@@ -188,8 +189,8 @@ export function ReadingWelcome({ examMode = false }: { examMode?: boolean }) {
         <article
           lang={sample.locale}
           dir={sample.locale === 'ar' ? 'rtl' : 'ltr'}
-          className="mt-3 space-y-3 rounded-xl border border-ac-text/15 p-4"
-          style={previewStyle(state.a11y)}
+          className="lh-reading-text mt-3 space-y-3 rounded-xl border border-ac-text/15 p-4"
+          style={previewStyle(state.a11y, applied?.theme ?? defaults.theme)}
         >
           <h3 className="text-sm font-medium">{sample.title}</h3>
           {sample.blocks.map((b) => (
@@ -389,7 +390,7 @@ export function ReadingWelcome({ examMode = false }: { examMode?: boolean }) {
           type="button"
           className="mt-2 min-h-11 rounded-lg px-3 text-sm text-secondary"
           onClick={() => {
-            const sys = readSystem()
+            const sys = readSystemValues()
             setSystem(sys)
             // Back to the system's values: the stored choices return to their defaults.
             save({ ...state, a11y: { ...DEFAULT_A11Y, seen: state.a11y.seen } })
@@ -449,7 +450,10 @@ export function ReadingWelcome({ examMode = false }: { examMode?: boolean }) {
             ))}
           </div>
         </fieldset>
-        <p className="mt-2 rounded-lg p-3" style={previewStyle(state.a11y)}>
+        <p
+          className="mt-2 rounded-lg p-3"
+          style={previewStyle(state.a11y, applied?.theme ?? defaults.theme)}
+        >
           {t('wlc.a11y.preview')}
         </p>
         <button

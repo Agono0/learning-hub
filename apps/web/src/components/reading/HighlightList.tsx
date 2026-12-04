@@ -14,6 +14,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { formatNoteDate, isMonthEnd, type CalendarChoice } from '@learning-hub/core/reading/hijri'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
 import { readingErrorMessage } from '@/components/reading/reading-errors'
+import { ReadingEmptyState } from '@/components/reading/ReadingEmptyState'
 
 /** Rows above this count are windowed: only the visible slice is in the DOM (ANN-005 rule 5). */
 export const VIRTUALIZE_ABOVE = 200
@@ -433,7 +434,14 @@ export function HighlightList() {
                 </li>
               ))}
             </ul>
-            {rows.length === 0 && <p className="text-xs text-tertiary">No highlights match.</p>}
+            {rows.length === 0 &&
+              (data?.total === 0 ? (
+                // WLC-006: an empty notes list is a first-use state, not a filter that matched
+                // nothing, so it says what to do next instead of "no matches".
+                <ReadingEmptyState kind="notes" />
+              ) : (
+                <p className="text-xs text-tertiary">No highlights match.</p>
+              ))}
           </div>
           {drafts && (
             <div className="mt-3 border-t pt-3 text-sm">

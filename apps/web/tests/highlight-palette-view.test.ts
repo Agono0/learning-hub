@@ -17,6 +17,9 @@ const html = (over: Record<string, unknown> = {}) =>
     createElement(HighlightPalette, {
       colors: DEFAULT_HIGHLIGHT_PALETTE,
       names,
+      sectionLabel: 'Highlight colours',
+      description: 'Each colour can mean something of your own.',
+      meaningHint: 'what does it mean?',
       onMeaning: () => {},
       ...over,
     }),
@@ -39,6 +42,19 @@ describe('HighlightPalette', () => {
     const out = html()
     expect(out).toContain('#fdf6b2')
     expect(out).toContain('aria-hidden')
+  })
+
+  it('takes the legend landmark and its words from the caller, so they can be translated (AMB-4)', () => {
+    const out = html({
+      sectionLabel: 'ألوان التظليل',
+      description: 'لكل لون معنى خاص بك.',
+      meaningHint: 'ماذا يعني؟',
+    })
+    expect(out).toContain('aria-label="ألوان التظليل"')
+    expect(out).toContain('لكل لون معنى خاص بك.')
+    expect(out).toContain('Yellow: ماذا يعني؟')
+    // The English literal the component used to own is gone from its own output.
+    expect(out).not.toContain('Highlight colours')
   })
 
   it('shows a refusal when a colour was not accepted', () => {

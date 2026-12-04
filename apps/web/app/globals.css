@@ -1786,6 +1786,25 @@ html[data-lh-font-scale] {
   font-size: calc(100% * var(--lh-font-scale, 1));
 }
 
+/* Reading text size (spec 18/49 WLC-005). The reader's four choices are finer than the app's four
+ * steps, so the exact factor travels as `--lh-reading-scale` and multiplies the reading text alone;
+ * the app setting takes the nearest step. Nothing else on the page moves. */
+.lh-reading-text {
+  font-size: calc(1em * var(--lh-reading-scale, 1));
+}
+
+/* Reading motion, scoped to the reader: a reader who asked for less motion at first reading gets it
+ * on the surface itself, before the app-wide setting lands (and whether or not it does). */
+html[data-lh-reading-motion='reduce'] [data-reader-surface],
+html[data-lh-reading-motion='reduce'] [data-reader-surface] *,
+html[data-lh-reading-motion='reduce'] [data-reader-surface] *::before,
+html[data-lh-reading-motion='reduce'] [data-reader-surface] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
 /* Reading width. A surface opts in with data-lh-editor-surface; the resolver keeps a side padding
  * so text never touches the screen edge even at "full". */
 [data-lh-editor-surface] {

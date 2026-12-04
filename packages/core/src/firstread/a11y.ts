@@ -47,18 +47,28 @@ export function chooseA11y(
   return cleanA11y({ ...current, ...patch, seen: true })
 }
 
-/** Rule 2: the style the preview paragraph wears. */
-export function previewStyle(a: ReadingA11y): {
+/**
+ * Rule 2: the style the preview paragraph wears.
+ *
+ * The theme is an input because the preview is also the sample a first reading reads: a light card
+ * on a dark page is not a preview of anything, it is a flash. High contrast stays black on white in
+ * both themes (that is the point of it); the normal pair follows the page.
+ */
+export function previewStyle(
+  a: ReadingA11y,
+  theme: 'light' | 'dark' = 'light',
+): {
   fontSize: string
   color: string
   background: string
   transition: string
 } {
   const high = a.contrast === 'high'
+  const dark = theme === 'dark'
   return {
     fontSize: `${a.textScale}em`,
-    color: high ? '#000000' : '#1f2937',
-    background: high ? '#ffffff' : '#f8fafc',
+    color: high ? (dark ? '#ffffff' : '#000000') : dark ? 'var(--text-primary)' : '#1f2937',
+    background: high ? (dark ? '#000000' : '#ffffff') : dark ? 'var(--hub-panel)' : '#f8fafc',
     transition: a.motion === 'reduced' ? 'none' : 'font-size 150ms ease',
   }
 }

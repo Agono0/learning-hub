@@ -104,6 +104,7 @@ import {
 import type { PageFlowMode } from '@learning-hub/core/reading/flow'
 import { initialScrollPercent } from '@learning-hub/core/reading/reader-position'
 import { ReaderCockpit } from '@/components/reading/ReaderCockpit'
+import { useReadingAppearance } from '@/components/reading/use-reading-appearance'
 import { ReaderToolsSheet } from '@/components/reading/ReaderToolsSheet'
 import { ReaderNavigator } from '@/components/reading/ReaderNavigator'
 import { ReaderShareDialog } from '@/components/reading/ReaderShareDialog'
@@ -264,6 +265,9 @@ interface HitPlace {
 }
 
 export function ReaderBook({ sourceId }: { sourceId: number }) {
+  // WLC-005 applied: the reader's text size, contrast and motion reach the book, not only the
+  // welcome sample.
+  useReadingAppearance()
   const t = useTranslator()
   const bookQuery = useQuery({
     queryKey: ['reading-book', sourceId],
@@ -1160,7 +1164,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
                     {index > 0 && (
                       <h2 className="mb-2 text-lg font-bold text-strong">{each.title}</h2>
                     )}
-                    <article data-font={type.font.id}>
+                    <article data-font={type.font.id} className="lh-reading-text">
                       {renderLines(
                         modeState.showBody
                           ? drawn
@@ -1186,11 +1190,11 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
               }}
               data-layout-columns={step === 2 ? 2 : resolvedLayout.columns}
             >
-              <article data-font={type.font.id} data-page-slot="first">
+              <article data-font={type.font.id} data-page-slot="first" className="lh-reading-text">
                 {renderLines(bodyLines, 'a', placeHit(ordinal, lines))}
               </article>
               {spreadSecond && (
-                <article data-font={type.font.id} data-page-slot="second">
+                <article data-font={type.font.id} data-page-slot="second" className="lh-reading-text">
                   {renderLines(secondBodyLines, 'b')}
                 </article>
               )}

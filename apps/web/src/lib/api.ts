@@ -31,8 +31,11 @@ import {
 } from '@learning-hub/db'
 import { recordRouteTiming } from '@/server/route-timing'
 import {
+  INVALID_BODY_CODE,
   INVALID_BODY_MESSAGE,
+  INVALID_JSON_CODE,
   INVALID_JSON_MESSAGE,
+  INVALID_QUERY_CODE,
   INVALID_QUERY_MESSAGE,
 } from '@learning-hub/core/platform-server/http'
 
@@ -175,7 +178,9 @@ export async function readJson<T>(
   try {
     raw = JSON.parse(text)
   } catch {
-    throw new ApiError(400, INVALID_JSON_MESSAGE)
+    // Coded, not only described: a client can tell "not JSON" from "wrong fields" without parsing
+    // the sentence, which is the same contract the reading handlers already answer with.
+    throw new ApiError(400, INVALID_JSON_MESSAGE, undefined, INVALID_JSON_CODE)
   }
   const parsed = schema.safeParse(raw)
   if (!parsed.success) {
@@ -186,6 +191,7 @@ export async function readJson<T>(
         path: issue.path.map(String).join('.'),
         message: issue.message,
       })),
+      INVALID_BODY_CODE,
     )
   }
   return parsed.data
@@ -211,6 +217,7 @@ export function readQuery<T>(req: Request, schema: z.ZodType<T>): T {
         path: issue.path.map(String).join('.'),
         message: issue.message,
       })),
+      INVALID_QUERY_CODE,
     )
   }
   return parsed.data
