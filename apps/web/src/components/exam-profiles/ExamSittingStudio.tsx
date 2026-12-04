@@ -809,7 +809,7 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
   if (attemptId === null) {
     const reviewable = reviewableSittings(recentQ.data)
     return (
-      <div className="container max-w-3xl space-y-6 py-6">
+      <div className="container max-w-3xl px-4 space-y-6 py-6">
         <PageHeader title={t('exam.sitting.title')} />
         {reviewable.length > 0 ? (
           <Panel className="space-y-3 p-5">
@@ -846,7 +846,7 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
 
   if (sittingQ.isLoading) {
     return (
-      <div className="container max-w-3xl space-y-4 py-6" aria-busy="true">
+      <div className="container max-w-3xl px-4 space-y-4 py-6" aria-busy="true">
         <Skeleton className="h-10 w-56" />
         <Skeleton className="h-40 w-full rounded-2xl" />
         <Skeleton className="h-64 w-full rounded-2xl" />
@@ -856,7 +856,7 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
 
   if (sittingQ.isError || !sitting) {
     return (
-      <div className="container max-w-3xl space-y-6 py-6">
+      <div className="container max-w-3xl px-4 space-y-6 py-6">
         <PageHeader title={t('exam.sitting.title')} />
         <Callout tone="danger" title={t('exam.sitting.notFound')}>
           <div className="mt-2 flex items-center gap-3">
@@ -896,7 +896,7 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
     const perSection = finalScore?.perSection ?? []
 
     return (
-      <div className="container max-w-3xl space-y-5 py-6" data-testid="exam-result">
+      <div className="container max-w-3xl px-4 space-y-5 py-6" data-testid="exam-result">
         <PageHeader title={t('exam.result.title')} subtitle={profileName || undefined} />
 
         <Panel className="space-y-3 p-6 text-center">
@@ -991,7 +991,7 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
   // ── Running sitting ──────────────────────────────────────────────────────
   if (!current) {
     return (
-      <div className="container max-w-3xl space-y-6 py-6">
+      <div className="container max-w-3xl px-4 space-y-6 py-6">
         <PageHeader title={t('exam.sitting.title')} subtitle={profileName || undefined} />
         <EmptyState title={t('exam.sitting.noQuestions')} />
       </div>
@@ -1009,7 +1009,7 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
 
   return (
     <MotionSurface id="exam.in-progress" className="contents">
-      <div className="container max-w-3xl space-y-4 py-4" data-testid="exam-sitting">
+      <div className="container max-w-3xl px-4 space-y-4 py-4" data-testid="exam-sitting">
         <PageHeader
           title={profileName || t('exam.sitting.title')}
           subtitle={t('exam.sitting.answered', { answered: answeredCount })}

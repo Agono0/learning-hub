@@ -301,7 +301,7 @@ export function BillingScreen() {
             <span className="text-neutral-500">{t('billing.year')}</span>
             <select
               aria-label={t('billing.year')}
-              className="rounded-md border border-neutral-200 px-2 py-1 text-sm dark:border-neutral-800 dark:bg-neutral-900"
+              className="input w-auto px-2 py-1"
               value={year}
               onChange={(event) => {
                 setPage(1)
@@ -319,7 +319,7 @@ export function BillingScreen() {
             <span className="text-neutral-500">{t('billing.filter.status')}</span>
             <select
               aria-label={t('billing.filter.status')}
-              className="rounded-md border border-neutral-200 px-2 py-1 text-sm dark:border-neutral-800 dark:bg-neutral-900"
+              className="input w-auto px-2 py-1"
               value={status}
               onChange={(event) => {
                 setPage(1)
@@ -338,7 +338,7 @@ export function BillingScreen() {
             <Search aria-hidden className="size-4 text-neutral-400" />
             <input
               aria-label={t('billing.search')}
-              className="w-full rounded-md border border-neutral-200 px-3 py-2 text-sm dark:border-neutral-800 dark:bg-neutral-900"
+              className="input"
               placeholder={t('billing.search.placeholder')}
               value={search}
               onChange={(event) => {
