@@ -16,6 +16,7 @@
  */
 
 import { useEffect } from 'react'
+import { ensureCatalog, isCatalogLoaded } from '@learning-hub/core/i18n/index'
 import { SETTINGS_CHANGED_EVENT, readStoredSetting } from '@/lib/settings-store'
 import { bootDirection, resolveDocumentLocale } from '@/lib/locale-init'
 
@@ -30,9 +31,33 @@ function applyDocumentLocale(): void {
   if (!overrideChanged) document.documentElement.dir = dir
 }
 
+/**
+ * Loads the stored locale's catalog chunk and then re-resolves the screens that already rendered.
+ *
+ * The first client paint is always the registry default: `useStoredSetting` renders the default and
+ * swaps to the stored value after mount, so Arabic is never needed before that swap. This starts the
+ * chunk as early as it can and announces the load, so the strings that were resolved while only
+ * English was in memory are resolved again with Arabic present.
+ */
+async function loadStoredCatalog(): Promise<void> {
+  const locale = readStoredSetting<string>('language.locale')
+  if (isCatalogLoaded(locale)) return
+  if (await ensureCatalog(locale)) {
+    window.dispatchEvent(
+      new CustomEvent(SETTINGS_CHANGED_EVENT, { detail: { id: 'language.locale' } }),
+    )
+  }
+}
+
+// Module scope, not an effect: this runs when the initial client chunk is evaluated, before
+// hydration, so the Arabic chunk is already in flight by the time a screen renders. It never runs
+// on the server, where the locale is not known (it lives in localStorage, not a cookie).
+if (typeof window !== 'undefined') void loadStoredCatalog()
+
 export function LocaleBootstrap() {
   useEffect(() => {
     applyDocumentLocale()
+    void loadStoredCatalog()
     window.addEventListener(SETTINGS_CHANGED_EVENT, applyDocumentLocale)
     return () => window.removeEventListener(SETTINGS_CHANGED_EVENT, applyDocumentLocale)
   }, [])

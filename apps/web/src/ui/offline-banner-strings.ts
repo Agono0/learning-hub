@@ -7,7 +7,7 @@
  * layers these over the shared catalogs, so a shared key still resolves and an Arabic miss falls
  * back to English. The banner splits its sentence in two because the first part is the strong one.
  */
-import { CATALOGS, type Translator } from '@learning-hub/core/i18n/index'
+import { layerCatalogs, type Translator } from '@learning-hub/core/i18n/index'
 import { createAppTranslator } from '@/lib/app-translator'
 
 export const offlineBannerEn: Record<string, string> = {
@@ -34,10 +34,7 @@ export const offlineBannerAr: Record<string, string> = {
 
 export function offlineBannerTranslator(locale: string, numerals: string): Translator {
   return createAppTranslator(locale, numerals, {
-    catalogs: {
-      en: { ...CATALOGS.en, ...offlineBannerEn },
-      ar: { ...CATALOGS.ar, ...offlineBannerAr },
-    },
+    catalogs: layerCatalogs({ en: offlineBannerEn, ar: offlineBannerAr }),
   })
 }
 

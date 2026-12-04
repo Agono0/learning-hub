@@ -14,7 +14,8 @@ export const en: Record<string, string> = {
   'vault.shred.cancel': 'Keep the vault',
   'vault.shred.confirmWrong': 'That is not the confirmation word, so nothing was erased.',
   'vault.shred.error': 'The erase did not finish. Nothing was erased if the key step failed.',
-  'vault.shred.record': 'This device: the key was destroyed at {at}. Nothing here proves no earlier copy exists.',
+  'vault.shred.record':
+    'This device: the key was destroyed at {at}. Nothing here proves no earlier copy exists.',
 }
 
 export const ar: Record<string, string> = {

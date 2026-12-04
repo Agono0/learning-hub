@@ -80,7 +80,8 @@ export const en: Record<string, string> = {
   'pln.month.notMeasured': 'not measured',
   'pln.month.minutes': '{min, plural, one {# minute} other {# minutes}}',
   'pln.month.partial': 'part of a week',
-  'pln.month.note': 'Totals add up the days. A week that crosses the month edge is cut there, so no day counts twice.',
+  'pln.month.note':
+    'Totals add up the days. A week that crosses the month edge is cut there, so no day counts twice.',
   'pln.rebalance.title': 'Rebalance the remaining blocks',
   'pln.rebalance.lastDay': 'Last day for study',
   'pln.rebalance.ceiling': 'Most blocks in a day',
@@ -100,14 +101,16 @@ export const en: Record<string, string> = {
   'pln.rebalance.done': '{n, plural, one {# block moved} other {# blocks moved}}.',
   'pln.rebalance.noRoom':
     '{n, plural, one {# block found no free time on its new day and stayed where it was} other {# blocks found no free time on their new days and stayed where they were}}.',
-  'pln.rebalance.note': 'Nothing changes until you accept. Only blocks from today on are considered.',
+  'pln.rebalance.note':
+    'Nothing changes until you accept. Only blocks from today on are considered.',
   'pln.history.title': 'What changed your plan',
   'pln.history.empty': 'Nothing has changed the plan yet.',
   'pln.history.loading': 'Loading the history',
   'pln.history.error': 'Could not load the history.',
   'pln.history.retry': 'Try again',
   'pln.history.more': 'Show older',
-  'pln.history.rebalance-accepted': '{items, plural, one {Rebalance accepted: # block moved} other {Rebalance accepted: # blocks moved}} across {days, plural, one {# day} other {# days}}.',
+  'pln.history.rebalance-accepted':
+    '{items, plural, one {Rebalance accepted: # block moved} other {Rebalance accepted: # blocks moved}} across {days, plural, one {# day} other {# days}}.',
   'pln.history.other': 'The plan changed.',
   'pln.history.private': 'Only you can see this history.',
 }
@@ -118,7 +121,8 @@ export const ar: Record<string, string> = {
   'pln.workload.planned': 'المخطط',
   'pln.workload.actual': 'المنجز حتى الآن',
   'pln.workload.availableLabel': 'المتاح',
-  'pln.workload.minutes': '{min, plural, zero {# دقيقة} one {دقيقة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
+  'pln.workload.minutes':
+    '{min, plural, zero {# دقيقة} one {دقيقة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'pln.workload.over':
     'خططت لأكثر من وقتك اليوم بمقدار {min, plural, zero {# دقيقة} one {دقيقة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}. لا شيء ممنوع؛ يمكنك نقل حصة أو تركها.',
   'pln.workload.fits': 'خطة اليوم تناسب الوقت المتاح لك.',
@@ -137,7 +141,8 @@ export const ar: Record<string, string> = {
   'pln.blocks.finishedEarly': 'أنهيتها مبكرًا',
   'pln.blocks.finishedEarlyFor': 'أنهيت {label} مبكرًا',
   'pln.blocks.moveFailed': 'تعذّر نقل الحصة. اليوم لم يتغير.',
-  'pln.blocks.moved': '{n, plural, zero {لم تُنقل حصص} one {نُقلت حصة واحدة} two {نُقلت حصتان} few {نُقلت # حصص} many {نُقلت # حصة} other {نُقلت # حصة}}.',
+  'pln.blocks.moved':
+    '{n, plural, zero {لم تُنقل حصص} one {نُقلت حصة واحدة} two {نُقلت حصتان} few {نُقلت # حصص} many {نُقلت # حصة} other {نُقلت # حصة}}.',
   'pln.blocks.nothingMoved': 'تم النقل. لم تحتج أي حصة أخرى إلى تغيير.',
   'pln.blocks.unscheduled':
     '{n, plural, zero {كل الحصص تناسب اليوم} one {حصة واحدة لم تعد تناسب اليوم وتبقى في قائمتك} two {حصتان لم تعودا تناسبان اليوم وتبقيان في قائمتك} few {# حصص لم تعد تناسب اليوم وتبقى في قائمتك} many {# حصة لم تعد تناسب اليوم وتبقى في قائمتك} other {# حصة لم تعد تناسب اليوم وتبقى في قائمتك}}.',
@@ -188,9 +193,11 @@ export const ar: Record<string, string> = {
   'pln.month.doneCol': 'المنجز',
   'pln.month.total': 'الشهر كله',
   'pln.month.notMeasured': 'غير مقاس',
-  'pln.month.minutes': '{min, plural, zero {# دقيقة} one {دقيقة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
+  'pln.month.minutes':
+    '{min, plural, zero {# دقيقة} one {دقيقة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'pln.month.partial': 'جزء من أسبوع',
-  'pln.month.note': 'المجاميع تجمع الأيام. الأسبوع الذي يعبر حد الشهر يُقطع عنده فلا يُحسب يوم مرتين.',
+  'pln.month.note':
+    'المجاميع تجمع الأيام. الأسبوع الذي يعبر حد الشهر يُقطع عنده فلا يُحسب يوم مرتين.',
   'pln.rebalance.title': 'أعد توزيع الحصص المتبقية',
   'pln.rebalance.lastDay': 'آخر يوم للمذاكرة',
   'pln.rebalance.ceiling': 'أقصى عدد حصص في اليوم',
@@ -207,7 +214,8 @@ export const ar: Record<string, string> = {
   'pln.rebalance.day': '{date}: {before} الآن، {after} بعد التوزيع',
   'pln.rebalance.shortfall':
     '{n, plural, zero {كل الحصص تناسب} one {حصة واحدة لا تناسب قبل آخر يوم} two {حصتان لا تناسبان قبل آخر يوم} few {# حصص لا تناسب قبل آخر يوم} many {# حصة لا تناسب قبل آخر يوم} other {# حصة لا تناسب قبل آخر يوم}}. لا شيء يُحذف. يمكنك بدء تعويض أو نقل موعد مرن بدلًا من ذلك.',
-  'pln.rebalance.done': '{n, plural, zero {لم تُنقل حصص} one {نُقلت حصة واحدة} two {نُقلت حصتان} few {نُقلت # حصص} many {نُقلت # حصة} other {نُقلت # حصة}}.',
+  'pln.rebalance.done':
+    '{n, plural, zero {لم تُنقل حصص} one {نُقلت حصة واحدة} two {نُقلت حصتان} few {نُقلت # حصص} many {نُقلت # حصة} other {نُقلت # حصة}}.',
   'pln.rebalance.noRoom':
     '{n, plural, zero {كل الحصص وجدت مكانًا} one {حصة واحدة لم تجد وقتًا حرًا في يومها الجديد وبقيت مكانها} two {حصتان لم تجدا وقتًا حرًا وبقيتا مكانهما} few {# حصص لم تجد وقتًا حرًا وبقيت مكانها} many {# حصة لم تجد وقتًا حرًا وبقيت مكانها} other {# حصة لم تجد وقتًا حرًا وبقيت مكانها}}.',
   'pln.rebalance.note': 'لا يتغير شيء حتى تقبل. تُراعى الحصص من اليوم فصاعدًا فقط.',
@@ -217,7 +225,8 @@ export const ar: Record<string, string> = {
   'pln.history.error': 'تعذّر تحميل السجل.',
   'pln.history.retry': 'حاول مرة أخرى',
   'pln.history.more': 'أظهر الأقدم',
-  'pln.history.rebalance-accepted': '{items, plural, zero {قُبلت إعادة التوزيع} one {قُبلت إعادة التوزيع: نُقلت حصة واحدة} two {قُبلت إعادة التوزيع: نُقلت حصتان} few {قُبلت إعادة التوزيع: نُقلت # حصص} many {قُبلت إعادة التوزيع: نُقلت # حصة} other {قُبلت إعادة التوزيع: نُقلت # حصة}} عبر {days, plural, zero {# يوم} one {يوم} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}.',
+  'pln.history.rebalance-accepted':
+    '{items, plural, zero {قُبلت إعادة التوزيع} one {قُبلت إعادة التوزيع: نُقلت حصة واحدة} two {قُبلت إعادة التوزيع: نُقلت حصتان} few {قُبلت إعادة التوزيع: نُقلت # حصص} many {قُبلت إعادة التوزيع: نُقلت # حصة} other {قُبلت إعادة التوزيع: نُقلت # حصة}} عبر {days, plural, zero {# يوم} one {يوم} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}.',
   'pln.history.other': 'تغيّرت الخطة.',
   'pln.history.private': 'أنت وحدك ترى هذا السجل.',
 }

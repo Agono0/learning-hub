@@ -134,11 +134,14 @@ export const en: Record<string, string> = {
   'design.import.action': 'Import',
   'design.imported': 'Imported',
   'design.importFailed': 'Could not import',
-  'design.import.nextStep.unreadable': 'The file could not be read as a design. Check it is a .lhdesign file or a share string.',
+  'design.import.nextStep.unreadable':
+    'The file could not be read as a design. Check it is a .lhdesign file or a share string.',
   'design.import.nextStep.wrongVersion': 'This design was made for another version of the app.',
-  'design.import.nextStep.schema': 'One field does not fit the design format. The field is named below.',
+  'design.import.nextStep.schema':
+    'One field does not fit the design format. The field is named below.',
   'design.import.nextStep.tooLarge': 'This design is larger than the size the app accepts.',
-  'design.import.nextStep.contrast': 'This design’s colours do not clear the contrast minimum for its text.',
+  'design.import.nextStep.contrast':
+    'This design’s colours do not clear the contrast minimum for its text.',
   'design.import.nextStep.missingFont': 'A font this design uses is not on this device.',
   'design.import.nextStep.missingAsset': 'An image this design uses is missing.',
   'design.field.name': 'Name',
@@ -246,14 +249,21 @@ export const en: Record<string, string> = {
   'design.preview.versionNew': 'Publishing creates version {n}.',
   'design.preview.versionSame': 'The document has not changed, so this stays version {n}.',
   'design.preview.unsafeTitle': 'Content check failed',
-  'design.preview.unsafe': 'The name or description fails the content check. Change the wording to publish.',
-  'design.preview.noScreenshot': 'No screenshot yet: publishing still works, and the listing will show the theme without one. The plan is a {width} by {height} render made on this device.',
+  'design.preview.unsafe':
+    'The name or description fails the content check. Change the wording to publish.',
+  'design.preview.noScreenshot':
+    'No screenshot yet: publishing still works, and the listing will show the theme without one. The plan is a {width} by {height} render made on this device.',
   'design.preview.refusedTitle': 'This publish would be refused',
-  'design.preview.untracked': 'Versions per day is not counted yet, so that limit cannot be checked here.',
-  'design.preview.refusal.live_items': 'You have reached {limit} live items. The next publish can go ahead after {date}.',
-  'design.preview.refusal.publishes_per_hour': 'Too many publishes this hour. The next one can go ahead after {date}.',
-  'design.preview.refusal.versions_per_day': 'This item has had too many versions today. The next one can go ahead after {date}.',
-  'design.preview.refusal.bytes': 'This publish would go over the storage limit. Space frees after {date}.',
+  'design.preview.untracked':
+    'Versions per day is not counted yet, so that limit cannot be checked here.',
+  'design.preview.refusal.live_items':
+    'You have reached {limit} live items. The next publish can go ahead after {date}.',
+  'design.preview.refusal.publishes_per_hour':
+    'Too many publishes this hour. The next one can go ahead after {date}.',
+  'design.preview.refusal.versions_per_day':
+    'This item has had too many versions today. The next one can go ahead after {date}.',
+  'design.preview.refusal.bytes':
+    'This publish would go over the storage limit. Space frees after {date}.',
   'design.preview.confirm': 'I have seen what leaves this device',
   'design.preview.cancel': 'Cancel',
   'design.preview.send': 'Publish now',
@@ -425,7 +435,8 @@ export const ar: Record<string, string> = {
   'design.import.action': 'استيراد',
   'design.imported': 'تم الاستيراد',
   'design.importFailed': 'تعذّر الاستيراد',
-  'design.import.nextStep.unreadable': 'تعذّرت قراءة الملف كتصميم. تأكد أنه ملف ‎.lhdesign‎ أو نص مشاركة.',
+  'design.import.nextStep.unreadable':
+    'تعذّرت قراءة الملف كتصميم. تأكد أنه ملف ‎.lhdesign‎ أو نص مشاركة.',
   'design.import.nextStep.wrongVersion': 'هذا التصميم صُنع لإصدار آخر من التطبيق.',
   'design.import.nextStep.schema': 'أحد الحقول لا يطابق صيغة التصميم. اسم الحقل أدناه.',
   'design.import.nextStep.tooLarge': 'حجم هذا التصميم أكبر من الحد الذي يقبله التطبيق.',
@@ -538,12 +549,15 @@ export const ar: Record<string, string> = {
   'design.preview.versionSame': 'لم يتغير المستند، لذا يبقى الإصدار {n}.',
   'design.preview.unsafeTitle': 'فشل فحص المحتوى',
   'design.preview.unsafe': 'الاسم أو الوصف لم يجتز فحص المحتوى. غيّر الصياغة للنشر.',
-  'design.preview.noScreenshot': 'لا توجد لقطة شاشة بعد: النشر يعمل، وسيظهر السوق النمط بدونها. الخطة رسم محلي بمقاس {width} في {height}.',
+  'design.preview.noScreenshot':
+    'لا توجد لقطة شاشة بعد: النشر يعمل، وسيظهر السوق النمط بدونها. الخطة رسم محلي بمقاس {width} في {height}.',
   'design.preview.refusedTitle': 'سيُرفض هذا النشر',
   'design.preview.untracked': 'عدد الإصدارات اليومي غير محسوب بعد، لذا لا يمكن فحص هذا الحد هنا.',
   'design.preview.refusal.live_items': 'بلغت {limit} عنصرًا منشورًا. يمكن النشر بعد {date}.',
-  'design.preview.refusal.publishes_per_hour': 'عمليات نشر كثيرة هذه الساعة. يمكن النشر بعد {date}.',
-  'design.preview.refusal.versions_per_day': 'تجاوز هذا العنصر عدد الإصدارات اليوم. يمكن النشر بعد {date}.',
+  'design.preview.refusal.publishes_per_hour':
+    'عمليات نشر كثيرة هذه الساعة. يمكن النشر بعد {date}.',
+  'design.preview.refusal.versions_per_day':
+    'تجاوز هذا العنصر عدد الإصدارات اليوم. يمكن النشر بعد {date}.',
   'design.preview.refusal.bytes': 'سيتجاوز هذا النشر حد التخزين. تتوفر مساحة بعد {date}.',
   'design.preview.confirm': 'رأيت ما يغادر هذا الجهاز',
   'design.preview.cancel': 'إلغاء',

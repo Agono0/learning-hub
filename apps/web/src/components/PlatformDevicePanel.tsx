@@ -34,6 +34,7 @@ import { MotionSurface } from '@/motion'
 import { Badge, PageHeader, Panel, TextField, Toggle } from '@/ui'
 import { DeviceReportView } from '@/components/DeviceReportView'
 import { readStoredSetting } from '@/lib/settings-store'
+import { readDirection } from '@/lib/use-direction'
 
 const VISITS_KEY = 'platform.device.visits'
 const DISMISSED_KEY = 'platform.device.install-dismissed-at'
@@ -98,7 +99,7 @@ export async function readDevice(locale: string): Promise<DeviceSnapshot> {
     ...base,
     shell: shellKindOf(navigator.userAgent),
     viewportWidthPx: window.innerWidth,
-    rtl: document.documentElement.dir === 'rtl',
+    rtl: readDirection() === 'rtl',
     locale,
     appOrigin: window.location.origin,
     visits: bumpVisits(),

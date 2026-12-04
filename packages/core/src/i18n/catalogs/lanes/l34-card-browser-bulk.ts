@@ -65,7 +65,8 @@ export const en: Record<string, string> = {
   'cards.browser.pageSize': 'Cards per page',
   'cards.browser.pageSizeClamped':
     'You asked for {asked}; this page shows {showing}, which is the most one read returns.',
-  'cards.browser.preview.coverage': '{changed} of the {total} cards this action covers will change.',
+  'cards.browser.preview.coverage':
+    '{changed} of the {total} cards this action covers will change.',
   'cards.browser.preview.notUndoable':
     'There is no undo for this: the review history goes with the cards, and restoring a backup is the only way back.',
   'cards.browser.preview.confirm': 'Apply',
