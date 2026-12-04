@@ -318,6 +318,9 @@ import * as vaultFiles from '../server/handlers/vault/files/route'
 import * as vaultFilesId from '../server/handlers/vault/files/[id]/route'
 import * as vaultCanvases from '../server/handlers/vault/canvases/route'
 import * as vaultCanvasesImport from '../server/handlers/vault/canvases/import/route'
+import * as supportBundleRoute from '../server/handlers/support/bundle/route'
+import * as supportCrashReportRoute from '../server/handlers/support/crash-report/route'
+import * as supportLogExportRoute from '../server/handlers/support/log-export/route'
 import * as vaultCanvasesId from '../server/handlers/vault/canvases/[id]/route'
 import * as vaultCanvasesIdExport from '../server/handlers/vault/canvases/[id]/export/route'
 import * as pagesDaily from '../server/handlers/pages/daily/route'
@@ -2149,3 +2152,6 @@ add('raids/[id]/leave', raidsIdLeaveRoute)
 add('raids/[id]/result', raidsIdResultRoute)
 add('raids/[id]', raidsIdRoute)
 add('raids', raidsRoute)
+add('support/bundle', supportBundleRoute)
+add('support/crash-report', supportCrashReportRoute)
+add('support/log-export', supportLogExportRoute)

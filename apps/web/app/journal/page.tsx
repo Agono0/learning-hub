@@ -11,7 +11,7 @@ import { useAiStatus } from '@/components/TransportPanel'
 import { apiGet, apiSend } from '@/lib/transport'
 import { writeFailureNotice } from '@/lib/write-failure'
 import { PageHeader } from '@/ui'
-import { ClayIn } from '@/lib/motion'
+import { MotionSurface } from '@/motion'
 import { MetacognitiveJournalStudio } from '@/components/MetacognitiveJournalStudio'
 import { KeyMetricRow } from '@/components/ui/key-metric-row'
 import { JournalHistoryPanel } from '@/components/journal/JournalHistoryPanel'
@@ -306,7 +306,7 @@ function JournalPageInner() {
   }, [reflections.data])
 
   return (
-    <ClayIn as="div" className="space-y-5">
+    <MotionSurface id="journal.page" as="div" className="space-y-5">
       <PageHeader
         icon={<PenLine className="h-6 w-6 text-indigo-400" />}
         title="Journal"
@@ -653,6 +653,6 @@ function JournalPageInner() {
           </div>
         </>
       )}
-    </ClayIn>
+    </MotionSurface>
   )
 }

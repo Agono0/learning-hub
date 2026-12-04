@@ -3,6 +3,7 @@ import React, { Suspense, useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { apiGet } from '@/lib/transport'
 import { ResultLinkNotice, type ResultLinkOutcomeView } from '@/components/search/ResultLinkNotice'
+import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 /**
@@ -46,12 +47,15 @@ function ResultLinkPageInner() {
       return
     }
     let cancelled = false
-    apiGet<ResultLinkOutcomeView & { ok: boolean; title?: string | null }>('/api/search/result-link', {
-      workspaceId,
-      q: query,
-      kind,
-      id,
-    })
+    apiGet<ResultLinkOutcomeView & { ok: boolean; title?: string | null }>(
+      '/api/search/result-link',
+      {
+        workspaceId,
+        q: query,
+        kind,
+        id,
+      },
+    )
       .then((answer) => {
         if (cancelled) return
         setOutcome(answer)
@@ -72,7 +76,11 @@ function ResultLinkPageInner() {
   if (!outcome) return null
   if (outcome.openPath && (outcome.state === 'open-page' || outcome.state === 'open-block'))
     return null
-  return <ResultLinkNotice outcome={outcome} title={title} t={t} />
+  return (
+    <MotionSurface id="search.result">
+      <ResultLinkNotice outcome={outcome} title={title} t={t} />
+    </MotionSurface>
+  )
 }
 
 /** A link too malformed to ask about reads exactly like one whose page is gone. */

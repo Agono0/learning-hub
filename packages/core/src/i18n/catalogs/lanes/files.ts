@@ -40,6 +40,7 @@ import { en as en_a16_private_vault_offline } from './a16-private-vault-offline'
 import { en as en_a16_settings_state } from './a16-settings-state'
 import { en as en_a16_shared_device } from './a16-shared-device'
 import { en as en_a16_site_access } from './a16-site-access'
+import { en as en_a16_support_surface } from './a16-support-surface'
 import { en as en_a16_time_limits } from './a16-time-limits'
 import { en as en_a16_watched_folders } from './a16-watched-folders'
 import { en as en_a16b_cognitive_forms } from './a16b-cognitive-forms'
@@ -158,6 +159,7 @@ import { en as en_l6c_card_schedule } from './l6c-card-schedule'
 import { en as en_l6d_reading_studio } from './l6d-reading-studio'
 import { en as en_l6m_multidoc } from './l6m-multidoc'
 import { en as en_l6u_reading_lists } from './l6u-reading-lists'
+import { en as en_l6v_ambient_prefs } from './l6v-ambient-prefs'
 import { en as en_l6x_excerpts } from './l6x-excerpts'
 import { en as en_l6x_review_ahead } from './l6x-review-ahead'
 import { en as en_l6y_shelf } from './l6y-shelf'
@@ -227,6 +229,7 @@ import { ar as ar_a16_private_vault_offline } from './a16-private-vault-offline.
 import { ar as ar_a16_settings_state } from './a16-settings-state.ar'
 import { ar as ar_a16_shared_device } from './a16-shared-device.ar'
 import { ar as ar_a16_site_access } from './a16-site-access.ar'
+import { ar as ar_a16_support_surface } from './a16-support-surface.ar'
 import { ar as ar_a16_time_limits } from './a16-time-limits.ar'
 import { ar as ar_a16_watched_folders } from './a16-watched-folders.ar'
 import { ar as ar_a16b_cognitive_forms } from './a16b-cognitive-forms.ar'
@@ -345,6 +348,7 @@ import { ar as ar_l6c_card_schedule } from './l6c-card-schedule.ar'
 import { ar as ar_l6d_reading_studio } from './l6d-reading-studio'
 import { ar as ar_l6m_multidoc } from './l6m-multidoc.ar'
 import { ar as ar_l6u_reading_lists } from './l6u-reading-lists.ar'
+import { ar as ar_l6v_ambient_prefs } from './l6v-ambient-prefs.ar'
 import { ar as ar_l6x_excerpts } from './l6x-excerpts.ar'
 import { ar as ar_l6x_review_ahead } from './l6x-review-ahead.ar'
 import { ar as ar_l6y_shelf } from './l6y-shelf.ar'
@@ -425,6 +429,7 @@ export const LANE_FILES: Record<
   'a16-settings-state': { en: en_a16_settings_state, ar: ar_a16_settings_state },
   'a16-shared-device': { en: en_a16_shared_device, ar: ar_a16_shared_device },
   'a16-site-access': { en: en_a16_site_access, ar: ar_a16_site_access },
+  'a16-support-surface': { en: en_a16_support_surface, ar: ar_a16_support_surface },
   'a16-time-limits': { en: en_a16_time_limits, ar: ar_a16_time_limits },
   'a16-watched-folders': { en: en_a16_watched_folders, ar: ar_a16_watched_folders },
   'a16b-cognitive-forms': { en: en_a16b_cognitive_forms, ar: ar_a16b_cognitive_forms },
@@ -543,6 +548,7 @@ export const LANE_FILES: Record<
   'l6d-reading-studio': { en: en_l6d_reading_studio, ar: ar_l6d_reading_studio },
   'l6m-multidoc': { en: en_l6m_multidoc, ar: ar_l6m_multidoc },
   'l6u-reading-lists': { en: en_l6u_reading_lists, ar: ar_l6u_reading_lists },
+  'l6v-ambient-prefs': { en: en_l6v_ambient_prefs, ar: ar_l6v_ambient_prefs },
   'l6x-excerpts': { en: en_l6x_excerpts, ar: ar_l6x_excerpts },
   'l6x-review-ahead': { en: en_l6x_review_ahead, ar: ar_l6x_review_ahead },
   'l6y-shelf': { en: en_l6y_shelf, ar: ar_l6y_shelf },
