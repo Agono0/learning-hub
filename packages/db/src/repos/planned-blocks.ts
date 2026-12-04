@@ -17,6 +17,18 @@ import { getDb, type LearningHubDB } from '../index'
 import { withTransaction } from '../transaction'
 import { plannedBlocks, type PlannedBlockRow } from '../schema'
 
+interface BlockState {
+  status: string | null
+  partialSeconds: number | null
+  actualSeconds: number | null
+}
+
+const NO_STATE: BlockState = { status: null, partialSeconds: null, actualSeconds: null }
+
+function stateKey(date: string, startMinute: number): string {
+  return `${date}|${startMinute}`
+}
+
 /** One block to store: the shape `placeWeeklyPlan` returns. */
 export interface PlannedBlockInput {
   date: string
@@ -42,6 +54,13 @@ export interface PlannedBlockInput {
  * The caller passes the whole week it placed; anything of that week that is not in the list is
  * gone, which is what makes a re-place idempotent instead of additive. Returns how many rows the
  * week holds afterwards.
+ *
+ * Block state (`status`, `partial_seconds`, `actual_seconds`) survives the replace, keyed by
+ * `(date, startMinute)`: an inserted block that starts at the same minute of the same day as a
+ * block it replaces takes that block's state. A block that moved to another start minute, or to
+ * another date, keeps its time but loses its state and reads as planned again, on purpose: the
+ * minutes that were focused belong to the slot they were focused in. State is never carried
+ * across dates.
  */
 export function replacePlannedBlocks(
   blocks: readonly PlannedBlockInput[],
@@ -49,6 +68,16 @@ export function replacePlannedBlocks(
   opts: { db?: LearningHubDB } = {},
 ): { deleted: number; created: number } {
   return withTransaction((tx) => {
+    const inRange = and(gte(plannedBlocks.date, range.from), lte(plannedBlocks.date, range.to))
+    const kept = new Map<string, BlockState>()
+    for (const row of tx.select().from(plannedBlocks).where(inRange).all()) {
+      if (row.status == null && row.partialSeconds == null && row.actualSeconds == null) continue
+      kept.set(stateKey(row.date, row.startMinute), {
+        status: row.status,
+        partialSeconds: row.partialSeconds,
+        actualSeconds: row.actualSeconds,
+      })
+    }
     const deleted = tx
       .delete(plannedBlocks)
       .where(and(gte(plannedBlocks.date, range.from), lte(plannedBlocks.date, range.to)))
@@ -56,6 +85,7 @@ export function replacePlannedBlocks(
     const removed = deleted?.changes ?? 0
     if (!blocks.length) return { deleted: removed, created: 0 }
     const rows = blocks.map((b) => ({
+      ...(kept.get(stateKey(b.date, b.startMinute)) ?? NO_STATE),
       date: b.date,
       planningZone: b.planningZone ?? null,
       deviceOffsetMinutes: b.deviceOffsetMinutes ?? null,
