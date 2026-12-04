@@ -34,6 +34,7 @@ import {
 } from '@learning-hub/core'
 import { TechniqueAuditHUD } from '../ui/TechniqueAuditHUD'
 import { cx } from '../ui/cx'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export type DifficultyStudioTab = 'log' | 'mix' | 'scheduling' | 'substitutions'
 
@@ -97,6 +98,7 @@ export function DifficultyAuditStudio({
   initialReport = null,
   className,
 }: DifficultyAuditStudioProps) {
+  const { t } = useAppTranslator()
   void className // layout is data-testid driven; callers may pass classes for spacing
   const [activeTab, setActiveTab] = useState<DifficultyStudioTab>('log')
   const [minutes, setMinutes] = useState<Record<string, number>>({})
@@ -184,12 +186,8 @@ export function DifficultyAuditStudio({
       {activeTab === 'log' && (
         <div className="space-y-4">
           <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5">
-            <h3 className="text-sm font-bold text-white">How did you actually study this week?</h3>
-            <p className="mt-1 text-xs leading-relaxed text-faint">
-              Log honest minutes per technique. Rereading and highlighting are invisible to the
-              app's telemetry — only you can see them, which is exactly why the evidence table
-              judges them so harshly.
-            </p>
+            <h3 className="text-sm font-bold text-white">{t('s4m.difficultyaudit.01')}</h3>
+            <p className="mt-1 text-xs leading-relaxed text-faint">{t('s4m.difficultyaudit.02')}</p>
             <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               {SELF_REPORT_PROMPTS.map((p) => {
                 const Icon = PROMPT_ICONS[p.techniqueId] ?? NotebookPen
@@ -229,7 +227,7 @@ export function DifficultyAuditStudio({
                           aria-label={`Minutes of ${p.question}`}
                           className="w-20 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-xs font-mono text-white"
                         />
-                        <span className="text-10 text-tertiary">min / week</span>
+                        <span className="text-10 text-tertiary">{t('s4m.difficultyaudit.03')}</span>
                       </span>
                     </span>
                   </label>
@@ -238,8 +236,9 @@ export function DifficultyAuditStudio({
             </div>
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
               <span className="text-xs text-faint">
-                Logged <strong className="font-mono text-white">{totalLogged}</strong> min this
-                window
+                {t('s4m.difficultyaudit.04')}{' '}
+                <strong className="font-mono text-white">{totalLogged}</strong>{' '}
+                {t('s4m.difficultyaudit.05')}
               </span>
               <button
                 type="button"
@@ -269,7 +268,7 @@ export function DifficultyAuditStudio({
       {activeTab === 'mix' && report && (
         <div className="space-y-4">
           <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5">
-            <h3 className="text-sm font-bold text-white">Your technique mix</h3>
+            <h3 className="text-sm font-bold text-white">{t('s4m.difficultyaudit.06')}</h3>
             <p className="mt-1 text-xs text-faint">{report.mix.guidance}</p>
             <ul className="mt-3 space-y-2">
               {report.mix.shares.map((s) => (
@@ -316,7 +315,7 @@ export function DifficultyAuditStudio({
           </div>
 
           <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5">
-            <h3 className="text-sm font-bold text-white">Fluency-illusion risk drivers</h3>
+            <h3 className="text-sm font-bold text-white">{t('s4m.difficultyaudit.07')}</h3>
             <ul className="mt-2 space-y-1.5 text-xs text-secondary">
               {report.risk.drivers.map((d, i) => (
                 <li key={i} className="flex items-start gap-2">
@@ -325,7 +324,7 @@ export function DifficultyAuditStudio({
                 </li>
               ))}
               {report.risk.drivers.length === 0 && (
-                <li className="text-tertiary">No risk drivers detected this window.</li>
+                <li className="text-tertiary">{t('s4m.difficultyaudit.08')}</li>
               )}
             </ul>
           </div>
@@ -338,7 +337,7 @@ export function DifficultyAuditStudio({
           <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="flex items-center gap-2 text-sm font-bold text-white">
-                <Clock3 className="h-4 w-4 text-indigo-400" /> Spacing (measured)
+                <Clock3 className="h-4 w-4 text-indigo-400" /> {t('s4m.difficultyaudit.09')}
               </h3>
               <span
                 className={cx(
@@ -374,7 +373,7 @@ export function DifficultyAuditStudio({
           <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="flex items-center gap-2 text-sm font-bold text-white">
-                <Shuffle className="h-4 w-4 text-status-info-text" /> Interleaving (measured)
+                <Shuffle className="h-4 w-4 text-status-info-text" /> {t('s4m.difficultyaudit.10')}
               </h3>
               <span
                 className={cx(
@@ -397,13 +396,8 @@ export function DifficultyAuditStudio({
       {activeTab === 'substitutions' && report && report.substitutions.length > 0 && (
         <div className="space-y-3">
           <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/5 p-5">
-            <h3 className="text-sm font-bold text-white">
-              Substitution plan — same hours, higher utility
-            </h3>
-            <p className="mt-1 text-xs text-faint">
-              Swaps move up to 80% of each low-utility block into evidence-backed techniques;
-              dividends are exact arithmetic on your logged mix, not vibes.
-            </p>
+            <h3 className="text-sm font-bold text-white">{t('s4m.difficultyaudit.11')}</h3>
+            <p className="mt-1 text-xs text-faint">{t('s4m.difficultyaudit.12')}</p>
           </div>
           {report.substitutions.map((s, i) => (
             <div

@@ -15,6 +15,7 @@ import {
 import { Button, Panel, Badge, EpistemicNetworkHUD } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import type { EpistemicDiscourseModel, DiscourseUtterance } from '@learning-hub/core'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /**
  * Deterministic timestamp for the built-in demo discourse fixture. A constant
@@ -26,6 +27,7 @@ import type { EpistemicDiscourseModel, DiscourseUtterance } from '@learning-hub/
 const DEMO_FIXTURE_TIMESTAMP = '2026-01-01T09:00:00.000Z'
 
 export function EpistemicNetworkStudio() {
+  const { t } = useAppTranslator()
   const [activeTab, setActiveTab] = useState<'discourse' | 'network' | 'space' | 'gaps'>(
     'discourse',
   )
@@ -416,7 +418,7 @@ export function EpistemicNetworkStudio() {
           }`}
         >
           <Network className="h-3.5 w-3.5" />
-          1. Discourse &amp; Epistemic Coding
+          {t('s4m.epistemicnetwork.06')}
         </button>
         <button
           onClick={() => setActiveTab('network')}
@@ -427,7 +429,7 @@ export function EpistemicNetworkStudio() {
           }`}
         >
           <GitGraph className="h-3.5 w-3.5" />
-          2. Co-Occurrence Network Graph
+          {t('s4m.epistemicnetwork.07')}
         </button>
         <button
           onClick={() => setActiveTab('space')}
@@ -438,7 +440,7 @@ export function EpistemicNetworkStudio() {
           }`}
         >
           <Compass className="h-3.5 w-3.5" />
-          3. SVD Epistemic Space &amp; Trajectory
+          {t('s4m.epistemicnetwork.08')}
         </button>
         <button
           onClick={() => setActiveTab('gaps')}
@@ -449,24 +451,22 @@ export function EpistemicNetworkStudio() {
           }`}
         >
           <Layers className="h-3.5 w-3.5" />
-          4. Subtractive Gap Remediation
+          {t('s4m.epistemicnetwork.09')}
         </button>
       </div>
 
       {/* TAB 1: DISCOURSE & EPISTEMIC CODING */}
       {activeTab === 'discourse' && (
         <div className="space-y-6">
-          <Panel title="Cognitive Discourse Transcripts & Moving Stanza Window">
+          <Panel title={t('s4m.epistemicnetwork.01')}>
             <div className="space-y-4">
               {/* Window configuration */}
               <div className="panel-inset flex flex-wrap items-center justify-between gap-4 p-3">
                 <div>
                   <div className="text-xs font-semibold text-strong">
-                    Moving Stanza Window Size (Siebert-Evenstone 2017)
+                    {t('s4m.epistemicnetwork.10')}
                   </div>
-                  <div className="text-11 text-secondary">
-                    Utterances within this temporal window share cognitive co-occurrence edges.
-                  </div>
+                  <div className="text-11 text-secondary">{t('s4m.epistemicnetwork.11')}</div>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
                   <span className="text-xs font-bold text-strong">{windowSize} turns</span>
@@ -480,7 +480,7 @@ export function EpistemicNetworkStudio() {
                     className="w-28 accent-(--ac-strong)"
                   />
                   <Button onClick={handleRecomputeModel} disabled={loading}>
-                    <Sparkles className="h-4 w-4 me-1.5" /> Recompute ENA
+                    <Sparkles className="h-4 w-4 me-1.5" /> {t('s4m.epistemicnetwork.12')}
                   </Button>
                 </div>
               </div>
@@ -518,7 +518,9 @@ export function EpistemicNetworkStudio() {
 
                     {/* Code Toggle Pills */}
                     <div className="pt-2 border-t border-neutral-200 dark:border-(--hub-border) flex flex-wrap items-center gap-1.5">
-                      <span className="text-10 text-secondary me-1">Tag Codes:</span>
+                      <span className="text-10 text-secondary me-1">
+                        {t('s4m.epistemicnetwork.13')}
+                      </span>
                       {model.codes.map((code) => {
                         const isTagged = utt.appliedCodes.includes(code.id)
                         return (
@@ -542,32 +544,34 @@ export function EpistemicNetworkStudio() {
 
               {/* Add New Utterance */}
               <div className="panel-inset p-3 text-xs space-y-3">
-                <div className="font-semibold text-strong">Add New Discourse Utterance</div>
+                <div className="font-semibold text-strong">{t('s4m.epistemicnetwork.14')}</div>
                 <div className="flex gap-2">
                   <select
                     value={newSpeaker}
                     onChange={(e) => setNewSpeaker(e.target.value)}
                     className="rounded-md border border-neutral-200 dark:border-(--hub-border) bg-neutral-50 dark:bg-(--hub-sunken) px-2 py-1 text-xs text-strong"
                   >
-                    <option value="Learner">Learner</option>
-                    <option value="Tutor">Tutor</option>
-                    <option value="Peer">Peer</option>
+                    <option value="Learner">{t('s4m.epistemicnetwork.15')}</option>
+                    <option value="Tutor">{t('s4m.epistemicnetwork.16')}</option>
+                    <option value="Peer">{t('s4m.epistemicnetwork.17')}</option>
                   </select>
                   <input
                     type="text"
-                    placeholder="Enter utterance text / verbal reasoning..."
+                    placeholder={t('s4m.epistemicnetwork.02')}
                     value={newText}
                     onChange={(e) => setNewText(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && handleAddUtterance()}
                     className="flex-1 rounded-md border border-neutral-200 dark:border-(--hub-border) bg-neutral-50 dark:bg-(--hub-sunken) px-3 py-1.5 text-xs text-strong"
                   />
                   <Button onClick={handleAddUtterance}>
-                    <Plus className="h-3.5 w-3.5 me-1" /> Add
+                    <Plus className="h-3.5 w-3.5 me-1" /> {t('s4m.epistemicnetwork.18')}
                   </Button>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                  <span className="text-10 text-secondary me-1">Initial Codes:</span>
+                  <span className="text-10 text-secondary me-1">
+                    {t('s4m.epistemicnetwork.19')}
+                  </span>
                   {model.codes.map((code) => {
                     const isSelected = selectedCodesForNew.includes(code.id)
                     return (
@@ -598,12 +602,10 @@ export function EpistemicNetworkStudio() {
       {/* TAB 2: CO-OCCURRENCE NETWORK GRAPH */}
       {activeTab === 'network' && (
         <div className="space-y-6">
-          <Panel title="Epistemic Adjacency Matrix & Centrality Metrics">
+          <Panel title={t('s4m.epistemicnetwork.03')}>
             <div className="space-y-4">
               <p className="text-xs text-secondary leading-relaxed">
-                The symmetric K × K adjacency matrix accumulates co-occurrences of cognitive codes
-                within moving stanzas. Cells represent direct empirical connections forged during
-                discourse (Shaffer 2016).
+                {t('s4m.epistemicnetwork.20')}
               </p>
 
               {/* Adjacency Matrix Table */}
@@ -611,7 +613,9 @@ export function EpistemicNetworkStudio() {
                 <table className="w-full text-center text-xs">
                   <thead className="bg-neutral-100 dark:bg-(--hub-surface) text-strong border-b border-neutral-200 dark:border-(--hub-border)">
                     <tr>
-                      <th className="p-2 text-start font-semibold">Code / Mechanism</th>
+                      <th className="p-2 text-start font-semibold">
+                        {t('s4m.epistemicnetwork.21')}
+                      </th>
                       {model.codes.map((c) => (
                         <th key={c.id} className="p-2 font-semibold">
                           {c.label.slice(0, 10)}..
@@ -659,7 +663,7 @@ export function EpistemicNetworkStudio() {
               {/* Node Centrality Table */}
               <div className="pt-2">
                 <div className="font-semibold text-strong text-xs mb-2">
-                  Epistemic Node Centrality (Shaffer 2016 Graph Metrics)
+                  {t('s4m.epistemicnetwork.22')}
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                   {Object.entries(model.network.centrality).map(([cId, metric]) => {
@@ -675,11 +679,15 @@ export function EpistemicNetworkStudio() {
                         </div>
                         <div className="grid grid-cols-2 gap-2 mt-2 pt-2 border-t border-neutral-200 dark:border-(--hub-border)">
                           <div>
-                            <span className="text-10 text-secondary block">Degree</span>
+                            <span className="text-10 text-secondary block">
+                              {t('s4m.epistemicnetwork.23')}
+                            </span>
                             <span className="font-bold text-strong">{metric.degree} / 5</span>
                           </div>
                           <div>
-                            <span className="text-10 text-secondary block">Strength</span>
+                            <span className="text-10 text-secondary block">
+                              {t('s4m.epistemicnetwork.24')}
+                            </span>
                             <span className="font-bold text-strong">{metric.strength}</span>
                           </div>
                         </div>
@@ -696,12 +704,10 @@ export function EpistemicNetworkStudio() {
       {/* TAB 3: SVD 2D EPISTEMIC SPACE */}
       {activeTab === 'space' && (
         <div className="space-y-6">
-          <Panel title="Singular Value Decomposition (SVD) 2D Epistemic Space">
+          <Panel title={t('s4m.epistemicnetwork.04')}>
             <div className="space-y-4">
               <p className="text-xs text-secondary leading-relaxed">
-                ENA projects high-dimensional stanza co-occurrence vectors into a lower-dimensional
-                epistemic space via SVD. Dimension 1 distinguishes Formal Domain Theory from
-                Empirical Execution; Dimension 2 captures Metacognitive Regulation.
+                {t('s4m.epistemicnetwork.25')}
               </p>
 
               {/* 2D Coordinate Grid Visualizer */}
@@ -712,16 +718,16 @@ export function EpistemicNetworkStudio() {
 
                 {/* Axis Labels */}
                 <div className="absolute top-2 left-1/2 -translate-x-1/2 text-10 font-semibold text-secondary">
-                  + Metacognitive Regulation (Dim 2)
+                  {t('s4m.epistemicnetwork.26')}
                 </div>
                 <div className="absolute bottom-2 left-1/2 -translate-x-1/2 text-10 font-semibold text-secondary">
-                  - Habitual Routine
+                  {t('s4m.epistemicnetwork.27')}
                 </div>
                 <div className="absolute end-2 top-1/2 -translate-y-1/2 text-10 font-semibold text-secondary">
-                  + Formal Theory (Dim 1)
+                  {t('s4m.epistemicnetwork.28')}
                 </div>
                 <div className="absolute start-2 top-1/2 -translate-y-1/2 text-10 font-semibold text-secondary">
-                  - Empirical Execution
+                  {t('s4m.epistemicnetwork.29')}
                 </div>
 
                 {/* Plotted Trajectory Points */}
@@ -757,9 +763,7 @@ export function EpistemicNetworkStudio() {
 
               {/* Trajectory Breakdown Table */}
               <div className="space-y-2 pt-2 text-xs">
-                <div className="font-semibold text-strong">
-                  Epistemic Trajectory Points &amp; Stance Evolution
-                </div>
+                <div className="font-semibold text-strong">{t('s4m.epistemicnetwork.30')}</div>
                 {model.trajectory.map((pt, i) => (
                   <div
                     key={i}
@@ -800,19 +804,16 @@ export function EpistemicNetworkStudio() {
       {/* TAB 4: SUBTRACTIVE GAP ANALYSIS */}
       {activeTab === 'gaps' && (
         <div className="space-y-6">
-          <Panel title="Subtractive Epistemic Gap Analysis (W_expert - W_learner)">
+          <Panel title={t('s4m.epistemicnetwork.05')}>
             <div className="space-y-4">
               <p className="text-xs text-secondary leading-relaxed">
-                By subtracting the learner's epistemic network from the expert benchmark network, we
-                isolate unformed cognitive connections. Remediating these gaps accelerates
-                cross-domain transfer (Shaffer 2016).
+                {t('s4m.epistemicnetwork.31')}
               </p>
 
               {model.subtractiveGaps.length === 0 ? (
                 <div className="rounded-lg bg-emerald-50 dark:bg-emerald-950/20 p-4 border border-emerald-200 dark:border-emerald-800 text-xs text-status-success-text dark:text-status-success-text">
                   <CheckCircle2 className="h-4 w-4 inline me-1.5" />
-                  No substantial epistemic gaps detected! Network mirrors expert benchmark
-                  synthesis.
+                  {t('s4m.epistemicnetwork.32')}
                 </div>
               ) : (
                 <div className="space-y-3">
@@ -830,18 +831,22 @@ export function EpistemicNetworkStudio() {
 
                       <div className="panel-inset grid grid-cols-2 gap-4 text-11 p-2.5">
                         <div>
-                          <span className="text-secondary block">Learner Co-occurrence Weight</span>
+                          <span className="text-secondary block">
+                            {t('s4m.epistemicnetwork.33')}
+                          </span>
                           <span className="font-bold text-strong">{gap.learnerWeight}</span>
                         </div>
                         <div>
-                          <span className="text-secondary block">Expert Benchmark Weight</span>
+                          <span className="text-secondary block">
+                            {t('s4m.epistemicnetwork.34')}
+                          </span>
                           <span className="font-bold text-strong">{gap.expertWeight}</span>
                         </div>
                       </div>
 
                       <div className="rounded bg-indigo-50/60 dark:bg-indigo-950/20 p-2.5 border border-indigo-200 dark:border-indigo-900/40 text-11">
                         <div className="font-semibold text-ac-text dark:text-indigo-300 mb-0.5 flex items-center gap-1">
-                          <Lightbulb className="h-3.5 w-3.5" /> Remedial Synthesis Directive:
+                          <Lightbulb className="h-3.5 w-3.5" /> {t('s4m.epistemicnetwork.35')}
                         </div>
                         <p className="text-secondary">{gap.remedialSynthesisPrompt}</p>
                       </div>

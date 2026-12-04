@@ -50,8 +50,10 @@ import {
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
 import { MathText } from '@/ui/MathText'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function DynamicAssessmentStudio() {
+  const { t } = useAppTranslator()
   const announce = useAnnounce()
   const [activeTab, setActiveTab] = useState<
     'sandwich_workbench' | 'zpd_radar' | 'transfer_crucible' | 'fsrs_deck'
@@ -194,7 +196,7 @@ export function DynamicAssessmentStudio() {
           <div className="flex items-center gap-2">
             <BookOpen className="w-4 h-4 text-ac-text" />
             <span className="text-xs font-bold uppercase tracking-wider text-secondary">
-              Select Assessment Domain
+              {t('s4m.dynamicassessment.02')}
             </span>
           </div>
           <span className="text-xs text-secondary font-mono">
@@ -239,7 +241,7 @@ export function DynamicAssessmentStudio() {
       <Tabs
         value={activeTab}
         onChange={(val) => setActiveTab(val)}
-        label="Dynamic Assessment Studio Modes"
+        label={t('s4m.dynamicassessment.01')}
         items={[
           {
             key: 'sandwich_workbench',
@@ -284,7 +286,7 @@ export function DynamicAssessmentStudio() {
                 <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-10">
                   1
                 </span>
-                <span>Pre-Test (ADL Baseline)</span>
+                <span>{t('s4m.dynamicassessment.03')}</span>
                 {preTestSubmitted && (
                   <CheckCircle2 className="w-3.5 h-3.5 ms-1 text-status-success-text" />
                 )}
@@ -304,7 +306,7 @@ export function DynamicAssessmentStudio() {
                 <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-10">
                   2
                 </span>
-                <span>Graduated Mediation (MLE)</span>
+                <span>{t('s4m.dynamicassessment.04')}</span>
                 {mediatedSubmitted && (
                   <CheckCircle2 className="w-3.5 h-3.5 ms-1 text-status-success-text" />
                 )}
@@ -324,7 +326,7 @@ export function DynamicAssessmentStudio() {
                 <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-10">
                   3
                 </span>
-                <span>Post-Test (PDL Gain)</span>
+                <span>{t('s4m.dynamicassessment.05')}</span>
                 {postTestSubmitted && (
                   <CheckCircle2 className="w-3.5 h-3.5 ms-1 text-status-success-text" />
                 )}
@@ -337,7 +339,7 @@ export function DynamicAssessmentStudio() {
               className="text-xs px-2.5 py-1 text-secondary hover:text-strong"
             >
               <RotateCcw className="w-3.5 h-3.5 me-1" />
-              Reset Workbench
+              {t('s4m.dynamicassessment.06')}
             </Button>
           </div>
 
@@ -348,10 +350,10 @@ export function DynamicAssessmentStudio() {
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-2">
                     <Badge tone="neutral" className="text-10">
-                      Phase 1: Diagnostic Pre-Test
+                      {t('s4m.dynamicassessment.07')}
                     </Badge>
                     <span className="text-xs font-mono text-tertiary">
-                      Zero Hints Allowed • Evaluates ADL
+                      {t('s4m.dynamicassessment.08')}
                     </span>
                   </div>
                   <h3 className="text-base font-bold text-strong">
@@ -361,7 +363,7 @@ export function DynamicAssessmentStudio() {
               </div>
 
               <div className="panel-inset p-3.5 text-xs text-secondary leading-relaxed">
-                <strong className="text-strong block mb-1">Context:</strong>
+                <strong className="text-strong block mb-1">{t('s4m.dynamicassessment.09')}</strong>
                 {scenario.preTestProblem.context}
               </div>
 
@@ -446,19 +448,18 @@ export function DynamicAssessmentStudio() {
                       )
                     }}
                   >
-                    Submit Independent Answer
+                    {t('s4m.dynamicassessment.10')}
                   </Button>
                 ) : (
                   <div className="flex items-center justify-between w-full">
                     <div className="text-xs text-secondary flex items-center gap-1.5">
                       {preTestAnswer === scenario.preTestProblem.correctOptionIndex ? (
                         <span className="text-status-success-text font-semibold flex items-center gap-1">
-                          <CheckCircle2 className="w-4 h-4" /> Correct baseline diagnosis!
+                          <CheckCircle2 className="w-4 h-4" /> {t('s4m.dynamicassessment.11')}
                         </span>
                       ) : (
                         <span className="text-status-warning-text dark:text-status-warning-text font-semibold flex items-center gap-1">
-                          <HelpCircle className="w-4 h-4" /> Baseline gap identified. Proceed to
-                          Mediation.
+                          <HelpCircle className="w-4 h-4" /> {t('s4m.dynamicassessment.12')}
                         </span>
                       )}
                     </div>
@@ -470,7 +471,7 @@ export function DynamicAssessmentStudio() {
                       }}
                       className="flex items-center gap-1.5"
                     >
-                      <span>Proceed to Mediated Learning</span>
+                      <span>{t('s4m.dynamicassessment.13')}</span>
                       <ArrowRight className="w-4 h-4 rtl:-scale-x-100" />
                     </Button>
                   </div>
@@ -479,7 +480,9 @@ export function DynamicAssessmentStudio() {
 
               {preTestSubmitted && (
                 <div className="panel-inset p-4 text-xs space-y-1.5">
-                  <span className="font-bold text-strong block">Structural Concept Analysis:</span>
+                  <span className="font-bold text-strong block">
+                    {t('s4m.dynamicassessment.14')}
+                  </span>
                   <p className="text-secondary leading-relaxed">
                     {scenario.preTestProblem.explanation}
                   </p>
@@ -496,7 +499,7 @@ export function DynamicAssessmentStudio() {
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2">
                       <Badge tone="accent" className="text-10">
-                        Phase 2: Feuerstein-Brown Graduated Mediation
+                        {t('s4m.dynamicassessment.15')}
                       </Badge>
                       <span className="text-xs font-mono text-secondary">
                         Tier {currentPromptTier}/5 Unlocked
@@ -523,7 +526,9 @@ export function DynamicAssessmentStudio() {
                 </div>
 
                 <div className="panel-inset p-3.5 text-xs text-secondary leading-relaxed">
-                  <strong className="text-strong block mb-1">Context:</strong>
+                  <strong className="text-strong block mb-1">
+                    {t('s4m.dynamicassessment.16')}
+                  </strong>
                   {scenario.mediatedProblem.context}
                 </div>
 
@@ -558,7 +563,9 @@ export function DynamicAssessmentStudio() {
                           </div>
                           <p className="text-strong font-medium">{prompt.promptText}</p>
                           <div className="text-11 text-secondary flex items-center gap-2 pt-1 border-t border-indigo-200/40 dark:border-indigo-800/20">
-                            <span className="font-semibold text-tertiary">Mediator Rationale:</span>
+                            <span className="font-semibold text-tertiary">
+                              {t('s4m.dynamicassessment.17')}
+                            </span>
                             <span>{prompt.mediatorRationale}</span>
                           </div>
                         </div>
@@ -644,7 +651,7 @@ export function DynamicAssessmentStudio() {
                         )
                       }}
                     >
-                      Commit Mediated Solution
+                      {t('s4m.dynamicassessment.18')}
                     </Button>
                   ) : (
                     <div className="flex items-center justify-between w-full">
@@ -662,7 +669,7 @@ export function DynamicAssessmentStudio() {
                         }}
                         className="flex items-center gap-1.5"
                       >
-                        <span>Advance to Post-Test (PDL)</span>
+                        <span>{t('s4m.dynamicassessment.19')}</span>
                         <ArrowRight className="w-4 h-4 rtl:-scale-x-100" />
                       </Button>
                     </div>
@@ -679,10 +686,10 @@ export function DynamicAssessmentStudio() {
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-2">
                     <Badge tone="success" className="text-10">
-                      Phase 3: Independent Post-Test
+                      {t('s4m.dynamicassessment.20')}
                     </Badge>
                     <span className="text-xs font-mono text-tertiary">
-                      Evaluates Potential Developmental Level (PDL)
+                      {t('s4m.dynamicassessment.21')}
                     </span>
                   </div>
                   <h3 className="text-base font-bold text-strong">
@@ -692,7 +699,7 @@ export function DynamicAssessmentStudio() {
               </div>
 
               <div className="panel-inset p-3.5 text-xs text-secondary leading-relaxed">
-                <strong className="text-strong block mb-1">Context:</strong>
+                <strong className="text-strong block mb-1">{t('s4m.dynamicassessment.22')}</strong>
                 {scenario.postTestProblem.context}
               </div>
 
@@ -777,20 +784,20 @@ export function DynamicAssessmentStudio() {
                       )
                     }}
                   >
-                    Commit Post-Test Assessment
+                    {t('s4m.dynamicassessment.23')}
                   </Button>
                 ) : (
                   <div className="flex items-center justify-between w-full">
                     <div className="text-xs text-status-success-text font-semibold flex items-center gap-1.5">
                       <CheckCircle2 className="w-4 h-4" />
-                      <span>Post-test completed! Learning Potential Score calculated.</span>
+                      <span>{t('s4m.dynamicassessment.24')}</span>
                     </div>
                     <Button
                       variant="primary"
                       onClick={() => setActiveTab('transfer_crucible')}
                       className="flex items-center gap-1.5"
                     >
-                      <span>Advance to Transfer Crucible</span>
+                      <span>{t('s4m.dynamicassessment.25')}</span>
                       <ArrowRight className="w-4 h-4 rtl:-scale-x-100" />
                     </Button>
                   </div>
@@ -800,7 +807,7 @@ export function DynamicAssessmentStudio() {
               {postTestSubmitted && (
                 <div className="panel-inset p-4 text-xs space-y-1.5">
                   <span className="font-bold text-strong block">
-                    Comprehensive Post-Test Explanation:
+                    {t('s4m.dynamicassessment.26')}
                   </span>
                   <p className="text-secondary leading-relaxed">
                     {scenario.postTestProblem.explanation}
@@ -819,13 +826,8 @@ export function DynamicAssessmentStudio() {
         <div className="space-y-6">
           <Panel className="p-6 space-y-6">
             <div className="border-b border-neutral-200 dark:border-(--hub-border) pb-3">
-              <h3 className="text-base font-bold text-strong">
-                Vygotskian Zone of Proximal Development Radar
-              </h3>
-              <p className="text-xs text-secondary mt-0.5">
-                Dynamic visual boundary mapping from independent mastery (ADL) through mediated
-                scaffolding (ZPD) to cognitive overload (Frustration Horizon).
-              </p>
+              <h3 className="text-base font-bold text-strong">{t('s4m.dynamicassessment.27')}</h3>
+              <p className="text-xs text-secondary mt-0.5">{t('s4m.dynamicassessment.28')}</p>
             </div>
 
             {/* Interactive SVG Zone Visualization */}
@@ -977,7 +979,7 @@ export function DynamicAssessmentStudio() {
                   fill="var(--text-tertiary)"
                   fontSize="10"
                 >
-                  Comfort Zone (Autonomous)
+                  {t('s4m.dynamicassessment.29')}
                 </text>
                 <text
                   x={
@@ -999,7 +1001,7 @@ export function DynamicAssessmentStudio() {
                   fill="var(--danger-text)"
                   fontSize="10"
                 >
-                  Frustration Horizon
+                  {t('s4m.dynamicassessment.30')}
                 </text>
               </svg>
             </div>
@@ -1007,18 +1009,18 @@ export function DynamicAssessmentStudio() {
             {/* The same five figures as text, for a learner who cannot see the zones (DAS-003). */}
             <table className="w-full text-xs border-collapse">
               <caption className="text-start text-xs font-bold uppercase tracking-wider text-secondary pb-2">
-                ZPD radar numbers
+                {t('s4m.dynamicassessment.31')}
               </caption>
               <thead>
                 <tr className="text-start text-tertiary">
                   <th scope="col" className="py-1 pe-3 font-semibold">
-                    Measure
+                    {t('s4m.dynamicassessment.32')}
                   </th>
                   <th scope="col" className="py-1 pe-3 font-semibold">
-                    Value
+                    {t('s4m.dynamicassessment.33')}
                   </th>
                   <th scope="col" className="py-1 font-semibold">
-                    Meaning
+                    {t('s4m.dynamicassessment.34')}
                   </th>
                 </tr>
               </thead>
@@ -1042,32 +1044,23 @@ export function DynamicAssessmentStudio() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
               <div className="panel-inset p-4 space-y-1.5 text-xs">
                 <span className="font-bold text-ac-text dark:text-indigo-400 block">
-                  1. Intentionality & Reciprocity
+                  {t('s4m.dynamicassessment.35')}
                 </span>
-                <p className="text-secondary leading-relaxed">
-                  The mediator deliberately directs the learner attention toward core structural
-                  invariants, transforming passive perception into purposeful inquiry.
-                </p>
+                <p className="text-secondary leading-relaxed">{t('s4m.dynamicassessment.36')}</p>
               </div>
 
               <div className="panel-inset p-4 space-y-1.5 text-xs">
                 <span className="font-bold text-ac-text dark:text-indigo-400 block">
-                  2. Meaning Transcendence
+                  {t('s4m.dynamicassessment.37')}
                 </span>
-                <p className="text-secondary leading-relaxed">
-                  Mediation extends beyond the immediate problem instance to universal relational
-                  principles capable of isomorphic transfer to distant fields.
-                </p>
+                <p className="text-secondary leading-relaxed">{t('s4m.dynamicassessment.38')}</p>
               </div>
 
               <div className="panel-inset p-4 space-y-1.5 text-xs">
                 <span className="font-bold text-ac-text dark:text-indigo-400 block">
-                  3. Mediation of Competence
+                  {t('s4m.dynamicassessment.39')}
                 </span>
-                <p className="text-secondary leading-relaxed">
-                  Systematic scaffolding decay rewards learner autonomy, building durable
-                  self-efficacy through graduated prompt withdrawal.
-                </p>
+                <p className="text-secondary leading-relaxed">{t('s4m.dynamicassessment.40')}</p>
               </div>
             </div>
           </Panel>
@@ -1082,13 +1075,8 @@ export function DynamicAssessmentStudio() {
           <Panel className="p-6 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
-                <h3 className="text-base font-bold text-strong">
-                  Sternberg-Campione Transfer Distance Crucible
-                </h3>
-                <p className="text-xs text-secondary mt-0.5">
-                  Evaluates abstract schema generalizability across Near, Medium, and Far
-                  cross-disciplinary transfer gradients.
-                </p>
+                <h3 className="text-base font-bold text-strong">{t('s4m.dynamicassessment.41')}</h3>
+                <p className="text-xs text-secondary mt-0.5">{t('s4m.dynamicassessment.42')}</p>
               </div>
               <Badge tone="accent" className="text-xs font-mono">
                 Autonomy Score: {(metrics.transferAutonomyScore * 100).toFixed(0)}%
@@ -1127,11 +1115,11 @@ export function DynamicAssessmentStudio() {
                         >
                           {isCorrect ? (
                             <>
-                              <CheckCircle2 className="w-4 h-4" /> Solved Autonomously
+                              <CheckCircle2 className="w-4 h-4" /> {t('s4m.dynamicassessment.43')}
                             </>
                           ) : (
                             <>
-                              <XCircle className="w-4 h-4" /> Transfer Gap
+                              <XCircle className="w-4 h-4" /> {t('s4m.dynamicassessment.44')}
                             </>
                           )}
                         </span>
@@ -1140,12 +1128,12 @@ export function DynamicAssessmentStudio() {
 
                     <div className="text-xs text-secondary space-y-1">
                       <div>
-                        <strong className="text-strong">Domain Setting:</strong>{' '}
+                        <strong className="text-strong">{t('s4m.dynamicassessment.45')}</strong>{' '}
                         {probe.surfaceContext}
                       </div>
                       <div>
                         <strong className="text-ac-text dark:text-indigo-400">
-                          Isomorphic Relational Principle:
+                          {t('s4m.dynamicassessment.46')}
                         </strong>{' '}
                         {probe.isomorphicPrinciple}
                       </div>
@@ -1230,11 +1218,13 @@ export function DynamicAssessmentStudio() {
                         }}
                         className="text-xs px-2.5 py-1"
                       >
-                        Verify Transfer Solution
+                        {t('s4m.dynamicassessment.47')}
                       </Button>
                     ) : (
                       <div className="panel-inset p-3 text-xs text-secondary leading-relaxed">
-                        <strong className="text-strong block mb-0.5">Transfer Resolution:</strong>
+                        <strong className="text-strong block mb-0.5">
+                          {t('s4m.dynamicassessment.48')}
+                        </strong>
                         {probe.explanation}
                       </div>
                     )}
@@ -1254,13 +1244,8 @@ export function DynamicAssessmentStudio() {
           <Panel className="p-6 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
-                <h3 className="text-base font-bold text-strong">
-                  FSRS-6 Calibrated Spaced Repetition Deck
-                </h3>
-                <p className="text-xs text-secondary mt-0.5">
-                  Initial review stability (S₀) dynamically modulated by your Learning Potential
-                  Score (LPS) and Transfer Autonomy Score (TAS).
-                </p>
+                <h3 className="text-base font-bold text-strong">{t('s4m.dynamicassessment.49')}</h3>
+                <p className="text-xs text-secondary mt-0.5">{t('s4m.dynamicassessment.50')}</p>
               </div>
 
               <Button
@@ -1315,7 +1300,7 @@ export function DynamicAssessmentStudio() {
                         ) : (
                           <div className="space-y-2 text-indigo-900 dark:text-indigo-200">
                             <span className="text-10 font-bold uppercase tracking-wider text-ac-text block">
-                              Target Schema Resolution:
+                              {t('s4m.dynamicassessment.51')}
                             </span>
                             <p className="whitespace-pre-line">
                               <MathText text={card.back} />

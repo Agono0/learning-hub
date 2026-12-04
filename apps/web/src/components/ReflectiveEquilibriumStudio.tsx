@@ -39,6 +39,7 @@ import {
   Target,
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface ReflectiveEquilibriumStudioProps {
   initialSuites?: Record<string, ReflectiveEquilibriumSuite>
@@ -70,6 +71,7 @@ export function ReflectiveEquilibriumStudio({
   initialSuites = CALIBRATED_EQUILIBRIUM_SUITES,
   onExportCards,
 }: ReflectiveEquilibriumStudioProps) {
+  const { t } = useAppTranslator()
   const [suiteKey, setSuiteKey] = useState<string>('distributed_consensus_wre')
   const [activeTab, setActiveTab] = useState<StudioTab>('triad_reconciler')
   const [activeTier, setActiveTier] = useState<EpistemicTierType>('considered_judgment')
@@ -163,7 +165,7 @@ export function ReflectiveEquilibriumStudio({
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold uppercase tracking-wider text-faint">
-              Epistemic Domain Suite:
+              {t('s4m.reflectiveequilibrium.01')}
             </span>
             <Badge tone="cyan">{suite.domain}</Badge>
           </div>
@@ -221,7 +223,7 @@ export function ReflectiveEquilibriumStudio({
           }`}
         >
           <Scale className="h-4 w-4" />
-          <span>1. Triad Reconciler</span>
+          <span>{t('s4m.reflectiveequilibrium.02')}</span>
           <Badge tone="neutral" className="text-10">
             {suite.dissonantTriads.length} Triads
           </Badge>
@@ -240,7 +242,7 @@ export function ReflectiveEquilibriumStudio({
           }`}
         >
           <Network className="h-4 w-4" />
-          <span>2. Coherence Graph</span>
+          <span>{t('s4m.reflectiveequilibrium.03')}</span>
           <Badge tone="neutral" className="text-10">
             {suite.nodes.length} Nodes
           </Badge>
@@ -259,7 +261,7 @@ export function ReflectiveEquilibriumStudio({
           }`}
         >
           <Target className="h-4 w-4" />
-          <span>3. Brier Calibration Crucible</span>
+          <span>{t('s4m.reflectiveequilibrium.04')}</span>
           <Badge tone="neutral" className="text-10">
             {suite.predictionBank.length} Predictions
           </Badge>
@@ -278,7 +280,7 @@ export function ReflectiveEquilibriumStudio({
           }`}
         >
           <Sparkles className="h-4 w-4" />
-          <span>4. FSRS Epistemic Deck</span>
+          <span>{t('s4m.reflectiveequilibrium.05')}</span>
           <Badge tone="neutral" className="text-10">
             {exportedCards.length} Cards
           </Badge>
@@ -291,7 +293,7 @@ export function ReflectiveEquilibriumStudio({
           <Panel className="border-neutral-200 dark:border-slate-800 bg-neutral-50 dark:bg-slate-900/60 p-5">
             <div className="flex flex-col gap-2">
               <span className="text-xs font-bold uppercase tracking-wider text-faint">
-                Philosophical Context & Theoretical Foundation
+                {t('s4m.reflectiveequilibrium.06')}
               </span>
               <p className="text-xs leading-relaxed text-secondary">{suite.philosophicalContext}</p>
             </div>
@@ -324,7 +326,7 @@ export function ReflectiveEquilibriumStudio({
                     <div className="flex flex-col gap-1.5 rounded-lg border border-sky-500/20 bg-sky-50 dark:bg-sky-950/20 p-3">
                       <div className="flex items-center gap-1.5 text-xs font-bold text-status-info-text uppercase tracking-wider">
                         <GitBranch className="h-3.5 w-3.5" />
-                        <span>General Principle (P)</span>
+                        <span>{t('s4m.reflectiveequilibrium.07')}</span>
                       </div>
                       <p className="text-xs text-neutral-900 dark:text-slate-200 leading-relaxed font-medium">
                         &quot;{pNode?.statement}&quot;
@@ -338,7 +340,7 @@ export function ReflectiveEquilibriumStudio({
                     <div className="flex flex-col gap-1.5 rounded-lg border border-amber-500/20 bg-amber-50 dark:bg-amber-950/20 p-3">
                       <div className="flex items-center gap-1.5 text-xs font-bold text-status-warning-text uppercase tracking-wider">
                         <Scale className="h-3.5 w-3.5" />
-                        <span>Considered Judgment (C)</span>
+                        <span>{t('s4m.reflectiveequilibrium.08')}</span>
                       </div>
                       <p className="text-xs text-neutral-900 dark:text-slate-200 leading-relaxed font-medium">
                         &quot;{jNode?.statement}&quot;
@@ -350,7 +352,7 @@ export function ReflectiveEquilibriumStudio({
                     <div className="flex flex-col gap-1.5 rounded-lg border border-indigo-500/20 bg-indigo-50 dark:bg-indigo-950/20 p-3">
                       <div className="flex items-center gap-1.5 text-xs font-bold text-indigo-700 dark:text-indigo-400 uppercase tracking-wider">
                         <Brain className="h-3.5 w-3.5" />
-                        <span>Background Theory (B)</span>
+                        <span>{t('s4m.reflectiveequilibrium.09')}</span>
                       </div>
                       <p className="text-xs text-neutral-900 dark:text-slate-200 leading-relaxed font-medium">
                         &quot;{tNode?.statement}&quot;
@@ -361,13 +363,13 @@ export function ReflectiveEquilibriumStudio({
 
                   {/* Conflict Diagnostic */}
                   <div className="rounded-lg border border-rose-500/20 bg-rose-50 dark:bg-rose-950/20 p-3 text-xs text-rose-800 dark:text-rose-200 leading-relaxed">
-                    <strong>Epistemic Dissonance:</strong> {triad.conflictDescription}
+                    <strong>{t('s4m.reflectiveequilibrium.10')}</strong> {triad.conflictDescription}
                   </div>
 
                   {/* Available Resolution Proposals */}
                   <div className="flex flex-col gap-2">
                     <span className="text-xs font-bold uppercase tracking-wider text-secondary">
-                      Reconciliation Strategies (Select to harmonize network):
+                      {t('s4m.reflectiveequilibrium.11')}
                     </span>
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                       {triad.availableResolutions.map((res) => {
@@ -429,8 +431,7 @@ export function ReflectiveEquilibriumStudio({
                 Epistemic Coherence Graph ({activeTier.replace('_', ' ')})
               </span>
               <p className="text-xs leading-relaxed text-secondary">
-                Explore the belief network across Considered Judgments, General Principles, and
-                Background Theories. Inspect mutual support and qualification edges.
+                {t('s4m.reflectiveequilibrium.12')}
               </p>
             </div>
           </Panel>
@@ -461,14 +462,14 @@ export function ReflectiveEquilibriumStudio({
 
                     {node.formalCitation && (
                       <div className="text-11 text-tertiary">
-                        <strong>Source:</strong> {node.formalCitation}
+                        <strong>{t('s4m.reflectiveequilibrium.13')}</strong> {node.formalCitation}
                       </div>
                     )}
 
                     {incomingEdges.length > 0 && (
                       <div className="flex flex-col gap-1 border-t border-neutral-200 dark:border-slate-800 pt-2 text-10 text-faint">
                         <span className="font-semibold text-secondary">
-                          Incoming Relational Edges:
+                          {t('s4m.reflectiveequilibrium.14')}
                         </span>
                         {incomingEdges.map((e, idx) => (
                           <div key={idx} className="flex items-center justify-between">
@@ -503,20 +504,18 @@ export function ReflectiveEquilibriumStudio({
             <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-faint">
-                  Tetlock Superforecasting Probability Crucible
+                  {t('s4m.reflectiveequilibrium.15')}
                 </span>
                 <Badge tone="accent">
                   Brier Score: {evaluation.brierMetrics.brierScore.toFixed(3)}
                 </Badge>
               </div>
               <p className="text-xs leading-relaxed text-secondary">
-                To conquer the Overconfidence Bias, test your subjective certainty against objective
-                ground truth. Select your confidence probability slider (50% = pure guess, 100% =
-                absolute certainty) and test each technical proposition.
+                {t('s4m.reflectiveequilibrium.16')}
               </p>
               <div className="flex items-center gap-3">
                 <span className="text-xs font-semibold text-secondary">
-                  Subjective Confidence Level:
+                  {t('s4m.reflectiveequilibrium.17')}
                 </span>
                 <input
                   type="range"
@@ -573,7 +572,7 @@ export function ReflectiveEquilibriumStudio({
                         handleRecordPrediction(pred.propositionId, pred.actualOutcome, true)
                       }
                     >
-                      Predict TRUE
+                      {t('s4m.reflectiveequilibrium.18')}
                     </Button>
                     <Button
                       variant="ghost"
@@ -582,7 +581,7 @@ export function ReflectiveEquilibriumStudio({
                         handleRecordPrediction(pred.propositionId, pred.actualOutcome, false)
                       }
                     >
-                      Predict FALSE
+                      {t('s4m.reflectiveequilibrium.19')}
                     </Button>
                   </div>
                 </div>
@@ -599,18 +598,17 @@ export function ReflectiveEquilibriumStudio({
             <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-faint">
-                  Wide Reflective Equilibrium FSRS Cards
+                  {t('s4m.reflectiveequilibrium.20')}
                 </span>
                 <Badge tone="success">
                   {exportedCards[0]?.fsrsStabilityMultiplier || 1.0}x Stability Multiplier
                 </Badge>
               </div>
               <h3 className="text-base font-bold text-neutral-900 dark:text-slate-100">
-                Epistemic Reconciliation Spaced Retrieval Deck
+                {t('s4m.reflectiveequilibrium.21')}
               </h3>
               <p className="text-xs leading-relaxed text-secondary">
-                These cards prompt you to identify the underlying theoretical theorem that resolves
-                clashes between abstract design principles and concrete scenario demands.
+                {t('s4m.reflectiveequilibrium.22')}
               </p>
               <div className="flex items-center gap-3">
                 <Button variant="primary" onClick={() => onExportCards?.(exportedCards)}>
@@ -619,7 +617,7 @@ export function ReflectiveEquilibriumStudio({
                 </Button>
                 <Button variant="ghost" onClick={handleResetSession}>
                   <RotateCcw className="me-2 h-4 w-4" />
-                  <span>Reset Session</span>
+                  <span>{t('s4m.reflectiveequilibrium.23')}</span>
                 </Button>
               </div>
             </div>

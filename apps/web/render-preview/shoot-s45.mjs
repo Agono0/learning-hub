@@ -65,7 +65,7 @@ for (const route of routes)
             .split('\n')
             .map((l) => l.trim())
             .filter((l) => l.length > 2 && /[A-Za-z]/.test(l) && !/[؀-ۿ]/.test(l))
-            .slice(0, 12),
+            .slice(0, 120),
         }
       })
       await page.screenshot({ path: path.join(out, fname), fullPage: true })

@@ -178,7 +178,7 @@ export function ContrastingCasesStudio() {
           ))}
         </div>
 
-        <Badge tone="accent">PFL Preparation for Future Learning</Badge>
+        <Badge tone="accent">{t('s4m.contrastingcases.05')}</Badge>
       </div>
 
       {/* Main Studio Navigation Tabs */}
@@ -192,7 +192,7 @@ export function ContrastingCasesStudio() {
           }`}
         >
           <Eye className="h-3.5 w-3.5" />
-          1. Contrasting Cases &amp; Discrimination
+          {t('s4m.contrastingcases.06')}
         </button>
 
         <button
@@ -204,7 +204,7 @@ export function ContrastingCasesStudio() {
           }`}
         >
           <Sliders className="h-3.5 w-3.5" />
-          2. Invent Metric / Rule
+          {t('s4m.contrastingcases.07')}
         </button>
 
         <button
@@ -228,7 +228,7 @@ export function ContrastingCasesStudio() {
           }`}
         >
           <Sparkles className="h-3.5 w-3.5" />
-          4. Far Transfer &amp; FSRS Deck
+          {t('s4m.contrastingcases.08')}
         </button>
       </div>
 
@@ -238,12 +238,12 @@ export function ContrastingCasesStudio() {
           <Panel className="space-y-2">
             <h3 className="text-sm font-semibold text-strong flex items-center gap-1.5">
               <Eye className="h-4 w-4 text-ac-text" />
-              Perceptual Feature Discrimination: Juxtaposed Case Variants
+              {t('s4m.contrastingcases.09')}
             </h3>
             <p className="text-xs text-secondary leading-relaxed">{activeSet.problemOverview}</p>
             <div className="rounded border border-indigo-200 dark:border-indigo-900/40 bg-indigo-50/40 dark:bg-indigo-950/20 p-2.5 text-xs text-secondary">
               <span className="font-semibold text-indigo-900 dark:text-indigo-200 block mb-0.5">
-                Invention Challenge Prompt:
+                {t('s4m.contrastingcases.10')}
               </span>
               {activeSet.guidingInventionPrompt}
             </div>
@@ -265,7 +265,9 @@ export function ContrastingCasesStudio() {
                 <p className="text-xs text-secondary leading-snug">{variant.description}</p>
 
                 <div className="rounded bg-surface-elevated border border-neutral-200 dark:border-(--hub-border) p-2 text-11 space-y-1">
-                  <span className="font-medium text-strong block">Measured Parameters:</span>
+                  <span className="font-medium text-strong block">
+                    {t('s4m.contrastingcases.11')}
+                  </span>
                   <div className="grid grid-cols-2 gap-1 text-secondary">
                     {Object.entries(variant.numericalParameters).map(([k, v]) => (
                       <span key={k}>
@@ -286,11 +288,9 @@ export function ContrastingCasesStudio() {
           <Panel className="space-y-3">
             <h4 className="text-xs font-semibold text-strong flex items-center gap-1.5">
               <Layers className="h-3.5 w-3.5 text-ac-text" />
-              Hypothesized Dimensions: Discriminate Deep Invariants from Surface Distractors
+              {t('s4m.contrastingcases.12')}
             </h4>
-            <p className="text-xs text-secondary">
-              Select which dimensions are mathematically critical for inventing your general rule:
-            </p>
+            <p className="text-xs text-secondary">{t('s4m.contrastingcases.13')}</p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {activeSet.dimensions.map((dim) => {
@@ -333,25 +333,21 @@ export function ContrastingCasesStudio() {
           <Panel className="space-y-3">
             <h3 className="text-sm font-semibold text-strong flex items-center gap-1.5">
               <Sliders className="h-4 w-4 text-ac-text" />
-              Invent Your Invariant Metric / Scoring Rule
+              {t('s4m.contrastingcases.14')}
             </h3>
-            <p className="text-xs text-secondary leading-relaxed">
-              Before learning the canonical textbook formula, invent your own mathematical index to
-              coordinate all contrasting variants. Do not worry about matching the exact historical
-              formula—the goal is to formulate a ratio or rule that orders the cases consistently.
-            </p>
+            <p className="text-xs text-secondary leading-relaxed">{t('s4m.contrastingcases.15')}</p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <TextField
-                label="Invented Rule / Index Name"
+                label={t('s4m.contrastingcases.01')}
                 value={inventedMetricName}
                 onChange={(e) => setInventedMetricName(e.target.value)}
-                placeholder="e.g. Mass-to-Volume Density Ratio"
+                placeholder={t('s4m.contrastingcases.02')}
               />
 
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-strong">
-                  Impasse &amp; Curiosity State
+                  {t('s4m.contrastingcases.16')}
                 </label>
                 <div className="flex items-center gap-2 pt-1">
                   <input
@@ -362,7 +358,7 @@ export function ContrastingCasesStudio() {
                     className="rounded border-neutral-300 dark:border-(--hub-border)"
                   />
                   <label htmlFor="impasse-check" className="text-xs text-secondary cursor-pointer">
-                    Encountered genuine impasse or contradiction between cases (Essential for PFL)
+                    {t('s4m.contrastingcases.17')}
                   </label>
                 </div>
               </div>
@@ -370,27 +366,27 @@ export function ContrastingCasesStudio() {
 
             <div className="space-y-1.5">
               <label className="text-xs font-medium text-strong">
-                Mathematical Explanation of Your Invented Rule
+                {t('s4m.contrastingcases.18')}
               </label>
               <textarea
                 value={formulaDescription}
                 onChange={(e) => setFormulaDescription(e.target.value)}
                 rows={3}
                 className="w-full rounded-md border border-neutral-300 dark:border-(--hub-border) bg-surface px-3 py-2 text-xs text-strong"
-                placeholder="Explain the mathematical operations (ratios, differences, thresholds) and why it works across edge cases..."
+                placeholder={t('s4m.contrastingcases.03')}
               />
             </div>
 
             <div className="space-y-1.5">
               <label className="text-xs font-medium text-strong">
-                Curiosity &amp; Reflection Notes (What makes this hard?)
+                {t('s4m.contrastingcases.19')}
               </label>
               <textarea
                 value={reflectionNotes}
                 onChange={(e) => setReflectionNotes(e.target.value)}
                 rows={2}
                 className="w-full rounded-md border border-neutral-300 dark:border-(--hub-border) bg-surface px-3 py-2 text-xs text-strong"
-                placeholder="Document discrepancies you noticed between surface properties and true behavior..."
+                placeholder={t('s4m.contrastingcases.04')}
               />
             </div>
           </Panel>
@@ -398,7 +394,7 @@ export function ContrastingCasesStudio() {
           {/* Re-ordering Cases Stepper */}
           <Panel className="space-y-3">
             <h4 className="text-xs font-semibold text-strong flex items-center justify-between">
-              <span>Order Variants from Lowest Value to Highest Value According to Your Rule:</span>
+              <span>{t('s4m.contrastingcases.20')}</span>
               <span className="text-11 text-secondary">
                 Ranking Alignment: {evaluation.rankingAccuracy}%
               </span>
@@ -447,7 +443,7 @@ export function ContrastingCasesStudio() {
 
             <div className="flex justify-between items-center pt-2">
               <Button onClick={handleEvaluateInvention} variant="secondary">
-                Recalculate Telemetry
+                {t('s4m.contrastingcases.21')}
               </Button>
 
               <Button onClick={handleRevealTelling} variant="primary">
@@ -474,7 +470,7 @@ export function ContrastingCasesStudio() {
                 </p>
               </div>
 
-              <Badge tone="success">Optimal Schema Reception (PFL Active)</Badge>
+              <Badge tone="success">{t('s4m.contrastingcases.22')}</Badge>
             </div>
 
             {/* Formal Governing Equation */}
@@ -497,7 +493,7 @@ export function ContrastingCasesStudio() {
               <div className="rounded-lg border border-amber-200 dark:border-amber-900/40 bg-amber-50/40 dark:bg-amber-950/20 p-3 space-y-1">
                 <h4 className="text-xs font-semibold text-amber-900 dark:text-amber-200 flex items-center gap-1">
                   <HelpCircle className="h-3.5 w-3.5" />
-                  Why Intuitive Additive Rules Fail
+                  {t('s4m.contrastingcases.23')}
                 </h4>
                 <p className="text-xs text-secondary leading-snug">
                   {activeSet.canonicalTelling.whyIntuitiveMetricsFail}
@@ -507,7 +503,7 @@ export function ContrastingCasesStudio() {
               <div className="rounded-lg border border-indigo-200 dark:border-indigo-900/40 bg-indigo-50/40 dark:bg-indigo-950/20 p-3 space-y-1">
                 <h4 className="text-xs font-semibold text-indigo-900 dark:text-indigo-200 flex items-center gap-1">
                   <Sparkles className="h-3.5 w-3.5" />
-                  How The Theory Coordinates All Cases
+                  {t('s4m.contrastingcases.24')}
                 </h4>
                 <p className="text-xs text-secondary leading-snug">
                   {activeSet.canonicalTelling.howItCoordinatesCases}
@@ -572,7 +568,7 @@ export function ContrastingCasesStudio() {
                     disabled={selectedTransferOption === null}
                     variant="primary"
                   >
-                    Submit Transfer Solution
+                    {t('s4m.contrastingcases.25')}
                   </Button>
                 </div>
               ) : (
@@ -595,16 +591,13 @@ export function ContrastingCasesStudio() {
               <div>
                 <h4 className="text-xs font-semibold text-strong flex items-center gap-1.5">
                   <FileCheck className="h-4 w-4 text-ac-text" />
-                  Calibrated FSRS-6 Review Deck (CDTS Scaled)
+                  {t('s4m.contrastingcases.26')}
                 </h4>
-                <p className="text-xs text-secondary">
-                  Generates spaced repetition cards with stability parameters scaled by perceptual
-                  differentiation.
-                </p>
+                <p className="text-xs text-secondary">{t('s4m.contrastingcases.27')}</p>
               </div>
 
               <Button onClick={handleGenerateDeck} variant="primary">
-                Generate FSRS Cards
+                {t('s4m.contrastingcases.28')}
               </Button>
             </div>
 

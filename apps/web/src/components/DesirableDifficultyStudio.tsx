@@ -46,6 +46,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface DesirableDifficultyStudioProps {
   initialChallenges?: Record<string, GenerativeChallengeItem>
@@ -116,6 +117,7 @@ export function DesirableDifficultyStudio({
   initialChallenges = CALIBRATED_GENERATION_CHALLENGES,
   onExportCards,
 }: DesirableDifficultyStudioProps) {
+  const { t } = useAppTranslator()
   const [session, setSession] = useState(() => new DesirableDifficultySession(initialChallenges))
   const [activeTab, setActiveTab] = useState<StudioTab>('generative_ladder')
 
@@ -252,7 +254,8 @@ export function DesirableDifficultyStudio({
               setActiveTab('generative_ladder')
             }}
           >
-            <Flame className="me-1.5 h-4 w-4 text-status-warning-text" /> Generative Ladder
+            <Flame className="me-1.5 h-4 w-4 text-status-warning-text" />{' '}
+            {t('s4m.desirabledifficulty.01')}
           </Button>
 
           <Button
@@ -262,7 +265,8 @@ export function DesirableDifficultyStudio({
               setActiveTab('bjork_phase_space')
             }}
           >
-            <Compass className="me-1.5 h-4 w-4 text-status-info-text" /> Bjork SS/RS Matrix
+            <Compass className="me-1.5 h-4 w-4 text-status-info-text" />{' '}
+            {t('s4m.desirabledifficulty.02')}
           </Button>
 
           <Button
@@ -272,7 +276,8 @@ export function DesirableDifficultyStudio({
               setActiveTab('testing_crucible')
             }}
           >
-            <Activity className="me-1.5 h-4 w-4 text-status-success-text" /> Testing Crucible
+            <Activity className="me-1.5 h-4 w-4 text-status-success-text" />{' '}
+            {t('s4m.desirabledifficulty.03')}
           </Button>
 
           <Button
@@ -288,7 +293,9 @@ export function DesirableDifficultyStudio({
 
         {/* Challenge Selection Dropdown */}
         <div className="flex flex-wrap items-center gap-2 max-w-full">
-          <span className="text-xs text-tertiary font-medium">Concept:</span>
+          <span className="text-xs text-tertiary font-medium">
+            {t('s4m.desirabledifficulty.04')}
+          </span>
           <select
             className="rounded-lg border border-neutral-200/80 dark:border-(--hub-border)/80 bg-white dark:bg-(--hub-panel) px-2.5 py-1 text-xs font-medium text-strong focus:outline-hidden focus:ring-1 focus:ring-(--ac-strong)"
             value={sessionState.currentChallengeId}
@@ -361,7 +368,7 @@ export function DesirableDifficultyStudio({
               {sessionState.currentTier === 'stem_completion' && (
                 <div className="mt-4 rounded-xl border border-dashed border-(--ac-strong)/40 bg-indigo-600/5 p-4">
                   <div className="text-10 font-bold uppercase text-ac-text tracking-wider mb-1">
-                    Cued Phonemic Stem Mask:
+                    {t('s4m.desirabledifficulty.05')}
                   </div>
                   <p className="font-mono text-sm tracking-wide text-strong font-medium select-none">
                     {currentRung.targetExpected
@@ -379,14 +386,14 @@ export function DesirableDifficultyStudio({
                 currentRung.scrambledFragments && (
                   <div className="mt-4 space-y-2">
                     <div className="flex items-center justify-between text-xs text-tertiary">
-                      <span>Click fragments in order to reconstruct thesis:</span>
+                      <span>{t('s4m.desirabledifficulty.06')}</span>
                       {selectedTokens.length > 0 && (
                         <button
                           type="button"
                           onClick={handleResetTokens}
                           className="flex items-center gap-1 text-11 text-ac-text hover:underline"
                         >
-                          <RotateCcw className="h-3 w-3" /> Reset Fragments
+                          <RotateCcw className="h-3 w-3" /> {t('s4m.desirabledifficulty.07')}
                         </button>
                       )}
                     </div>
@@ -416,7 +423,7 @@ export function DesirableDifficultyStudio({
               {/* User Synthesis Input */}
               <div className="mt-5 space-y-2">
                 <label className="text-xs font-semibold text-strong flex items-center justify-between">
-                  <span>Your Generative Formulation:</span>
+                  <span>{t('s4m.desirabledifficulty.08')}</span>
                   <span className="text-10 font-mono text-tertiary">
                     {userAttempt.length} chars
                   </span>
@@ -449,7 +456,7 @@ export function DesirableDifficultyStudio({
                     )
                   }}
                 >
-                  <RotateCcw className="me-1.5 h-3.5 w-3.5" /> Clear
+                  <RotateCcw className="me-1.5 h-3.5 w-3.5" /> {t('s4m.desirabledifficulty.09')}
                 </Button>
 
                 <Button
@@ -457,7 +464,7 @@ export function DesirableDifficultyStudio({
                   disabled={!userAttempt.trim()}
                   onClick={handleEvaluateAttempt}
                 >
-                  <Zap className="me-1.5 h-4 w-4" /> Evaluate Retrieval Attempt
+                  <Zap className="me-1.5 h-4 w-4" /> {t('s4m.desirabledifficulty.10')}
                 </Button>
               </div>
             </Panel>
@@ -494,25 +501,33 @@ export function DesirableDifficultyStudio({
                 {/* Telemetry Chips */}
                 <div className="panel-inset grid grid-cols-2 gap-2 p-3 text-xs">
                   <div>
-                    <span className="text-10 text-tertiary block">Storage Delta</span>
+                    <span className="text-10 text-tertiary block">
+                      {t('s4m.desirabledifficulty.11')}
+                    </span>
                     <span className="font-mono font-bold text-status-success-text dark:text-status-success-text">
                       +{sessionState.lastTelemetry.storageDelta} SS
                     </span>
                   </div>
                   <div>
-                    <span className="text-10 text-tertiary block">Retention Multiplier</span>
+                    <span className="text-10 text-tertiary block">
+                      {t('s4m.desirabledifficulty.12')}
+                    </span>
                     <span className="font-mono font-bold text-ac-text">
                       {sessionState.lastTelemetry.retentionMultiplier}x
                     </span>
                   </div>
                   <div>
-                    <span className="text-10 text-tertiary block">Cognitive Effort</span>
+                    <span className="text-10 text-tertiary block">
+                      {t('s4m.desirabledifficulty.13')}
+                    </span>
                     <span className="font-mono font-semibold text-strong">
                       {sessionState.lastTelemetry.cognitiveEffortIndex} / 100
                     </span>
                   </div>
                   <div>
-                    <span className="text-10 text-tertiary block">Desirable Difficulty</span>
+                    <span className="text-10 text-tertiary block">
+                      {t('s4m.desirabledifficulty.14')}
+                    </span>
                     <span className="font-semibold text-strong">
                       {sessionState.lastTelemetry.isDesirablyDifficult ? 'Mastered ✨' : 'Standard'}
                     </span>
@@ -522,7 +537,7 @@ export function DesirableDifficultyStudio({
                 {/* Reference Solution Comparison */}
                 <div className="space-y-1.5 pt-2 border-t border-neutral-200/40 dark:border-(--hub-border)/40">
                   <span className="text-10 font-bold uppercase text-tertiary tracking-wider">
-                    Canonical Reference Solution:
+                    {t('s4m.desirabledifficulty.15')}
                   </span>
                   <div className="panel-inset p-2.5 text-xs text-body">
                     <Markdown>{currentRung.referenceSolution}</Markdown>
@@ -542,24 +557,23 @@ export function DesirableDifficultyStudio({
                 <div className="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-600/10 text-ac-text">
                   <Brain className="h-6 w-6" />
                 </div>
-                <h4 className="text-sm font-semibold text-strong">Active Retrieval Primer</h4>
-                <p className="text-xs text-tertiary max-w-xs">
-                  Generate your synthesis from memory without consulting the solution. High effort
-                  maximizes synaptic long-term potentiation.
-                </p>
+                <h4 className="text-sm font-semibold text-strong">
+                  {t('s4m.desirabledifficulty.16')}
+                </h4>
+                <p className="text-xs text-tertiary max-w-xs">{t('s4m.desirabledifficulty.17')}</p>
               </Panel>
             )}
 
             {/* Concept Overview Card */}
             <Panel className="p-4 space-y-2">
               <span className="text-10 font-bold uppercase text-tertiary tracking-wider">
-                Canonical Mechanism
+                {t('s4m.desirabledifficulty.18')}
               </span>
               <p className="text-xs text-body leading-relaxed">
                 {currentChallenge.canonicalDefinition}
               </p>
               <div className="pt-2 flex items-center justify-between text-11 text-tertiary">
-                <span>Domain Analogy:</span>
+                <span>{t('s4m.desirabledifficulty.19')}</span>
                 <span className="font-semibold text-strong">{currentChallenge.analogyDomain}</span>
               </div>
             </Panel>
@@ -576,11 +590,9 @@ export function DesirableDifficultyStudio({
               <div className="flex items-center justify-between">
                 <div>
                   <h4 className="text-sm font-semibold text-strong">
-                    Bjork Memory Phase-Space (SS vs RS)
+                    {t('s4m.desirabledifficulty.20')}
                   </h4>
-                  <p className="text-xs text-tertiary">
-                    Simulate elapsed time to observe decay of momentary accessibility.
-                  </p>
+                  <p className="text-xs text-tertiary">{t('s4m.desirabledifficulty.21')}</p>
                 </div>
                 <Badge tone="cyan">{sessionState.challengeIds.length} Concepts Tracked</Badge>
               </div>
@@ -589,7 +601,7 @@ export function DesirableDifficultyStudio({
               <div className="space-y-1">
                 {/* Axis labels sit outside the plot so they never overprint the corner labels */}
                 <div className="text-10 font-bold uppercase text-faint tracking-wider">
-                  Storage Strength (SS: 0-100) ↑
+                  {t('s4m.desirabledifficulty.22')}
                 </div>
                 <div className="relative aspect-video w-full rounded-xl border border-neutral-200/80 dark:border-(--hub-border)/80 bg-white/60 dark:bg-(--hub-panel)/60 p-3 overflow-hidden shadow-inner">
                   {/* Quadrant Lines */}
@@ -598,22 +610,22 @@ export function DesirableDifficultyStudio({
 
                   {/* Quadrant Backdrops */}
                   <div className="absolute top-2 start-3 text-9 font-semibold text-status-success-text/70 dark:text-status-success-text/70">
-                    DESIRABLE SWEET SPOT
+                    {t('s4m.desirabledifficulty.23')}
                     <br />
                     (High SS / Low RS)
                   </div>
                   <div className="absolute top-2 end-3 text-end text-9 font-semibold text-status-info-text/70 dark:text-status-info-text/70">
-                    OVERLEARNED FLUENCY
+                    {t('s4m.desirabledifficulty.24')}
                     <br />
                     (High SS / High RS)
                   </div>
                   <div className="absolute bottom-4 start-3 text-9 font-semibold text-faint">
-                    EXTINCT TRACE
+                    {t('s4m.desirabledifficulty.25')}
                     <br />
                     (Low SS / Low RS)
                   </div>
                   <div className="absolute bottom-4 end-3 text-end text-9 font-semibold text-status-warning-text/70 dark:text-status-warning-text/70">
-                    FLUENCY TRAP
+                    {t('s4m.desirabledifficulty.26')}
                     <br />
                     (Low SS / High RS)
                   </div>
@@ -659,7 +671,7 @@ export function DesirableDifficultyStudio({
                   })}
                 </div>
                 <div className="text-end text-10 font-bold uppercase text-faint tracking-wider">
-                  Retrieval Strength (RS: 0-1.0) →
+                  {t('s4m.desirabledifficulty.27')}
                 </div>
               </div>
 
@@ -667,7 +679,8 @@ export function DesirableDifficultyStudio({
               <div className="panel p-4 space-y-2">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-semibold text-strong flex items-center gap-1.5">
-                    <Clock className="h-4 w-4 text-status-info-text" /> Simulated Elapsed Time:
+                    <Clock className="h-4 w-4 text-status-info-text" />{' '}
+                    {t('s4m.desirabledifficulty.28')}
                   </span>
                   <span className="font-mono font-bold text-strong">
                     {simulatedElapsedHours} hours ({(simulatedElapsedHours / 24).toFixed(1)} days)
@@ -683,15 +696,17 @@ export function DesirableDifficultyStudio({
                   onChange={(e) => setSimulatedElapsedHours(Number(e.target.value))}
                 />
                 <div className="flex justify-between text-10 text-tertiary">
-                  <span>0 hrs (Immediate)</span>
-                  <span>7 days (168h)</span>
-                  <span>14 days (336h)</span>
-                  <span>30 days (720h)</span>
+                  <span>{t('s4m.desirabledifficulty.29')}</span>
+                  <span>{t('s4m.desirabledifficulty.30')}</span>
+                  <span>{t('s4m.desirabledifficulty.31')}</span>
+                  <span>{t('s4m.desirabledifficulty.32')}</span>
                 </div>
                 <p className="text-11 text-tertiary mt-1">
-                  Notice how time decays <em>Retrieval Strength</em> while <em>Storage Strength</em>{' '}
-                  remains durable. This decay creates the <strong>Desirable Difficulty</strong>{' '}
-                  opportunity for high-yield retrieval practice!
+                  {t('s4m.desirabledifficulty.33')} <em>{t('s4m.desirabledifficulty.34')}</em>{' '}
+                  {t('s4m.desirabledifficulty.35')} <em>{t('s4m.desirabledifficulty.36')}</em>{' '}
+                  remains durable. This decay creates the{' '}
+                  <strong>{t('s4m.desirabledifficulty.37')}</strong> opportunity for high-yield
+                  retrieval practice!
                 </p>
               </div>
             </Panel>
@@ -701,25 +716,24 @@ export function DesirableDifficultyStudio({
           <div className="lg:col-span-5 flex flex-col gap-4">
             <Panel className="p-4 space-y-3">
               <h4 className="text-sm font-semibold text-strong flex items-center gap-2">
-                <Award className="h-4 w-4 text-ac-text" /> Bjork Formulation Breakdown
+                <Award className="h-4 w-4 text-ac-text" /> {t('s4m.desirabledifficulty.38')}
               </h4>
               <div className="space-y-2 text-xs text-body">
                 <div className="rounded-md border border-neutral-200/40 dark:border-(--hub-border)/40 bg-neutral-100/20 dark:bg-(--hub-panel-2)/20 p-2.5">
                   <div className="font-mono font-semibold text-ac-text text-11">
-                    t_halfLife = 24 × (1 + SS / 12)^1.35
+                    {t('s4m.desirabledifficulty.39')}
                   </div>
                   <div className="text-10 text-tertiary mt-1">
-                    Storage Strength lengthens decay half-life super-linearly from hours to years.
+                    {t('s4m.desirabledifficulty.40')}
                   </div>
                 </div>
 
                 <div className="rounded-md border border-neutral-200/40 dark:border-(--hub-border)/40 bg-neutral-100/20 dark:bg-(--hub-panel-2)/20 p-2.5">
                   <div className="font-mono font-semibold text-status-success-text dark:text-status-success-text text-11">
-                    ΔSS = 12 × TierMultiplier × (1.05 - RS) × Headroom
+                    {t('s4m.desirabledifficulty.41')}
                   </div>
                   <div className="text-10 text-tertiary mt-1">
-                    Inverse accessibility: The harder it is to retrieve (lower RS), the greater the
-                    consolidation into Storage Strength.
+                    {t('s4m.desirabledifficulty.42')}
                   </div>
                 </div>
               </div>
@@ -730,30 +744,30 @@ export function DesirableDifficultyStudio({
               <Panel className="p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <h4 className="text-xs font-semibold text-strong uppercase tracking-wider">
-                    Active Concept Telemetry
+                    {t('s4m.desirabledifficulty.43')}
                   </h4>
                   <Badge tone="cyan">{currentMemory.quadrant.replace(/_/g, ' ')}</Badge>
                 </div>
 
                 <div className="space-y-1.5 text-xs">
                   <div className="flex justify-between">
-                    <span className="text-tertiary">Title:</span>
+                    <span className="text-tertiary">{t('s4m.desirabledifficulty.44')}</span>
                     <span className="font-medium text-strong">{currentChallenge.title}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-tertiary">Storage Strength (SS):</span>
+                    <span className="text-tertiary">{t('s4m.desirabledifficulty.45')}</span>
                     <span className="font-mono font-bold text-strong">
                       {currentMemory.storageStrength} / 100
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-tertiary">Initial RS:</span>
+                    <span className="text-tertiary">{t('s4m.desirabledifficulty.46')}</span>
                     <span className="font-mono text-strong">
                       {(currentMemory.retrievalStrength * 100).toFixed(0)}%
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-tertiary">Simulated Decayed RS:</span>
+                    <span className="text-tertiary">{t('s4m.desirabledifficulty.47')}</span>
                     <span className="font-mono font-semibold text-ac-text">
                       {(
                         calculateRetrievalStrengthDecay(
@@ -766,13 +780,13 @@ export function DesirableDifficultyStudio({
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-tertiary">Half-Life Projection:</span>
+                    <span className="text-tertiary">{t('s4m.desirabledifficulty.48')}</span>
                     <span className="font-mono text-strong">
                       {calculateStorageHalfLifeHours(currentMemory.storageStrength)} hrs
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-tertiary">Target ΔSS on Retrieval:</span>
+                    <span className="text-tertiary">{t('s4m.desirabledifficulty.49')}</span>
                     <span className="font-mono font-bold text-status-success-text dark:text-status-success-text">
                       +{currentMemory.projectedStorageDelta} SS
                     </span>
@@ -793,13 +807,11 @@ export function DesirableDifficultyStudio({
               <div className="flex items-center justify-between">
                 <div>
                   <h4 className="text-sm font-semibold text-strong">
-                    Empirical Testing Effect (Roediger & Karpicke 2006)
+                    {t('s4m.desirabledifficulty.50')}
                   </h4>
-                  <p className="text-xs text-tertiary">
-                    Generative Retrieval Practice (Study-Test) vs Passive Restudying (Study-Study).
-                  </p>
+                  <p className="text-xs text-tertiary">{t('s4m.desirabledifficulty.51')}</p>
                 </div>
-                <Badge tone="violet">Science Grounded</Badge>
+                <Badge tone="violet">{t('s4m.desirabledifficulty.52')}</Badge>
               </div>
 
               {/* Interval Buttons */}
@@ -837,7 +849,7 @@ export function DesirableDifficultyStudio({
                 <div className="panel p-4 space-y-2">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-semibold text-tertiary">
-                      Passive Restudy (Study-Study)
+                      {t('s4m.desirabledifficulty.53')}
                     </span>
                     <span className="font-mono font-bold text-strong">
                       {crucibleIntervalDays < 0.1
@@ -872,7 +884,7 @@ export function DesirableDifficultyStudio({
                 <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4 space-y-2">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-semibold text-status-success-text dark:text-status-success-text flex items-center gap-1.5">
-                      <Sparkles className="h-4 w-4" /> Generative Retrieval Practice (Study-Test)
+                      <Sparkles className="h-4 w-4" /> {t('s4m.desirabledifficulty.54')}
                     </span>
                     <span className="font-mono font-bold text-status-success-text dark:text-status-success-text">
                       {crucibleIntervalDays < 0.1
@@ -910,31 +922,27 @@ export function DesirableDifficultyStudio({
           <div className="lg:col-span-5 flex flex-col gap-4">
             <Panel className="p-5 space-y-3">
               <h4 className="text-sm font-semibold text-strong flex items-center gap-2">
-                <BookOpen className="h-4 w-4 text-ac-text" /> Key Empirical Findings
+                <BookOpen className="h-4 w-4 text-ac-text" /> {t('s4m.desirabledifficulty.55')}
               </h4>
               <div className="space-y-2 text-xs text-tertiary leading-relaxed">
                 <p>
-                  <strong>1. The Fluency Paradox:</strong> Students who restudy predict they will
-                  remember far more than students who test themselves, yet at 1 week the testing
-                  group outperforms restudying by <strong>~50%</strong>.
+                  <strong>{t('s4m.desirabledifficulty.56')}</strong>{' '}
+                  {t('s4m.desirabledifficulty.57')} <strong>~50%</strong>.
                 </p>
                 <p>
-                  <strong>2. Desirable Difficulty Invariant:</strong> Conditions that make learning
-                  feel easy in the short term often produce superficial encoding. Conditions that
-                  introduce difficulty and friction (generation, spacing, interleaving) enhance
-                  long-term retention.
+                  <strong>{t('s4m.desirabledifficulty.58')}</strong>{' '}
+                  {t('s4m.desirabledifficulty.59')}
                 </p>
                 <p>
-                  <strong>3. Potentiation of Errors:</strong> Even an unsuccessful retrieval attempt
-                  primes the brain to absorb and encode corrective feedback significantly more
-                  durably than passive reading.
+                  <strong>{t('s4m.desirabledifficulty.60')}</strong>{' '}
+                  {t('s4m.desirabledifficulty.61')}
                 </p>
               </div>
             </Panel>
 
             <Panel className="p-4 space-y-2">
               <span className="text-10 font-bold uppercase text-tertiary tracking-wider">
-                Generative Ladder Friction Multipliers
+                {t('s4m.desirabledifficulty.62')}
               </span>
               <div className="space-y-1.5 text-xs">
                 {TIER_ORDER.map((tier) => {
@@ -961,10 +969,10 @@ export function DesirableDifficultyStudio({
           <Panel className="p-5">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200/40 dark:border-(--hub-border)/40 pb-4">
               <div>
-                <h4 className="text-sm font-semibold text-strong">FSRS Generative Review Deck</h4>
-                <p className="text-xs text-tertiary">
-                  Generated cards with boosted initial stability from deliberate retrieval practice.
-                </p>
+                <h4 className="text-sm font-semibold text-strong">
+                  {t('s4m.desirabledifficulty.63')}
+                </h4>
+                <p className="text-xs text-tertiary">{t('s4m.desirabledifficulty.64')}</p>
               </div>
 
               <div className="flex items-center gap-2">
@@ -973,14 +981,14 @@ export function DesirableDifficultyStudio({
                   onClick={handleCopyCardsJSON}
                   disabled={fsrsCards.length === 0}
                 >
-                  <Copy className="me-1.5 h-3.5 w-3.5" /> Copy JSON
+                  <Copy className="me-1.5 h-3.5 w-3.5" /> {t('s4m.desirabledifficulty.65')}
                 </Button>
                 <Button
                   variant="primary"
                   onClick={handleExportToDeck}
                   disabled={fsrsCards.length === 0}
                 >
-                  <Download className="me-1.5 h-3.5 w-3.5" /> Export to Review Engine
+                  <Download className="me-1.5 h-3.5 w-3.5" /> {t('s4m.desirabledifficulty.66')}
                 </Button>
               </div>
             </div>
@@ -997,11 +1005,10 @@ export function DesirableDifficultyStudio({
                 <div className="flex h-12 w-12 items-center justify-center rounded-full bg-neutral-100 dark:bg-(--hub-panel-2) text-tertiary">
                   <Sparkles className="h-6 w-6" />
                 </div>
-                <h5 className="text-sm font-semibold text-strong">No Generative Cards Yet</h5>
-                <p className="text-xs text-tertiary max-w-sm">
-                  Complete retrieval challenges in the Generative Ladder tab. Each successful
-                  attempt will automatically synthesize an FSRS review card with enhanced stability!
-                </p>
+                <h5 className="text-sm font-semibold text-strong">
+                  {t('s4m.desirabledifficulty.67')}
+                </h5>
+                <p className="text-xs text-tertiary max-w-sm">{t('s4m.desirabledifficulty.68')}</p>
                 <Button
                   variant="primary"
                   onClick={() => {
@@ -1032,7 +1039,7 @@ export function DesirableDifficultyStudio({
 
                       <div className="space-y-1">
                         <div className="text-10 font-bold uppercase text-tertiary tracking-wider">
-                          Front Prompt
+                          {t('s4m.desirabledifficulty.69')}
                         </div>
                         <div className="text-xs text-body font-medium">
                           <Markdown>{card.front}</Markdown>
@@ -1041,7 +1048,7 @@ export function DesirableDifficultyStudio({
 
                       <div className="space-y-1 pt-2 border-t border-neutral-200/30 dark:border-(--hub-border)/30">
                         <div className="text-10 font-bold uppercase text-tertiary tracking-wider">
-                          Back Synthesis
+                          {t('s4m.desirabledifficulty.70')}
                         </div>
                         <div className="text-xs text-body">
                           <Markdown>{card.back}</Markdown>

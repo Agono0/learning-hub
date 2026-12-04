@@ -27,6 +27,7 @@ import { analyzeDualCoding, type DualCodingAnalysis } from '@learning-hub/core/d
 import { apiGet, apiSend } from '@/lib/transport'
 import { hapticLight, hapticMedium } from '@/platform/haptics'
 import { Badge } from '@/ui/Feedback'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface DualCodingCanvasStudioProps {
   initialConcept?: string
@@ -72,6 +73,7 @@ export function DualCodingCanvasStudio({
   onClose,
   isOpen = true,
 }: DualCodingCanvasStudioProps) {
+  const { t } = useAppTranslator()
   const [concept, setConcept] = useState(initialConcept)
   const [verbalText, setVerbalText] = useState(initialVerbalText)
   const [activeTool, setActiveTool] = useState<ToolType>('pen')
@@ -519,7 +521,7 @@ export function DualCodingCanvasStudio({
           <div>
             <div className="flex items-center gap-2">
               <h3 dir="auto" className="text-base font-bold text-neutral-900 dark:text-neutral-100">
-                Paivio Dual-Coding Studio
+                {t('s4m.dualcodingcanvas.14')}
               </h3>
               <Badge tone="accent">
                 +{((analysis.compositeRetention - analysis.verbalRetention) * 100).toFixed(0)}%
@@ -527,15 +529,14 @@ export function DualCodingCanvasStudio({
               </Badge>
             </div>
             <p dir="auto" className="text-xs text-tertiary dark:text-faint">
-              Allan Paivio (1971) Dual-Trace Synthesis · Independent Verbal &amp; Imagistic
-              Retention
+              {t('s4m.dualcodingcanvas.15')}
             </p>
           </div>
         </div>
 
         {onClose && (
           <IconButton
-            label="Close studio"
+            label={t('s4m.dualcodingcanvas.01')}
             onClick={onClose}
             className="rounded-lg hover:bg-neutral-100 hover:text-neutral-700 dark:text-faint dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
           >
@@ -548,37 +549,37 @@ export function DualCodingCanvasStudio({
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-xl bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-200/60 dark:border-indigo-900/40 text-xs">
         <div>
           <span dir="auto" className="font-semibold text-neutral-600 dark:text-faint block">
-            Verbal Trace Only (P_v):
+            {t('s4m.dualcodingcanvas.16')}
           </span>
           <div className="text-lg font-mono font-bold text-neutral-900 dark:text-neutral-100">
             {Math.round(analysis.verbalRetention * 100)}%
           </div>
           <span dir="auto" className="text-11 text-tertiary">
-            Language channel alone
+            {t('s4m.dualcodingcanvas.17')}
           </span>
         </div>
 
         <div>
           <span dir="auto" className="font-semibold text-neutral-600 dark:text-faint block">
-            Dual-Coded Trace (1 - (1-Pv)(1-Pimg)):
+            {t('s4m.dualcodingcanvas.18')}
           </span>
           <div className="text-lg font-mono font-bold text-status-success-text dark:text-status-success-text">
             {Math.round(analysis.compositeRetention * 100)}%
           </div>
           <span dir="auto" className="text-11 text-tertiary">
-            Composite dual recall
+            {t('s4m.dualcodingcanvas.19')}
           </span>
         </div>
 
         <div>
           <span dir="auto" className="font-semibold text-neutral-600 dark:text-faint block">
-            Forgetting Reduction:
+            {t('s4m.dualcodingcanvas.20')}
           </span>
           <div className="text-lg font-mono font-bold text-ac-text dark:text-indigo-400">
             {analysis.forgettingReductionFactor.toFixed(1)}x Less Forgetting
           </div>
           <span dir="auto" className="text-11 text-tertiary">
-            Mayer &amp; Paivio retention gain
+            {t('s4m.dualcodingcanvas.21')}
           </span>
         </div>
       </div>
@@ -593,14 +594,14 @@ export function DualCodingCanvasStudio({
               htmlFor="dual-coding-concept-input"
               className="block text-xs font-semibold uppercase tracking-wider text-tertiary"
             >
-              Verbal Concept / Cue
+              {t('s4m.dualcodingcanvas.22')}
             </label>
             <input
               id="dual-coding-concept-input"
               type="text"
               value={concept}
               onChange={(e) => setConcept(e.target.value)}
-              placeholder="Concept title..."
+              placeholder={t('s4m.dualcodingcanvas.02')}
               className="w-full px-3.5 py-2 text-sm rounded-xl bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-300 dark:border-neutral-700 text-neutral-900 dark:text-neutral-100 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/40"
             />
           </div>
@@ -611,13 +612,13 @@ export function DualCodingCanvasStudio({
               htmlFor="dual-coding-verbal-input"
               className="block text-xs font-semibold uppercase tracking-wider text-tertiary"
             >
-              Verbal Proposition / Definition
+              {t('s4m.dualcodingcanvas.23')}
             </label>
             <textarea
               id="dual-coding-verbal-input"
               value={verbalText}
               onChange={(e) => setVerbalText(e.target.value)}
-              placeholder="Enter detailed verbal proposition..."
+              placeholder={t('s4m.dualcodingcanvas.03')}
               rows={4}
               className="w-full px-3.5 py-2.5 text-xs rounded-xl bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-300 dark:border-neutral-700 text-neutral-900 dark:text-neutral-100 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/40 resize-y leading-relaxed"
             />
@@ -631,7 +632,7 @@ export function DualCodingCanvasStudio({
                 className="font-semibold text-neutral-700 dark:text-secondary flex items-center gap-1.5"
               >
                 <Sparkles className="h-3.5 w-3.5 text-ac-text" />
-                Recommended Visual Modality:
+                {t('s4m.dualcodingcanvas.24')}
               </span>
               <Badge tone="accent">{analysis.recommendedModality.replace('_', ' ')}</Badge>
             </div>
@@ -646,7 +647,7 @@ export function DualCodingCanvasStudio({
               dir="auto"
               className="text-11 font-semibold uppercase tracking-wider text-tertiary block"
             >
-              Quick Structural Templates:
+              {t('s4m.dualcodingcanvas.25')}
             </span>
             <div className="flex flex-wrap gap-1.5">
               <button
@@ -654,21 +655,21 @@ export function DualCodingCanvasStudio({
                 onClick={() => handleApplyPreset('flow')}
                 className="px-2.5 py-1 text-xs font-medium rounded-lg bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-neutral-700 dark:text-secondary transition"
               >
-                Sequential Flow (A → B → C)
+                {t('s4m.dualcodingcanvas.26')}
               </button>
               <button
                 type="button"
                 onClick={() => handleApplyPreset('matrix')}
                 className="px-2.5 py-1 text-xs font-medium rounded-lg bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-neutral-700 dark:text-secondary transition"
               >
-                2x2 Matrix
+                {t('s4m.dualcodingcanvas.27')}
               </button>
               <button
                 type="button"
                 onClick={() => handleApplyPreset('hierarchy')}
                 className="px-2.5 py-1 text-xs font-medium rounded-lg bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-neutral-700 dark:text-secondary transition"
               >
-                Hierarchy Tree
+                {t('s4m.dualcodingcanvas.28')}
               </button>
             </div>
           </div>
@@ -681,7 +682,7 @@ export function DualCodingCanvasStudio({
             {/* Tools */}
             <div className="flex items-center gap-1">
               <IconButton
-                label="Pen Tool"
+                label={t('s4m.dualcodingcanvas.04')}
                 size="sm"
                 variant="bare"
                 onClick={() => setActiveTool('pen')}
@@ -690,12 +691,12 @@ export function DualCodingCanvasStudio({
                     ? 'bg-white dark:bg-neutral-700 text-ac-text dark:text-indigo-400 shadow-2xs font-bold'
                     : 'text-tertiary hover:text-neutral-700 dark:text-faint'
                 }`}
-                title="Pen Tool"
+                title={t('s4m.dualcodingcanvas.05')}
               >
                 <Pencil className="h-4 w-4" />
               </IconButton>
               <IconButton
-                label="Rectangle Box"
+                label={t('s4m.dualcodingcanvas.06')}
                 size="sm"
                 variant="bare"
                 onClick={() => setActiveTool('rect')}
@@ -704,12 +705,12 @@ export function DualCodingCanvasStudio({
                     ? 'bg-white dark:bg-neutral-700 text-ac-text dark:text-indigo-400 shadow-2xs'
                     : 'text-tertiary hover:text-neutral-700 dark:text-faint'
                 }`}
-                title="Rectangle Box"
+                title={t('s4m.dualcodingcanvas.07')}
               >
                 <Square className="h-4 w-4" />
               </IconButton>
               <IconButton
-                label="Circle Node"
+                label={t('s4m.dualcodingcanvas.08')}
                 size="sm"
                 variant="bare"
                 onClick={() => setActiveTool('circle')}
@@ -718,12 +719,12 @@ export function DualCodingCanvasStudio({
                     ? 'bg-white dark:bg-neutral-700 text-ac-text dark:text-indigo-400 shadow-2xs'
                     : 'text-tertiary hover:text-neutral-700 dark:text-faint'
                 }`}
-                title="Circle Node"
+                title={t('s4m.dualcodingcanvas.09')}
               >
                 <Circle className="h-4 w-4" />
               </IconButton>
               <IconButton
-                label="Arrow Pointer"
+                label={t('s4m.dualcodingcanvas.10')}
                 size="sm"
                 variant="bare"
                 onClick={() => setActiveTool('arrow')}
@@ -732,7 +733,7 @@ export function DualCodingCanvasStudio({
                     ? 'bg-white dark:bg-neutral-700 text-ac-text dark:text-indigo-400 shadow-2xs'
                     : 'text-tertiary hover:text-neutral-700 dark:text-faint'
                 }`}
-                title="Arrow Pointer"
+                title={t('s4m.dualcodingcanvas.11')}
               >
                 <MoveUpRight className="h-4 w-4" />
               </IconButton>
@@ -760,9 +761,9 @@ export function DualCodingCanvasStudio({
             {/* Actions */}
             <div className="flex items-center gap-1">
               <IconButton
-                label="Undo last element"
+                label={t('s4m.dualcodingcanvas.12')}
                 size="sm"
-                title="Undo"
+                title={t('s4m.dualcodingcanvas.13')}
                 onClick={handleUndo}
                 disabled={elements.length === 0}
                 className="rounded-lg hover:bg-neutral-200/50 hover:text-neutral-700 dark:text-faint dark:hover:bg-neutral-700/50"
@@ -775,7 +776,7 @@ export function DualCodingCanvasStudio({
                 disabled={elements.length === 0}
                 className="text-xs px-2 py-1 text-tertiary hover:text-danger-text dark:text-faint disabled:opacity-40 transition"
               >
-                Clear
+                {t('s4m.dualcodingcanvas.29')}
               </button>
             </div>
           </div>
@@ -827,17 +828,17 @@ export function DualCodingCanvasStudio({
               <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-tertiary p-4 text-center">
                 <Palette className="h-8 w-8 mb-2 opacity-40 text-indigo-400" />
                 <span dir="auto" className="text-xs font-medium">
-                  Draw your visual anchor or click a template above
+                  {t('s4m.dualcodingcanvas.30')}
                 </span>
                 <span dir="auto" className="text-11 opacity-75">
-                  Non-verbal imagery trace potentiates recall
+                  {t('s4m.dualcodingcanvas.31')}
                 </span>
               </div>
             )}
           </div>
 
           <div className="flex items-center justify-between text-11 text-faint px-1">
-            <span dir="auto">600x400 vector resolution · Touch &amp; stylus compatible</span>
+            <span dir="auto">{t('s4m.dualcodingcanvas.32')}</span>
             <span dir="auto">{elements.length} visual entities</span>
           </div>
         </div>
@@ -851,16 +852,13 @@ export function DualCodingCanvasStudio({
               role="alert"
               className="flex flex-wrap items-center gap-2 text-xs text-rose-600 dark:text-rose-400"
             >
-              <span dir="auto">
-                Could not load your decks. Saving would guess a deck, so it is disabled until the
-                list loads.
-              </span>
+              <span dir="auto">{t('s4m.dualcodingcanvas.33')}</span>
               <button
                 type="button"
                 onClick={() => void refetchDecks()}
                 className="underline underline-offset-2"
               >
-                Retry
+                {t('s4m.dualcodingcanvas.34')}
               </button>
             </div>
           ) : decksData?.decks ? (
@@ -891,7 +889,7 @@ export function DualCodingCanvasStudio({
             className="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg shadow-xs flex items-center gap-1.5 transition"
           >
             <Save className="h-3.5 w-3.5" />
-            <span dir="auto">Save Dual-Coded Flashcard</span>
+            <span dir="auto">{t('s4m.dualcodingcanvas.35')}</span>
           </button>
         </div>
       </div>
