@@ -172,6 +172,30 @@ git fetch origin main && git merge origin/main && git diff --stat origin/main..H
 Then check that every path in that list is a file you meant to touch. A file you did not edit
 appearing as added or deleted is a stale branch, not a change of yours.
 
+## 9. A rejected push leaves the pull request on the old head
+
+Opening a pull request does not prove the remote branch is the tree you tested. A rebase after a
+push makes the next `git push` a non-fast-forward, and the push exits non-zero while the pull
+request is created perfectly well from the old head. Two merges went through that way in one night:
+one carried a level function nothing called, the other lost a prune commit. So two checks, both
+cheap, and neither optional:
+
+```bash
+# Before merging: the pull request holds the tree you gated.
+git rev-parse HEAD                       # local head you ran the gates on
+gh pr view <n> --json headRefOid -q .headRefOid   # or the API's .head.sha
+# They must be the same sha. Not "close", not "it should be" - the same.
+
+# After merging: the merged commit is the change you meant.
+git fetch origin main
+git diff --stat <squash-sha>^ <squash-sha>        # only your files, no deletions
+git show origin/main:<file-you-changed> | grep <a-symbol-you-added>
+```
+
+A push that prints `! [rejected]` and a pull request that says "Create a pull request for ..." are
+not success messages. Read the push exit code before you open the pull request, and compare the
+head sha before you merge.
+
 ## Reporting what you ran
 
 For each command: the exact command, the file or project it covered, the exit code, and the peak if
