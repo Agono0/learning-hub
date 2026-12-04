@@ -62,7 +62,7 @@ export function HeadingAnchorsView({
                 <button
                   type="button"
                   aria-label={t('anchor.copyLink')}
-                  className="rounded border border-neutral-300 px-1.5 py-0.5 hover:bg-neutral-100 dark:border-neutral-600 dark:hover:bg-neutral-800"
+                  className="min-h-9 shrink-0 whitespace-nowrap rounded border border-neutral-300 px-1.5 py-0.5 hover:bg-neutral-100 dark:border-neutral-600 dark:hover:bg-neutral-800"
                   onClick={() => onCopy(anchor)}
                 >
                   {copiedId === anchor.anchorId ? t('s6aj.anchors.copied') : t('anchor.copyLink')}

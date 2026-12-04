@@ -95,6 +95,7 @@ export function HomeNoteBanner({
     >
       <span>
         {note.text}
+        {'\u00a0'}
         {note.link && (
           <a href={note.link} className="ms-2 underline" target="_blank" rel="noreferrer">
             {note.link}
@@ -149,7 +150,7 @@ export function HomeCustomizeView({
                 type="button"
                 aria-label={`${t('s6aj.home.up')} ${entry.kind}`}
                 disabled={index === 0}
-                className="rounded border border-neutral-300 px-1.5 py-0.5 disabled:opacity-30 dark:border-neutral-600"
+                className="min-h-9 min-w-9 rounded border border-neutral-300 px-1.5 py-0.5 disabled:opacity-30 dark:border-neutral-600"
                 onClick={() => onMove?.(entry.kind, index - 1)}
               >
                 ↑
@@ -158,14 +159,14 @@ export function HomeCustomizeView({
                 type="button"
                 aria-label={`${t('s6aj.home.down')} ${entry.kind}`}
                 disabled={index === layout.length - 1}
-                className="rounded border border-neutral-300 px-1.5 py-0.5 disabled:opacity-30 dark:border-neutral-600"
+                className="min-h-9 min-w-9 rounded border border-neutral-300 px-1.5 py-0.5 disabled:opacity-30 dark:border-neutral-600"
                 onClick={() => onMove?.(entry.kind, index + 1)}
               >
                 ↓
               </button>
               <button
                 type="button"
-                className="rounded border border-neutral-300 px-1.5 py-0.5 dark:border-neutral-600"
+                className="min-h-9 rounded border border-neutral-300 px-2.5 py-0.5 dark:border-neutral-600"
                 onClick={() => onToggle?.(entry.kind, !entry.visible)}
               >
                 {entry.visible ? t('s6aj.home.hide') : t('s6aj.home.show')}
