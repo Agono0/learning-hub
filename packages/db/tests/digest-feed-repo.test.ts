@@ -32,7 +32,7 @@ function seed(opts: { threadBy: string }) {
     { id: 't1', workspaceId: workspace.id, pageId: page.id, createdBy: opts.threadBy },
     { now: 1_000 },
   )
-  return { page }
+  return { page, workspace }
 }
 
 const feed = (pageIds: string[], until = 10_000) =>
@@ -64,8 +64,8 @@ describe('digest feed', () => {
   })
 
   it('lists a resolution of a thread the reader opened as one settled line', () => {
-    const { page } = seed({ threadBy: 'me' })
-    resolveCommentThread('t1', 'other', { now: 4_000 })
+    const { page, workspace } = seed({ threadBy: 'me' })
+    resolveCommentThread({ id: 't1', workspaceId: workspace.id, actorId: 'other' }, { now: 4_000 })
     const [event] = feed([page.id])
     expect(event).toMatchObject({ id: 'resolutions:t1', section: 'resolutions', settled: true })
   })
