@@ -95,7 +95,7 @@ export const ar: Record<string, string> = {
     'المرسل المسموح يمرّ حتى في يوم مزدحم، ويصلك تنبيه مرة واحدة عند بلوغ الحد.',
   'capture.mail.addressWarning': 'يمكن لأي شخص يملك هذا العنوان أن يضيف عناصر إلى مكتبتك.',
   'capture.mail.previousAddress': 'العنوان القديم {address} يتوقف عن استقبال البريد في {time}.',
-  'capture.mail.heldNoticeOne': 'رسالة واحدة محتجَزة ({reason})',
+  'capture.mail.heldNoticeOne': '{count} رسالة محتجَزة ({reason})',
   'capture.mail.heldNotice': '{count} رسائل محتجَزة ({reason})',
   'capture.mail.holdShort.sender-hourly': 'حد الساعة',
   'capture.mail.holdShort.daily-messages': 'الحد اليومي',
