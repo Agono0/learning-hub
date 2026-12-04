@@ -102,6 +102,17 @@ export function publishedPageLevel(workspaceId: string, now: number): number {
 }
 
 /**
+ * Rewrite the level for each workspace an expiry sweep took pages out of. The sweep runs on a public
+ * read, which is the only takedown path with no owner behind it, so the usage screen would otherwise
+ * keep showing a page that stopped answering until the owner's next publish.
+ */
+export function recordExpiredPageLevels(expired: { workspaceId: string }[], now: number): void {
+  for (const workspaceId of new Set(expired.map((row) => row.workspaceId))) {
+    recordPublishedPageLevel(workspaceId, now)
+  }
+}
+
+/**
  * Write the level meter after a publish succeeded, so the usage screen agrees with the rows. Never
  * read this back for a check: the check computes the level from the rows (see the header).
  */

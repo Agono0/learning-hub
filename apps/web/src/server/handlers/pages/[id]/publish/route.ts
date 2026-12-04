@@ -353,6 +353,9 @@ export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
       reason: 'parent_unpublished',
       now,
     })
+    // The rows just changed, so the level is rewritten: a usage screen that still shows the page
+    // the owner just took down is the number they argue with.
+    recordPublishedPageLevel(workspaceId, now)
     return Response.json({ publish: stateOf(plan.record, now), revokedChildren })
   })
 })
