@@ -31,6 +31,9 @@ export default defineConfig({
   },
   test: {
     setupFiles: ['./tests/setup/i18n-catalogs.ts'],
+    // A lane filtering to a node test path leaves the DOM project with nothing to run, and an empty
+    // run is not a failure. It is a run-level flag, so it sits here rather than on a project.
+    passWithNoTests: true,
     // Two projects, one runner. The node suite keeps its glob and environment; the DOM suite runs
     // in happy-dom with the same aliases and JSX runtime. Before this the .tsx files were collected
     // only by vitest.dom.config.ts, which nothing in `check` and nothing in CI ever called, so 115
@@ -55,9 +58,6 @@ export default defineConfig({
           globals: true,
           environment: 'happy-dom',
           testTimeout: 120000,
-          // A lane filtering to a node test path leaves this project with nothing to run, and an
-          // empty project is not a failure.
-          passWithNoTests: true,
         },
       },
     ],

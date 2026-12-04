@@ -135,8 +135,8 @@ const body = renderToStaticMarkup(
             h(
               'span',
               { className: 'flex items-center gap-1.5' },
-              h(Badge, { tone: 'accent' }, 'Deck'),
-              h(Badge, { tone: 'neutral' }, 'CC-BY-4.0'),
+              h(Badge, { tone: 'accent', children: 'Deck' }),
+              h(Badge, { tone: 'neutral', children: 'CC-BY-4.0' }),
             ),
             h('span', { className: 'text-xs text-tertiary' }, 'By Fixture Learner'),
           ),

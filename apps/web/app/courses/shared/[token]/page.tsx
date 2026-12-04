@@ -53,7 +53,7 @@ function SharedCourse() {
   const enrol = async () => {
     setBusy(true)
     try {
-      await apiSend(`/api/courses/shared/${token}/enrol`, {})
+      await apiSend(`/api/courses/shared/${token}/enrol`, 'POST', {})
       setEnrolled(true)
     } catch {
       setState('withdrawn')
