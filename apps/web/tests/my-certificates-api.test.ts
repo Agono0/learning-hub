@@ -29,7 +29,7 @@ beforeAll(async () => {
     client.insert(db.enrollments).values({ courseId, userId, state: 'active' }).run()
     client
       .insert(db.certificates)
-      .values({ courseId, code, issuedAt: '2026-05-01T00:00:00.000Z', snapshot: {} })
+      .values({ courseId, userId, code, issuedAt: '2026-05-01T00:00:00.000Z', snapshot: {} })
       .run()
   }
   R = await import('../src/server/handlers/curriculum/my-certificates/route')

@@ -10,7 +10,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { ownerHeaders } from './helpers/principal'
+import { ownerActorId, ownerHeaders } from './helpers/principal'
 import { proposeFieldsFromPaste } from '@learning-hub/core/forms'
 
 const Req = (u: string | URL, init: RequestInit = {}) =>
@@ -57,7 +57,7 @@ async function makeForm() {
         post({
           databaseId: 'db-paste',
           workspaceId: 'ws-paste',
-          ownerId: 'u-paste',
+          ownerId: ownerActorId(),
           title: 'Pasted',
           properties,
         }),

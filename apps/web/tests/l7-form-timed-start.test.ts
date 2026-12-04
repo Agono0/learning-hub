@@ -70,14 +70,22 @@ const properties = [
   { id: 'p1', name: 'Name', type: 'text', config: {}, position: 'a', deletedAt: null },
 ]
 
+/**
+ * Publishing costs one of the workspace's published pages and a workspace may hold five (USE-001
+ * rule 8, `published_pages`), so every published form here gets a workspace of its own. They all
+ * sharing one 'ws-timed' ran into that limit on the sixth publish and answered 403.
+ */
+let workspaceSeq = 0
+
 /** A published form with one field, timed when `minutes` is given. */
 async function makePublished(minutes: number | null) {
+  const n = ++workspaceSeq
   const created = await H.forms.POST(
     Req(
       url('/api/forms'),
       post({
-        databaseId: 'db-timed',
-        workspaceId: 'ws-timed',
+        databaseId: `db-timed-${n}`,
+        workspaceId: `ws-timed-${n}`,
         ownerId: ownerActorId(),
         title: 'Quiz',
         properties,
