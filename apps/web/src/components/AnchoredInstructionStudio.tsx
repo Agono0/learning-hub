@@ -194,36 +194,43 @@ export function AnchoredInstructionStudio() {
           <div className="flex items-center gap-2">
             <Badge tone="accent">Difficulty: {activeCase.difficulty}</Badge>
             <Badge tone="violet">{activeCase.embeddedData.length} Data Points</Badge>
-            <Badge tone="cyan">{activeCase.subGoalHierarchy.length} Sub-Goals</Badge>
+            <Badge
+              tone="cyan"
+              className="border border-neutral-300 bg-neutral-100 text-neutral-800 dark:border-transparent dark:bg-transparent dark:text-inherit"
+            >
+              {activeCase.subGoalHierarchy.length} Sub-Goals
+            </Badge>
           </div>
         </div>
 
         {/* 4-Tab Navigation */}
-        <Tabs
-          label="Anchored Instruction Studio Tabs"
-          value={activeTab}
-          onChange={(tab) =>
-            setActiveTab(tab as 'anchor' | 'subgoals' | 'sensitivity' | 'synthesis')
-          }
-          items={[
-            {
-              key: 'anchor',
-              label: '1. Narrative Anchor & Clues',
-            },
-            {
-              key: 'subgoals',
-              label: '2. Sub-Goal Decomposition',
-            },
-            {
-              key: 'sensitivity',
-              label: '3. What-If Sensitivity Tester',
-            },
-            {
-              key: 'synthesis',
-              label: '4. Mission Decision & FSRS Deck',
-            },
-          ]}
-        />
+        <div className="[&_.panel-inset]:bg-neutral-100 dark:[&_.panel-inset]:bg-transparent [&_.panel-inset]:border-neutral-300 dark:[&_.panel-inset]:border-(--hub-border) [&_[role=tab][aria-selected=false]]:text-neutral-700 dark:[&_[role=tab][aria-selected=false]]:text-neutral-300 [&_[role=tab][aria-selected=true]]:text-neutral-900 dark:[&_[role=tab][aria-selected=true]]:text-white [&_[role=tab][aria-selected=true]]:shadow-[inset_0_-3px_0_0_var(--color-neutral-700)] dark:[&_[role=tab][aria-selected=true]]:shadow-[inset_0_-3px_0_0_var(--color-neutral-200)]">
+          <Tabs
+            label="Anchored Instruction Studio Tabs"
+            value={activeTab}
+            onChange={(tab) =>
+              setActiveTab(tab as 'anchor' | 'subgoals' | 'sensitivity' | 'synthesis')
+            }
+            items={[
+              {
+                key: 'anchor',
+                label: '1. Narrative Anchor & Clues',
+              },
+              {
+                key: 'subgoals',
+                label: '2. Sub-Goal Decomposition',
+              },
+              {
+                key: 'sensitivity',
+                label: '3. What-If Sensitivity Tester',
+              },
+              {
+                key: 'synthesis',
+                label: '4. Mission Decision & FSRS Deck',
+              },
+            ]}
+          />
+        </div>
 
         {/* Tab 1: Narrative Anchor & Clues */}
         {activeTab === 'anchor' && (
