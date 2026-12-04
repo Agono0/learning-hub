@@ -84,11 +84,7 @@ const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 createRoot(document.getElementById('root') as HTMLElement).render(
   <QueryClientProvider client={qc}>
     <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-6">
-      {Page ? (
-        <Page params={Promise.resolve({ id: 'fixture' })} />
-      ) : (
-        <p>no page for {route}</p>
-      )}
+      {Page ? <Page params={Promise.resolve({ id: 'fixture' })} /> : <p>no page for {route}</p>}
     </div>
   </QueryClientProvider>,
 )

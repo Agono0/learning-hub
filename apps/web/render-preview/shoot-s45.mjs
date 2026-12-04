@@ -83,12 +83,20 @@ for (const route of routes)
         path.join(out, 'report.jsonl'),
         JSON.stringify(report[report.length - 1]) + '\n',
       )
-      console.log(fname, `sw=${m.sw} cw=${m.cw}`, `latin=${m.latinLines.length}`, m.errors ? '' : '')
+      console.log(
+        fname,
+        `sw=${m.sw} cw=${m.cw}`,
+        `latin=${m.latinLines.length}`,
+        m.errors ? '' : '',
+      )
       await ctx.close()
     }
 await browser.close()
 fs.writeFileSync(
-  path.join(out, 's45-report' + (only ? '-' + only.replace(/\W+/g, '_').slice(0, 40) : '') + '.json'),
+  path.join(
+    out,
+    's45-report' + (only ? '-' + only.replace(/\W+/g, '_').slice(0, 40) : '') + '.json',
+  ),
   JSON.stringify(report, null, 1),
 )
 console.log(`${report.length} shots`)
