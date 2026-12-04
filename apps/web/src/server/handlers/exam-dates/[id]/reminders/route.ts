@@ -9,7 +9,7 @@
  *      cancelled, settled rows stay as history (ARE-426 rule 4).
  */
 import { examDatesRepo, examRemindersRepo } from '@learning-hub/db'
-import { validateReminderSettings } from '@learning-hub/core/exam-dates'
+import { validateReminderSettings, type ExamReminderSettings } from '@learning-hub/core/exam-dates'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { reconcileRemindersForDate, routeId, type IdContext } from '../../_shared'
@@ -43,7 +43,7 @@ export const PUT = withRoute(async (req: Request, ctx: IdContext) => {
   if (violations.length > 0) {
     return Response.json({ error: 'Invalid reminder settings', violations }, { status: 400 })
   }
-  examRemindersRepo.saveExamReminderSettings(id, settings)
+  examRemindersRepo.saveExamReminderSettings(id, settings as ExamReminderSettings)
   const callerZone = new URL(req.url).searchParams.get('zone')
   reconcileRemindersForDate(date, Date.now(), callerZone ?? date.zoneId ?? 'UTC')
   const rows = examRemindersRepo.listExamReminders(id)

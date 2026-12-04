@@ -20,6 +20,7 @@ import {
   planReminderReconcile,
   validateReminderSettings,
   type ExamReminderSettings,
+  type ReminderMilestone,
   type ExamReminderTarget,
   type PlannedReminder,
   type StoredReminder,
@@ -50,9 +51,10 @@ export function getExamReminderSettings(
     .from(examDateReminderSettings)
     .where(eq(examDateReminderSettings.examDateId, examDateId))
     .get()
-  if (!row) return { ...DEFAULT_REMINDER_SETTINGS, milestones: [...DEFAULT_REMINDER_SETTINGS.milestones] }
+  if (!row)
+    return { ...DEFAULT_REMINDER_SETTINGS, milestones: [...DEFAULT_REMINDER_SETTINGS.milestones] }
   return {
-    milestones: row.milestones,
+    milestones: row.milestones as ReminderMilestone[],
     morningOf: row.morningOf,
     morningTime: row.morningTime,
   }
@@ -159,7 +161,9 @@ export function cancelExamRemindersFor(examDateId: number, opts: ExamReminderOpt
   const db = opts.db ?? getDb()
   return db
     .delete(examDateReminders)
-    .where(and(eq(examDateReminders.examDateId, examDateId), eq(examDateReminders.state, 'pending')))
+    .where(
+      and(eq(examDateReminders.examDateId, examDateId), eq(examDateReminders.state, 'pending')),
+    )
     .returning({ id: examDateReminders.id })
     .all().length
 }
