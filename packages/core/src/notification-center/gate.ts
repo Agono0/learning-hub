@@ -93,6 +93,8 @@ export const CHANNEL_DEEP_LINK: Readonly<Record<NotificationChannelId, string>> 
   achievement: '/metrics',
   league: '/leagues',
   form_responses: '/forms',
+  // A capture waiting to send, or a share that failed, opens the inbox with the item selected.
+  capture_waiting: '/inbox',
   // Collaboration channels (spec 09 COL-021) all open the comment inbox, which groups them.
   collab_mention: '/comments',
   collab_reply: '/comments',

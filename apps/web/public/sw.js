@@ -41,6 +41,7 @@ const NOTIFICATION_ROUTES = [
   '/focus',
   '/forms',
   '/ideas',
+  '/inbox',
   '/leagues',
   '/metrics',
   '/review',

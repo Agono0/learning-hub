@@ -1129,6 +1129,11 @@ export const en: Record<string, string> = {
   'notifications.channel.achievement.description': 'Announces an achievement you earned',
   'notifications.channel.achievement.maxFrequency': 'Once per achievement',
   'notifications.channel.achievement.offConsequence': 'Achievements show only inside the app',
+  'notifications.channel.capture_waiting.description':
+    'Tells you how many shared captures are waiting to send, or that one could not be sent',
+  'notifications.channel.capture_waiting.maxFrequency': 'One notice that updates its count',
+  'notifications.channel.capture_waiting.offConsequence':
+    'You will not be told when a shared capture is waiting or fails to send',
   'notifications.channel.league.description': 'Reports league results and rank changes',
   'notifications.channel.league.maxFrequency': 'At most once a week',
   'notifications.channel.league.offConsequence': 'League results show only inside the app',

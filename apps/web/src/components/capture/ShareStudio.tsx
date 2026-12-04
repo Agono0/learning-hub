@@ -88,6 +88,11 @@ import { shareHandoffStore } from '@/lib/share-handoff-idb'
 import { createShareRetryScheduler, type ShareRetryScheduler } from '@/lib/share-retry-schedule'
 import { OUTBOX_ACCOUNT, drainLocalOutbox, localOutboxStore } from '@/lib/capture-outbox-store'
 import { apiGet, apiSend } from '@/lib/transport'
+import {
+  captureNotification,
+  queueSharedFile,
+  showCaptureNotification,
+} from '@/lib/share-attachment'
 import { Badge, Callout } from '@/ui/Feedback'
 import { Button } from '@/ui/Button'
 import { Panel } from '@/ui/Panel'
@@ -458,12 +463,23 @@ export function ShareStudio() {
       setStatus('The outbox is full, so this share waits for the next launch.')
       return
     }
+    // CAP-11: the shared photo follows its capture on the outbox, so the bytes are not lost.
+    const fileQueued = await queueSharedFile(localOutboxStore, {
+      handoffId: arrived.handoffId,
+      mimeType: item.mimeType,
+      captureClientId: clientId,
+      now: Date.now() + 1,
+    })
     await drainLocalOutbox()
     await refresh()
     if (arrived.handoffId !== null) {
       await shareHandoffStore.remove(arrived.handoffId)
-      // The item is in the outbox, so the kept file is no longer needed (SHR-003 rule 2).
-      void apiSend(`${HANDOFF_PATH}?handoff=${arrived.handoffId}`, 'DELETE').catch(() => undefined)
+      // The item is in the outbox, so the kept file is no longer needed (SHR-003 rule 2). When the
+      // bytes could not be read the temp copy stays, so the file is not thrown away unsent.
+      if (fileQueued !== 'unavailable')
+        void apiSend(`${HANDOFF_PATH}?handoff=${arrived.handoffId}`, 'DELETE').catch(
+          () => undefined,
+        )
     }
     const tap: SheetTap = 'save'
     const action = sheetAction(tap)
@@ -510,6 +526,20 @@ export function ShareStudio() {
   const waiting = waitingNotification(pending.length)
   const firstFailure = failed[0]
   const failure = firstFailure === undefined ? null : failedNotification('delivery failed')
+  // CAP-11: one notice through the worker, only when permission is already granted. The count line
+  // for waiting captures, the reason alone for a failure; the capture text never reaches it.
+  const noticeItemId = (firstFailure ?? pending[0])?.clientId ?? null
+  const noticeFailed = failure === null ? null : failure.reason
+  const noticeWaiting = waiting.count
+  useEffect(() => {
+    void showCaptureNotification(
+      captureNotification({
+        waiting: noticeWaiting,
+        failedReason: noticeFailed,
+        itemId: noticeItemId,
+      }),
+    )
+  }, [noticeWaiting, noticeFailed, noticeItemId])
   const retryDecision = shareManualRetry(false)
   const retryEntry =
     firstFailure === undefined ? null : (schedulerRef.current?.entry(firstFailure.clientId) ?? null)
