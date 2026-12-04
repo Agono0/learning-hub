@@ -72,7 +72,7 @@ describe('quotes library direction and copy', () => {
     // themselves are pinned here, so removing them is as visible as changing the words.
     const { t } = createTranslator('ar')
     expect(stripIsolates(t('quotes.card.author', { author: 'قائل' }))).toBe('— قائل')
-    expect(stripIsolates(t('quotes.card.quote', { text: 'نص' }))).toBe('“نص”')
+    expect(stripIsolates(t('quotes.card.quote', { text: 'مقتطف' }))).toBe('“مقتطف”')
     expect(t('quotes.card.author', { author: 'قائل' })).toContain('\u2068')
   })
 
