@@ -296,7 +296,7 @@ export function CaptureMailPanel() {
               <span>{item.sender}</span>
               <span className="text-sm opacity-70">{item.subject}</span>
               <span className="text-sm opacity-70">
-                {new Date(item.receivedAt).toLocaleDateString()}
+                {new Date(item.receivedAt).toLocaleDateString(t.locale)}
               </span>
               <Button
                 variant="ghost"
