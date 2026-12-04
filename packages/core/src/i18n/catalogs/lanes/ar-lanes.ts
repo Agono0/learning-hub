@@ -225,6 +225,7 @@ import { ar as ar_s4_studio_labels } from './s4-studio-labels.ar'
 import { ar as ar_s4_system_leftovers } from './s4-system-leftovers.ar'
 import { ar as ar_s40_billing_copy } from './s40-billing-copy.ar'
 import { ar as ar_s40_diagnostics_copy } from './s40-diagnostics-copy.ar'
+import { ar as ar_s54_hud_keys } from './s54-hud-keys.ar'
 import { ar as ar_t1_study_sync } from './t1-study-sync.ar'
 import { ar as ar_t4_reachability } from './t4-reachability.ar'
 import { ar as ar_t5_platform_edges } from './t5-platform-edges.ar'
@@ -456,6 +457,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_s4_system_leftovers,
   ar_s40_billing_copy,
   ar_s40_diagnostics_copy,
+  ar_s54_hud_keys,
   ar_t1_study_sync,
   ar_t4_reachability,
   ar_t5_platform_edges,
