@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, waitFor } from '@testing-library/react'
 import { CATALOGS, registerCatalog } from '@learning-hub/core/i18n'
 import { LANE_FILES } from '@learning-hub/core/i18n/catalogs/lanes/files'
+import { FIXED_COPY } from '@learning-hub/core/interference'
 import { stripBidi } from '../helpers/bidi'
 
 const DATA = {
@@ -27,11 +28,18 @@ const DATA = {
         cueSimilarity: 0.91,
         targetSimilarity: null,
         evidence: { verdict: 'interfering', exposedFailRate: 0.6, otherFailRate: 0.2 },
-        advice: { headline: 'Server advice headline', steps: ['Server step'] },
+        advice: {
+          headline: FIXED_COPY['interference.copy.sameCue.headline'],
+          steps: ['Server step 1 with "card words"', FIXED_COPY['interference.copy.sameCue.drill']],
+        },
       },
     ],
   },
-  report: { headline: 'Server headline', advice: ['Server advice'], caveats: ['Server caveat'] },
+  report: {
+    headline: 'Server headline',
+    advice: ['Server advice', FIXED_COPY['interference.copy.advice.reviewOrder']],
+    caveats: ['Server caveat', FIXED_COPY['interference.copy.caveat.spelling']],
+  },
   drills: [{ a: 7, b: 9, days: 3, correct: 4, total: 5, accuracy: 0.8 }],
 }
 
@@ -44,6 +52,8 @@ vi.mock('next/navigation', () => ({
   usePathname: () => '/interference',
   useSearchParams: () => new URLSearchParams(''),
 }))
+
+const FIXED_COPY_ENGLISH = Object.values(FIXED_COPY)
 
 const lane = LANE_FILES['interference-page']!
 
@@ -77,6 +87,7 @@ describe('interference page language', () => {
     expect(text).toContain('Fails 60% right after the other card versus 20% otherwise.')
     expect(text).toContain('12 cards compared. 1 pair dismissed. 2 pairs confirmed.')
     expect(text).toContain('#7 and #9: 4 of 5 right (80%) over 3 days')
+    expect(text).toContain(FIXED_COPY['interference.copy.sameCue.headline'])
   })
 
   it('Arabic: the chrome, the plurals and the percentages are Arabic and in place', async () => {
@@ -90,6 +101,13 @@ describe('interference page language', () => {
     expect(text).toContain('تفشل بنسبة 60٪ بعد ظهور البطاقة الأخرى مباشرة، مقابل 20٪ في غير ذلك.')
     expect(text).toContain('قورنت 12 بطاقة. استُبعد زوج واحد. أُكِّد زوجان.')
     expect(text).toContain('#7 و#9: 4 من 5 صحيحة (80٪) خلال 3 أيام')
+    // Fixed core sentences are Arabic, composed ones (card words) stay as the core wrote them.
+    expect(text).toContain('استخدم خيار ترتيب المراجعة')
+    expect(text).toContain('تُطابَق الكلمات بحسب الإملاء')
+    expect(text).toContain('سؤال يكاد يكون هو نفسه بإجابات مختلفة')
+    expect(text).toContain('شغّل تدريب التمييز أدناه مرة واحدة')
+    expect(text).toContain('Server step 1 with "card words"')
+    for (const english of FIXED_COPY_ENGLISH) expect(text).not.toContain(english)
     for (const english of ['Drill this pair', 'Not a problem', 'Undo choice', 'Loading']) {
       expect(text).not.toContain(english)
     }

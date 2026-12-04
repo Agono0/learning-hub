@@ -4,6 +4,7 @@
  * apart (Underwood 1957: spacing the competing items reduces interference).
  */
 import { jaccard, orderedPair, pairKey, tokens, type InfCard, type PairKind } from './cues'
+import { FIXED_COPY } from './copy'
 
 export interface DiffWords {
   onlyA: string[]
@@ -37,35 +38,33 @@ export function adviceFor(kind: PairKind, cueDiff: DiffWords, targetDiff: DiffWo
   switch (kind) {
     case 'near-duplicate':
       return {
-        headline: 'These two cards ask nearly the same thing.',
-        steps: ['Merge them or delete one. Reviewing both only doubles the work.'],
+        headline: FIXED_COPY['interference.copy.nearDuplicate.headline'],
+        steps: [FIXED_COPY['interference.copy.nearDuplicate.step']],
       }
     case 'same-cue-different-target':
       return {
-        headline:
-          'Almost the same question with different answers. Learning one makes the other harder.',
+        headline: FIXED_COPY['interference.copy.sameCue.headline'],
         steps: [
           `Rewrite each cue so it carries the detail that picks its own answer.${cueBits}`,
-          'Run the discrimination drill below once, then review the two on different days.',
-          'Add a one-line contrast to each answer ("not X, because ...").',
+          FIXED_COPY['interference.copy.sameCue.drill'],
+          FIXED_COPY['interference.copy.sameCue.contrast'],
         ],
       }
     case 'same-target-different-cue':
       return {
-        headline:
-          'Two different cues lead to the same answer. That is usually fine, but each cue is weaker.',
+        headline: FIXED_COPY['interference.copy.sameTarget.headline'],
         steps: [
-          'Check that both cards are needed. Keep both if they test different routes to the answer.',
-          'If one is a rewording of the other, merge them.',
+          FIXED_COPY['interference.copy.sameTarget.check'],
+          FIXED_COPY['interference.copy.sameTarget.merge'],
         ],
       }
     case 'lookalike':
       return {
-        headline: 'Both the question and the answer look alike, so they are easy to swap.',
+        headline: FIXED_COPY['interference.copy.lookalike.headline'],
         steps: [
           `Make the answers explicitly different in form (a number, a first letter, an image).${targetDiff.onlyA.length || targetDiff.onlyB.length ? ` The answers differ in "${targetDiff.onlyA.join(' ') || '(nothing)'}" versus "${targetDiff.onlyB.join(' ') || '(nothing)'}".` : ''}${cueBits}`,
-          'Learn one until it is stable, then introduce the other.',
-          'Run the discrimination drill below.',
+          FIXED_COPY['interference.copy.lookalike.stable'],
+          FIXED_COPY['interference.copy.lookalike.drill'],
         ],
       }
   }

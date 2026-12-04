@@ -4,7 +4,7 @@
  * and the three distinct evidence lines can be tested without a browser.
  */
 import type { Translator } from '@learning-hub/core/i18n'
-import type { Evidence, PairReport } from '@learning-hub/core/interference'
+import { fixedCopyKey, type Evidence, type PairReport } from '@learning-hub/core/interference'
 
 /** The four lookalike kinds, in the page's own words. */
 export const PAIR_KIND_LABEL: Record<PairReport['kind'], string> = {
@@ -59,4 +59,14 @@ export function evidenceLine(evidence: Evidence, t?: PairT): string {
       ? 'interference.evidence.noSignal'
       : 'interference.evidence.insufficient'
   return t ? t(key) : EN_LABELS[key]!
+}
+
+/**
+ * A sentence the core wrote, in the translator's language when it is one of the core's fixed
+ * sentences. Text composed at runtime (counts, card words) is not in that table and is returned as
+ * it came, in English.
+ */
+export function serverText(text: string, t?: PairT): string {
+  const key = fixedCopyKey(text)
+  return t && key ? t(key) : text
 }
