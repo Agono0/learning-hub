@@ -11,7 +11,8 @@ export const en: Record<string, string> = {
   'cognitive.help.notificationCap.line': 'Caps how many notifications reach you in a day.',
   'cognitive.help.undoWindow.line': 'How long a delete stays undoable before it is final.',
   'cognitive.simple.settingLabel': 'Simple mode',
-  'cognitive.simple.settingDescription': 'Hide advanced settings and controls. Search still finds them.',
+  'cognitive.simple.settingDescription':
+    'Hide advanced settings and controls. Search still finds them.',
 }
 
 export const ar: Record<string, string> = {

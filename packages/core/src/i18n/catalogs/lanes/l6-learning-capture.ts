@@ -1130,7 +1130,8 @@ export const ar: Record<string, string> = {
   'l6.reader.annotationsHidden': 'التعليقات مخفية. لم يُحذف شيء.',
   'l6.reader.pages': 'الصفحات',
   // التراجع عن الاستيراد (المواصفة 17.70 IRS-002)
-  'l6.importUndo.last': 'آخر استيراد: {name}، {n, plural, zero {بدون بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}}.',
+  'l6.importUndo.last':
+    'آخر استيراد: {name}، {n, plural, zero {بدون بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}}.',
   'l6.importUndo.button': 'تراجع عن الاستيراد',
   'l6.importUndo.confirmTitle': 'التراجع عن هذا الاستيراد؟',
   'l6.importUndo.confirm': 'هل تحذف المجموعة {name} وبطاقاتها وعددها {n}؟',

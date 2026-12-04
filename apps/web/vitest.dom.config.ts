@@ -32,6 +32,7 @@ export default defineConfig({
     ],
   },
   test: {
+    setupFiles: ['./tests/setup/i18n-catalogs.ts'],
     include: ['tests/**/*.test.tsx'],
     globals: true,
     environment: 'happy-dom',

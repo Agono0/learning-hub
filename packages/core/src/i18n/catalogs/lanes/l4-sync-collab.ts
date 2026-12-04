@@ -31,8 +31,7 @@ export const en: Record<string, string> = {
     'Some changes from your other devices did not arrive. This device will pick them up the next time it syncs.',
   // The queue behind that warning: how much is still waiting, and a way to ask again now.
   'nearby.held.title': 'History still arriving',
-  'nearby.held.waiting':
-    '{count, plural, one {Waiting on # item} other {Waiting on # items}}',
+  'nearby.held.waiting': '{count, plural, one {Waiting on # item} other {Waiting on # items}}',
   'nearby.held.none': 'Nothing is waiting.',
   'nearby.held.check': 'Check now',
   'nearby.held.reason': 'Reason: {reason}',
@@ -147,8 +146,10 @@ export const en: Record<string, string> = {
     'Sync with {name} stopped while {stage}. Check the sync log before trying again.',
   'nearby.session.alreadyActive': 'A sync with {name} is already running.',
   'nearby.session.queued': 'Waiting to sync with {name}. Place {n} in the queue.',
-  'nearby.session.hosting': 'Waiting for {name} to connect. This device is announcing itself on the network.',
-  'nearby.session.hostingNoAnnounce': 'Ready for {name}, but nothing is announcing this device on the network yet. Open the app on that device on the same network.',
+  'nearby.session.hosting':
+    'Waiting for {name} to connect. This device is announcing itself on the network.',
+  'nearby.session.hostingNoAnnounce':
+    'Ready for {name}, but nothing is announcing this device on the network yet. Open the app on that device on the same network.',
   'nearby.session.limited':
     'That device tried again too soon after the last sync. Try again in a minute.',
   'nearby.session.startError': 'The sync could not start. Try again.',
@@ -312,7 +313,8 @@ export const ar: Record<string, string> = {
   'nearby.session.alreadyActive': 'توجد مزامنة جارية بالفعل مع {name}.',
   'nearby.session.queued': 'في انتظار المزامنة مع {name}. الترتيب {n} في الصف.',
   'nearby.session.hosting': 'في انتظار اتصال {name}. هذا الجهاز يعلن عن نفسه على الشبكة.',
-  'nearby.session.hostingNoAnnounce': 'هذا الجهاز جاهز لـ {name}، لكن لا شيء يعلن عنه على الشبكة بعد. افتح التطبيق على ذلك الجهاز على نفس الشبكة.',
+  'nearby.session.hostingNoAnnounce':
+    'هذا الجهاز جاهز لـ {name}، لكن لا شيء يعلن عنه على الشبكة بعد. افتح التطبيق على ذلك الجهاز على نفس الشبكة.',
   'nearby.session.limited':
     'حاول ذلك الجهاز مرة أخرى بعد المزامنة الأخيرة بوقت قصير. حاول بعد دقيقة.',
   'nearby.session.startError': 'تعذر بدء المزامنة. حاول مرة أخرى.',
