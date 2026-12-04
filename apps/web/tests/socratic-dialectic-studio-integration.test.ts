@@ -71,6 +71,20 @@ describe('Socratic Dialectic Studio & Toulmin Argumentation Surfaces', () => {
       expect(html).toContain('Toggle Audio Cues')
     })
 
+    it('scopes the dark token ramp to the studio root', () => {
+      // Intentional dark surface (ux-audit D1). Without the `dark` scope, light mode measured
+      // 1.2-1.9:1 on the studio's token text (AA floor 4.5:1); with it, /debate measures 0
+      // failing text leaves in both themes. The root className is a literal "cx(...)" string,
+      // so the assertion pins the class at the string head where it parses.
+      const html = renderToString(
+        React.createElement(SocraticDialecticStudio, {
+          initialCaseSlug: sampleCase.slug,
+        }),
+      )
+
+      expect(html).toContain('class="dark cx(')
+    })
+
     it('renders workspace tabs for transcript, toulmin graph, lakatos lab, and protege', () => {
       const html = renderToString(
         React.createElement(SocraticDialecticStudio, {
