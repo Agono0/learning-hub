@@ -54,15 +54,36 @@ jobs:
       - name: Install Playwright browsers
         run: bash scripts/ci-retry.sh npx playwright install --with-deps chromium
 
-      # Rendered against `next dev`, not the production bundle the ui job in ci.yml uses, because
-      # `next build` does not complete on this tree today: Turbopack fails the app-client worker
-      # chunk for apps/web/src/hub/worker.ts (renameSync, unlinkSync and writeFileSync from node:fs
-      # are not exported for the browser target). That is a product build defect, reported to the
-      # orchestra rather than worked around here. Once it is fixed, put the build step back and set
-      # LH_PROD: '1', and the job renders the production bundle like the merge gate does.
+      # Turbopack cannot build this tree today: apps/web/src/server/handlers/backup/safety-store.ts
+      # imports renameSync, unlinkSync and writeFileSync from node:fs, the client shim
+      # apps/web/src/platform/shims/node-builtins.ts exports none of the three, and the handler is
+      # reachable from the hub client worker through handlers-registry.ts. Turbopack fails the
+      # build and the dev compile on that chunk; webpack does not resolve the browser target the
+      # same way, so it is tried first. That defect is reported to the orchestra, not patched here.
+      #
+      # If the webpack build produces a BUILD_ID the specs run against the production bundle
+      # (`next start`, what the merge gate serves); if it does not, they run against `next dev`.
+      - name: Build (webpack)
+        id: build
+        continue-on-error: true
+        working-directory: apps/web
+        run: npx next build --webpack
+
+      - name: Pick the server mode
+        id: mode
+        run: |
+          if [ -f apps/web/.next/BUILD_ID ]; then
+            echo "lh_prod=1" >> "$GITHUB_OUTPUT"
+            echo "Serving the production build from the webpack build."
+          else
+            echo "lh_prod=" >> "$GITHUB_OUTPUT"
+            echo "No production build; serving next dev. Turbopack is expected to fail this tree."
+          fi
 
       # The section's surfaces and the two screens that had no browser spec before this branch.
       - name: Playwright shots at 1280 and 360
+        env:
+          LH_PROD: ${{ steps.mode.outputs.lh_prod }}
         run: |
           npm run test:ui --workspace @learning-hub/web -- \
             tests/ui/exam-profiles-sitting.spec.ts \
