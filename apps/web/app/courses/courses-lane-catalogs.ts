@@ -19,7 +19,9 @@
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_l9_courses_social } from '@learning-hub/core/i18n/catalogs/lanes/l9-courses-social'
+import { en as en_lms_discussion } from '@learning-hub/core/i18n/catalogs/lanes/lms-discussion'
 
 registerLaneCatalogs({
   'l9-courses-social': en_l9_courses_social,
+  'lms-discussion': en_lms_discussion,
 })
