@@ -6,6 +6,9 @@
  * parked item explains why retrying will not help, and the console never shows content.
  */
 
+import { QUEUE_POISON_ATTEMPTS } from './queue-durability'
+import type { OutboxItem } from './capture-outbox'
+
 export const CONSOLE_SELECTION_MAX = 50
 
 export interface ConsoleItem {
@@ -16,6 +19,41 @@ export interface ConsoleItem {
   attempts: number
   code: string | null
   state: 'pending' | 'parked' | 'failed'
+}
+
+/**
+ * The last segment of the path an item was queued for, which is the kind a row shows. A capture
+ * queued for `/api/capture/quick` is a `quick`; nothing here guesses at content.
+ */
+function kindOfPath(path: string): string {
+  const parts = path.split('?')[0].split('/').filter(Boolean)
+  return parts.length === 0 ? 'capture' : parts[parts.length - 1]
+}
+
+/** The size of what is queued, in bytes of its JSON body. */
+function byteSizeOf(body: unknown): number {
+  const text = JSON.stringify(body ?? null)
+  return new TextEncoder().encode(text).length
+}
+
+/**
+ * One queued capture as the console shows it. The queue's own states become the console's: anything
+ * not failed is pending, a failure is failed until it has burned every try the queue allows, and
+ * after that it is parked, which is the queue's own poison threshold rather than a second number
+ * invented here. Nothing about the body is copied out except its size (rules 1 and 5).
+ */
+export function consoleItemFromOutbox(item: OutboxItem): ConsoleItem {
+  const state =
+    item.state !== 'failed' ? 'pending' : item.tries >= QUEUE_POISON_ATTEMPTS ? 'parked' : 'failed'
+  return {
+    id: item.clientId,
+    kind: kindOfPath(item.path),
+    byteSize: byteSizeOf(item.body),
+    capturedAt: item.queuedAt,
+    attempts: item.tries,
+    code: item.code ?? null,
+    state,
+  }
 }
 
 /** A row with plain words for the code and no content (rules 1 and 5). */
