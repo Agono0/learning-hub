@@ -235,7 +235,9 @@ export function SkillsHUD({
             <Sparkles className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
             <span>
               {t('s57.skillshud.21')}
-              <strong><bdi dir="ltr">/{lastResult.suggestedNextSkill}</bdi></strong>
+              <strong>
+                <bdi dir="ltr">/{lastResult.suggestedNextSkill}</bdi>
+              </strong>
             </span>
           </div>
           {onSelectNextSkill && (
