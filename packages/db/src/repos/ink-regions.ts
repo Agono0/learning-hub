@@ -5,17 +5,20 @@
  * here passes `checkRegionDraft` first, so a region the screen refuses is not stored by another caller either.
  * Removal is a tombstone (`deleted_at`): sync carries it and `restoreRegion` brings the same id and label back.
  */
-import { and, asc, eq, isNull, sql } from 'drizzle-orm'
+import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm'
 import {
   MAX_REGIONS_PER_PAGE,
+  checkNoteLink,
   checkRegionDraft,
+  deadNoteIds,
+  type NoteLinkError,
   type Region,
   type RegionCheckError,
   type RegionDraft,
   type RegionKind,
 } from '@learning-hub/core/zones/index'
 import { getDb, type LearningHubDB } from '../index'
-import { inkRegions, type InkRegionRow } from '../schema'
+import { inkRegions, notes, type InkRegionRow } from '../schema'
 import { withTransaction } from '../transaction'
 import { pageKeyOf } from './ink'
 
@@ -211,4 +214,141 @@ export function restoreRemovedRegion(
       .run()
     return toRegion({ ...row, deletedAt: null }, pageNo)
   })
+}
+
+export type NoteLinkResult =
+  | { ok: true; region: Region }
+  | { ok: false; error: NoteLinkError | 'not-found' | 'note_not_found' }
+
+function liveRow(t: LearningHubDB, key: string, regionKey: string) {
+  return t
+    .select()
+    .from(inkRegions)
+    .where(
+      and(
+        eq(inkRegions.pageKey, key),
+        eq(inkRegions.regionKey, regionKey),
+        isNull(inkRegions.deletedAt),
+      ),
+    )
+    .get()
+}
+
+function writeNoteIds(
+  t: LearningHubDB,
+  row: InkRegionRow,
+  ids: string[],
+  at: string,
+): InkRegionRow {
+  t.update(inkRegions)
+    .set({ noteIdsJson: JSON.stringify(ids), updatedAt: at })
+    .where(eq(inkRegions.id, row.id))
+    .run()
+  return { ...row, noteIdsJson: JSON.stringify(ids), updatedAt: at }
+}
+
+/** ZNE-005 rule 1, the region side: link a region to a note that exists. Linking twice changes nothing. */
+export function linkRegionToNote(
+  input: { ownerType: string; ownerId: string; page: number; regionId: string; noteId: string },
+  opts: Opts = {},
+): NoteLinkResult {
+  const at = (opts.now ?? new Date()).toISOString()
+  const key = pageKeyOf(input.ownerType, input.ownerId, input.page)
+  return withTransaction((tx) => {
+    const t = (opts.db ?? tx) as unknown as LearningHubDB
+    const row = liveRow(t, key, input.regionId)
+    if (!row) return { ok: false, error: 'not-found' } as const
+    const region = toRegion(row, input.page)
+    const bad = checkNoteLink(region, input.noteId)
+    if (bad) return { ok: false, error: bad } as const
+    const exists = t
+      .select({ id: notes.id })
+      .from(notes)
+      .where(eq(notes.id, Number(input.noteId)))
+      .get()
+    if (!exists) return { ok: false, error: 'note_not_found' } as const
+    if (region.noteIds.includes(input.noteId)) return { ok: true, region } as const
+    const saved = writeNoteIds(t, row, [...region.noteIds, input.noteId], at)
+    return { ok: true, region: toRegion(saved, input.page) } as const
+  })
+}
+
+export function unlinkRegionFromNote(
+  input: { ownerType: string; ownerId: string; page: number; regionId: string; noteId: string },
+  opts: Opts = {},
+): NoteLinkResult {
+  const at = (opts.now ?? new Date()).toISOString()
+  const key = pageKeyOf(input.ownerType, input.ownerId, input.page)
+  return withTransaction((tx) => {
+    const t = (opts.db ?? tx) as unknown as LearningHubDB
+    const row = liveRow(t, key, input.regionId)
+    if (!row) return { ok: false, error: 'not-found' } as const
+    const region = toRegion(row, input.page)
+    if (!region.noteIds.includes(input.noteId)) return { ok: true, region } as const
+    const saved = writeNoteIds(
+      t,
+      row,
+      region.noteIds.filter((n) => n !== input.noteId),
+      at,
+    )
+    return { ok: true, region: toRegion(saved, input.page) } as const
+  })
+}
+
+/**
+ * ZNE-005 rule 2, delete handling: drop every link to a note that no longer exists, on the regions of one
+ * page, and return the page's live regions as they now are. Called when a page's regions are read, so a note
+ * deleted anywhere leaves no dead link on screen. `deleteNote` is not edited (it belongs to the notes area).
+ */
+export function pruneDeadNoteLinks(
+  ownerType: string,
+  ownerId: string,
+  pageNo = 0,
+  opts: Opts = {},
+): Region[] {
+  const at = (opts.now ?? new Date()).toISOString()
+  const key = pageKeyOf(ownerType, ownerId, pageNo)
+  return withTransaction((tx) => {
+    const t = (opts.db ?? tx) as unknown as LearningHubDB
+    const rows = t
+      .select()
+      .from(inkRegions)
+      .where(and(eq(inkRegions.pageKey, key), isNull(inkRegions.deletedAt)))
+      .orderBy(asc(inkRegions.id))
+      .all()
+    const wanted = [...new Set(rows.flatMap((r) => noteIds(r.noteIdsJson)))]
+    if (wanted.length === 0) return rows.map((r) => toRegion(r, pageNo))
+    const found = new Set(
+      t
+        .select({ id: notes.id })
+        .from(notes)
+        .where(
+          inArray(
+            notes.id,
+            wanted.map((n) => Number(n)).filter((n) => Number.isInteger(n)),
+          ),
+        )
+        .all()
+        .map((n) => String(n.id)),
+    )
+    return rows.map((r) => {
+      const ids = noteIds(r.noteIdsJson)
+      const dead = deadNoteIds(toRegion(r, pageNo), found)
+      if (dead.length === 0) return toRegion(r, pageNo)
+      return toRegion(
+        writeNoteIds(
+          t,
+          r,
+          ids.filter((n) => !dead.includes(n)),
+          at,
+        ),
+        pageNo,
+      )
+    })
+  })
+}
+
+/** ZNE-005 rule 1, the note side: every live region that links to this note, on any page. */
+export function listRegionsForNote(noteId: string, opts: Opts = {}): OwnedRegionRow[] {
+  return listAllRegions(opts).filter((row) => row.region.noteIds.includes(noteId))
 }

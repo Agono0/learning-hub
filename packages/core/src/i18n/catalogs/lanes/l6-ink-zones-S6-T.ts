@@ -1,0 +1,22 @@
+/** Message keys owned by section 6 slice S6-T: ink region PNG export (ZNE-004) and note links (ZNE-005). */
+export const en: Record<string, string> = {
+  'l6.ink.regions.exportPng': 'Save as PNG',
+  'l6.ink.regions.exportOne': 'Save {label} as a PNG picture',
+  'l6.ink.regions.exportAllPng': 'Save every region as PNG',
+  'l6.ink.regions.exportEmpty': 'There is no region to save as a picture.',
+  'l6.ink.regions.exportSkipped': 'Some regions have no area and were left out.',
+  'l6.ink.regions.exportError': 'The pictures could not be made. Try again.',
+  'l6.ink.regions.notesNone': 'No linked notes',
+  'l6.ink.regions.notesCount': 'Linked notes: {count}',
+  'l6.ink.regions.notesList': 'Linked notes',
+  'l6.ink.regions.noteFallback': 'Note {id}',
+  'l6.ink.regions.unlinkNote': 'Remove the link to {title}',
+  'l6.ink.regions.linkNote': 'Link a note',
+  'l6.ink.regions.noteSearch': 'Find a note',
+  'l6.ink.regions.notePick': 'Note',
+  'l6.ink.regions.noteNoMatch': 'No note matches',
+  'l6.ink.regions.noteAdd': 'Add link',
+  'l6.ink.regions.noteLimit': 'A region can link to at most 20 notes.',
+  'l6.ink.regions.noteGone': 'That note no longer exists.',
+  'l6.ink.regions.linkError': 'The link could not be saved. Try again.',
+}

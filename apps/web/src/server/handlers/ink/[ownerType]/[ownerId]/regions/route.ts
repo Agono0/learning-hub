@@ -7,13 +7,22 @@
  *        label is refused with `label_required` and a region with no area with `empty_region`.
  * DELETE ?page=N&id=<regionId>      -> the region is removed and returned, so the screen can offer undo.
  * POST   { action: 'restore', id, page? } -> undo of a removal: the same id and label come back.
+ * POST   { action: 'link' | 'unlink', id, noteId, page? } -> ZNE-005: link a region to a note, or take the link
+ *        away. The note must exist (`note_not_found`), a region holds at most MAX_NOTES_PER_REGION notes
+ *        (`note_limit`). Both are idempotent. GET drops links to notes that were deleted since the last read.
+ * GET    ?note=<noteId>             -> { regions } every region of this owner that links to the note, any page
+ *        (the note side of the two way link).
+ * GET    ?page=N&export=1[&id=<regionId>] -> ZNE-004: { images, skipped } the cropped vector picture, caption,
+ *        alt text, file name and pixel size of every region on the page in reading order, or of one region.
+ *        The screen turns each picture into a PNG.
  *
  * Owner-only like the strokes route: reading needs `ink.read`, writing needs `ink.write`.
  */
 import { z } from 'zod'
-import { inkRegionsRepo } from '@learning-hub/db'
+import { inkRegionsRepo, inkRepo } from '@learning-hub/db'
+import { decodeStroke, type InkStroke } from '@learning-hub/core/ink/index'
 import { MAX_OWNER_ID, isInkOwnerType } from '@learning-hub/core/ink/page'
-import { MAX_REGION_ID_LENGTH } from '@learning-hub/core/zones/index'
+import { MAX_REGION_ID_LENGTH, isNoteId, regionImages } from '@learning-hub/core/zones/index'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -35,11 +44,19 @@ const putSchema = z.object({
   }),
 })
 
-const postSchema = z.object({
-  action: z.literal('restore'),
-  id: z.string().min(1).max(MAX_REGION_ID_LENGTH),
-  page: pageNo,
-})
+const postSchema = z.discriminatedUnion('action', [
+  z.object({
+    action: z.literal('restore'),
+    id: z.string().min(1).max(MAX_REGION_ID_LENGTH),
+    page: pageNo,
+  }),
+  z.object({
+    action: z.enum(['link', 'unlink']),
+    id: z.string().min(1).max(MAX_REGION_ID_LENGTH),
+    noteId: z.string().min(1).max(20),
+    page: pageNo,
+  }),
+])
 
 async function owner(ctx: Ctx): Promise<{ ownerType: string; ownerId: string }> {
   const { ownerType, ownerId } = await ctx.params
@@ -64,7 +81,34 @@ function pageParam(req: Request): number {
 export const GET = withRoute(async (req: Request, ctx: Ctx) => {
   requirePrincipal(req, { capability: 'ink.read' })
   const { ownerType, ownerId } = await owner(ctx)
-  const regions = inkRegionsRepo.listRegions(ownerType, ownerId, pageParam(req))
+  const params = new URL(req.url).searchParams
+  const note = params.get('note')
+  if (note !== null) {
+    if (!isNoteId(note)) throw new ApiError(400, 'Invalid note', undefined, 'bad_note_id')
+    const regions = inkRegionsRepo
+      .listRegionsForNote(note)
+      .filter((r) => r.ownerType === ownerType && r.ownerId === ownerId)
+      .map((r) => r.region)
+    return Response.json({ regions }, { headers: noStore })
+  }
+  const page = pageParam(req)
+  const regions = inkRegionsRepo.pruneDeadNoteLinks(ownerType, ownerId, page)
+  if (params.get('export') === '1') {
+    const id = params.get('id')
+    const chosen = id ? regions.filter((r) => r.id === id) : regions
+    if (id && chosen.length === 0)
+      return Response.json({ error: 'not-found', code: 'not-found' }, { status: 404 })
+    const view = inkRepo.getPage(ownerType, ownerId, page)
+    const strokes = (view?.strokes ?? [])
+      .map((s) => decodeStroke(s.id, s.payload))
+      .filter((s): s is InkStroke => s !== null)
+    const size = { width: view?.page.width ?? 1000, height: view?.page.height ?? 640 }
+    // Numbered over every region of the page, so one region's file name is the one the batch gives it.
+    const all = regionImages(regions, strokes, size)
+    const images = id ? all.images.filter((i) => i.id === id) : all.images
+    const skipped = id ? all.skipped.filter((s) => s === id) : all.skipped
+    return Response.json({ images, skipped }, { headers: noStore })
+  }
   return Response.json({ regions }, { headers: noStore })
 })
 
@@ -103,6 +147,24 @@ export const POST = withRoute(async (req: Request, ctx: Ctx) => {
   requirePrincipal(req, { capability: 'ink.write' })
   const { ownerType, ownerId } = await owner(ctx)
   const body = await readJson(req, postSchema)
+  if (body.action !== 'restore') {
+    const input = {
+      ownerType,
+      ownerId,
+      page: body.page,
+      regionId: body.id,
+      noteId: body.noteId,
+    }
+    const result =
+      body.action === 'link'
+        ? inkRegionsRepo.linkRegionToNote(input)
+        : inkRegionsRepo.unlinkRegionFromNote(input)
+    if (!result.ok) {
+      const status = result.error === 'not-found' || result.error === 'note_not_found' ? 404 : 400
+      return Response.json({ error: result.error, code: result.error }, { status })
+    }
+    return Response.json({ ok: true, region: result.region }, { headers: noStore })
+  }
   const region = inkRegionsRepo.restoreRemovedRegion(ownerType, ownerId, body.page, body.id)
   if (!region)
     return Response.json({ error: 'nothing-to-do', code: 'nothing-to-do' }, { status: 404 })

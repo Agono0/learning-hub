@@ -45,12 +45,15 @@ import {
   toFraction,
   type Fraction,
   type Region,
+  type RegionImage,
   type RegionKind,
   type RegionRect,
   type RegionSuggestion,
 } from '@learning-hub/core/zones/index'
 import { Button, Callout, Panel, SelectField, TextField } from '@/ui'
 import { HubApiError, apiGet, apiSend } from '@/lib/transport'
+import { RegionNotes } from '@/components/ink/InkRegionNotes'
+import { saveBlob, svgToPngBlob } from '@/lib/ink-region-png'
 import type { Translate } from '@/components/ink/InkPenSettings'
 
 export type RegionMode = 'draw' | 'mark' | 'edit'
@@ -102,6 +105,14 @@ export interface InkRegionsState {
   cancelRect: (id: string) => void
   beginRectSession: (id: string) => void
   nudge: (id: string, key: 'left' | 'right' | 'up' | 'down', shift: boolean) => void
+  /** ZNE-004: save one region (or, with no id, every region on the page) as PNG pictures. */
+  exportPng: (id?: string) => Promise<void>
+  exporting: boolean
+  /** ZNE-005: link a region to a note, or take the link away. */
+  linkNote: (id: string, noteId: string) => Promise<void>
+  unlinkNote: (id: string, noteId: string) => Promise<void>
+  /** Notes whose title matches the query, for the picker; an empty query lists the newest. */
+  findNotes: (query: string) => Promise<{ id: string; title: string }[]>
 }
 
 export function useInkRegions(opts: {
@@ -214,6 +225,74 @@ export function useInkRegions(opts: {
       setMode('edit')
     }
   }, [draft, pageNo, save, t])
+
+  const [exporting, setExporting] = useState(false)
+  const exportPng = useCallback(
+    async (id?: string) => {
+      setExporting(true)
+      try {
+        const body = await apiGet<{ images: RegionImage[]; skipped: string[] }>(url, {
+          page: pageNo,
+          export: 1,
+          id,
+        })
+        if (body.images.length === 0) {
+          setError(t('l6.ink.regions.exportEmpty'))
+          return
+        }
+        for (const image of body.images) saveBlob(image.filename, await svgToPngBlob(image))
+        setError(body.skipped.length > 0 ? t('l6.ink.regions.exportSkipped') : null)
+      } catch {
+        setError(t('l6.ink.regions.exportError'))
+      } finally {
+        setExporting(false)
+      }
+    },
+    [url, pageNo, t],
+  )
+
+  const changeLink = useCallback(
+    async (action: 'link' | 'unlink', id: string, noteId: string) => {
+      try {
+        const body = await apiSend<{ region: Region }>(url, 'POST', {
+          action,
+          id,
+          noteId,
+          page: pageNo,
+        })
+        apply(regionsRef.current.map((r) => (r.id === id ? body.region : r)))
+        setError(null)
+      } catch (e) {
+        const code = e instanceof HubApiError ? e.code : undefined
+        setError(
+          code === 'note_limit'
+            ? t('l6.ink.regions.noteLimit')
+            : code === 'note_not_found'
+              ? t('l6.ink.regions.noteGone')
+              : t('l6.ink.regions.linkError'),
+        )
+      }
+    },
+    [url, pageNo, apply, t],
+  )
+  const linkNote = useCallback(
+    (id: string, noteId: string) => changeLink('link', id, noteId),
+    [changeLink],
+  )
+  const unlinkNote = useCallback(
+    (id: string, noteId: string) => changeLink('unlink', id, noteId),
+    [changeLink],
+  )
+  const findNotes = useCallback(async (query: string) => {
+    try {
+      const body = await apiGet<{ notes: { id: number; title: string }[] }>('/api/notes', {
+        q: query.trim() || undefined,
+      })
+      return body.notes.map((n) => ({ id: String(n.id), title: n.title }))
+    } catch {
+      return []
+    }
+  }, [])
 
   const withRegion = (id: string, f: (r: Region) => Region) =>
     apply(regionsRef.current.map((r) => (r.id === id ? f(r) : r)))
@@ -388,6 +467,11 @@ export function useInkRegions(opts: {
     cancelRect,
     beginRectSession,
     nudge,
+    exportPng,
+    exporting,
+    linkNote,
+    unlinkNote,
+    findNotes,
   }
 }
 
@@ -832,6 +916,15 @@ export function RegionsPanel({ state, t }: { state: InkRegionsState; t: Translat
                   {t('l6.ink.regions.jump')}
                 </Button>
                 <Button
+                  variant="secondary"
+                  disabled={state.exporting}
+                  aria-label={t('l6.ink.regions.exportOne', { label: r.label })}
+                  onClick={() => void state.exportPng(r.id)}
+                >
+                  <ImageIcon className="h-4 w-4" aria-hidden /> {t('l6.ink.regions.exportPng')}
+                </Button>
+                <RegionNotes region={r} state={state} t={t} />
+                <Button
                   variant="ghost"
                   aria-label={t('l6.ink.regions.delete', { label: r.label })}
                   onClick={() => void state.remove(r.id)}
@@ -874,6 +967,13 @@ export function RegionsPanel({ state, t }: { state: InkRegionsState; t: Translat
             }
           >
             <Download className="h-4 w-4" aria-hidden /> {t('l6.ink.regions.exportText')}
+          </Button>
+          <Button
+            variant="secondary"
+            disabled={regions.length === 0 || state.exporting}
+            onClick={() => void state.exportPng()}
+          >
+            <ImageIcon className="h-4 w-4" aria-hidden /> {t('l6.ink.regions.exportAllPng')}
           </Button>
         </div>
         {Object.keys(counts).length > 0 && (
