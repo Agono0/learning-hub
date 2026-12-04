@@ -16,7 +16,8 @@ describe('migration 607', () => {
   it('has the claimed id and name, and sits in strictly increasing order in the registry', () => {
     expect(learnerStudyStateMigration.id).toBe(607)
     expect(learnerStudyStateMigration.name).toBe('learner-study-state')
-    expect(MIGRATIONS.at(-1)).toBe(learnerStudyStateMigration)
+    // Later migrations keep landing after it, so it is not the last: it is registered once, by id.
+    expect(MIGRATIONS.filter((m) => m.id === 607)).toEqual([learnerStudyStateMigration])
     expect(() => assertMigrationOrder(MIGRATIONS)).not.toThrow()
   })
 
