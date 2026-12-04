@@ -188,6 +188,7 @@ export const en: Record<string, string> = {
   'shell.nav.focus-review': 'Weekly review',
   'shell.nav.settings-operator': 'Operator console',
   'shell.nav.access': 'What I can reach',
+  'shell.nav.access-grants': 'Access grants',
   'shell.nav.focus-goals': 'Focus goal',
   'shell.nav.notes-paths': 'Note paths',
   'shell.nav.notes-transfer': 'Notes transfer',

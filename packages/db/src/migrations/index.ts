@@ -416,6 +416,7 @@ import { workspaceSubscriptionsMigration } from './672-workspace-subscriptions'
 import { inkRegionsMigration } from './673-ink-regions'
 import { operatorActionsMigration } from './674-operator-actions'
 import { captureSnapshotMigration } from './676-capture-snapshot'
+import { planCopiesMigration } from './686-plan-copies'
 import { databasePropertyConversionsMigration } from './671-database-property-conversions'
 
 export const MIGRATIONS: readonly Migration[] = [
@@ -928,6 +929,8 @@ export const MIGRATIONS: readonly Migration[] = [
   operatorActionsMigration,
   // Cleaned source kept for thirty days, its setting and purge audit (SNAP-1). Number 676, slice S6-L.
   captureSnapshotMigration,
+  // A shared plan copied into the viewer's account (LIB-1). Number 686, slice S6-AD.
+  planCopiesMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

@@ -1471,3 +1471,7 @@ What is left in that module is not a duplicate: the interrupted/complete wording
 ## Motion legacy removal (2026-12-04)
 
 `ClayIn`, `Reveal`, `Stagger`, `StaggerItem` and `clayPopVariants` in `apps/web/src/lib/motion.tsx` have one consumer left: `app/review/page.tsx` (its own local `ClayPop` too). It is held by open PR #1977. When #1977 merges, migrate review onto `MotionSurface` and delete those five exports in one PR. Every other consumer is already on the registry.
+
+## Section 6 follow-up: copy into account and grants (S6-AD)
+
+Copy into account (migration 686): `repos/plan-copies.ts`, `handlers/share/plan/copy`, `components/share/CopiedPlansPanel.tsx`; tests `plan-copy-api.test.ts`, `dom/s6ad-copy-grants-render.test.tsx`. Access grant panel: `repos/workspace-grants.ts`, `handlers/access/workspace-grants`, `components/access/AccessGrantPanel.tsx`, page `/access/grants`; test `workspace-grants-api.test.ts`.

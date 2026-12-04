@@ -183,6 +183,7 @@ export const ar: Record<string, string> = {
   'shell.nav.focus-review': 'المراجعة الأسبوعية',
   'shell.nav.settings-operator': 'وحدة تحكم المشغّل',
   'shell.nav.access': 'ما أستطيع الوصول إليه',
+  'shell.nav.access-grants': 'صلاحيات الوصول',
   'shell.nav.focus-goals': 'هدف التركيز',
   'shell.nav.notes-paths': 'مسارات الملاحظات',
   'shell.nav.notes-transfer': 'نقل الملاحظات',

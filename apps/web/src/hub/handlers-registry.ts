@@ -2244,10 +2244,14 @@ import * as s6CourseAuthoringRoute from '../server/handlers/course-authoring/rou
 import * as s6DatabaseLockRoute from '../server/handlers/databases/[id]/lock/route'
 import * as s6DatabaseConvertRoute from '../server/handlers/databases/[id]/properties/convert/route'
 import * as s6PlannerRemindersRoute from '../server/handlers/planner/reminders/route'
+import * as s6SharePlanCopyRoute from '../server/handlers/share/plan/copy/route'
+import * as s6AccessWorkspaceGrantsRoute from '../server/handlers/access/workspace-grants/route'
 add('admin/workspace-rules', s6AdminWorkspaceRulesRoute)
 add('share/plan', s6SharePlanRoute)
 add('share/bulk', s6ShareBulkRoute)
 add('share/plan/withdraw', s6SharePlanWithdrawRoute)
+add('share/plan/copy', s6SharePlanCopyRoute)
+add('access/workspace-grants', s6AccessWorkspaceGrantsRoute)
 add('share/plan/invite', s6SharePlanInviteRoute)
 add('share/plan/invite/accept', s6SharePlanInviteAcceptRoute)
 add('share/plan/view', s6SharePlanViewRoute)

@@ -225,6 +225,7 @@ import { en as en_relations_S6_X } from './relations-S6-X'
 import { en as en_remedial_panel } from './remedial-panel'
 import { en as en_rfg_retrieval_page } from './rfg-retrieval-page'
 import { en as en_s6a_settings } from './s6a-settings'
+import { en as en_s6ad_library_copy } from './s6ad-library-copy'
 import { en as en_s6b_search_library } from './s6b-search-library'
 import { en as en_s6d_page_shell } from './s6d-page-shell'
 import { en as en_s6e_workspace_rules } from './s6e-workspace-rules'
@@ -462,6 +463,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_remedial_panel,
   en_rfg_retrieval_page,
   en_s6a_settings,
+  en_s6ad_library_copy,
   en_s6b_search_library,
   en_s6d_page_shell,
   en_s6e_workspace_rules,

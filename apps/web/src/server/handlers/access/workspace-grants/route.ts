@@ -14,6 +14,7 @@ import { requirePrincipal } from '@/lib/auth'
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const { workspaceId } = readQuery(req, querySchema)
   requirePrincipal(req, { workspaceId })
   const result = listWorkspaceGrants(workspaceId)
