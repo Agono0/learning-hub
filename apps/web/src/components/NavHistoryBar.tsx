@@ -52,7 +52,7 @@ export function NavHistoryBar() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // Deps are []: the listener is installed once and keeps the first render's step.
   }, [])
 
   return (

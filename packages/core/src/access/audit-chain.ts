@@ -223,7 +223,7 @@ export function checkAuditActor(input: {
 /** PRM-042 rule 6: plain text, control characters removed, at most 200 characters. */
 export function snapshotTitle(title: string | null | undefined): string | null {
   if (title === null || title === undefined) return null
-  // eslint-disable-next-line no-control-regex
+
   const clean = title
     .replace(/[\u0000-\u001f\u007f]/g, ' ')
     .replace(/\s+/g, ' ')

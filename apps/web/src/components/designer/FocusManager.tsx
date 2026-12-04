@@ -199,7 +199,7 @@ export function FocusManager({
     if (!move.announce) return
     announce(t('designer.focus.moved', { title: byId.get(move.id)?.title ?? move.id }))
     onFocusMoved?.({ from: before, to: move.id })
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- the order is the layout change.
+    // Deps are [orderKey]: the order is the layout change.
   }, [orderKey])
 
   /** Rule 2: inside a collapsed widget the arrow keys walk its children, mirrored in RTL. */

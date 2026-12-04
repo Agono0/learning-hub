@@ -16,6 +16,12 @@ export default tseslint.config(
       '**/.next/**',
       '**/.next-tauri/**',
       'apps/web/public/vendor/**',
+      // The render harness bundles its entry files with esbuild (build-tax.sh and the
+      // commands in render-preview/RUN.md, all writing <name>-bundle.js next to the
+      // entry). A bundle is output, not source: it is regenerated from the entry, and
+      // linting one reports the shapes the bundler emits (1,850 errors in
+      // tax-bundle.js) and exhausts the heap before eslint can print them.
+      'apps/web/render-preview/**/*bundle.js',
       'apps/native/src-tauri/target/**',
       'apps/native/src-tauri/gen/**',
       'data/**',
@@ -135,6 +141,16 @@ export default tseslint.config(
         },
       ],
     },
+  },
+  // The disk half of the pre-restore safety copies. It is in the hub worker's graph (the backup
+  // routes are in the registry), and every fs call in it sits inside the try/catch whose failure
+  // is the refusal a person sees ("could not write a safety copy; nothing was changed") — on a
+  // webview with no disk the shim throws into that catch, which is the designed answer, not a
+  // device crash. A dynamic import cannot replace the static one: the helpers are synchronous and
+  // so are their callers, and `listSafety` answers [] through the same catch.
+  {
+    files: ['apps/web/src/server/handlers/backup/safety-store.ts'],
+    rules: { 'no-restricted-imports': 'off' },
   },
   // AGENTS.md rule 1: No raw fetch in UI code.
   // Raw fetch silently breaks native apps — use apiGet/apiSend/apiUpload/apiStream/apiDownload from @/lib/transport.

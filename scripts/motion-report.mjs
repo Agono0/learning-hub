@@ -31,21 +31,21 @@ function readRegistry() {
   // `purpose` lives in surface-notes.ts (the half that does not ship to the browser).
   const purposes = new Map()
   const notesSource = readFileSync(NOTES, 'utf8')
-  const notesRe = /'([a-z][A-Za-z0-9-]*\.[A-Za-z0-9-]+)'\s*:\s*\{([\s\S]*?)\n  \}/g
+  const notesRe = /'([a-z][A-Za-z0-9-]*\.[A-Za-z0-9-]+)'\s*:\s*\{([\s\S]*?)\n {2}\}/g
   let n
   while ((n = notesRe.exec(notesSource))) {
-    purposes.set(n[1], (n[2].match(/purpose:\s*'([^']+)'/) || [, '?'])[1])
+    purposes.set(n[1], n[2].match(/purpose:\s*'([^']+)'/)?.[1] ?? '?')
   }
-  const re = /'([a-z][A-Za-z0-9-]*\.[A-Za-z0-9-]+)'\s*:\s*\{([\s\S]*?)\n  \}/g
+  const re = /'([a-z][A-Za-z0-9-]*\.[A-Za-z0-9-]+)'\s*:\s*\{([\s\S]*?)\n {2}\}/g
   let m
   while ((m = re.exec(body))) {
     const spec = m[2]
     entries.push({
       id: m[1],
-      archetype: (spec.match(/archetype:\s*'([^']+)'/) || [, '?'])[1],
+      archetype: spec.match(/archetype:\s*'([^']+)'/)?.[1] ?? '?',
       purpose: purposes.get(m[1]) ?? '?',
-      tier: (spec.match(/tier:\s*'([^']+)'/) || [, 'all'])[1],
-      reduced: (spec.match(/reduced:\s*'([^']+)'/) || [, 'instant'])[1],
+      tier: spec.match(/tier:\s*'([^']+)'/)?.[1] ?? 'all',
+      reduced: spec.match(/reduced:\s*'([^']+)'/)?.[1] ?? 'instant',
     })
   }
   return entries
