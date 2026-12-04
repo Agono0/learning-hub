@@ -513,7 +513,7 @@ function queryResult(viewId?: string) {
     viewId === 'v-board'
       ? ['o-todo', 'o-doing', 'o-done'].map((k) => ({
           key: k,
-          label: (props[1].config.options as any[]).find((o) => o.id === k).label,
+          label: ([...(props[1].config.options as readonly any[])] as any[]).find((o) => o.id === k).label,
           rowIds: rows.filter((r) => r.values['p-status'] === k).map((r) => r.id),
         }))
       : []
