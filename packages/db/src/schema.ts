@@ -10481,6 +10481,8 @@ export const examBlueprints = table(
     config: text('config', { mode: 'json' }).$type<ExamProfileConfig>().notNull(),
     provenance: text('provenance', { mode: 'json' }).$type<ExamBlueprintProvenance | null>(),
     authorCredit: text('author_credit').notNull().default(''),
+    /** The workspace the template belongs to (migration 623); `local` for rows from before it. */
+    workspaceId: text('workspace_id').notNull().default('local'),
     retiredAt: text('retired_at'),
     createdAt: text('created_at')
       .notNull()
@@ -10489,7 +10491,10 @@ export const examBlueprints = table(
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
   },
-  (t) => [index('exam_blueprints_name_idx').on(t.nameEn)],
+  (t) => [
+    index('exam_blueprints_name_idx').on(t.nameEn),
+    index('exam_blueprints_workspace_idx').on(t.workspaceId, t.retiredAt),
+  ],
 )
 export type ExamBlueprintRow = typeof examBlueprints.$inferSelect
 

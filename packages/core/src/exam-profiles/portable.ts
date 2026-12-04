@@ -478,3 +478,80 @@ export function importExamProfileDocument(
     violations: [],
   }
 }
+
+// ─── a learner's own exam data (spec 24/25 ARE-242) ─────────────────────────
+
+/** The `format` tag on a full export of one profile and the learner's sittings of it. */
+export const EXAM_DATA_FORMAT = 'lh-exam-data'
+
+/** File suffix for that export. */
+export const EXAM_DATA_FILE_SUFFIX = '.lh-exam-data.json'
+
+/** One closed sitting as the data export carries it: results and answers, never the paper. */
+export interface ExamDataSitting {
+  status: 'submitted' | 'expired'
+  startedAt: string
+  submittedAt: string | null
+  /** True for a one-section drill, so a reader can tell practice from a sitting of the paper. */
+  drill: boolean
+  fraction: number | null
+  passed: boolean | null
+  bandNameEn: string | null
+  bandNameAr: string | null
+  answers: { value: string | number | null; savedAtMs: number; changes?: number; cardId: number }[]
+}
+
+export interface ExamDataDocument {
+  format: typeof EXAM_DATA_FORMAT
+  formatVersion: 1
+  /** The profile and its questions, in the same document `lh-exam-profile` files use. */
+  profile: ExamProfileDocument
+  /** Closed sittings, oldest first. A sitting still open has no result and is left out. */
+  sittings: ExamDataSitting[]
+  exportedAt?: string
+}
+
+/**
+ * Build the data export. Sittings still running are dropped here, in core, so no route can
+ * forget to: an open sitting's stored paper holds the answer key, and a half-finished sitting
+ * is not data a learner can use elsewhere.
+ */
+export function buildExamDataDocument(input: {
+  profile: ExamProfileDocument
+  sittings: readonly (Omit<ExamDataSitting, 'status'> & {
+    status: ExamDataSitting['status'] | 'running'
+  })[]
+  exportedAt?: string
+}): ExamDataDocument {
+  const sittings = input.sittings
+    .filter((s): s is ExamDataSitting => s.status !== 'running')
+    .map((s) => ({
+      status: s.status,
+      startedAt: s.startedAt,
+      submittedAt: s.submittedAt,
+      drill: s.drill,
+      fraction: s.fraction,
+      passed: s.passed,
+      bandNameEn: s.bandNameEn,
+      bandNameAr: s.bandNameAr,
+      answers: s.answers.map((a) => ({
+        cardId: a.cardId,
+        value: a.value,
+        savedAtMs: a.savedAtMs,
+        ...(a.changes === undefined ? {} : { changes: a.changes }),
+      })),
+    }))
+    .sort((a, b) => a.startedAt.localeCompare(b.startedAt))
+  return {
+    format: EXAM_DATA_FORMAT,
+    formatVersion: 1,
+    profile: input.profile,
+    sittings,
+    ...(input.exportedAt !== undefined ? { exportedAt: input.exportedAt } : {}),
+  }
+}
+
+/** Download name for the data export. */
+export function examDataFileName(profile: { nameEn: string }): string {
+  return `${examProfileSlug(profile.nameEn)}${EXAM_DATA_FILE_SUFFIX}`
+}
