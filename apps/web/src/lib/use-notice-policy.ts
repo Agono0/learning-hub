@@ -7,9 +7,14 @@
  */
 
 import { useEffect, useState } from 'react'
-import type { NoticeQuietWindow, NoticeSettings } from '@learning-hub/core'
+import type { NoticeSettings } from '@learning-hub/core/notifications/catalogue'
 import { useStoredSetting } from '@/lib/settings-store'
-import { minuteOfDay, noticeSettingsFrom, quietWindowFrom } from '@/lib/notice-policy'
+import {
+  minuteOfDay,
+  noticeSettingsFrom,
+  quietWindowFrom,
+  type QuietWindow,
+} from '@/lib/notice-policy'
 
 /** Which notices the learner has switched on (security is always on). */
 export function useNoticeSettings(): NoticeSettings {
@@ -24,7 +29,7 @@ export function useNoticeSettings(): NoticeSettings {
 }
 
 /** The quiet window as the rules take it, in minutes from midnight. */
-export function useQuietWindow(): NoticeQuietWindow {
+export function useQuietWindow(): QuietWindow {
   const enabled = useStoredSetting<boolean>('notice.quiet-enabled')
   const startMin = useStoredSetting<number>('notice.quiet-start')
   const endMin = useStoredSetting<number>('notice.quiet-end')

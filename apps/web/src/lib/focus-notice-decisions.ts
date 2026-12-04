@@ -9,8 +9,9 @@
  * This module is the one place the screen's notice questions go, so the answer comes from those
  * modules and the screen holds no copy of the rule. It is pure: the caller passes the stored window
  * and the minute of day, and the hooks in `use-notice-policy` only read settings. Behaviour is
- * unchanged from the inline version, including the two places where the older `session-notices`
- * helpers and these modules disagree by an edge case, noted where they occur.
+ * unchanged from the inline version. The two edge cases the inline version settled by hand (a stale
+ * notice dropped outside the window, a break line shown outside it) are now `quiet-hours`' own
+ * rules, so the next caller cannot get them wrong by forgetting the gate.
  */
 
 import { defaultDnd, duringSession } from '@learning-hub/core/notifications/dnd'
@@ -19,7 +20,7 @@ import { onReturn } from '@learning-hub/core/notifications/away-notice'
 import { duringBreak } from '@learning-hub/core/notifications/break-notices'
 import { sessionEndNotice, type NoticeKind } from '@learning-hub/core/notifications/catalogue'
 
-/** The stored quiet window, in minutes from midnight (`NoticeQuietWindow`'s shape). */
+/** The stored quiet window, in minutes from midnight (`QuietWindow` in `notice-policy`). */
 export interface NoticeWindow {
   enabled: boolean
   startMin: number
@@ -56,9 +57,9 @@ export function cueAllowed(input: {
 
 /**
  * AMB-3205 rules 2 to 4: show the notice now, hold it until the window ends, or drop it because it
- * stopped being relevant. The relevance check comes first: a notice that no longer matters is
- * dropped whether or not the window is open, which is what the inline version did and what
- * `onDue` alone would not say outside the window.
+ * stopped being relevant. All three answers come from `quiet-hours`, relevance included: a stale
+ * notice is dropped whether or not the window is open, and that rule lives with the window rather
+ * than here, so this function only has to say whether the minute is quiet.
  */
 export function dueNow(input: {
   kind: NoticeKind
@@ -66,7 +67,6 @@ export function dueNow(input: {
   minute: number
   stillRelevant: boolean
 }): DueNow {
-  if (!input.stillRelevant) return 'dropped'
   return onDue({
     kind: input.kind,
     quiet: isQuiet(hours(input.window), input.minute),

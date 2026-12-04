@@ -27,7 +27,7 @@ Some devices belong to nobody. These entries cover what the vault does when the 
   - [ ] Turning it off needs a sign-out.
 - **Test plan:** integration test on each end condition, manual script (reload a shared session and confirm it locks).
 - **Sources:** our design.
-- **Baseline:** `[~]` BUILT: a shared-device flag for focus sessions - `sharedDevice` (`packages/core/src/focus/session-notices.ts:108`), set from `focus.shared.enabled` (`apps/web/src/components/focus/FocusLifecycle.tsx:163`). NOT BUILT: one for the vault; `RelockSettings` (`packages/core/src/private-vault/relock.ts:14`) has no such field.
+- **Baseline:** `[~]` BUILT: a shared-device flag for focus sessions - `sharedDevice` (`packages/core/src/notifications/away-notice.ts`), set from `focus.shared.enabled` (`apps/web/src/components/focus/FocusLifecycle.tsx:163`). NOT BUILT: one for the vault; `RelockSettings` (`packages/core/src/private-vault/relock.ts:14`) has no such field.
 - **Arabic and RTL:** The chip is one Arabic word and the note is one sentence naming what will not be saved.
 
 ### ENC-131 Unlocking on a shared device
