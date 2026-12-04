@@ -244,6 +244,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
     // check is exact before any meter row exists.
     if (!input.regenerate && (!previous || publishStatus(previous, now) !== 'live')) {
       guardHostedWrite({
+        workspaceId,
         limitKey: 'published_pages',
         usage: publishedPageLevel(workspaceId, now),
         pending: 1,

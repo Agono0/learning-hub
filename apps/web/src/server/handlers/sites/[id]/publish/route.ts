@@ -52,6 +52,7 @@ export const POST = withRoute(async (req: Request) => {
   // A site is a hosted page that exists (USE-001 rule 8), so it costs one of the plan's published
   // pages, checked before the address is minted so a refusal leaves the site unpublished.
   guardHostedWrite({
+    workspaceId: site.workspaceId,
     limitKey: 'published_pages',
     usage: publishedPageLevel(site.workspaceId, Date.now()),
     pending: 1,
