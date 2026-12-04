@@ -47,7 +47,7 @@ import P36 from '../app/workspace-admin/page'
 import P37 from '../app/workspace-audit/page'
 import P38 from '../app/workspace-members/page'
 import P39 from '../app/workspace-roles/page'
-import P40 from '../app/community/raid/[id]/page'
+import P40 from '../app/community/raid/detail/page'
 const PAGES: Record<string, React.ComponentType<any>> = {
   '/analytics': P0,
   '/automations': P1,
@@ -89,7 +89,7 @@ const PAGES: Record<string, React.ComponentType<any>> = {
   '/workspace-audit': P37,
   '/workspace-members': P38,
   '/workspace-roles': P39,
-  '/community/raid/[id]': P40,
+  '/community/raid/detail': P40,
 }
 document.body.className =
   'bg-neutral-50 text-neutral-900 antialiased dark:bg-(--hub-bg) dark:text-neutral-100'
