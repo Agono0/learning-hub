@@ -50,7 +50,7 @@ for (const route of routes)
         },
         { t: theme, l: lang, d: dir },
       )
-      await page.goto(`${page0}#${route}`)
+      await page.goto(`${page0}${route.includes('/detail') ? '?id=1' : ''}#${route}`)
       await page.waitForTimeout(900)
       const m = await page.evaluate(() => {
         const text = document.getElementById('root')?.innerText || ''

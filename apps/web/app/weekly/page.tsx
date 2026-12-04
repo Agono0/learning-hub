@@ -330,7 +330,10 @@ export default function WeeklyPage() {
                   {w.label || `card #${w.id}`}
                 </span>
                 <span className="shrink-0 text-xs text-tertiary tabular-nums">
-                  {w.lapses} lapse(s) · D {w.difficulty == null ? '—' : Math.round(w.difficulty)}
+                  {t('s4n.weekly.lapses', {
+                    n: w.lapses,
+                    d: w.difficulty == null ? '—' : Math.round(w.difficulty),
+                  })}
                 </span>
               </li>
             ))}
@@ -361,8 +364,8 @@ export default function WeeklyPage() {
         </div>
         <div className="flex justify-between text-xs text-faint">
           <span>{t('s4l.weekly.26')}</span>
-          <span>+3d</span>
-          <span>+6d</span>
+          <span>{t('s4n.weekly.d3')}</span>
+          <span>{t('s4n.weekly.d6')}</span>
         </div>
       </div>
 
@@ -447,7 +450,7 @@ export default function WeeklyPage() {
                 onClick={() => validate.mutate(pasted)}
               >
                 <ClipboardPaste className="h-3.5 w-3.5" />{' '}
-                {validate.isPending ? 'Validating…' : 'Validate & use'}
+                {validate.isPending ? t('s4n.weekly.validating') : t('s4n.weekly.validate')}
               </button>
               <span className="text-xs text-tertiary">
                 POSTs <code>{'{ feature: "coach", result }'}</code> to /api/ai/transport

@@ -254,8 +254,7 @@ export function WorkloadStudio() {
                   className="w-full max-w-xs accent-rose-400"
                 />
                 <p className="text-10 text-faint">
-                  Reschedules the backlog over approximately{' '}
-                  {Math.ceil(overdueCount / dailyBacklogCap)} days.
+                  {t('s4n.workload.resched2', { n: Math.ceil(overdueCount / dailyBacklogCap) })}
                 </p>
               </div>
 
@@ -378,12 +377,12 @@ export function WorkloadStudio() {
                 <div className="flex flex-wrap items-center justify-between text-xs text-faint pt-1 px-1">
                   <div className="flex items-center gap-4">
                     <span className="flex items-center gap-1.5">
-                      <span className="h-2.5 w-2.5 rounded-sm bg-emerald-400" /> Optimal Load (&lt;
-                      {maxPerDay})
+                      <span className="h-2.5 w-2.5 rounded-sm bg-emerald-400" />{' '}
+                      {t('s4n.workload.optimal', { n: maxPerDay })}
                     </span>
                     <span className="flex items-center gap-1.5">
-                      <span className="h-2.5 w-2.5 rounded-sm bg-rose-500" /> Over Capacity Spike
-                      (&gt;{maxPerDay})
+                      <span className="h-2.5 w-2.5 rounded-sm bg-rose-500" />{' '}
+                      {t('s4n.workload.over', { n: maxPerDay })}
                     </span>
                     <span className="flex items-center gap-1.5">
                       <span className="h-2.5 w-2.5 rounded-sm bg-indigo-400/60" />{' '}
@@ -392,7 +391,7 @@ export function WorkloadStudio() {
                   </div>
 
                   <span className="text-11 font-mono text-tertiary">
-                    Target Cap: {maxPerDay} / day
+                    {t('s4n.workload.target', { n: maxPerDay })}
                   </span>
                 </div>
               </div>

@@ -78,7 +78,7 @@ function TagDetailPageInner() {
     queryKey: ['tasks-tags', 'one', tagId],
     queryFn: async () => {
       const { tags } = await apiGet<{ tags: TagResponse['tag'][] }>('/api/tasks-tags')
-      const tag = tags.find((t) => t.id === tagId)
+      const tag = tags.find((task) => task.id === tagId)
       if (!tag) throw new Error('Tag not found')
       return { tag }
     },
@@ -122,7 +122,7 @@ function TagDetailPageInner() {
   })
 
   const tasks = useMemo(
-    () => (tasksQ.data?.tasks ?? []).filter((t) => t.tagIds.includes(tagId)),
+    () => (tasksQ.data?.tasks ?? []).filter((task) => task.tagIds.includes(tagId)),
     [tasksQ.data, tagId],
   )
   const totals = useMemo(
@@ -161,24 +161,28 @@ function TagDetailPageInner() {
             <h1 className="min-w-0 flex-1 truncate text-2xl font-bold tracking-tight text-strong">
               {draft.name}
             </h1>
-            {todayMs > 0 && <Badge tone="neutral">{Math.round(todayMs / 60_000)}m today</Badge>}
-            <Badge tone="neutral">{tasks.length} tasks</Badge>
+            {todayMs > 0 && (
+              <Badge tone="neutral">
+                {t('s4n.tasks.today', { n: Math.round(todayMs / 60_000) })}
+              </Badge>
+            )}
+            <Badge tone="neutral">{t('s4n.tasks.count', { n: tasks.length })}</Badge>
           </div>
 
           <TextField
-            label="Name"
+            label={t('s4r.tags.01')}
             className="mb-3"
             value={draft.name}
             onChange={(e) => setDraft({ ...draft, name: e.target.value })}
           />
-          <span className="label mb-1 block text-xs text-tertiary">Color</span>
+          <span className="label mb-1 block text-xs text-tertiary">{t('s4r.tags.03')}</span>
           <div className="mb-4 flex gap-1.5">
             {PALETTE.map((key) => (
               <button
                 key={key}
                 type="button"
                 aria-pressed={draft.color === key}
-                aria-label={`Color ${key}`}
+                aria-label={t('s4n.tasks.color', { name: t(`s4n.color.${key}`) })}
                 onClick={() => setDraft({ ...draft, color: key })}
                 className={cx(
                   'size-11 rounded-lg border-2 p-2.5 transition-colors',
@@ -197,42 +201,44 @@ function TagDetailPageInner() {
               loading={saveM.isPending}
               disabled={draft.name.trim().length === 0}
             >
-              Save
+              {t('s4r.tags.04')}
             </Button>
             <Button
               variant="danger"
               className="min-h-[44px]"
               onClick={() => deleteM.mutate()}
-              aria-label="Delete tag (tasks are unlinked, not deleted)"
+              aria-label={t('s4r.tags.02')}
             >
               <Trash2 className="size-4" aria-hidden />
-              Delete
+              {t('s4r.tags.05')}
             </Button>
           </div>
 
           <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-tertiary">
-            Open tasks ({tasks.filter((t) => !t.isDone).length})
+            {t('s4n.tasks.openTasks', { n: tasks.filter((task) => !task.isDone).length })}
           </h2>
           {tasks.length === 0 ? (
             <p className="text-sm text-tertiary">
-              No tasks carry this tag yet — add <code>#{draft.name}</code> in the Tasks add-bar.
+              {t('s4r.tags.06')} <code>#{draft.name}</code> {t('s4r.tags.07')}
             </p>
           ) : (
             <ul className="flex flex-col gap-1">
-              {tasks.map((t) => (
-                <li key={t.id} className="flex items-center gap-2 text-sm">
-                  <Badge tone={t.isDone ? 'success' : 'neutral'}>
-                    {t.isDone ? 'done' : 'open'}
+              {tasks.map((task) => (
+                <li key={task.id} className="flex items-center gap-2 text-sm">
+                  <Badge tone={task.isDone ? 'success' : 'neutral'}>
+                    {task.isDone ? t('s4n.tasks.done') : t('s4n.tasks.open')}
                   </Badge>
                   <span
                     className={cx(
                       'min-w-0 flex-1 truncate',
-                      t.isDone ? 'text-tertiary line-through' : 'text-body',
+                      task.isDone ? 'text-tertiary line-through' : 'text-body',
                     )}
                   >
-                    {t.title}
+                    {task.title}
                   </span>
-                  {t.due !== null && <span className="text-tertiary">{t.due.slice(0, 10)}</span>}
+                  {task.due !== null && (
+                    <span className="text-tertiary">{task.due.slice(0, 10)}</span>
+                  )}
                 </li>
               ))}
             </ul>

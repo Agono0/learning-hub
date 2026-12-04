@@ -5,21 +5,22 @@ Method: each route bundled with esbuild in the AppShell content box (max-w-6xl),
 
 | Route | Rendered | Overflow | Verdict |
 |---|---|---|---|
-| /equilibrium, /flexibility, /epistemic, /deliberate, /contrasting, /dual-coding, /generation | empty (seeded default scenario) | none, 4 shots each | Studio chrome keyed (headings, tabs, buttons, panel titles, helper text, placeholders). Still English: seeded scenario content (domain cases, quotes, citations, case data) and telemetry/metric labels built in JS object literals (e.g. "Coherence (H)", hat and lens names, tier names). |
-| /difficulty | error state | none | Fully Arabic (page and DifficultyAuditStudio). |
-| /audio-commute | empty | none | Page, grades and binaural labels Arabic. Inner panels English: Hands-Free Voice Studio, digest card, completion card (its "!" lands at the wrong end until keyed). |
-| /tasks/tags/detail, /tasks/projects/detail | not-found only | none | Arabic. Populated detail not rendered. |
-| /capture/share, /cards, /inbox/automation, /inbox/rules, /inbox/digest | empty | none | Arabic-clean (capture/share 1 stray Latin line, brand or code text). |
-| /weekly | error state | was 363 at 360, now 360 | Fixed. Still Latin: API error text, "+3d" and "+6d" axis ticks. |
-| /workload | error state | none | Studio chrome keyed. Latin left: 30-day forecast tile labels, range chips (14d..90d), weekday abbreviations (Sun..Sat), "Smooth Review Spikes", cards/day. |
-| /zpd | empty (seeded) | none | Studio chrome keyed. Latin left: seeded domain frameworks and questions, ADL/PDL/ZPD telemetry labels. |
+| /equilibrium, /flexibility, /epistemic, /deliberate, /contrasting, /generation, /dual-coding | seeded default scenario | none, 4 shots each | Studio and HUD chrome keyed (headings, tabs, buttons, metric tiles, tier names, helper text, placeholders, ternary labels). Still English: seeded scenario content (cases, quotes, citations, utterances, questions) and some JS-literal labels: ENA code names, hat and lens names, DualCoding principle names (its own dir=auto lane). |
+| /difficulty | error state | none | Fully Arabic. |
+| /audio-commute | empty | none | Fully Arabic: page, grades, binaural, digest card, voice studio, completion card. Spoken command words (Easy, Good, Hard, Repeat, Flip, Skip) stay English on purpose, the recognizer takes English. |
+| /tasks/tags/detail, /tasks/projects/detail | not-found AND populated (fixture, id=1) | none | Arabic. Only user data stays Latin (names, notes, task titles). |
+| /capture/share, /cards, /inbox/automation, /inbox/rules, /inbox/digest | empty | none | Arabic-clean (capture/share 1 and cards 2 stray Latin lines). |
+| /weekly | error state AND populated (fixture) | was 363 at 360, now 360 | Arabic. Remaining Latin: fixture card labels and suggestions (data), the "── user ──" envelope divider, and the POSTs /api/ai/transport developer line. |
+| /workload | error state AND populated (fixture, 30-day forecast, decks) | none | Arabic. Only deck names and counts (data) stay Latin. |
+| /zpd | seeded default (phase 1) | none | Studio and HUD chrome keyed. Seeded domain content and question text stay English. Mediation, post-test and transfer phases not driven. |
 
-Latin-line counts after this patch (1280 light): equilibrium 50, flexibility 58, epistemic 62, deliberate 42, contrasting 67, dual-coding 33, generation 64, workload 20, zpd 44, audio-commute 6, weekly 4, all others 0 to 1. Most of what remains is seeded content.
+Latin-line counts, 1280 light: equilibrium 39, flexibility 43, epistemic 51, deliberate 28, contrasting 50, dual-coding 33, generation 36, zpd 23, weekly 13, others 0 to 4. Most of what remains is seeded scenario content.
 
 ## RTL layout
 Scan of the 19 pages and their studios found no physical left/right classes. Chevron and arrow icons already carry `rtl:-scale-x-100`. Only defect found: /weekly 360 sideways overflow from card-aura offsets, fixed in `app/globals.css`.
 
 ## Not done
-- JS-literal labels in the studios (metric names, tier names, hat/lens names, range chips, weekday abbreviations) are not keyed.
-- Seeded scenario content is data, not chrome. Left English on purpose unless the user wants translated content.
-- Populated states (fixtures) not rendered for any route. Literal "→" arrows in DeliberatePracticeStudio, DualCodingCanvasStudio and DesirableDifficultyStudio are now inside keyed strings with a left-pointing arrow in Arabic text where I translated them, but not shot in a state that shows them.
+- Seeded scenario content in the studios is data, left English on purpose.
+- Remaining JS-literal labels: ENA code names, hat and lens names, DualCoding principle names and status words.
+- /zpd phases 2 and 3, and the studios' interactive states (results after submitting an answer), were not driven.
+- Arabic is machine-quality MSA by me, not reviewed by a native speaker.

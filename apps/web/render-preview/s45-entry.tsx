@@ -57,7 +57,127 @@ const PAGES: Record<string, React.ComponentType<any>> = {
 }
 
 /** URL-prefix -> JSON body a route needs to show its real populated state. */
-const FIXTURES: Record<string, unknown> = {}
+const NOW = Date.UTC(2026, 11, 4, 9, 0, 0)
+const pad2 = (n: number) => String(n).padStart(2, '0')
+const dayStr = (o: number) => {
+  const d = new Date(NOW + o * 86400000)
+  return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}`
+}
+const weekDays = Array.from({ length: 7 }, (_, i) => ({
+  date: dayStr(i - 6),
+  reviews: [42, 0, 31, 58, 27, 49, 36][i],
+  correct: [35, 0, 26, 47, 22, 41, 30][i],
+  xp: [210, 0, 155, 290, 135, 245, 180][i],
+  focusMinutes: [35, 0, 28, 52, 24, 44, 31][i],
+}))
+const weakest = [1, 2, 3].map((i) => ({
+  id: i,
+  label: ['Bellman optimality principle', 'Michaelis-Menten constant', 'Hohmann transfer delta-v'][
+    i - 1
+  ],
+  retrievability: [0.41, 0.52, 0.58][i - 1],
+  lapses: [4, 3, 2][i - 1],
+  difficulty: [8.1, 7.4, 6.9][i - 1],
+  due: dayStr(i),
+}))
+const fc = Array.from({ length: 7 }, (_, i) => ({
+  date: dayStr(i + 1),
+  count: [64, 51, 77, 40, 58, 33, 45][i],
+}))
+const wl = Array.from({ length: 30 }, (_, i) => ({
+  day: dayStr(i),
+  count: [12, 48, 52, 31, 66, 40, 18][i % 7],
+}))
+const FIXTURES: Record<string, unknown> = {
+  '/api/weekly': {
+    metrics: {
+      weekStart: dayStr(-6),
+      weekEnd: dayStr(0),
+      days: weekDays,
+      totals: { reviews: 243, correct: 201, xp: 1215, focusMinutes: 214 },
+      trueRetention: { total: 180, retained: 162, rate: 0.9, pct: 90 },
+      streak: {
+        current: 12,
+        best: 21,
+        freezes: 2,
+        weekendAmulet: false,
+        lastActiveDate: dayStr(0),
+        daysActive: 6,
+        daysMissed: 1,
+        atRisk: true,
+      },
+      weakestCards: weakest,
+      forecast: fc,
+      upcomingTotal: 368,
+      calibration: { n: 40, predictedAvg: 0.82, actualAvg: 0.76, delta: -0.06 },
+    },
+    weakestCards: weakest,
+    forecast: fc,
+    suggestions: {
+      mode: 'manual',
+      suggestions: [
+        {
+          title: 'Review the three weakest cards first',
+          evidence: 'Retrievability under 60% with repeated lapses.',
+          action: 'Open the weakest-cards list',
+        },
+        {
+          title: 'Spread Thursday load',
+          evidence: 'Thursday has 77 cards due.',
+          action: 'Use the workload balancer',
+        },
+      ],
+      envelope: {
+        v: 1,
+        feature: 'coach',
+        system: 'You are a study coach.',
+        prompt: 'Summarise the week.',
+      },
+    },
+  },
+  '/api/decks': {
+    decks: [
+      { id: 1, name: 'Algorithms', total: 320 },
+      { id: 2, name: 'Biochemistry', total: 210 },
+    ],
+  },
+  '/api/workload': { ok: true, totalCards: 530, overdueCount: 23, forecast: wl, shiftedCount: 0 },
+  '/api/tasks-tags': { tags: [{ id: 1, name: 'deep-work', color: 'indigo' }] },
+  '/api/tasks-projects/1': {
+    project: {
+      id: 1,
+      title: 'Thesis chapter 3',
+      notes: 'Draft the methods section.',
+      backlogFlag: false,
+      color: 'teal',
+      archivedAt: null,
+    },
+  },
+  '/api/tasks?': {
+    tasks: [
+      {
+        id: 1,
+        title: 'Outline methods',
+        projectId: 1,
+        tagIds: [1],
+        isDone: false,
+        wonthado: false,
+        due: dayStr(2),
+        timeSpentOnDay: { [dayStr(0)]: 45 },
+      },
+      {
+        id: 2,
+        title: 'Collect references',
+        projectId: 1,
+        tagIds: [1],
+        isDone: true,
+        wonthado: false,
+        due: null,
+        timeSpentOnDay: {},
+      },
+    ],
+  },
+}
 
 document.body.className =
   'bg-neutral-50 text-neutral-900 antialiased dark:bg-(--hub-bg) dark:text-neutral-100'
