@@ -10,6 +10,7 @@ import { Button, Callout, PageHeader, Skeleton } from '@/ui'
 import { staggerDelay } from '@/lib/motion'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** Response of GET /api/review/stats (append-only revlog aggregates). */
 interface ReviewStatsResponse {
@@ -20,34 +21,36 @@ interface ReviewStatsResponse {
 
 /** Today's review activity — the only UI consumer of /api/review/stats (F-08①). */
 function TodayStatsPanel() {
+  const { t } = useAppTranslator()
   const q = useQuery({
     queryKey: ['review-stats'],
     queryFn: () => apiGet<ReviewStatsResponse>('/api/review/stats'),
   })
-  const t = q.data?.today
-  const correctPct = t && t.reviews > 0 ? Math.round((t.correct / t.reviews) * 100) : null
+  const today = q.data?.today
+  const correctPct =
+    today && today.reviews > 0 ? Math.round((today.correct / today.reviews) * 100) : null
   return (
     <div className="panel grid grid-cols-3 gap-3 text-center">
       <div>
-        <p className="text-2xl font-bold tabular-nums">{t?.reviews ?? '…'}</p>
-        <p className="text-xs text-tertiary">reviews today</p>
+        <p className="text-2xl font-bold tabular-nums">{today?.reviews ?? '…'}</p>
+        <p className="text-xs text-tertiary">{t('s4.el.analytics.today.reviews')}</p>
       </div>
       <div>
         <p className="text-2xl font-bold tabular-nums text-status-success-text">
           {correctPct ?? '—'}
         </p>
-        <p className="text-xs text-tertiary">% correct today</p>
+        <p className="text-xs text-tertiary">{t('s4.el.analytics.today.correctPct')}</p>
       </div>
       <div>
         <p className="text-2xl font-bold tabular-nums">
-          {t?.avgTimeMs != null ? `${Math.round(t.avgTimeMs / 100) / 10}s` : '—'}
+          {today?.avgTimeMs != null
+            ? t('s4.el.analytics.unit.seconds', { n: Math.round(today.avgTimeMs / 100) / 10 })
+            : '—'}
         </p>
-        <p className="text-xs text-tertiary">avg per review</p>
+        <p className="text-xs text-tertiary">{t('s4.el.analytics.today.avg')}</p>
       </div>
-      {t && t.reviews === 0 && (
-        <p className="col-span-3 text-xs text-tertiary">
-          No reviews yet today — stats appear after your first session.
-        </p>
+      {today && today.reviews === 0 && (
+        <p className="col-span-3 text-xs text-tertiary">{t('s4.el.analytics.today.empty')}</p>
       )}
     </div>
   )
@@ -88,11 +91,14 @@ function pct(x: number | null): string {
   return x == null ? '—' : `${Math.round(x * 100)}%`
 }
 
+type T = ReturnType<typeof useAppTranslator>['t']
+
 /** Per-bucket tooltip: honest label for empty hours, sparse hours and real rates. */
-function hourTitle(h: { hour: number; reviews: number; correctPct: number | null }): string {
-  if (h.reviews === 0) return `${h.hour}:00 — no reviews yet`
-  if (h.correctPct == null) return `${h.hour}:00 — not enough data (${h.reviews} reviews)`
-  return `${h.hour}:00 — ${h.correctPct}% correct (${h.reviews} reviews)`
+function hourTitle(t: T, h: { hour: number; reviews: number; correctPct: number | null }): string {
+  if (h.reviews === 0) return t('s4.el.analytics.hour.none', { hour: h.hour })
+  if (h.correctPct == null)
+    return t('s4.el.analytics.hour.sparse', { hour: h.hour, count: h.reviews })
+  return t('s4.el.analytics.hour.rate', { hour: h.hour, pct: h.correctPct, count: h.reviews })
 }
 
 /**
@@ -100,24 +106,29 @@ function hourTitle(h: { hour: number; reviews: number; correctPct: number | null
  * ≥10 reviews (correctPct != null) compete — small samples stay out, mirroring
  * the insights engine's "hint, not a finding" rule. First hour wins ties.
  */
-function bestHoursSentence(hours: { hour: number; correctPct: number | null }[]): string {
+function bestHoursSentence(t: T, hours: { hour: number; correctPct: number | null }[]): string {
   const eligible = hours.filter(
     (h): h is { hour: number; correctPct: number } => h.correctPct != null,
   )
   if (eligible.length === 0) {
-    return 'Not enough data yet — an hour shows its accuracy once it has 10 reviews.'
+    return t('s4.el.analytics.bestHours.insufficient')
   }
   const fmt = (h: number) => `${String(h).padStart(2, '0')}:00`
   const win = (h: number) => `${fmt(h)}–${fmt((h + 1) % 24)}`
   const best = eligible.reduce((a, b) => (b.correctPct > a.correctPct ? b : a))
   const worst = eligible.reduce((a, b) => (b.correctPct < a.correctPct ? b : a))
   if (best.hour === worst.hour) {
-    return `So far only ${win(best.hour)} has enough reviews (${best.correctPct}% correct).`
+    return t('s4.el.analytics.bestHours.single', { window: win(best.hour), pct: best.correctPct })
   }
   if (best.correctPct === worst.correctPct) {
-    return `Recall is steady across your active hours (around ${best.correctPct}% correct).`
+    return t('s4.el.analytics.bestHours.steady', { pct: best.correctPct })
   }
-  return `You recall best around ${win(best.hour)} (${best.correctPct}% correct) and worst around ${win(worst.hour)} (${worst.correctPct}%).`
+  return t('s4.el.analytics.bestHours.spread', {
+    bestWindow: win(best.hour),
+    bestPct: best.correctPct,
+    worstWindow: win(worst.hour),
+    worstPct: worst.correctPct,
+  })
 }
 
 /**
@@ -131,6 +142,7 @@ function CountUp({ value }: { value: number }) {
 }
 
 export default function AnalyticsPage() {
+  const { t } = useAppTranslator()
   const q = useQuery({
     queryKey: ['analytics'],
     queryFn: () =>
@@ -143,14 +155,14 @@ export default function AnalyticsPage() {
       <div className="space-y-4">
         <PageHeader
           icon={<Route className="h-6 w-6 text-indigo-400" />}
-          title="Analytics"
-          subtitle="Everything computed from your real revlog, focus and physio data."
+          title={t('s4.el.analytics.title')}
+          subtitle={t('s4.el.analytics.subtitle')}
         />
-        <Callout tone="danger" title="Couldn't load analytics">
+        <Callout tone="danger" title={t('s4.el.analytics.loadError.title')}>
           <div className="mt-1 flex items-center gap-3">
             <span>{(q.error as Error).message}</span>
             <Button variant="secondary" onClick={() => void q.refetch()}>
-              Try again
+              {t('s4.el.shared.loadFailure.tryAgain')}
             </Button>
           </div>
         </Callout>
@@ -160,11 +172,11 @@ export default function AnalyticsPage() {
 
   if (!d) {
     return (
-      <div className="space-y-4" aria-busy="true" aria-label="Loading analytics">
+      <div className="space-y-4" aria-busy="true" aria-label={t('s4.el.analytics.loading')}>
         <PageHeader
           icon={<Route className="h-6 w-6 text-indigo-400" />}
-          title="Analytics"
-          subtitle="Everything computed from your real revlog, focus and physio data."
+          title={t('s4.el.analytics.title')}
+          subtitle={t('s4.el.analytics.subtitle')}
         />
         <Skeleton className="h-20 w-full" />
         <div className="grid gap-4 sm:grid-cols-2">
@@ -192,8 +204,8 @@ export default function AnalyticsPage() {
       <MotionSurface id="analytics.page">
         <PageHeader
           icon={<Route className="h-6 w-6 text-indigo-400" />}
-          title="Analytics"
-          subtitle="Everything computed from your real revlog, focus and physio data."
+          title={t('s4.el.analytics.title')}
+          subtitle={t('s4.el.analytics.subtitle')}
         />
       </MotionSurface>
 
@@ -209,12 +221,12 @@ export default function AnalyticsPage() {
       {/* true retention + learning score */}
       <MotionSurface id="analytics.page" when="view" className="grid gap-4 sm:grid-cols-2">
         <div className="panel space-y-1 text-center">
-          <p className="label">True retention (reviews you passed)</p>
+          <p className="label">{t('s4.el.analytics.retention.label')}</p>
           <p className="text-5xl font-bold tabular-nums text-status-success-text">
             {d?.trueRetention.retentionPct != null ? `${d.trueRetention.retentionPct}%` : '—'}
           </p>
           <p className="text-xs text-tertiary">
-            {d?.trueRetention.totalReviews ?? 0} mature reviews · target 90%
+            {t('s4.el.analytics.retention.footnote', { count: d?.trueRetention.totalReviews ?? 0 })}
           </p>
         </div>
         <div className="panel flex items-center gap-5">
@@ -229,11 +241,14 @@ export default function AnalyticsPage() {
             </div>
           </div>
           <div className="min-w-0 flex-1 space-y-1.5 text-xs">
-            <p className="label">Learning score (this week)</p>
+            <p className="label">{t('s4.el.analytics.score.label')}</p>
             {[
-              { k: 'retention 40%', v: d?.learningScore.components.retention ?? 0 },
-              { k: 'focus 30%', v: d?.learningScore.components.focus ?? 0 },
-              { k: 'volume 30%', v: d?.learningScore.components.volume ?? 0 },
+              {
+                k: t('s4.el.analytics.score.retention'),
+                v: d?.learningScore.components.retention ?? 0,
+              },
+              { k: t('s4.el.analytics.score.focus'), v: d?.learningScore.components.focus ?? 0 },
+              { k: t('s4.el.analytics.score.volume'), v: d?.learningScore.components.volume ?? 0 },
             ].map((c) => (
               <div key={c.k} className="flex items-center gap-2">
                 <span className="w-24 shrink-0 text-tertiary">{c.k}</span>
@@ -253,7 +268,7 @@ export default function AnalyticsPage() {
       {/* forecast histogram */}
       <MotionSurface id="analytics.page" when="view" className="panel space-y-2">
         <p className="label flex items-center gap-2">
-          <BarChart3 className="h-3.5 w-3.5" /> Forecast — cards due, next 30 days
+          <BarChart3 className="h-3.5 w-3.5" /> {t('s4.el.analytics.forecast.label')}
         </p>
         <div className="flex h-28 items-end gap-px">
           {(d?.forecast ?? []).map((f) => (
@@ -269,20 +284,24 @@ export default function AnalyticsPage() {
           ))}
         </div>
         <div className="flex justify-between text-xs text-tertiary">
-          <span>today</span>
-          <span>+15d</span>
-          <span>{d?.forecast.length === 31 ? 'later →' : '+30d'}</span>
+          <span>{t('s4.el.analytics.forecast.axisToday')}</span>
+          <span>{t('s4.el.analytics.forecast.axisDays', { count: 15 })}</span>
+          <span>
+            {d?.forecast.length === 31
+              ? t('s4.el.analytics.forecast.axisLater')
+              : t('s4.el.analytics.forecast.axisDays', { count: 30 })}
+          </span>
         </div>
       </MotionSurface>
 
       {/* heatmap */}
       <MotionSurface id="analytics.page" when="view" className="panel space-y-2">
-        <p className="label">Review heatmap — last 30 days</p>
+        <p className="label">{t('s4.el.analytics.heatmap.label')}</p>
         <div className="flex flex-wrap gap-1">
           {(d?.heatmap ?? []).map((h) => (
             <span
               key={h.date}
-              title={`${h.date}: ${h.count} reviews`}
+              title={t('s4.el.analytics.heatmap.cell', { date: h.date, count: h.count })}
               className="h-5 w-5 rounded-[3px]"
               style={{
                 backgroundColor: `color-mix(in oklab, var(--ac-strong) ${Math.round((0.15 + 0.85 * (h.count / heatMax)) * 100)}%, transparent)`,
@@ -290,7 +309,7 @@ export default function AnalyticsPage() {
             />
           ))}
           {(d?.heatmap.length ?? 0) === 0 && (
-            <p className="text-sm text-tertiary">No reviews logged yet.</p>
+            <p className="text-sm text-tertiary">{t('s4.el.analytics.heatmap.empty')}</p>
           )}
         </div>
       </MotionSurface>
@@ -299,18 +318,13 @@ export default function AnalyticsPage() {
       <MotionSurface id="analytics.page" when="view" className="panel space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <p className="label font-bold text-strong">
-              Metacognitive Calibration &amp; Reliability Diagram
-            </p>
-            <p className="text-xs text-tertiary">
-              Murphy (1973) &amp; Lichtenstein (1982): Measures whether your predicted memory
-              retention matches reality.
-            </p>
+            <p className="label font-bold text-strong">{t('s4.el.analytics.calibration.title')}</p>
+            <p className="text-xs text-tertiary">{t('s4.el.analytics.calibration.subtitle')}</p>
           </div>
           {d?.calibrationMetrics?.brierScore != null && (
             <div className="flex items-center gap-2">
               <span className="rounded-lg bg-neutral-100 px-2.5 py-1 dark:bg-(--hub-panel-2) text-xs font-semibold text-body">
-                Brier Score:{' '}
+                {t('s4.el.analytics.calibration.brier')}{' '}
                 <strong className="text-ac-text dark:text-indigo-300">
                   {d.calibrationMetrics.brierScore}
                 </strong>
@@ -325,7 +339,9 @@ export default function AnalyticsPage() {
                 }`}
               >
                 {d.calibrationMetrics.bias != null
-                  ? `${d.calibrationMetrics.bias > 0 ? '+' : ''}${Math.round(d.calibrationMetrics.bias * 100)}% bias`
+                  ? t('s4.el.analytics.calibration.bias', {
+                      bias: `${d.calibrationMetrics.bias > 0 ? '+' : ''}${Math.round(d.calibrationMetrics.bias * 100)}`,
+                    })
                   : d.calibrationMetrics.status}
               </span>
             </div>
@@ -342,8 +358,8 @@ export default function AnalyticsPage() {
         {d && d.calibration.some((c) => c.actual != null) && (
           <div className="rounded-xl border border-(--glass-border) bg-white p-4 space-y-2 dark:bg-(--hub-panel)">
             <div className="flex items-center justify-between text-xs text-faint">
-              <span>Reliability Curve (Dashed line = Ideal y=x calibration)</span>
-              <span className="text-xs text-tertiary">x: predicted | y: empirical</span>
+              <span>{t('s4.el.analytics.calibration.curve')}</span>
+              <span className="text-xs text-tertiary">{t('s4.el.analytics.calibration.axes')}</span>
             </div>
             <div className="h-40 w-full flex items-center justify-center">
               <svg
@@ -425,10 +441,10 @@ export default function AnalyticsPage() {
         <table className="w-full text-start text-xs">
           <thead className="text-tertiary">
             <tr>
-              <th className="py-1 pe-3">predicted</th>
-              <th className="py-1 pe-3">actual</th>
-              <th className="py-1 pe-3">n</th>
-              <th className="py-1">read</th>
+              <th className="py-1 pe-3">{t('s4.el.analytics.calibration.th.predicted')}</th>
+              <th className="py-1 pe-3">{t('s4.el.analytics.calibration.th.actual')}</th>
+              <th className="py-1 pe-3">{t('s4.el.analytics.calibration.th.n')}</th>
+              <th className="py-1">{t('s4.el.analytics.calibration.th.read')}</th>
             </tr>
           </thead>
           <tbody className="text-secondary">
@@ -439,10 +455,10 @@ export default function AnalyticsPage() {
                 <td className="py-1.5 pe-3 tabular-nums">{c.n}</td>
                 <td className="py-1 text-tertiary">
                   {c.n === 0
-                    ? 'no data'
+                    ? t('s4.el.analytics.calibration.read.noData')
                     : c.actual != null && c.predicted != null && c.actual + 0.05 >= c.predicted
-                      ? 'calibrated (you know what you know)'
-                      : 'overconfident — predictions above reality'}
+                      ? t('s4.el.analytics.calibration.read.calibrated')
+                      : t('s4.el.analytics.calibration.read.overconfident')}
                 </td>
               </tr>
             ))}
@@ -452,13 +468,13 @@ export default function AnalyticsPage() {
 
       {/* calibration trainer — the confident-wrong drill list */}
       <MotionSurface id="analytics.page" when="view" className="panel space-y-2">
-        <p className="label">Calibration trainer — sure but wrong</p>
+        <p className="label">{t('s4.el.analytics.trainer.label')}</p>
         {d && d.calibrationTrainer.cards.length > 0 ? (
           <>
             <p className="text-xs text-tertiary">
-              {d.calibrationTrainer.overconfidentTotal} card(s) you marked “sure” but failed.
-              Confident errors are corrected best by an immediate retest — drill them now (the
-              review session already retries confident-wrong cards first).
+              {t('s4.el.analytics.trainer.summary', {
+                count: d.calibrationTrainer.overconfidentTotal,
+              })}
             </p>
             <ul className="space-y-1 text-sm">
               {d.calibrationTrainer.cards.map((c) => (
@@ -471,27 +487,31 @@ export default function AnalyticsPage() {
               ))}
             </ul>
             <a href="/review" className="btn-ghost w-fit">
-              <Target className="h-4 w-4" /> Drill these in Review
+              <Target className="h-4 w-4" /> {t('s4.el.analytics.trainer.drill')}
             </a>
           </>
         ) : (
           <p className="text-xs text-tertiary">
             {d && d.calibrationTrainer.reviewedCards > 0
-              ? 'No confident-wrong answers recently — calibration looks healthy.'
-              : 'Answer some reviews (with the sure/unsure mark) and the drill list fills here.'}
+              ? t('s4.el.analytics.trainer.healthy')
+              : t('s4.el.analytics.trainer.empty')}
           </p>
         )}
       </MotionSurface>
 
       {/* time of day */}
       <MotionSurface id="analytics.page" when="view" className="panel space-y-2">
-        <p className="label">Time-of-day performance</p>
+        <p className="label">{t('s4.el.analytics.timeOfDay.label')}</p>
         <div className="flex h-24 items-end gap-px">
           {(d?.timeOfDay ?? []).map((h) => (
             <div
               key={h.hour}
               className="group relative flex-1"
-              title={`${h.hour}:00 — ${h.total} reviews, ${pct(h.rate)} correct`}
+              title={t('s4.el.analytics.timeOfDay.cell', {
+                hour: h.hour,
+                count: h.total,
+                pct: pct(h.rate),
+              })}
             >
               <div
                 className={`w-full rounded-t-sm ${h.rate != null && h.rate >= 0.9 ? 'bg-emerald-500' : h.rate == null ? 'bg-neutral-700' : 'bg-indigo-500'}`}
@@ -507,17 +527,15 @@ export default function AnalyticsPage() {
           <span>18h</span>
           <span>23h</span>
         </div>
-        <p className="text-xs text-tertiary">
-          bar height = correct rate · green = your prime hours (≥90%)
-        </p>
+        <p className="text-xs text-tertiary">{t('s4.el.analytics.timeOfDay.legend')}</p>
       </MotionSurface>
 
       {/* your best hours — hour-of-day recall accuracy (chronotype) */}
       <MotionSurface id="analytics.page" when="view" className="panel space-y-2">
-        <p className="label">Your best hours — recall accuracy by local hour</p>
+        <p className="label">{t('s4.el.analytics.bestHours.label')}</p>
         <div className="flex h-24 items-end gap-px">
           {(d?.hourAccuracy ?? []).map((h) => (
-            <div key={h.hour} className="group relative flex-1" title={hourTitle(h)}>
+            <div key={h.hour} className="group relative flex-1" title={hourTitle(t, h)}>
               <div
                 className={`w-full rounded-t-sm ${h.correctPct == null ? 'bg-neutral-700' : 'bg-indigo-500'}`}
                 style={{ height: h.correctPct == null ? 3 : `${Math.max(6, h.correctPct)}%` }}
@@ -532,22 +550,26 @@ export default function AnalyticsPage() {
           <span>18h</span>
           <span>23h</span>
         </div>
-        <p className="text-xs text-tertiary">{bestHoursSentence(d?.hourAccuracy ?? [])}</p>
-        <p className="text-xs text-tertiary">grey slots have under 10 reviews — not enough data</p>
+        <p className="text-xs text-tertiary">{bestHoursSentence(t, d?.hourAccuracy ?? [])}</p>
+        <p className="text-xs text-tertiary">{t('s4.el.analytics.bestHours.grey')}</p>
       </MotionSurface>
 
       {/* focus-leak trend */}
       <MotionSurface id="analytics.page" when="view" className="panel space-y-2">
-        <p className="label">Focus leaks — tab switches per day (honesty first)</p>
+        <p className="label">{t('s4.el.analytics.leaks.label')}</p>
         {(d?.focusLeakTrend.length ?? 0) === 0 ? (
-          <p className="text-sm text-tertiary">No focus sessions yet.</p>
+          <p className="text-sm text-tertiary">{t('s4.el.analytics.leaks.empty')}</p>
         ) : (
           <div className="flex h-20 items-end gap-1">
             {d?.focusLeakTrend.map((l) => (
               <div
                 key={l.date}
                 className="group relative flex-1"
-                title={`${l.date}: ${l.leaks} leaks in ${l.sessions} sessions`}
+                title={t('s4.el.analytics.leaks.cell', {
+                  date: l.date,
+                  leaks: l.leaks,
+                  sessions: l.sessions,
+                })}
               >
                 <div
                   className="w-full rounded-t-sm bg-amber-500"
@@ -559,8 +581,10 @@ export default function AnalyticsPage() {
         )}
         {d?.focusLeakTrend.slice(-3).map((l) => (
           <p key={l.date} className="text-xs text-tertiary">
-            {l.date}: {l.leaks} leaks / {l.sessions} session(s){' '}
-            {l.avgPerSession != null ? `· avg ${l.avgPerSession}` : ''}
+            {t('s4.el.analytics.leaks.row', { date: l.date, leaks: l.leaks, sessions: l.sessions })}
+            {l.avgPerSession != null
+              ? ` ${t('s4.el.analytics.leaks.rowAvg', { avg: l.avgPerSession })}`
+              : ''}
           </p>
         ))}
       </MotionSurface>

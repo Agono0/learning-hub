@@ -12,9 +12,9 @@
  * retry rows say what the policy would do for a given answer, which is the question that policy
  * exists to answer.
  *
- * Copy is plain English on purpose. This is a maintainer screen with no learner-facing surface, and
- * inventing catalog keys for it would put strings in the interface language files that no learner
- * will ever see.
+ * Copy comes from the S43 lane (`s4.el.platformServer.*`), so the screen reads in the interface
+ * language. Strings the server itself reports (guard sample labels, refusal reasons) are mapped when
+ * they are known and shown as sent when they are not.
  */
 import React from 'react'
 import { useQuery } from '@tanstack/react-query'
@@ -22,6 +22,7 @@ import { PageHeader } from '@/ui/PageHeader'
 import { PlatformProbePanel } from '@/components/PlatformProbePanel'
 import { apiGet } from '@/lib/transport'
 import { useAppFormatters } from '@/lib/format'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface Verdict {
   ok: boolean
@@ -140,9 +141,13 @@ class SectionBoundary extends React.Component<
 }
 
 /** The moment this report was measured, or a sentence that says it did not say — never a thrown Date. */
-function measuredLine(when: ReturnType<typeof useAppFormatters>, iso: string | undefined): string {
+function measuredLine(
+  t: ReturnType<typeof useAppTranslator>['t'],
+  when: ReturnType<typeof useAppFormatters>,
+  iso: string | undefined,
+): string {
   const at = iso ? new Date(iso) : null
-  if (!at || Number.isNaN(at.getTime())) return 'at a time the report did not give'
+  if (!at || Number.isNaN(at.getTime())) return t('s4.el.platformServer.measured.unknown')
   return when.date(at, { dateStyle: 'medium', timeStyle: 'short' })
 }
 
@@ -155,11 +160,12 @@ function Section({
   note?: string
   children: React.ReactNode
 }) {
+  const { t } = useAppTranslator()
   return (
     <section className="panel space-y-2 p-4">
       <h2 className="text-sm font-semibold text-strong">{title}</h2>
       {note ? <p className="text-xs text-tertiary">{note}</p> : null}
-      <SectionBoundary message="This section could not be read from this machine's configuration. The rest of the page still shows what it could read.">
+      <SectionBoundary message={t('s4.el.platformServer.boundary.section')}>
         {children}
       </SectionBoundary>
     </section>
@@ -170,6 +176,7 @@ export default function PlatformServerDiagnosticsPage() {
   // The screen's copy is English on purpose, but a date is still read by a person: the shared
   // formatter keeps the reader's calendar and numerals here exactly as it does everywhere else.
   const when = useAppFormatters()
+  const { t } = useAppTranslator()
   const report = useQuery({
     queryKey: ['diagnostics', 'platform-server'],
     queryFn: () => apiGet<Report>('/api/diagnostics/platform-server'),
@@ -179,31 +186,31 @@ export default function PlatformServerDiagnosticsPage() {
   return (
     <div className="space-y-4 pb-8">
       <PageHeader
-        title="Platform server"
-        subtitle="What this server would do with the configuration it actually has: who a digest reaches, what a failed delivery does next, and what the guard refuses."
+        title={t('s4.el.platformServer.title')}
+        subtitle={t('s4.el.platformServer.subtitle')}
       />
       {data ? (
-        <p className="text-xs text-tertiary">Measured {measuredLine(when, data.measuredAt)}.</p>
+        <p className="text-xs text-tertiary">
+          {t('s4.el.platformServer.measured', { when: measuredLine(t, when, data.measuredAt) })}
+        </p>
       ) : null}
       {report.isPending ? (
-        <p className="text-sm text-tertiary">Reading this machine's configuration…</p>
+        <p className="text-sm text-tertiary">{t('s4.el.platformServer.pending')}</p>
       ) : null}
       {report.isError ? (
-        <p className="text-sm text-danger">
-          This screen could not read the server's configuration.
-        </p>
+        <p className="text-sm text-danger">{t('s4.el.platformServer.error')}</p>
       ) : null}
 
       {data ? (
-        <SectionBoundary message="The report could not be read far enough to draw its sections. The header above is what this page could confirm.">
-          <Sections data={data} when={when} />
+        <SectionBoundary message={t('s4.el.platformServer.boundary.report')}>
+          <Sections data={data} when={when} t={t} />
         </SectionBoundary>
       ) : null}
 
       {/* The rules answered as questions, with inputs a maintainer chooses. Its own boundary: the
           panel asks a second question of the same endpoint, and a failure there must not cost the
           report above it. */}
-      <SectionBoundary message="The probe could not be drawn. The report above is unaffected.">
+      <SectionBoundary message={t('s4.el.platformServer.boundary.probe')}>
         <PlatformProbePanel />
       </SectionBoundary>
     </div>
@@ -214,23 +221,78 @@ export default function PlatformServerDiagnosticsPage() {
  * The page body, in its own component so a report that throws while the sections are being built costs the sections
  * and not the page. The header above it always paints.
  */
-function Sections({ data, when }: { data: Report; when: ReturnType<typeof useAppFormatters> }) {
+function Sections({
+  data,
+  when,
+  t,
+}: {
+  data: Report
+  when: ReturnType<typeof useAppFormatters>
+  t: ReturnType<typeof useAppTranslator>['t']
+}) {
+  // The server reports a few labels and reasons as English text or codes. A known one is shown in
+  // the person's language; an unknown one is shown as the server sent it.
+  const SAMPLE_LABELS: Record<string, string> = {
+    'a same-origin GET from the app': 's4.el.platformServer.sample.sameOrigin',
+    'a cross-site POST with a token': 's4.el.platformServer.sample.crossSite',
+    'a JSON POST with the wrong content type': 's4.el.platformServer.sample.wrongType',
+  }
+  const sampleLabel = (raw: string) => (SAMPLE_LABELS[raw] ? t(SAMPLE_LABELS[raw]) : raw)
+  const REASONS = new Set([
+    'not-retryable',
+    'attempts-exhausted',
+    'host-not-allowed',
+    'token-not-configured',
+    'token-required',
+    'json-required',
+    'cross-site-write',
+    'origin-null',
+    'cross-origin-write',
+  ])
+  const reasonText = (raw: string) =>
+    REASONS.has(raw) ? t(`s4.el.platformServer.reason.${raw}`) : raw
+  const REDACTION_PREFIX = 'every fragment secretFragments() names is replaced with '
+  const redactionRule = (raw: string) =>
+    raw.startsWith(REDACTION_PREFIX)
+      ? t('s4.el.platformServer.redactionRule', { token: raw.slice(REDACTION_PREFIX.length) })
+      : raw
   return (
     <>
       <Section
-        title="Server"
-        note="Host and port are resolved the way the headless server resolves them, so the source column says which of the three inputs won."
+        title={t('s4.el.platformServer.server.title')}
+        note={t('s4.el.platformServer.server.note')}
       >
-        <Row label="Name and version" value={`${data.server.name} ${data.server.version}`} />
-        <Row label="Bind" value={`${data.server.config.host}:${data.server.config.port}`} />
-        <Row label="Host source" value={data.server.config.hostSource} />
-        <Row label="Port source" value={data.server.config.portSource} />
-        <Row label="Base URL" value={data.server.config.baseUrl} />
         <Row
-          label="Loopback only"
-          value={data.server.config.loopback ? 'yes' : 'no — the bind is widened'}
+          label={t('s4.el.platformServer.server.nameVersion')}
+          value={`${data.server.name} ${data.server.version}`}
         />
-        <Row label="Database path" value={String(data.server.health.dbPath ?? '(unknown)')} />
+        <Row
+          label={t('s4.el.platformServer.server.bind')}
+          value={`${data.server.config.host}:${data.server.config.port}`}
+        />
+        <Row
+          label={t('s4.el.platformServer.server.hostSource')}
+          value={data.server.config.hostSource}
+        />
+        <Row
+          label={t('s4.el.platformServer.server.portSource')}
+          value={data.server.config.portSource}
+        />
+        <Row label={t('s4.el.platformServer.server.baseUrl')} value={data.server.config.baseUrl} />
+        <Row
+          label={t('s4.el.platformServer.server.loopback')}
+          value={
+            data.server.config.loopback
+              ? t('s4.el.platformServer.server.loopback.yes')
+              : t('s4.el.platformServer.server.loopback.no')
+          }
+        />
+        <Row
+          label={t('s4.el.platformServer.server.dbPath')}
+          value={String(
+            data.server.health.dbPath ?? t('s4.el.platformServer.server.dbPath.unknown'),
+          )}
+        />
         {data.server.config.warnings.length ? (
           <ul className="mt-2 space-y-1 text-xs text-warning">
             {data.server.config.warnings.map((warning) => (
@@ -241,29 +303,35 @@ function Sections({ data, when }: { data: Report; when: ReturnType<typeof useApp
       </Section>
 
       <Section
-        title="Digest"
-        note="The plan for the next weekly digest over the subscribers this machine is configured with. No webhook is contacted and no digest is sent by this screen."
+        title={t('s4.el.platformServer.digest.title')}
+        note={t('s4.el.platformServer.digest.note')}
       >
         <Row
-          label="Window"
+          label={t('s4.el.platformServer.digest.window')}
           value={`${when.date(new Date(data.digest.window.since), { dateStyle: 'medium' })} → ${when.date(new Date(data.digest.window.until), { dateStyle: 'medium' })}`}
         />
-        <Row label="Subscribers" value={data.digest.plan.subscriberCount} />
-        <Row label="Targets" value={data.digest.plan.targets.join(', ') || 'none'} />
         <Row
-          label="Skipped"
+          label={t('s4.el.platformServer.digest.subscribers')}
+          value={data.digest.plan.subscriberCount}
+        />
+        <Row
+          label={t('s4.el.platformServer.digest.targets')}
+          value={data.digest.plan.targets.join(', ') || t('s4.el.platformServer.digest.none')}
+        />
+        <Row
+          label={t('s4.el.platformServer.digest.skipped')}
           value={
             data.digest.plan.skipped.length
               ? data.digest.plan.skipped.map((skip) => `${skip.id} (${skip.reason})`).join(', ')
-              : 'none'
+              : t('s4.el.platformServer.digest.none')
           }
         />
         <Row
-          label="Failure is fatal"
+          label={t('s4.el.platformServer.digest.fatal')}
           value={
             data.digest.plan.fatalOnFailure
-              ? 'yes — a critical subscriber is a target'
-              : 'no — best effort'
+              ? t('s4.el.platformServer.digest.fatal.yes')
+              : t('s4.el.platformServer.digest.fatal.no')
           }
         />
         {data.digest.subscribers.length ? (
@@ -278,99 +346,162 @@ function Sections({ data, when }: { data: Report; when: ReturnType<typeof useApp
       </Section>
 
       <Section
-        title="Delivery and retry"
-        note="What the policy does after one attempt, for a retryable and a non-retryable answer. The server's own delivery is one attempt with a timeout, so these are the rule rather than the behaviour in force."
+        title={t('s4.el.platformServer.delivery.title')}
+        note={t('s4.el.platformServer.delivery.note')}
       >
-        <Row label="Timeout" value={`${data.delivery.timeoutMs} ms`} />
         <Row
-          label="Policy"
-          value={`${data.delivery.retryPolicy.maxAttempts} attempts, ${data.delivery.retryPolicy.baseDelayMs} ms base, ${data.delivery.retryPolicy.maxDelayMs} ms cap`}
+          label={t('s4.el.platformServer.delivery.timeout')}
+          value={t('s4.el.platformServer.delivery.timeout.value', { ms: data.delivery.timeoutMs })}
         />
         <Row
-          label="Schedule"
-          value={data.delivery.retrySchedule.map((ms) => `${ms} ms`).join(' → ')}
+          label={t('s4.el.platformServer.delivery.policy')}
+          value={t('s4.el.platformServer.delivery.policy.value', {
+            attempts: data.delivery.retryPolicy.maxAttempts,
+            baseMs: data.delivery.retryPolicy.baseDelayMs,
+            maxMs: data.delivery.retryPolicy.maxDelayMs,
+          })}
         />
-        <Row label="Total wait" value={`${Math.round(data.delivery.totalWaitMs / 1000)} s`} />
+        <Row
+          label={t('s4.el.platformServer.delivery.schedule')}
+          value={data.delivery.retrySchedule
+            .map((ms) => t('s4.el.platformServer.unit.ms', { ms }))
+            .join(' → ')}
+        />
+        <Row
+          label={t('s4.el.platformServer.delivery.totalWait')}
+          value={t('s4.el.platformServer.delivery.totalWait.value', {
+            s: Math.round(data.delivery.totalWaitMs / 1000),
+          })}
+        />
         {data.delivery.outcomes.map((outcome) => (
           <Row
             key={outcome.status}
-            label={`Endpoint answers ${outcome.status}`}
+            label={t('s4.el.platformServer.delivery.endpoint', { status: outcome.status })}
             value={
               outcome.decision.kind === 'delivered'
-                ? 'delivered'
+                ? t('s4.el.platformServer.delivery.delivered')
                 : outcome.decision.kind === 'retry'
-                  ? `retry after ${outcome.decision.delayMs} ms`
-                  : `give up (${outcome.decision.reason ?? outcome.decision.kind})`
+                  ? t('s4.el.platformServer.delivery.retry', { ms: outcome.decision.delayMs ?? 0 })
+                  : t('s4.el.platformServer.delivery.giveUp', {
+                      reason: reasonText(outcome.decision.reason ?? outcome.decision.kind),
+                    })
             }
           />
         ))}
         <Row
-          label="3xx counts as delivered"
+          label={t('s4.el.platformServer.delivery.redirect')}
           value={
-            data.delivery.redirectStatusIsDelivery ? 'yes' : 'no — a redirect is not a delivery'
+            data.delivery.redirectStatusIsDelivery
+              ? t('s4.el.platformServer.delivery.redirect.yes')
+              : t('s4.el.platformServer.delivery.redirect.no')
           }
         />
       </Section>
 
       <Section
-        title="Push"
-        note="Whether the optional web-push leg has a VAPID pair on this machine."
+        title={t('s4.el.platformServer.push.title')}
+        note={t('s4.el.platformServer.push.note')}
       >
         <Row
-          label="Configured"
-          value={data.push.configured ? 'yes' : 'no — the digest is webhook-only'}
+          label={t('s4.el.platformServer.push.configured')}
+          value={
+            data.push.configured
+              ? t('s4.el.platformServer.push.configured.yes')
+              : t('s4.el.platformServer.push.configured.no')
+          }
         />
-        <Row label="VAPID subject" value={data.push.subject} />
-        <Row label="Default subject" value={data.push.defaultSubject} />
+        <Row label={t('s4.el.platformServer.push.subject')} value={data.push.subject} />
+        <Row
+          label={t('s4.el.platformServer.push.defaultSubject')}
+          value={data.push.defaultSubject}
+        />
       </Section>
 
       <Section
-        title="Guard verdicts"
-        note="The verdict ladder applied to three representative requests against this machine's guard configuration, in the order the checks fire."
+        title={t('s4.el.platformServer.guard.title')}
+        note={t('s4.el.platformServer.guard.note')}
       >
-        <Row label="Token configured" value={data.guard.tokenConfigured ? 'yes' : 'no'} />
         <Row
-          label="Allowed hosts"
-          value={data.guard.allowedHosts.join(', ') || 'loopback and IP literals only'}
+          label={t('s4.el.platformServer.guard.token')}
+          value={
+            data.guard.tokenConfigured
+              ? t('s4.el.platformServer.guard.yes')
+              : t('s4.el.platformServer.guard.no')
+          }
         />
-        <Row label="Allowed origins" value={data.guard.allowedOrigins.join(', ') || 'none'} />
+        <Row
+          label={t('s4.el.platformServer.guard.allowedHosts')}
+          value={
+            data.guard.allowedHosts.join(', ') ||
+            t('s4.el.platformServer.guard.allowedHosts.default')
+          }
+        />
+        <Row
+          label={t('s4.el.platformServer.guard.allowedOrigins')}
+          value={
+            data.guard.allowedOrigins.join(', ') ||
+            t('s4.el.platformServer.guard.allowedOrigins.none')
+          }
+        />
         {data.guard.verdicts.map((sample) => (
           <Row
             key={sample.label}
-            label={sample.label}
+            label={sampleLabel(sample.label)}
             value={
               sample.verdict.ok
-                ? 'allowed'
-                : `refused ${sample.verdict.status} (${sample.verdict.reason})`
+                ? t('s4.el.platformServer.guard.allowed')
+                : t('s4.el.platformServer.guard.refused', {
+                    status: sample.verdict.status ?? '',
+                    reason: reasonText(sample.verdict.reason ?? ''),
+                  })
             }
           />
         ))}
       </Section>
 
       <Section
-        title="Routes"
-        note="The system surface as the server declares it, turned into a manifest. Matcher routes are counted rather than listed, so this is a description of the surface and not a complete one."
+        title={t('s4.el.platformServer.routes.title')}
+        note={t('s4.el.platformServer.routes.note')}
       >
         <Row
-          label="System routes"
+          label={t('s4.el.platformServer.routes.system')}
           value={data.routes.systemRoutes
             .map((route) => `${route.method} ${route.path} (${route.auth})`)
             .join(', ')}
         />
-        <Row label="Public" value={data.routes.publicSystemRoutes.join(', ')} />
-        <Row label="Manifest entries" value={data.routes.manifest.entries.length} />
-        <Row label="Matcher routes" value={data.routes.manifest.matcherCount} />
-        <Row label="Duplicate keys" value={data.routes.duplicateKeys.join(', ') || 'none'} />
-        <Row label="Unknown path answers" value={data.routes.notFound} />
+        <Row
+          label={t('s4.el.platformServer.routes.public')}
+          value={data.routes.publicSystemRoutes.join(', ')}
+        />
+        <Row
+          label={t('s4.el.platformServer.routes.entries')}
+          value={data.routes.manifest.entries.length}
+        />
+        <Row
+          label={t('s4.el.platformServer.routes.matcher')}
+          value={data.routes.manifest.matcherCount}
+        />
+        <Row
+          label={t('s4.el.platformServer.routes.duplicates')}
+          value={
+            data.routes.duplicateKeys.join(', ') || t('s4.el.platformServer.routes.duplicates.none')
+          }
+        />
+        <Row label={t('s4.el.platformServer.routes.notFound')} value={data.routes.notFound} />
       </Section>
 
       <Section
-        title="HTTP envelope"
-        note="What a failure looks like on the wire, and the largest body the server accepts."
+        title={t('s4.el.platformServer.http.title')}
+        note={t('s4.el.platformServer.http.note')}
       >
-        <Row label="Max body" value={`${Math.round(data.http.maxBodyBytes / 1024)} KiB`} />
         <Row
-          label="Example error"
+          label={t('s4.el.platformServer.http.maxBody')}
+          value={t('s4.el.platformServer.http.maxBody.value', {
+            kib: Math.round(data.http.maxBodyBytes / 1024),
+          })}
+        />
+        <Row
+          label={t('s4.el.platformServer.http.exampleError')}
           value={
             <span className="break-all font-mono text-xs">
               {JSON.stringify(data.http.exampleError)}
@@ -380,13 +511,19 @@ function Sections({ data, when }: { data: Report; when: ReturnType<typeof useApp
       </Section>
 
       <Section
-        title="Secrets"
-        note="Webhook URLs can carry a token in the path or the query, so this screen reports the log prefix and never the URL."
+        title={t('s4.el.platformServer.secrets.title')}
+        note={t('s4.el.platformServer.secrets.note')}
       >
-        <Row label="Rule" value={data.redaction.rule} />
         <Row
-          label="Fragments withheld per subscriber"
-          value={data.redaction.fragmentsPerSubscriber.join(', ') || 'no subscribers configured'}
+          label={t('s4.el.platformServer.secrets.rule')}
+          value={redactionRule(data.redaction.rule)}
+        />
+        <Row
+          label={t('s4.el.platformServer.secrets.fragments')}
+          value={
+            data.redaction.fragmentsPerSubscriber.join(', ') ||
+            t('s4.el.platformServer.secrets.fragments.none')
+          }
         />
       </Section>
     </>

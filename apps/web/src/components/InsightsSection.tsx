@@ -130,35 +130,35 @@ export function InsightsSection() {
     <section className="panel space-y-3">
       <div>
         <h2 className="flex items-center gap-2 text-base font-semibold">
-          <Telescope className="h-4 w-4 text-indigo-400" /> What helps you learn
+          <Telescope className="h-4 w-4 text-indigo-400" /> {t('s4.el.insights.title')}
         </h2>
         <p className="text-xs text-tertiary">
-          Correlations between your logged sleep, exercise, mood and focus — and your outcomes.
+          {t('s4.el.insights.subtitle')}
           {q.data && q.data.daysWithRetention < 10
-            ? ` Only ${q.data.daysWithRetention} day${q.data.daysWithRetention === 1 ? '' : 's'} with review data so far.`
+            ? ` ${t('s4.el.insights.fewDays', { count: q.data.daysWithRetention })}`
             : ''}
         </p>
       </div>
 
-      {q.isLoading && <p className="text-sm text-faint">Crunching your logs…</p>}
+      {q.isLoading && <p className="text-sm text-faint">{t('s4.el.insights.crunching')}</p>}
 
       {/* LSI-702: a refresh over stale data says so instead of looking frozen. */}
       {!q.isLoading && q.isFetching && (
         <p role="status" className="text-xs text-tertiary">
-          Updating…
+          {t('s4.el.insights.updating')}
         </p>
       )}
 
       {q.isError && (
         <div className="flex items-center gap-2 text-sm text-tertiary">
-          <span>Could not load insights.</span>
+          <span>{t('s4.el.insights.loadError')}</span>
           <button type="button" className="btn-ghost text-xs" onClick={() => void q.refetch()}>
-            Retry
+            {t('s4.el.insights.retry')}
           </button>
         </div>
       )}
 
-      {allEmpty && <p className="text-sm text-faint">Log sleep, exercise or mood to see links.</p>}
+      {allEmpty && <p className="text-sm text-faint">{t('s4.el.insights.empty')}</p>}
 
       {meaningful.length > 0 && (
         <div className="grid gap-2 sm:grid-cols-2">
@@ -188,7 +188,8 @@ export function InsightsSection() {
       {rest.length > 0 && (
         <details className="text-sm">
           <summary className="cursor-pointer text-xs text-tertiary">
-            {meaningful.length > 0 ? 'Other tracked pairs' : 'Tracked pairs'} ({rest.length})
+            {meaningful.length > 0 ? t('s4.el.insights.pairsOther') : t('s4.el.insights.pairs')} (
+            {rest.length})
           </summary>
           <ul className="mt-2 space-y-1.5">
             {rest.map((i) => (

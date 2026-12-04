@@ -18,6 +18,7 @@ import { useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { apiGet } from '@/lib/transport'
 import { Callout } from '@/ui/Feedback'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface RouteProbe {
   kind: 'match' | 'miss'
@@ -140,6 +141,7 @@ function Field({
 }
 
 export function PlatformProbePanel() {
+  const { t } = useAppTranslator()
   const [path, setPath] = useState('/api/platform/server-surface')
   const [method, setMethod] = useState('GET')
   const [status, setStatus] = useState('503')
@@ -159,111 +161,120 @@ export function PlatformProbePanel() {
   const probes = report.data?.probes
 
   return (
-    // The copy here is English, like the page it sits on, so the panel is laid out left to right
-    // even in an Arabic interface: an English question mark in a right-to-left line lands at the
-    // visual start of the sentence, which reads as a typo rather than as a question.
-    <section className="panel space-y-3 p-4" dir="ltr">
+    // Machine values (paths, statuses, bodies) stay Latin inside their own <pre>/input boxes;
+    // the prose around them is catalog copy, so the panel follows the interface direction.
+    <section className="panel space-y-3 p-4">
       <div>
-        <h2 className="text-sm font-semibold text-strong">Ask the rules</h2>
-        <p className="text-xs text-tertiary">
-          These inputs are a table lookup, not a request. Nothing is called and nothing is sent: the
-          path is compared against the route files this build ships, and the status and origin are
-          run through the same rules the server decides with.
-        </p>
+        <h2 className="text-sm font-semibold text-strong">{t('s4.el.probe.title')}</h2>
+        <p className="text-xs text-tertiary">{t('s4.el.probe.intro')}</p>
       </div>
 
       <div className="grid gap-2 sm:grid-cols-2">
-        <Field label="Path" value={path} onChange={setPath} placeholder="/api/cards/123" />
-        <Field label="Method" value={method} onChange={setMethod} placeholder="GET" />
         <Field
-          label="A webhook answers with status"
+          label={t('s4.el.probe.field.path')}
+          value={path}
+          onChange={setPath}
+          placeholder="/api/cards/123"
+        />
+        <Field
+          label={t('s4.el.probe.field.method')}
+          value={method}
+          onChange={setMethod}
+          placeholder="GET"
+        />
+        <Field
+          label={t('s4.el.probe.field.status')}
           value={status}
           onChange={setStatus}
           placeholder="503"
         />
         <Field
-          label="Origin to compare"
+          label={t('s4.el.probe.field.origin')}
           value={origin}
           onChange={setOrigin}
           placeholder="http://localhost:3000"
         />
       </div>
 
-      {report.isError ? <Callout tone="danger">The probe could not be answered.</Callout> : null}
+      {report.isError ? <Callout tone="danger">{t('s4.el.probe.error')}</Callout> : null}
 
       {probes ? (
         <div className="space-y-4">
           <div>
-            <h3 className="text-xs font-semibold text-strong">
-              Is this server reachable from outside this machine?
-            </h3>
+            <h3 className="text-xs font-semibold text-strong">{t('s4.el.probe.exposure.q')}</h3>
             {probes.exposure.exposed ? (
               <>
                 <Row
-                  label={`Bound to ${probes.exposure.host}:${probes.exposure.port}`}
-                  value="beyond loopback, so another machine can reach this port"
+                  label={t('s4.el.probe.exposure.bound', {
+                    host: probes.exposure.host,
+                    port: probes.exposure.port,
+                  })}
+                  value={t('s4.el.probe.exposure.exposed')}
                 />
                 <div className="border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)">
                   <span className="text-tertiary">
                     {probes.exposure.warning
-                      ? 'The warning this bind prints'
-                      : 'No warning: a token is set, so every request must carry it'}
+                      ? t('s4.el.probe.exposure.warning')
+                      : t('s4.el.probe.exposure.noWarning')}
                   </span>
                   {probes.exposure.warning ? <Body text={probes.exposure.warning} /> : null}
                 </div>
               </>
             ) : (
               <Row
-                label={`Bound to ${probes.exposure.host}:${probes.exposure.port}`}
-                value="loopback only, so the exposed-bind warning cannot fire here"
+                label={t('s4.el.probe.exposure.bound', {
+                  host: probes.exposure.host,
+                  port: probes.exposure.port,
+                })}
+                value={t('s4.el.probe.exposure.loopback')}
               />
             )}
           </div>
 
           <div>
-            <h3 className="text-xs font-semibold text-strong">Which database did it open?</h3>
+            <h3 className="text-xs font-semibold text-strong">{t('s4.el.probe.boot.q')}</h3>
             <div className="py-1.5 text-sm">
-              <span className="text-tertiary">The line this process prints at boot</span>
+              <span className="text-tertiary">{t('s4.el.probe.boot.line')}</span>
               <Body text={probes.boot.line} />
             </div>
           </div>
 
           <div>
-            <h3 className="text-xs font-semibold text-strong">
-              Which route would answer this path?
-            </h3>
+            <h3 className="text-xs font-semibold text-strong">{t('s4.el.probe.route.q')}</h3>
             {probes.route === null ? (
-              <p className="text-xs text-tertiary">
-                This build has no route files to read, so the question cannot be answered here.
-              </p>
+              <p className="text-xs text-tertiary">{t('s4.el.probe.route.noTable')}</p>
             ) : probes.route.kind === 'match' ? (
               <>
                 <Row
                   label={`${probes.asked.method} ${probes.asked.path}`}
                   value={
                     probes.route.pattern
-                      ? `a pattern route at position ${probes.route.index}`
-                      : `${probes.route.path} at position ${probes.route.index}`
+                      ? t('s4.el.probe.route.pattern', { index: probes.route.index ?? 0 })
+                      : t('s4.el.probe.route.plain', {
+                          path: probes.route.path ?? '',
+                          index: probes.route.index ?? 0,
+                        })
                   }
                 />
+                <Row label={t('s4.el.probe.route.why')} value={t('s4.el.probe.route.why.value')} />
                 <Row
-                  label="Why this one"
-                  value="the first entry whose method matches, which is the order the dispatcher scans"
-                />
-                <Row
-                  label="Is it one of the server's system routes?"
+                  label={t('s4.el.probe.route.system')}
                   value={
                     probes.systemRoute.isSystem
                       ? probes.systemRoute.publicWithoutToken
-                        ? 'yes, and it answers without a token'
-                        : 'yes, and it needs one'
-                      : 'no, so it goes through the normal guard'
+                        ? t('s4.el.probe.route.system.public')
+                        : t('s4.el.probe.route.system.token')
+                      : t('s4.el.probe.route.system.no')
                   }
                 />
                 {probes.routeTable ? (
                   <Row
-                    label="Table"
-                    value={`${probes.routeTable.entries} entries from ${probes.routeTable.files} route files, ${probes.routeTable.dynamic} of them dynamic`}
+                    label={t('s4.el.probe.route.table')}
+                    value={t('s4.el.probe.route.table.value', {
+                      entries: probes.routeTable.entries,
+                      files: probes.routeTable.files,
+                      dynamic: probes.routeTable.dynamic,
+                    })}
                   />
                 ) : null}
               </>
@@ -276,9 +287,7 @@ export function PlatformProbePanel() {
           </div>
 
           <div>
-            <h3 className="text-xs font-semibold text-strong">
-              Does this request answer without a token?
-            </h3>
+            <h3 className="text-xs font-semibold text-strong">{t('s4.el.probe.token.q')}</h3>
             {probes.liveness.rows.map((row) => (
               <Row key={row.request} label={row.request} value={row.answers} />
             ))}
@@ -288,11 +297,11 @@ export function PlatformProbePanel() {
                 className="border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <span className="text-tertiary">A body the probe could return</span>
+                  <span className="text-tertiary">{t('s4.el.probe.token.body')}</span>
                   <span className="font-medium text-strong">
                     {check.exact
-                      ? 'the exact probe answer'
-                      : 'more than the probe answers, so not it'}
+                      ? t('s4.el.probe.token.body.exact')
+                      : t('s4.el.probe.token.body.more')}
                   </span>
                 </div>
                 <Body text={check.body} />
@@ -301,43 +310,50 @@ export function PlatformProbePanel() {
           </div>
 
           <div>
-            <h3 className="text-xs font-semibold text-strong">
-              Why was this origin refused, or not?
-            </h3>
+            <h3 className="text-xs font-semibold text-strong">{t('s4.el.probe.origin.q')}</h3>
             <Row
               label={probes.origin.origin}
-              value={probes.origin.sameOrigin ? 'same origin as this host' : 'not the same origin'}
+              value={
+                probes.origin.sameOrigin
+                  ? t('s4.el.probe.origin.same')
+                  : t('s4.el.probe.origin.different')
+              }
             />
-            <Row label="Why" value={probes.origin.reason} />
+            <Row label={t('s4.el.probe.origin.why')} value={probes.origin.reason} />
           </div>
 
           <div>
-            <h3 className="text-xs font-semibold text-strong">
-              Is this failure retried, and when is the next attempt?
-            </h3>
+            <h3 className="text-xs font-semibold text-strong">{t('s4.el.probe.retry.q')}</h3>
             <Row
-              label={`An endpoint that answers ${probes.retry.status}`}
-              value={probes.retry.retryable ? 'yes, retried' : 'no, not retried'}
-            />
-            <Row
-              label="After the first attempt"
+              label={t('s4.el.probe.retry.endpoint', { status: probes.retry.status })}
               value={
-                probes.retry.decision.kind === 'retry'
-                  ? `retry after ${probes.retry.decision.delayMs} ms`
-                  : `give up (${probes.retry.decision.reason ?? probes.retry.decision.kind})`
+                probes.retry.retryable ? t('s4.el.probe.retry.yes') : t('s4.el.probe.retry.no')
               }
             />
             <Row
-              label="The delays, attempt by attempt"
+              label={t('s4.el.probe.retry.afterFirst')}
+              value={
+                probes.retry.decision.kind === 'retry'
+                  ? t('s4.el.probe.retry.retry', { ms: probes.retry.decision.delayMs ?? 0 })
+                  : t('s4.el.probe.retry.giveUp', {
+                      reason: probes.retry.decision.reason ?? probes.retry.decision.kind,
+                    })
+              }
+            />
+            <Row
+              label={t('s4.el.probe.retry.timeline')}
               value={probes.retry.timeline.map((step) => `${step.delayMs} ms`).join(' → ')}
             />
-            <Row label="Total wait" value={`${Math.round(probes.retry.totalWaitMs / 1000)} s`} />
+            <Row
+              label={t('s4.el.probe.retry.totalWait')}
+              value={t('s4.el.probe.retry.totalWait.value', {
+                s: Math.round(probes.retry.totalWaitMs / 1000),
+              })}
+            />
           </div>
 
           <div>
-            <h3 className="text-xs font-semibold text-strong">
-              What does a refused request get back?
-            </h3>
+            <h3 className="text-xs font-semibold text-strong">{t('s4.el.probe.refusals.q')}</h3>
             {probes.refusals.map((refusal) => (
               <div
                 key={refusal.case}
@@ -353,79 +369,103 @@ export function PlatformProbePanel() {
           </div>
 
           <div>
-            <h3 className="text-xs font-semibold text-strong">
-              Is this failed push subscription deleted or kept?
-            </h3>
+            <h3 className="text-xs font-semibold text-strong">{t('s4.el.probe.push.q')}</h3>
             {probes.push.rows.map((row) => (
               <Row
                 key={row.status}
-                label={`The push service answers ${row.status}`}
+                label={t('s4.el.probe.push.answers', { status: row.status })}
                 value={`${row.action} — ${row.reason}`}
               />
             ))}
             <div className="border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)">
-              <span className="text-tertiary">The payload a push carries</span>
+              <span className="text-tertiary">{t('s4.el.probe.push.payload')}</span>
               <Body text={JSON.stringify(probes.push.payload)} />
             </div>
             <Row
-              label="A run of three: one sent, one pruned, one that failed"
-              value={`${probes.push.mixedRun.sent} sent, ${probes.push.mixedRun.pruned} pruned, ${probes.push.mixedRun.kept} kept after a failure`}
+              label={t('s4.el.probe.push.mixed')}
+              value={t('s4.el.probe.push.mixed.value', {
+                sent: probes.push.mixedRun.sent,
+                pruned: probes.push.mixedRun.pruned,
+                kept: probes.push.mixedRun.kept,
+              })}
             />
             <div className="border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)">
-              <span className="text-tertiary">The line that run writes to the log</span>
+              <span className="text-tertiary">{t('s4.el.probe.push.logLine')}</span>
               <Body text={probes.push.logLine} />
             </div>
             <Row
-              label="A run with no VAPID pair"
-              value={`${probes.push.unconfigured.sent} sent, ${probes.push.unconfigured.pruned} pruned — nothing attempted`}
+              label={t('s4.el.probe.push.unconfigured')}
+              value={t('s4.el.probe.push.unconfigured.value', {
+                sent: probes.push.unconfigured.sent,
+                pruned: probes.push.unconfigured.pruned,
+              })}
             />
           </div>
 
           <div>
-            <h3 className="text-xs font-semibold text-strong">
-              Why would a subscriber be left out of a digest?
-            </h3>
-            <Row label="The event type is not the one it wants" value="skipped as type-mismatch" />
+            <h3 className="text-xs font-semibold text-strong">{t('s4.el.probe.digest.q')}</h3>
             <Row
-              label={probes.digest.filter.subscriber ?? 'A subscriber with its own field filter'}
+              label={t('s4.el.probe.digest.typeMismatch.label')}
+              value={t('s4.el.probe.digest.typeMismatch.value')}
+            />
+            <Row
+              label={probes.digest.filter.subscriber ?? t('s4.el.probe.digest.filterFallback')}
               value={
                 probes.digest.filter.reason === 'rejected-by-filter'
-                  ? `skipped as ${probes.digest.filter.reason}: its own filter said no to this event`
-                  : 'would hear this event'
+                  ? t('s4.el.probe.digest.rejected', { reason: probes.digest.filter.reason })
+                  : t('s4.el.probe.digest.hears')
               }
             />
           </div>
 
           <div>
-            <h3 className="text-xs font-semibold text-strong">
-              What does this managed-policy payload resolve to?
-            </h3>
+            <h3 className="text-xs font-semibold text-strong">{t('s4.el.probe.policy.q')}</h3>
             <Row
-              label="Values it sets"
+              label={t('s4.el.probe.policy.accepted')}
               value={
                 Object.entries(probes.policy.accepted)
                   .map(([key, value]) => `${key}=${String(value)}`)
-                  .join(', ') || 'none'
+                  .join(', ') || t('s4.el.probe.policy.none')
               }
             />
             <Row
-              label="Values it got wrong, so the last good one stays"
-              value={probes.policy.rejected.join(', ') || 'none'}
-            />
-            <Row label="Keys an install may set" value={probes.policy.knownKeys.join(', ')} />
-            <Row
-              label="A device saying no and the cloud saying yes"
-              value={`resolves to ${String(probes.policy.conflict.value)}${probes.policy.conflict.conflict ? ', conflict reported' : ''} — ${probes.policy.conflict.rule}`}
+              label={t('s4.el.probe.policy.rejected')}
+              value={probes.policy.rejected.join(', ') || t('s4.el.probe.policy.none')}
             />
             <Row
-              label="Data created while a feature was on"
-              value={probes.policy.existingDataReadable ? 'stays readable' : 'unreadable'}
+              label={t('s4.el.probe.policy.knownKeys')}
+              value={probes.policy.knownKeys.join(', ')}
             />
             <Row
-              label="Organization-bound network calls"
-              value={probes.policy.organizationEndpointAllowed ? 'allowed' : 'none exist in v1'}
+              label={t('s4.el.probe.policy.conflict')}
+              value={t('s4.el.probe.policy.conflict.value', {
+                value: String(probes.policy.conflict.value),
+                conflictSuffix: probes.policy.conflict.conflict
+                  ? t('s4.el.probe.policy.conflict.suffix')
+                  : '',
+                rule: probes.policy.conflict.rule,
+              })}
             />
-            <Row label="What a policy event may log" value={probes.policy.eventFields.join(', ')} />
+            <Row
+              label={t('s4.el.probe.policy.existingData')}
+              value={
+                probes.policy.existingDataReadable
+                  ? t('s4.el.probe.policy.existingData.readable')
+                  : t('s4.el.probe.policy.existingData.unreadable')
+              }
+            />
+            <Row
+              label={t('s4.el.probe.policy.orgCalls')}
+              value={
+                probes.policy.organizationEndpointAllowed
+                  ? t('s4.el.probe.policy.orgCalls.allowed')
+                  : t('s4.el.probe.policy.orgCalls.none')
+              }
+            />
+            <Row
+              label={t('s4.el.probe.policy.eventFields')}
+              value={probes.policy.eventFields.join(', ')}
+            />
           </div>
         </div>
       ) : null}

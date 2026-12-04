@@ -61,8 +61,7 @@ import {
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
-import { writeFailureText } from '@/lib/write-failure'
-import { loadFailureText } from '@/lib/load-failure'
+import { localizedFailureText } from '@/lib/localized-failure'
 
 type SyncProviderKind = 'none' | 'dropbox' | 'github' | 'gdrive' | 'webdav'
 
@@ -222,7 +221,7 @@ export default function BackupPage() {
     } catch (error) {
       setInspection((state) =>
         finishInspection(state, id, {
-          error: loadFailureText(error, 'this'),
+          error: localizedFailureText('load', error, t('s4.el.failure.what.this'), t),
         }),
       )
     }
@@ -279,13 +278,16 @@ export default function BackupPage() {
       void qc.invalidateQueries({ queryKey: ['sync-config'] })
       setSyncFeedback({
         kind: 'ok',
-        text: `Cloud Sync settings saved (${res.sync.provider === 'none' ? 'disabled' : res.sync.provider}).`,
+        text:
+          res.sync.provider === 'none'
+            ? t('s4.el.backup.feedback.saved.disabled')
+            : t('s4.el.backup.feedback.saved.enabled', { provider: res.sync.provider }),
       })
     },
     onError: (e) =>
       setSyncFeedback({
         kind: 'error',
-        text: writeFailureText(e, 'that change'),
+        text: localizedFailureText('write', e, t('s4.el.failure.what.change'), t),
       }),
   })
 
@@ -313,7 +315,7 @@ export default function BackupPage() {
     },
     onSuccess: (res, action) => {
       if (!res.ok) {
-        setSyncFeedback({ kind: 'error', text: res.error ?? 'Cloud sync failed' })
+        setSyncFeedback({ kind: 'error', text: res.error ?? t('s4.el.backup.feedback.failed') })
         return
       }
       setPassphrase('')
@@ -321,26 +323,39 @@ export default function BackupPage() {
       if (action === 'test') {
         setSyncFeedback({
           kind: 'ok',
-          text: `Connection verified (${res.provider})${res.pulled ? ' — existing remote snapshot found' : ' — ready for first push'}.`,
+          text: res.pulled
+            ? t('s4.el.backup.feedback.test.found', { provider: res.provider ?? '' })
+            : t('s4.el.backup.feedback.test.ready', { provider: res.provider ?? '' }),
         })
         return
       }
       const m = res.mergeResult
       const mergeSummary = m
-        ? `merged +${m.inserted} new, ${m.updated} updated${m.rescheduledCards ? `, ${m.rescheduledCards} FSRS cards replayed` : ''}`
-        : 'no remote snapshot yet'
+        ? t('s4.el.backup.feedback.mergeSummary', {
+            inserted: m.inserted,
+            updated: m.updated,
+            rescheduledSuffix: m.rescheduledCards
+              ? t('s4.el.backup.feedback.mergeSummary.rescheduled', { count: m.rescheduledCards })
+              : '',
+          })
+        : t('s4.el.backup.feedback.noSnapshot')
       const label =
         action === 'sync'
-          ? `Synced (${mergeSummary} → pushed${res.encrypted ? ' E2EE' : ''})`
+          ? t('s4.el.backup.feedback.synced', {
+              mergeSummary,
+              encryptedSuffix: res.encrypted ? t('s4.el.backup.feedback.synced.e2ee') : '',
+            })
           : action === 'pull'
-            ? `Pulled (${mergeSummary})`
-            : `Pushed snapshot${res.encrypted ? ' (AES-256-GCM E2EE)' : ''}`
+            ? t('s4.el.backup.feedback.pulled', { mergeSummary })
+            : t('s4.el.backup.feedback.pushed', {
+                encryptedSuffix: res.encrypted ? t('s4.el.backup.feedback.pushed.e2ee') : '',
+              })
       setSyncFeedback({ kind: 'ok', text: label })
     },
     onError: (e) =>
       setSyncFeedback({
         kind: 'error',
-        text: writeFailureText(e, 'that change'),
+        text: localizedFailureText('write', e, t('s4.el.failure.what.change'), t),
       }),
   })
 
@@ -370,7 +385,7 @@ export default function BackupPage() {
     onSuccess: (data) => setPreview(data),
     onError: (e) => {
       setPreview(null)
-      log({ kind: 'error', text: loadFailureText(e, 'this') })
+      log({ kind: 'error', text: localizedFailureText('load', e, t('s4.el.failure.what.this'), t) })
     },
   })
 
@@ -394,7 +409,11 @@ export default function BackupPage() {
         const summary = summarizeImport(data)
         log({
           kind: summary.warning ? 'warn' : 'ok',
-          text: `${summary.headline} into "${vars.deckName || data.deckName}".${summary.warning ? ` ${summary.warning}` : ''}`,
+          text: t('s4.el.backup.import.log', {
+            headline: summary.headline,
+            deck: vars.deckName || data.deckName || '',
+            warningSuffix: summary.warning ? ` ${summary.warning}` : '',
+          }),
         })
         setLastRejections(
           data.rejections && data.rejections.length > 0
@@ -418,10 +437,14 @@ export default function BackupPage() {
         setPending(null)
         setPreview(null)
       } else {
-        log({ kind: 'error', text: data.error ?? 'import failed' })
+        log({ kind: 'error', text: data.error ?? t('s4.el.backup.import.failed') })
       }
     },
-    onError: (e) => log({ kind: 'error', text: writeFailureText(e, 'that change') }),
+    onError: (e) =>
+      log({
+        kind: 'error',
+        text: localizedFailureText('write', e, t('s4.el.failure.what.change'), t),
+      }),
   })
 
   const restoreMutation = useMutation({
@@ -439,20 +462,33 @@ export default function BackupPage() {
         if (vars.mode === 'merge') {
           log({
             kind: 'ok',
-            text: `smart merge complete — +${data.inserted ?? 0} inserted, ${data.updated ?? 0} updated${data.rescheduledCards ? `, ${data.rescheduledCards} cards rescheduled` : ''}`,
+            text: t('s4.el.backup.restore.mergeDone', {
+              inserted: data.inserted ?? 0,
+              updated: data.updated ?? 0,
+              rescheduledSuffix: data.rescheduledCards
+                ? t('s4.el.backup.restore.mergeDone.rescheduled', { count: data.rescheduledCards })
+                : '',
+            }),
           })
         } else {
           log({
             kind: 'ok',
-            text: `backup restored — ${data.rows} rows across ${data.tables} tables`,
+            text: t('s4.el.backup.restore.done', {
+              rows: data.rows ?? 0,
+              tables: data.tables ?? 0,
+            }),
           })
         }
         void qc.invalidateQueries()
       } else {
-        log({ kind: 'error', text: data.error ?? 'restore failed' })
+        log({ kind: 'error', text: data.error ?? t('s4.el.backup.restore.failed') })
       }
     },
-    onError: (e) => log({ kind: 'error', text: writeFailureText(e, 'that change') }),
+    onError: (e) =>
+      log({
+        kind: 'error',
+        text: localizedFailureText('write', e, t('s4.el.failure.what.change'), t),
+      }),
   })
 
   const bytesToBase64 = (bytes: Uint8Array): string => {
@@ -487,7 +523,7 @@ export default function BackupPage() {
     setRestorePassphrase('')
     if (file.name.endsWith('.apkg')) {
       if (file.size > APKG_MAX_BYTES) {
-        log({ kind: 'error', text: `${file.name} exceeds the 50MB .apkg limit` })
+        log({ kind: 'error', text: t('s4.el.backup.import.apkgTooLarge', { name: file.name }) })
         return
       }
       const payload = bytesToBase64(new Uint8Array(await file.arrayBuffer()))
@@ -496,7 +532,7 @@ export default function BackupPage() {
     }
 
     if (file.size > 64 * 1024 * 1024) {
-      log({ kind: 'error', text: 'File exceeds the 64MB backup limit' })
+      log({ kind: 'error', text: t('s4.el.backup.import.tooLarge') })
       return
     }
     const text = await file.text()
@@ -509,7 +545,7 @@ export default function BackupPage() {
     try {
       parsed = JSON.parse(text)
     } catch {
-      log({ kind: 'error', text: `${file.name} is not valid JSON` })
+      log({ kind: 'error', text: t('s4.el.backup.import.notJson', { name: file.name }) })
       return
     }
     if (isEncryptedEnvelope(parsed)) {
@@ -557,8 +593,8 @@ export default function BackupPage() {
   return (
     <MotionSurface id="backup.page" as="div" className="space-y-5">
       <PageHeader
-        title="Backup, Sync & Import/Export"
-        subtitle="Free multi-device Cloud Sync, non-destructive Smart Merge, Anki import, and full snapshots"
+        title={t('s4.el.backup.title')}
+        subtitle={t('s4.el.backup.subtitle')}
         actions={
           <button
             className="btn"
@@ -567,12 +603,16 @@ export default function BackupPage() {
               setDownloading(true)
               apiDownload('/api/backup', 'learning-hub-backup.json')
                 .catch((e: unknown) =>
-                  log({ kind: 'error', text: writeFailureText(e, 'that change') }),
+                  log({
+                    kind: 'error',
+                    text: localizedFailureText('write', e, t('s4.el.failure.what.change'), t),
+                  }),
                 )
                 .finally(() => setDownloading(false))
             }}
           >
-            <DatabaseBackup className="h-4 w-4" /> {downloading ? 'preparing…' : 'Download backup'}
+            <DatabaseBackup className="h-4 w-4" />{' '}
+            {downloading ? t('s4.el.backup.download.preparing') : t('s4.el.backup.download')}
           </button>
         }
       />
@@ -582,7 +622,7 @@ export default function BackupPage() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Cloud className="h-4 w-4 text-indigo-400" />
-            <span className="text-sm font-semibold">Free Cloud Sync</span>
+            <span className="text-sm font-semibold">{t('s4.el.backup.sync.title')}</span>
             {encryptionEnabled && (
               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-medium text-status-success-text">
                 <Lock className="h-3 w-3" /> AES-256-GCM E2EE
@@ -591,15 +631,17 @@ export default function BackupPage() {
           </div>
           <span className="text-xs text-tertiary">
             {lastSynced
-              ? `Last synced ${formatMoment(new Date(lastSynced), currentAppLocale(), 'date-time') ?? ''}`
-              : 'Not synced yet — choose a free provider below'}
+              ? t('s4.el.backup.sync.lastSynced', {
+                  when: formatMoment(new Date(lastSynced), currentAppLocale(), 'date-time') ?? '',
+                })
+              : t('s4.el.backup.sync.notSynced')}
           </span>
         </div>
 
         {(syncQuery.data?.devices?.length ?? 0) > 0 && (
           <div className="rounded-xl border border-neutral-200 p-3 dark:border-(--hub-border)">
             <div className="text-xs font-semibold text-tertiary">
-              Devices on this target ({syncQuery.data!.devices.length})
+              {t('s4.el.backup.sync.devices', { count: syncQuery.data!.devices.length })}
             </div>
             <ul className="mt-2 space-y-1.5">
               {syncQuery.data!.devices.map((d) => (
@@ -617,16 +659,27 @@ export default function BackupPage() {
                     )}
                     {d.isThisDevice && (
                       <span className="rounded-full bg-indigo-500/15 px-2 py-0.5 text-xs font-medium text-ac-text">
-                        this device
+                        {t('s4.el.backup.sync.thisDevice')}
                       </span>
                     )}
                   </span>
                   <span className="text-xs text-tertiary">
                     {d.lastPushAt
-                      ? `pushed ${formatMoment(new Date(d.lastPushAt), currentAppLocale(), 'date-time') ?? ''}`
+                      ? t('s4.el.backup.sync.pushed', {
+                          when:
+                            formatMoment(new Date(d.lastPushAt), currentAppLocale(), 'date-time') ??
+                            '',
+                        })
                       : d.lastPullAt
-                        ? `pulled ${formatMoment(new Date(d.lastPullAt), currentAppLocale(), 'date-time') ?? ''}`
-                        : 'registered'}
+                        ? t('s4.el.backup.sync.pulled', {
+                            when:
+                              formatMoment(
+                                new Date(d.lastPullAt),
+                                currentAppLocale(),
+                                'date-time',
+                              ) ?? '',
+                          })
+                        : t('s4.el.backup.sync.registered')}
                   </span>
                 </li>
               ))}
@@ -636,17 +689,17 @@ export default function BackupPage() {
 
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="space-y-1 text-xs">
-            <span className="font-medium text-faint">Cloud provider (100% serverless)</span>
+            <span className="font-medium text-faint">{t('s4.el.backup.sync.provider')}</span>
             <select
               className="input w-full"
               value={provider}
               onChange={(e) => setProvider(e.target.value as SyncProviderKind)}
             >
-              <option value="none">Disabled (local files only)</option>
-              <option value="github">GitHub — Free Secret Gist or Private Repo</option>
-              <option value="dropbox">Dropbox — Free 2GB App/File Sync</option>
-              <option value="gdrive">Google Drive — Free 15GB AppData / Drive</option>
-              <option value="webdav">WebDAV — Nextcloud / Koofr / Fastmail / NAS</option>
+              <option value="none">{t('s4.el.backup.sync.provider.none')}</option>
+              <option value="github">{t('s4.el.backup.sync.provider.github')}</option>
+              <option value="dropbox">{t('s4.el.backup.sync.provider.dropbox')}</option>
+              <option value="gdrive">{t('s4.el.backup.sync.provider.gdrive')}</option>
+              <option value="webdav">{t('s4.el.backup.sync.provider.webdav')}</option>
             </select>
           </label>
 
@@ -657,7 +710,7 @@ export default function BackupPage() {
                 checked={encryptionEnabled}
                 onChange={(e) => setEncryptionEnabled(e.target.checked)}
               />
-              End-to-end encrypt snapshot (`AES-256-GCM`)
+              {t('s4.el.backup.sync.encrypt')}
             </label>
             <input
               type="password"
@@ -665,8 +718,8 @@ export default function BackupPage() {
               disabled={!encryptionEnabled}
               placeholder={
                 syncQuery.data?.sync.hasPassphrase
-                  ? '•••• passphrase saved locally (enter to change)'
-                  : 'Encryption passphrase (never leaves your devices)'
+                  ? t('s4.el.backup.sync.passphrase.saved')
+                  : t('s4.el.backup.sync.passphrase.new')
               }
               value={passphrase}
               onChange={(e) => setPassphrase(e.target.value)}
@@ -677,41 +730,39 @@ export default function BackupPage() {
         {provider === 'github' && (
           <div className="grid gap-3 rounded-xl border border-neutral-200 p-3 dark:border-(--hub-border) sm:grid-cols-2">
             <label className="space-y-1 text-xs">
-              <span className="text-faint">Personal Access Token (`gist` or `repo` scope)</span>
+              <span className="text-faint">{t('s4.el.backup.github.token')}</span>
               <input
                 type="password"
                 className="input w-full"
-                placeholder={cfg['token'] || 'ghp_... or github_pat_...'}
+                placeholder={cfg['token'] || t('s4.el.backup.github.token.placeholder')}
                 value={cfg['token']?.includes('••••') ? '' : (cfg['token'] ?? '')}
                 onChange={(e) => updateCfg('token', e.target.value)}
               />
             </label>
             <label className="space-y-1 text-xs">
-              <span className="text-faint">Storage target</span>
+              <span className="text-faint">{t('s4.el.backup.github.target')}</span>
               <select
                 className="input w-full"
                 value={cfg['target'] || 'gist'}
                 onChange={(e) => updateCfg('target', e.target.value)}
               >
-                <option value="gist">Secret Gist (auto-created on first push)</option>
-                <option value="repo">Private Repository file</option>
+                <option value="gist">{t('s4.el.backup.github.target.gist')}</option>
+                <option value="repo">{t('s4.el.backup.github.target.repo')}</option>
               </select>
             </label>
             {(cfg['target'] || 'gist') === 'gist' ? (
               <>
                 <label className="space-y-1 text-xs">
-                  <span className="text-faint">
-                    Gist ID (leave blank on first device — copy to second device)
-                  </span>
+                  <span className="text-faint">{t('s4.el.backup.github.gistId')}</span>
                   <input
                     className="input w-full"
-                    placeholder="Auto-created on first Sync/Push"
+                    placeholder={t('s4.el.backup.github.gistId.placeholder')}
                     value={cfg['gistId'] ?? ''}
                     onChange={(e) => updateCfg('gistId', e.target.value)}
                   />
                 </label>
                 <label className="space-y-1 text-xs">
-                  <span className="text-faint">Filename</span>
+                  <span className="text-faint">{t('s4.el.backup.github.filename')}</span>
                   <input
                     className="input w-full"
                     placeholder="learning-hub-sync.json"
@@ -723,7 +774,7 @@ export default function BackupPage() {
             ) : (
               <>
                 <label className="space-y-1 text-xs">
-                  <span className="text-faint">Private repo (`owner/name`)</span>
+                  <span className="text-faint">{t('s4.el.backup.github.repo')}</span>
                   <input
                     className="input w-full"
                     placeholder="alice/my-learning-sync"
@@ -732,7 +783,7 @@ export default function BackupPage() {
                   />
                 </label>
                 <label className="space-y-1 text-xs">
-                  <span className="text-faint">File path in repo</span>
+                  <span className="text-faint">{t('s4.el.backup.github.path')}</span>
                   <input
                     className="input w-full"
                     placeholder="learning-hub-sync.json"
@@ -748,7 +799,7 @@ export default function BackupPage() {
         {provider === 'dropbox' && (
           <div className="grid gap-3 rounded-xl border border-neutral-200 p-3 dark:border-(--hub-border) sm:grid-cols-2">
             <label className="space-y-1 text-xs">
-              <span className="text-faint">Dropbox Access Token</span>
+              <span className="text-faint">{t('s4.el.backup.dropbox.token')}</span>
               <input
                 type="password"
                 className="input w-full"
@@ -758,7 +809,7 @@ export default function BackupPage() {
               />
             </label>
             <label className="space-y-1 text-xs">
-              <span className="text-faint">Dropbox file path</span>
+              <span className="text-faint">{t('s4.el.backup.dropbox.path')}</span>
               <input
                 className="input w-full"
                 placeholder="/learning-hub-sync.json"
@@ -767,20 +818,20 @@ export default function BackupPage() {
               />
             </label>
             <label className="space-y-1 text-xs">
-              <span className="text-faint">Optional App Key (for long-lived refresh token)</span>
+              <span className="text-faint">{t('s4.el.backup.dropbox.appKey')}</span>
               <input
                 className="input w-full"
-                placeholder="Dropbox App Key (optional)"
+                placeholder={t('s4.el.backup.dropbox.appKey.placeholder')}
                 value={cfg['appKey'] ?? ''}
                 onChange={(e) => updateCfg('appKey', e.target.value)}
               />
             </label>
             <label className="space-y-1 text-xs">
-              <span className="text-faint">Optional Refresh Token</span>
+              <span className="text-faint">{t('s4.el.backup.dropbox.refresh')}</span>
               <input
                 type="password"
                 className="input w-full"
-                placeholder={cfg['refreshToken'] || 'Refresh token (optional)'}
+                placeholder={cfg['refreshToken'] || t('s4.el.backup.dropbox.refresh.placeholder')}
                 value={cfg['refreshToken']?.includes('••••') ? '' : (cfg['refreshToken'] ?? '')}
                 onChange={(e) => updateCfg('refreshToken', e.target.value)}
               />
@@ -791,7 +842,7 @@ export default function BackupPage() {
         {provider === 'gdrive' && (
           <div className="grid gap-3 rounded-xl border border-neutral-200 p-3 dark:border-(--hub-border) sm:grid-cols-2">
             <label className="space-y-1 text-xs">
-              <span className="text-faint">Google OAuth Access Token</span>
+              <span className="text-faint">{t('s4.el.backup.gdrive.token')}</span>
               <input
                 type="password"
                 className="input w-full"
@@ -801,18 +852,18 @@ export default function BackupPage() {
               />
             </label>
             <label className="space-y-1 text-xs">
-              <span className="text-faint">Drive space</span>
+              <span className="text-faint">{t('s4.el.backup.gdrive.space')}</span>
               <select
                 className="input w-full"
                 value={cfg['space'] || 'appDataFolder'}
                 onChange={(e) => updateCfg('space', e.target.value)}
               >
-                <option value="appDataFolder">Hidden appDataFolder (`drive.appdata`)</option>
-                <option value="drive">My Drive (`drive.file`)</option>
+                <option value="appDataFolder">{t('s4.el.backup.gdrive.space.appdata')}</option>
+                <option value="drive">{t('s4.el.backup.gdrive.space.drive')}</option>
               </select>
             </label>
             <label className="space-y-1 text-xs">
-              <span className="text-faint">Optional OAuth Client ID (for auto-refresh)</span>
+              <span className="text-faint">{t('s4.el.backup.gdrive.clientId')}</span>
               <input
                 className="input w-full"
                 placeholder="...apps.googleusercontent.com"
@@ -821,7 +872,7 @@ export default function BackupPage() {
               />
             </label>
             <label className="space-y-1 text-xs">
-              <span className="text-faint">Optional OAuth Refresh Token</span>
+              <span className="text-faint">{t('s4.el.backup.gdrive.refresh')}</span>
               <input
                 type="password"
                 className="input w-full"
@@ -836,7 +887,7 @@ export default function BackupPage() {
         {provider === 'webdav' && (
           <div className="grid gap-3 rounded-xl border border-neutral-200 p-3 dark:border-(--hub-border) sm:grid-cols-2">
             <label className="space-y-1 text-xs sm:col-span-2">
-              <span className="text-faint">WebDAV target file URL</span>
+              <span className="text-faint">{t('s4.el.backup.webdav.url')}</span>
               <input
                 className="input w-full"
                 placeholder="https://cloud.example.com/remote.php/dav/files/me/learning-hub-sync.json"
@@ -845,20 +896,20 @@ export default function BackupPage() {
               />
             </label>
             <label className="space-y-1 text-xs">
-              <span className="text-faint">Username</span>
+              <span className="text-faint">{t('s4.el.backup.webdav.username')}</span>
               <input
                 className="input w-full"
-                placeholder="username"
+                placeholder={t('s4.el.backup.webdav.username.placeholder')}
                 value={cfg['username'] ?? ''}
                 onChange={(e) => updateCfg('username', e.target.value)}
               />
             </label>
             <label className="space-y-1 text-xs">
-              <span className="text-faint">App password</span>
+              <span className="text-faint">{t('s4.el.backup.webdav.password')}</span>
               <input
                 type="password"
                 className="input w-full"
-                placeholder={cfg['password'] || 'app-specific password'}
+                placeholder={cfg['password'] || t('s4.el.backup.webdav.password.placeholder')}
                 value={cfg['password']?.includes('••••') ? '' : (cfg['password'] ?? '')}
                 onChange={(e) => updateCfg('password', e.target.value)}
               />
@@ -873,14 +924,18 @@ export default function BackupPage() {
             onClick={() => runSyncMutation.mutate('sync')}
           >
             <RefreshCw className={`h-4 w-4 ${runSyncMutation.isPending ? 'animate-spin' : ''}`} />{' '}
-            {runSyncMutation.isPending ? 'Syncing…' : 'Sync now (Pull + Merge + Push)'}
+            {runSyncMutation.isPending
+              ? t('s4.el.backup.sync.now.pending')
+              : t('s4.el.backup.sync.now')}
           </button>
           <button
             className="btn-ghost"
             disabled={saveSyncMutation.isPending}
             onClick={() => saveSyncMutation.mutate()}
           >
-            {saveSyncMutation.isPending ? 'Saving…' : 'Save config'}
+            {saveSyncMutation.isPending
+              ? t('s4.el.backup.sync.save.pending')
+              : t('s4.el.backup.sync.save')}
           </button>
           {provider !== 'none' && (
             <>
@@ -889,21 +944,21 @@ export default function BackupPage() {
                 disabled={runSyncMutation.isPending}
                 onClick={() => runSyncMutation.mutate('test')}
               >
-                Test connection
+                {t('s4.el.backup.sync.test')}
               </button>
               <button
                 className="btn-ghost"
                 disabled={runSyncMutation.isPending}
                 onClick={() => runSyncMutation.mutate('pull')}
               >
-                Pull & Merge
+                {t('s4.el.backup.sync.pull')}
               </button>
               <button
                 className="btn-ghost"
                 disabled={runSyncMutation.isPending}
                 onClick={() => runSyncMutation.mutate('push')}
               >
-                Push only
+                {t('s4.el.backup.sync.push')}
               </button>
             </>
           )}
@@ -928,11 +983,7 @@ export default function BackupPage() {
 
         <div className="flex items-center gap-2 text-xs text-tertiary">
           <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-status-success-text" />
-          <span>
-            Sync tokens, passphrases, and AI API keys stay strictly on this device and are stripped
-            from every backup & cloud snapshot. Append-only review logs union-merge without data
-            loss.
-          </span>
+          <span>{t('s4.el.backup.sync.footnote')}</span>
         </div>
       </div>
 
@@ -941,11 +992,11 @@ export default function BackupPage() {
       {/* import drop zone */}
       <div className="panel space-y-3">
         <SectionHeader
-          title="Import"
+          title={t('s4.el.backup.import.title')}
           action={
             <input
               className="input max-w-[240px] text-xs"
-              placeholder="deck name override (optional)"
+              placeholder={t('s4.el.backup.import.deckName.placeholder')}
               value={deckName}
               onChange={(e) => setDeckName(e.target.value)}
             />
@@ -966,30 +1017,39 @@ export default function BackupPage() {
         >
           <Upload className="h-6 w-6" />
           <div className="text-sm">
-            Drop{' '}
-            <code className="rounded bg-neutral-100 px-1.5 py-0.5 dark:bg-(--hub-panel-2)">
+            {t('s4.el.backup.import.drop.lead')}{' '}
+            <code
+              dir="ltr"
+              className="rounded bg-neutral-100 px-1.5 py-0.5 dark:bg-(--hub-panel-2)"
+            >
               .apkg
             </code>
             ,{' '}
-            <code className="rounded bg-neutral-100 px-1.5 py-0.5 dark:bg-(--hub-panel-2)">
+            <code
+              dir="ltr"
+              className="rounded bg-neutral-100 px-1.5 py-0.5 dark:bg-(--hub-panel-2)"
+            >
               .txt
             </code>{' '}
-            or{' '}
-            <code className="rounded bg-neutral-100 px-1.5 py-0.5 dark:bg-(--hub-panel-2)">
+            {t('s4.el.backup.import.drop.or')}{' '}
+            <code
+              dir="ltr"
+              className="rounded bg-neutral-100 px-1.5 py-0.5 dark:bg-(--hub-panel-2)"
+            >
               .json
             </code>{' '}
-            here
+            {t('s4.el.backup.import.drop.tail')}
           </div>
-          <div className="text-xs text-tertiary">
-            Anki deck packages (≤50MB), Anki plain-text exports, deck JSON exports — a whole-DB
-            backup .json lets you choose Smart Merge or Full Replace
-          </div>
+          <div className="text-xs text-tertiary">{t('s4.el.backup.import.drop.hint')}</div>
           <button
             className="btn-ghost [@media(pointer:coarse)]:min-h-11"
             onClick={() => fileRef.current?.click()}
             disabled={importMutation.isPending}
           >
-            <FileUp className="h-4 w-4" /> {importMutation.isPending ? 'importing…' : 'choose file'}
+            <FileUp className="h-4 w-4" />{' '}
+            {importMutation.isPending
+              ? t('s4.el.backup.import.choose.pending')
+              : t('s4.el.backup.import.choose')}
           </button>
           <input
             ref={fileRef}
@@ -1005,13 +1065,13 @@ export default function BackupPage() {
         {pending && (
           <ImportPreview
             fileName={pending.fileName}
-            deckName={preview?.deckName ?? (deckName || 'a new deck')}
-            headline={previewSummary?.headline ?? 'Reading the file…'}
+            deckName={preview?.deckName ?? (deckName || t('s4.el.backup.import.newDeck'))}
+            headline={previewSummary?.headline ?? t('s4.el.backup.import.reading')}
             warning={previewSummary?.warning ?? null}
             samples={preview?.samples ?? []}
             rejections={preview?.rejections}
-            confirmLabel="import"
-            cancelLabel="cancel"
+            confirmLabel={t('s4.el.backup.import.confirm')}
+            cancelLabel={t('s4.el.backup.import.cancel')}
             busy={!preview || importMutation.isPending}
             importing={importMutation.isPending}
             onConfirm={() =>
@@ -1053,12 +1113,13 @@ export default function BackupPage() {
       <div className="panel space-y-3">
         <SectionHeader
           icon={Download}
-          title="Export decks"
+          title={t('s4.el.backup.export.title')}
           count={decks.data?.decks.length}
           action={
             decks.isError ? undefined : (
               <span className="text-xs text-tertiary">
-                <span ref={deckCountRef}>{decks.data?.decks.length ?? 0}</span> decks
+                <span ref={deckCountRef}>{decks.data?.decks.length ?? 0}</span>{' '}
+                {t('s4.el.backup.export.count', { count: decks.data?.decks.length ?? 0 })}
               </span>
             )
           }
@@ -1070,8 +1131,8 @@ export default function BackupPage() {
             <Skeleton className="h-9" />
           </div>
         ) : decks.isError ? (
-          <Callout tone="danger" title="Couldn't load decks">
-            {loadFailureText(decks.error, 'your decks')}
+          <Callout tone="danger" title={t('s4.el.backup.export.loadError')}>
+            {localizedFailureText('load', decks.error, t('s4.el.failure.what.decks'), t)}
           </Callout>
         ) : (
           <div className="divide-y divide-neutral-100 dark:divide-(--hub-panel-2)">
@@ -1080,14 +1141,16 @@ export default function BackupPage() {
                 <span className="min-w-0 flex-1 truncate">
                   {d.emoji} {d.name}
                 </span>
-                <span className="text-xs text-tertiary">{d.total} cards</span>
+                <span className="text-xs text-tertiary">
+                  {t('s4.el.backup.export.cards', { count: d.total })}
+                </span>
                 <button
                   className="btn-ghost [@media(pointer:coarse)]:min-h-11"
                   onClick={() =>
                     void apiDownload(`/api/export?deckId=${d.id}&format=txt`, `${d.name}.anki.txt`)
                   }
                 >
-                  <FileUp className="h-3.5 w-3.5" /> Anki txt
+                  <FileUp className="h-3.5 w-3.5" /> {t('s4.el.backup.export.ankiTxt')}
                 </button>
                 <button
                   className="btn-ghost [@media(pointer:coarse)]:min-h-11"
@@ -1103,12 +1166,15 @@ export default function BackupPage() {
               </div>
             ))}
             {decks.data && decks.data.decks.length === 0 && (
-              <EmptyState icon={<Download className="h-6 w-6" aria-hidden />} title="No decks yet">
-                Import one above or create it on{' '}
+              <EmptyState
+                icon={<Download className="h-6 w-6" aria-hidden />}
+                title={t('s4.el.backup.export.empty.title')}
+              >
+                {t('s4.el.backup.export.empty.pre')}
                 <Link href="/decks" className="underline">
-                  Decks &amp; Cards
+                  {t('s4.el.backup.export.empty.link')}
                 </Link>
-                .
+                {t('s4.el.backup.export.empty.post')}
               </EmptyState>
             )}
           </div>
@@ -1117,11 +1183,13 @@ export default function BackupPage() {
 
       {/* whole-db merge / restore */}
       <div className="panel space-y-3">
-        <SectionHeader icon={DatabaseBackup} title="Smart Merge or Restore whole-database backup" />
+        <SectionHeader icon={DatabaseBackup} title={t('s4.el.backup.restore.title')} />
         <p className="text-xs text-tertiary">
-          Pick any backup <code className="rounded px-1">.json</code> (plain or E2EE encrypted).
-          <strong> Smart Merge</strong> unions your offline reviews, XP, notes, and decks without
-          wiping local progress; <strong>Replace All</strong> performs a clean destructive restore.
+          {t('s4.el.backup.restore.body.pre')}
+          <code dir="ltr" className="rounded px-1">
+            .json
+          </code>
+          {t('s4.el.backup.restore.body.mid')}
         </p>
         <div>
           <button
@@ -1129,7 +1197,7 @@ export default function BackupPage() {
             onClick={() => restoreRef.current?.click()}
             disabled={restoreMutation.isPending}
           >
-            <Upload className="h-4 w-4" /> choose backup .json
+            <Upload className="h-4 w-4" /> {t('s4.el.backup.restore.choose')}
           </button>
           <input
             ref={restoreRef}
@@ -1142,7 +1210,9 @@ export default function BackupPage() {
             }}
           />
         </div>
-        {restoreMutation.isPending && <div className="text-xs text-tertiary">processing…</div>}
+        {restoreMutation.isPending && (
+          <div className="text-xs text-tertiary">{t('s4.el.backup.restore.processing')}</div>
+        )}
       </div>
 
       {/* confirm dialog with Smart Merge (Recommended) + Replace All */}
@@ -1159,19 +1229,21 @@ export default function BackupPage() {
         <AlertDialogContent className="max-h-[90dvh] overflow-y-auto">
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center gap-2 text-lg font-bold">
-              <GitMerge className="h-5 w-5 text-indigo-400" /> Import backup snapshot
+              <GitMerge className="h-5 w-5 text-indigo-400" /> {t('s4.el.backup.dialog.title')}
             </AlertDialogTitle>
             {pendingBackup?.encrypted ? (
               <AlertDialogDescription>
-                <span className="font-medium text-strong">{pendingBackup.name}</span> is protected
-                with <span className="text-status-success-text">AES-256-GCM E2EE</span>. Enter the
-                encryption passphrase to unlock it below.
+                <span className="font-medium text-strong">{pendingBackup.name}</span>
+                {t('s4.el.backup.dialog.encrypted.pre')}
+                <span className="text-status-success-text">AES-256-GCM E2EE</span>
+                {t('s4.el.backup.dialog.encrypted.post')}
               </AlertDialogDescription>
             ) : (
               <AlertDialogDescription>
-                <span className="font-medium text-strong">{pendingBackup?.name}</span> contains{' '}
-                {pendingBackup?.rows ?? 0} rows across {pendingBackup?.tables ?? 0} tables
-                (unverified). Inspect it before choosing how to apply it.
+                <span className="font-medium text-strong">{pendingBackup?.name}</span>
+                {t('s4.el.backup.dialog.plain.mid')}
+                {pendingBackup?.rows ?? 0}
+                {t('s4.el.backup.dialog.plain.post', { tables: pendingBackup?.tables ?? 0 })}
               </AlertDialogDescription>
             )}
           </AlertDialogHeader>
@@ -1181,9 +1253,9 @@ export default function BackupPage() {
               <input
                 type="password"
                 className="input w-full"
-                placeholder="Enter encryption passphrase to unlock"
+                placeholder={t('s4.el.backup.dialog.passphrase.placeholder')}
                 value={restorePassphrase}
-                aria-label="Backup encryption passphrase"
+                aria-label={t('s4.el.backup.dialog.passphrase.aria')}
                 disabled={restoreMutation.isPending}
                 onChange={(e) => {
                   setRestorePassphrase(e.target.value)
@@ -1207,7 +1279,9 @@ export default function BackupPage() {
               })
             }}
           />
-          <AlertDialogCancel disabled={restoreMutation.isPending}>Cancel</AlertDialogCancel>
+          <AlertDialogCancel disabled={restoreMutation.isPending}>
+            {t('s4.el.backup.dialog.cancel')}
+          </AlertDialogCancel>
         </AlertDialogContent>
       </AlertDialog>
     </MotionSurface>
