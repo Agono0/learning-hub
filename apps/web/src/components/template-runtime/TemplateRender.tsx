@@ -111,7 +111,7 @@ function Widget({
         </div>
       )
     case 'divider':
-      return <hr className="border-(--hub-border)" />
+      return <hr className="border-neutral-200 dark:border-(--hub-border)" />
     case 'spacer':
       return <div aria-hidden style={{ height: p('size') as number }} />
     case 'heading': {
@@ -157,7 +157,7 @@ function Widget({
     case 'dueCount':
       // No learner data in a preview: show the empty state, never a zero that looks like a result.
       return (
-        <div className="rounded-2xl border border-(--hub-border) px-4 py-3">
+        <div className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) px-4 py-3">
           <div dir="auto" className="text-xs font-medium text-tertiary">
             {p('caption') as string}
           </div>
@@ -169,11 +169,11 @@ function Widget({
       if (table.rows.length === 0 && !table.header)
         return <div className="text-sm text-tertiary">{t('template.widget.table.empty')}</div>
       return (
-        <div className="overflow-x-auto rounded-2xl border border-(--hub-border)">
+        <div className="overflow-x-auto rounded-2xl border border-neutral-200 dark:border-(--hub-border)">
           <table className="w-full text-sm">
             {table.header && (
               <thead>
-                <tr className="border-b border-(--hub-border) text-start">
+                <tr className="border-b border-neutral-200 dark:border-(--hub-border) text-start">
                   {table.header.map((cell, i) => (
                     <th
                       key={i}
@@ -189,7 +189,7 @@ function Widget({
             )}
             <tbody>
               {table.rows.map((row, r) => (
-                <tr key={r} className="border-b border-(--hub-border) last:border-0">
+                <tr key={r} className="border-b border-neutral-200 dark:border-(--hub-border) last:border-0">
                   {row.map((cell, c) => (
                     <td key={c} dir="auto" className="px-3 py-2 text-secondary">
                       {cell}
@@ -214,7 +214,7 @@ function Widget({
         p(node.kind === 'streak' ? 'value' : node.kind === 'examCountdown' ? 'days' : 'level'),
       )
       return (
-        <div className="rounded-2xl border border-(--hub-border) px-4 py-3">
+        <div className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) px-4 py-3">
           <div dir="auto" className="text-xs font-medium text-tertiary">
             {p('caption') as string}
           </div>
@@ -250,7 +250,7 @@ function Widget({
           </div>
         )
       return (
-        <div className="rounded-2xl border border-(--hub-border) px-4 py-3">
+        <div className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) px-4 py-3">
           <div className="flex items-baseline justify-between gap-2">
             <span dir="auto" className="text-xs font-medium text-tertiary">
               {p('caption') as string}
@@ -269,7 +269,7 @@ function Widget({
     }
     case 'heatmap':
       return (
-        <div className="rounded-2xl border border-(--hub-border) px-4 py-3">
+        <div className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) px-4 py-3">
           <div dir="auto" className="text-xs font-medium text-tertiary">
             {p('caption') as string}
           </div>
@@ -283,7 +283,7 @@ function Widget({
           <div
             role="img"
             aria-label={(p('alt') as string) || t('template.widget.image.empty')}
-            className="flex min-h-24 items-center justify-center rounded-2xl border border-dashed border-(--hub-border) px-4 py-6 text-xs text-tertiary"
+            className="flex min-h-24 items-center justify-center rounded-2xl border border-dashed border-neutral-200 dark:border-(--hub-border) px-4 py-6 text-xs text-tertiary"
           >
             {t('template.widget.image.empty')}
           </div>
@@ -296,7 +296,7 @@ function Widget({
       )
     case 'quote':
       return (
-        <blockquote className="border-s-2 border-(--hub-border-strong) ps-3">
+        <blockquote className="border-s-2 border-neutral-300 dark:border-(--hub-border-strong) ps-3">
           <p dir="auto" className="text-sm italic text-secondary">
             {p('text') as string}
           </p>
@@ -340,7 +340,7 @@ function Widget({
     }
     case 'reviewButton':
       return (
-        <div className="rounded-2xl border border-(--hub-border) bg-neutral-100/70 px-4 dark:bg-(--hub-panel-2)/40 py-3">
+        <div className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-100/70 px-4 dark:bg-(--hub-panel-2)/40 py-3">
           <div className="text-sm font-medium text-strong">{p('label') as string}</div>
           <div dir="auto" className="pt-0.5 text-xs text-tertiary">
             {(p('caption') as string) || t('template.widget.reviewButton.empty')}
@@ -349,7 +349,7 @@ function Widget({
       )
     case 'deckList':
       return (
-        <div className="rounded-2xl border border-(--hub-border) px-4 py-3">
+        <div className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) px-4 py-3">
           <div dir="auto" className="text-xs font-medium text-tertiary">
             {p('caption') as string}
           </div>
@@ -358,13 +358,13 @@ function Widget({
       )
     case 'cardPreview':
       return (
-        <div className="rounded-2xl border border-(--hub-border) px-4 py-3">
+        <div className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) px-4 py-3">
           <div dir="auto" className="text-sm font-medium text-strong">
             {p('front') as string}
           </div>
           <div
             dir="auto"
-            className="pt-1 border-t border-(--hub-border) mt-2 text-sm text-secondary"
+            className="pt-1 border-t border-neutral-200 dark:border-(--hub-border) mt-2 text-sm text-secondary"
           >
             {p('back') as string}
           </div>
@@ -372,7 +372,7 @@ function Widget({
       )
     case 'studyTimer':
       return (
-        <div className="rounded-2xl border border-(--hub-border) px-4 py-3">
+        <div className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) px-4 py-3">
           <div className="text-lg font-medium text-strong tabular-nums">
             {t('template.widget.studyTimer.minutes', { minutes: p('minutes') as number })}
           </div>
@@ -383,7 +383,7 @@ function Widget({
       )
     case 'blueprintRunner':
       return (
-        <div className="rounded-2xl border border-(--hub-border) px-4 py-3">
+        <div className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) px-4 py-3">
           <div dir="auto" className="text-sm font-medium text-strong">
             {(p('blueprint') as string) || t('template.widget.blueprintRunner.empty')}
           </div>
@@ -420,7 +420,7 @@ function Widget({
       return <InputWidget nodeId={node.id} kind={node.kind} props={p} inputs={inputs} t={t} />
     default:
       return (
-        <div className="rounded-xl border border-dashed border-(--hub-border) px-3 py-2 text-xs text-tertiary">
+        <div className="rounded-xl border border-dashed border-neutral-200 dark:border-(--hub-border) px-3 py-2 text-xs text-tertiary">
           {node.kind}
         </div>
       )
@@ -517,7 +517,7 @@ export function TemplateRender({
               ? `rounded-xl outline-2 outline-offset-2 transition-[outline-color] duration-150 motion-reduce:transition-none ${
                   selected
                     ? 'outline-(--ac-mid)'
-                    : 'outline-transparent hover:outline-(--hub-border-strong)'
+                    : 'outline-transparent hover:outline-neutral-300 dark:hover:outline-(--hub-border-strong)'
                 }`
               : undefined,
             showBindingErrors && Object.keys(bound.errors).length > 0
@@ -540,7 +540,7 @@ export function TemplateRender({
             // Cycles are rejected on save; a depth guard keeps a bad document from hanging here.
             if (!props || !part || (scope?.depth ?? 0) > 16)
               return (
-                <div className="rounded-xl border border-dashed border-(--hub-border) px-3 py-2 text-xs text-tertiary">
+                <div className="rounded-xl border border-dashed border-neutral-200 dark:border-(--hub-border) px-3 py-2 text-xs text-tertiary">
                   {t('template.part.missing')}
                 </div>
               )
