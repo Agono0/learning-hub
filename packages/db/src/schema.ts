@@ -4184,6 +4184,12 @@ export const workspacePageBodies = table('workspace_page_bodies', {
    * only copy. Every writer of `blocks` clears it and deletes the page's rows in the same transaction.
    */
   blocksMigratedAt: integer('blocks_migrated_at'),
+  /**
+   * The workspace vault epoch this row's content was written under (migration 622, ENC-294). A
+   * trigger stamps it from the epoch in force on every insert and every rewrite, so every writer
+   * produces it. 1 means the row predates the column, and the true epoch was never recorded.
+   */
+  vaultEpoch: integer('vault_epoch').notNull().default(1),
 })
 /**
  * One row per block (bundle 1b, BLK-001.1). Device-local like the other page tables: it is listed in
@@ -4207,6 +4213,12 @@ export const workspaceBlocks = table(
     createdAt: integer('created_at').notNull(),
     updatedAt: integer('updated_at').notNull(),
     deletedAt: integer('deleted_at'),
+  /**
+     * The workspace vault epoch this row's content was written under (migration 622, ENC-294). A
+     * trigger stamps it from the epoch in force on every insert and every rewrite, so every writer
+     * produces it. 1 means the row predates the column, and the true epoch was never recorded.
+     */
+    vaultEpoch: integer('vault_epoch').notNull().default(1),
   },
   (t) => [
     primaryKey({ columns: [t.pageId, t.id] }),
@@ -5284,6 +5296,12 @@ export const workspaceFiles = table(
       .references(() => workspaceFileBlobs.hash),
     createdAt: integer('created_at').notNull(),
     deletedAt: integer('deleted_at'),
+  /**
+     * The workspace vault epoch this row's content was written under (migration 622, ENC-294). A
+     * trigger stamps it from the epoch in force on every insert and every rewrite, so every writer
+     * produces it. 1 means the row predates the column, and the true epoch was never recorded.
+     */
+    vaultEpoch: integer('vault_epoch').notNull().default(1),
   },
   (t) => [index('workspace_files_workspace_idx').on(t.workspaceId, t.deletedAt)],
 )
@@ -5301,6 +5319,12 @@ export const workspaceCanvases = table(
     createdAt: integer('created_at').notNull(),
     updatedAt: integer('updated_at').notNull(),
     deletedAt: integer('deleted_at'),
+  /**
+     * The workspace vault epoch this row's content was written under (migration 622, ENC-294). A
+     * trigger stamps it from the epoch in force on every insert and every rewrite, so every writer
+     * produces it. 1 means the row predates the column, and the true epoch was never recorded.
+     */
+    vaultEpoch: integer('vault_epoch').notNull().default(1),
   },
   (t) => [index('workspace_canvases_workspace_idx').on(t.workspaceId, t.deletedAt)],
 )
