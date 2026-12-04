@@ -2230,6 +2230,16 @@ export const quickCaptures = table(
     autoTags: text('auto_tags', { mode: 'json' }).$type<string[]>(),
     /** Auto tags (migration 328): tags the person removed from this capture, which no pattern adds back. */
     removedTags: text('removed_tags', { mode: 'json' }).$type<string[]>(),
+    /** Conversion (migration 619, CNV-001): the per-kind counts the fidelity converter dropped, `{"link":3}`. Null when the row was never converted, which is every hand-typed capture. */
+    conversionLoss: text('conversion_loss', { mode: 'json' }).$type<Record<
+      string,
+      number
+    > | null>(),
+    /** Conversion (migration 619): `clean`, `lossy` or `degraded`, from the converter's own state. */
+    conversionState: text('conversion_state'),
+    /** Conversion (migration 619, CNV-007 rule 4): the character count of the page and of the stored text. */
+    sourceChars: integer('source_chars'),
+    textChars: integer('text_chars'),
   },
   (t) => [
     index('quick_captures_processed_idx').on(t.processed),
