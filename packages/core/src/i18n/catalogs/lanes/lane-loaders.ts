@@ -116,6 +116,7 @@ export const LANE_LOADERS: Record<string, () => Promise<{ en: Record<string, str
   'history-cap-S6-X': () => import('./history-cap-S6-X'),
   'history-company-S6-X': () => import('./history-company-S6-X'),
   'insights-method': () => import('./insights-method'),
+  'interference-page': () => import('./interference-page'),
   'l1-editor-databases': () => import('./l1-editor-databases'),
   'l10a-arena-economy': () => import('./l10a-arena-economy'),
   'l10b-inbox-insights': () => import('./l10b-inbox-insights'),

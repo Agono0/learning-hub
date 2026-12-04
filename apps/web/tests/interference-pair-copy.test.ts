@@ -74,9 +74,9 @@ describe('the interference page uses the pair copy module', () => {
   const page = readFileSync(join(__dirname, '../app/interference/page.tsx'), 'utf8')
 
   it('labels kinds and similarities from the module and renders one evidence line', () => {
-    expect(page).toContain('{PAIR_KIND_LABEL[p.kind]}')
-    expect(page).toContain('{similarityLabel(p.cueSimilarity)}')
-    expect(page).toContain('{evidenceLine(p.evidence)}')
+    expect(page).toContain('pairKindLabel(p.kind, t)')
+    expect(page).toContain('similarityLabel(p.cueSimilarity, t)')
+    expect(page).toContain('evidenceLine(p.evidence, t)')
     expect(page).not.toContain('const KIND: Record<PairReport')
     expect(page).not.toContain('const pct =')
   })

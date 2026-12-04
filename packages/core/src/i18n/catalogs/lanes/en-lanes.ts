@@ -113,6 +113,7 @@ import { en as en_fpf_forms_prefill } from './fpf-forms-prefill'
 import { en as en_history_cap_S6_X } from './history-cap-S6-X'
 import { en as en_history_company_S6_X } from './history-company-S6-X'
 import { en as en_insights_method } from './insights-method'
+import { en as en_interference_page } from './interference-page'
 import { en as en_l1_editor_databases } from './l1-editor-databases'
 import { en as en_l10a_arena_economy } from './l10a-arena-economy'
 import { en as en_l10b_inbox_insights } from './l10b-inbox-insights'
@@ -396,6 +397,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_history_cap_S6_X,
   en_history_company_S6_X,
   en_insights_method,
+  en_interference_page,
   en_l1_editor_databases,
   en_l10a_arena_economy,
   en_l10b_inbox_insights,
