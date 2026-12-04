@@ -16,6 +16,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { Search, X } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
+import { formatAppNumber } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, EmptyState, PageHeader, Panel, Skeleton } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -139,19 +140,18 @@ export function BillingScreen() {
     void load()
   }, [load])
 
+  // Through the app's number formatter, so the amount carries the reader's locale and their
+  // numeral preference instead of whatever this component constructs for itself.
   const money = useCallback(
     (minor: number, currency: string | null) => {
       const code = currency ?? summary?.currency ?? 'USD'
       try {
-        return new Intl.NumberFormat(locale, {
-          style: 'currency',
-          currency: code,
-        }).format(minor / 100)
+        return formatAppNumber(minor / 100, { style: 'currency', currency: code })
       } catch {
         return `${(minor / 100).toFixed(2)} ${code}`
       }
     },
-    [locale, summary?.currency],
+    [summary?.currency],
   )
 
   const years = useMemo(() => {

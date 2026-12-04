@@ -25,6 +25,7 @@ import {
 } from '@learning-hub/core/tutoring'
 import { readJson, withRoute } from '@/lib/api'
 import { bindCaller, withSessionAlias, callerAlias } from '@/server/social/identity'
+import { DEFAULT_LOCALE } from '@learning-hub/core/i18n'
 
 const alias = z.string().trim().min(1).max(60)
 const course = z.string().trim().min(1).max(120)
@@ -70,6 +71,12 @@ function newId(): string {
  * learner's clock comes first and the tutor's zone is named beside it, the same shape the course
  * due date uses. An unknown viewer zone falls back to the tutor's, so a bad header is not an error.
  */
+/** The language the window lines are written for: the reader's, or the app default. */
+function readerLocale(req: Request, url: URL): string {
+  const asked = url.searchParams.get('lang') ?? req.headers.get('accept-language')?.split(',')[0]
+  return asked && asked.trim() !== '' ? asked : DEFAULT_LOCALE
+}
+
 export const GET = withRoute(async (req: Request) => {
   const who = await callerAlias(req)
   const url = new URL(req.url)
@@ -88,7 +95,11 @@ export const GET = withRoute(async (req: Request) => {
       zone: profile.zone,
       label: profile.label,
       line: AVAILABILITY_LINES[profile.label],
-      windows: viewerOccurrences(list, url.searchParams.get('zone') ?? '').map((o) => ({
+      windows: viewerOccurrences(
+        list,
+        url.searchParams.get('zone') ?? '',
+        readerLocale(req, url),
+      ).map((o) => ({
         windowId: o.windowId,
         startsAt: o.startsAt,
         endsAt: o.endsAt,

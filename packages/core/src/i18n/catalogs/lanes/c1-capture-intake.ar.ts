@@ -33,6 +33,10 @@ export const ar: Record<string, string> = {
   'capture.quick.draftReplaceNo': 'أبقِ القديمة',
   'capture.quick.enrichFailed': 'تعذّر إحضار تفاصيل الصفحة. الرابط نفسه محفوظ.',
   'capture.quick.enrichRetry': 'أعد المحاولة',
+  'capture.intake.characters':
+    '{count, plural, zero {لا أحرف} one {حرف واحد} two {حرفان} few {# أحرف} many {# حرفًا} other {# حرف}}',
+  'capture.intake.lines':
+    '{count, plural, zero {لا أسطر} one {سطر واحد} two {سطران} few {# أسطر} many {# سطرًا} other {# سطر}}',
   'capture.intake.heading': 'أحضر شيئًا',
   'capture.intake.hint': 'كل طريق يدخل إلى صندوق الوارد نفسه، كبطاقة يمكنك تعديلها.',
   'capture.intake.sourceLabel': 'المصدر',

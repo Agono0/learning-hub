@@ -26,6 +26,7 @@ import {
   policyChangeAllowed,
   policyLockedStatement,
 } from '@learning-hub/core/courses'
+import { DEFAULT_LOCALE } from '@learning-hub/core/i18n'
 import { withRoute } from '@/lib/api'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
 
@@ -87,6 +88,16 @@ const STATUS: Record<string, number> = {
   policy_locked: 409,
 }
 
+/**
+ * The language the dates in a late-policy line are written for: the reader's, when the client says
+ * which one, and the app's default locale otherwise. A date formatted in a fixed locale is a date
+ * an Arabic reader cannot read.
+ */
+function readerLocale(req: Request, url: URL): string {
+  const asked = url.searchParams.get('lang') ?? req.headers.get('accept-language')?.split(',')[0]
+  return asked && asked.trim() !== '' ? asked : DEFAULT_LOCALE
+}
+
 export const GET = withRoute(async (req: Request) => {
   await courseActor(req)
   const url = new URL(req.url)
@@ -105,7 +116,7 @@ export const GET = withRoute(async (req: Request) => {
       assignment,
       latePolicy: {
         kind: policy.kind,
-        line: latePolicyLine(policy, assignment.zone ?? 'UTC'),
+        line: latePolicyLine(policy, assignment.zone ?? 'UTC', readerLocale(req, url)),
         locked: !policyChangeAllowed(submissionCount),
         lockedStatement: policyLockedStatement(),
       },
@@ -128,7 +139,7 @@ export const GET = withRoute(async (req: Request) => {
       gradedId: rows.find((row) => row.graded)?.id ?? null,
       latePolicy: {
         kind: policy.kind,
-        line: latePolicyLine(policy, assignment.zone ?? 'UTC'),
+        line: latePolicyLine(policy, assignment.zone ?? 'UTC', readerLocale(req, url)),
         locked: !policyChangeAllowed(rows.length),
         lockedStatement: policyLockedStatement(),
       },

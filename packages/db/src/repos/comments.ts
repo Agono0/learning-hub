@@ -153,43 +153,73 @@ export function ensureFooterThread(
 }
 
 export function resolveCommentThread(
-  id: string,
-  actorId: string,
+  input: {
+    id: string
+    /** The workspace the caller acts in. The thread must belong to it, or nothing is written. */
+    workspaceId: string
+    actorId: string
+  },
   opts: { db?: LearningHubDB; now?: number } = {},
 ): CommentThreadRecord | null {
   const db = opts.db ?? getDb()
   const [row] = db
     .update(commentThreads)
-    .set({ resolvedAt: opts.now ?? Date.now(), resolvedBy: actorId })
-    .where(and(eq(commentThreads.id, id), isNull(commentThreads.resolvedAt)))
+    .set({ resolvedAt: opts.now ?? Date.now(), resolvedBy: input.actorId })
+    // The workspace is part of the predicate, not a check the caller is trusted to make: knowing a
+    // thread id must not be enough to resolve a thread of another workspace.
+    .where(
+      and(
+        eq(commentThreads.id, input.id),
+        eq(commentThreads.workspaceId, input.workspaceId),
+        isNull(commentThreads.resolvedAt),
+      ),
+    )
     .returning()
     .all()
   return row ? toThread(row) : null
 }
 
 export function reopenCommentThread(
-  id: string,
+  input: {
+    id: string
+    /** The workspace the caller acts in. The thread must belong to it, or nothing is written. */
+    workspaceId: string
+  },
   opts: { db?: LearningHubDB } = {},
 ): CommentThreadRecord | null {
   const db = opts.db ?? getDb()
   const [row] = db
     .update(commentThreads)
     .set({ resolvedAt: null, resolvedBy: null })
-    .where(eq(commentThreads.id, id))
+    .where(and(eq(commentThreads.id, input.id), eq(commentThreads.workspaceId, input.workspaceId)))
     .returning()
     .all()
   return row ? toThread(row) : null
 }
 
 export function markCommentThreadOrphan(
-  id: string,
+  input: {
+    id: string
+    /** The workspace the caller acts in. The thread must belong to it, or nothing is marked. */
+    workspaceId: string
+  },
   opts: { db?: LearningHubDB; now?: number } = {},
 ): boolean {
   const db = opts.db ?? getDb()
   const result = db
     .update(commentThreads)
     .set({ orphanedAt: opts.now ?? Date.now() })
-    .where(and(eq(commentThreads.id, id), isNull(commentThreads.orphanedAt)))
+    // Exported with no production caller today: the orphaning a restore does goes through
+    // orphanCommentThreadsForMissingBlocks below, whose ids come from the page's own threads. The
+    // workspace is required anyway, so the first route that wires this one in cannot wire in the
+    // cross-workspace write that the id-only version would have given it.
+    .where(
+      and(
+        eq(commentThreads.id, input.id),
+        eq(commentThreads.workspaceId, input.workspaceId),
+        isNull(commentThreads.orphanedAt),
+      ),
+    )
     .run()
   return result.changes > 0
 }
@@ -229,7 +259,14 @@ export function orphanCommentThreadsForMissingBlocks(
 }
 
 export function reanchorCommentThread(
-  input: { id: string; blockId: string; startOffset: number; endOffset: number },
+  input: {
+    id: string
+    /** The workspace the caller acts in. The thread must belong to it, or nothing is written. */
+    workspaceId: string
+    blockId: string
+    startOffset: number
+    endOffset: number
+  },
   opts: { db?: LearningHubDB } = {},
 ): CommentThreadRecord | null {
   const db = opts.db ?? getDb()
@@ -241,9 +278,51 @@ export function reanchorCommentThread(
       endOffset: input.endOffset,
       orphanedAt: null,
     })
-    .where(eq(commentThreads.id, input.id))
+    // The workspace is part of the predicate, not a check the caller is trusted to make: a member of
+    // one workspace must not move a thread of another by knowing its id.
+    .where(and(eq(commentThreads.id, input.id), eq(commentThreads.workspaceId, input.workspaceId)))
     .returning()
     .all()
+  return row ? toThread(row) : null
+}
+
+/**
+ * One thread of one workspace, or null.
+ *
+ * The workspace is required rather than left to the caller: a thread of another workspace answers
+ * null here, so a route that forgets to check cannot hand one out.
+ */
+export function getCommentThread(
+  input: { id: string; workspaceId: string },
+  opts: { db?: LearningHubDB } = {},
+): CommentThreadRecord | null {
+  const db = opts.db ?? getDb()
+  const row = db
+    .select()
+    .from(commentThreads)
+    .where(and(eq(commentThreads.id, input.id), eq(commentThreads.workspaceId, input.workspaceId)))
+    .get()
+  return row ? toThread(row) : null
+}
+
+/**
+ * One thread by id with no workspace predicate, or null.
+ *
+ * This is the narrow exception, and it exists for exactly one situation: a route that receives a
+ * thread id and must read the thread's workspace *in order to check the caller's seat on it*. It
+ * cannot name a workspace before it reads, so a workspace-scoped read cannot serve it. Every caller
+ * must check `requireWorkspaceMember` on the returned workspace before acting, and no other caller
+ * may use this: the writes above are scoped so that this one read stays the only unscoped one.
+ *
+ * Callers today: POST /api/threads/[id]/resolve and POST /api/threads/[id]/reopen. A new caller
+ * here needs a reason as good as theirs.
+ */
+export function findCommentThreadAnywhere(
+  id: string,
+  opts: { db?: LearningHubDB } = {},
+): CommentThreadRecord | null {
+  const db = opts.db ?? getDb()
+  const row = db.select().from(commentThreads).where(eq(commentThreads.id, id)).get()
   return row ? toThread(row) : null
 }
 
@@ -297,7 +376,7 @@ export function addThreadComment(
     .all()[0]
   const thread =
     current && current.resolvedAt !== null
-      ? reopenCommentThread(input.threadId, opts)
+      ? reopenCommentThread({ id: input.threadId, workspaceId: current.workspaceId }, opts)
       : current
         ? toThread(current)
         : null

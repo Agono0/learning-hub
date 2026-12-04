@@ -671,6 +671,7 @@ export const en: Record<string, string> = {
   'l6.goal.unit.minutes': 'minutes',
   'l6.stats.title': 'Reading this week',
   'l6.stats.weeks': 'Last {weeks} weeks',
+  'l6.motivation.seasonXp': '{xp} Season XP',
   'l6.stats.minutes': 'Minutes read',
   'l6.stats.pages': 'Pages read',
   'l6.stats.finished': 'Documents finished',

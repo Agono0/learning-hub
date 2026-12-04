@@ -1,5 +1,5 @@
 export const ar: Record<string, string> = {
-  'resurface.title': 'من ملاحظاتك',
+  'resurface.card.heading': 'من ملاحظاتك',
   'resurface.emptyPool': 'لا شيء لإعادة عرضه الآن.',
   'resurface.action.open': 'فتح',
   'resurface.action.later': 'لاحقًا',

@@ -26,8 +26,9 @@ export function isLatePolicyKind(value: string): value is LatePolicyKind {
   return (LATE_POLICIES as readonly string[]).includes(value)
 }
 
-function formatIn(zone: string, at: number): string {
-  return new Intl.DateTimeFormat('en-GB', {
+/** The instant in `zone`, written for a reader of `locale` (the reader's, never a fixed one). */
+function formatIn(zone: string, at: number, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
     dateStyle: 'medium',
     timeStyle: 'short',
     timeZone: zone,
@@ -35,14 +36,14 @@ function formatIn(zone: string, at: number): string {
 }
 
 /** The one line the assignment page states before any deadline. */
-export function latePolicyLine(policy: LatePolicy, zone: string): string {
+export function latePolicyLine(policy: LatePolicy, zone: string, locale: string): string {
   switch (policy.kind) {
     case 'deduct_per_day':
       return `Late work loses ${policy.deductionPerDay ?? 0} points for each day late.`
     case 'cutoff':
       return policy.cutoffAt === null || policy.cutoffAt === undefined
         ? 'Late work is not accepted after the due time.'
-        : `Late work is not accepted after ${formatIn(zone, policy.cutoffAt)} (${zone}).`
+        : `Late work is not accepted after ${formatIn(zone, policy.cutoffAt, locale)} (${zone}).`
     case 'feedback_only':
       return 'Late work is accepted for feedback only and gets no points.'
     default:

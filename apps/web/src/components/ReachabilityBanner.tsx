@@ -81,7 +81,7 @@ export function ReachabilityBanner() {
           type="button"
           onClick={() => setDismissedFor(state)}
           aria-label={dismiss}
-          className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-white/70 transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-white dark:text-neutral-900/60 dark:hover:text-neutral-900"
+          className="inline-flex h-6 w-6 shrink-0 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 items-center justify-center rounded-full text-white/70 transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-white dark:text-neutral-900/60 dark:hover:text-neutral-900"
         >
           <X className="h-3 w-3" aria-hidden />
         </button>

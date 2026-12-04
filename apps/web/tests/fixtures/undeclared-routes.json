@@ -535,6 +535,7 @@
     "api/notifications/digest/settings",
     "api/notifications/log",
     "api/notifications/prefs",
+    "api/notifications/routes",
     "api/notifications/snooze",
     "api/onboarding/detox",
     "api/one-time",
