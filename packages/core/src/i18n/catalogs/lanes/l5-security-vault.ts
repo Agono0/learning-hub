@@ -280,7 +280,7 @@ export const en: Record<string, string> = {
   'quarantine.nav': 'Held files',
   'stepup.title': 'Proof of identity',
   'stepup.subtitle':
-    'Six actions ask you to prove it is you again, even while you are signed in. A proof lasts five minutes and covers the one action you gave it for.',
+    'Ten actions ask you to prove it is you again, even while you are signed in. A proof lasts five minutes and covers the one action you gave it for.',
   'stepup.pick.session': 'Session',
   'stepup.pick.sessionHint':
     'There is no sign-in yet, so paste the session id to check. Nothing else on this screen changes a session.',
@@ -319,7 +319,7 @@ export const en: Record<string, string> = {
   'stepup.error.retry': 'Try again',
   'stepup.empty.title': 'Paste a session id',
   'stepup.empty.body':
-    'Once a session id is in, each of the six actions shows whether it is open, needs proof, or is locked.',
+    'Once a session id is in, each of the ten actions shows whether it is open, needs proof, or is locked.',
   'stepup.scope.note':
     'As built: the window, the lock and the per-action rule are live, and the proof is recorded here. No sign-in checks the proof yet, so a route that needs one must call it.',
   'stepup.nav': 'Proof of identity',
