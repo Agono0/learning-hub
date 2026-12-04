@@ -1,6 +1,6 @@
 {
   "generated": "scripts/ux-shots.mjs",
-  "commit": "00bcb15d1c63b0dffb865f88c274d058c840aa43",
+  "commit": "38012c442e68fe19d73f9e96e0384063b6d5b015",
   "shots": 1118,
   "routes": [
     {
@@ -933,7 +933,7 @@
     {
       "route": "focus",
       "name": "focus",
-      "sha": "50bc6bea34f2d7a19e14126387b2debf1e28600d",
+      "sha": "6a65e66ec1988818d215c65f2c5a5dde43d928ec",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
@@ -1005,7 +1005,7 @@
     {
       "route": "habits",
       "name": "habits",
-      "sha": "906efdc268df64cad04dd60f14f0f7556ae25994",
+      "sha": "92423c37452f86f6459db78ed3dae76aa8abd1f1",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
@@ -1194,7 +1194,7 @@
     {
       "route": "mindmap",
       "name": "mindmap",
-      "sha": "34427287303a7ea3fc72af707136685e13854e57",
+      "sha": "ac04c31e712e9b7e5d75ba9158cdfa8e52f858e2",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
