@@ -22,6 +22,7 @@ import { fileURLToPath } from 'node:url'
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const WEB = resolve(root, 'apps/web')
 const SHIM = resolve(WEB, 'src/platform/shims/node-builtins.ts')
+const PACKAGES = resolve(root, 'packages')
 const EXTS = ['.ts', '.tsx', '.mts', '.js', '.jsx']
 const SKIP = new Set(['node_modules', '.next', '.git', 'dist', 'coverage'])
 const BUILTINS = /^(node:[a-z/_-]+|fs|path|os|child_process|module|url|dgram|better-sqlite3)$/
@@ -44,7 +45,15 @@ function resolveSpecifier(from, specifier) {
   let base
   if (specifier.startsWith('.')) base = resolve(dirname(from), specifier)
   else if (specifier.startsWith('@/')) base = resolve(WEB, 'src', specifier.slice(2))
-  else return null
+  else if (specifier.startsWith('@learning-hub/')) {
+    // The worker graph crosses into the workspace packages: `@learning-hub/db` and its subpaths are
+    // part of the browser bundle too, and their Node imports need the same shim.
+    const rest = specifier.slice('@learning-hub/'.length)
+    const slash = rest.indexOf('/')
+    const pkg = slash === -1 ? rest : rest.slice(0, slash)
+    const sub = slash === -1 ? '' : rest.slice(slash + 1)
+    base = resolve(PACKAGES, pkg, 'src', sub || 'index')
+  } else return null
   for (const suffix of ['', ...EXTS, ...EXTS.map((e) => `/index${e}`)]) {
     try {
       if (statSync(base + suffix).isFile()) return base + suffix

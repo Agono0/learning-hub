@@ -26,6 +26,14 @@ export const writeFileSync = (): never => unavailable('fs.writeFileSync')
 export const mkdir = async (): Promise<never> => unavailable('fs.mkdir')
 export const writeFile = async (): Promise<never> => unavailable('fs.writeFile')
 export const readFile = async (): Promise<never> => unavailable('fs.readFile')
+// Names the browser bundle reaches through the packages (crypto digests, ciphers, random
+// sources). Never executed in a webview; they resolve and then refuse.
+export const createCipheriv = (): never => unavailable('shim.createCipheriv')
+export const createDecipheriv = (): never => unavailable('shim.createDecipheriv')
+export const createHash = (): never => unavailable('shim.createHash')
+export const randomBytes = (): never => unavailable('shim.randomBytes')
+export const randomInt = (): never => unavailable('shim.randomInt')
+
 // node:path (pure string helpers — safe to implement)
 export const sep = '/'
 export const join = (...parts: string[]): string =>
@@ -79,4 +87,9 @@ export default {
   createRequire,
   pathToFileURL,
   fileURLToPath,
+  createCipheriv,
+  createDecipheriv,
+  createHash,
+  randomBytes,
+  randomInt,
 }
