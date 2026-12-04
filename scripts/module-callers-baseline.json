@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-04",
-  "unreachable": 449,
+  "unreachable": 448,
   "modules": [
     "packages/core/src/a11y/error-prevention.ts",
     "packages/core/src/account/signin-history.ts",
@@ -145,7 +145,6 @@
     "packages/core/src/focus/resume/device-move.ts",
     "packages/core/src/focus/resume/restore-notes.ts",
     "packages/core/src/focus/resume/room-presence.ts",
-    "packages/core/src/focus/start/degraded-start.ts",
     "packages/core/src/focus/start/planner-handoff.ts",
     "packages/core/src/focus/start/room-start.ts",
     "packages/core/src/focus/weekly-review.ts",
