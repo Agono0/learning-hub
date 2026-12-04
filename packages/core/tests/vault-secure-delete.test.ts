@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   SECURE_DELETE_LIMITS,
-  TOMBSTONE_DAYS,
+  SECURE_DELETE_TOMBSTONE_DAYS,
   TRASH_DAYS,
   archivedWorkspace,
   copiesADeleteCannotReach,
@@ -20,7 +20,7 @@ describe('secure delete limits', () => {
     expect(secureDeleteLimits()).toEqual(SECURE_DELETE_LIMITS)
     expect(SECURE_DELETE_LIMITS.length).toBe(6)
     expect(TRASH_DAYS).toBe(30)
-    expect(TOMBSTONE_DAYS).toBe(365)
+    expect(SECURE_DELETE_TOMBSTONE_DAYS).toBe(365)
   })
 })
 
@@ -93,7 +93,7 @@ describe('writeAfterADelete', () => {
     expect(stale.reportsAConflict).toBe(true)
     expect(stale.offersACopyAsANewItem).toBe(true)
     expect(stale.resurrectsTheItem).toBe(false)
-    expect(stale.tombstoneDays).toBe(TOMBSTONE_DAYS)
+    expect(stale.tombstoneDays).toBe(SECURE_DELETE_TOMBSTONE_DAYS)
     expect(writeAfterADelete({ deviceLastSyncBeforeTheDelete: false }).refused).toBe(false)
   })
 })

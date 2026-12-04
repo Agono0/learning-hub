@@ -64,6 +64,13 @@ export interface RequestOptions {
  *
  * An empty answer is the honest default here (nothing reaches the network), but an empty panel is not a
  * passed render: a list that never draws a row hides its own layout. Only the paths listed are answered.
+ *
+ * The shape under each key is the route's own `Response.json({...})` payload, read from its handler under
+ * `src/server/handlers/`, never a guess: a page that reads a field one level down throws on a bare `{}`
+ * and cannot be judged. Longest key wins, so `/api/arena/history` beats `/api/arena`.
+ *
+ * This file is owned by the render sweep. Add a page's entry through the sweep's owner rather than
+ * editing alongside another lane, or one of the two edits is lost. See `render-preview/sweep/RUN.md`.
  */
 const FIXTURES: Record<string, unknown> = {
   '/api/reading': {
@@ -112,17 +119,222 @@ const FIXTURES: Record<string, unknown> = {
       },
     ],
   },
+  // One installed scene, so the immersive route draws the scene screen instead of its empty state.
+  // The document is the first built-in scene from `core/ambient/builtin-scenes.ts`, unchanged.
+  '/api/scenes': {
+    scenes: [
+      {
+        id: 'builtin-scene-rainy-cafe',
+        name: 'Rainy cafe',
+        builtIn: true,
+        document: {
+          v: 1,
+          id: 'builtin-scene-rainy-cafe',
+          name: 'Rainy cafe',
+          background: { kind: 'generated', preset: 'drifting-gradient', seed: 41 },
+          overlays: [{ kind: 'rain', intensity: 0.5, wind: 0.15 }],
+          mixer: {
+            channels: [
+              { sound: 'rain_on_window', volume: 0.4, on: true },
+              { sound: 'cafe_ambience', volume: 0.3, on: true },
+              { sound: 'keyboard_typing', volume: 0.12, on: false },
+            ],
+            masterVolume: 0.5,
+            duckingEnabled: true,
+          },
+          timer: { kind: 'pomodoro-25-5', display: 'digital' },
+          tags: ['builtin'],
+          license: 'original',
+        },
+      },
+    ],
+  },
+  // One body per shelf row: `/api/reading/<id>` is what the studio and the split panes load for a
+  // document. Longest key wins, so these beat the shelf list above.
+  '/api/reading/1': {
+    source: {
+      id: 1,
+      title: 'The River and Its Delta',
+      content:
+        '# The river\n\nRivers carry sediment downstream and build deltas where they meet the sea.\n\n# The delta\n\nThe delta is the record of everything the river dropped on the way. A delta grows where the current slows, and its shape is the shape of the floods that made it.\n\n# Field notes\n\nMeasure the bank at the same stake every year and the change is the river telling you what it carried.',
+    },
+  },
+  '/api/reading/2': {
+    source: {
+      id: 2,
+      title: 'Notes on Attention',
+      content:
+        '# A budget\n\nAttention is a budget, not a virtue.\n\n# What it buys\n\nWhat you spend it on is what you remember, and what you remember is what you can think with.\n\n# Night\n\nOne chapter, then stop: the last hour of the day is the hour that fixes the rest.',
+    },
+  },
+  '/api/reading/3': {
+    source: {
+      id: 3,
+      title: 'Two Columns, One Page',
+      content:
+        '# Two columns\n\nA two-column page reads down the left column and then down the right.\n\n# Extraction\n\nExtraction that runs across both columns scrambles the sentence, and the scramble is invisible until you read it back.',
+    },
+  },
   // Empty arena: /debate reads debates[0]/cases[0] in an effect and crashes on a bare {}.
   '/api/dialectic/arena': { debates: [], cases: [], fallacyCatalog: [] },
+  // The shapes below come from each route's own handler (its Response.json payload), not from
+  // guessing: a page that reads a field one level down crashes on a bare {} and cannot be judged.
+  '/api/review/stats': {
+    trueRetention: 0,
+    today: { day: '2026-12-04', reviews: 0, correct: 0, avgTimeMs: 0, score: 0 },
+    streak: { days: 0 },
+    forecast: [],
+  },
+  '/api/analytics': {
+    forecast: [],
+    overdue: [],
+    calibration: [],
+    calibrationMetrics: {},
+    calibrationNote: null,
+    // analytics/page.tsx:182 reads d.learningScore.score
+    learningScore: { score: 0, components: { retention: 0, focus: 0, volume: 0 } },
+    // analytics/page.tsx:213 reads d.trueRetention.retentionPct
+    trueRetention: { retentionPct: null, totalReviews: 0 },
+    // analytics/page.tsx:291,541 read d.heatmap.length / d.focusLeakTrend.length
+    heatmap: [],
+    hourAccuracy: [],
+    focusLeakTrend: [],
+    calibrationTrainer: { cards: [] },
+  },
+  '/api/tasks': { tasks: [] },
+  '/api/canvas': { canvases: [] },
+  '/api/decks': { decks: [] },
+  '/api/backup/safety': { snapshots: [] },
+  // outlines/page.tsx:83 reads data.health.bySeverity.blocking
+  '/api/curriculum/outlines/health': {
+    // outlines/page.tsx:83-85 read health.bySeverity.blocking/.warning/.note;
+    // keys are Record<OutlineSeverity, number> from
+    // packages/core/src/courses/outline-health.ts:64. :93 reads health.rows.length.
+    health: { bySeverity: { blocking: 0, warning: 0, note: 0 }, courses: 0, rows: [] },
+    checked: 0,
+  },
+  '/api/audio/circadian/commute': { ok: true, cues: [], binauralPreset: null },
+  '/api/arena': { ok: true, runId: null, cards: [], limit: 0, config: {} },
+  // ArenaProgressPanel.tsx:118 reads data.heatmap.days; shape from
+  // src/server/handlers/arena/progress/route.ts:29-35 and the payload type in
+  // components/arena/ArenaProgressPanel.tsx:21-50.
+  // NemesisPanel.tsx:119 reads data.tiers[t]; shape from
+  // src/server/handlers/arena/nemesis/route.ts:67-73.
+  '/api/arena/nemesis': {
+    sampledRuns: 0,
+    cardsSeen: 0,
+    tiers: { new: 0, shaky: 0, learning: 0, steady: 0, mastered: 0 },
+    nemeses: [],
+    redeemed: [],
+  },
+  '/api/arena/progress': {
+    rank: {
+      points: 0,
+      tier: { key: 'novice', name: 'Novice', min: 0 },
+      next: null,
+      intoTier: 0,
+      tierSpan: 0,
+      progressPct: 0,
+    },
+    heatmap: {
+      // The handler returns one entry per requested day (84); an empty list
+      // collapses the grid, so keep the real length.
+      days: Array.from({ length: 84 }, (_, i) => {
+        const d = new Date(Date.UTC(2026, 8, 12 + i))
+        return { date: d.toISOString().slice(0, 10), runs: 0, level: 0 as const }
+      }),
+      totalRuns: 0,
+      activeDays: 0,
+      currentStreak: 0,
+      longestStreak: 0,
+      busiestDay: null,
+    },
+    pace: { sampleRuns: 0, medianMsPerCard: null },
+    scope: 'local-practice',
+  },
+  // arena-3d/page.tsx:427 reads record.stats.runs off GET /api/arena/history;
+  // shape from src/server/handlers/arena/history/route.ts:157-177.
+  '/api/arena/history': {
+    ok: true,
+    stats: {
+      runs: 0,
+      victories: 0,
+      defeats: 0,
+      winRate: 0,
+      rounds: 0,
+      correct: 0,
+      accuracy: 0,
+      bestCombo: 0,
+      bestScore: 0,
+      totalCoins: 0,
+      totalXp: 0,
+      winStreak: 0,
+    },
+    pace: { sampleRuns: 0, medianMsPerCard: null },
+    runs: [],
+    bestRunId: null,
+    trial: {
+      weekKey: '',
+      key: '',
+      name: '',
+      description: '',
+      target: 0,
+      progress: 0,
+      done: false,
+    },
+    perGuardian: [],
+    perDeck: [],
+    trend: [],
+    insight: { direction: null, deltaPercent: 0 },
+  },
+  // backup/page.tsx:549 reads syncQuery.data?.sync.lastSyncedAt
+  '/api/sync': { sync: { lastSyncedAt: null, status: 'idle' } },
+  // AudioDigestCard reads /api/audio/digest?limit=10&minutes=8 and then data?.cues
+  '/api/audio/digest': { ok: true, cues: [], minutes: 0, script: { cardCount: 0, cues: [] } },
+  '/api/distractions': { distractions: [] },
+  // focus/page.tsx:1539 does Object.values(detox.data.state)
+  '/api/onboarding/detox': { done: false, state: {}, steps: [] },
+  '/api/focus/max': { max: null, active: false },
+  '/api/focus/allowlists': { ok: true, allowlists: [] },
+  '/api/focus/bridge': { pairingToken: null, lastHeartbeatAt: null },
+  '/api/focus': { sessions: [], running: null },
+  // constellation/page.tsx:117-118 read data.nodes/data.edges off GET /api/cognitive/gkt;
+  // shape from GktResponse at app/constellation/page.tsx:48-52.
+  '/api/cognitive/gkt': {
+    ok: true,
+    nodes: [
+      { id: 'fractions', title: 'Fractions', masteryProb: 0.86 },
+      { id: 'decimals', title: 'Decimals', masteryProb: 0.64 },
+      { id: 'ratios', title: 'Ratios', masteryProb: 0.41 },
+      { id: 'percent', title: 'Percent', masteryProb: 0.22 },
+    ],
+    edges: [
+      { prerequisiteId: 'fractions', dependentId: 'decimals', weight: 0.9 },
+      { prerequisiteId: 'fractions', dependentId: 'ratios', weight: 0.8 },
+      { prerequisiteId: 'decimals', dependentId: 'percent', weight: 0.75 },
+    ],
+  },
   // Empty palace shelf: /palace-3d reads palaces[0] in an effect and crashes on a bare {}.
   '/api/palace': { palaces: [] },
+}
+
+/**
+ * A key matches a path that starts with it, longest key first, so a fixture written for
+ * `/api/analytics` also answers `/api/analytics?tzOffset=-120`.
+ */
+function fixtureFor(path: string): unknown {
+  if (path in FIXTURES) return FIXTURES[path]
+  for (const k of Object.keys(FIXTURES).sort((a, b) => b.length - a.length)) {
+    if (path.startsWith(k)) return FIXTURES[k]
+  }
+  return undefined
 }
 
 export async function apiGet<T>(path: string, _params?: Record<string, unknown>): Promise<T> {
   // A page that asks for a page of results puts its scope in the query string, so the fixture is
   // looked up by path first and then by path without the query: an exact-key-only stub answered {}
   // for every scoped request, which is what made /reading crash on `page.sources.filter`.
-  const fixture = FIXTURES[path] ?? FIXTURES[path.split('?')[0]]
+  const fixture = fixtureFor(path.split('?')[0] ?? path)
   return (fixture ?? {}) as T
 }
 

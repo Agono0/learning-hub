@@ -172,3 +172,30 @@ nothing. Say how many files failed to load. `npm run verify:changed` groups the 
 files by workspace, runs the partitions and the covering test files, and prints one table with
 file, partition, exit and peak RSS; it exits non-zero on `did-not-fit`, `timed-out` and `not-run`,
 and writes `.verify-changed/report.json`.
+
+## 5. check:wiring and check:deps: what they cost here
+
+Measured on the 1 CPU, 2 GB box on 2026-12-04, one part at a time from a warm tree:
+
+| part | seconds |
+| --- | --- |
+| `knip --production` | 20 |
+| `knip` with tests counted | 33 |
+| `depcruise apps packages` | 88 |
+| `check:wiring` end to end, with the depcruise result already cached | 32 |
+
+**Read this as an estimate.** No single uncached `check:wiring` run has been timed on this box from
+start to finish. The tool calls here are capped at 120 s and kill what is left running when a call
+returns, so the one number that exists is the sum of the parts: about 33 + 88, so **roughly 2 to
+2.5 minutes cold**. The earlier "killed at 115 s" was this: the run was nearly done, not stuck.
+Give it 3 minutes, not 60 seconds.
+
+`check:deps` and `check:wiring` used to each run `depcruise apps packages` (88 s twice). They now
+share one run through `scripts/depcruise-shared.mjs`, keyed on HEAD, the diff, the untracked file
+names and the cruiser config. Whichever runs second reads the stored result (`check:deps` then
+takes under a second, and prints "(shared run reused)"). The cache lives in
+`node_modules/.cache/depcruise-shared`; delete it to force a fresh run.
+
+`check:wiring` exits 1 when dependency-cruiser reports an error-severity rule, which is the same
+list `check:deps` prints (8 errors on main at e1d55f0a9, e.g. `prod-not-to-tests`). Its 21 controls
+pass; a red exit with 21/21 controls is the dependency errors, not a broken checker.

@@ -160,11 +160,21 @@ describe('server routing and the guard, as the diagnostics screen reads them', (
 
   it('claims no key twice and counts the surface by method', () => {
     expect(duplicateRouteKeys(routes)).toEqual([])
-    expect(routeCounts(routes)).toEqual({ GET: 3 })
+    // The system surface is five GET routes: /health, /ready, /readyz, /healthz and /plugins.
+    expect(routes.map((route) => route.path).sort()).toEqual([
+      '/health',
+      '/healthz',
+      '/plugins',
+      '/ready',
+      '/readyz',
+    ])
+    expect(routeCounts(routes)).toEqual({ GET: 5 })
     expect(manifestKeys(routeManifest(routes))).toEqual([
       'GET /health',
       'GET /healthz',
       'GET /plugins',
+      'GET /ready',
+      'GET /readyz',
     ])
   })
 

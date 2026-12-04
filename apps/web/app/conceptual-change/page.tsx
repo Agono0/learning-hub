@@ -7,9 +7,9 @@
 'use client'
 
 import React from 'react'
-import { ClayIn } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { OntologicalShiftStudio } from '@/components/OntologicalShiftStudio'
+import { MotionSurface } from '@/motion'
 
 export default function ConceptualChangePage() {
   // GSAP moment for this page: the studio workbench rises in with a capped
@@ -17,10 +17,10 @@ export default function ConceptualChangePage() {
   // container — one animation owner per element).
   const studioRevealRef = useGsapReveal<HTMLDivElement>()
   return (
-    <ClayIn as="div" className="space-y-6">
+    <MotionSurface id="conceptual-change.page" as="div" className="space-y-6">
       <div ref={studioRevealRef}>
         <OntologicalShiftStudio />
       </div>
-    </ClayIn>
+    </MotionSurface>
   )
 }

@@ -21,10 +21,11 @@ import { TransportPanel, useAiStatus, type ManualModeInfo } from '@/components/T
 import { apiGet, apiSend, apiStream } from '@/lib/transport'
 import { FeynmanExplanationCard, IconButton, PageHeader } from '@/ui'
 import { FeynmanSocraticStudio } from '@/components/FeynmanSocraticStudio'
-import { ClayIn, staggerDelay } from '@/lib/motion'
+import { staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { MathText } from '@/ui/MathText'
+import { MotionSurface } from '@/motion'
 
 interface Msg {
   /** stable client-side identity — the message list grows during a session */
@@ -309,7 +310,7 @@ export default function FeynmanPage() {
         {/* Entrance beats: header → the working panel. SSR-safe — ClayIn
             renders the final state server-side and animates client-side only
             when motionOK() allows (reduced-motion / e-ink never see it). */}
-        <ClayIn>
+        <MotionSurface id="feynman.page">
           <PageHeader
             title="Feynman Teach-back"
             subtitle={
@@ -346,17 +347,17 @@ export default function FeynmanPage() {
               </div>
             }
           />
-        </ClayIn>
+        </MotionSurface>
 
         {viewMode === 'studio' ? (
-          <ClayIn delayS={staggerDelay(1)}>
+          <MotionSurface id="feynman.page" delayS={staggerDelay(1)}>
             <FeynmanSocraticStudio
               initialConcept={concept || undefined}
               initialExplanation={explanation || undefined}
             />
-          </ClayIn>
+          </MotionSurface>
         ) : (
-          <ClayIn delayS={staggerDelay(1)}>
+          <MotionSurface id="feynman.page" delayS={staggerDelay(1)}>
             <div className="panel space-y-3">
               <div>
                 <label className="label mb-1 block">Concept you're teaching</label>
@@ -423,13 +424,13 @@ export default function FeynmanPage() {
                 </button>
               </div>
             </div>
-          </ClayIn>
+          </MotionSurface>
         )}
 
         {viewMode !== 'studio' && feynmanReport && (
-          <ClayIn delayS={staggerDelay(2)}>
+          <MotionSurface id="feynman.page" delayS={staggerDelay(2)}>
             <FeynmanExplanationCard report={feynmanReport} onSaveGapCard={handleSaveCard} />
-          </ClayIn>
+          </MotionSurface>
         )}
       </div>
     )
@@ -440,7 +441,7 @@ export default function FeynmanPage() {
       {/* Teaching view: header → dialogue panel rise on start; the grade
           "celebrate" panel rises in once grading lands. Messages inside the
           transcript are never animated (chat UX). SSR-safe via the foundation. */}
-      <ClayIn>
+      <MotionSurface id="feynman.page">
         <PageHeader
           title={`Teaching: ${concept}`}
           subtitle={
@@ -460,9 +461,9 @@ export default function FeynmanPage() {
             )
           }
         />
-      </ClayIn>
+      </MotionSurface>
 
-      <ClayIn>
+      <MotionSurface id="feynman.page">
         <div className="panel flex h-[45vh] flex-col">
           <div className="flex-1 space-y-3 overflow-y-auto pe-1">
             {manual && (
@@ -533,10 +534,10 @@ export default function FeynmanPage() {
             </IconButton>
           </form>
         </div>
-      </ClayIn>
+      </MotionSurface>
 
       {manual && !grade && graderManual?.manual && (
-        <ClayIn>
+        <MotionSurface id="feynman.page">
           <div className="panel space-y-3">
             <h2 className="text-sm font-semibold">
               Self-assessment rubric — grade substance, not style
@@ -592,11 +593,11 @@ export default function FeynmanPage() {
               Apply my self-grade
             </button>
           </div>
-        </ClayIn>
+        </MotionSurface>
       )}
 
       {grade && (
-        <ClayIn>
+        <MotionSurface id="feynman.page">
           <div className="celebrate panel space-y-4">
             {feynmanReport && (
               <FeynmanExplanationCard
@@ -699,7 +700,7 @@ export default function FeynmanPage() {
               Teach another concept
             </button>
           </div>
-        </ClayIn>
+        </MotionSurface>
       )}
 
       {manual && !grade && (

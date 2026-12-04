@@ -84,6 +84,7 @@ import { apiGet } from '@/lib/transport'
 import { Badge, Callout } from '@/ui/Feedback'
 import { Button } from '@/ui/Button'
 import { Panel } from '@/ui/Panel'
+import { pickerDestinations, useDestinationPrefs } from '@/lib/capture-destination-store'
 import { TextArea } from '@/ui/Field'
 import { useToast } from '@/ui/Toast'
 
@@ -182,14 +183,19 @@ export function ShareStudio() {
   const [recovered, setRecovered] = useState<{ delivered: number; dropped: number } | null>(null)
 
   const decks = useQueryDecks()
-  const chips = useMemo(
-    () =>
-      destinationChips(
-        decks.map((deck) => ({ id: String(deck.id), name: deck.name, writable: deck.writable })),
-        [],
-      ),
-    [decks],
-  )
+  // CST-002: the person's pins, labels and forgotten decks decide which three chips show.
+  const destinationPrefs = useDestinationPrefs()
+  const chips = useMemo(() => {
+    const writable = new Map(decks.map((deck) => [String(deck.id), deck.writable]))
+    return destinationChips(
+      pickerDestinations(decks, destinationPrefs).map((entry) => ({
+        id: entry.id,
+        name: entry.name,
+        writable: writable.get(entry.id) ?? true,
+      })),
+      [],
+    )
+  }, [decks, destinationPrefs])
 
   const refresh = useCallback(async () => {
     setOutbox(await localOutboxStore.list())
@@ -609,7 +615,7 @@ export function ShareStudio() {
   )
 }
 
-/** The last three decks, which is what the chip row offers (SHR-007). */
+/** The decks the chip row picks from; the preferences then choose the three it shows (SHR-007, CST-002). */
 function useQueryDecks(): { id: number; name: string; writable: boolean }[] {
   const [decks, setDecks] = useState<{ id: number; name: string; writable: boolean }[]>([])
   useEffect(() => {
@@ -618,7 +624,7 @@ function useQueryDecks(): { id: number; name: string; writable: boolean }[] {
       .then((reply) => {
         if (!live) return
         setDecks(
-          (reply.decks ?? []).slice(0, 3).map((deck) => ({
+          (reply.decks ?? []).map((deck) => ({
             id: deck.id,
             name: deck.name,
             writable: true,

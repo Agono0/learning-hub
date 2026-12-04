@@ -25,6 +25,13 @@ import {
   useToast,
 } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { tagKey } from '@learning-hub/core/capture/folders-tags'
+import {
+  TAG_COUNT_REFRESH_MS,
+  deletePlan,
+  renamePlan,
+  typedConfirmation,
+} from '@learning-hub/core/capture/tag-settings'
 
 interface OrganizeItem {
   id: number
@@ -260,7 +267,16 @@ export default function InboxOrganizePage() {
   const tagsQuery = useQuery({
     queryKey: ['capture-organize-tags'],
     queryFn: () => apiGet<{ tags: TagCount[] }>('/api/capture/organize/tags'),
+    // CST-003 rule 5: the counts refresh at most once a minute. A change still refreshes them at
+    // once, because the mutation invalidates the query.
+    staleTime: TAG_COUNT_REFRESH_MS,
   })
+  // CST-003 rules 1, 3 and 4: a rename or remove shows how many captures it touches first, and a
+  // tag on more than a hundred captures needs its name typed.
+  const [pendingTag, setPendingTag] = useState<
+    { kind: 'rename'; from: string; to: string } | { kind: 'remove'; tag: string } | null
+  >(null)
+  const [typedTag, setTypedTag] = useState('')
   const [tagFrom, setTagFrom] = useState('')
   const [tagTo, setTagTo] = useState('')
   const [tagUndo, setTagUndo] = useState<TagWrite[] | null>(null)
@@ -594,9 +610,10 @@ export default function InboxOrganizePage() {
             variant="ghost"
             type="button"
             disabled={!tagFrom.trim() || !tagTo.trim()}
-            onClick={() =>
-              tagAction.mutate({ kind: 'rename', from: tagFrom.trim(), to: tagTo.trim() })
-            }
+            onClick={() => {
+              setTypedTag('')
+              setPendingTag({ kind: 'rename', from: tagFrom.trim(), to: tagTo.trim() })
+            }}
           >
             {t('caporg.tagRename')}
           </Button>
@@ -604,7 +621,10 @@ export default function InboxOrganizePage() {
             variant="ghost"
             type="button"
             disabled={!tagFrom.trim()}
-            onClick={() => tagAction.mutate({ kind: 'remove', tag: tagFrom.trim() })}
+            onClick={() => {
+              setTypedTag('')
+              setPendingTag({ kind: 'remove', tag: tagFrom.trim() })
+            }}
           >
             {t('caporg.tagRemove')}
           </Button>
@@ -614,6 +634,55 @@ export default function InboxOrganizePage() {
             </Button>
           )}
         </div>
+        {pendingTag &&
+          (() => {
+            const name = pendingTag.kind === 'rename' ? pendingTag.from : pendingTag.tag
+            const known = (tagsQuery.data?.tags ?? []).find(
+              (entry) => tagKey(entry.tag) === tagKey(name),
+            )
+            const count = known?.count ?? 0
+            const label = known?.tag ?? name
+            const plan =
+              pendingTag.kind === 'rename'
+                ? renamePlan(label, count, pendingTag.to)
+                : deletePlan(label, count)
+            const typed = typedConfirmation(label, count, typedTag)
+            return (
+              <div role="group" aria-label={t('caporg.tagConfirmTitle')} className="space-y-2">
+                <p className="text-xs">
+                  {pendingTag.kind === 'rename'
+                    ? t('caporg.tagConfirmRename', { from: label, to: pendingTag.to, n: count })
+                    : t('caporg.tagConfirmRemove', {
+                        tag: label,
+                        n: 'itemsUntagged' in plan ? plan.itemsUntagged : count,
+                      })}
+                </p>
+                {typed.required && (
+                  <TextField
+                    label={t('caporg.tagTypeToConfirm', { tag: label })}
+                    dir="auto"
+                    value={typedTag}
+                    onChange={(e) => setTypedTag(e.target.value)}
+                  />
+                )}
+                <div className="flex gap-2">
+                  <Button
+                    type="button"
+                    disabled={!typed.accepted}
+                    onClick={() => {
+                      tagAction.mutate(pendingTag)
+                      setPendingTag(null)
+                    }}
+                  >
+                    {t('caporg.tagConfirm')}
+                  </Button>
+                  <Button variant="ghost" type="button" onClick={() => setPendingTag(null)}>
+                    {t('caporg.tagCancel')}
+                  </Button>
+                </div>
+              </div>
+            )
+          })()}
       </section>
 
       {/* Folders */}

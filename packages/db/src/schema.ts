@@ -11692,6 +11692,28 @@ export const invoiceSettlements = table(
 )
 export type InvoiceSettlementRow = typeof invoiceSettlements.$inferSelect
 
+/**
+ * A tax exemption claim (TXE-001, spec 15.45). Filed `pending` by the owner with the kind, the
+ * issuing authority's identifier and the evidence reference. The outcome is stored, the reasoning
+ * is not. `verifiedAt` is the instant a verified claim starts to apply: invoices issued before it
+ * keep charging tax.
+ */
+export const taxExemptionClaims = table(
+  'tax_exemption_claims',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    kind: text('kind').notNull(),
+    authorityId: text('authority_id').notNull(),
+    evidenceRef: text('evidence_ref').notNull(),
+    state: text('state').$type<'pending' | 'verified' | 'rejected'>().notNull().default('pending'),
+    verifiedAt: text('verified_at'),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [index('tax_exemption_claims_workspace_idx').on(t.workspaceId, t.createdAt)],
+)
+export type TaxExemptionClaimRow = typeof taxExemptionClaims.$inferSelect
+
 /** One line of a stored invoice (BIL-001): what the charge says it is for. */
 export const invoiceLines = table(
   'invoice_lines',

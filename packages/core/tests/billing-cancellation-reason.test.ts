@@ -59,7 +59,7 @@ describe('an optional cancellation reason (XSV-001 and XSV-002)', () => {
     const report = reasonReport({
       cancellations: [
         cancellation(),
-        cancellation({ workspaceId: 'w2', reasonChoice: 'project ended' }),
+        cancellation({ workspaceId: 'w2', reasonChoice: 'project-ended' }),
         cancellation({ workspaceId: 'w3', reasonChoice: 'price', reasonText: 'renewal jumped' }),
         cancellation({
           workspaceId: 'w4',
@@ -73,7 +73,7 @@ describe('an optional cancellation reason (XSV-001 and XSV-002)', () => {
     expect(report.sampleSize).toBe(3)
     expect(report.counts).toEqual([
       { reason: 'price', count: 2 },
-      { reason: 'project ended', count: 1 },
+      { reason: 'project-ended', count: 1 },
     ])
     expect(report.freeTexts).toEqual([{ workspaceId: 'w3', text: 'renewal jumped' }])
     expect(report.sampleLine).toContain('3 cancellations in this period')
@@ -82,5 +82,27 @@ describe('an optional cancellation reason (XSV-001 and XSV-002)', () => {
   it('builds no churn score from the answers', () => {
     expect(noChurnScoring().exists).toBe(false)
     expect(noChurnScoring().why).toContain('surveillance with a polite face')
+  })
+})
+
+describe('the free text on a cancellation is bounded', () => {
+  it('cuts the text at CANCELLATION_TEXT_MAX and keeps the reason key in kebab-case', async () => {
+    const { CANCELLATION_REASONS, CANCELLATION_TEXT_MAX, cancel } =
+      await import('../src/billing/cancellation-reason')
+    const out = cancel({
+      workspaceId: 'w1',
+      at: '2026-12-04T00:00:00.000Z',
+      reasonChoice: 'missing-feature',
+      reasonText: 'x'.repeat(CANCELLATION_TEXT_MAX + 50),
+    })
+    expect(out.event.reasonText?.length).toBe(CANCELLATION_TEXT_MAX)
+    expect(out.event.reasonChoice).toBe('missing-feature')
+    expect(CANCELLATION_REASONS).toEqual([
+      'price',
+      'missing-feature',
+      'switching-tool',
+      'project-ended',
+      'other',
+    ])
   })
 })

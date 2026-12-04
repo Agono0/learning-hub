@@ -285,9 +285,15 @@ describe('the HTTP envelope', () => {
   })
 
   it('keeps a known status, and hides an unknown error behind 500 and one sentence', () => {
-    expect(mapError({ status: 409, message: 'already exists' })).toMatchObject({
+    expect(mapError({ name: 'ApiError', status: 409, message: 'already exists' })).toMatchObject({
       status: 409,
       sanitized: false,
+    })
+    // Only a real ApiError carries its status out; any other object that happens to have one is hidden.
+    expect(mapError({ status: 409, message: 'already exists' })).toEqual({
+      status: 500,
+      message: 'Internal error',
+      sanitized: true,
     })
     expect(mapError({ name: 'CardNotFoundError', message: 'no card' })).toMatchObject({
       status: 404,
@@ -498,9 +504,12 @@ describe('push', () => {
 describe('the system surface and the database file it opens', () => {
   it('knows which system routes exist and which of them need no token', () => {
     const publicPaths = publicSystemRoutes().map((route) => route.path)
-    expect(publicPaths).toHaveLength(1)
-    expect(isSystemRoute('GET', publicPaths[0]!)).toBe(true)
-    expect(isSystemRoute('POST', publicPaths[0]!)).toBe(false)
+    // Two probes need no token, and only those two: /healthz (liveness) and /readyz (readiness).
+    expect([...publicPaths].sort()).toEqual(['/healthz', '/readyz'])
+    for (const path of publicPaths) {
+      expect(isSystemRoute('GET', path)).toBe(true)
+      expect(isSystemRoute('POST', path)).toBe(false)
+    }
     expect(SYSTEM_ROUTES.length).toBeGreaterThan(publicPaths.length)
   })
 

@@ -42,17 +42,8 @@ export interface LocalGate {
  * since it was written, and `stated: false` makes the caller say so rather than pretend it read it.
  */
 export const FALLBACK_GATE: LocalGate = {
-  allowed: ['npm run typecheck', 'npm run lint', 'npm run format:check'],
-  forbidden: [
-    'npm test',
-    'npm run check',
-    'npm run test:e2e',
-    'npm run build',
-    'app:build',
-    'android:build',
-    'web:tauri',
-    'worker:deploy',
-  ],
+  allowed: ['npm run typecheck', 'npm run lint', 'npm run format:check', 'npm test'],
+  forbidden: ['npm run build', 'app:build', 'android:build', 'web:tauri', 'worker:deploy'],
   stated: false,
 }
 
@@ -69,18 +60,40 @@ function commandsOn(line: string): string[] {
 }
 
 /**
- * Read the local gate out of the operating manual. The manual states the allowed set on the line that
- * begins "Local verification is" and the forbidden set on the line that begins "NEVER run locally".
+ * Read the local gate out of the operating manual. Rule 17 states the allowed set in the sentence that
+ * begins "It is:" and runs up to "Never build locally", and the forbidden set from "Never build
+ * locally" to the sentence about a check that cannot complete. The older wording ("Local verification
+ * is" and "NEVER run locally", one line each) is still read, so a manual that goes back to it works.
  */
 export function readLocalGate(agents: string): LocalGate {
   const lines = agents.split('\n')
   const allowed: string[] = []
   const forbidden: string[] = []
+  // The older wording: one line each, with the commands on that line or the next.
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index] ?? ''
     const next = lines[index + 1] ?? ''
     if (/local verification is/i.test(line)) allowed.push(...commandsOn(line), ...commandsOn(next))
     if (/never run locally/i.test(line)) forbidden.push(...commandsOn(line), ...commandsOn(next))
+  }
+  // Rule 17 states the gate inside one paragraph: the allowed set runs from "It is:" to "Never build
+  // locally", and the forbidden set from there to the sentence about a check that cannot complete.
+  const start = lines.findIndex(
+    (line, index) =>
+      /\bit is:/i.test(line) &&
+      lines.slice(index, index + 8).some((later) => /never build locally/i.test(later)),
+  )
+  if (start !== -1) {
+    let section: 'allowed' | 'forbidden' | null = null
+    for (let index = start; index < lines.length; index += 1) {
+      const line = lines[index] ?? ''
+      if (line.trim() === '') break
+      if (/never build locally/i.test(line)) section = 'forbidden'
+      else if (/a check that cannot complete/i.test(line)) section = null
+      else if (section === null) section = 'allowed'
+      if (section === 'allowed') allowed.push(...commandsOn(line))
+      if (section === 'forbidden') forbidden.push(...commandsOn(line))
+    }
   }
   const clean = (list: readonly string[]): string[] =>
     [...new Set(list.filter((command) => command.startsWith('npm') || command.includes(':')))].map(

@@ -20,12 +20,13 @@
  * mismatch, so never move a hidden value into `initial` or into render-time styles.
  */
 
-import { motion, useAnimationControls, type Transition } from 'framer-motion'
+import { motion, useAnimationControls, useInView, type Transition } from 'framer-motion'
 import React, {
   createContext,
   useContext,
   useEffect,
   useLayoutEffect,
+  useRef,
   type ReactElement,
   type ReactNode,
 } from 'react'
@@ -70,6 +71,18 @@ export interface MotionSurfaceProps {
   className?: string
   /** Rendered tag. Defaults to `div`. */
   as?: keyof typeof TAGS
+  /**
+   * Seconds to wait before the entrance starts. Capped at the stagger ceiling
+   * (`staggerDelay`), so a page cannot schedule a late block by passing a big number.
+   */
+  delayS?: number
+  /** Rise distance in pixels. Clamped to `travel.revealMax`; defaults to `travel.reveal`. */
+  y?: number
+  /**
+   * `mount` (default) runs the entrance when the surface mounts. `view` waits until the
+   * surface is 10% inside the viewport, once, for blocks below the fold.
+   */
+  when?: 'mount' | 'view'
 }
 
 /**
@@ -81,33 +94,46 @@ export function MotionSurface({
   children,
   className,
   as = 'div',
+  delayS,
+  y,
+  when = 'mount',
 }: MotionSurfaceProps): ReactElement {
   const spec: MotionSurfaceSpec = MOTION_SURFACES[id]
   const capability = useMotionCapability()
   const controls = useAnimationControls()
+  const ref = useRef<HTMLElement>(null)
+  const inView = useInView(ref, { once: true, margin: '0px 0px -10% 0px' })
   const Tag = TAGS[as] as typeof motion.div
 
   const still = spec.archetype === 'static' || spec.archetype === 'press'
   const tierBlocked = spec.tier === 'high-only' && capability.tier !== 'high'
   const animate = capability.tier !== 'off' && !still && !tierBlocked
+  // A list-stagger container does not move itself: its MotionItem children land in sequence.
+  const selfMoves = animate && spec.archetype !== 'list-stagger'
+  const rise = Math.min(Math.max(y ?? travel.reveal, 0), travel.revealMax)
+  const delay = Math.min(Math.max(delayS ?? 0, 0), staggerDelay(Number.MAX_SAFE_INTEGER))
 
   useIsoLayoutEffect(() => {
-    if (!animate) return
+    if (!selfMoves) return
+    if (spec.archetype === 'masked-reveal') controls.set({ clipPath: 'inset(0 0 100% 0)' })
+    else controls.set({ opacity: 0, y: rise })
+  }, [selfMoves, controls, spec.archetype, rise])
+
+  useIsoLayoutEffect(() => {
+    if (!selfMoves || (when === 'view' && !inView)) return
     if (spec.archetype === 'masked-reveal') {
-      controls.set({ clipPath: 'inset(0 0 100% 0)' })
       controls.start({
         clipPath: 'inset(0 0 0% 0)',
-        transition: { duration: duration.base / 1000, ease: enterEase },
+        transition: { duration: duration.base / 1000, ease: enterEase, delay },
       })
       return
     }
-    controls.set({ opacity: 0, y: travel.reveal })
     controls.start({
       opacity: 1,
       y: 0,
-      transition: { duration: duration.base / 1000, ease: settleEase },
+      transition: { duration: duration.base / 1000, ease: settleEase, delay },
     })
-  }, [animate, controls, spec.archetype])
+  }, [selfMoves, controls, spec.archetype, delay, when, inView])
 
   if (spec.archetype === 'static') {
     const Plain =
@@ -131,6 +157,7 @@ export function MotionSurface({
 
   return (
     <Tag
+      ref={ref as never}
       initial={false}
       animate={controls}
       className={className}

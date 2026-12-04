@@ -7,10 +7,10 @@
 'use client'
 
 import React from 'react'
-import { ClayIn } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { PageHeader } from '@/ui'
 import { ContrastingCasesStudio } from '@/components/ContrastingCasesStudio'
+import { MotionSurface } from '@/motion'
 
 export default function ContrastingCasesPage() {
   // GSAP moment for this page: the studio workbench rises in with a capped
@@ -18,7 +18,7 @@ export default function ContrastingCasesPage() {
   // container — one animation owner per element).
   const studioRevealRef = useGsapReveal<HTMLDivElement>()
   return (
-    <ClayIn as="div" className="container mx-auto space-y-6">
+    <MotionSurface id="contrasting.page" as="div" className="container mx-auto space-y-6">
       <PageHeader
         title="Contrasting Cases Studio"
         subtitle="Preparation for Future Learning (PFL): invent mathematical invariants from contrasting examples before expert lecture delivery (Schwartz & Bransford 1998, 2004)."
@@ -27,6 +27,6 @@ export default function ContrastingCasesPage() {
       <div ref={studioRevealRef}>
         <ContrastingCasesStudio />
       </div>
-    </ClayIn>
+    </MotionSurface>
   )
 }

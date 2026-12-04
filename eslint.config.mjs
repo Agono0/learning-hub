@@ -30,6 +30,12 @@ export default tseslint.config(
   {
     files: ['**/*.{js,mjs,cjs}'],
     extends: [tseslint.configs.base],
+    rules: {
+      // CommonJS has no `import`, so a .cjs file has to call require(). The typescript-eslint rule
+      // is written for TS modules and flagged every require() in render-preview/sweep/sweep.cjs, so
+      // it is off for these file types only, not repo-wide.
+      '@typescript-eslint/no-require-imports': 'off',
+    },
   },
   {
     rules: {

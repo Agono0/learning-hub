@@ -7,6 +7,7 @@ import {
   throwsOnDeliveryFailure,
   vapidSubject,
 } from '../src/platform-web-push'
+import * as serverPush from '../src/platform-server/push'
 
 const pushSource = readFileSync(
   new URL('../../../apps/server/src/push.ts', import.meta.url),
@@ -24,7 +25,10 @@ describe('PLAT-1027 web-push delivery', () => {
   it('rule 1: the subject defaults to the project address', () => {
     expect(vapidSubject({})).toBe(DEFAULT_VAPID_SUBJECT)
     expect(vapidSubject({ VAPID_SUBJECT: 'mailto:ops@example.com' })).toBe('mailto:ops@example.com')
-    expect(pushSource).toContain(DEFAULT_VAPID_SUBJECT)
+    // The app no longer carries the default itself: it asks core, and core's default is this one.
+    expect(serverPush.DEFAULT_VAPID_SUBJECT).toBe(DEFAULT_VAPID_SUBJECT)
+    expect(pushSource).toContain('vapidSubject(process.env)')
+    expect(pushSource).not.toContain(DEFAULT_VAPID_SUBJECT)
   })
 
   it('acceptance 1: a gone subscription is removed, others are kept', () => {
@@ -32,7 +36,11 @@ describe('PLAT-1027 web-push delivery', () => {
     expect(shouldRemoveSubscription(404)).toBe(true)
     expect(shouldRemoveSubscription(201)).toBe(false)
     expect(shouldRemoveSubscription(500)).toBe(false)
-    expect(pushSource).toContain('status === 404 || status === 410')
+    // The app prunes through core's rule, and that rule agrees with this module's on every status.
+    for (const status of [undefined, 200, 201, 404, 410, 429, 500]) {
+      expect(serverPush.shouldPruneSubscription(status)).toBe(shouldRemoveSubscription(status))
+    }
+    expect(pushSource).toContain('shouldPruneSubscription(status)')
   })
 
   it('acceptance 2: delivery failures never throw', () => {

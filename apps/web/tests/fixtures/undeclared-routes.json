@@ -140,6 +140,7 @@
     "api/billing/settings",
     "api/billing/settlements",
     "api/billing/summary",
+    "api/billing/tax-exemption",
     "api/blocks/[id]",
     "api/bookmarks",
     "api/bookmarks/[id]",

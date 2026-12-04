@@ -4,8 +4,8 @@
  */
 
 import React from 'react'
-import { ClayIn } from '@/lib/motion'
 import { InquiryStudio } from '@/components/InquiryStudio'
+import { MotionSurface } from '@/motion'
 
 export const metadata = {
   title: 'Scientific Inquiry Studio | Learning HUB',
@@ -15,8 +15,8 @@ export const metadata = {
 
 export default function InquiryPage() {
   return (
-    <ClayIn as="div" className="container mx-auto">
+    <MotionSurface id="inquiry.page" as="div" className="container mx-auto">
       <InquiryStudio />
-    </ClayIn>
+    </MotionSurface>
   )
 }

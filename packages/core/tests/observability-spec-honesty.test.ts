@@ -54,6 +54,12 @@ describe('REL-2402 an id is defined once and cited only when defined', () => {
     expect(found[0]?.line).toBe(5)
   })
 
+  it('does not read a definition out of a fenced example', () => {
+    const text = pinned('```\n### REL-101 A thing\n```\n\n### REL-102 Another\n')
+    const found = definitionsIn(file('a.md', text))
+    expect(found.map((definition) => definition.id)).toEqual(['REL-102'])
+  })
+
   it('fails a duplicate definition even when the texts agree', () => {
     const analysis = analyseSpec([
       file('a.md', pinned('### REL-101 A thing\n')),

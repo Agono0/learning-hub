@@ -20,7 +20,7 @@ import { strokeBox, type InkStroke } from '@learning-hub/core/ink'
 import { renumber, toMarkdownFootnotes } from '@learning-hub/core/footnotes/notes'
 import { endnotes } from '@learning-hub/core/footnotes/endnotes'
 import { readFootnotes } from '@learning-hub/core/footnotes/parse'
-import { createQuote, quoteHeading } from '@learning-hub/core/quote-tools/create'
+import { createExcerpt } from '@learning-hub/core/excerpts/create'
 import { libraryCounts, previewOf } from '@learning-hub/core/fragments/library'
 import { defaultTitle, saveFragment } from '@learning-hub/core/fragments/save'
 import { Button } from '@/ui/Button'
@@ -115,15 +115,20 @@ export default function ReaderToolsPage() {
   const markdown = useMemo(() => toMarkdownFootnotes(noteDoc.body), [noteDoc])
   const endnoteList = useMemo(() => endnotes(noteDoc), [noteDoc])
 
-  const quote = useMemo(
-    () =>
-      createQuote({
-        text: 'The delta is the record of everything the river dropped on the way.',
-        source: { docId: 'doc-rivers', title: 'Rivers and Deltas', pageLabel: 'p. 4' },
-        tags: ['geography'],
-      }),
-    [],
-  )
+  // One quote, made the way the live excerpt module makes it: from a range in the document, so the
+  // anchor is the record and the text is what the range holds.
+  const quote = useMemo(() => {
+    const doc = 'The delta is the record of everything the river dropped on the way.'
+    return createExcerpt({
+      id: 'excerpt-deltas',
+      docId: 'doc-rivers',
+      doc,
+      start: 0,
+      end: doc.length,
+      pageLabel: 'p. 4',
+      createdAt: Date.UTC(2026, 0, 1),
+    })
+  }, [])
 
   const fragments = useMemo(
     () =>
@@ -228,7 +233,7 @@ export default function ReaderToolsPage() {
           <h2 className="flex items-center gap-2 text-lg font-semibold text-strong">
             <QuoteIcon className="size-5" aria-hidden /> A quote taken from the passage
           </h2>
-          {empty || !quote.ok ? (
+          {empty || quote.kind !== 'ok' ? (
             <div className="mt-4">
               <EmptyState
                 title="No quotes from this document"
@@ -237,10 +242,9 @@ export default function ReaderToolsPage() {
             </div>
           ) : (
             <blockquote className="mt-3 border-s-4 border-hub-accent ps-3">
-              <p className="text-sm text-strong">{quote.quote.text}</p>
+              <p className="text-sm text-strong">{quote.excerpt.text}</p>
               <footer className="mt-2 text-xs text-tertiary">
-                {quoteHeading(quote.quote)} · {quote.quote.source.pageLabel} ·{' '}
-                {quote.quote.tags.join(', ')}
+                Rivers and Deltas · {quote.excerpt.pageLabel}
               </footer>
             </blockquote>
           )}
