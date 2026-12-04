@@ -240,6 +240,48 @@ async function mock(page: Page) {
     // shape left that array undefined and put the page on the error boundary.
     if (method === 'GET' && url.searchParams.get('running') === '1')
       return route.fulfill({ json: { sittings: [] } })
+    // The sitting and result screens read their own sub-resources. Answering those with the attempt
+    // shape is what threw "reading includes of undefined" and "reading length of undefined": the
+    // oral list and the history rows were the attempt object, so the arrays they expect were missing.
+    if (method === 'GET' && url.pathname.endsWith('/oral'))
+      return route.fulfill({
+        json: {
+          oralSectionIds: [],
+          defaultRubric: { criteria: [], maxPoints: 0 },
+          answers: [],
+          summary: { answers: 0, marked: 0, awaitingMark: 0, averageFraction: null },
+        },
+      })
+    if (method === 'GET' && url.pathname.endsWith('/integrity'))
+      return route.fulfill({
+        json: {
+          mode: 'warn',
+          asksConsent: true,
+          disclosureVersion: '1',
+          collected: [],
+          neverCollected: [],
+          statement: { required: false, text: '' },
+          consent: null,
+          summary: { leaves: 0, totalAwayMs: 0, longestAwayMs: 0 },
+        },
+      })
+    if (method === 'GET' && url.pathname.endsWith('/certificates'))
+      return route.fulfill({ json: { certificates: [] } })
+    if (method === 'GET' && url.searchParams.get('tzOffset') !== null)
+      return route.fulfill({
+        json: {
+          timeline: [],
+          heatmap: {
+            cells: [],
+            examDays: [],
+            max: 0,
+            levels: [0, 0, 0, 0],
+            table: [],
+            total: 0,
+          },
+          count: 0,
+        },
+      })
     if (method === 'PATCH') return route.fulfill({ json: { saved: 1 } })
     if (method === 'POST')
       return route.fulfill({
