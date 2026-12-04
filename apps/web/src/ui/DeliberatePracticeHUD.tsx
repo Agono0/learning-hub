@@ -69,7 +69,7 @@ export function DeliberatePracticeHUD({
       {/* Top Header & Tiers */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold tracking-wider uppercase text-secondary">
               Ericsson Deliberate Practice &amp; VanLehn Impasse HUD
             </span>
