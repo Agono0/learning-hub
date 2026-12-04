@@ -76,11 +76,7 @@ export default function IdeasPage() {
   // Tags are searchable, not just stored: a chip filters the board to that exact
   // tag through the list query (IDE-112).
   const [tag, setTag] = useState<string | null>(null)
-  const {
-    data,
-    isError,
-    refetch,
-  } = useQuery<{
+  const { data, isError, refetch } = useQuery<{
     ideas: Idea[]
     links: IdeaLink[]
     total: number

@@ -239,9 +239,7 @@ export default function LeaguesPage() {
 
   useEffect(() => {
     if (selected) {
-      refreshDetail(selected).catch((err) =>
-        setError('failed to load league'),
-      )
+      refreshDetail(selected).catch((err) => setError('failed to load league'))
     }
   }, [selected, refreshDetail])
 
