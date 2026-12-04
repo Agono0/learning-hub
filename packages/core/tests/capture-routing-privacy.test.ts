@@ -12,7 +12,6 @@ import {
   TEMP_CLEANUP_MS,
   afterDenial,
   blockedSender,
-  burst,
   capsSource,
   clipboardRead,
   confirmWrite,
@@ -56,7 +55,6 @@ import {
   shownIn,
   selfTestPlan,
   sessionCapture,
-  shareAuth,
   sharedDeviceNotice,
   sourceApp,
   storedKeys,
@@ -325,15 +323,9 @@ describe('consent', () => {
 })
 
 describe('abuse', () => {
-  it('bounces a blocked sender and refuses an unauthenticated share', () => {
+  it('bounces a blocked sender', () => {
     expect(blockedSender('a@x', ['a@x'])).toEqual({ kind: 'bounce', stored: false })
-    expect(shareAuth(false)).toEqual({ kind: 'unauthorized', status: 401, detail: null })
-    expect(shareAuth(true).kind).toBe('accept')
-  })
-
-  it('returns a retry time on a burst', () => {
-    expect(burst(5, 5)).toEqual({ kind: 'retry', retryAfterMs: 60000 })
-    expect(burst(4, 5).kind).toBe('accept')
+    expect(blockedSender('b@x', ['a@x'])).toEqual({ kind: 'accept' })
   })
 
   it('reports repeated abuse and lets a block entry go', () => {

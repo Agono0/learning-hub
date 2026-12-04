@@ -230,7 +230,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Block list entries can be removed.
 - **Test plan:** handler tests for 401 and 429, manual block list, unit on counters.
 - **Sources:** our design.
-- **Baseline:** `[x]` the blocked sender bounced with nothing stored, the unauthenticated share answered 401 with no detail, the burst answered with a retry time, the repeated abuse report and the block entry the person can remove are in `packages/core/src/capture/abuse.ts`, covered by `packages/core/tests/capture-routing-privacy.test.ts`; the server side that enforces them is `[ ]`.
+- **Baseline:** `[x]` rule 2 is `requirePrincipal` (401 with no detail) on the capture route; rule 3 is the QCP-010 `captureLimit` enforced in `apps/web/src/server/handlers/hud/capture/route.ts`: 30 captures a minute answers 429 with `Retry-After` and stores nothing, covered by `apps/web/tests/capture-limits-api.test.ts`. The blocked sender bounce, the repeated abuse report and the removable block entry are in `packages/core/src/capture/abuse.ts`; they need the inbound mail path and the settings block list, which are `[ ]`.
 - **Arabic and RTL:** the block list renders sender addresses LTR inside a mirrored list.
 
 ### CAP-010 Capture diagnostics and a self test
