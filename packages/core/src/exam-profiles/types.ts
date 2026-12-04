@@ -37,7 +37,17 @@ export interface ExamSection {
   mix: readonly MixEntry[]
   /** Answers lock when the learner leaves the section (ARE-002 rule 4). */
   lockOnLeave: boolean
+  /**
+   * How this section is answered (spec 24/15 ARE-174). Absent means written,
+   * which is what every profile stored before this field does. An oral section
+   * asks the same assembled questions and the learner answers by speaking; the
+   * answer is graded against a rubric by a person (ARE-177).
+   */
+  answerMode?: ExamAnswerMode
 }
+
+/** Written answers, or spoken ones (spec 24/15 ARE-174). */
+export type ExamAnswerMode = 'written' | 'oral'
 
 /** How time works for the paper (ARE-003). */
 export interface ExamTiming {
@@ -108,6 +118,30 @@ export interface ExamProfileConfig {
    * the trend and the retake rule tell it from a sitting of the paper.
    */
   drill?: ExamDrillMark
+  /**
+   * The exam's integrity options (spec 24/18 ARE-196, 24/72 ARE-540). Absent
+   * means the exam collects nothing, which is what every profile stored before
+   * this field does. See `integrity.ts` for what may and may not be recorded.
+   */
+  integrity?: ExamIntegrityConfig
+}
+
+/**
+ * The integrity block of a profile (spec 24/18 ARE-196, ARE-202).
+ *
+ * `allow` is the default and collects nothing; `warn` records a leave and tells
+ * the learner; `end` closes the sitting on a leave after an explicit
+ * acknowledgment. The statement is the teacher's own words, and requiring it is
+ * per exam (ARE-202 rule 4).
+ */
+export interface ExamIntegrityConfig {
+  mode: 'allow' | 'warn' | 'end'
+  /** Focus loss shorter than this does not count. Five seconds when absent. */
+  leaveThresholdMs?: number
+  /** The teacher's own honesty statement (ARE-202 rule 1); empty means the default. */
+  statement?: string
+  /** Whether the statement must be acknowledged before the sitting starts (ARE-202 rule 4). */
+  requireStatement?: boolean
 }
 
 /** A profile as the user writes it, before it has an id or a version. */
