@@ -156,6 +156,24 @@ Raw hex in class strings/inline styles · raw non-palette color utilities ·
 (`opacity-0 group-hover:`) for touch-reachable actions · new animation dependencies without
 a written justification against §6.7.
 
+### 3.7 Text decoration clears the glyphs
+
+Arabic letters hang lower than Latin ones. A plain `underline` lands inside the descenders of
+ج ح خ ر ز ش ص ض ع غ ق ن ي, and on a 2x render it reads as a second line of text sitting on the
+first rather than as an underline. It is invisible in English and obvious in Arabic.
+
+House style for a text-link action, in either language:
+
+- `underline decoration-1 underline-offset-4`, never a bare `underline`.
+- Line-through on Arabic needs the same clearance and more; a strike crosses the marks that
+  carry the word. Check it in the Arabic render before shipping it.
+- The same clearance applies to `focus-visible` outlines on Arabic text links.
+
+Found on the lesson discussion panel (LMS-100), where the row actions under each answer are
+underlined text links: at 1280 the line sat on the descenders and a reviewer read the row as
+two labels overlapping. Compare the Arabic and English renders of any new link style; the
+English one cannot show this defect.
+
 ## 4. Component law
 
 Kit-first, always: `Button`, `TextField`, `TextArea`, `SelectField`, `Tabs`, `Sheet`,
