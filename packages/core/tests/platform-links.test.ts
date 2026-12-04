@@ -27,34 +27,50 @@ describe('deep links', () => {
   })
 
   it('refuses a foreign scheme and a link carrying a secret', () => {
-    expect(inspectDeepLink('https://example.com/x')).toMatchObject({ ok: false, reason: 'wrong_scheme' })
+    expect(inspectDeepLink('https://example.com/x')).toMatchObject({
+      ok: false,
+      reason: 'wrong_scheme',
+    })
     const secret = inspectDeepLink('learninghub://focus?token=abc')
     expect(secret.ok).toBe(false)
     expect(secret.reason).toBe('secret_parameter')
   })
 
   it('names why a link cannot run yet', () => {
-    expect(linkBlockedBy({ locked: true, onboarding: false, signedIn: true, updating: false }, false)).toBe('locked')
-    expect(linkBlockedBy({ locked: false, onboarding: false, signedIn: false, updating: false }, true)).toBe(
-      'signed_out',
-    )
-    expect(linkBlockedBy({ locked: false, onboarding: false, signedIn: true, updating: false }, false)).toBeNull()
+    expect(
+      linkBlockedBy({ locked: true, onboarding: false, signedIn: true, updating: false }, false),
+    ).toBe('locked')
+    expect(
+      linkBlockedBy({ locked: false, onboarding: false, signedIn: false, updating: false }, true),
+    ).toBe('signed_out')
+    expect(
+      linkBlockedBy({ locked: false, onboarding: false, signedIn: true, updating: false }, false),
+    ).toBeNull()
   })
 })
 
 describe('shares', () => {
   it('accepts a small PDF and refuses a type it does not take', () => {
-    const accepted = inspectSharedPayload({ kind: 'file', mime: 'application/pdf', sizeBytes: 2048 })
+    const accepted = inspectSharedPayload({
+      kind: 'file',
+      mime: 'application/pdf',
+      sizeBytes: 2048,
+    })
     expect(accepted.decision).toMatchObject({ accept: true, kind: 'file' })
     const wrong = inspectSharedPayload({ kind: 'file', mime: 'video/mp4', sizeBytes: 2048 })
     expect(wrong.decision).toMatchObject({ accept: false, reason: 'unsupported_type' })
   })
 
   it('refuses an oversized share and names the limit it broke', () => {
-    const tooBig = inspectSharedPayload({ kind: 'image', mime: 'image/png', sizeBytes: 25 * 1024 * 1024 })
-    expect(tooBig.decision.accept).toBe(false)
-    expect(tooBig.decision.reason).toBe('too_large')
-    expect(tooBig.decision.limitBytes).toBe(20 * 1024 * 1024)
+    const tooBig = inspectSharedPayload({
+      kind: 'image',
+      mime: 'image/png',
+      sizeBytes: 25 * 1024 * 1024,
+    })
+    const decision = tooBig.decision
+    if (decision.accept) throw new Error('an oversized share was accepted')
+    expect(decision.reason).toBe('too_large')
+    expect(decision.limitBytes).toBe(20 * 1024 * 1024)
   })
 
   it('shows which keys the capture flow drops before a share goes out', () => {
@@ -90,10 +106,12 @@ describe('intake gate', () => {
     const gate = createIntakeGate()
     gate.hold('learninghub://review', false, 1_000)
     expect(gate.isHolding(1_500)).toBe(true)
-    expect(gate.release({ locked: true, onboarding: false, signedIn: true, updating: false }, 2_000)).toBeNull()
-    expect(gate.release({ locked: false, onboarding: false, signedIn: true, updating: false }, 3_000)).toBe(
-      'learninghub://review',
-    )
+    expect(
+      gate.release({ locked: true, onboarding: false, signedIn: true, updating: false }, 2_000),
+    ).toBeNull()
+    expect(
+      gate.release({ locked: false, onboarding: false, signedIn: true, updating: false }, 3_000),
+    ).toBe('learninghub://review')
     expect(gate.isHolding(3_100)).toBe(false)
   })
 })

@@ -60,10 +60,11 @@ describe('document export', () => {
 
   it('builds the citation line without empty parts', () => {
     const line = citationLine(
-      { ...base, author: null, url: null },
+      { ...base, author: null, url: null, annotations: [] },
       {
         annotations: '',
         noAnnotations: '',
+        detached: 'Detached',
         exportedOn: 'Exported',
         source: '',
         page: '',

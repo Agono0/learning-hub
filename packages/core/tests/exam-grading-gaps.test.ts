@@ -30,7 +30,7 @@ import {
   releaseVerdict,
   resultFetchStatus,
   teacherRelease,
-  type AttemptState,
+  type ExamAttemptState,
   type ReleaseConfig,
 } from '../src/exam-sim/visibility'
 
@@ -38,8 +38,8 @@ const T0 = Date.UTC(2026, 11, 1, 9, 0, 0)
 const MINUTE = 60_000
 
 describe('ARE-055 results visibility timing', () => {
-  const running: AttemptState = { finishedAt: null, sectionsFinished: 1, sectionsTotal: 3 }
-  const finished: AttemptState = {
+  const running: ExamAttemptState = { finishedAt: null, sectionsFinished: 1, sectionsTotal: 3 }
+  const finished: ExamAttemptState = {
     finishedAt: T0 + 30 * MINUTE,
     sectionsFinished: 3,
     sectionsTotal: 3,

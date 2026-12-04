@@ -68,11 +68,11 @@ import {
   waitingIsFailure,
   writeAllowed,
   writeEpoch,
-  type CachedKeyState,
-  type CeremonyMarker,
   type SupportBundleFacts,
   type WaitingAction,
 } from '../src/private-vault'
+import type { CachedKeyState } from '../src/private-vault/key-state'
+import type { CeremonyMarker } from '../src/private-vault/ceremony'
 // These four the barrel resolves to the modules that had the names on main first; this suite
 // exercises this lane's own versions, so it imports them from the lane's modules directly.
 import { remoteOnlyRow, firstUnlockNeedsService } from '../src/private-vault/offline-state'

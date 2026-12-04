@@ -16,6 +16,7 @@ import {
   routeKey,
 } from '../src/platform-server/routing'
 import { authenticatedPaths, manifestKeys, routeManifest } from '../src/platform-server/manifest'
+import type { AreaTable } from '../src/platform-server/route-areas'
 import { compareSurfaces, describeParityGaps, isAtParity } from '../src/platform-server/parity'
 import {
   analyseCompositionRoot,
@@ -238,7 +239,10 @@ describe('route areas', () => {
       { method: 'GET' as const, path: '/two' },
     ],
   }
-  const matchersOnly = { area: 'm', routes: [{ method: 'GET' as const, match: () => true }] }
+  const matchersOnly: AreaTable = {
+    area: 'm',
+    routes: [{ method: 'GET', match: () => true }],
+  }
 
   it('claims exact keys and leaves matcher routes claiming nothing', () => {
     expect(claimedKeys(b)).toEqual(['GET /one', 'GET /two'])
@@ -250,7 +254,8 @@ describe('route areas', () => {
   })
 
   it('does not call an area with only matcher routes empty', () => {
-    expect(emptyAreas([a, matchersOnly, { area: 'z', routes: [] }])).toEqual(['z'])
+    const tables: AreaTable[] = [a, matchersOnly, { area: 'z', routes: [] }]
+    expect(emptyAreas(tables)).toEqual(['z'])
   })
 
   it('reports a table the composition never spreads, a name with no table, and a repeated spread', () => {

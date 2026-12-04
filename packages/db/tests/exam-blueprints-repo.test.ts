@@ -87,7 +87,9 @@ describe('exam blueprints', () => {
     expect(blueprints.listExamBlueprints({ db }).map((b) => b.nameEn)).toEqual([
       'Two-section paper',
     ])
-    expect(blueprints.blueprintSourceProfile(created.id, { db, workspaceId: 'local' })?.id).toBe(profile.id)
+    expect(blueprints.blueprintSourceProfile(created.id, { db, workspaceId: 'local' })?.id).toBe(
+      profile.id,
+    )
   })
 
   it('refuses a structure that breaks a rule and names the issue', async () => {
@@ -131,7 +133,7 @@ describe('exam blueprints', () => {
         language: 'ar',
         sourceNote: '',
       },
-      { db },
+      { db, workspaceId: 'local' },
     )
     blueprints.updateExamBlueprint(
       created.id,

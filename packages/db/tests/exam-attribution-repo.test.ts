@@ -63,7 +63,7 @@ async function setup() {
   const db = await initDb({ path: join(mkdtempSync(join(tmpdir(), 'examattrib-')), 'db.sqlite') })
   const profiles = await import('../src/repos/exam-profiles')
   const corpus = await import('../src/repos/exam-corpus')
-  const profile = profiles.createExamProfile(profileDraft(), { db })
+  const profile = profiles.createExamProfile(profileDraft(), { db, workspaceId: 'local' })
   return { db, profile, corpus }
 }
 
