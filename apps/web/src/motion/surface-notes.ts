@@ -17,7 +17,19 @@ import type { MotionSurfaceId } from './surfaces'
 export type MotionPurpose =
   'guide attention' | 'explain hierarchy' | 'confirm interaction' | 'reward' | 'static'
 
-export interface MotionSurfaceNote {
+/**
+ * The cue that is not motion (`packages/core/src/motion/cues.ts`, rule 1: every meaningful
+ * motion is paired with a cue that is not motion). It names what a person still has when the
+ * motion is off or unseen:
+ *  - `content-in-place`: the content is in the DOM at its final position and size from the
+ *    first frame; the motion only eases the arrival.
+ *  - `pressed-state`: the control carries a pressed/selected shape (border, fill, `aria-pressed`),
+ *    not just the squash.
+ *  - `position-change`: the element ends in a new place the person can see and read.
+ */
+export type MotionSurfaceCue = 'content-in-place' | 'pressed-state' | 'position-change'
+
+interface MotionSurfaceNoteBase {
   purpose: MotionPurpose
   /** One line a reviewer can check the decision against. Required, so nobody animates "because". */
   note: string
@@ -30,6 +42,15 @@ export interface MotionSurfaceNote {
   implementedIn?: string
 }
 
+/**
+ * A `static` surface moves nothing, so it has no cue. Every other purpose is a moving surface
+ * and must carry one; `tests/motion-audit.test.ts` also checks the cue against the archetype
+ * in `./surfaces.ts` through `./cue-gate.ts`.
+ */
+export type MotionSurfaceNote =
+  | (MotionSurfaceNoteBase & { purpose: 'static'; cue?: undefined })
+  | (MotionSurfaceNoteBase & { purpose: Exclude<MotionPurpose, 'static'>; cue: MotionSurfaceCue })
+
 export const SURFACE_NOTES = {
   'pages.canvas': {
     purpose: 'static',
@@ -41,53 +62,65 @@ export const SURFACE_NOTES = {
   },
   'public.guest-banner': {
     purpose: 'guide attention',
+    cue: 'content-in-place',
     note: 'The guest banner settles in once on arrival so a reader sees what the session is before reading; opacity and a short rise only, instant under reduced motion.',
   },
   'shell.route': {
     purpose: 'guide attention',
+    cue: 'content-in-place',
     note: 'The route transition: one short opacity-only settle per navigation (app/template.tsx), never a slide or a transform, which would make every page a containing block.',
     implementedIn: 'app/template.tsx (.page-enter)',
   },
   'dashboard.today': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The dashboard lands in slots (header, queue, banners, rows) so the eye reads the order once.',
   },
   'dashboard.widget-row': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Widget rows stagger once on first paint; reordering never replays the entrance.',
   },
   'review.card-reveal': {
     purpose: 'guide attention',
+    cue: 'content-in-place',
     note: 'The signature Turn: the answer is uncovered along one axis at duration.base / ease.enter; instant under reduced motion.',
   },
   'review.grade-commit': {
     purpose: 'confirm interaction',
+    cue: 'pressed-state',
     note: 'The chosen grade confirms on the control that caused it; one haptic, no travel.',
     implementedIn: 'app/review/page.tsx (grade buttons, CSS active state)',
   },
   'review.session-complete': {
     purpose: 'reward',
+    cue: 'content-in-place',
     note: 'The one celebration: composed once, 1.5s ceiling, never replayed on re-render.',
     implementedIn: 'app/review/page.tsx (ClayPop + .celebrate)',
   },
   'review.panel': {
     purpose: 'guide attention',
+    cue: 'content-in-place',
     note: "The review screen's panels settle in once per mode (queue, summary, exam, results), moved off the legacy ClayIn; opacity and a short rise, instant under reduced motion.",
   },
   'review.grades': {
     purpose: 'confirm interaction',
+    cue: 'content-in-place',
     note: 'The grade buttons land in sequence each time the answer is revealed, so the choice appears after the answer rather than with it; commit logic is untouched.',
   },
   'chunks.reader': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The reader lands once as one block (document, progress, parts, plan); typing, marking a part done and moving through parts never replay it.',
   },
   'resurface.queue': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: "The day's queue lands once on open; keeping or discarding an item changes the text in place and never replays the entrance.",
   },
   'studysync.status': {
     purpose: 'confirm interaction',
+    cue: 'content-in-place',
     note: 'The saved-or-not line settles in once each time its state changes (saving, saved, offline), so a change from saved to offline is seen, not just read; the live region around it never remounts.',
   },
   'sites.publicSearch': {
@@ -152,6 +185,7 @@ export const SURFACE_NOTES = {
   },
   'decks.list': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Deck cards land once on first paint; re-sorts do not replay it.',
   },
   'notes.reader': {
@@ -193,6 +227,7 @@ export const SURFACE_NOTES = {
   },
   'forms.pre-open': {
     purpose: 'guide attention',
+    cue: 'content-in-place',
     note: 'The pre-opening answer (SOP-002) settles once: one title, one moment, nothing to fill in yet.',
   },
   'forms.opening-schedule': {
@@ -209,22 +244,27 @@ export const SURFACE_NOTES = {
   },
   'ink.canvas': {
     purpose: 'confirm interaction',
+    cue: 'pressed-state',
     note: 'The drawing page carries press feedback on its controls only; a stroke never moves once drawn.',
   },
   'invite.accept': {
     purpose: 'guide attention',
+    cue: 'content-in-place',
     note: 'The invite state card lands once and settles; the single primary action is the focus.',
   },
   'inbox.automation': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Inbox automation settles once so the three sections read top to bottom; forms stay still.',
   },
   'nav.sidebar': {
     purpose: 'confirm interaction',
+    cue: 'pressed-state',
     note: 'The desktop main menu: no entrance, no height animation on expand. Its only motion is the accent reach stroke (stroke-dashoffset) and press feedback on the row.',
   },
   'nav.sheet': {
     purpose: 'confirm interaction',
+    cue: 'pressed-state',
     note: 'The phone "All sections" sheet list: rows are already inside a drawer transition, so the list itself stays still and only confirms a tap.',
   },
   'study.timer': {
@@ -233,6 +273,7 @@ export const SURFACE_NOTES = {
   },
   'forms.publish-bar': {
     purpose: 'confirm interaction',
+    cue: 'pressed-state',
     note: 'Publish, close and reopen: one button per state, no entrance. The confirmation dialog carries the only motion.',
   },
   'practice.session': {
@@ -470,6 +511,7 @@ export const SURFACE_NOTES = {
   },
   'sites.publish-sheet': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The publish sheet settles once with its sections (pages, databases, embeds, assets) so the owner reads the order.',
   },
   'sites.public-table': {
@@ -490,10 +532,12 @@ export const SURFACE_NOTES = {
   },
   'webhooks.inbound-list': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The inbound endpoint rows land in sequence once, so the failing one at the top is read first.',
   },
   'webhooks.manage-list': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Subscription cards stagger once on first paint so the failing-first order reads as ranking, not layout noise.',
   },
   'webhooks.delivery-log': {
@@ -502,14 +546,17 @@ export const SURFACE_NOTES = {
   },
   'comments.inbox': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Inbox rows land once on first paint; a re-filter or a new reply does not replay it.',
   },
   'related.panel': {
     purpose: 'guide attention',
+    cue: 'content-in-place',
     note: 'The related panel settles in once after the page body, so it never competes with the text being read.',
   },
   'collections.index': {
     purpose: 'guide attention',
+    cue: 'content-in-place',
     note: 'The collection list settles in once as a block; rows are draggable, so they never animate individually.',
   },
   'collections.detail': {
@@ -518,6 +565,7 @@ export const SURFACE_NOTES = {
   },
   'workflow.bar': {
     purpose: 'guide attention',
+    cue: 'content-in-place',
     note: 'The workflow bar settles in once beside the title, so status and review state read before the body.',
   },
 
@@ -525,6 +573,7 @@ export const SURFACE_NOTES = {
   // entry names the file and the physics); MotionSurface wraps app surfaces, not primitives.
   'kit.tabs': {
     purpose: 'confirm interaction',
+    cue: 'position-change',
     note: 'Tabs.tsx: the active pill is one shared-layout element morphing on one axis, duration.micro / ease.move; instant under reduced motion.',
     implementedIn: 'src/ui/Tabs.tsx',
   },
@@ -535,51 +584,61 @@ export const SURFACE_NOTES = {
   },
   'kit.modal': {
     purpose: 'guide attention',
+    cue: 'content-in-place',
     note: 'Modal.tsx: centered dialog scales 0.96 to 1 and fades; the exit is faster than the entrance.',
     implementedIn: 'src/ui/Modal.tsx (.animate-scale-in)',
   },
   'kit.dialog': {
     purpose: 'guide attention',
+    cue: 'content-in-place',
     note: 'components/ui/dialog.tsx: overlay fades at duration.base / ease.enter, content scales 0.96 to 1 on the settle transition; exits run duration.press / ease.exit.',
     implementedIn: 'src/components/ui/dialog.tsx',
   },
   'kit.alert-dialog': {
     purpose: 'guide attention',
+    cue: 'content-in-place',
     note: 'components/ui/alert-dialog.tsx: same Turn as the dialog, one step more urgent; tokens only.',
     implementedIn: 'src/components/ui/alert-dialog.tsx',
   },
   'kit.popover': {
     purpose: 'confirm interaction',
+    cue: 'content-in-place',
     note: 'components/ui/popover.tsx: ephemeral panel fades in at duration.press on the settle curve, scale 0.96 to 1.',
     implementedIn: 'src/components/ui/popover.tsx',
   },
   'kit.dropdown-menu': {
     purpose: 'confirm interaction',
+    cue: 'content-in-place',
     note: 'components/ui/dropdown-menu.tsx: menu panel fades at duration.press, scale 0.97 to 1; closes without travel.',
     implementedIn: 'src/components/ui/dropdown-menu.tsx',
   },
   'kit.tooltip': {
     purpose: 'confirm interaction',
+    cue: 'content-in-place',
     note: 'components/ui/tooltip.tsx: a 4px rise plus fade at duration.press; instant under reduced motion.',
     implementedIn: 'src/components/ui/tooltip.tsx',
   },
   'kit.accordion': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'components/ui/accordion.tsx: an opened item fades and settles its content at duration.base; closed items unmount.',
     implementedIn: 'src/components/ui/accordion.tsx',
   },
   'kit.chip-picker': {
-    purpose: 'press',
+    purpose: 'confirm interaction',
+    cue: 'pressed-state',
     note: 'components/ui/chip-picker.tsx: no entrance and no choreography; a 0.97 press scale on tap (motion.button whileTap, gated by motionAllowed) and a colour change on selection.',
     implementedIn: 'src/components/ui/chip-picker.tsx',
   },
   'kit.toast': {
     purpose: 'confirm interaction',
+    cue: 'content-in-place',
     note: 'Toast.tsx: fade plus 12px rise on entry, a faster collapse on exit (duration.fast / ease.exit).',
     implementedIn: 'src/ui/Feedback.tsx (.animate-*)',
   },
   'kit.button': {
     purpose: 'confirm interaction',
+    cue: 'pressed-state',
     note: 'Button.tsx: colour and press feedback only; no entrance motion.',
     implementedIn: 'src/ui/Button.tsx (CSS transitions)',
   },
@@ -590,10 +649,12 @@ export const SURFACE_NOTES = {
   },
   'copy.bar': {
     purpose: 'guide attention',
+    cue: 'content-in-place',
     note: 'The copy bar settles in once beside the title; the duplicate panel opens in place with no extra motion.',
   },
   'insights.panel': {
     purpose: 'guide attention',
+    cue: 'content-in-place',
     note: 'The counts panel settles in once beside the title; counts change in place with no animation.',
   },
 
@@ -726,6 +787,7 @@ export const SURFACE_NOTES = {
   },
   'analytics.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The page body settles in once on arrival, with staggered children where the page has a list. Still runs on the legacy foundation: it uses a per-block delay the registry component does not offer yet.',
   },
   'arena-3d.page': {
@@ -735,156 +797,193 @@ export const SURFACE_NOTES = {
   },
   'automations.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
   },
   'backup.legacy-scan.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
   },
   'backup.safety.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
   },
   'boards.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
   },
   'canvas.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The page reveals through the GSAP reveal hook (useGsapReveal), which cleans up with gsap.context().revert(); it is not on the framer foundation. Opacity and transform only.',
     implementedIn: 'app/canvas/page.tsx (useGsapReveal)',
   },
   'categorization.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
   },
   'cognitive-load.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
   },
   'consistency.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
   },
   'courses.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The page body settles in once on arrival, with staggered children where the page has a list. Still runs on the legacy foundation: it uses a per-block delay the registry component does not offer yet.',
   },
   'courses.certificate.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The page body settles in once on arrival, with staggered children where the page has a list. Still runs on the legacy foundation: it uses a per-block delay the registry component does not offer yet.',
   },
   'courses.course.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The page body settles in once on arrival, with staggered children where the page has a list. Still runs on the legacy foundation: it uses a per-block delay the registry component does not offer yet.',
   },
   'courses.exam.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The page body settles in once on arrival, with staggered children where the page has a list. Still runs on the legacy foundation: it uses a per-block delay the registry component does not offer yet.',
   },
   'courses.lesson.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The page body settles in once on arrival, with staggered children where the page has a list. Still runs on the legacy foundation: it uses a per-block delay the registry component does not offer yet.',
   },
   'courses.new.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The page body settles in once on arrival, with staggered children where the page has a list. Still runs on the legacy foundation: it uses a per-block delay the registry component does not offer yet.',
   },
   'epistemic.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
   },
   'exports.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
   },
   'feedback-studio.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
   },
   'feynman.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The page body settles in once on arrival, with staggered children where the page has a list. Still runs on the legacy foundation: it uses a per-block delay the registry component does not offer yet.',
   },
   'games.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The page reveals through the GSAP reveal hook (useGsapReveal), which cleans up with gsap.context().revert(); it is not on the framer foundation. Opacity and transform only.',
     implementedIn: 'app/games/page.tsx (useGsapReveal)',
   },
   'habits.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
   },
   'ideas.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
   },
   'ingest.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The page reveals through the GSAP reveal hook (useGsapReveal), which cleans up with gsap.context().revert(); it is not on the framer foundation. Opacity and transform only.',
     implementedIn: 'app/ingest/page.tsx (useGsapReveal)',
   },
   'interleaving.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
   },
   'metacognition.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
   },
   'metrics.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
   },
   'motivation.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
   },
   'notes.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The page body settles in once on arrival, with staggered children where the page has a list. Still runs on the legacy foundation: it uses a per-block delay the registry component does not offer yet.',
   },
   'notes.transfer.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
   },
   'notifications.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
   },
   'palace.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The page reveals through the GSAP reveal hook (useGsapReveal), which cleans up with gsap.context().revert(); it is not on the framer foundation. Opacity and transform only.',
     implementedIn: 'app/palace/page.tsx (useGsapReveal)',
   },
   'palace-3d.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The page reveals through the GSAP reveal hook (useGsapReveal), which cleans up with gsap.context().revert(); it is not on the framer foundation. Opacity and transform only.',
     implementedIn: 'app/palace-3d/page.tsx (useGsapReveal)',
   },
   'permissions.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
   },
   'pretest.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The page reveals through the GSAP reveal hook (useGsapReveal), which cleans up with gsap.context().revert(); it is not on the framer foundation. Opacity and transform only.',
     implementedIn: 'app/pretest/page.tsx (useGsapReveal)',
   },
   'prototype-exemplar.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
   },
   'quotes.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The page body settles in once on arrival, with staggered children where the page has a list. Still runs on the legacy foundation: it uses a per-block delay the registry component does not offer yet.',
   },
   'search.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The page body settles in once on arrival, with staggered children where the page has a list. Still runs on the legacy foundation: it uses a per-block delay the registry component does not offer yet.',
   },
   'srl.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
   },
   'tasks.page': {
@@ -899,22 +998,27 @@ export const SURFACE_NOTES = {
   },
   'tutor.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The page body settles in once on arrival, with staggered children where the page has a list. Still runs on the legacy foundation: it uses a per-block delay the registry component does not offer yet.',
   },
   'voice-tutor.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The page body settles in once on arrival, with staggered children where the page has a list. Still runs on the legacy foundation: it uses a per-block delay the registry component does not offer yet.',
   },
   'weekly.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
   },
   'worklog.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
   },
   'workspace-admin.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
   },
   'world.page': {
@@ -924,286 +1028,357 @@ export const SURFACE_NOTES = {
   },
   'analogy.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/analogy/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'anchored.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/anchored/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'apprenticeship.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/apprenticeship/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'argumentation.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/argumentation/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'audio-commute.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/audio-commute/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'backup.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/backup/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'causal.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/causal/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'collaborative.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/collaborative/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'complex-problem-solving.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/complex-problem-solving/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'conceptual-change.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/conceptual-change/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'contrasting.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/contrasting/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'courses.page.list': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'List in app/courses/page.tsx, moved off the legacy Stagger: children land in sequence once, capped at the stagger ceiling; the container itself stays still.',
   },
   'curiosity.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/curiosity/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'curriculum.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/curriculum/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'decks.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/decks/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'decks.page.list': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'List in app/decks/page.tsx, moved off the legacy Stagger: children land in sequence once, capped at the stagger ceiling; the container itself stays still.',
   },
   'deliberate.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/deliberate/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'difficulty.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/difficulty/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'dual-coding.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/dual-coding/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'dual-process.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/dual-process/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'equilibrium.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/equilibrium/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'app.error': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/error.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'exam-sim.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/exam-sim/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'exam-sim.page.list': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'List in app/exam-sim/page.tsx, moved off the legacy Stagger: children land in sequence once, capped at the stagger ceiling; the container itself stays still.',
   },
   'flexibility.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/flexibility/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'focus.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/focus/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'generation.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/generation/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'implementation-intentions.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/implementation-intentions/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'inbox.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/inbox/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'inquiry.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/inquiry/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'interactivity.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/interactivity/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'knowledge-space.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/knowledge-space/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'mindmap.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/mindmap/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'model-inquiry.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/model-inquiry/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'app.not-found': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/not-found.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'notes.page.list': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'List in app/notes/page.tsx, moved off the legacy Stagger: children land in sequence once, capped at the stagger ceiling; the container itself stays still.',
   },
   'peer-instruction.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/peer-instruction/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'physiology.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/physiology/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'planner.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/planner/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'productive-failure.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/productive-failure/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'quotes.page.list': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'List in app/quotes/page.tsx, moved off the legacy Stagger: children land in sequence once, capped at the stagger ceiling; the container itself stays still.',
   },
   'reading.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/reading/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'reciprocal-teaching.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/reciprocal-teaching/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'representations.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/representations/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'scaffolding.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/scaffolding/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'search.page.list': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'List in app/search/page.tsx, moved off the legacy Stagger: children land in sequence once, capped at the stagger ceiling; the container itself stays still.',
   },
   'self-explanation.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/self-explanation/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'settings.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/settings/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'sites.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/sites/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'skills.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/skills/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'sleep-tmr.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/sleep-tmr/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'spatial.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/spatial/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'successive-relearning.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/successive-relearning/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'system-dynamics.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/system-dynamics/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'threshold.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/threshold/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'weakness.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/weakness/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'weakness.page.list': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'List in app/weakness/page.tsx, moved off the legacy Stagger: children land in sequence once, capped at the stagger ceiling; the container itself stays still.',
   },
   'workload.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/workload/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'zpd.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Entrance for app/zpd/page.tsx, moved off the legacy ClayIn: the block settles in once on arrival; opacity and a short rise only, instant under reduced motion.',
   },
   'dashboard.analytics-glimpse-widget.list': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'List in src/components/dashboard/AnalyticsGlimpseWidget.tsx, moved off the legacy Stagger: children land in sequence once, capped at the stagger ceiling; the container itself stays still.',
   },
   'dashboard.daily-loop-widget.list': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'List in src/components/dashboard/DailyLoopWidget.tsx, moved off the legacy Stagger: children land in sequence once, capped at the stagger ceiling; the container itself stays still.',
   },
   'dashboard.timer-widget.list': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'List in src/components/dashboard/TimerWidget.tsx, moved off the legacy Stagger: children land in sequence once, capped at the stagger ceiling; the container itself stays still.',
   },
   'exam-sim.score-banner': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The graded report appears after the person submits; it settles in once (opacity and a short rise), instant under reduced motion. Moved off the local ClayPop scale pop.',
   },
   'curriculum.client-state': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'Content that appears from a client action settles in once (opacity and a short rise), instant under reduced motion. Moved off the local ClayPop scale pop.',
   },
   'bookmarks.page': {
     purpose: 'guide attention',
+    cue: 'content-in-place',
     note: 'Bookmarks and the resume panel settle in once on arrival, the first thing a reader sees on this route.',
   },
   'exam-sim.packs': {
     purpose: 'guide attention',
+    cue: 'content-in-place',
     note: 'The offline exam packs list settles in once on arrival.',
   },
   'notes.paths': {
     purpose: 'guide attention',
+    cue: 'content-in-place',
     note: 'The note paths studio settles in once on arrival.',
   },
   'reading.book': {
     purpose: 'guide attention',
+    cue: 'content-in-place',
     note: 'An opened book settles in once, so the first page does not pop in. Opacity and a short rise; instant under reduced motion.',
   },
   'search.result': {
     purpose: 'guide attention',
+    cue: 'content-in-place',
     note: 'The result-link notice settles in once after the lookup answers. Redirect answers render nothing, so only a message ever animates.',
   },
   'courses.catalogue': {
     purpose: 'guide attention',
+    cue: 'content-in-place',
     note: 'The catalogue settles in once on arrival, after the Suspense boundary resolves.',
   },
   'journal.page': {
     purpose: 'explain hierarchy',
+    cue: 'content-in-place',
     note: 'The journal page settles in once on arrival, moved off the legacy ClayIn; opacity and a short rise, instant under reduced motion.',
   },
 } as const satisfies Record<MotionSurfaceId, MotionSurfaceNote>
