@@ -22,6 +22,8 @@ import { en as siteAccessEn } from '@learning-hub/core/i18n/catalogs/lanes/a16-s
 import { ar as siteAccessAr } from '@learning-hub/core/i18n/catalogs/lanes/a16-site-access.ar'
 import { en as captureSettingsEn } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-settings'
 import { ar as captureSettingsAr } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-settings.ar'
+import { en as renderEn } from '@learning-hub/core/i18n/catalogs/lanes/ext-render'
+import { ar as renderAr } from '@learning-hub/core/i18n/catalogs/lanes/ext-render.ar'
 import { en as a11yEn } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-accessibility'
 import { ar as a11yAr } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-accessibility.ar'
 
@@ -38,8 +40,8 @@ export const LOCALE_OVERRIDE_KEY = 'localeOverride'
  * merges them (a later lane wins), and no key is in two of them (tests/i18n-lanes.test.ts).
  */
 export const EXTENSION_CATALOGS: Record<ExtensionLocale, Record<string, string>> = {
-  en: { ...siteAccessEn, ...captureSettingsEn, ...a11yEn, ...screensEn },
-  ar: { ...siteAccessAr, ...captureSettingsAr, ...a11yAr, ...screensAr },
+  en: { ...siteAccessEn, ...captureSettingsEn, ...a11yEn, ...screensEn, ...renderEn },
+  ar: { ...siteAccessAr, ...captureSettingsAr, ...a11yAr, ...screensAr, ...renderAr },
 }
 
 /** Arabic for anything starting `ar` (`ar`, `ar-EG`, `ar_SA`); English otherwise. */
@@ -112,11 +114,25 @@ export async function loadLocale(store?: {
 }
 
 /**
+ * The a11y port sentence names a fallback port ("using {fallback}") that only the caller that
+ * replaced the port knows. A caller that has no `fallback` to give (the popup's field check, which
+ * has not replaced anything yet) reads the screens lane's own port sentence instead, so a raw
+ * `{fallback}` slot never reaches the page.
+ */
+const PORT_RANGE_KEY = 'capture.a11y.pairing.portRange'
+const PORT_RANGE_NO_FALLBACK_KEY = 'capture.ext.popup.portRange'
+
+/** The key whose sentence can be filled completely from `params`. */
+export function resolveKey(key: string, params: TextParams = {}): string {
+  return key === PORT_RANGE_KEY && !('fallback' in params) ? PORT_RANGE_NO_FALLBACK_KEY : key
+}
+
+/**
  * The sentence for a template key in one locale, with {name} slots filled. An unknown key reads as
  * itself, which is how a missing translation shows up in development instead of blanking a line.
  */
 export function translate(locale: ExtensionLocale, key: string, params: TextParams = {}): string {
-  const template = EXTENSION_CATALOGS[locale][key] ?? EXTENSION_CATALOGS.en[key] ?? key
+  const template = EXTENSION_CATALOGS[locale][resolveKey(key, params)] ?? EXTENSION_CATALOGS.en[resolveKey(key, params)] ?? key
   return template.replace(/\{(\w+)\}/g, (whole, name: string) =>
     name in params ? String(params[name]) : whole,
   )

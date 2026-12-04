@@ -72,7 +72,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     statusBadge.className = 'status-badge status-active'
     if (frictionBadge) {
       frictionBadge.textContent = text('capture.ext.popup.frictionActive')
-      frictionBadge.style.color = '#34d399'
+      frictionBadge.style.color = 'var(--ok)'
     }
     activeInfo.style.display = 'block'
     endsAtSpan.textContent = formatEnd(lock.endsAt!, Date.now(), currentLocale())

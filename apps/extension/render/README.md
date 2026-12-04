@@ -45,22 +45,20 @@ visible in the text. Each of those is a failure the picture alone would hide.
   change `chrome.i18n.getUILanguage()` on a Linux Chromium, so the Arabic shots set the same
   `localeOverride` the options page writes. That is the real Arabic path (CAP-28), not a mock.
 
-## What the shots found
+## What the shots found, and what fixed it
 
-Both pages are recorded in `manifest.json` (width, theme, language, `dir`, sideways scroll, raw key,
-and the text on the page). Two defects came out of reading them, and are filed rather than fixed
-here:
+The first run (CAP-29) found three defects; the ext-render slice fixed them and two more, and the
+runner now also shoots 320 px (the popup's own width):
 
-1. **Neither page has a light theme.** Both carry a fixed dark palette (`color-scheme: dark`,
-   `#09090b`/`#09090f` backgrounds) and no `prefers-color-scheme` block, so the light shot is
-   byte-identical to the dark one (`md5sum` matches for every light/dark pair). Spec 17.73 XBP-001
-   rule 4 already names this for the blocked page.
-2. **The blocked page's footnote fails contrast.** `#71717a` on `#141417` is 3.80 to 1 at 12 px
-   against the 4.5 to 1 rule (spec 17.73 XBP-002 rule 1, same measurement, now confirmed in a real
-   render).
-3. **The capability table's label column is too narrow at the popup's 320 px.** "Capture: works now,
-   it uses no page access." wraps mid-sentence and the state word sits far from its row (seen at 390
-   and 1280, both languages).
+1. **Light theme.** `blocked.html`, `popup.html` and `options.html` follow `prefers-color-scheme`
+   with a light palette (text pairs 4.5:1 or better, borders and focus rings 3:1 or better).
+2. **Blocked-page footnote contrast.** Dark `#a1a1aa` on `#141417` is 7.2:1; light `#52525b` on white is 7.7:1
+   (was `#71717a`, 3.80:1).
+3. **Capability table.** Each feature is one block: label and state word on the first line, the
+   sentence under them at the full width. No mid-sentence wrap at 320.
+4. **`{fallback}` placeholder.** The a11y port sentence names a fallback only the caller that replaced
+   the port knows; a caller without one now reads the screens lane's port sentence (`resolveKey`).
+5. **Save page card.** It has a heading (`capture.ext.popup.saveTitle`) and the popup column grows
+   from 320 px to the viewport (max 480 px) at 360 px and wider instead of staying a fixed strip.
 
-The 1280 popup shot is the popup page opened as a tab: the body is a fixed 320 px column, which is
-correct for a popup and is why the shot looks half empty.
+The 1280 popup shot is the popup page opened as a tab, now a centred 480 px column.

@@ -16,6 +16,37 @@
         --primary: #6366f1;
         --primary-2: #4f46e5;
         --ok: #34d399;
+        --warn: #fbbf24;
+        --focus: #a5b4fc;
+        --placeholder: #8a8aa3;
+        --body-glow: #17172b;
+        --ok-bg: rgba(16, 185, 129, 0.16);
+        --ok-border: rgba(16, 185, 129, 0.35);
+        --idle-bg: rgba(176, 176, 196, 0.12);
+        --idle-border: rgba(176, 176, 196, 0.25);
+      }
+      /* Light theme: follows the system. Text pairs are 4.5:1 or better, borders 3:1 (checked). */
+      @media (prefers-color-scheme: light) {
+        :root {
+          color-scheme: light;
+          --bg: #f6f6fb;
+          --card: #ffffff;
+          --card-2: #f0f0f8;
+          --border: #8b8ba3;
+          --text: #18181b;
+          --muted: #52525b;
+          --primary: #4f46e5;
+          --primary-2: #4338ca;
+          --ok: #047857;
+          --warn: #92400e;
+          --focus: #4f46e5;
+          --placeholder: #6b6b82;
+          --body-glow: #e6e6f7;
+          --ok-bg: #e3f6ee;
+          --ok-border: #047857;
+          --idle-bg: #ececf3;
+          --idle-border: #8b8ba3;
+        }
       }
       * {
         box-sizing: border-box;
@@ -24,11 +55,20 @@
         width: 320px;
         margin: 0;
         padding: 14px;
-        background: radial-gradient(120% 80% at 0% 0%, #17172b 0%, var(--bg) 60%);
+        background: radial-gradient(120% 80% at 0% 0%, var(--body-glow) 0%, var(--bg) 60%);
         color: var(--text);
         font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
         font-size: 13px;
         line-height: 1.4;
+      }
+      /* The toolbar popup sizes to this 320 px column. Opened wider (as a tab, or a window of 360 px
+         and up) the column grows to the viewport, up to 480 px, instead of sitting in a fixed strip. */
+      @media (min-width: 360px) {
+        body {
+          width: auto;
+          max-width: 480px;
+          margin-inline: auto;
+        }
       }
       h2 {
         font-size: 15px;
@@ -85,14 +125,14 @@
         font-weight: 600;
       }
       .status-active {
-        background: rgba(16, 185, 129, 0.16);
+        background: var(--ok-bg);
         color: var(--ok);
-        border: 1px solid rgba(16, 185, 129, 0.35);
+        border: 1px solid var(--ok-border);
       }
       .status-idle {
-        background: rgba(176, 176, 196, 0.12);
+        background: var(--idle-bg);
         color: var(--muted);
-        border: 1px solid rgba(176, 176, 196, 0.25);
+        border: 1px solid var(--idle-border);
       }
       form {
         margin-top: 14px;
@@ -123,11 +163,11 @@
         font-size: 13px;
       }
       input::placeholder {
-        color: #8a8aa3;
+        color: var(--placeholder);
       }
       input:focus-visible,
       button:focus-visible {
-        outline: 2px solid #a5b4fc;
+        outline: 2px solid var(--focus);
         outline-offset: 2px;
       }
       button {
@@ -160,7 +200,7 @@
         display: none;
       }
       .msg.warn {
-        color: #fbbf24;
+        color: var(--warn);
       }
       button.secondary {
         margin-top: 8px;
@@ -170,7 +210,7 @@
       }
       .err {
         font-size: 12px;
-        color: #fbbf24;
+        color: var(--warn);
         margin: 4px 0 0;
         min-height: 0;
       }
@@ -198,17 +238,46 @@
       .panel ul {
         padding-inline-start: 16px;
       }
+      /* One block per feature: the label and its state word share the first line, the sentence
+         sits under them at the full width, so nothing wraps inside a narrow label column. */
       table.caps {
         width: 100%;
         border-collapse: collapse;
+        display: block;
+      }
+      table.caps tbody,
+      table.caps tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        column-gap: 8px;
+      }
+      table.caps tr {
+        padding: 5px 0;
+      }
+      table.caps tr + tr {
+        border-top: 1px solid var(--border);
       }
       table.caps th,
       table.caps td {
         text-align: start;
-        padding: 3px 0;
+        padding: 0;
         font-weight: 400;
       }
+      table.caps th {
+        grid-column: 1;
+        grid-row: 1;
+        color: var(--text);
+        font-weight: 600;
+      }
+      table.caps td.detail {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        margin-top: 2px;
+        overflow-wrap: anywhere;
+      }
       table.caps td.state {
+        grid-column: 2;
+        grid-row: 1;
         text-align: end;
         color: var(--text);
         font-weight: 600;
@@ -243,7 +312,8 @@
       <button type="button" id="first-run-dismiss" class="secondary"></button>
     </div>
 
-    <div id="save-panel" class="panel">
+    <div id="save-panel" class="panel" role="group" aria-labelledby="save-title">
+      <h3 id="save-title" data-i18n="capture.ext.popup.saveTitle"></h3>
       <button type="button" id="save-page"></button>
       <div id="access-ask" style="display: none">
         <p id="access-origin"></p>

@@ -215,3 +215,39 @@ describe('the blocked page in Arabic', () => {
     expect(view.body).not.toContain('capture.ext.')
   })
 })
+
+describe('no placeholder slot reaches the page (ext-render)', () => {
+  it('words the port rule without a {fallback} slot when the caller has no fallback', () => {
+    for (const locale of ['en', 'ar'] as const) {
+      const said = translate(locale, 'capture.a11y.pairing.portRange', { min: 1024, max: 65535 })
+      expect(said).not.toMatch(/\{\w+\}/)
+      expect(said).toContain('1024')
+      expect(said).toContain('65535')
+    }
+  })
+
+  it('still names the fallback when the caller that replaced the port gives one', () => {
+    const said = translate('en', 'capture.a11y.pairing.portRange', {
+      min: 1024,
+      max: 65535,
+      fallback: 47615,
+    })
+    expect(said).toContain('47615')
+    expect(said).not.toMatch(/\{\w+\}/)
+  })
+
+  it('leaves no slot open for the popup field errors, in either language', () => {
+    for (const locale of ['en', 'ar'] as const) {
+      for (const key of ['capture.ext.popup.portRange', 'capture.a11y.pairing.tokenEmpty']) {
+        expect(translate(locale, key, { min: 1024, max: 65535 }), `${locale} ${key}`).not.toMatch(
+          /\{\w+\}/,
+        )
+      }
+    }
+  })
+
+  it('gives the Save page card a heading in both languages', () => {
+    expect(translate('en', 'capture.ext.popup.saveTitle')).toBe('Save this page')
+    expect(translate('ar', 'capture.ext.popup.saveTitle')).toMatch(/[\u0600-\u06FF]/)
+  })
+})

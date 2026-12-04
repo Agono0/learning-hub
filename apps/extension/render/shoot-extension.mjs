@@ -81,7 +81,7 @@ const LOCK = {
   source: 'fallback-verified',
 }
 
-const WIDTHS = [390, 1280]
+const WIDTHS = [320, 390, 1280]
 const SCHEMES = ['light', 'dark']
 const LANGS = [
   { tag: 'en', override: null },
