@@ -93,10 +93,16 @@ describe('/scene empty state', () => {
     stubMatchMedia(() => false)
     window.localStorage.setItem('language.locale', JSON.stringify('ar'))
     await renderRoute()
-    expect(await screen.findByRole('heading', { name: ar_l6v_ambient_prefs['ambient.prefs.sceneChoose'] })).toBeTruthy()
+    expect(
+      await screen.findByRole('heading', {
+        name: ar_l6v_ambient_prefs['ambient.prefs.sceneChoose'],
+      }),
+    ).toBeTruthy()
     expect(await screen.findByText(ar_l3_designer_settings['ambient.scenes.empty'])).toBeTruthy()
     expect(screen.queryByText(en_l6v_ambient_prefs['ambient.prefs.sceneChoose'])).toBeNull()
-    const action = screen.getByRole('button', { name: ar_l6v_ambient_prefs['ambient.prefs.sceneOpenList'] })
+    const action = screen.getByRole('button', {
+      name: ar_l6v_ambient_prefs['ambient.prefs.sceneOpenList'],
+    })
     expect(screen.queryByRole('listbox')).toBeNull()
     fireEvent.click(action)
     expect(await screen.findByRole('listbox')).toBeTruthy()
@@ -105,7 +111,11 @@ describe('/scene empty state', () => {
   it('in English the same state reads in English', async () => {
     stubMatchMedia(() => false)
     await renderRoute()
-    expect(await screen.findByRole('heading', { name: en_l6v_ambient_prefs['ambient.prefs.sceneChoose'] })).toBeTruthy()
+    expect(
+      await screen.findByRole('heading', {
+        name: en_l6v_ambient_prefs['ambient.prefs.sceneChoose'],
+      }),
+    ).toBeTruthy()
     expect(await screen.findByText(en_l3_designer_settings['ambient.scenes.empty'])).toBeTruthy()
   })
 })

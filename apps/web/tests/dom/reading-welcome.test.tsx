@@ -71,14 +71,18 @@ describe('welcome page', () => {
     page()
     expect(screen.getByTestId('hint-select')).toBeTruthy()
     fireEvent.click(
-      within(screen.getByTestId('hint-select')).getByRole('button', { name: en_legacy['focus.interrupt.ok'] }),
+      within(screen.getByTestId('hint-select')).getByRole('button', {
+        name: en_legacy['focus.interrupt.ok'],
+      }),
     )
     expect(screen.queryByTestId('hint-select')).toBeNull()
     expect(parseFirstRead(window.localStorage.getItem(FIRST_READ_KEY)).hints.dismissed).toEqual([
       'select',
     ])
     fireEvent.click(
-      within(screen.getByTestId('hint-note')).getByRole('button', { name: en_s5_reading_welcome['wlc.hint.never'] }),
+      within(screen.getByTestId('hint-note')).getByRole('button', {
+        name: en_s5_reading_welcome['wlc.hint.never'],
+      }),
     )
     expect(screen.queryByTestId('hint-note')).toBeNull()
     expect(screen.queryByTestId('hint-ink')).toBeNull()
@@ -89,11 +93,17 @@ describe('welcome page', () => {
   it('has three ways in, explains a wrong file and sends a right one', async () => {
     page()
     const open = screen.getByTestId('welcome-open')
-    expect(within(open).getByRole('button', { name: en_s5_reading_welcome['wlc.open.picker'] })).toBeTruthy()
-    expect(within(open).getByRole('link', { name: en_s5_reading_welcome['wlc.open.share'] }).getAttribute('href')).toBe(
-      '/capture/share',
-    )
-    expect(within(open).getByRole('button', { name: en_s5_reading_welcome['wlc.open.capture'] })).toBeTruthy()
+    expect(
+      within(open).getByRole('button', { name: en_s5_reading_welcome['wlc.open.picker'] }),
+    ).toBeTruthy()
+    expect(
+      within(open)
+        .getByRole('link', { name: en_s5_reading_welcome['wlc.open.share'] })
+        .getAttribute('href'),
+    ).toBe('/capture/share')
+    expect(
+      within(open).getByRole('button', { name: en_s5_reading_welcome['wlc.open.capture'] }),
+    ).toBeTruthy()
     const input = open.querySelector('input[type="file"]') as HTMLInputElement
     fireEvent.change(input, { target: { files: [new File(['x'], 'clip.mp4')] } })
     expect((await screen.findByRole('alert')).textContent).toContain('does not work here')
@@ -118,14 +128,18 @@ describe('welcome page', () => {
   it('stores an accessibility choice, and skip keeps the defaults', () => {
     page()
     const a11y = screen.getByTestId('welcome-a11y')
-    fireEvent.click(within(a11y).getByRole('button', { name: en_legacy['settings.audio.recordingQuality.high'] }))
+    fireEvent.click(
+      within(a11y).getByRole('button', { name: en_legacy['settings.audio.recordingQuality.high'] }),
+    )
     fireEvent.click(within(a11y).getByRole('button', { name: '130%' }))
     expect(parseFirstRead(window.localStorage.getItem(FIRST_READ_KEY)).a11y).toMatchObject({
       contrast: 'high',
       textScale: 1.3,
       seen: true,
     })
-    fireEvent.click(within(a11y).getByRole('button', { name: en_s5_reading_welcome['wlc.a11y.skip'] }))
+    fireEvent.click(
+      within(a11y).getByRole('button', { name: en_s5_reading_welcome['wlc.a11y.skip'] }),
+    )
     expect(parseFirstRead(window.localStorage.getItem(FIRST_READ_KEY)).a11y).toMatchObject({
       contrast: 'normal',
       textScale: 1,

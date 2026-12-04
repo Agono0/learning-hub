@@ -100,8 +100,16 @@ describe('pen settings screen', () => {
 
     render(<PenSettings />)
     fireEvent.click(screen.getByTestId('pen-open'))
-    expect(screen.getByRole('button', { name: en_s5_reading_pen['pen.hand.left'] }).getAttribute('aria-pressed')).toBe('true')
-    expect(screen.getByRole('button', { name: en_s5_reading_pen['pen.curve.firm'] }).getAttribute('aria-pressed')).toBe('true')
+    expect(
+      screen
+        .getByRole('button', { name: en_s5_reading_pen['pen.hand.left'] })
+        .getAttribute('aria-pressed'),
+    ).toBe('true')
+    expect(
+      screen
+        .getByRole('button', { name: en_s5_reading_pen['pen.curve.firm'] })
+        .getAttribute('aria-pressed'),
+    ).toBe('true')
   })
 
   it('renders in Arabic with real Arabic labels', () => {

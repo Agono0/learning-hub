@@ -107,7 +107,11 @@ describe("a fixed book's settings sheet", () => {
       size: en_s5_reading_welcome['wlc.a11y.size'],
       lineHeight: (value: string) => `Line spacing ${value}`,
       direction: en_l6_learning_capture['l6.reader.direction'],
-      directionChoices: { auto: en_l6_learning_capture['l6.reader.directionChoice.auto'], rtl: en_legacy['settings.language.direction.rtl'], ltr: en_legacy['settings.language.direction.ltr'] },
+      directionChoices: {
+        auto: en_l6_learning_capture['l6.reader.directionChoice.auto'],
+        rtl: en_legacy['settings.language.direction.rtl'],
+        ltr: en_legacy['settings.language.direction.ltr'],
+      },
       directionNote: 'Follow the book uses the language the book is written in.',
       savedEverywhere: 'Your font, size, spacing and place are saved.',
     },

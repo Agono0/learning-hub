@@ -234,12 +234,20 @@ describe('device-local custom views (@/lib/board-views)', () => {
       ...sound,
       id: 'custom-2',
       columns: [
-        { id: 'c0', label: en_legacy['settings.audio.recordingQuality.high'], chip: { id: 'c', label: 'c', filter: { priority: 'high' } } },
+        {
+          id: 'c0',
+          label: en_legacy['settings.audio.recordingQuality.high'],
+          chip: { id: 'c', label: 'c', filter: { priority: 'high' } },
+        },
       ],
     }
     const builtinKind = { ...sound, id: 'custom-3', kind: 'kanban' }
     const noColumns = { ...sound, id: 'custom-4', columns: [] }
-    const noChip = { ...sound, id: 'custom-5', columns: [{ id: 'c0', label: en_legacy['settings.audio.recordingQuality.high'] }] }
+    const noChip = {
+      ...sound,
+      id: 'custom-5',
+      columns: [{ id: 'c0', label: en_legacy['settings.audio.recordingQuality.high'] }],
+    }
     const impossibleApply = {
       ...sound,
       id: 'custom-6',
@@ -260,7 +268,13 @@ describe('device-local custom views (@/lib/board-views)', () => {
 
   it('a view that is not a usable board is not stored, and does not throw', () => {
     stubWindowStorage()
-    expect(() => putBoardView({ id: 'custom-9', name: en_l8d_platform['platform.intake.reason.empty'], columns: [] })).not.toThrow()
+    expect(() =>
+      putBoardView({
+        id: 'custom-9',
+        name: en_l8d_platform['platform.intake.reason.empty'],
+        columns: [],
+      }),
+    ).not.toThrow()
     expect(loadBoardViews()).toEqual([])
   })
 })

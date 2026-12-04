@@ -176,6 +176,8 @@ describe('the parsers on their own', () => {
     const chapters = chaptersFromNcx(
       '<navMap><navPoint><navLabel><text>One</text></navLabel><content src="1.xhtml"/></navPoint></navMap>',
     )
-    expect(chapters).toEqual([{ title: en_l6b_reading_panels['l6b.tools.columns.one'], href: '1.xhtml' }])
+    expect(chapters).toEqual([
+      { title: en_l6b_reading_panels['l6b.tools.columns.one'], href: '1.xhtml' },
+    ])
   })
 })

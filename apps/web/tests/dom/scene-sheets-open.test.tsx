@@ -30,12 +30,22 @@ vi.mock('next/navigation', () => ({
 // the scene it is measured on rather than the no-scene empty state.
 vi.mock('@/lib/transport', async () => {
   const { createDefaultScene } = await import('@learning-hub/core/ambient/scene')
-  const scene = createDefaultScene('library', en_p1_designer_panels['designerPanels.option.library'])
+  const scene = createDefaultScene(
+    'library',
+    en_p1_designer_panels['designerPanels.option.library'],
+  )
   return {
     apiGet: (url: string) => {
       if (url === '/api/scenes')
         return Promise.resolve({
-          scenes: [{ id: 'library', name: en_p1_designer_panels['designerPanels.option.library'], document: scene, builtIn: true }],
+          scenes: [
+            {
+              id: 'library',
+              name: en_p1_designer_panels['designerPanels.option.library'],
+              document: scene,
+              builtIn: true,
+            },
+          ],
         })
       if (url.startsWith('/api/tasks')) return Promise.resolve({ tasks: [] })
       if (url.startsWith('/api/quotes')) return Promise.resolve({ quotes: [] })
@@ -76,31 +86,53 @@ function renderRoute() {
 describe('/scene sheets', () => {
   it('the share sheet is absent on the first paint and opens from its own control', async () => {
     renderRoute()
-    const open = await screen.findByRole('button', { name: en_l3_designer_settings['ambient.share.open'] })
+    const open = await screen.findByRole('button', {
+      name: en_l3_designer_settings['ambient.share.open'],
+    })
     // Lazy means absent, not only "in another chunk": nothing of the sheet is drawn yet.
-    expect(screen.queryByRole('dialog', { name: en_l3_designer_settings['ambient.share.title'] })).toBeNull()
+    expect(
+      screen.queryByRole('dialog', { name: en_l3_designer_settings['ambient.share.title'] }),
+    ).toBeNull()
     fireEvent.click(open)
-    const sheet = await screen.findByRole('dialog', { name: en_l3_designer_settings['ambient.share.title'] })
+    const sheet = await screen.findByRole('dialog', {
+      name: en_l3_designer_settings['ambient.share.title'],
+    })
     expect(sheet).toBeTruthy()
   })
 
   it('the scene switcher loads and lists the installed scene when the Scenes control opens it', async () => {
     renderRoute()
-    const open = await screen.findByRole('button', { name: en_l3_designer_settings['ambient.scenes.label'] })
-    expect(screen.queryByRole('listbox', { name: en_l3_designer_settings['ambient.scenes.label'] })).toBeNull()
+    const open = await screen.findByRole('button', {
+      name: en_l3_designer_settings['ambient.scenes.label'],
+    })
+    expect(
+      screen.queryByRole('listbox', { name: en_l3_designer_settings['ambient.scenes.label'] }),
+    ).toBeNull()
     fireEvent.click(open)
-    expect(await screen.findByRole('listbox', { name: en_l3_designer_settings['ambient.scenes.label'] })).toBeTruthy()
+    expect(
+      await screen.findByRole('listbox', { name: en_l3_designer_settings['ambient.scenes.label'] }),
+    ).toBeTruthy()
   })
 
   it('the background picker still opens', async () => {
     renderRoute()
-    fireEvent.click(await screen.findByRole('button', { name: en_l3_design_marketplace['design.seed.bg'] }))
-    expect(await screen.findByRole('heading', { name: en_l3_design_marketplace['design.seed.bg'] })).toBeTruthy()
+    fireEvent.click(
+      await screen.findByRole('button', { name: en_l3_design_marketplace['design.seed.bg'] }),
+    )
+    expect(
+      await screen.findByRole('heading', { name: en_l3_design_marketplace['design.seed.bg'] }),
+    ).toBeTruthy()
   })
 
   it('the scene settings sheet still opens', async () => {
     renderRoute()
-    fireEvent.click(await screen.findByRole('button', { name: en_p1_designer_panels['designerPanels.tab.settings'] }))
-    expect(await screen.findByRole('dialog', { name: en_l6v_ambient_prefs['ambient.prefs.title'] })).toBeTruthy()
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: en_p1_designer_panels['designerPanels.tab.settings'],
+      }),
+    )
+    expect(
+      await screen.findByRole('dialog', { name: en_l6v_ambient_prefs['ambient.prefs.title'] }),
+    ).toBeTruthy()
   })
 })

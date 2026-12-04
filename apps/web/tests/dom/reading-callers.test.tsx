@@ -135,7 +135,11 @@ describe('the cockpit and its way out', () => {
     flowChoices: [
       { id: 'scroll' as const, name: 'Scroll', hint: 'One long page' },
       { id: 'page' as const, name: en_legacy['switcher.kind.page'], hint: 'One page at a time' },
-      { id: 'paged' as const, name: en_l6d_reading_studio['l6.spread.double'], hint: en_l6m_multidoc['l6m.split.pageTitle'] },
+      {
+        id: 'paged' as const,
+        name: en_l6d_reading_studio['l6.spread.double'],
+        hint: en_l6m_multidoc['l6m.split.pageTitle'],
+      },
     ],
     flowNote: 'This book is made of finished pages.',
     autoScroll: en_l6_learning_capture['l6.reader.autoScroll.title'],
@@ -205,7 +209,11 @@ describe('the settings sheet and the Arabic font rules', () => {
     size: en_s5_reading_welcome['wlc.a11y.size'],
     lineHeight: (value: string) => `Line spacing ${value}`,
     direction: en_l6_learning_capture['l6.reader.direction'],
-    directionChoices: { auto: en_l6_learning_capture['l6.reader.directionChoice.auto'], rtl: en_legacy['settings.language.direction.rtl'], ltr: en_legacy['settings.language.direction.ltr'] },
+    directionChoices: {
+      auto: en_l6_learning_capture['l6.reader.directionChoice.auto'],
+      rtl: en_legacy['settings.language.direction.rtl'],
+      ltr: en_legacy['settings.language.direction.ltr'],
+    },
     directionNote: 'Follow the book uses the language the book is written in.',
     savedEverywhere: 'Your font, size, spacing and place are saved.',
   }
@@ -216,7 +224,11 @@ describe('the settings sheet and the Arabic font rules', () => {
     settings: DEFAULT_READER_SETTINGS,
     directionPreference: 'auto' as const,
     fonts: [
-      { id: 'noto-naskh-arabic', label: en_l6_learning_capture['l6.arabicFonts.notoNaskh'], usable: true },
+      {
+        id: 'noto-naskh-arabic',
+        label: en_l6_learning_capture['l6.arabicFonts.notoNaskh'],
+        usable: true,
+      },
       { id: 'serif-latin', label: en_l6_learning_capture['l6.arabicFonts.serif'], usable: false },
     ],
     onFont: () => undefined,

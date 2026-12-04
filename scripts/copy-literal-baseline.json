@@ -989,5 +989,16 @@
   "packages/core/tests/shells-unavailable.test.ts:16|desktop": "permission.platform.desktop",
   "packages/core/tests/shells-unavailable.test.ts:17|desktop": "permission.platform.desktop",
   "packages/core/tests/shells-unavailable.test.ts:19|desktop": "permission.platform.desktop",
-  "packages/core/tests/shells-unavailable.test.ts:21|desktop": "permission.platform.desktop"
+  "packages/core/tests/shells-unavailable.test.ts:21|desktop": "permission.platform.desktop",
+  "apps/web/tests/calendar-import.test.ts:186|teal": "graph.groups.color.teal",
+  "apps/web/tests/calendar-import.test.ts:188|teal": "graph.groups.color.teal",
+  "apps/web/tests/calendar-import.test.ts:232|pink": "graph.groups.color.pink",
+  "apps/web/tests/calendar-import.test.ts:233|yes": "settings.motion.yes",
+  "apps/web/tests/calendar-import.test.ts:268|yes": "settings.motion.yes",
+  "apps/web/tests/dom/reader-search-landing.test.tsx:38|auto": "l6.automation.autoBadge",
+  "apps/web/tests/dom/reading-callers.test.tsx:225|auto": "l6.automation.autoBadge",
+  "apps/web/tests/dom/reading-callers.test.tsx:281|option": "l7.decks.addOption",
+  "apps/web/tests/dom/reading-welcome.test.tsx:101|link": "vault.canvas.type.link",
+  "apps/web/tests/dom/reading-welcome.test.tsx:144|normal": "l7.review.mode.normal",
+  "apps/web/tests/dom/reading-welcome.test.tsx:179|notes": "notes.tags.notes"
 }

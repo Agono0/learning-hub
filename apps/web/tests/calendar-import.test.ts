@@ -174,7 +174,10 @@ describe('device-local subscriptions (@/lib/calendar-feeds)', () => {
   it('empty by default; add/remove/update roundtrips', () => {
     stubWindowStorage()
     expect(loadSubscriptions()).toEqual([])
-    const subs = addSubscription({ name: en_l9_courses_social['l9.cert.check.course'], url: 'https://cal.example/basic.ics' })
+    const subs = addSubscription({
+      name: en_l9_courses_social['l9.cert.check.course'],
+      url: 'https://cal.example/basic.ics',
+    })
     expect(subs).toHaveLength(1)
     expect(subs[0].visible).toBe(true)
     expect(subs[0].kind).toBe('ical')
@@ -238,7 +241,10 @@ describe('device-local subscriptions (@/lib/calendar-feeds)', () => {
     stubWindowStorage()
     expect(() => addSubscription({ name: 'Bad', url: 'not a url' })).not.toThrow()
     expect(loadSubscriptions()).toEqual([])
-    const subs = addSubscription({ name: en_l7_review_flow['l7.review.grade.good'], url: 'https://cal.example/basic.ics' })
+    const subs = addSubscription({
+      name: en_l7_review_flow['l7.review.grade.good'],
+      url: 'https://cal.example/basic.ics',
+    })
     expect(subs).toHaveLength(1)
     expect(addSubscription({ name: 'Bad', url: 'javascript:alert(1)' })).toEqual(subs)
   })

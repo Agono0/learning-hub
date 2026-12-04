@@ -24,7 +24,10 @@ const markdown =
 describe('landing on a search hit', () => {
   it('marks exactly the matched word in the line that holds it', async () => {
     const text = chapterPlainText(markdown)
-    const search = searchBook([{ ordinal: 0, title: en_l6b_reading_panels['l6b.tools.columns.one'], text }], 'marker')
+    const search = searchBook(
+      [{ ordinal: 0, title: en_l6b_reading_panels['l6b.tools.columns.one'], text }],
+      'marker',
+    )
     const payload = {
       sourceId: 7,
       book: {
