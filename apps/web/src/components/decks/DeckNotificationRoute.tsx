@@ -11,10 +11,10 @@
  * The answer is stored per person and per piece of content by `/api/notifications/routes`; this
  * component never names a person, because the route reads the person from the session.
  */
-import React, { useEffect, useMemo, useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
+import React, { useEffect, useState } from 'react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion/MotionSurface'
 
 type Choice = 'default' | 'in_app' | 'push' | 'none'
@@ -29,7 +29,7 @@ interface StoredRoute {
 
 export function DeckNotificationRoute({ deckId }: { deckId: number }) {
   const locale = useStoredSetting<string>('language.locale')
-  const translator = useMemo(() => createTranslator(locale), [locale])
+  const translator = useAppTranslator(locale)
   const t = translator.t
   const key = String(deckId)
 
