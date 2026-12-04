@@ -31,6 +31,7 @@ import {
 } from '@learning-hub/core/focus/end/wrap-up'
 import { END_NOTE_MAX_CHARS, clampNote, nextPrompt } from '@learning-hub/core/focus/end/end-note'
 import { breakLengthMinutes } from '@learning-hub/core/focus/end/break-offer'
+import { wrapUpWording } from '@learning-hub/core/focus/end/interrupted-end'
 import {
   type BreakState,
   dimsScene,
@@ -49,6 +50,7 @@ export function BreakPanel({
   announceLengthReached,
   onResume,
   locale,
+  movementPrompt = null,
 }: {
   /** The break's state, built by break-state.ts `startBreak` and ticked by the caller. */
   state: BreakState
@@ -59,6 +61,11 @@ export function BreakPanel({
   announceLengthReached: boolean
   onResume(): void
   locale: string
+  /**
+   * AMB-2502: the prompt the user opted into, rotated by movement.ts `nextPrompt` and handed over
+   * as catalog keys. Null (the default) means they did not opt in, and nothing is shown.
+   */
+  movementPrompt?: { text: string; seated: string } | null
 }) {
   const { t } = useAppTranslator(locale)
   const lengthReached = endsOnItsOwn(state) && announceLengthReached
@@ -89,6 +96,15 @@ export function BreakPanel({
         <Play className="h-4 w-4" aria-hidden="true" />
         {t('focus.break.resume')}
       </button>
+      {/* AMB-2502 rules 2 and 5: one plain sentence, and the seated alternative always with it. */}
+      {movementPrompt && (
+        <div className="space-y-1" data-movement-prompt="">
+          <p className="text-sm">{t(movementPrompt.text)}</p>
+          <p className="text-xs text-tertiary">
+            {t('c4c.movement.seatedLabel')}: {t(movementPrompt.seated)}
+          </p>
+        </div>
+      )}
     </section>
   )
 }
@@ -117,6 +133,9 @@ export function WrapUpPanel({
   locale,
   notes = [],
   promptsEnabled = true,
+  interrupted = false,
+  continueMinutes = null,
+  onContinue,
 }: {
   /** Plain-time notes about interruptions/restores (AMB-2905): time, never a score. */
   notes?: string[]
@@ -128,6 +147,17 @@ export function WrapUpPanel({
   locale: string
   /** The note prompts are the user's to turn off (end-note.ts rule 2). */
   promptsEnabled?: boolean
+  /**
+   * AMB-1605 rule 2: the session ended because the app closed and came back past the restore
+   * window, so the wrap up says that rather than claiming the session finished.
+   */
+  interrupted?: boolean
+  /**
+   * AMB-1605 rule 5: the minutes the session did not use, offered as a new session. Null means no
+   * offer. It is never preselected or focused, and the action row below stays the same.
+   */
+  continueMinutes?: number | null
+  onContinue?(minutes: number): void
 }) {
   const { t } = useAppTranslator(locale)
   const [note, setNote] = useState('')
@@ -151,7 +181,7 @@ export function WrapUpPanel({
         <button
           type="button"
           onClick={onClose}
-          className="rounded-lg border border-neutral-300 px-4 py-1.5 text-sm dark:border-neutral-700"
+          className="rounded-lg border border-neutral-300 px-4 py-1.5 text-sm dark:border-neutral-700 [@media(pointer:coarse)]:min-h-11 inline-flex items-center justify-center"
         >
           {t('focus.wrapup.close')}
         </button>
@@ -174,6 +204,9 @@ export function WrapUpPanel({
       aria-label={t('focus.wrapup.title')}
     >
       <h2 className="text-sm font-semibold text-strong">{t('focus.wrapup.title')}</h2>
+      <p className="text-sm" data-wrap-up-wording="">
+        {t(wrapUpWording(interrupted))}
+      </p>
       <dl className="grid grid-cols-2 gap-2 text-sm">
         {view.lines.map((line) => (
           <div key={line.label} className={LINE_KEYS[line.label] === undefined ? 'col-span-2' : ''}>
@@ -215,6 +248,30 @@ export function WrapUpPanel({
         />
       </div>
 
+      {continueMinutes !== null && onContinue && (
+        <div className="space-y-2" data-continue-offer="">
+          <p className="text-sm">
+            {t('focEnd.offer.line', { n: formatNumber(continueMinutes, locale) })}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => onContinue(continueMinutes)}
+              className="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-700 [@media(pointer:coarse)]:min-h-11 inline-flex items-center justify-center"
+            >
+              {t('focEnd.offer.start', { n: formatNumber(continueMinutes, locale) })}
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-700 [@media(pointer:coarse)]:min-h-11 inline-flex items-center justify-center"
+            >
+              {t('focEnd.offer.no')}
+            </button>
+          </div>
+        </div>
+      )}
+
       <div className="flex flex-wrap gap-2">
         {WRAP_UP_ACTIONS.map((action) => {
           if (action === 'add-note')
@@ -227,7 +284,7 @@ export function WrapUpPanel({
                   onSaveNote(clampNote(note))
                   setNoteSaved(true)
                 }}
-                className="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-700 disabled:opacity-50"
+                className="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-700 disabled:opacity-50 [@media(pointer:coarse)]:min-h-11 inline-flex items-center justify-center"
               >
                 {noteSaved ? t('focus.wrapup.noteSaved') : t('focus.wrapup.saveNote')}
               </button>
@@ -238,7 +295,7 @@ export function WrapUpPanel({
                 key={action}
                 type="button"
                 onClick={onStartBreak}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-700"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-700 [@media(pointer:coarse)]:min-h-11"
               >
                 <Coffee className="h-3.5 w-3.5" aria-hidden="true" />
                 {t(ACTION_LABELS[action], { n: formatNumber(breakMinutes, locale) })}
@@ -250,7 +307,7 @@ export function WrapUpPanel({
                 key={action}
                 type="button"
                 onClick={onStartAnother}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-hub-accent px-3 py-1.5 text-xs font-medium text-white hover:opacity-90"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-hub-accent px-3 py-1.5 text-xs font-medium text-white hover:opacity-90 [@media(pointer:coarse)]:min-h-11"
               >
                 <Play className="h-3.5 w-3.5" aria-hidden="true" />
                 {t(ACTION_LABELS[action])}
@@ -261,7 +318,7 @@ export function WrapUpPanel({
               key={action}
               type="button"
               onClick={onClose}
-              className="ms-auto inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-700"
+              className="ms-auto inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-700 [@media(pointer:coarse)]:min-h-11"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
               {t(ACTION_LABELS[action])}

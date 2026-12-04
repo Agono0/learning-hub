@@ -4431,10 +4431,13 @@ export const focusSessionRecords = table(
     /** Habit the session was started from, by id (spec 08 file 33). */
     habitId: integer('habit_id'),
     endedEarly: integer('ended_early', { mode: 'boolean' }).notNull().default(false),
+    /** The planned block the session was started from (F13). No foreign key: blocks are replaced by day. */
+    blockId: text('block_id'),
     deletedAt: text('deleted_at'),
     createdAt: text('created_at').notNull(),
   },
   (t) => [
+    index('focus_session_records_block_idx').on(t.blockId),
     index('focus_session_records_local_date_idx').on(t.localDate),
     index('focus_session_records_scene_idx').on(t.sceneName),
     index('focus_session_records_habit_idx').on(t.habitId),
@@ -10372,6 +10375,12 @@ export const plannedBlocks = table(
     label: text('label').notNull(),
     /** Who placed it: 'study-plan' (the weekly template) or 'exam-prep' (a plan accepted for an exam). */
     source: text('source').notNull().default('study-plan'),
+    /** How the block went (F13): null reads as planned; 'in-progress', 'done' and the like are set by write-back. */
+    status: text('status'),
+    /** Seconds banked on the block by a session that ended early. Null = none. */
+    partialSeconds: integer('partial_seconds'),
+    /** Seconds actually focused on the block. Null = none. */
+    actualSeconds: integer('actual_seconds'),
     createdAt: text('created_at')
       .notNull()
       .$defaultFn(() => new Date().toISOString()),

@@ -24,9 +24,9 @@ import {
   BREAK_INTERVALS_MIN,
   BREAK_LENGTHS_MIN,
   COUNTDOWN_OPTIONS,
-  dndStatementKey,
   type SessionDraft,
 } from '@learning-hub/core'
+import { summaryKey } from '@learning-hub/core/notifications/dnd'
 import {
   SUMMARY_LINE_ORDER,
   breakRhythmText,
@@ -127,7 +127,7 @@ export function SessionStartSummary({
           >
             {BREAK_INTERVALS_MIN.map((m) => (
               <option key={m} value={m}>
-                {m === 0 ? t('focus.summary.breaksOff') : `${m} min`}
+                {m === 0 ? t('focus.summary.breaksOff') : t('focus.plan.length', { minutes: m })}
               </option>
             ))}
           </select>
@@ -145,7 +145,7 @@ export function SessionStartSummary({
             >
               {BREAK_LENGTHS_MIN.map((m) => (
                 <option key={m} value={m}>
-                  {m} min
+                  {t('focus.plan.length', { minutes: m })}
                 </option>
               ))}
               <option value="open">{t('focus.summary.breakOpen')}</option>
@@ -176,7 +176,7 @@ export function SessionStartSummary({
           type="button"
           onClick={onStart}
           disabled={starting}
-          className="order-last inline-flex items-center justify-center gap-2 rounded-lg bg-hub-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
+          className="order-last inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-hub-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
         >
           <Play className="h-4 w-4" aria-hidden="true" />
           {starting ? t('focus.summary.starting') : t('focus.summary.start')}
@@ -202,7 +202,9 @@ export function SessionStartSummary({
                     >
                       {COUNTDOWN_OPTIONS.map((s) => (
                         <option key={s} value={s}>
-                          {s === 0 ? t('focus.summary.countdownOff') : `${s} s`}
+                          {s === 0
+                            ? t('focus.summary.countdownOff')
+                            : t('focPhone.summary.seconds', { seconds: s })}
                         </option>
                       ))}
                     </select>
@@ -223,13 +225,29 @@ export function SessionStartSummary({
                     <Toggle
                       label={t('focus.dnd.label')}
                       description={t(
-                        dndStatementKey({ on: draft.dnd === true, quietBreakReminders: false }),
+                        summaryKey({ dnd: draft.dnd === true, suppressBreakReminders: false }),
                       )}
                       checked={draft.dnd === true}
                       onChange={(checked) => onChange({ ...draft, dnd: checked })}
                     />
                     <p className="mt-1 text-xs text-tertiary">{t('focus.dnd.help')}</p>
                   </li>
+                  {/* AMB-2502 rule 1: the movement prompt is a choice per session, offered only
+                      when the session actually takes breaks, and off unless it is turned on. */}
+                  {draft.breakIntervalMin > 0 && (
+                    <li>
+                      <Toggle
+                        label={t('c4c.movement.toggle')}
+                        description={t(
+                          draft.movementPrompts === true
+                            ? 'c4c.movement.toggleOn'
+                            : 'c4c.movement.toggleOff',
+                        )}
+                        checked={draft.movementPrompts === true}
+                        onChange={(checked) => onChange({ ...draft, movementPrompts: checked })}
+                      />
+                    </li>
+                  )}
                 </>
               )}
             </Fragment>

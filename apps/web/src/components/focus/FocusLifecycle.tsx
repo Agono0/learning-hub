@@ -32,14 +32,11 @@ import {
   dayKey,
   decideCue,
   decideRestore,
-  dndSuppresses,
   defaultSessionDraft,
   formatNumber,
   grantAllowance,
   isBreakStale,
   milestoneDue,
-  sessionEndAwayNotice,
-  inNoticeQuietWindow,
   shouldAutoResume,
   speakerSilenced,
   type AppCueId,
@@ -48,7 +45,15 @@ import {
   type SessionOutcome,
   type WrapUpSummary,
 } from '@learning-hub/core'
-import { minuteOfDay, noticeDueNow } from '@/lib/notice-policy'
+import { minuteOfDay } from '@/lib/notice-policy'
+import {
+  noticeOnReturn,
+  breakEndShown,
+  cueAllowed,
+  dndOn,
+  dueNow,
+  recordsSessionEnd,
+} from '@/lib/focus-notice-decisions'
 import { useMinuteOfDay, useNoticeSettings, useQuietWindow } from '@/lib/use-notice-policy'
 import { apiGet, apiSend } from '@/lib/transport'
 import { writeDeviceStorage } from '@/lib/device-storage'
@@ -58,10 +63,33 @@ import {
   type FocusSessionController,
 } from '@/lib/focus-session-controller'
 import { useStoredSetting } from '@/lib/settings-store'
+import {
+  continueOffer,
+  remainingMinutes,
+  repeatNoteDue,
+  repeatedInterruptionNote,
+} from '@learning-hub/core/focus/end/interrupted-end'
+import { restoredSession, untrackedNote } from '@learning-hub/core/focus/resume/restore-notes'
 import { isAppSpeaking, isInBackground, playAppCue, readDeviceSound } from '@/lib/session-cues'
 import { isNoteShortcut } from '@/lib/session-notes-client'
 import { type BreakState, startBreak } from '@learning-hub/core/focus/breaks/break-state'
+import { nextPrompt, promptAt } from '@learning-hub/core/focus/breaks/movement'
 import { discardPlan } from '@learning-hub/core/focus/start/discard'
+import { BLOCK_IN_PROGRESS } from '@learning-hub/core/focus/plan-handoff/block-mapper'
+import { secondSessionOnBlock } from '@learning-hub/core/focus/plan-handoff/plan-start'
+import {
+  blockWriteBackSender,
+  retryPending,
+  sendWriteBack,
+} from '@learning-hub/core/focus/plan-handoff/write-back'
+import { shouldWarn, type PlannerBlock } from '@learning-hub/core/focus/start/planner-handoff'
+import {
+  decideStart,
+  recordEntry,
+  startOptions,
+  type StartProblem,
+} from '@learning-hub/core/focus/start/degraded-start'
+import { probeStartEnvironment } from '@/lib/focus-start-problems'
 import { ReflectionPrompt, SessionNotePanel, SessionNotesList } from './SessionNotes'
 import { SessionHistory } from './SessionHistory'
 import {
@@ -82,6 +110,18 @@ const OPEN_BREAK = startBreak({ sessionSeconds: 0, lengthMinutes: null, keepSoun
 /** Lifecycle phases the page needs to know about (to hide its legacy start panel). */
 export type LifecyclePhase = 'draft' | 'countdown' | 'running' | 'break' | 'ended'
 
+/** One key for the notes written in the session this screen is showing (AMB-2605 rule 6). */
+const SESSION_NOTES_KEY = 'current'
+
+/** AMB-2704 rule 2: each problem the device reports has its own line in the catalog. */
+const START_PROBLEM_KEYS: Record<StartProblem, string> = {
+  'audio-blocked': 'focStart.start.audioBlocked',
+  'audio-failed': 'focStart.start.audioFailed',
+  offline: 'focStart.start.offline',
+  'planner-loading': 'focStart.start.plannerLoading',
+  'scene-failed': 'focStart.start.sceneFailed',
+}
+
 interface Props {
   /** Current legacy timer length/task inputs; mirrored into the draft. */
   minutes: number
@@ -91,17 +131,44 @@ interface Props {
   locale: string
   /** Legacy /api/focus session running flag. */
   legacyRunning: boolean
-  /** Fires the legacy session start (POST /api/focus, XP flow). */
-  onRequestLegacyStart(): void
+  /**
+   * Fires the legacy session start (POST /api/focus, XP flow) with the draft the person just
+   * read, so the record's length and the timer's length are one number (F2).
+   */
+  onRequestLegacyStart(draft: SessionDraft): void
   /** Ends the legacy session early without completion (discard path). */
   onRequestLegacyEnd(): void
   /** Adds ms to the legacy countdown so a break pauses it. */
   onExtendLegacyTimer(ms: number): void
   onPhaseChange?(phase: LifecyclePhase): void
+  /** The draft as it changes, so the page's finish line follows the summary's length. */
+  onDraftChange?(draft: SessionDraft): void
+  /** The plan block the session was opened from (F14); the record carries its id. */
+  block?: PlannerBlock | null
+  /** The course the session is about, from a `?course=` link (F6); recorded as the course. */
+  subject?: { id: string; label: string } | null
+  /** The plan query is still pending: a plain start is available, a start from a block waits. */
+  planLoading?: boolean
+  /** The plan changed while this session ran; the wrap-up says so once (AMB-1802 rule 6, F17). */
+  planChanged?: boolean
+  /** A study-room membership: a discard leaves the room and says only that (AMB-2706 rule 4). */
+  inRoom?: boolean
+  /** The room that membership names; the finished record carries it as `room_id`. */
+  roomId?: string
+  /** A focus lock block is running (AMB-1302). */
+  lockRunning?: boolean
+  /** That block is strict, so it refuses the discard (AMB-2706 rule 6). */
+  lockStrict?: boolean
+  /** Leaves the room through the page's own membership writer. */
+  onLeaveRoom?(): void
 }
 
 /** Persists the finished record through the 5f API (AMB-900). */
-async function postRecord(outcome: SessionOutcome, extra?: FinishExtra) {
+async function postRecord(
+  outcome: SessionOutcome,
+  extra?: FinishExtra,
+  link?: { blockId?: string; courseId?: string; roomId?: string },
+) {
   const record = outcome.record
   if (!record) return null
   const res = await apiSend<{ session?: { id: string } } | undefined>('/api/sessions', 'POST', {
@@ -112,13 +179,76 @@ async function postRecord(outcome: SessionOutcome, extra?: FinishExtra) {
     localDate: record.localDate,
     taskLabel: record.taskLabel,
     habitId: record.habitId,
+    blockId: link?.blockId,
+    courseId: link?.courseId,
+    roomId: link?.roomId,
     sceneName: record.sceneName,
     // Interruption facts and the session's notes ride along (slice 5k).
     interruptions: record.interruptions,
     restored: record.restored,
+    interruptionsUntracked: extra?.interruptionsUntracked ? true : undefined,
     sessionNoteIds: extra?.sessionNoteIds,
   })
   return res?.session?.id ?? null
+}
+
+/** A wrap-up line as a catalog key and its params, so the words come from the catalogs. */
+interface EndNote {
+  key: string
+  params?: Record<string, number>
+}
+
+/** Whether the scene the session named is gone. A failed read says nothing, so it is not "gone". */
+async function sceneIsGone(sceneName: string | undefined): Promise<boolean> {
+  if (!sceneName) return false
+  try {
+    const res = await apiGet<{ scenes?: { name: string }[] }>('/api/scenes')
+    return !(res.scenes ?? []).some((scene) => scene.name === sceneName)
+  } catch {
+    return false
+  }
+}
+
+/** Interruptions recorded on one local day, this session's included. Null when it cannot be read. */
+async function interruptionsOnDay(localDate: string): Promise<number | null> {
+  try {
+    const res = await apiGet<{
+      sessions?: { interruptions?: { count: number }; deletedAt?: string | null }[]
+    }>(`/api/sessions?from=${localDate}&to=${localDate}&limit=500`)
+    return (res.sessions ?? [])
+      .filter((s) => !s.deletedAt)
+      .reduce((sum, s) => sum + (s.interruptions?.count ?? 0), 0)
+  } catch {
+    return null
+  }
+}
+
+/**
+ * What the wrap-up says beyond its numbers (AMB-1605 rule 6, AMB-2900 rules 5 and 7, AMB-2906
+ * rule 7): the restored line and the scene fallback, the untracked line, and the day's count once.
+ * Each is a key, and each appears at most once.
+ */
+async function endNotesFor(facts: {
+  restored: boolean
+  draft: SessionDraft
+  interruptionCount: number
+  recordSaved: boolean
+}): Promise<EndNote[]> {
+  const notes: EndNote[] = []
+  if (facts.restored) {
+    const sceneExists = !(await sceneIsGone(facts.draft.sceneName))
+    for (const key of restoredSession({ sceneExists }).notes) notes.push({ key })
+  }
+  const untracked = untrackedNote(facts.draft.autoPause !== false)
+  if (untracked) notes.push({ key: untracked.key })
+  if (facts.interruptionCount > 0 && facts.recordSaved) {
+    const today = await interruptionsOnDay(dayKey(new Date(), new Date().getTimezoneOffset()))
+    if (today !== null && repeatNoteDue(today, facts.interruptionCount)) {
+      const note = repeatedInterruptionNote(today)
+      if (note) notes.push({ key: note.key, params: note.params })
+    }
+  }
+  return notes
 }
 
 export function FocusLifecycle({
@@ -131,9 +261,23 @@ export function FocusLifecycle({
   onRequestLegacyEnd,
   onExtendLegacyTimer,
   onPhaseChange,
+  onDraftChange,
+  planLoading,
+  planChanged = false,
+  block,
+  subject,
+  inRoom,
+  roomId,
+  lockRunning,
+  lockStrict,
+  onLeaveRoom,
 }: Props) {
   const { t } = useAppTranslator(locale)
   const { ask, confirmDialog } = useConfirm()
+  // The room the session ran in. Leaving the room mid-session keeps the session (rule 7), so the
+  // id sticks until the record is posted.
+  const roomIdRef = useRef<string | undefined>(undefined)
+  if (roomId) roomIdRef.current = roomId
   const controllerRef = useRef<FocusSessionController | null>(null)
   const [draft, setDraft] = useState<SessionDraft>(() => defaultSessionDraft())
   const draftRef = useRef(draft)
@@ -146,11 +290,33 @@ export function FocusLifecycle({
   const [breakState, setBreakState] = useState<BreakState | null>(null)
   const breakBaseRef = useRef<BreakState | null>(null)
   const [breakLengthReached, setBreakLengthReached] = useState(false)
+  // AMB-2502 rule 3: which prompt a break shows, and the one before it, so it never repeats.
+  const [movementIndex, setMovementIndex] = useState(0)
+  const movementPrevRef = useRef<number | null>(null)
+  // AMB-1605 rule 2: a session the restore window closed ended interrupted, not completed.
+  const [interruptedEnd, setInterruptedEnd] = useState(false)
+  const [endNotes, setEndNotes] = useState<EndNote[]>([])
   const [wrapUp, setWrapUp] = useState<WrapUpSummary | null>(null)
   const [recordId, setRecordId] = useState<string | null>(null)
   /** Standalone rest after the wrap-up (no session is running). */
   const [resting, setResting] = useState(false)
   const [starting, setStarting] = useState(false)
+  // AMB-2704: what the device could not do at the moment of the press. It is said on the running
+  // screen and never turned into a failed start.
+  // The block and the subject the session is started with, read by the record's save at the end.
+  const blockRef = useRef(block ?? null)
+  blockRef.current = block ?? null
+  const subjectRef = useRef(subject ?? null)
+  subjectRef.current = subject ?? null
+  // The outside-window warning is shown once per block, however many starts follow (AMB-2702 rule 5).
+  const warnedBlockRef = useRef<string | null>(null)
+  const [windowNote, setWindowNote] = useState(false)
+  const [startNotice, setStartNotice] = useState<{
+    problems: StartProblem[]
+    retry: boolean
+  } | null>(null)
+  // AMB-2706 rules 4 and 6: a refused discard states why; a discard that leaves a room says so.
+  const [discardNotice, setDiscardNotice] = useState<'refused' | 'room-left' | null>(null)
   const breakStartedAtRef = useRef(0)
   // Interruptions (AMB-2901/2903/2905): durations only, never a type.
   const trackerRef = useRef(new InterruptionTracker(() => Date.now()))
@@ -207,15 +373,19 @@ export function FocusLifecycle({
   noticeSettingsRef.current = noticeSettings
 
   const fireCue = useCallback((cue: AppCueId, sessionEnded = false) => {
-    // Do not disturb quiets the app's own chimes and banners for this
-    // session (AMB-3200 rule 2). Break reminders are not cues.
-    if (dndSuppresses({ on: draftRef.current.dnd === true, quietBreakReminders: false }, 'chime')) {
+    // Do not disturb quiets the app's own chimes and banners for this session
+    // (AMB-3200 rule 2), and quiet hours stop the app speaking (AMB-3205 rule 5).
+    // A cue is about the moment it marks, so inside the window it is dropped
+    // rather than held: a start chime replayed at 07:00 would be noise.
+    if (
+      !cueAllowed({
+        dnd: dndOn(draftRef.current.dnd),
+        window: quietWindowRef.current,
+        minute: minuteOfDay(new Date()),
+      })
+    ) {
       return
     }
-    // Quiet hours stop the app speaking (AMB-3205 rule 5). A cue is about the
-    // moment it marks, so inside the window it is dropped rather than held:
-    // a start chime replayed at 07:00 would be noise, not information.
-    if (inNoticeQuietWindow(quietWindowRef.current, minuteOfDay(new Date()))) return
     const device = readDeviceSound()
     const decision = decideCue({
       cue,
@@ -261,8 +431,15 @@ export function FocusLifecycle({
   const AWAY_KEY = 'focus.notice.session-end.v1'
   useEffect(() => {
     if (phase !== 'ended') return
-    if (document.visibilityState !== 'hidden') return
-    if (draftRef.current.dnd === true || noticeSessionEnd === false) return
+    // AMB-3201 rule 4: one session end notice, and only when the view was hidden.
+    if (
+      !recordsSessionEnd({
+        viewVisible: document.visibilityState === 'visible',
+        alreadySent: false,
+      })
+    )
+      return
+    if (dndOn(draftRef.current.dnd) || noticeSessionEnd === false) return
     const seconds = wrapUpRef.current?.focusedSeconds ?? 0
     writeDeviceStorage(AWAY_KEY, JSON.stringify({ minutes: seconds / 60 }))
   }, [phase, noticeSessionEnd])
@@ -271,21 +448,21 @@ export function FocusLifecycle({
       if (document.visibilityState !== 'visible') return
       const raw = window.localStorage.getItem(AWAY_KEY)
       if (!raw) return
-      const timing = noticeDueNow({
+      const timing = dueNow({
         kind: 'session-end',
         window: quietWindowRef.current,
-        date: new Date(),
+        minute: minuteOfDay(new Date()),
         stillRelevant: noticeSettingsRef.current['session-end'],
       })
       // Held: keep the note and let the next tick (or the window ending) show it.
-      if (timing.action === 'hold') return
+      if (timing === 'held') return
       // Read once and remove at once: it is never shown a second time.
       window.localStorage.removeItem(AWAY_KEY)
-      if (timing.action === 'drop') return
+      if (timing === 'dropped') return
       try {
         const saved = JSON.parse(raw) as { minutes?: number }
         setAwayNotice(
-          sessionEndAwayNotice({
+          noticeOnReturn({
             viewVisibleAtEnd: false,
             endedByUser: false,
             discarded: false,
@@ -330,22 +507,37 @@ export function FocusLifecycle({
   // Keep the page informed so it can hide its legacy start panel.
   useEffect(() => onPhaseChange?.(phase), [phase, onPhaseChange])
 
-  // The legacy length/task inputs mirror into the draft while idle.
+  // The page's length and task inputs prefill the draft while idle (AMB-2700 rule 5), one way
+  // only: the draft is the one the session starts with, and the page never writes back over an
+  // edit made in the summary. Only a value that actually changed in the page is applied, so typing
+  // a task does not undo a length typed in the summary (F2).
+  const mirroredRef = useRef({ minutes, task, habitId })
   useEffect(() => {
     if (phase !== 'draft') return
+    const seen = mirroredRef.current
+    if (seen.minutes === minutes && seen.task === task && seen.habitId === habitId) return
+    mirroredRef.current = { minutes, task, habitId }
     setDraft((d) => ({
       ...d,
-      plannedMinutes: minutes,
-      taskLabel: task.trim() === '' ? undefined : task.trim(),
+      plannedMinutes: seen.minutes === minutes ? d.plannedMinutes : minutes,
+      taskLabel: seen.task === task ? d.taskLabel : task.trim() === '' ? undefined : task.trim(),
       habitId,
     }))
   }, [minutes, task, habitId, phase])
 
+  // The page's finish line follows the draft's length, which the summary can change on its own.
+  const onDraftChangeRef = useRef(onDraftChange)
+  onDraftChangeRef.current = onDraftChange
+  useEffect(() => {
+    onDraftChangeRef.current?.(draft)
+  }, [draft])
+
   /** What only the UI knows, added to the record at the end. */
   const finishExtra = useCallback(
-    (): FinishExtra => ({
+    (draftOf: SessionDraft = draftRef.current): FinishExtra => ({
       interruptions: trackerRef.current.summary(),
       restored: restoredRef.current,
+      interruptionsUntracked: draftOf.autoPause === false ? true : undefined,
       sessionNoteIds: noteIdsRef.current,
     }),
     [],
@@ -358,18 +550,50 @@ export function FocusLifecycle({
     setReflectionOpen(true)
   }, [])
 
+  const writtenBackRef = useRef(new Set<string>())
   const finish = useCallback(async () => {
     const controller = controllerRef.current
     if (!controller) return
     try {
-      const result = await controller.finish(undefined, finishExtra())
+      const extra = finishExtra()
+      const result = await controller.finish(undefined, extra)
+      const count = extra.interruptions?.count ?? 0
+      // AMB-1605 rule 2: a session the user was interrupted out of says so, and offers its minutes.
+      setInterruptedEnd(count > 0)
+      setEndNotes(
+        await endNotesFor({
+          restored: restoredRef.current,
+          draft: draftRef.current,
+          interruptionCount: count,
+          recordSaved: result.recordId !== null,
+        }),
+      )
       setWrapUp(result.wrapUp)
       setRecordId(result.recordId)
+      // F15: the record writes itself back to its block once; a failed write is queued for the next open.
+      const planned = blockRef.current
+      if (
+        planned !== null &&
+        result.recordId !== null &&
+        !writtenBackRef.current.has(result.recordId)
+      ) {
+        writtenBackRef.current.add(result.recordId)
+        void sendWriteBack(
+          window.localStorage,
+          { blockId: String(planned.id), recordId: result.recordId },
+          blockWriteBackSender(apiSend),
+        )
+      }
       offerReflection()
     } finally {
       setPhase('ended')
     }
   }, [finishExtra, offerReflection])
+
+  // F15 rule 7: a write back that failed is retried when /focus opens.
+  useEffect(() => {
+    void retryPending(window.localStorage, blockWriteBackSender(apiSend))
+  }, [])
 
   // The legacy session ending finishes the machine (records + wrap-up).
   const prevRunning = useRef(legacyRunning)
@@ -399,6 +623,12 @@ export function FocusLifecycle({
     })
     breakBaseRef.current = state
     setBreakState(state)
+    // AMB-2502 rule 3: rotate from the fixed list, never the same prompt twice in a row.
+    setMovementIndex((current) => {
+      const next = nextPrompt({ index: current, previousIndex: movementPrevRef.current })
+      movementPrevRef.current = next
+      return next
+    })
   }, [])
 
   // Time-driven transitions (countdown end, auto breaks, break length).
@@ -447,7 +677,15 @@ export function FocusLifecycle({
         d,
         todayBefore,
         {
-          saveRecord: (outcome, extra) => postRecord(outcome, extra),
+          saveRecord: (outcome, extra) => {
+            const ranIn = roomIdRef.current
+            roomIdRef.current = undefined
+            return postRecord(outcome, extra, {
+              blockId: blockRef.current?.id,
+              courseId: subjectRef.current?.id,
+              roomId: ranIn,
+            })
+          },
           saveNote: async (text) => {
             const res = await apiSend<{ note: { id: number | string } }>('/api/notes', 'POST', {
               title: text.slice(0, 80),
@@ -492,13 +730,23 @@ export function FocusLifecycle({
   const closeRestored = useCallback(
     async (saved: PersistedSession) => {
       restoredRef.current = true
+      setInterruptedEnd(true)
       const machine = rebuild(saved, () => saved.snapshot.savedAtMs)
       const controller = buildController(saved.draft, 0, machine)
       controllerRef.current = controller
       clearSessionState(window.localStorage)
       onRequestLegacyEnd()
       try {
-        const result = await controller.finish(undefined, finishExtra())
+        const extra = finishExtra(saved.draft)
+        const result = await controller.finish(undefined, extra)
+        setEndNotes(
+          await endNotesFor({
+            restored: true,
+            draft: saved.draft,
+            interruptionCount: extra.interruptions?.count ?? 0,
+            recordSaved: result.recordId !== null,
+          }),
+        )
         setWrapUp(result.wrapUp)
         setRecordId(result.recordId)
         offerReflection()
@@ -623,9 +871,27 @@ export function FocusLifecycle({
 
   const begin = useCallback(() => {
     setStarting(true)
+    setWindowNote(false)
     const today = dayKey(new Date(), new Date().getTimezoneOffset())
-    const start = (todayBefore: number) => {
+    const start = (todayBefore: number, problems: StartProblem[]) => {
       setStarting(false)
+      // AMB-2704 rule 4: the plain start stays available whatever the plan is doing. A start
+      // from a block is the control that waits for the plan, and that control is the plan strip's.
+      if (!startOptions(problems).plain) return
+      // AMB-2704 rules 2, 5 and 7: the start says what the device could not do, and it starts.
+      const decision = decideStart(problems)
+      setStartNotice(decision.note === null ? null : { problems, retry: decision.retry })
+      // Rule 7: a degraded start is a note on the session, never an error row. The record's own
+      // note field is the sessions route's (slice S1), so the note rides with the session's
+      // diagnostics until it has one.
+      if (recordEntry(decision) !== null) {
+        appendDiagnostic(
+          window.localStorage,
+          { atMs: Date.now(), type: `start:${problems.join('+')}`, seconds: 0 },
+          Date.now(),
+        )
+      }
+      setDiscardNotice(null)
       // A fresh session: no stale saved state, no carried-over interruptions.
       clearSessionState(window.localStorage)
       trackerRef.current = new InterruptionTracker(() => Date.now())
@@ -637,27 +903,83 @@ export function FocusLifecycle({
       setReflectionOpen(false)
       setResumePrompt(null)
       setStaleBreakNote(false)
+      setInterruptedEnd(false)
+      setMovementIndex(0)
+      movementPrevRef.current = null
       const controller = buildController(draftRef.current, todayBefore)
       controllerRef.current = controller
       controller.machine.start()
       setCountdownLeft(controller.machine.countdownRemainingSeconds)
       setPhase(controller.machine.phase)
-      onRequestLegacyStart()
+      // F2: the draft the person just read is the draft the timer runs with, not the page's copy.
+      onRequestLegacyStart(draftRef.current)
     }
-    // Today's focused total feeds the wrap-up; records are optional, so
-    // a failed read never blocks a session from starting.
-    apiGet<{ sessions?: { focusedSeconds: number; deletedAt?: string | null }[] }>(
-      `/api/sessions?from=${today}&to=${today}`,
-    )
-      .then((res) =>
-        start(
+    // The device is read at the moment of the press: this gesture is what lets the audio graph
+    // start, so the answer is the real one and not a guess made on mount.
+    void (async () => {
+      const problems = await probeStartEnvironment({
+        planLoading: planLoading === true,
+        deviceSilent: speakerSilenced(readDeviceSound(), allowanceRef.current),
+      }).catch(() => [] as StartProblem[])
+      // Today's focused total feeds the wrap-up; records are optional, so
+      // a failed read never blocks a session from starting.
+      const todayBefore = await apiGet<{
+        sessions?: { focusedSeconds: number; deletedAt?: string | null }[]
+      }>(`/api/sessions?from=${today}&to=${today}`)
+        .then((res) =>
           (res.sessions ?? [])
             .filter((s) => !s.deletedAt)
             .reduce((sum, s) => sum + s.focusedSeconds, 0),
-        ),
-      )
-      .catch(() => start(0))
-  }, [onRequestLegacyStart, buildController])
+        )
+        .catch(() => 0)
+      // F14: a start from a block marks it in progress; a block that already is asks once first.
+      const planned = blockRef.current
+      if (planned !== null) {
+        const fresh = await apiGet<{ block?: { status: string | null } }>(
+          `/api/planner/blocks/${planned.id}`,
+        ).catch(() => null)
+        const alreadyInProgress = fresh?.block
+          ? fresh.block.status === BLOCK_IN_PROGRESS
+          : planned.state === 'started'
+        if (
+          secondSessionOnBlock(alreadyInProgress).asksOnce &&
+          !(await ask({
+            title: t('focBlockStart.secondSession.title'),
+            confirmLabel: t('focBlockStart.secondSession.confirm'),
+            cancelLabel: t('focus.confirm.cancel'),
+          }))
+        ) {
+          setStarting(false)
+          return
+        }
+        // The session starts whether or not the write lands; the record still carries the id.
+        await apiSend(`/api/planner/blocks/${planned.id}`, 'PATCH', {
+          status: BLOCK_IN_PROGRESS,
+        }).catch(() => null)
+        if (
+          warnedBlockRef.current !== planned.id &&
+          shouldWarn(new Date().toISOString(), planned, false)
+        ) {
+          warnedBlockRef.current = planned.id
+          setWindowNote(true)
+        }
+      }
+      start(todayBefore, problems)
+    })()
+  }, [onRequestLegacyStart, buildController, planLoading, ask, t])
+
+  /** AMB-2704 rule 5: the retry asks the device again, and the line goes when it answers clean. */
+  const retryStart = useCallback(() => {
+    void probeStartEnvironment({
+      planLoading: planLoading === true,
+      deviceSilent: speakerSilenced(readDeviceSound(), allowanceRef.current),
+    })
+      .then((problems) => {
+        const decision = decideStart(problems)
+        setStartNotice(decision.note === null ? null : { problems, retry: decision.retry })
+      })
+      .catch(() => setStartNotice(null))
+  }, [planLoading])
 
   const resumeBreak = useCallback(() => {
     const controller = controllerRef.current
@@ -679,14 +1001,20 @@ export function FocusLifecycle({
     const controller = controllerRef.current
     if (!controller) return
     // AMB-2706 rule 1: one action; the confirm only appears once the session has 2+ focused
-    // minutes (discard.ts CONFIRM_ABOVE_SECONDS), and a strict focus lock refuses the discard.
+    // minutes (discard.ts CONFIRM_ABOVE_SECONDS), a strict focus lock refuses the discard, and a
+    // room is left through the page's own membership (rule 4).
     const plan = discardPlan({
       elapsedSeconds: controller.machine.focusedSeconds(),
-      inRoom: false,
-      lockRunning: false,
-      lockStrict: false,
+      inRoom: inRoom === true,
+      lockRunning: lockRunning === true,
+      lockStrict: lockStrict === true,
     })
-    if (!plan.allowed) return
+    if (!plan.allowed) {
+      // Rule 6: a refusal is a stated reason on screen, never a button that does nothing.
+      setDiscardNotice('refused')
+      return
+    }
+    setDiscardNotice(null)
     if (
       plan.confirmationNeeded &&
       !(await ask({
@@ -698,11 +1026,16 @@ export function FocusLifecycle({
     ) {
       return
     }
+    // Rule 4: the room hears only that the person left, and nothing about the session.
+    if (plan.roomMessage !== null) {
+      onLeaveRoom?.()
+      setDiscardNotice('room-left')
+    }
     controller.machine.discard()
     controllerRef.current = null
     setPhase('draft')
     onRequestLegacyEnd()
-  }, [onRequestLegacyEnd, t, ask])
+  }, [inRoom, lockRunning, lockStrict, onLeaveRoom, onRequestLegacyEnd, t, ask])
 
   /** Back to the draft summary after the wrap-up or a rest. */
   const settle = useCallback(() => {
@@ -714,6 +1047,8 @@ export function FocusLifecycle({
     setStaleBreakNote(false)
     setNotePanelOpen(false)
     setReflectionOpen(false)
+    setStartNotice(null)
+    setDiscardNotice(null)
     setPhase('draft')
   }, [])
 
@@ -751,21 +1086,31 @@ export function FocusLifecycle({
     setNotePanelOpen(true)
   }
 
+  /** The id one open panel writes under: one panel, one note, however often it is saved. */
+  const noteIdFor = useCallback(() => `note-${sessionStartRef.current}-${noteSeqRef.current}`, [])
+
   /** Saves the note for the open panel (same id each time = same note). */
-  const saveSessionNote = useCallback(async (text: string) => {
-    const id = `note-${sessionStartRef.current}-${noteSeqRef.current}`
-    const inBreak = controllerRef.current?.machine.phase === 'break'
-    const res = await apiSend<{ note?: { id: string } } | undefined>('/api/session-notes', 'POST', {
-      id,
-      text,
-      kind: 'note',
-      offsetSeconds: Math.max(0, (Date.now() - sessionStartRef.current) / 1000),
-      inBreak,
-    })
-    if (res?.note && !noteIdsRef.current.includes(res.note.id)) {
-      noteIdsRef.current.push(res.note.id)
-    }
-  }, [])
+  const saveSessionNote = useCallback(
+    async (text: string) => {
+      const id = noteIdFor()
+      const inBreak = controllerRef.current?.machine.phase === 'break'
+      const res = await apiSend<{ note?: { id: string } } | undefined>(
+        '/api/session-notes',
+        'POST',
+        {
+          id,
+          text,
+          kind: 'note',
+          offsetSeconds: Math.max(0, (Date.now() - sessionStartRef.current) / 1000),
+          inBreak,
+        },
+      )
+      if (res?.note && !noteIdsRef.current.includes(res.note.id)) {
+        noteIdsRef.current.push(res.note.id)
+      }
+    },
+    [noteIdFor],
+  )
 
   const notesUi = (
     <>
@@ -775,13 +1120,23 @@ export function FocusLifecycle({
           locale={locale}
           onSave={saveSessionNote}
           onClose={() => setNotePanelOpen(false)}
+          // The panel writes under the same id the save posts under, so one open panel is one note.
+          noteId={noteIdFor()}
+          // One key for the notes of the session this screen is showing (AMB-2605 rule 6).
+          sessionKey={SESSION_NOTES_KEY}
+          sessionActive
+          sessionStartedAt={sessionStartRef.current}
+          inBreak={phase === 'break'}
+          // F6's deep link (a course, deck or reading the session started from) is slice S4's;
+          // until it lands there is no subject to attach a note to.
+          subject={null}
         />
       ) : (
         <button
           type="button"
           onClick={openNotePanel}
           title={t('focus.notes.hint')}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-700"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-700 [@media(pointer:coarse)]:min-h-11"
         >
           {t('focus.notes.add')}
         </button>
@@ -802,8 +1157,10 @@ export function FocusLifecycle({
       }),
     )
   }
-  if (restoredRef.current) wrapNotes.push(t('focus.wrapup.restored'))
-  if (draft.autoPause === false) wrapNotes.push(t('focus.wrapup.untracked'))
+  // The restored, scene-fallback, untracked and day-count lines were decided once, at the end.
+  for (const note of endNotes) wrapNotes.push(t(note.key, note.params))
+  // AMB-1802 rule 6: the plan changed mid-session and the person is told once, here, not during it.
+  if (planChanged) wrapNotes.push(t('focus.plan.changed'))
 
   if (restoreOffer && legacyRunning) {
     // AMB-2900 rule 2/6: continue offer with the gap named; dismissible.
@@ -817,14 +1174,14 @@ export function FocusLifecycle({
           <button
             type="button"
             onClick={continueRestored}
-            className="rounded-lg bg-hub-accent px-4 py-1.5 text-sm font-medium text-white hover:opacity-90"
+            className="rounded-lg bg-hub-accent px-4 py-1.5 text-sm font-medium text-white hover:opacity-90 [@media(pointer:coarse)]:min-h-11 inline-flex items-center justify-center"
           >
             {t('focus.restore.continue')}
           </button>
           <button
             type="button"
             onClick={() => void dismissRestore()}
-            className="rounded-lg border border-neutral-300 px-4 py-1.5 text-sm dark:border-neutral-700"
+            className="rounded-lg border border-neutral-300 px-4 py-1.5 text-sm dark:border-neutral-700 [@media(pointer:coarse)]:min-h-11 inline-flex items-center justify-center"
           >
             {t('focus.restore.dismiss')}
           </button>
@@ -846,18 +1203,20 @@ export function FocusLifecycle({
     )
   }
 
+  // AMB-2502 rule 1: the prompt line exists only in a session where the user turned it on.
+  const movementPrompt = draft.movementPrompts === true ? promptAt(movementIndex) : null
+
   if (phase === 'break') {
     // The break-length reminder obeys its switch and quiet hours (AMB-3203,
     // AMB-3205): switched off or inside the window, the break panel stays and
     // only the reminder line is withheld.
     const breakReminderDue =
       breakLengthReached &&
-      noticeDueNow({
-        kind: 'break-reminder',
+      breakEndShown({
+        breakEndEnabled: noticeSettings['break-reminder'],
         window: quietWindow,
-        date: new Date(),
-        stillRelevant: noticeSettings['break-reminder'],
-      }).action === 'show-now'
+        minute: minuteOfDay(new Date()),
+      })
     return (
       <>
         <BreakPanel
@@ -865,6 +1224,7 @@ export function FocusLifecycle({
           announceLengthReached={breakReminderDue}
           onResume={resumeBreak}
           locale={locale}
+          movementPrompt={movementPrompt}
         />
         <div className="mt-2 flex justify-center">{notesUi}</div>
       </>
@@ -878,6 +1238,7 @@ export function FocusLifecycle({
         announceLengthReached={false}
         onResume={settle}
         locale={locale}
+        movementPrompt={movementPrompt}
       />
     )
   }
@@ -921,6 +1282,22 @@ export function FocusLifecycle({
           onStartAnother={settle}
           onClose={settle}
           notes={wrapNotes}
+          interrupted={interruptedEnd}
+          continueMinutes={
+            interruptedEnd
+              ? (() => {
+                  const left = remainingMinutes(wrapUp.plannedMinutes, wrapUp.focusedSeconds)
+                  return continueOffer(left).offered ? left : null
+                })()
+              : null
+          }
+          onContinue={(n) => {
+            // The offer is the one press that starts the rest. Nothing starts until it is made.
+            settle()
+            draftRef.current = { ...draftRef.current, plannedMinutes: n }
+            setDraft(draftRef.current)
+            begin()
+          }}
         />
         {reflectionOpen && (
           <ReflectionPrompt
@@ -945,6 +1322,33 @@ export function FocusLifecycle({
     // lifecycle actions (break, discard) next to it.
     return (
       <div className="flex flex-wrap items-center justify-center gap-2">
+        {windowNote && (
+          <p className="w-full text-center text-xs text-tertiary" role="status">
+            {t('focBlockStart.outsideWindow')}
+          </p>
+        )}
+        {startNotice !== null && (
+          <p className="w-full text-center text-xs text-tertiary" role="status">
+            {startNotice.problems.map((problem) => t(START_PROBLEM_KEYS[problem])).join(' ')}
+            {startNotice.retry && (
+              <>
+                {' '}
+                <button
+                  type="button"
+                  onClick={retryStart}
+                  className="text-ac-text underline-offset-2 hover:underline"
+                >
+                  {t('focStart.start.retry')}
+                </button>
+              </>
+            )}
+          </p>
+        )}
+        {discardNotice === 'refused' && (
+          <p className="w-full text-center text-sm text-rose-600 dark:text-rose-400" role="alert">
+            {t('focStart.discard.refusedStrictLock')}
+          </p>
+        )}
         {cueLine && (
           <p className="w-full text-center text-xs text-tertiary" role="status">
             {t(cueLine)}
@@ -982,7 +1386,7 @@ export function FocusLifecycle({
         <button
           type="button"
           onClick={startManualBreak}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-700"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-700 [@media(pointer:coarse)]:min-h-11"
         >
           <Coffee className="h-3.5 w-3.5" aria-hidden="true" />
           {t('focus.break.take')}
@@ -990,7 +1394,7 @@ export function FocusLifecycle({
         <button
           type="button"
           onClick={discard}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300 px-3 py-1.5 text-xs text-rose-600 dark:border-rose-900 dark:text-rose-400"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300 px-3 py-1.5 text-xs text-rose-600 dark:border-rose-900 dark:text-rose-400 [@media(pointer:coarse)]:min-h-11"
         >
           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
           {t('focus.session.discard')}
@@ -1002,6 +1406,11 @@ export function FocusLifecycle({
 
   return (
     <>
+      {discardNotice === 'room-left' && (
+        <p className="mb-2 text-sm text-tertiary" role="status">
+          {t('focStart.discard.roomLeft')}
+        </p>
+      )}
       <SessionStartSummary
         draft={draft}
         onChange={setDraft}
@@ -1009,10 +1418,16 @@ export function FocusLifecycle({
         starting={starting}
         locale={locale}
       />
-      <details className="mt-3 text-sm">
-        <summary className="cursor-pointer text-tertiary">{t('focus.notesList.title')}</summary>
-        <SessionNotesList locale={locale} />
-      </details>
+      {!sharedDeviceOn && (
+        <details className="mt-3 text-sm">
+          <summary className="cursor-pointer text-tertiary">{t('focus.notesList.title')}</summary>
+          {/* On a shared device this list is not reachable outside a session (AMB-2605 rule 6), so
+              the panel that opens it is not offered at all. */}
+          {/* This branch only renders in the draft state, so no session is active here: on a
+              shared device that is what empties the list (AMB-2605 rule 6). */}
+          <SessionNotesList locale={locale} sessionActive={false} sessionKey={SESSION_NOTES_KEY} />
+        </details>
+      )}
       <details className="mt-3 text-sm">
         <summary className="cursor-pointer text-tertiary">{t('focus.history.title')}</summary>
         <SessionHistory locale={locale} />

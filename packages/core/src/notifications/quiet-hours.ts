@@ -1,6 +1,8 @@
 /**
  * Notification timing and quiet hours (spec 08 file 34, AMB-3205). One window,
- * held notices shown once or dropped, security notices never held.
+ * held notices shown once or dropped, security notices never held. Relevance is
+ * this module's own rule, not the caller's: a notice that stopped mattering is
+ * dropped whether or not the window is open.
  */
 
 export interface QuietHours {
@@ -30,9 +32,12 @@ export function onDue(input: {
   quiet: boolean
   stillRelevant: boolean
 }): { shown: 'now' | 'held' | 'dropped' } {
+  // Rule 3 first: a stale notice is dropped window or no window, so a caller
+  // that forgets the gate cannot show one. Then rules 2 and 4.
+  if (!input.stillRelevant) return { shown: 'dropped' }
   if (!input.quiet) return { shown: 'now' }
   if (input.kind === 'security') return { shown: 'now' }
-  return input.stillRelevant ? { shown: 'held' } : { shown: 'dropped' }
+  return { shown: 'held' }
 }
 
 /** Rule 5: quiet hours block speaking, never working. */

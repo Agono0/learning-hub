@@ -659,6 +659,7 @@
     "api/periodic-notes/template",
     "api/physio",
     "api/planner/blocks",
+    "api/planner/blocks/[id]",
     "api/planner/busy",
     "api/planner/day-store",
     "api/planner/deadlines",

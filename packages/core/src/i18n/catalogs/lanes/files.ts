@@ -83,9 +83,19 @@ import { en as en_c1_capture_intake } from './c1-capture-intake'
 import { en as en_c3_page_canvas } from './c3-page-canvas'
 import { en as en_c4_focus_scene } from './c4-focus-scene'
 import { en as en_c4b_focus_long } from './c4b-focus-long'
+import { en as en_c4c_focus_movement } from './c4c-focus-movement'
 import { en as en_c4c_focus_wiring } from './c4c-focus-wiring'
 import { en as en_c6_platform_server } from './c6-platform-server'
 import { en as en_cap_capture_organize } from './cap-capture-organize'
+import { en as en_foc_block_start } from './foc-block-start'
+import { en as en_foc_end } from './foc-end'
+import { en as en_foc_notes } from './foc-notes'
+import { en as en_foc_phone } from './foc-phone'
+import { en as en_foc_room } from './foc-room'
+import { en as en_foc_start } from './foc-start'
+import { en as en_foc_strip } from './foc-strip'
+import { en as en_foc_week } from './foc-week'
+import { en as en_foc_writeback } from './foc-writeback'
 import { en as en_fpf_forms_prefill } from './fpf-forms-prefill'
 import { en as en_insights_method } from './insights-method'
 import { en as en_l1_editor_databases } from './l1-editor-databases'
@@ -283,9 +293,19 @@ import { ar as ar_c1_capture_intake } from './c1-capture-intake.ar'
 import { ar as ar_c3_page_canvas } from './c3-page-canvas.ar'
 import { ar as ar_c4_focus_scene } from './c4-focus-scene.ar'
 import { ar as ar_c4b_focus_long } from './c4b-focus-long.ar'
+import { ar as ar_c4c_focus_movement } from './c4c-focus-movement.ar'
 import { ar as ar_c4c_focus_wiring } from './c4c-focus-wiring.ar'
 import { ar as ar_c6_platform_server } from './c6-platform-server.ar'
 import { ar as ar_cap_capture_organize } from './cap-capture-organize.ar'
+import { ar as ar_foc_block_start } from './foc-block-start.ar'
+import { ar as ar_foc_end } from './foc-end.ar'
+import { ar as ar_foc_notes } from './foc-notes.ar'
+import { ar as ar_foc_phone } from './foc-phone.ar'
+import { ar as ar_foc_room } from './foc-room.ar'
+import { ar as ar_foc_start } from './foc-start.ar'
+import { ar as ar_foc_strip } from './foc-strip.ar'
+import { ar as ar_foc_week } from './foc-week.ar'
+import { ar as ar_foc_writeback } from './foc-writeback.ar'
 import { ar as ar_fpf_forms_prefill } from './fpf-forms-prefill.ar'
 import { ar as ar_insights_method } from './insights-method.ar'
 import { ar as ar_l1_editor_databases } from './l1-editor-databases.ar'
@@ -494,9 +514,19 @@ export const LANE_FILES: Record<
   'c3-page-canvas': { en: en_c3_page_canvas, ar: ar_c3_page_canvas },
   'c4-focus-scene': { en: en_c4_focus_scene, ar: ar_c4_focus_scene },
   'c4b-focus-long': { en: en_c4b_focus_long, ar: ar_c4b_focus_long },
+  'c4c-focus-movement': { en: en_c4c_focus_movement, ar: ar_c4c_focus_movement },
   'c4c-focus-wiring': { en: en_c4c_focus_wiring, ar: ar_c4c_focus_wiring },
   'c6-platform-server': { en: en_c6_platform_server, ar: ar_c6_platform_server },
   'cap-capture-organize': { en: en_cap_capture_organize, ar: ar_cap_capture_organize },
+  'foc-block-start': { en: en_foc_block_start, ar: ar_foc_block_start },
+  'foc-end': { en: en_foc_end, ar: ar_foc_end },
+  'foc-notes': { en: en_foc_notes, ar: ar_foc_notes },
+  'foc-phone': { en: en_foc_phone, ar: ar_foc_phone },
+  'foc-room': { en: en_foc_room, ar: ar_foc_room },
+  'foc-start': { en: en_foc_start, ar: ar_foc_start },
+  'foc-strip': { en: en_foc_strip, ar: ar_foc_strip },
+  'foc-week': { en: en_foc_week, ar: ar_foc_week },
+  'foc-writeback': { en: en_foc_writeback, ar: ar_foc_writeback },
   'fpf-forms-prefill': { en: en_fpf_forms_prefill, ar: ar_fpf_forms_prefill },
   'insights-method': { en: en_insights_method, ar: ar_insights_method },
   'l1-editor-databases': { en: en_l1_editor_databases, ar: ar_l1_editor_databases },

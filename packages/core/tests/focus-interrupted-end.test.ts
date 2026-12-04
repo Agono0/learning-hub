@@ -4,6 +4,8 @@ import {
   continueOffer,
   countsTowardCompletedSessions,
   countsTowardFocusMinutes,
+  remainingMinutes,
+  repeatNoteDue,
   repeatedInterruptionNote,
   streakMessage,
   wrapUpWording,
@@ -52,5 +54,25 @@ describe('tone', () => {
 
   it('never blames a streak', () => {
     expect(streakMessage()).toBeNull()
+  })
+})
+
+describe('the remaining minutes', () => {
+  it('is what the plan did not use, rounded up, and zero once it was met', () => {
+    expect(remainingMinutes(25, 12 * 60)).toBe(13)
+    expect(remainingMinutes(25, 12.5 * 60)).toBe(13)
+    expect(remainingMinutes(25, 25 * 60)).toBe(0)
+    expect(remainingMinutes(25, 40 * 60)).toBe(0)
+    expect(continueOffer(remainingMinutes(25, 25 * 60)).offered).toBe(false)
+  })
+})
+
+describe('the day note, once', () => {
+  it('is due on the session that takes the day to three, and not before or after', () => {
+    expect(repeatNoteDue(2, 1)).toBe(false)
+    expect(repeatNoteDue(3, 1)).toBe(true)
+    expect(repeatNoteDue(3, 3)).toBe(true)
+    expect(repeatNoteDue(4, 1)).toBe(false)
+    expect(repeatNoteDue(5, 0)).toBe(false)
   })
 })

@@ -82,9 +82,19 @@ import { en as en_c1_capture_intake } from './c1-capture-intake'
 import { en as en_c3_page_canvas } from './c3-page-canvas'
 import { en as en_c4_focus_scene } from './c4-focus-scene'
 import { en as en_c4b_focus_long } from './c4b-focus-long'
+import { en as en_c4c_focus_movement } from './c4c-focus-movement'
 import { en as en_c4c_focus_wiring } from './c4c-focus-wiring'
 import { en as en_c6_platform_server } from './c6-platform-server'
 import { en as en_cap_capture_organize } from './cap-capture-organize'
+import { en as en_foc_block_start } from './foc-block-start'
+import { en as en_foc_end } from './foc-end'
+import { en as en_foc_notes } from './foc-notes'
+import { en as en_foc_phone } from './foc-phone'
+import { en as en_foc_room } from './foc-room'
+import { en as en_foc_start } from './foc-start'
+import { en as en_foc_strip } from './foc-strip'
+import { en as en_foc_week } from './foc-week'
+import { en as en_foc_writeback } from './foc-writeback'
 import { en as en_fpf_forms_prefill } from './fpf-forms-prefill'
 import { en as en_insights_method } from './insights-method'
 import { en as en_l1_editor_databases } from './l1-editor-databases'
@@ -284,9 +294,19 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_c3_page_canvas,
   en_c4_focus_scene,
   en_c4b_focus_long,
+  en_c4c_focus_movement,
   en_c4c_focus_wiring,
   en_c6_platform_server,
   en_cap_capture_organize,
+  en_foc_block_start,
+  en_foc_end,
+  en_foc_notes,
+  en_foc_phone,
+  en_foc_room,
+  en_foc_start,
+  en_foc_strip,
+  en_foc_week,
+  en_foc_writeback,
   en_fpf_forms_prefill,
   en_insights_method,
   en_l1_editor_databases,

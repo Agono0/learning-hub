@@ -8,7 +8,7 @@
  * propagates them, and rows keep their `taskLabel` copy when a linked
  * task is deleted (rule 7).
  */
-import { and, asc, desc, eq, gte, isNull, lte } from 'drizzle-orm'
+import { and, asc, desc, eq, gte, isNull, lte, sql } from 'drizzle-orm'
 import {
   applySessionEdit,
   buildSessionRecord,
@@ -52,7 +52,25 @@ function rowToRecord(row: SessionRecordRow): FocusSessionRecord {
     ...(row.restored ? { restored: true } : {}),
     ...(row.interruptionsUntracked ? { interruptionsUntracked: true } : {}),
     ...(row.awaySeconds ? { awaySeconds: row.awaySeconds } : {}),
+    ...(row.blockId ? { blockId: row.blockId } : {}),
   }
+}
+
+/** A session record that also names the plan block it ran on (F13). */
+export type LinkedSessionRecord = FocusSessionRecord & { blockId?: string }
+
+/**
+ * Interruptions recorded on one local calendar date: the sum of `interruption_count` over live
+ * records, tombstones ignored. A record with no interruption facts counts as zero.
+ */
+export function interruptionsOn(localDate: string, database?: LearningHubDB): number {
+  const conn = database ?? getDb()
+  const row = conn
+    .select({ total: sql<number>`coalesce(sum(${focusSessionRecords.interruptionCount}), 0)` })
+    .from(focusSessionRecords)
+    .where(and(eq(focusSessionRecords.localDate, localDate), isNull(focusSessionRecords.deletedAt)))
+    .get()
+  return Number(row?.total ?? 0)
 }
 
 /** Full history, oldest first - the journal study log reads this. */
@@ -117,11 +135,26 @@ export function getSessionRecord(
  * (null) is never stored - the caller answers 204.
  */
 export function insertSessionRecord(
-  input: Omit<Parameters<typeof buildSessionRecord>[0], 'id'> & { id?: string },
+  input: Omit<Parameters<typeof buildSessionRecord>[0], 'id'> & {
+    id?: string
+    /** The plan block the session was started from (F13). */
+    blockId?: string | null
+    /**
+     * The caller knows the session ended before its planned length. The core builder derives the
+     * flag from focused time alone; a true here wins, so a caller's own fact is never dropped.
+     */
+    endedEarly?: boolean
+  },
   database?: LearningHubDB,
-): FocusSessionRecord | null {
-  const record = buildSessionRecord({ ...input, id: input.id ?? crypto.randomUUID() })
-  if (!record) return null
+): LinkedSessionRecord | null {
+  const { blockId, endedEarly, ...buildInput } = input
+  const built = buildSessionRecord({ ...buildInput, id: input.id ?? crypto.randomUUID() })
+  if (!built) return null
+  const record: LinkedSessionRecord = {
+    ...built,
+    ...(endedEarly ? { endedEarly: true } : {}),
+    ...(blockId ? { blockId } : {}),
+  }
   const conn = database ?? getDb()
   conn
     .insert(focusSessionRecords)
@@ -149,6 +182,7 @@ export function insertSessionRecord(
       restored: record.restored ?? false,
       interruptionsUntracked: record.interruptionsUntracked ?? false,
       awaySeconds: record.awaySeconds ?? null,
+      blockId: record.blockId ?? null,
       createdAt: new Date().toISOString(),
     })
     .run()

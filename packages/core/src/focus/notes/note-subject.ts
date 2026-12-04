@@ -47,3 +47,41 @@ export function afterSubjectDeleted(subject: NoteSubject): NoteSubject {
 export function attachesToOthersSubjectByItself(): false {
   return false
 }
+
+/** The subject a session started from, as the note PATCH takes it. */
+export interface SessionSubject {
+  kind: 'deck' | 'course' | 'reading'
+  id: string
+  label: string
+}
+
+/** The one PATCH body for the attach action (rule 1); the note text is never read for it. */
+export function attachBody(subject: SessionSubject): { subject: SessionSubject } {
+  return { subject: { kind: subject.kind, id: subject.id, label: subject.label } }
+}
+
+/**
+ * How a list row shows its subject: a link while the subject exists, plain text once it was
+ * deleted (rule 5). The server keeps the label after the subject goes, so `subjectId` null is the
+ * deleted case.
+ */
+export function subjectDisplay(row: {
+  subjectLabel: string | null
+  subjectId?: string | null
+  subjectKind?: string | null
+}): { label: string; href: string | null } | null {
+  if (!row.subjectLabel) return null
+  if (!row.subjectId || !row.subjectKind) return { label: row.subjectLabel, href: null }
+  const base =
+    row.subjectKind === 'course'
+      ? '/courses/course?id='
+      : row.subjectKind === 'deck'
+        ? '/decks?deck='
+        : row.subjectKind === 'reading'
+          ? '/reading/book/'
+          : null
+  return {
+    label: row.subjectLabel,
+    href: base ? `${base}${encodeURIComponent(row.subjectId)}` : null,
+  }
+}

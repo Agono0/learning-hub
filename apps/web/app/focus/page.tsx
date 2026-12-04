@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -20,7 +20,6 @@ import {
 import {
   BREATH_SECONDS,
   FRICTION_PROMPT,
-  POMODORO_PRESETS,
   phoneProtocolChecklist,
   finishTimeVisibility,
   tickGate,
@@ -28,6 +27,13 @@ import {
   type FrictionGate,
 } from '@learning-hub/core/src/focus'
 import { parseHabitStartQuery } from '@learning-hub/core'
+import {
+  parseBlockStartQuery,
+  plannerBlockFromRow,
+  type PlannedBlockLike,
+} from '@learning-hub/core/focus/plan-handoff/block-mapper'
+import { prefill as prefillBlockLength } from '@learning-hub/core/focus/plan-handoff/plan-start'
+import { prefillFromBlock } from '@learning-hub/core/focus/start/planner-handoff'
 import {
   QUICK_EXIT_OFF,
   quickExit,
@@ -57,11 +63,11 @@ import { ChipPicker } from '@/components/ui/chip-picker'
 import { LongSessionStudio } from '@/components/focus/LongSessionStudio'
 import { SessionReportPanel } from '@/components/focus/SessionReportPanel'
 import { FocusDayTotals, FocusScenePanel } from '@/components/focus/FocusScenePanel'
-import { FocusLockPanel, type RoomRecord } from '@/components/focus/FocusLockPanel'
-import { endRoom, joinRoom, leaveRoom } from '@learning-hub/core/focus-lock/room-lock'
+import { FocusLockPanel } from '@/components/focus/FocusLockPanel'
+import { leaveRoom } from '@learning-hub/core/focus-lock/room-lock'
+import { roomIdForSession } from '@learning-hub/core/focus/start/room-start'
+import { useRoomMembership } from '@/lib/room-membership'
 
-/** Where the study-room membership is kept, shared with any room surface. */
-const ROOM_KEY = 'focus.lock.room'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { MixerPanel } from '@/components/ambient/MixerPanel'
@@ -95,6 +101,20 @@ import {
   deviceOwnerProvisioningSupported,
 } from '@/platform/device-owner'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import {
+  focusPlan,
+  localDayKey,
+  planRefreshIntervalMs,
+  planSignature,
+  startFromBlock,
+  usePlanRows,
+  type PlanBlockRow,
+} from '@/lib/focus-plan'
+import {
+  FocusPlanStrip,
+  FocusPlanSuggestion,
+  planFloorNote,
+} from '@/components/focus/FocusPlanStrip'
 
 // The 3D presentation canvas is optional during focus sessions — keep three.js
 // out of the focus route's critical path (same pattern as /world and the graph).
@@ -342,6 +362,13 @@ export default function FocusPage() {
   // ── standard session starter state ──
   const [minutes, setMinutes] = useState(25)
   const [task, setTask] = useState('')
+  // The draft's own length, read back from the lifecycle: the summary can change it, and the ETA
+  // line below has to follow the number the session will actually run (F2).
+  const [draftMinutes, setDraftMinutes] = useState(25)
+  // Today's plan (AMB-1800 to AMB-1802). The screen only reads the planner's blocks; starting from
+  // one pre-fills the task and the length, and a change during a session is noticed on the refresh.
+  const [planNote, setPlanNote] = useState<string | null>(null)
+  const planAtStart = useRef<string | null>(null)
   // Habit this session was opened from (spec 08 file 33): an id from the link, never a name.
   const [habitId, setHabitId] = useState<number | undefined>(undefined)
   // Opened from a habit's offer (AMB-401): prefill the length and the label
@@ -360,8 +387,8 @@ export default function FocusPage() {
   // match the prerendered HTML — compute it after mount (null until then).
   const [finishLine, setFinishLine] = useState<string | null>(null)
   useEffect(() => {
-    setFinishLine(finishTimeVisibility(new Date(), minutes))
-  }, [minutes])
+    setFinishLine(finishTimeVisibility(new Date(), draftMinutes))
+  }, [draftMinutes])
 
   // ── Max Focus state ──
   const [maxMinutes, setMaxMinutes] = useState(45)
@@ -392,24 +419,59 @@ export default function FocusPage() {
   // timer keeps running.
   const sharedOn = useStoredSetting<boolean>('focus.shared.enabled') === true
   const hideTitleOn = useStoredSetting<boolean>('focus.shared.hide-title') === true
+  // The digits every number on the screen uses, the plan strip included (spec 13.11 FMT-001).
+  const numeralsPref = useStoredSetting<string>('language.numerals') ?? 'auto'
   const privacy: DisplayPrivacy = { shared: sharedOn, hideTitle: hideTitleOn }
   const { t: tShared } = useAppTranslator(locale ?? 'en')
+  // Opened from a plan block or a course link (F14, F6): `?block=<id>` and `?course=<id>&label=<text>`.
+  // Nothing starts from the link; it prefills the start screen and the learner still presses Start.
+  const [blockId, setBlockId] = useState<number | null>(null)
+  const [subject, setSubject] = useState<{ id: string; label: string } | null>(null)
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search)
+    const parsed = parseBlockStartQuery(q.get('block'), q.get('course'), q.get('label'))
+    setBlockId(parsed.blockId)
+    setSubject(parsed.subject)
+  }, [])
+  const blockQuery = useQuery<{ block: PlannedBlockLike }>({
+    queryKey: ['focus-start-block', blockId],
+    enabled: blockId !== null,
+    queryFn: () => apiGet<{ block: PlannedBlockLike }>(`/api/planner/blocks/${blockId}`),
+    retry: false,
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+  })
+  const startBlock = useMemo(
+    () =>
+      blockQuery.data
+        ? plannerBlockFromRow(blockQuery.data.block, {
+            fallbackZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+          })
+        : null,
+    [blockQuery.data],
+  )
+  // Once per block: the block's title and length become the task and the length, both still
+  // editable, and a block under the floor starts at the floor with the stated note.
+  const prefilledBlockRef = useRef<string | null>(null)
+  useEffect(() => {
+    if (!startBlock || prefilledBlockRef.current === startBlock.id) return
+    prefilledBlockRef.current = startBlock.id
+    const fromBlock = prefillFromBlock(startBlock)
+    const start = prefillBlockLength({
+      title: fromBlock.taskLabel ?? '',
+      minutes: fromBlock.plannedMinutes,
+    })
+    setMinutes(start.plannedMinutes)
+    if (fromBlock.taskLabel) setTask(fromBlock.taskLabel.slice(0, 200))
+    setPlanNote(planFloorNote(start.notes, tShared))
+  }, [startBlock, tShared])
   // Study-room membership (spec 08 file 13, AMB-1304). The locked screen renders
   // five elements and nothing else, so the control that changes membership lives
   // here on the page and the locked screen only shows the chip and the notices.
-  const [room, setRoom] = useState<RoomRecord>({ inRoom: false, host: false, ended: false })
-  useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(ROOM_KEY)
-      if (raw !== null) setRoom(JSON.parse(raw) as RoomRecord)
-    } catch {
-      // A record that cannot be read means no membership, not a broken page.
-    }
-  }, [])
-  const writeRoom = useCallback((next: RoomRecord) => {
-    setRoom(next)
-    window.localStorage.setItem(ROOM_KEY, JSON.stringify(next))
-  }, [])
+  // The record is the room screen's to write: it holds a seat only while a live room screen says
+  // so, and a stale or code-less flag reads as no room (so this page never names one it is not in).
+  const { room, writeRoom } = useRoomMembership()
+  const roomId = roomIdForSession(room, Date.now())
   const [quick, setQuick] = useState<QuickExit>(QUICK_EXIT_OFF)
 
   // The quick-exit cover is a modal takeover: it exists to hide the session from whoever walks past,
@@ -547,17 +609,40 @@ export default function FocusPage() {
     return () => clearInterval(t)
   }, [gate])
 
+  const planQuery = useQuery<{ blocks: PlanBlockRow[] }>({
+    queryKey: ['focus-plan'],
+    queryFn: () => {
+      const day = localDayKey(new Date())
+      return apiGet<{ blocks: PlanBlockRow[] }>('/api/planner/blocks', { from: day, to: day })
+    },
+    refetchInterval: planRefreshIntervalMs(),
+  })
+  // F17: a change made elsewhere is applied to the strip quietly and reported once, in the wrap-up.
+  const planRows = usePlanRows(planQuery.data?.blocks, isMaxFocusActive, task)
+  const plan = focusPlan(planRows.rows, new Date().toISOString())
+  const planChanged =
+    planRows.changed ||
+    (planAtStart.current !== null &&
+      planAtStart.current !== planSignature(planQuery.data?.blocks ?? []))
+
   const startSession = useMutation({
+    // Remember what the plan looked like, so the wrap up can say it changed (AMB-1802 rule 6).
+    onMutate: () => {
+      planAtStart.current = planSignature(planQuery.data?.blocks ?? [])
+    },
     onError: (err) => reportWriteFailure(err, 'your focus session'),
-    mutationFn: () =>
+    // F2: the start carries the draft's own length and task, so the timer, the record and the
+    // summary cannot disagree about what the person asked for.
+    mutationFn: (start: { plannedMinutes: number; task?: string }) =>
       apiSend<{ session: FocusSession }>('/api/focus', 'POST', {
-        plannedMinutes: minutes,
-        type: minutes <= 25 ? 'pomodoro' : minutes <= 50 ? 'deep' : 'custom',
-        task: task.trim() === '' ? undefined : task.trim(),
+        plannedMinutes: start.plannedMinutes,
+        type:
+          start.plannedMinutes <= 25 ? 'pomodoro' : start.plannedMinutes <= 50 ? 'deep' : 'custom',
+        task: start.task,
       }),
-    onSuccess: (res) => {
+    onSuccess: (res, start) => {
       setSession(res.session)
-      armTimer(minutes)
+      armTimer(start.plannedMinutes)
       setLeaks(0)
       leaksRef.current = 0
     },
@@ -779,12 +864,14 @@ export default function FocusPage() {
   const totalLeaks = sessions.reduce((n, s) => n + s.leaks, 0)
   const avgMinutes = sessions.length > 0 ? Math.round(totalMinutes / sessions.length) : 0
 
+  // Phone order (F24): the start form comes first and the readiness, scene and mixer panels follow
+  // it, so Start is in the first screen. From `sm` up the stack is the old one.
   return (
-    <MotionSurface id="focus.page" as="div" className="space-y-5">
+    <MotionSurface id="focus.page" as="div" className="flex flex-col gap-5">
       <PageHeader
         icon={<Timer className="h-6 w-6 text-indigo-400" />}
-        title="Focus Studio"
-        subtitle="Protected deep work, honest leak tracking, and precommitment Ulysses contracts."
+        title={tShared('focPhone.page.title')}
+        subtitle={tShared('focPhone.page.subtitle')}
         actions={
           <div className="flex items-center gap-1.5 rounded-xl border border-neutral-200 bg-neutral-100/50 p-1 dark:border-(--hub-border) dark:bg-(--hub-panel)">
             <motion.button
@@ -818,40 +905,34 @@ export default function FocusPage() {
           </div>
         }
       />
-      <FlowStatePanel />
+      <div className="max-sm:order-2 empty:hidden">
+        <FlowStatePanel />
+      </div>
 
       {/* Focus scene (spec 08 file 30): the clock of the day, the dimming, the
           time-of-day window, the room clock and the extensions. */}
-      <FocusScenePanel session={session} secondsLeft={secondsLeft} />
+      <div className="max-sm:order-2 empty:hidden">
+        <FocusScenePanel session={session} secondsLeft={secondsLeft} />
+      </div>
 
       {/* The locked screen (spec 08 file 13): five elements, one shown shortcut, and
           an exit that asks a two-answer question. */}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 max-sm:order-2">
         {room.inRoom ? (
-          <>
-            <button
-              type="button"
-              onClick={() => writeRoom(endRoom(room))}
-              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-base text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
-            >
-              {tShared('c4.lock.endRoom')}
-            </button>
-            <button
-              type="button"
-              onClick={() => writeRoom(leaveRoom())}
-              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-base text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
-            >
-              {tShared('c4.lock.leaveRoom')}
-            </button>
-          </>
-        ) : (
           <button
             type="button"
-            onClick={() => writeRoom(joinRoom())}
-            className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-base text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
+            onClick={() => writeRoom(leaveRoom())}
+            className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-base [@media(pointer:coarse)]:min-h-11 text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
           >
-            {tShared('c4.lock.joinRoom')}
+            {tShared('c4.lock.leaveRoom')}
           </button>
+        ) : (
+          <Link
+            href="/rooms"
+            className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-base [@media(pointer:coarse)]:min-h-11 text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
+          >
+            {tShared('focRoom.open')}
+          </Link>
         )}
       </div>
       <FocusLockPanel
@@ -871,27 +952,31 @@ export default function FocusPage() {
       {/* ─── TAB 1: STANDARD FOCUS ────────────────────────────────────────── */}
       {activeTab === 'standard' && (
         <>
-          <MixerPanel />
+          <div className="max-sm:order-2 empty:hidden">
+            <MixerPanel />
+          </div>
           {/* Breathing and grounding breaks (AMB-2100..2105): user-started
               only, never counted as focus time. */}
-          {showBreathing ? (
-            <BreathingBreak locale={locale} onClose={() => setShowBreathing(false)} />
-          ) : (
-            <button
-              type="button"
-              onClick={() => setShowBreathing(true)}
-              className="mt-2 inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
+          <div className="flex flex-wrap items-center gap-2 max-sm:order-2">
+            {showBreathing ? (
+              <BreathingBreak locale={locale} onClose={() => setShowBreathing(false)} />
+            ) : (
+              <button
+                type="button"
+                onClick={() => setShowBreathing(true)}
+                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs [@media(pointer:coarse)]:min-h-11 text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
+              >
+                {tShared('breathing.title')}
+              </button>
+            )}
+            {/* Immersive scene screen (AMB-002): full-viewport scene view. */}
+            <Link
+              href="/scene"
+              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs [@media(pointer:coarse)]:min-h-11 text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
             >
-              Breathing break
-            </button>
-          )}
-          {/* Immersive scene screen (AMB-002): full-viewport scene view. */}
-          <Link
-            href="/scene"
-            className="mt-2 inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
-          >
-            Immersive scene
-          </Link>
+              {tShared('focPhone.draft.immersive')}
+            </Link>
+          </div>
 
           {/* Session lifecycle (AMB-2700/2701/2500/1600/1601/2706):
               start summary -> countdown -> running (breaks) -> wrap-up.
@@ -904,17 +989,81 @@ export default function FocusPage() {
             habitId={habitId}
             locale={locale}
             legacyRunning={running}
-            onRequestLegacyStart={() => startSession.mutate()}
+            onRequestLegacyStart={(draft) =>
+              startSession.mutate({
+                plannedMinutes: draft.plannedMinutes,
+                task: draft.taskLabel,
+              })
+            }
             onRequestLegacyEnd={() => void endSession(false, leaksRef.current)}
             onExtendLegacyTimer={(ms) => {
               if (endTimeRef.current !== null) endTimeRef.current += ms
             }}
             onPhaseChange={setLifecyclePhase}
+            onDraftChange={(draft) => setDraftMinutes(draft.plannedMinutes)}
+            planChanged={planChanged}
+            planLoading={planQuery.isPending || (blockId !== null && blockQuery.isPending)}
+            block={startBlock}
+            subject={subject}
+            inRoom={room.inRoom}
+            roomId={roomId}
+            lockRunning={isMaxFocusActive}
+            lockStrict={isMaxFocusActive}
+            onLeaveRoom={() => writeRoom(leaveRoom())}
           />
 
           {!running && lifecyclePhase === 'draft' && (
             <MotionSurface id="focus.page" when="view">
               <div className="panel space-y-4">
+                {/* Today's plan (AMB-1800): the blocks the planner placed, read here so a session
+                    starts from one instead of from a blank task. Hidden on a shared screen, which
+                    is what the shared-space setting promises about the plan. */}
+                {!sharedOn && (
+                  <>
+                    <FocusPlanStrip
+                      plan={plan}
+                      t={tShared}
+                      locale={locale ?? 'en'}
+                      numerals={numeralsPref}
+                      planChanged={planChanged}
+                      onStart={(view) => {
+                        const start = startFromBlock(view)
+                        setMinutes(start.plannedMinutes)
+                        setTask(start.taskLabel)
+                        setPlanNote(planFloorNote(start.notes, tShared))
+                      }}
+                    />
+                    {/* F18: one line when the day has no block, from the person's own history. */}
+                    <FocusPlanSuggestion
+                      t={tShared}
+                      userScope="me"
+                      dayHasAnyBlock={planRows.rows.length > 0}
+                      onAccept={(fill) => {
+                        setMinutes(fill.minutes)
+                        setTask(fill.task)
+                      }}
+                    />
+                  </>
+                )}
+                {subject !== null && (
+                  <p className="text-xs text-tertiary" data-testid="focus-subject">
+                    {tShared('focBlockStart.subject', { label: subject.label })}
+                  </p>
+                )}
+                {blockQuery.isError && (
+                  <p
+                    role="status"
+                    className="text-xs text-tertiary"
+                    data-testid="focus-block-failed"
+                  >
+                    {tShared('focBlockStart.loadFailed')}
+                  </p>
+                )}
+                {planNote !== null && (
+                  <p className="text-xs text-tertiary" data-testid="focus-plan-note">
+                    {planNote}
+                  </p>
+                )}
                 {/* S3-32: focus strategies over the standard timer — the
                     picker applies the strategy's focus length; countdown
                     defaults to the bound task's remaining estimate (S3-80,
@@ -926,63 +1075,31 @@ export default function FocusPage() {
                   }
                   onApplyMinutes={setMinutes}
                 />
-                <div className="flex flex-wrap items-center gap-2">
-                  {POMODORO_PRESETS.map((p) => (
-                    <Button
-                      key={p.id}
-                      variant={minutes === p.focus ? 'secondary' : 'ghost'}
-                      onClick={() => setMinutes(p.focus)}
-                    >
-                      {p.label} {p.focus}/{p.breakMinutes}
-                    </Button>
-                  ))}
-                  <label className="ms-auto flex items-center gap-2 text-sm text-tertiary">
-                    custom
-                    <input
-                      type="number"
-                      min={5}
-                      max={180}
-                      className="input w-20"
-                      value={minutes}
-                      onChange={(e) =>
-                        setMinutes(Math.min(180, Math.max(5, Number(e.target.value) || 5)))
-                      }
-                    />
-                    min
-                  </label>
-                </div>
-
                 <input
                   className="input"
-                  placeholder="One task only (task-player mode): what will you finish?"
+                  placeholder={tShared('focPhone.draft.taskPlaceholder')}
                   value={task}
                   onChange={(e) => setTask(e.target.value)}
                 />
 
                 <div className="flex items-center justify-between">
-                  {/* ETA is quiet info, not a second control — the Start button
-                      below is the one primary action for starting a session. */}
+                  {/* ETA is quiet info, not a second control. The summary's Start is the one
+                      control that starts a session (AMB-2700 rule 5, F1); the length above is
+                      a readout of the preset that pre-filled it, and the summary owns the edit. */}
                   <p className="text-sm text-secondary" aria-live="polite">
                     {finishLine}
                   </p>
-                  <Button
-                    variant="primary"
-                    onClick={() => startSession.mutate()}
-                    disabled={startSession.isPending}
-                  >
-                    <Timer className="h-4 w-4" /> Start session
-                  </Button>
                 </div>
 
                 <div className="rounded-lg border border-neutral-200 p-3 dark:border-(--hub-border)">
                   <p className="label mb-2 flex items-center gap-2">
-                    <Phone className="h-3.5 w-3.5" /> Pre-session phone protocol
+                    <Phone className="h-3.5 w-3.5" /> {tShared('focPhone.protocol.title')}
                   </p>
                   <div className="grid gap-2 sm:grid-cols-2">
                     {phoneProtocolChecklist.map((item) => (
                       <Toggle
                         key={item.id}
-                        label={item.label}
+                        label={tShared(`focPhone.protocol.${item.id}`)}
                         checked={protocol[item.id] === true}
                         onChange={(checked) => setProtocol((p) => ({ ...p, [item.id]: checked }))}
                       />
@@ -1012,9 +1129,9 @@ export default function FocusPage() {
           {running && (
             <MotionSurface id="focus.page" when="view">
               <div className="panel space-y-4 text-center">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="label">{sessionTitle(session?.task)}</p>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <Button
                       variant="ghost"
                       className="border border-neutral-200 text-xs py-1 px-2.5"
@@ -1028,13 +1145,15 @@ export default function FocusPage() {
                       onClick={() => setShow3DMode(!show3DMode)}
                     >
                       <TreePine className="h-3.5 w-3.5 me-1" />
-                      {show3DMode ? '2D Calm' : '3D Forest'}
+                      {show3DMode
+                        ? tShared('focPhone.running.calm2d')
+                        : tShared('focPhone.running.forest3d')}
                     </Button>
                     <Link
                       href="/world"
                       className="inline-flex items-center gap-2 rounded-lg border border-neutral-200 px-2.5 py-1 text-xs font-medium text-tertiary transition-colors hover:bg-neutral-100 dark:border-(--hub-border) dark:hover:bg-(--hub-panel-2) [@media(pointer:coarse)]:min-h-11"
                     >
-                      3D Sanctuary →
+                      {tShared('focPhone.running.sanctuary')}
                     </Link>
                   </div>
                 </div>
@@ -1063,31 +1182,31 @@ export default function FocusPage() {
                 />
                 <div className="flex items-center justify-center gap-6 text-sm text-tertiary">
                   <span>
-                    tab switches:{' '}
+                    {tShared('focPhone.running.tabSwitches')}{' '}
                     <span
                       ref={leaksCountRef}
                       className={leaks > 0 ? 'font-semibold text-status-warning-text' : ''}
                     >
                       {leaks}
                     </span>{' '}
-                    (honest count via Page Visibility)
+                    {tShared('focPhone.running.tabSwitchesNote')}
                   </span>
                 </div>
 
-                <div className="flex items-center justify-center gap-2">
+                <div className="flex flex-wrap items-center justify-center gap-2">
                   <Button
                     variant="ghost"
                     className="border border-neutral-200 dark:border-(--hub-border)"
                     onClick={() => armGate('break_focus')}
                   >
-                    End early → friction gate
+                    {tShared('focPhone.running.endEarly')}
                   </Button>
                   <Button
                     variant="ghost"
                     className="border border-amber-500/40 text-status-warning-text"
                     onClick={() => armGate('relapse')}
                   >
-                    Log relapse → friction gate
+                    {tShared('focPhone.running.logRelapse')}
                   </Button>
                 </div>
               </div>

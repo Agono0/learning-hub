@@ -38,11 +38,71 @@ export function clearReport(): { removedLocalText: true; claimsBackupErased: fal
 }
 
 /** Rule 6: past notes are hidden; only the current session shows. */
-export function visibleNotes(notes: SharedNote[], currentSessionId: string): SharedNote[] {
+export function visibleNotes<T extends SharedNote>(notes: T[], currentSessionId: string): T[] {
   return notes.filter((note) => note.sessionId === currentSessionId)
 }
 
 /** Rule 7: no count or preview of another person's notes. */
 export function showsOthersNotes(): false {
   return false
+}
+
+/** One note in the session store on a shared device. */
+export interface SharedStoreNote extends SharedNote {
+  id: string
+  offsetSeconds: number
+  inBreak: boolean
+  createdAt: string
+}
+
+export interface SharedStorage {
+  getItem(key: string): string | null
+  setItem(key: string, value: string): void
+  removeItem(key: string): void
+}
+
+export const SHARED_NOTES_KEY = 'lh.focus.notes.shared.v1'
+
+/** Reads the session store; blocked or damaged storage reads as empty and never throws. */
+export function readSharedNotes(storage: SharedStorage | null): SharedStoreNote[] {
+  if (!storage) return []
+  try {
+    const parsed: unknown = JSON.parse(storage.getItem(SHARED_NOTES_KEY) ?? '[]')
+    if (!Array.isArray(parsed)) return []
+    return parsed.filter(
+      (n): n is SharedStoreNote =>
+        !!n &&
+        typeof n.id === 'string' &&
+        typeof n.sessionId === 'string' &&
+        typeof n.text === 'string',
+    )
+  } catch {
+    return []
+  }
+}
+
+/** Saves or replaces one note by id. Returns false when the device refused the write. */
+export function saveSharedNote(storage: SharedStorage | null, note: SharedStoreNote): boolean {
+  if (!storage) return false
+  const rest = readSharedNotes(storage).filter((n) => n.id !== note.id)
+  try {
+    storage.setItem(SHARED_NOTES_KEY, JSON.stringify([...rest, note]))
+    return true
+  } catch {
+    return false
+  }
+}
+
+/** Rule 3: removes every local note. Says what it removed and nothing about backups (rule 4). */
+export function clearSharedNotes(
+  storage: SharedStorage | null,
+  trigger: 'session-end' | 'sign-out' | 'manual',
+): { trigger: string; removedCount: number; claimsBackupErased: false } {
+  const removedCount = readSharedNotes(storage).length
+  try {
+    storage?.removeItem(SHARED_NOTES_KEY)
+  } catch {
+    // Nothing more can be done on a device that refuses the delete.
+  }
+  return { trigger, removedCount, claimsBackupErased: clearReport().claimsBackupErased }
 }

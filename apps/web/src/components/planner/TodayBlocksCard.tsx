@@ -6,11 +6,18 @@
  * "Finished early" pulls the blocks after it forward. Both call POST /api/planner/reschedule, and the result
  * shows what moved and a one-click Undo that restores the shifted blocks. The time picker is a labelled select
  * so it works by keyboard and screen reader; there is no drag handle. The study window is 06:00 to 23:00;
- * meetings are not read here, so the screen does not know about them.
+ * meetings are not read here, so the screen does not know about them. "Start this block" opens the focus
+ * screen on the block (F14), which prefills its title and length; nothing starts until the learner presses Start.
  */
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ListChecks } from 'lucide-react'
+import Link from 'next/link'
+import { ListChecks, Play } from 'lucide-react'
+import {
+  blockWriteBackSender,
+  readPending,
+  retryPending,
+} from '@learning-hub/core/focus/plan-handoff/write-back'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, SelectField } from '@/ui'
@@ -18,13 +25,22 @@ import { useStudyDays } from './use-study-days'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface Block {
+  /** The stored block's id, which the focus screen opens it by (F14). */
+  id: number
   date: string
   startMinute: number
   endMinute: number
   minutes: number
   courseId: number | null
   label: string
+  /** How the block went: null reads as planned (F15 sets 'in-progress' and 'done'). */
+  status?: string | null
+  partialSeconds?: number | null
+  actualSeconds?: number | null
 }
+
+/** Whole minutes of a seconds value; a started second counts as one so a short session still shows. */
+const minutesOf = (seconds: number) => (seconds > 0 ? Math.max(1, Math.floor(seconds / 60)) : 0)
 
 interface MoveResult {
   applied: boolean
@@ -49,11 +65,27 @@ export function TodayBlocksCard() {
   const [last, setLast] = useState<{ message: string; undo: unknown } | null>(null)
   const [failed, setFailed] = useState(false)
 
-  const blocks = useQuery<{ blocks: Block[] }>({
+  const blocks = useQuery<{ blocks: Block[]; unassigned?: { date: string; seconds: number }[] }>({
     queryKey: ['planner-today-blocks', today],
     enabled: Boolean(today),
-    queryFn: () => apiGet<{ blocks: Block[] }>('/api/planner/blocks', { from: today, to: today }),
+    queryFn: () =>
+      apiGet<{ blocks: Block[]; unassigned?: { date: string; seconds: number }[] }>(
+        '/api/planner/blocks',
+        { from: today, to: today },
+      ),
   })
+
+  // F15 rule 7: a session time that did not land is retried when the planner opens.
+  const [pendingBlocks, setPendingBlocks] = useState<Set<string>>(() => new Set())
+  useEffect(() => {
+    const read = () =>
+      setPendingBlocks(new Set(readPending(window.localStorage).map((e) => e.blockId)))
+    read()
+    void retryPending(window.localStorage, blockWriteBackSender(apiSend)).then((landed) => {
+      read()
+      if (landed > 0) void qc.invalidateQueries({ queryKey: ['planner-today-blocks'] })
+    })
+  }, [qc])
 
   const refresh = () => {
     void qc.invalidateQueries({ queryKey: ['planner-today-blocks'] })
@@ -87,6 +119,9 @@ export function TodayBlocksCard() {
   })
 
   const list = blocks.data?.blocks ?? []
+  const unassignedMinutes = minutesOf(
+    (blocks.data?.unassigned ?? []).reduce((sum, u) => sum + u.seconds, 0),
+  )
   const starts = useMemo(() => {
     const out: number[] = []
     for (let m = WINDOW.startMinute; m + STEP <= WINDOW.endMinute; m += STEP) out.push(m)
@@ -149,12 +184,26 @@ export function TodayBlocksCard() {
       {list.length > 0 && (
         <ul className="mb-2 space-y-3">
           {list.map((b) => (
-            <li key={`${b.startMinute}-${b.endMinute}`} className="flex flex-wrap items-end gap-3">
+            <li key={b.id} className="flex flex-wrap items-end gap-3">
               <span className="min-w-40 text-sm text-strong">
                 <bdi>{b.label}</bdi>{' '}
                 <span className="text-xs text-tertiary">
                   {hhmm(b.startMinute)}–{hhmm(b.endMinute)}
                 </span>
+                <span className="block text-xs text-tertiary" data-testid="plan-block-actual">
+                  {t('focWriteBack.planned', { n: b.minutes })}
+                  {b.status === 'done' && (b.actualSeconds ?? 0) > 0
+                    ? ` · ${t('focWriteBack.done', { n: minutesOf(b.actualSeconds ?? 0) })}`
+                    : ''}
+                  {b.status !== 'done' && (b.partialSeconds ?? 0) > 0
+                    ? ` · ${t('focWriteBack.partial', { n: minutesOf(b.partialSeconds ?? 0) })}`
+                    : ''}
+                </span>
+                {pendingBlocks.has(String(b.id)) && (
+                  <span className="block text-xs text-tertiary" data-testid="plan-block-pending">
+                    {t('focWriteBack.pending')}
+                  </span>
+                )}
               </span>
               <SelectField
                 label={t('pln.blocks.moveTo', { label: b.label })}
@@ -169,6 +218,15 @@ export function TodayBlocksCard() {
                   </option>
                 ))}
               </SelectField>
+              <Link
+                href={`/focus?block=${b.id}`}
+                className="btn-secondary btn-md inline-flex items-center gap-1.5"
+                aria-label={t('focBlockStart.startFor', { label: b.label })}
+                data-testid="plan-block-start"
+              >
+                <Play className="h-3.5 w-3.5" aria-hidden />
+                {t('focBlockStart.start')}
+              </Link>
               <Button
                 variant="secondary"
                 disabled={run.isPending}
@@ -180,6 +238,11 @@ export function TodayBlocksCard() {
             </li>
           ))}
         </ul>
+      )}
+      {unassignedMinutes > 0 && (
+        <p className="mb-2 text-xs text-tertiary" data-testid="plan-unassigned">
+          {t('focWriteBack.unassigned', { n: unassignedMinutes })}
+        </p>
       )}
       {failed && (
         <p role="alert" className="text-sm text-secondary">

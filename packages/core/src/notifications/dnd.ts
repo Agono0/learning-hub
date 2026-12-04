@@ -31,7 +31,13 @@ export function touchesDeviceSettings(): false {
   return false
 }
 
-/** Rule 6: the start screen states what is suppressed, in one line. */
+/** Rule 6 in catalog keys: the one line on the start summary, translated by the screen. */
+export function summaryKey(input: { dnd: boolean; suppressBreakReminders: boolean }): string {
+  if (!input.dnd) return 'focus.dnd.off'
+  return input.suppressBreakReminders ? 'focus.dnd.onAll' : 'focus.dnd.on'
+}
+
+/** Rule 6: the same decision in English, for tests and copy review. */
 export function summaryLine(input: { dnd: boolean; suppressBreakReminders: boolean }): string {
   if (!input.dnd) return 'Notifications stay on during this session.'
   return input.suppressBreakReminders
