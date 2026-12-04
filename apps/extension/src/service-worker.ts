@@ -5,6 +5,8 @@
  * applies Declarative Net Request rules, and fail-closed guards active sessions.
  */
 import { buildDnrRules } from '@learning-hub/core/focus-lock'
+import { urlVerdict } from '@learning-hub/core/capture/access/restricted'
+import { SAVE_PAGE_COMMAND } from '@learning-hub/core/capture/access/commands'
 import {
   buildCardCreate,
   buildClipCapture,
@@ -186,6 +188,27 @@ async function readSelectionHtml(tabId: number | undefined): Promise<string | nu
   }
 }
 
+/**
+ * CPA-007: only an http(s) page produces a request, and the browser store hosts are refused by name.
+ * A refused target shows the two character badge and sends nothing, with no retry.
+ */
+function refusedTarget(url: string | undefined): boolean {
+  if (!url || urlVerdict(url) === 'clippable') return false
+  void chrome.action?.setBadgeText?.({ text: '!' })
+  return true
+}
+
+/** CPA-006: the one declared command saves the active tab with the same builder as the menu item. */
+chrome.commands?.onCommand.addListener(async (command) => {
+  if (command !== SAVE_PAGE_COMMAND.name) return
+  const [tab] = (await chrome.tabs.query({ active: true, currentWindow: true })) ?? []
+  if (!tab || refusedTarget(tab.url)) return
+  const state = await getState()
+  const bases = captureEndpoints(state.loopbackPort || DEFAULT_PORT, appOriginOf(state))
+  const req = buildReaderIngest(tab.url, tab.title)
+  if (req) await sendToFirst(fetch, bases, req, extensionHeaders())
+})
+
 chrome.contextMenus?.onClicked.addListener(async (info, tab) => {
   const state = await getState()
   const bases = captureEndpoints(state.loopbackPort || DEFAULT_PORT, appOriginOf(state))
@@ -194,12 +217,14 @@ chrome.contextMenus?.onClicked.addListener(async (info, tab) => {
     // A link click saves the link target, so only use the tab title for the page itself.
     const targetUrl = info.linkUrl || info.pageUrl || tab?.url
     const title = info.linkUrl ? undefined : tab?.title
+    if (refusedTarget(targetUrl)) return
     const req = buildReaderIngest(targetUrl, title)
     if (req) await sendToFirst(fetch, bases, req, extensionHeaders())
     return
   }
 
   if (info.menuItemId === 'lh-clip-inbox') {
+    if (refusedTarget(info.pageUrl || tab?.url)) return
     const clientId = `clip-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
     const req = buildClipCapture({
       selection: info.selectionText,
