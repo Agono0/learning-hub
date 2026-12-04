@@ -11,7 +11,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { Plus, Search, Tag, Trash2, X } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
-import { Badge, Button, Callout, EmptyState, PageHeader, Panel, Skeleton } from '@/ui'
+import { Badge, Button, Callout, EmptyState, LoadFailure, PageHeader, Panel, Skeleton } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface TermRow {
@@ -41,10 +41,12 @@ export function TermsGlossary() {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
 
-  const [workspaceId, setWorkspaceId] = useState<string | null>(null)
+  // undefined until localStorage has been read; null when no workspace is selected.
+  const [workspaceId, setWorkspaceId] = useState<string | null | undefined>(undefined)
   const [data, setData] = useState<TermsResponse | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [failure, setFailure] = useState<unknown>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [text, setText] = useState('')
   const [documentId, setDocumentId] = useState('')
@@ -54,15 +56,19 @@ export function TermsGlossary() {
   const [draftDefinition, setDraftDefinition] = useState('')
 
   useEffect(() => {
-    setWorkspaceId(window.localStorage.getItem(WORKSPACE_KEY))
+    setWorkspaceId(window.localStorage.getItem(WORKSPACE_KEY) || null)
   }, [])
 
   const filtered = Boolean(text || documentId || courseId || tag)
 
   const load = useCallback(async () => {
-    if (!workspaceId) return
+    if (!workspaceId) {
+      if (workspaceId === null) setLoading(false)
+      return
+    }
     setLoading(true)
     setError(null)
+    setFailure(null)
     try {
       const query: Record<string, string | undefined> = { workspaceId }
       if (text) query.text = text
@@ -70,7 +76,8 @@ export function TermsGlossary() {
       if (courseId) query.courseId = courseId
       if (tag) query.tag = tag
       setData(await apiGet<TermsResponse>('/api/terms', query))
-    } catch {
+    } catch (caught) {
+      setFailure(caught)
       setError(t('terms.error'))
     } finally {
       setLoading(false)
@@ -134,7 +141,7 @@ export function TermsGlossary() {
     setTag('')
   }, [])
 
-  if (loading && !data) {
+  if (workspaceId === undefined || (loading && !data)) {
     return (
       <div className="space-y-3">
         <Skeleton className="h-8 w-48" />
@@ -145,14 +152,17 @@ export function TermsGlossary() {
     )
   }
 
-  if (error) {
+  if (workspaceId === null) {
     return (
-      <Callout tone="danger" title={t('terms.error')}>
-        <Button variant="secondary" onClick={() => void load()}>
-          {t('terms.retry')}
-        </Button>
-      </Callout>
+      <EmptyState
+        title={t('s4.terms.no-workspace')}
+        description={t('s4.terms.no-workspace.hint')}
+      />
     )
+  }
+
+  if (error) {
+    return <LoadFailure error={failure} what={t('s4.terms.what')} onRetry={() => void load()} />
   }
 
   const terms = data?.terms ?? []
