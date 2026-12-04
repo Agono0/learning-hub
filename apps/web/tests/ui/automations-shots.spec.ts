@@ -136,6 +136,33 @@ async function mock(page: Page) {
     route.fulfill({ json: { sources: [] } }),
   )
   await page.route('**/api/automations**', (route) => route.fulfill({ json: { rules } }))
+  // Registered after the catch-all above so it wins: the usage route has its own shape, and the
+  // catch-all answers it with `{ rules }`, which has no `drops` or `perRule` to read.
+  await page.route('**/api/automations/usage**', (route) =>
+    route.fulfill({
+      json: {
+        limit: 100,
+        unreadable: false,
+        used: 100,
+        periodStart: '2026-12-01',
+        resetAt: '2027-01-01T00:00:00.000Z',
+        drops: [
+          {
+            ruleId: 'rule_1',
+            runKey: 'run_41',
+            code: 'over_cap',
+            at: Date.parse('2026-12-03T05:00:00.000Z'),
+          },
+        ],
+        perRule: [
+          { ruleId: 'rule_1', runs: 61 },
+          { ruleId: 'rule_2', runs: 30 },
+          { ruleId: 'rule_3', runs: 9 },
+        ],
+        enabled: { count: 3, cap: 5, unreadable: false },
+      },
+    }),
+  )
   await page.route('**/api/webhooks/catalog**', (route) => route.fulfill({ json: { events: [] } }))
   await page.route('**/api/webhooks**', (route) => route.fulfill({ json: { endpoints: [] } }))
   await page.route('**/api/api-keys/scopes**', (route) => route.fulfill({ json: { scopes: [] } }))
