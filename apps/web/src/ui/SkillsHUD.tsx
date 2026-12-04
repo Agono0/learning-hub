@@ -242,7 +242,7 @@ export function SkillsHUD({
             <button
               type="button"
               onClick={() => onSelectNextSkill(lastResult.suggestedNextSkill!)}
-              className="flex items-center gap-1 text-11 font-semibold hover:text-neutral-900 dark:hover:text-white"
+              className="flex min-h-11 min-w-11 items-center justify-center gap-1 text-11 font-semibold hover:text-neutral-900 dark:hover:text-white"
             >
               {t('s57.skillshud.22')} <ArrowRight className="h-3 w-3 rtl:-scale-x-100" />
             </button>

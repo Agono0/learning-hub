@@ -60,7 +60,7 @@ const NODE_TYPE_META: Record<
   backing: {
     label: 's57.toulminhud.07',
     color: 'border-sky-500/40 bg-sky-500/10 text-status-info-text',
-    badge: 'bg-sky-500/20 text-status-info-text',
+    badge: 'bg-sky-500/20 dark:bg-transparent text-status-info-text',
     icon: <Shield className="h-3 w-3" />,
     hint: 's57.toulminhud.08',
   },
@@ -74,7 +74,7 @@ const NODE_TYPE_META: Record<
   rebuttal: {
     label: 's57.toulminhud.11',
     color: 'border-rose-500/40 bg-rose-500/10 text-danger-text',
-    badge: 'bg-rose-500/20 text-danger-text',
+    badge: 'bg-rose-500/20 dark:bg-transparent text-danger-text',
     icon: <AlertTriangle className="h-3 w-3" />,
     hint: 's57.toulminhud.12',
   },
@@ -153,7 +153,7 @@ export function ToulminArgumentHUD({
             <button
               type="button"
               onClick={onExportCards}
-              className="flex items-center gap-1.5 rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-900/5 dark:bg-white/5 px-3 py-1.5 text-xs font-semibold text-neutral-800 dark:text-slate-200 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-900/10 dark:hover:bg-white/10 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
+              className="flex min-h-11 items-center gap-1.5 rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-900/5 dark:bg-white/5 px-3 py-1.5 text-xs font-semibold text-neutral-800 dark:text-slate-200 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-900/10 dark:hover:bg-white/10 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
               title={t('s57.toulminhud.19')}
             >
               <FileText className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
@@ -193,30 +193,30 @@ export function ToulminArgumentHUD({
 
       {/* Interactive Node Matrix */}
       <div className="p-4 space-y-3">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-11 font-bold uppercase tracking-wider text-faint">
             {t('s57.toulminhud.24', { count: graph.nodes.length })}
           </span>
           {onAddNode && (
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => onAddNode('ground')}
-                className="flex items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 text-11 font-semibold text-status-success-text hover:bg-emerald-500/20 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
+                className="flex min-h-11 items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 text-11 font-semibold text-status-success-text hover:bg-emerald-500/20 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
               >
                 <Plus className="h-3 w-3" /> {t('s57.toulminhud.25')}
               </button>
               <button
                 type="button"
                 onClick={() => onAddNode('warrant')}
-                className="flex items-center gap-1 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-11 font-semibold text-status-warning-text hover:bg-amber-500/20 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
+                className="flex min-h-11 items-center gap-1 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-11 font-semibold text-status-warning-text hover:bg-amber-500/20 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
               >
                 <Plus className="h-3 w-3" /> {t('s57.toulminhud.26')}
               </button>
               <button
                 type="button"
                 onClick={() => onAddNode('rebuttal')}
-                className="flex items-center gap-1 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2 py-1 text-11 font-semibold text-danger-text hover:bg-rose-500/20 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
+                className="flex min-h-11 items-center gap-1 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2 py-1 text-11 font-semibold text-danger-text hover:bg-rose-500/20 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
               >
                 <Plus className="h-3 w-3" /> {t('s57.toulminhud.27')}
               </button>
@@ -276,7 +276,7 @@ export function ToulminArgumentHUD({
                           e.stopPropagation()
                           onChallengeNode(node.id)
                         }}
-                        className="flex items-center gap-1 rounded-md bg-neutral-900/10 dark:bg-white/10 px-2 py-1 font-semibold text-neutral-900 dark:text-white hover:bg-neutral-900/15 dark:hover:bg-white/20 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
+                        className="flex min-h-11 items-center gap-1 rounded-md bg-neutral-900/10 dark:bg-white/10 px-2 py-1 font-semibold text-neutral-900 dark:text-white hover:bg-neutral-900/15 dark:hover:bg-white/20 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
                       >
                         <Flame className="h-3 w-3 text-status-warning-text" />{' '}
                         {t('s57.toulminhud.29')}
