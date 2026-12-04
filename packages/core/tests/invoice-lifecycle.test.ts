@@ -15,6 +15,8 @@ import {
   validPrefix,
 } from '../src/billing/invoice-numbering'
 import { decideVoid } from '../src/billing/void-invoice'
+import { renderMessage } from '../src/i18n/message'
+import { en as billingEn } from '../src/i18n/catalogs/lanes/l20-billing'
 import {
   carriedToNextInvoice,
   decideOneOffAct,
@@ -152,6 +154,18 @@ describe('invoice numbering (NUM-001 to NUM-003)', () => {
   })
 })
 
+// A refusal is a catalog message now, so the tests read the English sentence out of it.
+const say = (r: { key: string } | string | false): string =>
+  r === false
+    ? ''
+    : typeof r === 'string'
+      ? r
+      : renderMessage(r as never, (key, params) =>
+          (billingEn[key as keyof typeof billingEn] ?? key).replace(/\{(\w+)\}/g, (_, n) =>
+            String(params?.[n] ?? ''),
+          ),
+        )
+
 describe('voiding an invoice (VOD-001 to VOD-003)', () => {
   const base = {
     actorIsOwner: true,
@@ -184,15 +198,15 @@ describe('voiding an invoice (VOD-001 to VOD-003)', () => {
       ...base,
       invoice: { ...base.invoice, payState: 'hand-settled', hasAnySettlement: true },
     })
-    expect(d.ok === false && d.reason).toMatch(/refund/)
+    expect(say(d.ok === false && d.reason)).toMatch(/refund/)
     expect(decideVoid({ ...base, invoice: { ...base.invoice, payState: 'paid' } }).ok).toBe(false)
     expect(decideVoid({ ...base, invoice: { ...base.invoice, payState: 'void' } }).ok).toBe(false)
   })
   it('waits on an attempt in flight or an open refund request, and names which', () => {
     const a = decideVoid({ ...base, attemptInFlight: true })
-    expect(a.ok === false && a.reason).toMatch(/in flight/)
+    expect(say(a.ok === false && a.reason)).toMatch(/in flight/)
     const r = decideVoid({ ...base, openRefundRequestId: 'rf_9' })
-    expect(r.ok === false && r.reason).toMatch(/rf_9/)
+    expect(say(r.ok === false && r.reason)).toMatch(/rf_9/)
   })
   it('needs a reason, an owner and a re-authentication', () => {
     expect(decideVoid({ ...base, reason: '  ' }).ok).toBe(false)
