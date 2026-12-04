@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import {
   aidAffectsGrading,
+  audioHealthCheck,
   combineTimeFactors,
   completableWithoutDrag,
   dictationVariant,
   extendedDurationMs,
+  hoverReveal,
   resolveAids,
   targetMeetsMinimum,
   timerDisplay,
@@ -96,5 +98,30 @@ describe('hearing accommodations (ARE-125)', () => {
   it('marks the transcript variant as a different skill', () => {
     expect(dictationVariant(true)).toEqual({ variant: 'transcript', skill: 'reading' })
     expect(dictationVariant(false)).toEqual({ variant: 'audio', skill: 'listening' })
+  })
+})
+
+describe('motor access, the rest of it (ARE-123)', () => {
+  it('gives every hover reveal a focus and a tap twin', () => {
+    expect(hoverReveal('Show source')).toEqual({
+      hover: 'Show source',
+      focus: 'Show source',
+      tap: 'Show source',
+      equivalent: true,
+    })
+  })
+})
+
+describe('content that depends on hearing (ARE-125 rule 3)', () => {
+  it('fails the health check on audio without a transcript, and names it', () => {
+    const check = audioHealthCheck([
+      { id: 'ok', hasAudio: true, hasTranscript: true },
+      { id: 'bad', hasAudio: true, hasTranscript: false },
+      { id: 'text-only', hasAudio: false, hasTranscript: false },
+    ])
+    expect(check.passes).toBe(false)
+    expect(check.failures).toEqual(['bad'])
+    expect(audioHealthCheck([])).toEqual({ failures: [], passes: true })
+    expect(audioHealthCheck([{ id: 'a', hasAudio: false, hasTranscript: true }]).passes).toBe(true)
   })
 })

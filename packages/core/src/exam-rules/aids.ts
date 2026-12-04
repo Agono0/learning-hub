@@ -152,3 +152,31 @@ export function dictationVariant(hearingAccommodation: boolean): {
     ? { variant: 'transcript', skill: 'reading' }
     : { variant: 'audio', skill: 'listening' }
 }
+
+/**
+ * A hover reveal has a focus and a tap twin (ARE-123 rule 4). Anything that
+ * appears on hover alone is invisible to a touch screen and to a keyboard, so
+ * the same label is reachable three ways and the answer says so.
+ */
+export function hoverReveal(label: string): {
+  hover: string
+  focus: string
+  tap: string
+  equivalent: true
+} {
+  return { hover: label, focus: label, tap: label, equivalent: true }
+}
+
+/**
+ * Audio without a transcript fails the content health check (ARE-125 rule 3).
+ * A learner who cannot hear must still be able to answer, so an audio prompt
+ * with no text equivalent is a content defect, reported by id.
+ */
+export function audioHealthCheck(
+  items: readonly { id: string; hasAudio: boolean; hasTranscript: boolean }[],
+): { failures: string[]; passes: boolean } {
+  const failures = items
+    .filter((item) => item.hasAudio && !item.hasTranscript)
+    .map((item) => item.id)
+  return { failures, passes: failures.length === 0 }
+}
