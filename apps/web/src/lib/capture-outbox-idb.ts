@@ -19,10 +19,15 @@ import {
 } from '@/lib/device-storage'
 
 export const OUTBOX_DB_NAME = 'lh-capture-outbox'
-export const OUTBOX_DB_VERSION = 2
+export const OUTBOX_DB_VERSION = 3
 export const OUTBOX_STORE = 'outbox'
 /** The share handoff payload bodies live beside the outbox (CAP-10, SHR-003); version 2 added it. */
 export const SHARE_HANDOFF_STORE = 'share_handoff'
+/**
+ * Held rows (CAP-1): a capture the device refused to store, kept where a reload can still find it.
+ * Version 3 added it, so a held capture survives the page it was made on.
+ */
+export const HELD_STORE = 'held'
 /** The localStorage key the outbox lived under before IndexedDB. Deleted once its rows move. */
 export const LEGACY_OUTBOX_KEY = 'lh.capture.outbox.v1'
 /** The failure key the shell notice reads for this store. */
@@ -37,6 +42,28 @@ export interface OutboxRowBackend {
   /** Resolves true only when the row is stored. Never rejects. */
   put(item: StoredOutboxItem): Promise<boolean>
   remove(clientId: string): Promise<void>
+  /**
+   * The held rows this device kept from an earlier page (CAP-1). A backend that cannot keep them
+   * leaves these out, and the store holds in memory for the life of the page, which is what the
+   * localStorage fallback can honestly offer: the row was refused because that storage is full.
+   */
+  listHeld?(): Promise<StoredHeldRow[]>
+  putHeld?(row: StoredHeldRow): Promise<void>
+  removeHeld?(clientId: string): Promise<void>
+}
+
+/**
+ * A held row as the device keeps it: the page's `HeldCapture` (capture-outbox-store) plus the key
+ * it is stored under. Structurally the page's shape, so nothing is converted on the way in or out.
+ */
+export interface StoredHeldRow {
+  clientId: string
+  item: OutboxItem
+  state: 'blocked_storage'
+  textKept: true
+  neededBytes: number
+  availableBytes: number
+  freedBytes: number
 }
 
 function isRow(value: unknown): value is StoredOutboxItem {
@@ -119,6 +146,9 @@ export function openOutboxDb(factory: IDBFactory): Promise<IDBDatabase> {
       }
       if (!db.objectStoreNames.contains(SHARE_HANDOFF_STORE)) {
         db.createObjectStore(SHARE_HANDOFF_STORE, { keyPath: 'id' })
+      }
+      if (!db.objectStoreNames.contains(HELD_STORE)) {
+        db.createObjectStore(HELD_STORE, { keyPath: 'clientId' })
       }
     }
     request.onsuccess = () => resolve(request.result)
@@ -233,6 +263,44 @@ export function createIdbRowBackend(
       try {
         const tx = db.transaction(OUTBOX_STORE, 'readwrite')
         tx.objectStore(OUTBOX_STORE).delete(clientId)
+        await transactionDone(tx)
+      } catch (error) {
+        noteDeviceStorageFailure(OUTBOX_FAILURE_KEY, 'write', error)
+      }
+    },
+    async listHeld() {
+      const db = await open()
+      // No IndexedDB: the page keeps held rows in memory. That storage is the one that refused.
+      if (!db) return []
+      try {
+        const tx = db.transaction(HELD_STORE, 'readonly')
+        const rows = await requestResult(
+          tx.objectStore(HELD_STORE).getAll() as IDBRequest<StoredHeldRow[]>,
+        )
+        return rows.filter((row) => typeof row?.clientId === 'string')
+      } catch (error) {
+        noteDeviceStorageFailure(OUTBOX_FAILURE_KEY, 'read', error)
+        return []
+      }
+    },
+    async putHeld(row) {
+      const db = await open()
+      if (!db) return
+      try {
+        const tx = db.transaction(HELD_STORE, 'readwrite')
+        tx.objectStore(HELD_STORE).put(row)
+        await transactionDone(tx)
+      } catch (error) {
+        // The row stays in memory for this page, which is where it was before this store existed.
+        noteDeviceStorageFailure(OUTBOX_FAILURE_KEY, 'write', error)
+      }
+    },
+    async removeHeld(clientId) {
+      const db = await open()
+      if (!db) return
+      try {
+        const tx = db.transaction(HELD_STORE, 'readwrite')
+        tx.objectStore(HELD_STORE).delete(clientId)
         await transactionDone(tx)
       } catch (error) {
         noteDeviceStorageFailure(OUTBOX_FAILURE_KEY, 'write', error)
