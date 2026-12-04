@@ -1,0 +1,95 @@
+# Evidence, not a gate.
+#
+# Renders the section's studio screens at 1280 and at 360, light and dark, English and Arabic, and
+# uploads the images as an artifact for a person to look at. It is deliberately not part of the merge
+# gate and not a required check: it produces the shots, it does not block a merge.
+#
+# Why it exists: the studio shots had only ever been taken at one desktop width, so no phone-width
+# screenshot of the billing screen, the automations page, the exam papers editor, the sitting, the
+# result, the dates studio or the packs screen existed anywhere. The specs in tests/ui that these
+# runs drive are the ones that produce them.
+#
+# Triggered by hand, and on a push to a section or slice branch, so the shots for a branch exist as
+# soon as the branch does.
+name: UI shots
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'feat/section-*'
+      - 'slice/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ui-shots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shots:
+    name: Render the section's screens
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      # The production build is what the specs run against, the same way the ui job in ci.yml runs.
+      LH_PROD: '1'
+      # next build aborts with exit 134 (heap OOM) below this on a 7 GB runner.
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --prefer-offline --no-audit --no-fund
+
+      # A fresh clone has no data/learning-hub.db and the UI test server clones it per run.
+      - name: Create database schema + seed
+        run: |
+          npm run db:push
+          npm run db:seed
+
+      - name: Install Playwright browsers
+        run: bash scripts/ci-retry.sh npx playwright install --with-deps chromium
+
+      - name: Build
+        run: |
+          set -o pipefail
+          npm run build 2>&1 | tee "$RUNNER_TEMP/next-build.log"
+
+      # The section's surfaces and the two screens that had no browser spec before this branch.
+      - name: Playwright shots at 1280 and 360
+        run: |
+          npm run test:ui --workspace @learning-hub/web -- \
+            tests/ui/exam-profiles-sitting.spec.ts \
+            tests/ui/exam-dates.spec.ts \
+            tests/ui/exam-packs.spec.ts \
+            tests/ui/automations-shots.spec.ts \
+            tests/ui/billing-shots.spec.ts
+
+      - name: Upload the shots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ui-shots
+          path: apps/web/ui-screenshots/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload Playwright artifacts on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ui-shots-playwright-report
+          path: |
+            apps/web/playwright-report/
+            apps/web/test-results/
+            apps/web/ui-screenshots/
+          retention-days: 7

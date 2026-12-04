@@ -1,5 +1,14 @@
 import { expect, test, type Page } from '@playwright/test'
-import { LOOKS, applyLook, fitsViewport, prepare, shotPath } from './studios-shots-helpers'
+import {
+  LOOKS,
+  PHONE_LOOKS,
+  applyLook,
+  applyViewport,
+  fitsViewport,
+  prepare,
+  shotPath,
+  type Look,
+} from './studios-shots-helpers'
 
 /**
  * The exam dates and academic calendars screen (/exam-sim/dates), rendered in
@@ -153,50 +162,77 @@ async function mock(page: Page) {
   )
 }
 
-// Light theme in both directions: the point is copy and layout, not palette.
+// Light theme in both directions at 1280: the point is copy and layout, not palette.
 const SHOT_LOOKS = LOOKS.filter((look) => look.theme === 'light')
+
+/** The dates studio and its academic calendars (/exam-sim/dates). */
+async function datesStudio(page: Page, look: Look) {
+  await prepare(page, look)
+  await mock(page)
+  await page.goto('/exam-sim/dates')
+  await applyLook(page, look)
+  if (look.rtl) await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+
+  const studio = page.getByTestId('exam-dates-studio')
+  await expect(studio).toBeVisible({ timeout: 60_000 })
+  // Real copy, never a bare catalog key.
+  await expect(studio).not.toContainText('exam.')
+  // Both dates render with their countdowns; the archived one sits in history.
+  await expect(studio).toContainText('Arabic paper 1')
+  await expect(studio).toContainText('2027-05-10')
+  await expect(studio).toContainText(look.rtl ? 'السجل' : 'History')
+  // The calendar shows the period names matching the interface language.
+  await expect(studio).toContainText(look.rtl ? 'الفصل الأول' : 'Term 1')
+  await expect(studio).toContainText(look.rtl ? 'إجازة نصف العام' : 'Mid-year break')
+  expect(await fitsViewport(page)).toBe(true)
+  await page.screenshot({ path: shotPath('exam-dates', 'list', look), fullPage: true })
+}
+
+/** The new-date editor, opened from the studio. */
+async function dateEditor(page: Page, look: Look) {
+  await prepare(page, look)
+  await mock(page)
+  await page.goto('/exam-sim/dates')
+  await applyLook(page, look)
+
+  const studio = page.getByTestId('exam-dates-studio')
+  await expect(studio).toBeVisible({ timeout: 60_000 })
+  await studio.getByRole('button', { name: look.rtl ? 'موعد جديد' : 'New date' }).click()
+  // The editor opens and its save button stays disabled while the draft is invalid.
+  const save = page.getByRole('button', { name: look.rtl ? 'حفظ الموعد' : 'Save date' })
+  await expect(save).toBeVisible()
+  await expect(save).toBeDisabled()
+  expect(await fitsViewport(page)).toBe(true)
+  await page.screenshot({ path: shotPath('exam-dates', 'editor', look), fullPage: true })
+}
 
 for (const look of SHOT_LOOKS) {
   const label = look.rtl ? 'ar' : 'en'
 
   test(`exam dates and calendars (${label})`, async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 900 })
-    await prepare(page, look)
-    await mock(page)
-    await page.goto('/exam-sim/dates')
-    await applyLook(page, look)
-    if (look.rtl) await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
-
-    const studio = page.getByTestId('exam-dates-studio')
-    await expect(studio).toBeVisible({ timeout: 60_000 })
-    // Real copy, never a bare catalog key.
-    await expect(studio).not.toContainText('exam.')
-    // Both dates render with their countdowns; the archived one sits in history.
-    await expect(studio).toContainText('Arabic paper 1')
-    await expect(studio).toContainText('2027-05-10')
-    await expect(studio).toContainText(look.rtl ? 'السجل' : 'History')
-    // The calendar shows the period names matching the interface language.
-    await expect(studio).toContainText(look.rtl ? 'الفصل الأول' : 'Term 1')
-    await expect(studio).toContainText(look.rtl ? 'إجازة نصف العام' : 'Mid-year break')
-    expect(await fitsViewport(page)).toBe(true)
-    await page.screenshot({ path: shotPath('exam-dates', 'list', look), fullPage: true })
+    await applyViewport(page, look)
+    await datesStudio(page, look)
   })
 
   test(`exam date editor (${label})`, async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 900 })
-    await prepare(page, look)
-    await mock(page)
-    await page.goto('/exam-sim/dates')
-    await applyLook(page, look)
+    await applyViewport(page, look)
+    await dateEditor(page, look)
+  })
+}
 
-    const studio = page.getByTestId('exam-dates-studio')
-    await expect(studio).toBeVisible({ timeout: 60_000 })
-    await studio.getByRole('button', { name: look.rtl ? 'موعد جديد' : 'New date' }).click()
-    // The editor opens and its save button stays disabled while the draft is invalid.
-    const save = page.getByRole('button', { name: look.rtl ? 'حفظ الموعد' : 'Save date' })
-    await expect(save).toBeVisible()
-    await expect(save).toBeDisabled()
-    expect(await fitsViewport(page)).toBe(true)
-    await page.screenshot({ path: shotPath('exam-dates', 'editor', look), fullPage: true })
+// The phone pass: the dates list with its countdowns and the editor at 360 in all four looks. A date
+// row carries a title, a date, a countdown and an edit action, and the calendar rows carry a start
+// and an end date, so both are the shapes that have to reflow rather than widen the page.
+for (const look of PHONE_LOOKS) {
+  const label = `${look.rtl ? 'ar' : 'en'}, ${look.theme}, ${look.width}px`
+
+  test(`exam dates and calendars at phone width (${label})`, async ({ page }) => {
+    await applyViewport(page, look)
+    await datesStudio(page, look)
+  })
+
+  test(`exam date editor at phone width (${label})`, async ({ page }) => {
+    await applyViewport(page, look)
+    await dateEditor(page, look)
   })
 }

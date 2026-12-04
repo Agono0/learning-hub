@@ -1,5 +1,14 @@
 import { expect, test, type Page } from '@playwright/test'
-import { LOOKS, applyLook, fitsViewport, prepare, shotPath } from './studios-shots-helpers'
+import {
+  LOOKS,
+  PHONE_LOOKS,
+  applyLook,
+  applyViewport,
+  fitsViewport,
+  prepare,
+  shotPath,
+  type Look,
+} from './studios-shots-helpers'
 
 /**
  * The offline exam packs screen (/exam-sim/packs), rendered in English and in
@@ -79,28 +88,44 @@ async function mock(page: Page) {
   )
 }
 
-// Light theme in both directions: the point is copy and layout, not palette.
+// Light theme in both directions at 1280: the point is copy and layout, not palette.
 const SHOT_LOOKS = LOOKS.filter((look) => look.theme === 'light')
+
+/** The packs screen (/exam-sim/packs): one ready pack and one stale one. */
+async function packsScreen(page: Page, look: Look) {
+  await prepare(page, look)
+  await mock(page)
+  await page.goto('/exam-sim/packs')
+  await applyLook(page, look)
+  if (look.rtl) await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+
+  const studio = page.getByTestId('exam-packs-studio')
+  await expect(studio).toBeVisible()
+  await expect(studio).toContainText(look.rtl ? 'ورقة القراءة العربية' : 'Arabic reading paper')
+
+  await page.screenshot({
+    path: shotPath('exam-packs', 'list', look),
+    fullPage: true,
+  })
+  expect(await fitsViewport(page)).toBe(true)
+}
 
 for (const look of SHOT_LOOKS) {
   const label = look.rtl ? 'ar' : 'en'
 
   test(`exam packs (${label})`, async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 900 })
-    await prepare(page, look)
-    await mock(page)
-    await page.goto('/exam-sim/packs')
-    await applyLook(page, look)
-    if (look.rtl) await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+    await applyViewport(page, look)
+    await packsScreen(page, look)
+  })
+}
 
-    const studio = page.getByTestId('exam-packs-studio')
-    await expect(studio).toBeVisible()
-    await expect(studio).toContainText(look.rtl ? 'ورقة القراءة العربية' : 'Arabic reading paper')
+// The phone pass: the packs screen at 360 in all four looks. A pack card carries a size, a date and
+// two buttons on one row, which is the shape that has to reflow rather than widen the page.
+for (const look of PHONE_LOOKS) {
+  const label = `${look.rtl ? 'ar' : 'en'}, ${look.theme}, ${look.width}px`
 
-    await page.screenshot({
-      path: shotPath('exam-packs', 'list', look),
-      fullPage: true,
-    })
-    expect(await fitsViewport(page)).toBe(true)
+  test(`exam packs at phone width (${label})`, async ({ page }) => {
+    await applyViewport(page, look)
+    await packsScreen(page, look)
   })
 }
