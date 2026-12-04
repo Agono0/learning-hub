@@ -110,6 +110,7 @@ import { certificateLearnerKeyMigration } from './542-certificate-learner-key'
 import { onlineThemesMigration } from './610-online-themes'
 import { collabOpsActorMigration } from './613-collab-ops-actor'
 import { captureInputsAndMergeLogMigration } from './614-capture-inputs-and-merge-log'
+import { sessionAwaySecondsMigration } from './617-session-away-seconds'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
 import { focusPinAttemptsMigration } from './124-focus-pin-attempts'
@@ -825,6 +826,8 @@ export const MIGRATIONS: readonly Migration[] = [
   // The workspace vault epoch and the key wraps a member removal retires (spec 27 ENC-294).
   // Number 616, the next free number above 615.
   workspaceVaultEpochMigration,
+  // Break time past the 40 percent cap on a focus session record (spec 08 AMB-2504 rule 4).
+  sessionAwaySecondsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

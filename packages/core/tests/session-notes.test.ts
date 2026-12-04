@@ -18,15 +18,20 @@ import {
 import { buildSessionRecord } from '../src/focus/session-record'
 
 describe('buildSessionNote (AMB-2600, 2601)', () => {
-  it('trims and caps at 2000 characters', () => {
+  it('trims, and keeps exactly 2000 characters', () => {
     const n = buildSessionNote({
-      text: `  ${'a'.repeat(2500)}  `,
+      text: `  ${'a'.repeat(NOTE_MAX_CHARS)}  `,
       kind: 'note',
       offsetSeconds: 61.4,
     })
     expect(n?.text.length).toBe(NOTE_MAX_CHARS)
     expect(n?.offsetSeconds).toBe(61)
     expect(n?.inBreak).toBe(false)
+  })
+  it('refuses over 2000 characters with the limit stated, never cutting silently', () => {
+    expect(() =>
+      buildSessionNote({ text: 'a'.repeat(2001), kind: 'note', offsetSeconds: 0 }),
+    ).toThrow('A note can be up to 2000 characters.')
   })
   it('blank text saves nothing (a skipped reflection leaves no entry)', () => {
     expect(buildSessionNote({ text: '   \n', kind: 'reflection', offsetSeconds: 0 })).toBeNull()
