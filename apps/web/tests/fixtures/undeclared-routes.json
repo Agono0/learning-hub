@@ -800,6 +800,7 @@
     "api/sessions/[id]",
     "api/sessions/custom",
     "api/settings",
+    "api/settings/at-rest",
     "api/settings/capacity",
     "api/settings/history",
     "api/settings/sync",
