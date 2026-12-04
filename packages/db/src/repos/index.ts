@@ -254,6 +254,7 @@ export * as vaultKeysRepo from './vault-keys'
 export * as workspaceVaultRepo from './workspace-vault-epochs'
 export * from './invoices'
 export * from './invoice-settlements'
+export * from './tax-exemption-claims'
 // ==== lane A9 / spec 15 additions ================================================
 export * as memberUsageRepo from './member-usage'
 // ==== end lane A9 / spec 15 additions ===========================================
