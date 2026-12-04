@@ -400,6 +400,7 @@ export * from './member-deactivation'
 // ==== end lane A9 / spec 15 deactivation ========================================
 export * from './terms'
 export * from './course-authoring'
+export * from './database-convert'
 
 // ==== C7: installed community themes (spec 07.03 MKT-701) ====
 export * from './online-themes'

@@ -12615,3 +12615,21 @@ export const itemCorrections = table(
   ],
 )
 export type ItemCorrectionRow = typeof itemCorrections.$inferSelect
+
+/**
+ * Property conversions an author may undo (DBS-064): one row per conversion, holding the undo entry
+ * the rule built. `undo` is that entry verbatim, so undoing needs no second rule.
+ */
+export const dbPropertyConversions = table('db_property_conversions', {
+  id: text('id').primaryKey(),
+  workspaceId: text('workspace_id').notNull(),
+  databaseId: text('database_id').notNull(),
+  propertyId: text('property_id').notNull(),
+  fromType: text('from_type').notNull(),
+  toType: text('to_type').notNull(),
+  undo: text('undo', { mode: 'json' })
+    .$type<import('@learning-hub/core/databases/convert').ConversionUndo>()
+    .notNull(),
+  at: integer('at').notNull(),
+  undoneAt: integer('undone_at'),
+})
