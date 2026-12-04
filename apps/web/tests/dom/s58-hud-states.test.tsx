@@ -15,7 +15,7 @@ const zero = {
   maturityTier: 'linear_reductionist' as const,
   strengths: [],
   systemicFeedback: [],
-  archetypeDiscrepancies: [],
+  archetypeDiscrepancies: [] as string[],
   leveragePointAnalysis: 'x',
 }
 const mapped = { ...zero, sfdr: 88, flia: 92, dam: 80, ars: 100, sdi: 90 }
