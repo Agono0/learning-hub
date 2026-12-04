@@ -8,7 +8,6 @@ import { dayKey } from '@learning-hub/core/src/streaks'
 import { getHabitLink, offerSession } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Callout, EmptyState, IconButton, PageHeader, Skeleton } from '@/ui'
-import { ClayIn } from '@/lib/motion'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { SectionHeader } from '@/components/ui/section-header'
 import {
@@ -32,6 +31,7 @@ import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { SimpleCounters } from '@/components/tasks/SimpleCounters'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { MotionSurface } from '@/motion'
 
 interface Habit {
   id: number
@@ -172,7 +172,7 @@ export default function HabitsPage() {
   const doneTodayRef = useGsapCountUp(doneToday)
 
   return (
-    <ClayIn as="div" className="space-y-5">
+    <MotionSurface id="habits.page" as="div" className="space-y-5">
       <PageHeader
         icon={<CalendarCheck className="h-6 w-6 text-indigo-400" />}
         title="Habits"
@@ -461,6 +461,6 @@ export default function HabitsPage() {
       {/* S3-31: SP simple counters — free-floating tap counters with
           streaks, under the habits loop (habits stay untouched). */}
       <SimpleCounters today={null} />
-    </ClayIn>
+    </MotionSurface>
   )
 }

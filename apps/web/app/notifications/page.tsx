@@ -13,13 +13,13 @@ import { NotificationCenter } from '@/components/NotificationCenter'
 import { MissedRemindersCard } from '@/components/reminders/MissedRemindersCard'
 import { PlatformDeliveryPanel } from '@/components/PlatformDeliveryPanel'
 import { PageHeader } from '@/ui'
-import { ClayIn } from '@/lib/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { MotionSurface } from '@/motion'
 
 export default function NotificationsPage() {
   const { t } = useAppTranslator()
   return (
-    <ClayIn as="div" className="space-y-5 pb-8">
+    <MotionSurface id="notifications.page" as="div" className="space-y-5 pb-8">
       <PageHeader
         title={t('notif.page.title')}
         subtitle={t('notif.page.subtitle')}
@@ -29,6 +29,6 @@ export default function NotificationsPage() {
       <NotificationCenter />
       {/* What the platform server sent on the user's behalf (unit C6). */}
       <PlatformDeliveryPanel />
-    </ClayIn>
+    </MotionSurface>
   )
 }

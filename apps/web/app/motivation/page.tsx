@@ -16,7 +16,6 @@ import {
 import { isFreshStartMoment } from '@learning-hub/core/src/motivation'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Callout, LoadFailure, PageHeader } from '@/ui'
-import { ClayIn } from '@/lib/motion'
 import { queryKeys } from '@/lib/query-keys'
 import { SectionHeader } from '@/components/ui/section-header'
 import { GoalQuotePins } from '@/components/quotes/GoalQuotePins'
@@ -34,6 +33,7 @@ import {
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { MotionSurface } from '@/motion'
 
 interface StreakResponse {
   streak: {
@@ -220,7 +220,7 @@ export default function MotivationPage() {
   const streakCountRef = useGsapCountUp(status.data?.streak.current ?? 0)
 
   return (
-    <ClayIn as="div" className="space-y-5">
+    <MotionSurface id="motivation.page" as="div" className="space-y-5">
       <PageHeader
         icon={<Flame className="h-6 w-6 text-indigo-400" />}
         title="Motivation"
@@ -624,7 +624,7 @@ export default function MotivationPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </ClayIn>
+    </MotionSurface>
   )
 }
 

@@ -26,7 +26,6 @@ import { apiGet } from '@/lib/transport'
 import { Badge, EmptyState, LoadFailure, PageHeader } from '@/ui'
 import { EvaluationSheet } from '@/components/tasks/EvaluationSheet'
 import { ImpactStars } from '@/components/tasks/ImpactStars'
-import { ClayIn } from '@/lib/motion'
 import { FocusMetricsSection } from '@/components/metrics/FocusMetricsSection'
 import {
   aggregateMetricDays,
@@ -35,6 +34,7 @@ import {
   metricDaysFromSessions,
   type MetricDay,
 } from '@learning-hub/core/metrics'
+import { MotionSurface } from '@/motion'
 
 /** One review-count point from /api/analytics's heatmap payload. */
 interface ReviewPoint {
@@ -208,13 +208,13 @@ export default function MetricsPage() {
 
   return (
     <div className="space-y-6">
-      <ClayIn>
+      <MotionSurface id="metrics.page">
         <PageHeader
           icon={<Activity className="h-6 w-6 text-indigo-400" />}
           title="Metrics"
           subtitle="Your learning engine's vital signs — tracked time and review volume, honestly plotted"
         />
-      </ClayIn>
+      </MotionSurface>
 
       {loading ? <p className="text-sm text-tertiary">Loading your metrics…</p> : null}
 
@@ -232,12 +232,12 @@ export default function MetricsPage() {
       ) : null}
 
       {/* Focus session metrics (AMB-902/903) */}
-      <ClayIn>
+      <MotionSurface id="metrics.page">
         <FocusMetricsSection />
-      </ClayIn>
+      </MotionSurface>
 
       {/* Tracked time series (S3-18 time log) */}
-      <ClayIn>
+      <MotionSurface id="metrics.page">
         <section className="panel space-y-4" aria-label="Tracked time metrics">
           <div className="flex items-center justify-between">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-strong">
@@ -307,10 +307,10 @@ export default function MetricsPage() {
             </>
           )}
         </section>
-      </ClayIn>
+      </MotionSurface>
 
       {/* Review volume series (analytics payload, reused) */}
-      <ClayIn>
+      <MotionSurface id="metrics.page">
         <section className="panel space-y-4" aria-label="Review metrics">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-semibold text-strong">Reviews</h2>
@@ -408,7 +408,7 @@ export default function MetricsPage() {
             Open consistency
           </Link>
         </section>
-      </ClayIn>
+      </MotionSurface>
     </div>
   )
 }

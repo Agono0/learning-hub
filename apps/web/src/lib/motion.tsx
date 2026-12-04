@@ -6,8 +6,9 @@
  * `Reveal`, `Stagger`, `StaggerItem`).
  *
  * Motion law — animate transform/opacity only, enter fast, stagger totals <300ms. The
- * springs mirror the CSS token `--ease-clay: cubic-bezier(0.34, 1.56, 0.64, 1)` (springy
- * overshoot) from `apps/web/app/globals.css`.
+ * spring is `spring.calm` (220/30/1) and the easing tuple mirrors the CSS token
+ * `--ease-clay: cubic-bezier(0.16, 1, 0.3, 1)` (expo-out, no overshoot) from
+ * `apps/web/app/globals.css`.
  *
  * Accessibility — JS animations bypass the CSS kill-switches (`@media
  * (prefers-reduced-motion: reduce)` and `html.theme-e-ink` set animation/transition to
@@ -35,7 +36,10 @@ import { motion, useAnimationControls, useInView } from 'framer-motion'
 // must import React or it throws "ReferenceError: React is not defined" in CI.
 import React, { useEffect, useLayoutEffect, useRef, type ReactElement, type ReactNode } from 'react'
 import type { TargetAndTransition, Transition, Variants } from 'framer-motion'
-import { reducedMotionFallback, type MotionFallback } from '@learning-hub/core/platform-accessibility'
+import {
+  reducedMotionFallback,
+  type MotionFallback,
+} from '@learning-hub/core/platform-accessibility'
 
 /**
  * Isomorphic layout effect: `useLayoutEffect` on the client, `useEffect` on the server.
@@ -61,20 +65,23 @@ export const STAGGER_STEP_S = 0.04
 export const STAGGER_MAX_DELAY_S = 0.26
 
 /**
- * Clay spring — the default transition for clay entrances, tuned to mirror the overshoot
- * of the CSS `--ease-clay: cubic-bezier(0.34, 1.56, 0.64, 1)` token. Delays and
- * durations are in seconds; stiffness/damping are spring physics units (framer
- * convention).
+ * Clay spring — the default transition for clay entrances. It is the shared
+ * `spring.calm` from `src/motion/tokens.ts` (220/30/1), inside the physics contract's
+ * 180-240 stiffness and 26-32 damping band (`docs/motion-blueprint.md` §3). The old
+ * 400/28 overshot; the thesis has no overshoot. Delays and durations are in seconds;
+ * stiffness/damping are spring physics units (framer convention).
  */
-export const claySpring: Transition = { type: 'spring', stiffness: 400, damping: 28 }
+export const claySpring: Transition = { type: 'spring', stiffness: 220, damping: 30, mass: 1 }
 
 /**
  * Bezier mirror of the CSS `--ease-clay` token as a framer easing tuple
- * (`[x1, y1, x2, y2]`, unitless coordinates; y2 > 1 gives the clay overshoot). Use it
- * where a `Transition.ease` is required instead of a physics spring (springs ignore
- * `ease`).
+ * (`[x1, y1, x2, y2]`, unitless coordinates): expo-out, `[0.16, 1, 0.3, 1]`, the same
+ * curve as `ease.settle` in `src/motion/tokens.ts`. It used to be
+ * `[0.34, 1.56, 0.64, 1]`, whose `y2 > 1` made every clay transition visibly overshoot
+ * after the CSS token had already moved to expo-out. Use it where a `Transition.ease` is
+ * required instead of a physics spring (springs ignore `ease`).
  */
-export const clayEase: [number, number, number, number] = [0.34, 1.56, 0.64, 1]
+export const clayEase: [number, number, number, number] = [0.16, 1, 0.3, 1]
 
 /**
  * Stagger delay for the child at position `index`, in seconds:

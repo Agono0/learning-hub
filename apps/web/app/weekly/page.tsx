@@ -24,10 +24,10 @@ import {
   Zap,
 } from 'lucide-react'
 import { PageHeader, StatCard, Callout, Skeleton } from '@/ui'
-import { ClayIn } from '@/lib/motion'
 import { SectionHeader } from '@/components/ui/section-header'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { reportWriteFailure } from '@/lib/write-failure'
+import { MotionSurface } from '@/motion'
 
 interface WeeklyResponse {
   metrics: {
@@ -170,7 +170,7 @@ export default function WeeklyPage() {
   const forecastMax = Math.max(1, ...(m?.forecast ?? []).map((f) => f.count))
 
   return (
-    <ClayIn as="div" className="space-y-5">
+    <MotionSurface id="weekly.page" as="div" className="space-y-5">
       <PageHeader
         icon={<BarChart3 className="h-6 w-6 text-indigo-400" />}
         title="Weekly Review"
@@ -449,6 +449,6 @@ export default function WeeklyPage() {
           </div>
         )}
       </div>
-    </ClayIn>
+    </MotionSurface>
   )
 }

@@ -8,13 +8,13 @@
 import React, { useEffect, useState } from 'react'
 import { Workflow } from 'lucide-react'
 import { PageHeader, Tabs } from '@/ui'
-import { ClayIn } from '@/lib/motion'
 import { loadActiveWorkspaceId } from '@/lib/active-workspace'
 import { OverviewPanel } from '@/components/automations/OverviewPanel'
 import { RulesPanel } from '@/components/automations/RulesPanel'
 import { WebhooksPanel } from '@/components/automations/WebhooksPanel'
 import { KeysPanel } from '@/components/automations/KeysPanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { MotionSurface } from '@/motion'
 
 type Tab = 'overview' | 'rules' | 'webhooks' | 'keys'
 
@@ -37,7 +37,7 @@ export default function AutomationsPage() {
     }
   }, [])
   return (
-    <ClayIn as="div" className="space-y-5 pb-8">
+    <MotionSurface id="automations.page" as="div" className="space-y-5 pb-8">
       <div dir={dir} className="space-y-5">
         <PageHeader
           title={t('l7.page.title')}
@@ -68,6 +68,6 @@ export default function AutomationsPage() {
           </>
         )}
       </div>
-    </ClayIn>
+    </MotionSurface>
   )
 }

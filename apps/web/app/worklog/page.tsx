@@ -22,8 +22,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalendarDays, Download, History, Trash2 } from 'lucide-react'
 import { apiDownload, apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, EmptyState, PageHeader, Tabs } from '@/ui'
-import { ClayIn } from '@/lib/motion'
 import { reportWriteFailure } from '@/lib/write-failure'
+import { MotionSurface } from '@/motion'
 
 /** The `GET /api/tasks-worklog` rollup shape (S3-18). */
 export interface WorklogRollup {
@@ -132,13 +132,13 @@ export default function WorklogPage() {
 
   return (
     <div className="space-y-6">
-      <ClayIn>
+      <MotionSurface id="worklog.page">
         <PageHeader
           icon={<History className="h-6 w-6 text-indigo-400" />}
           title="Worklog"
           subtitle="Where your tracked time actually went — day by day, task by task"
         />
-      </ClayIn>
+      </MotionSurface>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Tabs<RangeKey>
@@ -166,7 +166,7 @@ export default function WorklogPage() {
         </EmptyState>
       ) : (
         <>
-          <ClayIn>
+          <MotionSurface id="worklog.page">
             <section className="panel space-y-4" aria-label="Time rollups">
               <div className="flex flex-wrap items-baseline gap-2">
                 <p className="text-2xl font-semibold text-strong">{formatMs(data?.totalMs ?? 0)}</p>
@@ -217,9 +217,9 @@ export default function WorklogPage() {
                 </div>
               ) : null}
             </section>
-          </ClayIn>
+          </MotionSurface>
 
-          <ClayIn>
+          <MotionSurface id="worklog.page">
             <section className="panel space-y-3" aria-label="Tracked sessions">
               <h2 className="text-sm font-semibold text-strong">
                 Sessions ({sessions.data?.logs.length ?? 0})
@@ -274,7 +274,7 @@ export default function WorklogPage() {
                 </p>
               ) : null}
             </section>
-          </ClayIn>
+          </MotionSurface>
         </>
       )}
     </div>

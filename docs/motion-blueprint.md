@@ -77,21 +77,21 @@ hero, and no narrative marketing section anywhere in `apps/web`.
 
 ### 1.5 Measured state
 
-| Measure                                                                                  | Value    |
-| ---------------------------------------------------------------------------------------- | -------- |
-| Routes (`page.tsx`)                                                                      | 253      |
-| Routes whose rendered tree reaches a registered surface                                  | 90 (36%) |
-| Routes that still animate through the legacy `ClayIn`/`Stagger` foundation, unregistered | 48       |
-| Routes that are static by decision                                                       | 109      |
-| Routes that should gain one entrance (batch B)                                           | 6        |
-| Registered surfaces                                                                      | 166      |
-| Registered surfaces referenced from at least one route                                   | 135      |
-| Registered surfaces referenced nowhere in code                                           | 20       |
-| `.tsx` files rendering `MotionSurface`                                                   | 146      |
-| `.tsx` files importing `@/motion`                                                        | 163      |
-| `transition-all` occurrences                                                             | 0        |
-| Direct `framer-motion` imports outside the system files                                  | 0        |
-| `view-transition`, `@starting-style`, `animation-timeline` uses                          | 0        |
+| Measure                                                                                  | Value                |
+| ---------------------------------------------------------------------------------------- | -------------------- |
+| Routes (`page.tsx`)                                                                      | 253                  |
+| Routes whose rendered tree reaches a registered surface                                  | 90 (36%)             |
+| Routes that still animate through the legacy `ClayIn`/`Stagger` foundation, unregistered | 48 (0 after batch C) |
+| Routes that are static by decision                                                       | 109                  |
+| Routes that should gain one entrance (batch B)                                           | 6                    |
+| Registered surfaces                                                                      | 166                  |
+| Registered surfaces referenced from at least one route                                   | 135                  |
+| Registered surfaces referenced nowhere in code                                           | 20                   |
+| `.tsx` files rendering `MotionSurface`                                                   | 146                  |
+| `.tsx` files importing `@/motion`                                                        | 163                  |
+| `transition-all` occurrences                                                             | 0                    |
+| Direct `framer-motion` imports outside the system files                                  | 0                    |
+| `view-transition`, `@starting-style`, `animation-timeline` uses                          | 0                    |
 
 The three migrations revision 1 called for (transition-all, direct imports, kit wiring) are
 done. What is left is not migration, it is coverage and honesty.
@@ -300,62 +300,62 @@ in batch B.
 
 | Route                          | Area                      | Motion                                                                                                                                   |
 | ------------------------------ | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`                            | root                      | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/`                            | root                      | `dashboard.today` (entrance), `dashboard.widget-row` (list-stagger)                                                                      |
 | `/access`                      | access                    | static: operational                                                                                                                      |
 | `/analogy`                     | analogy                   | `studio.analogical-transfer` (static)                                                                                                    |
-| `/analytics`                   | analytics                 | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/analytics`                   | analytics                 | `analytics.page` (entrance, legacy foundation)                                                                                           |
 | `/anchored`                    | anchored                  | `studio.anchored-instruction` (static)                                                                                                   |
 | `/apprenticeship`              | apprenticeship            | `studio.cognitive-apprenticeship` (static)                                                                                               |
-| `/arena-3d`                    | arena-3d                  | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/arena-3d`                    | arena-3d                  | `arena-3d.page` (static)                                                                                                                 |
 | `/argumentation`               | argumentation             | `studio.argumentation` (static)                                                                                                          |
 | `/audio-commute`               | audio-commute             | `studio.audio-commute` (static)                                                                                                          |
-| `/automations`                 | automations               | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/automations`                 | automations               | `automations.page` (entrance)                                                                                                            |
 | `/backup`                      | backup                    | `decks.list` (list-stagger), `import.preview` (static), `import.rejections` (static)                                                     |
-| `/backup/legacy-scan`          | backup                    | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
-| `/backup/safety`               | backup                    | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/backup/legacy-scan`          | backup                    | `backup.legacy-scan.page` (entrance)                                                                                                     |
+| `/backup/safety`               | backup                    | `backup.safety.page` (entrance)                                                                                                          |
 | `/billing`                     | billing                   | `settings.form` (static)                                                                                                                 |
 | `/blueprints`                  | blueprints                | static: form                                                                                                                             |
-| `/boards`                      | boards                    | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/boards`                      | boards                    | `boards.page` (entrance)                                                                                                                 |
 | `/bookmarks`                   | bookmarks                 | _proposed_: `entrance` (batch B)                                                                                                         |
-| `/canvas`                      | canvas                    | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/canvas`                      | canvas                    | `canvas.page` (entrance, GSAP reveal)                                                                                                    |
 | `/capture/share`               | capture                   | static: dense table                                                                                                                      |
 | `/card-schedule`               | card-schedule             | static: form                                                                                                                             |
 | `/cards`                       | cards                     | static: dense table                                                                                                                      |
-| `/categorization`              | categorization            | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/categorization`              | categorization            | `categorization.page` (entrance)                                                                                                         |
 | `/causal`                      | causal                    | `hud.counterfactual` (static), `studio.counterfactual` (static)                                                                          |
 | `/chunks`                      | chunks                    | `chunks.reader` (entrance), `studysync.status` (entrance)                                                                                |
-| `/cognitive-load`              | cognitive-load            | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/cognitive-load`              | cognitive-load            | `cognitive-load.page` (entrance)                                                                                                         |
 | `/collaborative`               | collaborative             | `studio.collaborative-scripts` (static)                                                                                                  |
 | `/collections`                 | collections               | `collections.detail` (static), `collections.index` (entrance)                                                                            |
 | `/comments`                    | comments                  | `comments.inbox` (list-stagger)                                                                                                          |
 | `/community/raid/[id]`         | community                 | static: operational                                                                                                                      |
 | `/complex-problem-solving`     | complex-problem-solving   | `studio.complex-problem-solving` (static)                                                                                                |
 | `/conceptual-change`           | conceptual-change         | `studio.ontological-shift` (static)                                                                                                      |
-| `/consistency`                 | consistency               | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/consistency`                 | consistency               | `consistency.page` (entrance)                                                                                                            |
 | `/constellation`               | constellation             | `hud.concept-inspector` (static), `studio.constellation` (static)                                                                        |
 | `/context-variability`         | context-variability       | static: dense table                                                                                                                      |
 | `/contrasting`                 | contrasting               | `studio.contrasting-cases` (static)                                                                                                      |
 | `/course-authoring`            | course-authoring          | static: dense table                                                                                                                      |
 | `/course-authoring/hand-marks` | course-authoring          | static: form                                                                                                                             |
 | `/course-path`                 | course-path               | static: form                                                                                                                             |
-| `/courses`                     | courses                   | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/courses`                     | courses                   | `courses.page` (entrance, legacy foundation)                                                                                             |
 | `/courses/assignments`         | courses                   | static: form                                                                                                                             |
 | `/courses/authoring/import`    | courses                   | static: form                                                                                                                             |
 | `/courses/authoring/outlines`  | courses                   | static: operational                                                                                                                      |
 | `/courses/bank`                | courses                   | static: form                                                                                                                             |
 | `/courses/banks`               | courses                   | static: form                                                                                                                             |
 | `/courses/catalogue`           | courses                   | _proposed_: `entrance` (batch B)                                                                                                         |
-| `/courses/certificate`         | courses                   | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/courses/certificate`         | courses                   | `courses.certificate.page` (entrance, legacy foundation)                                                                                 |
 | `/courses/certificates`        | courses                   | static: operational                                                                                                                      |
-| `/courses/course`              | courses                   | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/courses/course`              | courses                   | `courses.course.page` (entrance, legacy foundation)                                                                                      |
 | `/courses/course/progress`     | courses                   | static: operational                                                                                                                      |
 | `/courses/course/syllabus`     | courses                   | static: form                                                                                                                             |
 | `/courses/dependencies`        | courses                   | static: operational                                                                                                                      |
-| `/courses/exam`                | courses                   | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/courses/exam`                | courses                   | `courses.exam.page` (entrance, legacy foundation)                                                                                        |
 | `/courses/gradebook`           | courses                   | static: form                                                                                                                             |
-| `/courses/lesson`              | courses                   | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/courses/lesson`              | courses                   | `courses.lesson.page` (entrance, legacy foundation)                                                                                      |
 | `/courses/moderation`          | courses                   | static: form                                                                                                                             |
-| `/courses/new`                 | courses                   | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/courses/new`                 | courses                   | `courses.new.page` (entrance, legacy foundation)                                                                                         |
 | `/courses/preview`             | courses                   | static: operational                                                                                                                      |
 | `/courses/shared/[token]`      | courses                   | static: operational                                                                                                                      |
 | `/curiosity`                   | curiosity                 | `studio.information-gap` (static)                                                                                                        |
@@ -383,7 +383,7 @@ in batch B.
 | `/dual-process`                | dual-process              | `studio.dual-process` (static)                                                                                                           |
 | `/elaborative-interrogation`   | elaborative-interrogation | static: form                                                                                                                             |
 | `/embodied-learning`           | embodied-learning         | static: operational                                                                                                                      |
-| `/epistemic`                   | epistemic                 | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/epistemic`                   | epistemic                 | `epistemic.page` (entrance)                                                                                                              |
 | `/equilibrium`                 | equilibrium               | `studio.reflective-equilibrium` (static)                                                                                                 |
 | `/exam-prep`                   | exam-prep                 | static: form                                                                                                                             |
 | `/exam-profiles`               | exam-profiles             | static: form                                                                                                                             |
@@ -393,50 +393,50 @@ in batch B.
 | `/exam-sim/packs`              | exam-sim                  | _proposed_: `entrance` (batch B)                                                                                                         |
 | `/exam-sim/profiles`           | exam-sim                  | static: operational                                                                                                                      |
 | `/exam-sim/sitting`            | exam-sim                  | `exam.in-progress` (static)                                                                                                              |
-| `/exports`                     | exports                   | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/exports`                     | exports                   | `exports.page` (entrance)                                                                                                                |
 | `/f`                           | f                         | `decks.list` (list-stagger), `forms.pre-open` (entrance), `forms.timed-countdown` (static)                                               |
-| `/feedback-studio`             | feedback-studio           | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
-| `/feynman`                     | feynman                   | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/feedback-studio`             | feedback-studio           | `feedback-studio.page` (entrance)                                                                                                        |
+| `/feynman`                     | feynman                   | `feynman.page` (entrance, legacy foundation)                                                                                             |
 | `/file-quarantine`             | file-quarantine           | static: form                                                                                                                             |
 | `/flexibility`                 | flexibility               | `studio.cognitive-flexibility` (static)                                                                                                  |
 | `/focus`                       | focus                     | `studio.flow-state` (static)                                                                                                             |
 | `/focus/goals`                 | focus                     | static: form                                                                                                                             |
 | `/forms`                       | forms                     | `forms.opening-schedule` (static), `forms.publish-bar` (press)                                                                           |
 | `/free-recall`                 | free-recall               | static: form                                                                                                                             |
-| `/games`                       | games                     | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/games`                       | games                     | `games.page` (entrance, GSAP reveal)                                                                                                     |
 | `/generation`                  | generation                | `studio.desirable-difficulty` (static)                                                                                                   |
 | `/graph`                       | graph                     | `hud.concept-schema` (static), `studio.schema-distillation` (static)                                                                     |
-| `/habits`                      | habits                    | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
-| `/ideas`                       | ideas                     | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/habits`                      | habits                    | `habits.page` (entrance)                                                                                                                 |
+| `/ideas`                       | ideas                     | `ideas.page` (entrance)                                                                                                                  |
 | `/implementation-intentions`   | implementation-intentions | `studio.implementation-intentions` (static)                                                                                              |
 | `/inbox`                       | inbox                     | `inbox.automation` (entrance)                                                                                                            |
 | `/inbox/automation`            | inbox                     | `inbox.automation` (entrance)                                                                                                            |
 | `/inbox/digest`                | inbox                     | static: dense table                                                                                                                      |
 | `/inbox/organize`              | inbox                     | static: form                                                                                                                             |
 | `/inbox/rules`                 | inbox                     | static: form                                                                                                                             |
-| `/ingest`                      | ingest                    | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/ingest`                      | ingest                    | `ingest.page` (entrance, GSAP reveal)                                                                                                    |
 | `/ink`                         | ink                       | `ink.canvas` (press)                                                                                                                     |
 | `/inquiry`                     | inquiry                   | `studio.inquiry` (static)                                                                                                                |
 | `/interactivity`               | interactivity             | `studio.element-interactivity` (static)                                                                                                  |
 | `/interference`                | interference              | static: operational                                                                                                                      |
-| `/interleaving`                | interleaving              | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/interleaving`                | interleaving              | `interleaving.page` (entrance)                                                                                                           |
 | `/invite/[token]`              | invite                    | `decks.list` (list-stagger), `invite.accept` (entrance)                                                                                  |
 | `/journal`                     | journal                   | `studio.metacognitive-journal` (static)                                                                                                  |
 | `/knowledge-space`             | knowledge-space           | `studio.knowledge-space` (static)                                                                                                        |
 | `/leagues`                     | leagues                   | static: dense table                                                                                                                      |
 | `/marketplace`                 | marketplace               | `marketplace.card` (static)                                                                                                              |
-| `/metacognition`               | metacognition             | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
-| `/metrics`                     | metrics                   | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/metacognition`               | metacognition             | `metacognition.page` (entrance)                                                                                                          |
+| `/metrics`                     | metrics                   | `metrics.page` (entrance)                                                                                                                |
 | `/mindmap`                     | mindmap                   | `studio.interactive-mindmap` (static)                                                                                                    |
 | `/model-inquiry`               | model-inquiry             | `studio.model-inquiry` (static)                                                                                                          |
-| `/motivation`                  | motivation                | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/motivation`                  | motivation                | `motivation.page` (entrance)                                                                                                             |
 | `/nearby`                      | nearby                    | static: operational                                                                                                                      |
-| `/notes`                       | notes                     | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/notes`                       | notes                     | `notes.page` (entrance, legacy foundation)                                                                                               |
 | `/notes/graph`                 | notes                     | static: dense table                                                                                                                      |
 | `/notes/graph/history`         | notes                     | static: dense table                                                                                                                      |
 | `/notes/paths`                 | notes                     | _proposed_: `entrance` (batch B)                                                                                                         |
-| `/notes/transfer`              | notes                     | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
-| `/notifications`               | notifications             | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/notes/transfer`              | notes                     | `notes.transfer.page` (entrance)                                                                                                         |
+| `/notifications`               | notifications             | `notifications.page` (entrance)                                                                                                          |
 | `/online`                      | online                    | `studio.study-buddies` (static)                                                                                                          |
 | `/p`                           | p                         | `approvals.bar` (static), `collab.live-switch` (static), `collab.presence-panel` (static), `collab.row-cursors` (static), +5 more        |
 | `/p/[token]`                   | p                         | `public.guest-banner` (entrance)                                                                                                         |
@@ -444,20 +444,20 @@ in batch B.
 | `/pages/designer`              | pages                     | `pages.designer` (static)                                                                                                                |
 | `/pages/print`                 | pages                     | static: form                                                                                                                             |
 | `/pair`                        | pair                      | static: form                                                                                                                             |
-| `/palace`                      | palace                    | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
-| `/palace-3d`                   | palace-3d                 | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/palace`                      | palace                    | `palace.page` (entrance, GSAP reveal)                                                                                                    |
+| `/palace-3d`                   | palace-3d                 | `palace-3d.page` (entrance, GSAP reveal)                                                                                                 |
 | `/peer-instruction`            | peer-instruction          | `studio.peer-instruction` (static)                                                                                                       |
-| `/permissions`                 | permissions               | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/permissions`                 | permissions               | `permissions.page` (entrance)                                                                                                            |
 | `/physiology`                  | physiology                | `studio.breathing-coherence` (static), `studio.circadian-alertness` (static)                                                             |
 | `/planner`                     | planner                   | `studio.study-planner-matrix` (static)                                                                                                   |
 | `/practice`                    | practice                  | `decks.list` (list-stagger), `practice.session` (static)                                                                                 |
 | `/practice-studio`             | practice-studio           | static: operational                                                                                                                      |
-| `/pretest`                     | pretest                   | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/pretest`                     | pretest                   | `pretest.page` (entrance, GSAP reveal)                                                                                                   |
 | `/print`                       | print                     | static: form                                                                                                                             |
 | `/private-vault`               | private-vault             | `studio.private-vault` (static)                                                                                                          |
 | `/productive-failure`          | productive-failure        | `studio.productive-failure` (static)                                                                                                     |
-| `/prototype-exemplar`          | prototype-exemplar        | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
-| `/quotes`                      | quotes                    | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/prototype-exemplar`          | prototype-exemplar        | `prototype-exemplar.page` (entrance)                                                                                                     |
+| `/quotes`                      | quotes                    | `quotes.page` (entrance, legacy foundation)                                                                                              |
 | `/readiness`                   | readiness                 | static: operational                                                                                                                      |
 | `/reading`                     | reading                   | `decks.list` (list-stagger), `highlight.palette` (static), `reading.reader` (static), `reading.resurface` (static)                       |
 | `/reading/[id]`                | reading                   | `reading.reader` (static)                                                                                                                |
@@ -475,7 +475,7 @@ in batch B.
 | `/scaffolding`                 | scaffolding               | `hud.faded-scaffolding` (static), `studio.worked-example` (static)                                                                       |
 | `/scene`                       | scene                     | static: form                                                                                                                             |
 | `/schedule`                    | schedule                  | static: operational                                                                                                                      |
-| `/search`                      | search                    | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/search`                      | search                    | `search.page` (entrance, legacy foundation)                                                                                              |
 | `/search/result`               | search                    | _proposed_: `entrance` (batch B)                                                                                                         |
 | `/self-explanation`            | self-explanation          | `studio.self-explanation` (static)                                                                                                       |
 | `/session-regions`             | session-regions           | static: form                                                                                                                             |
@@ -518,18 +518,18 @@ in batch B.
 | `/sleep-tmr`                   | sleep-tmr                 | `studio.sleep-consolidation` (static)                                                                                                    |
 | `/sources`                     | sources                   | static: form                                                                                                                             |
 | `/spatial`                     | spatial                   | `studio.spatial-cognition` (static)                                                                                                      |
-| `/srl`                         | srl                       | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/srl`                         | srl                       | `srl.page` (entrance)                                                                                                                    |
 | `/step-up`                     | step-up                   | static: form                                                                                                                             |
 | `/study-session`               | study-session             | `decks.list` (list-stagger), `selections.saved` (static), `study.timer` (static)                                                         |
 | `/study-session/timer`         | study-session             | `study.timer` (static)                                                                                                                   |
 | `/successive-relearning`       | successive-relearning     | `studio.successive-relearning` (static)                                                                                                  |
 | `/system-dynamics`             | system-dynamics           | `studio.system-dynamics` (static)                                                                                                        |
 | `/tags`                        | tags                      | static: form                                                                                                                             |
-| `/tasks`                       | tasks                     | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/tasks`                       | tasks                     | `tasks.page` (static)                                                                                                                    |
 | `/tasks/finish-day`            | tasks                     | static: operational                                                                                                                      |
 | `/tasks/projects`              | tasks                     | static: dense table                                                                                                                      |
 | `/tasks/projects/detail`       | tasks                     | static: dense table                                                                                                                      |
-| `/tasks/tags`                  | tasks                     | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/tasks/tags`                  | tasks                     | `tasks.tags.page` (static)                                                                                                               |
 | `/tasks/tags/detail`           | tasks                     | static: operational                                                                                                                      |
 | `/templates`                   | templates                 | static: dense table                                                                                                                      |
 | `/templates/learn`             | templates                 | static: dense table                                                                                                                      |
@@ -538,19 +538,19 @@ in batch B.
 | `/themes/harness`              | themes                    | static: form                                                                                                                             |
 | `/threshold`                   | threshold                 | `hud.threshold-liminal` (static), `studio.threshold` (static)                                                                            |
 | `/triage`                      | triage                    | static: operational                                                                                                                      |
-| `/tutor`                       | tutor                     | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/tutor`                       | tutor                     | `tutor.page` (entrance, legacy foundation)                                                                                               |
 | `/vault-health`                | vault-health              | static: form                                                                                                                             |
 | `/verify`                      | verify                    | static: form                                                                                                                             |
-| `/voice-tutor`                 | voice-tutor               | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/voice-tutor`                 | voice-tutor               | `voice-tutor.page` (entrance, legacy foundation)                                                                                         |
 | `/weakness`                    | weakness                  | `studio.generation-practice` (static)                                                                                                    |
-| `/weekly`                      | weekly                    | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/weekly`                      | weekly                    | `weekly.page` (entrance)                                                                                                                 |
 | `/workload`                    | workload                  | `studio.workload` (static)                                                                                                               |
-| `/worklog`                     | worklog                   | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
-| `/workspace-admin`             | workspace-admin           | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/worklog`                     | worklog                   | `worklog.page` (entrance)                                                                                                                |
+| `/workspace-admin`             | workspace-admin           | `workspace-admin.page` (entrance)                                                                                                        |
 | `/workspace-audit`             | workspace-audit           | static: form                                                                                                                             |
 | `/workspace-members`           | workspace-members         | `principals.table` (static)                                                                                                              |
 | `/workspace-roles`             | workspace-roles           | static: form                                                                                                                             |
-| `/world`                       | world                     | `ClayIn`/`Stagger` (legacy foundation, unregistered)                                                                                     |
+| `/world`                       | world                     | `world.page` (static)                                                                                                                    |
 | `/world/coins`                 | world                     | static: operational                                                                                                                      |
 | `/zpd`                         | zpd                       | `studio.dynamic-assessment` (static)                                                                                                     |
 
@@ -765,13 +765,13 @@ Revision 1 shipped batch 0 and batch 1 (the `src/motion/` system, its guard and 
 Batches 2 to 6 were never run, and the audit in §1 shows why: the app kept moving on the older
 foundation. Revision 2 replaces that plan with batches that close measured gaps.
 
-| Batch | Scope                                                                                                                                                                                   | Status                |
-| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
-| A     | Registry honesty (`implementedIn`, the audit rule), token alignment (`duration.press`, `story.entrance`, `story.stagger`, `spring.snappy` out of band), ambient loop pause and its test | this branch           |
-| B     | Coverage: the 6 proposed entrances, `static` registrations for the 109 static routes, `motion-coverage.test.ts`                                                                         | this branch           |
-| C     | Legacy migration: the 48 `ClayIn` / `Stagger` routes onto registered ids, then delete `ClayIn`; correct `clayEase` and `claySpring`                                                     | next lane             |
-| D     | The brief's story surfaces: CSS `ScrollReveal`, `lenis` and `story.tsx` removed, `story.*` ids reserved until a surface exists                                                          | needs the owner's nod |
-| E     | Performance pass: bundle delta per route, CLS check, `check:perf` entry for motion                                                                                                      | after C               |
+| Batch | Scope                                                                                                                                                                                   | Status                                                                                              |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| A     | Registry honesty (`implementedIn`, the audit rule), token alignment (`duration.press`, `story.entrance`, `story.stagger`, `spring.snappy` out of band), ambient loop pause and its test | this branch                                                                                         |
+| B     | Coverage: the 6 proposed entrances, `static` registrations for the 109 static routes, `motion-coverage.test.ts`                                                                         | this branch                                                                                         |
+| C     | Legacy migration: the 48 `ClayIn` / `Stagger` routes onto registered ids; correct `clayEase` and `claySpring`                                                                           | done (24 routes migrated to `MotionSurface`; 24 registered on the legacy foundation; `ClayIn` kept) |
+| D     | The brief's story surfaces: CSS `ScrollReveal`, `lenis` and `story.tsx` removed, `story.*` ids reserved until a surface exists                                                          | needs the owner's nod                                                                               |
+| E     | Performance pass: bundle delta per route, CLS check, `check:perf` entry for motion                                                                                                      | after C                                                                                             |
 
 Batches A and B are additive or internal, change no existing behaviour a person can see, and
 conflict with nothing in flight. C touches components that other lanes also touch, so it goes
