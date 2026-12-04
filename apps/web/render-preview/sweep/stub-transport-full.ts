@@ -119,6 +119,36 @@ const FIXTURES: Record<string, unknown> = {
       },
     ],
   },
+  // One installed scene, so the immersive route draws the scene screen instead of its empty state.
+  // The document is the first built-in scene from `core/ambient/builtin-scenes.ts`, unchanged.
+  '/api/scenes': {
+    scenes: [
+      {
+        id: 'builtin-scene-rainy-cafe',
+        name: 'Rainy cafe',
+        builtIn: true,
+        document: {
+          v: 1,
+          id: 'builtin-scene-rainy-cafe',
+          name: 'Rainy cafe',
+          background: { kind: 'generated', preset: 'drifting-gradient', seed: 41 },
+          overlays: [{ kind: 'rain', intensity: 0.5, wind: 0.15 }],
+          mixer: {
+            channels: [
+              { sound: 'rain_on_window', volume: 0.4, on: true },
+              { sound: 'cafe_ambience', volume: 0.3, on: true },
+              { sound: 'keyboard_typing', volume: 0.12, on: false },
+            ],
+            masterVolume: 0.5,
+            duckingEnabled: true,
+          },
+          timer: { kind: 'pomodoro-25-5', display: 'digital' },
+          tags: ['builtin'],
+          license: 'original',
+        },
+      },
+    ],
+  },
   // One body per shelf row: `/api/reading/<id>` is what the studio and the split panes load for a
   // document. Longest key wins, so these beat the shelf list above.
   '/api/reading/1': {

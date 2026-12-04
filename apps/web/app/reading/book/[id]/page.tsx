@@ -5,6 +5,7 @@
  * builds; on the web target `dynamicParams` stays on, so every real book id still renders.
  */
 import React from 'react'
+import { MotionSurface } from '@/motion'
 import { ReaderBookRoute } from './ReaderBookRoute'
 
 export function generateStaticParams() {
@@ -12,5 +13,9 @@ export function generateStaticParams() {
 }
 
 export default function ReaderBookPage() {
-  return <ReaderBookRoute />
+  return (
+    <MotionSurface id="reading.book">
+      <ReaderBookRoute />
+    </MotionSurface>
+  )
 }
