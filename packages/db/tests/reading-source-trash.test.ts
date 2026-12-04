@@ -17,6 +17,7 @@ import {
   listSourceTrash,
   purgeSource,
   purgeSourceTrash,
+  readingStateRepo,
   restoreHighlight,
   restoreSource,
   setDb,
@@ -157,5 +158,106 @@ describe('source trash keeps the reading position and the annotation log', () =>
       .prepare(`UPDATE source_trash SET snapshot_json=? WHERE id=?`)
       .run(JSON.stringify(snap), row!.id)
     expect(restoreSource(row!.id, { now: NOW, db })).toMatchObject({ ok: true, sourceId: s.id })
+  })
+})
+
+describe('source trash keeps the document-keyed reading tables', () => {
+  const NOWISO = '2026-11-01T09:00:00.000Z'
+  it('brings back positions, bookmarks, PDF text, outline, order and reader highlights, and the document opens where it was', () => {
+    const s = make()
+    const raw = db.$client
+    raw
+      .prepare(
+        `INSERT INTO reading_doc_positions (document_id, actor_id, page, fraction, page_count, mode, updated_at) VALUES (?,?,?,?,?,?,?)`,
+      )
+      .run(s.id, 'u1', 7, 0.35, 90, 'paged', NOWISO)
+    raw
+      .prepare(
+        `INSERT INTO reading_bookmarks (bookmark_key, document_id, page, fraction, label, author_id, created_at) VALUES ('bk1',?,2,0.1,'x','u1',?)`,
+      )
+      .run(s.id, NOWISO)
+    raw
+      .prepare(
+        `INSERT INTO pdf_pages (document_id, page, text, updated_at) VALUES (?,1,'page one',?)`,
+      )
+      .run(s.id, NOWISO)
+    raw
+      .prepare(`INSERT INTO pdf_outline (document_id, nodes_json, extracted_at) VALUES (?,'[]',?)`)
+      .run(s.id, NOWISO)
+    raw
+      .prepare(
+        `INSERT INTO pdf_reading_order (document_id, page, version, block_ids, created_at) VALUES (?,1,1,'["a"]',?)`,
+      )
+      .run(String(s.id), NOWISO)
+    raw
+      .prepare(
+        `INSERT INTO reader_highlights (highlight_key, source_id, block_path, block_hash, quote, anchor_json, author_id, created_at, updated_at) VALUES ('rh1',?,'p/1','h','q','{}','u1',?,?)`,
+      )
+      .run(s.id, NOWISO, NOWISO)
+    // an unrelated document must be left alone
+    raw
+      .prepare(
+        `INSERT INTO reading_doc_positions (document_id, actor_id, page, fraction, mode, updated_at) VALUES (?,?,1,0,'scroll',?)`,
+      )
+      .run(s.id + 1000, 'u1', NOWISO)
+    const count = (t: string, col: string) =>
+      (
+        raw
+          .prepare(`SELECT COUNT(*) n FROM ${t} WHERE CAST(${col} AS TEXT)=?`)
+          .get(String(s.id)) as {
+          n: number
+        }
+      ).n
+    deleteSource(s.id, { now: NOW, db })
+    for (const [t, c] of [
+      ['reading_doc_positions', 'document_id'],
+      ['reading_bookmarks', 'document_id'],
+      ['pdf_pages', 'document_id'],
+      ['pdf_outline', 'document_id'],
+      ['pdf_reading_order', 'document_id'],
+      ['reader_highlights', 'source_id'],
+    ] as const)
+      expect(count(t, c)).toBe(0)
+    expect(
+      raw
+        .prepare(`SELECT COUNT(*) n FROM reading_doc_positions WHERE document_id=?`)
+        .get(s.id + 1000),
+    ).toEqual({ n: 1 })
+    const [row] = listSourceTrash({ now: NOW, db })
+    expect(restoreSource(row!.id, { now: NOW, db }).ok).toBe(true)
+    expect(readingStateRepo.getPosition(s.id, 'u1')).toMatchObject({
+      page: 7,
+      fraction: 0.35,
+      pageCount: 90,
+      mode: 'paged',
+    })
+    for (const [t, c] of [
+      ['reading_doc_positions', 'document_id'],
+      ['reading_bookmarks', 'document_id'],
+      ['pdf_pages', 'document_id'],
+      ['pdf_outline', 'document_id'],
+      ['pdf_reading_order', 'document_id'],
+      ['reader_highlights', 'source_id'],
+    ] as const)
+      expect([t, count(t, c)]).toEqual([t, 1])
+    expect(listHighlights({ sourceId: s.id, db })).toHaveLength(1)
+  })
+
+  it('a document trashed with no positions restores cleanly, and an old snapshot without the doc keys restores too', () => {
+    const s = make()
+    deleteSource(s.id, { now: NOW, db })
+    const [row] = listSourceTrash({ now: NOW, db })
+    const full = db.$client
+      .prepare(`SELECT snapshot_json j FROM source_trash WHERE id=?`)
+      .get(row!.id) as { j: string }
+    const snap = JSON.parse(full.j)
+    expect(snap.children['doc:reading_doc_positions']).toEqual([])
+    for (const k of Object.keys(snap.children)) if (k.startsWith('doc:')) delete snap.children[k]
+    db.$client
+      .prepare(`UPDATE source_trash SET snapshot_json=? WHERE id=?`)
+      .run(JSON.stringify(snap), row!.id)
+    expect(restoreSource(row!.id, { now: NOW, db })).toMatchObject({ ok: true, sourceId: s.id })
+    expect(readingStateRepo.getPosition(s.id, 'u1')).toBeNull()
+    expect(listHighlights({ sourceId: s.id, db })).toHaveLength(1)
   })
 })

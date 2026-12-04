@@ -7,7 +7,8 @@
  * `purgeSourceTrash` end the window for good; a highlight whose source was purged is refused by
  * `restoreHighlight` with 'source-gone'.
  *
- * The snapshot also keeps the reading position and the annotation log. A snapshot written before
+ * The snapshot also keeps the reading position, the annotation log, reader highlights and the
+ * document-keyed tables (positions, bookmarks, PDF text, outline, reading order; see DOC_TABLES). A snapshot written before
  * they were added has no such keys and restores as it always did (`?? []`).
  *
  * The snapshot holds raw rows (column names as stored), so a restore does not depend on the drizzle
@@ -35,7 +36,30 @@ const CHILD_TABLES = [
   // where the reader was and the history of every highlight edit. No migration: the tables exist.
   'reading_positions',
   'annotation_log',
+  // Anchored reader highlights (migration 387) hang off `source_id` too.
+  'reader_highlights',
 ] as const
+
+/**
+ * Tables a reading document owns that are keyed by `document_id`, not `source_id`. A reader document
+ * is a source: `/api/reader/documents/:id` takes the source id, so `document_id = sources.id`. The
+ * snapshot used to filter on `source_id` only and silently dropped these, so a restored document lost
+ * the reader's place, bookmarks, extracted PDF text, outline and reading-order corrections.
+ * `reading_doc_positions` is the document position table (migration 530); it is not the
+ * source-shaped `reading_positions` above, and the two are deliberately separate tables.
+ * Snapshot key: `children['doc:<table>']`, so a snapshot without them restores as before (`?? []`).
+ * Nothing is deliberately dropped: every table a document owns is carried. The restore never
+ * invents rows, it puts back exactly what was stored under the old ids.
+ * `pdf_reading_order.document_id` is TEXT, hence the CAST on the comparison.
+ */
+const DOC_TABLES = [
+  'reading_doc_positions',
+  'reading_bookmarks',
+  'pdf_pages',
+  'pdf_outline',
+  'pdf_reading_order',
+] as const
+const docKey = (t: string) => `doc:${t}`
 
 type RawRow = Record<string, unknown>
 export interface SourceSnapshot {
@@ -91,6 +115,13 @@ export function trashSource(
       ? (raw.prepare(`SELECT * FROM ${q(table)} WHERE source_id = ?`).all(id) as RawRow[])
       : []
   }
+  for (const table of DOC_TABLES) {
+    children[docKey(table)] = tableExists(raw, table)
+      ? (raw
+          .prepare(`SELECT * FROM ${q(table)} WHERE CAST(document_id AS TEXT) = ?`)
+          .all(String(id)) as RawRow[])
+      : []
+  }
   const cardLinks = (children['highlights'] ?? [])
     .filter((h) => h['card_id'] !== null && h['card_id'] !== undefined)
     .map((h) => ({ highlightId: Number(h['id']), cardId: Number(h['card_id']) }))
@@ -113,6 +144,10 @@ export function trashSource(
     for (const table of [...CHILD_TABLES].reverse()) {
       if (tableExists(raw, table))
         raw.prepare(`DELETE FROM ${q(table)} WHERE source_id = ?`).run(id)
+    }
+    for (const table of DOC_TABLES) {
+      if (tableExists(raw, table))
+        raw.prepare(`DELETE FROM ${q(table)} WHERE CAST(document_id AS TEXT) = ?`).run(String(id))
     }
     raw.prepare(`DELETE FROM "sources" WHERE id = ?`).run(id)
     return t ?? null
@@ -220,6 +255,10 @@ export function restoreSource(
         }
         insertRow(raw, table, row)
       }
+    }
+    for (const table of DOC_TABLES) {
+      if (!tableExists(raw, table)) continue
+      for (const row of snap.children[docKey(table)] ?? []) insertRow(raw, table, row)
     }
     raw.prepare(`DELETE FROM "source_trash" WHERE id = ?`).run(trashId)
   }, db)
