@@ -1,7 +1,7 @@
 import type { Migration } from './runner'
 
 /**
- * 622, one row per task import, and the link from a task back to the batch that made it (19.8, PLN-174).
+ * 624, one row per task import, and the link from a task back to the batch that made it (19.8, PLN-174).
  *
  * `packages/core/src/import/tasks.ts` decides what an import does (preview, commit, undo) over rows
  * that mirror this table, and nothing could store them (docs/wiring-backlog.md:104).
@@ -20,7 +20,7 @@ import type { Migration } from './runner'
  * Additive and nullable: every existing task reads with no batch.
  */
 export const importBatchesMigration: Migration = {
-  id: 622,
+  id: 624,
   name: 'import-batches',
   up(ctx) {
     ctx.raw.exec(`

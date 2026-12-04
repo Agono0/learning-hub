@@ -113,8 +113,8 @@ import { captureInputsAndMergeLogMigration } from './614-capture-inputs-and-merg
 import { sessionAwaySecondsMigration } from './617-session-away-seconds'
 import { taxExemptionClaimsMigration } from './618-tax-exemption-claims'
 import { captureMailMigration } from './619-capture-mail'
-import { planSharesMigration } from './621-plan-shares'
-import { importBatchesMigration } from './622-import-batches'
+import { planSharesMigration } from './623-plan-shares'
+import { importBatchesMigration } from './624-import-batches'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
 import { focusPinAttemptsMigration } from './124-focus-pin-attempts'
@@ -838,11 +838,11 @@ export const MIGRATIONS: readonly Migration[] = [
   // The capture mail receiver's five tables (spec 17.04 EML-001..004, 17.12 WFD-007, WFD-008).
   // Number 619, the next free number above 618.
   captureMailMigration,
-  // Plan sharing (spec 19.14): the tables behind share/plan-share and share/plan-invite. Number 621,
-  // the next free number above main's 619 at merge time (614 was read off main when it was at 613;
-  // 615, 617, 618 and 619 were all taken while this was in review).
+  // Plan sharing (spec 19.14): the tables behind share/plan-share and share/plan-invite. Number 623,
+  // read off main at merge time: main's highest was 620, and 621 and 622 were claimed on other
+  // branches while this was in review (615, 617, 618, 619 and 620 all landed during the same review).
   planSharesMigration,
-  // One row per task import (spec 19.08). Number 622.
+  // One row per task import (spec 19.08). Number 624.
   importBatchesMigration,
 ]
 
