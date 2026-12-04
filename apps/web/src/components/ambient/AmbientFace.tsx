@@ -163,7 +163,7 @@ export function AmbientFace({
         />
       ) : null}
       <div
-        className={`absolute inset-x-0 top-1/3 bottom-0 z-10 pointer-events-auto flex flex-col items-center gap-3 overflow-y-auto px-2 pb-6 text-center ${''}`}
+        className={`absolute inset-x-0 ${empty ? 'top-4' : 'top-1/3'} bottom-0 z-10 pointer-events-auto flex flex-col items-center gap-3 overflow-y-auto px-2 pb-6 text-center ${''}`}
         data-fallback={face.fallback ?? 'none'}
       >
         {/* Only what the scene shows is dimmed: the dismiss and settings controls stay full strength. */}
