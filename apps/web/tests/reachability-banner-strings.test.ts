@@ -12,6 +12,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { createTranslator } from '@learning-hub/core/i18n/index'
+import { stripIsolates } from '@learning-hub/core/i18n/isolate'
 import { bannerMessage } from '@/lib/reachability'
 
 const KEYS = [
@@ -25,12 +26,18 @@ const KEYS = [
 const en = createTranslator('en')
 const ar = createTranslator('ar')
 
-/** The pill's line for a state and count, resolved the way the component resolves it. */
+/**
+ * The pill's line for a state and count, resolved the way the component resolves it.
+ *
+ * An interpolated count is wrapped in bidi isolates so a number cannot reorder the Arabic around it.
+ * The words are what these assertions pin, so the isolates are read through here and pinned
+ * separately below.
+ */
 function said(state: Parameters<typeof bannerMessage>[0], pending: number, locale: 'en' | 'ar') {
   const line = bannerMessage(state, pending)
   if (!line) return null
   const { t } = locale === 'en' ? en : ar
-  return line.count === undefined ? t(line.key) : t(line.key, { count: line.count })
+  return stripIsolates(line.count === undefined ? t(line.key) : t(line.key, { count: line.count }))
 }
 
 describe('the pill has words in both locales', () => {
@@ -82,6 +89,9 @@ describe('the counted lines are plurals, not a singular/plural ternary', () => {
     expect(many).toContain('11 تغييرًا')
     expect(other).toContain('100 تغيير')
     expect(new Set([zero, one, two, few, many, other]).size).toBe(6)
+    // The isolates are part of the behaviour, not noise: without them the number can reorder the
+    // sentence it sits in.
+    expect(ar.t('reachabilityBanner.offline.waiting', { count: 3 })).toContain('\u2068')
   })
 
   it('English keeps its singular and plural, and nothing else', () => {
