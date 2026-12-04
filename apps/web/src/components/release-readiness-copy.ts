@@ -2,7 +2,22 @@
  * Words for the release readiness panel, in both languages. This file is the panel's own catalog:
  * the shared catalogs are not edited by a wiring lane, and every sentence here has an Arabic twin.
  */
+/** The store checklist items that have words here. A test keeps this in step with core. */
+export const STORE_ITEM_IDS = [
+  'signed-build',
+  'version-code',
+  'store-channel-build',
+  'listing-text',
+  'data-safety',
+  'content-rating',
+  'accessibility-statement',
+  'release-notes-gaps',
+] as const
+export type StoreItemId = (typeof STORE_ITEM_IDS)[number]
+
 export type ReleaseCopyKey =
+  | `store.${StoreItemId}.title`
+  | `store.${StoreItemId}.requirement`
   | 'title'
   | 'intro'
   | 'channel'
@@ -87,6 +102,29 @@ export const RELEASE_COPY: Record<'en' | 'ar', Record<ReleaseCopyKey, string>> =
     storeWarnings: 'Advisory items without evidence',
     blocking: 'Blocking',
     advisory: 'Advisory',
+    'store.signed-build.title': 'Signed build',
+    'store.signed-build.requirement':
+      'The uploaded artefact is signed with the release key and its version code is above the last one.',
+    'store.version-code.title': 'Version code',
+    'store.version-code.requirement': 'The version code follows the single-source rule (REL-803).',
+    'store.store-channel-build.title': 'Store channel build',
+    'store.store-channel-build.requirement':
+      'The store build is built for the store channel, so the in-app updater is off.',
+    'store.listing-text.title': 'Store listing text',
+    'store.listing-text.requirement':
+      'Title, short description and screenshots match this build and both languages.',
+    'store.data-safety.title': 'Data safety',
+    'store.data-safety.requirement':
+      'The data-safety form lists exactly what the app collects, and telemetry can be switched off.',
+    'store.content-rating.title': 'Content rating',
+    'store.content-rating.requirement':
+      'The content rating questionnaire is answered for this build.',
+    'store.accessibility-statement.title': 'Accessibility statement',
+    'store.accessibility-statement.requirement':
+      'The accessibility statement names what works and what does not.',
+    'store.release-notes-gaps.title': 'Release notes gaps',
+    'store.release-notes-gaps.requirement':
+      'The release notes include a reviewed "Not done" section.',
     'capability.self-update': 'update itself',
     'capability.crash-upload': 'upload crash reports',
     'capability.telemetry': 'send telemetry',
@@ -133,6 +171,26 @@ export const RELEASE_COPY: Record<'en' | 'ar', Record<ReleaseCopyKey, string>> =
     storeWarnings: 'بنود استشارية بلا دليل',
     blocking: 'مانع',
     advisory: 'استشاري',
+    'store.signed-build.title': 'بناء موقّع',
+    'store.signed-build.requirement':
+      'الملف المرفوع موقّع بمفتاح الإصدار، ورمز إصداره أعلى من آخر رمز.',
+    'store.version-code.title': 'رمز الإصدار',
+    'store.version-code.requirement': 'رمز الإصدار يتبع قاعدة المصدر الواحد (\u2068REL-803\u2069).',
+    'store.store-channel-build.title': 'بناء قناة المتجر',
+    'store.store-channel-build.requirement':
+      'بناء المتجر مبني لقناة المتجر، ولذلك يكون التحديث من داخل التطبيق متوقفًا.',
+    'store.listing-text.title': 'نص صفحة المتجر',
+    'store.listing-text.requirement':
+      'العنوان والوصف المختصر ولقطات الشاشة تطابق هذه النسخة وتغطي اللغتين.',
+    'store.data-safety.title': 'أمان البيانات',
+    'store.data-safety.requirement':
+      'نموذج أمان البيانات يذكر بدقة ما يجمعه التطبيق، ويمكن إيقاف القياسات.',
+    'store.content-rating.title': 'تصنيف المحتوى',
+    'store.content-rating.requirement': 'استبيان تصنيف المحتوى مُجاب عنه لهذه النسخة.',
+    'store.accessibility-statement.title': 'بيان إمكانية الوصول',
+    'store.accessibility-statement.requirement': 'بيان إمكانية الوصول يذكر ما يعمل وما لا يعمل.',
+    'store.release-notes-gaps.title': 'فجوات ملاحظات الإصدار',
+    'store.release-notes-gaps.requirement': 'ملاحظات الإصدار فيها قسم «لم يُنجز» تمت مراجعته.',
     'capability.self-update': 'تحديث نفسها',
     'capability.crash-upload': 'رفع تقارير الأعطال',
     'capability.telemetry': 'إرسال القياسات',
