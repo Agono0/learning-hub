@@ -14,9 +14,9 @@
 import React from 'react'
 import { Brain, Sparkles, Target, Zap } from 'lucide-react'
 import { Badge, PageHeader } from '@/ui'
-import { ClayIn } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { SelfExplanationStudio } from '@/components/SelfExplanationStudio'
+import { MotionSurface } from '@/motion'
 
 export default function SelfExplanationPage() {
   // GSAP moment: the evidence section rises in on scroll (framer owns the
@@ -24,7 +24,11 @@ export default function SelfExplanationPage() {
   const revealRef = useGsapReveal()
 
   return (
-    <ClayIn as="div" className="mx-auto flex w-full max-w-6xl flex-col gap-6">
+    <MotionSurface
+      id="self-explanation.page"
+      as="div"
+      className="mx-auto flex w-full max-w-6xl flex-col gap-6"
+    >
       {/* Page Header */}
       <PageHeader
         title="Self-Explanation & Schema Inversion Studio"
@@ -91,6 +95,6 @@ export default function SelfExplanationPage() {
           </div>
         </div>
       </div>
-    </ClayIn>
+    </MotionSurface>
   )
 }

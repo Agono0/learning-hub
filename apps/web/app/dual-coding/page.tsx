@@ -14,10 +14,10 @@
 import React from 'react'
 import { Eye, Sparkles, Type, Zap } from 'lucide-react'
 import { Badge, PageHeader } from '@/ui'
-import { ClayIn } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { DualCodingStudio } from '@/components/DualCodingStudio'
 import { apiSend } from '@/lib/transport'
+import { MotionSurface } from '@/motion'
 
 export default function DualCodingPage() {
   // GSAP moment: the evidence section rises in on scroll (framer owns the
@@ -25,7 +25,11 @@ export default function DualCodingPage() {
   const revealRef = useGsapReveal()
 
   return (
-    <ClayIn as="div" className="mx-auto flex w-full max-w-6xl flex-col gap-6">
+    <MotionSurface
+      id="dual-coding.page"
+      as="div"
+      className="mx-auto flex w-full max-w-6xl flex-col gap-6"
+    >
       {/* Page Header */}
       <PageHeader
         title="Dual-Coding & Visuospatial Schematization Studio"
@@ -101,6 +105,6 @@ export default function DualCodingPage() {
           </div>
         </div>
       </div>
-    </ClayIn>
+    </MotionSurface>
   )
 }

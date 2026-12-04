@@ -18,16 +18,16 @@
 import React from 'react'
 import { Flame, ShieldCheck, Sparkles, Terminal } from 'lucide-react'
 import { PageHeader } from '@/ui'
-import { ClayIn } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { SkillsStudio } from '@/components/SkillsStudio'
+import { MotionSurface } from '@/motion'
 
 export default function SkillsStudioPage() {
   // GSAP reveal (per-page motion mandate): the foundations columns rise in on
   // scroll — motionOK-gated; SSR/tests keep the static content.
   const foundationsRef = useGsapReveal<HTMLDivElement>({ y: 12 })
   return (
-    <ClayIn as="div" className="space-y-5">
+    <MotionSurface id="skills.page" as="div" className="space-y-5">
       {/* Page Header */}
       <PageHeader
         title="Agent Skills & Autonomous Engineering Studio"
@@ -101,6 +101,6 @@ export default function SkillsStudioPage() {
           </div>
         </div>
       </div>
-    </ClayIn>
+    </MotionSurface>
   )
 }

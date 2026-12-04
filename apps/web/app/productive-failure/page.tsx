@@ -12,19 +12,19 @@
 'use client'
 
 import React from 'react'
-import { ClayIn } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { ProductiveFailureStudio } from '@/components/ProductiveFailureStudio'
+import { MotionSurface } from '@/motion'
 
 export default function ProductiveFailurePage() {
   // GSAP reveal (per-page motion mandate): the studio rises in on scroll —
   // motionOK-gated; SSR/tests keep the static content.
   const studioRef = useGsapReveal<HTMLDivElement>({ y: 12 })
   return (
-    <ClayIn as="div" className="space-y-5">
+    <MotionSurface id="productive-failure.page" as="div" className="space-y-5">
       <div ref={studioRef}>
         <ProductiveFailureStudio />
       </div>
-    </ClayIn>
+    </MotionSurface>
   )
 }

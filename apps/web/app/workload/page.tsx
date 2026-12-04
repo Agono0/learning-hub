@@ -15,8 +15,9 @@ import React from 'react'
 import { BarChart3, Calendar, ShieldCheck, Sparkles } from 'lucide-react'
 import { PageHeader } from '@/ui'
 import { WorkloadStudio } from '@/components/WorkloadStudio'
-import { ClayIn, staggerDelay } from '@/lib/motion'
+import { staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
+import { MotionSurface } from '@/motion'
 
 export default function WorkloadStudioPage() {
   // GSAP moment: the three principle columns rise in with a capped stagger
@@ -31,7 +32,7 @@ export default function WorkloadStudioPage() {
     // client-only, so hydration output is unchanged.
     <div className="space-y-6">
       {/* Page Header — entrance beat 0 */}
-      <ClayIn>
+      <MotionSurface id="workload.page">
         <PageHeader
           title="Workload Balancer & Review Forecaster"
           subtitle="Forecast 14 to 90-day review loads, smooth spike volumes with safe interval fuzzing, schedule rest days, and recover overdue backlogs gently."
@@ -52,15 +53,16 @@ export default function WorkloadStudioPage() {
             </div>
           }
         />
-      </ClayIn>
+      </MotionSurface>
 
       {/* Main Interactive Studio — entrance beat 1 */}
-      <ClayIn delayS={staggerDelay(1)}>
+      <MotionSurface id="workload.page" delayS={staggerDelay(1)}>
         <WorkloadStudio />
-      </ClayIn>
+      </MotionSurface>
 
       {/* Spaced Repetition Scheduling Foundations — entrance beat 2 */}
-      <ClayIn
+      <MotionSurface
+        id="workload.page"
         delayS={staggerDelay(2)}
         className="rounded-2xl border border-(--glass-border) bg-(--hub-panel) p-6"
       >
@@ -101,7 +103,7 @@ export default function WorkloadStudioPage() {
             </p>
           </div>
         </div>
-      </ClayIn>
+      </MotionSurface>
     </div>
   )
 }

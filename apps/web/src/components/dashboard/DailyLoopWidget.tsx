@@ -15,10 +15,10 @@
 import React, { useEffect, useState } from 'react'
 import type { ReactElement } from 'react'
 import Link from 'next/link'
-import { useMotionValueEvent, useSpring } from '@/motion'
+import { useMotionValueEvent, useSpring, MotionSurface, MotionItem } from '@/motion'
 import { Badge, ProgressRing } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
-import { motionOK, Stagger, StaggerItem } from '@/lib/motion'
+import { motionOK } from '@/lib/motion'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import type { WidgetProps } from './widgets'
 import { countLabel, focusBadgeLabel, reviewTargetOf } from './momentum-model'
@@ -175,13 +175,13 @@ export function DailyLoopWidget({ data: d }: WidgetProps) {
           ) : undefined
         }
       />
-      <Stagger className="mt-3 grid grid-cols-2 gap-3">
+      <MotionSurface id="dashboard.daily-loop-widget.list" className="mt-3 grid grid-cols-2 gap-3">
         {tiles.map((t, i) => (
-          <StaggerItem key={t.key} index={i} className="panel-inset p-3">
+          <MotionItem key={t.key} index={i} className="panel-inset p-3">
             <LoopTileView tile={t} />
-          </StaggerItem>
+          </MotionItem>
         ))}
-      </Stagger>
+      </MotionSurface>
     </section>
   )
 }

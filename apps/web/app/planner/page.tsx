@@ -12,7 +12,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalendarPlus, CalendarCheck, Copy, Check } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { LoadFailure, PageHeader } from '@/ui'
-import { ClayIn, staggerDelay } from '@/lib/motion'
+import { staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import {
   AlertDialog,
@@ -53,6 +53,7 @@ import { CalendarSubscriptions } from '@/components/CalendarSubscriptions'
 import { CalendarFeedPanel } from '@/components/calendar-feed/CalendarFeedPanel'
 import { TaskPlannerBoard } from '@/components/tasks/TaskPlannerBoard'
 import { reportWriteFailure } from '@/lib/write-failure'
+import { MotionSurface } from '@/motion'
 
 interface PlannerData {
   savedPlan: WeeklyPlanShape | null
@@ -264,26 +265,26 @@ export default function PlannerPage() {
     // wrapped inside its conditional so the wrapper only exists once the query
     // delivers data (no empty-div rhythm shift while it is absent).
     <div className="space-y-6">
-      <ClayIn>
+      <MotionSurface id="planner.page">
         <PageHeader
           icon={<CalendarPlus className="h-6 w-6 text-indigo-400" />}
           title="Study planner"
           subtitle="Course workload + exam pressure radar → an optimal weekly spaced plan you can keep"
         />
-      </ClayIn>
+      </MotionSurface>
 
-      <ClayIn delayS={staggerDelay(1)}>
+      <MotionSurface id="planner.page" delayS={staggerDelay(1)}>
         <CalendarSubscriptionCard />
-      </ClayIn>
+      </MotionSurface>
 
       {engagement.data?.engagement && engagement.data.engagement.sent > 0 && (
-        <ClayIn as="div" delayS={staggerDelay(2)}>
+        <MotionSurface id="planner.page" as="div" delayS={staggerDelay(2)}>
           <p className="text-xs text-tertiary">
             Reminder engagement (7 days): {engagement.data.engagement.clicked} of{' '}
             {engagement.data.engagement.sent} notifications opened (
             {engagement.data.engagement.engagementPct}%).
           </p>
-        </ClayIn>
+        </MotionSurface>
       )}
 
       {isError && (
@@ -357,7 +358,7 @@ export default function PlannerPage() {
         </>
       )}
 
-      <ClayIn delayS={staggerDelay(3)}>
+      <MotionSurface id="planner.page" delayS={staggerDelay(3)}>
         {/* GSAP moment for this page: the planner matrix rises in with a capped
             stagger when it scrolls into view — the wrapper above is the framer
             owner, this inner container is a different node. */}
@@ -381,7 +382,7 @@ export default function PlannerPage() {
             isRebuilding={buildMutation.isPending}
           />
         </div>
-      </ClayIn>
+      </MotionSurface>
 
       {/* S3-25: the SP task-planning board — day columns, capacity %, drag-to-
           schedule, overdue row; calendar events from the S3-27 feed cache. */}

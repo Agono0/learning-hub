@@ -2,10 +2,9 @@
 
 import React from 'react'
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { timerView } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
-import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import {
@@ -25,42 +24,12 @@ import { HubApiError, apiGet, apiSend } from '@/lib/transport'
 import { hapticHeavy, hapticLight } from '@/platform/haptics'
 import { AdaptiveExamStudio } from '@/components/AdaptiveExamStudio'
 import { Button, Callout, PageHeader, Panel, Sheet, Skeleton, useToast } from '@/ui'
-import { motion, useAnimationControls, isRtlDocument } from '@/motion'
-import { ClayIn, Stagger, StaggerItem, clayPopVariants, motionOK, staggerDelay } from '@/lib/motion'
+import { isRtlDocument, MotionSurface, MotionItem } from '@/motion'
+import { staggerDelay } from '@/lib/motion'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { paceHint } from '@/lib/exam-pace'
 import { examResultEffects, isNotGraded, passedScore } from '@/lib/exam-result'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import { MotionSurface } from '@/motion'
-
-/**
- * Clay pop-in for CLIENT-STATE-triggered surfaces: scale 0.96 → 1 + fade on the
- * clay spring (`clayPopVariants` — transform/opacity only).
- *
- * Gating: JS animations bypass the CSS `prefers-reduced-motion` / e-ink
- * kill-switches, so the pop only runs when `motionOK()` is true — otherwise the
- * content renders in place with no animation.
- *
- * Hydration safety (load-bearing): only mounted from client interaction state
- * (the graded report appears after the user submits an exam) — never in
- * first-render server output — which is why `useLayoutEffect` (not an
- * isomorphic fallback) is safe: the component never renders on the server.
- * `initial={false}` keeps the first client frame identical to the settled
- * state before the effect hides + starts the pop pre-paint.
- */
-function ClayPop({ children, className }: { children: ReactNode; className?: string }) {
-  const controls = useAnimationControls()
-  useLayoutEffect(() => {
-    if (!motionOK()) return
-    controls.set('hidden')
-    controls.start('visible')
-  }, [controls])
-  return (
-    <motion.div initial={false} animate={controls} variants={clayPopVariants} className={className}>
-      {children}
-    </motion.div>
-  )
-}
 
 /**
  * GSAP moment for this page: the exam score counts up to its final value on
@@ -387,7 +356,7 @@ export default function ExamSimulatorPage() {
       // state; the animation is client-only, so hydration output is unchanged.
       // The error callout and loading skeleton branches above stay instant.
       <div className="container max-w-4xl space-y-6 py-6">
-        <ClayIn>
+        <MotionSurface id="exam-sim.page">
           <PageHeader
             title="Adaptive Exam Simulator (CAT 3PL)"
             subtitle="Simulate real test pressure with Item Response Theory adaptive routing and successive relearning remediation."
@@ -421,9 +390,9 @@ export default function ExamSimulatorPage() {
               </div>
             }
           />
-        </ClayIn>
+        </MotionSurface>
 
-        <ClayIn delayS={staggerDelay(1)}>
+        <MotionSurface id="exam-sim.page" delayS={staggerDelay(1)}>
           {viewMode === 'studio' ? (
             <AdaptiveExamStudio
               onExportRemedialCards={(cards) => {
@@ -521,7 +490,7 @@ export default function ExamSimulatorPage() {
               </Panel>
             </>
           )}
-        </ClayIn>
+        </MotionSurface>
       </div>
     )
   }
@@ -773,16 +742,16 @@ export default function ExamSimulatorPage() {
       // it never renders on the server, so no pop markup can mismatch SSR
       // output. The error/loading branches above stay instant.
       <div className="container max-w-3xl space-y-6 py-6">
-        <ClayIn>
+        <MotionSurface id="exam-sim.page">
           <PageHeader
             title="Exam Score & Remediation"
             subtitle="Delayed evaluation report and automated card generation."
           />
-        </ClayIn>
+        </MotionSurface>
 
         {/* Score Banner — pop-in (ClayPop: client-only view, gated by
             `motionOK`; see the component note) */}
-        <ClayPop>
+        <MotionSurface id="exam-sim.score-banner">
           <Panel className="p-6 text-center space-y-3">
             {notGraded ? (
               // Not-graded state: a sitting with no questions has no score, so
@@ -817,10 +786,14 @@ export default function ExamSimulatorPage() {
               </>
             )}
           </Panel>
-        </ClayPop>
+        </MotionSurface>
 
         {/* Bloom Taxonomy Breakdown — entrance beat 2 */}
-        <ClayIn delayS={staggerDelay(2)} className="grid grid-cols-3 gap-3">
+        <MotionSurface
+          id="exam-sim.page"
+          delayS={staggerDelay(2)}
+          className="grid grid-cols-3 gap-3"
+        >
           {(['remember', 'understand', 'apply'] as const).map((lvl) => {
             const b = gradedReport.bloomBreakdown[lvl] ?? { total: 0, correct: 0 }
             const pct = b.total > 0 ? Math.round((b.correct / b.total) * 100) : 0
@@ -834,11 +807,11 @@ export default function ExamSimulatorPage() {
               </Panel>
             )
           })}
-        </ClayIn>
+        </MotionSurface>
 
         {/* Action: Add Missed Questions to Flashcards — entrance beat 3 */}
         {gradedReport.missedCards.length > 0 && (
-          <ClayIn delayS={staggerDelay(3)}>
+          <MotionSurface id="exam-sim.page" delayS={staggerDelay(3)}>
             <Panel className="p-4 bg-amber-50/60 border-amber-200 dark:bg-amber-950/30 dark:border-amber-900/40">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
@@ -888,7 +861,7 @@ export default function ExamSimulatorPage() {
                 </div>
               </div>
             </Panel>
-          </ClayIn>
+          </MotionSurface>
         )}
 
         {/* Where the new cards go when the misses came from more than one deck.
@@ -933,9 +906,9 @@ export default function ExamSimulatorPage() {
             Question Review (Delayed Feedback)
           </h3>
 
-          <Stagger className="space-y-3">
+          <MotionSurface id="exam-sim.page.list" className="space-y-3">
             {gradedReport.results.map((res, idx) => (
-              <StaggerItem key={res.cardId}>
+              <MotionItem key={res.cardId}>
                 <Panel className="p-4 space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-faint">
@@ -986,13 +959,13 @@ export default function ExamSimulatorPage() {
                     </div>
                   )}
                 </Panel>
-              </StaggerItem>
+              </MotionItem>
             ))}
-          </Stagger>
+          </MotionSurface>
         </div>
 
         {/* Retake Button — entrance beat 4 */}
-        <ClayIn delayS={staggerDelay(4)} className="pt-2 text-center">
+        <MotionSurface id="exam-sim.page" delayS={staggerDelay(4)} className="pt-2 text-center">
           <Button
             variant="ghost"
             onClick={() => {
@@ -1003,7 +976,7 @@ export default function ExamSimulatorPage() {
             <RefreshCw className="h-4 w-4 me-2" />
             Take Another Exam
           </Button>
-        </ClayIn>
+        </MotionSurface>
       </div>
     )
   }

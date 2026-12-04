@@ -17,11 +17,11 @@ import React, { useEffect, useState } from 'react'
 import type { ReactElement } from 'react'
 import Link from 'next/link'
 import { Pause, Play, Square, Timer } from 'lucide-react'
-import { useMotionValueEvent, useSpring } from '@/motion'
+import { useMotionValueEvent, useSpring, MotionSurface, MotionItem } from '@/motion'
 import { ProgressRing } from '@/ui/Progress'
 import { Button } from '@/ui/Button'
 import { Badge } from '@/ui/Feedback'
-import { motionOK, Stagger, StaggerItem } from '@/lib/motion'
+import { motionOK } from '@/lib/motion'
 import { useGlobalTimer } from '@/lib/use-global-timer'
 import { progress01 } from '@learning-hub/core/focus-timer'
 import type { WidgetDef } from './widgets'
@@ -210,9 +210,9 @@ export function TimerWidget() {
               {c('dash.stat.startFocus', 'Start a focus block')}
             </p>
           </div>
-          <Stagger className="flex flex-wrap gap-2">
+          <MotionSurface id="dashboard.timer-widget.list" className="flex flex-wrap gap-2">
             {QUICK_MINUTES.map((m, i) => (
-              <StaggerItem key={m} index={i}>
+              <MotionItem key={m} index={i}>
                 <Button
                   variant={m === 25 ? 'primary' : 'secondary'}
                   onClick={() => void timer.start({ plannedMinutes: m })}
@@ -220,9 +220,9 @@ export function TimerWidget() {
                 >
                   {m} {c('dash.stat.min', 'min')}
                 </Button>
-              </StaggerItem>
+              </MotionItem>
             ))}
-          </Stagger>
+          </MotionSurface>
           <p className="text-xs text-tertiary">
             {c(
               'dash.timer.keepsRunning',

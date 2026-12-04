@@ -2,9 +2,9 @@
 
 import React from 'react'
 import { PageHeader } from '@/ui'
-import { ClayIn } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { CollaborativeScriptsStudio } from '@/components/CollaborativeScriptsStudio'
+import { MotionSurface } from '@/motion'
 
 export default function CollaborativePage() {
   // GSAP moment for this page: the studio workbench rises in with a capped
@@ -12,7 +12,7 @@ export default function CollaborativePage() {
   // container — one animation owner per element).
   const studioRevealRef = useGsapReveal<HTMLDivElement>()
   return (
-    <ClayIn as="div" className="space-y-6">
+    <MotionSurface id="collaborative.page" as="div" className="space-y-6">
       <PageHeader
         title="Collaborative Scripts & Transactive Discourse"
         subtitle="Structured CSCL scripts, Alison King guided reciprocal questioning, and Berkowitz & Gibbs transactive discourse analysis."
@@ -21,6 +21,6 @@ export default function CollaborativePage() {
       <div ref={studioRevealRef}>
         <CollaborativeScriptsStudio />
       </div>
-    </ClayIn>
+    </MotionSurface>
   )
 }

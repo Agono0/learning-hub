@@ -16,9 +16,9 @@ import { useIdParam } from '@/lib/use-id-param'
 import { Button, Callout, EmptyState, PageHeader, Panel, Skeleton } from '@/ui'
 import { Markdown } from '@/ui/Markdown'
 import { ExerciseInput, defaultAnswer, isAnswerReady, type AnswerValue } from '@/ui/exercises'
-import { ClayIn, Reveal } from '@/lib/motion'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { reportWriteFailure } from '@/lib/write-failure'
+import { MotionSurface } from '@/motion'
 
 /**
  * GSAP moment for this page: the exam score counts up from the previous value
@@ -117,7 +117,7 @@ function Exam() {
           </Link>
         </Callout>
       )}
-      <ClayIn>
+      <MotionSurface id="courses.exam.page">
         <div
           ref={examRef}
           data-testid="exam-header"
@@ -137,10 +137,10 @@ function Exam() {
             }
           />
         </div>
-      </ClayIn>
+      </MotionSurface>
 
       {result && (
-        <ClayIn>
+        <MotionSurface id="courses.exam.page">
           <Callout
             tone={result.passed ? 'success' : 'warning'}
             title={
@@ -174,7 +174,7 @@ function Exam() {
               </p>
             )}
           </Callout>
-        </ClayIn>
+        </MotionSurface>
       )}
 
       {data.minutes && !result && (
@@ -190,7 +190,7 @@ function Exam() {
       {data.exercises.map((exercise, i) => {
         const r = result?.results[i]
         return (
-          <Reveal key={i}>
+          <MotionSurface id="courses.exam.page" when="view" key={i}>
             <Panel
               title={<span className="text-tertiary">Question {i + 1}</span>}
               actions={
@@ -226,7 +226,7 @@ function Exam() {
                 </div>
               )}
             </Panel>
-          </Reveal>
+          </MotionSurface>
         )
       })}
 

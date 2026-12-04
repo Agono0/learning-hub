@@ -14,9 +14,9 @@
 import React from 'react'
 import { Brain, Compass, Layers, ShieldAlert, Sparkles } from 'lucide-react'
 import { Badge, PageHeader } from '@/ui'
-import { ClayIn } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { CognitiveFlexibilityStudio } from '@/components/CognitiveFlexibilityStudio'
+import { MotionSurface } from '@/motion'
 
 export default function FlexibilityPage() {
   // GSAP moment: the evidence section rises in on scroll (framer owns the
@@ -24,7 +24,11 @@ export default function FlexibilityPage() {
   const revealRef = useGsapReveal()
 
   return (
-    <ClayIn as="div" className="mx-auto flex w-full max-w-6xl flex-col gap-6">
+    <MotionSurface
+      id="flexibility.page"
+      as="div"
+      className="mx-auto flex w-full max-w-6xl flex-col gap-6"
+    >
       {/* Page Header */}
       <PageHeader
         title="Cognitive Flexibility & Perspective Shifting Studio"
@@ -85,6 +89,6 @@ export default function FlexibilityPage() {
 
       {/* Main Interactive Studio Workbench */}
       <CognitiveFlexibilityStudio />
-    </ClayIn>
+    </MotionSurface>
   )
 }

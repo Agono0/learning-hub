@@ -13,7 +13,6 @@ import { parseMarkdownOutline, type MindmapData, type MindmapNode } from '@learn
 import { apiGet, apiSend } from '@/lib/transport'
 import { InteractiveMindmapStudio } from '@/components/InteractiveMindmapStudio'
 import { Button, Callout, IconButton, PageHeader, Panel, Skeleton } from '@/ui'
-import { ClayIn } from '@/lib/motion'
 import { queryKeys } from '@/lib/query-keys'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
@@ -28,6 +27,7 @@ import {
 } from '@/components/ui/alert-dialog'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { reportWriteFailure } from '@/lib/write-failure'
+import { MotionSurface } from '@/motion'
 
 interface MindmapRow {
   id: number
@@ -228,7 +228,7 @@ export default function MindmapPage() {
 
   if (mindmaps.isError) {
     return (
-      <ClayIn as="div" className="space-y-5">
+      <MotionSurface id="mindmap.page" as="div" className="space-y-5">
         <PageHeader
           title="Mind Maps"
           subtitle="Visualize concept structures, explore knowledge hierarchies, and generate flashcards directly into your review queue."
@@ -241,12 +241,12 @@ export default function MindmapPage() {
             </Button>
           </div>
         </Callout>
-      </ClayIn>
+      </MotionSurface>
     )
   }
 
   return (
-    <ClayIn as="div" className="space-y-5">
+    <MotionSurface id="mindmap.page" as="div" className="space-y-5">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <PageHeader
           title="Mind Maps"
@@ -651,6 +651,6 @@ export default function MindmapPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </ClayIn>
+    </MotionSurface>
   )
 }
