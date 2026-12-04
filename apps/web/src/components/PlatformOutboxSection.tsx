@@ -114,7 +114,7 @@ export function PlatformOutboxSection() {
 
       {viewError ? (
         <Callout tone="danger">
-          The queue could not be read: {viewError}. The writes are still on this device.
+          The queue could not be read: {viewError} The writes are still on this device.
         </Callout>
       ) : null}
 

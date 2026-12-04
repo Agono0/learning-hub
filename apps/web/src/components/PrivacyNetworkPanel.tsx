@@ -8,7 +8,7 @@
  */
 import { useEffect } from 'react'
 import { NETWORK_CATEGORIES, NETWORK_INVENTORY } from '@learning-hub/core'
-import { Badge, Toggle } from '@/ui'
+import { Badge, ScrollFade, Toggle } from '@/ui'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { installNetworkGuard, parseBlocked, serializeBlocked } from '@/lib/network-policy'
 import { AudienceNote } from '@/components/settings/AudienceNote'
@@ -60,7 +60,7 @@ export function PrivacyNetworkPanel({ locale = 'en' }: { locale?: string }) {
         ))}
       </div>
 
-      <div className="overflow-x-auto">
+      <ScrollFade>
         <table className="w-full min-w-[36rem] text-sm" data-testid="privacy-network-table">
           <thead>
             <tr className="text-start text-xs text-tertiary">
@@ -104,7 +104,7 @@ export function PrivacyNetworkPanel({ locale = 'en' }: { locale?: string }) {
             })}
           </tbody>
         </table>
-      </div>
+      </ScrollFade>
       <p className="text-xs text-tertiary">{t('privacy.network.footnote')}</p>
     </section>
   )
