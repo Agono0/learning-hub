@@ -12,7 +12,7 @@
  */
 import { useEffect, useState } from 'react'
 import { Gauge } from 'lucide-react'
-import { Badge, Callout, Panel, Skeleton } from '@/ui'
+import { Badge, Button, Callout, Panel, Sheet, Skeleton } from '@/ui'
 import { apiGet } from '@/lib/transport'
 import type { PanelProps } from './WorkspaceAdminConsole'
 import { freshness, isReduction, limitValueLabel } from '@/lib/workspace-admin-controller'
@@ -51,14 +51,52 @@ interface OverLimitResponse {
   clearWindowSeconds?: number
 }
 
+interface HistoryResponse {
+  history?: {
+    limitKey: string
+    versions: {
+      value: number | string
+      effectiveFrom: string
+      effectiveTo: string | null
+      note: string
+    }[]
+  }[]
+}
+
+interface DowngradePreview {
+  toPlan: string
+  constrained: { limitKey: string; usage: number; newLimit: number; difference: number }[]
+  stops: string[]
+  stays: string[]
+  effective: { at: string; periodLabel: string }
+  confirm: { ownerOnly: boolean; reason: string }
+  generatedAt: string
+}
+
 export function PlanLimitsPanel({ t }: PanelProps) {
   const [current, setCurrent] = useState<CurrentResponse | null>(null)
   const [table, setTable] = useState<LimitsResponse | null>(null)
   const [over, setOver] = useState<OverLimitResponse | null>(null)
   const [failed, setFailed] = useState(false)
+  // The history and the downgrade sheet are reads of their own: a failure of either says so in its
+  // own place and never takes the limit table down with it.
+  const [history, setHistory] = useState<HistoryResponse | 'failed' | null>(null)
+  const [sheetOpen, setSheetOpen] = useState(false)
+  const [preview, setPreview] = useState<DowngradePreview | 'failed' | null>(null)
+
+  const openPreview = () => {
+    setSheetOpen(true)
+    setPreview(null)
+    apiGet<DowngradePreview>('/api/plans/downgrade-preview?to=free')
+      .then(setPreview)
+      .catch(() => setPreview('failed'))
+  }
 
   useEffect(() => {
     let alive = true
+    apiGet<HistoryResponse>('/api/plans/limits/history')
+      .then((h) => alive && setHistory(h))
+      .catch(() => alive && setHistory('failed'))
     Promise.all([
       apiGet<CurrentResponse>('/api/plans/current'),
       apiGet<LimitsResponse>('/api/plans/limits'),
@@ -93,7 +131,14 @@ export function PlanLimitsPanel({ t }: PanelProps) {
       <Panel
         title={t('l7.admin.plan.current.title')}
         actions={
-          <Badge tone={fresh.stale ? 'warning' : 'success'}>{current.plan ?? 'unknown'}</Badge>
+          <div className="flex flex-wrap items-center gap-2">
+            {current.plan === 'paid' ? (
+              <Button variant="secondary" onClick={openPreview}>
+                {t('billing.plans.downgrade.open')}
+              </Button>
+            ) : null}
+            <Badge tone={fresh.stale ? 'warning' : 'success'}>{current.plan ?? 'unknown'}</Badge>
+          </div>
         }
       >
         <p className="text-sm text-secondary">
@@ -208,6 +253,94 @@ export function PlanLimitsPanel({ t }: PanelProps) {
           </ul>
         )}
       </Panel>
+
+      <Panel title={t('billing.plans.history.title')}>
+        {history === 'failed' ? (
+          <Callout tone="danger">{t('billing.plans.history.error')}</Callout>
+        ) : history === null ? (
+          <Skeleton className="h-16 w-full" />
+        ) : (history.history ?? []).every((entry) => entry.versions.length < 2) ? (
+          <p className="text-sm text-secondary">{t('billing.plans.history.none')}</p>
+        ) : (
+          <ul className="space-y-3 text-sm">
+            {(history.history ?? [])
+              .filter((entry) => entry.versions.length > 1)
+              .map((entry) => (
+                <li key={entry.limitKey} className="space-y-1">
+                  <span className="font-mono text-xs">{entry.limitKey}</span>
+                  <ul className="space-y-0.5">
+                    {entry.versions.map((version) => (
+                      <li key={version.effectiveFrom} className="text-xs text-secondary">
+                        {t('billing.plans.history.row', {
+                          value: limitValueLabel(version.value),
+                          from: version.effectiveFrom.slice(0, 10),
+                          until: version.effectiveTo
+                            ? version.effectiveTo.slice(0, 10)
+                            : t('billing.plans.history.open'),
+                        })}
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              ))}
+          </ul>
+        )}
+      </Panel>
+
+      <Sheet
+        open={sheetOpen}
+        onClose={() => setSheetOpen(false)}
+        closeLabel={t('billing.plans.downgrade.close')}
+        title={t('billing.plans.downgrade.title', { plan: 'free' })}
+      >
+        {preview === null ? (
+          <p className="text-sm text-secondary">{t('billing.plans.downgrade.loading')}</p>
+        ) : preview === 'failed' ? (
+          <Callout tone="danger">{t('billing.plans.downgrade.error')}</Callout>
+        ) : (
+          <div className="space-y-3 text-sm">
+            {preview.constrained.length === 0 ? (
+              <p>{t('billing.plans.downgrade.none')}</p>
+            ) : (
+              <ul className="space-y-1">
+                {preview.constrained.map((area) => (
+                  <li key={area.limitKey}>
+                    {t('billing.plans.downgrade.area', {
+                      name: area.limitKey,
+                      used: String(area.usage),
+                      limit: String(area.newLimit),
+                      over: String(area.difference),
+                    })}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {preview.stops.length > 0 ? (
+              <div>
+                <h4 className="font-medium">{t('billing.plans.downgrade.stops')}</h4>
+                <ul className="list-disc ps-5">
+                  {preview.stops.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+            <div>
+              <h4 className="font-medium">{t('billing.plans.downgrade.stays')}</h4>
+              <ul className="list-disc ps-5">
+                {preview.stays.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </div>
+            <p>{t('billing.plans.downgrade.effective', { when: preview.effective.periodLabel })}</p>
+            <p className="text-xs text-tertiary">
+              {t('billing.plans.downgrade.generated', { at: preview.generatedAt })}
+            </p>
+            <p className="text-xs text-tertiary">{t('billing.plans.downgrade.owner')}</p>
+          </div>
+        )}
+      </Sheet>
     </div>
   )
 }

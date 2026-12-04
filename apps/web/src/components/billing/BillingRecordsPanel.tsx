@@ -13,12 +13,12 @@
  * file does not invent a figure or a refusal.
  */
 import { useCallback, useEffect, useState } from 'react'
-import { formatAppNumber } from '@/lib/format'
 import { isolate } from '@learning-hub/core/i18n/isolate'
-import { apiGet, apiSend } from '@/lib/transport'
+import { apiDownload, apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, Callout, EmptyState, Panel, TextField } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { useBillingFormat } from './billing-format'
 
 /** The shape a core rule returns instead of a sentence: a catalog key and its values. */
 interface MessageShape {
@@ -52,8 +52,10 @@ interface Snapshot {
       number: string
       state: string
       problem: MessageShape | null
+      line?: MessageShape
       bounceKind?: string
     }[]
+    mailTransportConnected?: boolean
   }
   archivePresets: readonly string[]
   records: readonly RecordRow[]
@@ -61,45 +63,16 @@ interface Snapshot {
   correctionReasons: readonly string[]
 }
 
-/**
- * The currency symbol on its own. Read from the app formatter rather than from a table, so a
- * currency the catalog does not know still shows the right mark; everything that is not the symbol
- * (digits, separators, the direction marks) is stripped off.
- */
-const symbols = new Map<string, string>()
-function currencySymbol(currency: string): string {
-  const cached = symbols.get(currency)
-  if (cached !== undefined) return cached
-  const zero = formatAppNumber(0, {
-    style: 'currency',
-    currency,
-    currencyDisplay: 'narrowSymbol',
-    minimumFractionDigits: 2,
-  })
-  const symbol = zero.replace(/[\p{Nd}\p{Cf}.,\s-]/gu, '') || currency
-  symbols.set(currency, symbol)
-  return symbol
-}
-
-/**
- * Money as one left-to-right token: symbol first, then the amount in the reader's digits. Arabic
- * CLDR puts the symbol after the number, which inside an RTL line reads as if the value had been
- * reversed; a price is a figure, so it is composed here and isolated at the point it is printed.
- */
-const money = (minor: number, currency: string): string =>
-  `${currencySymbol(currency)} ${formatAppNumber(minor / 100, {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`
-
 export function BillingRecordsPanel({ workspaceId }: { workspaceId: string }) {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
+  const { money } = useBillingFormat()
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null)
   const [failed, setFailed] = useState(false)
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [downloading, setDownloading] = useState<string | null>(null)
 
   const [description, setDescription] = useState('')
   const [amount, setAmount] = useState('')
@@ -189,6 +162,23 @@ export function BillingRecordsPanel({ workspaceId }: { workspaceId: string }) {
       setError(cause instanceof Error ? cause.message : t('billing.records.refused'))
     } finally {
       setBusy(false)
+    }
+  }
+
+  /** One document or the archive, through the transport so the native shell saves it too. */
+  const download = async (key: string, path: string, fallbackName: string, failureKey: string) => {
+    setDownloading(key)
+    setError(null)
+    try {
+      await apiDownload(path, fallbackName)
+    } catch (cause) {
+      setError(
+        t(failureKey, {
+          reason: cause instanceof Error ? cause.message : t('billing.records.refused'),
+        }),
+      )
+    } finally {
+      setDownloading(null)
     }
   }
 
@@ -326,12 +316,35 @@ export function BillingRecordsPanel({ workspaceId }: { workspaceId: string }) {
                   <span className="text-neutral-500 dark:text-secondary">{record.issuedOn}</span>
                   {deliveryByNumber.get(record.number) ? (
                     <span className="text-neutral-500 dark:text-secondary">
-                      {t('billing.records.delivery', {
-                        state: t(
-                          `billing.records.delivery.state.${deliveryByNumber.get(record.number)?.state ?? 'not-sent'}`,
-                        ),
-                      })}
+                      {snapshot.delivery.mailTransportConnected === false &&
+                      deliveryByNumber.get(record.number)?.line
+                        ? t(
+                            deliveryByNumber.get(record.number)?.line?.key ?? '',
+                            deliveryByNumber.get(record.number)?.line?.params,
+                          )
+                        : t('billing.records.delivery', {
+                            state: t(
+                              `billing.records.delivery.state.${deliveryByNumber.get(record.number)?.state ?? 'not-sent'}`,
+                            ),
+                          })}
                     </span>
+                  ) : null}
+                  {snapshot.canWrite ? (
+                    <Button
+                      variant="ghost"
+                      disabled={busy || downloading !== null}
+                      aria-label={t('billing.documents.download.aria', { number: record.number })}
+                      onClick={() =>
+                        void download(
+                          record.id,
+                          `/api/billing/invoices/${encodeURIComponent(record.id)}/document?workspaceId=${encodeURIComponent(workspaceId)}`,
+                          `${record.number}.html`,
+                          'billing.documents.download.failed',
+                        )
+                      }
+                    >
+                      {t('billing.documents.download')}
+                    </Button>
                   ) : null}
                   {snapshot.canWrite && record.state === 'unpaid' ? (
                     <Button
@@ -348,13 +361,40 @@ export function BillingRecordsPanel({ workspaceId }: { workspaceId: string }) {
           )}
         </div>
 
-        <p className="text-xs text-neutral-500 dark:text-secondary">
-          {t('billing.records.archive.presets', {
-            presets: snapshot.archivePresets
-              .map((preset) => t(`billing.records.archive.preset.${preset}`))
-              .join(', '),
-          })}
-        </p>
+        {snapshot.canWrite ? (
+          <div className="space-y-2">
+            <h3 className="text-sm font-medium">{t('billing.documents.archive.title')}</h3>
+            <p className="text-xs text-neutral-500 dark:text-secondary">
+              {t('billing.documents.archive.hint')}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {snapshot.archivePresets.map((preset) => (
+                <Button
+                  key={preset}
+                  variant="secondary"
+                  disabled={busy || downloading !== null}
+                  onClick={() =>
+                    void download(
+                      `archive-${preset}`,
+                      `/api/billing/invoices/archive?workspaceId=${encodeURIComponent(workspaceId)}&preset=${encodeURIComponent(preset)}`,
+                      `invoices-${preset}.zip`,
+                      'billing.documents.archive.failed',
+                    )
+                  }
+                >
+                  {t('billing.documents.archive.download', {
+                    period: t(`billing.records.archive.preset.${preset}`),
+                  })}
+                </Button>
+              ))}
+            </div>
+          </div>
+        ) : null}
+        {snapshot.delivery.mailTransportConnected === false ? (
+          <p className="text-xs text-neutral-500 dark:text-secondary">
+            {t('billing.documents.mail-note')}
+          </p>
+        ) : null}
       </div>
     </Panel>
   )
