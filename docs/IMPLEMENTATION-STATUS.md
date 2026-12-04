@@ -339,7 +339,7 @@ Product areas no other section covers. Built end to end (core rule, storage, rou
 - SET-1, SET-2 (S6-A): the settings registry and its state rules, with the accessibility screen and unsaved-changes guard. No settings sync API yet.
 - SET-3, SET-4 (S6-G): simple mode and the onboarding tip settings. The budget, defaults, distraction and forgiving rules have no reader; help links point to /help pages that do not exist; persistence is localStorage only.
 - SRCH-1 (S6-B): library search and handwriting search (migration 665).
-- PAGE-1, PAGE-2 (S6-D): the page shell and change digest (migration 661). Bulk share is not exposed, and the extract and passage actions have no panel.
+- PAGE-1, PAGE-2 (S6-D): the page shell and change digest (migration 661). Bulk share is not exposed, and the extract and passage actions have no panel. Eight page-shell modules still have no reader (`pages/home-layout`, `pages/human-id`, `history/limits`, `history/undo`, `history/version-export`, `knowledge/anchors`, `links/dead-ends`, `links/external-check`).
 - Editor (S6-C): clipboard, paste, autoformat, editor prefs and block direction. The message-direction, numerals, remote-cursor, selection-bidi and shaping modules and URL paste choices are not wired. There is no Vim mode.
 - INK (S6-H): pen hints, local-first sync and the knowledge graph edges. The typed-relation half is not built.
 - INK zones (S6-Q, migration 673): ZNE-001 to ZNE-006 built (ink regions, labels, edit, library search, list export). ZNE-004 and ZNE-005 were built later in S6-T; as first built, note links were storage and core only, ZNE-007 pen handles, grid snap and palm rejection are not built.
@@ -352,7 +352,7 @@ Product areas no other section covers. Built end to end (core rule, storage, rou
 - SUB-1, SNAP-1 (S6-L; migrations 672 and 676): one subscription row the billing modules read (`billing.subscription` is now a step-up action), and the cleaned source kept 30 days, opt-in per workspace.
 - CONV-1 (S6-M): the conversion report reads the state, and the inbox page literals are translated.
 
-Held: S6-N (AUDIO-1, MOTION-1, DEF-3) until sections 4 and 5 merge. Migration 675 is unused.
+Held: S6-N (AUDIO-1, DEF-3) until sections 4 and 5 merge. MOTION-1 is done: the legacy entrance exports are gone from `lib/motion.tsx` and `app/review/page.tsx` imports `MotionSurface` and `MotionItem`. Migration 675 is unused.
 
 - INK zones follow-up (S6-T, no migration): ZNE-004 PNG per region and ZNE-005 note links are wired on /ink. ZNE-007 (pen handles, grid snap, palm rejection) is still open, and the notes page has no panel for the two way link.
 - Follow-up slices (S6-R to S6-W): the render sweep is DOM-only; ZNE-007 pen handles, grid snap and palm rejection, the note-side region panel, the mixed-direction editor modules, the calm-screens, forgiving-input, remember-recent and step-hint settings, and bulk page share are built. Not browser-rendered.

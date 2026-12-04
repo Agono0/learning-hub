@@ -100,8 +100,11 @@ Status values: done, partial, missing, spec stale, held.
 - "Migration 675 is unused": not re-checked.
 - PAGE-2 line says the page shell was built, but eight page-shell modules still have no reader (see above).
 
-## Fixes made in this patch
+## Fixes made by slice S6-AL
 
-None to source. Every small gap found is either in a running slice's area (page shell, ink, operator,
-reading), in a shared file this slice may not edit, or needs a test or screen that cannot be checked
-without running vitest. This patch adds this document only.
+- SUB-1: one `decidePause` and one `decideResume`, in `billing/pause.ts`. The provider maximum, the free-limits downgrade, the retention line, the reminder day and the early-resume proration flag moved there as optional input and extra output fields; `pause-subscription.ts` keeps the offer, the reminder text and the failed-resume effect. The pause route returns the new fields and the subscription panel states the retention line and the reminder day while paused (lane `s6al-pause-notes`, en and ar, with plurals).
+- SRCH-1: at the tip the DOM test already asserted the timeout and the missing-index states; it now also asserts the slow case with results kept, the partial case, and the rebuilding index.
+- SET-1: `settings-profiles-panel.test.tsx` covers `ProfilesPanel`.
+- SET-4: the 1042 skip-link is the Skip or Later button on an onboarding tip card, not `ui/SkipLink.tsx`; the code is right and the spec and `tips/prefs.ts` wording now say so.
+- ONB-1: spec 20.7 LMS-080 to 082 baselines say "not building" with a reason.
+- Status doc: the ReportWrongAnswer, MOTION-1, PAGE-2 and placement lines are corrected. The migration 675 line stands: no 675 file exists.

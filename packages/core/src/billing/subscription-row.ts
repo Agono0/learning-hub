@@ -20,10 +20,10 @@
  * can stand on the day before a renewal, on the renewal day, and on the day after the period ended.
  *
  * Which pause implementation this row wires: `pause.ts` (PSB-001, one to three whole periods,
- * `addPeriods`, a resume date the screen states before the confirm). `pause-subscription.ts` keeps
- * its own provider-conditional surface (SPA-001: the control exists only when the provider can
- * pause), and its `decideResume` now delegates here so the early-versus-on-the-date rule has one
- * implementation.
+ * `addPeriods`, a resume date the screen states before the confirm). It is the only `decidePause`
+ * and `decideResume`; `pause-subscription.ts` keeps the provider-conditional offer (SPA-001: the
+ * control exists only when the provider can pause), the reminder text and the failed-resume effect,
+ * and its provider maximum and proration rules are inputs to the functions here.
  */
 import {
   decideCancel,

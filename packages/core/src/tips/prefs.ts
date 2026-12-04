@@ -2,7 +2,8 @@
  * @file prefs.ts
  * @description The six onboarding-tip settings that existed only as spec text (SET-4): wording
  * style (13.1327), replay (13.1328), motion style (13.1331), audio (13.1332), reset wording
- * (13.1339) and the skip link wording (13.1042).
+ * (13.1339) and the wording of the skip action on a tip card (13.1042). That is the Skip or Later
+ * button on the card, not the keyboard skip-to-content link (`ui/SkipLink.tsx`), which has no setting.
  *
  * Every one is a device-scope registry row with a real reader: `ArenaCoachMarks` (the one tip card
  * the app has) reads the wording, replay, motion, audio and skip choices, and the Settings row for

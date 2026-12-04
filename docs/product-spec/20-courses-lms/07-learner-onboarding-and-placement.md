@@ -27,7 +27,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] A completed user never sees the flow again.
 - **Test plan:** a flow test that every step has a skip and a named default; a test that the step count is four; a test that a completed user is redirected.
 - **Sources:** our design; the onboarding questions are compared with `../research/brilliant-inventory-01.md` (product pages, not tested).
-- **Baseline:** `[ ]` no onboarding exists.
+- **Baseline:** not building. Reason: section 6 (ONB-1) built the tips wizard (`apps/web/src/components/OnboardingWizard.tsx`, `apps/web/app/api/onboarding/tips/route.ts`), which teaches the app and holds no placement, goals or learner first-run questions, and nothing references LMS-080. The learner placement flow needs the LMS course bank (LMS-073) and a planner start point, so it waits for the courses section. Revisit then.
 - **Arabic and RTL:** Each step reads right to left; the step count uses locale digits; the skip label is translated.
 
 ### LMS-081 Placement check and the starting point
@@ -55,7 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] A skipped check produces no result row.
 - **Test plan:** unit tests for the placement calculation over fixture answer sets; a test that no lesson access changes; a test that skipping writes nothing.
 - **Sources:** our design; placement ideas compared with `../research/moodle-inventory-01.md` (official docs, not tested).
-- **Baseline:** `[ ]` no placement check exists.
+- **Baseline:** not building. Reason: section 6 (ONB-1) built the tips wizard (`apps/web/src/components/OnboardingWizard.tsx`, `apps/web/app/api/onboarding/tips/route.ts`), which teaches the app and holds no placement, goals or learner first-run questions, and nothing references LMS-081. The learner placement flow needs the LMS course bank (LMS-073) and a planner start point, so it waits for the courses section. Revisit then.
 - **Arabic and RTL:** Items follow their own direction; the result page reads right to left; counts use locale digits.
 
 ### LMS-082 Goals and study preferences, captured once
@@ -83,7 +83,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] Goals are not visible to a teacher or a group.
 - **Test plan:** unit tests for each goal kind's effect on the plan; a test that no duplicate preference record exists; a test that the teacher payload excludes goals.
 - **Sources:** our design; the goal kinds are compared with `../research/sunsama-inventory-01-planning.md` (product pages, not tested).
-- **Baseline:** `[ ]` no goals record exists.
+- **Baseline:** not building. Reason: section 6 (ONB-1) built the tips wizard (`apps/web/src/components/OnboardingWizard.tsx`, `apps/web/app/api/onboarding/tips/route.ts`), which teaches the app and holds no placement, goals or learner first-run questions, and nothing references LMS-082. The learner placement flow needs the LMS course bank (LMS-073) and a planner start point, so it waits for the courses section. Revisit then.
 - **Arabic and RTL:** The goal screen reads right to left; the date uses the user's date order; session lengths use locale digits.
 
 ### LMS-083 Enrolment and who may open a course

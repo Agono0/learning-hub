@@ -24,10 +24,9 @@ import {
   muteSwitchNote,
   shouldDeliverWorkspaceNotification,
 } from '../src/notification-center/workspace-mute'
+import { decidePause, decideResume } from '../src/billing/pause'
 import {
   PAUSE_UNSUPPORTED_NOTE,
-  decidePause,
-  decideResume,
   failedResumeEffect,
   pauseOffer,
   resumeReminderDue,
@@ -290,11 +289,15 @@ describe('muting a workspace (PWM-001)', () => {
 
 describe('pausing a subscription (SPA-001)', () => {
   const base = {
+    actorIsOwner: true,
+    reauthenticated: true,
+    nextChargeAt: '2026-06-01T00:00:00.000Z',
+    period: 'month' as const,
+    periods: 1,
+    alreadyPaused: false,
     providerSupportsPause: true,
-    today: '2026-06-01',
-    resumeOn: '2026-07-01',
     providerMaxPauseDays: 90,
-    resumesAmountMinor: 1900,
+    now: '2026-06-01T00:00:00.000Z',
   }
 
   it('offers no control when the provider has no pause', () => {
@@ -303,33 +306,30 @@ describe('pausing a subscription (SPA-001)', () => {
       note: PAUSE_UNSUPPORTED_NOTE,
     })
     const d = decidePause({ ...base, providerSupportsPause: false })
-    expect(d.ok).toBe(false)
-    expect(d.ok === false && d.offerControl).toBe(false)
+    expect(d.allowed).toBe(true)
+    expect(d.allowed && d.mechanism).toBe('app-skips-the-charge')
   })
 
   it('pauses as a stated downgrade: free limits, nothing deleted, retention untouched', () => {
     const d = decidePause(base)
-    expect(d.ok).toBe(true)
-    expect(d.ok && d).toMatchObject({
-      resumeOn: '2026-07-01',
+    expect(d.allowed).toBe(true)
+    expect(d.allowed && d).toMatchObject({
+      resumeAt: '2026-07-01T00:00:00.000Z',
       limitsWhilePaused: 'free',
       deletesStoredOrPublished: false,
       refusesNewOverLimitWrites: true,
       retentionKeepsOwnSchedule: true,
-      screen: { resumeOn: '2026-07-01', resumesAmountMinor: 1900, chargedOn: '2026-07-01' },
-      reminder: { to: 'billing-contact', sendOn: '2026-06-28' },
-      maxResumeOn: '2026-08-30',
+      reminderOn: '2026-06-28',
     })
-    expect(d.ok && d.retentionLine).toMatch(/retention schedule/)
+    expect(d.allowed && d.retentionLine).toMatch(/retention schedule/)
   })
 
   it('never outruns the provider’s own maximum', () => {
     const d = decidePause({ ...base, providerMaxPauseDays: 14 })
-    expect(d.ok).toBe(false)
-    expect(d.ok === false && d.reason).toMatch(/at most 14 days/)
-    expect(decidePause({ ...base, providerMaxPauseDays: 0 }).ok).toBe(false)
-    expect(decidePause({ ...base, resumeOn: '2026-06-01' }).ok).toBe(false)
-    expect(decidePause({ ...base, resumesAmountMinor: 0 }).ok).toBe(false)
+    expect(d.allowed).toBe(false)
+    expect(!d.allowed && d.reason).toMatch(/at most 14 days/)
+    expect(decidePause({ ...base, providerMaxPauseDays: 0 }).allowed).toBe(false)
+    expect(decidePause({ ...base, providerMaxPauseDays: 31 }).allowed).toBe(true)
   })
 
   it('reminds the billing contact before the resume, once inside the window', () => {
@@ -353,25 +353,24 @@ describe('pausing a subscription (SPA-001)', () => {
   it('resumes early in one action and states the proration', () => {
     expect(
       decideResume({
-        paused: true,
-        resumeOn: '2026-07-01',
-        today: '2026-06-10',
+        now: '2026-06-10T00:00:00.000Z',
+        resumeAt: '2026-07-01T00:00:00.000Z',
+        early: { actorIsOwner: true, reauthenticated: true },
         providerProrates: true,
       }),
-    ).toEqual({
-      ok: true,
-      early: true,
-      prorated: true,
-      statesProration: true,
-      endsPauseNow: true,
-    })
+    ).toMatchObject({ resume: true, kind: 'early', prorated: true, audited: true })
     expect(
       decideResume({
-        paused: false,
-        resumeOn: '2026-07-01',
-        today: '2026-06-10',
-        providerProrates: true,
-      }).ok,
+        now: '2026-06-10T00:00:00.000Z',
+        resumeAt: '2026-07-01T00:00:00.000Z',
+        early: { actorIsOwner: true, reauthenticated: true },
+      }),
+    ).toMatchObject({ resume: true, prorated: false })
+    expect(
+      decideResume({
+        now: '2026-06-10T00:00:00.000Z',
+        resumeAt: '2026-07-01T00:00:00.000Z',
+      }).resume,
     ).toBe(false)
   })
 

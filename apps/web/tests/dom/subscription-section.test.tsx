@@ -27,9 +27,11 @@ vi.mock('@/lib/transport', async (importOriginal) => {
 vi.mock('@/lib/use-app-translator', async () => {
   const merged = await import('@learning-hub/core/i18n/catalogs/en')
   const lane = await import('@learning-hub/core/i18n/catalogs/lanes/s6l-billing-snapshot')
+  const pauseLane = await import('@learning-hub/core/i18n/catalogs/lanes/s6al-pause-notes')
   const table: Record<string, string> = {
     ...(merged.en as Record<string, string>),
     ...lane.en,
+    ...pauseLane.en,
   }
   // The real translator, so plural messages read the way the screen states them.
   const { createTranslator } = await import('@learning-hub/core/i18n')
@@ -133,6 +135,26 @@ describe('the subscription panel', () => {
     mount(<SubscriptionSection />)
     await waitFor(() =>
       expect(screen.getByText('No paid period is open, so nothing will be charged.')).toBeTruthy(),
+    )
+  })
+
+  it('states the retention line and the reminder day while paused', async () => {
+    apiGet.mockResolvedValue({
+      ...view,
+      subscription: {
+        ...view.subscription,
+        state: 'paused',
+        pauseUntil: '2026-03-15T00:00:00.000Z',
+      },
+      line: { key: 's6l.billing.pausedUntil', date: '2026-03-15' },
+    })
+    mount(<SubscriptionSection />)
+    await waitFor(() => expect(screen.getByTestId('subscription-pause-retention')).toBeTruthy())
+    expect(screen.getByTestId('subscription-pause-retention').textContent).toContain(
+      'usual retention schedule',
+    )
+    expect(screen.getByTestId('subscription-pause-reminder').textContent).toBe(
+      'The billing contact is reminded 3 days before the resume, on 2026-03-12.',
     )
   })
 })

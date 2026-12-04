@@ -147,6 +147,11 @@ describe('changing the row', () => {
     // Two whole periods from the renewal date, in the same month arithmetic the period uses.
     expect(monthsBetween(periodEnd, pauseBody.resumeAt)).toBe(2)
     expect(pauseBody.mechanism).toBe('app-skips-the-charge')
+    expect(pauseBody.limitsWhilePaused).toBe('free')
+    expect(pauseBody.retentionLine).toMatch(/retention schedule/)
+    expect(pauseBody.reminderOn).toBe(
+      new Date(new Date(pauseBody.resumeAt).getTime() - 3 * 86_400_000).toISOString().slice(0, 10),
+    )
     expect(pauseBody.subscription.state).toBe('paused')
 
     const afterPause = await read()

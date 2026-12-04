@@ -103,6 +103,60 @@ describe('LibrarySearch', () => {
     )
   })
 
+  it('slow: keeps the results that arrived and says which kind did not finish', async () => {
+    answer({
+      state: 'timeout',
+      pendingKinds: ['ink'],
+      matched: 1,
+      shown: 1,
+      groups: [
+        {
+          kind: 'document',
+          labelKey: 'l6.search.kind.document',
+          hits: [
+            {
+              id: 'd1',
+              title: 'Method of loci notes',
+              href: '/library/d1',
+              snippet: '',
+              fields: [],
+            },
+          ],
+          matched: 1,
+          truncated: false,
+        },
+      ],
+    })
+    mount()
+    await waitFor(() =>
+      expect(document.querySelector('[data-state="timeout"]')?.textContent).toMatch(
+        /These results arrived; not finished: .+/,
+      ),
+    )
+    expect(document.querySelector('[data-state="timeout"]')?.textContent).not.toMatch(
+      /nothing|no match/i,
+    )
+  })
+
+  it('slow: a kind still running at the end reads "could not read", never an empty list', async () => {
+    answer({ state: 'partial', pendingKinds: ['attachment'] })
+    mount()
+    await waitFor(() =>
+      expect(document.querySelector('[data-state="partial"]')?.textContent).toMatch(
+        /Could not read: Attached file\. The rest is shown\./,
+      ),
+    )
+  })
+
+  it('index not built: says the index is rebuilding when it is building rather than missing', async () => {
+    answer({ state: 'building', indexState: 'building' })
+    mount()
+    await waitFor(() => expect(document.querySelector('[data-state="building"]')).not.toBeNull())
+    const text = document.querySelector('[data-state="building"]')?.textContent ?? ''
+    expect(text).toMatch(/still being rebuilt.*Everything else was\./s)
+    expect(text).not.toMatch(/has not been built/)
+  })
+
   it('says the index is missing and which kind was skipped', async () => {
     answer({ state: 'building', indexState: 'missing', skippedKinds: ['attachment'] })
     mount()

@@ -22,11 +22,19 @@
 import { useCallback, useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { CalendarClock } from 'lucide-react'
+import { RESUME_REMINDER_DAYS } from '@learning-hub/core/billing/pause'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Button, Callout, Panel, Skeleton, TextField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 const STEP_UP_CODE = 'billing.subscription.step_up_required'
+
+/** The day the billing contact hears about the resume: the reminder lead before the resume date. */
+function reminderDay(pauseUntil: string): string {
+  return new Date(new Date(pauseUntil).getTime() - RESUME_REMINDER_DAYS * 86_400_000)
+    .toISOString()
+    .slice(0, 10)
+}
 
 interface SubscriptionLineView {
   key: string
@@ -157,7 +165,20 @@ export function SubscriptionSection({ workspaceId }: { workspaceId?: string }) {
             </p>
           ) : null}
           {row.state === 'paused' ? (
-            <p className="text-xs text-tertiary">{t.t('s6l.billing.pauseNote')}</p>
+            <>
+              <p className="text-xs text-tertiary">{t.t('s6l.billing.pauseNote')}</p>
+              <p className="text-xs text-tertiary" data-testid="subscription-pause-retention">
+                {t.t('s6al.billing.pauseRetention')}
+              </p>
+              {row.pauseUntil !== null ? (
+                <p className="text-xs text-tertiary" data-testid="subscription-pause-reminder">
+                  {t.t('s6al.billing.pauseReminder', {
+                    count: RESUME_REMINDER_DAYS,
+                    date: reminderDay(row.pauseUntil),
+                  })}
+                </p>
+              ) : null}
+            </>
           ) : null}
 
           <div className="flex flex-wrap gap-2 pt-1">

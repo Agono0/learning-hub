@@ -246,6 +246,9 @@ export const POST = withRoute(async (req: Request) => {
       mechanism: decision.mechanism,
       mechanismNote: decision.mechanismNote,
       onSilence: decision.onSilence,
+      limitsWhilePaused: decision.limitsWhilePaused,
+      retentionLine: decision.retentionLine,
+      reminderOn: decision.reminderOn,
       subscription: next,
     })
   }
