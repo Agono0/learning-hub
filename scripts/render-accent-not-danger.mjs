@@ -33,6 +33,10 @@ const grade = 'rounded-2xl border p-2 text-center text-sm border-neutral-200 bg-
 const picked = grade + ' ring-2 ring-(--ac-mid)'
 const pill = 'shrink-0 rounded-full bg-(--ac-soft) px-2 py-0.5 text-xs font-medium text-(--ac-strong)'
 
+const selectedCard = 'p-3 rounded-lg border text-start border-indigo-500 bg-indigo-50/80 dark:bg-indigo-950/30 shadow-xs'
+const dictating = 'flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium border-neutral-300 bg-neutral-100 text-strong dark:border-(--hub-border) dark:bg-(--hub-panel-2)'
+const listening = 'relative flex h-16 w-16 items-center justify-center rounded-full bg-indigo-500/10 ring-4 ring-rose-500 animate-pulse'
+
 export function html() {
   return renderToStaticMarkup(
     React.createElement('div', { className: 'space-y-4 panel p-4' },
@@ -41,6 +45,10 @@ export function html() {
       React.createElement('div', { className: 'flex items-center justify-between gap-2', 'data-row': 'practice' },
         React.createElement('a', { href: '#', className: link, 'data-probe': 'link' }, 'Make it count'),
         React.createElement(Button, null, 'Finish')),
+      React.createElement('div', { className: 'flex items-center gap-3' },
+        React.createElement('div', { className: selectedCard }, React.createElement('span', { className: 'text-xs font-bold text-indigo-900 dark:text-indigo-200' }, 'Matter / entity')),
+        React.createElement('button', { className: dictating }, React.createElement('span', { className: 'h-2 w-2 rounded-full bg-rose-500' }), 'Listening'),
+        React.createElement('div', { className: listening }, React.createElement('span', { className: 'text-xs' }, 'mic'))),
       React.createElement('div', { className: 'flex items-center gap-3' },
         React.createElement('button', { className: pill, 'data-probe': 'pill' }, 'Move to today'),
         React.createElement(Button, { variant: 'danger' }, 'Delete'))))
@@ -77,7 +85,7 @@ mkdirSync(shotDir, { recursive: true })
 const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome' })
 const fills = {}
 for (const mode of ['light', 'dark']) {
-  const page = await browser.newPage({ viewport: { width: 360, height: 420 } })
+  const page = await browser.newPage({ viewport: { width: 420, height: 520 } })
   await page.setContent(
     `<!doctype html><html lang="en" dir="ltr" class="${mode === 'dark' ? 'dark' : ''}"><head><meta charset="utf-8"><style>${css}</style></head><body class="p-3"><main>${html()}</main></body></html>`,
     { waitUntil: 'load' },

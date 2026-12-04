@@ -622,7 +622,7 @@ export function ProductiveFailureStudio() {
                   onClick={() => setImpasseReported(true)}
                   className={`px-3 py-1.5 rounded-lg border text-xs min-h-[44px] ${
                     impasseReported === true
-                      ? 'border-rose-500 bg-rose-50/40 dark:bg-rose-950/20 text-strong font-semibold'
+                      ? 'border-indigo-500 bg-indigo-50/40 dark:bg-indigo-950/20 text-strong font-semibold'
                       : 'border-neutral-200 dark:border-(--hub-border) text-secondary'
                   }`}
                 >
@@ -673,14 +673,14 @@ export function ProductiveFailureStudio() {
                       onClick={() => handleToggleBoundary(boundary)}
                       className={`p-2.5 rounded-lg border text-start text-xs transition-colors flex items-center gap-2 ${
                         isChecked
-                          ? 'border-rose-500/50 bg-rose-50/30 dark:bg-rose-950/20 text-strong font-medium'
+                          ? 'border-indigo-500/50 bg-indigo-50/30 dark:bg-indigo-950/20 text-strong font-medium'
                           : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) text-secondary hover:border-neutral-300'
                       }`}
                     >
                       <div
                         className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${
                           isChecked
-                            ? 'bg-rose-500 border-rose-500 text-white'
+                            ? 'bg-indigo-500 border-indigo-500 text-white'
                             : 'border-neutral-300 dark:border-neutral-600'
                         }`}
                       >
@@ -708,7 +708,7 @@ export function ProductiveFailureStudio() {
                   value={failureMode}
                   onChange={(e) => setFailureMode(e.target.value)}
                   placeholder="e.g. Summing differences from the mean produces exactly 0 due to center-of-gravity balance..."
-                  className="w-full text-xs rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel-2) text-strong p-2.5 focus:outline-none focus:ring-1 focus:ring-rose-500"
+                  className="w-full text-xs rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel-2) text-strong p-2.5 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                 />
               </div>
 
@@ -725,7 +725,7 @@ export function ProductiveFailureStudio() {
                   value={knowledgeGap}
                   onChange={(e) => setKnowledgeGap(e.target.value)}
                   placeholder="e.g. We need a mathematical operation that eliminates negative signs without creating non-differentiable absolute value corners..."
-                  className="w-full text-xs rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel-2) text-strong p-2.5 focus:outline-none focus:ring-1 focus:ring-rose-500"
+                  className="w-full text-xs rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel-2) text-strong p-2.5 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                 />
               </div>
             </div>
