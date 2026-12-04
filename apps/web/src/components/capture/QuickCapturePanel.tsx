@@ -127,6 +127,16 @@ function bumpCounters(now: number): void {
 interface LinkFacts {
   title: string | null
   summary: string | null
+  /**
+   * CNV-001: what the page lost on the way to text, from the same fetch that gave the title. It
+   * travels with the capture so the inbox can report it; null when the answer carried none.
+   */
+  conversion: {
+    state: string
+    losses: Record<string, number>
+    sourceChars: number
+    textChars: number
+  } | null
 }
 
 export function QuickCapturePanel({
@@ -276,18 +286,23 @@ export function QuickCapturePanel({
           const decision = nextEnrichment(item)
           if (decision.kind !== 'run') break
           try {
-            const res = await apiSend<{ ok: boolean; title: string; summary: string | null }>(
-              '/api/capture/link',
-              'POST',
-              { url, extract: 'title' },
-            )
+            const res = await apiSend<{
+              ok: boolean
+              title: string
+              summary: string | null
+              conversion?: LinkFacts['conversion']
+            }>('/api/capture/link', 'POST', { url, extract: 'title' })
             if (cancelled) return
             item = applyEnrichment(
               item,
               { title: res.title, summary: res.summary, thumbnailRef: null },
               Date.now(),
             )
-            setFacts({ title: res.title, summary: res.summary })
+            setFacts({
+              title: res.title,
+              summary: res.summary,
+              conversion: res.conversion ?? null,
+            })
             setEnrichState('done')
             break
           } catch {
@@ -314,6 +329,7 @@ export function QuickCapturePanel({
       await apiSend('/api/hud/capture', 'POST', {
         ...quickCapturePayload(view),
         ...(facts?.title ? { sourceTitle: facts.title } : {}),
+        ...(facts?.conversion ? { conversion: facts.conversion } : {}),
       })
       writeDraft(null)
       bumpCounters(Date.now())

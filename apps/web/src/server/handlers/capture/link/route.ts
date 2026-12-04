@@ -15,7 +15,7 @@
  * Nothing here echoes the URL, the title or a size into a refusal text.
  */
 import { z } from 'zod'
-import { extractArticleFromHtml } from '@learning-hub/core'
+import { extractArticleFragment } from '@learning-hub/core'
 import {
   MAX_ARTICLE_BYTES,
   MIN_READABLE_CHARS,
@@ -76,11 +76,14 @@ export const POST = withRoute(async (req: Request) => {
     return Response.json({ ...early, event }, { status: early.status })
   }
 
-  const article = extractArticleFromHtml(fetched.text, fetched.finalUrl)
+  // CNV-001: the fidelity converter, so the answer carries what the page lost on the way to text
+  // and not only the text. The loss list is what a capture row keeps beside its body.
+  const article = extractArticleFragment(fetched.text, fetched.finalUrl)
+  const markdown = article.conversion.markdown
   const late = classifyImport({
     kind: 'article',
     bytes: fetched.bytes,
-    readableChars: article.content.length < MIN_READABLE_CHARS ? article.content.length : undefined,
+    readableChars: markdown.length < MIN_READABLE_CHARS ? markdown.length : undefined,
   })
   if (late) {
     const event = refusalEvent('article', late)
@@ -91,9 +94,17 @@ export const POST = withRoute(async (req: Request) => {
     ok: true,
     url: fetched.finalUrl,
     title: article.title,
-    summary: firstSentence(article.content),
+    summary: firstSentence(markdown),
     // The body only leaves the server for a preview, never for a title lookup.
-    markdown: body.extract === 'article' ? article.content : null,
-    chars: article.content.length,
+    markdown: body.extract === 'article' ? markdown : null,
+    chars: markdown.length,
+    // CNV-001 and CNV-007: the state and the per-kind losses the item reports, so a caller that
+    // saves the capture can keep them instead of throwing the conversion away.
+    conversion: {
+      state: article.conversion.state,
+      losses: article.conversion.losses,
+      sourceChars: article.conversion.sourceChars,
+      textChars: article.conversion.textChars,
+    },
   })
 })

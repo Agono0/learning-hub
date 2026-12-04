@@ -5,7 +5,13 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { ACCEPTED_CAP, firstLoadBytes, regressions, routePathOf } from './check-route-bytes.mjs'
+import {
+  ACCEPTED_CAP,
+  baselineGuards,
+  firstLoadBytes,
+  regressions,
+  routePathOf,
+} from './check-route-bytes.mjs'
 
 const GATE = join(dirname(fileURLToPath(import.meta.url)), 'check-route-bytes.mjs')
 
@@ -147,7 +153,10 @@ test('the accepted map is capped at two, and the cap bites with or without a sta
   assert.deepEqual(
     regressions(
       rows,
-      { ...threeAccepted, acceptedCapReason: 'two routes share one cause and land in different PRs' },
+      {
+        ...threeAccepted,
+        acceptedCapReason: 'two routes share one cause and land in different PRs',
+      },
       { pct: 2, kb: 8 },
     ).map((failure) => failure.kind),
     ['accepted-cap-exceeded'],
@@ -235,4 +244,52 @@ test('the gate goes red on a route that grows past its recorded bytes, and green
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
+})
+
+test('baselineGuards fails an emptied baseline and a shrunk one, with the counts', () => {
+  const rows = Array.from({ length: 30 }, (_, i) => ({ route: `/r${i}`, bytes: 1000 }))
+  const full = { routes: Object.fromEntries(rows.map((r) => [r.route, 1000])) }
+  assert.deepEqual(
+    baselineGuards(
+      rows,
+      full,
+      rows.map((r) => r.route),
+    ),
+    [],
+  )
+
+  const empty = baselineGuards(rows, { accepted: {} }, null)
+  assert.equal(empty.length, 1)
+  assert.deepEqual([empty[0].kind, empty[0].before, empty[0].after], ['baseline-empty', 0, 30])
+
+  const kept = Object.fromEntries(rows.slice(0, 20).map((r) => [r.route, 1000]))
+  const shrank = baselineGuards(
+    rows,
+    { routes: kept },
+    rows.map((r) => r.route),
+  )
+  assert.deepEqual(
+    shrank.map((f) => [f.kind, f.before, f.after, f.count]),
+    [['baseline-shrank', 30, 20, 10]],
+  )
+
+  // a route removed from the tree is not a drop, and a handful of drops is tolerated
+  const gone = rows.slice(0, 29)
+  assert.deepEqual(
+    baselineGuards(
+      gone,
+      { routes: Object.fromEntries(gone.map((r) => [r.route, 1])) },
+      rows.map((r) => r.route),
+    ),
+    [],
+  )
+  const few = Object.fromEntries(rows.slice(0, 26).map((r) => [r.route, 1000]))
+  assert.deepEqual(
+    baselineGuards(
+      rows,
+      { routes: few },
+      rows.map((r) => r.route),
+    ),
+    [],
+  )
 })

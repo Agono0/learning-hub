@@ -55,6 +55,11 @@ import { blockedSender } from '@learning-hub/core/capture/abuse'
 import { classifyEmail, oversizeResponse } from '@learning-hub/core/capture/email-rules'
 import { afterGrace, MAIL_DOMAIN } from '@learning-hub/core/capture/mail-address'
 import { mailLimit } from '@learning-hub/core/capture/mail-limits'
+import {
+  mailStaysInert,
+  plainMailLinks,
+  storedMailBody,
+} from '@learning-hub/core/capture/mail-policy'
 import { plainText } from '@learning-hub/core/convert/html'
 import { constantTimeEqual } from '@learning-hub/core/crypto-sync'
 import { createInboundRateTracker, hashPathToken } from '@learning-hub/core/webhooks/inbound'
@@ -250,6 +255,22 @@ export const POST = withRoute(async (req: Request) => {
     return Response.json({ ok: true, accepted: false, code: 'signature_only' })
   }
 
+  // EML-005: mail is untrusted text, and this is the boundary where that is decided. The body is
+  // stored exactly as it arrived, links in it are plain and never prefetched, and nothing in it
+  // runs: no automation, no script. Taking the three answers here means a later change that starts
+  // acting on a mail body has to contradict one of them in this file rather than somewhere else.
+  const inert = storedMailBody(verdict.body)
+  const links = plainMailLinks(inert.stored)
+  const effects = mailStaysInert()
+  if (inert.executed !== false || links.prefetched !== 0 || effects.automation !== false) {
+    // A bug in this file, not a situation a sender can cause: one of the policy answers stopped
+    // saying what it says. Do NOT make this pass by editing the expected values above; the answers
+    // are the guarantee. The sender gets the same neutral refusal as everywhere else, and the
+    // reason is recorded for the owner.
+    captureMailRepo.recordEvent('policy-violated', now)
+    return refuse(500, 'refused')
+  }
+
   // Over a limit the message is held whole, in its own table, and is never a capture.
   const usage = captureMailRepo.usageFor(
     address.id,
@@ -264,7 +285,7 @@ export const POST = withRoute(async (req: Request) => {
       messageId: body.messageId,
       sender: body.from,
       subject: body.subject,
-      body: verdict.body,
+      body: inert.stored,
       byteSize: body.sizeBytes,
       reason: limit.reason,
       receivedAt: now,
@@ -286,7 +307,7 @@ export const POST = withRoute(async (req: Request) => {
   // message row that points at it.
   const filing = aliasFiling(address, 'inbox')
   const { capture, duplicate } = createQuickCaptureOnce({
-    text: verdict.body,
+    text: inert.stored,
     sourceUrl: null,
     sourceTitle: body.subject,
     tags: filing.tags,

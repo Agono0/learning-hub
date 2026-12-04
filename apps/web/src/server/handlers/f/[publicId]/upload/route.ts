@@ -9,7 +9,17 @@
  * check writes nothing. Rules come from `settings.uploads` (owner opt-in). Public path (by link id), not by internal form id.
  */
 import { z } from 'zod'
-import { getFormByPublicId, storeUpload, countAbuseEvent, uploadBytesSince } from '@learning-hub/db'
+import {
+  countAbuseEvent,
+  getFormByPublicId,
+  resolveWorkspaceEntitlements,
+  storeUpload,
+  uploadBytesSince,
+  workspaceStorageBytes,
+} from '@learning-hub/db'
+import { checkHostedWrite } from '@learning-hub/core/plans'
+import { en as l7Copy } from '@learning-hub/core/i18n/catalogs/lanes/l7-forms-export'
+import { recordHostedStorageLevel } from '@/server/plan-guard'
 import {
   checkUpload,
   effectiveDailyCap,
@@ -73,7 +83,27 @@ export const POST = withRoute(async (req: Request) => {
       { status: 429 },
     )
   }
+  // The plan's hosted-storage limit (ENT-003; PLN-006 counts bytes of hosted content). A responder
+  // filling someone else's form cannot act on the owner's plan and FRS-001 rule 8 keeps the
+  // workspace's internals out of the public path, so the answer here is neutral: the real reason is
+  // counted for the owner, who sees it on their own usage screen.
+  const planCheck = checkHostedWrite({
+    limitKey: 'hosted_storage_bytes',
+    entitlements: resolveWorkspaceEntitlements(new Date().toISOString(), {
+      workspaceId: form.workspaceId,
+    }).set,
+    usage: workspaceStorageBytes(form.workspaceId),
+    pending: checked.bytes,
+  })
+  if (!planCheck.ok) {
+    countAbuseEvent(form.id, 'plan_limit', new Date().toISOString().slice(0, 10))
+    return Response.json(
+      { error: l7Copy['l7.upload.plan.unavailable'], messageId: 'l7.upload.plan.unavailable' },
+      { status: 429 },
+    )
+  }
   const stored = storeUpload(form.id, body.filename, checked, body.dataBase64)
+  recordHostedStorageLevel(form.workspaceId, Date.now())
   return Response.json(
     { uploadId: stored.uploadId, hash: checked.hash, bytes: checked.bytes, mime: checked.mime },
     { status: 201 },

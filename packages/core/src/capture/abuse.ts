@@ -19,7 +19,7 @@ export function blockedSender(sender: string, block: string[]): AbuseDecision {
 
 /** Repeated abuse is reported in the account security view (rule 4). */
 export function reportAbuse(
-  events: { at: number; kind: 'blocked-sender' | 'unauthorized' | 'burst' }[],
+  events: { at: number; kind: 'blocked-sender' | 'unauthorized' | 'burst' | 'policy-violated' }[],
   threshold = 3,
 ): { reported: boolean; count: number; template: string } {
   const count = events.length

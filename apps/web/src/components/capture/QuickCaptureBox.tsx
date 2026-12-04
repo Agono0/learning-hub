@@ -131,11 +131,12 @@ export function QuickCaptureBox() {
     <Panel
       title="Quick capture"
       actions={
-        openMs !== null && (
+        // Same as the share sheet: the open budget is a spec claim, so development builds only.
+        process.env.NODE_ENV !== 'production' && openMs !== null ? (
           <Badge tone={opensWithinBudget('desktop', openMs) ? 'success' : 'warning'}>
             open in {openMs} ms
           </Badge>
-        )
+        ) : null
       }
     >
       <div className="flex items-start gap-2">

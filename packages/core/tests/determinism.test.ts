@@ -5,7 +5,7 @@ import {
   PINNED_TEST_TIME_ZONE,
   determinismSummary,
   scanDeterminism,
-} from '../src/tests/determinism'
+} from '../src/test-support/determinism'
 import { seededRandom } from './support/random'
 import { fakeClock } from './support/time'
 

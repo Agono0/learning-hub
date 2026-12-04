@@ -74,7 +74,6 @@ import {
 import {
   SHEET_INTERACTIVE_MS,
   SLOW_OPEN_MS,
-  initialisation,
   languageSource,
   slowOpen,
   withinTarget,
@@ -408,11 +407,13 @@ export function ShareStudio() {
     <Panel
       title="Share sheet"
       actions={
-        openMs !== null && (
+        // The sheet's open budget is a spec claim (SNB-001), not product copy: /capture/share is a
+        // shipped route, so the readout stays in development builds only.
+        process.env.NODE_ENV !== 'production' && openMs !== null ? (
           <Badge tone={withinTarget(openMs) ? 'success' : 'warning'}>
             opened in {openMs} ms (target {SHEET_INTERACTIVE_MS} ms)
           </Badge>
-        )
+        ) : null
       }
     >
       <div ref={sheetRef} className="space-y-3">
@@ -530,8 +531,8 @@ export function ShareStudio() {
       <div className="space-y-2 rounded-[16px] border border-white/10 p-3 text-sm">
         <div className="font-medium">While the sheet is open</div>
         <p className="text-tertiary">
-          No database and no sync engine start here: {JSON.stringify(initialisation())}. Language
-          comes from{' '}
+          Nothing opens behind the sheet: no database and no sync engine start here, and it is
+          styled from design tokens alone. Language comes from{' '}
           {languageSource(false, typeof navigator === 'undefined' ? 'en' : navigator.language)}{' '}
           until the account settings arrive.
         </p>

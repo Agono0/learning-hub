@@ -19,6 +19,7 @@ import {
   validateRule,
   type PausedReason,
   type RuleDraft,
+  type RuleSource,
   type RunResult,
 } from '@learning-hub/core/automations'
 import { randomUUID } from 'node:crypto'
@@ -34,8 +35,8 @@ import {
 const newId = (p: string) => `${p}_${randomUUID().replace(/-/g, '').slice(0, 20)}`
 
 /** Validate fully (shape, catalog, action params) and return the cleaned draft. */
-export function checkDraft(input: unknown): RuleDraft {
-  const draft = validateRule(input)
+export function checkDraft(input: unknown, source?: RuleSource): RuleDraft {
+  const draft = validateRule(input, source ? { source } : {})
   assertValidTrigger(draft.trigger)
   for (const a of draft.actions) assertValidAction(a)
   return draft
@@ -48,11 +49,13 @@ export function createRule(
     draft: unknown
     /** The template the draft came from, recorded for explanation only (AUA-003 rule 8). */
     template?: { id: string; version: number }
+    /** Where the draft came from, so a mail-reading rule from a template is refused (EML-005). */
+    source?: RuleSource
     now?: number
   },
   db: LearningHubDB = getDb(),
 ): AutomationRuleRow {
-  const d = checkDraft(input.draft)
+  const d = checkDraft(input.draft, input.source)
   const count = db
     .select({ n: sql<number>`count(*)` })
     .from(automationRules)

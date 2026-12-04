@@ -147,7 +147,7 @@ export function ComparePanel({
                   segment.op === 'added'
                     ? 'bg-emerald-500/20 text-status-success-text'
                     : segment.op === 'removed'
-                      ? 'bg-rose-500/20 text-danger-text line-through'
+                      ? 'bg-danger-soft text-danger-text line-through'
                       : ''
                 }
               >
@@ -162,7 +162,7 @@ export function ComparePanel({
                 <li
                   key={change.index}
                   className={`rounded-lg border px-2 py-1 ${
-                    change.index === current ? 'border-primary/50' : 'border-(--hub-border)'
+                    change.index === current ? 'border-(--ac-strong)' : 'border-neutral-200 dark:border-(--hub-border)'
                   }`}
                 >
                   <span className="text-xs text-tertiary">{change.index + 1}.</span>{' '}

@@ -16,6 +16,7 @@
  * - The copy rides with the billing contact's send, never instead of it (rule 3).
  * - The list shows each address's confirmation state to the owner (rule 4).
  */
+import { message, type Message } from '../i18n/message'
 
 /** Stated small bound on the list (rule 1). */
 export const MAX_EXTRA_RECIPIENTS = 5
@@ -40,7 +41,7 @@ export type AddRecipientDecision =
       confirmationMailSent: true
       event: 'invoice.recipient_added'
     }
-  | { ok: false; reason: string }
+  | { ok: false; reason: Message }
 
 /** Add one address. Owner only, re-authenticated, bounded (rules 1 and 2). */
 export function decideAddRecipient(input: {
@@ -50,20 +51,23 @@ export function decideAddRecipient(input: {
   rawAddress: string
 }): AddRecipientDecision {
   if (!input.actorIsOwner) {
-    return { ok: false, reason: 'only the owner edits the invoice recipient list' }
+    return { ok: false, reason: message('billing.records.refusal.recipient-owner') }
   }
   if (!input.reauthenticated) {
-    return { ok: false, reason: 'changing who receives invoices needs a fresh sign-in' }
+    return { ok: false, reason: message('billing.records.refusal.recipient-reauth') }
   }
   const address = normalizeAddress(input.rawAddress)
   if (!ADDRESS.test(address)) {
-    return { ok: false, reason: 'that does not look like an email address' }
+    return { ok: false, reason: message('billing.records.refusal.recipient-format') }
   }
   if (input.existing.some((r) => normalizeAddress(r.address) === address)) {
-    return { ok: false, reason: 'that address is already on the list' }
+    return { ok: false, reason: message('billing.records.refusal.recipient-duplicate') }
   }
   if (input.existing.length >= MAX_EXTRA_RECIPIENTS) {
-    return { ok: false, reason: `the list holds at most ${MAX_EXTRA_RECIPIENTS} addresses` }
+    return {
+      ok: false,
+      reason: message('billing.records.refusal.recipient-limit', { max: MAX_EXTRA_RECIPIENTS }),
+    }
   }
   return {
     ok: true,
@@ -81,11 +85,12 @@ export function decideConfirmRecipient(input: {
   tokenMatches: boolean
 }):
   | { ok: true; recipients: ExtraRecipient[]; event: 'invoice.recipient_confirmed' }
-  | { ok: false; reason: string } {
+  | { ok: false; reason: Message } {
   const address = normalizeAddress(input.address)
   const found = input.existing.find((r) => normalizeAddress(r.address) === address)
-  if (!found) return { ok: false, reason: 'that address is not on the list' }
-  if (!input.tokenMatches) return { ok: false, reason: 'the confirmation link does not match' }
+  if (!found) return { ok: false, reason: message('billing.records.refusal.recipient-missing') }
+  if (!input.tokenMatches)
+    return { ok: false, reason: message('billing.records.refusal.recipient-token') }
   return {
     ok: true,
     recipients: input.existing.map((r) =>
@@ -100,14 +105,14 @@ export function decideRemoveRecipient(input: {
   actorIsOwner: boolean
   existing: readonly ExtraRecipient[]
   address: string
-}): { ok: true; recipients: ExtraRecipient[] } | { ok: false; reason: string } {
+}): { ok: true; recipients: ExtraRecipient[] } | { ok: false; reason: Message } {
   if (!input.actorIsOwner) {
-    return { ok: false, reason: 'only the owner edits the invoice recipient list' }
+    return { ok: false, reason: message('billing.records.refusal.recipient-owner') }
   }
   const address = normalizeAddress(input.address)
   const next = input.existing.filter((r) => normalizeAddress(r.address) !== address)
   if (next.length === input.existing.length)
-    return { ok: false, reason: 'that address is not on the list' }
+    return { ok: false, reason: message('billing.records.refusal.recipient-missing') }
   return { ok: true, recipients: next }
 }
 

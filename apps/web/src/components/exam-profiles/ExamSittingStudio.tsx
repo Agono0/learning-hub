@@ -20,13 +20,37 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import Link from 'next/link'
-import { Check, ChevronLeft, ChevronRight, Clock, Flag, Send, ShieldAlert } from 'lucide-react'
-import { timerView } from '@learning-hub/core'
+import {
+  Accessibility,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Flag,
+  Send,
+  ShieldAlert,
+} from 'lucide-react'
+import {
+  EXAM_AIDS,
+  announceEvent,
+  carriesTashkeel,
+  examKeyAction,
+  mapStateSummary,
+  navigationAnnouncement,
+  resolveExamAids,
+  submitControl,
+  tashkeelView,
+  timerView,
+  examRules,
+  type ExamAid,
+  type TashkeelMode,
+} from '@learning-hub/core'
 import type { ExamAnswerRecord, PaperScore } from '@learning-hub/core/exam-profiles'
 import { plainMathText } from '@learning-hub/core/notation'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
-import { Button, Callout, EmptyState, PageHeader, Panel, Sheet, Skeleton } from '@/ui'
+import { readAidPrefs, writeAidPrefs } from '@/lib/exam-a11y-prefs'
+import { Button, Callout, EmptyState, PageHeader, Panel, Sheet, Skeleton, Toggle } from '@/ui'
 import { ExamReviewPanel } from './ExamReviewPanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
@@ -89,6 +113,25 @@ interface SubmitResponse {
   }>
   excludedCardIds: number[]
 }
+
+/**
+ * The aids this screen can turn on itself (ARE-122). Everything else in
+ * `EXAM_AIDS` is either always in force here (screen-reader announcements, one
+ * question per screen, 44 pixel targets) or set by the exam rather than by the
+ * learner (extra time), and the panel says so instead of offering a switch that
+ * would do nothing.
+ */
+const AID_ROWS: ReadonlyArray<{ aid: ExamAid; labelKey: string }> = [
+  { aid: 'reading_support', labelKey: 'exam.sitting.readingSupport' },
+  { aid: 'tashkeel_display', labelKey: 'exam.sitting.tashkeel' },
+  { aid: 'simplified_results', labelKey: 'exam.sitting.simplifiedResults' },
+]
+
+/** The documented submit shortcut (ARE-121 rule 3); the confirm sheet is what makes it safe. */
+const SUBMIT_CONTROL = submitControl('Ctrl+Enter')
+
+/** How long before the end the time warning is spoken (ARE-120 rule 3). */
+const WARNING_WINDOW_MS = 120_000
 
 function isAnswered(record: ExamAnswerRecord | undefined): boolean {
   if (!record || record.value === null) return false
@@ -160,6 +203,15 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'failed'>('idle')
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [result, setResult] = useState<SubmitResponse | null>(null)
+  const [aidPrefs, setAidPrefs] = useState<string[]>(() => readAidPrefs())
+  const [aidsOpen, setAidsOpen] = useState(false)
+  const [showBreakdown, setShowBreakdown] = useState(false)
+  const [polite, setPolite] = useState('')
+  const [assertive, setAssertive] = useState('')
+  const [hideTashkeel, setHideTashkeel] = useState(false)
+  const lastAutosaveAt = useRef<number | null>(null)
+  const warned = useRef(false)
+  const mapRef = useRef<HTMLDivElement | null>(null)
 
   const answersRef = useRef(answers)
   answersRef.current = answers
@@ -218,6 +270,13 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
         changeCounts.current.set(record.cardId, record.changes ?? 0)
       }
       setSaveState('saved')
+      // ARE-120 rule 3: a confirmation is polite and spoken at most once a
+      // minute, because a chatty announcer is worse than a silent one.
+      const said = announceEvent('autosave', lastAutosaveAt.current, Date.now())
+      if (!said.deduped) {
+        lastAutosaveAt.current = Date.now()
+        setPolite(said.keys.map((key) => t(key, said.params)).join('. '))
+      }
     },
     onError: () => setSaveState('failed'),
   })
@@ -338,6 +397,45 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
     if (!firstSeen.current.has(currentCardId)) firstSeen.current.set(currentCardId, Date.now())
   }, [currentCardId])
 
+  // ARE-122 to ARE-125: the aids this sitting may turn on. The profile carries
+  // no aid lock yet, so every aid the exam knows is allowed; a lock arrives with
+  // the profile field and this call already takes it.
+  const aids = resolveExamAids({ profileAllowed: EXAM_AIDS, userPrefs: aidPrefs })
+  const aidActive = (aid: ExamAid) => aids.active.includes(aid)
+  const toggleAid = (aid: ExamAid) => {
+    const next = aidActive(aid) ? aidPrefs.filter((pref) => pref !== aid) : [...aidPrefs, aid]
+    setAidPrefs(next)
+    writeAidPrefs(next)
+  }
+
+  // ARE-120 rule 4: the map's state as counts, so it never rests on colour.
+  const mapSummary = mapStateSummary(
+    questions.map((question) => ({
+      answered: isAnswered(answers[question.cardId]),
+      flagged: flagged.has(question.cardId),
+    })),
+  )
+
+  const say = useCallback(
+    (keys: readonly string[], params: Record<string, string | number>) =>
+      keys.map((key) => t(key, params)).join('. '),
+    [t],
+  )
+
+  /** The group label on the question panel (ARE-120 rule 1). */
+  const groupLabel = current
+    ? say(
+        [
+          'exam.a11y.question.position',
+          isAnswered(answers[current.cardId])
+            ? 'exam.a11y.question.answered'
+            : 'exam.a11y.question.unanswered',
+          ...(flagged.has(current.cardId) ? ['exam.a11y.question.flagged'] : []),
+        ],
+        { index: index + 1, total: questions.length },
+      )
+    : ''
+
   const goTo = (next: number) => {
     if (!current) return
     const target = questions[next]
@@ -353,7 +451,77 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
       }
     }
     setIndex(next)
+    // ARE-120 rule 2: a move announces the question arrived at, never the one left.
+    const arrived = navigationAnnouncement({
+      index: next + 1,
+      total: questions.length,
+      answered: isAnswered(answers[target.cardId]),
+      flagged: flagged.has(target.cardId),
+    })
+    setPolite(say(arrived.keys, arrived.params))
   }
+
+  // ARE-120 rule 3: the time warning interrupts, once, when the last two
+  // minutes start.
+  useEffect(() => {
+    if (!running || warned.current || remainingMs > WARNING_WINDOW_MS) return
+    warned.current = true
+    const said = announceEvent('time_warning', null, Date.now())
+    setAssertive(say(said.keys, said.params))
+  }, [running, remainingMs, say])
+
+  /** ARE-121 rule 2: F flags the question on screen. */
+  const toggleFlag = useCallback(() => {
+    if (currentCardId === null) return
+    setFlagged((prev) => {
+      const copy = new Set(prev)
+      if (copy.has(currentCardId)) copy.delete(currentCardId)
+      else copy.add(currentCardId)
+      return copy
+    })
+  }, [currentCardId])
+
+  /** M puts the keyboard on the question map, where Enter jumps. */
+  const focusMap = useCallback(() => {
+    const selected = mapRef.current?.querySelector<HTMLElement>(
+      '[role="tab"][aria-selected="true"]',
+    )
+    ;(selected ?? mapRef.current?.querySelector<HTMLElement>('[role="tab"]'))?.focus()
+  }, [])
+
+  // ARE-121: the documented keys, and nothing that steals a typing key. The
+  // rule module decides which key does what; this only carries it out, and it
+  // does nothing at all inside a text answer.
+  useEffect(() => {
+    if (!running) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null
+      const tag = target?.tagName ?? ''
+      const inField = tag === 'INPUT' || tag === 'TEXTAREA' || target?.isContentEditable === true
+      const onMap = target?.getAttribute('role') === 'tab'
+      if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+        event.preventDefault()
+        setConfirmOpen(true)
+        return
+      }
+      const action = examKeyAction(event.key, inField ? 'text_answer' : onMap ? 'map' : 'question')
+      if (action === 'flag') {
+        event.preventDefault()
+        toggleFlag()
+      } else if (action === 'next') {
+        event.preventDefault()
+        goTo(Math.min(questions.length - 1, index + 1))
+      } else if (action === 'previous') {
+        event.preventDefault()
+        goTo(Math.max(0, index - 1))
+      } else if (action === 'open_map') {
+        event.preventDefault()
+        focusMap()
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [running, goTo, index, questions.length, toggleFlag, focusMap])
 
   const Back = arabicUi ? ChevronRight : ChevronLeft
   const Forward = arabicUi ? ChevronLeft : ChevronRight
@@ -483,7 +651,15 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
 
         {late > 0 && <Callout tone="warning">{t('exam.result.late', { count: late })}</Callout>}
 
-        {perSection.length > 0 && (
+        {/* ARE-124 rule 3 / examResultsView: with the short result chosen, the
+            breakdown stays one tap away rather than arriving with the score. */}
+        {perSection.length > 0 && aidActive('simplified_results') && !showBreakdown && (
+          <Button variant="secondary" onClick={() => setShowBreakdown(true)}>
+            {t('exam.sitting.showBreakdown')}
+          </Button>
+        )}
+
+        {perSection.length > 0 && (!aidActive('simplified_results') || showBreakdown) && (
           <Panel className="space-y-3 p-5">
             <h2 className="text-sm font-semibold">{t('exam.result.perSection')}</h2>
             <ul className="space-y-2">
@@ -527,8 +703,14 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
     )
   }
 
-  const urgent = remainingMs < 120_000
+  const urgent = remainingMs < WARNING_WINDOW_MS
   const answer = answers[current.cardId]
+  const readingSupport = aidActive('reading_support')
+  const tashkeelMode: TashkeelMode = hideTashkeel ? 'none' : 'original'
+  const promptHasTashkeel = carriesTashkeel(current.prompt)
+  const promptText = promptHasTashkeel
+    ? tashkeelView(current.prompt, tashkeelMode).text
+    : current.prompt
 
   return (
     <MotionSurface id="exam.in-progress" className="contents">
@@ -537,9 +719,9 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
           title={profileName || t('exam.sitting.title')}
           subtitle={t('exam.sitting.answered', { answered: answeredCount })}
           actions={
-            <Button variant="secondary" onClick={() => setConfirmOpen(true)}>
-              <Send className="me-1 size-4" aria-hidden />
-              {t('exam.sitting.submit')}
+            <Button variant="secondary" onClick={() => setAidsOpen(true)}>
+              <Accessibility className="me-1 size-4" aria-hidden />
+              {t('exam.sitting.aids')}
             </Button>
           }
         />
@@ -580,6 +762,7 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
           </div>
 
           <div
+            ref={mapRef}
             role="tablist"
             aria-label={t('exam.sitting.title')}
             className="flex flex-wrap gap-1.5"
@@ -618,7 +801,11 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
                       )
                     tabs?.[next]?.focus()
                   }}
-                  className={`relative size-9 min-h-9 min-w-9 rounded-xl text-xs font-medium transition-colors ${
+                  style={{
+                    minWidth: examRules.aids.MIN_TARGET_PX,
+                    minHeight: examRules.aids.MIN_TARGET_PX,
+                  }}
+                  className={`relative rounded-xl text-xs font-medium transition-colors ${
                     isCurrent
                       ? 'bg-indigo-50 font-bold text-ac-text ring-2 ring-indigo-500 dark:bg-indigo-950/80 dark:text-indigo-300'
                       : locked
@@ -637,6 +824,10 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
             })}
           </div>
 
+          <p className="text-xs text-tertiary" data-testid="exam-map-summary">
+            {t(mapSummary.key, mapSummary.params)}
+          </p>
+
           {lockedSections.has(currentSection ?? '') && (
             <p className="inline-flex items-center gap-1.5 text-xs text-status-warning-text">
               <ShieldAlert className="size-3.5" aria-hidden />
@@ -652,14 +843,7 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
             </span>
             <button
               type="button"
-              onClick={() =>
-                setFlagged((prev) => {
-                  const copy = new Set(prev)
-                  if (copy.has(current.cardId)) copy.delete(current.cardId)
-                  else copy.add(current.cardId)
-                  return copy
-                })
-              }
+              onClick={toggleFlag}
               className={`flex items-center gap-1 text-xs font-medium ${
                 flagged.has(current.cardId)
                   ? 'text-status-warning-text'
@@ -671,9 +855,24 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
             </button>
           </div>
 
-          <p className="text-base font-medium leading-relaxed text-strong">
-            <MathText text={current.prompt} />
-          </p>
+          <div role="group" aria-label={groupLabel} data-testid="exam-question-group">
+            <p
+              className={`font-medium text-strong ${
+                readingSupport ? 'text-lg leading-loose tracking-wide' : 'text-base leading-relaxed'
+              }`}
+            >
+              <MathText text={promptText} />
+            </p>
+            {promptHasTashkeel && aidActive('tashkeel_display') && (
+              <button
+                type="button"
+                onClick={() => setHideTashkeel((prev) => !prev)}
+                className="mt-1 text-xs font-medium text-ac-text underline"
+              >
+                {hideTashkeel ? t('exam.sitting.tashkeelShow') : t('exam.sitting.tashkeelHide')}
+              </button>
+            )}
+          </div>
 
           {current.options && current.options.length > 0 ? (
             <div
@@ -719,9 +918,6 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
               <Back className="me-1 size-4" aria-hidden />
               {t('exam.sitting.prev')}
             </Button>
-            <span className="text-xs text-faint">
-              {t('exam.sitting.answered', { answered: answeredCount })}
-            </span>
             <Button
               disabled={index >= questions.length - 1}
               onClick={() => goTo(Math.min(questions.length - 1, index + 1))}
@@ -730,7 +926,57 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
               <Forward className="ms-1 size-4" aria-hidden />
             </Button>
           </div>
+
+          {/* ARE-121 rule 3: submit sits at the end of the tab order, and the
+              documented shortcut opens the same confirm rather than sending. */}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-100 pt-4 dark:border-(--hub-border)">
+            <p className="text-xs text-tertiary">{t('exam.sitting.keysHint')}</p>
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="text-xs text-tertiary">
+                {t('exam.sitting.submitShortcut', { shortcut: SUBMIT_CONTROL.shortcut })}
+              </span>
+              <Button onClick={() => setConfirmOpen(true)} data-testid="exam-submit">
+                <Send className="me-1 size-4" aria-hidden />
+                {t('exam.sitting.submit')}
+              </Button>
+            </div>
+          </div>
         </Panel>
+
+        <div
+          aria-live="polite"
+          aria-atomic="true"
+          className="sr-only"
+          data-testid="exam-announcer-polite"
+        >
+          {polite}
+        </div>
+        <div
+          aria-live="assertive"
+          aria-atomic="true"
+          className="sr-only"
+          data-testid="exam-announcer-assertive"
+        >
+          {assertive}
+        </div>
+
+        <Sheet open={aidsOpen} onClose={() => setAidsOpen(false)} title={t('exam.sitting.aids')}>
+          <p className="text-sm text-secondary">{t('exam.sitting.aidsHint')}</p>
+          <ul className="mt-4 space-y-3">
+            {AID_ROWS.map((row) => (
+              <li key={row.aid}>
+                {/* The app's own switch, so the control sits with its label and is styled in dark. */}
+                <Toggle
+                  label={t(row.labelKey)}
+                  checked={aidActive(row.aid)}
+                  onChange={() => toggleAid(row.aid)}
+                />
+              </li>
+            ))}
+          </ul>
+          <p className="mt-4 text-xs text-tertiary">{t('exam.sitting.aidsAlwaysOn')}</p>
+          <p className="mt-1 text-xs text-tertiary">{t('exam.sitting.aidsExtraTime')}</p>
+        </Sheet>
 
         <Sheet
           open={confirmOpen}

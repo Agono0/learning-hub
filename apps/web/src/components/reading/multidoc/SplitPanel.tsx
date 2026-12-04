@@ -121,8 +121,8 @@ export function SplitPanel({
         data-testid={`pane-${side}`}
         className={`flex h-full min-h-0 min-w-0 flex-col rounded-xl border p-2 ${
           active
-            ? 'border-primary/60 outline outline-2 outline-primary/40'
-            : 'border-(--hub-border)'
+            ? 'border-(--ac-strong) outline outline-2 outline-(--ac-mid)'
+            : 'border-neutral-200 dark:border-(--hub-border)'
         }`}
       >
         <div className="mb-2 flex items-center gap-2">
@@ -143,7 +143,7 @@ export function SplitPanel({
             ))}
           </SelectField>
           {active ? (
-            <span className="rounded-full border border-primary/40 px-2 py-0.5 text-xs text-secondary">
+            <span className="rounded-full border border-(--ac-mid) px-2 py-0.5 text-xs text-secondary">
               {t('l6m.split.activePane')}
             </span>
           ) : null}

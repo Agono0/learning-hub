@@ -35,6 +35,7 @@ import { exemptionTaxLine, type ExemptionState } from './tax-exemption'
 import { creditApplication } from './credit-application'
 import { INVOICE_LANGUAGES, invoiceCopy, resolveInvoiceLanguage } from './invoice-language'
 import { checkTaxId, invoiceRecipients, whoIsBilledLine, type BillingContacts } from './contacts'
+import { message, type Message } from '../i18n/message'
 import { sellerBlock, type SellerIdentity } from './seller-identity'
 import { mailLanguageNote, resolveMailLanguage } from './mail-language'
 import { recipientsForInvoice, type ExtraRecipient } from './recipients'
@@ -47,6 +48,7 @@ import {
   summarizeYear,
   mayDownloadSummary,
   type InvoiceRow as YearInvoiceRow,
+  billingDay,
 } from './year-summary'
 import { keepUntil } from './record-retention'
 import { retentionMaySelect, retentionPassDecision } from './billing-retention'
@@ -194,14 +196,14 @@ export interface IssuePlan {
   exemptionNote: string
 }
 
-export type IssueDecision = { ok: true; plan: IssuePlan } | { ok: false; refusals: string[] }
+export type IssueDecision = { ok: true; plan: IssuePlan } | { ok: false; refusals: Message[] }
 
 /**
  * Decides one invoice record. Every refusal names the rule that refused it, and the whole request is
  * refused rather than partially written: a half-issued invoice is a number consumed for nothing.
  */
 export function decideIssue(input: RecordsInput, request: IssueRequest): IssueDecision {
-  const refusals: string[] = []
+  const refusals: Message[] = []
 
   const seller = sellerBlock({ configured: input.seller })
   if (!seller.ok) refusals.push(seller.reason)
@@ -219,11 +221,13 @@ export function decideIssue(input: RecordsInput, request: IssueRequest): IssueDe
   const lines: OneOffLine[] = []
   for (const line of request.lines) {
     if (line.description.trim() === '') {
-      refusals.push('every line needs a description')
+      refusals.push(message('billing.records.refusal.line-description'))
       continue
     }
     if (!Number.isInteger(line.amountMinor) || line.amountMinor <= 0) {
-      refusals.push(`line "${line.description}" needs a positive whole amount`)
+      refusals.push(
+        message('billing.records.refusal.line-amount', { description: line.description }),
+      )
       continue
     }
     lines.push(
@@ -234,12 +238,16 @@ export function decideIssue(input: RecordsInput, request: IssueRequest): IssueDe
       }),
     )
   }
-  if (lines.length === 0) refusals.push('an invoice needs at least one line')
+  if (lines.length === 0) refusals.push(message('billing.records.refusal.no-lines'))
 
   if (refusals.length > 0) return { ok: false, refusals }
 
   const numbered = nextNumber(input.records, request.prefix, input.now, input.timeZone)
-  if ('error' in numbered) return { ok: false, refusals: [numbered.error] }
+  if ('error' in numbered)
+    return {
+      ok: false,
+      refusals: [message('billing.records.refusal.numbering', { detail: numbered.error })],
+    }
 
   const netMinor = recurringTotalMinor(lines) + oneOffTotalMinor(lines)
   const tax = taxLine({ providerTax: request.providerTax })
@@ -288,7 +296,12 @@ export function voidView(
   input: RecordsInput,
   record: StoredRecord,
   options: { reauthenticated: boolean; reason: string; attemptInFlight: boolean },
-): { allowed: boolean; reason: string | null; mark: string | null; lines: readonly string[] } {
+): {
+  allowed: boolean
+  reason: Message | null
+  mark: string | null
+  lines: readonly string[]
+} {
   const decision = decideVoid({
     actorIsOwner: input.role === 'owner',
     reauthenticated: options.reauthenticated,
@@ -321,13 +334,19 @@ export function correctionView(
   request: { reason: string; correctedAmountMinor: number; correctedPosition: string },
 ):
   | { ok: true; number: string; document: ReturnType<typeof issueCorrection> }
-  | { ok: false; message: string } {
+  | { ok: false; message: Message } {
   const numbered = nextNumber(input.records, 'CRN', input.now, input.timeZone)
-  if ('error' in numbered) return { ok: false, message: numbered.error }
+  if ('error' in numbered)
+    return {
+      ok: false,
+      message: message('billing.records.refusal.numbering', { detail: numbered.error }),
+    }
   if (!CORRECTION_REASONS.includes(request.reason as CorrectionReason)) {
     return {
       ok: false,
-      message: `a correction needs a stated reason: ${CORRECTION_REASONS.join(', ')}`,
+      message: message('billing.records.refusal.correction-reason', {
+        reasons: CORRECTION_REASONS.join(', '),
+      }),
     }
   }
   const issued = issueCorrection({
@@ -354,7 +373,7 @@ export function correctionView(
 /** The seller block and the buyer block, or the reason an invoice cannot be generated. */
 export function identityView(input: RecordsInput): {
   seller: { ok: boolean; line: string | null; missing: readonly string[] }
-  buyer: string
+  buyer: Message
   /** Every billing address the mail path may write to, the billing contact first. */
   billedContacts: readonly string[]
   recipients: { to: string; cc: readonly string[]; unconfirmedSkipped: readonly string[] }
@@ -398,7 +417,7 @@ export function taxIdentityView(input: RecordsInput): {
 /** The mail the records screen would send, and the reply address it comes from. */
 export function mailView(input: RecordsInput): {
   language: string
-  languageNote: string
+  languageNote: Message
   replyTo: string | null
   replyProblem: string | null
   footer: { replyAddress: string; expectationLine: string; responseWindow: string } | null
@@ -451,7 +470,7 @@ export function ledgerView(
   window: { from: string; to: string },
 ): {
   allowed: boolean
-  reason: string | null
+  reason: Message | null
   csv: string | null
   columns: readonly string[]
   note: string | null
@@ -533,7 +552,7 @@ export function retentionView(input: RecordsInput): {
   kept: readonly { number: string; keepUntil: string; pass: string }[]
   billingRecordsExcluded: boolean
   voidedKept: boolean
-  line: string
+  line: Message
 } {
   if (input.jurisdiction.trim() === '') {
     return {
@@ -541,7 +560,7 @@ export function retentionView(input: RecordsInput): {
       kept: [],
       billingRecordsExcluded: !retentionMaySelect('invoice'),
       voidedKept: true,
-      line: 'No seller jurisdiction is configured for this workspace, so no keep-until date can be computed. Billing records are still outside the retention engine: nothing in this tree deletes one.',
+      line: message('billing.records.retention.no-jurisdiction'),
     }
   }
   const kept = input.records.map((record) => {
@@ -562,7 +581,7 @@ export function retentionView(input: RecordsInput): {
     kept,
     billingRecordsExcluded: !retentionMaySelect('invoice'),
     voidedKept: true,
-    line: 'Invoices, credit notes and charges outlive the workspace. The retention engine never selects them: only the legal period ends a billing record.',
+    line: message('billing.records.retention.legal'),
   }
 }
 
@@ -615,12 +634,15 @@ function inPeriod(
 }
 
 function dayIn(instant: string, timeZone: string): string {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(new Date(instant))
+  return billingDay(instant, timeZone)
+}
+
+/**
+ * Today's billing day in the workspace's own zone, as a date key. The route and the rules read the
+ * day from here so a preview and a write cannot disagree about which day it is.
+ */
+export function todayIn(now: string, timeZone: string): string {
+  return billingDay(now, timeZone)
 }
 
 function archiveState(record: StoredRecord): ArchiveInvoice['state'] {
@@ -661,7 +683,7 @@ export function deliveryView(input: RecordsInput): {
 /** The stored payment method, or the plain statement that there is none (PMT-001). */
 export function methodView(input: RecordsInput): {
   present: boolean
-  line: string
+  line: Message
   note: string
   neverShows: readonly string[]
 } {
@@ -673,7 +695,7 @@ export function methodView(input: RecordsInput): {
 export function currencyView(
   input: RecordsInput,
   request: { nextCurrency: string; lastChangeOn: string | null },
-): { allowed: boolean; reason: string | null; note: string; effectiveOn: string | null } {
+): { allowed: boolean; reason: Message | null; note: Message; effectiveOn: string | null } {
   const decision = decideCurrencyChange({
     actorIsOwner: input.role === 'owner',
     currentCurrency: input.currency,
@@ -700,7 +722,7 @@ export const SUPPORTED_CURRENCIES = ['USD', 'EUR', 'EGP', 'GBP'] as const
 export function planAskView(
   input: RecordsInput,
   request: { limitId: string; reason: string; targetPlan: string },
-): { allowed: boolean; reason: string | null; copy: { toMember: string; toOwner: string } } {
+): { allowed: boolean; reason: Message | null; copy: { toMember: Message; toOwner: Message } } {
   const decision = askForPlanChange({
     actorRole: input.role === 'owner' ? 'owner' : input.role === 'admin' ? 'admin' : 'member',
     actorId: input.workspaceId,

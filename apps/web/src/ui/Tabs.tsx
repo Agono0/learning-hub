@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useId, useRef } from 'react'
+import React, { useEffect, useId, useRef, useState } from 'react'
 import type { KeyboardEvent, ReactNode } from 'react'
 import { cx } from './cx'
 import { duration, ease, motion } from '@/motion'
@@ -83,62 +83,99 @@ export function Tabs<K extends string>({ items, value, onChange, label, idPrefix
     refs.current[next.index]?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
   }
 
+  const [overflow, setOverflow] = useState<{ start: boolean; end: boolean }>({
+    start: false,
+    end: false,
+  })
+  useEffect(() => {
+    const el = container.current
+    if (!el) return
+    const update = () => {
+      const max = el.scrollWidth - el.clientWidth
+      setOverflow({ start: el.scrollLeft > 1, end: max > 1 && el.scrollLeft < max - 1 })
+    }
+    update()
+    el.addEventListener('scroll', update, { passive: true })
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(update) : null
+    ro?.observe(el)
+    return () => {
+      el.removeEventListener('scroll', update)
+      ro?.disconnect()
+    }
+  }, [items.length])
+
+  // A strip wider than its parent scrolls, and nothing said so: on a phone the tabs past the edge
+  // simply vanished. The fade below is that signal. It is a mask on the scroller, not an overlay, so
+  // it works over every surface the panel sits on and needs no colour of its own.
+  const fade = overflow.start
+    ? overflow.end
+      ? 'linear-gradient(to right, transparent 0, #000 1.5rem, #000 calc(100% - 1.5rem), transparent 100%)'
+      : 'linear-gradient(to right, transparent 0, #000 1.5rem)'
+    : overflow.end
+      ? 'linear-gradient(to right, #000 calc(100% - 1.5rem), transparent 100%)'
+      : undefined
+
+  // w-fit: the strip is the width of its tabs. Full width, the inset panel reads as an empty field
+  // rather than a control at desktop widths, and every page that uses it inherits that.
   return (
-    <div
-      ref={container}
-      role="tablist"
-      aria-label={label}
-      className="panel-inset scroll-x relative flex gap-1 p-1"
-    >
-      {items.map((item, i) => {
-        const active = item.key === value && !item.disabled
-        return (
-          <button
-            key={item.key}
-            ref={(el) => {
-              refs.current[i] = el
-            }}
-            role="tab"
-            type="button"
-            disabled={Boolean(item.disabled) && !unavailable(item)}
-            aria-disabled={unavailable(item) ? true : undefined}
-            aria-describedby={unavailable(item) ? `${listId}-${item.key}-why` : undefined}
-            aria-selected={active}
-            id={idPrefix ? tabDomId(idPrefix, item.key) : undefined}
-            aria-controls={idPrefix ? tabPanelDomId(idPrefix, item.key) : undefined}
-            tabIndex={i === activeIndex ? 0 : -1}
-            onClick={() => {
-              if (!item.disabled) onChange(item.key)
-            }}
-            onKeyDown={(e) => onKey(e, i)}
-            className={cx(
-              'relative z-10 flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm transition-colors [@media(pointer:coarse)]:min-h-11',
-              'focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) focus-visible:outline-none',
-              active
-                ? 'font-medium text-neutral-900 dark:text-neutral-100'
-                : 'text-tertiary hover:text-neutral-800 dark:hover:text-neutral-200',
-            )}
-          >
-            {active && (
-              <motion.span
-                layoutId={`tabs-pill-${listId}`}
-                aria-hidden
-                className="absolute inset-0 rounded-lg bg-white shadow-sm dark:bg-(--hub-border)"
-                transition={{ duration: duration.micro / 1000, ease: pillEase }}
-              />
-            )}
-            <span className="relative z-10 flex items-center gap-1.5">
-              {item.icon}
-              {item.label}
-            </span>
-            {unavailable(item) && (
-              <span id={`${listId}-${item.key}-why`} className="sr-only">
-                {item.disabledReason}
+    <div className="panel-inset w-fit max-w-full p-1">
+      <div
+        ref={container}
+        role="tablist"
+        aria-label={label}
+        style={fade ? { maskImage: fade, WebkitMaskImage: fade } : undefined}
+        className="scroll-x relative flex max-w-full gap-1"
+      >
+        {items.map((item, i) => {
+          const active = item.key === value && !item.disabled
+          return (
+            <button
+              key={item.key}
+              ref={(el) => {
+                refs.current[i] = el
+              }}
+              role="tab"
+              type="button"
+              disabled={Boolean(item.disabled) && !unavailable(item)}
+              aria-disabled={unavailable(item) ? true : undefined}
+              aria-describedby={unavailable(item) ? `${listId}-${item.key}-why` : undefined}
+              aria-selected={active}
+              id={idPrefix ? tabDomId(idPrefix, item.key) : undefined}
+              aria-controls={idPrefix ? tabPanelDomId(idPrefix, item.key) : undefined}
+              tabIndex={i === activeIndex ? 0 : -1}
+              onClick={() => {
+                if (!item.disabled) onChange(item.key)
+              }}
+              onKeyDown={(e) => onKey(e, i)}
+              className={cx(
+                'relative z-10 flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm transition-colors [@media(pointer:coarse)]:min-h-11',
+                'focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) focus-visible:outline-none',
+                active
+                  ? 'font-medium text-neutral-900 dark:text-neutral-100'
+                  : 'text-tertiary hover:text-neutral-800 dark:hover:text-neutral-200',
+              )}
+            >
+              {active && (
+                <motion.span
+                  layoutId={`tabs-pill-${listId}`}
+                  aria-hidden
+                  className="absolute inset-0 rounded-lg bg-white shadow-sm dark:bg-(--hub-border)"
+                  transition={{ duration: duration.micro / 1000, ease: pillEase }}
+                />
+              )}
+              <span className="relative z-10 flex items-center gap-1.5">
+                {item.icon}
+                {item.label}
               </span>
-            )}
-          </button>
-        )
-      })}
+              {unavailable(item) && (
+                <span id={`${listId}-${item.key}-why`} className="sr-only">
+                  {item.disabledReason}
+                </span>
+              )}
+            </button>
+          )
+        })}
+      </div>
     </div>
   )
 }

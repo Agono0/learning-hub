@@ -73,6 +73,55 @@ export interface RequestOptions {
  * editing alongside another lane, or one of the two edits is lost. See `render-preview/sweep/RUN.md`.
  */
 const FIXTURES: Record<string, unknown> = {
+  // CNV-001/CNV-007 (spec 17.09): a page that lost things on the way to text, a page that lost
+  // nothing, and a capture typed by hand. The sweep needs a converted item in view, not an empty
+  // inbox: an empty state is not a passed render.
+  '/api/capture/items': {
+    items: [
+      {
+        id: 901,
+        text: 'Spaced repetition: the schedule that survives a busy week',
+        sourceUrl: 'https://example.com/spaced-repetition',
+        sourceTitle: 'Spaced repetition',
+        tags: ['reading'],
+        createdAt: '2026-12-04T06:10:00.000Z',
+        state: 'new',
+        deferredUntil: null,
+        acceptedRef: null,
+        conversion: {
+          state: 'lossy',
+          losses: { link: 3, table: 1, image: 2 },
+          sourceChars: 18420,
+          textChars: 12960,
+        },
+      },
+      {
+        id: 902,
+        text: 'A short note with no page behind it',
+        sourceUrl: null,
+        sourceTitle: null,
+        tags: [],
+        createdAt: '2026-12-04T06:05:00.000Z',
+        state: 'new',
+        deferredUntil: null,
+        acceptedRef: null,
+        conversion: null,
+      },
+      {
+        id: 903,
+        text: 'A page that converted fully',
+        sourceUrl: 'https://example.com/clean',
+        sourceTitle: 'Clean page',
+        tags: [],
+        createdAt: '2026-12-04T06:00:00.000Z',
+        state: 'new',
+        deferredUntil: null,
+        acceptedRef: null,
+        conversion: { state: 'clean', losses: {}, sourceChars: 2400, textChars: 2380 },
+      },
+    ],
+    counts: { new: 3, deferred: 0, accepted: 0, discarded: 0, clearedToday: 0 },
+  },
   '/api/reading': {
     sources: [
       {
@@ -330,11 +379,15 @@ function fixtureFor(path: string): unknown {
   return undefined
 }
 
+/**
+ * A page can also hand its own answers to the sweep: set `globalThis.__sweepFixtures` before it
+ * mounts, keyed by path without the query string. That is how a data-driven panel gets the reply its
+ * route would give, including in an Arabic render, without every fixture living in this file.
+ */
 export async function apiGet<T>(path: string, _params?: Record<string, unknown>): Promise<T> {
-  // A page that asks for a page of results puts its scope in the query string, so the fixture is
-  // looked up by path first and then by path without the query: an exact-key-only stub answered {}
-  // for every scoped request, which is what made /reading crash on `page.sources.filter`.
-  const fixture = fixtureFor(path.split('?')[0] ?? path)
+  const injected = (globalThis as { __sweepFixtures?: Record<string, unknown> }).__sweepFixtures
+  const fixture =
+    injected?.[path.split('?')[0] ?? path] ?? fixtureFor(path.split('?')[0] ?? path)
   return (fixture ?? {}) as T
 }
 
@@ -345,7 +398,15 @@ export async function apiGetWithCache<T>(
   return {} as T
 }
 
+/**
+ * A page can also hand the sweep a failing send: set `globalThis.__sweepSendError` to
+ * `{ status, body }` before it mounts and every send throws the way the real transport does, so a
+ * refusal the panel shows can be judged in a render instead of only in a unit test.
+ */
 export async function apiSend<T>(_path: string, _method: string, _body?: unknown): Promise<T> {
+  const fail = (globalThis as { __sweepSendError?: { status: number; body: string } })
+    .__sweepSendError
+  if (fail) throw new HubApiError(fail.status, fail.body)
   return {} as T
 }
 

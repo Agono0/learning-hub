@@ -14,14 +14,16 @@ vi.mock('@/lib/transport', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/transport')>()
   return {
     ...actual,
-    apiGet: () =>
-      Promise.resolve({
-        decks: [
-          { id: 1, name: 'Biology' },
-          { id: 2, name: 'Chemistry' },
-          { id: 3, name: 'Physics' },
-        ],
-      }),
+    apiGet: (path: string) =>
+      path.includes('/capture/mail/')
+        ? Promise.resolve(MAIL)
+        : Promise.resolve({
+            decks: [
+              { id: 1, name: 'Biology' },
+              { id: 2, name: 'Chemistry' },
+              { id: 3, name: 'Physics' },
+            ],
+          }),
   }
 })
 
@@ -29,6 +31,18 @@ vi.mock('@/lib/transport', async (importOriginal) => {
 
 import { CaptureSettingsPanel } from '@/components/capture/CaptureSettingsPanel'
 import { pickerDestinations, readDestinationPrefs } from '@/lib/capture-destination-store'
+
+const MAIL = {
+  addresses: [],
+  rules: { allow: [], block: [] },
+  held: [],
+  heldCount: 0,
+  usage: { messages: { used: 0, limit: 200 }, megabytes: { used: 0, limit: 200 } },
+  abuse: { reported: false, count: 0 },
+  rotation: { hours: 24 },
+  aliasLimit: 10,
+  senderCount: 0,
+}
 
 const DECKS = [
   { id: 1, name: 'Biology' },

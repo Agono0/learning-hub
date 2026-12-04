@@ -5,6 +5,7 @@
  * or withdrawn: the pair is what tells the story, and a reader must be able to see both the position that was
  * billed and the position that stands. Pure: the caller stores the document and sends the mail.
  */
+import { message, type Message } from '../i18n/message'
 
 /** The closed reason list a correction must carry (CRN-001 rule 1). */
 export const CORRECTION_REASONS = [
@@ -53,7 +54,7 @@ export interface CorrectionDocument {
 
 export type IssueResult =
   | { ok: true; document: CorrectionDocument; original: IssuedInvoice }
-  | { ok: false; reason: string; message: string }
+  | { ok: false; reason: string; message: Message }
 
 /**
  * Issue a correction against an issued invoice. A draft is corrected before issue and produces no document
@@ -81,14 +82,16 @@ export function issueCorrection(input: {
     return {
       ok: false,
       reason: 'bad-reason',
-      message: `A correction needs a stated reason: ${CORRECTION_REASONS.join(', ')}.`,
+      message: message('billing.records.refusal.correction-reason', {
+        reasons: CORRECTION_REASONS.join(', '),
+      }),
     }
   }
   if (input.outstandingCorrectionNumber === null && input.correctedPosition.trim() === '') {
     return {
       ok: false,
       reason: 'no-position',
-      message: 'State the corrected position in words as well as figures.',
+      message: message('billing.records.refusal.correction-position'),
     }
   }
   const delta = input.correctedAmountMinor - input.invoice.amountMinor

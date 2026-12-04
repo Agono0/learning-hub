@@ -145,10 +145,11 @@ function control(name, ok, detail) {
     v.some((x) => x.rule.name === 'core-not-to-apps' && x.from === 'packages/core/src/bad.ts'),
   )
   control(
-    'dependency-cruiser ratchet: a new core import of db fails, the allowlisted settings.ts does not',
+    'dependency-cruiser ratchet: a new core import of db fails, the allowlisted node/ai-settings.ts does not',
     v.some((x) => x.rule.name === 'core-not-to-db' && x.from === 'packages/core/src/ai/other.ts') &&
       !v.some(
-        (x) => x.rule.name === 'core-not-to-db' && x.from === 'packages/core/src/ai/settings.ts',
+        (x) =>
+          x.rule.name === 'core-not-to-db' && x.from === 'packages/core/src/node/ai-settings.ts',
       ),
   )
   control(
