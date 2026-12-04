@@ -18,6 +18,14 @@ describe('the export (RLE-006 rules 1 and 2)', () => {
     expect(text).toContain('2. d2')
   })
 
+  it('names each document when the caller knows its title', () => {
+    const titles = (docId: string) => (docId === 'd1' ? 'The River and Its Delta' : undefined)
+    const text = listToMarkdown(build(), { titles })
+    expect(text).toContain('1. The River and Its Delta — read twice')
+    // An id with no known title keeps the id rather than an empty line.
+    expect(text).toContain('2. d2')
+  })
+
   it('can leave the per reading lines out, and never carries annotations', () => {
     const text = listToMarkdown(build(), { includeItemNotes: false })
     expect(text).not.toContain('read twice')
