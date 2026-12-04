@@ -349,7 +349,15 @@ export async function apiGetWithCache<T>(
   return {} as T
 }
 
+/**
+ * A page can also hand the sweep a failing send: set `globalThis.__sweepSendError` to
+ * `{ status, body }` before it mounts and every send throws the way the real transport does, so a
+ * refusal the panel shows can be judged in a render instead of only in a unit test.
+ */
 export async function apiSend<T>(_path: string, _method: string, _body?: unknown): Promise<T> {
+  const fail = (globalThis as { __sweepSendError?: { status: number; body: string } })
+    .__sweepSendError
+  if (fail) throw new HubApiError(fail.status, fail.body)
   return {} as T
 }
 
