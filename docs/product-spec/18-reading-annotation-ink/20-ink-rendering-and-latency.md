@@ -2,7 +2,9 @@
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover how a stroke looks while it is being drawn and how quickly it appears under the pen: smoothing, width, pressure, and the budget for a frame. The stroke model is 18.1 (INK-001) and the tools are 18.8 (IKT-001); this file is the render path. Verified anchor: `apps/web/src/ui/InkPad.tsx` holds six colors, widths 2, 4 and 8, stroke history undo and a PNG data URL, so width is a fixed choice and there is no pressure or smoothing today.
 As built (S8): the pen's render loop is `apps/web/src/ui/VectorInkPad.tsx`, which this slice does not own, so of this file
-only the storage half of IRQ-001 and the heavy page half of IRQ-007 are built, both on the reader's page. Research: `research/audit-learning-ink.md` (verified).
+only the storage half of IRQ-001 and the heavy page half of IRQ-007 are built, both on the reader's page.
+As built (S5-RV5w): the budget accounting and the refine-after-the-stroke pass of IRQ-001 are built in core
+(`packages/core/src/ink/frame-budget.ts`); the pad still does not call them. Research: `research/audit-learning-ink.md` (verified).
 
 ### IRQ-001 The frame budget for drawing
 
@@ -28,9 +30,10 @@ only the storage half of IRQ-001 and the heavy page half of IRQ-007 are built, b
   - [ ] A slow device reduces refinement, not samples.
 - **Test plan:** timing test on both page sizes, manual drawing on a low end device, counter check.
 - **Sources:** `apps/web/src/ui/InkPad.tsx` (verified), `research/audit-learning-ink.md` (verified).
-- **Baseline:** `[~]` the render path never waits on storage or network while drawing (rule 4); the frame budget itself is not built.
+- **Baseline:** `[~]` the render path never waits on storage or network while drawing (rule 4), and since S5-RV5w the budget accounting, the refinement ladder and the refine-after-the-stroke pass exist in `packages/core/src/ink/frame-budget.ts`; the pad does not run them, so no frame is measured.
 - **As built (S8):** `packages/core/src/ink/save-queue.ts` is the write path the reader's ink layer uses. A push only replaces the newest payload, the write happens after the page has been still for `SAVE_SETTLE_MS`, at most one request is in flight, an edit that arrives during a write is sent after it, and a failed write keeps the newest payload and counts the failure. `PdfReader.tsx` pushes from the pad's change handler and never awaits a request from it. `packages/core/tests/ink-save-queue.test.ts` drives the queue with an injected clock, so "after the page is still" is a budget the test moves, not a stopwatch reading.
-- **Not built:** rules 1, 2, 3, 5, 6 and 7, the frame budget, the refine-after-the-stroke pass, the 2000 stroke responsiveness comparison, the dropped frame counter and the reduced refinement on a slow device. All of them are the pad's render loop, `apps/web/src/ui/VectorInkPad.tsx`, which this slice does not own; a budget measured in the reader would be a claim about a loop it does not run.
+- **As built (S5-RV5w):** `packages/core/src/ink/frame-budget.ts` is the budget the pad runs: a frame over 16 milliseconds is counted as dropped and shown to nobody (rule 5), a sustained quarter of a 40 frame window steps refinement down full, light, off, and only at the bottom does the pad spend samples (rule 6), 120 clean frames step it back up, the counts reset per page and the level does not (rule 5), a stroke is captured from the raw points and refined once when it ends, never while drawing (rules 1 and 2), the save path asks `mayPersist` so nothing writes inside a stroke (rule 4), and a pen sample and a finger sample go through the same function (rule 7). `packages/core/tests/ink-frame-budget.test.ts` holds 14 cases.
+- **Not built:** the pad's own loop: `apps/web/src/ui/VectorInkPad.tsx` does not call this module yet, so no frame has been measured and the level is not in force anywhere. Rule 3's 2000 stroke comparison and the latency from sample to drawn pixel are device measurements, and the diagnostics screen is IRQ-008's.
 - **Arabic and RTL:** rendering is direction neutral; Arabic handwriting renders as drawn.
 
 ### IRQ-002 Smoothing that does not fight the hand
