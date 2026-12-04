@@ -127,7 +127,7 @@ export function SessionStartSummary({
           >
             {BREAK_INTERVALS_MIN.map((m) => (
               <option key={m} value={m}>
-                {m === 0 ? t('focus.summary.breaksOff') : `${m} min`}
+                {m === 0 ? t('focus.summary.breaksOff') : t('focus.plan.length', { minutes: m })}
               </option>
             ))}
           </select>
@@ -145,7 +145,7 @@ export function SessionStartSummary({
             >
               {BREAK_LENGTHS_MIN.map((m) => (
                 <option key={m} value={m}>
-                  {m} min
+                  {t('focus.plan.length', { minutes: m })}
                 </option>
               ))}
               <option value="open">{t('focus.summary.breakOpen')}</option>
@@ -176,7 +176,7 @@ export function SessionStartSummary({
           type="button"
           onClick={onStart}
           disabled={starting}
-          className="order-last inline-flex items-center justify-center gap-2 rounded-lg bg-hub-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
+          className="order-last inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-hub-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
         >
           <Play className="h-4 w-4" aria-hidden="true" />
           {starting ? t('focus.summary.starting') : t('focus.summary.start')}
@@ -202,7 +202,9 @@ export function SessionStartSummary({
                     >
                       {COUNTDOWN_OPTIONS.map((s) => (
                         <option key={s} value={s}>
-                          {s === 0 ? t('focus.summary.countdownOff') : `${s} s`}
+                          {s === 0
+                            ? t('focus.summary.countdownOff')
+                            : t('focPhone.summary.seconds', { seconds: s })}
                         </option>
                       ))}
                     </select>

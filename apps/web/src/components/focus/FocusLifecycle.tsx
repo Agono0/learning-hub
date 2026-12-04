@@ -1136,7 +1136,7 @@ export function FocusLifecycle({
           type="button"
           onClick={openNotePanel}
           title={t('focus.notes.hint')}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-700"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-700 [@media(pointer:coarse)]:min-h-11"
         >
           {t('focus.notes.add')}
         </button>
@@ -1174,14 +1174,14 @@ export function FocusLifecycle({
           <button
             type="button"
             onClick={continueRestored}
-            className="rounded-lg bg-hub-accent px-4 py-1.5 text-sm font-medium text-white hover:opacity-90"
+            className="rounded-lg bg-hub-accent px-4 py-1.5 text-sm font-medium text-white hover:opacity-90 [@media(pointer:coarse)]:min-h-11 inline-flex items-center justify-center"
           >
             {t('focus.restore.continue')}
           </button>
           <button
             type="button"
             onClick={() => void dismissRestore()}
-            className="rounded-lg border border-neutral-300 px-4 py-1.5 text-sm dark:border-neutral-700"
+            className="rounded-lg border border-neutral-300 px-4 py-1.5 text-sm dark:border-neutral-700 [@media(pointer:coarse)]:min-h-11 inline-flex items-center justify-center"
           >
             {t('focus.restore.dismiss')}
           </button>
@@ -1386,7 +1386,7 @@ export function FocusLifecycle({
         <button
           type="button"
           onClick={startManualBreak}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-700"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-700 [@media(pointer:coarse)]:min-h-11"
         >
           <Coffee className="h-3.5 w-3.5" aria-hidden="true" />
           {t('focus.break.take')}
@@ -1394,7 +1394,7 @@ export function FocusLifecycle({
         <button
           type="button"
           onClick={discard}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300 px-3 py-1.5 text-xs text-rose-600 dark:border-rose-900 dark:text-rose-400"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300 px-3 py-1.5 text-xs text-rose-600 dark:border-rose-900 dark:text-rose-400 [@media(pointer:coarse)]:min-h-11"
         >
           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
           {t('focus.session.discard')}

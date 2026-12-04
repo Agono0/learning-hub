@@ -181,7 +181,7 @@ export function WrapUpPanel({
         <button
           type="button"
           onClick={onClose}
-          className="rounded-lg border border-neutral-300 px-4 py-1.5 text-sm dark:border-neutral-700"
+          className="rounded-lg border border-neutral-300 px-4 py-1.5 text-sm dark:border-neutral-700 [@media(pointer:coarse)]:min-h-11 inline-flex items-center justify-center"
         >
           {t('focus.wrapup.close')}
         </button>
@@ -257,14 +257,14 @@ export function WrapUpPanel({
             <button
               type="button"
               onClick={() => onContinue(continueMinutes)}
-              className="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-700"
+              className="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-700 [@media(pointer:coarse)]:min-h-11 inline-flex items-center justify-center"
             >
               {t('focEnd.offer.start', { n: formatNumber(continueMinutes, locale) })}
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-700"
+              className="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-700 [@media(pointer:coarse)]:min-h-11 inline-flex items-center justify-center"
             >
               {t('focEnd.offer.no')}
             </button>
@@ -284,7 +284,7 @@ export function WrapUpPanel({
                   onSaveNote(clampNote(note))
                   setNoteSaved(true)
                 }}
-                className="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-700 disabled:opacity-50"
+                className="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-700 disabled:opacity-50 [@media(pointer:coarse)]:min-h-11 inline-flex items-center justify-center"
               >
                 {noteSaved ? t('focus.wrapup.noteSaved') : t('focus.wrapup.saveNote')}
               </button>
@@ -295,7 +295,7 @@ export function WrapUpPanel({
                 key={action}
                 type="button"
                 onClick={onStartBreak}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-700"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-700 [@media(pointer:coarse)]:min-h-11"
               >
                 <Coffee className="h-3.5 w-3.5" aria-hidden="true" />
                 {t(ACTION_LABELS[action], { n: formatNumber(breakMinutes, locale) })}
@@ -307,7 +307,7 @@ export function WrapUpPanel({
                 key={action}
                 type="button"
                 onClick={onStartAnother}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-hub-accent px-3 py-1.5 text-xs font-medium text-white hover:opacity-90"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-hub-accent px-3 py-1.5 text-xs font-medium text-white hover:opacity-90 [@media(pointer:coarse)]:min-h-11"
               >
                 <Play className="h-3.5 w-3.5" aria-hidden="true" />
                 {t(ACTION_LABELS[action])}
@@ -318,7 +318,7 @@ export function WrapUpPanel({
               key={action}
               type="button"
               onClick={onClose}
-              className="ms-auto inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-700"
+              className="ms-auto inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-700 [@media(pointer:coarse)]:min-h-11"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
               {t(ACTION_LABELS[action])}

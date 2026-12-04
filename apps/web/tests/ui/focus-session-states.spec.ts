@@ -72,6 +72,43 @@ async function dottedKeys(page: Page): Promise<string[]> {
   return [...found]
 }
 
+/** English UI strings that moved into the foc-phone catalog lane: none may show in an Arabic frame. */
+const ENGLISH_UI = [
+  'Focus Studio',
+  'Protected deep work',
+  'Breathing break',
+  'Immersive scene',
+  'One task only',
+  'Pre-session phone protocol',
+  'Phone in another room',
+  'Notifications off on every',
+  'tab switches',
+  'friction gate',
+  '3D Forest',
+  '2D Calm',
+  '3D Sanctuary',
+]
+
+/** Phone frames: the draft's Start sits inside the first screen, and an Arabic frame has no English UI. */
+async function phoneChecks(page: Page, label: string, state: string, look: Look) {
+  if (look.width === 390 && state === 'draft') {
+    const start = await page.locator('button.order-last').first().boundingBox()
+    const height = page.viewportSize()?.height ?? 844
+    expect
+      .soft(
+        start !== null && start.y + start.height <= height,
+        `${label}: Start in the first screen`,
+      )
+      .toBe(true)
+  }
+  if (look.rtl) {
+    const body = await page.evaluate(() => document.body.innerText)
+    const found = ENGLISH_UI.filter((text) => body.includes(text))
+    if (/\d\s*min\b/.test(body)) found.push('N min')
+    expect.soft(found, `${label}: English UI strings in an Arabic frame`).toEqual([])
+  }
+}
+
 /** The three assertions, then the shot. Soft, so the pixels exist even when an assertion fails. */
 async function frame(page: Page, state: string, look: Look) {
   await page.waitForTimeout(400)
@@ -79,6 +116,7 @@ async function frame(page: Page, state: string, look: Look) {
   await expect.soft(page.locator('h1').first(), `${label}: an h1`).toBeVisible()
   expect.soft(await fitsViewport(page), `${label}: no horizontal overflow`).toBe(true)
   expect.soft(await dottedKeys(page), `${label}: raw catalog keys on screen`).toEqual([])
+  await phoneChecks(page, label, state, look)
   await page.screenshot({ path: shotPath('focus', state, look), fullPage: true })
 }
 

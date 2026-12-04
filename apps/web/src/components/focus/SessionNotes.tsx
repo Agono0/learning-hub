@@ -459,7 +459,7 @@ export function SessionNotePanel({
               type="button"
               disabled={status !== 'saved'}
               onClick={() => void attach()}
-              className="rounded-lg border border-neutral-300 px-3 py-1.5 disabled:opacity-50 dark:border-neutral-700"
+              className="rounded-lg border border-neutral-300 px-3 py-1.5 disabled:opacity-50 dark:border-neutral-700 [@media(pointer:coarse)]:min-h-11 inline-flex items-center justify-center"
             >
               {t('focus.notes.attach', { label: subject.label })}
             </button>
@@ -489,7 +489,7 @@ export function SessionNotePanel({
         <button
           type="button"
           onClick={close}
-          className="rounded-lg bg-hub-accent px-3 py-1.5 text-white"
+          className="rounded-lg bg-hub-accent px-3 py-1.5 text-white [@media(pointer:coarse)]:min-h-11 inline-flex items-center justify-center"
         >
           {t('focus.notes.done')}
         </button>
@@ -557,7 +557,7 @@ export function ReflectionPrompt({
         <button
           type="button"
           onClick={onDone}
-          className="rounded-lg border border-neutral-300 px-3 py-1.5 dark:border-neutral-700"
+          className="rounded-lg border border-neutral-300 px-3 py-1.5 dark:border-neutral-700 [@media(pointer:coarse)]:min-h-11 inline-flex items-center justify-center"
         >
           {t('focus.reflection.skip')}
         </button>
@@ -565,7 +565,7 @@ export function ReflectionPrompt({
           type="button"
           disabled={text.trim() === '' || saving}
           onClick={save}
-          className="rounded-lg bg-hub-accent px-3 py-1.5 text-white disabled:opacity-50"
+          className="rounded-lg bg-hub-accent px-3 py-1.5 text-white disabled:opacity-50 [@media(pointer:coarse)]:min-h-11 inline-flex items-center justify-center"
         >
           {t('focus.reflection.save')}
         </button>

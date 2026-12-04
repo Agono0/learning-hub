@@ -864,12 +864,14 @@ export default function FocusPage() {
   const totalLeaks = sessions.reduce((n, s) => n + s.leaks, 0)
   const avgMinutes = sessions.length > 0 ? Math.round(totalMinutes / sessions.length) : 0
 
+  // Phone order (F24): the start form comes first and the readiness, scene and mixer panels follow
+  // it, so Start is in the first screen. From `sm` up the stack is the old one.
   return (
-    <MotionSurface id="focus.page" as="div" className="space-y-5">
+    <MotionSurface id="focus.page" as="div" className="flex flex-col gap-5">
       <PageHeader
         icon={<Timer className="h-6 w-6 text-indigo-400" />}
-        title="Focus Studio"
-        subtitle="Protected deep work, honest leak tracking, and precommitment Ulysses contracts."
+        title={tShared('focPhone.page.title')}
+        subtitle={tShared('focPhone.page.subtitle')}
         actions={
           <div className="flex items-center gap-1.5 rounded-xl border border-neutral-200 bg-neutral-100/50 p-1 dark:border-(--hub-border) dark:bg-(--hub-panel)">
             <motion.button
@@ -903,27 +905,31 @@ export default function FocusPage() {
           </div>
         }
       />
-      <FlowStatePanel />
+      <div className="max-sm:order-2 empty:hidden">
+        <FlowStatePanel />
+      </div>
 
       {/* Focus scene (spec 08 file 30): the clock of the day, the dimming, the
           time-of-day window, the room clock and the extensions. */}
-      <FocusScenePanel session={session} secondsLeft={secondsLeft} />
+      <div className="max-sm:order-2 empty:hidden">
+        <FocusScenePanel session={session} secondsLeft={secondsLeft} />
+      </div>
 
       {/* The locked screen (spec 08 file 13): five elements, one shown shortcut, and
           an exit that asks a two-answer question. */}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 max-sm:order-2">
         {room.inRoom ? (
           <button
             type="button"
             onClick={() => writeRoom(leaveRoom())}
-            className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-base text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
+            className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-base [@media(pointer:coarse)]:min-h-11 text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
           >
             {tShared('c4.lock.leaveRoom')}
           </button>
         ) : (
           <Link
             href="/rooms"
-            className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-base text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
+            className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-base [@media(pointer:coarse)]:min-h-11 text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
           >
             {tShared('focRoom.open')}
           </Link>
@@ -946,27 +952,31 @@ export default function FocusPage() {
       {/* ─── TAB 1: STANDARD FOCUS ────────────────────────────────────────── */}
       {activeTab === 'standard' && (
         <>
-          <MixerPanel />
+          <div className="max-sm:order-2 empty:hidden">
+            <MixerPanel />
+          </div>
           {/* Breathing and grounding breaks (AMB-2100..2105): user-started
               only, never counted as focus time. */}
-          {showBreathing ? (
-            <BreathingBreak locale={locale} onClose={() => setShowBreathing(false)} />
-          ) : (
-            <button
-              type="button"
-              onClick={() => setShowBreathing(true)}
-              className="mt-2 inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
+          <div className="flex flex-wrap items-center gap-2 max-sm:order-2">
+            {showBreathing ? (
+              <BreathingBreak locale={locale} onClose={() => setShowBreathing(false)} />
+            ) : (
+              <button
+                type="button"
+                onClick={() => setShowBreathing(true)}
+                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs [@media(pointer:coarse)]:min-h-11 text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
+              >
+                {tShared('breathing.title')}
+              </button>
+            )}
+            {/* Immersive scene screen (AMB-002): full-viewport scene view. */}
+            <Link
+              href="/scene"
+              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs [@media(pointer:coarse)]:min-h-11 text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
             >
-              Breathing break
-            </button>
-          )}
-          {/* Immersive scene screen (AMB-002): full-viewport scene view. */}
-          <Link
-            href="/scene"
-            className="mt-2 inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
-          >
-            Immersive scene
-          </Link>
+              {tShared('focPhone.draft.immersive')}
+            </Link>
+          </div>
 
           {/* Session lifecycle (AMB-2700/2701/2500/1600/1601/2706):
               start summary -> countdown -> running (breaks) -> wrap-up.
@@ -1067,7 +1077,7 @@ export default function FocusPage() {
                 />
                 <input
                   className="input"
-                  placeholder="One task only (task-player mode): what will you finish?"
+                  placeholder={tShared('focPhone.draft.taskPlaceholder')}
                   value={task}
                   onChange={(e) => setTask(e.target.value)}
                 />
@@ -1083,13 +1093,13 @@ export default function FocusPage() {
 
                 <div className="rounded-lg border border-neutral-200 p-3 dark:border-(--hub-border)">
                   <p className="label mb-2 flex items-center gap-2">
-                    <Phone className="h-3.5 w-3.5" /> Pre-session phone protocol
+                    <Phone className="h-3.5 w-3.5" /> {tShared('focPhone.protocol.title')}
                   </p>
                   <div className="grid gap-2 sm:grid-cols-2">
                     {phoneProtocolChecklist.map((item) => (
                       <Toggle
                         key={item.id}
-                        label={item.label}
+                        label={tShared(`focPhone.protocol.${item.id}`)}
                         checked={protocol[item.id] === true}
                         onChange={(checked) => setProtocol((p) => ({ ...p, [item.id]: checked }))}
                       />
@@ -1135,13 +1145,15 @@ export default function FocusPage() {
                       onClick={() => setShow3DMode(!show3DMode)}
                     >
                       <TreePine className="h-3.5 w-3.5 me-1" />
-                      {show3DMode ? '2D Calm' : '3D Forest'}
+                      {show3DMode
+                        ? tShared('focPhone.running.calm2d')
+                        : tShared('focPhone.running.forest3d')}
                     </Button>
                     <Link
                       href="/world"
                       className="inline-flex items-center gap-2 rounded-lg border border-neutral-200 px-2.5 py-1 text-xs font-medium text-tertiary transition-colors hover:bg-neutral-100 dark:border-(--hub-border) dark:hover:bg-(--hub-panel-2) [@media(pointer:coarse)]:min-h-11"
                     >
-                      3D Sanctuary →
+                      {tShared('focPhone.running.sanctuary')}
                     </Link>
                   </div>
                 </div>
@@ -1170,14 +1182,14 @@ export default function FocusPage() {
                 />
                 <div className="flex items-center justify-center gap-6 text-sm text-tertiary">
                   <span>
-                    tab switches:{' '}
+                    {tShared('focPhone.running.tabSwitches')}{' '}
                     <span
                       ref={leaksCountRef}
                       className={leaks > 0 ? 'font-semibold text-status-warning-text' : ''}
                     >
                       {leaks}
                     </span>{' '}
-                    (honest count via Page Visibility)
+                    {tShared('focPhone.running.tabSwitchesNote')}
                   </span>
                 </div>
 
@@ -1187,14 +1199,14 @@ export default function FocusPage() {
                     className="border border-neutral-200 dark:border-(--hub-border)"
                     onClick={() => armGate('break_focus')}
                   >
-                    End early → friction gate
+                    {tShared('focPhone.running.endEarly')}
                   </Button>
                   <Button
                     variant="ghost"
                     className="border border-amber-500/40 text-status-warning-text"
                     onClick={() => armGate('relapse')}
                   >
-                    Log relapse → friction gate
+                    {tShared('focPhone.running.logRelapse')}
                   </Button>
                 </div>
               </div>
