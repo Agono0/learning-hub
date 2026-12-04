@@ -66,8 +66,8 @@ function Raid() {
     setBusy(false)
   }
 
-  if (status === 'loading') return <p className="p-6">{t('l9.raid.loading')}</p>
-  if (status === 'missing' || !raid) return <p className="p-6">{t('l9.raid.missing')}</p>
+  if (status === 'loading') return <p className="p-6">{t.t('l9.raid.loading')}</p>
+  if (status === 'missing' || !raid) return <p className="p-6">{t.t('l9.raid.missing')}</p>
 
   return (
     <RaidPanel
