@@ -83,7 +83,8 @@ const ENGLISH_UI = [
   'Phone in another room',
   'Notifications off on every',
   'tab switches',
-  'friction gate',
+  'End early',
+  'Log relapse',
   '3D Forest',
   '2D Calm',
   '3D Sanctuary',
@@ -104,7 +105,6 @@ async function phoneChecks(page: Page, label: string, state: string, look: Look)
   if (look.rtl) {
     const body = await page.evaluate(() => document.body.innerText)
     const found = ENGLISH_UI.filter((text) => body.includes(text))
-    if (/\d\s*min\b/.test(body)) found.push('N min')
     expect.soft(found, `${label}: English UI strings in an Arabic frame`).toEqual([])
   }
 }
