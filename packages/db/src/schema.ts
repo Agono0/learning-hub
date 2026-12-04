@@ -12389,3 +12389,33 @@ export const captureAttachments = table(
   ],
 )
 export type CaptureAttachmentRow = typeof captureAttachments.$inferSelect
+
+/**
+ * The text layer of a page, native or recognized (spec 18/15 TLR-003; migration 701).
+ *
+ * One row per revision, so a re-run keeps the layer a highlight was anchored in. `boxes_json` holds
+ * word boxes in unrotated page space, which is why a rotation or a crop never rewrites them
+ * (TLR-003 rule 2). `stale_at_ms` is set when the page changed under the layer (TLR-008). A page id
+ * is the reader's page identifier, which is a string in the document's own page list.
+ */
+export const pageTextLayers = table(
+  'page_text_layers',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    pageId: text('page_id').notNull(),
+    kind: text('kind').notNull(),
+    text: text('text').notNull(),
+    boxesJson: text('boxes_json', { mode: 'json' }).$type<unknown[]>().notNull(),
+    revision: integer('revision').notNull().default(0),
+    staleAtMs: integer('stale_at_ms'),
+    modelVersion: text('model_version'),
+    confidence: real('confidence'),
+    rtl: integer('rtl').notNull().default(0),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [
+    index('page_text_layers_page_idx').on(t.pageId),
+    index('page_text_layers_stale_idx').on(t.staleAtMs),
+  ],
+)
+export type PageTextLayerRow = typeof pageTextLayers.$inferSelect
