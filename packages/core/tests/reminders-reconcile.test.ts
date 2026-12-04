@@ -7,8 +7,8 @@ import {
   reconcileReminders,
   takeDiagnostic,
   type QueuedReminder,
-} from '../src/planner/reminder-reconcile'
-import * as mod from '../src/planner/reminder-reconcile'
+} from '../src/study-plan-rules/reminders'
+import * as mod from '../src/study-plan-rules/reminders'
 
 const NOW = 10_000_000
 const min = (m: number) => m * 60_000

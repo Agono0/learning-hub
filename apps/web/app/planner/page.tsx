@@ -32,6 +32,7 @@ import {
 import type { DailyTarget } from '@learning-hub/core'
 import { DailyTargetCard } from '@/components/planner/DailyTargetCard'
 import { EnergyCurveCard } from '@/components/planner/EnergyCurveCard'
+import { ReminderReconcileCard } from '@/components/planner/ReminderReconcileCard'
 import { CloseDaySheet } from '@/components/planner/CloseDaySheet'
 import { NightGuardSheet } from '@/components/planner/NightGuardSheet'
 import { ConflictBanner, ExamWindowBanner } from '@/components/planner/DayBanners'
@@ -318,6 +319,8 @@ export default function PlannerPage() {
           <DailyTargetCard target={data?.todayTarget} />
 
           <EnergyCurveCard />
+
+          <ReminderReconcileCard />
 
           <CloseDaySheet items={dayItems} />
 
