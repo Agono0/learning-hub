@@ -2,11 +2,9 @@ import { describe, expect, it } from 'vitest'
 import {
   BROWSER_STORAGE_ALLOWED,
   BROWSER_STORAGE_FORBIDDEN,
-  BROWSER_TAB_LIMITS,
   backForwardCache,
   browserClipboard,
   browserStorageAllowlist,
-  browserTabLimits,
   discardedTab,
   serviceWorkerRules,
   tabKeyHandle,
@@ -14,6 +12,8 @@ import {
   telemetryRedaction,
   twoBrowserTabs,
 } from '../src/private-vault'
+// The barrel names these from another module that shares the name; this file tests this module's.
+import { BROWSER_TAB_LIMITS, browserTabLimits } from '../src/private-vault/browser-tab-key'
 
 describe('browser tab limits', () => {
   it('states the six things the web client cannot promise', () => {

@@ -6,6 +6,9 @@ import {
   type SearchExportRow,
 } from '../src/search/export'
 
+/** The catalog wraps every interpolated value in FSI/PDI for Arabic (src/i18n/isolate.ts); these cases assert the wrapped form. */
+const iso = (value: string | number) => `\u2068${value}\u2069`
+
 const en = createTranslator('en')
 const ar = createTranslator('ar')
 
@@ -157,7 +160,7 @@ describe('search result export (COL-432)', () => {
   it('writes the header in Arabic when the translator is Arabic', () => {
     const out = exportSearchResults({ ...base, format: 'markdown', t: ar.t })
     if (!out.ok) throw new Error('expected a file')
-    expect(out.body).toContain('الاستعلام: fractions')
+    expect(out.body).toContain(`الاستعلام: ${iso('fractions')}`)
     expect(out.body).not.toContain('Query:')
   })
 })

@@ -10,6 +10,9 @@ import { describe, expect, it } from 'vitest'
 import { createTranslator } from '../src/i18n'
 import { confirmWording, isWeakConfirmLabel } from '../src/destructive/wording'
 
+/** The catalog wraps every interpolated value in FSI/PDI for Arabic (src/i18n/isolate.ts); these cases assert the wrapped form. */
+const iso = (value: string | number) => `\u2068${value}\u2069`
+
 const en = createTranslator('en')
 const ar = createTranslator('ar')
 
@@ -40,7 +43,7 @@ describe('CNF-002 confirm dialog wording', () => {
   it('reads in Arabic', () => {
     const wording = confirmWording({ verb: 'احذف', noun: 'ملاحظة', nounPlural: 'ملاحظات' }, ar)
     expect(wording.cancel).toBe('إلغاء')
-    expect(wording.confirm).toBe('احذف ملاحظة')
+    expect(wording.confirm).toBe(`${iso('احذف')} ${iso('ملاحظة')}`)
   })
 
   it('catches a button that names nothing', () => {

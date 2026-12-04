@@ -16,7 +16,7 @@ export const SECURE_DELETE_LIMITS = [
 ] as const
 
 export const TRASH_DAYS = 30
-export const TOMBSTONE_DAYS = 365
+export const SECURE_DELETE_TOMBSTONE_DAYS = 365
 
 export function secureDeleteLimits(): readonly string[] {
   return SECURE_DELETE_LIMITS
@@ -107,7 +107,7 @@ export function writeAfterADelete(input: { deviceLastSyncBeforeTheDelete: boolea
     reportsAConflict: input.deviceLastSyncBeforeTheDelete,
     offersACopyAsANewItem: input.deviceLastSyncBeforeTheDelete,
     resurrectsTheItem: false,
-    tombstoneDays: TOMBSTONE_DAYS,
+    tombstoneDays: SECURE_DELETE_TOMBSTONE_DAYS,
   }
 }
 
