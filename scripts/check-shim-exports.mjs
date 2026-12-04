@@ -1,33 +1,58 @@
+#!/usr/bin/env node
 /**
- * Every Node built-in name the browser graph imports must exist in the webview shim.
+ * Two guards, one subject: the hub worker's Node surface.
  *
- * The Tauri target aliases `node:fs`, `node:path`, `node:module`, `node:url` and `node:fs/promises`
- * to `apps/web/src/platform/shims/node-builtins.ts`. That shim only helps if it exports the names
- * the graph actually imports: a missing one is a build error ("export 'renameSync' was not found"),
- * and `next build` is the only thing that used to catch it, minutes in.
+ * 1. THE WORKER BUNDLE. `scripts/build-hub-worker.mjs` bundles apps/web/src/hub/worker.ts with
+ *    esbuild, aliasing a fixed list of Node built-ins to apps/web/src/platform/shims/node-builtins.ts.
+ *    This check bundles it the same way, in memory, and fails when:
+ *      - the graph reaches a Node built-in that is not on the alias list (a hard error from the
+ *        plugin: unaliased built-ins were found one dev-server restart at a time before this), or
+ *      - the graph imports a name the shim does not export (esbuild's own "no matching export").
+ *    That is where a missing Node export now bites: in the worker bundle, at build time, instead of
+ *    in a webview at runtime or in a 30-minute `next build`.
  *
- * The graph here is the browser graph, not the module graph of one entry: it starts at every module
- * that says `use client`, at the app entry, and at every `new Worker(new URL('...', import.meta.url))`
- * - the hub worker is a client-graph entry that no `import` statement points at, which is how a
- * node-only handler reaches the browser bundle without any file importing it by name.
+ * 2. THE NEXT GRAPH. apps/web/next.config.ts no longer aliases Node built-ins, because the worker is
+ *    no longer part of that graph. So a Node built-in reachable from a `use client` module, a page,
+ *    a layout or a template is now a build failure that no alias would cover. This walk fails on the
+ *    first one, with the importing file, before a build has to tell us.
  *
- * Usage:
- *   node scripts/check-shim-exports.mjs          # exit 1 if the shim is missing a name
- *   node scripts/check-shim-exports.mjs --json
+ *   node scripts/check-shim-exports.mjs           exit 1 on either failure
+ *   node scripts/check-shim-exports.mjs --json    machine-readable result
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { NODE_SHIM } from './lib/hub-worker-aliases.mjs'
+import { bundleHubWorker } from './lib/hub-worker-bundle.mjs'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const WEB = resolve(root, 'apps/web')
-const SHIM = resolve(WEB, 'src/platform/shims/node-builtins.ts')
-const NEXT_CONFIG = resolve(WEB, 'next.config.ts')
 const PACKAGES = resolve(root, 'packages')
 const EXTS = ['.ts', '.tsx', '.mts', '.js', '.jsx']
-const SKIP = new Set(['node_modules', '.next', '.git', 'dist', 'coverage'])
-const BUILTINS = /^(node:[a-z/_-]+|fs|path|os|child_process|module|url|dgram|better-sqlite3)$/
+const SKIP = new Set(['node_modules', '.next', '.next-tauri', '.git', 'dist', 'coverage'])
+const NODE_SPECIFIER = /^node:/
 
+// ── 1. the worker bundle ────────────────────────────────────────────────────
+let worker
+try {
+  worker = await bundleHubWorker(root)
+} catch (err) {
+  const errors = err.errors ?? []
+  const lines = errors.slice(0, 12).map((e) => {
+    const where = e.location ? ` (${relative(root, e.location.file)}:${e.location.line})` : ''
+    return `  - ${e.text}${where}`
+  })
+  console.error('[hub-worker] the worker bundle does not build:')
+  console.error(lines.join('\n'))
+  console.error(
+    `\nAliases live in scripts/lib/hub-worker-aliases.mjs; the shim is ${NODE_SHIM}.\n` +
+      'A built-in that is not on the list is a hard error on purpose: add it there, and export the\n' +
+      'names the graph imports from the shim (an `unavailable()` stub if a webview must never reach it).',
+  )
+  process.exit(1)
+}
+
+// ── 2. the Next graph ───────────────────────────────────────────────────────
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
     if (SKIP.has(name)) continue
@@ -39,16 +64,22 @@ function walk(dir, out = []) {
 }
 
 const STATIC =
-  /(?:^|\n)\s*(?:import|export)\s+(?:type\s+)?([^'";\n]*?)\s*from\s*['"]([^'"]+)['"]|import\s*\(\s*['"]([^'"]+)['"]\s*\)|(?:^|\n)\s*import\s*['"]([^'"]+)['"]/g
-const WORKER = /new\s+Worker\s*\(\s*new\s+URL\s*\(\s*['"]([^'"]+)['"]\s*,\s*import\.meta\.url/g
+  /(?:^|\n)\s*(?:import|export)\s+([^'";\n]*?)\s*from\s*['"]([^'"]+)['"]|import\s*\(\s*['"]([^'"]+)['"]\s*\)|(?:^|\n)\s*import\s*['"]([^'"]+)['"]/g
+
+/**
+ * `import type { X } from '@learning-hub/db'` is erased at compile time, so it puts nothing in the
+ * browser graph: counting those is what made this walk claim that dozens of db repos reach
+ * node:crypto. Only a value import counts.
+ */
+function isTypeOnly(clause) {
+  return clause !== undefined && /^\s*type\b/.test(clause)
+}
 
 function resolveSpecifier(from, specifier) {
   let base
   if (specifier.startsWith('.')) base = resolve(dirname(from), specifier)
   else if (specifier.startsWith('@/')) base = resolve(WEB, 'src', specifier.slice(2))
   else if (specifier.startsWith('@learning-hub/')) {
-    // The worker graph crosses into the workspace packages: `@learning-hub/db` and its subpaths are
-    // part of the browser bundle too, and their Node imports need the same shim.
     const rest = specifier.slice('@learning-hub/'.length)
     const slash = rest.indexOf('/')
     const pkg = slash === -1 ? rest : rest.slice(0, slash)
@@ -63,21 +94,6 @@ function resolveSpecifier(from, specifier) {
   return null
 }
 
-/** `import { a, b as c } from 'node:fs'` -> ['a', 'b']; namespace/default imports carry no name. */
-function namedImports(clause) {
-  const braces = /\{([^}]*)\}/.exec(clause)
-  if (!braces) return []
-  return braces[1]
-    .split(',')
-    .map((part) =>
-      part
-        .trim()
-        .split(/\s+as\s+/)[0]
-        .trim(),
-    )
-    .filter((name) => name && !name.startsWith('type '))
-}
-
 const files = walk(WEB)
 const text = new Map(files.map((f) => [f, readFileSync(f, 'utf8')]))
 const bodyOf = (file) => {
@@ -85,36 +101,24 @@ const bodyOf = (file) => {
   return text.get(file)
 }
 
+/**
+ * The client graph starts at every `use client` module. Pages and layouts are NOT seeds: in the app
+ * router they are server components unless they say `use client`, and a server component importing
+ * node:fs is correct, not a defect. (Before the worker moved out of this graph, pages had to be
+ * seeds too, because a page importing lib/transport pulled the worker chunk in.)
+ */
 const seeds = new Set()
 for (const [file, body] of text) {
   if (/^\s*['"]use client['"]/m.test(body)) seeds.add(file)
-  // Every page, layout and template: a page that imports the transport pulls the worker chunk in,
-  // which is how a server handler reached the browser bundle from app/analytics in the first place.
-  if (/^apps\/web\/app\/.+\/(page|layout|template)\.tsx$/.test(relative(root, file)))
-    seeds.add(file)
-}
-for (const [file, body] of text) {
-  for (const match of body.matchAll(WORKER)) {
-    const resolved = resolveSpecifier(file, match[1])
-    if (resolved) seeds.add(resolved)
-  }
 }
 
 const seen = new Set(seeds)
 const queue = [...seeds]
 for (let i = 0; i < queue.length; i += 1) {
-  const file = queue[i]
-  for (const match of bodyOf(file).matchAll(STATIC)) {
+  for (const match of bodyOf(queue[i]).matchAll(STATIC)) {
     const specifier = match[2] ?? match[3] ?? match[4]
-    if (!specifier) continue
-    const resolved = resolveSpecifier(file, specifier)
-    if (resolved && !seen.has(resolved)) {
-      seen.add(resolved)
-      queue.push(resolved)
-    }
-  }
-  for (const match of bodyOf(file).matchAll(WORKER)) {
-    const resolved = resolveSpecifier(file, match[1])
+    if (!specifier || isTypeOnly(match[1])) continue
+    const resolved = resolveSpecifier(queue[i], specifier)
     if (resolved && !seen.has(resolved)) {
       seen.add(resolved)
       queue.push(resolved)
@@ -122,81 +126,42 @@ for (let i = 0; i < queue.length; i += 1) {
   }
 }
 
-const shim = bodyOf(SHIM)
-const exported = new Set([...shim.matchAll(/export\s+const\s+([A-Za-z0-9_$]+)/g)].map((m) => m[1]))
-const defaultBlock = /export\s+default\s*\{([\s\S]*?)\n\}/.exec(shim)
-if (defaultBlock) {
-  for (const line of defaultBlock[1].split(',')) {
-    const name = line.trim().split(':')[0].trim()
-    if (name) exported.add(name)
-  }
-}
-
-/** Every Node built-in specifier the graph reaches, and whether next.config aliases it to the shim. */
-const reachedBuiltins = new Set()
+const offenders = []
 for (const file of seen) {
   for (const match of bodyOf(file).matchAll(STATIC)) {
     const specifier = match[2] ?? match[3] ?? match[4]
-    if (specifier && BUILTINS.test(specifier)) reachedBuiltins.add(specifier)
+    if (specifier && !isTypeOnly(match[1]) && NODE_SPECIFIER.test(specifier)) {
+      offenders.push(`${relative(root, file)} imports '${specifier}'`)
+    }
   }
 }
-const configText = bodyOf(NEXT_CONFIG)
-// Every key of the browserAliases map, plus the NODE_BUILTINS list it is built from: both are
-// alias sources, and better-sqlite3 is aliased as its own entry rather than through the list.
-const aliasSources = [
-  /const NODE_BUILTINS = \[([\s\S]*?)\]/.exec(configText),
-  /const browserAliases[^{]*\{([\s\S]*?)\n\}/.exec(configText),
-].filter(Boolean)
-const aliased = new Set(
-  aliasSources.flatMap((block) => [...block[1].matchAll(/'([^']+)'/g)].map((m) => m[1])),
+
+const sizeMb = (worker.bytes / 1024 / 1024).toFixed(2)
+const result = {
+  ok: offenders.length === 0,
+  workerBundle: { modules: worker.modules, sizeMb: Number(sizeMb) },
+  nextGraphModules: seen.size,
+  nodeImportsInNextGraph: offenders,
+}
+
+if (offenders.length > 0) {
+  if (process.argv.includes('--json')) console.log(JSON.stringify(result, null, 2))
+  else {
+    console.error(
+      'Node built-ins reachable from the Next browser graph (no alias covers them now):\n',
+    )
+    for (const o of offenders.slice(0, 20)) console.error(`  ${o}`)
+    console.error(
+      '\nThe hub worker is bundled separately (scripts/build-hub-worker.mjs), so nothing in this\n' +
+        'graph needs a Node built-in. Move the import behind the worker bundle, or give the module a\n' +
+        'browser-safe path.',
+    )
+  }
+  process.exit(1)
+}
+
+console.log(
+  process.argv.includes('--json')
+    ? JSON.stringify(result)
+    : `ok: the worker bundle builds (${worker.modules} modules, ${sizeMb} MB) and no Node built-in reaches the Next graph (${seen.size} modules)`,
 )
-const unaliased = [...reachedBuiltins].filter((spec) => !aliased.has(spec)).sort()
-
-const missing = new Map()
-for (const file of seen) {
-  for (const match of bodyOf(file).matchAll(STATIC)) {
-    const clause = match[1]
-    const specifier = match[2] ?? match[3] ?? match[4]
-    if (!clause || !specifier || !BUILTINS.test(specifier)) continue
-    for (const name of namedImports(clause)) {
-      if (!exported.has(name)) {
-        if (!missing.has(name)) missing.set(name, [])
-        missing.get(name).push(`${relative(root, file)} imports it from '${specifier}'`)
-      }
-    }
-  }
-}
-
-if (missing.size === 0 && unaliased.length === 0) {
-  const result = { ok: true, clientModules: seen.size, shimExports: exported.size }
-  console.log(
-    process.argv.includes('--json')
-      ? JSON.stringify(result)
-      : `ok: the webview shim exports every Node built-in name the browser graph imports (${seen.size} modules, ${exported.size} shim exports)`,
-  )
-  process.exit(0)
-}
-
-const rendered = [...missing].map(([name, uses]) => ({ name, uses }))
-if (process.argv.includes('--json')) {
-  console.log(JSON.stringify({ ok: false, missing: rendered, unaliased }, null, 2))
-} else {
-  if (missing.size > 0) {
-    console.error('These Node built-ins reach the browser graph and are not aliased to the shim in')
-    console.error('apps/web/next.config.ts, so the bundler treats them as external modules:\n')
-    for (const spec of unaliased) console.error(`  ${spec}`)
-    console.error('')
-  }
-  if (missing.size > 0)
-    console.error('The webview shim is missing names the browser graph imports:\n')
-  for (const { name, uses } of rendered) {
-    console.error(`  ${name}`)
-    for (const use of uses.slice(0, 3)) console.error(`    ${use}`)
-  }
-  console.error(
-    '\nAdd them to apps/web/src/platform/shims/node-builtins.ts (an `unavailable()` stub',
-  )
-  console.error('if the webview must never reach them), or keep the importing handler out of the')
-  console.error('browser graph. `next build` fails on every one of these.')
-}
-process.exit(1)

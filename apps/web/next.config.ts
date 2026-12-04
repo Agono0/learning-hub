@@ -29,37 +29,22 @@ function appVersion(): string {
 const isTauri = process.env.LEARNING_HUB_TARGET === 'tauri'
 
 /**
- * Browser-side aliases (BOTH targets): the hub worker is part of the client
- * bundle in web mode too (transport.ts constructs it lazily; Turbopack still
- * bundles it), and its import graph reaches Node-only branches that must
- * RESOLVE in the browser even though they never execute there. See
- * src/platform/shims/*.
+ * Browser-side aliases for the two packages that must not reach the browser graph at all: the
+ * native SQLite driver (the webview runs sqlite-wasm) and the wasm package itself.
+ *
+ * The Node built-ins are deliberately NOT aliased here any more. They used to be, because the hub
+ * worker was a `new Worker(new URL('../hub/worker.ts', import.meta.url))` inside lib/transport.ts
+ * and Turbopack bundled its whole graph — including the Node-only branches — into the client. That
+ * cannot be made to work with an alias: Turbopack does not apply `resolveAlias` conditions to a
+ * worker chunk (its chunking context is "unknown"), so `node:fs` stayed external and the build died
+ * with "the chunking context does not support external modules". The worker is now bundled by
+ * esbuild into apps/web/public/hub/worker.js (scripts/build-hub-worker.mjs, generated and
+ * gitignored), and this graph contains no Node surface at all. The shim those branches resolve to
+ * lives in src/platform/shims/node-builtins.ts and is owned by that bundle.
  */
-const NODE_BUILTINS = [
-  'node:fs',
-  'node:fs/promises',
-  'node:path',
-  'node:module',
-  'node:url',
-  // The hub worker is in the web client bundle too, and its handler registry reaches the mDNS
-  // packet transport, so node:dgram must resolve for the browser even though it never runs there.
-  'node:dgram',
-  // Same reason, found by scripts/check-shim-exports.mjs and by a dead `next build`: the registry
-  // also reaches the LAN bridge (node:http), the link preview (node:dns/promises, node:http,
-  // node:https) and a support bundle (node:crypto). Unaliased, Turbopack treats them as external
-  // modules in a client chunk, which fails the dev boot with "the chunking context does not
-  // support external modules".
-  'node:http',
-  'node:https',
-  'node:dns/promises',
-  'node:crypto',
-]
 const browserAliases: Record<string, { browser: string }> = {
   'better-sqlite3': { browser: './src/platform/shims/better-sqlite3.ts' },
   '@sqlite.org/sqlite-wasm': { browser: './src/platform/shims/sqlite-wasm.ts' },
-  ...Object.fromEntries(
-    NODE_BUILTINS.map((m) => [m, { browser: './src/platform/shims/node-builtins.ts' }]),
-  ),
 }
 
 /**
