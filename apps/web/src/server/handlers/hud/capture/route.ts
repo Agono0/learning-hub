@@ -15,6 +15,8 @@
  *   content under that id is a 409 (CRL-001);
  * - the cross-device merge: the same URL captured inside ten minutes is merged into the first item
  *   with the second body quoted and the tags unioned, and the answer says so quietly (CRL-004);
+ * - the rate limit: the QCP-010 burst limit is enforced here too, so a client that skips the panel
+ *   cannot skip it; over it the answer is 429 with Retry-After and nothing is stored (CAP-009 rule 3);
  * - the failure taxonomy: every refusal carries one of the nine codes with its sentence, action and
  *   retryable flag (CRL-006).
  */
@@ -48,6 +50,7 @@ import {
   type ExtensionVersion,
 } from '@learning-hub/core/capture/version'
 import { DEDUPE_WINDOW_MS, dedupe } from '@learning-hub/core/capture/dedupe'
+import { captureLimit, waitMessage } from '@learning-hub/core/capture/limits'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -177,6 +180,29 @@ export const POST = withRoute(async (req: Request) => {
       return refusal('parse', 409, {
         error: 'That id was already used for different content.',
       })
+  }
+
+  // CAP-009 rule 3 and QCP-010: a burst over the limit is told when to retry. This sits after the
+  // idempotency check so a repeat of an item already stored is answered, not counted as a burst.
+  // The server has no device id, so the minute is counted for the account; free storage is the
+  // device's to report, so it is passed as unlimited here.
+  const limit = captureLimit(
+    {
+      lastMinute: captureIntakeRepo.countCapturesSince(now - 60_000),
+      today: captureIntakeRepo.countCapturesSince(now - 24 * 60 * 60 * 1000),
+      freeBytes: Number.MAX_SAFE_INTEGER,
+    },
+    kind === 'scan' ? 'image' : kind,
+  )
+  if (limit.kind === 'wait') {
+    const wait = waitMessage(limit.retryAfterMs)
+    const res = refusal('rate_limit', 429, {
+      retryAfterMs: limit.retryAfterMs,
+      template: wait.template,
+      seconds: wait.seconds,
+    })
+    res.headers.set('retry-after', String(wait.seconds))
+    return res
   }
 
   // CRL-004: two devices capturing the same page inside ten minutes make one item. `dedupe`

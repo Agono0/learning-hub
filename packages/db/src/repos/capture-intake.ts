@@ -139,6 +139,16 @@ export function recentCapturesByUrl(
     .map(toRecent)
 }
 
+/** How many captures were made at or after `since`, for the capture rate limit. A discarded item still counts. */
+export function countCapturesSince(since: number, opts: Opts = {}): number {
+  const db = opts.db ?? getDb()
+  return db
+    .select({ id: quickCaptures.id })
+    .from(quickCaptures)
+    .where(gte(quickCaptures.createdAt, new Date(since).toISOString()))
+    .all().length
+}
+
 /** Write what the merge produced onto the item that keeps the capture. */
 export function mergeIntoItem(
   data: { itemId: number; text: string; tags: string[] },
