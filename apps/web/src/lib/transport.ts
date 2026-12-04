@@ -178,6 +178,20 @@ function splitPath(path: string): { cleanPath: string; search: string } {
 
 // ─── Worker singleton (Tauri mode) ──────────────────────────────────────────
 
+/**
+ * Where the bundled hub worker lives.
+ *
+ * The worker is a GENERATED static asset: `scripts/build-hub-worker.mjs` bundles
+ * `src/hub/worker.ts` into `apps/web/public/hub/worker.js` before every build and dev start, and the
+ * file is gitignored. It is deliberately not a module in this graph: bundling it here put the whole
+ * server API surface, and the Node-only branches it resolves, into the Next client graph, where a
+ * browser-only alias can never reach a worker chunk. Both targets serve `public/` from the origin
+ * root (next dev/start for the web target; the exported static bundle inside the native shell, which
+ * loads the app from the webview origin), so one absolute path is correct for both, exactly like
+ * `register('/sw.js')` in platform/pwa.ts.
+ */
+const HUB_WORKER_URL = '/hub/worker.js'
+
 type WorkerPhase =
   | { phase: 'starting'; worker: Worker; waiters: PromiseWithResolvers<Worker>[] }
   | { phase: 'ready'; worker: Worker }
@@ -369,7 +383,7 @@ function getWorker(): Promise<Worker> {
 
   let worker: Worker
   try {
-    worker = new Worker(new URL('../hub/worker.ts', import.meta.url))
+    worker = new Worker(HUB_WORKER_URL, { type: 'module' })
   } catch (err) {
     const error = new Error(
       `Hub worker failed: ${err instanceof Error ? err.message : String(err)}`,

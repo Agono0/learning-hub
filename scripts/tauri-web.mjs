@@ -40,6 +40,10 @@ function run(cmd, args, cwd) {
 }
 
 await run('node', [join(root, 'scripts/vendor-sqlite-wasm.mjs')], root)
+// The hub worker is a generated static asset (scripts/build-hub-worker.mjs): bundle it before the
+// webview can ask for /hub/worker.js. `next build` gets it from apps/web's prebuild hook; the tauri
+// script calls next directly, so it does it here.
+await run('node', [join(root, 'scripts/build-hub-worker.mjs')], root)
 
 if (mode === 'dev') {
   const host = process.env.TAURI_DEV_HOST || 'localhost'
