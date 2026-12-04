@@ -43,13 +43,13 @@ change instead of drifting by an hour.
 
 ## What became of a session
 
-| State      | Meaning                                                          |
-| ---------- | ---------------------------------------------------------------- |
-| `done`     | A past day with tracked time, or today's session after its end.  |
-| `running`  | Today, inside its own window.                                    |
+| State      | Meaning                                                           |
+| ---------- | ----------------------------------------------------------------- |
+| `done`     | A past day with tracked time, or today's session after its end.   |
+| `running`  | Today, inside its own window.                                     |
 | `missed`   | A past day with nothing tracked, or today's session after its end |
-|            | with nothing tracked.                                            |
-| `upcoming` | Today before its start, or any later day.                        |
+|            | with nothing tracked.                                             |
+| `upcoming` | Today before its start, or any later day.                         |
 
 A past day is never "running", whatever the clock says.
 
