@@ -3,6 +3,7 @@ import { Brain, Zap } from 'lucide-react'
 import { Badge } from './Feedback'
 import { cx } from './cx'
 import { MotionSurface } from '@/motion'
+import { formatMetric } from '@/lib/studio-a11y'
 
 export interface CognitiveLoadMeterProps {
   /** Overall cognitive load percentage (0 to 100) */
@@ -98,17 +99,17 @@ export function CognitiveLoadMeter({
           <div
             style={{ width: `${Math.min(100, germaneLoad)}%` }}
             className="h-full bg-emerald-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-500"
-            title={`Germane Load: ${germaneLoad}%`}
+            title={formatMetric('Germane Load', germaneLoad, '%').text}
           />
           <div
             style={{ width: `${Math.min(100, intrinsicLoad)}%` }}
             className="h-full bg-indigo-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-500"
-            title={`Intrinsic Load: ${intrinsicLoad}%`}
+            title={formatMetric('Intrinsic Load', intrinsicLoad, '%').text}
           />
           <div
             style={{ width: `${Math.min(100, extraneousLoad)}%` }}
             className="h-full bg-rose-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-500"
-            title={`Extraneous Load: ${extraneousLoad}%`}
+            title={formatMetric('Extraneous Load', extraneousLoad, '%').text}
           />
         </div>
 
@@ -116,15 +117,21 @@ export function CognitiveLoadMeter({
         <div className="flex flex-wrap items-center justify-between text-11 text-tertiary dark:text-faint pt-0.5">
           <div className="flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-emerald-500" />
-            <span>Germane ({germaneLoad}%)</span>
+            <span>
+              Germane <bdi dir="ltr">({germaneLoad}%)</bdi>
+            </span>
           </div>
           <div className="flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-indigo-500" />
-            <span>Intrinsic ({intrinsicLoad}%)</span>
+            <span>
+              Intrinsic <bdi dir="ltr">({intrinsicLoad}%)</bdi>
+            </span>
           </div>
           <div className="flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-rose-500" />
-            <span>Extraneous ({extraneousLoad}%)</span>
+            <span>
+              Extraneous <bdi dir="ltr">({extraneousLoad}%)</bdi>
+            </span>
           </div>
         </div>
       </div>

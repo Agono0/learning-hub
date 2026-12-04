@@ -184,7 +184,8 @@ export function TechniqueAuditHUD({ report, className }: TechniqueAuditHUDProps)
               {badge(spacing.verdict)}
             </span>
             <span className="mt-1 block text-10 text-tertiary">
-              {spacing.totalMinutes} min · {Math.round(spacing.activeDayRatio * 100)}% days active
+              {spacing.totalMinutes} min ·{' '}
+              <bdi dir="ltr">{Math.round(spacing.activeDayRatio * 100)}%</bdi> days active
             </span>
           </div>
 
@@ -201,7 +202,7 @@ export function TechniqueAuditHUD({ report, className }: TechniqueAuditHUDProps)
               {badge(interleaving.verdict)}
             </span>
             <span className="mt-1 block text-10 text-tertiary">
-              {Math.round(interleaving.switchRate * 100)}% deck switches
+              <bdi dir="ltr">{Math.round(interleaving.switchRate * 100)}%</bdi> deck switches
             </span>
           </div>
         </div>

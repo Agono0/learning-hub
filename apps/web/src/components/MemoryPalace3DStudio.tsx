@@ -45,6 +45,7 @@ import { hapticLight, hapticMedium } from '../platform/haptics'
 import { SpatialLocusHUD } from '../ui/SpatialLocusHUD'
 import { cx } from '../ui/cx'
 import { MotionSurface } from '@/motion'
+import { MetricText } from '@/ui/MetricText'
 
 export interface MemoryPalace3DStudioProps {
   palaceId?: number
@@ -802,7 +803,7 @@ export function MemoryPalace3DStudio({
         {isTourActive && (
           <div className="absolute top-4 start-4 z-20 flex items-center gap-2 rounded-xl border border-white/10 bg-slate-900/80 px-3 py-1.5 backdrop-blur-md text-xs text-slate-300">
             <Compass className="h-3.5 w-3.5 text-status-info-text animate-spin" />
-            <span>Tour Progress: {Math.round(tourProgress * 100)}%</span>
+            <MetricText label="Tour Progress" value={Math.round(tourProgress * 100)} unit="%" />
             <span className="text-tertiary">|</span>
             <button
               type="button"
@@ -866,7 +867,10 @@ export function MemoryPalace3DStudio({
           <span className="flex items-center gap-1.5">
             <Zap className="h-3.5 w-3.5 text-status-success-text" />
             <span>
-              Lapse Reduction: <strong>-{mnemonicStats.estimatedLapseReductionPct}%</strong>
+              Lapse Reduction:{' '}
+              <strong>
+                <bdi dir="ltr">-{mnemonicStats.estimatedLapseReductionPct}%</bdi>
+              </strong>
             </span>
           </span>
         </div>

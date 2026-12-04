@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>s60 metrics harness</title>
+    <link rel="stylesheet" href="panel.css" />
+    <script>
+      // The runner seeds `language.locale` before this document runs; the default keeps a bare
+      // `open s60-hud.html` English.
+      try {
+        if (!window.localStorage.getItem('language.locale'))
+          window.localStorage.setItem('language.locale', JSON.stringify('en'))
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script src="s60-metrics-bundle.js"></script>
+  </body>
+</html>

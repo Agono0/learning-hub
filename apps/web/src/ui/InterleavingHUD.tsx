@@ -21,6 +21,7 @@ import {
 import { Badge } from './Feedback'
 import { ProgressBar } from './Progress'
 import { AlertTriangle, CheckCircle2, Grid3X3, Shuffle, Target, TrendingUp } from 'lucide-react'
+import { MetricText } from '@/ui/MetricText'
 
 export interface InterleavingHUDProps {
   telemetry: DiscriminationTelemetry
@@ -75,9 +76,13 @@ export function InterleavingHUD({
             {isInterleaved ? 'Interleaved' : 'Blocked'}
           </Badge>
           <Badge tone={telemetry.accuracy >= 0.7 ? 'success' : 'cyan'}>
-            {accuracyPct}% Accuracy
+            <bdi dir="ltr">{accuracyPct}%</bdi> Accuracy
           </Badge>
-          {biasPct >= 50 && <Badge tone="danger">Surface Bias {biasPct}%</Badge>}
+          {biasPct >= 50 && (
+            <Badge tone="danger">
+              <MetricText label="Surface Bias" value={biasPct} unit="%" separator="" />
+            </Badge>
+          )}
         </div>
       </div>
 

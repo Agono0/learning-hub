@@ -185,7 +185,8 @@ export function MetacognitiveCalibrationHUD({
             {getBiasLabel()}
           </div>
           <p className="mt-1 text-10 text-tertiary">
-            Conf {Math.round(meanConfidence * 100)}% vs Acc {Math.round(overallAccuracy * 100)}%
+            Conf <bdi dir="ltr">{Math.round(meanConfidence * 100)}%</bdi> vs Acc{' '}
+            <bdi dir="ltr">{Math.round(overallAccuracy * 100)}%</bdi>
           </p>
         </div>
 

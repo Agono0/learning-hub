@@ -359,7 +359,7 @@ export function TaskPlannerBoard() {
                 </Button>
                 <div className="flex flex-wrap items-center gap-1">
                   <Badge tone={pct > 100 ? 'danger' : pct > 80 ? 'warning' : 'neutral'}>
-                    {pct}% capacity
+                    <bdi dir="ltr">{pct}%</bdi> capacity
                   </Badge>
                   {col.trackedMs > 0 && (
                     <Badge tone="neutral">{Math.round(col.trackedMs / 60_000)}m done</Badge>

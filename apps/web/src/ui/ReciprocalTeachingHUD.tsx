@@ -26,6 +26,7 @@ import {
   TrendingUp,
   Wrench,
 } from 'lucide-react'
+import { MetricText } from '@/ui/MetricText'
 
 export interface ReciprocalTeachingHUDProps {
   evaluation: ReciprocalEvaluation
@@ -122,9 +123,21 @@ export function ReciprocalTeachingHUD({
           </div>
           <ProgressBar value={evaluation.icap.ics} className="h-2" />
           <div className="flex items-center justify-between text-10 text-secondary">
-            <span>Inter: {Math.round(evaluation.icap.interactiveRatio * 100)}%</span>
-            <span>Const: {Math.round(evaluation.icap.constructiveRatio * 100)}%</span>
-            <span>Act: {Math.round(evaluation.icap.activeRatio * 100)}%</span>
+            <MetricText
+              label="Inter"
+              value={Math.round(evaluation.icap.interactiveRatio * 100)}
+              unit="%"
+            />
+            <MetricText
+              label="Const"
+              value={Math.round(evaluation.icap.constructiveRatio * 100)}
+              unit="%"
+            />
+            <MetricText
+              label="Act"
+              value={Math.round(evaluation.icap.activeRatio * 100)}
+              unit="%"
+            />
           </div>
         </div>
 
@@ -156,7 +169,7 @@ export function ReciprocalTeachingHUD({
           <ProgressBar value={evaluation.elaboration.edi} className="h-2" />
           <div className="flex items-center justify-between text-10 text-secondary">
             <span>Connectors: {evaluation.elaboration.causalConnectorsCount}</span>
-            <span>MRR: {Math.round(evaluation.repair.mrr * 100)}%</span>
+            <MetricText label="MRR" value={Math.round(evaluation.repair.mrr * 100)} unit="%" />
           </div>
         </div>
       </div>

@@ -139,3 +139,61 @@ export function radarTableRows(metrics: RadarMetrics): RadarTableRow[] {
     },
   ]
 }
+
+/** Left-to-right isolate and its terminator: the value side of a metric keeps its own order. */
+const LRI = '\u2066'
+const FSI = '\u2068'
+const PDI = '\u2069'
+
+export interface FormattedMetric {
+  /** The label with its colon, so the colon stays on the label side. */
+  label: string
+  /** The number as written, with its sign and any ratio, no unit. */
+  value: string
+  /** The unit that belongs to the number: `%`, `٪`, `ms`, or empty. */
+  unit: string
+  /** `value` and `unit` together, the run that must never be split. */
+  figure: string
+  /** Plain text for an aria-label or title. The figure is one isolated run. */
+  text: string
+}
+
+/**
+ * One metric as label, value and unit kept apart. A label built into the same string as its number
+ * (`ADL: 70%`) renders in an Arabic page with the percent sign torn off the digits and the colon on
+ * the wrong side of the value, because the bidi algorithm resolves the neutral marks by the
+ * neighbours it finds. HTML layouts render `label` and `figure` as two elements
+ * (see `MetricText`); SVG and aria text use `text`, where each part is its own isolate.
+ */
+export function formatMetric(
+  label: string,
+  value: string | number,
+  unit = '',
+  options: { separator?: string } = {},
+): FormattedMetric {
+  const separator = options.separator ?? ':'
+  const written = String(value)
+  const figure = `${written}${unit}`
+  const labelText = `${label}${separator}`
+  return {
+    label: labelText,
+    value: written,
+    unit,
+    figure,
+    text: `${FSI}${labelText}${PDI} ${LRI}${figure}${PDI}`,
+  }
+}
+
+/** A bare figure (`+12%`, `3/5`) as one left-to-right run, for text with no label of its own. */
+export function isolateFigure(value: string | number, unit = ''): string {
+  return `${LRI}${String(value)}${unit}${PDI}`
+}
+
+/**
+ * The text of an SVG `<text>` label for a metric. SVG text cannot hold child elements per part, so
+ * the label (colon included) and the figure (number plus percent sign or unit) are each their own
+ * isolate in one string: the colon stays on the label side and the percent sign stays on the digits.
+ */
+export function svgMetricLabel(label: string, value: string | number, unit = ''): string {
+  return formatMetric(label, value, unit).text
+}

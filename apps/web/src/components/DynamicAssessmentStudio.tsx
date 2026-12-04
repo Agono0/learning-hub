@@ -27,11 +27,13 @@ import { Badge, Button, DynamicAssessmentHUD, Panel, Tabs, useAnnounce } from '@
 import {
   answerAnnouncement,
   hintAnnouncement,
+  isolateFigure,
   nextOptionIndex,
   optionLetter,
   optionResultText,
   radarTableRows,
   stepAnnouncement,
+  svgMetricLabel,
 } from '@/lib/studio-a11y'
 import {
   Activity,
@@ -957,7 +959,11 @@ export function DynamicAssessmentStudio() {
                   fontSize="11"
                   fontWeight="bold"
                 >
-                  {t('s4n.dyn.adlL', { n: metrics.actualDevelopmentalLevel })}
+                  {svgMetricLabel(
+                    t('s60.radar.adl'),
+                    metrics.actualDevelopmentalLevel,
+                    t('s60.unit.percent'),
+                  )}
                 </text>
 
                 {/* PDL Marker */}
@@ -983,7 +989,11 @@ export function DynamicAssessmentStudio() {
                   fontSize="12"
                   fontWeight="bold"
                 >
-                  {t('s4n.dyn.pdlL', { n: metrics.potentialDevelopmentalLevel })}
+                  {svgMetricLabel(
+                    t('s60.radar.pdl'),
+                    metrics.potentialDevelopmentalLevel,
+                    t('s60.unit.percent'),
+                  )}
                 </text>
 
                 {/* Frustration Horizon Marker */}
@@ -1004,7 +1014,11 @@ export function DynamicAssessmentStudio() {
                   fontSize="11"
                   fontWeight="bold"
                 >
-                  {t('s4n.dyn.overload', { n: metrics.frustrationHorizon })}
+                  {svgMetricLabel(
+                    t('s60.radar.overload'),
+                    `~${metrics.frustrationHorizon}`,
+                    t('s60.unit.percent'),
+                  )}
                 </text>
 
                 {/* Zone Labels below */}
@@ -1028,7 +1042,7 @@ export function DynamicAssessmentStudio() {
                   fontSize="12"
                   fontWeight="bold"
                 >
-                  {t('s4n.dyn.zpdActive', { n: metrics.zpdBandwidth })}
+                  {`${t('s60.radar.zpdActive')} ${isolateFigure(`(+${metrics.zpdBandwidth}${t('s60.unit.percent')})`)}`}
                 </text>
                 <text
                   x={50 + (metrics.frustrationHorizon + 100) * 2.5}

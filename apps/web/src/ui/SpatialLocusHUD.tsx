@@ -5,6 +5,7 @@ import { Box, Compass, Eye, Sparkles, Volume2 } from 'lucide-react'
 import type { SpatialLocus } from '@learning-hub/core/spatial'
 import { cx } from './cx'
 import { MotionSurface } from '@/motion'
+import { isolateFigure } from '@/lib/studio-a11y'
 
 export interface SpatialLocusHUDProps {
   locus: SpatialLocus
@@ -38,8 +39,8 @@ export function SpatialLocusHUD({
     Math.abs(stereoPan) < 0.15
       ? 'Center'
       : stereoPan < 0
-        ? `${Math.round(Math.abs(stereoPan) * 100)}% Left`
-        : `${Math.round(stereoPan * 100)}% Right`
+        ? `${isolateFigure(Math.round(Math.abs(stereoPan) * 100), '%')} Left`
+        : `${isolateFigure(Math.round(stereoPan * 100), '%')} Right`
 
   const assetBadge =
     locus.assetType === 'holographic_orb'

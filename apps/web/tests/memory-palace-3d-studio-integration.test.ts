@@ -36,7 +36,8 @@ describe('Memory Palace 3D Studio & WebXR Integration Surfaces', () => {
       expect(html).toContain('Pedestal Plaque')
       expect(html).toMatch(/1\.28.*Spatial Retention/)
       expect(html).toMatch(/2\.1.*m away/)
-      expect(html).toContain('45% Right')
+      // The figure is its own left-to-right isolate so the percent sign stays on the digits (S4-S60).
+      expect(html).toContain('\u206645%\u2069 Right')
     })
 
     it('renders front card prompt and reveal answer button', () => {

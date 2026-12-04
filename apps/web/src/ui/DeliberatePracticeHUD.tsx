@@ -8,6 +8,7 @@
 
 'use client'
 
+import { formatMetric } from '@/lib/studio-a11y'
 import React from 'react'
 import {
   type DeliberateEffortMetrics,
@@ -112,7 +113,7 @@ export function DeliberatePracticeHUD({
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold text-strong">{t('s4h.deliberatepracticehud.04')}</span>
             <span className="font-bold text-strong">
-              {Math.round(zpdFrontier.rollingAccuracy * 100)}% Accuracy
+              <bdi dir="ltr">{Math.round(zpdFrontier.rollingAccuracy * 100)}%</bdi> Accuracy
             </span>
           </div>
 
@@ -171,22 +172,24 @@ export function DeliberatePracticeHUD({
                 <div
                   className="h-full bg-rose-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
                   style={{ width: `${miscShare}%` }}
-                  title={`Misconceptions: ${errorTaxonomy.misconceptionCount}`}
+                  title={formatMetric('Misconceptions', errorTaxonomy.misconceptionCount).text}
                 />
                 <div
                   className="h-full bg-amber-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
                   style={{ width: `${procShare}%` }}
-                  title={`Procedural Lapses: ${errorTaxonomy.proceduralLapseCount}`}
+                  title={formatMetric('Procedural Lapses', errorTaxonomy.proceduralLapseCount).text}
                 />
                 <div
                   className="h-full bg-violet-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
                   style={{ width: `${boundShare}%` }}
-                  title={`Boundary Oversights: ${errorTaxonomy.boundaryOversightCount}`}
+                  title={
+                    formatMetric('Boundary Oversights', errorTaxonomy.boundaryOversightCount).text
+                  }
                 />
                 <div
                   className="h-full bg-cyan-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
                   style={{ width: `${slipShare}%` }}
-                  title={`Attentional Slips: ${errorTaxonomy.attentionalSlipCount}`}
+                  title={formatMetric('Attentional Slips', errorTaxonomy.attentionalSlipCount).text}
                 />
               </>
             ) : (

@@ -4,7 +4,7 @@
  * follow physical keys (LAN-005) and the numeral system choice (LAN-006).
  * Display rules only: nothing here changes stored data.
  */
-import { isolate } from './isolate'
+import { isolate, isolateNumberRuns } from './isolate'
 import { westernDigit } from './arabic-text'
 import type { NumberingSystem } from './format-options'
 
@@ -59,7 +59,11 @@ export function interpolateIsolated(
   template: string,
   params: Record<string, string | number>,
 ): string {
-  return template.replace(/\{(\w+)\}/g, (whole, name: string) =>
+  const has = (name: string): boolean => Object.prototype.hasOwnProperty.call(params, name)
+  const folded = isolateNumberRuns(template, (name) =>
+    has(name) ? String(params[name]) : undefined,
+  )
+  return folded.replace(/\{(\w+)\}/g, (whole, name: string) =>
     Object.prototype.hasOwnProperty.call(params, name) ? isolate(String(params[name])) : whole,
   )
 }

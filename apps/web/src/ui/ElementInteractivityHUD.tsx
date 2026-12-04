@@ -8,6 +8,7 @@
 
 'use client'
 
+import { formatMetric } from '@/lib/studio-a11y'
 import React from 'react'
 import {
   type ElementCognitiveLoadBreakdown,
@@ -131,12 +132,12 @@ export function ElementInteractivityHUD({
             <div
               className="absolute start-0 top-0 h-full bg-sky-600 dark:bg-sky-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
               style={{ width: `${intrinsicPct}%` }}
-              title={`Intrinsic: ${loadBreakdown.intrinsicLoad}`}
+              title={formatMetric('Intrinsic', loadBreakdown.intrinsicLoad).text}
             />
             <div
               className="absolute top-0 h-full bg-amber-500 dark:bg-amber-400 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
               style={{ insetInlineStart: `${intrinsicPct}%`, width: `${extraneousPct}%` }}
-              title={`Extraneous: ${loadBreakdown.extraneousLoad}`}
+              title={formatMetric('Extraneous', loadBreakdown.extraneousLoad).text}
             />
             <div
               className="absolute top-0 h-full bg-emerald-500 dark:bg-emerald-400 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
@@ -144,13 +145,13 @@ export function ElementInteractivityHUD({
                 insetInlineStart: `${intrinsicPct + extraneousPct}%`,
                 width: `${germanePct}%`,
               }}
-              title={`Germane: ${loadBreakdown.germaneLoad}`}
+              title={formatMetric('Germane', loadBreakdown.germaneLoad).text}
             />
             {/* WMC threshold indicator line */}
             <div
               className="absolute top-0 h-full w-1 bg-rose-500 z-10 shadow-sm"
               style={{ insetInlineStart: `${limitPct}%` }}
-              title={`Capacity Limit: ${loadBreakdown.workingMemoryLimit}`}
+              title={formatMetric('Capacity Limit', loadBreakdown.workingMemoryLimit).text}
             />
           </div>
 
