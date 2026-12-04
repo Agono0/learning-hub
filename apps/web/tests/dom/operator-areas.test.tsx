@@ -8,13 +8,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 
 const apiGet = vi.fn()
-const apiSend = vi.fn(async () => ({}))
+const apiSend = vi.fn<(path: string, method: string, body?: unknown) => Promise<unknown>>(
+  async () => ({}),
+)
 vi.mock('../../src/lib/transport', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../src/lib/transport')>()
   return {
     ...actual,
-    apiGet: (...args: unknown[]) => apiGet(...args),
-    apiSend: (...args: unknown[]) => apiSend(...args),
+    apiGet: (...args: unknown[]) => (apiGet as (...a: unknown[]) => unknown)(...args),
+    apiSend: (...args: unknown[]) =>
+      (apiSend as (...a: unknown[]) => unknown)(...args),
   }
 })
 

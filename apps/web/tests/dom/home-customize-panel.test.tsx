@@ -118,7 +118,7 @@ describe('HomeCardsView', () => {
     const onOpen = vi.fn()
     render(
       <HomeCardsView
-        cards={[{ id: 'page-x', title: 'Goals', icon: '🎯', line: 'Pinned today' }]}
+        cards={[{ id: 'page-x', title: 'Goals', icon: '🎯', cover: null, line: 'Pinned today' }]}
         onOpen={onOpen}
         t={en}
       />,
