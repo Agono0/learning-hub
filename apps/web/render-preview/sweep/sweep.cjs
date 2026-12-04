@@ -135,7 +135,9 @@ function bundle(entry, slug) {
         '--alias:next/font/google=./render-preview/sweep/stub-next.tsx',
         '--alias:next/image=./render-preview/sweep/stub-next.tsx',
         '--alias:server-only=./render-preview/sweep/stub-empty.ts',
-        '--alias:@/lib/transport=./render-preview/sweep/stub-transport-full.ts',
+        (args.lenient
+          ? '--alias:@/lib/transport=./render-preview/sweep/stub-transport-lenient.ts'
+          : '--alias:@/lib/transport=./render-preview/sweep/stub-transport-full.ts'),
         '--external:node:*',
         '--external:fs',
         '--external:path',
@@ -153,6 +155,8 @@ function bundle(entry, slug) {
   }
 }
 
+const contexts = new Map()
+
 async function shoot(browser, slug) {
   const results = []
   for (const [width, height] of [
@@ -160,11 +164,16 @@ async function shoot(browser, slug) {
     [360, 800],
   ]) {
     for (const theme of ['light', 'dark']) {
-      const context = await browser.newContext({
-        viewport: { width, height },
-        deviceScaleFactor: 2,
-        colorScheme: theme,
-      })
+      const key = `${width}-${theme}`
+      let context = contexts.get(key)
+      if (!context) {
+        context = await browser.newContext({
+          viewport: { width, height },
+          deviceScaleFactor: 2,
+          colorScheme: theme,
+        })
+        contexts.set(key, context)
+      }
       const page = await context.newPage()
       page.setDefaultTimeout(20000)
       const errors = []
@@ -176,7 +185,7 @@ async function shoot(browser, slug) {
       let probe = null
       try {
         await page.goto(`file://${html}`, { waitUntil: 'load' })
-        await page.waitForTimeout(600)
+        await page.waitForTimeout(400)
         probe = await page.evaluate(() => {
           const root = document.getElementById('root')
           const text = (document.body.innerText || '').trim()
@@ -205,7 +214,7 @@ async function shoot(browser, slug) {
         /* a screenshot can fail on a page that never loaded */
       }
       results.push({ width, theme, probe, errors: errors.slice(0, 4), shot: file })
-      await context.close()
+      await page.close()
     }
   }
   return results
