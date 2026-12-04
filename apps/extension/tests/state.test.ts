@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { forgetPairing } from '@learning-hub/core/capture/privacy-at-rest'
 import {
   DEFAULT_PORT,
   DISCONNECT_KEYS,
@@ -107,6 +108,8 @@ describe('extension stored state', () => {
 describe('disconnect', () => {
   it('removes the token and the lock it vouched for, and keeps port and address', () => {
     expect([...DISCONNECT_KEYS]).toEqual(['pairingToken', 'lastKnownLock'])
+    // the token key is the one CAP-006's forgetPairing names, not a second spelling of it
+    expect(DISCONNECT_KEYS).toContain(forgetPairing().removed[0])
     const stored: Record<string, unknown> = {
       pairingToken: 't',
       loopbackPort: 5000,

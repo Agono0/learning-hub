@@ -1,3 +1,4 @@
+import { forgetPairing } from '@learning-hub/core/capture/privacy-at-rest'
 /**
  * Persisted extension state — one validated reader shared by the service
  * worker and the popup. `chrome.storage` hands back untyped data (it can be
@@ -118,4 +119,4 @@ export function appOriginOf(state: Pick<ExtensionState, 'appOrigin'>): string {
  * app address stay, they are not secrets and re-pairing needs them. A cleared token stops every sync
  * (`runSync` returns unreachable without one).
  */
-export const DISCONNECT_KEYS = ['pairingToken', 'lastKnownLock'] as const
+export const DISCONNECT_KEYS: readonly string[] = [...forgetPairing().removed, 'lastKnownLock']
