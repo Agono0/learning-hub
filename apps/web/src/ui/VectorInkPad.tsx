@@ -52,6 +52,16 @@ import {
   type InkPoint,
   type InkStroke,
 } from '@learning-hub/core/ink/index'
+import {
+  addSample,
+  beginStroke,
+  endStroke,
+  initialFrameBudget,
+  mayPersist,
+  observeFrame,
+  refinementLevel,
+  type StrokeCapture,
+} from '@learning-hub/core/ink/frame-budget'
 import { useStoredSetting } from '@/lib/settings-store'
 import { cx } from './cx'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -126,7 +136,11 @@ export function tiltWidthFactor(meanTilt: number): number {
 }
 
 /** True when the pointer is the eraser end of a stylus. */
-export function isEraserEnd(e: { button?: number; buttons?: number; pointerType?: string }): boolean {
+export function isEraserEnd(e: {
+  button?: number
+  buttons?: number
+  pointerType?: string
+}): boolean {
   if (e.pointerType !== 'pen') return false
   return e.button === ERASER_BUTTON || ((e.buttons ?? 0) & ERASER_BUTTONS_BIT) !== 0
 }
@@ -276,6 +290,8 @@ export function VectorInkPad({
       first.current = false
       return
     }
+    // Rule 4: the render path never waits on storage while a stroke is open.
+    if (capture.current && !mayPersist(capture.current)) return
     onChange?.(state.strokes)
   }, [state.strokes, onChange])
 
@@ -296,6 +312,13 @@ export function VectorInkPad({
   )
 
   const selBox = selectionBox(state.strokes.filter((s) => state.selection.includes(s.id)))
+
+  // IRQ-001: the drawing budget. One frame per pointer sample, the level the pad earned gates the
+  // refinement pass at the end of a stroke, and nothing is pushed to the parent while a stroke is
+  // still open (rule 4). The counters live in memory for the life of the page and are shown nowhere.
+  const budget = useRef(initialFrameBudget())
+  const capture = useRef<StrokeCapture | null>(null)
+  const lastSampleAt = useRef(0)
 
   const onPointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
     if (readOnly) return
@@ -325,7 +348,11 @@ export function VectorInkPad({
     if (e.pointerType === 'pen' && e.pressure > 0 && e.pressure !== 0.5) setStylus(true)
     if (tool === 'pen' || tool === 'highlighter') {
       startedAt.current = e.timeStamp
+      lastSampleAt.current = e.timeStamp
+      // Rule 7: a finger and a pen take the same path; the source is recorded, never branched on.
+      capture.current = beginStroke(e.pointerType === 'pen' ? 'pen' : 'finger')
       const p: InkPoint = { x, y, p: e.pressure > 0 ? e.pressure : 0.5, t: 0 }
+      capture.current = addSample(capture.current, p)
       liveRef.current = [p]
       setLive([p])
     } else if (tool === 'stroke-eraser' || tool === 'pixel-eraser') {
@@ -361,6 +388,11 @@ export function VectorInkPad({
           t: Math.round(e.timeStamp - startedAt.current),
         },
       ]
+      // Rules 1 and 5: the stroke is drawn from the raw points as they arrive, and a frame that took
+      // longer than the budget is counted here rather than shown to anyone.
+      budget.current = observeFrame(budget.current, e.timeStamp - lastSampleAt.current).state
+      lastSampleAt.current = e.timeStamp
+      if (capture.current) capture.current = addSample(capture.current, next[next.length - 1]!)
       liveRef.current = next
       setLive(next)
       if (e.pointerType === 'pen') {
@@ -409,7 +441,14 @@ export function VectorInkPad({
         const base = width ?? (state.tool === 'highlighter' ? state.width * 4 : state.width)
         width = base * tiltWidthFactor(sum / n)
       }
-      dispatch({ type: 'commit-stroke', points: pts, ...(width !== undefined ? { width } : {}) })
+      // Rule 2: the shape is refined once, here, and only as far as the level the budget allows
+      // (rule 6). At `off` the raw points are stored untouched.
+      const ended = capture.current
+        ? endStroke(capture.current, refinementLevel(budget.current))
+        : null
+      const stored = ended?.refined ?? pts
+      dispatch({ type: 'commit-stroke', points: stored, ...(width !== undefined ? { width } : {}) })
+      capture.current = null
       liveRef.current = null
       setLive(null)
     }
